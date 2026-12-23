@@ -553,7 +553,8 @@ const groupCardSource = read('app/src/concierge/ConciergeGroupCard.tsx')
 assert('passageText derives a topic leaf label (not the raw full path)', passageTextSource.includes('topicLeafLabel'))
 assert('ConciergeGroupCard consumes buildTopicText', groupCardSource.includes('buildTopicText(group)'))
 const paperRowSource = read('app/src/concierge/ConciergePaperRow.tsx')
-assert('ConciergePaperRow builds topic chips from matched groups', paperRowSource.includes('buildTopicChips'))
+// 2026-12-23（BUB-623）：代表主题挪进 representativeTopics.ts，首页和浏览卷行共用。
+assert('ConciergePaperRow builds topic chips from matched groups', paperRowSource.includes('representativeTopics(paper'))
 
 // ------------------------------------------------------------------------
 console.log('\n-- 11. Restart cut ⑤ — honest degrade: weak/noise floor, three-state notice --')

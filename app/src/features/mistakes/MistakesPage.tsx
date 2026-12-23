@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button'
+import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { ListeningMistakesSection } from '../listening-notebook/ListeningMistakesSection'
 import '../listening-notebook/listeningNotebook.css'
@@ -26,9 +27,13 @@ export function MistakesPage({ userId, shellNav, onBack, onReturnContentReady, o
     <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} backLabel={close ? '返回错题列表' : undefined}
       onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
+      <div className="notebook-title-block">
+        {/* 点开一道时只有「回到错题列表」一个去处。 */}
+        {!close && shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={!close && shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
         <h1 ref={heading} tabIndex={-1}>我的错题</h1>
         {close && <Button tone="strong" onClick={close}>回到错题列表</Button>}
+      </div>
       </div>
       <ListeningMistakesSection userId={userId} onReturnContentReady={onReturnContentReady} openFirst={openFirst}
         onEmpty={onBack} headingRef={heading} onOpenedChange={openedChange} />
