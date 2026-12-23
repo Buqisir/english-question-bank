@@ -288,6 +288,37 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
     { paragraphId: 'h0', text: '●Tom & Jerry' }, { paragraphId: 'b0', text: headed.passage.paragraphs[3].text },
     { paragraphId: 'h1', text: '●<Plan> ahead' }, { paragraphId: 'b1', text: headed.passage.paragraphs[5].text },
   ] } })[0].placeHtml, '&lt;Plan&gt; ahead', 'subhead text is escaped')
+  // BUB-640: a list item that holds a blank is not a subhead, and no place
+  // prints the stored blank mark.
+  const long = 'This paragraph goes on for long enough to be the body under the line that stands above it on the page.'
+  const passageOf = (...items) => ({ passage: { paragraphs: items.map(([text, role], index) => ({
+    paragraphId: `p${index}`, text, ...(role ? { role } : {}) })) }, questionIds: headed.questionIds, optionBank: headed.optionBank })
+  const placesOf = group => sevenDiscourseRows({ units: group.passage.paragraphs.map(({ paragraphId }) => unit(paragraphId)) }, group, headedAsset)
+    .map(row => row.placeHtml)
+  const college = [['Eat healthy and get enough rest.'], [long], ['Use the safety department.'], [`${long} Officers will routinely:`],
+    ['Escort you to your dorm.'], ['__39__ (especially in a city).'], [`Investigate crimes. ${long}`], ['Look for work.'], [long]]
+  assert.deepEqual(placesOf(passageOf(['How to Be Successful in College'], [long], ...college)),
+    ['标题', '开头', 'Eat healthy and get enough rest.', 'Eat healthy and get enough rest.', 'Use the safety department.',
+      ...[1, 2, 3, 4].map(n => `Use the safety department. 第 ${n} 段`), 'Look for work.', 'Look for work.'],
+    'the short lines a colon opens are its list, with or without a blank')
+  assert.deepEqual(placesOf(passageOf([`${long} Here are some tips:`], ['Start small.'], [long], ['__39__'], [long])),
+    ['开头', 'Start small.', 'Start small.', restored, restored], 'one short line after a colon is still the first subhead')
+  assert.deepEqual(placesOf(passageOf([long], ['Start small', 'subtitle'], [long], ['Anna Clark'], [long], ['__39__'], [long])),
+    ['开头', 'Start small', ...[1, 2, 3].map(n => `Start small 第 ${n} 段`), restored, restored],
+    'marked subheads are the subheads; only a line that is nothing but a blank joins them')
+  assert.deepEqual(placesOf(passageOf([`${long.slice(0, -1)} and people`], ['use it to draft emails.'], [`${long.slice(0, -1)} with the`], ['tool, in its own format.'], [long])),
+    ['第 1 段', '第 1 段', '第 2 段', '第 2 段', '第 3 段'], 'the rest of a sentence is not a subhead')
+  assert.deepEqual(placesOf(passageOf([long], ['Step 1: __39__'], [long], ['Step 2: __38__'], [long])).slice(1),
+    [`Step 1: ${restored}`, `Step 1: ${restored}`, 'Step 2: （第 38 空）', 'Step 2: （第 38 空）'], 'a blank inside a subhead prints restored')
+  const { renderContextChain } = await import('../server/exports/companion-analysis/sevenChoices.mjs')
+  const chainHtml = renderContextChain({ lock: ['Start'], contextEvidence: { paragraphId: 'p0' } }, 'An answer.',
+    { passage: { paragraphs: [{ paragraphId: 'p0', text: '__39__ Start here __40__' }] } }, 40, no => no === 39 ? 'Restored.' : '')
+  assert.match(chainHtml, /\[39\]<\/b><span class="answer-fill" lang="en">Restored\.<\/span> <b>Start<\/b> here/u)
+  assert.doesNotMatch(chainHtml, /__\d+__/u)
+  const { assertNoRawBlankMarks } = await import('../server/exports/companionAnalysisRenderer.mjs')
+  assertNoRawBlankMarks('<head><style>.a__39__{}</style></head><body><!-- __39__ --><p data-id="__39__">[39] filled ____</p></body>')
+  assert.throws(() => assertNoRawBlankMarks('<body><p>见 <b>__39__</b> (especially)</p></body>'),
+    { code: 'COMPANION_ANALYSIS_RAW_BLANK', message: /见 __39__ \(especially\)/u })
   const plain = { passage: { paragraphs: [
     { paragraphId: 't', text: 'An Unsung Hero' },
     ...[1, 2, 3, 4].map(n => ({ paragraphId: `p${n}`, text: `Paragraph ${n} of the story goes on for a while. __${35 + n}__ Then it ends.` })),
@@ -614,6 +645,17 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
     { paragraphId: 'd2', text: 'Walk Duration: 5 hours' },
   ] } }
   assert.equal(passagePlace(fields, 'd2'), 'Walk 2: Hills 第 2 段', 'a Label: value line whose label repeats is an info line, not a head')
+  const datedPosts = { passage: { paragraphs: [
+    { paragraphId: 'h1', role: 'subtitle', text: 'Beach Cleanup – Channel Islands' },
+    { paragraphId: 'd1', text: 'On-Site Position; 1/20/2025' },
+    { paragraphId: 'b1', text: 'This position is seeking passionate individuals.' },
+    { paragraphId: 'h2', role: 'subtitle', text: 'OBJECTIVES:' },
+    { paragraphId: 'd2', text: 'INSTRUCTOR: Dr. Elise Morrison' },
+    { paragraphId: 'b2', text: 'The course improves your speaking.' },
+  ] } }
+  assert.deepEqual(['d1', 'b1', 'd2', 'b2'].map(id => passagePlace(datedPosts, id)),
+    ['Beach Cleanup – Channel Islands 第 1 段', 'Beach Cleanup – Channel Islands 第 2 段', 'OBJECTIVES: 第 1 段', 'OBJECTIVES: 第 2 段'],
+    'where the import marks the section heads, a date or name line is not one (BUB-288, BUB-640)')
   const glued = { passage: { paragraphs: [
     { paragraphId: 't', text: 'Theatres' },
     { paragraphId: 'h1', text: 'St David’s Hall' },

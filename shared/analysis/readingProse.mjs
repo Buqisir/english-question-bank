@@ -136,12 +136,15 @@ export function passagePlace(group, paragraphId) {
   // A short last line heads nothing (Park Place, Cardiff CF10 3LN under the
   // last venue), nor does a source credit (©2026 The Pew Charitable Trusts):
   // both stay in the section above.
+  // A passage whose import marks its section heads has only those: its other
+  // short lines are table cells, dates, addresses or bylines (BUB-288, BUB-640).
+  const marked = paragraphs.some(paragraph => paragraph?.role === 'subtitle')
   const hasTitle = paragraphs.some(paragraph => paragraph?.role === 'title')
   const headingRoles = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
     if (!short[index] || /^[©◎]/u.test(texts[index])) return null
     if (index === 0) return hasTitle ? null : 'title'
-    return index < paragraphs.length - 1 && !listed(index) && !field(index) ? 'subtitle' : null
+    return !marked && index < paragraphs.length - 1 && !listed(index) && !field(index) ? 'subtitle' : null
   })
   // On such a glued line the head is the part after the join (New Theatre in
   // Senghennydd Road, Cardiff CF24 4YEwww. shermancymru. co. ukNew Theatre);
@@ -179,7 +182,7 @@ export function passagePlace(group, paragraphId) {
   const role = headingRoles[headingIndex]
   if (role === 'title') return '标题'
   if (role === 'subtitle' && !glued(headingIndex)) return '小标题'
-  const headed = paragraphs.some(paragraph => paragraph?.role === 'subtitle')
+  const headed = marked
     || sections.filter(section => section.heading).length >= 2
   if (!headed) {
     const index = sections.flatMap(section => section.ids).findIndex(id => [id].flat().includes(paragraphId))
