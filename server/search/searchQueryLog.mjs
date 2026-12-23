@@ -3,7 +3,7 @@
 // 加入草稿卷各报一条，用 searchId 串起来。由页面报，是因为查卷名、地区和退回本地检索的都不经过
 // GET /api/search/groups。读取只走服务器上的只读脚本 scripts/search-log/export.mjs，没有网页接口。
 //
-// 隐私（工单方案）：不记账号、不记 IP，只记账号类型；内部账号记 staff。visit 是页面每次打开时现取的随机号，
+// 隐私（工单方案）：不记账号、不记 IP，只记账号类型；Owner 记 owner，Agent 记 agent。visit 是页面每次打开时现取的随机号，
 // 和账号无关。邮箱、手机号、连续 7 位以上数字写入前打码。贴英文找原卷的只记字数，不记原文（这里再判一次，
 // 不只靠页面）。180 天后删。
 import { isPastedEnglish } from '../../shared/search-log/pasted.mjs'
@@ -29,9 +29,14 @@ export function maskPersonalText(text) {
     .replace(/\p{Nd}{7,}/gu, '[数字]')
 }
 
-/** 内部账号（Owner、Agent）单独标，免得自己试搜混进老师的说法。没有会话只会出现在本机免登录模式。 */
+/**
+ * Owner 和 Agent 各自单独标，免得混进老师的说法，也免得 Agent 的自动搜索盖住 Owner 真人的搜索。
+ * 走查用的 agent-*（如 agent-cloud）是 owner 角色的人类账号，只能靠用户名认，和 community/usageStore.mjs 同一口径。
+ * 没有会话只会出现在本机免登录模式，也记 agent。
+ */
 export function searchLogAccountType(session) {
-  if (!session || session.role === 'owner' || session.accountKind === 'import_agent') return 'staff'
+  if (!session || session.accountKind === 'import_agent' || session.username?.startsWith('agent-')) return 'agent'
+  if (session.role === 'owner') return 'owner'
   return session.accountType === 'teacher' ? 'teacher' : 'student'
 }
 
@@ -77,7 +82,7 @@ export function createSearchQueryLog({ dir, retentionDays = 180, now, warn }) {
 
 async function handleSearchLog({ request, response, context }) {
   const session = context.session || null
-  // 登录才能写；本机免登录模式（authMode 'open'）照常收，记成 staff。
+  // 登录才能写；本机免登录模式（authMode 'open'）照常收，记成 agent。
   if (!session && context.authMode === 'enforced') {
     context.sendJson(response, 401, { error: 'not_authenticated' })
     return
