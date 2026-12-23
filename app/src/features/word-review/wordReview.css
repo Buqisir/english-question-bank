@@ -76,6 +76,10 @@
   line-height: 1.4;
 }
 
+.word-review-pos {
+  font-weight: 400;
+}
+
 .word-review-done-hint {
   margin: 6px 0 0;
   font-size: var(--eqb-font-size-sm);
