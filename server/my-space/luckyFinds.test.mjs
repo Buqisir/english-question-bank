@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { ensureKeepsakesShape, grantClam, grantKeepsake, grantKeepsakeSafely, listKeepsakes } from './keepsakes.mjs'
+import { ensureKeepsakesShape, grantClam, grantKeepsake, grantKeepsakeSafely, grantReadingFinds, listKeepsakes } from './keepsakes.mjs'
 import { isEvening, isSeaAnimalArticle, moonflowerGrantFor, readingFindsFor } from './luckyFinds.mjs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 
@@ -100,4 +100,14 @@ test('thrift: a mistake from over a month ago put right, once', () => {
   grantClam(db, 'u1', clam(2, at('2026-11-05').toISOString()), { now: at('2026-12-12'), timeZone })
   grantClam(db, 'u1', clam(3, at('2026-11-05').toISOString()), { now: at('2026-12-13'), timeZone })
   assert.deepEqual(kinds(db), ['clam', 'clam', 'thrift', 'clam'])
+})
+
+test('saving a word grants through the request, and a failing check never reaches the learner', () => {
+  const db = freshDb()
+  const context = { openUserDatabase: () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} }) }
+  const request = { headers: { 'x-eqb-time-zone': timeZone } }
+  grantReadingFinds(context, request, 'u1', place({ text: () => WHALES }), { now: at('2026-12-10') })
+  assert.deepEqual(kinds(db), ['whale'])
+  grantReadingFinds(context, request, 'u1', place({ groupId: 'group:b:reading-d', text: () => { throw new Error('gone') } }), { now: at('2026-12-11') })
+  assert.deepEqual(kinds(db), ['whale'])
 })

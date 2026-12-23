@@ -12,10 +12,14 @@ export const AIR = {
   snow: { ...CALM, cloud: 0.8, snow: 1 },
 }
 
+// 夜里的雾薄一点，不然月亮和花都糊成一团灰。
+const NIGHT_FOG = { ...AIR.fog, fog: 0.45 }
+
 // 雨天是一阵一阵的：下一阵，云开了出彩虹，再下。夜里没有彩虹。
 const SHOWER = { rain: 26, clear: 20 }
 const AFTER_RAIN = { ...CALM, cloud: 0.34, bow: 1 }
 export function airAt(state, seconds, night) {
+  if (state === 'fog' && night) return NIGHT_FOG
   if (state !== 'rain') return AIR[state] ?? CALM
   return seconds % (SHOWER.rain + SHOWER.clear) < SHOWER.rain ? AIR.rain : night ? { ...AFTER_RAIN, bow: 0 } : AFTER_RAIN
 }
@@ -58,7 +62,7 @@ export function skyClouds(c, V, L, T) {
 }
 
 const BOW = ['#E8A39B', '#F2C79B', '#F3E3A6', '#A9D3AC', '#97C3DD', '#B4ABD6']
-export function rainbow(c, V, L) { // 太阳在右边，虹在左边，脚落在远山后面
+export function rainbow(c, V, L) { // 太阳在身后（scene.js 的 L.disc），圆心在海平线以下，虹里面比外面亮一点
   const a = L.air.bow
   if (a < 0.02) return
   const { W, H, hz, tall, S } = V
@@ -70,6 +74,11 @@ export function rainbow(c, V, L) { // 太阳在右边，虹在左边，脚落在
   c.beginPath()
   c.rect(-W, -H, W * 3, H + hz)
   c.clip()
+  c.globalAlpha = 0.16 * smooth(a)
+  c.fillStyle = '#FFFFFF'
+  c.beginPath()
+  c.arc(x, y, R - (BOW.length - 0.5) * band, 0, TAU)
+  c.fill()
   c.lineWidth = band + 0.6
   BOW.forEach((color, i) => {
     c.globalAlpha = 0.5 * smooth(a)
