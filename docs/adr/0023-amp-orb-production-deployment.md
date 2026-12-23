@@ -186,6 +186,19 @@ boundary, no automatic path may replay a snapshot or run old code against a
 possibly advanced schema. Unsafe or unhealthy recovery retains the exact
 root-private active transaction for a later, newly authorized recovery attempt.
 
+Shorter closed window (BUB-609, 2026-12-22): the disposable copies taken before the
+outage are checked as copied and again after the candidate's import-ops shape owners and
+one start of its app have migrated them; a copy
+that fails stops the deploy before Caddy closes. In the closed window a snapshot whose
+bytes equal its already checked copy is not checked again, and the live
+`import-ops.sqlite` (2.1 GB) is checked once, after traffic reopens, when it is in WAL
+mode (otherwise that check could block writers and stays in the closed window). If that
+last check does not pass, the site stays up on the target release, nothing is restored, the
+deploy reports `POST_TRAFFIC_DATABASE_CHECK_FAILED` (bad file) or
+`POST_TRAFFIC_DATABASE_CHECK_UNFINISHED` (no verdict), and the retained active
+transaction blocks every later deploy until a person has looked. Recovery of a
+transaction interrupted after traffic reopened repeats the check before clearing it.
+
 `update-host-config` is the only forced route allowed to advance the three
 versioned host files: the controller module, release unit, and release Caddy
 configuration. It binds the same authoritative SHA and canonical protected-path

@@ -5,9 +5,11 @@
 // - a snapshot of a WAL-mode database is one self-contained file (no -wal/-shm);
 // - restore removes a stale -journal/-wal/-shm left by an interrupted candidate,
 //   which SQLite would otherwise replay onto the restored file.
+// Shorter downtime (BUB-609): an unchanged database backs up to the same bytes, so its
+// snapshot is not checked twice; WAL files are told apart by their header.
 // Disk cleanup (2026-12-10): old snapshot directories are pruned to the newest three,
 // never while a transaction state file is pending, and nothing else is touched.
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -19,7 +21,7 @@ const NAMES = ['question-bank.sqlite', 'user-data.sqlite', 'import-ops.sqlite']
 
 export async function verifyControllerDatabaseFiles({ assert, section }) {
   section('D8 controller database files (real SQLite)')
-  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots, pruneDatabaseSnapshots } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
+  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots, pruneDatabaseSnapshots, databaseUsesWal, verifySqliteDatabase } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
   const root = mkdtempSync(path.join(tmpdir(), 'eqb-controller-db-'))
   try {
     const big = path.join(root, 'big.bin')
@@ -63,6 +65,70 @@ export async function verifyControllerDatabaseFiles({ assert, section }) {
     assert(leftovers.length === 0, `WAL-mode snapshots leave no sidecar files (${leftovers.map(f => path.basename(f)).join(', ') || 'none'})`)
     assert(NAMES.every(name => snapshots[name].digest === createHash('sha256')
       .update(readFileSync(path.join(snapshotsDirectory, name))).digest('hex')), 'recorded digests match snapshot bytes')
+
+    // BUB-609: a copy whose bytes were already checked is not checked again.
+    const verified = Object.fromEntries(NAMES.map(name => [name, snapshots[name].digest]))
+    const checked = []
+    const recording = { ...dependencies, runSystem(command, args, options) {
+      if (command === '/usr/bin/node') checked.push(path.basename(args.at(-2)))
+      return dependencies.runSystem(command, args, options)
+    } }
+    const again = snapshotDatabases(config, recording, path.join(root, 'snapshots-again'), verified)
+    assert(checked.length === 0 && NAMES.every(name => again[name].digest === verified[name]),
+      `two backups of an unchanged database have the same bytes, so the second skips the check (checked: ${checked.join(', ') || 'none'})`)
+    const writer = new DatabaseSync(path.join(data, 'import-ops.sqlite'))
+    writer.exec("UPDATE t SET v = 'before:import-ops.sqlite' || ''; CREATE TABLE late (v TEXT); DROP TABLE late")
+    writer.close()
+    snapshotDatabases(config, recording, path.join(root, 'snapshots-late'), verified)
+    assert(checked.join() === 'import-ops.sqlite', `only the database written since is checked again (${checked.join(', ')})`)
+    assert(databaseUsesWal(path.join(data, 'import-ops.sqlite')), 'a WAL database is recognised by its file header')
+    const rollbackMode = path.join(root, 'rollback-mode.sqlite')
+    new DatabaseSync(rollbackMode).exec('CREATE TABLE t (v TEXT)')
+    assert(!databaseUsesWal(rollbackMode) && !databaseUsesWal(empty), 'a rollback-journal database or an empty file is not')
+
+    // A store that keeps opening, writing and closing must not make a healthy check fail.
+    const live = path.join(data, 'import-ops.sqlite')
+    const busy = spawn(process.execPath, ['--no-warnings', '--input-type=module', '-e', `
+      import { DatabaseSync } from 'node:sqlite'
+      const end = Date.now() + 20000
+      while (Date.now() < end) {
+        const db = new DatabaseSync(process.argv[1])
+        db.exec('PRAGMA busy_timeout = 5000; CREATE TABLE IF NOT EXISTS busy (v TEXT); DELETE FROM busy; INSERT INTO busy VALUES (1)')
+        db.close()
+        process.send?.('wrote')
+      }`, live], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] })
+    await new Promise(resolve => busy.once('message', resolve))
+    let busyFailures = 0
+    for (let index = 0; index < 10; index += 1) {
+      try { verifySqliteDatabase(dependencies, live) } catch { busyFailures += 1 }
+    }
+    busy.kill('SIGKILL')
+    await new Promise(resolve => (busy.exitCode !== null || busy.signalCode !== null ? resolve() : busy.once('exit', resolve)))
+    assert(busyFailures === 0, `the check waits for a store that is closing instead of failing (${busyFailures} of 10 failed)`)
+    const broken = path.join(root, 'broken.sqlite')
+    const orphan = new DatabaseSync(broken)
+    orphan.exec('PRAGMA foreign_keys = OFF; CREATE TABLE p (id INTEGER PRIMARY KEY); CREATE TABLE c (p INTEGER REFERENCES p(id)); INSERT INTO c VALUES (7)')
+    orphan.close()
+    let verdict = null
+    try { verifySqliteDatabase(dependencies, broken) } catch (error) { verdict = error.status }
+    assert(verdict === 2, `a file that fails its check exits with the verdict code (${verdict})`)
+
+    const verdicts = []
+    for (const page of [1, 2, 3, 20]) {
+      const damaged = path.join(root, `damaged-${page}.sqlite`)
+      const db = new DatabaseSync(damaged)
+      db.exec(`PRAGMA journal_mode = WAL; CREATE TABLE t (v TEXT); CREATE INDEX i ON t (v);
+        WITH RECURSIVE n (x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 2000) INSERT INTO t SELECT hex(randomblob(40)) FROM n`)
+      db.close()
+      const bytes = readFileSync(damaged)
+      // Page 1 keeps its 100-byte file header, so the schema page is what is damaged.
+      bytes.fill(0x5a, (page - 1) * 4096 + (page === 1 ? 100 : 0), page * 4096)
+      writeFileSync(damaged, bytes)
+      try { verifySqliteDatabase(dependencies, damaged); verdicts.push('passed') } catch (error) { verdicts.push(error.status) }
+    }
+    writeFileSync(path.join(root, 'not-a-database.sqlite'), 'x'.repeat(8192))
+    try { verifySqliteDatabase(dependencies, path.join(root, 'not-a-database.sqlite')) } catch (error) { verdicts.push(error.status) }
+    assert(verdicts.join() === '2,2,2,2,2', `damaged pages and a file that is no database give the verdict code (${verdicts.join()})`)
 
     // An interrupted candidate: the live file changed and stale sidecars remain.
     for (const name of NAMES) {
