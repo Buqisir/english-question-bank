@@ -1,6 +1,6 @@
 // 一个词形是两个词条的变形（BUB-595）：lives 是 life 的复数，也是 live 的三单。点词时先给一个，另一个放「也可能是」。
-// 正式词条里这样的词形只有 7 个（verify-paper-dictionary 核对名单，多出来的要在这里定先后）；lives、leaves 看前后的词，
-// 其余 ad、ads、bases、lain、skies 照查词框的先后。
+// 正式词条里这样的词形只有 6 个（verify-paper-dictionary 核对名单，多出来的要在这里定先后）；lives、leaves 看前后的词，
+// 其余 ad、ads、bases、lain 照查词框的先后。
 export const SHARED_FORMS = {
   lives: { noun: 'w:life', verb: 'w:live', after: ['in', 'on', 'at', 'near', 'there', 'here', 'alone'] },
   leaves: { noun: 'w:leaf', verb: 'w:leave', after: ['a', 'an', 'the', 'me', 'us', 'you', 'him', 'her', 'them', 'it', 'behind'] },

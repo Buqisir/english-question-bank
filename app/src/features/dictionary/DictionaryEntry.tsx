@@ -264,7 +264,7 @@ export function DictionaryEntry(props: EntryProps) {
       {alternatives.length > 0 && (
         <p className="otter-alternatives">也可能是：{alternatives.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
-            href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
+            {...(quick ? { target: '_blank', rel: 'noopener' } : {})} href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
         ))}</p>
       )}
       {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}

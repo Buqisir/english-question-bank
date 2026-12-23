@@ -8,6 +8,7 @@
 //   5. 语速、连读层开关记在本机；
 //   6. 转折否定词加粗；没有连读标注的卷不出图例；
 //   6b. 电脑上双击选词不开始播放；
+//   6c. 双击连字符词的一半查整个词（BUB-595）：句里每个词各包一个 span，题号角标不算原文；
 //   8. 录音稿 ⓘ 只列这段出现的标记；
 //   7. 苹果 WebKit 上句子提前 0.2 秒起播（Safari 跳转后开头约 0.15–0.18 秒听不到），高亮和句末停不受影响。
 import assert from 'node:assert/strict'
@@ -35,7 +36,7 @@ const lines = [
   ['W', 'People are worried about online security.', '人们担心网络安全。'],
   ['M', 'What advice?', '什么建议？'],
   ['W', 'It’s not that I’m addicted to it, but I need the alarm.', '不是上瘾，而是需要闹钟。'],
-  ['M', 'Switch it off and on once a day.', '每天关机再开机一次。'],
+  ['M', 'Switch it off for a two-week trial.', '关机两周试试。'],
   ['W', 'Sounds reasonable.', '听起来有道理。'],
 ]
 const segmentId = 'fixture-text-1'
@@ -104,8 +105,10 @@ try {
       'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${WAV.length}`,
     } })
   }
+  const searched = []
   const serveApi = route => {
-    const { pathname } = new URL(route.request().url())
+    const { pathname, searchParams } = new URL(route.request().url())
+    if (pathname === '/api/paper-dictionary/search') searched.push(searchParams.get('w'))
     if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'student' } } })
     if (pathname === '/api/listening-notebooks/nb-fixture') return route.fulfill({ json: notebook })
     if (pathname === '/api/listening-notebooks') return route.fulfill({ json: { notebooks: [notebook.notebook] } })
@@ -238,6 +241,27 @@ try {
   assert.equal(afterDouble.paused, true, 'a double-click to select a word does not start playback')
   assert.ok(Math.abs(afterDouble.time - beforeDouble.time) < 0.05, `a double-click leaves the position where it was (${beforeDouble.time.toFixed(2)} → ${afterDouble.time.toFixed(2)} s)`)
   assert.ok((await page.evaluate(() => String(window.getSelection()))).trim().length > 0, 'the double-clicked word stays selected')
+
+  // 6c. 双击 two-week 的 two，查的是 two-week；选区后面的题号角标、前面的 [题号] 不连进词里。
+  marksServed = true
+  await openReview()
+  await page.locator('.ts-legend').waitFor()
+  await page.locator('.listening-follow-line').nth(3).locator('[data-at]', { hasText: /^two/ }).dblclick({ position: { x: 5, y: 8 } })
+  await page.waitForFunction(() => String(window.getSelection()).trim().length > 0)
+  for (let wait = 0; wait < 20 && !searched.length; wait++) await page.waitForTimeout(100)
+  assert.equal(searched.at(-1), 'two-week', `double-clicking half of a hyphenated word looks up the whole word (${searched.join(', ')})`)
+  const marked = await page.evaluate(async () => {
+    const { textAround } = await import('/src/features/dictionary/breakdownContext.ts')
+    const host = document.createElement('div')
+    host.innerHTML = '<span class="listening-follow-sentence"><span>a </span><b class="pi-objective-mark-no">[2]</b><span id="job">part</span><span>-time</span><sup class="pi-objective-mark-clue-no">3</sup><span> job</span></span>'
+    document.body.append(host)
+    const range = document.createRange()
+    range.selectNodeContents(host.querySelector('#job'))
+    const around = textAround(range)
+    host.remove()
+    return [around.text, around.text.slice(around.start, around.end)]
+  })
+  assert.deepEqual(marked, ['a  part-time job', 'part'], 'question labels and clue numbers are not part of the text around a word')
 
   // 7. 苹果 WebKit（用 iPhone Safari 的 UA 模拟）：句子提前 0.2 秒起播，句首不被吞；
   //    提前的这一小截仍算这一句（高亮不先落到上一句，上一句的句末停不抢），句末停照旧停在本句末尾。
