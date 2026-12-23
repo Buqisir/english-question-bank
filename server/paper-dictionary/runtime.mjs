@@ -545,9 +545,16 @@ export function createPaperDictionaryRuntime({
 
   // found、left、means 这类词头又是别的词的变形（BUB-561）：带上原形的几个常用义，每义一句例句，先挑用到这个词形的句子。
   function formBaseView(base, viewSenses, frequency) {
-    const usesForm = new RegExp(`\\b${base.form}\\b`, 'iu')
+    const usesForm = new RegExp(`(?<![\\p{L}\\p{M}])${base.form}(?![\\p{L}\\p{M}])`, 'iu')
+    // 句里可能同时有原形的别的变形（「is there is being addressed」），加粗要落在本页这个词形上；区间按 code point 数。
+    const markForm = example => {
+      const hit = usesForm.exec(example.text)
+      if (!hit) return example
+      const start = [...example.text.slice(0, hit.index)].length
+      return { ...example, highlightRanges: [[start, start + [...hit[0]].length]] }
+    }
     const senses = dedupeEntryAssets(viewSenses(base.senses)).map(sense => ({ ...sense,
-      examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean) }))
+      examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean).map(markForm) }))
     return { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
       form: base.form, label: base.label, first: base.first, senses, ...(frequency && { frequency }) }
   }

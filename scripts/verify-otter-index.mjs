@@ -24,6 +24,7 @@ import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
+import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
@@ -518,6 +519,21 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(formDictionary.formBase('w:found').first, true, 'found is mostly the past of find, so find comes first')
   assert.equal(formDictionary.formBase('w:rose').first, formBases.rose.judged.base > formBases.rose.judged.own, 'the judged counts decide the order')
   assert.equal(formDictionary.formBase('w:find'), null, 'a plain headword has no base section')
+  // The base section bolds the page's own form, not another form of the base verb in the same sentence
+  // (being: "the traffic demand that is there is being addressed").
+  const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
+  let bolded = 0
+  for (const [form, base] of Object.entries(formBases)) {
+    const { formBase: section } = await formRuntime.entry({ entryId: base.ownId, context: { authMode: 'open' }, userId: `form-${form}` })
+    const word = new RegExp(`(?<![\\p{L}\\p{M}])${form}(?![\\p{L}\\p{M}])`, 'iu')
+    for (const { senseId, examples } of section.senses) for (const example of examples) {
+      if (!word.test(example.text)) continue
+      const marked = example.highlightRanges.map(([start, end]) => [...example.text].slice(start, end).join('').toLowerCase())
+      assert.deepEqual(marked, [form], `${form}: ${senseId} bolds the page's own form`)
+      bolded += 1
+    }
+  }
+  assert(bolded > 40, `the base sections were really checked (${bolded})`)
 
   // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
   // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.
