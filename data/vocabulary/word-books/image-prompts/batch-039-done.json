@@ -1388,5 +1388,80 @@
     "seq": 280,
     "outputFile": "otter-urge--s3--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 266,
+    "outputFile": "otter-try--s9--b039--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 272,
+    "outputFile": "otter-turn--s25--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 281,
+    "outputFile": "otter-usual--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 282,
+    "outputFile": "otter-valid--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 283,
+    "outputFile": "otter-valuable--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 284,
+    "outputFile": "otter-variation--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 288,
+    "outputFile": "otter-walk-away-from--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 289,
+    "outputFile": "otter-walk-away--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 291,
+    "outputFile": "otter-warm--s9--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 279,
+    "outputFile": "otter-upside-down--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 292,
+    "outputFile": "otter-warn--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 296,
+    "outputFile": "otter-wear-down--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 297,
+    "outputFile": "otter-wear-on--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "otter-what-it-takes--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 302,
+    "outputFile": "otter-what-now--s1--b039--v3.svg",
+    "note": ""
   }
 ]

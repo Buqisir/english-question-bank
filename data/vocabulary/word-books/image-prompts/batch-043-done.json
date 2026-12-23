@@ -1568,5 +1568,20 @@
     "seq": 318,
     "outputFile": "otter-reveal--s2--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 301,
+    "outputFile": "otter-release--s13--b043--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 320,
+    "outputFile": "otter-reward--s3--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "otter-rich--s8--b043--v3.svg",
+    "note": ""
   }
 ]
