@@ -125,15 +125,15 @@ const indexNow = () => {
 // 分档和全库预算用自己的一条连接：它们让出时手上还开着没读完的查询，SQLite 会让这条连接一直停在旧快照上；
 // 和小请求合用的话，这期间答的点词、听里怎么读都是旧数据。
 let longIndex = null
+const longIndexNow = () => {
+  if (!longIndex?.db) longIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  return longIndex
+}
 // 词汇报告整份在一个读事务里读，也要自己的连接：让出时答的点词走 indexNow，读得到最新的。
 let reportIndex = null
 const reportIndexNow = () => {
   if (!reportIndex?.db) reportIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
   return reportIndex
-}
-const longIndexNow = () => {
-  if (!longIndex?.db) longIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
-  return longIndex
 }
 
 async function answer({ id, op, args = {} }) {
