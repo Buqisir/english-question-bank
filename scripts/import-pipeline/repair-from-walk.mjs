@@ -723,7 +723,12 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     }
     // The page and the phone report the same break: one join answers both.
     const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
-    if (twin) { twin.keys.push(finding.key); twin.mainLine ??= mainLine; continue }
+    if (twin) {
+      twin.keys.push(finding.key)
+      if (mainLine && twin.mainLine && digestJson(mainLine) !== digestJson(twin.mainLine)) twin.mainLineConflict = true
+      twin.mainLine ??= mainLine
+      continue
+    }
     // A line-end hyphen keeps its hyphen and joins with no space (「AI-generated」); one that
     // only breaks a word before a suffix goes to a person (Fable 2026-12-19, BUB-537).
     const hyphen = hyphenBreak(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]),
@@ -738,8 +743,14 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       continue
     }
     if (hyphen) pair.reason = `${pair.reason}（行末连字符保留：${hyphen.pair}）`
-    if (mainLine) pair.reason = `${pair.reason}（完形主线压短：${mainLine.text}；审过：${mainLine.reviewedBy}）`
     pairs.push({ ...pair, mainLine, keys: [finding.key] })
+  }
+  for (const pair of pairs.filter(entry => entry.mainLineConflict)) {
+    skipped.push(...pair.keys.map(key => ({ key, reason: '同一处断点给了两份不同的压短主线，不合' })))
+    pairs.splice(pairs.indexOf(pair), 1)
+  }
+  for (const pair of pairs.filter(entry => entry.mainLine)) {
+    pair.reason = `${pair.reason}（完形主线压短：${pair.mainLine.text}；审过：${pair.mainLine.reviewedBy}）`
   }
   // An earlier join reads as one paragraph under its first block: its whole joined text.
   const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)

@@ -281,7 +281,7 @@ export function joinMainLine(finding) {
   if (given === undefined) return { mainLine: null }
   const filled = value => typeof value === 'string' && value.trim() === value && value !== ''
   if (!Array.isArray(given?.from) || given.from.length !== 2 || !given.from.every(filled) || !filled(given.text) || !filled(given.reviewedBy)) {
-    return { reason: 'detail.mainLine 要写全 from（原来的上下两行）、text（压短后的一行）和 reviewedBy（谁审过）' }
+    return { reason: 'detail.mainLine 要写全 from（原来的上下两行；三段连合时，第二处的上行写前两段合好后的那一行）、text（压短后的一行）和 reviewedBy（谁审过）' }
   }
   return { mainLine: given }
 }
@@ -401,9 +401,11 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   // A reviewed shorter line comes with the finding (BUB-551) and names the two lines it replaces.
   if (mainLine) {
     const lineOf = (group, paragraphId) => group?.mainLine?.paragraphs?.find?.(entry => entry?.paragraphId === paragraphId)
-    const [file, groupId] = Object.entries(documents).flatMap(([name, document]) => Object.entries(document?.groups ?? {})
-      .filter(([, group]) => lineOf(group, keptId) && lineOf(group, droppedId)).map(([id]) => [name, id]))[0] ?? []
-    if (!file) return { reason: '给了压短的完形主线，但这两段没有各自的主线行' }
+    const holders = Object.entries(documents).flatMap(([name, document]) => Object.entries(document?.groups ?? {})
+      .filter(([, group]) => lineOf(group, keptId) || lineOf(group, droppedId)).map(([id]) => [name, id]))
+    if (holders.length > 1) return { reason: '给了压短的完形主线，但这两段的主线写在不止一处' }
+    const [file, groupId] = holders[0] ?? []
+    if (!file || ![keptId, droppedId].every(id => lineOf(documents[file].groups[groupId], id))) return { reason: '给了压短的完形主线，但这两段没有各自的主线行' }
     const now = [keptId, droppedId].map(id => lineOf(documents[file].groups[groupId], id).text)
     if (!same(now, mainLine.from)) return { reason: '给了压短的完形主线，但现在的两行和压短时看到的不一样，要重写' }
     lineOf(next[file].groups[groupId], keptId).text = mainLine.text
@@ -441,7 +443,7 @@ export function chainJoinPairs(pairs, { position, textOf, documents }) {
     const upperText = keptText.get(kept) ?? textOf(kept)
     const lowerText = textOf(lower)
     const lecturesNow = JSON.stringify(lectures)
-    if (lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
+    if (pair.mainLine || lecturesNow.includes(JSON.stringify(lower)) || lecturesNow.includes(`[[${lower}]]`) || lecturesNow.includes(`[[${lower}|`)) {
       // A reference that cannot be carried exactly (a range whose quote no longer matches, a
       // paragraph whose runs cannot be read) still goes to the Owner.
       const remapped = upperText !== null && lowerText !== null
