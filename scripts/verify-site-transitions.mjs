@@ -43,8 +43,8 @@
 //     定点每帧 ≤ 1px；落定后不动、落定画面和 300ms 后逐像素相同；视图条/页轨/操作带/两边面板/底部标签每帧不动；来回滚动回原处；
 //     连点 + 落最后一档；半路滚轮马上落定；键盘一帧到；新露出的页随纸淡入。只跑这组：SITE_TRANSITIONS_ONLY=draft-zoom。
 // 帧间隔只打印不判（CI 机器忙闲不定）；4× 降速下的帧长在交付记录里手测。所以「最快一帧」的上限随帧长放宽（steepestStep），
-// 「100ms 内有回应」最多量 3 次取达标的一次（quickest），
-// 讲评栏打开空闲时就贴着 100ms，三次都过时再看帧数和 CPU 开销分清是机器忙还是页面变慢（mainThreadCpu）；「出来了」只等结果、不限时长。
+// 「100ms 内有回应」最多量 3 次取达标的一次（quickest），都没达标再看帧数和主线程开销（respondsFast），
+// 分清是机器忙还是页面变慢；讲评栏打开空闲时就贴着 100ms，开销上限单独给；「出来了」只等结果、不限时长。
 import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -127,7 +127,8 @@ function seed() {
 // ---- 逐帧记录：arm() 装一个 rAF 采样器，动作之后 collect() 取回每一帧各元素的矩形和透明度。----
 async function arm(page, tracks) {
   await page.evaluate((tracks) => {
-    const P = (window.__transitionProbe = { frames: [], inputAt: null, stop: false })
+    const P = (window.__transitionProbe = { frames: [], inputAt: null, clickAt: null, stop: false })
+    addEventListener('click', (event) => { P.clickAt ??= event.timeStamp }, { capture: true, once: true })
     for (const type of ['pointerdown', 'keydown', 'touchstart']) {
       addEventListener(type, () => { if (P.inputAt == null) P.inputAt = performance.now() }, { capture: true, once: true })
     }
@@ -153,13 +154,13 @@ async function arm(page, tracks) {
 
 async function collect(page, ms) {
   await page.waitForTimeout(ms)
-  const P = await page.evaluate(() => { const P = window.__transitionProbe; P.stop = true; return { frames: P.frames, inputAt: P.inputAt } })
+  const P = await page.evaluate(() => { const P = window.__transitionProbe; P.stop = true; return { frames: P.frames, inputAt: P.inputAt, clickAt: P.clickAt } })
   const t0 = P.inputAt ?? P.frames[0].t
   const base = P.frames.filter(f => f.t <= t0).at(-1) ?? P.frames[0]
   const after = P.frames.filter(f => f.t > t0).map(f => ({ ...f, t: Math.round(f.t - t0) }))
   let maxGap = 0
   for (let i = 1; i < after.length; i += 1) maxGap = Math.max(maxGap, after[i].t - after[i - 1].t)
-  return { base, after, maxGap }
+  return { base, after, maxGap, clickAt: P.clickAt === null ? 0 : P.clickAt - t0 }
 }
 
 // 连续走 = 每一帧走的都不超过全程（whole）的 15%。机器忙时会掉帧，两帧之间本来就该走得更远（12-15、12-19、12-20
@@ -185,16 +186,19 @@ function startsTogether(run, a, b) {
 async function quickest(name, measure) {
   const tries = []
   const runs = []
+  const seen = []
   let last
   for (let i = 0; i < 3; i += 1) {
     last = await measure(i)
     tries.push(last.respond)
     runs.push(last.run)
+    if (last.cost !== undefined) seen.push(last.frames === undefined ? responseOf(last.run, last.respond, last.cost) : { ms: last.respond, frames: last.frames, cost: last.cost })
     if (last.respond !== null && last.respond < 100) break
   }
   const shown = tries.map(t => `${t}ms`).join('、')
   if (tries.length > 1) console.log(`  重量过：${name} ${shown}`)
-  return { ...last, runs, tries: shown }
+  if (seen.length) console.log(`  ${name} ${showTries(seen)}`)
+  return { ...last, runs, tries: seen.length ? showTries(seen) : shown, seen }
 }
 
 // 主线程的 CPU 时间（不是钟表时间）：别的进程占着机器时不涨，页面自己多算了才涨。除以同一页里一段固定计算的
@@ -203,22 +207,54 @@ async function mainThreadCpu(page) {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Performance.enable', { timeDomain: 'threadTicks' })
   const read = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value
-  let unit = Infinity
-  for (let i = 0; i < 3; i += 1) {
-    const from = await read()
-    await page.evaluate(() => {
-      let n = 0
-      for (let r = 0; r < 60; r += 1) {
-        const list = Array.from({ length: 4000 }, (_, i) => ({ k: (i * 7919) % 4001, s: 'x' + i }))
-        list.sort((a, b) => a.k - b.k)
-        n += JSON.stringify(list).length
-      }
-      return n
-    })
-    unit = Math.min(unit, await read() - from)
+  const calibrate = async () => {
+    let unit = Infinity
+    for (let i = 0; i < 3; i += 1) {
+      const from = await read()
+      await page.evaluate(() => {
+        let n = 0
+        for (let r = 0; r < 60; r += 1) {
+          const list = Array.from({ length: 4000 }, (_, i) => ({ k: (i * 7919) % 4001, s: 'x' + i }))
+          list.sort((a, b) => a.k - b.k)
+          n += JSON.stringify(list).length
+        }
+        return n
+      })
+      unit = Math.min(unit, await read() - from)
+    }
+    return unit
   }
-  return { read, unit }
+  let unit = null
+  // 固定计算放到采样之后再量：放在点之前会给页面多留一段空闲（预取、预热），第一次点就显得比真实的快。
+  const cost = async (spent) => Math.round(spent / (unit ??= await calibrate()) * 100) / 100
+  return { page, read, cost }
 }
+
+// 做一个动作，量它花的主线程时间；量到动作之后再过 RESPOND_FRAMES 帧，点击返回后才跑的 effect、下一帧里的计算也算进来。
+// 采样结束后用 cpu.cost(spent) 换成「固定计算的几倍」。
+async function spend(cpu, action) {
+  const from = await cpu.read()
+  const result = await action()
+  await cpu.page.evaluate(async (frames) => { for (let i = 0; i < frames; i += 1) await new Promise(requestAnimationFrame) }, RESPOND_FRAMES)
+  return { result, spent: await cpu.read() - from }
+}
+// 「100ms 内有回应」的判法：有一次不到 100ms 就算；都超了，再看两样不随机器快慢变的——点下去后第几帧有回应
+// （多等定时器、请求会多出帧）、点那一下的主线程开销（页面自己多算会变大）。都没变大是机器忙，不红；但到 RESPOND_MAX_MS 还没回应照样红（画得慢、同步等东西不涨主线程开销）。
+// tries 每项 { ms, frames, cost }。开销上限默认 1.7：换缩放档、首页三处、换题平时和满载时中位最大 1.3，点击后下一帧多算 90ms 时中位最小 2.1（12-23 在 4 核容器上量）。
+const RESPOND_FRAMES = 5
+const RESPOND_MAX_MS = 250
+const RESPOND_COST = 1.7
+function respondsFast(tries, costLimit = RESPOND_COST) {
+  const seen = tries.filter(t => t.ms !== null && Number.isFinite(t.ms))
+  if (seen.some(t => t.ms < 100)) return true
+  const cost = tries.map(t => t.cost).sort((a, b) => a - b)[Math.floor(tries.length / 2)]
+  return cost <= costLimit && seen.some(t => t.frames <= RESPOND_FRAMES && t.ms < RESPOND_MAX_MS)
+}
+// 开讲评栏要重画整卷，开销上限另给。平时和满载 / 点击后下一帧多算 90ms：电脑中位最大 4.4 / 最小 5.6，手机最大 3.0 / 最小 3.6。
+const LECTURE_COST = { desk: 5, phone: 3.3 }
+const showTries = (tries) => tries.map(t => `${t.ms}ms 第 ${t.frames} 帧 开销 ${t.cost}`).join('、')
+// arm / collect 的一次记录：回应那一帧是点击落到页面后的第几帧。
+const responseOf = (run, ms, cost) => ({ ms, frames: run.after.filter(f => f.t > run.clickAt && f.t <= ms).length, cost })
 
 const same = (a, b, keys = ['x', 'y', 'w', 'h']) => Boolean(a && b) && keys.every(k => a[k] === b[k])
 // 顶栏「不动」= 一直在、左上角和宽度不变。高度不比：新页顶栏的内容本来就不同（返回键文字、页名），
@@ -663,6 +699,7 @@ async function watchSheet(page, tracks, ms, act) {
   return page.evaluate(async ({ tracks, ms, act }) => {
     const frames = []
     let t0 = null
+    let clickMs = 0
     const read = () => {
       const o = {}
       for (const [name, selector] of Object.entries(tracks)) {
@@ -686,9 +723,10 @@ async function watchSheet(page, tracks, ms, act) {
       new Function(act)()
       // 点下去的同一拍先记一帧（React 在 click 里同步提交，layout effect 已经跑过）。
       frames.push({ t: 0, sy: scrollY, o: read() })
+      clickMs = Math.round(performance.now() - t0)
       requestAnimationFrame(snap)
     })
-    return { base, frames, vh: innerHeight }
+    return { base, frames, clickMs, vh: innerHeight }
   }, { tracks, ms, act })
 }
 
@@ -824,13 +862,18 @@ async function checkPhonePaperSheet(origin, engine) {
       const toggle = "document.querySelector('.paper-browse-lecture-toggle').click()"
       const tracks = { sheet: SHEET, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
       if (engine === 'chromium') {
-        // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内开始动；题组条淡出有中间帧。
-        const run = await watchSheet(page, tracks, 900, toggle)
+        // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内出现；题组条淡出有中间帧。
+        const cpu = await mainThreadCpu(page)
+        const { result: run, spent } = await spend(cpu, () => watchSheet(page, tracks, 900, toggle))
+        const cost = await cpu.cost(spent)
         const readingYs = run.frames.map(f => f.o.reading?.y).filter(v => v !== undefined)
         const drift = readingYs.length ? Math.max(...readingYs) - Math.min(...readingYs) : null
         check(label('开讲评：正在读的那行纵向不动、窗口不滚'), drift !== null && drift <= 1 && run.frames.every(f => f.sy === run.frames[0].sy), `drift ${drift}`)
         const seen = run.frames.filter(f => f.o.sheet)
-        check(label('开讲评：面板 100ms 内出现'), seen.length > 0 && seen[0].t < 100, `at ${seen[0]?.t}`)
+        // 第 0 帧就在点下的同一拍里，它花的时间是这一下本身算了多久（clickMs）。
+        const shown = [{ ms: seen.length ? Math.round(seen[0].t || run.clickMs) : null, frames: run.frames.indexOf(seen[0]), cost }]
+        console.log(`  ${label('开讲评')} ${showTries(shown)}`)
+        check(label('开讲评：面板 100ms 内出现'), respondsFast(shown, LECTURE_COST.phone), showTries(shown))
         if (!reduced) {
           const real = frameRise(run)
           checkRise(label, real, '真帧')
@@ -1314,7 +1357,8 @@ async function checkDraftZoom() {
     return { page, ctx, errors }
   }
   // 量一次换档：动作前装 rAF 采样器，定点记成卷面里的坐标（iframe 自己的 px），每帧换回屏幕坐标看偏了多少。
-  const measure = async (page, action, ms = 1000, focus = null) => {
+  // cpu（mainThreadCpu）给了就顺带量动作那一下花的主线程开销。
+  const measure = async (page, action, ms = 1000, focus = null, cpu = null) => {
     await page.evaluate(({ sel, focus }) => {
       const frame = () => document.querySelector(sel)
       const f = frame()
@@ -1323,14 +1367,16 @@ async function checkDraftZoom() {
       const col = document.querySelector('.draft-paper-col').getBoundingClientRect()
       const fx = focus?.x ?? (Math.max(col.left, 0) + Math.min(col.right, innerWidth)) / 2
       const fy = focus?.y ?? Math.max(12 + 44 + 24, Math.round(innerHeight / 3))
-      const z = (window.__zoomProbe = { frames: [], stop: false, fx, fy, nx: (fx - box.left) / unit, ny: (fy - box.top) / unit, t0: performance.now() })
+      const z = (window.__zoomProbe = { frames: [], stop: false, fx, fy, nx: (fx - box.left) / unit, ny: (fy - box.top) / unit, t0: performance.now(), inputAt: null })
+      // 动作落到页面上的那一刻。从脚本发动作算起会把脚本和页面之间传话的时间也算进去，机器一忙就误红（12-23 两次，118、122ms）。
+      for (const type of ['click', 'keydown', 'touchend']) addEventListener(type, (event) => { z.inputAt ??= event.timeStamp - z.t0 }, { capture: true, once: true })
       const r = (q) => { const el = document.querySelector(q); if (!el) return null; const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }
-      const snap = () => {
+      const snap = (ft) => {
         if (z.stop) return
         const g = frame()
         const b = g.getBoundingClientRect()
         const u = b.width / g.offsetWidth
-        z.frames.push({ t: performance.now() - z.t0, sy: scrollY, sh: document.documentElement.scrollHeight,
+        z.frames.push({ t: performance.now() - z.t0, ft, sy: scrollY, sh: document.documentElement.scrollHeight,
           current: document.querySelector('.draft-page-rail-face.is-current')?.textContent ?? null,
           pageText: document.querySelector('.eqb-view-dock-page')?.textContent ?? null, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
           travelling: Boolean(document.querySelector('.draft-preview-desk.is-zoom-travelling')),
@@ -1342,9 +1388,17 @@ async function checkDraftZoom() {
     }, { sel: shown, focus })
     await page.waitForTimeout(60)
     const t = await page.evaluate(() => performance.now() - window.__zoomProbe.t0)
-    await action()
+    const spent = cpu ? (await spend(cpu, action)).spent : (await action(), null)
     await page.waitForTimeout(ms)
+    // 起步晚了落定也晚：等走位结束满 340ms 再收，不然「落定后不动」的样本不够长。从走位结束算，不从最后一次挪动算，
+    // 不然落定之后又挪一下会被当成刚落定。
+    await page.waitForFunction(() => {
+      const { frames } = window.__zoomProbe
+      const last = frames.findLastIndex((f) => f.travelling)
+      return last < 0 || (last + 1 < frames.length && frames.at(-1).t - frames[last + 1].t > 340)
+    }, null, { timeout: 5000 }).catch(() => {})
     const probe = await page.evaluate(() => { window.__zoomProbe.stop = true; return window.__zoomProbe })
+    const cost = cpu ? await cpu.cost(spent) : null
     const before = probe.frames.filter((f) => f.t <= t).at(-1)
     // 动作从脚本发到页面要一点时间：开头和动作前一模一样的帧是还没点下的，不算。
     const same = (f) => f.sy === before.sy && f.sh === before.sh && JSON.stringify(f.frame) === JSON.stringify(before.frame) && f.current === before.current && f.pageText === before.pageText
@@ -1353,6 +1407,9 @@ async function checkDraftZoom() {
     const end = after.at(-1)
     const widths = [before.frame[2], ...after.map((f) => f.frame[2])]
     const total = Math.abs(end.frame[2] - before.frame[2])
+    // 量步幅的起点取第一次变化的前一帧（位置和 before 一样），不取 before：中间空等的时间会把第一步的上限放宽。
+    const paced = [probe.frames[probe.frames.indexOf(after[0]) - 1], ...after]
+    const pace = steepestStep(paced.map((f) => ({ v: f.frame[2], ft: f.ft })))
     let step = 0
     let monotonic = true
     for (let i = 1; i < widths.length; i += 1) {
@@ -1361,11 +1418,14 @@ async function checkDraftZoom() {
       if (Math.abs(d) > 0.05 && Math.sign(d) !== Math.sign(end.frame[2] - before.frame[2])) monotonic = false
     }
     const moved = after.find((f) => JSON.stringify(f.frame) !== JSON.stringify(before.frame))
-    // 起步：动作后第一帧画的是起点（走位进度 0），之后每帧都在走；看第一次挪动离动作多久。
-    const firstMs = moved ? Math.round(moved.t - t) : Infinity
+    // 起步：动作后第一帧画的是起点（走位进度 0），之后每帧都在走；看第一次挪动离动作落到页面上多久、是第几帧。
+    const inputAt = probe.inputAt ?? t
+    const firstMs = moved ? Math.round(moved.t - inputAt) : Infinity
+    const firstFrames = moved ? probe.frames.filter((f) => f.t > inputAt && f.t <= moved.t).length : Infinity
     const lastMove = after.findLastIndex((f, i) => i > 0 && JSON.stringify(f.frame) !== JSON.stringify(after[i - 1].frame))
-    const landed = after.slice(Math.max(lastMove, 0))
-    const still = landed.every((f) => f.frame.every((v, i) => Math.abs(v - end.frame[i]) < 0.01) && f.sy === end.sy)
+    const lastTravel = after.findLastIndex((f) => f.travelling)
+    const landed = after.slice(lastTravel >= 0 ? lastTravel + 1 : Math.max(lastMove, 0))
+    const still = landed.length > 0 && landed.every((f) => f.frame.every((v, i) => Math.abs(v - end.frame[i]) < 0.01) && f.sy === end.sy)
     const deviation = Math.max(...after.map((f) => Math.hypot(f.fp[0] - probe.fx, f.fp[1] - probe.fy)))
     const chrome = {}
     for (const key of Object.keys(before.chrome)) {
@@ -1373,14 +1433,11 @@ async function checkDraftZoom() {
       for (const f of after) if (before.chrome[key] && f.chrome[key]) m = Math.max(m, ...f.chrome[key].map((v, i) => Math.abs(v - before.chrome[key][i])))
       chrome[key] = Math.round(m * 100) / 100
     }
-    // 工具条横着挪的最快一帧占它全程的比例（A3 纸中线要挪时用）；没挪是 null。
-    const toolsX = [before, ...after].map((f) => f.chrome.tools?.[0]).filter((v) => v !== undefined)
-    const toolsTotal = toolsX.length ? Math.abs(toolsX.at(-1) - toolsX[0]) : 0
-    let toolsMax = 0
-    for (let i = 1; i < toolsX.length; i += 1) toolsMax = Math.max(toolsMax, Math.abs(toolsX[i] - toolsX[i - 1]))
-    const toolsStep = toolsTotal > 0.5 ? toolsMax / toolsTotal : null
-    return { toolsStep, before, after, end, total, stepShare: total ? step / total : 0, monotonic, firstMs, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
-      still, landedMs: lastMove >= 0 ? Math.round(after[lastMove].t - t) : 0, deviation, chrome, ms: Math.round(after.at(-1).t - landed[0].t) }
+    // 工具条横着挪得匀不匀（A3 纸中线要挪时用）；没挪是 null。
+    const toolsX = paced.filter((f) => f.chrome.tools).map((f) => ({ v: f.chrome.tools[0], ft: f.ft }))
+    const toolsPace = toolsX.length && Math.abs(toolsX.at(-1).v - toolsX[0].v) > 0.5 ? steepestStep(toolsX) : null
+    return { travelled: lastTravel >= 0, wheelAt: probe.wheelAt, toolsPace, before, after, end, total, stepShare: total ? step / total : 0, smooth: pace.smooth, monotonic, firstMs, firstFrames, cost, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
+      still, landedMs: lastMove >= 0 ? Math.round(after[lastMove].t - t) : 0, deviation, chrome, ms: landed.length ? Math.round(after.at(-1).t - landed[0].t) : 0 }
   }
   const button = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.eqb-view-dock button')]
     .find((b) => b.textContent.trim() === name || b.getAttribute('aria-label')?.startsWith(name)).click(), name)
@@ -1388,7 +1445,7 @@ async function checkDraftZoom() {
   const finalFromStart = (m) => m.after.every((f) => f.sh === m.end.sh && f.current === m.end.current && f.pageText === m.end.pageText)
   const finalBrief = (m) => JSON.stringify([...new Set(m.after.map((f) => `${f.sh}|${f.current}|${f.pageText}`))].slice(0, 4))
   const chromeStill = (m, except = []) => Object.entries(m.chrome).every(([key, v]) => except.includes(key) || v <= 0.5)
-  const brief = (m) => JSON.stringify({ first: m.firstMs, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
+  const brief = (m) => JSON.stringify({ first: m.firstMs, frames: m.firstFrames, cost: m.cost, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
   try {
     for (const form of ['a4', 'a3']) {
       const { page, ctx, errors } = await open({ form })
@@ -1399,14 +1456,26 @@ async function checkDraftZoom() {
       await page.evaluate((sel) => document.querySelector(sel).contentDocument.querySelector('[data-group-id="group-Z-4"]').click(), shown)
       await page.waitForTimeout(600)
       check(label('选中一组，操作带出现工具条'), await page.locator('.draft-object-toolbar').count() === 1)
+      const cpu = await mainThreadCpu(page)
       for (const [from, to] of [['适合页宽', '整页'], ['整页', '适合页宽'], ['适合页宽', '放大'], ['放大', '适合页宽']]) {
-        const m = await measure(page, () => button(page, to))
         const name = `${from} → ${to === '放大' ? '+' : to}`
-        check(label(`${name} 100ms 内起步、连续走（最快一帧 ≤ 全程 15%）、单调`), m.firstMs <= 100 && m.moves >= 8 && m.stepShare <= 0.15 && m.monotonic, brief(m))
-        check(label(`${name} 定点每一帧偏差 ≤ 1px`), m.deviation <= 1, brief(m))
-        check(label(`${name} 落定后不再动（≥ 300ms）`), m.still && m.ms >= 300, brief(m))
-        check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), chromeStill(m), brief(m))
-        check(label(`${name} 文档高度、页轨当前面、视图条页码从点下那帧就是落定值`), finalFromStart(m), finalBrief(m))
+        // 起步过了 100ms 就回到出发的档再量，最多 3 次，和 quickest 一样。
+        const tries = []
+        const all = []
+        for (let i = 0; i < 3; i += 1) {
+          if (i > 0) { await button(page, from); await page.waitForTimeout(900) }
+          const m = await measure(page, () => button(page, to), 1000, null, cpu)
+          all.push(m)
+          tries.push({ ms: m.firstMs, frames: m.firstFrames, cost: m.cost })
+          if (m.firstMs < 100) break
+        }
+        const m = all.at(-1)
+        console.log(`  ${label(name)} ${showTries(tries)}`)
+        check(label(`${name} 100ms 内起步、连续走（最快一帧 ≤ 全程 15%）、单调`), respondsFast(tries) && all.every((m) => m.moves >= 8 && m.smooth && m.monotonic), `${showTries(tries)} ${all.map(brief).join(' ')}`)
+        check(label(`${name} 定点每一帧偏差 ≤ 1px`), all.every((m) => m.deviation <= 1), all.map(brief).join(' '))
+        check(label(`${name} 落定后不再动（≥ 300ms）`), all.every((m) => m.travelled && m.still && m.ms >= 300), all.map(brief).join(' '))
+        check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), all.every((m) => chromeStill(m)), all.map(brief).join(' '))
+        check(label(`${name} 文档高度、页轨当前面、视图条页码从点下那帧就是落定值`), all.every(finalFromStart), all.map(finalBrief).join(' '))
         check(label(`${name} 走大位移档（≥ 450ms 才落定）`), m.landedMs >= 450, brief(m))
         // A4 六页：适合页宽时屏幕上一两页，整页时多露出来的页随纸淡入（A3 三面这里本来就都看得见，不量）。
         if (to === '整页' && from === '适合页宽' && form === 'a4') {
@@ -1434,14 +1503,23 @@ async function checkDraftZoom() {
       const zoomLabel = await zoomOf()
       check(label('连点三下 + 落在最后一档、连续走、落定不动'), new Set(labels).size === 3 && zoomLabel === labels[2] && triple.monotonic && triple.still && triple.deviation <= 1 && chromeStill(triple), `${labels.join(' / ')} → ${zoomLabel} ${brief(triple)}`)
       // 走到一半滚轮：走位马上收尾（落到终点），滚动交还给人。
-      const wheel = await measure(page, async () => {
+      const wheelOnce = () => measure(page, async () => {
         await button(page, '适合页宽')
         await page.waitForTimeout(150)
         await page.mouse.move(700, 400)
+        await page.evaluate((sel) => {
+          const z = window.__zoomProbe
+          for (const target of [window, document.querySelector(sel).contentWindow]) target.addEventListener('wheel', () => { z.wheelAt ??= performance.now() - z.t0 }, { capture: true, once: true })
+        }, shown)
         await page.mouse.wheel(0, 40)
       }, 900)
-      const stopAt = wheel.after.findIndex((f) => f.t > wheel.after[0].t + 150 && !f.travelling)
-      check(label('走到一半滚轮：马上落到终点、不再走'), stopAt >= 0 && wheel.after[stopAt].t - wheel.after[0].t < 300 && wheel.end.sy !== wheel.before.sy, brief(wheel))
+      // 滚轮要落在走到一半的时候；机器忙、传话太慢，滚轮到时已经走完了，就退回整页再来一次。
+      const midway = (m) => Boolean(m.after.findLast((f) => f.t < m.wheelAt)?.travelling)
+      let wheel = await wheelOnce()
+      for (let i = 0; i < 2 && !midway(wheel); i += 1) { await button(page, '整页'); await page.waitForTimeout(900); wheel = await wheelOnce() }
+      // 从滚轮落到页面上算起数帧，不看毫秒。
+      const stopAt = wheel.after.filter((f) => f.t > wheel.wheelAt).findIndex((f) => !f.travelling)
+      check(label('走到一半滚轮：马上落到终点、不再走'), stopAt >= 0 && stopAt <= 2 && midway(wheel) && wheel.end.sy !== wheel.before.sy, `滚轮后第 ${stopAt + 1} 帧 ${brief(wheel)}`)
       // 键盘 + −：直接到，一帧。
       const key = await measure(page, () => page.keyboard.press('Equal'), 700)
       check(label('键盘 + 直接到（一帧）、定点不丢'), key.moves === 1 && key.deviation <= 1, brief(key))
@@ -1462,8 +1540,8 @@ async function checkDraftZoom() {
         const m = await measure(page, () => button(page, to))
         const topStill = m.after.every((f) => Math.abs(f.frame[1] - m.before.frame[1]) < 0.5 && f.sy === m.before.sy)
         // A3 纸中线真要挪时（纸比纸栏宽 ⇄ 不宽），工具条横着跟纸同一段走位过去（Fable 12-13 允许），只要求连续。
-        const shifts = (form === 'a3' && m.toolsStep !== null) ? m.toolsStep <= 0.15 : m.chrome.tools <= 0.5
-        check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} toolsStep ${m.toolsStep} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
+        const shifts = (form === 'a3' && m.toolsPace) ? m.toolsPace.smooth : m.chrome.tools <= 0.5
+        check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} tools ${JSON.stringify(m.toolsPace)} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
       }
       // 页面底部（滚到底）：缩小、放大、来回。纸变矮时滚动落在落定范围里，视图条、页轨不挪；走位期间文档高度就是落定的高度。
       await page.evaluate(() => scrollTo(0, 1e6))
@@ -1472,7 +1550,7 @@ async function checkDraftZoom() {
       for (const to of ['整页', '适合页宽', '放大', '适合页宽']) {
         const m = await measure(page, () => button(page, to))
         check(label(`页面底部换到「${to}」：纸以外每帧不动、文档高度和页码从点下那帧就是落定值、连续走完、落定不动`),
-          chromeStill(m, ['tools']) && finalFromStart(m) && m.monotonic && m.still && m.stepShare <= 0.15, `${brief(m)} ${finalBrief(m)}`)
+          chromeStill(m, ['tools']) && finalFromStart(m) && m.monotonic && m.still && m.smooth, `${brief(m)} ${finalBrief(m)}`)
       }
       check(label('页面底部来回（整页、放大各一次）滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - bottomStart) <= 1, `${bottomStart} → ${await page.evaluate(() => scrollY)}`)
       await page.evaluate(() => scrollTo(0, 1500))
@@ -1509,7 +1587,7 @@ async function checkDraftZoom() {
       const tap = async () => { await page.touchscreen.tap(195, 300); await page.waitForTimeout(80); await page.touchscreen.tap(195, 300) }
       for (const step of ['放大', '回来']) {
         const m = await measure(page, tap, 1100, { x: 195, y: 300 })
-        check(`草稿卷换缩放档（手机 390）：双击${step}连续走、定点 ≤ 1px、底部标签不动`, m.moves >= 8 && m.monotonic && m.stepShare <= 0.15 && m.deviation <= 1 && m.still && chromeStill(m), brief(m))
+        check(`草稿卷换缩放档（手机 390）：双击${step}连续走、定点 ≤ 1px、底部标签不动`, m.moves >= 8 && m.monotonic && m.smooth && m.deviation <= 1 && m.still && chromeStill(m), brief(m))
       }
       check('草稿卷换缩放档（手机 390）：没有页面错误', errors.length === 0, errors.join(' | '))
       await ctx.close()
@@ -1575,15 +1653,16 @@ async function main() {
       const label = (name) => `${mode} · ${name}`
 
       // 1. 首页 → 个人空间（第一次）
-      let { run, runs, respond, tries } = await quickest(label('首页 → 个人空间'), async () => {
+      let { run, runs, respond, tries, seen } = await quickest(label('首页 → 个人空间'), async () => {
         await fresh('/')
+        const cpu = await mainThreadCpu(page)
         await arm(page, { topbar: 'header.topbar', main: 'main:not([data-page-shell-placeholder])' })
-        await page.getByRole('button', { name: '个人空间' }).first().click()
+        const { spent } = await spend(cpu, () => page.getByRole('button', { name: '个人空间' }).first().click())
         const run = await collect(page, 1800)
-        return { run, respond: firstResponse(run, 'main') }
+        return { run, respond: firstResponse(run, 'main'), cost: await cpu.cost(spent) }
       })
       check(label('首页 → 个人空间：顶栏每一帧都在、不动'), runs.every(run => run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar))), runs.map(run => describe(run, 'topbar')).join(' || '))
-      check(label('首页 → 个人空间：100ms 内有回应'), respond !== null && respond < 100, `first response at ${tries}`)
+      check(label('首页 → 个人空间：100ms 内有回应'), respondsFast(seen), `first response at ${tries}`)
       check(label('首页 → 个人空间：到了个人空间'), new URL(page.url()).searchParams.get('view') === 'my-space', page.url())
       console.log(`  ${label('首页 → 个人空间')} max frame gap ${run.maxGap}ms`)
 
@@ -1594,15 +1673,16 @@ async function main() {
       check(label('个人空间 → 獭獭词典：顶栏每一帧不动'), run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
 
       // 3. 首页 → 整卷（第一次）
-      ;({ run, runs, respond, tries } = await quickest(label('首页 → 整卷'), async () => {
+      ;({ run, runs, respond, tries, seen } = await quickest(label('首页 → 整卷'), async () => {
         await fresh('/')
+        const cpu = await mainThreadCpu(page)
         await arm(page, { topbar: 'header.topbar', main: 'main:not([data-page-shell-placeholder])' })
-        await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
+        const { spent } = await spend(cpu, () => page.locator('[data-home-section="recent"] .eqb-row-hit').first().click())
         const run = await collect(page, 2500)
-        return { run, respond: firstResponse(run, 'main') }
+        return { run, respond: firstResponse(run, 'main'), cost: await cpu.cost(spent) }
       }))
       check(label('首页 → 整卷：顶栏每一帧都在，上沿不动'), runs.every(run => run.after.every(f => f.o.topbar && f.o.topbar.y === run.base.o.topbar.y)), runs.map(run => describe(run, 'topbar')).join(' || '))
-      check(label('首页 → 整卷：100ms 内有回应'), respond !== null && respond < 100, `first response at ${tries}`)
+      check(label('首页 → 整卷：100ms 内有回应'), respondsFast(seen), `first response at ${tries}`)
       // 只查最后有没有出来，不限时长：第一次冷开整卷在忙的 CI 上会超过上面采样的 2.5 秒（12-12、12-21 误红）。
       const paperFrom = Date.now()
       check(label('首页 → 整卷：卷面出来了'), await page.locator('.paper-browse-content').first().waitFor({ timeout: 30_000 }).then(() => true, () => false), `30s 内没有卷面，停在 ${page.url()}`)
@@ -1629,14 +1709,15 @@ async function main() {
       }
 
       // 4. 首页 → 浏览全部
-      ;({ run, respond, tries } = await quickest(label('首页 → 浏览全部'), async () => {
+      ;({ run, respond, tries, seen } = await quickest(label('首页 → 浏览全部'), async () => {
         await fresh('/')
+        const cpu = await mainThreadCpu(page)
         await arm(page, { stage: '.concierge-stage', main: 'main.workbench' })
-        await page.locator('.concierge-browse-entry').click()
+        const { spent } = await spend(cpu, () => page.locator('.concierge-browse-entry').click())
         const run = await collect(page, 1200)
-        return { run, respond: Math.min(...['stage', 'main'].map(n => firstResponse(run, n) ?? Infinity)) }
+        return { run, respond: Math.min(...['stage', 'main'].map(n => firstResponse(run, n) ?? Infinity)), cost: await cpu.cost(spent) }
       }))
-      check(label('首页 → 浏览全部：100ms 内有回应'), respond < 100, `first change at ${tries}`)
+      check(label('首页 → 浏览全部：100ms 内有回应'), respondsFast(seen), `first change at ${tries}`)
 
       // 5. 浏览页点筛选胶囊
       await fresh('/?view=browse')
@@ -1906,7 +1987,7 @@ async function main() {
         const movedAt = (run) => run.after.findIndex(f => f.o.sheet && (!run.base.o.sheet || f.o.sheet.x !== run.base.o.sheet.x || f.o.sheet.op !== run.base.o.sheet.op))
         const panelFrom = (run) => run.after.findIndex(f => f.o.panel && f.o.panel.op > 0)
         // 每次都重开卷：讲评数据只在每张卷第一次打开讲评栏时取，合上再开量不到第一次的慢。
-        ;({ run, runs, respond, tries } = await quickest(label('讲评栏打开'), async () => {
+        ;({ run, runs, tries, seen } = await quickest(label('讲评栏打开'), async () => {
           await fresh('/')
           await page.setViewportSize({ width: 1470, height: 801 })
           await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
@@ -1914,22 +1995,18 @@ async function main() {
           await page.waitForTimeout(1500)
           const cpu = await mainThreadCpu(page)
           await arm(page, tracks)
-          const cpuFrom = await cpu.read()
-          await page.locator('button[aria-pressed]', { hasText: '讲评' }).first().click()
-          const run = await collect(page, 1200)
-          run.cost = Math.round((await cpu.read() - cpuFrom) / cpu.unit * 100) / 100
-          return { run, respond: run.after[movedAt(run)]?.t ?? null }
+          const { result: run, spent } = await spend(cpu, async () => {
+            await page.locator('button[aria-pressed]', { hasText: '讲评' }).first().click()
+            return collect(page, 1200)
+          })
+          return { run, respond: run.after[movedAt(run)]?.t ?? null, cost: await cpu.cost(spent) }
         }))
         // 点「讲评」要重画、重排整卷，空闲时也要 80–100ms（BUB-588 提速后，2026-12-22 在 4 核容器上量），机器一忙照样会过 100ms。
-        // 三次都过 100ms 时，要同时满足三条才算是机器忙、不算红：5 帧以内纸就动（实测 3–4 帧；多等定时器或请求会多出帧）、
-        // 不到 200ms、CPU 开销的中位数没变大（单次有噪声；实测平时和满载时中位 2.8–3.8，点击时多算 90ms 是 5.5–6.4）。
-        const promptly = (run) => { const at = movedAt(run); return at >= 0 && at < 5 && run.after[at].t < 200 }
-        const cost = runs.map(run => run.cost).sort((a, b) => a - b)[Math.floor(runs.length / 2)]
-        console.log(`  ${label('讲评栏打开')} CPU 开销 ${runs.map(run => run.cost).join('、')}`)
+        // 三次都过 100ms 时照样看帧数和 CPU 开销（respondsFast）。
         const toggle = page.locator('button[aria-pressed]', { hasText: '讲评' }).first()
         check(label('讲评栏打开：纸和讲评栏同一帧起步'), runs.every(run => startsTogether(run, movedAt(run), panelFrom(run))),
           runs.map(run => `sheet 第 ${movedAt(run)} 帧 ${run.after[movedAt(run)]?.t}ms, panel 第 ${panelFrom(run)} 帧 ${run.after[panelFrom(run)]?.t}ms`).join(' || '))
-        check(label('讲评栏打开：100ms 内有回应'), respond !== null && (respond < 100 || (cost <= 4.5 && runs.some(promptly))), `sheet ${tries}；帧数 ${runs.map(run => movedAt(run) + 1).join('、')}；CPU 开销 ${runs.map(run => run.cost).join('、')}`)
+        check(label('讲评栏打开：100ms 内有回应'), respondsFast(seen, LECTURE_COST.desk), `sheet ${tries}`)
         const paces = runs.map(run => steepestStep([run.base, ...run.after].filter(f => f.o.sheet).map(f => ({ v: f.o.sheet.x, ft: f.ft }))))
         check(label('讲评栏打开：纸连续让位（最快一帧 ≤ 全程 15%）'), paces.every(pace => pace.whole > 8 && pace.smooth), JSON.stringify(paces))
         // 根上的变量一写，整页都要重算样式（约 20ms）；手机顶栏收放用的高度电脑上不写（BUB-588）。
@@ -1976,9 +2053,10 @@ async function main() {
         await page.waitForTimeout(600)
         await stems.nth(0).click({ position: { x: 4, y: 4 } })
         await page.waitForTimeout(900)
-        const { run: swap, tries: swapTries, respond: ghostAt } = await quickest(label('讲评栏换题'), async (i) => {
+        const swapCpu = await mainThreadCpu(page)
+        const { run: swap, tries: swapTries, seen: swapSeen } = await quickest(label('讲评栏换题'), async (i) => {
         // 每次都换到一道没看过的题。
-        const run = await stems.nth(i + 1).evaluate((stem, ms) => new Promise(done => {
+        const { result: run, spent } = await spend(swapCpu, () => stems.nth(i + 1).evaluate((stem, ms) => new Promise(done => {
           const frames = []
           let clickedAt = 0
           const t0 = performance.now()
@@ -1998,15 +2076,16 @@ async function main() {
             stem.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
             tick()
           })
-        }), 900)
-        return { run, respond: run.find(f => f.ghost !== null)?.t ?? null }
+        }), 900))
+        const at = run.findIndex(f => f.ghost !== null)
+        return { run, respond: run[at]?.t ?? null, frames: at + 1, cost: await swapCpu.cost(spent) }
         })
-        check(label('讲评栏换题：100ms 内有回应（单击不等双击窗口）'), ghostAt !== null && ghostAt < 100, `ghost at ${swapTries}`)
+        check(label('讲评栏换题：100ms 内有回应（单击不等双击窗口）'), respondsFast(swapSeen), `ghost at ${swapTries}`)
         check(label('讲评栏换题：旧讲解淡出（不一帧消失）'), swap.some(f => f.ghost !== null && f.ghost > 0.05 && f.ghost < 0.95), JSON.stringify(swap.slice(0, 8)))
         check(label('讲评栏换题：新讲解淡入（不一帧硬切）'), swap.some(f => f.live !== null && f.live > 0.05 && f.live < 0.95), JSON.stringify(swap.slice(0, 8)))
         check(label('讲评栏换题：落定后替身卸掉、新讲解不透明'), swap.at(-1).ghost === null && swap.at(-1).live === 1, JSON.stringify(swap.at(-1)))
         // 上面正好量了两次时已停在第 3 题，先换开，下面第一下才真的换题。
-        if (swapTries.split('、').length === 2) { await stems.nth(1).click({ position: { x: 4, y: 4 } }); await page.waitForTimeout(900) }
+        if (swapSeen.length === 2) { await stems.nth(1).click({ position: { x: 4, y: 4 } }); await page.waitForTimeout(900) }
         // 连点（演到一半又换）：只落最后一题，替身卸掉，新讲解不透明。
         const burst = await page.evaluate(() => new Promise(done => {
           const all = [...document.querySelectorAll('.paper-browse-content .ps-question-stem-button')]
