@@ -86,7 +86,7 @@ export async function planUpgradeProducts({ plain, full, render }) {
   keep('noListening8', noListening)
   if (listening) {
     keep('listening8', await planBlockStudentPdf(full, { edition: 'listening8', render }))
-    keep('listeningComfort', await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan, bodyHtml: plain }))
+    keep('listeningComfort', await planBlockStudentPdf(full, { edition: 'listeningComfort', render, noListeningPlan: noListening.plan, basePlan: noListening.basePlan, bodyHtml: plain }))
   }
   return results
 }
@@ -235,7 +235,8 @@ export function upgradePackPlanSummary(manifest) {
     const leading = plan.blocks.map(block => block.lineHeightPt)
     return [edition, { pageCount, tier: plan.tier, fontSizePt: plan.fontSizePt, blocks: plan.blocks.length,
       lineHeightPt: [Math.min(...leading), Math.max(...leading)], answerBoxHeightsMm: plan.answerBoxHeightsMm, figureScales: plan.figureScales ?? {},
-      orphanAccepted: plan.orphanAccepted === true, lowStartAccepted: plan.lowStartAccepted === true, clozeStartInfeasible: plan.clozeStartInfeasible === true }]
+      orphanAccepted: plan.orphanAccepted === true, lowStartAccepted: plan.lowStartAccepted === true, clozeStartInfeasible: plan.clozeStartInfeasible === true,
+      applicationGivenTight: plan.applicationGivenTight === true }]
   }))
 }
 
