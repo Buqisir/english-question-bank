@@ -141,6 +141,29 @@ test('重放同一句：旧的 currentTime 还停在句末，不能当成放完�
   assert.equal(again.result, 'ended')
 })
 
+test('WebKit：第二遍起播时 seeking 还是 false、currentTime 还停在上一遍句末，不能马上收场', async () => {
+  player.setSource({ url: MP3 })
+  player.play({ start: 4, end: 6 })
+  await pass(2500)
+  const before = audio.currentTime
+  assert.ok(before >= 6)
+  // 跳转晚 200 ms 才生效，这之前读到的都是旧值，seeking 也不亮。
+  const real = Object.getOwnPropertyDescriptor(FakeAudio.prototype, 'currentTime')
+  let landed = false
+  Object.defineProperty(audio, 'currentTime', {
+    configurable: true,
+    get: () => landed ? real.get.call(audio) : before,
+    set: value => setTimeout(() => { landed = true; real.set.call(audio, value) }, 200),
+  })
+  const tick = audio.tick
+  audio.tick = seconds => { if (landed) tick.call(audio, seconds); else audio.emit('timeupdate') }
+  const again = watch(player.play({ start: 4, end: 6 }))
+  await pass(150)
+  assert.equal(again.result, 'pending')
+  await pass(2500)
+  assert.equal(again.result, 'ended')
+})
+
 test('句末就是录音末尾：靠 ended 收场', async () => {
   audio.duration = 6
   player.setSource({ url: MP3 })
