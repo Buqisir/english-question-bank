@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { Backpack, ChevronDown, Copy, FolderPlus, PaperCheck, PaperStudent, Plus, RotateCcw, Save, X } from '../../icons'
+import { Armchair, ChevronDown, Copy, FolderPlus, PaperCheck, PaperStudent, Plus, RotateCcw, Save, X } from '../../icons'
 import { SidePanel } from '../../shared-ui/SidePanel.tsx'
 import { useSidePanelDocked, useWide } from '../../shared-ui/useSidePanelDocked.ts'
 import { DockedSheet } from '../../shared-ui/DockedSheet.tsx'
@@ -4681,11 +4681,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       items={[
         { key: 'student-download', label: '下载学生卷', icon: <PaperStudent size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student') },
         { key: 'student-save-as', label: '学生卷另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('student', 'save-as') },
-        { key: 'student-space', label: '学生卷存到个人空间', icon: <Backpack size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('student') },
+        { key: 'student-space', label: '学生卷存到个人空间', icon: <Armchair size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('student') },
         { key: 'sep', separator: true },
         { key: 'answer-download', label: '下载答案', icon: <PaperCheck size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly') },
         { key: 'answer-save-as', label: '答案另存为…', icon: <Save size={16} />, disabled: exportBlocked, onSelect: () => void exportPdf('answerOnly', 'save-as') },
-        { key: 'answer-space', label: '答案存到个人空间', icon: <Backpack size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('answerOnly') },
+        { key: 'answer-space', label: '答案存到个人空间', icon: <Armchair size={16} />, disabled: spaceBlocked, onSelect: () => void openSpaceDialog('answerOnly') },
       ]}
     />
   )
