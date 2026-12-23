@@ -123,6 +123,7 @@ import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCo
 import { createGroupSearchIndexStore, createGroupSearchRateLimiter, createGroupSearchRoutes } from './search/groupSearchIndex.mjs'
 import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
+import { createSearchQueryLog, createSearchQueryLogRoutes } from './search/searchQueryLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
 import { createListeningMaterialProjectionRoutes } from './search/listeningMaterialProjection.mjs'
 import { createVocabularyRoutes } from './vocabulary/vocabularyRoutes.mjs'
@@ -184,6 +185,9 @@ const searchPhrasesDir = process.env.QUESTION_BANK_SEARCH_PHRASES_ROOT
   || path.join(similarVectorsDir, 'search-phrases')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
+// 找题页每次搜索的记录（BUB-631）。含老师输入的原文，只留 180 天：不进 scripts/backup-to-r2.sh，免得备份里留得更久。
+const searchQueryLogDir = process.env.QUESTION_BANK_SEARCH_QUERY_LOG_ROOT
+  || path.join(rootDir, 'data/logs/search-queries')
 // BUB-384 daily vector health state (last check time, how long groups have been pending).
 const vectorHealthStateFile = process.env.QUESTION_BANK_VECTOR_HEALTH_STATE
   || path.join(rootDir, 'data/logs/vector-health-state.json')
@@ -307,6 +311,8 @@ const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: c
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
+const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
+const searchQueryLogRateLimiter = createGroupSearchRateLimiter({ perMinute: 120 })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, facetIndexes: teachingFacetIndex, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -356,6 +362,8 @@ const serverContext = {
   similarFeedbackLog,
   groupSearchIndex: groupSearchIndexStore,
   groupSearchRateLimiter,
+  searchQueryLog,
+  searchQueryLogRateLimiter,
   logEvent,
   listPaperSets,
   listQuestionGroups,
@@ -758,6 +766,7 @@ const serverRoutes = [
   ...createSimilarQuestionsRoutes(),
   ...createSearchPhraseRoutes(),
   ...createGroupSearchRoutes(),
+  ...createSearchQueryLogRoutes(),
   ...createListeningMaterialProjectionRoutes(),
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),

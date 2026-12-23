@@ -12,6 +12,7 @@ export const checkDataRoots = (dir) => {
     QUESTION_BANK_IMPORT_OPS_ROOT: path.join(root, 'import-ops/files'),
     QUESTION_BANK_USER_SPACE_ROOT: path.join(root, 'user-space/files'),
     QUESTION_BANK_SIMILAR_FEEDBACK_ROOT: path.join(root, 'logs/similar-feedback'),
+    QUESTION_BANK_SEARCH_QUERY_LOG_ROOT: path.join(root, 'logs/search-queries'),
     QUESTION_BANK_VECTOR_HEALTH_STATE: path.join(root, 'logs/vector-health-state.json'),
     QUESTION_BANK_CANONICAL_VALIDATED_CACHE: path.join(root, 'cache/canonical-validated'),
     QUESTION_BANK_LISTENING_DICTATION_CACHE: path.join(root, 'cache/listening-dictation'),

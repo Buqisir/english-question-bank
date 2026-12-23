@@ -306,7 +306,7 @@ async function handleSearch({ response, url, context }) {
   }
   const { parsed, relaxed, hits } = result
   response.setHeader?.('Cache-Control', 'private, no-store')
-  // 不记查询原文（规划线程定，零结果要不要记原文之后问 Owner）。
+  // 这里只记字数和用时；搜的原文由找题页在出结果后报给 searchQueryLog.mjs（BUB-631，打码、不记账号）。
   context.logEvent?.('group_search', {
     queryLength: query.length, hits: hits.length, relaxed: relaxed.join(',') || undefined,
     unsupported: parsed.unsupported || undefined, ms,

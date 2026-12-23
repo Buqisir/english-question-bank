@@ -41,6 +41,8 @@ export type ConciergeGroupCardProps = {
   highlightTerms?: readonly string[]
   /** classic-retire-2-detail-view — opens the read-only detail view for this group. */
   onOpenDetail?: (group: QuestionGroupCard) => void
+  /** 从「⋯」点了「阅读解析」：链接照常走，只通知一声（搜索记录 BUB-631）。 */
+  onOpenAnalysis?: (groupId: string) => void
   /**
    * home-editorial — search-hit rows render at full ink; non-hit rows inside
    * an expanded search result dim to ink-faint instead of the retired
@@ -71,6 +73,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
     group,
     highlightTerms,
     onOpenDetail,
+    onOpenAnalysis,
     dimmed,
     questionGroupById,
     isSimilarPassagesOpen,
@@ -137,6 +140,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
       label: group.paperSurfaceLabel || '阅读解析',
       icon: <ReadingAnalysis size={16} aria-hidden="true" />,
       href: paperSurfaceAnalysisHref,
+      onSelect: () => onOpenAnalysis?.(group.id),
       data: { 'data-ra-entry': 'group-card', 'data-ra-group-id': group.id },
     })
   }

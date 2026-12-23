@@ -35,6 +35,11 @@ import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
 import { isPassageLocateQuery } from '../../../shared/passage-locate/fingerprint.mjs'
 import { locatePassage } from '../services/passageLocate.ts'
 import { passageLocateHits, shouldUsePassageLocate } from './passageLocateHits.ts'
+import { createSearchTrail } from './searchTrail.ts'
+import { sendSearchLog } from '../services/searchLog.ts'
+
+// 每次搜索记一条，之后点开、加入草稿卷接着记在同一次搜索上（BUB-631）。放在模块里：页面每次打开一个随机 visit。
+const searchTrail = createSearchTrail({ send: sendSearchLog })
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
@@ -67,6 +72,10 @@ export type ConciergeRetrievalActions = {
   submit: (intentOverride?: string) => Promise<void>
   togglePaper: (paperKey: string) => void
   reset: () => void
+  /** 从这次搜索的结果里点开了一个题组 / 一份整卷，或者把它加入了草稿卷：只记录，不改界面（BUB-631）。 */
+  noteOpened: (groupId: string) => void
+  notePaperOpened: (paperId: string) => void
+  noteAdded: (groupId: string) => void
 }
 
 export type UseConciergeDeskResult = {
@@ -144,6 +153,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     async (rawIntent: string, pendingQuery: string | null) => {
       const requestId = ++searchRequestRef.current
       const trimmed = rawIntent.trim()
+      searchTrail.clear()
       if (!trimmed) {
         setState({ kind: 'empty' })
         clearExpansion()
@@ -163,6 +173,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           const hits = located ? passageLocateHits(located, latestGroupById) : []
           if (located && shouldUsePassageLocate(located, hits)) {
             setState({ kind: 'results', mode: 'locate', hits, assistantMessage: '', query: trimmed, usedFallback: false })
+            searchTrail.begin({ query: trimmed, source: 'locate', hits })
             return
           }
           locateWasReady = located?.state === 'ready'
@@ -185,6 +196,13 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           })
           return
         }
+        searchTrail.begin({
+          query: trimmed,
+          source: outcome.source === 'server' ? 'server' : 'local',
+          hits: outcome.hits,
+          relaxed: outcome.source === 'server' ? outcome.hints.relaxed : undefined,
+          weak: outcome.source === 'fallback' && outcome.allWeak,
+        })
         if (locateWasReady && outcome.hits.length === 0) {
           setState({ kind: 'results', mode: 'locate', hits: [], assistantMessage: '', query: trimmed, usedFallback: false })
           return
@@ -236,6 +254,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
 
   const reset = useCallback(() => {
     searchRequestRef.current += 1
+    searchTrail.clear()
     setIntent('')
     setState({ kind: 'empty' })
     clearExpansion()
@@ -258,6 +277,9 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       submit,
       togglePaper,
       reset,
+      noteOpened: searchTrail.opened,
+      notePaperOpened: searchTrail.paperOpened,
+      noteAdded: searchTrail.added,
     }),
     [setIntent, submit, togglePaper, reset],
   )

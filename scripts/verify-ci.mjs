@@ -180,6 +180,7 @@ const lateRegisteredChecks = [
   'server/paper-import/sourceReferenceAlternateAnswerScope.test.mjs',
   'server/search/groupLexicalSearch.test.mjs',
   'server/search/groupSearchIndex.test.mjs',
+  'server/search/searchQueryLog.test.mjs',
   'server/search/searchSidecars.test.mjs',
   'scripts/verify-unit-pack.mjs',
   'shared/groupSummaryPlaceholder.test.mjs',

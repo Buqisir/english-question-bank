@@ -941,6 +941,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       })
       patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft', currentDraftPaperId: draftPaper.id }]]))
       onDraftChanged(draftPaper)
+      conciergeDesk.actions.noteAdded(groupId)
       return { groupId, draftPaperId: draftPaper.id, itemId: addedItemId }
     })
   }

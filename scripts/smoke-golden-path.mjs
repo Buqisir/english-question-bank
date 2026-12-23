@@ -19,7 +19,7 @@
 //     avoid local port clashes when smokes run in parallel.
 import { spawn, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -172,6 +172,25 @@ async function searchAndOpenGroupCard(page, searchText, groupId) {
   // buttons are visible and clickable.
   await card.hover()
   return card
+}
+
+// BUB-631：找题页的搜索、点开、加入都要落到服务器的搜索记录里，且不带账号。上报是发了就不等的，所以这里等文件。
+async function verifySearchLog({ accountType, query, groupId, username }) {
+  const dir = checkDataRoots(tempRoot).QUESTION_BANK_SEARCH_QUERY_LOG_ROOT
+  const read = () => (existsSync(dir) ? readdirSync(dir) : [])
+    .flatMap(name => readFileSync(path.join(dir, name), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)))
+    .filter(entry => entry.accountType === accountType)
+  const deadline = Date.now() + 5_000
+  let entries = read()
+  while (!entries.some(entry => entry.event === 'added') && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 100))
+    entries = read()
+  }
+  const search = entries.find(entry => entry.event === 'search' && entry.query === query)
+  const events = entries.filter(entry => entry.searchId === search?.searchId && entry.groupId === groupId).map(entry => entry.event)
+  if (!search || search.hits < 1 || events.join() !== 'opened,added' || JSON.stringify(entries).includes(username)) {
+    fail('The search log must hold the search, the opened group and the added group, without the account', JSON.stringify(entries, null, 2))
+  }
 }
 
 async function openGroupDetailFromRow(page, card) {
@@ -763,6 +782,8 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
     if (!memberAddResponse.ok()) {
       fail('Member add-to-draft request should succeed', await memberAddResponse.text().catch(() => `HTTP ${memberAddResponse.status()}`))
     }
+    await verifySearchLog({ accountType: 'teacher', query: MEMBER_GROUP_TITLE, groupId: MEMBER_GROUP_ID, username: MEMBER_USERNAME })
+    pass('Member search, detail and add are in the search log without the account')
     await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(/view=draft-paper/)
     await page.locator('.draft-workbench-shell').waitFor({ timeout: 10_000 })
