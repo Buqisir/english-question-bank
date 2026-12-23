@@ -3,9 +3,9 @@ import test from 'node:test'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
-  codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
-  rebindDigests, remapRange, syncLectureParagraphs,
+  effectiveText, goldenFixes, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
 } from './lib-text-repair.mjs'
+import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
 import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
@@ -96,7 +96,7 @@ test('code-point regions move, requote and locate lecture ranges exactly', () =>
   equal(locateRegion(oldText, region, 'nothing alike'), null)
 })
 
-test('syncLectureParagraphs updates source and completed ranges and long sentences', () => {
+test('an edited paragraph updates source and completed ranges and long sentences', () => {
   const oldText = 'He was strong -- and kind.'
   const newText = 'He was strong – and kind.'
   const documents = { 'analysis-reading-a.json': { groups: { g: {
@@ -111,7 +111,7 @@ test('syncLectureParagraphs updates source and completed ranges and long sentenc
     selectedLongSentences: [{ sentenceId: 's', paragraphId: 'p1', sourceText: oldText, displayText: oldText,
       underlineRanges: [{ start: 20, end: 24, quote: 'kind' }] }],
   } } } }
-  deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p1', oldText, newText }]), [])
+  deepStrictEqual(carryLectureQuotes(documents, { paragraphId: 'p1', oldText, newText }).unresolved, [])
   const group = documents['analysis-reading-a.json'].groups.g
   deepStrictEqual(group.teachingContent.annotations[0].sourceRanges[0], { textId: 'src', paragraphId: 'p1', start: 19, end: 23, quote: 'kind' })
   equal(group.teachingContent.completedSourceTexts[0].text, newText)
@@ -124,10 +124,10 @@ test('an edit just outside a long sentence leaves it alone; one inside follows b
   const newText = 'Intro line.● Take the bus to school.'
   const sentence = () => ({ sentenceId: 's', paragraphId: 'p', sourceText: 'Take the bus to school.', displayText: 'Take the bus to school.' })
   const documents = { 'analysis-reading-a.json': { groups: { g: { selectedLongSentences: [sentence()] } } } }
-  deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p', oldText, newText }]), [])
+  deepStrictEqual(carryLectureQuotes(documents, { paragraphId: 'p', oldText, newText }).unresolved, [])
   deepStrictEqual(documents['analysis-reading-a.json'].groups.g.selectedLongSentences[0], sentence())
   const inside = { 'analysis-reading-a.json': { groups: { g: { selectedLongSentences: [{ ...sentence(), sourceText: 'Take the bus -- to school.', displayText: 'Take the bus -- to school.' }] } } } }
-  deepStrictEqual(syncLectureParagraphs(inside, [{ paragraphId: 'p', oldText: 'Intro. Take the bus -- to school.', newText: 'Intro. Take the bus – to school.' }]), [])
+  deepStrictEqual(carryLectureQuotes(inside, { paragraphId: 'p', oldText: 'Intro. Take the bus -- to school.', newText: 'Intro. Take the bus – to school.' }).unresolved, [])
   equal(inside['analysis-reading-a.json'].groups.g.selectedLongSentences[0].sourceText, 'Take the bus – to school.')
   equal(inside['analysis-reading-a.json'].groups.g.selectedLongSentences[0].displayText, 'Take the bus – to school.')
 })
@@ -144,7 +144,7 @@ test('remapRange stops on a range that cuts into an edit and multi-edit steps st
   const documents = { 'analysis-reading-a.json': { groups: { g: { teachingContent: { sourceTextId: 'src', completedSourceTexts: [],
     annotations: [{ sourceRanges: [{ textId: 'src', paragraphId: 'p', start: 8, end: 11, quote: 'and' }] }] } } } } }
   for (let step = 1; step < changes[0].steps.length; step++) {
-    deepStrictEqual(syncLectureParagraphs(documents, [{ paragraphId: 'p', oldText: changes[0].steps[step - 1], newText: changes[0].steps[step] }]), [])
+    deepStrictEqual(carryLectureQuotes(documents, { paragraphId: 'p', oldText: changes[0].steps[step - 1], newText: changes[0].steps[step] }).unresolved, [])
   }
   deepStrictEqual(documents['analysis-reading-a.json'].groups.g.teachingContent.annotations[0].sourceRanges[0],
     { textId: 'src', paragraphId: 'p', start: 9, end: 12, quote: 'and' })

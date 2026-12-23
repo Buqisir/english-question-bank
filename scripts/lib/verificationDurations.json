@@ -17,6 +17,7 @@
   "scripts/import-pipeline/lib-listening-cut-snap.test.mjs": 0.1,
   "scripts/import-pipeline/lib-listening-repair.test.mjs": 0.2,
   "scripts/import-pipeline/lib-listening-speakers.test.mjs": 0.1,
+  "scripts/import-pipeline/lib-lecture-quotes.test.mjs": 9,
   "scripts/import-pipeline/lib-structure-repair.test.mjs": 0.1,
   "scripts/import-pipeline/listening-boundary-safety.test.mjs": 0.1,
   "scripts/import-pipeline/listening-cut-padding.test.mjs": 0.1,
