@@ -489,10 +489,17 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
     focus = p
     const age = Math.max(1, now - p.day + 1)
     aim(p)
-    if (quiet()) { focusDay = age; focusAnim = null } else {
-      focusDay = Math.min(age, 0.2)
-      focusAnim = { from: focusDay, to: age, t: -0.18, dur: clamp(2.6 + age / 40, 2.8, 5), ease: age > p.sp.full * 1.6 ? t => Math.pow(t, 2.1) : t => t }
-    }
+    focusDay = age
+    focusAnim = null
+    dirty = true
+    emit()
+  }
+  // 点了「看它怎么长大的」才从种子演一遍；静止或系统减少动态时，换成七张停住的画面。
+  function growPlant(p) {
+    const age = Math.max(1, now - p.day + 1)
+    const ease = age > p.sp.full * 1.6 ? t => Math.pow(t, 2.1) : t => t
+    focusDay = Math.min(age, 0.2)
+    focusAnim = { from: focusDay, to: age, t: quiet() ? 0 : -0.1, dur: clamp(2.6 + age / 40, 2.8, 5), ease: quiet() ? t => ease(Math.floor(t * 6) / 6) : ease }
     dirty = true
     emit()
   }
@@ -545,8 +552,7 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
       if (p) openPlant(p)
       return Boolean(p)
     },
-    replay() { if (focus) openPlant(focus) },
-    scrub(day) { focusAnim = null; focusDay = day; dirty = true; emit() },
+    replay() { if (focus) growPlant(focus) },
     close,
     destroy() {
       cancelAnimationFrame(raf)
