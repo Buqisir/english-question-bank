@@ -63,6 +63,8 @@ function deriveRanges(analysis, group, completeAnswers) {
   for (const annotation of annex.annotations) {
     for (const field of ['sourceRanges', 'translationRanges']) {
       for (const range of annotation[field]) {
+        // 指向图里构件的引用没有字符位置，留给讲解校验核对。
+        if (Object.hasOwn(range, 'regionId')) continue
         if (completeAnswers && annotation.kind === 'answer-insertion' && field === 'sourceRanges') {
           const matches = (insertions.get(JSON.stringify([range.textId, range.paragraphId])) || [])
             .filter((entry) => annotation.questionIds.length === 1

@@ -23,6 +23,7 @@
 import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import './PaperSurface.css'
 import { PaperFontGate } from './PaperFontGate'
+import { FigureBlock } from './FigureBlock.tsx'
 import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
@@ -955,7 +956,13 @@ function CanonicalSourceFigure({
       data-canonical-media-spacing-before={presentation?.spacingBefore}
       data-canonical-media-spacing-after={presentation?.spacingAfter}
     >
-      <img
+      {block.media.figureBlock ? (
+        <FigureBlock
+          block={block.media.figureBlock}
+          widthRatio={presentation?.widthRatio}
+          source={{ src, width: 'pixelWidth' in displayArtifact ? displayArtifact.pixelWidth : block.media.figureBlock.canvas.width }}
+        />
+      ) : <img
         ref={imageRef}
         onLoad={regions?.length ? measureImage : undefined}
         src={src}
@@ -964,7 +971,7 @@ function CanonicalSourceFigure({
           ? ({ ...(presentation ? { '--ps-canonical-media-width-ratio': presentation.widthRatio } : {}),
             ...(stemFigure ? { flexShrink: 0 } : {}) } as CSSProperties)
           : undefined}
-      />
+      />}
       {regions?.map(region => (
         <span key={region.id} className="ps-figure-region" aria-hidden="true"
           data-canonical-figure-region-id={region.id}

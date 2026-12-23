@@ -1,0 +1,187 @@
+/* 图形块（shared/papersurface/figureBlockTree.mjs）的样子，卷面和打印共用。
+ * 打印只在这份卷有图形块时才带上这份样式，没有的卷 HTML 一个字不变。
+ * wide：按原图坐标摆，字号跟着图宽走（--type 是字号占图宽的 cqw）。
+ * stacked：窄屏上下排，字用卷面字号；只有屏幕会用。 */
+.figure-block {
+  box-sizing: border-box;
+  /* 特别高的图和原图一样缩进一页；--ratio 是「宽 / 高」。图注另占的地方先留出来。 */
+  width: min(100%, var(--figure-block-width, 100%),
+    calc((var(--paper-figure-max-height, 1000000px) - var(--figure-caption, 0px)) * var(--ratio)));
+  max-width: 100%;
+  flex-shrink: 0;
+  container-type: inline-size;
+  color: var(--ps-ink, #000);
+  text-align: center;
+  text-indent: 0;
+}
+
+figure:has(> figcaption) > .figure-block {
+  --figure-caption: 6.5em;
+}
+
+figure[style*="max-height:none"] > .figure-block {
+  --paper-figure-max-height: 1000000px;
+}
+
+.figure-block-sheet {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  font-size: var(--type);
+  --stroke: 0.08em;
+}
+
+.figure-block-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.figure-block-lines path,
+.figure-block-fan path {
+  fill: none;
+  stroke: currentColor;
+}
+
+.figure-block-lines .figure-block-arrow {
+  fill: currentColor;
+  stroke: none;
+}
+
+.figure-block-group {
+  display: contents;
+}
+
+.figure-block-fan {
+  display: none;
+}
+
+.figure-block-part {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  box-sizing: border-box;
+  width: var(--w);
+  height: var(--h);
+}
+
+.figure-block-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: var(--leading, 1.25);
+}
+
+/* 三款 PDF 给 p、div、span 统一定行距（带 !important）；图里的字跟图走，不跟正文。
+   选择器写重是为了压过那条规则。 */
+.figure-block.figure-block.figure-block.figure-block .figure-block-words {
+  line-height: var(--leading, 1.25) !important;
+}
+
+.figure-block.figure-block.figure-block.figure-block .figure-block-words * {
+  line-height: inherit !important;
+}
+
+.figure-block-paragraph {
+  display: block;
+  text-wrap: balance;
+}
+
+/* 英文里的中文注释（化肥）不从中间断开；整句中文照常断行。 */
+.figure-block-paragraph[data-latin] {
+  word-break: keep-all;
+}
+
+.figure-block-paragraph[data-indent] {
+  text-indent: 2em;
+}
+
+[data-figure-align="left"] .figure-block-words {
+  text-align: left;
+}
+
+[data-figure-align="left"] .figure-block-paragraph {
+  text-wrap: wrap;
+}
+
+[data-figure-part="box"] {
+  background: #fff;
+  border: var(--stroke) solid currentColor;
+}
+
+[data-figure-part="box"] .figure-block-words {
+  padding: 0.1em 0.2em;
+}
+
+/* 成段的字离框线远一点。 */
+[data-figure-part="box"][data-figure-full] .figure-block-words {
+  padding-inline: 0.4em;
+}
+
+[data-figure-shape="rounded"] {
+  border-radius: 0.6em;
+}
+
+/* 花边框：外框、一圈花纹、内框。 */
+:is([data-figure-border="double"], [data-figure-border="hatch"],
+    [data-figure-border="stripes"], [data-figure-border="cross"]) {
+  padding: 0.36em;
+}
+
+:is([data-figure-border="double"], [data-figure-border="hatch"],
+    [data-figure-border="stripes"], [data-figure-border="cross"]) > .figure-block-words {
+  background: #fff;
+  border: var(--stroke) solid currentColor;
+}
+
+[data-figure-border="hatch"] {
+  background: repeating-linear-gradient(135deg, currentColor 0 0.17em, #fff 0.17em 0.38em);
+}
+
+[data-figure-border="stripes"] {
+  background: repeating-linear-gradient(90deg, currentColor 0 0.13em, #fff 0.13em 0.3em);
+}
+
+/* 交叉斜线是两组线叠着，用渐变画进 PDF 会变成糊的位图，所以画成真线（crossWeave）。 */
+.figure-block-weave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.figure-block-weave svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40em;
+  height: 40em;
+  fill: none;
+  stroke: currentColor;
+}
+
+[data-figure-border="cross"] > .figure-block-words {
+  position: relative;
+}
+
+.figure-block-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.figure-block-drawing path {
+  fill-rule: evenodd;
+}
+
+/* 高亮层平时不画；颜色和正文依据同一套（PaperSurface.css）。 */
+.figure-block-area,
+.figure-block-halo {
+  fill: none;
+  stroke: none;
+}

@@ -486,7 +486,7 @@ function buildAnalysisViews(
       },
     )
 
-    supportEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId).map(item => ({
+    supportEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId && item.kind === 'support').map(item => ({
       evidenceId: item.id, role: 'supporting' as const, paragraphId: '', quote: item.quote, figureRegion: item.target,
     })))
     out[questionId] = {
@@ -514,6 +514,10 @@ function buildAnalysisViews(
               : []
           },
         )
+        trapEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId
+          && item.kind === 'trap' && item.optionLabel === option.label).map(item => ({
+          evidenceId: item.id, role: 'trap' as const, paragraphId: '', quote: item.quote, figureRegion: item.target,
+        })))
         const trap = row?.status === 'wrong' ? row.trap : undefined
         // r2-trap-audit — adapter contract stays a plain field passthrough
         // (plan.md: adapter only does the minimal change the suspension

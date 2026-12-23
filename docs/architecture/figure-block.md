@@ -1,0 +1,52 @@
+# 图形块（figure-block-v1）
+
+一张卷面图拆成一批有编号的构件（方框、文字、线、描线、图片），讲解按编号引用，能高亮、能引线、文字能标到词。
+代码：格式 `shared/paper-canonical/figureBlock.mjs`，画法 `shared/papersurface/figureBlockTree.mjs` + `figureBlock.css`，
+卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。三张样例在 `scripts/fixtures/figure-block/`，
+防回归检查 `scripts/verify-figure-block.mjs`。
+
+## 放在哪
+
+- 挂在材料的 `media[].figureBlock`，跟着编译一直带到卷面和打印。同一张图不能再有 `textRegions`。
+- 原图照旧封存，字节和摘要不变。去掉 `figureBlock` 就退回原图；引用了它构件的讲解要一起去掉引用。
+- 坐标是原图像素。`canvas` 的长宽比和原图相差不能超过 1%，打印时占的地方和原图一样。
+- 只收声明式数据。SVG、HTML 源码、没列出的键一律拒收。
+
+## 格式
+
+`{ schemaVersion, canvas: {width, height}, fontSize, parts, stack }`，`fontSize` 也是原图像素。
+
+| 构件 `kind` | 自己的键 | 用途 |
+| --- | --- | --- |
+| `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded）、`border`（single / double / hatch / stripes / cross）、`align`、`lineHeight` | 有框的格子 |
+| `text` | `rect`、`paragraphs`、`align`、`lineHeight` | 没有框的字 |
+| `line` | `points`、`from`、`to`、`arrow`（start / end / both）、`label` | 连线、箭头 |
+| `path` | `rect`、`viewBox`、`layers: [{d, fill}]`、`label`、`areas` | 描成矢量的线条画；`d` 只收绝对坐标的 M、L、C、Z |
+| `image` | `rect`、`crop`、`label`、`areas` | 从同一张原图里截的一块（照片） |
+
+- `paragraphs` 是 `[{ runs: [{ text, marks? }], indent? }]`，`marks` 收 bold、italic、underline。
+- `areas` 是图里的小部位：`{ id, label, outline: [[x, y], …] }`，和构件一样能被引用。
+- `id` 全图唯一，小写字母、数字和连字符。有字的构件之间不能重叠。
+- `stack` 是手机上的上下顺序，除线以外的每个构件恰好出现一次。每项是构件 `id`，或
+  `{ row: [id, …], framed? }`（并排一行，`framed` 是表格的一行），或 `{ fan: id, part: id }`（从上一排的 `fan` 那格展开）。
+
+## 讲解怎么引用
+
+`{ figureId 或 mediaId, regionId, quote? }`。`regionId` 是构件或小部位的编号。
+`quote` 只能用在有字的构件上，而且在那个构件里只能出现一次；几段之间用 ` / ` 连。编号不存在、引文对不上，一律拒收。
+
+- 正确答案的依据：`answer-evidence` 的 `sourceRanges`。
+- 错误选项的依据：annotation `kind: "distractor-evidence"`，`questionIds` 恰好一题，`optionLabel` 是一个错误选项，
+  `sourceRanges` 只收图里的引用，`translationRanges` 为 `[]`。
+
+## 画出来的规矩
+
+- 电脑：按原图位置摆，图里的字太小就放大到约 13px，最多撑满版心。
+- 手机：按原位置摆时字会小于 11px，就改成上下排，字和正文一样大，图下有「看原图」。
+- 打印：没有编号、高亮、引线和按钮。没有图形块的卷，打印 HTML 一个字不变。
+- 手机上下排时连线不单独画。要让学生看到的依据，引用线两头的构件，不要只引用线。
+- 特别高的图和原图一样缩进一页。表格单元格里的图和当选项用的图（A–D 图片选项）不能用图形块，会被拒收。
+- 照片以外的小图从重截的清晰图描；灰影照轮廓画成一块均匀的浅灰，不要留斑点。
+- 花边、描线进 PDF 都要是矢量。带透明的渐变会被压成糊的位图，不要用。
+
+描线工具（potracer，GPL）只在外部用，仓库和网站里不带。

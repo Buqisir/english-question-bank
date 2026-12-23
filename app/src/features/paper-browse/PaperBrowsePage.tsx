@@ -78,6 +78,7 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
 import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
+import { markFigureQuote } from '../../shared-ui/papersurface/markFigureQuote.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
@@ -969,7 +970,7 @@ function mountCanonicalReadingEvidenceAnchor(
     kind: 'support' | 'trap' | null
     quote: string
     paragraphId?: string | null
-    figureRegion?: { figureId?: string; mediaId?: string; regionId: string } | null
+    figureRegion?: { figureId?: string; mediaId?: string; regionId: string; quote?: string } | null
   },
 ): (() => void) | null {
   if (input.figureRegion) {
@@ -980,6 +981,10 @@ function mountCanonicalReadingEvidenceAnchor(
     const anchor = figure && [...figure.querySelectorAll<HTMLElement>('[data-canonical-figure-region-id]')]
       .find(element => element.dataset.canonicalFigureRegionId === reference.regionId)
     if (!anchor) return null // A region reference never falls back to a quote.
+    // 图形块的文字构件：标到引用的那几个词。旧图的文字框里没有字，仍整框高亮。
+    if (reference.quote && anchor.querySelector('[data-figure-paragraph]')) {
+      return markFigureQuote(anchor, reference.quote, input.evidenceId, input.kind)
+    }
     anchor.setAttribute('data-paper-evidence-id', input.evidenceId)
     anchor.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
     if (input.kind) anchor.setAttribute('data-paper-evidence-kind', input.kind)
@@ -3157,7 +3162,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     kind: 'support' | 'trap' | null
     quote: string | null
     paragraphId: string | null
-    figureRegion?: { figureId?: string; mediaId?: string; regionId: string } | null
+    figureRegion?: { figureId?: string; mediaId?: string; regionId: string; quote?: string } | null
   } => {
     const empty = {
       groupId: null,
