@@ -158,6 +158,7 @@ test('lookups: found, several, missing and failed are kept; the first 503 is not
   assert.deepEqual(lines(dir, 'lookups').slice(0, -1).map(({ word, result, code }) => [word, result, code]),
     [['reckon', 'found', undefined], ['lie', 'ambiguous', undefined], ['zorbified', 'not-found', undefined], ['busy', 'error', 'DICTIONARY_UNAVAILABLE']])
   assert.ok(!/user-42|li-na/.test(readAll(dir)))
+  assert.ok(lines(dir, 'lookups').every(entry => entry.time === '2026-12-24T10:00:00.000Z'), 'the hour only')
 }))
 
 test('draft removals keep the hour only', () => withDir(async dir => {

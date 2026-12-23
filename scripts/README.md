@@ -841,6 +841,17 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-listening-analysis-v1.mjs` | 捕获听力讲评漏讲由录音原词拼成的错误选项，或缺官方答案仍通过 |
 | `verify-ocr-figure-guard.mjs` | 捕获分片校对时跨页插图、附图声明没被核对 |
 
+## 改进日志怎么读（BUB-639）
+
+`node scripts/improvement-log/export.mjs` 在服务器上只读汇总，不逐条列。用法见文件开头。
+
+线上报错的位置是压缩后的 `assets/xxx.js:行:列`。要找回源码：检出当时上线的提交，在 `app/` 里跑
+`npx vite build --sourcemap hidden --outDir /tmp/eqb-maps`（文件名和线上一样，旁边多出 `.map`），再查位置：
+
+```sh
+node -e 'const {SourceMap}=require("node:module");const [f,l,c]=process.argv.slice(1);const e=new SourceMap(JSON.parse(require("fs").readFileSync(f+".map"))).findEntry(l-1,c-1);console.log(e.originalSource,e.originalLine+1)' /tmp/eqb-maps/assets/xxx.js 行 列
+```
+
 ## Miscellaneous / older Paper Intelligence cuts
 
 | Script | Scope |

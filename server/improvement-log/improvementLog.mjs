@@ -58,7 +58,7 @@ export function createImprovementLog({ dir, enabled = true, retentionDays = 180,
       return Promise.resolve(false)
     }
   }
-  // 草稿卷的几条只留到小时，不能按时间和用户库里的草稿卷对上。printed 那几篇的组合本身仍可能和用户库对上：
+  // 查词和草稿卷的几条只留到小时，不能按时间和用户库里的生词本、草稿卷对上（页面报错留精确时间，查故障要和服务器日志对）。printed 那几篇的组合本身仍可能和用户库对上：
   // 只有能同时读服务器日志和用户库的人做得到。
   const hour = () => `${now().toISOString().slice(0, 13)}:00:00.000Z`
 
@@ -67,7 +67,10 @@ export function createImprovementLog({ dir, enabled = true, retentionDays = 180,
     enabled,
     /** 关了开关也照样按期删旧文件。 */
     startRetention: () => Promise.all(Object.values(logs).map(log => log.startRetention())),
-    lookup: (context, input) => write(logs.lookups, context, () => lookupEntry(input)),
+    lookup: (context, input) => write(logs.lookups, context, () => {
+      const entry = lookupEntry(input)
+      return entry && { time: hour(), ...entry }
+    }),
     /** event：removed 删篇；restored 撤销删篇。读数时两条抵消。 */
     draftItem: (context, event, groupId) => write(logs.draftItems, context,
       () => (GROUP_ID.test(groupId || '') ? { time: hour(), event, groupId } : null)),

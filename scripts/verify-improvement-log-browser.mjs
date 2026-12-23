@@ -157,6 +157,7 @@ async function teacherFlow(browser, base) {
   await box.fill('zorbified'); await box.press('Enter')
   const [missing] = await waitForEntry('查不到的词', entry => entry.word === 'zorbified')
   assert.deepEqual([missing.accountType, missing.from, missing.result], ['teacher', 'other', 'not-found'])
+  assert.match(missing.time, /T\d\d:00:00\.000Z$/, '查词只留到小时')
   await box.fill('river'); await box.press('Enter')
   await waitForEntry('查得到的词', entry => entry.word === 'river' && entry.result !== 'not-found' && entry.result !== 'error')
   await context.setOffline(true)
