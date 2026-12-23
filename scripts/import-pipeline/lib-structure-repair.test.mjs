@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, joinMainLine, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
@@ -245,6 +245,20 @@ test('a merged cloze main line past 30 units goes to a person; a short one merge
   ok(/主线合并后 \d+ 字，超过 30，主线行需人工改短后再合段/u.test(long.reason))
   const short = remapLecturesForJoin(doc(['花瓶降为免费。', '重发后被取走。']), halves)
   deepStrictEqual(short.documents['analysis-cloze.json'].groups.g.mainLine.paragraphs, [{ paragraphId: 'p:3', text: '花瓶降为免费；重发后被取走。' }])
+})
+
+test('a reviewed shorter main line replaces the two lines it names, still within 30 units (BUB-551)', () => {
+  const lines = ['花瓶标价十美元少人问津，搬家日临近她改为免费。', '配上自嘲的描述重发，一位女士立刻高兴地取走花瓶。']
+  const doc = { 'analysis-cloze.json': { groups: { g: { mainLine: { paragraphs: lines.map((text, index) => ({ paragraphId: `p:${index + 3}`, text })) } } } } }
+  const halves = { keptId: 'p:3', droppedId: 'p:4', keptText: 'a new price and', droppedText: 'reposted it.' }
+  const text = '花瓶低价少人问津，改为免费并配自嘲描述，立刻有人取走。'
+  const run = (mainLine, documents = doc) => remapLecturesForJoin(documents, { ...halves, mainLine })
+  deepStrictEqual(run({ from: lines, text }).documents['analysis-cloze.json'].groups.g.mainLine.paragraphs, [{ paragraphId: 'p:3', text }])
+  ok(/不一样/u.test(run({ from: [lines[0], '别的一行。'], text }).reason))
+  ok(/超过 30/u.test(run({ from: lines, text: lines.join('') }).reason))
+  ok(/没有各自的主线行/u.test(run({ from: lines, text }, { 'analysis-cloze.json': { groups: { g: {} } } }).reason))
+  deepStrictEqual(joinMainLine({ detail: {} }), { mainLine: null })
+  ok(/reviewedBy/u.test(joinMainLine({ detail: { mainLine: { from: lines, text } } }).reason))
 })
 
 test('a blank next to the break no longer stops a join; list brackets still do (BUB-537)', async () => {
