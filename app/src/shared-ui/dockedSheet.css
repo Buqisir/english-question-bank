@@ -2,7 +2,7 @@
  * --motion-reveal-drawer（抽屉出场的 ease-out），减少动态效果时改用 --motion-travel（1ms，直接到位）。 */
 
 /* 第一次挂上时从底边升起（DockedSheet.tsx 用 WAAPI 演）：
- * --eqb-docked-sheet-rise 是时长和曲线，默认用抽屉出场；演示站在 :root 上改它比 220 / 300 / 550，定了只改这里。
+ * --eqb-docked-sheet-rise 是时长和曲线，默认用抽屉出场（Owner 2026-12-23 认可 220）。
  * --eqb-docked-sheet-rise-overshoot 是起点比面板自己的高再往下压多少，够把 --elev-3 往上漫出的影子也藏到屏幕外。 */
 :root {
   --eqb-docked-sheet-rise: var(--motion-reveal-drawer);
