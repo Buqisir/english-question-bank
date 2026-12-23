@@ -159,7 +159,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 ### 7.3 超纲词
 
 - 分类：`shared/paper-dictionary/strayWord.mjs` 的 `createStrayClassifier({ known, lemmas })`，`classify(fold)` → `{ kind, lemma, base, entryId }`。kind：`contraction`（can't、author's）、`inflection`、`derivation`、`rootOfListed`（课标只列了派生词的词根，arrange ← arrangement；词根须是 ECDICT 动词、5 个字母以上）、`compound`（这五种 entryId 指向课标词条，都算已知，和派生分开统计）、`offList`（entryId `x:<lemma>`）。课标表就是词条的 lists 3000/3100 标记（和附录 2 只差几个拼写变体，变体已在词条里），不另存一份；说明 6 规定构词法能得出的词不单列，所以派生和合成不算超纲。分类器不管专名，出词表时按 stray_word 的大写比例另滤。
-- 词条：`otter-data/extra-entries.json` 由 ECDICT（MIT）离线生成，收分类为 offList、有中文释义、且是考试词或卷子里出现过的词，`data_json` 是 `{ headword, phonetic?, glosses:[{pos, zh}], tags?, rank? }`。释义默认取 ECDICT；`scripts/paper-dictionary/extra-entries/gloss-overrides.json` 里有的词用那里的（按卷子里的真实用法改写，人名地名写明是人名地名）。服务对账时按文件 version 整批替换 `source='ecdict'` 的行，别的来源不动。读：`getExtraEntry(index, 'x:<lemma>')`（`server/paper-dictionary/extraEntries.mjs`）。
+- 词条：`otter-data/extra-entries.json` 由 ECDICT（MIT）离线生成，收分类为 offList、有中文释义、且是考试词或卷子里出现过的词，`data_json` 是 `{ headword, phonetic?, glosses:[{pos, zh}], tags?, rank?, name? }`。释义默认取 ECDICT；`scripts/paper-dictionary/extra-entries/gloss-overrides.json` 里有的词用那里的（按卷子里的真实用法改写，人名地名写明是人名地名）。同一文件的 `added` 是另外补的词：ECDICT 收不进来、卷子里又有的口语词、常用缩写、国名地名和语言名、被当成别的词变形的专名（Mars），原词优先于还原后的词形；已有 w: 词条或词形的自动让位。`name: true` 标国名、地名、民族和语言名，不算超纲词，界面不标「超纲」。服务对账时按文件 version 整批替换 `source='ecdict'` 的行，别的来源不动。读：`getExtraEntry(index, 'x:<lemma>')`（`server/paper-dictionary/extraEntries.mjs`）。
 - `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
 
 ## 8. 写入时机与上线
