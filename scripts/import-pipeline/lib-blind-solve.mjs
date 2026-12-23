@@ -156,7 +156,8 @@ export function solveRequest(groups) {
 // Both rounds get this text word for word: a second solver must not learn that a question is disputed.
 export function solvePrompt(requestFile, answersFile) {
   return [
-    `先读 .agents/worker.md，再做一套高考英语题。题目全在 ${requestFile}：groups 里每组有 text（原文或录音稿，空写成 __题号__，图写成 [图：路径]，可以打开看）、questions 和选项；七选五的选项在组的 options。`,
+    `先读 .agents/worker.md，再做一套高考英语题。题目全在 ${requestFile}：groups 里每组有 text（原文或录音稿，空写成 __题号__，图写成 [图：路径]）、questions 和选项；七选五的选项在组的 options。`,
+    '有图的组，做题前把每张图都打开看过；图里的字和数据也是题面。',
     '只看这个文件和其中的图，自己做。不找答案，不开本卷的其他文件，不搜仓库，不联网，不跑 git。',
     '做法：逐题回原文找依据，再逐个排除别的选项。完形和七选五填完要通读，看上下文是否连贯、七选五有没有重复。',
     '语法填空：given 是括号里给的词，要用它的正确形式，必要时加助动词、不定冠词或 to；没有 given 的空一般填一个词（冠词、介词、连词、代词、引导词等）。只写你认为最标准的一个答案，不写斜杠和括号。填完把整句读一遍，核对时态、语态、主谓一致和单复数。',
@@ -260,8 +261,15 @@ export function blindSolveDocument({ paperId, groups, rows, now = new Date() }) 
   const status = ['unsolved', 'second_needed', 'unclassified', 'transcription_error', 'waiting_owner']
     .find(name => count(rows, name)) ?? 'settled'
   return { schemaVersion: BLIND_SOLVE_SCHEMA, paperId, contentDigest: contentDigest(groups, rows), checkedAt: now.toISOString(),
-    status, counts, questions: rows }
+    status, counts, commonMistakes: commonMistakes(rows), questions: rows }
 }
+
+// Both solvers missed these although the official answer holds, so students will too: the lecture
+// writer is told which answer to argue against. `chosen` lists the distinct wrong answers.
+const commonMistakes = rows => rows.filter(row => row.verdict === 'solver_wrong').map(row => ({
+  id: row.id, number: row.number, section: row.section, groupId: row.groupId, answer: row.effectiveAnswer,
+  chosen: [...new Set([row.first.answer, row.second.answer])], reason: row.reason,
+}))
 
 // What the result stands on: everything the solver was shown plus the answers it was compared with.
 function contentDigest(groups, rows) {

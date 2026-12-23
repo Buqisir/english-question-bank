@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
 import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest } from './lib-blind-solve.mjs'
-import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
+import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 
 const paper = 'paper-mock-blind'
 const text = value => ({ kind: 'text', text: value })
@@ -151,6 +151,23 @@ test('known misprints survive both passes and hold the paper until the Owner ans
   assert.equal(settled.need, null)
   assert.equal(settled.document.questions.find(row => row.id === 'Q60').officialAnswer, 'are resigned')
   assert.equal(readBlindSolve(dir, { materialization: materialization(), effective }).state, 'settled')
+}))
+
+test('a question both solvers miss is listed for the report and the lecture writer, and holds nothing', () => workspace(({ dir, state, answer }) => {
+  const source = materialization()
+  source.answers = source.answers.map(entry => ({ ...entry, value: { 56: 'featuring', 57: 'a', 60: 'are redesigned', 63: 'which' }[entry.canonicalNumber] ?? entry.value }))
+  answer(state(source).need, { ...CORRECT, Q63: 'that' })
+  answer(state(source).need, { ...CORRECT, Q63: 'where' })
+  const { need } = state(source)
+  const decisions = JSON.parse(readFileSync(need.file, 'utf8'))
+  Object.assign(decisions.questions[0], { verdict: 'solver_wrong', reason: '从句缺主语' })
+  writeFileSync(need.file, JSON.stringify(decisions))
+  const { need: left, document } = state(source)
+  assert.equal(left, null)
+  assert.deepEqual(document.commonMistakes, [{ id: 'Q63', number: 63, section: 'grammar-fill', groupId: 'g:grammar',
+    answer: 'which', chosen: ['that', 'where'], reason: '从句缺主语' }])
+  assert.match(blindSolveSentence(readBlindSolve(dir, { materialization: source })),
+    /归为做题人错的题（供参考，不拦）：第 63 题（grammar-fill）官方 which，两次作答 that、where：从句缺主语。/u)
 }))
 
 test('a text fix re-asks only the group it touched and drops the old verdict', () => workspace(({ dir, state, answer }) => {
