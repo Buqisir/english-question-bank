@@ -482,23 +482,29 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // writing text, …). signals/ records how this copy was hydrated; it is not part of the Candidate.
 // The two listening records judge the recording against listening text, which these repairs never touch
 // (writeSource proves it), so they are rebound: the instruction correction, and the source decision
-// inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`).
-function boundToSource(bundle) {
+// inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
+// and the joins inside the materialization, whose proof the compiler runs again on the new text.
+const rebindConfirmation = (materialization, confirmationSha256) => ({ ...materialization,
+  ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
+  ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
+// `confirmationKept`: a repair that leaves the confirmed text alone.
+function boundToSource(bundle, { confirmationKept = false } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
   const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE])
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
-      const { listeningSourceDecision, ...rest } = JSON.parse(text)
-      for (const visual of rest.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
-      text = JSON.stringify([rest, { ...listeningSourceDecision, confirmationSha256: null }])
+      const own = rebindConfirmation(JSON.parse(text), null)
+      for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
+      text = JSON.stringify(own)
     }
-    return text.includes(old[1]) || text.includes(confirmation) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
   })
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
 
+// `confirmation: null` keeps the confirmed text byte for byte.
 // Writes a changed source with the two overlays that name its bytes.
 function writeSource(bundle, { materialization, confirmation, review }) {
   const write = (file, value) => {
@@ -509,10 +515,9 @@ function writeSource(bundle, { materialization, confirmation, review }) {
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
-  bindTables(materialization, confirmation)
-  const confirmationSha256 = write(CONFIRMATION_FILE, confirmation)
-  const materializationSha256 = write(MATERIALIZATION_FILE, materialization.listeningSourceDecision
-    ? { ...materialization, listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : materialization)
+  if (confirmation) bindTables(materialization, confirmation)
+  const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
+  const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
     write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE)), materializationSha256 })
   }
@@ -529,12 +534,12 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     const at = file => path.join(bundle, file)
     const read = file => (existsSync(at(file)) ? readJson(at(file)) : null)
     const refused = plan.pictures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
-      : ![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file))) ? '这份卷没有封存 OCR 证据，证明不了图里的字' : boundToSource(bundle)
+      : ![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file))) ? '这份卷没有封存 OCR 证据，证明不了图里的字' : boundToSource(bundle, { confirmationKept: true })
     const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
       sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
     writeFileSync(at(planned.path), planned.bytes)
-    writeSource(bundle, { materialization: planned.materialization, confirmation: read(CONFIRMATION_FILE), review: read(REVIEW_FILE) })
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
     fixed.push(finding.key)
     cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], targets: [planned.path] })
   }
