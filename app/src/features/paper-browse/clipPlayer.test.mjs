@@ -65,6 +65,7 @@ class FakeAudio extends EventTarget {
   }
   play() {
     if (this.error) return Promise.reject(named('NotSupportedError'))
+    if (this.paused) setTimeout(() => this.emit('play'), 0)
     this.paused = false
     return new Promise((resolve, reject) => {
       this.#pending.push({ resolve, reject })
@@ -392,4 +393,44 @@ test('unlock：静音放一下再停；断网时失败，之后照常能放', as
   await pass(2500)
   assert.equal(clip.result, 'ended')
   assert.ok(!audio.muted)
+})
+
+test('unlock 还没回来就开始放：不把正在放的停掉', async () => {
+  player.setSource(source)
+  void player.unlock()
+  const clip = watch(player.play({ start: 4, end: 5 }))
+  await pass(300)
+  assert.ok(!audio.paused && !audio.muted)
+  await pass(1500)
+  assert.equal(clip.result, 'ended')
+})
+
+test('外面暂停又外面恢复（媒体键、来电结束）：告诉调用处；自己放的、解锁的不算', async () => {
+  let outside = 0
+  player.onOutsidePlay = () => { outside += 1; player.pause() }
+  player.setSource(source)
+  void player.unlock()
+  await pass(50)
+  const clip = watch(player.play({ start: 4, end: 8 }))
+  await pass(500)
+  assert.equal(outside, 0)
+  audio.pause()
+  await pass(20)
+  assert.equal(clip.result, 'stopped')
+  audio.play().catch(() => {})
+  await pass(20)
+  assert.equal(outside, 1)
+  assert.ok(audio.paused)
+})
+
+test('从 0 秒放起：停下再接着放，不回到开头', async () => {
+  player.setSource(source)
+  void player.play({ start: 0, end: 8 })
+  await pass(2000)
+  player.pause()
+  const at = audio.currentTime
+  assert.ok(at > 1)
+  void player.resume()
+  await pass(100)
+  assert.ok(audio.currentTime >= at, `${at} → ${audio.currentTime}`)
 })

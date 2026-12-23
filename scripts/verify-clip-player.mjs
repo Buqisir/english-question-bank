@@ -4,7 +4,7 @@
 //   1. 模块检查（假 <audio>）：各种断网、换音轨、暂停，每一种 play() 都要收场；
 //   2. 真浏览器里的课堂听写页和学生扫码页（合成静音录音，服务器说断就断）：
 //      录音没取到 → 说清楚没放出来 → 网好了再按能放；放到一半断 → 「正在缓冲」→ 网好了自己接上；
-//      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放。
+//      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放；从媒体键暂停又恢复，到句末照样停。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -91,6 +91,7 @@ try {
       net,
       press: name => page.getByRole('button', { name, exact: true }).click(),
       says: text => phase.filter({ hasText: text }).waitFor(),
+      audio: run => page.locator('audio').evaluate(run),
       time: () => page.evaluate(() => document.querySelector('audio').currentTime),
       /** 真的在往前走：过 1 秒多，时间也往前了。 */
       async moving() {
@@ -136,7 +137,23 @@ try {
     await page.moving()
     assert.ok(await page.time() < 6, '从这一句的句首重放')
   }
-  await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood()])
+  // 媒体键、耳机（或来电结束后系统自己）暂停再恢复：等于按「接着放」，到句末照样停。
+  const outsideResume = async () => {
+    const page = await open('outsideD', 'student', { mode: 'ok' })
+    await page.press('听这一句')
+    await page.says('第 1 遍')
+    await page.moving()
+    await page.audio(audio => audio.pause())
+    await page.says('已暂停')
+    await page.audio(audio => audio.play().catch(() => {}))
+    await page.says('第 1 遍')
+    await page.moving()
+    assert.ok(await page.time() < 6, '从这一句的句首重放')
+    await page.audio(audio => { audio.currentTime = 39 })
+    await page.says('马上放第 2 遍')
+    assert.ok(await page.time() < 41, '停在句末，不放进下一句')
+  }
+  await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood(), outsideResume()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()

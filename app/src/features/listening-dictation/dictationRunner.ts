@@ -86,6 +86,12 @@ export class DictationRunner {
     this.settings = settings
   }
 
+  /** 暂停后从媒体键、耳机恢复：等于按「接着放」。别的时候（留写、放完了）不让它自己往下放。 */
+  private onOutsidePlay = () => {
+    if (isHalted(this.state.phase)) this.resume()
+    else this.audio.pause()
+  }
+
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
@@ -187,6 +193,8 @@ export class DictationRunner {
     this.controller?.abort()
     const controller = new AbortController()
     this.controller = controller
+    // 在这里接而不在构造里：React 严格模式会给同一个 <audio> 多造一个用不上的 runner。
+    this.clip.onOutsidePlay = this.onOutsidePlay
     this.clip.pause()
     this.audio.playbackRate = this.settings.rate
     // 提示音要在点按这一下里建好 AudioContext，苹果设备才肯出声。
