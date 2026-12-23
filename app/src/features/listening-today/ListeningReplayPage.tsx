@@ -8,6 +8,7 @@ import { ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
@@ -267,19 +268,22 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   useEffect(() => () => audio?.pause(), [audio])
 
   const sentences = ready && ready[0].material?.segmentId === ready[0].audio.segmentId ? ready[0].material.sentences : undefined
-  // 没读到前就用读到后的名字，标题不跳；从题本进来时题本名还不知道，先写页名。
-  const title = state && 'title' in state ? state.title : notebookId ? '连着听' : '做过的材料'
+  // 这一页只有一个名字「连着听」（顶栏、页题、入口都是它，BUB-523）；放的是哪些材料写在右边。
+  const scope = state && 'title' in state ? state.title : ''
 
   return <div className="notebook-page listening-replay-page">
-    <AppTopbar {...shellNav} pageTitle="连着听" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="standard" />
-    <main {...pageColumnProps('standard', 'notebook-shell listening-replay')}>
+    <AppTopbar {...shellNav} pageTitle="连着听" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'notebook-shell listening-replay')}>
+      <div className="notebook-title-block">
+        {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
-        <h1>{title}</h1>
-        {tracks.length > 0 && <span className="notebook-muted">{tracks.length} 段
+        <h1>连着听</h1>
+        {tracks.length > 0 && <span className="notebook-muted">{scope} · {tracks.length} 段
           <InfoButton question="放哪些材料？" topic="连着听">
             <p>只放你做过题的材料，没做过的不放，免得提前听到答案。</p>
             <p>锁屏和耳机上可以暂停、换上一段下一段。原文默认遮住，想看再打开。</p>
           </InfoButton></span>}
+      </div>
       </div>
       {!userId ? <Notice kind="info">登录后可以连着听</Notice>
         : <SkeletonGate pending={!state} label="正在排材料" skeleton={<ReplaySkeleton />}>{!state ? null

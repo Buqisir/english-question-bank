@@ -178,6 +178,8 @@ async function searchAndOpenGroupCard(page, searchText, groupId) {
 }
 
 async function openGroupDetailFromRow(page, card) {
+  // 2026-12-23（BUB-523）：搜索结果篇章在前，点整行就是详情，「更多操作」里不再有「详情」。
+  if (await card.getAttribute('data-layout') === 'passage') return card.locator('.eqb-row-hit').click()
   await card.getByRole('button', { name: '更多操作' }).click()
   await page.getByRole('menuitem', { name: '详情' }).click()
 }
@@ -1406,7 +1408,7 @@ async function verifySearchUsesCurrentDraftCards(browser) {
     await filterToggle.click()
     await readingFilter.click()
     await waitForDraftHref(page, row, d1.id)
-    const originalTitle = await row.locator('.concierge-group-row-title').textContent()
+    const originalTitle = await row.locator('.concierge-passage-origin > span, .concierge-group-row-title').first().textContent()
 
     setFixtureCurrent(user.id, d2.id)
     await refreshFromMySpace(page, base)
@@ -1461,7 +1463,7 @@ async function verifySearchUsesCurrentDraftCards(browser) {
     const assertMissing = async () => {
       await row.hover()
       await unavailable.waitFor()
-      if (!(await unavailable.isDisabled()) || await row.locator('.concierge-group-row-title').textContent() !== originalTitle
+      if (!(await unavailable.isDisabled()) || await row.locator('.concierge-passage-origin > span, .concierge-group-row-title').first().textContent() !== originalTitle
         || await row.getByRole('link', { name: '已加入，打开草稿卷' }).count()
         || await row.getByRole('button', { name: '撤回', exact: true }).count()) {
         fail('A missing current card must keep search text and retire draft actions')

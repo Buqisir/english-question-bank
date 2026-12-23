@@ -399,6 +399,8 @@ export type OtterFrequencyCounts = {
   real: number
   recent: number
   mock: number
+  /** 模拟卷里出现过的篇数，和「在卷子里」的「模拟 N」同一个数；只有词条徽章带。 */
+  mockGroups?: number
   papers: number
   /** 真题选项、选项库里的命中（考点）。 */
   options: number

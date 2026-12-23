@@ -1091,5 +1091,17 @@ console.log('\nTest 22: 搜索行年份（首页找题改版 2026-12-07 取代 C
   )
 }
 
+// 搜索结果篇章在前（BUB-523，2026-12-23）
+{
+  const { aggregatePaperResults } = await import('../app/src/concierge/aggregatePaperResults.ts')
+  const { defaultResultsView } = await import('../app/src/concierge/resultsView.ts')
+  const group = (paper, n) => ({ id: `${paper}-${n}`, canonicalPaperId: paper, paperName: paper, year: 2026, region: '', source: paper, sourceType: 'mock_exam', groupType: 'reading' })
+  const bank = ['a', 'b'].flatMap(paper => Array.from({ length: 10 }, (_, n) => group(paper, n)))
+  const view = picked => defaultResultsView(aggregatePaperResults(picked.map(item => ({ group: item, reason: '' }))), bank)
+  assert('a topic search (some passages of each paper) lists passages first', view(bank.filter((_, i) => i % 10 < 4)) === 'passages', '')
+  assert('naming one paper (all its passages hit) lists papers', view(bank.slice(0, 10)) === 'papers', '')
+  assert('hits without a whole paper list passages', view([{ ...bank[0], canonicalPaperId: undefined }]) === 'passages', '')
+}
+
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)
 process.exit(failed > 0 ? 1 : 0)

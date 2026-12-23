@@ -1409,6 +1409,7 @@ async function verifyReads(file, rootDir) {
       }
     }
     assert.equal(passages.facets.source.real + passages.facets.source.mock, passages.total)
+    assert.equal(counts.mockGroups, passages.facets.source.mock, 'the badge counts mock groups as the 模拟 filter does (BUB-523)')
     assert.equal(reads.passages(index, { entryId: 'w:address', senseId: 'w:address#s99', ...staff }).total, 0, 'a sense with no place keeps no group')
     const realOnly = reads.passages(index, { entryId: 'w:address', source: 'real', ...staff })
     assert(realOnly.groups.every(group => group.source === 'real') && realOnly.total === passages.facets.source.real)

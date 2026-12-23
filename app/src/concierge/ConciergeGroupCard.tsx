@@ -13,7 +13,7 @@
  */
 
 import { type ReactNode } from 'react'
-import { ReadingAnalysis, Paper, Papers } from '../icons'
+import { Eye, ReadingAnalysis, Paper, Papers } from '../icons'
 import { DraftAddButton } from '../shared-ui/DraftAddButton.tsx'
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
 import { buildTopicText, compactPassageTitle, compactSummary } from './passageText.ts'
@@ -49,6 +49,14 @@ export type ConciergeGroupCardProps = {
    */
   dimmed?: boolean
 
+  /**
+   * 搜索结果「篇章在前」（BUB-523）：给了出处就排成两行，第一行讲什么、第二行「阅读 A · 2026 温州二模」。
+   * 不给就是卷行展开后的目录行（一行：篇章名 + 摘要）。
+   */
+  origin?: { paper: string; paperTitle: string; realExam: boolean; reason?: string }
+  /** 篇章在前时，「看整卷」收在「⋯」里。 */
+  onOpenPaperBrowse?: (paperId: string) => void
+
   /** similar-passages-entry (E6): full corpus lookup, for resolving a
    * candidate's groupId to a full QuestionGroupCard (加入草稿卷 + SW-3 thin
    * disabled state). Owned by ConciergeDesk. */
@@ -72,6 +80,8 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
     highlightTerms,
     onOpenDetail,
     dimmed,
+    origin,
+    onOpenPaperBrowse,
     questionGroupById,
     isSimilarPassagesOpen,
     similarPassagesRequest,
@@ -106,7 +116,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
   // 读屏名字以看得见的篇章标题开头。高 44（size="sm"），照原值；和 DESIGN.md 的 48 不一样，提案见设计记录。
   const detailHref = `?view=detail&groupId=${encodeURIComponent(group.id)}`
   const rowAction: RowAction | undefined = onOpenDetail
-    ? { kind: 'link', label: `${passageTitle}，打开详情`, href: detailHref, onNavigate: () => onOpenDetail(group) }
+    ? { kind: 'link', label: origin ? `${summary ? `${summary.replace(/。$/, '')}，` : ''}${passageTitle}，${origin.paper}，打开详情` : `${passageTitle}，打开详情`, href: detailHref, onNavigate: () => onOpenDetail(group) }
     : undefined
 
   const menuItems: MenuAction[] = []
@@ -119,7 +129,18 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
       onSelect: () => onToggleSimilar(group.id),
     })
   }
-  if (onOpenDetail) {
+  const paperId = group.canonicalPaperId
+  if (origin && paperId && onOpenPaperBrowse) {
+    menuItems.push({
+      key: 'paper',
+      label: '看整卷',
+      icon: <Eye size={16} aria-hidden="true" />,
+      data: { 'data-open-paper-id': paperId },
+      onSelect: () => onOpenPaperBrowse(paperId),
+    })
+  }
+  // 篇章在前的行点整行就是详情，菜单里不再写一遍。
+  if (onOpenDetail && !origin) {
     menuItems.push({
       key: 'detail',
       label: '详情',
@@ -144,24 +165,39 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
   return (
     <div
       className={`concierge-group-row${dimmed ? ' is-dim' : ''}`}
+      data-layout={origin ? 'passage' : undefined}
       data-group-id={group.id}
     >
       <Row as="div" className="concierge-group-row-line" padding="none" size="sm" action={rowAction}>
         <div className="concierge-group-row-body">
-          <div className="concierge-group-row-main">
-            <strong className="concierge-group-row-title" title={passageTitle}>
-              {passageTitle}
-            </strong>
-            {summary && (
-              <span className="concierge-group-row-summary" title={summary}>
-                <HighlightText text={summary} terms={highlightTerms ?? []} stopWords={HIGHLIGHT_STOP_WORDS} />
+          {origin ? (
+            <>
+              <strong className="concierge-passage-lead" title={summary || undefined}>
+                {summary ? <HighlightText text={summary} terms={highlightTerms ?? []} stopWords={HIGHLIGHT_STOP_WORDS} /> : passageTitle}
+              </strong>
+              <span className="concierge-passage-origin">
+                {summary && <span>{passageTitle}</span>}
+                <span title={origin.paperTitle}>{origin.paper}</span>
+                {origin.realExam && <span>真题</span>}
+                {origin.reason && <span>{origin.reason}</span>}
               </span>
-            )}
-          </div>
+            </>
+          ) : (
+            <div className="concierge-group-row-main">
+              <strong className="concierge-group-row-title" title={passageTitle}>
+                {passageTitle}
+              </strong>
+              {summary && (
+                <span className="concierge-group-row-summary" title={summary}>
+                  <HighlightText text={summary} terms={highlightTerms ?? []} stopWords={HIGHLIGHT_STOP_WORDS} />
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="concierge-group-row-trail">
-          {topicText && <span className="concierge-group-row-topic">{topicText}</span>}
+          {topicText && !origin && <span className="concierge-group-row-topic">{topicText}</span>}
           {/* 走查第四节第 6 条：加入键换成共用 DraftAddButton（紧凑档，加入前只有加号；加入后是「已加入 · 撤回」那块纸）。
               它和整行目标是兄弟、画在整行目标上面（row.css），点它不会打开详情。 */}
           <DraftAddButton
@@ -171,7 +207,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
             size="sm"
             compact
           />
-          <Menu items={menuItems} label="更多操作" triggerClassName="concierge-group-row-menu-trigger" />
+          {menuItems.length > 0 && <Menu items={menuItems} label="更多操作" triggerClassName="concierge-group-row-menu-trigger" />}
         </div>
       </Row>
 

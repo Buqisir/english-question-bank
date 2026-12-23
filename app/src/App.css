@@ -4333,6 +4333,57 @@ p.concierge-empty {
   color: var(--eqb-color-text-muted);
 }
 
+/* 搜索结果「篇章在前」（BUB-523）：第一行讲什么，第二行是哪一篇、哪套卷。卷行展开后的目录行照旧一行。 */
+.concierge-group-row[data-layout='passage'] .concierge-group-row-body {
+  padding: 10px 8px 10px 14px;
+  gap: 2px;
+}
+
+.concierge-passage-lead {
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--eqb-color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.concierge-passage-origin {
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.5;
+  color: var(--eqb-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-passage-origin > span + span::before {
+  content: ' · ';
+}
+
+.concierge-passage-more {
+  align-self: center;
+  margin: 12px auto 0;
+  display: flex;
+}
+
+.concierge-results-view {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+/* 筛选键在结果栏里靠右，不用抵左边（上面那条是它单独一行时的）。 */
+.concierge-desk[data-screen='home'] .concierge-results-bar .concierge-command-filter-toggle {
+  align-self: center;
+  margin-left: 0;
+}
+
+.concierge-results-bar:has(.concierge-results-view) {
+  gap: 0;
+}
+
 /* 非命中行整体降灰 — plain ink-faint, no side-stripe/no gradient tint. */
 .concierge-group-row.is-dim .concierge-group-row-title,
 .concierge-group-row.is-dim .concierge-group-row-summary,
