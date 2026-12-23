@@ -26,6 +26,10 @@ test('emails, phone numbers and runs of 7 or more digits are masked; years and p
   assert.equal(maskPersonalText('李老师 13812345678 环保'), '李老师 [数字] 环保')
   assert.equal(maskPersonalText('138 1234 5678 和 138-1234-5678'), '[数字] 和 [数字]')
   assert.equal(maskPersonalText('１３８１２３４５６７８'), '[数字]')
+  for (const phone of ['138.1234.5678', '138－1234－5678', '138–1234–5678', '138  1234  5678', '138 123 45678', '86138 1234 5678', '+86 138-1234-5678', '1 3 8 1 2 3 4 5 6 7 8', '138\u200b1234\u200b5678']) {
+    assert.ok(!/\p{Nd}/u.test(maskPersonalText(`家长 ${phone} 环保`)), phone)
+  }
+  assert.equal(maskPersonalText('13-14题 2024-2025 学年 第1、2、3题'), '13-14题 2024-2025 学年 第1、2、3题')
   assert.equal(maskPersonalText('2024 2025 新高考 202403 阅读C'), '2024 2025 新高考 202403 阅读C')
 })
 
@@ -46,6 +50,7 @@ test('pasted English is stored as a length only, even when the page sends the te
     assert.equal(entry.queryLength, PASTED.length)
     assert.ok(!('query' in entry))
   }
+  assert.equal(parseSearchLogEntry(searchBody({ query: 'The (old man sat by the river) quietly and watched' })).pasted, true)
   assert.equal(parseSearchLogEntry(searchBody({ query: undefined, pasted: true, queryLength: 88 })).queryLength, 88)
 })
 
@@ -97,6 +102,12 @@ test('the route needs a login, limits the rate, and writes no account; files old
     ['accountType', 'event', 'hits', 'query', 'queryLength', 'relaxed', 'searchId', 'source', 'time', 'topGroupIds', 'visit'])
 }))
 
+test('old files go without a new search', () => withDir(async dir => {
+  writeFileSync(path.join(dir, 'search-queries-2026-06-01.jsonl'), '{}\n')
+  await createSearchQueryLog({ dir, now: () => new Date('2026-12-24T10:00:00Z') }).startRetention()
+  assert.deepEqual(readdirSync(dir), [])
+}))
+
 test('a write failure is a warning, not an error', () => withDir(async dir => {
   const blocker = path.join(dir, 'file')
   writeFileSync(blocker, '')
@@ -114,13 +125,21 @@ test('the page reports a search once, then what was opened and added from it', (
   trail.opened('g1')
   assert.equal(sent.length, 0, 'nothing before a search')
   trail.begin({ query: '环保', source: 'server', relaxed: ['year'], hits: [hit('g1', 'paper-a'), hit('g2', 'paper-b'), hit('g3', 'paper-a')] })
-  trail.opened('g3'); trail.opened('g3'); trail.added('g3'); trail.opened('elsewhere')
+  trail.opened('g3'); trail.opened('g3'); trail.startAdd()('g3'); trail.opened('elsewhere', 'paper-z')
   trail.paperOpened('paper-b'); trail.paperOpened('paper-z')
   assert.deepEqual(sent.map(({ event, groupId, paperId, rank }) => [event, groupId ?? paperId, rank]),
     [['search', undefined, undefined], ['opened', 'g3', 3], ['added', 'g3', 3], ['opened', 'paper-b', 2]])
   assert.equal(new Set(sent.map(entry => entry.searchId)).size, 1)
   for (const entry of sent) parseSearchLogEntry(entry)
-  trail.clear(); trail.added('g1')
+  trail.opened('g9', 'paper-b')
+  assert.deepEqual([sent.at(-1).groupId, sent.at(-1).rank, sent.at(-1).sibling], ['g9', 2, true], 'another passage of a result paper')
+  assert.equal(parseSearchLogEntry(sent.pop()).sibling, true)
+  const lateAdd = trail.startAdd()
+  trail.begin({ query: '快递', source: 'server', hits: [hit('g1', 'paper-a')] })
+  lateAdd('g1')
+  assert.equal(sent.pop().searchId, sent[0].searchId, 'an add confirmed after the next search stays with its own search')
+  sent.pop()
+  trail.clear(); trail.startAdd()('g1')
   assert.equal(sent.length, 4, 'nothing after the search box is cleared')
   trail.begin({ query: '环保 说明文', source: 'local', weak: true, hits: [] })
   assert.notEqual(sent.at(-1).searchId, sent[0].searchId)

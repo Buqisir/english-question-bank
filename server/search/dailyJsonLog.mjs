@@ -3,7 +3,7 @@
 import { appendFile, mkdir, readdir, unlink } from 'node:fs/promises'
 import path from 'node:path'
 
-export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o644, now = () => new Date(), warn = console.warn }) {
+export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o666, now = () => new Date(), warn = console.warn }) {
   const filePattern = new RegExp(`^${prefix}-(\\d{4}-\\d{2}-\\d{2})\\.jsonl$`)
   let lastPruneDay = null
   let queue = Promise.resolve()
@@ -35,5 +35,13 @@ export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o
     return queue
   }
 
-  return { append, dir }
+  /** 不靠新的写入也按期删：启动时清一次，之后每天一次。 */
+  function startRetention() {
+    const run = () => { queue = queue.then(() => prune(now().toISOString().slice(0, 10))) }
+    run()
+    setInterval(run, 86_400_000).unref()
+    return queue
+  }
+
+  return { append, startRetention, dir }
 }

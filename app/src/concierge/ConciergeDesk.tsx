@@ -342,7 +342,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const hasOpenDetail = Boolean(onOpenDetail)
   const stableOpenDetail = useMemo(
     () => (hasOpenDetail ? (group: QuestionGroupCard) => {
-      noteOpened(group.id)
+      noteOpened(group.id, group.canonicalPaperId)
       rowCallbacksRef.current.onOpenDetail?.(group)
     } : undefined),
     [hasOpenDetail, noteOpened],

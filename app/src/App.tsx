@@ -841,6 +841,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ),
     )
 
+    const noteAdded = conciergeDesk.actions.startAddNote()
     return queueDraftWrite(async (assertSession): Promise<AddGroupsOutcome> => {
       questionGroupsRequestRef.current += 1
       let hasAuthoritativeDraft = false
@@ -873,6 +874,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           })
           observe(draftPaper)
           addedIds.push(group.id)
+          noteAdded(group.id, group.canonicalPaperId)
         } catch (error) {
           assertSession()
           if (unverified) unknownIds.push(group.id)
@@ -931,6 +933,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
     const detailVisit = detailVisitRef.current
+    const noteAdded = conciergeDesk.actions.startAddNote()
     return queueDraftWrite(async (assertSession) => {
       const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession, undefined, detailVisit).catch(error => {
         assertSession()
@@ -941,7 +944,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       })
       patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft', currentDraftPaperId: draftPaper.id }]]))
       onDraftChanged(draftPaper)
-      conciergeDesk.actions.noteAdded(groupId)
+      noteAdded(groupId, questionGroups.find(group => group.id === groupId)?.canonicalPaperId)
       return { groupId, draftPaperId: draftPaper.id, itemId: addedItemId }
     })
   }

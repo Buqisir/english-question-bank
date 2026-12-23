@@ -123,7 +123,6 @@ import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCo
 import { createGroupSearchIndexStore, createGroupSearchRateLimiter, createGroupSearchRoutes } from './search/groupSearchIndex.mjs'
 import { createSimilarVectorStore, vectorHealthCounts } from './search/similarVectors.mjs'
 import { createSimilarFeedbackLog } from './search/similarFeedbackLog.mjs'
-import { createSearchQueryLog, createSearchQueryLogRoutes } from './search/searchQueryLog.mjs'
 import { EMBEDDING_VERSION } from '../shared/similar/profile.mjs'
 import { createListeningMaterialProjectionRoutes } from './search/listeningMaterialProjection.mjs'
 import { createVocabularyRoutes } from './vocabulary/vocabularyRoutes.mjs'
@@ -156,6 +155,7 @@ import {
 import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
+import { createSearchQueryLog, createSearchQueryLogRoutes } from './search/searchQueryLog.mjs'
 import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
@@ -312,6 +312,7 @@ const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
+searchQueryLog.startRetention()
 const searchQueryLogRateLimiter = createGroupSearchRateLimiter({ perMinute: 120 })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
