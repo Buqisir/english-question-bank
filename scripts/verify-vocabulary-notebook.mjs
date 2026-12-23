@@ -273,6 +273,29 @@ for (const [title, expected] of [['2021 年普通高等学校招生全国统一�
 }
 check('an unknown paper or group never shows its id', createSourceNames().sourceLabel({ paperId: 'paper-mock-somewhere-2026-03', groupId: 'group-x-unknown' }) === '2026 模拟卷'
   && createSourceNames({ titleOf: () => { throw new Error('index closed') } }).paperName('paper-gaokao-2024-national-a') === '2024 全国甲卷' && groupName('') === '')
+for (const title of ['paper-mock-somewhere-2026-03', 'paper', '未命名试卷', '第三部分 语言运用（共两节，满分 30 分）', '第一节 阅读下列短文，从每题所给的选项中选出最佳选项', '阅读下面短文，在空白处填入适当的内容']) {
+  check(`a placeholder title is not shown (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') === '2026 模拟卷')
+}
+{
+  const secret = makeRuntime('source-names-closed.sqlite', { sourceNames: createSourceNames({ titleOf: () => '2026 杭州一模' }) })
+  const closed = await secret.listPaper('local', 'paper-mock-zhejiang-hangzhou-2026-03', { viewer })
+  check('the name of a paper the reader cannot open, with nothing saved from it, is not told',
+    !closed.available && !JSON.stringify(closed).includes('杭州'), JSON.stringify(closed))
+  const paperId = 'paper-mock-zhejiang-hangzhou-2026-03'
+  const answers = []
+  const ask = async run => { try { answers.push(await run()) } catch (error) { answers.push({ code: error.code, message: error.message }) } }
+  await ask(() => secret.marks('local', paperId, { viewer }))
+  await ask(() => secret.add('local', v1Body('reading-a/body', 0, 5, 'three', 'closed-v1', paperId)))
+  await ask(() => secret.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'closed-v2', item: { paperId, anchor: realAnchor(1, 4, 15) } }))
+  await ask(() => secret.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'closed-batch', items: [{ paperId, anchor: { source: 'listening',
+    groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3', sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } }] }))
+  await ask(() => secret.listPapers('local'))
+  await ask(() => secret.listWords('local', {}, { viewer }))
+  await ask(() => createWordReviewRuntime({ openUserDatabase: database('source-names-closed.sqlite'),
+    sourceNames: createSourceNames({ titleOf: () => '2026 杭州一模' }), glossOf: secret.glossFor }).queue('local', { viewer }))
+  check('no notebook or review answer tells the name either, and nothing can be saved from that paper', answers.length === 7
+    && !JSON.stringify(answers).includes('杭州') && answers[4].papers.length === 0 && answers[5].total === 0 && answers[6].cards.length === 0, JSON.stringify(answers))
+}
 papers.delete(REAL_PAPER)
 
 // BUB-497: the paper list reads the reader's publication rows, never a paper's files; availability follows
@@ -821,6 +844,12 @@ check('an otter word needs no model sense pick; the translation is still stored'
   check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.thistle && !without.adopt
     && Object.values(without).every(card => card.glosses['zh-Hans']) && today() === Object.keys(without).length && Object.keys(without).length === 4
     && saving.listWords('local', {}, { viewer }).total === 6, JSON.stringify([Object.keys(without), today()]))
+  shownOtter = null
+  const loading = cards()
+  const kept = database(file)()
+  check('while the dictionary is loading no card is put away', Object.keys(loading).length === 0
+    && kept.prepare("SELECT COUNT(*) AS n FROM word_review_cards WHERE suspended = 0").get().n === 4 + 2, JSON.stringify(Object.keys(loading)))
+  kept.close()
   shownOtter = otter
   check('once the word has an entry it comes back into review', cards().thistle?.glosses['zh-Hans'] && cards().adopt && today() === 6)
 }
