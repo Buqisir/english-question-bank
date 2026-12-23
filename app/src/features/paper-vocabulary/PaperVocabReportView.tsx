@@ -6,7 +6,6 @@ import { armFlip } from '../../shared-ui/flip.ts'
 import { Fold } from '../../shared-ui/Fold'
 import { FoldSection } from '../../shared-ui/FoldSection'
 import { InfoButton } from '../../shared-ui/InfoButton'
-import { Notice } from '../../shared-ui/Notice'
 import { RangeStrip, RangeStripLegend } from '../../shared-ui/RangeStrip'
 import { SegmentBar, SegmentBarLegend } from '../../shared-ui/SegmentBar'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
@@ -316,9 +315,9 @@ export function PaperVocabReportView({ paperId, version, title, onReady }: { pap
     arrived.current = null
   }, [ready])
 
-  if (current?.error) return <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt(n => n + 1) }}>{current.error}</Notice>
+  if (current?.error) return <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt(n => n + 1) }}>{`${current.error}。`}</EmptyState>
   if (!current) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={180} /><Skeleton height={120} /><Skeleton height={320} /></>} />
-  if (!report || !ready) return <EmptyState otter="otter-sit">这份卷还没核过词汇，稍后再来看</EmptyState>
+  if (!report || !ready) return <EmptyState>这份卷还没核过词汇，稍后再来看</EmptyState>
 
   const toggle = (family: string) => {
     const next = opened === family ? null : family
