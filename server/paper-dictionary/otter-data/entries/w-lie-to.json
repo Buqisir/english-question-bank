@@ -32,6 +32,19 @@
         "lies",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "east",
+          "west",
+          "north",
+          "south",
+          "left",
+          "right",
+          "end"
+        ]
+      }
     ]
   },
   "ipa": {

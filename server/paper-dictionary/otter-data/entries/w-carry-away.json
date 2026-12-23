@@ -8,7 +8,7 @@
       "carry",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "carry",
@@ -24,6 +24,13 @@
       ],
       [
         "carrying",
+        "away"
+      ],
+      [
+        "carry",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

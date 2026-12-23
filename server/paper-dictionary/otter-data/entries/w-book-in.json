@@ -57,6 +57,17 @@
         },
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "at",
+          "for",
+          "and",
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

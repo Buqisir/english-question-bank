@@ -8,7 +8,7 @@
       "write",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "write",
@@ -28,6 +28,13 @@
       ],
       [
         "wrote",
+        "up"
+      ],
+      [
+        "write",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

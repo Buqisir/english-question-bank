@@ -26,6 +26,13 @@
         "felt",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

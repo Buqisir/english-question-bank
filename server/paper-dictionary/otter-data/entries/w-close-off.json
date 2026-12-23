@@ -8,7 +8,7 @@
       "close",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "close",
@@ -24,6 +24,13 @@
       ],
       [
         "closing",
+        "off"
+      ],
+      [
+        "close",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

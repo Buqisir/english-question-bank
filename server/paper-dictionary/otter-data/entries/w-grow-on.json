@@ -33,6 +33,19 @@
         "grows",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them"
+        ]
+      }
     ]
   },
   "ipa": {

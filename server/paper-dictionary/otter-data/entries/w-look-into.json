@@ -28,6 +28,17 @@
         "looks",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "future",
+          "eyes",
+          "eye",
+          "mirror",
+          "distance"
+        ]
+      }
     ]
   },
   "ipa": {

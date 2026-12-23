@@ -8,7 +8,7 @@
       "serve",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "serve",
@@ -24,6 +24,13 @@
       ],
       [
         "serving",
+        "up"
+      ],
+      [
+        "serve",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

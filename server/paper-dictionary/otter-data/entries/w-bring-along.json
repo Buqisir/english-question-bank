@@ -8,7 +8,7 @@
       "bring",
       "along"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "bring",
@@ -24,6 +24,13 @@
       ],
       [
         "brought",
+        "along"
+      ],
+      [
+        "bring",
+        {
+          "slot": "sb/sth"
+        },
         "along"
       ]
     ]

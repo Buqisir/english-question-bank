@@ -8,7 +8,7 @@
       "win",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "win",
@@ -24,6 +24,13 @@
       ],
       [
         "won",
+        "over"
+      ],
+      [
+        "win",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ]

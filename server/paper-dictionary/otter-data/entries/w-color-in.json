@@ -26,6 +26,32 @@
         "colors",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "colored",
+          "coloring"
+        ]
+      },
+      {
+        "is": [
+          "color"
+        ],
+        "before": [
+          "to",
+          "you",
+          "they",
+          "children",
+          "and",
+          "can",
+          ":edge"
+        ],
+        "notAfter": [
+          "the",
+          ":object"
+        ]
+      }
     ]
   },
   "ipa": {

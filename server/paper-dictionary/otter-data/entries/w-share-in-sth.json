@@ -38,6 +38,31 @@
         "sharing",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "near": [
+          "joy",
+          "happiness",
+          "success",
+          "excitement",
+          "sorrow",
+          "grief",
+          "pain",
+          "responsibility",
+          "responsibilities",
+          "profits",
+          "profit",
+          "benefits",
+          "cost",
+          "costs",
+          "pride",
+          "glory",
+          "work",
+          "fun",
+          "experience"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "tip",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "tip",
@@ -24,6 +24,13 @@
       ],
       [
         "tips",
+        "over"
+      ],
+      [
+        "tip",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ]

@@ -26,6 +26,23 @@
         "sitting",
         "around"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "all",
+          "doing",
+          "talking",
+          "waiting",
+          "in",
+          "at",
+          "here",
+          "watching",
+          "chatting"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,11 +8,18 @@
       "sweep",
       "aside"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "sweep",
+        "aside"
+      ],
+      [
+        "sweep",
+        {
+          "slot": "sb/sth"
+        },
         "aside"
       ]
     ]

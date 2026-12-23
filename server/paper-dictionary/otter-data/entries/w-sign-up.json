@@ -10,7 +10,7 @@
       "sign",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "sign",
@@ -26,6 +26,13 @@
       ],
       [
         "signing",
+        "up"
+      ],
+      [
+        "sign",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

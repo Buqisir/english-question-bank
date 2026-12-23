@@ -10,7 +10,7 @@
       "wait",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "wait",
@@ -26,6 +26,13 @@
       ],
       [
         "waits",
+        "out"
+      ],
+      [
+        "wait",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

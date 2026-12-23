@@ -8,7 +8,7 @@
       "draw",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "draw",
@@ -28,6 +28,13 @@
       ],
       [
         "drew",
+        "back"
+      ],
+      [
+        "draw",
+        {
+          "slot": "sb/sth"
+        },
         "back"
       ]
     ]

@@ -8,7 +8,7 @@
       "phase",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "phase",
@@ -24,6 +24,13 @@
       ],
       [
         "phasing",
+        "out"
+      ],
+      [
+        "phase",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

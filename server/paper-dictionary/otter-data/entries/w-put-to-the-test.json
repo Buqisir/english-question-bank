@@ -10,7 +10,7 @@
       "the",
       "test"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "put",
@@ -26,6 +26,15 @@
       ],
       [
         "putting",
+        "to",
+        "the",
+        "test"
+      ],
+      [
+        "put",
+        {
+          "slot": "sb/sth"
+        },
         "to",
         "the",
         "test"

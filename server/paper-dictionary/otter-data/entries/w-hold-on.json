@@ -28,6 +28,30 @@
         "holds",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "held"
+        ]
+      },
+      {
+        "is": [
+          "held"
+        ],
+        "after": [
+          ":edge",
+          "to",
+          "for",
+          "until",
+          "till",
+          "tight",
+          "tightly",
+          "and",
+          "while",
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "check",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "check",
@@ -24,6 +24,13 @@
       ],
       [
         "checks",
+        "off"
+      ],
+      [
+        "check",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

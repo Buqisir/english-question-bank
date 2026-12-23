@@ -46,6 +46,23 @@ export function verbFits(items, fixed, forms, pattern) {
   return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
 }
 
+// 只写在 pattern.alternatives、词条没登记成 form 的动词短语（BUB-600）：首词的原形或 s 形也是名词时（book in、colors in、a big smile on、
+// draw branches out），前面要有像主语、情态动词、to 这样的词才算动词。过去式和 -ing 不受限；through 结尾的（the paddle cuts through）
+// 名词用法极少，也不受限。
+const VERB_AFTER = words("i you he she it we they who which that what to and or but then not will would can could should must may might shall do does did "
+  + "don't doesn't didn't won't can't couldn't wouldn't shouldn't i'll you'll he'll she'll it'll we'll they'll i'd you'd he'd she'd we'd they'd "
+  + "let's please people children everyone someone nobody me him us them help helps helped helping let everything nothing something")
+export function verbHere(items, fixed, forms, base) {
+  const { word } = items[fixed[0]]
+  const plain = word === base
+  if (!plain && !forms.plurals.has(word)) return true
+  if (items[fixed.at(-1)].word === 'through') return true
+  const before = items[fixed[0] - 1]
+  const near = isAdverb(before?.word) ? items[fixed[0] - 2] : before
+  return [before, near].some(item => CONTEXT_CLASSES[':edge'](item?.word) || VERB_AFTER.has(item?.word))
+    || (plain ? forms.sForms.has(before.word) && !NOT_PLURAL.has(before.word) && !/['’]s$/u.test(before.word) : Boolean(before.capital) && fixed[0] > 1)
+}
+
 // 「A and B」「A, B and C」整个是一个宾语（taking Saturday and Sunday off，BUB-568）。每一项都要像名词短语；and 后面接动词的
 // （saw him and rushed off、a light or switch on）不是。动词按词形认，不看标签：过去式、分词、-ing 是「不以 s 结尾的变形」，
 // 原形是「有 -ing 变形的词头」，只看项首（wisdom and strength 的两项都不是；water 这类兼动词的放弃）。
@@ -64,12 +81,15 @@ export function coordinatedObject(object, forms) {
   return parts.every((item, i) => item.length > 0 && item.length <= 5 && !UNFINISHED.has(item.at(-1)) && item.at(-1) !== 'of'
     // my team, coach and fans：夹在中间、只有一个词的（coach）不按动词算。
     && !(i > 0 && !(item.length === 1 && i < parts.length - 1) && !forms.sForms.has(item[0]) && forms.verbs.has(item[0]))
+    // takes the correct turn and continues on、ethics makes the book stand out：s 形不是名词复数的是动词；makes 两可，按动词算。
+    && !(i > 0 && forms.sForms.has(item[0]) && !forms.plurals.has(item[0]) && item.length === 1) && !item.includes('makes')
     // moves us、stitched her：代词只能自己成一项；a skirt that drifted：that 只能在项首。
     && !(item.length > 1 && (item.some(word => PRONOUNS.has(word)) || item.at(-1) === 'her' || item.lastIndexOf('that') > 0))
     && item.every((word, j) => (word === 'of' ? j > 0 : !NOT_IN_OBJECT.has(word))
       && !(((forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word)) || /[a-z]{3}ed$/u.test(word)) && !DETERMINERS.has(item[j - 1]))))
 }
 
+const NOT_VERB_LAST = words('close closer back together right straight all both')
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
   if (at < 0) return true // 宾语不在中间
@@ -90,6 +110,11 @@ export function objectFits(items, fixed, forms) {
   }
   if (object.at(-1) === 'way') return false // found a way | out：way out 是名词
   if (object.some(word => NOT_IN_OBJECT.has(word)) || UNFINISHED.has(object.at(-1))) return false
+  // let it dig in、serving me looked up、think you're cut out、let the notes settle in：宾语后面还有一个动词，小品词归它（BUB-600）。
+  if (object.some(word => /['’](?:re|m|ll|ve|d)$/u.test(word))) return false
+  const verbAfter = word => forms.verbs.has(word) || (forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word))
+  if (object.length > 1 && !NOT_VERB_LAST.has(object.at(-1)) && !forms.participles.has(object.at(-1)) && verbAfter(object.at(-1)) && (OBJECT_PRONOUN.has(object.at(-2)) || (forms.sForms.has(object.at(-2)) && !NOT_PLURAL.has(object.at(-2))))) return false
+  if (/^help/u.test(first) && forms.verbs.has(object.at(-1)) && !DETERMINERS.has(object.at(-2))) return false // helped sort out
   if (object.length > 0 && forms.participles.has(object[0])) return false // started | taking the wheel | off
   if (BEFORE_NOUN.has(items[fixed[0] - 1]?.word)) return false
   // tears、hands、works 也是名词复数：后面要有限定词、代词，或者又是一个复数名词（takes days off），才当动词。

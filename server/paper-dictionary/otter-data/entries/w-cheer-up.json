@@ -8,11 +8,18 @@
       "cheer",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "cheer",
+        "up"
+      ],
+      [
+        "cheer",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

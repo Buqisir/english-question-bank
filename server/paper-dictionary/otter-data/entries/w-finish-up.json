@@ -8,7 +8,7 @@
       "finish",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "finish",
@@ -24,6 +24,13 @@
       ],
       [
         "finishing",
+        "up"
+      ],
+      [
+        "finish",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

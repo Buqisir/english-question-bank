@@ -8,10 +8,17 @@
       "tear",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "tear",
+        "up"
+      ],
+      [
+        "tear",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

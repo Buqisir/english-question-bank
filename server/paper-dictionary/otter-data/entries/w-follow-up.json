@@ -8,7 +8,7 @@
       "follow",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "follow",
@@ -25,7 +25,21 @@
       [
         "follows",
         "up"
+      ],
+      [
+        "follow",
+        {
+          "slot": "sb/sth"
+        },
+        "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "right"
+        ]
+      }
     ]
   },
   "ipa": {

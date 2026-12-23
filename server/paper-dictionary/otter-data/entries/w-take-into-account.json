@@ -11,7 +11,7 @@
       "into",
       "account"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "take",
@@ -35,6 +35,14 @@
       ],
       [
         "taking",
+        "into",
+        "account"
+      ],
+      [
+        "take",
+        {
+          "slot": "sb/sth"
+        },
         "into",
         "account"
       ]

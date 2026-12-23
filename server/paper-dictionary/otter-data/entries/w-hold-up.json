@@ -10,7 +10,7 @@
       "hold",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "hold",
@@ -26,6 +26,13 @@
       ],
       [
         "holds",
+        "up"
+      ],
+      [
+        "hold",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

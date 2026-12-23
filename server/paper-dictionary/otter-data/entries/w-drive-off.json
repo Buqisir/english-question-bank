@@ -10,7 +10,7 @@
       "drive",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "drive",
@@ -30,6 +30,13 @@
       ],
       [
         "drove",
+        "off"
+      ],
+      [
+        "drive",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

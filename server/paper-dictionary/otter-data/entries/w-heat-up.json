@@ -8,7 +8,7 @@
       "heat",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "heat",
@@ -24,6 +24,13 @@
       ],
       [
         "heats",
+        "up"
+      ],
+      [
+        "heat",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

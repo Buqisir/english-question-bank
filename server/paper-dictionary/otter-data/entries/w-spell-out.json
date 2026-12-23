@@ -8,11 +8,18 @@
       "spell",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "spell",
+        "out"
+      ],
+      [
+        "spell",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

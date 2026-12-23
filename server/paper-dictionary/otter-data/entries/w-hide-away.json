@@ -8,7 +8,7 @@
       "hide",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "hide",
@@ -28,6 +28,13 @@
       ],
       [
         "hiding",
+        "away"
+      ],
+      [
+        "hide",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

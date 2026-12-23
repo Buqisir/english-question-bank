@@ -28,6 +28,33 @@
         "lost",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "lose",
+          "losing",
+          "loses"
+        ],
+        "after": [
+          ":edge",
+          "and",
+          "when",
+          "with"
+        ]
+      },
+      {
+        "before": [
+          "almost",
+          "nearly",
+          "completely",
+          "totally",
+          "just",
+          "finally",
+          "absolutely",
+          "really"
+        ]
+      }
     ]
   },
   "ipa": {

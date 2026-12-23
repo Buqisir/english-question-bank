@@ -10,7 +10,7 @@
       "hold",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "hold",
@@ -27,7 +27,21 @@
       [
         "holds",
         "out"
+      ],
+      [
+        "hold",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

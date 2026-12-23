@@ -8,7 +8,7 @@
       "dress",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "dress",
@@ -24,6 +24,13 @@
       ],
       [
         "dressing",
+        "up"
+      ],
+      [
+        "dress",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

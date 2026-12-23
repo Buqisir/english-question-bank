@@ -26,6 +26,25 @@
         "jumps",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "near": [
+          "bus",
+          "train",
+          "plane",
+          "tram",
+          "chance",
+          "opportunity",
+          "bandwagon",
+          "ship",
+          "flight",
+          "bike",
+          "bikes",
+          "offer",
+          "idea"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "hand",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "hand",
@@ -24,6 +24,13 @@
       ],
       [
         "hands",
+        "off"
+      ],
+      [
+        "hand",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

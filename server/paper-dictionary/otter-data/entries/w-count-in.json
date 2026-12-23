@@ -8,7 +8,7 @@
       "count",
       "in"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "count",
@@ -24,6 +24,13 @@
       ],
       [
         "counts",
+        "in"
+      ],
+      [
+        "count",
+        {
+          "slot": "sb/sth"
+        },
         "in"
       ]
     ]

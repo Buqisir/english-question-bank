@@ -8,10 +8,17 @@
       "shore",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "shore",
+        "up"
+      ],
+      [
+        "shore",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

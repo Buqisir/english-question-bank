@@ -31,6 +31,18 @@
         "in",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "near": [
+          "criticism",
+          "blame",
+          "praise",
+          "attack",
+          "attention",
+          "scrutiny"
+        ]
+      }
     ]
   },
   "ipa": {

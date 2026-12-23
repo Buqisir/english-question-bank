@@ -38,6 +38,13 @@
         "keys",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "keys"
+        ]
+      }
     ]
   },
   "ipa": {

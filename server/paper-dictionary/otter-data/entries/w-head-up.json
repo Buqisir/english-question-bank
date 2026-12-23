@@ -26,6 +26,17 @@
         "heads",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to",
+          "onto",
+          "into",
+          "towards",
+          "toward"
+        ]
+      }
     ]
   },
   "ipa": {

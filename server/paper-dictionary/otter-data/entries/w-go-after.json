@@ -33,6 +33,13 @@
         "gone",
         "after"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "gone"
+        ]
+      }
     ]
   },
   "ipa": {

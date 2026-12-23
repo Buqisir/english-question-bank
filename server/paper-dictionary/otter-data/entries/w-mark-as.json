@@ -8,7 +8,7 @@
       "mark",
       "as"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "mark",
@@ -24,6 +24,13 @@
       ],
       [
         "marks",
+        "as"
+      ],
+      [
+        "mark",
+        {
+          "slot": "sb/sth"
+        },
         "as"
       ]
     ]

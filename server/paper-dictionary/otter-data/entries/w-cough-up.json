@@ -8,11 +8,18 @@
       "cough",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "cough",
+        "up"
+      ],
+      [
+        "cough",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

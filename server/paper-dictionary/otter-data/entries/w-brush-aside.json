@@ -8,11 +8,18 @@
       "brush",
       "aside"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "brush",
+        "aside"
+      ],
+      [
+        "brush",
+        {
+          "slot": "sb/sth"
+        },
         "aside"
       ]
     ]

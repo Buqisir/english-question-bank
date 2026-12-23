@@ -26,6 +26,13 @@
         "rolls",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "on"
+        ]
+      }
     ]
   },
   "ipa": {

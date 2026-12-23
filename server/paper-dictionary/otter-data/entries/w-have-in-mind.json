@@ -9,7 +9,7 @@
       "in",
       "mind"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "have",
@@ -28,6 +28,14 @@
       ],
       [
         "having",
+        "in",
+        "mind"
+      ],
+      [
+        "have",
+        {
+          "slot": "sb/sth"
+        },
         "in",
         "mind"
       ]

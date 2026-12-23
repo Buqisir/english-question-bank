@@ -13,7 +13,9 @@ import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs
 import { createIndexMatcher, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 
-const MAX = { nomatch: 13, beaten: 50 }
+// BUB-600：nomatch 13 → 10，beaten 50 → 53，合计没变。多出来的是「动词 + 宾语 + out」接替 out of（pulled a photograph out of his bag、
+// cut a section out of），和 push it down 接替 down to，共 7 处；同时找回 4 处（on time、by myself、in order）。
+const MAX = { nomatch: 10, beaten: 53 }
 // BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
 // 要加先看清是哪一类误配换来的，写在这里。前四条 be to（计划、命令）和 the goal is to do 分不开；后三条在句子里本来就是字面意思。

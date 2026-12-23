@@ -10,7 +10,7 @@
       "draw",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "draw",
@@ -30,6 +30,13 @@
       ],
       [
         "drew",
+        "up"
+      ],
+      [
+        "draw",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

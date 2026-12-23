@@ -38,6 +38,17 @@
         "a",
         "thing"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "there's"
+        ],
+        "after": [
+          ":edge",
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

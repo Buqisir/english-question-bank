@@ -8,7 +8,7 @@
       "kill",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "kill",
@@ -24,6 +24,13 @@
       ],
       [
         "kills",
+        "off"
+      ],
+      [
+        "kill",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

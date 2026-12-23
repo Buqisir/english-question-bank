@@ -10,7 +10,7 @@
       "rule",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "rule",
@@ -26,6 +26,13 @@
       ],
       [
         "ruling",
+        "out"
+      ],
+      [
+        "rule",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

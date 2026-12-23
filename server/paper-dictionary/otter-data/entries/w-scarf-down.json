@@ -8,10 +8,17 @@
       "scarf",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "scarf",
+        "down"
+      ],
+      [
+        "scarf",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

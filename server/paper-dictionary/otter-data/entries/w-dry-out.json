@@ -8,7 +8,7 @@
       "dry",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "dry",
@@ -24,6 +24,13 @@
       ],
       [
         "drying",
+        "out"
+      ],
+      [
+        "dry",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

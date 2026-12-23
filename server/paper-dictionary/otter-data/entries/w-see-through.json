@@ -32,6 +32,17 @@
         "seen",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "eyes",
+          "lens",
+          "window",
+          "windows",
+          "glass"
+        ]
+      }
     ]
   },
   "ipa": {

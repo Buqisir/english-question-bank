@@ -8,7 +8,7 @@
       "roll",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "roll",
@@ -25,7 +25,37 @@
       [
         "rolls",
         "down"
+      ],
+      [
+        "roll",
+        {
+          "slot": "sb/sth"
+        },
+        "down"
       ]
+    ],
+    "contexts": [
+      {
+        "near": [
+          "window",
+          "windows"
+        ]
+      },
+      {
+        "sentence": [
+          "window",
+          "windows",
+          "shutter",
+          "shutters",
+          "blind",
+          "blinds"
+        ],
+        "notSentence": [
+          "tears",
+          "tear",
+          "hill"
+        ]
+      }
     ]
   },
   "ipa": {

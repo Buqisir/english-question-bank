@@ -26,6 +26,17 @@
         "moving",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "to",
+          "and",
+          "for",
+          "so"
+        ]
+      }
     ]
   },
   "ipa": {

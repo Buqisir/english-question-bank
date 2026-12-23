@@ -10,7 +10,7 @@
       "bite",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
@@ -19,6 +19,13 @@
       ],
       [
         "bit",
+        "back"
+      ],
+      [
+        "bite",
+        {
+          "slot": "sb/sth"
+        },
         "back"
       ]
     ]

@@ -33,6 +33,13 @@
         "gone",
         "far"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "gone"
+        ]
+      }
     ]
   },
   "ipa": {

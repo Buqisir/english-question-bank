@@ -8,7 +8,7 @@
       "play",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "play",
@@ -24,6 +24,13 @@
       ],
       [
         "plays",
+        "down"
+      ],
+      [
+        "play",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

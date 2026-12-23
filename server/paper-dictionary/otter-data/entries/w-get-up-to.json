@@ -36,6 +36,14 @@
         "up",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":verb",
+          ":num"
+        ]
+      }
     ]
   },
   "ipa": {

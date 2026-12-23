@@ -8,11 +8,18 @@
       "scare",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "scare",
+        "off"
+      ],
+      [
+        "scare",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

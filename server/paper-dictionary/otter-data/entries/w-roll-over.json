@@ -8,7 +8,7 @@
       "roll",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "roll",
@@ -24,6 +24,13 @@
       ],
       [
         "rolls",
+        "over"
+      ],
+      [
+        "roll",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ]

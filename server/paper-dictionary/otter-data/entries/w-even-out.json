@@ -10,7 +10,7 @@
       "even",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "even",
@@ -26,6 +26,13 @@
       ],
       [
         "evens",
+        "out"
+      ],
+      [
+        "even",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

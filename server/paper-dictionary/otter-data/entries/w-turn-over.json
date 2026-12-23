@@ -10,7 +10,7 @@
       "turn",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "turn",
@@ -26,6 +26,13 @@
       ],
       [
         "turns",
+        "over"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ]

@@ -8,7 +8,7 @@
       "cool",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "cool",
@@ -24,6 +24,13 @@
       ],
       [
         "cools",
+        "off"
+      ],
+      [
+        "cool",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

@@ -28,6 +28,30 @@
         "kidding",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "kids",
+          "kid"
+        ]
+      },
+      {
+        "is": [
+          "kid",
+          "kids"
+        ],
+        "before": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she",
+          "to",
+          "don't"
+        ]
+      }
     ]
   },
   "ipa": {

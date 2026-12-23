@@ -10,7 +10,7 @@
       "tell",
       "of"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "tell",
@@ -27,7 +27,27 @@
       [
         "told",
         "of"
+      ],
+      [
+        "tell",
+        {
+          "slot": "sb/sth"
+        },
+        "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "story",
+          "stories",
+          "tale",
+          "tales",
+          "history",
+          "truth",
+          "what"
+        ]
+      }
     ]
   },
   "ipa": {

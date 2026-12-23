@@ -10,7 +10,7 @@
       "note",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "note",
@@ -26,6 +26,13 @@
       ],
       [
         "noting",
+        "down"
+      ],
+      [
+        "note",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

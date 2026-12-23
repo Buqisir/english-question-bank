@@ -26,6 +26,30 @@
         "reasons",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them",
+          "myself",
+          "himself",
+          "herself",
+          "themselves",
+          "yourself",
+          "ourselves",
+          "people",
+          "someone",
+          "children",
+          ":det",
+          ":name"
+        ]
+      }
     ]
   },
   "ipa": {

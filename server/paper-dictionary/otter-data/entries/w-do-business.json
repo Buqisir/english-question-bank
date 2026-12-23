@@ -32,6 +32,13 @@
         "done",
         "business"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

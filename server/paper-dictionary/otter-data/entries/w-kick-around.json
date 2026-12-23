@@ -8,7 +8,7 @@
       "kick",
       "around"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "kick",
@@ -24,6 +24,13 @@
       ],
       [
         "kicks",
+        "around"
+      ],
+      [
+        "kick",
+        {
+          "slot": "sb/sth"
+        },
         "around"
       ]
     ]

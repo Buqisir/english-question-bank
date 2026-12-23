@@ -8,7 +8,7 @@
       "cut",
       "short"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "cut",
@@ -20,6 +20,13 @@
       ],
       [
         "cutting",
+        "short"
+      ],
+      [
+        "cut",
+        {
+          "slot": "sb/sth"
+        },
         "short"
       ]
     ]

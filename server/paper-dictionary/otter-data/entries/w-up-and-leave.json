@@ -46,6 +46,20 @@
         "and",
         "leaves"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "get",
+          "gets",
+          "getting",
+          "got",
+          "gotten",
+          "stand",
+          "stood",
+          "standing"
+        ]
+      }
     ]
   },
   "ipa": {

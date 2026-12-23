@@ -12,7 +12,7 @@
       "take",
       "in"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "take",
@@ -33,7 +33,26 @@
       [
         "taken",
         "in"
+      ],
+      [
+        "take",
+        {
+          "slot": "sb/sth"
+        },
+        "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "interest",
+          "pride",
+          "part",
+          "delight",
+          "comfort",
+          "look"
+        ]
+      }
     ]
   },
   "ipa": {

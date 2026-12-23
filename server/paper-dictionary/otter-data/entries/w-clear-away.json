@@ -8,7 +8,7 @@
       "clear",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "clear",
@@ -24,6 +24,13 @@
       ],
       [
         "clears",
+        "away"
+      ],
+      [
+        "clear",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

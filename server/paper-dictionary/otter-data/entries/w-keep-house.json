@@ -26,6 +26,13 @@
         "kept",
         "house"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "-"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "shut",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "shut",
@@ -20,6 +20,13 @@
       ],
       [
         "shutting",
+        "up"
+      ],
+      [
+        "shut",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

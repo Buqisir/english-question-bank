@@ -10,7 +10,7 @@
       "walk",
       "through"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "walk",
@@ -26,6 +26,13 @@
       ],
       [
         "walks",
+        "through"
+      ],
+      [
+        "walk",
+        {
+          "slot": "sb/sth"
+        },
         "through"
       ]
     ],

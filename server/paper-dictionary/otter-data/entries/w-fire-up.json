@@ -10,7 +10,7 @@
       "fire",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "fire",
@@ -26,6 +26,13 @@
       ],
       [
         "firing",
+        "up"
+      ],
+      [
+        "fire",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

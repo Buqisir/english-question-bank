@@ -10,7 +10,7 @@
       "pass",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "pass",
@@ -26,6 +26,13 @@
       ],
       [
         "passes",
+        "out"
+      ],
+      [
+        "pass",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

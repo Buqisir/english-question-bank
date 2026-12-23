@@ -10,7 +10,7 @@
       "change",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "change",
@@ -26,6 +26,13 @@
       ],
       [
         "changes",
+        "up"
+      ],
+      [
+        "change",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

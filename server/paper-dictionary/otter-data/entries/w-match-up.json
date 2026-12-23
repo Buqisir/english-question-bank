@@ -8,7 +8,7 @@
       "match",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "match",
@@ -24,6 +24,13 @@
       ],
       [
         "matching",
+        "up"
+      ],
+      [
+        "match",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

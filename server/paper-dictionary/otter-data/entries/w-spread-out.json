@@ -8,7 +8,7 @@
       "spread",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "spread",
@@ -20,6 +20,13 @@
       ],
       [
         "spreads",
+        "out"
+      ],
+      [
+        "spread",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

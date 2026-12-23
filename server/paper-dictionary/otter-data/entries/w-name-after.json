@@ -8,7 +8,7 @@
       "name",
       "after"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "name",
@@ -24,6 +24,13 @@
       ],
       [
         "naming",
+        "after"
+      ],
+      [
+        "name",
+        {
+          "slot": "sb/sth"
+        },
         "after"
       ]
     ]

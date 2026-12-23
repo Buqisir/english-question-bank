@@ -8,7 +8,7 @@
       "let",
       "in"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "let",
@@ -20,6 +20,13 @@
       ],
       [
         "letting",
+        "in"
+      ],
+      [
+        "let",
+        {
+          "slot": "sb/sth"
+        },
         "in"
       ]
     ]

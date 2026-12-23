@@ -26,6 +26,20 @@
         "asks",
         "after"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "school",
+          "class",
+          "dinner",
+          "lunch",
+          "work",
+          "a",
+          "an",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

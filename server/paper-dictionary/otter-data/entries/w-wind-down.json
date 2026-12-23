@@ -8,7 +8,7 @@
       "wind",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "wind",
@@ -24,6 +24,13 @@
       ],
       [
         "wound",
+        "down"
+      ],
+      [
+        "wind",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

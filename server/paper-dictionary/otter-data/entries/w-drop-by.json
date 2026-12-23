@@ -26,6 +26,21 @@
         "drops",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":num",
+          "half",
+          "about",
+          "more",
+          "at",
+          "nearly",
+          "almost",
+          "over",
+          "around"
+        ]
+      }
     ]
   },
   "ipa": {

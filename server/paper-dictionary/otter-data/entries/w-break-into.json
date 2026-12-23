@@ -33,6 +33,21 @@
         "broken",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "pieces",
+          "parts",
+          "bits",
+          "chunks",
+          "fragments",
+          "groups",
+          "steps",
+          "piece",
+          "part"
+        ]
+      }
     ]
   },
   "ipa": {

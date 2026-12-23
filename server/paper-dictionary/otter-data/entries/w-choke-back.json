@@ -8,11 +8,18 @@
       "choke",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "choke",
+        "back"
+      ],
+      [
+        "choke",
+        {
+          "slot": "sb/sth"
+        },
         "back"
       ]
     ]

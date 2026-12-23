@@ -11,7 +11,7 @@
       "bring",
       "together"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "bring",
@@ -27,6 +27,13 @@
       ],
       [
         "brought",
+        "together"
+      ],
+      [
+        "bring",
+        {
+          "slot": "sb/sth"
+        },
         "together"
       ]
     ]

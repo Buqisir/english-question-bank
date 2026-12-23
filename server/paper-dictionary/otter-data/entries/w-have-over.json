@@ -10,7 +10,7 @@
       "have",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "have",
@@ -26,6 +26,13 @@
       ],
       [
         "having",
+        "over"
+      ],
+      [
+        "have",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ],

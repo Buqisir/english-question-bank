@@ -8,11 +8,18 @@
       "gather",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "gather",
+        "up"
+      ],
+      [
+        "gather",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

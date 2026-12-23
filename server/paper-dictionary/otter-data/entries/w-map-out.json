@@ -8,7 +8,7 @@
       "map",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "map",
@@ -24,6 +24,13 @@
       ],
       [
         "maps",
+        "out"
+      ],
+      [
+        "map",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

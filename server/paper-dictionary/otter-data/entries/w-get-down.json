@@ -10,7 +10,7 @@
       "get",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "get",
@@ -30,6 +30,13 @@
       ],
       [
         "gotten",
+        "down"
+      ],
+      [
+        "get",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

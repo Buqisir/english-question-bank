@@ -8,7 +8,7 @@
       "burn",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "burn",
@@ -28,6 +28,13 @@
       ],
       [
         "burnt",
+        "down"
+      ],
+      [
+        "burn",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

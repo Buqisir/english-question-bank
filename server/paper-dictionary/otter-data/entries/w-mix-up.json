@@ -8,7 +8,7 @@
       "mix",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "mix",
@@ -24,6 +24,13 @@
       ],
       [
         "mixing",
+        "up"
+      ],
+      [
+        "mix",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

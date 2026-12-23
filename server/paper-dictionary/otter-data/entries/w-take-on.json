@@ -11,7 +11,7 @@
       "take",
       "on"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "take",
@@ -31,6 +31,13 @@
       ],
       [
         "takes",
+        "on"
+      ],
+      [
+        "take",
+        {
+          "slot": "sb/sth"
+        },
         "on"
       ]
     ]

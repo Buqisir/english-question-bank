@@ -11,7 +11,7 @@
       "for",
       "granted"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "take",
@@ -35,6 +35,14 @@
       ],
       [
         "took",
+        "for",
+        "granted"
+      ],
+      [
+        "take",
+        {
+          "slot": "sb/sth"
+        },
         "for",
         "granted"
       ]

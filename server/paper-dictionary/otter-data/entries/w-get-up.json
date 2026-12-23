@@ -33,6 +33,13 @@
         "gotten",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "close"
+        ]
+      }
     ]
   },
   "ipa": {

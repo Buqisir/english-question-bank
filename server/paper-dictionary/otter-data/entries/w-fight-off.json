@@ -10,7 +10,7 @@
       "fight",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "fight",
@@ -26,6 +26,13 @@
       ],
       [
         "fought",
+        "off"
+      ],
+      [
+        "fight",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

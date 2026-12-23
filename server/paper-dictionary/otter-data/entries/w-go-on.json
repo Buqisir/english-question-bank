@@ -35,6 +35,21 @@
         "gone",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "gone"
+        ]
+      },
+      {
+        "is": [
+          "gone"
+        ],
+        "notAfter": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "pick",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "pick",
@@ -24,6 +24,13 @@
       ],
       [
         "picks",
+        "out"
+      ],
+      [
+        "pick",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

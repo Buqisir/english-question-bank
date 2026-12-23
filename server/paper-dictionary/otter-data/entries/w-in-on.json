@@ -14,6 +14,19 @@
         "in",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "be",
+          "let",
+          "get",
+          "got",
+          "getting",
+          "letting"
+        ]
+      }
     ]
   },
   "ipa": {

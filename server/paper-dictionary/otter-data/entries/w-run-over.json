@@ -10,7 +10,7 @@
       "run",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "run",
@@ -27,7 +27,30 @@
       [
         "runs",
         "over"
+      ],
+      [
+        "run",
+        {
+          "slot": "sb/sth"
+        },
+        "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to",
+          "and"
+        ],
+        "notInside": [
+          "hand",
+          "hands",
+          "finger",
+          "fingers",
+          "eye",
+          "eyes"
+        ]
+      }
     ]
   },
   "ipa": {

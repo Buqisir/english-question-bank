@@ -8,11 +8,18 @@
       "wrap",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "wrap",
+        "up"
+      ],
+      [
+        "wrap",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

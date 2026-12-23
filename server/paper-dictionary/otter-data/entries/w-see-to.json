@@ -32,6 +32,13 @@
         "seen",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "it"
+        ]
+      }
     ]
   },
   "ipa": {

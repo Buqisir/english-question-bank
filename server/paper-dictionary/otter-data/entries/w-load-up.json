@@ -8,7 +8,7 @@
       "load",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "load",
@@ -24,6 +24,13 @@
       ],
       [
         "loads",
+        "up"
+      ],
+      [
+        "load",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

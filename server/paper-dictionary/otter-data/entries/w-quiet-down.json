@@ -8,7 +8,7 @@
       "quiet",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "quiet",
@@ -24,6 +24,13 @@
       ],
       [
         "quiets",
+        "down"
+      ],
+      [
+        "quiet",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

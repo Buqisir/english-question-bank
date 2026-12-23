@@ -8,7 +8,7 @@
       "print",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "print",
@@ -24,6 +24,13 @@
       ],
       [
         "prints",
+        "out"
+      ],
+      [
+        "print",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

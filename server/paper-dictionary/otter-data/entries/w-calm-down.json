@@ -8,7 +8,7 @@
       "calm",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "calm",
@@ -24,6 +24,13 @@
       ],
       [
         "calms",
+        "down"
+      ],
+      [
+        "calm",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

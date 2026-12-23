@@ -8,7 +8,7 @@
       "piece",
       "together"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "piece",
@@ -24,6 +24,13 @@
       ],
       [
         "piecing",
+        "together"
+      ],
+      [
+        "piece",
+        {
+          "slot": "sb/sth"
+        },
         "together"
       ]
     ]

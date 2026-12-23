@@ -10,7 +10,7 @@
       "pay",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "pay",
@@ -26,6 +26,13 @@
       ],
       [
         "pays",
+        "off"
+      ],
+      [
+        "pay",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

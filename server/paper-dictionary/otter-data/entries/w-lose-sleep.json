@@ -26,6 +26,29 @@
         "lost",
         "sleep"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "lost"
+        ]
+      },
+      {
+        "is": [
+          "lost"
+        ],
+        "before": [
+          "i",
+          "he",
+          "she",
+          "we",
+          "they",
+          "you",
+          "have",
+          "had",
+          "has"
+        ]
+      }
     ]
   },
   "ipa": {

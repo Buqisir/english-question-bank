@@ -15,7 +15,19 @@
         "it",
         "turns",
         "out"
+      ],
+      [
+        "it",
+        "turned",
+        "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

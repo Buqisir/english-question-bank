@@ -10,7 +10,7 @@
       "put",
       "forward"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "put",
@@ -23,7 +23,21 @@
       [
         "puts",
         "forward"
+      ],
+      [
+        "put",
+        {
+          "slot": "sb/sth"
+        },
+        "forward"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "foot"
+        ]
+      }
     ]
   },
   "ipa": {

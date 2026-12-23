@@ -8,7 +8,7 @@
       "break",
       "open"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "break",
@@ -28,6 +28,13 @@
       ],
       [
         "broken",
+        "open"
+      ],
+      [
+        "break",
+        {
+          "slot": "sb/sth"
+        },
         "open"
       ]
     ]

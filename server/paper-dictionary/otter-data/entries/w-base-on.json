@@ -44,6 +44,22 @@
         "basing",
         "upon"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "based",
+          "basing"
+        ]
+      },
+      {
+        "is": [
+          "base"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

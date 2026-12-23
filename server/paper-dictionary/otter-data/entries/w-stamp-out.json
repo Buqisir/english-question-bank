@@ -8,11 +8,18 @@
       "stamp",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "stamp",
+        "out"
+      ],
+      [
+        "stamp",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

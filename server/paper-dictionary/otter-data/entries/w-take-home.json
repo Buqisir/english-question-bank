@@ -8,7 +8,7 @@
       "take",
       "home"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "take",
@@ -28,6 +28,13 @@
       ],
       [
         "took",
+        "home"
+      ],
+      [
+        "take",
+        {
+          "slot": "sb/sth"
+        },
         "home"
       ]
     ]
