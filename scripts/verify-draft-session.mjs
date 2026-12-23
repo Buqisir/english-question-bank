@@ -5,6 +5,8 @@
 // 并通知 App、不动新的一份、换不过去留在原来那份并先核实）；搬进模块的每种改动（卷名、学生姓名、纸张、前置分页、移动、移除、放回）×
 // 正常 / 回信丢失 / 没送到 / 被拒 / 重新读也失败；随机连按、随机丢回信、随机换草稿，画面始终等于服务器，没有一笔不声不响地丢。
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { draftEditFingerprint } from '../shared/draftEditFingerprint.mjs'
@@ -73,7 +75,9 @@ function fakeServer(net = () => 'ok', groups = 2) {
 }
 const noNetwork = { read: async () => { throw new Error('unexpected read') }, update: async () => { throw new Error('unexpected update') }, patchItem: async () => { throw new Error('unexpected patch') } }
 
-const vite = await createServer({ root: path.join(rootDir, 'app'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+// 自己的依赖缓存：这份设置和开页面的检查不一样，共用 app/node_modules/.vite 会把它们正在用的依赖换掉，那边的页面就收到 504 白屏。
+const cacheDir = mkdtempSync(path.join(tmpdir(), 'eqb-draft-session-vite-'))
+const vite = await createServer({ root: path.join(rootDir, 'app'), cacheDir, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 try {
   const { applyEdits, DraftSession } = await vite.ssrLoadModule('/src/features/draft-paper/draftSession.ts')
   const loadHooks = (read, log = []) => ({ read, opened: (d) => log.push(`opened ${d.id}`), failed: (e) => log.push(`failed ${e.message}`) })
@@ -791,6 +795,7 @@ try {
   })
 } finally {
   await vite.close()
+  rmSync(cacheDir, { recursive: true, force: true })
 }
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)
