@@ -698,5 +698,35 @@
     "seq": 135,
     "outputFile": "otter-export--s4--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 141,
+    "outputFile": "otter-eye--s13--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 142,
+    "outputFile": "otter-eye--s14--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 143,
+    "outputFile": "otter-face--s10--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 144,
+    "outputFile": "otter-face--s13--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 146,
+    "outputFile": "otter-factor-sth-in--s1--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 147,
+    "outputFile": "otter-fail--s8--b041--v3.svg",
+    "note": ""
   }
 ]

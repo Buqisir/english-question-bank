@@ -663,5 +663,45 @@
     "seq": 136,
     "outputFile": "otter-blow--s3--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 131,
+    "outputFile": "otter-blow-up--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 137,
+    "outputFile": "otter-board--s10--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 139,
+    "outputFile": "otter-body--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 140,
+    "outputFile": "otter-boil-over--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 141,
+    "outputFile": "otter-boil--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 132,
+    "outputFile": "otter-blow-up--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 142,
+    "outputFile": "otter-bond--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 143,
+    "outputFile": "otter-bone--s2--b040--v3.svg",
+    "note": ""
   }
 ]
