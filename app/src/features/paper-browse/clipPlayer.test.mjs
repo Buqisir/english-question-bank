@@ -10,7 +10,7 @@ globalThis.sessionStorage = { getItem: key => session.get(key) ?? null, setItem:
 const reports = []
 mock.method(globalThis, 'fetch', async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') })
 
-const { ClipPlayer } = await import('./clipPlayer.ts')
+const { ClipPlayer, clipPlayer, recoverAudio } = await import('./clipPlayer.ts')
 const { fallingBack } = await import('./listeningAudioSource.ts')
 
 const MP3 = '/rec/playback.mp3'
@@ -40,7 +40,10 @@ class FakeAudio extends EventTarget {
   get currentSrc() { return this.#src }
   getAttribute() { return this.#src }
   get currentTime() { return this.#time }
+  /** 有的浏览器不认加载前设的 currentTime。 */
+  ignoresEarlySeek = false
   set currentTime(value) {
+    if (!this.readyState && this.ignoresEarlySeek) return
     this.#time = value
     this.ended = false
     if (!this.readyState) return
@@ -521,4 +524,23 @@ test('地址归整卷播放条管：它换回 MP3 接着放时，这一段还放
   await pass(1500)
   assert.equal(clip.result, 'ended')
   assert.ok(Math.abs(audio.currentTime - 6) < 0.05)
+})
+
+test('播放条重试（recoverAudio 再 play）：浏览器不认加载前的跳转，也从断的地方接着放', async () => {
+  const shared = clipPlayer(audio)
+  audio.ignoresEarlySeek = true
+  shared.setSource({ url: MP3 })
+  await pass(20)
+  audio.currentTime = 20
+  await pass(20)
+  audio.play()
+  await pass(3000)
+  audio.breakWith(2)
+  await pass(20)
+  assert.equal(shared.getState().phase, 'failed')
+  recoverAudio(audio)
+  audio.play()
+  await pass(500)
+  assert.ok(audio.currentTime > 22.5 && audio.currentTime < 24, String(audio.currentTime))
+  shared.dispose()
 })

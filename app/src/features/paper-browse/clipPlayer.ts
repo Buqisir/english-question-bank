@@ -236,7 +236,7 @@ export class ClipPlayer {
     const at = this.position()
     this.needsLoad = false
     this.keepRate(() => this.audio.load())
-    this.audio.currentTime = at
+    this.seek(at)
   }
 
   private changeSrc(src: string) {
