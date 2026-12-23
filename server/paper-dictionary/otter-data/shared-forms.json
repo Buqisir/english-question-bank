@@ -1050,8 +1050,7 @@
       "entry": "w:number",
       "surfaces": [
         "No",
-        "Nos",
-        "no"
+        "Nos"
       ],
       "when": [
         "¶\\.\\s?\\d"
@@ -1071,7 +1070,8 @@
         "Saw"
       ],
       "when": [
-        "\\b(?:[Aa]|[Cc]hain|[Hh]and|[Ee]lectric|[Bb]and|[Pp]ower)[\\s-]¶"
+        "\\b(?:a|[Cc]hain|[Hh]and|[Ee]lectric|[Bb]and|[Pp]ower)[\\s-]¶",
+        "(?:^|[.!?“\"]\\s*)A ¶"
       ]
     },
     {
@@ -1084,7 +1084,7 @@
         "¶(?:-tip(?:ped)?|\\s(?:hats?|tips?|pens?|pads?|boots|slippers|cloth|fabric))\\b",
         "¶\\s*[（(]毛?毡",
         "\\b(?:of|from|with|into) ¶(?=[\\s.,;:!?（(]|$)(?! (?:by|that|as)\\b)",
-        "\\b[Ww]ool\\b[^.!?]*¶",
+        "\\b[Ww]ool\\b[^.!?,;]*\\b(?:become|becomes|make|makes|making) ¶",
         "¶ (?:[Pp]icture|[Mm]aking|[Bb]all|[Bb]ag|[Tt]oys?)s?\\b"
       ]
     }

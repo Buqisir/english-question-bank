@@ -239,11 +239,16 @@ export function compilePointedForms(rows, entries) {
   }
   return table
 }
+// 整个写法没登记、又是名词所有格（the LED's light）时按去尾后的写法认；end 是认出来的那个词的结尾，词尾不算进这一处。
 function pointedEntry(table, raw, item) {
-  const rules = table.get(raw.slice(item.start, item.end))
+  const surface = raw.slice(item.start, item.end)
+  const word = table.has(surface) ? surface : nounPossessiveBase(surface)
+  const rules = word === null ? null : table.get(word)
   if (!rules) return null
-  const around = `${raw.slice(Math.max(0, item.start - POINTED_REACH), item.start)}¶${raw.slice(item.end, item.end + POINTED_REACH)}`
-  return rules.find(({ tests }) => !tests || tests.some(test => test.test(around)))?.entry ?? null
+  const end = item.start + word.length
+  const around = `${raw.slice(Math.max(0, item.start - POINTED_REACH), item.start)}¶${raw.slice(end, end + POINTED_REACH)}`
+  const rule = rules.find(({ tests }) => !tests || tests.some(test => test.test(around)))
+  return rule ? { entry: rule.entry, cut: item.end - end } : null
 }
 
 // The same, yielding every 250 entries while it builds the form indexes, so the server can build it a few
@@ -331,7 +336,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       for (const [j, item] of items.entries()) {
         const pointedTo = pointed.size ? pointedEntry(pointed, raw, item) : null
         if (pointedTo) {
-          add(pointedTo, [j])
+          add(pointedTo.entry, [j], undefined, undefined, pointedTo.cut)
           continue
         }
         // 先查整个词；查不到、又是名词所有格（author's、students'）时按去尾后的词查。
@@ -344,7 +349,8 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         const candidates = wordIndex.get(word)
         if (candidates?.size) {
           const exact = [...candidates].filter(e => fold(e.headword) === word)
-          const shared = ambiguous && Object.hasOwn(sharedForms, word)
+          // 只归一个词条的（led → lead）不带 ambiguous 时也照归；两边都列的只在歧义模式里用。
+          const shared = Object.hasOwn(sharedForms, word) && (ambiguous || sharedForms[word].length === 1)
             ? sharedForms[word].map(id => entries.get(id)).filter(entry => entry && !entry.redirectTo) : []
           const choices = shared.length ? shared : exact.length ? exact : [...candidates]
           if (choices.length === 1) add(choices[0], [j], undefined, undefined, cut)

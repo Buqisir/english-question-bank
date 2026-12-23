@@ -1814,28 +1814,28 @@
    "s1/s5": {
     "examples": {
      "w:shot#s1": "The photographer took a great shot of the sunset.",
-     "w:shot#s5": "I think you have a good shot at this job."
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
     },
     "swap": "前者说的是照片镜头，后者说的是做成一件事的机会，互换后读不通。"
    },
    "s2/s5": {
     "examples": {
      "w:shot#s2": "He scored with his last shot of the game.",
-     "w:shot#s5": "I think you have a good shot at this job."
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
     },
     "swap": "前者说的是投篮射门，后者说的是做成一件事的机会，互换后读不通。"
    },
    "s3/s5": {
     "examples": {
      "w:shot#s3": "He drank a shot of whisky at the bar.",
-     "w:shot#s5": "I think you have a good shot at this job."
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
     },
     "swap": "前者说的是一杯酒，后者说的是做成一件事的机会，互换后读不通。"
    },
    "s4/s5": {
     "examples": {
      "w:shot#s4": "The nurse gave the baby a shot.",
-     "w:shot#s5": "I think you have a good shot at this job."
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
     },
     "swap": "前者说的是打针，后者说的是做成一件事的机会，互换后读不通。"
    }

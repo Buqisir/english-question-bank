@@ -73,7 +73,7 @@ const SPELLING_RULES = [
   [/[\s'’-]/gu, ''], [/(?<=..)our/gu, 'or'], [/is(?=(?:e[ds]?|ing|ations?|ers?)$)/u, 'iz'], [/ys(?=(?:e[ds]?|ing)$)/u, 'yz'],
   [/ogue(?=s?$)/u, 'og'], [/tre/gu, 'ter'], [/ll(?=(?:er|ed|ing|or|ful|ment)s?$)/u, 'l'], [/wards$/u, 'ward'],
   [/grey/gu, 'gray'], [/disk/gu, 'disc'], [/cheque/gu, 'check'], [/programme/gu, 'program'], [/(?<=.)[ao]e(?=.{2})/gu, 'e'],
-  [/ence$/u, 'ense'], [/mould/gu, 'mold'], [/plough/gu, 'plow'], [/sceptic/gu, 'skeptic'], [/judgement/gu, 'judgment'], [/ageing/gu, 'aging'],
+  [/ence$/u, 'ense'], [/mould/gu, 'mold'], [/plough/gu, 'plow'], [/sceptic/gu, 'skeptic'], [/judgement/gu, 'judgment'], [/ageing/gu, 'aging'], [/^okay$/u, 'ok'],
 ]
 const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
 
