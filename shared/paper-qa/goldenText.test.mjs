@@ -25,7 +25,7 @@ test('hyphen, double hyphen and em dash used as a dash fail; compounds and range
 
 test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; real compounds pass', () => {
   for (const text of ['This is real rain-your umbrella may protect you', 'fur-unless you understand', 'The town-the capital',
-    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'nano-and microplastic', '10-to 12-year-olds',
+    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'moved to London-a city he loved', 'nano-and microplastic', '10-to 12-year-olds',
     'for one-to three-year-olds', 'a stall (摊位)-- and hit a tree']) {
     assert.deepEqual(ids(checkGoldenText(text)), ['T2.hyphen-joined-dash'], text)
   }

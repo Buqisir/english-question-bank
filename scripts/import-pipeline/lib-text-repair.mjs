@@ -215,7 +215,16 @@ export function spellingEdit(review, finding) {
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
 // Only the hyphen or dash itself and the spaces around it change: 「were」→「we’re」 or 「may be」→「maybe」 does not.
-const hyphenOnly = (before, after) => /[-–—]/u.test(before) && before.replace(/[-–— ]/gu, '') === after.replace(/[-–— ]/gu, '')
+function hyphenOnly(before, after) {
+  const words = before.split(/ *[-–—]+ */u)
+  let at = 0
+  return words.length > 1 && words.every((word, index) => {
+    if (index) while (/[-–— ]/u.test(after[at] ?? '')) at += 1
+    const same = after.startsWith(word, at)
+    at += word.length
+    return same
+  }) && at === after.length
+}
 
 // A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
 function indexOfWhole(text, needle, from) {

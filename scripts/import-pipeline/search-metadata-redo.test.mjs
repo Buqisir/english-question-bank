@@ -87,7 +87,7 @@ test('X1 edits marks in listening options and model essays only when named exact
   ok(reviewedTextEdits(at(option, text), hyphen()).reason, 'an option needs its pointer')
   ok(reviewedTextEdits(at(essay, text), hyphen(essay)).reason, 'an essay needs the Owner')
   match(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x' })).edits?.[0].reason, /cmsg_x/u)
-  for (const [before, after] of [['were', 'we’re'], ['may be', 'maybe']]) {
+  for (const [before, after] of [['were', 'we’re'], ['may be', 'maybe'], ['fast-food every day', 'fast-food everyday'], ['a part-time', 'apart-time']]) {
     ok(reviewedTextEdits(at(option, `They ${before} late.`), { detail: { context: `They ${before} late.`, jsonPointer: option, reason: '原卷错字', edits: [{ before, after }] } }).reason, before)
   }
   ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')

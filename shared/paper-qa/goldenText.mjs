@@ -36,7 +36,7 @@ function hyphenIsFine(text, match) {
   const right = /^-+ ?([A-Za-z’]+)/u.exec(text.slice(at, at + 40))?.[1] ?? ''
   const pair = `${left}-${right}`.toLowerCase()
   if (/^(i|we|he|she|they|you|it|the|a|well|no|yes)-\1$/u.test(pair) || HYPHEN_PAIR_OK.has(pair)) return true
-  if (right === 'a' && /^[A-Z]/u.test(left) && !/ $/u.test(leftText)) return true
+  if (right === 'a' && /[A-Z][a-z]+ [A-Z][a-z]+$/u.test(leftText)) return true
   if (/-\n[A-Za-z]+$/u.test(leftText)) return true
   if (/^[A-F]$/u.test(left) && text[at + 1] === ' ') return true
   return / $/u.test(leftText) && /^(?:an?|the|with|in|ending|suffix|and|or)$/iu.test(left)
