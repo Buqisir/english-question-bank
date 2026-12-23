@@ -28,14 +28,17 @@ export type FigureTeachingRange = ({ figureId: string; mediaId?: never } | { med
 export type FigureTeachingEvidence = {
   id: string
   questionId: string
-  kind: 'support'
+  kind: 'support' | 'trap'
+  /** 干扰依据属于哪个选项；正确依据没有。 */
+  optionLabel?: string
   target: FigureTeachingRange
   quote: string
 }
 
 export type TeachingAnnotation = {
   annotationId: string
-  kind: 'answer-evidence' | 'answer-insertion' | 'sentence-structure'
+  kind: 'answer-evidence' | 'distractor-evidence' | 'answer-insertion' | 'sentence-structure'
+  optionLabel?: string
   questionIds: string[]
   sourceRanges: Array<TeachingRange | FigureTeachingRange>
   translationRanges: TeachingRange[]
@@ -256,11 +259,13 @@ export function projectObjectiveTeachingSource(
   for (const relationship of teaching.annotations) {
     relationship.sourceRanges.forEach((sourceRange, sourceRangeIndex) => {
       if ('regionId' in sourceRange) {
-        if (relationship.kind !== 'answer-evidence') throw new Error('Figure regions require answer evidence')
+        const trap = relationship.kind === 'distractor-evidence'
+        if (!trap && relationship.kind !== 'answer-evidence') throw new Error('Figure regions require answer or distractor evidence')
         const region = resolveFigureTextRegion(sourceRange, figures)
         relationship.questionIds.forEach(questionId => figureEvidence.push({
           id: `${relationship.annotationId}:region:${sourceRangeIndex}:${questionId}`,
-          questionId, kind: 'support', target: sourceRange, quote: sourceRange.quote ?? region.text,
+          questionId, kind: trap ? 'trap' : 'support', ...(trap ? { optionLabel: relationship.optionLabel } : {}),
+          target: sourceRange, quote: sourceRange.quote ?? region.text,
         }))
         return
       }

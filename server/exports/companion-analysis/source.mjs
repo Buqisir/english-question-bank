@@ -120,7 +120,7 @@ export function revisionAnalysisSource(projection) {
       .map(({ segmentId }, index) => [segmentId, index + 1])),
     figuresByGroup: new Map(array(materialization?.groups).map(group => [group.groupId,
       group.blocks.filter(block => block.kind === 'figure').map(block => ({
-        ...block, textRegions: media.get(block.mediaId)?.textRegions,
+        ...block, textRegions: media.get(block.mediaId)?.textRegions, figureBlock: media.get(block.mediaId)?.figureBlock,
       }))])),
   }
 }

@@ -1,7 +1,8 @@
 import { resolveFigureTextRegion } from '../paper-canonical/richContent.mjs'
 import { assertAnalysisTextRanges } from './analysisTextRanges.mjs'
 
-const KINDS = new Set(['answer-evidence', 'answer-insertion', 'sentence-structure'])
+// distractor-evidence：干扰项指向图里的一处（段落里的干扰依据仍写在 optionAnalysis.trapEvidence）。
+const KINDS = new Set(['answer-evidence', 'distractor-evidence', 'answer-insertion', 'sentence-structure'])
 
 function exactKeys(value, keys, location) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -152,7 +153,9 @@ export function assertObjectiveTeachingContent(groupAnalysis, group, {
       ? ['annotationId', 'kind', 'questionIds', 'blankId', 'sourceRanges', 'translationRanges']
       : annotation?.kind === 'sentence-structure'
         ? ['annotationId', 'kind', 'questionIds', 'selectedSentenceId', 'sourceRanges', 'translationRanges']
-        : ['annotationId', 'kind', 'questionIds', 'sourceRanges', 'translationRanges']
+        : annotation?.kind === 'distractor-evidence'
+          ? ['annotationId', 'kind', 'questionIds', 'optionLabel', 'sourceRanges', 'translationRanges']
+          : ['annotationId', 'kind', 'questionIds', 'sourceRanges', 'translationRanges']
     exactKeys(annotation, kindKeys, label)
     nonBlank(annotation.annotationId, `${label}.annotationId`)
     if (annotationIds.has(annotation.annotationId)) throw new Error(`${label}.annotationId: duplicate`)
@@ -164,7 +167,23 @@ export function assertObjectiveTeachingContent(groupAnalysis, group, {
       || annotation.questionIds.some((id) => !questions.has(id))) {
       throw new Error(`${label}.questionIds: must reference current group questions`)
     }
-    assertLocatedRanges(annotation.sourceRanges, texts, `${label}.sourceRanges`, annotation.kind === 'answer-evidence' ? group.figures || [] : undefined)
+    assertLocatedRanges(annotation.sourceRanges, texts, `${label}.sourceRanges`,
+      ['answer-evidence', 'distractor-evidence'].includes(annotation.kind) ? group.figures || [] : undefined)
+    if (annotation.kind === 'distractor-evidence') {
+      const question = questions.get(annotation.questionIds[0])
+      if (annotation.questionIds.length !== 1 || !question?.options
+        || typeof annotation.optionLabel !== 'string'
+        || !Object.hasOwn(question.options, annotation.optionLabel) || annotation.optionLabel === question.answerKey) {
+        throw new Error(`${label}.optionLabel: must name one wrong option of one question`)
+      }
+      if (annotation.sourceRanges.some((range) => !Object.hasOwn(range, 'regionId'))) {
+        throw new Error(`${label}.sourceRanges: distractor evidence must reference a figure part`)
+      }
+      if (!Array.isArray(annotation.translationRanges) || annotation.translationRanges.length > 0) {
+        throw new Error(`${label}.translationRanges: must be empty`)
+      }
+      continue
+    }
     assertLocatedRanges(annotation.translationRanges, texts, `${label}.translationRanges`)
     if (annotation.translationRanges.some((range) => range.textId !== translationTextId)) {
       throw new Error(`${label}.translationRanges: must reference the declared translation text`)

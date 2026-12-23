@@ -1,0 +1,246 @@
+/* 图形块只在屏幕上有的部分：手机上下排、讲评高亮、看原图。 */
+.ps-figure-block {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  width: 100%;
+}
+
+/* ── 上下排 ─────────────────────────────────────────── */
+[data-figure-layout="stacked"] {
+  width: 100%;
+}
+
+[data-figure-layout="stacked"] .figure-block-sheet {
+  --stroke: 1px;
+  --gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  aspect-ratio: auto;
+  font-size: 1em;
+  overflow-wrap: anywhere;
+}
+
+[data-figure-layout="stacked"] .figure-block-lines {
+  display: none;
+}
+
+[data-figure-layout="stacked"] .figure-block-part {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-figure-layout="stacked"] .figure-block-part[data-figure-full] {
+  align-self: stretch;
+}
+
+[data-figure-layout="stacked"] [data-figure-part="box"] .figure-block-words {
+  padding: 6px 12px;
+}
+
+/* 原图里有线相连的上下两块，中间补一小段线。 */
+[data-figure-layout="stacked"] [data-figure-joined]::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: 50%;
+  height: var(--gap);
+  border-left: var(--stroke) solid currentColor;
+}
+
+/* 并排的一行（树的分叉、图配文字）。 */
+[data-figure-layout="stacked"] [data-figure-row] {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 12px;
+  align-self: stretch;
+}
+
+[data-figure-layout="stacked"] [data-figure-row] .figure-block-part {
+  max-width: none;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] {
+  --drop: 12px;
+  padding-top: var(--drop);
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined]::before {
+  bottom: 100%;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: 50%;
+  height: var(--drop);
+  border-left: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--drop));
+  left: -7px;
+  right: -7px;
+  border-top: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:first-child::after {
+  left: 50%;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:last-child::after {
+  right: 50%;
+}
+
+/* 展开：从上一排的一格往下拉开两条线。 */
+[data-figure-layout="stacked"] [data-figure-fan] {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  margin-block: calc(-1 * var(--gap));
+  padding-block: 30px 10px;
+}
+
+[data-figure-layout="stacked"] .figure-block-fan {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-figure-layout="stacked"] .figure-block-fan path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* 带框的图文行连成一张表。 */
+[data-figure-layout="stacked"] [data-figure-framed] {
+  align-items: center;
+  padding: 10px;
+  border: 1px solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-framed] + [data-figure-framed] {
+  margin-top: calc(-1 * var(--gap) - 1px);
+}
+
+[data-figure-layout="stacked"] [data-figure-part="path"],
+[data-figure-layout="stacked"] [data-figure-part="image"] {
+  justify-content: center;
+}
+
+[data-figure-layout="stacked"] .figure-block-drawing {
+  height: auto;
+  max-height: 88px;
+}
+
+.ps-figure-block-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-self: stretch;
+  margin-top: 4px;
+  /* 卷面是宋体，这个键属于界面，用站上的字体（和 index.css 根上的一样）。 */
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+}
+
+.ps-figure-block-original {
+  overflow: auto;
+}
+
+.ps-figure-block-original img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+/* ── 讲评高亮：颜色和正文依据同一套（PaperSurface.css） ───── */
+.ps-figure-block {
+  --evidence-support: 31, 160, 98;
+  --evidence-trap: 232, 144, 26;
+}
+
+.ps-figure-block [data-paper-evidence-kind="support"] {
+  --evidence: var(--evidence-support);
+  --evidence-line: solid;
+}
+
+.ps-figure-block [data-paper-evidence-kind="trap"] {
+  --evidence: var(--evidence-trap);
+  --evidence-line: dotted;
+}
+
+.figure-block-part[data-paper-evidence-kind] {
+  outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
+  outline-offset: 2px;
+}
+
+.figure-block-part[data-paper-evidence-kind]:is([data-figure-part="text"], [data-figure-part="path"], [data-figure-part="image"]),
+.figure-block-part[data-figure-border="single"][data-paper-evidence-kind],
+.figure-block-part[data-paper-evidence-kind]:not([data-figure-border="single"]) > .figure-block-words {
+  background: linear-gradient(rgba(var(--evidence), 0.1), rgba(var(--evidence), 0.1)), #fff;
+}
+
+.figure-block-line[data-paper-evidence-kind] path {
+  stroke: rgb(var(--evidence));
+  stroke-width: 2.5;
+}
+
+.figure-block-area[data-paper-evidence-kind] {
+  fill: rgba(var(--evidence), 0.1);
+  stroke: rgba(var(--evidence), 0.8);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.figure-block-area[data-paper-evidence-kind="trap"] {
+  stroke-dasharray: 1.5 3;
+}
+
+.figure-block-area[data-paper-evidence-kind="support"] + g .figure-block-halo,
+.figure-block-part[data-paper-evidence-kind="support"] .figure-block-whole .figure-block-halo {
+  stroke: rgba(var(--evidence-support), 0.38);
+}
+
+.figure-block-area[data-paper-evidence-kind="trap"] + g .figure-block-halo,
+.figure-block-part[data-paper-evidence-kind="trap"] .figure-block-whole .figure-block-halo {
+  stroke: rgba(var(--evidence-trap), 0.42);
+}
+
+.figure-block-halo {
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 高亮不能把字挤到下一行。 */
+.ps-figure-block mark {
+  padding: 0;
+}
+
+@media print {
+  .ps-figure-block [data-paper-evidence-kind] {
+    background: none;
+    outline: none;
+  }
+
+  .ps-figure-block :is(.figure-block-area, .figure-block-halo) {
+    fill: none;
+    stroke: none;
+  }
+
+  .ps-figure-block-tools {
+    display: none;
+  }
+}

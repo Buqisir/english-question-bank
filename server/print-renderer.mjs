@@ -41,6 +41,7 @@ import { applicationDrawingAreaStyles } from '../shared/paper-canonical/applicat
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
 import { embeddedPaperFontCss } from './paper-fonts.mjs'
+import { figureBlockHtml, figureBlockTree } from '../shared/papersurface/figureBlockTree.mjs'
 import { paperSurfaceTokens } from '../shared/papersurface/tokens.mjs'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../shared/papersurface/readingParagraphLayout.mjs'
@@ -122,6 +123,10 @@ const readingLayoutCss = readFileSync(
 )
 const paperLayoutCss = readFileSync(
   new URL('../shared/papersurface/paperLayout.css', import.meta.url),
+  'utf8',
+)
+const figureBlockCss = readFileSync(
+  new URL('../shared/papersurface/figureBlock.css', import.meta.url),
   'utf8',
 )
 const errorCorrectionLayoutCss = readFileSync(
@@ -702,6 +707,16 @@ function renderCanonicalSourceFigure(block, stemFigure = false) {
   const caption = block.caption
     ? `<figcaption>${renderCanonicalInlineNodes(block.captionInlines)}</figcaption>`
     : ''
+  const { figureBlock, presentation } = block.media ?? {}
+  if (figureBlock) {
+    // The canvas has the picture's aspect ratio and its width, so the page keeps its layout.
+    // Width comes from the figure's own ratio, which the PDF layouts may scale.
+    const drawn = figureBlockHtml(figureBlockTree(figureBlock, {
+      imageHref: src,
+      width: presentation ? 'calc(var(--canonical-media-width-ratio) * 100cqw)' : `${displayArtifact.pixelWidth ?? figureBlock.canvas.width}px`,
+    }))
+    return `<figure class="canonical-reading-figure" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="figure" data-canonical-media-id="${escapeHtml(block.mediaId)}"${stemFigure ? ` data-canonical-content-node-id="${escapeHtml(block.nodeId)}"` : ''}${canonicalMediaPresentationAttributes(block.media, stemFigure ? 'max-height:none' : '')}>${drawn}${caption}</figure>`
+  }
   return `<figure class="canonical-reading-figure" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="figure" data-canonical-media-id="${escapeHtml(block.mediaId)}"${stemFigure ? ` data-canonical-content-node-id="${escapeHtml(block.nodeId)}"` : ''}${canonicalMediaPresentationAttributes(block.media, stemFigure ? 'max-height:none' : '')}><img src="${escapeHtml(src)}" alt=""${canonicalMediaPresentationAttributes(block.media, stemFigure ? 'flex-shrink:0' : '')}>${caption}</figure>`
 }
 
@@ -2834,7 +2849,7 @@ body {
 }
 
 ${readingLayoutCss}
-${paperLayoutCss}${items.some(item => item.detail.groupType === 'errorCorrection') ? `\n${errorCorrectionLayoutCss}` : ''}
+${paperLayoutCss}${items.some(item => item.detail.groupType === 'errorCorrection') ? `\n${errorCorrectionLayoutCss}` : ''}${sections.some(html => html.includes('<div class="figure-block"')) ? `\n${figureBlockCss}` : ''}
 
 /* Print calibration and page breaks only; layout is shared with PaperSurface. */
 .canonical-reading-body,
