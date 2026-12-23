@@ -34,9 +34,11 @@ const validCell = cell => cell === '' || (Array.isArray(cellRuns(cell)) && cellR
   && cellRuns(cell).every(run => typeof run?.text === 'string' && run.text.trim() !== ''))
 const cellText = cell => cellRuns(cell).map(run => run.text).join('')
 
+const misreadReason = list => ({ reason: `OCR 读到、确认稿和改后都没有的字，对着原页核过再写进 detail.misread：${list.join(' ')}` })
+
 // Rewrites one region of `next` and returns what is needed to place the table, or { reason }.
-function rewriteRegion(next, { evidence, documents, summaries }, finding) {
-  const { mediaId, reason, rows, paragraphs, merges = [], columnWidths, added = [], dropped = [], misread = [] } = finding.detail ?? {}
+function rewriteRegion(next, { evidence, documents }, finding) {
+  const { mediaId, reason, rows, paragraphs, merges = [], columnWidths, summaries: gists, added = [], dropped = [], misread = [] } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
   if (!paragraphs && (!Array.isArray(rows) || !rows.length || rows.some(row => !row?.cells?.length || !row.cells.every(validCell)))) return { reason: '没给出表格每一格的文字' }
   const places = next.materialization.groups.flatMap((group, groupIndex) => group.blocks
@@ -49,26 +51,37 @@ function rewriteRegion(next, { evidence, documents, summaries }, finding) {
   const page = next.confirmation.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === pageNumber)
   const region = page?.visualClassifications.find(entry => mediaId.endsWith(`:ocr-${digestJson([documentId, pageNumber, entry.regionId]).slice(7, 23)}`))
   if (region?.classification !== 'content_media' || !region.itemIds.length) return { reason: '封存的确认稿里这张图没有文字，证明不了表格内容' }
-  const quoted = JSON.stringify([documents, summaries])
+  const quoted = JSON.stringify([documents, next.summaries])
   if ([mediaId, block.blockId].some(id => quoted.includes(JSON.stringify(id)))) return { reason: '讲评引用了这张图，交人工' }
 
   const items = region.itemIds.map(id => page.orderedItems.find(item => item.itemId === id))
   const sealed = evidence.documents.find(entry => entry.documentId === documentId).pages.find(entry => entry.page === pageNumber)
   const observed = new Map(sealed.observations.map(entry => [entry.observationId, entry.text]))
+  const confirmed = tokens(items.map(item => item.text).join('\n'))
+  const read = tokens(items.flatMap(item => item.observationIds.map(id => observed.get(id))).join('\n'))
   if (paragraphs) {
     if (rows || JSON.stringify(paragraphs) !== JSON.stringify(items.map(item => item.text))) return { reason: '写明的段落和确认稿的每一行不同' }
+    const unplaced = surplus(read, confirmed)
+    if (!sameList(unplaced, misread)) return misreadReason(unplaced)
     if (items.some(item => item.sourceEmphasis?.length)) return { reason: '图里的行带强调标记，交人工' }
+    // A published passage has a Chinese gist for every paragraph; the new ones come with theirs.
+    const listed = next.summaries?.groups.find(entry => entry.groupId === group.groupId)?.paragraphs
+    if (listed) {
+      if (!Array.isArray(gists) || gists.length !== items.length || gists.some(gist => typeof gist !== 'string' || !/\p{Script=Han}/u.test(gist))) return { reason: '这一篇有逐段大意，要在 detail.summaries 里给每一段写一句中文大意' }
+      const above = group.blocks.slice(0, blockIndex).map(entry => entry.blockId)
+      listed.splice(listed.filter(entry => above.includes(entry.paragraphId)).length, 0,
+        ...gists.map((summary, index) => ({ paragraphId: `${block.blockId}:line-${index + 1}`, summary })))
+    }
     page.visualClassifications[page.visualClassifications.indexOf(region)] = { regionId: region.regionId, classification: 'furniture' }
     const blocks = items.map((item, index) => ({ kind: 'paragraph', blockId: `${block.blockId}:line-${index + 1}`, role: 'body',
       content: [{ kind: 'text', text: item.text }],
       source: { ...block.source, region: unionRegion(item.observationIds.map(id => sealed.observations.find(entry => entry.observationId === id))) } }))
-    return { place: { groupIndex, blockId: block.blockId, blockIndex, mediaId, visualId: visual.visualId, blocks, basis: `原卷第 ${pageNumber} 页：${reason}`,
+    return { place: { groupIndex, blockId: block.blockId, blockIndex, mediaId, visualId: visual.visualId, blocks,
+      basis: [`原卷第 ${pageNumber} 页：${reason}`, misread.length && `OCR 误读的字：${misread.join(' ')}`].filter(Boolean).join('；'),
       furniture: { visualId: `visual:${next.materialization.paperId}:ocr-${region.regionId}`, disposition: 'furniture', targetId: null,
         region: structuredClone(sealed.regions.find(entry => entry.regionId === region.regionId).region) } } }
   }
   const written = tokens(rows.flatMap(row => row.cells.map(cellText)).join('\n'))
-  const confirmed = tokens(items.map(item => item.text).join('\n'))
-  const read = tokens(items.flatMap(item => item.observationIds.map(id => observed.get(id))).join('\n'))
   const unread = surplus(surplus(written, confirmed), surplus(read, confirmed))
   const lost = surplus(confirmed, written)
   // OCR read it, the proofreading left it out: either the table has it back, or it is a misreading.
@@ -78,7 +91,7 @@ function rewriteRegion(next, { evidence, documents, summaries }, finding) {
   const inOrder = JSON.stringify(surplus(written, [...unread, ...regained])) === JSON.stringify(surplus(confirmed, lost))
   if (!sameList(unread, added)) return { reason: `确认稿和 OCR 里都没有这些字，对着原页核过再写进 detail.added：${unread.join(' ')}` }
   if (!sameList(lost, dropped)) return { reason: `表格里少了确认稿的这些字，对着原页核过再写进 detail.dropped：${lost.join(' ')}` }
-  if (!sameList(unplaced, misread)) return { reason: `OCR 读到、确认稿和表格都没有的字，对着原页核过再写进 detail.misread：${unplaced.join(' ')}` }
+  if (!sameList(unplaced, misread)) return misreadReason(unplaced)
 
   const [kept, ...rest] = items
   let text = ''
@@ -108,11 +121,11 @@ function rewriteRegion(next, { evidence, documents, summaries }, finding) {
 /**
  * Plans every V1 finding of a paper together, since each table names the final confirmation.
  * detail: { mediaId, reason, rows: [{ header, cells: [text | [{ text, marks }]] }], merges?, columnWidths?,
- * added?, dropped?, misread? }, or { mediaId, reason, paragraphs: [the confirmed lines] }. Returns the new documents (null when nothing changed), the tables placed and the
+ * added?, dropped?, misread? }, or { mediaId, reason, paragraphs: [the confirmed lines], summaries?, misread? }. Returns the new documents (null when nothing changed), the tables placed and the
  * findings refused with a reason.
  */
-export function planTableImages({ materialization, confirmation, review, report = null, ...context }, findings) {
-  let next = structuredClone({ materialization, confirmation, review, report })
+export function planTableImages({ materialization, confirmation, review, report = null, summaries = null, ...context }, findings) {
+  let next = structuredClone({ materialization, confirmation, review, report, summaries })
   const tables = []
   const refused = []
   for (const finding of findings) {
@@ -136,6 +149,11 @@ export function planTableImages({ materialization, confirmation, review, report 
     next.materialization.groups[table.groupIndex].blocks[table.blockIndex] = block
     Object.assign(next.materialization.sourceCoverage.visuals.find(entry => entry.visualId === table.visualId),
       { disposition: 'semantic_table', targetId: block.blockId, region: structuredClone(block.source.region), ocrReclassification: declaration })
+  }
+  // Where each stands once the paragraphs above it in the group are in.
+  for (const table of tables) {
+    table.finalIndex = table.blockIndex + tables.filter(other => other.blocks && other.groupIndex === table.groupIndex && other.blockIndex < table.blockIndex)
+      .reduce((sum, other) => sum + other.blocks.length - 1, 0)
   }
   // Paragraphs last, from the end of the paper: what follows them in the group moves down.
   for (const lines of tables.filter(table => table.blocks).sort((a, b) => b.blockIndex - a.blockIndex)) {

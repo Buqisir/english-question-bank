@@ -118,7 +118,7 @@ export type CanonicalFigureDisplayVariant = {
   readonly path: string
   readonly sha256: string
   readonly byteLength: number
-  readonly generator: 'codex-cli'
+  readonly generator: 'codex-cli' | 'page-crop'
   readonly textCheck: 'verified'
   readonly mimeType: string
   readonly pixelWidth: number

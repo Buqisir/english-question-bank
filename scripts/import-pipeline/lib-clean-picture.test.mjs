@@ -1,43 +1,85 @@
 import { deepStrictEqual, equal, match } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { planCleanPicture } from './lib-clean-picture.mjs'
+import { cleanPictures } from './repair-from-walk.mjs'
 
 // One black page, 100 x 100 points: whatever is erased turns white.
 const pdf = execFileSync('magick', ['-size', '100x100', 'xc:black', '-density', '72', 'pdf:-'])
 const box = (x, y, width, height) => ({ x, y, width, height })
-const paper = () => ({
+const word = (text, x, y, width) => ({ text, region: box(x, y, width, 0.05) })
+const paper = (more = []) => ({
   materialization: { documents: [{ documentId: 'q', sha256: sha256(pdf) }], media: [{ mediaId: 'media:p:1', usage: 'content', kind: 'figure',
     extraction: { kind: 'pdf_crop', documentId: 'q', page: 1, region: box(0.2, 0.2, 0.4, 0.4) }, presentation: { widthRatio: 0.5 } }] },
   evidence: { documents: [{ documentId: 'q', pages: [{ page: 1, observations: [
-    { text: '公众号', region: box(0.3, 0.3, 0.05, 0.05) }, { text: 'IAI', region: box(0.36, 0.3, 0.04, 0.05) }, { text: 'Price', region: box(0.3, 0.45, 0.1, 0.05) }] }] }] },
+    word('公众', 0.3, 0.3, 0.03), word('号', 0.34, 0.3, 0.02), word('IAI', 0.37, 0.3, 0.03), word('English', 0.41, 0.3, 0.05),
+    word('Price', 0.3, 0.45, 0.1), word('English', 0.45, 0.45, 0.05), word('Title', 0.3, 0.12, 0.1), ...more] }] }] },
   sourceBytes: () => pdf,
 })
-const run = (detail, sources = paper()) => planCleanPicture(sources, { detail: { mediaId: 'media:p:1', reason: '盖掉标记', ...detail } })
-const pixel = (bytes, x, y) => execFileSync('magick', ['png:-', '-format', `%[pixel:p{${x},${y}}]`, 'info:'], { input: bytes, encoding: 'utf8' })
+const detail = { mediaId: 'media:p:1', reason: '换成干净的图' }
+const run = (change, sources = paper()) => planCleanPicture(sources, { detail: { ...detail, ...change } })
+const white = (bytes, x, y) => /white|255/u.test(execFileSync('magick', ['png:-', '-format', `%[pixel:p{${x},${y}}]`, 'info:'], { input: bytes, encoding: 'utf8' }))
 
-test('a mark is painted over on a display version, and the source crop stays (BUB-616)', () => {
+test('only the mark is painted over, on a display version; the source crop stays (BUB-616)', () => {
   const sources = paper()
-  const { materialization, bytes, path } = run({ erase: [box(0.29, 0.29, 0.12, 0.07)] }, sources)
+  const { materialization, bytes, path: file, basis } = run({ eraseMark: true }, sources)
   const [media] = materialization.media
   equal(validDisplayVariant(media.displayVariant), true)
-  deepStrictEqual([media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [path, sha256(bytes), 'page-crop'])
+  deepStrictEqual([media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, sha256(bytes), 'page-crop'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
-  // 0.4 of a 400 px page: the mark sits at 36..84 of 160.
-  deepStrictEqual([/white|255/u.test(pixel(bytes, 50, 50)), /white|255/u.test(pixel(bytes, 100, 120))], [true, false])
+  // 400 px a page: the mark spans 40..104 by 40..60 of the crop; the label 「English」 below it stays.
+  deepStrictEqual([white(bytes, 42, 50), white(bytes, 100, 50), white(bytes, 115, 50), white(bytes, 105, 110), white(bytes, 80, 20)], [true, true, false, false, false])
+  match(basis, /盖掉的标记：公众 号 IAI English$/u)
   deepStrictEqual(sources.materialization, paper().materialization)
 })
 
-test('a wider cut keeps the printed size of the drawing', () => {
-  equal(run({ region: box(0.1, 0.1, 0.6, 0.6) }).materialization.media[0].presentation.widthRatio, 0.75)
+test('a wider cut keeps the printed size, and names what it brings in or leaves out', () => {
+  const wide = { region: box(0.1, 0.1, 0.6, 0.6) }
+  match(run(wide).reason, /detail\.added：Title/u)
+  const { materialization, basis } = run({ ...wide, added: ['Title'] })
+  equal(materialization.media[0].presentation.widthRatio, 0.75)
+  match(basis, /补回的字：Title/u)
+  const stray = paper([word('Below', 0.3, 0.19, 0.1)])
+  match(run({ region: box(0.2, 0.219, 0.4, 0.381) }, stray).reason, /detail\.dropped：Below/u)
+  equal(run({ region: box(0.2, 0.219, 0.4, 0.381), dropped: ['Below'] }, stray).reason, undefined)
 })
 
-test('only words read as the mark can be painted over', () => {
-  match(run({ erase: [box(0.29, 0.29, 0.12, 0.2)] }).reason, /不只是标记：Price/u)
-  match(run({ erase: [box(0.5, 0.5, 0.05, 0.05)] }).reason, /没读到字/u)
+test('a cut that loses the drawing, or a mark that cannot be told apart, is refused', () => {
+  match(run({ region: box(0.2, 0.2, 0.2, 0.2), dropped: ['Price', 'English'], added: [] }).reason, /detail\.dropped|没有包住/u)
   match(run({}).reason, /没写明/u)
-  match(run({ region: box(0.7, 0.7, 0.2, 0.2) }).reason, /不在原来这张图上/u)
-  match(run({ erase: [box(0.29, 0.29, 0.12, 0.07)] }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
+  const sources = paper()
+  sources.evidence.documents[0].pages[0].observations.splice(0, 4)
+  match(run({ eraseMark: true }, sources).reason, /没有 OCR 读出来的公众号标记/u)
+  match(run({ eraseMark: true }, paper([word('Close', 0.3, 0.33, 0.05)])).reason, /会伤到：Close/u)
+  match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
+  const quoted = paper()
+  quoted.materialization.media[0].textRegions = [{}]
+  match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, quoted).reason, /按位置/u)
+})
+
+test('the repair writes the picture beside the source crop and rebinds the review', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'clean-picture-'))
+  try {
+    const at = file => path.join(directory, file)
+    const sources = paper()
+    for (const folder of ['materialization/media', 'source']) mkdirSync(at(folder), { recursive: true })
+    const [materializationFile, confirmationFile] = ['materialization/nck1-source-materialization-v1.json', 'materialization/nck1-ocr-source-confirmation-v1.json']
+    writeFileSync(at('source/q.pdf'), pdf)
+    for (const [file, value] of [[materializationFile, sources.materialization], [confirmationFile, { documents: [] }],
+      ['materialization/nck1-ocr-source-evidence-v1.json', sources.evidence], ['spelling-review-v1.json', { targets: [] }]]) writeFileSync(at(file), JSON.stringify(value))
+    const finding = { key: 'k', detail: { ...detail, eraseMark: true } }
+    const fixed = [], skipped = []
+    const [entry] = cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped })
+    deepStrictEqual([fixed, skipped, existsSync(at(entry.added[0]))], [['k'], [], true])
+    equal(JSON.parse(readFileSync(at('spelling-review-v1.json'), 'utf8')).materializationSha256, sha256(readFileSync(at(materializationFile))))
+    cleanPictures({ bundle: directory, plan: { pictures: [finding, finding] }, fixed, skipped })
+    match(skipped[0].reason, /写了两条/u)
+    rmSync(at(confirmationFile))
+    equal(cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped }).length, 0)
+  } finally { rmSync(directory, { recursive: true, force: true }) }
 })
