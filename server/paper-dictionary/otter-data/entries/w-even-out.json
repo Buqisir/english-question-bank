@@ -35,6 +35,14 @@
         },
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "opt",
+          "opted"
+        ]
+      }
     ]
   },
   "ipa": {
