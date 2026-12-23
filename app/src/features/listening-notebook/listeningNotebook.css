@@ -52,12 +52,21 @@
 .notebook-shell {
   display: grid;
   gap: var(--eqb-space-4);
-  padding-block: var(--eqb-space-5);
+  padding-block: 34px var(--eqb-space-5);
 }
 
-.notebook-shell h1 {
+/* 页题和上留白照个人空间一区别的子页（MySpaceHome.css），从首页点进来标题不跳（BUB-523）。 */
+.notebook-shell h1,
+#notebook-collection-heading {
   font-size: 26px;
   font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.notebook-title-block {
+  display: flex;
+  flex-direction: column;
 }
 
 .notebook-shell h2,
@@ -558,7 +567,8 @@
 }
 
 @media (max-width: 700px) {
-  .notebook-shell h1 {
+  .notebook-shell h1,
+  #notebook-collection-heading {
     font-size: 23px;
   }
 }

@@ -67,7 +67,16 @@
 }
 .paper-vocabulary-check { justify-self: center; margin-top: 6px; }
 
-.paper-vocabulary-body { display: grid; gap: var(--eqb-space-1); min-width: 0; font-size: var(--eqb-font-size-sm); }
+/* 做矮（BUB-523）：意思跟在词后面一行，放不下再换行；出处跟在例句末尾，不单占一行。 */
+.paper-vocabulary-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--eqb-space-3);
+  min-width: 0;
+  font-size: var(--eqb-font-size-sm);
+}
+.paper-vocabulary-body > :is(.paper-vocabulary-example, .paper-vocabulary-keywords) { flex: 0 0 100%; min-width: 0; }
 .paper-vocabulary-body p { margin: 0; }
 .paper-vocabulary-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-2); }
 .paper-vocabulary-headword {
@@ -88,14 +97,18 @@
   font-size: var(--eqb-font-size-xs);
 }
 .paper-vocabulary-keywords { color: var(--eqb-color-text-secondary); }
-.paper-vocabulary-body .otter-example { display: grid; gap: 2px; }
+.paper-vocabulary-body .otter-example { display: block; margin-block-start: 0; line-height: 1.5; }
 .paper-vocabulary-body .otter-example p[lang="en"] {
   font-family: var(--pv-serif);
+  display: inline;
+  font-size: var(--eqb-font-size-sm);
   color: var(--eqb-color-text-secondary);
   line-height: 1.5;
 }
+/* 间隔挂在例句末尾：出处折到下一行时从行首起，不多缩一截。 */
+.paper-vocabulary-body .otter-example p[lang="en"]::after { content: '\2002'; }
 .paper-vocabulary-body .otter-example strong { color: var(--eqb-color-text-strong); }
-.paper-vocabulary-body .otter-source { justify-self: start; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
+.paper-vocabulary-body .otter-source { min-height: 0; height: auto; padding: 0; vertical-align: baseline; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 
 .paper-vocabulary-print-head,
 .paper-vocabulary-recall,
@@ -166,9 +179,9 @@
     min-height: 0;
     border-bottom: 0.5pt solid #ccc;
   }
-  .paper-vocabulary-body { font-size: 9.5pt; gap: 1pt; }
+  .paper-vocabulary-body { display: grid; font-size: 9.5pt; gap: 1pt; }
   .paper-vocabulary-headword { font-size: 11pt; color: #000; }
-  .paper-vocabulary-body .otter-example { margin: 0; }
+  .paper-vocabulary-body .otter-example { display: grid; margin: 0; }
   .paper-vocabulary-body .otter-example p[lang="en"] { font-size: 9.5pt; line-height: 1.35; color: #222; }
   .paper-vocabulary-body .otter-source { padding: 0; min-height: 0; height: auto; font-size: 8pt; color: #555; }
   .paper-vocabulary-body .otter-source svg { display: none; }

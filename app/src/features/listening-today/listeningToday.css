@@ -22,6 +22,10 @@
   min-width: 0;
 }
 
+.listening-today-step-text {
+  flex: 1;
+}
+
 .listening-today-step-source {
   overflow: hidden;
   text-overflow: ellipsis;

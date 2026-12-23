@@ -121,7 +121,7 @@ export function EntryOccurrences({ entry, groupById }: {
 
   const settling = Boolean(data && (data.updating || data.pending))
   const unseen = Boolean(data && data.total === 0 && data.realPapers === 0)
-  const heading = <h3>在卷子里{data && !settling && !unseen ? <span className="otter-occurrences-count"> {data.total}</span> : null}</h3>
+  const heading = <h3>在卷子里{data && !settling && !unseen ? <span className="otter-occurrences-count"> {data.total} 篇</span> : null}</h3>
   if (error) {
     return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
       <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>

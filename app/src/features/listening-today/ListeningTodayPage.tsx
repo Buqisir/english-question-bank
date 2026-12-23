@@ -8,6 +8,7 @@ import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
@@ -74,8 +75,10 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   const current = items.find(item => item.kind === open) ?? null
 
   return <div className="notebook-page listening-today-page">
-    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="standard" />
-    <main {...pageColumnProps('standard', 'notebook-shell listening-today')}>
+    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'notebook-shell listening-today')}>
+      <div className="notebook-title-block">
+        {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
         <h1>今日听力</h1>
         {today && items.length > 0 && <p className="notebook-muted listening-today-status" role="status">
@@ -87,6 +90,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
             <p>每天就这几项，做完就结束。</p>
           </InfoButton>
         </p>}
+      </div>
       </div>
       {!userId && <Notice kind="info">登录后可以做今日听力</Notice>}
       <SkeletonGate pending={Boolean(userId) && !today && !problem} label="正在挑今天的材料" skeleton={<RowListSkeleton detail />}>
