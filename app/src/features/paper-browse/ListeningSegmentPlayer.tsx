@@ -354,6 +354,8 @@ export function ListeningSegmentPlayer({ src, label, startSeconds, endSeconds, o
 
 function seekAudio(audio: HTMLAudioElement | null, start: number, end: number, seconds: number) {
   if (!audio) return
+  // 没放出来时先重新加载，不然再放会回到断的地方，拖动不算数。
+  recoverAudio(audio)
   audio.currentTime = Math.min(end, Math.max(start, start + seconds))
   audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
 }
