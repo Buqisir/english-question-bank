@@ -19,9 +19,6 @@ export const KEEPSAKE_TIME_ZONE_HEADER = 'x-eqb-time-zone'
 /** 画里最多放几件（更早的只在清单里）。 */
 export const COVE_SCENE_MAX = 24
 
-/** 花：从种下那天起连续长，第 21 天开满，只看日历。 */
-export const FLOWER_FULL_DAYS = 21
-
 const dayFormatters = new Map()
 
 /** 合法的 IANA 时区原样返回，否则 null。 */
@@ -54,22 +51,4 @@ export function daysBetween(a, b) {
   const from = dayNumber(a)
   const to = dayNumber(b)
   return from === null || to === null ? null : to - from
-}
-
-/**
- * 花长到哪了：days = 种下以来的天数，t = min(1, days / 21) 给画面用（连续生长）。
- * 只增不减：today 早于种下那天（换了时区、时钟不准）时按 0，永远不会「枯」。
- */
-export function flowerGrowth(plantedDay, today) {
-  const raw = daysBetween(plantedDay, today)
-  const days = raw === null || raw < 0 ? 0 : raw
-  return { days, t: Math.min(1, days / FLOWER_FULL_DAYS) }
-}
-
-/** 清单文案用的四档：刚冒芽（<6 天）、打苞了（<12）、正在开（<21）、开满了。 */
-export function flowerStageLabel(days) {
-  if (days < 6) return 'sprout'
-  if (days < 12) return 'bud'
-  if (days < FLOWER_FULL_DAYS) return 'opening'
-  return 'full'
 }

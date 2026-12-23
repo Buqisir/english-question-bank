@@ -1,3 +1,4 @@
+import { grantStudyDay } from '../my-space/keepsakes.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
@@ -54,7 +55,7 @@ function notebookRoute(method, path, handle, { json = false, status = 200, canon
       }
       // BUB-554: papers named only by the body are validated in the worker first.
       if (inputTargets) await prepareBodyCanonicalTargets(context, safeTargets(() => inputTargets(input)))
-      const result = await handle({ context, response, input, notebookId: match[1], itemId: match[2] })
+      const result = await handle({ context, request, response, input, notebookId: match[1], itemId: match[2] })
       context.sendJson(response, status, result)
     } catch (error) {
       if (response.destroyed) return
@@ -139,11 +140,13 @@ export function createListeningNotebookRoutes() {
       store.revokeShare(notebookId)
       return { shareId: null }
     }),
-    route('POST', `${notebookPath}/items`, ({ store, context, input, notebookId }) => {
+    route('POST', `${notebookPath}/items`, ({ store, context, request, input, notebookId }) => {
       store.notebook(notebookId)
       const projection = createListeningNotebookProjection(context)
       const selected = selections(input).map(projection.selection)
       const { rows, addedCount } = store.add(notebookId, selected)
+      // 小海湾花田：今天往题本里收了题。
+      if (addedCount) grantStudyDay(context, request, context.resolveDataUserId(context), 'notebook')
       const items = rows.map(({ row, selection }) => projection.present(row, selection))
       return { items, addedCount }
     }, { json: true, canonicalTargets: notebookPaperTargets, inputTargets: selectionTargets }),
