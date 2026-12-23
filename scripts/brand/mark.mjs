@@ -62,7 +62,7 @@ for (const v of ['ink', 'reverse']) {
   write(`${W}/svg/lockup-v-${v}.svg`, lock(750, top + vh, put(word, 75, top, vw, vh), '竖排'))
 }
 
-const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined })
+const browser = await chromium.launch({ channel: 'chromium' })
 try {
   const page = await browser.newPage({ viewport: { width: 32, height: 24 } })
   await page.setContent(`<style>*{margin:0}svg{display:block;width:32px;height:24px}</style>${tiny}`)
