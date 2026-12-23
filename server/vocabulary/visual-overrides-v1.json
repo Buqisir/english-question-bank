@@ -3,15 +3,15 @@
  "note": "过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。",
  "stats": {
   "words": 3000,
-  "withOwnExample": 517,
-  "withBoundExample": 2479,
-  "unchanged": 505,
+  "withOwnExample": 516,
+  "withBoundExample": 2480,
+  "unchanged": 504,
   "sceneSkipped": 0,
   "missing": 4,
   "vocabOnlyKept": 13,
   "captionReviewKept": 62,
   "otherSense": 3,
-  "firstMeaning": 403,
+  "firstMeaning": 406,
   "offMeaning": 12
  },
  "missing": [
@@ -10311,13 +10311,13 @@
    }
   },
   "gaokao-frequency-1986-institute": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1986-institute--ocean-research-institute--v3.svg",
-   "alt": "配图：她在一家研究海洋生物的研究所工作。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-institute--s2--b047--v3.svg",
+   "alt": "配图：她在一所美术学院读书。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "She works at a research institute that studies ocean life.",
-    "chinese": "她在一家研究海洋生物的研究所工作。",
+    "english": "She studies at an art institute.",
+    "chinese": "她在一所美术学院读书。",
     "highlight": "institute"
    },
    "binding": {
@@ -12239,6 +12239,22 @@
     "english": "The children jumped into a big pile of autumn leaves.",
     "chinese": "孩子们跳进了一大堆秋天的落叶里。",
     "highlight": "autumn"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-2361-vision": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-vision--s6--b046--v3.svg",
+   "alt": "配图：那顶高帽子挡住了她看舞台的视野。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "The tall hat blocked her vision of the stage.",
+    "chinese": "那顶高帽子挡住了她看舞台的视野。",
+    "highlight": "vision"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -24384,14 +24400,14 @@
    }
   },
   "gaokao-frequency-0125-talk": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-talk--s1--b007--v3.svg",
-   "alt": "配图：两位老朋友聊了好几个小时。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-talk--s4--b047--v3.svg",
+   "alt": "配图：爸爸和我在码头上聊了很久。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "The two old friends talked for hours.",
-    "chinese": "两位老朋友聊了好几个小时。",
-    "highlight": "talked"
+    "english": "Dad and I had a long talk on the pier.",
+    "chinese": "爸爸和我在码头上聊了很久。",
+    "highlight": "talk"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -36497,14 +36513,14 @@
    }
   },
   "gaokao-frequency-1797-goodbye": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-goodbye--s2--b008--v3.svg",
-   "alt": "配图：我们在车站挥手告别。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-goodbye--s1--b047--v3.svg",
+   "alt": "配图：再见！明年夏天见！",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "We waved goodbye at the station.",
-    "chinese": "我们在车站挥手告别。",
-    "highlight": "goodbye"
+    "english": "Goodbye! See you next summer!",
+    "chinese": "再见！明年夏天见！",
+    "highlight": "Goodbye"
    },
    "binding": {
     "mode": "sentence-scene",
