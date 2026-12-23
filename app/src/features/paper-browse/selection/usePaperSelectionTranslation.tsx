@@ -108,6 +108,13 @@ function subscribeNarrow(onChange: () => void) {
 }
 const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
+const LONG_PRESS_MS = 400
+
+function isSameRange(a: Range | null, b: Range | null): boolean {
+  return Boolean(a && b && a.startContainer === b.startContainer && a.startOffset === b.startOffset
+    && a.endContainer === b.endContainer && a.endOffset === b.endOffset)
+}
+
 type SelectionAction = 'dictionary' | 'lookup' | 'toolbar'
 
 type Snapshot = {
@@ -212,6 +219,8 @@ export function usePaperSelectionTranslation({
   const lastInputRef = useRef<'pointer' | 'keyboard'>('pointer')
   const pointerKindRef = useRef('')
   const dismissedRangeRef = useRef<Range | null>(null)
+  const pressRef = useRef<{ at: number; range: Range | null }>({ at: 0, range: null })
+  const closedByPressRef = useRef(false)
   const pageCacheRef = useRef(createPageTranslationCache())
   const source = useMemo(() => {
     if (!consumption) return null
@@ -595,13 +604,7 @@ export function usePaperSelectionTranslation({
     const overlay = document.querySelector('.paper-selection-overlay')
     if (range && overlay?.contains(range.commonAncestorContainer)) return
     if (range && document.querySelector('.otter-sheet')?.contains(range.commonAncestorContainer)) return
-    if (range && dismissedRangeRef.current
-      && dismissedRangeRef.current.startContainer === range.startContainer
-      && dismissedRangeRef.current.startOffset === range.startOffset
-      && dismissedRangeRef.current.endContainer === range.endContainer
-      && dismissedRangeRef.current.endOffset === range.endOffset) {
-      return
-    }
+    if (isSameRange(dismissedRangeRef.current, range)) return
     dismissedRangeRef.current = null
     if (!range || !host.contains(range.commonAncestorContainer)) {
       const focusInside = Boolean(overlay?.contains(document.activeElement))
@@ -776,13 +779,21 @@ export function usePaperSelectionTranslation({
       lastInputRef.current = 'pointer'
       pointerKindRef.current = event.pointerType || 'mouse'
       gate.pointerDown(event)
+      pressRef.current = { at: event.timeStamp, range: selectionRange()?.cloneRange() ?? null }
       if (event.button === 0) pointerSelectingRef.current = true
     }
     const finishSelecting = (event: PointerEvent) => {
+      const swipedWithCard = event.type === 'pointercancel' && closedByPressRef.current
+      closedByPressRef.current = false
       if (!pointerSelectingRef.current) return
       pointerSelectingRef.current = false
       pendingAnchorRef.current = { x: event.clientX, y: event.clientY }
-      dismissedRangeRef.current = null
+      // 触屏上手指抬起时旧选区还没清，点一下别处不能把刚关掉的词卡又弹出来；长按同一个词照样重开（BUB-622）。
+      // 手指滑动滚屏收到的是 pointercancel：词卡原来开着就留着，原来已关就不弹。
+      const press = pressRef.current
+      const tapped = event.pointerType === 'touch' && event.timeStamp - press.at < LONG_PRESS_MS
+        && isSameRange(press.range, selectionRange())
+      if (!tapped || swipedWithCard) dismissedRangeRef.current = null
       updateFromSelection()
     }
     const onMove = (event: PointerEvent) => gate.pointerMove(event)
@@ -866,6 +877,7 @@ export function usePaperSelectionTranslation({
       const overlay = document.querySelector('.paper-selection-overlay')
       // 译文卡里 ⓘ 和「第一次用到」提示的弹层挂在 body 上（eqb-info-popover），点它不算点外面。
       if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover, .otter-sheet'))) return
+      closedByPressRef.current = true
       dismissSelection()
     }
     window.addEventListener('scroll', onScroll, true)

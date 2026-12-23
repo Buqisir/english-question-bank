@@ -93,6 +93,14 @@ function render(paperId = 'controller-paper', revision = 'revision-1') {
 }
 window.__selectionController = {
   requests, render,
+  /** 手指按一下卷面（held 毫秒后抬起；end 传 pointercancel 就是滑动滚屏）：结束时旧选区还在，和真触屏一样。 */
+  async press(id, held, end = 'pointerup') {
+    const target = document.getElementById(id)
+    const init = { bubbles: true, button: 0, clientX: 60, clientY: 60, pointerType: 'touch' }
+    target.dispatchEvent(new PointerEvent('pointerdown', init))
+    await new Promise((resolve) => setTimeout(resolve, held))
+    target.dispatchEvent(new PointerEvent(end, init))
+  },
   /** 点一下卷面，紧接着在同一拍里做 then：不靠计时抢在双击窗口前面。 */
   clickThen(id, then) {
     const target = document.getElementById(id)
@@ -200,6 +208,21 @@ export async function verifySelectionController(page, baseUrl, check) {
   check('a word in a shared option bank (七选五) maps to its option-bank stream',
     bank?.length === 1 && bank[0].streamId === 'g/option-bank/F' && bank[0].start === 9 && bank[0].selectedText === 'questioning')
   await page.evaluate(() => window.getSelection().removeAllRanges())
+
+  await select('controller-p1', 0, 'controller-p1', 5)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0))
+  await page.waitForTimeout(120)
+  check('touch: tapping elsewhere closes the card and does not reopen it for the old selection', await page.locator('.paper-selection-overlay').count() === 0)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0, 'pointercancel'))
+  await page.waitForTimeout(120)
+  check('touch: swiping the page does not bring a closed card back', await page.locator('.paper-selection-overlay').count() === 0)
+  await page.evaluate(() => window.__selectionController.press('controller-p1', 500))
+  await page.waitForTimeout(120)
+  check('touch: a long press on the same selection opens it again', await page.locator('.paper-selection-translate').count() === 1)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0, 'pointercancel'))
+  await page.waitForTimeout(120)
+  check('touch: swiping the page keeps an open card', await page.locator('.paper-selection-translate').count() === 1)
+  await close()
 
   const joined = await select('controller-p1', 0, 'controller-p2')
   check('actual mapper joins adjacent paragraph leaves with the canonical newline', joined?.length === 1 && joined[0].selectedText === 'Alpha is first.\nBeta is second.')
