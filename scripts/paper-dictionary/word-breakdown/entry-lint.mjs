@@ -66,6 +66,7 @@ export const SPELLING_EXCEPTIONS = {
   'w:check/w:cheque': '支票只是 check 的一个意思，cheque 单独立',
   'w:drag-on/w:dragon': '两个词，凑巧同字母',
   'w:in-sight/w:insight': '两个词，凑巧同字母',
+  'w:over-time/w:overtime': '随着时间推移和加班，两个意思',
   'w:disc/w:disk': '约好并进 disc；动到背词卡，等 BUB-566 上 main 后做',
 }
 const SPELLING_RULES = [
