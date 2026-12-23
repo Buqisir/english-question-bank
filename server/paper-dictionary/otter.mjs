@@ -57,7 +57,7 @@ const SECTION_LABELS = {
 }
 // 题组的短名：阅读 A–D 单独标字母，其余按题型（听力、完形填空……）。
 export function sectionLabel(groupId) {
-  const reading = /[:-]reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
+  const reading = /(?:^|[:-])reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
   return reading ? `阅读 ${reading}` : SECTION_LABELS[String(groupId).split(':').at(-1)]
 }
 
@@ -566,6 +566,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     listEntries: () => searchEntries,
     /** 被并掉的旧词条 id（BUB-512）：看板不列它们。worker 投影照旧给全部词条文件，和它自己读目录一致。 */
     isRedirected: entryId => redirects.has(entryId),
+    paperTitle: paperId => paperTitles.get(paperId) ?? null,
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     judgedSense,

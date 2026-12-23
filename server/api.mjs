@@ -66,6 +66,7 @@ import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { createWordReviewRoutes } from './word-review/routes.mjs'
 import { createWordReviewRuntime } from './word-review/runtime.mjs'
+import { createSourceNames } from './paper-title/sourceNames.mjs'
 import { ensureWorkshopDocumentsShape } from './user-data/workshopDocuments.mjs'
 import { createWorkshopRoutes } from './workshop/workshopRoutes.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
@@ -714,7 +715,12 @@ serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
     increment: () => aiDailyLimitCounter.increment(),
   },
 })
+// BUB-646: words, review cards and the home page keep paper ids only; the name is read when it is shown.
+serverContext.sourceNames = createSourceNames({
+  titleOf: paperId => serverContext.otterIndex?.paperTitle?.(paperId) ?? paperDictionaryRuntime.otterDictionary?.()?.paperTitle(paperId) ?? null,
+})
 const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
+  sourceNames: serverContext.sourceNames,
   rootDir,
   openUserDatabase,
   loadCanonicalConsumption,
@@ -736,7 +742,7 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   },
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
-serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })
+serverContext.wordReview = createWordReviewRuntime({ openUserDatabase, sourceNames: serverContext.sourceNames })
 
 const serverRoutes = [
   ...h1Routes,

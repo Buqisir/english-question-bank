@@ -9,6 +9,7 @@ import { readDraftPreview } from './draftPreview.mjs'
 import { listeningProgress } from '../listening-rec/progress.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
 import { summarizeWorkshopDocuments } from '../user-data/workshopDocuments.mjs'
+import { createSourceNames } from '../paper-title/sourceNames.mjs'
 
 export const MY_SPACE_OVERVIEW_SCHEMA = 1
 const RECENT = 2
@@ -142,15 +143,14 @@ function copybookSummary(db, learnerId) {
 // 读第二版的表（words + occurrences，和生词本列表 vocabulary-notebook/store.mjs listPapers 同一口径：删掉的不算，
 // 同一个词在几份卷里收过只算一个词）。第一版的两张表 2026-12-10 起不再写入，读它们会漏掉之后收的词（BUB-571 修）。
 
-function vocabularySummary(db, learnerId) {
+function vocabularySummary(db, learnerId, sourceNames) {
   if (!hasTable(db, 'vocabulary_notebook_words') || !hasTable(db, 'vocabulary_notebook_occurrences')) return null
   const live = `FROM vocabulary_notebook_occurrences o
     JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id AND w.deleted_at IS NULL
     WHERE o.user_id = ? AND o.deleted_at IS NULL AND o.source_kind = 'paper'`
   const { count } = db.prepare(`SELECT COUNT(DISTINCT o.word_id) AS count ${live}`).get(learnerId)
   if (!count) return null
-  // 卷名取这份卷最近一次收词时记下的（SQLite：和 MAX 同一行的值）。
-  const papers = db.prepare(`SELECT o.paper_id AS paperId, o.paper_title AS paperTitle, COUNT(DISTINCT o.word_id) AS entryCount,
+  const papers = db.prepare(`SELECT o.paper_id AS paperId, COUNT(DISTINCT o.word_id) AS entryCount,
       MAX(o.created_at) AS lastAddedAt ${live}
     GROUP BY o.paper_id ORDER BY lastAddedAt DESC, o.paper_id ASC`).all(learnerId)
   const latest = latestWord(db, learnerId)
@@ -158,7 +158,7 @@ function vocabularySummary(db, learnerId) {
     count,
     paperCount: papers.length,
     lastUsedAt: isoTime(papers[0].lastAddedAt),
-    recent: papers.slice(0, RECENT).map(({ paperId, paperTitle, entryCount }) => ({ paperId, paperTitle, entryCount })),
+    recent: papers.slice(0, RECENT).map(({ paperId, entryCount }) => ({ paperId, paperTitle: sourceNames.paperName(paperId), entryCount })),
     ...(latest ? { latest } : {}),
   }
 }
@@ -217,15 +217,16 @@ export function listeningTodayRow(summary) {
  * @param options.listeningToday 今日听力那一行（server/listening-today/routes.mjs todayListeningSummary），给了就用它代替 listeningTodayRow；null 表示今天没有要做的
  * @param options.reviewToday    今天该复习几张词卡（server/word-review summary().today）；0 或不给就没有这一行
  * @param options.bankDb         题库（只读），给了才读草稿卷小样
+ * @param options.sourceNames    卷号换成卷名（server/paper-title/sourceNames.mjs）
  * @param options.now            测试用
  */
-export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, now = new Date() }) {
+export function buildMySpaceOverview({ db, learnerId, listening = true, labelSnapshot = null, listeningToday, reviewToday = 0, bankDb = null, sourceNames = createSourceNames(), now = new Date() }) {
   const shelf = {}
   const today = []
 
   const listen = listening ? listeningSummary(db, learnerId, labelSnapshot) : null
   const drafts = draftSummary(db, learnerId, bankDb)
-  const vocabulary = vocabularySummary(db, learnerId)
+  const vocabulary = vocabularySummary(db, learnerId, sourceNames)
   let vocabularyReview = null
   try { vocabularyReview = vocabularyReviewSummary(db, learnerId) } catch (error) {
     console.warn('[my-space] vocabulary review summary skipped:', error?.message || error)

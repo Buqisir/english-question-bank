@@ -12,6 +12,7 @@ import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { timeServerPhase } from '../serverTiming.mjs'
 import { materialKey } from '../listening-rec/rank.mjs'
 import { localDay, planToday } from './plan.mjs'
+import { paperName } from '../../shared/paper-title/shortPaperTitle.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -176,7 +177,7 @@ async function addDictationCard({ context, input }) {
     lexicalKey: `${paperId}:${entry.audio.segmentId}:${sentence.id}`,
     headword, sentenceText: text, targetStart: 0, targetEnd: text.length,
     anchor: { paperId, groupId, questionId, segmentId: entry.audio.segmentId, sentenceId: sentence.id, startSec: pass.start, endSec: pass.end },
-    sourceLabel: `${entry.paperTitle ?? paperId} · 第 ${entry.question.questionNo} 题`,
+    sourceLabel: `${paperName(paperId, entry.paperTitle)} · 第 ${entry.question.questionNo} 题`,
   }] })
   return { added, available: true }
 }

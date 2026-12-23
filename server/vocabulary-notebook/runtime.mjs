@@ -24,6 +24,7 @@ import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
+import { createSourceNames, groupTypeOf } from '../paper-title/sourceNames.mjs'
 import { createNotebookSenseAdapter } from './flashSense.mjs'
 import {
   createVocabularyNotebookStore, ensureVocabularyNotebookShape, parseParts, parseRanges, storedAnchor,
@@ -52,34 +53,10 @@ const digestOf = value => createHash('sha256').update(JSON.stringify(value)).dig
 // Logs name a learner by a short hash, never the id itself.
 const userTag = userId => createHash('sha256').update(`notebook-log:${userId}`).digest('hex').slice(0, 12)
 
-// Same buckets as the otter index (otterIndexer.groupTypeOf), from the group id alone.
-export function groupTypeOf(groupId) {
-  const id = String(groupId ?? '')
-  const tail = id.split(':').at(-1)
-  if (/error-correction/u.test(id)) return 'errorCorrection'
-  if (/listening/u.test(tail)) return 'listening'
-  if (/grammar-fill|grammar_fill|grammarFill/u.test(tail)) return 'grammarFill'
-  if (/seven-choices|seven_choices|sevenChoices/u.test(tail)) return 'sevenChoices'
-  if (/cloze/u.test(tail)) return 'cloze'
-  if (/reading/u.test(tail)) return 'reading'
-  if (/writing/u.test(tail)) return 'writing'
-  return 'other'
-}
-
-function groupMeta(consumption) {
-  const labels = new Map()
-  let label = ''
-  let order = 0
-  for (const item of consumption?.visibleStructure || []) {
-    if (item?.kind === 'instruction' && item.renderPolicy !== 'skip' && typeof item.text === 'string' && item.text.trim()) {
-      label = item.text.trim().replace(/\s+/g, ' ').slice(0, 80)
-    }
-    if (item?.kind === 'group' && typeof item.groupId === 'string') {
-      labels.set(item.groupId, { label: label || item.groupId, order })
-      order += 1
-    }
-  }
-  return labels
+// Where each group sits in the paper. Its name is made at display time (server/paper-title/sourceNames.mjs), never stored.
+function groupOrders(consumption) {
+  const groups = (consumption?.visibleStructure || []).filter(item => item?.kind === 'group' && typeof item.groupId === 'string')
+  return new Map([...new Set(groups.map(item => item.groupId))].map((groupId, order) => [groupId, { order }]))
 }
 
 function surfaceSnapshot(surface, strategy) {
@@ -203,6 +180,8 @@ export function createVocabularyNotebookRuntime({
   preparePapers = null,
   getOtterIndex = () => null,
   getOtterDictionary = () => null,
+  // BUB-646: saved words keep only paper and group ids; their names are made when shown.
+  sourceNames = createSourceNames(),
   masteryReader = null,
   frequencyReader = null,
   // BUB-497: (paperIds) => Map paperId -> 'open' | 'closed' | 'gone' for the current reader, from the
@@ -277,10 +256,9 @@ export function createVocabularyNotebookRuntime({
     const source = buildSelectionSourceFromConsumption(consumption)
     return {
       source,
-      paperTitle: consumption.paperTitle || consumption.title || '未命名试卷',
       publicationDigest: consumption.publicationDigest || null,
       versionName: consumption.versionName || consumption.publicationVersionName || null,
-      groups: groupMeta(consumption),
+      groups: groupOrders(consumption),
     }
   }
   async function warmPapers(paperIds) {
@@ -489,10 +467,6 @@ export function createVocabularyNotebookRuntime({
 
   // ---- adding ----------------------------------------------------------------------------------
 
-  function paperGroup(paper, groupId) {
-    return paper.groups.get(groupId) || { label: groupId, order: 0 }
-  }
-
   function prepareV1(body) {
     if (!body || body.schemaVersion !== NOTEBOOK_ADD_SCHEMA) throw invalid()
     for (const key of Object.keys(body)) if (!V1_KEYS.has(key)) throw invalid()
@@ -649,7 +623,6 @@ export function createVocabularyNotebookRuntime({
       viewer,
       refineHeadword: true,
     })
-    const group = paperGroup(prepared.paper, prepared.anchor.groupId)
     return withStore(true, store => store.addOccurrence(userId, {
       clientMutationId,
       digest,
@@ -657,9 +630,7 @@ export function createVocabularyNotebookRuntime({
       versionName: prepared.paper.versionName ?? null,
       sourceRevision: prepared.paper.source.sourceRevision,
       publicationDigest: prepared.paper.publicationDigest,
-      paperTitle: prepared.paper.paperTitle,
-      groupLabel: group.label,
-      groupOrder: group.order,
+      groupOrder: prepared.paper.groups.get(prepared.anchor.groupId)?.order ?? 0,
       anchor: prepared.anchor,
       sentenceText: prepared.sentenceText,
       sentenceDigest: sentenceDigest(prepared.sentenceText),
@@ -682,7 +653,7 @@ export function createVocabularyNotebookRuntime({
     const groupId = prepared.anchor.groupId
     return {
       paperId: prepared.paperId,
-      paperTitle: prepared.paper.paperTitle,
+      paperTitle: sourceNames.paperName(prepared.paperId),
       groupId,
       text: () => [...indexSourceBlocks(prepared.paper.source).values()].filter(block => block.groupId === groupId).map(block => block.text).join('\n'),
       entryIds() {
@@ -922,7 +893,7 @@ export function createVocabularyNotebookRuntime({
     return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
   }
 
-  function contextDto(row, word, aligned = {}, groupTitle = null, viewer = null) {
+  function contextDto(row, word, aligned = {}, viewer = null) {
     const gloss = glossFor(word, row, viewer)
     const translation = row.translation_zh
     const targetRanges = translation && gloss.text
@@ -946,7 +917,7 @@ export function createVocabularyNotebookRuntime({
         // UTF-16 offsets in sentenceText (String.slice); the same span in code points is anchor.start/end and spanCodePoints.
         selectionInSentence: selectionInSentence(row),
         spanCodePoints: anchor?.start != null ? { start: anchor.start, end: anchor.end } : null,
-        groupTitle: groupTitle ?? row.group_label,
+        groupTitle: sourceNames.groupName(row.group_id),
         sourceKind: FRAGMENT_ROLES.has(row.role) ? 'fragment' : 'sentence',
         role: row.role,
         groupOrder: row.group_order,
@@ -1043,7 +1014,6 @@ export function createVocabularyNotebookRuntime({
       if (!byWord.has(row.word_id)) byWord.set(row.word_id, [])
       byWord.get(row.word_id).push(row)
     }
-    const titles = new Map()
     const frequency = frequencyOf(words.map(word => word.entry_id), viewer)
     const mastery = masteryOf(userId, words.map(masteryKey))
     let items = words.map(word => {
@@ -1071,15 +1041,6 @@ export function createVocabularyNotebookRuntime({
     }
     const total = items.length
     const page = items.slice(options.offset, options.offset + options.limit)
-    for (const item of page) {
-      // BUB-554: with the request's paperAccess the stored title is used, as in listPapers (BUB-497):
-      // loading each listed paper validated it cold on the main thread.
-      if (item.latest && !titles.has(item.latest.paper_id)) {
-        titles.set(item.latest.paper_id, paperAccess
-          ? item.latest.paper_title ?? null
-          : tryLoadPaper(item.latest.paper_id)?.paperTitle ?? null)
-      }
-    }
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       total,
@@ -1099,8 +1060,8 @@ export function createVocabularyNotebookRuntime({
         latest: latest ? {
           occurrenceId: latest.id,
           paperId: latest.paper_id,
-          paperTitle: titles.get(latest.paper_id) ?? latest.paper_title,
-          groupLabel: latest.group_label,
+          paperTitle: sourceNames.paperName(latest.paper_id),
+          groupLabel: sourceNames.groupName(latest.group_id),
           sentenceText: latest.sentence_text,
           highlight: selectionInSentence(latest),
           focus: focusFor(latest, storedAnchor(latest), storedAnchor(latest) ? 'stored' : 'missing'),
@@ -1127,9 +1088,9 @@ export function createVocabularyNotebookRuntime({
       const own = synced.items.filter(item => item.row.word_id === word.id)
       return {
         paperId,
-        paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
+        paperTitle: sourceNames.paperName(paperId),
         available: Boolean(synced.paper),
-        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null, viewer)),
+        contexts: own.map(item => contextDto(item.row, word, item, viewer)),
       }
     }).filter(group => group.contexts.length)
     return {
@@ -1142,10 +1103,10 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
-  // The list needs a title and whether the reader can open each paper. Loading every paper's Screen
+  // The list needs a name and whether the reader can open each paper. Loading every paper's Screen
   // consumption for that read and validated all of their publication files on the main thread, cold after
   // each deploy (1.0–1.6 s, 26 MB on prod for one list). With paperAccess it reads publication rows only:
-  // the title is the one stored when the word was added; a paper whose files are damaged still lists as
+  // the name comes from the occurrence index (BUB-646); a paper whose files are damaged still lists as
   // open and reports the error when it is opened.
   function listPapers(userId) {
     const rows = withStore(false, store => store.listPapers(userId))
@@ -1156,7 +1117,7 @@ export function createVocabularyNotebookRuntime({
         const paper = access ? null : tryLoadPaper(row.paperId)
         return {
           paperId: row.paperId,
-          paperTitle: paper?.paperTitle ?? row.storedTitle ?? '未命名试卷',
+          paperTitle: sourceNames.paperName(row.paperId),
           available: access ? access.get(row.paperId) === 'open' : Boolean(paper),
           entryCount: row.entryCount,
           occurrenceCount: row.occurrenceCount,
@@ -1179,7 +1140,7 @@ export function createVocabularyNotebookRuntime({
       if (!groups.has(item.row.group_id)) {
         groups.set(item.row.group_id, {
           groupId: item.row.group_id,
-          groupLabel: meta?.label ?? item.row.group_label,
+          groupLabel: sourceNames.groupName(item.row.group_id),
           groupOrder: meta?.order ?? item.row.group_order,
           entries: new Map(),
         })
@@ -1205,14 +1166,14 @@ export function createVocabularyNotebookRuntime({
         })
       }
       const entry = group.entries.get(word.id)
-      const context = contextDto(item.row, word, item, group.groupLabel, viewer)
+      const context = contextDto(item.row, word, item, viewer)
       entry.contexts.push(context)
       if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
     }
     const ordered = [...groups.values()].sort((a, b) => a.groupOrder - b.groupOrder)
       .map(group => ({ ...group, entries: [...group.entries.values()] }))
     const entryCount = ordered.reduce((sum, group) => sum + group.entries.length, 0)
-    const paperTitle = synced.paper?.paperTitle ?? synced.items[0]?.row.paper_title ?? '未命名试卷'
+    const paperTitle = sourceNames.paperName(paperId)
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       paperId,
@@ -1241,7 +1202,7 @@ export function createVocabularyNotebookRuntime({
       if (item.row.source_kind !== 'paper') continue
       const word = words.get(item.row.word_id)
       if (!word || !item.anchor) continue
-      const groupTitle = paper.groups.get(item.row.group_id)?.label ?? item.row.group_label
+      const groupTitle = sourceNames.groupName(item.row.group_id)
       groupTitles[item.row.group_id] = groupTitle
       const gloss = glossFor(word, item.row, viewer)
       const mark = {
