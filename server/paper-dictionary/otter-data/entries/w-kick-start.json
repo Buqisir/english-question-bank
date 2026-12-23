@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "kickstart"
+  ],
   "ipa": {
     "uk": "/ˌkɪk ˈstɑːt/",
     "us": "/ˌkɪk ˈstɑːrt/"
@@ -63,6 +65,27 @@
         "participle",
         "present"
       ]
+    },
+    {
+      "form": "kickstarts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "kickstarting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "kickstarted",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

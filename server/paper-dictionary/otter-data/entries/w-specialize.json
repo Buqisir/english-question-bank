@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "specialise"
+  ],
   "ipa": {
     "uk": "/ˈspeʃəˌlaɪz/",
     "us": "/ˈspeʃəˌlaɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "specialises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "specialising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "specialised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

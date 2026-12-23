@@ -41,6 +41,12 @@
       "tags": [
         "superlative"
       ]
+    },
+    {
+      "form": "vitals",
+      "tags": [
+        "plural"
+      ]
     }
   ],
   "counts": {
@@ -187,6 +193,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:vital#s-new-2394ac9828dbc150",
+      "pos": "n.",
+      "glossZh": "（复数）生命体征",
+      "pronunciationId": "w:vital#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -195,6 +214,6 @@
       "reason": "固定搭配中的专门义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

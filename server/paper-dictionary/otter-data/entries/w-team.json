@@ -38,6 +38,20 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "teamed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "teaming",
+      "tags": [
+        "participle",
+        "present"
+      ]
     }
   ],
   "counts": {
@@ -132,6 +146,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:team#s-new-75e9e8049b970c61",
+      "pos": "v.",
+      "glossZh": "组队；合作（team up）",
+      "pronunciationId": "w:team#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -140,8 +167,8 @@
       "reason": "专名或历史义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

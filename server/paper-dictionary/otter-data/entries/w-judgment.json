@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "judgement"
+  ],
   "ipa": {
     "uk": "/ˈdʒʌdʒmənt/",
     "us": "/ˈdʒʌdʒmənt/"
@@ -33,6 +35,12 @@
   "forms": [
     {
       "form": "judgments",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "judgements",
       "tags": [
         "plural"
       ]
@@ -88,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

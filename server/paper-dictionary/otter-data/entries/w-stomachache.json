@@ -29,7 +29,14 @@
       "ipaSource": "编辑校订（《牛津高阶》记音）"
     }
   ],
-  "forms": [],
+  "forms": [
+    {
+      "form": "stomachaches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -54,6 +61,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

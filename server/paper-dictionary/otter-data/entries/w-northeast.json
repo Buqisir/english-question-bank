@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "north-east"
+  ],
   "ipa": {
     "uk": "/ˌnɔːθˈiːst/",
     "us": "/ˌnɔːrθˈiːst/"
@@ -100,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

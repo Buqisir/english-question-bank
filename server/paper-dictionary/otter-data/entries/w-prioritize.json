@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "prioritise"
+  ],
   "ipa": {
     "uk": "/praɪˈɒrətaɪz/",
     "us": "/praɪˈorətaɪz/"
@@ -48,6 +50,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "prioritises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "prioritising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "prioritised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -87,6 +110,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

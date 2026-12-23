@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "re-live"
+  ],
   "ipa": {
     "uk": "/riːˈlɪv/",
     "us": "/riːˈlɪv/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "re-lives",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-living",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-lived",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -89,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

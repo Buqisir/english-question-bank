@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "re-use"
+  ],
   "ipa": {
     "uk": "/riːˈjuːz/",
     "us": "/riːˈjuːz/"
@@ -78,6 +80,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "re-uses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-using",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-used",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -130,6 +153,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

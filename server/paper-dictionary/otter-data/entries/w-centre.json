@@ -63,6 +63,20 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "centred",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "centring",
+      "tags": [
+        "participle",
+        "present"
+      ]
     }
   ],
   "counts": {
@@ -381,6 +395,6 @@
       "reason": "专业、运动或工具用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

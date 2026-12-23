@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "co-exist"
+  ],
   "ipa": {
     "uk": "/ˌkəʊɪɡˈzɪst/",
     "us": "/ˌkoʊɪɡˈzɪst/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "co-exists",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "co-existing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "co-existed",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -89,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

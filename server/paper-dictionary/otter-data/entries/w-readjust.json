@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "re-adjust"
+  ],
   "ipa": {
     "uk": "/ˌriːəˈdʒʌst/",
     "us": "/ˌriːəˈdʒʌst/"
@@ -66,6 +68,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "re-adjusts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-adjusting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-adjusted",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -92,6 +115,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

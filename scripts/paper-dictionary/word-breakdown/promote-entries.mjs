@@ -15,7 +15,8 @@
 // - indexTier：派生 derived / 合成 compound / 只释义（拆了看不出意思）opaque，有值就进出现索引（存储线程 12-17 定）；
 //   拆词表 rootOf（课标只收了派生词的词根）照 12-16 做法标 curriculumRoot。
 //   分类器（strayWord）判成超纲（offList）的词一律 offSyllabus：进索引、有词条，但仍算超纲（BUB-596）。
-// - scope 的行可带 variants（mould）、forms（底层词典缺的变形 [{form,tags}]）；scope.sharedForms 定同形词归属：
+//   scope 行写 offSyllabus: true 的也是：拼法碰巧拆得开、其实不是派生的（deliberate 拆成 liberate、modesty 拆成 mode）。
+// - scope 的行可带 entryId（编号被同写法短语占用时另起）、variants（mould）、forms（底层词典缺的变形 [{form,tags}]）；scope.sharedForms 定同形词归属：
 //   both 两边作候选（默认）、own 独占给同形词头、写词条 id 就只给那一条（dropping 只归 w:drop）。
 // - morphology：拆词表里的拆法（parts、base、phrase、related），词条页标题下显示构词行；只释义词没有。
 // 同一次运行从 word-breakdowns.json、stray-glosses.json 撤掉这些词（正式词条和拆词表/侧表不重叠，wordBreakdown.test）。
@@ -24,9 +25,10 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
-import { findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
+import { findContestedForms, findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
 import { createStrayClassifier, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
+import { withdrawCovered } from './withdraw-covered.mjs'
 import { lintPromotedEntry, senseLedgerProblems, sensePairProblems } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
@@ -191,11 +193,14 @@ function ipaPair(rows) {
   return ukOk || usOk ? { uk: ukOk ?? usOk, us: usOk ?? ukOk } : null
 }
 
+// 编号被带空格的短语占用时（warm up 用了 w:warm-up），连字符的词另起一个：w:warm-up-word。
+const idOf = word => scopeByWord.get(word)?.entryId ?? `w:${word}`
+
 function buildEntry(word) {
   // 拆词表外的词（补漏批）：row 来自 scope——现场拆的拆法、侧表词（kind gloss，只释义）、不规则派生（parts null，只记真实词源）。
   const row = breakdowns.words[word] ?? scopeRows.get(word)
   if (!row) return { skip: '拆词表里没有' }
-  const entryId = `w:${word}`
+  const entryId = idOf(word)
   if (hasEntry(entryId)) return { skip: '已有词条' }
   const groups = groupsOf.all(word).filter(group => POS[group.pos])
   const picked = []
@@ -342,7 +347,7 @@ function buildEntry(word) {
       ...link(row.phrase) ? { phrase: link(row.phrase) } : {} }
       : row.kind !== 'compound' && row.parts && link(row.base) ? { kind: 'derivation',
         parts: row.parts.map(([text, kind]) => ({ text, kind, ...kind === 'base' ? { entryId: row.base } : {} })) } : null
-  const indexTier = row.kind === 'rootOf' ? null : classify(word).coverage === 'offList' ? 'offSyllabus' : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
+  const indexTier = row.kind === 'rootOf' ? null : classify(word).coverage === 'offList' || scopeByWord.get(word)?.offSyllabus ? 'offSyllabus' : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
   // 部件不全的合成词、词根不在的派生词：照常进索引，只是不显示构词行。
   const entry = {
     entryId, headword: word, kind: 'word', lists: [],
@@ -392,21 +397,14 @@ if (!dryRun) {
   for (const [id, entry] of built) writeFileSync(entryFile(id), `${JSON.stringify(entry, null, 2)}\n`)
   const written = new Set(report.written)
   // 拆词表里是新词条词形的行（disposed、upgrading）一起撤：查词先命中词条的词形，这些行用不上了。
-  const formsOfWritten = new Set(report.written.flatMap(word => readEntry(`w:${word}`).forms.map(({ form }) => form)))
-  report.formRows = Object.keys(breakdowns.words).filter(word => !written.has(word) && formsOfWritten.has(word))
-  for (const word of [...written, ...report.formRows]) delete breakdowns.words[word]
+  const formsOfWritten = new Set(report.written.flatMap(word => {
+    const { variants, forms } = readEntry(idOf(word))
+    return [...variants, ...forms.map(({ form }) => form)]
+  }))
+  const taken = withdrawCovered(dataDir, [...written, ...formsOfWritten])
+  report.formRows = taken.breakdowns.filter(word => !written.has(word))
+  report.strayRemoved = taken.strays.length
   for (const word of formsOfWritten) written.add(word)
-  // version 跟内容哈希走（同 build-word-breakdowns.mjs 和 stray-gloss/daily.mjs 的 stamp），格式也同它们。
-  const contentHash = words => createHash('sha256').update(JSON.stringify(words)).digest('hex').slice(0, 12)
-  breakdowns.version = `${breakdowns.version.replace(/-[0-9a-f]{12}$/u, '')}-${contentHash(breakdowns.words)}`
-  writeFileSync(breakdownFile, `${JSON.stringify(breakdowns)}\n`)
-  let strayRemoved = 0
-  for (const [lemma, row] of Object.entries(strays.words)) {
-    if (written.has(lemma) || (row.forms ?? []).some(form => written.has(form))) { delete strays.words[lemma]; strayRemoved++ }
-  }
-  // 升成词条的侧表词直接撤（词条命中优先，不是判错，不记 withdrawn）。
-  if (strayRemoved) writeFileSync(strayFile, `${JSON.stringify({ ...strays, version: `stray-1-${contentHash(strays.words)}` }, null, 1)}\n`)
-  report.strayRemoved = strayRemoved
   // 升了词条的课标词根（rootOf）从人工看过的 rootOfListed 清单撤掉（verify-stray-word 对照它，同 12-16 那笔）。
   const rootListFile = path.join(rootDir, 'scripts/paper-dictionary/extra-entries/root-of-listed.txt')
   const rootLines = readFileSync(rootListFile, 'utf8').split('\n')
@@ -427,8 +425,16 @@ if (!dryRun) {
     else (shared.sole ??= {})[form] = [owner]
     report.sharedForms.push(`${form}: ${owner === 'both' ? '' : `${owner} ← `}${ids.join(' ')}`)
   }
+  // 两个词条共有、又都不是词头的词形（analyses）：scope.sharedForms 写明的才登记，没写的留给 verify-otter-sense-queue 报出来。
+  for (const [form, ids] of findContestedForms(matchEntries)) {
+    const owner = scope.sharedForms?.[form]
+    if (!owner || ['forms', 'exclusive', 'sole', 'contested'].some(table => Object.hasOwn(shared[table] ?? {}, form))) continue
+    if (owner === 'both') (shared.contested ??= {})[form] = ids
+    else (shared.sole ??= {})[form] = [owner]
+    report.sharedForms.push(`${form}: ${owner === 'both' ? '' : `${owner} ← `}${ids.join(' ')}`)
+  }
   if (report.sharedForms.length) {
-    for (const table of ['forms', 'exclusive', 'sole']) shared[table] = Object.fromEntries(Object.entries(shared[table]).sort(([a], [b]) => a.localeCompare(b)))
+    for (const table of ['forms', 'exclusive', 'sole', 'contested']) shared[table] = Object.fromEntries(Object.entries(shared[table] ?? {}).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
 }

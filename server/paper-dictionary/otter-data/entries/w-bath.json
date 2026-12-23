@@ -55,6 +55,13 @@
         "participle",
         "present"
       ]
+    },
+    {
+      "form": "bathes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -185,6 +192,6 @@
       "reason": "另一个词、专名或历史用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

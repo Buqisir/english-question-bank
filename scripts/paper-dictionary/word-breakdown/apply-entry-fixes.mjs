@@ -4,7 +4,8 @@
 //   2. -ed/-less/-ful/-ing 形容词去掉 -er/-est 词形（cheerfuller、uselesser）；
 //   3. promotion-sense-order.json 登记的义项显示顺序、改字、补折叠新义（senseId 不动）；课标主库词条也认这张表，
 //      新义 id 照 dict-update 的写法（#s-new-<摘要>）并登记 editorial-senses.json；
-//   4. 先核 promoted-sense-ids.json（已提交义项 id 只增不改），再把新义项 id 补进去。
+//   4. promotion-entry-additions.json 给已有词条补的写法（variants）和变形（forms），课标主库词条也认；
+//   5. 先核 promoted-sense-ids.json（已提交义项 id 只增不改），再把新义项 id 补进去。
 // 改完由 entry-lint.test.mjs（verify-word-breakdown）全量把关。用法：node scripts/paper-dictionary/word-breakdown/apply-entry-fixes.mjs
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -12,11 +13,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { editorialSense } from '../dict-update/annotations.mjs'
 import { extendSenseLedger, senseLedgerProblems } from './entry-lint.mjs'
+import { withdrawCovered } from './withdraw-covered.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const entriesDir = path.resolve(here, '../../../server/paper-dictionary/otter-data/entries')
 const overrides = JSON.parse(readFileSync(path.join(here, 'promotion-ipa-overrides.json'), 'utf8')).words
 const senseOrder = JSON.parse(readFileSync(path.join(here, 'promotion-sense-order.json'), 'utf8')).words
+const additions = JSON.parse(readFileSync(path.join(here, 'promotion-entry-additions.json'), 'utf8')).entries
 const ledgerFile = path.join(here, 'promoted-sense-ids.json')
 let ledger = {}
 try { ledger = JSON.parse(readFileSync(ledgerFile, 'utf8')).entries } catch (error) { if (error.code !== 'ENOENT') throw error }
@@ -25,14 +28,21 @@ const editorialFile = path.resolve(entriesDir, '../editorial-senses.json')
 const editorialBefore = readFileSync(editorialFile, 'utf8')
 const editorial = JSON.parse(editorialBefore)
 const seen = new Set()
+const addedSeen = new Set()
 const changed = []
 for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))) {
   const full = path.join(entriesDir, file)
   const before = readFileSync(full, 'utf8')
   const entry = JSON.parse(before)
   const order = entry.kind === 'phrase' ? undefined : senseOrder[entry.headword]
-  if (!entry.indexTier && !order) continue
+  const added = additions[entry.entryId]
+  if (!entry.indexTier && !order && !added) continue
   if (order) seen.add(entry.headword)
+  if (added) {
+    addedSeen.add(entry.entryId)
+    entry.variants = [...new Set([...entry.variants ?? [], ...added.variants ?? []])]
+    for (const form of added.forms ?? []) if (!entry.forms.some(item => item.form === form.form)) entry.forms.push(form)
+  }
   const fixed = entry.indexTier ? overrides[entry.headword] : undefined
   if (fixed && entry.pronunciations?.length === 1) {
     const p = entry.pronunciations[0]
@@ -74,6 +84,9 @@ for (const file of readdirSync(entriesDir).filter(name => name.startsWith('w-'))
     changed.push(entry.headword)
   }
 }
+const lostAdditions = Object.keys(additions).filter(id => !addedSeen.has(id))
+withdrawCovered(path.resolve(entriesDir, '..'), Object.values(additions).flatMap(({ variants = [], forms = [] }) => [...variants, ...forms.map(({ form }) => form)]))
+if (lostAdditions.length) throw new Error(`promotion-entry-additions.json 登记了没有的词条：${lostAdditions.join('、')}`)
 const missed = Object.keys(senseOrder).filter(word => !seen.has(word))
 if (missed.length) throw new Error(`promotion-sense-order.json 登记了没有词条的词：${missed.join('、')}`)
 const editorialAfter = `${JSON.stringify(editorial, null, 2)}\n`

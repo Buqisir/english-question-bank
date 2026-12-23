@@ -1086,5 +1086,35 @@
     "pos": "短语",
     "glossZh": "送去（修理、检查等）",
     "note": "take the car in for a service。"
+  },
+  "w:leaf#s-new-4042be5892b8c1c6": {
+    "entryId": "w:leaf",
+    "senseId": "w:leaf#s-new-4042be5892b8c1c6",
+    "pos": "v.",
+    "glossZh": "翻阅（leaf through）"
+  },
+  "w:steel#s-new-4ba866113ec20a30": {
+    "entryId": "w:steel",
+    "senseId": "w:steel#s-new-4ba866113ec20a30",
+    "pos": "v.",
+    "glossZh": "使（自己）下定决心；使坚强"
+  },
+  "w:team#s-new-75e9e8049b970c61": {
+    "entryId": "w:team",
+    "senseId": "w:team#s-new-75e9e8049b970c61",
+    "pos": "v.",
+    "glossZh": "组队；合作（team up）"
+  },
+  "w:ten#s-new-383708b2f8fb6cdb": {
+    "entryId": "w:ten",
+    "senseId": "w:ten#s-new-383708b2f8fb6cdb",
+    "pos": "n.",
+    "glossZh": "（复数）数十（tens of）"
+  },
+  "w:vital#s-new-2394ac9828dbc150": {
+    "entryId": "w:vital",
+    "senseId": "w:vital#s-new-2394ac9828dbc150",
+    "pos": "n.",
+    "glossZh": "（复数）生命体征"
   }
 }

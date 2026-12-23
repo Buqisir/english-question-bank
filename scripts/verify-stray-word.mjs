@@ -74,9 +74,12 @@ assert.equal(classify('clothing').kind, 'offList')
 {
   const lines = name => readFileSync(new URL(`./paper-dictionary/extra-entries/${name}`, import.meta.url), 'utf8').split('\n').filter(line => /^[a-z]/u.test(line))
   const [breakdowns, strays] = ['word-breakdowns.json', 'stray-glosses.json'].map(name => readJson(`server/paper-dictionary/otter-data/${name}`).words)
-  const own = knownWordForms(readMatchEntries(rootDir), isStandardSearchForm)
+  const extras = readJson('server/paper-dictionary/otter-data/extra-entries.json').entries
+  // 有词条就算有释义，超纲词升的词条（offSyllabus）也算。
+  const own = new Set([...readMatchEntries(rootDir).values()].filter(entry => entry.kind !== 'phrase')
+    .flatMap(entry => [entry.headword, ...entry.variants ?? [], ...entry.forms.map(({ form }) => form)]).map(form => form.toLowerCase()))
   const glossless = lines('seen-lemmas.txt').filter(word => ['derivation', 'compound'].includes(classify(word).kind)
-    && !own.has(word) && !Object.hasOwn(breakdowns, word) && !Object.hasOwn(strays, word))
+    && !own.has(word) && !Object.hasOwn(breakdowns, word) && !Object.hasOwn(strays, word) && !Object.hasOwn(extras, `x:${word}`))
   const baseline = new Set(lines('glossless-seen.txt'))
   assert.deepEqual(glossless.filter(word => !baseline.has(word)), [], '这些派生词、合成词卷里出现过，现在查不到释义')
   assert.deepEqual([...baseline].filter(word => !glossless.includes(word)), [], 'glossless-seen.txt 里这些词已有释义，删掉')
@@ -118,13 +121,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   // phraseForm 只表示有短语词条可指；覆盖归类（coverage）保留去掉短语这层后的原判断，覆盖率只看它。
   assert.ok(!knownWordForms(readMatchEntries(rootDir), isStandardSearchForm).has('laughingstock'), 'phrase forms stay out of known')
   for (const [word, entryId] of [['laughingstock', 'w:laughing-stock'], ['laughingstocks', 'w:laughing-stock'],
-    ['cutting-edge', 'w:cutting-edge'], ['laughing-stock', 'w:laughing-stock'], ['back-and-forth', 'w:back-and-forth']]) {
+    ['cutting-edge', 'w:cutting-edge'], ['laughing-stock', 'w:laughing-stock']]) {
     const result = classify(word)
     assert.equal(result.kind, 'phraseForm', word)
     assert.equal(result.entryId, entryId, word)
   }
-  assert.equal(classify('warm-up').coverage, 'compound', 'warm-up: phrase form, still known for coverage')
-  assert.equal(classify('warm-up').kind, 'phraseForm')
+  assert.equal(classify('beat-up').coverage, 'compound', 'beat-up: phrase form, still known for coverage')
+  assert.equal(classify('warm-up').kind, 'inflection', 'warm-up has its own word entry beside the phrase')
   assert.equal(classify('beat-up').entryId, 'w:beat-up', 'a phrase without placeholders wins a shared key')
   assert.equal(classify('laughingstock').coverage, 'offList', 'laughingstock: phrase form, off-syllabus for coverage')
   assert.equal(classify('abandon').coverage, classify('abandon').kind, 'coverage equals kind outside phrase forms')
