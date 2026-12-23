@@ -45,6 +45,18 @@
           "my",
           "your"
         ]
+      },
+      {
+        "near": [
+          "syndrome",
+          "disease",
+          "illness",
+          "cancer",
+          "plague",
+          "virus",
+          "enemy",
+          "climate"
+        ]
       }
     ]
   },

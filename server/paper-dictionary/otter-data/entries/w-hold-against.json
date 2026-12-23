@@ -26,6 +26,20 @@
         "holds",
         "against"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "will",
+          "wall",
+          "door",
+          "window",
+          "chest",
+          "face",
+          "body",
+          "skin"
+        ]
+      }
     ]
   },
   "ipa": {

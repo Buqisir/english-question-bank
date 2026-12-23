@@ -37,6 +37,19 @@
         },
         "home"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "bus",
+          "taxi",
+          "train",
+          "subway",
+          "cab",
+          "tram",
+          "ferry"
+        ]
+      }
     ]
   },
   "ipa": {

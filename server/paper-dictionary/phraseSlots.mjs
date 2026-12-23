@@ -49,7 +49,7 @@ export function verbFits(items, fixed, forms, pattern) {
 // 只写在 pattern.alternatives、词条没登记成 form 的动词短语（BUB-600）：首词的原形或 s 形也是名词时（book in、colors in、a big smile on、
 // draw branches out），前面要有像主语、情态动词、to 这样的词才算动词。过去式和 -ing 不受限；through 结尾的（the paddle cuts through）
 // 名词用法极少，也不受限。
-const VERB_AFTER = words("i you he she it we they who which that what to and or but then not will would can could should must may might shall do does did "
+const VERB_AFTER = words("was were been being i you he she it we they who which that what to and or but then not will would can could should must may might shall do does did "
   + "don't doesn't didn't won't can't couldn't wouldn't shouldn't i'll you'll he'll she'll it'll we'll they'll i'd you'd he'd she'd we'd they'd "
   + "let's please people children everyone someone nobody me him us them help helps helped helping let everything nothing something")
 export function verbHere(items, fixed, forms, base) {
@@ -89,6 +89,7 @@ export function coordinatedObject(object, forms) {
       && !(((forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word)) || /[a-z]{3}ed$/u.test(word)) && !DETERMINERS.has(item[j - 1]))))
 }
 
+const TAKES_BARE_VERB = words('do does did let lets letting make makes made making help helps helped helping see sees saw seen seeing hear hears heard hearing watch watches watched watching')
 const NOT_VERB_LAST = words('close closer back together right straight all both')
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
@@ -114,6 +115,12 @@ export function objectFits(items, fixed, forms) {
   if (object.some(word => /['’](?:re|m|ll|ve|d)$/u.test(word))) return false
   const verbAfter = word => forms.verbs.has(word) || (forms.inflected.has(word) && !ALSO_ADJECTIVE.has(word))
   if (object.length > 1 && !NOT_VERB_LAST.has(object.at(-1)) && !forms.participles.has(object.at(-1)) && verbAfter(object.at(-1)) && (OBJECT_PRONOUN.has(object.at(-2)) || (forms.sForms.has(object.at(-2)) && !NOT_PLURAL.has(object.at(-2))))) return false
+  // does the woman get up、When did Tom end up、made the team stand out：前面是单数名词或人名也一样。首词是助动词、使役动词的，后面那个词
+  // 兼名词（end、stand）也算；别的首词只认不兼名词的（turn the water supply off 的 supply 是名词）。
+  const noun = word => [`${word}s`, `${word}es`, `${word?.slice(0, -1)}ies`].some(form => forms.plurals.has(form))
+  if (PARTICLES.has(last) && object.length > 1 && verbAfter(object.at(-1)) && !NOT_VERB_LAST.has(object.at(-1)) && !forms.participles.has(object.at(-1))
+    && (noun(object.at(-2)) || items[fixed[at] - 2].capital) && !DETERMINERS.has(object.at(-2))
+    && (TAKES_BARE_VERB.has(first) || !noun(object.at(-1)))) return false
   if (/^help/u.test(first) && forms.verbs.has(object.at(-1)) && !DETERMINERS.has(object.at(-2))) return false // helped sort out
   if (object.length > 0 && forms.participles.has(object[0])) return false // started | taking the wheel | off
   if (BEFORE_NOUN.has(items[fixed[0] - 1]?.word)) return false
@@ -121,7 +128,8 @@ export function objectFits(items, fixed, forms) {
   // 前面是 what、it 这类主语时（what sets humans apart）也是动词。
   if (forms.plurals.has(first) && !SUBJECT.has(items[fixed[0] - 1]?.word) && !DETERMINERS.has(start) && !PRONOUNS.has(start)
     && !/['’]s$/u.test(start) && !forms.sForms.has(object.at(-1))) return false
-  const timeNext = DETERMINERS.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
+  // call you in the afternoon、in a week 的 in 是介词；put it on this morning 不是。
+  const timeNext = DETERMINERS.has(next) && !ARTICLE_OR_OWNER.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
   if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
   // take a boat trip down the river、take cable cars up the mountain：up、down 后面接 the、my 这类，是介词。
   // 宾语是代词（wake me up this Friday）、the 后面是时间或 way（the next morning、the way you heard it）的不算。
@@ -164,6 +172,8 @@ export function modifiersFit({ words: between, before, after, verb, slot, verbFo
     || (middle.length > 1 && ownerOrArticle(middle[1]))
 }
 
+// 单词自己的名词复数形态（tears、abandons）；动词的过去式也带 plural 标签（took、picked），所以还要以 s 结尾。宾语里、首词上都要看，进单词的匹配键（matchKeysSteps 的 plural）。
+export const pluralFormsOf = entry => [...new Set((entry.forms ?? []).filter(({ form, tags = [] }) => tags.includes('plural') && /s$/iu.test(form)).map(({ form }) => form))].sort()
 // 有 -ing 变形的词头当动词看。它进单词自己的匹配键（matchKeysSteps 的 verb），变了，含这个词头的卷重配。
 export const isVerbEntry = entry => (entry.forms ?? []).some(({ form }) => /[a-z]ing$/iu.test(form))
 const IRREGULAR_PLURALS = words('men women children people feet teeth mice geese lives wives media data criteria phenomena')
@@ -231,13 +241,12 @@ export function phraseSlotForms(entries, fold, indexed) {
   const verbs = new Set()
   for (const entry of entries.values()) {
     if (entry.kind === 'phrase' || entry.redirectTo || !indexed(entry)) continue
-    for (const { form, tags = [] } of entry.forms ?? []) {
-      // 动词的过去式也带 plural 标签（took、picked），所以还要以 s 结尾。
-      if (tags.includes('plural') && /s$/iu.test(form)) plurals.add(fold(form))
+    for (const { form } of entry.forms ?? []) {
       if (/[^s'’]s$/iu.test(form)) sForms.add(fold(form))
       if (/[a-z]ing$/iu.test(form)) participles.add(fold(form))
       if (!/s$/iu.test(form) && fold(form) !== fold(entry.headword) && !IRREGULAR_PLURALS.has(fold(form))) inflected.add(fold(form))
     }
+    for (const form of pluralFormsOf(entry)) plurals.add(fold(form))
     if (isVerbEntry(entry)) for (const form of [entry.headword, ...entry.variants ?? []]) verbs.add(fold(form))
   }
   return { plurals, sForms, participles, inflected, verbs }

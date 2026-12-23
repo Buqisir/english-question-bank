@@ -32,6 +32,22 @@
         "to",
         "a",
         "start"
+      ],
+      [
+        "get",
+        "off",
+        "to",
+        "a",
+        "flying",
+        "start"
+      ],
+      [
+        "get",
+        "off",
+        "to",
+        "a",
+        "running",
+        "start"
       ]
     ],
     "inflects": true

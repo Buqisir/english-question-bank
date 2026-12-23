@@ -6,7 +6,7 @@ import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWra
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, nounPluralsOf, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
-import { hasMiddleSlot, isVerbEntry, phraseSlotForms } from './phraseSlots.mjs'
+import { hasMiddleSlot, isVerbEntry, pluralFormsOf, phraseSlotForms } from './phraseSlots.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
@@ -202,8 +202,9 @@ export function* matchKeysSteps(entries) {
     } else if (indexedWordEntry(entry)) {
       const forms = formsOf(entry)
       const verb = isVerbEntry(entry) // 短语的宾语和前后文条件看一个词是不是动词（phraseSlots.mjs）
-      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : []]),
-        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, sets: unique(forms.map(form => [fold(form)])) } })
+      const plural = pluralFormsOf(entry) // 也看一个词是不是名词复数、兼不兼名词
+      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : [], ...plural.length ? [{ plural }] : []]),
+        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, ...plural.length ? { plural } : {}, sets: unique(forms.map(form => [fold(form)])) } })
     }
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
@@ -229,7 +230,7 @@ export function changedMatchKeys(before, after) {
       const keyOf = set => JSON.stringify(set)
       const was = new Set(old.keys.sets.map(keyOf))
       const now = new Set(next.keys.sets.map(keyOf))
-      if (Boolean(old.keys.verb) !== Boolean(next.keys.verb)) sets.push([next.keys.headword], ...next.keys.sets)
+      if (Boolean(old.keys.verb) !== Boolean(next.keys.verb) || String(old.keys.plural ?? '') !== String(next.keys.plural ?? '')) sets.push([next.keys.headword], ...next.keys.sets)
       sets.push(...old.keys.sets.filter(set => !now.has(keyOf(set))), ...next.keys.sets.filter(set => !was.has(keyOf(set))))
     } else {
       sets.push(...old?.keys.sets ?? [], ...next?.keys.sets ?? [])

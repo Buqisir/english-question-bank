@@ -79,6 +79,7 @@ export function verbFormsOf(entries) {
     }
   }
   for (const form of forms.has('be') ? BE_PRESENT : []) forms.get('be').add(form)
+  forms.get('have')?.add('has') // w:have 的词形里没有 has（He has yet to finish）
   return new Map([...forms].map(([head, set]) => [head, [...set].sort()]))
 }
 

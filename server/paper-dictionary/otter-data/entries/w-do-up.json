@@ -8,7 +8,7 @@
       "do",
       "up"
     ],
-    "separable": true,
+    "separable": false,
     "alternatives": [
       [
         "do",
@@ -28,13 +28,6 @@
       ],
       [
         "done",
-        "up"
-      ],
-      [
-        "do",
-        {
-          "slot": "sb/sth"
-        },
         "up"
       ]
     ]

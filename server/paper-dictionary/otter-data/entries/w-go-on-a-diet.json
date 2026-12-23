@@ -59,7 +59,16 @@
           "if",
           "these",
           "now",
-          "again"
+          "again",
+          "last",
+          "this",
+          "next",
+          "yesterday",
+          "today",
+          "since",
+          "before",
+          "after",
+          "while"
         ]
       }
     ]

@@ -36,6 +36,17 @@
         },
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "left",
+          "right",
+          "around",
+          "round",
+          "back"
+        ]
+      }
     ]
   },
   "ipa": {
