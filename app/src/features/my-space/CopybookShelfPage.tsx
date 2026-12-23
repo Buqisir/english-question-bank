@@ -132,7 +132,7 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
       const created = await duplicateCopybookDocument(item.id)
       setLoad(current => current.state !== 'loaded' ? current : {
         state: 'loaded',
-        items: [{ id: created.id, title: created.title, revision: created.revision, updatedAt: created.updatedAt }, ...current.items],
+        items: [{ id: created.id, title: created.title, revision: created.revision, updatedAt: created.updatedAt }, ...current.items.filter(each => each.id !== created.id)],
       })
       setMessage({ kind: 'success', text: copy.copybookCopied(created.title) })
     } catch (error) {

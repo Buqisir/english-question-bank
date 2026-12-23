@@ -52,7 +52,7 @@ export function createCopybookDocument(recipe: CopybookRecipe, intentKey: string
   })
 }
 
-// 本页改过几次已有的字帖。复制的 intentKey 带上它：改过东西之后再点「复制」，是新的一次。
+// 本页改过几次已有的字帖、重读过几次列表。复制的 intentKey 带上它：改过东西之后再点「复制」，是新的一次。
 let copybookEdits = 0
 export const copybookEditCount = () => copybookEdits
 export function noteCopybookEdit() { copybookEdits += 1 }

@@ -1,7 +1,8 @@
 // 新建防重（BUB-630）：回信丢了再发一次，不会多出一份。
 //
 // 前端给一次「新建」一个编号，放在 Idempotency-Key 请求头里；重发用同一个编号。编号和新建的那份在同一个
-// 事务里落库，所以两边要么都有、要么都没有；同一个编号同时到两次，后到的等前一个提交完，拿到的是同一份。
+// 事务里落库，所以两边要么都有、要么都没有；同一个编号同时到两次，后到的在前一个提交后拿到同一份
+// （遇到锁会答 503 数据库正忙，前端用同一编号再发）。
 //
 // 没带编号就照旧直接新建（还开着的旧页面）。编号按用户分开，别人的编号互不相干。
 //
@@ -52,8 +53,8 @@ function replay(db, { userId, requestId, kind }, load) {
     throw new CreateRequestError('这个请求编号已经用在别的新建上，请再点一次。', 409, 'CREATE_REQUEST_MISMATCH')
   }
   const result = load(seen.target_id)
-  // 已经建过、后来被删了：删除是用户的决定，不替他重建。
-  if (!result) throw new CreateRequestError('刚才建好的那份已经删掉了，要新的请再点一次。', 409, 'CREATE_REQUEST_GONE')
+  // 已经建过、现在读不到了，多半是被删了：不替他重建。
+  if (!result) throw new CreateRequestError('刚才建好的那份已经不在了，要新的请再点一次。', 409, 'CREATE_REQUEST_GONE')
   return { result, replayed: true }
 }
 

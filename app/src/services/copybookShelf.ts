@@ -11,6 +11,8 @@ export async function fetchCopybookShelf(): Promise<CopybookShelfItem[]> {
   const response = await apiFetch(apiPath('/api/workshop/documents?tool=copybook'))
   if (!response.ok) throw await apiErrorFromResponse(response)
   const body = (await response.json()) as { documents: CopybookShelfItem[] }
+  // 列表重新读过，上一次没收到回信的副本已经看得见了：再点「复制」是要新的一份。
+  noteCopybookEdit()
   return body.documents.map(({ id, title, revision, updatedAt }) => ({ id, title, revision, updatedAt }))
 }
 
