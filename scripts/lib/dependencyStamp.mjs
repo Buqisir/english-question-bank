@@ -55,6 +55,14 @@ export function installedStamp(root, tree) {
   return existsSync(file) ? readFileSync(file, 'utf8').trim() : null
 }
 
+// Packages package.json names that are not there, although an install left its stamp: an install cut
+// short, or a directory somebody removed.
+function missingPackages(root, tree) {
+  const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync(path.join(root, tree.dir, 'package.json'), 'utf8'))
+  return Object.keys({ ...dependencies, ...devDependencies })
+    .filter((name) => !existsSync(path.join(root, tree.dir, 'node_modules', name, 'package.json')))
+}
+
 export function dependencyStatus(root, options = {}) {
   return DEPENDENCY_TREES.map((tree) => {
     const expected = expectedStamp(root, tree, options)
@@ -63,7 +71,8 @@ export function dependencyStatus(root, options = {}) {
       : !existsSync(path.join(root, tree.dir, 'node_modules')) ? 'not-installed'
         : installed === null ? 'no-stamp'
           : installed !== expected ? 'changed'
-            : 'current'
+            : missingPackages(root, tree).length > 0 ? 'incomplete'
+              : 'current'
     return { tree, expected, installed, reason, stale: reason !== 'current' && reason !== 'no-inputs' }
   })
 }

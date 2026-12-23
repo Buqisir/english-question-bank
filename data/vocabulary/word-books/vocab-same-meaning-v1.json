@@ -64,6 +64,12 @@
 {"entryId": "gaokao-frequency-1244-worse", "teachingSense": "更坏的(地)", "senseId": "w:worse#s1", "gloss": "更糟的", "replaces": "w:worse#s5", "note": "对照表指到 s5（名词 更坏的事），应为 s1；对照表改好后删"},
 {"entryId": "gaokao-frequency-0159-great", "teachingSense": "伟大的", "senseId": "w:great#s3", "gloss": "杰出的", "replaces": "w:great#s1", "note": "对照表指到 s1（程度大的），应为 s3；对照表改好后删"},
 {"entryId": "gaokao-frequency-2437-junior", "teachingSense": "初级的", "senseId": "w:junior#s4", "gloss": "职位较低的", "replaces": "w:junior#s2", "note": "对照表指到 s2（大学三年级的），应为 s4；对照表改好后删"},
-{"entryId": "gaokao-frequency-1979-ball", "teachingSense": "球", "senseId": "w:ball#s2", "gloss": "体育或游戏用球；球类运动", "replaces": "w:ball#s1", "note": "不是对照表指错，单词纸先给打的球；对照表改好后也不要删"}
+{"entryId": "gaokao-frequency-1979-ball", "teachingSense": "球", "senseId": "w:ball#s2", "gloss": "体育或游戏用球；球类运动", "replaces": "w:ball#s1", "note": "不是对照表指错，单词纸先给打的球；对照表改好后也不要删"},
+{"entryId": "gaokao-frequency-0745-mention", "teachingSense": "提及", "senseId": "w:mention#s1", "gloss": "提到；说起"},
+{"entryId": "gaokao-frequency-2203-fond", "teachingSense": "喜爱的", "senseId": "w:fond#s1", "gloss": "喜欢的"},
+{"entryId": "gaokao-frequency-2344-romantic", "teachingSense": "浪漫的", "senseId": "w:romantic#s1", "gloss": "与爱情有关的"},
+{"entryId": "gaokao-frequency-2548-realistic", "teachingSense": "现实的", "senseId": "w:realistic#s1", "gloss": "切合实际的", "replaces": "w:realistic#s3", "note": "对照表指到 s3（写实的，说画），应为 s1；对照表改好后删"},
+{"entryId": "gaokao-frequency-1703-shake", "teachingSense": "摇动", "senseId": "w:shake#s1", "gloss": "摇晃", "replaces": "w:shake#s8", "note": "对照表指到 s8（名词），应为动词 s1；对照表改好后删"},
+{"entryId": "gaokao-frequency-1847-missing", "teachingSense": "丢失的", "senseId": "w:missing#s1", "gloss": "失踪的；找不到的", "replaces": "w:missing#s2", "note": "对照表指到 s2（缺失的，少了一块），应为 s1；对照表改好后删"}
  ]
 }

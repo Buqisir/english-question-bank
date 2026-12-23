@@ -62,6 +62,13 @@ export const NO_LISTENING_TIERS = Object.freeze([
   Object.freeze({ tier: 'comfort12flex', budget: 12, min: 15, good: 15, maxGroups: 12, maxSpan: 12, spread: 3, fewestPages: false, startRule: START_RULE.flex, clozeFirst: true }),
 ])
 const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
+// Guidance 12-23: an application box with printed given lines (salutation,
+// opening, closing) keeps at least this much blank height to write in. Paid
+// for with at most 0.5pt of leading within the same page count. Below 9mm the
+// planner acts, and then restores the full 10.
+const APPLICATION_ROOM_MM = 10
+const APPLICATION_ROOM_TRIGGER_MM = 9
+const APPLICATION_ROOM_MAX_LEADING_PT = 0.5
 const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, enough: 17, boxPerStep: 50, measure: [14, 18], budget: 8 })
 // Over 8 pages the paper already uses a third A3 sheet: leading may open up to 18pt.
 const SMALL_OVER = Object.freeze({ ...SMALL, max: 18, comfort: 18 })
@@ -407,6 +414,21 @@ function writingIntact(result, units) {
       && group.continuationMaterialPages[0] === group.continuationAnswerPages[0])
 }
 
+// The largest blank between the box's top, its given lines and its foot; a box
+// that prints only the closing has all its room above the first line.
+export function blankInBox(measured) {
+  if (!measured?.lines.length) return null
+  const { box, lines } = measured
+  let writable = 0
+  let below = box.top
+  for (const line of [...lines].sort((a, b) => a.top - b.top)) {
+    writable = Math.max(writable, line.top - below)
+    below = Math.max(below, line.bottom)
+  }
+  writable = Math.max(writable, box.bottom - below)
+  return { writableMm: writable * 25.4 / 96, givenMm: (box.bottom - box.top - writable) * 25.4 / 96 }
+}
+
 // Hard check (BUB-524 acceptance): every given text in a writing box
 // (Dear…/Yours…, the two continuation starters) shows in full inside its box.
 // A box that clips or pushes out its given text is an overflow of that family.
@@ -429,6 +451,21 @@ export async function inspectBlockProduct(page) {
     }
     return failures
   })
+  // Blank height left in an application box that prints given lines.
+  const applicationRoom = blankInBox(await page.evaluate(() => {
+    const box = document.querySelector('.pagedjs_page .canonical-application-response')
+    if (!box?.querySelector('.canonical-application-given')) return null
+    const outer = box.getBoundingClientRect()
+    const lines = []
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      if (!walker.currentNode.textContent.trim()) continue
+      const range = document.createRange()
+      range.selectNodeContents(walker.currentNode)
+      for (const rect of range.getClientRects()) if (rect.width && rect.height) lines.push(rect)
+    }
+    return { box: { top: outer.top, bottom: outer.bottom }, lines: lines.map(({ top, bottom }) => ({ top, bottom })) }
+  }))
   const figureGaps = await page.evaluate((fraction) => {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
     const free = content => {
@@ -529,7 +566,7 @@ export async function inspectBlockProduct(page) {
     }
     return out
   })
-  return { groups, clipped, figureGaps, orphanFigures, unitPages, unitStartLines }
+  return { groups, clipped, applicationRoom, figureGaps, orphanFigures, unitPages, unitStartLines }
 }
 
 // Renders a plan; without fixed figure scales, shrinks whole-image figures
@@ -567,7 +604,8 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
     if (!changed) break
   }
   return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages,
-    unitStartLines: result.inspection.unitStartLines, orphanFigures: result.inspection.orphanFigures, figureScales: scales }
+    unitStartLines: result.inspection.unitStartLines, orphanFigures: result.inspection.orphanFigures,
+    applicationRoom: result.inspection.applicationRoom, figureScales: scales }
 }
 
 // Fable 12-18 (BUB-530 review, A/B): a unit that starts inside a block must
@@ -598,6 +636,107 @@ function floorFor(html, fontSizePt) {
     application: html.includes('data-canonical-drawing-area-id=') ? applicationDrawingAreaPolicy.minimumApplicationHeightMm : 24,
     continuation: fontSizePt === 12 ? 27 : 24,
   }
+}
+
+// The application box height a finished plan still needs (its printed given
+// lines + 10mm), or null when it has about that room (≥9mm), prints none, or
+// holds a drawing area.
+export function applicationHeightNeeded(result, html, { below = APPLICATION_ROOM_TRIGGER_MM, room: target = APPLICATION_ROOM_MM } = {}) {
+  const room = result.applicationRoom
+  if (!room || room.writableMm >= below || html.includes('data-canonical-drawing-area-id=')) return null
+  return Math.max(24, Math.ceil(room.givenMm + target))
+}
+
+// Tries to give the application box `application` mm (given lines + 10mm; when
+// that fits nowhere, the 9mm that would have been left alone): at the plan's leading,
+// then up to 0.5pt lower (never below `min`). At each leading the continuation
+// box yields first, down to `floor`, and keeps the largest size that fits.
+// `attempt(lh, box, enough)` returns { plan }, { overflow: family } when given text
+// overflows that box, { short: mm } when the layout holds but the box needs mm
+// (a crowded box squeezes the gaps around its given lines, so they measure
+// 2–3mm taller once it has room), or {}. Null: not possible.
+export async function makeApplicationRoom({ application, attempt, ...options }) {
+  for (const enough of [APPLICATION_ROOM_MM, APPLICATION_ROOM_TRIGGER_MM]) {
+    const found = await makeRoom({ ...options, application: Math.max(24, application - APPLICATION_ROOM_MM + enough),
+      attempt: (lh, box) => attempt(lh, box, enough) })
+    if (found) return found
+  }
+  return null
+}
+
+async function makeRoom({ application, continuation, floor, lh: start, min, attempt }) {
+  if (application > STANDARD_BOX.application) return null
+  const sizes = []
+  for (let size = continuation; size > floor; size -= 5) sizes.push(size)
+  sizes.push(floor)
+  for (let lh = start; lh >= Math.max(min, start - APPLICATION_ROOM_MAX_LEADING_PT) - 1e-9; lh = roundStep(lh - STEP)) {
+    const open = sizes.slice() // a continuation box its own starters overflow is no candidate at this leading
+    let least = await attempt(lh, { application, continuation: open.at(-1) })
+    while (least.overflow === 'continuation' && open.length > 1) {
+      open.pop()
+      least = await attempt(lh, { application, continuation: open.at(-1) })
+    }
+    while (least.short > application && least.short <= STANDARD_BOX.application) {
+      application = least.short
+      least = await attempt(lh, { application, continuation: open.at(-1) })
+    }
+    let found = least.plan
+    if (!found) continue
+    for (let low = 0, high = open.length - 1; low < high;) {
+      const probe = Math.floor((low + high) / 2)
+      const { plan } = await attempt(lh, { application, continuation: open[probe] })
+      if (plan) { found = plan; high = probe } else low = probe + 1
+    }
+    return found
+  }
+  return null
+}
+
+// Guidance 12-23: in the 12pt ladder the limit is how much leading the
+// application block gives (≤0.5pt), not the tier's own minimum. It stops at the
+// lowest minimum for that sheet count (8 pages 14pt, three sheets 15pt), and
+// the record names the tier whose minimum still covers the result.
+function laterTiers(tier) {
+  const from = NO_LISTENING_TIERS.findIndex(entry => entry.tier === tier)
+  return NO_LISTENING_TIERS.slice(from).filter(entry => entry.budget === NO_LISTENING_TIERS[from].budget)
+}
+export const lowestLeading = tier => Math.min(...laterTiers(tier).map(entry => entry.min))
+export const tierForLeading = (tier, lowest) => laterTiers(tier).find(entry => entry.min <= lowest + 1e-9)?.tier ?? tier
+
+// The block editions: only the block that holds the application changes; every
+// other block and the page count stay as planned.
+async function roomInBlocks({ html, edition, units, blocks, result, min, startRule, areaPt, floor, render, log }) {
+  const application = applicationHeightNeeded(result, html)
+  if (application === null) return { blocks, result }
+  const index = blocks.findIndex(block => units.slice(block.from, block.to + 1).some(unit => unit.application))
+  const block = blocks[index]
+  const shared = units.slice(block.from, block.to + 1).some(unit => unit.continuation)
+  const { continuation } = combinedBox(blocks)
+  const known = lowStarts(blocks, result, areaPt, startRule)
+  const found = await makeApplicationRoom({ application, continuation, floor: shared ? Math.min(floor, continuation) : continuation, lh: block.lh, min,
+    attempt: async (lh, box, enough) => {
+      const next = blocks.map((entry, at) => at === index ? { ...entry, lh, box: { ...entry.box, application: box.application, ...(shared ? { continuation: box.continuation } : {}) } } : entry)
+      // 有听力大字 keeps all its boxes on the last block.
+      if (blocks.at(-1).box.application !== undefined) next[next.length - 1] = { ...next.at(-1), box: { ...next.at(-1).box, ...box } }
+      let tried
+      try { tried = await renderPlan(html, edition, next, render) } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        log.push({ room: box, lh, overflow: error.answerBoxFamily || 'layout' })
+        return { overflow: error.answerBoxFamily || 'layout' }
+      }
+      const failed = [
+        ['pages', tried.pageCount !== result.pageCount],
+        ['spill', findSpill(next, units, tried)],
+        ['blankPage', blankPages(tried).length > 0],
+        ['writingSplit', !writingIntact(tried, units)],
+        ['lowStart', lowStarts(next, tried, areaPt, startRule).some(unit => !known.includes(unit))],
+      ].filter(([, bad]) => bad).map(([name]) => name)
+      const short = applicationHeightNeeded(tried, html, { below: enough, room: enough })
+      log.push({ room: box, lh, pages: tried.pageCount, failed, ...(short ? { short } : {}) })
+      if (short && !failed.length) return { short }
+      return !failed.length ? { plan: { blocks: next, result: tried } } : {}
+    } })
+  return found ?? { blocks, result, tight: true }
 }
 
 // Plan + verify one tier. Spills add the measured excess to the block's last
@@ -641,8 +780,7 @@ async function planTier(html, edition, parts, model, tier, render, log, profile 
       continue
     }
     if (!spill && !blank.length && intact && result.pageCount <= tier.budget) {
-      return { solution, result, rounds: round + 1,
-        lowStartAccepted: Boolean(tier.lowStartAccepted) && lowStarts(solution.plan, result, model.areaPt, START_RULE.strict).length > 0 }
+      return { solution, result, rounds: round + 1 }
     }
     // Fable 12-18 (D): a writing prompt that left its box's page moves into a
     // one-page block of its own, where its box may yield to fit it.
@@ -702,9 +840,18 @@ async function planNoListening8(html, render, tiers = NO_LISTENING_TIERS, forced
     : [[tier, layout]]))
   for (const [tier, layout] of attempts) {
     const fit = await planTier(html, 'noListening8', parts, model, { ...tier, ...layout, forced }, render, log)
-    if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
-      writing: layout.writing, plan: { ...planRecord('noListening8', tier.tier, parts.units, fit.solution.plan, fit.result, fit.rounds),
-        ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}), ...(fit.lowStartAccepted ? { lowStartAccepted: true } : {}) }, log }
+    if (fit) {
+      const { blocks, result, tight } = await roomInBlocks({ html, edition: 'noListening8', units: parts.units, blocks: fit.solution.plan, result: fit.result,
+        min: lowestLeading(tier.tier), startRule: tier.startRule, areaPt: model.areaPt, floor: floorFor(html, LARGE.fontSizePt).continuation, render, log })
+      const record = (name, planned, rendered) => ({ ...planRecord('noListening8', name, parts.units, planned, rendered, fit.rounds),
+        ...(layout.clozeStart === false ? { clozeStartInfeasible: true } : {}),
+        ...(tier.lowStartAccepted && lowStarts(planned, rendered, model.areaPt, START_RULE.strict).length ? { lowStartAccepted: true } : {}) })
+      return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
+        writing: layout.writing, plan: { ...record(tierForLeading(tier.tier, Math.min(...blocks.map(block => block.lh))), blocks, result),
+          ...(tight ? { applicationGivenTight: true } : {}) },
+        // Before the application box took its room: 有听力大字 replans from here.
+        ...(blocks === fit.solution.plan ? {} : { basePlan: record(tier.tier, fit.solution.plan, fit.result) }), log }
+    }
   }
   throw planError('无听力大字：四级阶梯都排不进（≤12 页、行距 ≥14pt），不降字号；列给 Owner', { log })
 }
@@ -763,7 +910,7 @@ function comfortBodyTiers(budget, keepBox) {
   return comfortYieldTiers(tiers, () => budget, budget, keepBox)
 }
 
-async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null) {
+async function planListeningComfort(html, render, noListeningPlan, bodyHtml = null, basePlan = null) {
   const parts = splitUnits(styledBase(html, 'listeningComfort', STANDARD_BOX))
   assertListening(parts, true)
   if (noListeningPlan?.planner !== BLOCK_PLANNER_VERSION || noListeningPlan.edition !== 'noListening8') {
@@ -780,12 +927,18 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
   let lh = fewer === null ? LISTENING_COMFORT.max : Math.min(fewer, LISTENING_COMFORT.max)
   const log = []
   let body = noListeningPlan
+  // The same body before its application box took its room. Tier, boxes and
+  // page budget of any replanning come from it, so that giving leading to the
+  // box never starts a later tier.
+  let base = basePlan ?? noListeningPlan
+  const kept = keptBox(base)
   let bodyBudget = COMFORT_PAGE_LIMIT - target
   if (target + noListeningPlan.pageCount > COMFORT_PAGE_LIMIT) {
     if (!bodyHtml) throw planError('有听力大字会超过 12 页，需要无听力正文重新规划')
     try {
-      const replanned = await planNoListening8(bodyHtml, render, comfortBodyTiers(COMFORT_PAGE_LIMIT - target, keptBox(noListeningPlan)))
+      const replanned = await planNoListening8(bodyHtml, render, comfortBodyTiers(COMFORT_PAGE_LIMIT - target, kept))
       body = replanned.plan
+      base = replanned.basePlan ?? body
       log.push({ tier: 'body', budget: COMFORT_PAGE_LIMIT - target, picked: body.tier, pages: body.pageCount })
     } catch (error) {
       if (error.code !== 'PAPER_BLOCK_PLAN_IMPOSSIBLE') throw error
@@ -813,14 +966,24 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
     const spill = findSpill(plan, units, result)
     log.push({ tier: 'listening', round, lh, pages: result.pageCount, spill: spill ? units[plan[spill.index].from].id : null })
     const orphans = spill ? [] : lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(at => at > listeningEnd)
+    // A break only the roomier body causes: back to the body without it (its
+    // box is tried again below, on this edition's own pages).
+    const sound = !spill && !orphans.length && !blankPages(result).length && writingIntact(result, units)
+    if (!sound && spill?.index !== 0 && body !== base) {
+      body = base
+      rest = restOf(body)
+      continue
+    }
     if (orphans.length) {
       if (!bodyHtml || orphanRounds >= 4) throw planError('有听力大字：节标题孤挂在页底，正文重排后仍去不掉（A 规则）', { log })
       orphanRounds += 1
       forced.push(...orphans.map(at => units[at].id).filter(id => !forced.includes(id)))
-      const from = Math.max(0, NO_LISTENING_TIERS.findIndex(tier => tier.tier === body.tier))
-      const tiers = comfortYieldTiers(NO_LISTENING_TIERS.slice(from), tier => tier.budget, bodyBudget, keptBox(noListeningPlan))
+      const from = Math.max(0, NO_LISTENING_TIERS.findIndex(tier => tier.tier === base.tier))
+      const tiers = comfortYieldTiers(NO_LISTENING_TIERS.slice(from), tier => tier.budget, bodyBudget, kept)
       try {
-        body = (await planNoListening8(bodyHtml, render, tiers, forced)).plan
+        const replanned = await planNoListening8(bodyHtml, render, tiers, forced)
+        body = replanned.plan
+        base = replanned.basePlan ?? body
       } catch (error) {
         if (error.code !== 'PAPER_BLOCK_PLAN_IMPOSSIBLE') throw error
         throw planError('有听力大字：节标题孤挂在页底，正文重排后仍去不掉（A 规则）', { log })
@@ -829,9 +992,13 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
       rest = restOf(body)
       continue
     }
-    if (!spill && !blankPages(result).length && writingIntact(result, units)) {
-      return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
-        plan: { ...planRecord('listeningComfort', body.tier, units, plan, result, round + 1), answerBoxHeightsMm: combinedBox(plan) }, log }
+    if (sound) {
+      const roomy = await roomInBlocks({ html, edition: 'listeningComfort', units, blocks: plan, result,
+        min: lowestLeading(body.tier), startRule: START_RULE.flex, areaPt: model.areaPt,
+        floor: floorFor(html, LARGE.fontSizePt).continuation, render, log })
+      return { pdfBytes: roomy.result.pdfBytes, pageCount: roomy.result.pageCount, inspection: roomy.result.inspection,
+        plan: { ...planRecord('listeningComfort', tierForLeading(body.tier, Math.min(...roomy.blocks.slice(1).map(block => block.lh))), units, roomy.blocks, roomy.result, round + 1),
+          ...(roomy.tight ? { applicationGivenTight: true } : {}) }, log }
     }
     if (!spill || spill.index !== 0 || lh - STEP < LISTENING_COMFORT.min - 1e-9) break
     lh -= STEP
@@ -869,7 +1036,7 @@ export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, 
     if (outcome.overflow) overflows.push({ lh, box, family: outcome.overflow })
     const { result, leastPages, cuts: kept, used } = outcome
     return { tooLong: leastPages > SMALL.budget,
-      pick: result && fits(result) ? { box, lh, pages: result.pageCount, cuts: kept, used } : null }
+      pick: result && fits(result) ? { box, lh, pages: result.pageCount, cuts: kept, used, result } : null }
   }
   // The smallest box the given text allows at this leading (an overflow raises the floor).
   async function smallest(lh, cuts) {
@@ -1036,6 +1203,29 @@ async function planListening8(html, render) {
     pick = await searchContinuous()
     orphanAccepted = Boolean(pick)
   }
+  let tight = false
+  if (pick) {
+    const application = applicationHeightNeeded(pick.result, html)
+    if (application !== null) {
+      const { pages, box, lh: start } = pick
+      const ways = [[], ...(ownPage ? [ownPage] : [])]
+      const roomy = await makeApplicationRoom({ application, continuation: box.continuation, floor: floor.continuation, lh: start, min: SMALL.min,
+        attempt: async (lh, tried, enough) => {
+          for (const cuts of ways) {
+            const { result, cuts: kept, used, overflow } = await renderFlow(lh, tried, cuts, { fill: 'applicationRoom' })
+            if (overflow) return { overflow }
+            if (result && fits(result) && result.pageCount === pages) {
+              const short = applicationHeightNeeded(result, html, { below: enough, room: enough })
+              if (short) return { short }
+              return { plan: { lh, box: tried, pages: result.pageCount, cuts: kept, used, result } }
+            }
+          }
+          return {}
+        } })
+      if (roomy) pick = roomy
+      else tight = true
+    }
+  }
   if (pick) {
     const plan = flow(pick.lh, pick.box, pick.cuts)
     const result = await renderPlan(html, 'listening8', plan, render, { figureScales: pick.used ?? {} })
@@ -1046,7 +1236,8 @@ async function planListening8(html, render) {
     if (plan.length > 1 && sized.some(block => !Number.isFinite(block.span))) throw planError('有听力小字：分块落页无法读取')
     return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
       plan: { ...planRecord('listening8', 'continuous', units, sized, result, 1),
-        ...(orphanAccepted && lowStarts(plan, result, model.areaPt, START_RULE.flex).length ? { orphanAccepted: true } : {}) }, log }
+        ...(orphanAccepted && lowStarts(plan, result, model.areaPt, START_RULE.flex).length ? { orphanAccepted: true } : {}),
+        ...(tight ? { applicationGivenTight: true } : {}) }, log }
   }
   // Owner 2026-12-17: always produced. When 8 pages failed even at 14pt with
   // the smallest boxes, plan for the real page count instead (BUB-524 Fable
@@ -1065,8 +1256,12 @@ async function planListening8(html, render) {
     const tier = { tier: 'over', budget, min: SMALL.min, good: SMALL.min, maxGroups: 12, maxSpan: budget, spread: 3, fewestPages: false,
       floor: { ...boxFloor }, startRule: START_RULE.flex, ...layout }
     const fit = await planTier(html, 'listening8', parts, model, tier, render, log, SMALL_OVER)
-    if (fit) return { pdfBytes: fit.result.pdfBytes, pageCount: fit.result.pageCount, inspection: fit.result.inspection,
-      writing: layout.writing, plan: planRecord('listening8', 'over', units, fit.solution.plan, fit.result, fit.rounds), log }
+    if (fit) {
+      const { blocks, result, tight } = await roomInBlocks({ html, edition: 'listening8', units, blocks: fit.solution.plan, result: fit.result,
+        min: tier.min, startRule: tier.startRule, areaPt: model.areaPt, floor: floor.continuation, render, log })
+      return { pdfBytes: result.pdfBytes, pageCount: result.pageCount, inspection: result.inspection,
+        writing: layout.writing, plan: { ...planRecord('listening8', 'over', units, blocks, result, fit.rounds), ...(tight ? { applicationGivenTight: true } : {}) }, log }
+    }
   }
   throw planError('有听力小字：12 页内也排不下', { log })
 }
@@ -1075,12 +1270,12 @@ async function planListening8(html, render) {
 // renderer swaps for routed URLs on every load anyway. Swapping them once here
 // keeps every try's string work (block HTML, CSS, inspection) under ~1 MB;
 // Chromium loads the identical document, so plans and PDFs do not change.
-export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null, bodyHtml = null }) {
+export async function planBlockStudentPdf(html, { edition, render, noListeningPlan = null, basePlan = null, bodyHtml = null }) {
   html = withRendererPaperFonts(html)
   if (bodyHtml) bodyHtml = withRendererPaperFonts(bodyHtml)
   if (edition === 'noListening8') return planNoListening8(html, render)
   if (edition === 'listening8') return planListening8(html, render)
-  if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan, bodyHtml)
+  if (edition === 'listeningComfort') return planListeningComfort(html, render, noListeningPlan, bodyHtml, basePlan)
   throw new Error(`Unknown block PDF edition ${edition}`)
 }
 
@@ -1093,9 +1288,10 @@ export function validateBlockPlan(plan, edition) {
   const lhRange = edition === 'listening8' ? [SMALL.min, SMALL_OVER.max] : [14, LARGE.max]
   const box = plan?.answerBoxHeightsMm
   const scales = plan?.figureScales
-  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible', 'lowStartAccepted', 'orphanAccepted'].includes(key)).sort().join() !== [...keys].sort().join()
+  if (!plan || Object.keys(plan).filter(key => !['figureScales', 'clozeStartInfeasible', 'lowStartAccepted', 'orphanAccepted', 'applicationGivenTight'].includes(key)).sort().join() !== [...keys].sort().join()
     || (plan.clozeStartInfeasible !== undefined && plan.clozeStartInfeasible !== true)
     || (plan.lowStartAccepted !== undefined && plan.lowStartAccepted !== true)
+    || (plan.applicationGivenTight !== undefined && plan.applicationGivenTight !== true)
     || (plan.orphanAccepted !== undefined && (plan.orphanAccepted !== true || plan.tier !== 'continuous'))
     || (scales !== undefined && (!scales || typeof scales !== 'object' || Array.isArray(scales) || !Object.keys(scales).length
       || Object.values(scales).some(scale => typeof scale !== 'number' || scale < FIGURE_MIN_SCALE || scale >= 1)))

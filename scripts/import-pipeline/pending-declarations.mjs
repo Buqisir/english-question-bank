@@ -1,3 +1,4 @@
+import { classifyWritingGivens } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -101,9 +102,15 @@ export async function writePendingDeclarations(ctx, materialization, flags) {
     } else if (/_WRITING_SKELETON_AMBIGUOUS$|_CONTINUATION_STARTERS_AMBIGUOUS$/u.test(code)) {
       const group = writing.find(group => group.groupId.endsWith(`:${issuePath.split('.').slice(1, 3).join('-')}`))
       const task = group?.writingTask
+      const blockText = block => block.content?.map(part => part.text).join('')
+      // The stored role is only the best reading; ask about the lines the rule could not settle,
+      // or about all of them when an earlier rule raised the issue.
+      const skeleton = (task?.givenSkeleton ?? []).map(given => ({ ...given, source: group.blocks.findLast(block => blockText(block) === given.text)?.source ?? null }))
+      const roles = classifyWritingGivens(skeleton)
+      const unsettled = skeleton.filter((_, index) => roles[index].role === null)
       const texts = new Set(issuePath.endsWith('.starters') ? task?.starters
-        : task?.givenSkeleton?.filter(given => given.role === 'opening').map(given => given.text))
-      const givens = group?.blocks?.filter(block => texts.has(block.content?.map(part => part.text).join(''))) ?? []
+        : (unsettled.length ? unsettled : skeleton).map(given => given.text))
+      const givens = group?.blocks?.filter(block => texts.has(blockText(block))) ?? []
       for (const candidate of givens.length ? givens : [{ source: task?.source ?? source }]) {
         add('写作答题框', candidate.source, candidate.content?.map(part => part.text).join(''),
           '`ocr-proofread.mjs writing-givens`', '`--group <groupId> --refs <原印预给文字的 blockId>`', `${issuePath} · ${message}`)

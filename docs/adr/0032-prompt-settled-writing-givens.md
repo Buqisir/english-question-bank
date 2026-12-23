@@ -40,6 +40,12 @@ Owner 2026-12-21（PT）的原话：
 - 新卷：`node scripts/import-pipeline/writing-prompt-givens.mjs <paperDir> (--title "…" | --letter-to "…" | --owner-part "role=…" --owner-ref "…") --reason "…" --write`
 - 已发布的卷：`repair-from-walk.mjs`，走查项用 G1 的规则号，`detail` 写 `promptTitle`、`letterTo`，或 `ownerParts` 加 `ownerRef`，加 `reason`。
 
+## 补充：改位置（2026-12-23，BUB-615）
+
+导题只按文字认角色，认不出的一律当开头句放在上面，5 份卷的结束语因此贴在称呼下面。原稿里有每行的坐标：327 份卷里，同一块里的行最多隔 2.2 个行高，放错的 5 份隔 4.1 到 14.2 个行高。规则取 3 个行高，命中这 5 份，没有误报。空档不到 3 个行高的（框画得很矮），靠「Yours,」「Thank you!」这类整行文字认。
+
+已封存的卷不改材料，用同一个覆盖层的第二种写法：`{ groupId, placed: [{ blockId, line?, role }], reason }`。它列出框里每一行的源段落和角色，按印刷顺序，不能多、不能少、不能换序，也不存文字。一段里粘了几行的（嘉兴 2025-12），用 `line` 指第几行，套用时拆成各自的段落。`givens`（补字）和 `placed`（改位置）不能同时用在一个题组上。命令是 `writing-given-places.mjs`；已发布的卷走返修，走查项用 G2 的规则号，`detail` 写 `reason`，需要时写 `roles`。
+
 ## 已知没做的事
 
 2023 全国乙的首尾句仍然没有，数据里记着缺。以后拿到带格式的卷面，用 `--owner-part` 照原文补。已补的项会保留，只加还缺的。
