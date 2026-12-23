@@ -2,14 +2,14 @@
  * 小海湾花田（共享组件，BUB-574，2026-12-22）：替换 K2 的 CoveScene 那片海湾画。
  *
  * - CoveField：整页那一格。花按日子长、跟着风摇；点一株，镜头凑近，旁边一张卡说它是什么花、为什么在这儿，
- *   还能把日子拖回去看它怎么长起来。画布对读屏隐身，同一批花在页面下方的清单里都有一行字，也能从那儿打开。
+ *   想看的话点一下，从种子长一遍。画布对读屏隐身，同一批花在页面下方的清单里都有一行字，也能从那儿打开。
  * - CoveFieldStrip：个人空间页顶那一条，只看不点。
  * - PlantFigure：清单里的小图，和坡上那株同一种、同一天。
  * 画什么由 shared/keepsakes/coveField.mjs 算；画法在 coveFieldView.js 和 species/。
  */
-import { useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react'
 import type { FieldPlant } from '../../../../../shared/keepsakes/coveField.mjs'
-import { X } from '../../../icons'
+import { Play, X } from '../../../icons'
 import { Button } from '../../Button.tsx'
 import type { CoveTimeOfDay } from '../ecology.ts'
 import { createCoveFieldView, drawPlantFigure, type CoveFieldView, type FieldFocus, type FieldModel } from './coveFieldView.js'
@@ -81,17 +81,16 @@ export function CoveField({ model, timeOfDay, windLevel = 0, since = null, landi
           onClick={() => { view.current?.setStill(!still); setStill(!still) }}>{still ? copy.moving : copy.still}</Button>
       )}
       {focus && (
-        <PlantCard focus={focus} formatDay={formatDay} onScrub={day => view.current?.scrub(day)} onReplay={() => view.current?.replay()}
+        <PlantCard focus={focus} formatDay={formatDay} onReplay={() => view.current?.replay()}
           closeButton={<Button ref={closeKey} className="eqb-cove-field-close" tone="subtle" icon={<X size={18} />} label={copy.close} onClick={close} />} />
       )}
     </div>
   )
 }
 
-function PlantCard({ focus, formatDay, onScrub, onReplay, closeButton }: {
+function PlantCard({ focus, formatDay, onReplay, closeButton }: {
   focus: FieldFocus
   formatDay: (day: string) => string
-  onScrub: (day: number) => void
   onReplay: () => void
   closeButton: ReactNode
 }) {
@@ -100,7 +99,6 @@ function PlantCard({ focus, formatDay, onScrub, onReplay, closeButton }: {
   const species = SPECIES[plant.species]
   const known = isRecognizable(plant, age)
   const [sentence, gloss] = known ? [species.sentence, species.gloss] : age / species.full < 0.14 ? copy.sprout : species.leaf
-  const style = { '--played': `${age > 1 ? (Math.min(day, age) - 0.2) / (age - 0.2) * 100 : 100}%` } as CSSProperties
   return (
     <section className="eqb-cove-plant" aria-labelledby={titleId}>
       {closeButton}
@@ -116,9 +114,7 @@ function PlantCard({ focus, formatDay, onScrub, onReplay, closeButton }: {
       <p className="eqb-cove-plant-gloss">{gloss}</p>
       <div className="eqb-cove-plant-days">
         <p className="eqb-cove-plant-day"><b>{copy.dayText(day)}</b>{plantStage(plant, day)}</p>
-        {age >= 3 && <Button className="eqb-cove-plant-replay" onClick={onReplay}>{copy.replay}</Button>}
-        {age >= 3 && <input type="range" min={0.2} max={age} step={0.1} value={Math.min(day, age)} style={style} aria-label={copy.scrub}
-          aria-valuetext={`${copy.dayText(day)}，${plantStage(plant, day)}`} onChange={event => onScrub(Number(event.target.value))} />}
+        {age >= 3 && <Button className="eqb-cove-plant-replay" size="sm" icon={<Play size={14} />} onClick={onReplay}>{copy.replay}</Button>}
         <p className="eqb-cove-plant-note">{formatDay(plant.day)}，{plantReason(plant)}{plantSince(plant)}</p>
       </div>
     </section>

@@ -19,7 +19,6 @@ export type CoveFieldView = {
   land(keys: readonly string[]): void
   open(key: string): boolean
   replay(): void
-  scrub(day: number): void
   close(): void
   destroy(): void
 }
