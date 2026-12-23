@@ -200,5 +200,8 @@ export function createUnitPackStore({ rootDir, warn = console.warn, maxCachedPac
     return entries.sort((a, b) => a.order - b.order || a.unitKey.localeCompare(b.unitKey))
   }
 
-  return { read, write, list }
+  /** 一个版本的单元包目录，给在 worker 线程里自己读包的调用方（词汇报告取课本释义）。 */
+  const directoryOf = edition => UNIT_PACK_EDITIONS.includes(edition) ? path.join(rootDir, edition) : null
+
+  return { read, write, list, directoryOf }
 }

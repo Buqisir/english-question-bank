@@ -297,3 +297,15 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 预演只读，回这一批和剩下的数。执行必须带 `expect: { rows, digest }`，对不上 409 `OTTER_SENSE_MOVE_PLAN_CHANGED`、什么也不写；写每个事务前按卷再核一次，变了的卷跳过、列在 `changed`。一批最多 15 份卷（含已在等重新匹配的），每个事务最多 4 份。
 - 换词条和退回的卷 `matcher_version` 置空，下次对账重新匹配，去处词条的行和歧义候选这样才回来；重新匹配前这几处显示为未判。
 - 日志写 `sense_misfit_log`：`move`、`move-requeue`、`move-undo`，`detail` 存每一行原样。撤回按 `ruleVersion` 读日志恢复；旧义项已不在词条文件里时 409 `OTTER_SENSE_MOVE_OLD_SENSE_GONE`（先回退词条那一笔），这一处后来又判过（`rejudged`）或已变（`changed`）的不撤。
+
+## 9. 词汇报告（BUB-634）
+
+`GET /api/paper-dictionary/papers/:paperId/vocab-report?version=v2`，在 insights worker 里算（`server/paper-dictionary/vocabReport.mjs`）。没登录 401；软发布卷只给员工，看不到、没索引、版本对不上都是 404；词典停用或 worker 没起来 503。
+
+- **存判断，不存结果**：`otter-data/vocab-report/` 三张表。`words.json` 词形 → 归类（和基础词）；`passages.json` 每篇的专名、有注释的词、写明意思的词（只存那一句的摘要）、猜词题考的词，`at` 按「那一句的摘要 + 句内第几次（从 0 起）」单独定一处；`senses.json` 判过的义项和哪些算生义，`by` 是对照来源。仓库公开，表里不放句子、定义原文、课本释义，`scripts/verify-vocab-report.mjs` 守着。由 `scripts/paper-dictionary/vocab-report/build-tables.mjs` 从项目文件夹里的判定原料生成。
+- **读什么**：`block_kind = 'paragraph'` 的正文块和 `role = 'passage'` 的单词行；选项、题干、答案都不读。篇：阅读 A–D、七选五、完形、语法填空、读后续写。语法填空空后括号里的提示词不算。
+- **返回**：`{ schema, rulesVersion, paperId, versionName, paper: { status, reviewed, stat }, passages: [{ groupId, status, reviewed, changed?, stat, blocks: [{ paragraphId, blockHash }], tokens, senses }] }`。`tokens`（不含初中词）和 `senses` 的位置是 `{ block, start, end }`：`block` 是 `blocks` 的序号，起止是**段内**码位（第 3 节的句内位置加 `sentenceStart`）。
+- `tokens[].class`：`senior | derived | explained | off | pending | excluded`；`colour`：`red`（两版课标都没有）、`yellow`（只在 3100）；`why` 是理由，`base` 是基础词。`stat.pct` 是 `junior` 加前五类，合计 100；`excluded`（专名、网址、缩写、语气词、拼音、猜词题考的词）不计入。
+- `status`：`ready`；`partial` = 待核的词超过计入词的 2%，不显示比例和标色；`none` = 没有正文。`reviewed: false` 是没人逐词核过的篇；`changed: true` 是核过以后正文改了词。
+- `stat.pendingSenses`：正文里课标词的位置，索引里还没判义，或判了但表里没有这个义项。虚词名单、已判短语盖住的词、专名、有注释的词、猜词题考的词不算。
+- `senses[].taught`（学过的意思）：`by: 'pep-senior-2019'` 从服务器上的单元包读（`unitPackStore.directoryOf`），包不在时为 null；`by: 'dictionary'` 暂用词典里常见的义项，等初中课本词表。换对照来源只动 `senses`，不动归类和比例。

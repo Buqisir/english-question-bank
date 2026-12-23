@@ -11,7 +11,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
-import { LONG_OPS, NO_META_OPS } from './otterEntryProjection.mjs'
+import { LONG_OPS, NO_META_OPS, wordPartsOf } from './otterEntryProjection.mjs'
+import { runSteps } from './steps.mjs'
+import { createVocabReports, vocabLexicon } from './vocabReport.mjs'
 import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
   scanEntryInsights } from './otterInsights.mjs'
 
@@ -27,9 +29,12 @@ const SCAN_CACHE_KIB = Number(process.env.QUESTION_BANK_OTTER_SCAN_CACHE_KIB ?? 
 export async function loadEntryMetaAsync(rootDir, { pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const pos = new Map()
   const senseText = []
+  const wordParts = new Map()
   const onEntry = parsed => {
     const senses = Array.isArray(parsed?.senses) ? parsed.senses : []
     if (parsed?.entryId) pos.set(parsed.entryId, senses[0]?.pos ?? null)
+    const parts = wordPartsOf(parsed)
+    if (parts) wordParts.set(parsed.entryId, parts)
     // 单词词条里写成义项的短语（「短语 空调（air conditioning）」）也算已有短语，搭配不再重复列。
     for (const sense of senses) {
       for (const [, english] of String(sense?.glossZh ?? '').matchAll(/[（(]([A-Za-z][A-Za-z '’/-]+)[）)]/gu)) senseText.push(english)
@@ -37,7 +42,7 @@ export async function loadEntryMetaAsync(rootDir, { pause = () => new Promise(re
   }
   const entries = await readMatchEntriesAsync(rootDir, { pause, onEntry, pauseEachBatch: true })
   await pause()
-  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+  return metaFrom(entries, { pos, senseText, wordParts, lemmas: await readLemmas() })
 }
 
 // 服务里的 worker：主线程已载好的词典投影过来的字节（otterEntryProjection.mjs entryProjectionOf）→ 和 loadEntryMetaAsync 一样的元数据，
@@ -48,14 +53,16 @@ export async function metaFromProjection(bytes, { pause = () => new Promise(reso
   const entries = new Map()
   const pos = new Map()
   const senseText = []
-  for (const [entryId, kind, headword, variants, lists, yiwuLists, forms, firstPos, english, curriculumRoot = false, indexTier = null] of rows) {
+  const wordParts = new Map()
+  for (const [entryId, kind, headword, variants, lists, yiwuLists, forms, firstPos, english, curriculumRoot = false, indexTier = null, parts = null] of rows) {
     entries.set(entryId, { entryId, kind, headword, variants, lists, yiwuLists, curriculumRoot, ...indexTier ? { indexTier } : {}, textbookLists: [], pattern: null, version: 0,
       forms: forms.map(([form, tags]) => ({ form, tags })) })
     pos.set(entryId, firstPos)
+    if (parts) wordParts.set(entryId, parts)
     senseText.push(...english)
   }
   await pause()
-  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+  return metaFrom(entries, { pos, senseText, wordParts, lemmas: await readLemmas() })
 }
 
 async function readLemmas() {
@@ -64,7 +71,7 @@ async function readLemmas() {
   } catch { return {} /* 没有词形表时只按规则还原（单测、本地缺数据） */ }
 }
 
-function metaFrom(entries, { pos, senseText, lemmas }) {
+function metaFrom(entries, { pos, senseText, wordParts, lemmas }) {
   const lexicon = difficultyLexicon(entries, { lemmas })
   // 分档缓存跨部署落盘：口径版本之外再带上已知词和词形表的内容指纹，只换数据不升版本时也会重算。
   const digest = createHash('sha256')
@@ -72,7 +79,10 @@ function metaFrom(entries, { pos, senseText, lemmas }) {
   for (const key of Object.keys(lemmas).sort()) digest.update(`${key}>${lemmas[key]}\n`)
   lexicon.version = `${lexicon.version}:${digest.digest('hex').slice(0, 12)}`
   const phrases = phraseSpans([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.headword).concat(senseText))
-  return { lexicon, phrases, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
+  // 词汇报告的词形表第一次有人要时才建（约 6,000 条，建一次留着）。
+  let vocab = null
+  const vocabWords = () => (vocab ??= vocabLexicon([...entries.values()].map(entry => ({ ...entry, forms: entry.forms.map(({ form }) => form), parts: wordParts.get(entry.entryId) }))))
+  return { lexicon, phrases, vocabWords, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
 }
 
 // 一份卷的听力原文句子时间和录音地址（讲评文件 listening-analysis-v1）；没有讲评时为 null。
@@ -222,6 +232,7 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
     const bytes = precomputed?.[viewer?.staff ? 'staff' : 'public'][kind].get(entryId)
     return bytes ? JSON.parse(bytes.toString('utf8')) : null
   }
+  let vocabReports = null
   return {
     loadedPapers,
     async warm() { await metaOf() },
@@ -232,6 +243,12 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
     async paperDifficulty(index, { paperId, viewer }) {
       const { lexicon } = await metaOf()
       return passageDifficulty(index, paperId, { viewer, lexicon })
+    },
+    // 词汇报告（BUB-634）：按当前正文现算，见 vocabReport.mjs。读行和归类分步，每片让出给点词。
+    async vocabReport(index, args, { pause: reportPause } = {}) {
+      const { vocabWords } = await metaOf()
+      vocabReports ??= createVocabReports({ rootDir })
+      return runSteps(vocabReports.steps(index, { ...args, lexicon: vocabWords() }), { pause: reportPause })
     },
     // 只读预算结果；还没有结果（首次预算没跑完、文件版本不对）时为 null，接口整节不出。请求时从不现算。
     collocations(_index, { entryId, viewer }) {
