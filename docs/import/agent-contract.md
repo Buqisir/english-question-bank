@@ -55,6 +55,10 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 改写 `paragraphs`（确认稿的每一行，一字不差），图框归为 furniture，各行成为正文段落。
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
+原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
+中文 `reason`，加 `region`（重截范围）或 `erase`（要盖白的框），坐标都是占整页的比例。命令从封存的原卷 PDF
+重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据；要盖的框里 OCR 只读到标记的字才放行。
+
 ## Current isolated rehearsal agreement
 
 The Owner's 2026-09-20 agreement is recorded in
