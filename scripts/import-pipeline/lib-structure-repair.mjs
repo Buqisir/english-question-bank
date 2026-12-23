@@ -113,25 +113,35 @@ export function indentedLines(lines) {
 const median = values => values.sort((a, b) => a - b)[values.length >> 1]
 
 /**
- * The text column of one page, read from its paragraphs of two lines or more: `left` where
- * continuation lines start, `right` where full lines end, `indented` how many of them open with an
- * indented first line. Lets a half of a single line be measured against the page (BUB-605).
+ * The text column of one page, read from its full-width lines: `left` where continuation lines
+ * start, `right` where full lines end, `indented` how many items open with an indented line.
+ * An OCR that gives one item per printed line is measured the same way. Lets a half of a single
+ * line be measured against the page (BUB-605).
  */
 export function pageFrame({ evidence, confirmation }, { documentId, page }) {
   const pageOf = side => side.documents.find(document => document.documentId === documentId)?.pages.find(entry => entry.page === page)
   const byId = new Map((pageOf(evidence)?.observations ?? []).map(observation => [observation.observationId, observation]))
-  const lefts = []
-  const rights = []
-  let indented = 0
-  for (const item of pageOf(confirmation)?.orderedItems ?? []) {
-    const lines = lineStarts((item.observationIds ?? []).map(id => byId.get(id)))
-    if (lines.length < 2) continue
-    const left = median(lines.slice(1).map(line => line.x))
-    lefts.push(...lines.slice(1).map(line => line.x))
-    rights.push(...lines.slice(0, -1).map(line => line.right))
-    if (lines[0].x - left > INDENT) indented += 1
+  const items = (pageOf(confirmation)?.orderedItems ?? []).map(item => lineStarts((item.observationIds ?? []).map(id => byId.get(id)))).filter(lines => lines.length)
+  // Full lines set the column. Options, titles and answer lines are narrower and say nothing.
+  const wide = items.flat().filter(line => line.right - line.x > 0.5)
+  let left
+  let right
+  if (wide.length >= 3) {
+    // Last lines end anywhere, so the right margin is the common high end.
+    right = wide.map(line => line.right).sort((a, b) => b - a)[wide.length >> 2]
+    // First lines open indented, so the margin is the leftmost start two lines share.
+    const lefts = wide.filter(line => line.right >= right - 0.03).map(line => line.x).sort((a, b) => a - b)
+    left = lefts.find((x, at) => lefts[at + 1] - x < 0.008) ?? lefts[0]
+  } else {
+    // A narrow column (two pages on one sheet): lines another line of the same paragraph follows are full.
+    const multi = items.filter(lines => lines.length > 1)
+    if (!multi.length) return null
+    right = median(multi.flatMap(lines => lines.slice(0, -1).map(line => line.right)))
+    left = median(multi.flatMap(lines => lines.slice(1).map(line => line.x)))
   }
-  return lefts.length ? { left: median(lefts), right: median(rights), indented } : null
+  const indented = items.filter(lines => lines[0].x - left > INDENT && lines[0].x - left < 0.1
+    && (lines.length > 1 ? lines[1].x < lines[0].x - INDENT : lines[0].right >= right - 0.03)).length
+  return { left, right, indented }
 }
 
 export const startsWithBlank = block => (block.content ?? []).find(part => part.kind !== 'text' || part.text?.trim())?.kind === 'blank_ref'
@@ -298,8 +308,8 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const BLANK_TOKEN = /__\d+__/u
   const keptDone = doneByParagraph.get(keptId)?.text ?? (BLANK_TOKEN.test(keptText) ? undefined : keptText)
   const droppedDone = doneByParagraph.get(droppedId)?.text ?? (BLANK_TOKEN.test(droppedText) ? undefined : droppedText)
-  const doneSeparator = keptDone !== undefined && droppedDone !== undefined ? joinSeparator(keptDone, droppedDone) : ' '
-  const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${doneSeparator}${droppedDone}` : null
+  // The server puts the separator between the printed halves, before any blank is filled.
+  const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${separator}${droppedDone}` : null
   let reason = null
   const visit = (value, file, where) => {
     if (reason || !value || typeof value !== 'object') return
@@ -324,7 +334,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
           if (key === 'paragraphId' || key === 'textId') continue
-          kept[key] = key === 'text' && !CJK.test(text) ? `${kept[key]}${joinSeparator(kept[key], text)}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
+          kept[key] = key === 'text' && (dropped.textId !== undefined || !CJK.test(text)) ? `${kept[key]}${separator}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
       }
@@ -356,8 +366,8 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         const done = droppedDoneId !== undefined && value.textId === droppedDoneId
         if (done && doneJoined === null) { reason = `${file} ${where} 的引用在填好答案的全文里，但找不到这两段的全文`; return }
         if (done) value.textId = keptDoneId ?? droppedDoneId
-        value.start += done ? keptDone.length + doneSeparator.length : shift
-        value.end += done ? keptDone.length + doneSeparator.length : shift
+        value.start += done ? keptDone.length + separator.length : shift
+        value.end += done ? keptDone.length + separator.length : shift
         if (typeof value.quote === 'string' && (done ? doneJoined : joined).slice(value.start, value.end) !== value.quote) {
           reason = `${file} ${where} 的引用移到合并段后对不上原文`
           return

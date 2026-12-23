@@ -2262,6 +2262,14 @@ function listeningEdgeCheck(ctx) {
   if (result.error) say(`⚠ 听力开头结尾核对没跑成：${result.error}`)
 }
 
+// A hint only: sources the detector cannot read must not stop finish or submit.
+function lineWraps(ctx) {
+  try { return lineWrapWalkRows(ctx.paperDir) } catch (error) {
+    say(`⚠ 源稿断行检测没跑成：${error.message}`)
+    return []
+  }
+}
+
 // Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
 // current frozen products every time, so it can never report on stale PDFs.
 function paperQaCheck(ctx) {
@@ -2273,7 +2281,7 @@ function paperQaCheck(ctx) {
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
-    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWrapWalkRows(ctx.paperDir) : [] })
+    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [] })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))

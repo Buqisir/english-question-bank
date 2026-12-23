@@ -297,3 +297,12 @@ test('a file named by its first hash keeps its name when its content is rebound'
   equal(rebindDigests(`{"path":"${file}","sha256":"sha256:${before}"}`, reboundHashPairs([{ file, before, after }])),
     `{"path":"${file}","sha256":"sha256:${after}"}`)
 })
+
+test('extending an earlier join keeps its no-space breaks and adds its own (BUB-605)', async () => {
+  const { tightBreakIndexes } = await import('./repair-from-walk.mjs')
+  const { deepStrictEqual: same } = await import('node:assert/strict')
+  const texts = { a: 'to restock（补', b: '给）. Then the', c: 'art lovers—', d: 'just like you（制', e: '造商）' }
+  const earlier = [{ fragments: ['a', 'b'].map(blockId => ({ blockId })), noSpaceBefore: [1] }, { fragments: ['d', 'e'].map(blockId => ({ blockId })) }]
+  same(tightBreakIndexes(['a', 'b', 'c', 'd', 'e'], { earlier, textOf: id => texts[id], provedBreaks: new Set(['b\u0000c', 'c\u0000d']) }), [1, 3],
+    'an earlier break printed with a space keeps it')
+})

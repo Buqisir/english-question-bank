@@ -595,6 +595,22 @@ export function fuseWithEarlierJoins(chains, earlier, position) {
   return { joins, replaces: [...replaces] }
 }
 
+// The fragments that take no space before them. Breaks proved in this run are read from their text;
+// an earlier join's breaks stay as reviewed, so text the lectures already point into never moves.
+export function tightBreakIndexes(blockIds, { earlier, provedBreaks, textOf }) {
+  const key = (upper, lower) => `${upper}\u0000${lower}`
+  const marked = new Set(earlier.flatMap(join => (join.noSpaceBefore ?? [])
+    .map(index => key(join.fragments[index - 1].blockId, join.fragments[index].blockId))))
+  return blockIds.flatMap((blockId, index) => {
+    if (!index) return []
+    const at = key(blockIds[index - 1], blockId)
+    if (marked.has(at)) return [index]
+    if (!provedBreaks.has(at)) return []
+    const [left, right] = [textOf(blockIds[index - 1]), textOf(blockId)]
+    return left !== null && right !== null && isTightBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
+  })
+}
+
 // S2: a same-page (or cross-page) hard line wrap the detector proves from the OCR line boxes.
 function verifyLineWrapSplit(detected, finding) {
   const [left, right, ...rest] = String(finding.excerpt ?? '').split('⏎').map(text => text.replace(/\s+/gu, ''))
@@ -671,8 +687,9 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   // An earlier join reads as one paragraph under its first block: its whole joined text.
   const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)
   const joinedText = join => join.fragments.map(fragment => textOf(fragment.blockId))
-    // Earlier joins were compiled without hyphen marks: a space at every break without whitespace.
-    .reduce((left, right) => (left === null || right === null ? null : `${left}${needsJoinSpace(left, right) ? ' ' : ''}${right}`))
+    // As compiled: a space at every break without whitespace, except those the review marks.
+    .reduce((left, right, index) => (left === null || right === null ? null
+      : `${left}${needsJoinSpace(left, right, { hyphen: join.noSpaceBefore?.includes(index) ?? false }) ? ' ' : ''}${right}`))
   const seeded = new Map(earlier.map(join => [join.fragments[0].blockId, join]))
   // A pair continuing an earlier join is a pair between the two kept blocks.
   const keptOf = blockId => (lastOf.get(blockId)?.fragments[0].blockId ?? blockId)
@@ -688,14 +705,9 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
   const proved = pairs.filter(pair => pair.keys.every(key => accepted.has(key)))
     .map(pair => ({ groupId: pair.groupId, blockIds: pair.blockIds, itemIds: pair.itemIds, keys: pair.keys, reasons: [pair.reason] }))
   const fused = fuseWithEarlierJoins(proved, earlier, position)
-  // Only breaks proved in this run get a hyphen mark; an earlier join's own breaks keep their space.
   const provedBreaks = new Set(proved.map(pair => pair.blockIds.join('\u0000')))
   const joins = fused.joins.map(join => {
-    const noSpaceBefore = join.blockIds.flatMap((blockId, index) => {
-      if (!index || !provedBreaks.has(`${join.blockIds[index - 1]}\u0000${blockId}`)) return []
-      const [left, right] = [textOf(join.blockIds[index - 1]), textOf(blockId)]
-      return left !== null && right !== null && isTightBreak(left.trimEnd(), right.trimStart()) && !/\s$/u.test(left) && !/^\s/u.test(right) ? [index] : []
-    })
+    const noSpaceBefore = tightBreakIndexes(join.blockIds, { earlier, provedBreaks, textOf })
     return { ...join, kind: joinKind(sources, join.blockIds), ...(noSpaceBefore.length ? { noSpaceBefore } : {}) }
   })
   if (!joins.length) return []
