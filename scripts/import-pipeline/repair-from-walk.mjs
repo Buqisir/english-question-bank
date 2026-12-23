@@ -655,7 +655,7 @@ export const rebindConfirmation = (materialization, confirmationSha256, confirma
   ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => (decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2 ? decision : { ...decision, confirmationDigest })) } : {}),
   ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
   ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
-// `confirmationKept`: a repair that leaves the confirmed text alone.
+// `confirmationKept`: a repair that leaves the confirmed text alone; the given writing text then follows (writeSource).
 function boundToSource(bundle, { confirmationKept = false } = {}) {
   const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
   const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
@@ -667,14 +667,14 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
       for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
       text = JSON.stringify(own)
     }
-    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || (!confirmationKept && BOUND_BY_NAME.has(file)))
   })
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
 
 // `confirmation: null` keeps the confirmed text byte for byte.
 // Writes a changed source with the two overlays that name its bytes.
-function writeSource(bundle, { materialization, confirmation, review }) {
+export function writeSource(bundle, { materialization, confirmation, review }) {
   const write = (file, value) => {
     const text = jsonText(value)
     writeFileSync(path.join(bundle, file), text)
@@ -683,11 +683,17 @@ function writeSource(bundle, { materialization, confirmation, review }) {
   const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
+  // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
+  const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
+  if (givens) deepStrictEqual(materialization.groups, before.groups, '作文框给定内容绑着旧的正文，正文不能动')
   if (confirmation) bindTables(materialization, confirmation)
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
   const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
     write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE)), materializationSha256 })
+  }
+  if (givens) {
+    write(WRITING_GIVENS_REVIEW_FILE, { ...readJson(path.join(bundle, WRITING_GIVENS_REVIEW_FILE)), materializationSha256 })
   }
   write(REVIEW_FILE, { ...review, materializationSha256 })
   if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
@@ -1125,7 +1131,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
-    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE].includes(file))
+    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE, WRITING_GIVENS_REVIEW_FILE].includes(file))
     || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
