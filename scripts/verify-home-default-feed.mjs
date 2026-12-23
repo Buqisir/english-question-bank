@@ -26,6 +26,7 @@
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { homePaperOrigin } from '../app/src/concierge/homePaperName.ts'
 import { buildDefaultFeed, buildRecentFeed, collectionDate } from '../app/src/concierge/defaultFeed.ts'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
@@ -382,11 +383,14 @@ console.log('\nTest 24: home-editorial round 2 — year-grouped feed archive (�
     '',
   )
   assert('sliced visibleFeed grouping is retired', !/groupFeedByYear\(visibleFeed\)/.test(desk), '')
-  assert('home additions use a flat paper list, not date-group headings', /homeRecentFeed\.map\(\(paper\)/.test(desk) && !/groupFeedByDate/.test(desk), '')
+  assert('home additions use a flat paper list, not date-group headings', /<HomeRecentPapers\s+papers=\{homeRecentFeed\}/.test(desk) && !/groupFeedByDate/.test(desk), '')
   const row = readSrc('app/src/concierge/ConciergePaperRow.tsx')
   // 构件厂 2026-11-15：首页卷行的展开键从标题挪到共用 Row 的整行目标（action kind 'button'，带 aria-expanded），
   // 标题回成一行字；这条跟着改成查 Row 的 action（键盘照样能展开，还是一个真按钮）。
-  assert('home additions use real collection dates and a keyboard-operable whole-row target', /<time className="concierge-recent-date" dateTime=\{collected\.iso\}/.test(row) && /action=\{\{ kind: 'button'[\s\S]{0,120}expanded, controls: detailId/.test(row) && /<span className="concierge-recent-title">/.test(row), '')
+  // 首页改版 2026-12-23：最近上新的行只有一个去处（整行是进整卷的真链接），同一天收录的日期只在段标题旁写一次。
+  const homeSections = readSrc('app/src/concierge/ConciergeHomeSections.tsx')
+  assert('home additions use real collection dates and a keyboard-operable whole-row link to the paper', /<time className="home-section-date" dateTime=\{sameDay\.iso\}/.test(homeSections) && /'data-open-paper-id': paperId/.test(homeSections) && /href=\{`\?view=paper-browse&paperId=/.test(homeSections) && /action=\{\{ kind: 'link'/.test(homeSections), '')
+  assert('browse / search rows still expand in place with a real button', /action=\{\{ kind: 'button'[\s\S]{0,120}expanded, controls: detailId/.test(row), '')
   assert('feed renders concierge-feed-year-head with the group label', /concierge-feed-year-label[\s\S]{0,40}\{yearGroup\.label\}/.test(desk), '')
   assert('feed renders the "N 套" true count next to the year head', /concierge-feed-year-count[\s\S]{0,60}\{yearGroup\.papers\.length\}\s*套/.test(desk), '')
 }
@@ -474,7 +478,10 @@ console.log('\nTest 28: home-blank — pure-blank stage markup: no feed/chip DOM
   // 首页是归来 (2026-09-15): the home region is the whole 备课桌; 最近上新 is one
   // of its sections and mounts only when a ready paper exists.
   assert('home desk has a named region', /role="region" aria-label=\{isBrowseScreen \? '题库浏览' : '备课桌'\}/.test(desk), '')
-  assert('最近上新 section is gated and labelled without redundant sorting copy', /homeRecentFeed\.length > 0 && \(\s*<section className="home-section" aria-label="最近上新">\s*<h2 className="concierge-feed-label home-section-label">最近上新<\/h2>/.test(desk) && !/按入库时间排列/.test(desk), '')
+  assert('最近上新 section is gated and labelled without redundant sorting copy', /homeRecentFeed\.length > 0 && onOpenPaperBrowse && \(\s*<HomeRecentPapers/.test(desk) && /label="最近上新"/.test(readSrc('app/src/concierge/ConciergeHomeSections.tsx')) && !/按入库时间排列/.test(desk), '')
+  assert('home paper names say one year and drop the school-year boilerplate', homePaperOrigin('2025-2026学年第二学期天域全国名校协作体联考', '', 2026) === '2026 天域全国名校协作体联考'
+    && homePaperOrigin('巴蜀中学2026届高考适应性月考卷 四', '', 2025) === '巴蜀中学2026届高考适应性月考卷 四'
+    && homePaperOrigin('2024年普通高等学校招生全国统一考试英语（新课标I卷）', '', 2024) === '2024 新课标I卷', homePaperOrigin('2024年普通高等学校招生全国统一考试英语（新课标I卷）', '', 2024))
   assert('home has a dedicated full-catalog browse/filter entry before browse chips', /isHomeScreen && !dataLoading && \(onEnterBrowse[\s\S]{0,600}className="concierge-browse-entry"[\s\S]{0,180}onClick=\{handleEnterBrowse\}[\s\S]{0,220}浏览全部/.test(desk), '')
   assert('home sections: 接着做 / 最近上新 / 今天翻到 render from ConciergeHomeSections', /<HomeContinueSection[\s\S]{0,2400}<HomeDailyPassage/.test(desk), '')
   assert('list surface mounts for home feed or search', /\{\(showListSurface \|\| showFeed\) && \(\s*<div className="concierge-list-surface">/.test(desk), '')

@@ -88,6 +88,11 @@
   color: var(--eqb-color-text-muted);
 }
 
+/* 手机上例子放不下时收成省略号，不切半个字。 */
+.eqb-search-input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 /* 禁用（比如题库还在连）：底保持透明，字淡一档，光标是「在忙」。本条 (0,2,0) 覆盖上面的字色。 */
 .eqb-search-input:disabled {
   background: transparent;
