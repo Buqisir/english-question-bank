@@ -146,7 +146,7 @@ export const revokeNotebookShare = (id: string) => request<{ shareId: null }>(`$
 
 export async function readSharedNotebook(shareId: string, signal: AbortSignal) {
   return readResponse<{ notebook: Pick<Notebook, 'id' | 'name' | 'itemCount'>; items: SharedNotebookEntry[] }>(
-    await fetch(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`, {
+    await apiFetchKeepingNetworkErrors(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`, {
       cache: 'no-store', credentials: 'omit', signal,
     }),
   )
@@ -163,7 +163,7 @@ export type SharedReview = {
 
 export async function reviewSharedNotebook(shareId: string, items: { itemId: string; optionId: string | null }[]) {
   return readResponse<{ items: SharedReview[] }>(
-    await fetch(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}/review`, {
+    await apiFetchKeepingNetworkErrors(`/api/public/listening-notebooks/${encodeURIComponent(shareId)}/review`, {
       method: 'POST', cache: 'no-store', credentials: 'omit',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }),
     }),

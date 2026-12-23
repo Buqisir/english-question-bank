@@ -1,3 +1,5 @@
+import { reportApiTime, reportNetworkFailure } from './clientLog.ts'
+
 // Dev (Vite proxy) and production (Caddy) both use same-origin API paths.
 export function apiPath(path: string) {
   if (typeof window === 'undefined') return path
@@ -96,13 +98,16 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit,
   options?: { keepNativeNetworkErrors?: boolean }): Promise<Response> {
   // Observers are bound to the lease in effect when this request was sent.
   const observers = protectedAccessObservers.size ? [...protectedAccessObservers] : null
+  const startedAt = performance.now()
   let response: Response
   try {
     response = await fetch(input, init)
   } catch (error) {
+    if (!init?.signal?.aborted && !(error instanceof Error && error.name === 'AbortError')) reportNetworkFailure(input)
     if (options?.keepNativeNetworkErrors || (error instanceof Error && error.name === 'AbortError')) throw error
     throw new ApiError(0, '', NETWORK_ERROR_CODE, { retryable: true, cause: error })
   }
+  reportApiTime(input, performance.now() - startedAt)
   if ((response.status === 401 || response.status === 403) && isProtectedPath(requestUrl(input, response))) {
     if (observers) for (const observer of observers) observer()
     if (response.status === 401 && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))

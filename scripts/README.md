@@ -802,6 +802,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `sourceReferenceAlternateAnswerScope.test.mjs` | 捕获备用答案区段缺 OCR 字节仍接纳，或把后面的写作和评分标准重新打开 |
 | `groupLexicalSearch.test.mjs` | BUB-502：捕获找题词面检索的词尾归并、单字查询、条件放宽顺序退化 |
 | `groupSearchIndex.test.mjs` | BUB-502：捕获题目、选项、答案的词进了检索索引或接口返回，或不同读者看到不该看的卷 |
+| `improvementLog.test.mjs` | 改进日志（查词、删篇、页面报错）写进账号、地址、分享码或题目原文，没登录的上报不限量，写满或写不进去时影响页面 |
+| `verify-improvement-log-browser.mjs` | 真页面上报错、断网、查词、删篇没记进改进日志，或上报失败、总开关关掉时影响页面 |
 | `searchQueryLog.test.mjs` | 找题搜索记录写进账号、手机号、邮箱或贴来的英文原文，没登录也能写，过期不删，导出把内部试搜混进老师说法 |
 | `searchSidecars.test.mjs` | 捕获搜索侧库不验 Agent 身份、写到别的版本，或盖掉其他版本的数据 |
 | `groupSummaryPlaceholder.test.mjs` | 捕获题组代号（占位文字）被当成概要发布，或真概要被当占位删掉 |

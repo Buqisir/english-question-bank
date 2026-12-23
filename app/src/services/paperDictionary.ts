@@ -177,7 +177,8 @@ export type OtterEntry = {
 
 // 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，
 // 第二次还失败才交给调用方报错；只认 503，其他错误照旧。
-export async function retryOnceWhenWarming(send: () => Promise<Response>, signal?: AbortSignal | null): Promise<Response> {
+// 再试那次带 x-eqb-retry，服务器记查词结果时不把一次查词算成两次失败（BUB-639）。
+export async function retryOnceWhenWarming(send: (retry?: Record<string, string>) => Promise<Response>, signal?: AbortSignal | null): Promise<Response> {
   const response = await send()
   if (response.status !== 503) return response
   const seconds = Number(response.headers.get('retry-after'))
@@ -188,7 +189,7 @@ export async function retryOnceWhenWarming(send: () => Promise<Response>, signal
     function onAbort() { clearTimeout(timer); reject(signal?.reason) }
     signal?.addEventListener('abort', onAbort, { once: true })
   })
-  return send()
+  return send({ 'x-eqb-retry': '1' })
 }
 
 /** 是词条编号（w: 正式词条、x: 超纲词条），不是单词本身。 */
@@ -205,7 +206,8 @@ export async function fetchOtterEntry(word: string, signal: AbortSignal): Promis
 }
 
 export async function searchOtterEntry(query: string, signal: AbortSignal): Promise<{ entryId: string; alternatives: OtterEntryLink[] } | null> {
-  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal }), signal)
+  const response = await retryOnceWhenWarming(
+    (retry) => apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal, headers: retry }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   const { entryId, alternatives = [] } = await readJsonResponse<{ entryId: string; alternatives?: OtterEntryLink[] }>(response)
@@ -286,9 +288,9 @@ export async function requestPaperDictionaryLookup(
     sourceRevision: input.sourceRevision,
     segments: input.segments,
   })
-  const response = await retryOnceWhenWarming(() => fetchImpl('/api/paper-dictionary/lookup', {
+  const response = await retryOnceWhenWarming((retry) => fetchImpl('/api/paper-dictionary/lookup', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...retry },
     body,
     signal,
   }), signal)

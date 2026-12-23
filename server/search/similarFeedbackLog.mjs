@@ -2,8 +2,10 @@
 // and bonus in VECTOR_CALIBRATIONS later (Spec 第 7 节); vector results carry the
 // `ranker` that produced them (absent = the raw-cosine ranking before BUB-383). Append-only JSON lines, one
 // file per UTC day, kept 180 days, never in the main database. No student data;
-// the session id is a one-way per-day hash of the account id.
-import { createHash } from 'node:crypto'
+// the session id is an HMAC of the account id under a random key that lives only in
+// memory and changes every UTC day (BUB-639: the old sha256(day + id) could be matched
+// back by anyone holding the account table). A restart also changes it.
+import { createHmac, randomBytes } from 'node:crypto'
 import { createDailyJsonLog } from './dailyJsonLog.mjs'
 
 // opened（BUB-480）：老师在站内左键点开一张相似卡进了详情。中键、修饰键开新标签的不记。
@@ -11,9 +13,13 @@ export const FEEDBACK_EVENTS = new Set(['shown', 'shadow', 'added', 'replaced', 
 export const CLIENT_FEEDBACK_EVENTS = new Set(['added', 'replaced', 'undo', 'refresh', 'opened'])
 const GROUP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/
 
-export function anonymousSessionId(userId, day) {
-  if (!userId) return null
-  return createHash('sha256').update(`similar-feedback:${day}:${userId}`).digest('hex').slice(0, 16)
+function createAnonymousSessionId() {
+  let current = { day: null, key: null }
+  return (userId, day) => {
+    if (!userId) return null
+    if (current.day !== day) current = { day, key: randomBytes(32) }
+    return createHmac('sha256', current.key).update(String(userId)).digest('hex').slice(0, 16)
+  }
 }
 
 /** Validates a client-sent feedback event; throws { status: 400 } on bad input. */
@@ -41,6 +47,7 @@ export function parseClientFeedback(body) {
 
 export function createSimilarFeedbackLog({ dir, retentionDays = 180, now, warn, embeddingVersion = null }) {
   const log = createDailyJsonLog({ dir, prefix: 'similar-feedback', retentionDays, now, warn })
+  const anonymousSessionId = createAnonymousSessionId()
 
   /** Fire-and-forget; never throws into the request. Returns the write promise for tests. */
   function append(entry, { userId = null } = {}) {

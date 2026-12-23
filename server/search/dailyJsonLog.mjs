@@ -1,12 +1,14 @@
 // 只追加的按天 JSONL 日志：一天一个文件（UTC 日），过期自动删，不进主库。
-// 相似篇章反馈（similarFeedbackLog.mjs）和找题搜索记录（searchQueryLog.mjs）共用。
-import { appendFile, mkdir, readdir, unlink } from 'node:fs/promises'
+// 相似篇章反馈（similarFeedbackLog.mjs）、找题搜索记录（searchQueryLog.mjs）和改进日志（improvement-log/）共用。
+import { appendFile, mkdir, readdir, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
 
-export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o666, now = () => new Date(), warn = console.warn }) {
+/** maxDailyBytes：一天的文件到了这么大就停写、只警告一次，第二天照常（没登录也能写的日志不能写满磁盘）。 */
+export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o666, maxDailyBytes = Infinity, now = () => new Date(), warn = console.warn }) {
   const filePattern = new RegExp(`^${prefix}-(\\d{4}-\\d{2}-\\d{2})\\.jsonl$`)
   let lastPruneDay = null
   let queue = Promise.resolve()
+  let fullDay = null
 
   async function prune(day) {
     if (lastPruneDay === day) return
@@ -25,7 +27,17 @@ export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o
     const line = JSON.stringify({ time: time.toISOString(), ...build(day) })
     queue = queue.then(async () => {
       await mkdir(dir, { recursive: true })
-      await appendFile(path.join(dir, `${prefix}-${day}.jsonl`), `${line}\n`, { mode })
+      const file = path.join(dir, `${prefix}-${day}.jsonl`)
+      if (maxDailyBytes !== Infinity) {
+        if (fullDay === day) return false
+        const size = await stat(file).then(info => info.size, () => 0)
+        if (size + Buffer.byteLength(line) + 1 > maxDailyBytes) {
+          fullDay = day
+          warn(`[${prefix}] 今天的日志到了 ${maxDailyBytes} 字节上限，停写到明天`)
+          return false
+        }
+      }
+      await appendFile(file, `${line}\n`, { mode })
       await prune(day)
       return true
     }).catch(error => {

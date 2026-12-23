@@ -156,6 +156,8 @@ import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/pa
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
 import { createSearchQueryLog, createSearchQueryLogRoutes } from './search/searchQueryLog.mjs'
+import { createImprovementLog } from './improvement-log/improvementLog.mjs'
+import { createClientLogRoutes } from './improvement-log/clientLog.mjs'
 import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
@@ -188,6 +190,9 @@ const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
 // 找题页每次搜索的记录（BUB-631）。含老师输入的原文，只留 180 天：不进 scripts/backup-to-r2.sh，免得备份里留得更久。
 const searchQueryLogDir = process.env.QUESTION_BANK_SEARCH_QUERY_LOG_ROOT
   || path.join(rootDir, 'data/logs/search-queries')
+// 改进日志（BUB-639）：查词结果、草稿卷删篇、页面报错和卡顿。同样只留 180 天、不进备份。
+const improvementLogDir = process.env.QUESTION_BANK_IMPROVEMENT_LOG_ROOT
+  || path.join(rootDir, 'data/logs/improvement')
 // BUB-384 daily vector health state (last check time, how long groups have been pending).
 const vectorHealthStateFile = process.env.QUESTION_BANK_VECTOR_HEALTH_STATE
   || path.join(rootDir, 'data/logs/vector-health-state.json')
@@ -313,6 +318,8 @@ const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRe
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
 searchQueryLog.startRetention()
+const improvementLog = createImprovementLog({ dir: improvementLogDir, enabled: process.env.QUESTION_BANK_IMPROVEMENT_LOG !== 'off' })
+void improvementLog.startRetention()
 const searchQueryLogRateLimiter = createGroupSearchRateLimiter({ perMinute: 120 })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
@@ -365,6 +372,7 @@ const serverContext = {
   groupSearchRateLimiter,
   searchQueryLog,
   searchQueryLogRateLimiter,
+  improvementLog,
   logEvent,
   listPaperSets,
   listQuestionGroups,
@@ -768,6 +776,7 @@ const serverRoutes = [
   ...createSearchPhraseRoutes(),
   ...createGroupSearchRoutes(),
   ...createSearchQueryLogRoutes(),
+  ...createClientLogRoutes({ listRoutes: () => serverRoutes }),
   ...createListeningMaterialProjectionRoutes(),
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
@@ -4453,6 +4462,8 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/health\/ready$/ },
   // Health check S3: browsers post CSP Report-Only violations without a session.
   { method: 'POST', pattern: /^\/api\/csp-report$/ },
+  // BUB-639: page errors and stalls, also from the student QR pages that have no login (improvement-log/clientLog.mjs).
+  { method: 'POST', pattern: /^\/api\/client-log$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
   ...publicListeningNotebookRoutes,

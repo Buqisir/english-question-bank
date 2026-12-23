@@ -63,6 +63,14 @@ function userMessage(code) {
   }
 }
 
+// 查词结果（BUB-639）：只记 /lookup（卷面点词）和 /search（听力原文点词、词典搜索框）；后续的 /entry、/breakdown、/sense 不记。
+// 503 是词典还在载，前端会等一下自动再查一次（retryOnceWhenWarming），再查时带 x-eqb-retry：头一次的 503 不记，免得算成两次。
+// 没登录的、请求本身不合格的（跨站、不是 JSON）也不记。
+function noteLookup({ request, context }, { status = 200, ...entry }) {
+  if (status === 401 || (status === 503 && !request?.headers?.['x-eqb-retry'])) return
+  void context.improvementLog?.lookup(context, entry)
+}
+
 // 翻译/本文义路由同一套中断接线：客户端断开就取消上行调用。
 function abortOnDisconnect(request, response) {
   const controller = new AbortController()
@@ -89,7 +97,9 @@ export function createPaperDictionaryRoutes() {
       const runtime = context.paperDictionary
       sendPrivateJson(response, 200, runtime.status())
     }),
-    defineRoute('GET', /^\/api\/paper-dictionary\/(?:entry|search)$/, async ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/(?:entry|search)$/, async ({ request, response, url, context }) => {
+      const search = url.pathname.endsWith('/search')
+      const note = entry => { if (search) noteLookup({ request, context }, { from: 'other', word: url.searchParams.get('w'), ...entry }) }
       try {
         const input = {
           surface: url.searchParams.get('w'),
@@ -97,11 +107,12 @@ export function createPaperDictionaryRoutes() {
           context,
           userId: context.resolveDataUserId(context),
         }
-        const search = url.pathname.endsWith('/search')
         const result = search ? context.paperDictionary.search(input) : await context.paperDictionary.entry(input)
         sendPrivateJson(response, result ? 200 : 404, result || { error: '该词暂未加入' })
+        note({ result: !result ? 'not-found' : result.alternatives?.length ? 'ambiguous' : 'found' })
       } catch (error) {
         sendPrivateJson(response, error.status || 500, { error: userMessage(error.code) })
+        note({ result: 'error', code: error.code, status: error.status || 500 })
       }
     }),
     // 拆词卡（BUB-518）：獭獭词典没有词条的派生词，给拆解和通用词典释义。查词 404 后前端再问这里。
@@ -201,6 +212,11 @@ export function createPaperDictionaryRoutes() {
     defineRoute('POST', /^\/api\/paper-dictionary\/lookup$/, async ({ request, response, context }) => {
       const runtime = context.paperDictionary
       const requestId = randomUUID()
+      let asked = null
+      const note = entry => {
+        if (asked) noteLookup({ request, context }, { from: 'paper', paperId: asked.paperId,
+          word: Array.isArray(asked.segments) ? asked.segments.map(segment => segment?.selectedText).join(' ') : '', ...entry })
+      }
       try {
         assertSameOrigin(request, { publicOrigin: runtime.config.publicOrigin })
         assertJsonContentType(request)
@@ -216,9 +232,11 @@ export function createPaperDictionaryRoutes() {
           })
           return
         }
+        asked = body
         const userId = context.resolveDataUserId(context)
         const result = await runtime.lookup({ body, context, requestId, userId })
         sendPrivateJson(response, 200, result)
+        note({ result: result.status })
       } catch (error) {
         if (error?.code === 'TRANSLATION_CSRF' || error?.code === 'TRANSLATION_CONTENT_TYPE') {
           const contentType = error.code === 'TRANSLATION_CONTENT_TYPE'
@@ -237,6 +255,7 @@ export function createPaperDictionaryRoutes() {
           code: error.code || 'DICTIONARY_FAILED',
           requestId,
         })
+        note({ result: 'error', code: error.code || 'DICTIONARY_FAILED', status })
       }
     }),
     defineRoute('POST', /^\/api\/paper-dictionary\/sense$/, async ({ request, response, context }) => {

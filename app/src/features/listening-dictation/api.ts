@@ -59,7 +59,7 @@ export async function readDictationDetail(id: string) {
 /** 学生扫码：不带登录信息，只读得到来源已公开的听写单。 */
 export async function readPublicDictation(code: string, signal: AbortSignal) {
   return readResponse<DictationPlay>(
-    await fetch(`/api/public/listening-dictations/${encodeURIComponent(code)}`, { cache: 'no-store', credentials: 'omit', signal }),
+    await apiFetchKeepingNetworkErrors(`/api/public/listening-dictations/${encodeURIComponent(code)}`, { cache: 'no-store', credentials: 'omit', signal }),
   )
 }
 

@@ -9,6 +9,7 @@
 import { isPastedEnglish } from '../../../shared/search-log/pasted.mjs'
 import type { ConciergeSearchHit, ConciergeSearchHints } from './conciergeSearch.ts'
 import { aggregatePaperResults } from './aggregatePaperResults.ts'
+import { randomId } from '../services/randomId.ts'
 
 export type SearchLogSource = 'server' | 'local' | 'locate'
 
@@ -40,13 +41,6 @@ export type SearchTrailInput = {
 // 服务器写入前会打码并截到 200 字；这里只防超长输入撑大请求。
 const QUERY_MAX_CHARS = 1000
 const TOP_GROUPS = 10
-
-// crypto.randomUUID 只在 https 和 localhost 有；手机连局域网地址调试时没有它。
-function randomId(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-}
 
 type Search = { searchId: string; hits: ConciergeSearchHit[]; seen: Set<string> }
 

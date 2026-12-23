@@ -380,6 +380,7 @@ function draftPaperRouteList() {
       try {
         const draftPaper = context.draftPaperStore.restoreDraftPaperItem(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
+        void context.improvementLog?.draftItem(context, 'restored', String(input.groupId).trim())
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
@@ -429,6 +430,8 @@ function draftPaperRouteList() {
           decodeURIComponent(match[2]),
         )
         context.sendJson(response, 200, result)
+        // BUB-639：老师删掉的是哪一篇（换篇在相似篇章日志里，内容块不记）。
+        void context.improvementLog?.draftItem(context, 'removed', result.removed?.groupId)
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
