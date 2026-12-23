@@ -71,7 +71,7 @@ const failures = [
   ['D3.4 word count', /new words, want 100–120/, (out) => {
     out.standard.essay = out.standard.essay.replace(/\n\n([^\n]+)\n\nYours,/, '\n\nShort ending.\n\nYours,')
   }],
-  ['D3.4 non-80 target', /not supported by V4/, (_out, task) => { task.wordCountTarget = 100 }],
+  ['D3.4 unsupported target', /not supported by V4/, (_out, task) => { task.wordCountTarget = 120 }],
   ['D3.5 pointMap quote', /pointMap\[0\]\.quote is not verbatim/, (out) => { out.standard.pointMap[0].quote += ' extra' }],
   ['D3.6 notes quote', /notes\[0\]\.items\[0\]\.quote is not verbatim/, (out) => { out.standard.notes[0].items[0].quote = 'Not in the essay.' }],
   ['D3.6 notes paragraph', /paragraph 9 does not exist/, (out) => { out.standard.notes[0].paragraph = 9 }],
