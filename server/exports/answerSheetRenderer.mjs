@@ -160,7 +160,7 @@ function writingRows(section, layout) {
   }
   const count = section.kind === 'application' ? layout.applicationLines : GENERIC_WRITING_LINES
   for (let line = 0; line < count; line += 1) rows.push({ type: 'line', pitch, text: line === 0 ? section.opening : '', starter: line === 0 && !!section.opening })
-  for (const closing of section.closing) rows.push({ type: 'closing', pitch: layout.closingRowHeight, text: closing })
+  for (const closing of section.closing) rows.push({ type: 'closing', pitch: layout.closingRowHeight, text: closing, align: section.closingAlign })
   return rows
 }
 
@@ -320,8 +320,8 @@ function renderWriting(block, layout) {
     if (row.type === 'drawing') return `<div class="w-row drawing" style="${style}"><div class="drawing-box" style="width:${row.side}mm;height:${row.side}mm">${esc(row.text)}</div></div>`
     if (row.type === 'heading') return `<div class="w-row heading" style="${style}">${esc(row.text)}</div>`
     if (row.type === 'plain') return `<div class="w-row plain" style="${style}">${esc(row.text)}</div>`
-    // Sign-offs sit on the right, as on most papers' letter frames.
-    if (row.type === 'closing') return `<div class="w-row closing right" style="${style}">${esc(row.text)}</div>`
+    // A signed letter ends on the right; a lone "Thank you!" sits left, two characters in.
+    if (row.type === 'closing') return `<div class="w-row closing ${row.align}" style="${style}">${esc(row.text)}</div>`
     const text = row.text ? `<span class="${continuation ? 'starter' : 'opening'}">${esc(row.text)}</span>` : ''
     return `<div class="w-row line${row.starter ? ' first' : ''}" style="${style}">${text}</div>`
   }).join('')
@@ -411,7 +411,7 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .w-row.drawing { position: relative; padding: 0; }
 .drawing-box { position: absolute; right: 0; top: 1mm; z-index: 1; background: #fff; border: 0.25mm solid #1f1d1a; padding: 1mm; font-size: 9pt; color: var(--label); }
 .w-row.closing.right { justify-content: flex-end; padding-right: 8mm; }
-.w-row.closing.left { padding-left: 1mm; }
+.w-row.closing.left { padding-left: 8mm; }
 .w-row .opening, .w-row .starter { padding-left: 8mm; }
 .writing.guangdong .starter { font-style: italic; }
 `

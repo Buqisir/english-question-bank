@@ -114,13 +114,13 @@ const cq = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: {
 } } })
 assert.deepEqual(cq.writing[0], {
   kind: 'application', title: '应用文写作', headings: [], salutation: 'Dear Chris,',
-  opening: 'I’m Li Hua, a student reporter for our school newspaper.', closing: ['Yours,', 'Li Hua'], drawing: null,
+  opening: 'I’m Li Hua, a student reporter for our school newspaper.', closing: ['Yours,', 'Li Hua'], closingAlign: 'right', drawing: null,
 })
 // No canonical parts: nothing is guessed from the prompt text.
-assert.deepEqual(buildAnswerSheetModel(chongqing).writing[0], { kind: 'application', title: '应用文写作', headings: [], salutation: '', opening: '', closing: [], drawing: null })
+assert.deepEqual(buildAnswerSheetModel(chongqing).writing[0], { kind: 'application', title: '应用文写作', headings: [], salutation: '', opening: '', closing: [], closingAlign: 'right', drawing: null })
 assert.equal(cq.writing[1].starters[0], 'What Skimmy had said made a lot of sense.')
 // A title, a speech opening, two titles to choose from: printed as the box has them.
-assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'Youth and Me' }], bottom: [] }), { headings: ['Youth and Me'], salutation: '', opening: '', closing: [], drawing: null })
+assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'Youth and Me' }], bottom: [] }), { headings: ['Youth and Me'], salutation: '', opening: '', closing: [], closingAlign: 'right', drawing: null })
 // The paper's drawing box comes along, and still fits two faces.
 const drawn = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: { top: [{ role: 'salutation', text: 'Dear Tom,' }], bottom: [], drawing: '（做图处）' } } })
 assert.equal(drawn.writing[0].drawing, '（做图处）')
@@ -133,9 +133,13 @@ for (const page of packAnswerSheet(drawn).pages) for (const block of page.blocks
   if (at >= 0) assert.ok(block.rows.slice(at + 1).reduce((sum, row) => sum + row.pitch, 0) >= block.rows[at].side)
 }
 assert.deepEqual(applicationFrame({ top: [{ role: 'opening', text: 'Good morning! Today I’m honored to talk about my handicraft.' }], bottom: [{ role: 'closing', text: 'Thank you for listening.' }] }),
-  { headings: [], salutation: '', opening: 'Good morning! Today I’m honored to talk about my handicraft.', closing: ['Thank you for listening.'], drawing: null })
+  { headings: [], salutation: '', opening: 'Good morning! Today I’m honored to talk about my handicraft.', closing: ['Thank you for listening.'], closingAlign: 'left', drawing: null })
 assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You Note to ________' }, { role: 'title', text: 'An Apology to ________' }], bottom: [] }).headings,
   ['A Thank-You Note to ________', 'An Apology to ________'])
+// A signed letter ends on the right, a lone sign-off on the left (BUB-615), on the sheet and on the paper.
+assert.ok(buildAnswerSheetHtml(cq).includes('<div class="w-row closing right"'))
+const speech = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: { top: [], bottom: [{ role: 'closing', text: 'Thank you!' }] } } })
+assert.match(buildAnswerSheetHtml(speech), /<div class="w-row closing left"[^>]*>Thank you!</u)
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
 
 // 短文改错 (old national papers) is corrected on the passage: the sheet prints

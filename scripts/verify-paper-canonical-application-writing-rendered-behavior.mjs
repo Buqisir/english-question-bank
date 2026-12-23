@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { applicationClosingAlign } from '../shared/papersurface/applicationGivenLayout.mjs'
 import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import { routePaperBrowseOpenScreen } from './lib/paperBrowseOpenScreenFixture.mjs'
 import assert from 'node:assert/strict'
@@ -495,10 +496,15 @@ function assertApplicationFixedPartPdfAlignment(pdfPath, canonical, label) {
         `${label}: ${part.role} stays left-aligned`,
       )
     } else {
-      assert.ok(
-        frame.right - bounds.right <= 20,
-        `${label}: ${part.role} stays right-aligned`,
-      )
+      // A signed letter ends on the right; a lone closing line sits left, two characters in (BUB-615).
+      if (applicationClosingAlign(canonical.answerRegion.givenBottom) === 'left') {
+        assert.ok(bounds.left - frame.left > 20 && bounds.left - frame.left <= 45, `${label}: a lone closing line is indented on the left`)
+      } else {
+        assert.ok(
+          frame.right - bounds.right <= 20,
+          `${label}: ${part.role} stays right-aligned`,
+        )
+      }
       if (part === lastBottomPart) {
         assert.ok(
           frame.bottom - bounds.bottom <= 40,
@@ -580,7 +586,7 @@ function assertFixedBottomInsideConvertedPdfFrame(
   }
 }
 
-function withAllApplicationFixedParts(consumption) {
+function withAllApplicationFixedParts(consumption, { signed = true } = {}) {
   const next = structuredClone(consumption)
   const selection = next.selections.find(
     (candidate) => candidate.familyContractId === 'application-writing',
@@ -590,8 +596,8 @@ function withAllApplicationFixedParts(consumption) {
   const parts = [
     ['salutation', 'answer_region_top', 'Dear Canonical Reader,'],
     ['opening', 'answer_region_top', 'This opening is source-provided.'],
-    ['closing', 'answer_region_bottom', 'Yours,'],
-    ['signature', 'answer_region_bottom', 'Li Hua'],
+    ...(signed ? [['closing', 'answer_region_bottom', 'Yours,'], ['signature', 'answer_region_bottom', 'Li Hua']]
+      : [['closing', 'answer_region_bottom', 'Thank you for listening!']]),
   ].map(([role, placement, text]) => {
     const givenPartId = `given-part:synthetic:${role}`
     const blockRef = `paragraph:synthetic:${role}`
@@ -662,10 +668,14 @@ async function assertBrowserFixedPartAlignment(
         `${label}: ${part.role} stays left-aligned`,
       )
     } else {
-      assert.ok(
-        (responseBox.x + responseBox.width) - textBox.right <= 30,
-        `${label}: ${part.role} stays right-aligned`,
-      )
+      if (applicationClosingAlign(canonical.answerRegion.givenBottom) === 'left') {
+        assert.ok(textBox.left - responseBox.x > 30 && textBox.left - responseBox.x <= 60, `${label}: a lone closing line is indented on the left`)
+      } else {
+        assert.ok(
+          (responseBox.x + responseBox.width) - textBox.right <= 30,
+          `${label}: ${part.role} stays right-aligned`,
+        )
+      }
       if (part === lastBottomPart) {
         assert.ok(
           (responseBox.y + responseBox.height) - textBox.bottom <= 30,
@@ -802,6 +812,10 @@ const providedScreenConsumption = await publishAndLoad(
 const allFixedScreenConsumption = withAllApplicationFixedParts(
   providedScreenConsumption,
 )
+const speechScreenConsumption = withAllApplicationFixedParts(
+  providedScreenConsumption,
+  { signed: false },
+)
 if (persistActualArtifacts) {
   for (const [label, consumption] of [
     ['absent', absentScreenConsumption],
@@ -880,6 +894,10 @@ for (const [label, consumption] of [
     'paper-2026-i',
     consumerContractRefs.print_pdf,
   ))],
+  ['speech', withAllApplicationFixedParts(await publishAndLoad(
+    'paper-2026-i',
+    consumerContractRefs.print_pdf,
+  ), { signed: false })],
 ]) {
   const paperId = consumption.paperId
   const groupId = applicationGroupId(consumption)
@@ -980,6 +998,7 @@ async function assertActualPaperSurfaceArtifacts() {
       { label: 'absent', consumption: absentScreenConsumption },
       { label: 'provided', consumption: providedScreenConsumption },
       { label: 'all-fixed', consumption: allFixedScreenConsumption },
+      { label: 'speech', consumption: speechScreenConsumption },
       ...[false, true].map(longOpening => ({
         label: longOpening ? 'drawing-long-opening' : 'drawing',
         consumption: drawingAreaConsumption(makeDrawingAreaCompilation({ longOpening }).compilation, consumerContractRefs.screen),
@@ -1234,6 +1253,7 @@ async function assertActualPaperSurfaceArtifacts() {
     for (const { label, consumption } of [
       { label: 'provided', consumption: providedScreenConsumption },
       { label: 'all-fixed', consumption: allFixedScreenConsumption },
+      { label: 'speech', consumption: speechScreenConsumption },
     ]) {
       const canonical = applicationGroup(consumption)
       const asset = JSON.parse(readFileSync(

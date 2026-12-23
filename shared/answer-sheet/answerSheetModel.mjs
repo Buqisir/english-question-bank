@@ -10,6 +10,7 @@
 // picks 「含听力」 or 「不含听力」; `listening: 'auto'` is the default guess.
 // A province from the paper's sources row (region) wins over the title.
 
+import { applicationClosingAlign } from '../papersurface/applicationGivenLayout.mjs'
 import { STANDARD_LISTENING } from './answerSheetLayout.mjs'
 
 const GUANGDONG = /广东|粤|广州|深圳|佛山|东莞|珠海|汕头|惠州|中山|江门|湛江|茂名|肇庆|梅州|汕尾|河源|阳江|清远|潮州|揭阳|云浮|韶关|华附|华师附中|省实|执信|广雅|深中|深实验/u
@@ -123,6 +124,7 @@ export function applicationFrame(given) {
     salutation: of(top, 'salutation').join(' '),
     opening: of(top, 'opening').join(' '),
     closing: bottom.map(part => text(part?.text)).filter(Boolean),
+    closingAlign: applicationClosingAlign(bottom),
     // A drawing box the paper prints at the top right (「做图处」), by its label.
     drawing: text(given?.drawing) || null,
   }
