@@ -1,4 +1,4 @@
-{"version":3258718353,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"c23c18911c68e292788d385a18bdd6cfc80a22f1cacf7af047be75a1570bb6cc","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
+{"version":3445920069,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"cd649145c1f906f3a75e5a25efa4dfa36b308592b6d1b934ab46b7de64015651","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
 "x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
 "x:aback":{"headword":"aback","phonetic":"ә'bæk","glosses":[{"pos":"adv.","zh":"向后, 朝后, 突然, 船顶风地"}],"rank":11826},
 "x:abalone":{"headword":"abalone","phonetic":"æbә'lәuni","glosses":[{"pos":"n.","zh":"鲍"}],"rank":27076},
@@ -4640,7 +4640,6 @@
 "x:limpid":{"headword":"limpid","phonetic":"'limpid","glosses":[{"pos":"a.","zh":"清澈的, 透明的, 平静的"}],"tags":["toefl","gre"],"rank":23628},
 "x:lincoln":{"headword":"Lincoln","phonetic":"'liŋkәn","glosses":[{"pos":"n.","zh":"林肯（姓氏；美国总统）"}],"name":true},
 "x:lineage":{"headword":"lineage","phonetic":"'liniidʒ","glosses":[{"pos":"n.","zh":"血统, 直系"}],"tags":["toefl","gre"],"rank":9046},
-"x:lineup":{"headword":"lineup","phonetic":"'lainʌp","glosses":[{"pos":"n.","zh":"阵容；节目单"}],"rank":5886},
 "x:lingo":{"headword":"lingo","phonetic":"'liŋgәu","glosses":[{"pos":"n.","zh":"行话；术语"}]},
 "x:lingual":{"headword":"lingual","phonetic":"'liŋgwәl","glosses":[{"pos":"a.","zh":"舌的, 舌音的, 语言的"},{"pos":"n.","zh":"舌音"}],"tags":["gre"],"rank":36403},
 "x:linoleum":{"headword":"linoleum","phonetic":"li'nәuliәm","glosses":[{"pos":"n.","zh":"油地毡, 漆布"}],"tags":["gre"],"rank":13222},
