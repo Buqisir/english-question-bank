@@ -25,6 +25,7 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SOURCE_COMPARE_ASK, sourceCompareSheets } from './lib-source-compare.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { buildNck1ProductRefreshProjection, loadNck1ReviewSource, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
@@ -79,12 +80,14 @@ import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } fr
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
-import { overwrittenLines } from './lib-line-restore.mjs'
-import { compareWalkRounds, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
+import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
+import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk/look.mjs'
+import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { overwrittenLines } from './lib-line-restore.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -1725,7 +1728,9 @@ function pdfContactSheets(ctx) {
   for (const product of productSet(ctx).products) {
     contactSheet(path.join(ctx.paperDir, 'products', `${product}.pdf`), path.join(qa, `contact-${product}.png`), path.join(qa, `${product}.txt`))
   }
-  return { dir: path.relative(root, qa) }
+  const compare = sourceCompareSheets({ paperDir: ctx.paperDir, products: productSet(ctx).products, outDir: path.join(qa, 'source-compare') })
+  return { dir: path.relative(root, qa),
+    sourceCompare: compare && { files: compare.files.map((file) => path.relative(root, file)), unmatched: [...compare.unmatched, ...compare.missing] } }
 }
 
 function referencesCurrent(ctx) {
@@ -2251,12 +2256,17 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   say(`\n${paperQa.text}`)
   say('\n待主 Agent 目检 PDF：')
   say(`- ${productSet(ctx).products.length} 份 PDF 缩略总览：${qa.dir}/contact-{${productSet(ctx).products.join(',')}}.png；文字版 ${qa.dir}/<产品>.txt`)
+  say(qa.sourceCompare
+    ? `- 和原卷并排的页图 ${qa.sourceCompare.files.length} 张：${qa.dir}/source-compare/，逐张看。${SOURCE_COMPARE_ASK}`
+      + (qa.sourceCompare.unmatched.length ? `没配上我们的页、只有原卷的：${qa.sourceCompare.unmatched.join('、')}，自己找对应页` : '')
+    : '- 没有和原卷并排的页图（原卷不是扫描 PDF，或这一步是旧代码跑的）：自己打开原卷对照')
   say(`- 写作源参考分段：${JSON.stringify(steps['source-references'].result.outline)}`)
   say(`- 拼写审查：${JSON.stringify(steps.spelling.result)}；页数：${JSON.stringify(steps.freeze.result)}`)
   say(`没有阻塞问题再送审：fast-import.mjs submit ${ctx.paperId}（目标 ${target.local ? '本地 Review' : target.origin}）`)
   enqueue(nextFeed, { kind: 'inspect', label: 'PDF 目检', tier: 'strong',
     files: [...productSet(ctx).products.flatMap(product => [`${qa.dir}/contact-${product}.png`, `${qa.dir}/${product}.txt`]),
-      ...(paperQa.checked ? [`${qa.dir}/${PAPER_QA_REPORT}`] : [])],
+      ...(paperQa.checked ? [`${qa.dir}/${PAPER_QA_REPORT}`] : []), ...(qa.sourceCompare?.files ?? [])],
+    ...(qa.sourceCompare ? { sourceCompare: SOURCE_COMPARE_ASK } : {}),
     paperQa: { open: paperQa.open.length, candidates: paperQa.candidates.length,
       decisions: path.relative(root, path.join(ctx.fast, PAPER_QA_DECISIONS)) },
     pages: steps.freeze.result, spelling: steps.spelling.result, writingOutline: steps['source-references'].result.outline })
@@ -2857,7 +2867,8 @@ export function walkNeedsRerun(steps, name, revisionId) {
   // A repair that published nothing leaves this revision online.
   const repair = steps[`walk-repair-${round}`]?.result
   const replaced = repair?.fromRevisionId === revisionId && Boolean(repair.softPublished && repair.revisionId)
-  return !replaced && walkPartsNotRun(result).length > 0
+  // Screenshots nobody opened yet need an Agent, not another walk (walk-report.mjs merges the answer).
+  return !replaced && walkPartsNotRun(result).length > 0 && !onlyLookMissing(result)
 }
 
 async function walkRevision(ctx, name, revisionId) {
@@ -2866,9 +2877,13 @@ async function walkRevision(ctx, name, revisionId) {
   // so a paper OCR split line by line is joined in the first repair round (Fable 2026-12-19, BUB-537).
   const lineWrap = name === 'walk' && hasOcrEvidence(ctx)
     ? ['--line-wrap-source', ctx.paperDir] : []
-  const result = await step(ctx, name, () => run(ctx, name,
-    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),
+  const checkedListening = ['--checked-listening', path.join(ctx.fast, 'listening-edges/result.json')]
+  let result = await step(ctx, name, () => run(ctx, name,
+    [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap, ...checkedListening]),
   walkNeedsRerun(ctx.state.steps, name, revisionId))
+  if (onlyLookMissing(result) && existsSync(path.join(out, LOOK_RESULT_FILE))) {
+    result = { ...await run(ctx, `${name}-look`, [path.join(root, 'scripts/paper-walk/walk-report.mjs'), out]), openedRevisionId: result.openedRevisionId ?? result.revisionId }
+  }
   // revisionId keys the rerun check; openedRevisionId is what the page really showed.
   ctx.state.steps[name].result = { ...result, revisionId, openedRevisionId: result.openedRevisionId ?? result.revisionId }
   save(ctx)
@@ -2960,22 +2975,25 @@ async function walkSoftPublished(ctx) {
     appendFileSync(path.join(out, 'summary.md'), `\n## 合段较多，请抽看 PDF\n\n返修自动合了 ${joinedBreaks} 处断行（超过 ${MASS_JOIN_BREAKS} 处），请 Fable 或 Owner 抽看这份卷的 PDF。\n`)
     say(`注意：这份卷返修自动合了 ${joinedBreaks} 处断行，超过 ${MASS_JOIN_BREAKS} 处，已在走查报告里标出，请抽看 PDF。`)
   }
-  ctx.state.data.walk = { revisionId, openedRevisionId: result.openedRevisionId, version: result.version, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
+  ctx.state.data.walk = { revisionId, openedRevisionId: result.openedRevisionId, version: result.version, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, siteLayoutFailures: result.siteLayoutFailures, counts: result.counts, parts: result.parts,
     findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds, joinedBreaks, ...(massJoin ? { massJoin } : {}) }
   save(ctx)
   await buildPdfUpgradePack(ctx, revisionId)
-  const { counts } = result
   const report = `报告 ${rel(path.join(out, 'summary.md'))}`
-  const notRun = walkPartsNotRun(result)
-  if (notRun.length) {
-    say(`走查没跑完，不算通过（${revisionId}）：${walkPartsText(notRun)}。${report}。修好后重跑：fast-import.mjs walk ${ctx.paperId}`)
-    setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
+  const again = `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`
+  if (onlyLookMissing(result)) {
+    const request = readJson(path.join(out, LOOK_REQUEST_FILE))
+    say(`走查的脚本部分跑完了，还差看截图（${request.items.length} 张）。${report}。看完写 ${rel(path.join(out, LOOK_RESULT_FILE))}，再运行 ${again}（不会重走一遍）`)
+    enqueue(nextFeed, walkLookItem({ request, dir: rel(out) }))
+    setNext(nextFeed, again)
     return
   }
-  say(result.clean
-    ? `走查通过（${revisionId}）：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${report}。转正由 Owner 决定。`
-    : `走查不合格，交 Owner（${revisionId}，返修 ${rounds.length} 轮后）：挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条；`
-      + `待返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。清单 ${rel(walk.findings)}，${report}`)
+  if (walkPartsNotRun(result).length) {
+    say(`走查（${revisionId}）${walkConclusion(result)}${report}。修好后重跑：fast-import.mjs walk ${ctx.paperId}`)
+    setNext(nextFeed, again)
+    return
+  }
+  say(`走查（${revisionId}，返修 ${rounds.length} 轮后）${walkConclusion(result)}清单 ${rel(walk.findings)}，${report}。${result.clean ? '转正由 Owner 决定。' : '按报告里的去向处理。'}`)
   // BUB-626: the walk stands either way; what is still open is named by the sheet and its command.
   try { if (await doneCheck(ctx)) paperDone = true } catch (error) {
     say(`⚠ 完工单没有出成，这份卷不算导完：${tail(error.message, 3)}`)
@@ -2993,6 +3011,14 @@ const DONE_FIXES = {
   labels: ['听力推荐标签', fillRecLabels],
   renditions: ['省流量音轨', uploadListeningOpus],
   pdfPack: ['新三款 PDF', (ctx, { online }) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, online.revisionId) }],
+  packCheck: ['新三款 PDF 核查', async (ctx, { get, online }) => {
+    const dir = path.join(ctx.fast, 'pack-check')
+    rmSync(dir, { recursive: true, force: true })
+    const { status, reason, problems, warnings } = await checkOnlinePack({ paperId: ctx.paperId, publicationDigest: online.publicationDigest, dir, getFile: get.file,
+      listening: online.groups.some(({ groupType }) => groupType === 'listening') || Boolean(online.audio),
+      getJson: async url => { const { status: code, body } = await get(url); if (code !== 200) throw new Error(`HTTP ${code}`); return body } })
+    say(`新三款 PDF 核查：${status === 'ran' ? `${reason}，${problems.length} 处问题，${warnings.length} 处要看；总览图 ${path.relative(root, path.join(dir, 'sheet.png'))}` : reason}`)
+  }],
 }
 
 // A repair changes the online version and not this work directory, so a fill sends only what the

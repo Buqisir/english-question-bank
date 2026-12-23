@@ -7,7 +7,7 @@
 //   level: 'fail' (排版失败 or worse) | 'candidate' (an Agent or the Owner decides).
 // index/length are UTF-16 offsets into the checked text.
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v2'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v3'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -119,6 +119,15 @@ const TEXT_RULES = [
     message: '叠词（例如 the the），确认是否原文如此' },
 ]
 
+// Web and email addresses keep their own punctuation (「www.StephenJonThompson.com」, 「?v=」, 「%E4」).
+// A host ends before a new sentence (「www.a.com.Then」) and an address before a comma (「www.a.com,which」).
+const HOST = '[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*?\\.(?:com|org|net|edu|gov|info|co|cn|uk|us|io|int|eu|au|ca)(?:\\.(?:cn|uk|au|nz|jp|hk))?(?![A-Za-z0-9-])'
+const ADDRESS = new RegExp(`[A-Za-z0-9._%+-]+@${HOST}|(?:https?://)?${HOST}(?:/[A-Za-z0-9._~%/+-]*)?(?:\\?[A-Za-z0-9_.-]+=[A-Za-z0-9._~%/+=&;-]*)?(?:#[A-Za-z0-9_-]+)?`, 'gu')
+export function addressSpans(text) {
+  return [...String(text ?? '').matchAll(ADDRESS)].map((match) => ({ start: match.index, end: match.index + match[0].length }))
+}
+export const insideAddress = (spans, index) => spans.some(({ start, end }) => start <= index && index < end)
+
 // Words where a doubled form is ordinary English.
 const DOUBLE_OK = new Set(['that', 'had', 'is', 'do', 'bye', 'very', 'so', 'no', 'knock', 'well', 'ha', 'oh'])
 
@@ -129,12 +138,14 @@ function excerptAt(text, index, length, pad = 16) {
 export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {}) {
   const findings = []
   const value = String(text ?? '')
+  const addresses = addressSpans(value)
   for (const rule of TEXT_RULES) {
     if (rule.rendered && !rendered) continue
     for (const match of value.matchAll(rule.pattern)) {
       // Doubled capitalized words are names (Walla Walla, Baden-Baden style), not typos.
       if (rule.id === 'T7.doubled-word' && (DOUBLE_OK.has(match[1].toLowerCase())
         || match[0].split(' ').every((word) => /^[A-Z]/u.test(word)))) continue
+      if (rule.id.startsWith('T3.') && insideAddress(addresses, match.index)) continue
       if (/hyphen-joined|after-hyphen/u.test(rule.id) && hyphenIsFine(value, match)) continue
       const length = Math.max(1, match[0].length)
       // 「Ji-a」 may be a name: a person decides. 「New York-a city」 stays a dash.

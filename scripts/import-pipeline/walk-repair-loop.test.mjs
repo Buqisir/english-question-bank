@@ -72,6 +72,8 @@ test('a walk with a part that did not run is walked again, unless a repair alrea
   const repaired = result => walkNeedsRerun({ ...steps, 'walk-repair-1': { result: { fromRevisionId: 'rev-0', ...result } } }, 'walk', 'rev-0')
   assert.equal(repaired({ revisionId: 'rev-1', softPublished: true }), false)
   assert.equal(repaired({ revisionId: null, softPublished: false }), true, 'the repair skipped everything: this revision is still online')
+  const unseen = ALL_RAN.map((entry) => entry.part === 'look' ? { ...entry, status: 'failed' } : entry)
+  assert.equal(walkNeedsRerun({ walk: { result: { revisionId: 'rev-0', parts: unseen } } }, 'walk', 'rev-0'), false, 'screenshots wait for an Agent, not for another walk')
   assert.equal(walkNeedsRerun({ 'walk-1': { result: { revisionId: 'rev-1', parts } } }, 'walk-1', 'rev-1'), true)
 })
 

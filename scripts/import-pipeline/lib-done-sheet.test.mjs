@@ -42,7 +42,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
     },
     ...Object.fromEntries(Object.entries(ANALYSES).map(([file, body]) => [`${base}/analyses/${file}`, structuredClone(body)])),
     [`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`]: { source: { publicationDigest: `sha256:${version}` },
-      pack: { status: 'active', pageCounts: { noListening8: 8, listening8: 8, listeningComfort: 10 } } },
+      pack: { status: 'active', manifestFile: { sha256: 'pack-1' }, pageCounts: { noListening8: 8, listening8: 8, listeningComfort: 10 } } },
     [`/api/search-phrases/${paperId}`]: { groups: Object.fromEntries(['reading-a', 'reading-b', 'cloze', 'grammar-fill'].map(name => [group(name), { status: 'fresh' }])), missing: [] },
     [`/api/similar-vectors/pending?paperId=${paperId}`]: { items: [] },
     [`/api/similar-vectors/pending?paperId=${paperId}&kind=listening`]: { items: [] },
@@ -63,7 +63,7 @@ const local = extra => ({
   doubts: [{ id: '校对 p1-3', text: 'recieve' }],
   decisions: { uncertain: [{ id: '校对 p1-3', text: 'recieve', conclusion: 'kept', reason: '原卷如此' }] },
   series: { series: [{ label: '山西', children: [{ label: '太原', paperIds: [paperId] }] }] },
-  walks: [walk('rev-1')], ...extra,
+  walks: [walk('rev-1')], packChecks: [{ packSha256: 'pack-1', problems: [], warnings: [] }], ...extra,
 })
 const sheetOf = async (site, more = {}, previous = null) =>
   buildDoneSheet({ paperId, online: await site.online(), local: local(more.local), ownerPromotes: more.ownerPromotes ?? null }, previous)
@@ -107,6 +107,21 @@ for (const [what, key, name, take, fix] of [
   assert.equal(partOf(sheet, key, name).status, '缺')
   assert.deepEqual(doneSheetFixes(sheet), fix)
   assert.equal(sheet.complete, false)
+})
+
+// The new PDFs mostly come the night after the walk (BUB-627).
+test('new PDFs nobody checked, or built again since, are not done; done-check checks them', async () => {
+  const site = server()
+  const status = async packChecks => { const sheet = await sheetOf(site, { local: { packChecks } }); return [sheet.complete, partOf(sheet, 'pdfs', '新三款核查').reason ?? '', doneSheetFixes(sheet)] }
+  assert.deepEqual(await status([]), [false, '出了还没核查', ['packCheck']])
+  assert.deepEqual(await status([{ packSha256: 'pack-0', problems: [], warnings: [] }]), [false, '出了还没核查', ['packCheck']])
+  assert.deepEqual(await status([{ packSha256: 'pack-1', problems: ['第 1 页几乎是空的'], warnings: [] }]), [false, '有问题：第 1 页几乎是空的', ['packCheck']])
+  assert.deepEqual(await status([{ packSha256: 'pack-1', problems: [], warnings: [] }]), [true, '', []])
+  // A warning asks for a look; it is open until the look is written down for this very pack.
+  const warned = async packWarnings => sheetOf(site, { local: { packChecks: [{ packSha256: 'pack-1', problems: [], warnings: ['退到 3 张 A3'] }], decisions: { ...local().decisions, packWarnings } } })
+  const statusOf = async packWarnings => partOf(await warned(packWarnings), 'pdfs', '新三款核查').status
+  assert.deepEqual([await statusOf([]), await statusOf([{ packSha256: 'pack-0', reason: '看过' }]), await statusOf([{ packSha256: 'pack-1', reason: '看过，分页正常' }])], ['缺', '缺', '齐了'])
+  assert.match(doneSheetTable(await warned([{ packSha256: 'pack-1', reason: '看过，分页正常' }])), /退到 3 张 A3。结论：看过，分页正常/u)
 })
 
 test('after a repair the touched items are 过期 and the others stay 齐了', async () => {
@@ -207,12 +222,19 @@ test('local facts come from the paper directory; another machine cannot vouch fo
     mkdirSync(path.join(dir, 'fast/walk/rev-1'), { recursive: true })
     writeFileSync(path.join(dir, 'fast/walk/rev-1/walk-findings.json'), JSON.stringify(walk('rev-1')))
     // A walk meant for rev-0 that found rev-1 open: rev-1's own walk still stands.
-    mkdirSync(path.join(dir, 'fast/walk/rev-0'))
+    mkdirSync(path.join(dir, 'fast/walk/rev-0'), { recursive: true })
     writeFileSync(path.join(dir, 'fast/walk/rev-0/walk-findings.json'), JSON.stringify(walk('rev-1', { parts: [] })))
+    mkdirSync(path.join(dir, 'fast/walk/rev-1/block-pdf'))
+    writeFileSync(path.join(dir, 'fast/walk/rev-1/block-pdf/pack-check.json'), JSON.stringify({ packSha256: 'pack-1', checkedAt: '2' }))
+    mkdirSync(path.join(dir, 'fast/walk/rev-0/block-pdf'), { recursive: true })
+    writeFileSync(path.join(dir, 'fast/walk/rev-0/block-pdf/pack-check.json'), '{')
+    mkdirSync(path.join(dir, 'fast/pack-check'))
+    writeFileSync(path.join(dir, 'fast/pack-check/pack-check.json'), JSON.stringify({ packSha256: 'pack-1', checkedAt: '1' }))
     writeFileSync(path.join(dir, 'proofread-input.json'), JSON.stringify({ correctionNotes: [{ itemId: 'p1-3', kind: 'uncertain', sourceText: 'recieve' }, { itemId: 'p1-4', kind: 'ocr_repair' }] }))
     writeFileSync(path.join(dir, 'paper/spelling-review-v1.json'), JSON.stringify({ targets: [{ jsonPointer: '/a', before: 'x', decision: 'uncertain', note: 'n' }, { jsonPointer: '/b', decision: 'unchanged' }] }))
     const here = readLocal(paths)
     assert.deepEqual(here.doubts.map(({ id }) => id), ['校对 p1-3', '文字复核 /a'])
+    assert.deepEqual(here.packChecks.map(({ checkedAt }) => checkedAt), ['2', '1'])
     assert.deepEqual([here.blindSolve.state, here.walks.length, here.walks[0].parts.length > 0, here.figures], ['missing', 1, true, null])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

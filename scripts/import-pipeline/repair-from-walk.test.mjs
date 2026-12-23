@@ -306,3 +306,11 @@ test('extending an earlier join keeps its no-space breaks and adds its own (BUB-
   same(tightBreakIndexes(['a', 'b', 'c', 'd', 'e'], { earlier, textOf: id => texts[id], provedBreaks: new Set(['b\u0000c', 'c\u0000d']) }), [1, 3],
     'an earlier break printed with a space keeps it')
 })
+
+test('a web or email address is never respaced; the marks around it are (BUB-627)', () => {
+  const rules = new Set(['T3.no-space-after-punctuation', 'T3.no-space-after-percent', 'T2.en-dash-spacing', 'T1.straight-apostrophe', 'T2.hyphen-as-dash'])
+  const text = 'See https://www.a.com/watch?v=x%E4b and www.a.com/red--blue, or tom@a.org,then go.'
+  deepStrictEqual(goldenFixes(text, rules), [])
+  const { review } = planReviewTextEdits({ schemaVersion: 'source-text-review-v5', targets: [target('/groups/0/blocks/0/content/0/text', text)] }, rules)
+  equal(effectiveText(review.targets[0]), text.replace('org,then', 'org, then'))
+})
