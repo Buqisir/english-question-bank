@@ -3,6 +3,7 @@
 // 不进审卷包、不动封存清单。绑定按句子：每句记原文摘要和第一遍起止时间，读时和当前已发布的
 // listening-analysis-v1 逐句比对，对不上的句子整句不出标注（卷子返修改了原文或切点，旧标注不会错位）。
 import { mergeLineWrappedMarks, mergeLineWrappedSentences } from '../../shared/listening-sentences/lineWraps.mjs'
+import { listeningAnalysisForReading, stripPrintedMarkOffsets } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -84,10 +85,12 @@ export function validateConnectedSpeech(document, expectedPaperId = null) {
 
 /**
  * 只留和当前讲评逐句对得上的标注。analysis 是已发布的 listening-analysis-v1。
+ * 标注的偏移按读出时的句子给（折行合并、印着的题号去掉）；printedMarks：题号还留着的句子（獭獭词典索引存的是这种）。
  * 返回 { segments: { [segmentId]: { accent, sentences: { [sentenceId]: marks[] } } }, matched, dropped }
  */
-export function bindToAnalysis(document, analysis, { segmentId = null } = {}) {
+export function bindToAnalysis(document, analysis, { segmentId = null, printedMarks = false } = {}) {
   const out = {}
+  const shown = listeningAnalysisForReading(analysis)
   let matched = 0
   let dropped = 0
   const binds = (stored, id, sentence) => {
@@ -106,8 +109,12 @@ export function bindToAnalysis(document, analysis, { segmentId = null } = {}) {
     for (const merged of mergeLineWrappedSentences(material?.transcript, sentences) || []) {
       if (merged.mergedIds) mergedHeads.set(merged.id, merged)
     }
+    // 原文里印着题号的句子（BUB-638），读出时去掉了题号：按去掉后的句子标的也认。
+    const stripped = new Map(shown.materials[id] === material || printedMarks ? []
+      : shown.materials[id].sentences?.map(sentence => [sentence.id, sentence]))
     const raw = {}
     const direct = {}
+    const final = {}
     for (const sentence of sentences) {
       const stored = document.sentences[sentence.id]
       if (!stored) continue
@@ -117,11 +124,16 @@ export function bindToAnalysis(document, analysis, { segmentId = null } = {}) {
       } else if (mergedHeads.has(sentence.id) && binds(stored, id, mergedHeads.get(sentence.id))) {
         matched += 1
         direct[sentence.id] = stored.marks
+      } else if (stripped.has(sentence.id) && binds(stored, id, stripped.get(sentence.id))) {
+        matched += 1
+        final[sentence.id] = stored.marks
       } else dropped += 1
     }
-    if (!Object.keys(raw).length && !Object.keys(direct).length) continue
+    if (!Object.keys(raw).length && !Object.keys(direct).length && !Object.keys(final).length) continue
     // 按原句对上的标注跟着合折行挪到合成句上；按合成句标的原样用。
-    const marks = { ...mergeLineWrappedMarks(material.transcript, sentences, raw), ...direct }
+    const merged = { ...mergeLineWrappedMarks(material.transcript, sentences, raw), ...direct }
+    const marks = printedMarks ? merged : { ...stripPrintedMarkOffsets(
+      { ...material, sentences: mergeLineWrappedSentences(material.transcript, sentences) }, analysis.questions, merged), ...final }
     out[id] = { accent: document.segments[id]?.accent ?? 'unknown', sentences: marks }
   }
   return { segments: out, matched, dropped }
@@ -151,7 +163,7 @@ export function createConnectedSpeechStore({ paperAssetsDir, dir, warn = console
   }
 
   /** 当前请求能看到的那一版讲评 + 侧库标注；没有就 null。 */
-  function readForPaper(paperId, { segmentId = null } = {}) {
+  function readForPaper(paperId, { segmentId = null, printedMarks = false } = {}) {
     if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new ConnectedSpeechError('paperId 格式不对')
     const file = path.join(dir, `${paperId}.json`)
     if (!existsSync(file)) return null
@@ -168,7 +180,7 @@ export function createConnectedSpeechStore({ paperAssetsDir, dir, warn = console
       warn(`[connected-speech] 忽略 ${file}：${error.message}`)
       return null
     }
-    const bound = bindToAnalysis(document, analysis, { segmentId })
+    const bound = bindToAnalysis(document, analysis, { segmentId, printedMarks })
     return { paperId, sourceAssetVersion: analysis.sourceAssetVersion ?? null, labelVersion: document.labelVersion, ...bound }
   }
 

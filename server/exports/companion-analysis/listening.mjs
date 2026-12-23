@@ -3,6 +3,7 @@ import { renderEvidenceQuote, renderGroupHeading, renderMarkedRun, renderHeading
 import { answerData, questionData } from './paper.mjs'
 import { array, escapeHtml, paragraphBlocks, paragraphLines } from './text.mjs'
 import { quoteRanges, rangesInPiece } from '../../../shared/analysis/questionMarks.mjs'
+import { stripPrintedQuestionMarks } from '../../../shared/listening-sentences/printedQuestionMarks.mjs'
 
 // The transcript, one <p> per line, each question's quote
 // marked by the shared rule (shared/analysis/questionMarks.mjs): listening
@@ -21,7 +22,8 @@ function markedParagraphs(text, quotes, questionNo, className) {
   })
 }
 
-export function renderListeningGroup({ group, title, paperAsset, analysis, answers, openingHeadings, listeningSegmentOrder }) {
+export function renderListeningGroup({ group, title, paperAsset, analysis: stored, answers, openingHeadings, listeningSegmentOrder }) {
+  const analysis = stripPrintedQuestionMarks(stored)
   const groupQuestionIds = new Set(array(group.questionIds))
   const questionNo = id => questionData(paperAsset, id)?.questionNo
   const materials = Object.values(analysis?.materials || {}).filter(Boolean).map((material) => {

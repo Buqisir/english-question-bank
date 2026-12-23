@@ -6,6 +6,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 
+import { stripPrintedQuestionMarks } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
@@ -1480,7 +1481,8 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 404, { error: 'Review asset not found' })
       return
     }
-    context.sendJson(response, 200, sidecar)
+    // 听力原文里印着的题号和学生看到的一样去掉（BUB-638）；存着的讲评不动。
+    context.sendJson(response, 200, sidecarMatch[1] === 'listening-analysis-v1.json' ? stripPrintedQuestionMarks(sidecar) : sidecar)
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/products$/, route(({
