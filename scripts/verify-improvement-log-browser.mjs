@@ -27,6 +27,12 @@ const PASSWORD = 'improvement-teacher-pw-1'
 const STUDENT_LABEL = '李小满'
 const SHARE_CODE = 'K7M2QX'
 const children = []
+// 10 秒静音（8 kHz 单声道 16 位）。
+const WAV = Buffer.alloc(44 + 160_000)
+WAV.write('RIFF', 0); WAV.writeUInt32LE(WAV.length - 8, 4); WAV.write('WAVEfmt ', 8)
+WAV.writeUInt32LE(16, 16); WAV.writeUInt16LE(1, 20); WAV.writeUInt16LE(1, 22)
+WAV.writeUInt32LE(8000, 24); WAV.writeUInt32LE(16000, 28); WAV.writeUInt16LE(2, 32); WAV.writeUInt16LE(16, 34)
+WAV.write('data', 36); WAV.writeUInt32LE(160_000, 40)
 const pass = name => console.log(`PASS ${name}`)
 
 const read = () => (existsSync(logDir) ? readdirSync(logDir) : []).flatMap(name => readFileSync(path.join(logDir, name), 'utf8')
@@ -121,6 +127,33 @@ async function guestFlow(browser, base) {
   const [inp] = await waitForEntry('按下后卡住', entry => entry.kind === 'inp')
   assert.ok(inp.ms >= 800, `INP ${inp.ms}`)
   pass('按下后卡住 0.9 秒，离开页面时报了')
+
+  // 录音 6 秒才来：放上时报缓冲多久；等不及关页面也报；取不到报放不出来。
+  await page.unroute('**/api/public/listening-dictations/**')
+  await page.route('**/api/public/listening-dictations/**', route => route.fulfill({ json: { title: 'x', mode: 'cloze', count: 1,
+    audio: { url: '/rec/sheet.wav', codec: 'wav', duration: 10 }, items: [{ no: 1, available: true, start: 1, end: 9 }] } }))
+  let audioAnswer
+  await page.route('**/rec/sheet.wav', route => audioAnswer(route))
+  const listen = async answer => {
+    audioAnswer = answer
+    await page.goto(dictationUrl(base))
+    await page.getByRole('button', { name: '听这一句' }).click()
+  }
+  const audioEntries = kind => read().filter(entry => entry.event === 'audio' && entry.kind === kind)
+  await listen(async route => { await page.waitForTimeout(6_500); await route.fulfill({ contentType: 'audio/wav', body: WAV }) })
+  const [waited] = await waitForEntry('缓冲太久', entry => entry.event === 'audio')
+  assert.deepEqual([waited.kind, waited.view, waited.accountType], ['buffering', 'listening-dictation', 'guest'])
+  assert.ok(waited.ms > 5_000 && waited.ms < 9_000, `${waited.ms}`)
+  await listen(() => {})
+  await page.waitForTimeout(6_500)
+  await page.goto('about:blank')
+  await waitForEntry('等不及关页面', () => audioEntries('buffering').length === 2)
+  await listen(route => route.abort())
+  await waitForEntry('录音放不出来', entry => entry.event === 'audio' && entry.kind === 'failed')
+  assert.equal(audioEntries('failed').length, 1)
+  await page.unroute('**/rec/sheet.wav')
+  await page.unroute('**/api/public/listening-dictations/**')
+  pass('录音缓冲太久、放不出来都记到了，关页面也不漏')
 
   // 上报接口一直回 500：隔 15、30、60、120 秒重试，满 5 次停。
   let tries = 0

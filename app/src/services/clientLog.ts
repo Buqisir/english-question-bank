@@ -1,7 +1,7 @@
 /**
  * clientLog — 页面报错和卡顿报给服务器（BUB-639，POST /api/client-log）。不记账号，学生扫码页不登录也报。
  *
- * 报五种里的四种：没接住的报错、代码块加载失败、接口没连上、超标的慢（LCP / INP / 接口）。录音的等播放模块（BUB-632）。
+ * 报五种：没接住的报错、代码块加载失败、接口没连上、超标的慢（LCP / INP / 接口）、录音放不出来或缓冲太久（播放模块 clipPlayer 报）。
  * 同一件事一次打开只报一次，一次打开最多 20 条。断网时先留在内存里，连上再发，不写 localStorage。
  * 只在 main.tsx 里装上才工作；这里出任何错都不能影响页面。报错信息由服务器只留固定句式。
  *
@@ -17,6 +17,7 @@ export const SLOW_LCP_MS = 4_000
 export const SLOW_INP_MS = 500
 // 没有依据数据，上线两周后看记录再调。
 export const SLOW_API_MS = 8_000
+export const LONG_BUFFER_MS = 5_000
 const LOG_PATH = '/api/client-log'
 
 type Detail =
@@ -24,6 +25,8 @@ type Detail =
   | { event: 'chunk'; file?: string }
   | { event: 'network'; path: string }
   | { event: 'slow'; kind: 'lcp' | 'inp' | 'api'; ms: number; path?: string }
+  | { event: 'audio'; kind: 'failed' }
+  | { event: 'audio'; kind: 'buffering'; ms: number }
 
 let installed = false
 let stopped = false
@@ -145,6 +148,17 @@ export function reportApiTime(input: RequestInfo | URL, ms: number) {
     const path = document.visibilityState === 'hidden' ? null : apiPathOf(input)
     if (path) report(`slow:api:${path}`, { event: 'slow', kind: 'api', ms: Math.round(ms), path })
   })
+}
+
+/** 录音放不出来。 */
+export function reportAudioFailure() {
+  quietly(() => report('audio:failed', { event: 'audio', kind: 'failed' }))
+}
+
+/** 录音缓冲了多久（放上、放弃、停下或关页面时报）；没超过门槛不记。 */
+export function reportAudioBuffering(ms: number) {
+  if (ms <= LONG_BUFFER_MS) return
+  quietly(() => report('audio:buffering', { event: 'audio', kind: 'buffering', ms: Math.round(ms) }))
 }
 
 async function watchVitals() {

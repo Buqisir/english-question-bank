@@ -60,6 +60,8 @@ export function knownErrorMessage(message) {
   return ''
 }
 
+const validMs = ms => Number.isInteger(ms) && ms >= 1 && ms <= MAX_MS
+
 /** 校验一条；不合格返回 null。pathTemplate 把接口路径换成路由的样子（编号变 :p），认不出的记 other。 */
 function parseEvent(event, pathTemplate) {
   if (!event || typeof event !== 'object') return null
@@ -81,8 +83,13 @@ function parseEvent(event, pathTemplate) {
     case 'network':
       return { event: 'network', ...place, path: apiPath() }
     case 'slow':
-      if (!['lcp', 'inp', 'api'].includes(event.kind) || !Number.isInteger(event.ms) || event.ms < 1 || event.ms > MAX_MS) return null
+      if (!['lcp', 'inp', 'api'].includes(event.kind) || !validMs(event.ms)) return null
       return { event: 'slow', ...place, kind: event.kind, ms: event.ms, ...(event.kind === 'api' ? { path: apiPath() } : {}) }
+    case 'audio': {
+      const { kind, ms } = event
+      if (kind === 'failed') return { event: 'audio', ...place, kind }
+      return kind === 'buffering' && validMs(ms) ? { event: 'audio', ...place, kind, ms } : null
+    }
     default:
       return null
   }
