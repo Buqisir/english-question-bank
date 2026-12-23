@@ -1,0 +1,82 @@
+{
+  "entryId": "w:bathe",
+  "headword": "bathe",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/beɪð/",
+    "us": "/beɪð/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bathe#p-main",
+      "ipa": {
+        "uk": "/beɪð/",
+        "us": "/beɪð/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bathes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bathing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bathed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bathe#s1",
+      "pos": "v.",
+      "glossZh": "洗澡；给……洗澡",
+      "pronunciationId": "w:bathe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

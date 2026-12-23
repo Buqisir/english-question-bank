@@ -1,0 +1,102 @@
+{
+  "entryId": "w:emphasize",
+  "headword": "emphasize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "emphasise"
+  ],
+  "ipa": {
+    "uk": "/ˈemfəsaɪz/",
+    "us": "/ˈemfəsaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:emphasize#p-main",
+      "ipa": {
+        "uk": "/ˈemfəsaɪz/",
+        "us": "/ˈemfəsaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "emphasizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "emphasizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "emphasized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "emphasised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "emphasises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "emphasising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:emphasize#s1",
+      "pos": "v.",
+      "glossZh": "强调；着重",
+      "pronunciationId": "w:emphasize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

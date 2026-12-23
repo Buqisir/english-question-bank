@@ -1,0 +1,106 @@
+{
+  "entryId": "w:compromise",
+  "headword": "compromise",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmprəˌmaɪz/",
+    "us": "/ˈkɑːmprəˌmaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:compromise#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmprəˌmaɪz/",
+        "us": "/ˈkɑːmprəˌmaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "compromises",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "compromising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "compromised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:compromise#s1",
+      "pos": "v.",
+      "glossZh": "妥协；让步",
+      "pronunciationId": "w:compromise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:compromise#s2",
+      "pos": "v.",
+      "glossZh": "损害；危及",
+      "pronunciationId": "w:compromise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:compromise#s3",
+      "pos": "n.",
+      "glossZh": "妥协；折中",
+      "pronunciationId": "w:compromise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,94 @@
+{
+  "entryId": "w:unearth",
+  "headword": "unearth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:earth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "earth",
+        "kind": "base",
+        "entryId": "w:earth"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈɜːθ/",
+    "us": "/ˌʌnˈɜːrθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unearth#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈɜːθ/",
+        "us": "/ˌʌnˈɜːrθ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unearthed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "unearthing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unearths",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unearth#s1",
+      "pos": "v.",
+      "glossZh": "出土；发掘；发现",
+      "pronunciationId": "w:unearth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

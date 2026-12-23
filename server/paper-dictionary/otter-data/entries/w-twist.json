@@ -1,0 +1,109 @@
+{
+  "entryId": "w:twist",
+  "headword": "twist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/twɪst/",
+    "us": "/twɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:twist#p-main",
+      "ipa": {
+        "uk": "/twɪst/",
+        "us": "/twɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "twists",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "twisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "twisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:twist#s1",
+      "pos": "v.",
+      "glossZh": "扭；拧",
+      "pronunciationId": "w:twist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:twist#s2",
+      "pos": "v.",
+      "glossZh": "歪曲",
+      "pronunciationId": "w:twist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:twist#s3",
+      "pos": "n.",
+      "glossZh": "（故事等的）转折；意外变化",
+      "pronunciationId": "w:twist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

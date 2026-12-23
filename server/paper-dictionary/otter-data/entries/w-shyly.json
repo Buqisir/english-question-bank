@@ -1,0 +1,72 @@
+{
+  "entryId": "w:shyly",
+  "headword": "shyly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "shy",
+        "kind": "base",
+        "entryId": "w:shy"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃaɪli/",
+    "us": "/ˈʃaɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shyly#p-main",
+      "ipa": {
+        "uk": "/ˈʃaɪli/",
+        "us": "/ˈʃaɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shyly#s1",
+      "pos": "adv.",
+      "glossZh": "害羞地",
+      "pronunciationId": "w:shyly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:accelerate",
+  "headword": "accelerate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əkˈseləˌreɪt/",
+    "us": "/ɪkˈseləˌreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accelerate#p-main",
+      "ipa": {
+        "uk": "/əkˈseləˌreɪt/",
+        "us": "/ɪkˈseləˌreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "accelerates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "accelerating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "accelerated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accelerate#s1",
+      "pos": "v.",
+      "glossZh": "（使）加速；加快",
+      "pronunciationId": "w:accelerate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

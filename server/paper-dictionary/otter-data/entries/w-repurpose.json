@@ -1,0 +1,94 @@
+{
+  "entryId": "w:repurpose",
+  "headword": "repurpose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:purpose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "purpose",
+        "kind": "base",
+        "entryId": "w:purpose"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈpɜːpəs/",
+    "us": "/ˌriːˈpɜːrpəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:repurpose#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈpɜːpəs/",
+        "us": "/ˌriːˈpɜːrpəs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "repurposes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "repurposed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "repurposing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:repurpose#s1",
+      "pos": "v.",
+      "glossZh": "把……改作他用",
+      "pronunciationId": "w:repurpose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

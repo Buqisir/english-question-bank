@@ -1,0 +1,74 @@
+{
+  "entryId": "w:new-found",
+  "headword": "new-found",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "new",
+        "kind": "part",
+        "entryId": "w:new"
+      },
+      {
+        "text": "found",
+        "kind": "part",
+        "entryId": "w:found"
+      }
+    ]
+  },
+  "variants": [
+    "newfound"
+  ],
+  "ipa": {
+    "uk": "/ˌnjuː ˈfaʊnd/",
+    "us": "/ˌnuː ˈfaʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:new-found#p-main",
+      "ipa": {
+        "uk": "/ˌnjuː ˈfaʊnd/",
+        "us": "/ˌnuː ˈfaʊnd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:new-found#s1",
+      "pos": "adj.",
+      "glossZh": "新获得的；新发现的",
+      "pronunciationId": "w:new-found#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

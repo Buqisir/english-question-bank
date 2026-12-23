@@ -1,0 +1,97 @@
+{
+  "entryId": "w:outshine",
+  "headword": "outshine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "shine",
+        "kind": "base",
+        "entryId": "w:shine"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈʃaɪn/",
+    "us": "/ˌaʊtˈʃaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outshine#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈʃaɪn/",
+        "us": "/ˌaʊtˈʃaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "outshines",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outshining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outshone",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outshine#s1",
+      "pos": "v.",
+      "glossZh": "比……更出色；胜过",
+      "pronunciationId": "w:outshine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

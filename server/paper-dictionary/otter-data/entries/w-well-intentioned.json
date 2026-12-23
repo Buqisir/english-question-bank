@@ -1,0 +1,57 @@
+{
+  "entryId": "w:well-intentioned",
+  "headword": "well-intentioned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwel ɪnˈtenʃnd/",
+    "us": "/ˌwel ɪnˈtenʃnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-intentioned#p-main",
+      "ipa": {
+        "uk": "/ˌwel ɪnˈtenʃnd/",
+        "us": "/ˌwel ɪnˈtenʃnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-intentioned#s1",
+      "pos": "adj.",
+      "glossZh": "出于好意的",
+      "pronunciationId": "w:well-intentioned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

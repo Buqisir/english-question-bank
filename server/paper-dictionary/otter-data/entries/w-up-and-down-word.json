@@ -1,0 +1,57 @@
+{
+  "entryId": "w:up-and-down-word",
+  "headword": "up-and-down",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌp ən ˈdaʊn/",
+    "us": "/ˌʌp ən ˈdaʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:up-and-down-word#p-main",
+      "ipa": {
+        "uk": "/ˌʌp ən ˈdaʊn/",
+        "us": "/ˌʌp ən ˈdaʊn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:up-and-down-word#s1",
+      "pos": "adj.",
+      "glossZh": "起伏不定的；上下的",
+      "pronunciationId": "w:up-and-down-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

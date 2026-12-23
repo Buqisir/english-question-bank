@@ -1,0 +1,72 @@
+{
+  "entryId": "w:desperation",
+  "headword": "desperation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:desperate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "desperate",
+        "kind": "base",
+        "entryId": "w:desperate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdespəˈreɪʃən/",
+    "us": "/ˌdespəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:desperation#p-main",
+      "ipa": {
+        "uk": "/ˌdespəˈreɪʃən/",
+        "us": "/ˌdespəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:desperation#s1",
+      "pos": "n.",
+      "glossZh": "绝望；走投无路",
+      "pronunciationId": "w:desperation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

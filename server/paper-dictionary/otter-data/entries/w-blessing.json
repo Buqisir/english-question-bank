@@ -1,0 +1,79 @@
+{
+  "entryId": "w:blessing",
+  "headword": "blessing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bless",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bless",
+        "kind": "base",
+        "entryId": "w:bless"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblesɪŋ/",
+    "us": "/ˈblesɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blessing#p-main",
+      "ipa": {
+        "uk": "/ˈblesɪŋ/",
+        "us": "/ˈblesɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blessings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blessing#s1",
+      "pos": "n.",
+      "glossZh": "祝福；赐福；幸事",
+      "pronunciationId": "w:blessing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

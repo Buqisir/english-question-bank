@@ -1,0 +1,72 @@
+{
+  "entryId": "w:resignation",
+  "headword": "resignation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:resign",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "resign",
+        "kind": "base",
+        "entryId": "w:resign"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrezɪɡˈneɪʃən/",
+    "us": "/ˌrezɪɡˈneɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:resignation#p-main",
+      "ipa": {
+        "uk": "/ˌrezɪɡˈneɪʃən/",
+        "us": "/ˌrezɪɡˈneɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:resignation#s1",
+      "pos": "n.",
+      "glossZh": "辞职；辞呈",
+      "pronunciationId": "w:resignation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

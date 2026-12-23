@@ -1,0 +1,57 @@
+{
+  "entryId": "w:tight-lipped",
+  "headword": "tight-lipped",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtaɪt ˈlɪpt/",
+    "us": "/ˌtaɪt ˈlɪpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tight-lipped#p-main",
+      "ipa": {
+        "uk": "/ˌtaɪt ˈlɪpt/",
+        "us": "/ˌtaɪt ˈlɪpt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tight-lipped#s1",
+      "pos": "adj.",
+      "glossZh": "嘴巴很紧的；不愿多说的",
+      "pronunciationId": "w:tight-lipped#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

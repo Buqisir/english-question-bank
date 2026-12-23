@@ -1,0 +1,79 @@
+{
+  "entryId": "w:walking-stick",
+  "headword": "walking-stick",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "walking",
+        "kind": "part",
+        "entryId": "w:walk"
+      },
+      {
+        "text": "stick",
+        "kind": "part",
+        "entryId": "w:stick"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɔːkɪŋ stɪk/",
+    "us": "/ˈwɔːkɪŋ stɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:walking-stick#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːkɪŋ stɪk/",
+        "us": "/ˈwɔːkɪŋ stɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "walking-sticks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:walking-stick#s1",
+      "pos": "n.",
+      "glossZh": "手杖；拐杖",
+      "pronunciationId": "w:walking-stick#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

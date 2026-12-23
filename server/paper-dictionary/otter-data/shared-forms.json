@@ -18,9 +18,21 @@
       "w:being",
       "w:be"
     ],
+    "belonging": [
+      "w:belonging",
+      "w:belong"
+    ],
     "bit": [
       "w:bit",
       "w:bite"
+    ],
+    "blessing": [
+      "w:blessing",
+      "w:bless"
+    ],
+    "booking": [
+      "w:booking",
+      "w:book"
     ],
     "bore": [
       "w:bore",
@@ -34,9 +46,17 @@
       "w:building",
       "w:build"
     ],
+    "captivated": [
+      "w:captivated",
+      "w:captivate"
+    ],
     "classified": [
       "w:classified",
       "w:classify"
+    ],
+    "complicated": [
+      "w:complicated",
+      "w:complicate"
     ],
     "confused": [
       "w:confused",
@@ -45,6 +65,10 @@
     "crowded": [
       "w:crowded",
       "w:crowd"
+    ],
+    "dazzling": [
+      "w:dazzling",
+      "w:dazzle"
     ],
     "deepening": [
       "w:deepening",
@@ -69,6 +93,10 @@
     "displeased": [
       "w:displeased",
       "w:displease"
+    ],
+    "drawing": [
+      "w:drawing",
+      "w:draw"
     ],
     "endangered": [
       "w:endangered",
@@ -134,6 +162,10 @@
       "w:misleading",
       "w:mislead"
     ],
+    "misplaced": [
+      "w:misplaced",
+      "w:misplace"
+    ],
     "missing": [
       "w:missing",
       "w:miss"
@@ -145,6 +177,10 @@
     "multitasking": [
       "w:multitasking",
       "w:multitask"
+    ],
+    "painting": [
+      "w:painting",
+      "w:paint"
     ],
     "parking": [
       "w:parking",
@@ -198,9 +234,21 @@
       "w:standardized",
       "w:standardize"
     ],
+    "stunning": [
+      "w:stunning",
+      "w:stun"
+    ],
+    "suffering": [
+      "w:suffering",
+      "w:suffer"
+    ],
     "surrounding": [
       "w:surrounding",
       "w:surround"
+    ],
+    "swelling": [
+      "w:swelling",
+      "w:swell"
     ],
     "swimming": [
       "w:swimming",
@@ -218,6 +266,10 @@
       "w:training",
       "w:train"
     ],
+    "undertaking": [
+      "w:undertaking",
+      "w:undertake"
+    ],
     "unfolding": [
       "w:unfolding",
       "w:unfold"
@@ -225,6 +277,10 @@
     "upgrading": [
       "w:upgrading",
       "w:upgrade"
+    ],
+    "uplifting": [
+      "w:uplifting",
+      "w:uplift"
     ],
     "used": [
       "w:used",
@@ -358,6 +414,10 @@
       "w:many",
       "w:much"
     ],
+    "overwhelming": [
+      "w:overwhelming",
+      "w:overwhelm"
+    ],
     "people": [
       "w:people",
       "w:person"
@@ -369,6 +429,10 @@
     "stranger": [
       "w:stranger",
       "w:strange"
+    ],
+    "sunburned": [
+      "w:sunburned",
+      "w:sunburn"
     ],
     "them": [
       "w:them",
@@ -396,6 +460,10 @@
       "w:tired",
       "w:tire"
     ],
+    "united": [
+      "w:united",
+      "w:unite"
+    ],
     "worse": [
       "w:worse",
       "w:bad",
@@ -414,12 +482,35 @@
   "sole": {
     "ads": [
       "w:ad"
+    ],
+    "sunburnt": [
+      "w:sunburned"
     ]
   },
   "contested": {
+    "analyses": [
+      "w:analyse",
+      "w:analysis"
+    ],
     "bases": [
       "w:base",
       "w:basis"
+    ],
+    "bathed": [
+      "w:bath",
+      "w:bathe"
+    ],
+    "bathes": [
+      "w:bath",
+      "w:bathe"
+    ],
+    "bathing": [
+      "w:bath",
+      "w:bathe"
+    ],
+    "diagnoses": [
+      "w:diagnose",
+      "w:diagnosis"
     ],
     "leaves": [
       "w:leaf",

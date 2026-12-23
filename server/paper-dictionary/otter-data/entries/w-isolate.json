@@ -1,0 +1,79 @@
+{
+  "entryId": "w:isolate",
+  "headword": "isolate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaɪsəleɪt/",
+    "us": "/ˈaɪsəleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:isolate#p-main",
+      "ipa": {
+        "uk": "/ˈaɪsəleɪt/",
+        "us": "/ˈaɪsəleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "isolates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "isolating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "isolated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:isolate#s1",
+      "pos": "v.",
+      "glossZh": "使隔离；使孤立（isolated 孤立的；单独的）",
+      "pronunciationId": "w:isolate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:crawl",
+  "headword": "crawl",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/krɔːl/",
+    "us": "/krɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crawl#p-main",
+      "ipa": {
+        "uk": "/krɔːl/",
+        "us": "/krɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "crawls",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "crawling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crawled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crawl#s1",
+      "pos": "v.",
+      "glossZh": "爬行；缓慢移动",
+      "pronunciationId": "w:crawl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crawl#s2",
+      "pos": "n.",
+      "glossZh": "爬行；缓慢移动（bar crawl 逐家串酒吧）",
+      "pronunciationId": "w:crawl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,5 +1,5 @@
 {
- "version": "stray-1-5a4154c4c1a3",
+ "version": "stray-1-5110011bb4db",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -62,37 +62,6 @@
        "paperId": "paper-gaokao-2024-ii",
        "groupId": "group:paper-gaokao-2024-ii:writing-continuation",
        "sentence": "I flashed him an apologetic smile as I pulled out my Portuguese bankcard."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "belongings": {
-   "forms": [
-    "belongings"
-   ],
-   "transparent": false,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "（个人）财物；所有物",
-     "anchors": [
-      {
-       "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
-       "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:seven-choices",
-       "sentence": "Focusing on gratitude can bring you an increased sense of well-being, and help you transform your understanding of belongings and abilities into sources of gratitude."
-      },
-      {
-       "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
-       "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-a",
-       "sentence": "Want a safe, straightforward way to sell your belongings?"
-      },
-      {
-       "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-       "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:cloze",
-       "sentence": "He felt so heartbroken when he had to leave most of his belongings behind, for the stuff ____ what he was."
       }
      ]
     }
@@ -188,37 +157,6 @@
        "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
        "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-a",
        "sentence": "• Be first-time applicants to YYGS; alumni (校友) of the program are not qualified to reapply."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "heartwarming": {
-   "forms": [
-    "heartwarming"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "adj.",
-     "zh": "暖心的；感人的",
-     "anchors": [
-      {
-       "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
-       "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
-       "sentence": "It is a heartwarming winter tale about a reluctant young girl who discovers wonder at an ice festival."
-      },
-      {
-       "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
-       "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-b",
-       "sentence": "By then, their heartwarming story had gained international media coverage, inspiring hundreds of Chinese volunteers to join in his search."
-      },
-      {
-       "paperId": "paper-mock-shandong-binzhou-2026-03-first",
-       "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:reading-b",
-       "sentence": "Her perception of life, relying on her other senses instead of sight, offers a heartwarming perspective that encourages readers to cheer for her."
       }
      ]
     }
@@ -376,32 +314,6 @@
        "paperId": "paper-mock-jiangsu-suzhou-2025-09-senior-three-opening-survey",
        "groupId": "group:paper-mock-jiangsu-suzhou-2025-09-senior-three-opening-survey:grammar-fill",
        "sentence": "Nonetheless, Su Shi’s calligraphy reflected his open nature ____ desire for self-expression."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "uphold": {
-   "forms": [
-    "uphold"
-   ],
-   "transparent": false,
-   "senses": [
-    {
-     "pos": "v.",
-     "zh": "维护；坚持（传统、原则）",
-     "anchors": [
-      {
-       "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
-       "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-d",
-       "sentence": "“In the age of AI, the core principles of human learning are not outdated; in fact, they are more important than ever to uphold.”"
-      },
-      {
-       "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
-       "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:grammar-fill",
-       "sentence": "People there uphold an important local saying: “Rice nourishes the body, while singing nourishes the soul.” This philosophy is ____ has shaped the Dong people’s identity for centuries."
       }
      ]
     }

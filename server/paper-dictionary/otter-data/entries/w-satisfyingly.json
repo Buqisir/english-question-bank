@@ -1,0 +1,76 @@
+{
+  "entryId": "w:satisfyingly",
+  "headword": "satisfyingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:satisfy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "satisfy",
+        "kind": "base",
+        "entryId": "w:satisfy"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsætɪsfaɪɪŋli/",
+    "us": "/ˈsætɪsfaɪɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:satisfyingly#p-main",
+      "ipa": {
+        "uk": "/ˈsætɪsfaɪɪŋli/",
+        "us": "/ˈsætɪsfaɪɪŋli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:satisfyingly#s1",
+      "pos": "adv.",
+      "glossZh": "令人满意地",
+      "pronunciationId": "w:satisfyingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

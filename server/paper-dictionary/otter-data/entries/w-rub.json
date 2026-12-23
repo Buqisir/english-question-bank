@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rub",
+  "headword": "rub",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rʌb/",
+    "us": "/rʌb/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rub#p-main",
+      "ipa": {
+        "uk": "/rʌb/",
+        "us": "/rʌb/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rubs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rubbing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rubbed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rub#s1",
+      "pos": "v.",
+      "glossZh": "擦；揉；摩擦",
+      "pronunciationId": "w:rub#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

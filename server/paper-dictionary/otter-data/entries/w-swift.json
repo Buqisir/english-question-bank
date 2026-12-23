@@ -1,0 +1,89 @@
+{
+  "entryId": "w:swift",
+  "headword": "swift",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/swɪft/",
+    "us": "/swɪft/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:swift#p-main",
+      "ipa": {
+        "uk": "/swɪft/",
+        "us": "/swɪft/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "swifts",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "swifter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "swiftest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:swift#s1",
+      "pos": "adj.",
+      "glossZh": "迅速的；敏捷的",
+      "pronunciationId": "w:swift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:swift#s2",
+      "pos": "n.",
+      "glossZh": "雨燕",
+      "pronunciationId": "w:swift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

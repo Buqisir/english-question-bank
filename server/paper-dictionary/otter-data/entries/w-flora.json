@@ -1,0 +1,70 @@
+{
+  "entryId": "w:flora",
+  "headword": "flora",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflɔːrə/",
+    "us": "/ˈflɔːrə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flora#p-main",
+      "ipa": {
+        "uk": "/ˈflɔːrə/",
+        "us": "/ˈflɔːrə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "floras",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "florae",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flora#s1",
+      "pos": "n.",
+      "glossZh": "（某地区的）植物群",
+      "pronunciationId": "w:flora#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

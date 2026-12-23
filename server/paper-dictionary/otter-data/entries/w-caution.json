@@ -1,0 +1,93 @@
+{
+  "entryId": "w:caution",
+  "headword": "caution",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɔːʃn/",
+    "us": "/ˈkɔːʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:caution#p-main",
+      "ipa": {
+        "uk": "/ˈkɔːʃn/",
+        "us": "/ˈkɔːʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cautions",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cautioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cautioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:caution#s1",
+      "pos": "n.",
+      "glossZh": "谨慎；小心",
+      "pronunciationId": "w:caution#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:caution#s2",
+      "pos": "v.",
+      "glossZh": "告诫；提醒",
+      "pronunciationId": "w:caution#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

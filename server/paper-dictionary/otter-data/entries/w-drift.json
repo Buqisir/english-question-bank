@@ -1,0 +1,109 @@
+{
+  "entryId": "w:drift",
+  "headword": "drift",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/drɪft/",
+    "us": "/drɪft/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:drift#p-main",
+      "ipa": {
+        "uk": "/drɪft/",
+        "us": "/drɪft/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "drifts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "drifting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "drifted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:drift#s1",
+      "pos": "v.",
+      "glossZh": "漂流；飘移",
+      "pronunciationId": "w:drift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:drift#s2",
+      "pos": "v.",
+      "glossZh": "渐渐疏远",
+      "pronunciationId": "w:drift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:drift#s3",
+      "pos": "n.",
+      "glossZh": "漂流；漂移",
+      "pronunciationId": "w:drift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

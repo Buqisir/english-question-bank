@@ -1,0 +1,57 @@
+{
+  "entryId": "w:vaguely",
+  "headword": "vaguely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈveɪɡli/",
+    "us": "/ˈveɪɡli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vaguely#p-main",
+      "ipa": {
+        "uk": "/ˈveɪɡli/",
+        "us": "/ˈveɪɡli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vaguely#s1",
+      "pos": "adv.",
+      "glossZh": "模糊地；含糊地",
+      "pronunciationId": "w:vaguely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

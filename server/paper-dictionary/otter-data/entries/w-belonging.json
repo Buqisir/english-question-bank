@@ -1,0 +1,92 @@
+{
+  "entryId": "w:belonging",
+  "headword": "belonging",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:belong",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "belong",
+        "kind": "base",
+        "entryId": "w:belong"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/bɪˈlɒŋɪŋ/",
+    "us": "/bɪˈlɔːŋɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:belonging#p-main",
+      "ipa": {
+        "uk": "/bɪˈlɒŋɪŋ/",
+        "us": "/bɪˈlɔːŋɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "belongings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:belonging#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）个人物品；财物",
+      "pronunciationId": "w:belonging#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:belonging#s2",
+      "pos": "n.",
+      "glossZh": "归属感",
+      "pronunciationId": "w:belonging#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

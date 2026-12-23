@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dismissal",
+  "headword": "dismissal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dismiss",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dismiss",
+        "kind": "base",
+        "entryId": "w:dismiss"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈmɪsl/",
+    "us": "/dɪsˈmɪsl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dismissal#p-main",
+      "ipa": {
+        "uk": "/dɪsˈmɪsl/",
+        "us": "/dɪsˈmɪsl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dismissals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dismissal#s1",
+      "pos": "n.",
+      "glossZh": "解雇；打发走；放学（school dismissal）",
+      "pronunciationId": "w:dismissal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

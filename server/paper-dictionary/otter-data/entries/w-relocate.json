@@ -1,0 +1,79 @@
+{
+  "entryId": "w:relocate",
+  "headword": "relocate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːləʊˈkeɪt/",
+    "us": "/ˌriːˈloʊkeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:relocate#p-main",
+      "ipa": {
+        "uk": "/ˌriːləʊˈkeɪt/",
+        "us": "/ˌriːˈloʊkeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "relocates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "relocating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "relocated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:relocate#s1",
+      "pos": "v.",
+      "glossZh": "搬迁；迁移",
+      "pronunciationId": "w:relocate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

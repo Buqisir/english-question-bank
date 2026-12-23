@@ -1,0 +1,57 @@
+{
+  "entryId": "w:head-spinning",
+  "headword": "head-spinning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhed spɪnɪŋ/",
+    "us": "/ˈhed spɪnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:head-spinning#p-main",
+      "ipa": {
+        "uk": "/ˈhed spɪnɪŋ/",
+        "us": "/ˈhed spɪnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:head-spinning#s1",
+      "pos": "adj.",
+      "glossZh": "令人头晕目眩的",
+      "pronunciationId": "w:head-spinning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

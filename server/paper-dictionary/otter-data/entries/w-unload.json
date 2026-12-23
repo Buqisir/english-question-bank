@@ -1,0 +1,94 @@
+{
+  "entryId": "w:unload",
+  "headword": "unload",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:load",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "load",
+        "kind": "base",
+        "entryId": "w:load"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈləʊd/",
+    "us": "/ˌʌnˈloʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unload#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈləʊd/",
+        "us": "/ˌʌnˈloʊd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unloads",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "unloading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unloaded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unload#s1",
+      "pos": "v.",
+      "glossZh": "卸（货）；倾诉",
+      "pronunciationId": "w:unload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

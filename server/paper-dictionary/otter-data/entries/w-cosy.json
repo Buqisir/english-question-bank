@@ -1,0 +1,72 @@
+{
+  "entryId": "w:cosy",
+  "headword": "cosy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "cozy"
+  ],
+  "ipa": {
+    "uk": "/ˈkəʊzi/",
+    "us": "/ˈkoʊzi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cosy#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊzi/",
+        "us": "/ˈkoʊzi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cosier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "cosiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cosy#s1",
+      "pos": "adj.",
+      "glossZh": "温暖舒适的",
+      "pronunciationId": "w:cosy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

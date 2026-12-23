@@ -1,0 +1,76 @@
+{
+  "entryId": "w:forcefully",
+  "headword": "forcefully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:force",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "force",
+        "kind": "base",
+        "entryId": "w:force"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɔːsfəli/",
+    "us": "/ˈfɔːrsfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:forcefully#p-main",
+      "ipa": {
+        "uk": "/ˈfɔːsfəli/",
+        "us": "/ˈfɔːrsfəli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:forcefully#s1",
+      "pos": "adv.",
+      "glossZh": "有力地；强有力地",
+      "pronunciationId": "w:forcefully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

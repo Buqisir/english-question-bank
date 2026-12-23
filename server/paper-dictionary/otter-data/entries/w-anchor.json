@@ -1,0 +1,93 @@
+{
+  "entryId": "w:anchor",
+  "headword": "anchor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈæŋkə/",
+    "us": "/ˈæŋkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:anchor#p-main",
+      "ipa": {
+        "uk": "/ˈæŋkə/",
+        "us": "/ˈæŋkər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "anchors",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "anchoring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "anchored",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:anchor#s1",
+      "pos": "n.",
+      "glossZh": "锚；支柱",
+      "pronunciationId": "w:anchor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:anchor#s2",
+      "pos": "v.",
+      "glossZh": "使稳固；使固定",
+      "pronunciationId": "w:anchor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,94 @@
+{
+  "entryId": "w:misplace",
+  "headword": "misplace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:place",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "place",
+        "kind": "base",
+        "entryId": "w:place"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈpleɪs/",
+    "us": "/ˌmɪsˈpleɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misplace#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈpleɪs/",
+        "us": "/ˌmɪsˈpleɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misplaced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "misplaces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misplacing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misplace#s1",
+      "pos": "v.",
+      "glossZh": "放错地方；（把信任等）用错地方",
+      "pronunciationId": "w:misplace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

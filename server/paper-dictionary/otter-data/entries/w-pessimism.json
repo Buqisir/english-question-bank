@@ -1,0 +1,57 @@
+{
+  "entryId": "w:pessimism",
+  "headword": "pessimism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpesɪmɪzəm/",
+    "us": "/ˈpesɪmɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pessimism#p-main",
+      "ipa": {
+        "uk": "/ˈpesɪmɪzəm/",
+        "us": "/ˈpesɪmɪzəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pessimism#s1",
+      "pos": "n.",
+      "glossZh": "悲观；悲观主义",
+      "pronunciationId": "w:pessimism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:enviously",
+  "headword": "enviously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:envious",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "envious",
+        "kind": "base",
+        "entryId": "w:envious"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈenvɪəsli/",
+    "us": "/ˈenvɪəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enviously#p-main",
+      "ipa": {
+        "uk": "/ˈenvɪəsli/",
+        "us": "/ˈenvɪəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enviously#s1",
+      "pos": "adv.",
+      "glossZh": "羡慕地；嫉妒地",
+      "pronunciationId": "w:enviously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

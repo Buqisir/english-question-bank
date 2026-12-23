@@ -1,0 +1,79 @@
+{
+  "entryId": "w:diagnose",
+  "headword": "diagnose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʌɪəɡˌnəʊz/",
+    "us": "/ˈdaɪəɡˌnoʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:diagnose#p-main",
+      "ipa": {
+        "uk": "/ˈdʌɪəɡˌnəʊz/",
+        "us": "/ˈdaɪəɡˌnoʊs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "diagnoses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "diagnosing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "diagnosed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:diagnose#s1",
+      "pos": "v.",
+      "glossZh": "诊断",
+      "pronunciationId": "w:diagnose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

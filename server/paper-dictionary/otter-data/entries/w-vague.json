@@ -1,0 +1,70 @@
+{
+  "entryId": "w:vague",
+  "headword": "vague",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/veɪɡ/",
+    "us": "/veɪɡ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vague#p-main",
+      "ipa": {
+        "uk": "/veɪɡ/",
+        "us": "/veɪɡ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "vaguer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "vaguest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vague#s1",
+      "pos": "adj.",
+      "glossZh": "模糊的；不明确的",
+      "pronunciationId": "w:vague#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

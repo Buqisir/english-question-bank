@@ -1,0 +1,114 @@
+{
+  "entryId": "w:quarrel",
+  "headword": "quarrel",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwɔːl/",
+    "us": "/ˈkwɔːrəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quarrel#p-main",
+      "ipa": {
+        "uk": "/ˈkwɔːl/",
+        "us": "/ˈkwɔːrəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "quarrels",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "quarreling",
+      "tags": [
+        "US",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "quarrelling",
+      "tags": [
+        "UK",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "quarreled",
+      "tags": [
+        "US",
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "quarrelled",
+      "tags": [
+        "UK",
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quarrel#s1",
+      "pos": "v.",
+      "glossZh": "争吵；吵架",
+      "pronunciationId": "w:quarrel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:quarrel#s2",
+      "pos": "n.",
+      "glossZh": "争吵；口角",
+      "pronunciationId": "w:quarrel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:murmur",
+  "headword": "murmur",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɜːmə/",
+    "us": "/ˈmɜːrmər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:murmur#p-main",
+      "ipa": {
+        "uk": "/ˈmɜːmə/",
+        "us": "/ˈmɜːrmər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "murmurs",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "murmuring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "murmured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:murmur#s1",
+      "pos": "v.",
+      "glossZh": "低声说；咕哝",
+      "pronunciationId": "w:murmur#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:murmur#s2",
+      "pos": "n.",
+      "glossZh": "低语声；（连续的）轻响",
+      "pronunciationId": "w:murmur#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,111 @@
+{
+  "entryId": "w:swear",
+  "headword": "swear",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/sweə/",
+    "us": "/sweər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:swear#p-main",
+      "ipa": {
+        "uk": "/sweə/",
+        "us": "/sweər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "swears",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "swearing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "swore",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "sworn",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:swear#s1",
+      "pos": "v.",
+      "glossZh": "发誓；保证",
+      "pronunciationId": "w:swear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:swear#s2",
+      "pos": "v.",
+      "glossZh": "咒骂；说脏话",
+      "pronunciationId": "w:swear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:swear#s3",
+      "pos": "v.",
+      "glossZh": "深信……有效（swear by）",
+      "pronunciationId": "w:swear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

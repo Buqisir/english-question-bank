@@ -1,0 +1,94 @@
+{
+  "entryId": "w:unwrap",
+  "headword": "unwrap",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wrap",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "wrap",
+        "kind": "base",
+        "entryId": "w:wrap"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈræp/",
+    "us": "/ʌnˈræp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unwrap#p-main",
+      "ipa": {
+        "uk": "/ʌnˈræp/",
+        "us": "/ʌnˈræp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unwrapping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unwraps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "unwrapped",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unwrap#s1",
+      "pos": "v.",
+      "glossZh": "打开（包装）",
+      "pronunciationId": "w:unwrap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

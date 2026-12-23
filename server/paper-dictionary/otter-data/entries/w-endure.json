@@ -1,0 +1,92 @@
+{
+  "entryId": "w:endure",
+  "headword": "endure",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈdjʊə/",
+    "us": "/ɪnˈdʊr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:endure#p-main",
+      "ipa": {
+        "uk": "/ɪnˈdjʊə/",
+        "us": "/ɪnˈdʊr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "endures",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enduring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "endured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:endure#s1",
+      "pos": "v.",
+      "glossZh": "忍受",
+      "pronunciationId": "w:endure#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:endure#s2",
+      "pos": "v.",
+      "glossZh": "持久；持续存在",
+      "pronunciationId": "w:endure#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:long-awaited",
+  "headword": "long-awaited",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      },
+      {
+        "text": "awaited",
+        "kind": "part",
+        "entryId": "w:await"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɒŋ əˈweɪtɪd/",
+    "us": "/ˌlɔːŋ əˈweɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:long-awaited#p-main",
+      "ipa": {
+        "uk": "/ˌlɒŋ əˈweɪtɪd/",
+        "us": "/ˌlɔːŋ əˈweɪtɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:long-awaited#s1",
+      "pos": "adj.",
+      "glossZh": "期待已久的",
+      "pronunciationId": "w:long-awaited#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

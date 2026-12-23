@@ -1,0 +1,72 @@
+{
+  "entryId": "w:party-goer",
+  "headword": "party-goer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "partygoer"
+  ],
+  "ipa": {
+    "uk": "/ˈpɑːti ɡəʊə/",
+    "us": "/ˈpɑːrti ɡoʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:party-goer#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːti ɡəʊə/",
+        "us": "/ˈpɑːrti ɡoʊər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "party-goers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "partygoers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:party-goer#s1",
+      "pos": "n.",
+      "glossZh": "参加聚会的人",
+      "pronunciationId": "w:party-goer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

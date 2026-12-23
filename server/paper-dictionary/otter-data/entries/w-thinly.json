@@ -1,0 +1,72 @@
+{
+  "entryId": "w:thinly",
+  "headword": "thinly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thin",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thin",
+        "kind": "base",
+        "entryId": "w:thin"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθɪnli/",
+    "us": "/ˈθɪnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thinly#p-main",
+      "ipa": {
+        "uk": "/ˈθɪnli/",
+        "us": "/ˈθɪnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thinly#s1",
+      "pos": "adv.",
+      "glossZh": "薄薄地；勉强地；淡淡地",
+      "pronunciationId": "w:thinly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,776 +1,3543 @@
 {
  "note": "同词性义项对的登记（BUB-518，规划线程 12-21 定），由 entry-lint.mjs 的 sensePairProblems 读。baseline：这条检查之前已升的词条，逐对判过该留；pending：已定要并、等套用到词条的，套用后删掉；judged：之后新升的，两个义项各一句例句（examples）加释义互换后为什么读不通（swap），写不出就并；causative：两条动词释义只差「使」字但确实要分的，写理由；sameGloss：去掉括号后文字一样但确实要分的，写理由。baseline 不再往里加。",
  "causative": {
-  "w:benefit": {"s2/s3": "主语不同：事物使人受益／人从中受益"},
-  "w:break": {"s1/s3": "使损坏与打断、终止是两回事，只是都有「打破」", "s1/s4": "使损坏与打破纪录是两回事"},
-  "w:bring": {"s1/s2": "把东西带到某处／带来结果或变化"},
-  "w:get": {"s4/s40": "自己到达／使别人到达"},
-  "w:worry": {"s1/s2": "主语不同：人担心／事情使人担心"}
+  "w:benefit": {
+   "s2/s3": "主语不同：事物使人受益／人从中受益"
+  },
+  "w:break": {
+   "s1/s3": "使损坏与打断、终止是两回事，只是都有「打破」",
+   "s1/s4": "使损坏与打破纪录是两回事"
+  },
+  "w:bring": {
+   "s1/s2": "把东西带到某处／带来结果或变化"
+  },
+  "w:get": {
+   "s4/s40": "自己到达／使别人到达"
+  },
+  "w:worry": {
+   "s1/s2": "主语不同：人担心／事情使人担心"
+  }
  },
  "sameGloss": {
-  "w:at": {"s1/s2": "地点／时间，两种用法分开教"},
-  "w:enter": {"s1/s10": "真的走进某处／进入市场、领域这类比喻"},
-  "w:frank": {"s2/s3": "名／姓，指的不是同一类人名"},
-  "w:from": {"s1/s11": "从某地出发／从某个角度看"},
-  "w:get": {"s7/s8": "自己变得／使别的东西变得，句子结构不同（get cold／get it ready）"},
-  "w:of": {"s1/s2": "所属／数量类别，语法功能不同", "s1/s4": "所属／动作涉及的对象，语法功能不同", "s2/s4": "数量类别／动作涉及的对象，语法功能不同"},
-  "w:return": {"s1/s18": "人回来／程序返回数据"},
-  "w:she": {"s1/s3": "指人／拟人指船"},
-  "w:short": {"s1/s2": "时间／长度", "s1/s3": "时间／篇幅", "s2/s3": "长度／篇幅"}
+  "w:at": {
+   "s1/s2": "地点／时间，两种用法分开教"
+  },
+  "w:enter": {
+   "s1/s10": "真的走进某处／进入市场、领域这类比喻"
+  },
+  "w:frank": {
+   "s2/s3": "名／姓，指的不是同一类人名"
+  },
+  "w:from": {
+   "s1/s11": "从某地出发／从某个角度看"
+  },
+  "w:get": {
+   "s7/s8": "自己变得／使别的东西变得，句子结构不同（get cold／get it ready）"
+  },
+  "w:of": {
+   "s1/s2": "所属／数量类别，语法功能不同",
+   "s1/s4": "所属／动作涉及的对象，语法功能不同",
+   "s2/s4": "数量类别／动作涉及的对象，语法功能不同"
+  },
+  "w:return": {
+   "s1/s18": "人回来／程序返回数据"
+  },
+  "w:she": {
+   "s1/s3": "指人／拟人指船"
+  },
+  "w:short": {
+   "s1/s2": "时间／长度",
+   "s1/s3": "时间／篇幅",
+   "s2/s3": "长度／篇幅"
+  }
  },
  "judged": {
-  "w:acceptance": {"s1/s4":{"examples":{"w:acceptance#s1":"Her acceptance of the gift pleased him.","w:acceptance#s4":"She got a letter of acceptance from the university."},"swap":"收下礼物不是「录取」；大学寄来的信说的是「录取」，不只是「接受」"},"s2/s4":{"examples":{"w:acceptance#s2":"There is growing acceptance of the idea that sleep matters.","w:acceptance#s4":"She got a letter of acceptance from the university."},"swap":"对看法是「认同」，不能「录取」；大学的信也不是「认同」"},"s3/s4":{"examples":{"w:acceptance#s3":"He longed for acceptance by the older boys.","w:acceptance#s4":"She got a letter of acceptance from the university."},"swap":"被大男孩接纳不是「录用」；大学的信讲的是录取这件事"}},
-  "w:agreeable": {"s1/s2":{"examples":{"w:agreeable#s1":"We spent an agreeable evening by the lake.","w:agreeable#s2":"He is an agreeable neighbour who never argues."},"swap":"傍晚不能「随和」；说邻居是讲脾气，不是「令人愉快的时光」"}},
-  "w:atmospheric": {"s1/s2":{"examples":{"w:atmospheric#s1":"The candles made the old hall wonderfully atmospheric.","w:atmospheric#s2":"Atmospheric pressure drops as you climb."},"swap":"气压不能说「有氛围的压力」；大厅也不是「大气层的」"}},
-  "w:backyard": {"s1/s2":{"examples":{"w:backyard#s1":"We planted tomatoes in our backyard.","w:backyard#s2":"You can find great nature walks right in your own backyard."},"swap":"步道不在「房后院子」里；番茄也不是种在「住处附近」"}},
-  "w:bitterness": {"s1/s2":{"examples":{"w:bitterness#s1":"He spoke of his old boss with bitterness.","w:bitterness#s2":"A little sugar takes away the bitterness of the coffee."},"swap":"咖啡没有「怨恨」；说起老板也不是「苦味」"}},
-  "w:bore": {"s1/s2":{"examples":{"w:bore#s1":"I won't bore you with the details.","w:bore#s2":"The machine bores a hole through the rock."},"swap":"细节不会把人「钻透」；机器钻岩石，不是「使岩石厌烦」"}},
-  "w:brainwave": {"s1/s2":{"examples":{"w:brainwave#s1":"I had a sudden brainwave and knew how to fix it.","w:brainwave#s2":"The machine records each brainwave while you sleep."},"swap":"机器记录不了「好主意」；突然想到的也不是「脑电波」"}},
-  "w:camper": {"s1/s2":{"examples":{"w:camper#s1":"Each camper brought a sleeping bag.","w:camper#s2":"They drove across the country in an old camper."},"swap":"不能开着「营员」上路；带睡袋的也不是「房车」"}},
-  "w:classical": {"s1/s2":{"examples":{"w:classical#s1":"It is a classical example of how a small mistake grows.","w:classical#s2":"She listens to classical music while she paints."},"swap":"音乐不能说「一流典范的音乐」来指莫扎特那一类；典型例子也不是「古典的例子」"}},
-  "w:closely": {"s1/s2":{"examples":{"w:closely#s1":"The two problems are closely related.","w:closely#s2":"Look closely at the picture and you will find a cat."},"swap":"「仔细地相关」不通；看画也不能「紧密地看」"}},
-  "w:colourful": {"s1/s2":{"examples":{"w:colourful#s1":"The market was full of colourful umbrellas.","w:colourful#s2":"She told us colourful stories about her years at sea."},"swap":"伞不能是「有趣的」这个意思，故事也没有颜色，不能说「色彩鲜艳的故事」"}},
-  "w:concentration": {"s1/s2":{"examples":{"w:concentration#s1":"The noise broke my concentration.","w:concentration#s2":"The concentration of salt in the lake is rising."},"swap":"湖里的盐没有「专注」；噪声打断的也不是「浓度」"}},
-  "w:confuse": {"s1/s2":{"examples":{"w:confuse#s1":"The instructions confused everyone in the class.","w:confuse#s2":"People often confuse the twins with each other."},"swap":"说明书没有把谁「误认」成谁；双胞胎是被认错，不是「感到困惑」"}},
-  "w:confusion": {"s1/s2":{"examples":{"w:confusion#s1":"He looked at me in confusion.","w:confusion#s2":"The fire caused confusion in the street."},"swap":"人的表情是「困惑」，不是「混乱」；街上是乱成一团，不是「困惑」"}},
-  "w:controller": {"s1/s2":{"examples":{"w:controller#s1":"The air traffic controller guided the plane down.","w:controller#s2":"He picked up the game controller and pressed a button."},"swap":"游戏手柄不是「人」；引导飞机的也不是「手柄」"}},
-  "w:criticism": {"s1/s2":{"examples":{"w:criticism#s1":"He could not accept any criticism of his work habits.","w:criticism#s2":"She studied literary criticism at university."},"swap":"「文学指责」不通；工作习惯受到的也不是「文学评论」"}},
-  "w:curiosity": {"s1/s2":{"examples":{"w:curiosity#s1":"The child asked questions out of curiosity.","w:curiosity#s2":"The old clock was a curiosity that visitors loved to photograph."},"swap":"能拍照的是东西，不是「好奇心」；提问也不是出于「稀奇的东西」"}},
-  "w:decidedly": {"s1/s2":{"examples":{"w:decidedly#s1":"The room was decidedly colder than before.","w:decidedly#s2":"\"I will go,\" she said decidedly."},"swap":"「明显地说」变了意思；房间也不能「果断地」变冷"}},
-  "w:disable": {"s1/s2":{"examples":{"w:disable#s1":"You can disable the alarm by pressing this button.","w:disable#s2":"The disease can disable a healthy adult in weeks."},"swap":"人不能被「停用」；警报也不会「伤残」"}},
-  "w:discourage": {"s1/s2":{"examples":{"w:discourage#s1":"Don't let one bad mark discourage you.","w:discourage#s2":"The school discourages phone use in class."},"swap":"不能「使手机使用泄气」；一次低分也不是「劝阻你」"}},
-  "w:doorway": {"s1/s2":{"examples":{"w:doorway#s1":"She stood in the doorway and waved.","w:doorway#s2":"Reading was his doorway to a wider world."},"swap":"人不能站在「途径」里；通向世界的也不是真的「门口」"}},
-  "w:easily": {"s1/s2":{"examples":{"w:easily#s1":"She solved the puzzle easily.","w:easily#s2":"He is easily the best player in the team."},"swap":"「毫不费力地是最好的球员」不通；解谜也不是「无疑地解开」"}},
-  "w:economically": {"s1/s2":{"examples":{"w:economically#s1":"She cooks economically and wastes nothing.","w:economically#s2":"The region is economically dependent on tourism."},"swap":"「节省地依赖旅游」不通；做饭也不是「在经济上」"}},
-  "w:embarrassment": {"s1/s2":{"examples":{"w:embarrassment#s1":"Her face turned red with embarrassment.","w:embarrassment#s2":"His loud jokes made him an embarrassment to his family."},"swap":"脸红是因为「难堪」的感觉，不是「难堪的人」；他对家人来说是个人，不是一种感觉"}},
-  "w:energetically": {"s1/s2":{"examples":{"w:energetically#s1":"The children danced energetically all evening.","w:energetically#s2":"Running uphill is energetically costly."},"swap":"「充满活力地费劲」不通；跳舞也不是「在能量消耗上」"}},
-  "w:excite": {"s1/s2":{"examples":{"w:excite#s1":"The news excited the children.","w:excite#s2":"The case has excited a lot of public interest."},"swap":"孩子不是被「引发」出来的；兴趣是被「激起」，不是「变得兴奋」"}},
-  "w:existence": {"s1/s2":{"examples":{"w:existence#s1":"Scientists proved the existence of water on the planet.","w:existence#s2":"The family led a simple existence in the mountains."},"swap":"「过着简单的存在」不通；证明的是有水，不是水的「生活」"}},
-  "w:fascination": {"s1/s2":{"examples":{"w:fascination#s1":"She listened in fascination.","w:fascination#s2":"The city holds a fascination for artists."},"swap":"她是听得「着迷」，不是听出「魅力」；城市有「魅力」，城市自己不会「着迷」"}},
-  "w:fast-moving": {"s1/s2":{"examples":{"w:fast-moving#s1":"Stay away from the fast-moving water.","w:fast-moving#s2":"It is hard to keep up in the fast-moving world of fashion."},"swap":"时尚圈不是「移动迅速」；水流也不是「发展迅速」"}},
-  "w:feedback": {"s1/s2":{"examples":{"w:feedback#s1":"The teacher wrote helpful feedback on my essay.","w:feedback#s2":"The robot adjusts its steps using feedback from its sensors."},"swap":"传感器给的不是「评价」；作文上写的也不是「信号」"}},
-  "w:generative": {"s1/s2":{"examples":{"w:generative#s1":"Generative tools can write text and draw pictures.","w:generative#s2":"Even failure can be generative if we learn from it."},"swap":"失败不是「生成式人工智能」；软件工具说的是一类技术，不是夸它有创造力"}},
-  "w:generator": {"s1/s2":{"examples":{"w:generator#s1":"The hospital has its own generator in case the power fails.","w:generator#s2":"I made this picture with an online image generator."},"swap":"图片不是「发电机」做的；停电时靠的也不是「生成工具」"}},
-  "w:give": {"s-new-16508f072de33999/s1":{"examples":{"w:give#s1":"I was about 13 when an uncle gave me a copy of Jostein Gaarder’s Sophie’s World.","w:give#s-new-16508f072de33999":"Encouraged by his words, I agreed to give it a try."},"swap":"「试一下」给不出实物；书是真的交到手里，不是「做一个动作」"},"s-new-16508f072de33999/s3":{"examples":{"w:give#s3":"She gave a speech to the whole school.","w:give#s-new-16508f072de33999":"Just before we left, my father gave me a hug."},"swap":"拥抱不能「发表」；give a speech 仍归「发表（讲话）」"},"s-new-16508f072de33999/s5":{"examples":{"w:give#s5":"But Jeff’s hand touched the hot burner and he gave a cry of pain.","w:give#s-new-16508f072de33999":"Just before we left, my father gave me a hug."},"swap":"拥抱不是声音；give a cry、give a laugh 仍归「发出（声音）」"}},
-  "w:goodness": {"s1/s2":{"examples":{"w:goodness#s1":"I believe in the goodness of ordinary people.","w:goodness#s2":"Thank goodness, you are safe!"},"swap":"喊「谢善良，你没事」不通；普通人的也不是「天哪」"}},
-  "w:grader": {"s1/s2":{"examples":{"w:grader#s1":"The grader gave my essay full marks.","w:grader#s2":"My brother is a fifth grader."},"swap":"「五年级评分者」不通；给作文打分的也不是「年级学生」"}},
-  "w:high-impact": {"s1/s2":{"examples":{"w:high-impact#s1":"Running is a high-impact sport that can hurt your knees.","w:high-impact#s2":"Focus on high-impact tasks and leave the small ones for later."},"swap":"任务不会「冲击身体」；跑步伤膝也不是说「成效显著」"}},
-  "w:imagery": {"s1/s2":{"examples":{"w:imagery#s1":"The poem is full of imagery of the sea.","w:imagery#s2":"Satellite imagery shows the forest is shrinking."},"swap":"卫星拍的不是「意象」；诗里的也不是拍下的「影像」"}},
-  "w:inclusion": {"s1/s2":{"examples":{"w:inclusion#s1":"The inclusion of her poem in the book surprised her.","w:inclusion#s2":"The school works hard on the inclusion of disabled students in every activity."},"swap":"诗是被「收进去」，不是被「包容」；学校做的是接纳人，不只是列进名单"}},
-  "w:insecurity": {"s1/s2":{"examples":{"w:insecurity#s1":"His jokes hide a deep insecurity about his looks.","w:insecurity#s2":"Food insecurity affects millions of families."},"swap":"「粮食不安全感」不通；对长相也谈不上「无保障」"}},
-  "w:instruct": {"s1/s2":{"examples":{"w:instruct#s1":"She instructs beginners in chess every Saturday.","w:instruct#s2":"The sign instructs visitors to keep off the grass."},"swap":"牌子不会「教会」游客，是「吩咐」；教下棋也不是「下命令」"}},
-  "w:invisible": {"s1/s2":{"examples":{"w:invisible#s1":"The gas is invisible, so you cannot see the leak.","w:invisible#s2":"Cleaners often feel invisible to the people they work for."},"swap":"清洁工不是真的「看不见」；气体也不是「被忽视」"}},
-  "w:legendary": {"s1/s2":{"examples":{"w:legendary#s1":"The team hired a legendary coach.","w:legendary#s2":"They searched for the legendary city under the sea."},"swap":"教练真有其人，不是「传说中的」；海底城也不是「极其出色」"}},
-  "w:lightly": {"s1/s2":{"examples":{"w:lightly#s1":"She knocked lightly on the door.","w:lightly#s2":"This is not a decision to be taken lightly."},"swap":"「轻轻地做决定」不通；敲门也不是「不当回事」"}},
-  "w:management": {"s1/s2":{"examples":{"w:management#s1":"Good time management helps you study better.","w:management#s2":"The management has decided to close the shop on Mondays."},"swap":"「时间管理层」不通；做决定的是人，不是「经营」"}},
-  "w:mindful": {"s1/s2":{"examples":{"w:mindful#s1":"Be mindful of the wet floor.","w:mindful#s2":"Ten minutes of mindful breathing can calm you down."},"swap":"不能说「留意的呼吸」；对湿地板也不是「正念」"}},
-  "w:normally": {"s1/s2":{"examples":{"w:normally#s1":"I normally get up at six.","w:normally#s2":"After the repair, the machine works normally again."},"swap":"机器修好后是「正常地」运转，不是「通常」；六点起床也不是「正常地」起"}},
-  "w:pay": {"s-new-c7a6b40b790ea493/s1":{"examples":{"w:pay#s1":"Farmer paid the printing costs herself.","w:pay#s-new-c7a6b40b790ea493":"Be sure to pay a visit as part of your stay in the city."},"swap":"拜访、注意都不花钱，不能「支付」；印刷费也不是「给予」"}},
-  "w:printer": {"s1/s2":{"examples":{"w:printer#s1":"The printer is out of paper again.","w:printer#s2":"He took the pages to a printer who made books."},"swap":"做书的是人或厂，不是「打印机」；缺纸的也不是「印刷商」"}},
-  "w:processor": {"s1/s2":{"examples":{"w:processor#s1":"The new phone has a faster processor.","w:processor#s2":"The fish are sold to a food processor in the next town."},"swap":"鱼不会卖给「处理器」；手机里也没有「加工商」"}},
-  "w:publicly": {"s1/s2":{"examples":{"w:publicly#s1":"He publicly thanked his teacher at the meeting.","w:publicly#s2":"The museum is publicly funded, so entry is free."},"swap":"博物馆是用公共资金办的，不是「当众」资助；道谢也不是「由公共资金」"}},
-  "w:readable": {"s1/s2":{"examples":{"w:readable#s1":"The book is short and very readable.","w:readable#s2":"Save the file in a machine-readable format."},"swap":"不是说格式「写得好读」；书也不是「机器能读取」"}},
-  "w:realization": {"s1/s2":{"examples":{"w:realization#s1":"The sudden realization that he was lost frightened him.","w:realization#s2":"The new school is the realization of her lifelong dream."},"swap":"「她梦想的领悟」不通；意识到迷路也不是「实现」"}},
-  "w:reception": {"s1/s3":{"examples":{"w:reception#s1":"The mountain village has poor phone reception.","w:reception#s3":"Please leave your key at reception when you check out."},"swap":"手机信号不能说「前台」，钥匙也不能交给「接收」"},"s2/s3":{"examples":{"w:reception#s2":"They held a wedding reception for eighty guests.","w:reception#s3":"Ask at reception if you need an extra towel."},"swap":"婚宴不能说「前台」，要毛巾也不是去问「招待会」"}},
-  "w:remotely": {"s1/s2":{"examples":{"w:remotely#s1":"The camera can be controlled remotely.","w:remotely#s2":"I am not remotely interested in cars."},"swap":"「远程地感兴趣」不通；相机也不是「稍微地」控制"}},
-  "w:removal": {"s1/s2":{"examples":{"w:removal#s1":"The removal of the old paint took hours.","w:removal#s2":"They hired a removal van to move to the new flat."},"swap":"搬家车不是「清除车」；油漆也不会「搬家」"}},
-  "w:residential": {"s1/s2":{"examples":{"w:residential#s1":"They live on a quiet residential street.","w:residential#s2":"The summer camp is a five-day residential course."},"swap":"「住宅的课程」不通；街道也不「提供住宿」"}},
-  "w:sender": {"s1/s2":{"examples":{"w:sender#s1":"The letter was returned to the sender.","w:sender#s2":"A small signal sender is fixed to the bird's leg."},"swap":"绑在鸟腿上的不是「寄件人」；信也不会退给「发射装置」"}},
-  "w:seriousness": {"s1/s2":{"examples":{"w:seriousness#s1":"He spoke with great seriousness.","w:seriousness#s2":"People did not realise the seriousness of the problem."},"swap":"问题没有「认真郑重」；说话的样子也不是「严重性」"}},
-  "w:specifically": {"s1/s2":{"examples":{"w:specifically#s1":"She specifically said that the door must stay locked.","w:specifically#s2":"The course is designed specifically for beginners."},"swap":"「明确地为新手设计」不通；「专门地说门要锁好」也不是「说得明确」"}},
-  "w:startup": {"s1/s2":{"examples":{"w:startup#s1":"She works for a small startup in Beijing.","w:startup#s2":"The startup of the engine takes only two seconds."},"swap":"发动机没有「初创公司」；她也不是在「启动」里上班"}},
-  "w:strictly": {"s1/s2":{"examples":{"w:strictly#s1":"Phones are strictly forbidden in the exam room.","w:strictly#s2":"This lift is strictly for hospital staff."},"swap":"「仅仅被禁止」变了意思；电梯是「只供」医院职工用，不是「严格地」供"}},
-  "w:take": {"s-new-c525d669b3747c77/s1":{"examples":{"w:take#s1":"I expressed my thanks and then took the pencil case.","w:take#s-new-c525d669b3747c77":"She jumped back into the water and swam over to take a look behind the box."},"swap":"「看一眼」不能「拿」；笔盒是真的拿走"},"s-new-c525d669b3747c77/s5":{"examples":{"w:take#s5":"The journey takes two hours.","w:take#s-new-c525d669b3747c77":"She jumped back into the water and swam over to take a look behind the box."},"swap":"「耗时一眼」不通；路程要两小时也不是「做一次」"},"s-new-c525d669b3747c77/s-new-c675988c2ebfaa23":{"examples":{"w:take#s-new-c675988c2ebfaa23":"We must take measures to protect the river.","w:take#s-new-c525d669b3747c77":"She jumped back into the water and swam over to take a look behind the box."},"swap":"措施是「采取」；看一眼不能「采取」"}},
-  "w:tire": {"s1/s2":{"examples":{"w:tire#s1":"The long walk tired the old man.","w:tire#s2":"She never tires of telling that story."},"swap":"走路让人「疲倦」，不是「厌倦」；讲故事讲不「厌」，说「不疲倦」就丢了 of 后面的对象"}},
-  "w:transit": {"s1/s4":{"examples":{"w:transit#s1":"The ship made a safe transit of the canal.","w:transit#s4":"Many people in the city use public transit to get to work."},"swap":"「使用公共经过」不通；船是「穿过」运河，不是「公共交通」"},"s2/s4":{"examples":{"w:transit#s2":"The goods were damaged in transit.","w:transit#s4":"The city is spending more on transit, adding two new bus lines."},"swap":"货物在「运输途中」受损，不是坐公交；城市花钱的是公交系统，不是「转运」"}},
-  "w:understandable": {"s1/s2":{"examples":{"w:understandable#s1":"He explained the rule in simple, understandable words.","w:understandable#s2":"It is understandable that she was angry."},"swap":"「她生气很容易看懂」不对，是说情有可原；用词也不是「情有可原」"}},
-  "w:unforgiving": {"s1/s2":{"examples":{"w:unforgiving#s1":"She was proud and unforgiving, and never spoke to him again.","w:unforgiving#s2":"Few plants can live in this unforgiving desert."},"swap":"沙漠不会「不原谅」；人也不能说「环境恶劣」"}},
-  "w:unlikely": {"s1/s2":{"examples":{"w:unlikely#s1":"It is unlikely to rain tomorrow.","w:unlikely#s2":"The two rivals became unlikely friends."},"swap":"他们已经是朋友，不是「不太可能」；下雨也不能说「出人意料的」"}},
-  "w:visualize": {"s1/s2":{"examples":{"w:visualize#s1":"Close your eyes and visualize a quiet beach.","w:visualize#s2":"The software visualizes the data as a coloured map."},"swap":"软件不会「想象」数据；闭上眼也不能「用图形呈现」海滩"}},
-  "w:workable": {"s1/s2":{"examples":{"w:workable#s1":"We need a workable plan by Friday.","w:workable#s2":"Add water until the clay is soft and workable."},"swap":"陶土不能「可行」；方案也不能「可塑」"}}
+  "w:acceptance": {
+   "s1/s4": {
+    "examples": {
+     "w:acceptance#s1": "Her acceptance of the gift pleased him.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "收下礼物不是「录取」；大学寄来的信说的是「录取」，不只是「接受」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:acceptance#s2": "There is growing acceptance of the idea that sleep matters.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "对看法是「认同」，不能「录取」；大学的信也不是「认同」"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:acceptance#s3": "He longed for acceptance by the older boys.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "被大男孩接纳不是「录用」；大学的信讲的是录取这件事"
+   }
+  },
+  "w:agreeable": {
+   "s1/s2": {
+    "examples": {
+     "w:agreeable#s1": "We spent an agreeable evening by the lake.",
+     "w:agreeable#s2": "He is an agreeable neighbour who never argues."
+    },
+    "swap": "傍晚不能「随和」；说邻居是讲脾气，不是「令人愉快的时光」"
+   }
+  },
+  "w:atmospheric": {
+   "s1/s2": {
+    "examples": {
+     "w:atmospheric#s1": "The candles made the old hall wonderfully atmospheric.",
+     "w:atmospheric#s2": "Atmospheric pressure drops as you climb."
+    },
+    "swap": "气压不能说「有氛围的压力」；大厅也不是「大气层的」"
+   }
+  },
+  "w:backyard": {
+   "s1/s2": {
+    "examples": {
+     "w:backyard#s1": "We planted tomatoes in our backyard.",
+     "w:backyard#s2": "You can find great nature walks right in your own backyard."
+    },
+    "swap": "步道不在「房后院子」里；番茄也不是种在「住处附近」"
+   }
+  },
+  "w:bitterness": {
+   "s1/s2": {
+    "examples": {
+     "w:bitterness#s1": "He spoke of his old boss with bitterness.",
+     "w:bitterness#s2": "A little sugar takes away the bitterness of the coffee."
+    },
+    "swap": "咖啡没有「怨恨」；说起老板也不是「苦味」"
+   }
+  },
+  "w:bore": {
+   "s1/s2": {
+    "examples": {
+     "w:bore#s1": "I won't bore you with the details.",
+     "w:bore#s2": "The machine bores a hole through the rock."
+    },
+    "swap": "细节不会把人「钻透」；机器钻岩石，不是「使岩石厌烦」"
+   }
+  },
+  "w:brainwave": {
+   "s1/s2": {
+    "examples": {
+     "w:brainwave#s1": "I had a sudden brainwave and knew how to fix it.",
+     "w:brainwave#s2": "The machine records each brainwave while you sleep."
+    },
+    "swap": "机器记录不了「好主意」；突然想到的也不是「脑电波」"
+   }
+  },
+  "w:camper": {
+   "s1/s2": {
+    "examples": {
+     "w:camper#s1": "Each camper brought a sleeping bag.",
+     "w:camper#s2": "They drove across the country in an old camper."
+    },
+    "swap": "不能开着「营员」上路；带睡袋的也不是「房车」"
+   }
+  },
+  "w:classical": {
+   "s1/s2": {
+    "examples": {
+     "w:classical#s1": "It is a classical example of how a small mistake grows.",
+     "w:classical#s2": "She listens to classical music while she paints."
+    },
+    "swap": "音乐不能说「一流典范的音乐」来指莫扎特那一类；典型例子也不是「古典的例子」"
+   }
+  },
+  "w:closely": {
+   "s1/s2": {
+    "examples": {
+     "w:closely#s1": "The two problems are closely related.",
+     "w:closely#s2": "Look closely at the picture and you will find a cat."
+    },
+    "swap": "「仔细地相关」不通；看画也不能「紧密地看」"
+   }
+  },
+  "w:colourful": {
+   "s1/s2": {
+    "examples": {
+     "w:colourful#s1": "The market was full of colourful umbrellas.",
+     "w:colourful#s2": "She told us colourful stories about her years at sea."
+    },
+    "swap": "伞不能是「有趣的」这个意思，故事也没有颜色，不能说「色彩鲜艳的故事」"
+   }
+  },
+  "w:concentration": {
+   "s1/s2": {
+    "examples": {
+     "w:concentration#s1": "The noise broke my concentration.",
+     "w:concentration#s2": "The concentration of salt in the lake is rising."
+    },
+    "swap": "湖里的盐没有「专注」；噪声打断的也不是「浓度」"
+   }
+  },
+  "w:confuse": {
+   "s1/s2": {
+    "examples": {
+     "w:confuse#s1": "The instructions confused everyone in the class.",
+     "w:confuse#s2": "People often confuse the twins with each other."
+    },
+    "swap": "说明书没有把谁「误认」成谁；双胞胎是被认错，不是「感到困惑」"
+   }
+  },
+  "w:confusion": {
+   "s1/s2": {
+    "examples": {
+     "w:confusion#s1": "He looked at me in confusion.",
+     "w:confusion#s2": "The fire caused confusion in the street."
+    },
+    "swap": "人的表情是「困惑」，不是「混乱」；街上是乱成一团，不是「困惑」"
+   }
+  },
+  "w:controller": {
+   "s1/s2": {
+    "examples": {
+     "w:controller#s1": "The air traffic controller guided the plane down.",
+     "w:controller#s2": "He picked up the game controller and pressed a button."
+    },
+    "swap": "游戏手柄不是「人」；引导飞机的也不是「手柄」"
+   }
+  },
+  "w:criticism": {
+   "s1/s2": {
+    "examples": {
+     "w:criticism#s1": "He could not accept any criticism of his work habits.",
+     "w:criticism#s2": "She studied literary criticism at university."
+    },
+    "swap": "「文学指责」不通；工作习惯受到的也不是「文学评论」"
+   }
+  },
+  "w:curiosity": {
+   "s1/s2": {
+    "examples": {
+     "w:curiosity#s1": "The child asked questions out of curiosity.",
+     "w:curiosity#s2": "The old clock was a curiosity that visitors loved to photograph."
+    },
+    "swap": "能拍照的是东西，不是「好奇心」；提问也不是出于「稀奇的东西」"
+   }
+  },
+  "w:decidedly": {
+   "s1/s2": {
+    "examples": {
+     "w:decidedly#s1": "The room was decidedly colder than before.",
+     "w:decidedly#s2": "\"I will go,\" she said decidedly."
+    },
+    "swap": "「明显地说」变了意思；房间也不能「果断地」变冷"
+   }
+  },
+  "w:disable": {
+   "s1/s2": {
+    "examples": {
+     "w:disable#s1": "You can disable the alarm by pressing this button.",
+     "w:disable#s2": "The disease can disable a healthy adult in weeks."
+    },
+    "swap": "人不能被「停用」；警报也不会「伤残」"
+   }
+  },
+  "w:discourage": {
+   "s1/s2": {
+    "examples": {
+     "w:discourage#s1": "Don't let one bad mark discourage you.",
+     "w:discourage#s2": "The school discourages phone use in class."
+    },
+    "swap": "不能「使手机使用泄气」；一次低分也不是「劝阻你」"
+   }
+  },
+  "w:doorway": {
+   "s1/s2": {
+    "examples": {
+     "w:doorway#s1": "She stood in the doorway and waved.",
+     "w:doorway#s2": "Reading was his doorway to a wider world."
+    },
+    "swap": "人不能站在「途径」里；通向世界的也不是真的「门口」"
+   }
+  },
+  "w:easily": {
+   "s1/s2": {
+    "examples": {
+     "w:easily#s1": "She solved the puzzle easily.",
+     "w:easily#s2": "He is easily the best player in the team."
+    },
+    "swap": "「毫不费力地是最好的球员」不通；解谜也不是「无疑地解开」"
+   }
+  },
+  "w:economically": {
+   "s1/s2": {
+    "examples": {
+     "w:economically#s1": "She cooks economically and wastes nothing.",
+     "w:economically#s2": "The region is economically dependent on tourism."
+    },
+    "swap": "「节省地依赖旅游」不通；做饭也不是「在经济上」"
+   }
+  },
+  "w:embarrassment": {
+   "s1/s2": {
+    "examples": {
+     "w:embarrassment#s1": "Her face turned red with embarrassment.",
+     "w:embarrassment#s2": "His loud jokes made him an embarrassment to his family."
+    },
+    "swap": "脸红是因为「难堪」的感觉，不是「难堪的人」；他对家人来说是个人，不是一种感觉"
+   }
+  },
+  "w:energetically": {
+   "s1/s2": {
+    "examples": {
+     "w:energetically#s1": "The children danced energetically all evening.",
+     "w:energetically#s2": "Running uphill is energetically costly."
+    },
+    "swap": "「充满活力地费劲」不通；跳舞也不是「在能量消耗上」"
+   }
+  },
+  "w:excite": {
+   "s1/s2": {
+    "examples": {
+     "w:excite#s1": "The news excited the children.",
+     "w:excite#s2": "The case has excited a lot of public interest."
+    },
+    "swap": "孩子不是被「引发」出来的；兴趣是被「激起」，不是「变得兴奋」"
+   }
+  },
+  "w:existence": {
+   "s1/s2": {
+    "examples": {
+     "w:existence#s1": "Scientists proved the existence of water on the planet.",
+     "w:existence#s2": "The family led a simple existence in the mountains."
+    },
+    "swap": "「过着简单的存在」不通；证明的是有水，不是水的「生活」"
+   }
+  },
+  "w:fascination": {
+   "s1/s2": {
+    "examples": {
+     "w:fascination#s1": "She listened in fascination.",
+     "w:fascination#s2": "The city holds a fascination for artists."
+    },
+    "swap": "她是听得「着迷」，不是听出「魅力」；城市有「魅力」，城市自己不会「着迷」"
+   }
+  },
+  "w:fast-moving": {
+   "s1/s2": {
+    "examples": {
+     "w:fast-moving#s1": "Stay away from the fast-moving water.",
+     "w:fast-moving#s2": "It is hard to keep up in the fast-moving world of fashion."
+    },
+    "swap": "时尚圈不是「移动迅速」；水流也不是「发展迅速」"
+   }
+  },
+  "w:feedback": {
+   "s1/s2": {
+    "examples": {
+     "w:feedback#s1": "The teacher wrote helpful feedback on my essay.",
+     "w:feedback#s2": "The robot adjusts its steps using feedback from its sensors."
+    },
+    "swap": "传感器给的不是「评价」；作文上写的也不是「信号」"
+   }
+  },
+  "w:generative": {
+   "s1/s2": {
+    "examples": {
+     "w:generative#s1": "Generative tools can write text and draw pictures.",
+     "w:generative#s2": "Even failure can be generative if we learn from it."
+    },
+    "swap": "失败不是「生成式人工智能」；软件工具说的是一类技术，不是夸它有创造力"
+   }
+  },
+  "w:generator": {
+   "s1/s2": {
+    "examples": {
+     "w:generator#s1": "The hospital has its own generator in case the power fails.",
+     "w:generator#s2": "I made this picture with an online image generator."
+    },
+    "swap": "图片不是「发电机」做的；停电时靠的也不是「生成工具」"
+   }
+  },
+  "w:give": {
+   "s-new-16508f072de33999/s1": {
+    "examples": {
+     "w:give#s1": "I was about 13 when an uncle gave me a copy of Jostein Gaarder’s Sophie’s World.",
+     "w:give#s-new-16508f072de33999": "Encouraged by his words, I agreed to give it a try."
+    },
+    "swap": "「试一下」给不出实物；书是真的交到手里，不是「做一个动作」"
+   },
+   "s-new-16508f072de33999/s3": {
+    "examples": {
+     "w:give#s3": "She gave a speech to the whole school.",
+     "w:give#s-new-16508f072de33999": "Just before we left, my father gave me a hug."
+    },
+    "swap": "拥抱不能「发表」；give a speech 仍归「发表（讲话）」"
+   },
+   "s-new-16508f072de33999/s5": {
+    "examples": {
+     "w:give#s5": "But Jeff’s hand touched the hot burner and he gave a cry of pain.",
+     "w:give#s-new-16508f072de33999": "Just before we left, my father gave me a hug."
+    },
+    "swap": "拥抱不是声音；give a cry、give a laugh 仍归「发出（声音）」"
+   }
+  },
+  "w:goodness": {
+   "s1/s2": {
+    "examples": {
+     "w:goodness#s1": "I believe in the goodness of ordinary people.",
+     "w:goodness#s2": "Thank goodness, you are safe!"
+    },
+    "swap": "喊「谢善良，你没事」不通；普通人的也不是「天哪」"
+   }
+  },
+  "w:grader": {
+   "s1/s2": {
+    "examples": {
+     "w:grader#s1": "The grader gave my essay full marks.",
+     "w:grader#s2": "My brother is a fifth grader."
+    },
+    "swap": "「五年级评分者」不通；给作文打分的也不是「年级学生」"
+   }
+  },
+  "w:high-impact": {
+   "s1/s2": {
+    "examples": {
+     "w:high-impact#s1": "Running is a high-impact sport that can hurt your knees.",
+     "w:high-impact#s2": "Focus on high-impact tasks and leave the small ones for later."
+    },
+    "swap": "任务不会「冲击身体」；跑步伤膝也不是说「成效显著」"
+   }
+  },
+  "w:imagery": {
+   "s1/s2": {
+    "examples": {
+     "w:imagery#s1": "The poem is full of imagery of the sea.",
+     "w:imagery#s2": "Satellite imagery shows the forest is shrinking."
+    },
+    "swap": "卫星拍的不是「意象」；诗里的也不是拍下的「影像」"
+   }
+  },
+  "w:inclusion": {
+   "s1/s2": {
+    "examples": {
+     "w:inclusion#s1": "The inclusion of her poem in the book surprised her.",
+     "w:inclusion#s2": "The school works hard on the inclusion of disabled students in every activity."
+    },
+    "swap": "诗是被「收进去」，不是被「包容」；学校做的是接纳人，不只是列进名单"
+   }
+  },
+  "w:insecurity": {
+   "s1/s2": {
+    "examples": {
+     "w:insecurity#s1": "His jokes hide a deep insecurity about his looks.",
+     "w:insecurity#s2": "Food insecurity affects millions of families."
+    },
+    "swap": "「粮食不安全感」不通；对长相也谈不上「无保障」"
+   }
+  },
+  "w:instruct": {
+   "s1/s2": {
+    "examples": {
+     "w:instruct#s1": "She instructs beginners in chess every Saturday.",
+     "w:instruct#s2": "The sign instructs visitors to keep off the grass."
+    },
+    "swap": "牌子不会「教会」游客，是「吩咐」；教下棋也不是「下命令」"
+   }
+  },
+  "w:invisible": {
+   "s1/s2": {
+    "examples": {
+     "w:invisible#s1": "The gas is invisible, so you cannot see the leak.",
+     "w:invisible#s2": "Cleaners often feel invisible to the people they work for."
+    },
+    "swap": "清洁工不是真的「看不见」；气体也不是「被忽视」"
+   }
+  },
+  "w:legendary": {
+   "s1/s2": {
+    "examples": {
+     "w:legendary#s1": "The team hired a legendary coach.",
+     "w:legendary#s2": "They searched for the legendary city under the sea."
+    },
+    "swap": "教练真有其人，不是「传说中的」；海底城也不是「极其出色」"
+   }
+  },
+  "w:lightly": {
+   "s1/s2": {
+    "examples": {
+     "w:lightly#s1": "She knocked lightly on the door.",
+     "w:lightly#s2": "This is not a decision to be taken lightly."
+    },
+    "swap": "「轻轻地做决定」不通；敲门也不是「不当回事」"
+   }
+  },
+  "w:management": {
+   "s1/s2": {
+    "examples": {
+     "w:management#s1": "Good time management helps you study better.",
+     "w:management#s2": "The management has decided to close the shop on Mondays."
+    },
+    "swap": "「时间管理层」不通；做决定的是人，不是「经营」"
+   }
+  },
+  "w:mindful": {
+   "s1/s2": {
+    "examples": {
+     "w:mindful#s1": "Be mindful of the wet floor.",
+     "w:mindful#s2": "Ten minutes of mindful breathing can calm you down."
+    },
+    "swap": "不能说「留意的呼吸」；对湿地板也不是「正念」"
+   }
+  },
+  "w:normally": {
+   "s1/s2": {
+    "examples": {
+     "w:normally#s1": "I normally get up at six.",
+     "w:normally#s2": "After the repair, the machine works normally again."
+    },
+    "swap": "机器修好后是「正常地」运转，不是「通常」；六点起床也不是「正常地」起"
+   }
+  },
+  "w:pay": {
+   "s-new-c7a6b40b790ea493/s1": {
+    "examples": {
+     "w:pay#s1": "Farmer paid the printing costs herself.",
+     "w:pay#s-new-c7a6b40b790ea493": "Be sure to pay a visit as part of your stay in the city."
+    },
+    "swap": "拜访、注意都不花钱，不能「支付」；印刷费也不是「给予」"
+   }
+  },
+  "w:printer": {
+   "s1/s2": {
+    "examples": {
+     "w:printer#s1": "The printer is out of paper again.",
+     "w:printer#s2": "He took the pages to a printer who made books."
+    },
+    "swap": "做书的是人或厂，不是「打印机」；缺纸的也不是「印刷商」"
+   }
+  },
+  "w:processor": {
+   "s1/s2": {
+    "examples": {
+     "w:processor#s1": "The new phone has a faster processor.",
+     "w:processor#s2": "The fish are sold to a food processor in the next town."
+    },
+    "swap": "鱼不会卖给「处理器」；手机里也没有「加工商」"
+   }
+  },
+  "w:publicly": {
+   "s1/s2": {
+    "examples": {
+     "w:publicly#s1": "He publicly thanked his teacher at the meeting.",
+     "w:publicly#s2": "The museum is publicly funded, so entry is free."
+    },
+    "swap": "博物馆是用公共资金办的，不是「当众」资助；道谢也不是「由公共资金」"
+   }
+  },
+  "w:readable": {
+   "s1/s2": {
+    "examples": {
+     "w:readable#s1": "The book is short and very readable.",
+     "w:readable#s2": "Save the file in a machine-readable format."
+    },
+    "swap": "不是说格式「写得好读」；书也不是「机器能读取」"
+   }
+  },
+  "w:realization": {
+   "s1/s2": {
+    "examples": {
+     "w:realization#s1": "The sudden realization that he was lost frightened him.",
+     "w:realization#s2": "The new school is the realization of her lifelong dream."
+    },
+    "swap": "「她梦想的领悟」不通；意识到迷路也不是「实现」"
+   }
+  },
+  "w:reception": {
+   "s1/s3": {
+    "examples": {
+     "w:reception#s1": "The mountain village has poor phone reception.",
+     "w:reception#s3": "Please leave your key at reception when you check out."
+    },
+    "swap": "手机信号不能说「前台」，钥匙也不能交给「接收」"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reception#s2": "They held a wedding reception for eighty guests.",
+     "w:reception#s3": "Ask at reception if you need an extra towel."
+    },
+    "swap": "婚宴不能说「前台」，要毛巾也不是去问「招待会」"
+   }
+  },
+  "w:remotely": {
+   "s1/s2": {
+    "examples": {
+     "w:remotely#s1": "The camera can be controlled remotely.",
+     "w:remotely#s2": "I am not remotely interested in cars."
+    },
+    "swap": "「远程地感兴趣」不通；相机也不是「稍微地」控制"
+   }
+  },
+  "w:removal": {
+   "s1/s2": {
+    "examples": {
+     "w:removal#s1": "The removal of the old paint took hours.",
+     "w:removal#s2": "They hired a removal van to move to the new flat."
+    },
+    "swap": "搬家车不是「清除车」；油漆也不会「搬家」"
+   }
+  },
+  "w:residential": {
+   "s1/s2": {
+    "examples": {
+     "w:residential#s1": "They live on a quiet residential street.",
+     "w:residential#s2": "The summer camp is a five-day residential course."
+    },
+    "swap": "「住宅的课程」不通；街道也不「提供住宿」"
+   }
+  },
+  "w:sender": {
+   "s1/s2": {
+    "examples": {
+     "w:sender#s1": "The letter was returned to the sender.",
+     "w:sender#s2": "A small signal sender is fixed to the bird's leg."
+    },
+    "swap": "绑在鸟腿上的不是「寄件人」；信也不会退给「发射装置」"
+   }
+  },
+  "w:seriousness": {
+   "s1/s2": {
+    "examples": {
+     "w:seriousness#s1": "He spoke with great seriousness.",
+     "w:seriousness#s2": "People did not realise the seriousness of the problem."
+    },
+    "swap": "问题没有「认真郑重」；说话的样子也不是「严重性」"
+   }
+  },
+  "w:specifically": {
+   "s1/s2": {
+    "examples": {
+     "w:specifically#s1": "She specifically said that the door must stay locked.",
+     "w:specifically#s2": "The course is designed specifically for beginners."
+    },
+    "swap": "「明确地为新手设计」不通；「专门地说门要锁好」也不是「说得明确」"
+   }
+  },
+  "w:startup": {
+   "s1/s2": {
+    "examples": {
+     "w:startup#s1": "She works for a small startup in Beijing.",
+     "w:startup#s2": "The startup of the engine takes only two seconds."
+    },
+    "swap": "发动机没有「初创公司」；她也不是在「启动」里上班"
+   }
+  },
+  "w:strictly": {
+   "s1/s2": {
+    "examples": {
+     "w:strictly#s1": "Phones are strictly forbidden in the exam room.",
+     "w:strictly#s2": "This lift is strictly for hospital staff."
+    },
+    "swap": "「仅仅被禁止」变了意思；电梯是「只供」医院职工用，不是「严格地」供"
+   }
+  },
+  "w:take": {
+   "s-new-c525d669b3747c77/s1": {
+    "examples": {
+     "w:take#s1": "I expressed my thanks and then took the pencil case.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "「看一眼」不能「拿」；笔盒是真的拿走"
+   },
+   "s-new-c525d669b3747c77/s5": {
+    "examples": {
+     "w:take#s5": "The journey takes two hours.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "「耗时一眼」不通；路程要两小时也不是「做一次」"
+   },
+   "s-new-c525d669b3747c77/s-new-c675988c2ebfaa23": {
+    "examples": {
+     "w:take#s-new-c675988c2ebfaa23": "We must take measures to protect the river.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "措施是「采取」；看一眼不能「采取」"
+   }
+  },
+  "w:tire": {
+   "s1/s2": {
+    "examples": {
+     "w:tire#s1": "The long walk tired the old man.",
+     "w:tire#s2": "She never tires of telling that story."
+    },
+    "swap": "走路让人「疲倦」，不是「厌倦」；讲故事讲不「厌」，说「不疲倦」就丢了 of 后面的对象"
+   }
+  },
+  "w:transit": {
+   "s1/s4": {
+    "examples": {
+     "w:transit#s1": "The ship made a safe transit of the canal.",
+     "w:transit#s4": "Many people in the city use public transit to get to work."
+    },
+    "swap": "「使用公共经过」不通；船是「穿过」运河，不是「公共交通」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:transit#s2": "The goods were damaged in transit.",
+     "w:transit#s4": "The city is spending more on transit, adding two new bus lines."
+    },
+    "swap": "货物在「运输途中」受损，不是坐公交；城市花钱的是公交系统，不是「转运」"
+   }
+  },
+  "w:understandable": {
+   "s1/s2": {
+    "examples": {
+     "w:understandable#s1": "He explained the rule in simple, understandable words.",
+     "w:understandable#s2": "It is understandable that she was angry."
+    },
+    "swap": "「她生气很容易看懂」不对，是说情有可原；用词也不是「情有可原」"
+   }
+  },
+  "w:unforgiving": {
+   "s1/s2": {
+    "examples": {
+     "w:unforgiving#s1": "She was proud and unforgiving, and never spoke to him again.",
+     "w:unforgiving#s2": "Few plants can live in this unforgiving desert."
+    },
+    "swap": "沙漠不会「不原谅」；人也不能说「环境恶劣」"
+   }
+  },
+  "w:unlikely": {
+   "s1/s2": {
+    "examples": {
+     "w:unlikely#s1": "It is unlikely to rain tomorrow.",
+     "w:unlikely#s2": "The two rivals became unlikely friends."
+    },
+    "swap": "他们已经是朋友，不是「不太可能」；下雨也不能说「出人意料的」"
+   }
+  },
+  "w:visualize": {
+   "s1/s2": {
+    "examples": {
+     "w:visualize#s1": "Close your eyes and visualize a quiet beach.",
+     "w:visualize#s2": "The software visualizes the data as a coloured map."
+    },
+    "swap": "软件不会「想象」数据；闭上眼也不能「用图形呈现」海滩"
+   }
+  },
+  "w:workable": {
+   "s1/s2": {
+    "examples": {
+     "w:workable#s1": "We need a workable plan by Friday.",
+     "w:workable#s2": "Add water until the clay is soft and workable."
+    },
+    "swap": "陶土不能「可行」；方案也不能「可塑」"
+   }
+  },
+  "w:bargain": {
+   "s1/s2": {
+    "examples": {
+     "w:bargain#s1": "This coat was a real bargain.",
+     "w:bargain#s2": "She kept her side of the bargain."
+    },
+    "swap": "前者说的是买得划算的东西，后者说的是双方说定的事，互换后读不通。"
+   }
+  },
+  "w:belonging": {
+   "s1/s2": {
+    "examples": {
+     "w:belonging#s1": "Pack your belongings.",
+     "w:belonging#s2": "A club gives students a sense of belonging."
+    },
+    "swap": "前者是东西，后者是归属的感觉，互换后都读不通。"
+   }
+  },
+  "w:swear": {
+   "s1/s2": {
+    "examples": {
+     "w:swear#s1": "I swear I told the truth.",
+     "w:swear#s2": "Do not swear at the driver."
+    },
+    "swap": "前者说的是说的是真话，后者说的是骂人，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:swear#s1": "I swear I told the truth.",
+     "w:swear#s3": "She swears by this app."
+    },
+    "swap": "前者说的是说的是真话，后者说的是极其信赖，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:swear#s2": "Do not swear at the driver.",
+     "w:swear#s3": "She swears by this app."
+    },
+    "swap": "前者说的是骂人，后者说的是极其信赖，互换后读不通。"
+   }
+  },
+  "w:squeeze": {
+   "s1/s2": {
+    "examples": {
+     "w:squeeze#s1": "She squeezed the orange.",
+     "w:squeeze#s2": "We squeezed into the small car."
+    },
+    "swap": "前者说的是用力压，后者说的是勉强放进，互换后读不通。"
+   }
+  },
+  "w:embrace": {
+   "s1/s2": {
+    "examples": {
+     "w:embrace#s1": "Many schools embrace new technology.",
+     "w:embrace#s2": "She embraced her son at the airport."
+    },
+    "swap": "前者说的是乐意接受，后者说的是用手臂抱，互换后读不通。"
+   }
+  },
+  "w:zoom": {
+   "s1/s2": {
+    "examples": {
+     "w:zoom#s1": "Cars zoomed past us.",
+     "w:zoom#s2": "Zoom in to see the details."
+    },
+    "swap": "前者说的是跑得很快，后者说的是画面放大缩小，互换后读不通。"
+   }
+  },
+  "w:vain": {
+   "s1/s2": {
+    "examples": {
+     "w:vain#s1": "All his efforts were in vain.",
+     "w:vain#s2": "She is vain about her looks."
+    },
+    "swap": "前者说的是没有结果，后者说的是人爱虚荣，互换后读不通。"
+   }
+  },
+  "w:tongue": {
+   "s1/s2": {
+    "examples": {
+     "w:tongue#s1": "The hot soup burnt my tongue.",
+     "w:tongue#s2": "English is not her mother tongue."
+    },
+    "swap": "前者说的是嘴里的器官，后者说的是说的话，互换后读不通。"
+   }
+  },
+  "w:echo": {
+   "s2/s3": {
+    "examples": {
+     "w:echo#s2": "The bell echoed through the valley.",
+     "w:echo#s3": "He echoed his teacher's words."
+    },
+    "swap": "前者说的是声音回荡，后者说的是照着说，互换后读不通。"
+   }
+  },
+  "w:compromise": {
+   "s1/s2": {
+    "examples": {
+     "w:compromise#s1": "They had to compromise on the price.",
+     "w:compromise#s2": "Never compromise your safety."
+    },
+    "swap": "前者说的是各退一步，后者说的是使受损，互换后读不通。"
+   }
+  },
+  "w:chase": {
+   "s1/s2": {
+    "examples": {
+     "w:chase#s1": "The dog chased the ball.",
+     "w:chase#s2": "He chased success all his life."
+    },
+    "swap": "前者说的是跑着追，后者说的是努力争取，互换后读不通。"
+   }
+  },
+  "w:fierce": {
+   "s1/s2": {
+    "examples": {
+     "w:fierce#s1": "The competition was fierce.",
+     "w:fierce#s2": "A fierce dog guarded the house."
+    },
+    "swap": "前者说的是竞争、争论强烈，后者说的是人或动物凶，互换后读不通。"
+   }
+  },
+  "w:regulation": {
+   "s1/s2": {
+    "examples": {
+     "w:regulation#s1": "Drivers must follow safety regulations.",
+     "w:regulation#s2": "The regulation of body heat is important."
+    },
+    "swap": "前者说的是要遵守的条文，后者说的是控制调节的过程，互换后读不通。"
+   }
+  },
+  "w:necessity": {
+   "s1/s2": {
+    "examples": {
+     "w:necessity#s1": "Food is a necessity.",
+     "w:necessity#s2": "She saw the necessity of learning English."
+    },
+    "swap": "前者说的是东西，后者说的是有没有必要，互换后读不通。"
+   }
+  },
+  "w:crack": {
+   "s2/s3": {
+    "examples": {
+     "w:crack#s2": "The ice cracked under his feet.",
+     "w:crack#s3": "The police cracked down on fake goods."
+    },
+    "swap": "前者说的是东西裂开，后者说的是严厉查处，互换后读不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:crack#s2": "The ice cracked under his feet.",
+     "w:crack#s4": "It took them a week to crack the code."
+    },
+    "swap": "前者说的是东西裂开，后者说的是解开密码或难题，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:crack#s3": "The police cracked down on fake goods.",
+     "w:crack#s4": "It took them a week to crack the code."
+    },
+    "swap": "前者说的是严厉查处，后者说的是解开密码或难题，互换后读不通。"
+   }
+  },
+  "w:spoil": {
+   "s1/s2": {
+    "examples": {
+     "w:spoil#s1": "The rain spoiled our picnic.",
+     "w:spoil#s2": "They spoil their only child."
+    },
+    "swap": "前者说的是使变糟，后者说的是对人太好，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:spoil#s1": "The rain spoiled our picnic.",
+     "w:spoil#s3": "Milk spoils quickly in hot weather."
+    },
+    "swap": "前者说的是使变糟，后者说的是食物坏掉，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:spoil#s2": "They spoil their only child.",
+     "w:spoil#s3": "Milk spoils quickly in hot weather."
+    },
+    "swap": "前者说的是对人太好，后者说的是食物坏掉，互换后读不通。"
+   }
+  },
+  "w:hazy": {
+   "s1/s2": {
+    "examples": {
+     "w:hazy#s1": "The hills looked hazy in the morning light.",
+     "w:hazy#s2": "My memory of that day is hazy."
+    },
+    "swap": "前者说的是天气或景物，后者说的是记忆或想法，互换后读不通。"
+   }
+  },
+  "w:drift": {
+   "s1/s2": {
+    "examples": {
+     "w:drift#s1": "The boat drifted down the river.",
+     "w:drift#s2": "The two friends drifted apart."
+    },
+    "swap": "前者说的是在水上、空中慢慢移动，后者说的是关系变淡，互换后读不通。"
+   }
+  },
+  "w:agent": {
+   "s1/s2": {
+    "examples": {
+     "w:agent#s1": "A travel agent booked the tickets.",
+     "w:agent#s2": "The secret agent followed the man."
+    },
+    "swap": "前者说的是代办事务的人，后者说的是搞情报的人，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:agent#s1": "A travel agent booked the tickets.",
+     "w:agent#s3": "The AI agent booked a table for me."
+    },
+    "swap": "前者说的是代办事务的人，后者说的是程序，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:agent#s2": "The secret agent followed the man.",
+     "w:agent#s3": "The AI agent booked a table for me."
+    },
+    "swap": "前者说的是搞情报的人，后者说的是程序，互换后读不通。"
+   }
+  },
+  "w:weave": {
+   "s1/s2": {
+    "examples": {
+     "w:weave#s1": "She weaves baskets by hand.",
+     "w:weave#s2": "We had to weave through the crowd."
+    },
+    "swap": "前者说的是用线、草编东西，后者说的是在人群里绕着走，互换后读不通。"
+   }
+  },
+  "w:wipe": {
+   "s1/s2": {
+    "examples": {
+     "w:wipe#s1": "She wiped the table with a cloth.",
+     "w:wipe#s2": "The disease wiped out the whole herd."
+    },
+    "swap": "前者说的是用布或手擦，后者说的是一个不剩，互换后读不通。"
+   }
+  },
+  "w:whisperer": {
+   "s1/s2": {
+    "examples": {
+     "w:whisperer#s1": "The whisperer in the back row was asked to stop.",
+     "w:whisperer#s2": "The horse whisperer calmed the frightened animal."
+    },
+    "swap": "前者说的是说话的声音，后者说的是驯养动物的本领，互换后读不通。"
+   }
+  },
+  "w:uproot": {
+   "s1/s2": {
+    "examples": {
+     "w:uproot#s1": "The storm uprooted several trees.",
+     "w:uproot#s2": "The family was uprooted when the factory closed."
+    },
+    "swap": "前者说的是植物，后者说的是人的住处，互换后读不通。"
+   }
+  },
+  "w:twist": {
+   "s1/s2": {
+    "examples": {
+     "w:twist#s1": "She twisted the lid off the jar.",
+     "w:twist#s2": "He twisted my words."
+    },
+    "swap": "前者说的是用手拧，后者说的是改变原意，互换后读不通。"
+   }
+  },
+  "w:trace": {
+   "s1/s2": {
+    "examples": {
+     "w:trace#s1": "The custom can be traced back to the Tang Dynasty.",
+     "w:trace#s2": "She traced the letters with her finger."
+    },
+    "swap": "前者说的是查源头，后者说的是沿着线条画，互换后读不通。"
+   }
+  },
+  "w:tick": {
+   "s1/s2": {
+    "examples": {
+     "w:tick#s1": "He found a tick on the dog.",
+     "w:tick#s2": "Put a tick next to the right answer."
+    },
+    "swap": "前者说的是小虫，后者说的是记号或声音，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:tick#s3": "Tick the correct box.",
+     "w:tick#s4": "The clock ticked loudly."
+    },
+    "swap": "前者说的是做记号，后者说的是发出声音，互换后读不通。"
+   }
+  },
+  "w:terrific": {
+   "s1/s2": {
+    "examples": {
+     "w:terrific#s1": "We had a terrific time at the beach.",
+     "w:terrific#s2": "The car was going at a terrific speed."
+    },
+    "swap": "前者说的是质量好，后者说的是程度高，互换后读不通。"
+   }
+  },
+  "w:technically": {
+   "s1/s2": {
+    "examples": {
+     "w:technically#s1": "Technically, a tomato is a fruit.",
+     "w:technically#s2": "The plan is technically possible."
+    },
+    "swap": "前者说的是按严格的定义，后者说的是从技术角度，互换后读不通。"
+   }
+  },
+  "w:stir": {
+   "s1/s2": {
+    "examples": {
+     "w:stir#s1": "Stir the soup slowly.",
+     "w:stir#s2": "The song stirred old memories."
+    },
+    "swap": "前者说的是用勺子搅，后者说的是引起感情，互换后读不通。"
+   }
+  },
+  "w:spin": {
+   "s1/s2": {
+    "examples": {
+     "w:spin#s1": "The wheel began to spin.",
+     "w:spin#s2": "Grandpa could spin a story out of anything."
+    },
+    "swap": "前者说的是转圈，后者说的是把故事讲出来，互换后读不通。"
+   }
+  },
+  "w:spark": {
+   "s2/s3": {
+    "examples": {
+     "w:spark#s2": "A spark from the fire burned the rug.",
+     "w:spark#s3": "Her writing has a special spark."
+    },
+    "swap": "前者说的是火星，后者说的是人的活力或才气，互换后读不通。"
+   }
+  },
+  "w:seal": {
+   "s2/s3": {
+    "examples": {
+     "w:seal#s2": "A seal lay on the ice.",
+     "w:seal#s3": "The letter had a red seal on it."
+    },
+    "swap": "前者说的是动物，后者说的是盖或贴在文件上的东西，互换后读不通。"
+   }
+  },
+  "w:regulate": {
+   "s1/s2": {
+    "examples": {
+     "w:regulate#s1": "Sweating regulates body heat.",
+     "w:regulate#s2": "The law regulates the use of drones."
+    },
+    "swap": "前者说的是使保持合适的程度，后者说的是用规定管，互换后读不通。"
+   }
+  },
+  "w:rail": {
+   "s1/s2": {
+    "examples": {
+     "w:rail#s1": "We went to the city by rail.",
+     "w:rail#s2": "He held on to the rail of the stairs."
+    },
+    "swap": "前者说的是火车走的路，后者说的是手扶的杆，互换后读不通。"
+   }
+  },
+  "w:persist": {
+   "s1/s2": {
+    "examples": {
+     "w:persist#s1": "She persisted and finally passed the exam.",
+     "w:persist#s2": "The rain persisted all day."
+    },
+    "swap": "前者说的是人不放弃，后者说的是情况没有停，互换后读不通。"
+   }
+  },
+  "w:offensive": {
+   "s1/s2": {
+    "examples": {
+     "w:offensive#s1": "His joke was offensive.",
+     "w:offensive#s2": "The team changed its offensive plan."
+    },
+    "swap": "前者说的是让人不舒服，后者说的是攻击一方，互换后读不通。"
+   }
+  },
+  "w:mover": {
+   "s1/s2": {
+    "examples": {
+     "w:mover#s1": "The movers carried the piano downstairs.",
+     "w:mover#s2": "The turtle is a slow mover."
+    },
+    "swap": "前者说的是替人搬家的人，后者说的是动起来的样子，互换后读不通。"
+   }
+  },
+  "w:mole": {
+   "s1/s2": {
+    "examples": {
+     "w:mole#s1": "She has a mole on her cheek.",
+     "w:mole#s2": "A mole dug holes in the garden."
+    },
+    "swap": "前者说的是皮肤上的，后者说的是动物，互换后读不通。"
+   }
+  },
+  "w:misplaced": {
+   "s1/s2": {
+    "examples": {
+     "w:misplaced#s1": "She found the misplaced keys under the sofa.",
+     "w:misplaced#s2": "His trust in the stranger was misplaced."
+    },
+    "swap": "前者说的是东西的位置，后者说的是给错了人的感情，互换后读不通。"
+   }
+  },
+  "w:intolerance": {
+   "s1/s2": {
+    "examples": {
+     "w:intolerance#s1": "The writer fought against religious intolerance.",
+     "w:intolerance#s2": "He has an intolerance to milk."
+    },
+    "swap": "前者说的是对人的态度，后者说的是身体对食物的反应，互换后读不通。"
+   }
+  },
+  "w:innocence": {
+   "s1/s2": {
+    "examples": {
+     "w:innocence#s1": "The film shows the innocence of childhood.",
+     "w:innocence#s2": "The letter proved her innocence."
+    },
+    "swap": "前者说的是性格，后者说的是有没有犯罪，互换后读不通。"
+   }
+  },
+  "w:endure": {
+   "s1/s2": {
+    "examples": {
+     "w:endure#s1": "She endured great pain.",
+     "w:endure#s2": "Their friendship will endure."
+    },
+    "swap": "前者说的是人忍着，后者说的是长久存在，互换后读不通。"
+   }
+  },
+  "w:drain": {
+   "s1/s2": {
+    "examples": {
+     "w:drain#s1": "Drain the water from the pasta.",
+     "w:drain#s2": "The long day drained me."
+    },
+    "swap": "前者说的是把水弄走，后者说的是用光力气、资源，互换后读不通。"
+   }
+  },
+  "w:dip": {
+   "s1/s2": {
+    "examples": {
+     "w:dip#s1": "Dip the bread in the soup.",
+     "w:dip#s2": "The sun dipped below the hills."
+    },
+    "swap": "前者说的是放进液体里，后者说的是往下降，互换后读不通。"
+   }
+  },
+  "w:degrade": {
+   "s1/s2": {
+    "examples": {
+     "w:degrade#s1": "He felt degraded by their words.",
+     "w:degrade#s2": "Plastic degrades very slowly."
+    },
+    "swap": "前者说的是伤人尊严，后者说的是东西分解、变差，互换后读不通。"
+   }
+  },
+  "w:dash": {
+   "s1/s2": {
+    "examples": {
+     "w:dash#s1": "He dashed across the road.",
+     "w:dash#s2": "She dashed off a short note."
+    },
+    "swap": "前者说的是跑得很快，后者说的是写得很快，互换后读不通。"
+   }
+  },
+  "w:cultivate": {
+   "s1/s2": {
+    "examples": {
+     "w:cultivate#s1": "Reading cultivates imagination.",
+     "w:cultivate#s2": "Farmers cultivate rice here."
+    },
+    "swap": "前者说的是养成能力、习惯，后者说的是种庄稼，互换后读不通。"
+   }
+  },
+  "w:convention": {
+   "s1/s2": {
+    "examples": {
+     "w:convention#s1": "By convention, the bride wears white.",
+     "w:convention#s2": "Teachers met at the annual convention."
+    },
+    "swap": "前者说的是大家习惯的做法，后者说的是会议，互换后读不通。"
+   }
+  },
+  "w:companion": {
+   "s1/s2": {
+    "examples": {
+     "w:companion#s1": "His dog was his only companion.",
+     "w:companion#s2": "The book is a companion to the TV series."
+    },
+    "swap": "前者说的是陪在身边的人或动物，后者说的是和另一样东西配着用的，互换后读不通。"
+   }
+  },
+  "w:chargeable": {
+   "s1/s2": {
+    "examples": {
+     "w:chargeable#s1": "Extra bags are chargeable.",
+     "w:chargeable#s2": "The lamp has a chargeable battery."
+    },
+    "swap": "前者说的是付钱，后者说的是用电，互换后读不通。"
+   }
+  },
+  "w:bush": {
+   "s1/s2": {
+    "examples": {
+     "w:bush#s1": "A bird sat in the bush.",
+     "w:bush#s2": "They spent a week in the African bush."
+    },
+    "swap": "前者说的是一丛植物，后者说的是一大片荒野，互换后读不通。"
+   }
+  },
+  "w:boast": {
+   "s1/s2": {
+    "examples": {
+     "w:boast#s1": "He boasts about his car.",
+     "w:boast#s2": "The town boasts a fine museum."
+    },
+    "swap": "前者说的是人说大话，后者说的是某地有某物，互换后读不通。"
+   }
+  },
+  "w:aggressive": {
+   "s1/s2": {
+    "examples": {
+     "w:aggressive#s1": "The dog became aggressive.",
+     "w:aggressive#s2": "She is an aggressive player."
+    },
+    "swap": "前者说的是有攻击性，后者说的是做事主动大胆，互换后读不通。"
+   }
+  },
+  "w:insensitive": {
+   "s1/s2": {
+    "examples": {
+     "w:insensitive#s1": "It was insensitive to joke about her loss.",
+     "w:insensitive#s2": "His skin is insensitive to cold."
+    },
+    "swap": "前者说的是待人，后者说的是身体或仪器的感觉，互换后读不通。"
+   }
+  },
+  "w:bitterly": {
+   "s1/s2": {
+    "examples": {
+     "w:bitterly#s1": "She cried bitterly.",
+     "w:bitterly#s2": "It was bitterly cold outside."
+    },
+    "swap": "前句说哭得伤心，后句说冷的程度，互换后都读不通。"
+   }
+  },
+  "w:surrender": {
+   "s1/s2": {
+    "examples": {
+     "w:surrender#s1": "The soldiers surrendered at dawn.",
+     "w:surrender#s2": "He had to surrender his passport."
+    },
+    "swap": "前者说的是打仗认输，后者说的是把东西给出去，互换后读不通。"
+   }
+  },
+  "w:summit": {
+   "s1/s2": {
+    "examples": {
+     "w:summit#s1": "They reached the summit at dawn.",
+     "w:summit#s2": "World leaders met at the summit."
+    },
+    "swap": "前者说的是山的最高处，后者说的是会议，互换后读不通。"
+   }
+  },
+  "w:starter": {
+   "s1/s2": {
+    "examples": {
+     "w:starter#s1": "I had soup as a starter.",
+     "w:starter#s2": "A good question is a useful conversation starter."
+    },
+    "swap": "前者是一道菜，后者是引起开始的事物，互换后都读不通。"
+   }
+  },
+  "w:inclusive": {
+   "s1/s2": {
+    "examples": {
+     "w:inclusive#s1": "The school offers an inclusive environment.",
+     "w:inclusive#s2": "The price is inclusive of meals."
+    },
+    "swap": "前者说的是接纳各种人，后者说的是费用、内容都算进去，互换后读不通。"
+   }
+  },
+  "w:makeup": {
+   "s2/s3": {
+    "examples": {
+     "w:makeup#s2": "She wears no makeup at school.",
+     "w:makeup#s3": "The makeup of the class changed this year."
+    },
+    "swap": "前者说的是抹在脸上的东西，后者说的是由哪些部分组成，互换后读不通。"
+   }
+  },
+  "w:check-in-word": {
+   "s1/s2": {
+    "examples": {
+     "w:check-in-word#s1": "The hotel check-in starts at two.",
+     "w:check-in-word#s2": "We have a weekly check-in with our coach."
+    },
+    "swap": "前者说的是到店到场时办的登记，后者说的是隔一段时间聊一次近况，互换后读不通。"
+   }
+  },
+  "w:span": {
+   "s1/s2": {
+    "examples": {
+     "w:span#s1": "The project spans ten years.",
+     "w:span#s2": "A bridge spans the river."
+    },
+    "swap": "前者说的是包括一段时间或范围，后者说的是桥架在上面，互换后读不通。"
+   }
+  }
  },
  "pending": {
-  "w:absolute": ["s2/s3"],
-  "w:abstraction": ["s1/s2"],
-  "w:acceptance": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:accidentally": ["s1/s2"],
-  "w:accusation": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:addictive": ["s1/s2"],
-  "w:admirable": ["s1/s2"],
-  "w:adulthood": ["s1/s2"],
-  "w:archive": ["s1/s2"],
-  "w:arrival": ["s1/s2"],
-  "w:attraction": ["s1/s2"],
-  "w:attractive": ["s1/s2"],
-  "w:await": ["s1/s2"],
-  "w:awaken": ["s1/s2"],
-  "w:awareness": ["s1/s2"],
-  "w:baseline": ["s1/s2"],
-  "w:basically": ["s1/s2"],
-  "w:biochemical": ["s1/s2"],
-  "w:bottomless": ["s1/s2"],
-  "w:brighten": ["s1/s3"],
-  "w:brightness": ["s1/s2"],
-  "w:carefully": ["s1/s2"],
-  "w:cater": ["s1/s2"],
-  "w:celebration": ["s1/s2"],
-  "w:certification": ["s1/s2"],
-  "w:checkout": ["s2/s3"],
-  "w:childcare": ["s1/s2"],
-  "w:clear-up": ["s3/s4"],
-  "w:clinical": ["s1/s2"],
-  "w:combination": ["s1/s2"],
-  "w:completely": ["s1/s2"],
-  "w:confirmation": ["s1/s2"],
-  "w:connection": ["s2/s3"],
-  "w:connectivity": ["s1/s2"],
-  "w:considerable": ["s1/s2"],
-  "w:consistently": ["s1/s2"],
-  "w:constantly": ["s1/s2"],
-  "w:constructive": ["s1/s2"],
-  "w:consult": ["s1/s2"],
-  "w:continually": ["s1/s2"],
-  "w:daylight": ["s1/s2"],
-  "w:deepen": ["s1/s2", "s1/s3", "s1/s4", "s2/s3", "s2/s4", "s3/s4"],
-  "w:deeply": ["s1/s3"],
-  "w:define": ["s2/s4"],
-  "w:definite": ["s1/s2"],
-  "w:demonstration": ["s1/s2"],
-  "w:dependence": ["s1/s2"],
-  "w:developer": ["s1/s2"],
-  "w:devotion": ["s1/s2"],
-  "w:differentiate": ["s2/s3"],
-  "w:directly": ["s1/s2"],
-  "w:disadvantage": ["s1/s2"],
-  "w:disagreement": ["s1/s2"],
-  "w:disbelief": ["s1/s2"],
-  "w:distinction": ["s1/s2"],
-  "w:distinctive": ["s1/s2"],
-  "w:distribute": ["s1/s2"],
-  "w:diver": ["s1/s2"],
-  "w:diversity": ["s1/s2"],
-  "w:dominant": ["s1/s2"],
-  "w:doorstep": ["s1/s2"],
-  "w:doubtful": ["s1/s3"],
-  "w:ecosystem": ["s1/s2"],
-  "w:effective": ["s1/s2"],
-  "w:emptiness": ["s1/s2"],
-  "w:encouragement": ["s1/s2"],
-  "w:endless": ["s1/s2"],
-  "w:enjoyment": ["s1/s2"],
-  "w:enlarge": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:equally": ["s1/s2"],
-  "w:establish": ["s3/s8"],
-  "w:exception": ["s1/s2"],
-  "w:explanation": ["s1/s2"],
-  "w:explode": ["s1/s5"],
-  "w:exploration": ["s1/s2"],
-  "w:explorer": ["s1/s2"],
-  "w:faithful": ["s1/s2"],
-  "w:familiarity": ["s1/s2"],
-  "w:fatty": ["s1/s2"],
-  "w:fictional": ["s1/s2"],
-  "w:fingerprint": ["s1/s2"],
-  "w:fluency": ["s1/s2"],
-  "w:forgiveness": ["s1/s2"],
-  "w:freely": ["s1/s2"],
-  "w:freezer": ["s1/s2"],
-  "w:generally": ["s1/s2"],
-  "w:geometric": ["s1/s2"],
-  "w:gladly": ["s1/s2"],
-  "w:govern": ["s2/s3"],
-  "w:harden": ["s1/s2"],
-  "w:haven": ["s1/s2"],
-  "w:heady": ["s1/s2"],
-  "w:helpless": ["s1/s2"],
-  "w:hesitation": ["s1/s2"],
-  "w:historical": ["s1/s2"],
-  "w:honorable": ["s1/s2"],
-  "w:identification": ["s1/s2"],
-  "w:imagination": ["s1/s2"],
-  "w:imperfection": ["s1/s2"],
-  "w:improper": ["s1/s2"],
-  "w:improvement": ["s1/s2"],
-  "w:inconsistency": ["s1/s2"],
-  "w:indication": ["s1/s2"],
-  "w:indirect": ["s1/s2"],
-  "w:industrial": ["s1/s2"],
-  "w:inference": ["s1/s2"],
-  "w:informal": ["s1/s2"],
-  "w:inspect": ["s1/s2"],
-  "w:intelligence": ["s1/s2"],
-  "w:intensely": ["s1/s2"],
-  "w:intensify": ["s1/s2"],
-  "w:intensive": ["s1/s2"],
-  "w:interactive": ["s1/s2"],
-  "w:interpretation": ["s1/s2"],
-  "w:judgment": ["s1/s3"],
-  "w:landmark": ["s1/s2"],
-  "w:layout": ["s1/s3"],
-  "w:lengthen": ["s1/s2"],
-  "w:lessen": ["s1/s2"],
-  "w:lifeless": ["s1/s2"],
-  "w:lighten": ["s1/s2"],
-  "w:likewise": ["s1/s2"],
-  "w:limitation": ["s1/s2"],
-  "w:loosen": ["s1/s2"],
-  "w:manageable": ["s1/s2"],
-  "w:meaningless": ["s1/s2"],
-  "w:mechanical": ["s1/s2"],
-  "w:mindless": ["s1/s2"],
-  "w:modification": ["s1/s2"],
-  "w:motivation": ["s1/s2"],
-  "w:muddy": ["s3/s4"],
-  "w:multiply": ["s1/s3"],
-  "w:mutually": ["s1/s2"],
-  "w:mysterious": ["s1/s2"],
-  "w:noticeable": ["s1/s2"],
-  "w:offender": ["s1/s2"],
-  "w:orderly": ["s1/s2"],
-  "w:outer": ["s1/s2"],
-  "w:outright": ["s2/s3"],
-  "w:outsider": ["s1/s2"],
-  "w:particularly": ["s1/s2"],
-  "w:passionate": ["s1/s2"],
-  "w:passively": ["s1/s2"],
-  "w:playful": ["s1/s2"],
-  "w:poisonous": ["s1/s2"],
-  "w:possibility": ["s1/s2"],
-  "w:prayer": ["s1/s2"],
-  "w:preparation": ["s1/s2"],
-  "w:presence": ["s1/s2"],
-  "w:promotion": ["s2/s3"],
-  "w:protection": ["s1/s2"],
-  "w:punishment": ["s1/s2"],
-  "w:purposeful": ["s1/s2"],
-  "w:quicken": ["s2/s3"],
-  "w:quickly": ["s1/s2"],
-  "w:read": ["s1/s2", "s3/s4"],
-  "w:reasonable": ["s1/s2"],
-  "w:recollection": ["s1/s2"],
-  "w:recommendation": ["s1/s3"],
-  "w:reduction": ["s1/s2"],
-  "w:rejection": ["s1/s2"],
-  "w:relation": ["s1/s2"],
-  "w:relaxation": ["s1/s2"],
-  "w:relic": ["s1/s2"],
-  "w:remark": ["s1/s2"],
-  "w:reopen": ["s1/s2"],
-  "w:representation": ["s1/s2"],
-  "w:residence": ["s1/s2"],
-  "w:resist": ["s1/s3"],
-  "w:respondent": ["s1/s2"],
-  "w:restriction": ["s1/s2"],
-  "w:retirement": ["s1/s2"],
-  "w:reunion": ["s1/s2"],
-  "w:reuse": ["s1/s2"],
-  "w:reviewer": ["s1/s2"],
-  "w:rhythmic": ["s1/s2"],
-  "w:routinely": ["s1/s2"],
-  "w:safely": ["s1/s2"],
-  "w:sandy": ["s1/s2"],
-  "w:separation": ["s1/s2"],
-  "w:sharp-eyed": ["s1/s2"],
-  "w:sharpen": ["s1/s2"],
-  "w:shorten": ["s1/s2"],
-  "w:similarity": ["s1/s2"],
-  "w:similarly": ["s1/s2"],
-  "w:slight": ["s3/s4"],
-  "w:smoky": ["s1/s2"],
-  "w:softly": ["s1/s2"],
-  "w:specialize": ["s1/s2"],
-  "w:sponsorship": ["s1/s2"],
-  "w:starve": ["s1/s4"],
-  "w:statement": ["s1/s2"],
-  "w:static": ["s1/s2"],
-  "w:stimulation": ["s1/s2"],
-  "w:storage": ["s1/s2"],
-  "w:straighten": ["s1/s2"],
-  "w:strongly": ["s1/s2"],
-  "w:summarize": ["s1/s2"],
-  "w:sunrise": ["s1/s2"],
-  "w:survivor": ["s1/s2"],
-  "w:sustainable": ["s1/s2"],
-  "w:symbolize": ["s1/s2"],
-  "w:tense": ["s2/s3"],
-  "w:thinker": ["s1/s2"],
-  "w:tighten": ["s1/s2"],
-  "w:timeless": ["s1/s2"],
-  "w:timely": ["s1/s2"],
-  "w:tourism": ["s1/s2"],
-  "w:transformation": ["s1/s2"],
-  "w:trip": ["s2/s3"],
-  "w:truly": ["s1/s2"],
-  "w:uncertain": ["s1/s2"],
-  "w:unclear": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:uncover": ["s2/s3"],
-  "w:unemployment": ["s1/s2"],
-  "w:unity": ["s1/s2"],
-  "w:universal": ["s1/s2"],
-  "w:unlike": ["s1/s2"],
-  "w:unofficial": ["s1/s2"],
-  "w:unseen": ["s1/s2"],
-  "w:unspoken": ["s1/s2"],
-  "w:useless": ["s1/s2"],
-  "w:variable": ["s2/s3"],
-  "w:virtually": ["s1/s2"],
-  "w:visibility": ["s1/s2"],
-  "w:vitality": ["s1/s2"],
-  "w:waterfront": ["s1/s2"],
-  "w:weaken": ["s1/s2"],
-  "w:whichever": ["s1/s2", "s3/s4"],
-  "w:whoever": ["s1/s2"],
-  "w:wholly": ["s1/s2"],
-  "w:widely": ["s1/s2"],
-  "w:widen": ["s1/s2"],
-  "w:worsen": ["s1/s2"],
-  "w:wrongly": ["s1/s2"],
-  "w:yearly": ["s1/s2"],
-  "w:youthful": ["s1/s2"]
+  "w:absolute": [
+   "s2/s3"
+  ],
+  "w:abstraction": [
+   "s1/s2"
+  ],
+  "w:acceptance": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:accidentally": [
+   "s1/s2"
+  ],
+  "w:accusation": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:addictive": [
+   "s1/s2"
+  ],
+  "w:admirable": [
+   "s1/s2"
+  ],
+  "w:adulthood": [
+   "s1/s2"
+  ],
+  "w:archive": [
+   "s1/s2"
+  ],
+  "w:arrival": [
+   "s1/s2"
+  ],
+  "w:attraction": [
+   "s1/s2"
+  ],
+  "w:attractive": [
+   "s1/s2"
+  ],
+  "w:await": [
+   "s1/s2"
+  ],
+  "w:awaken": [
+   "s1/s2"
+  ],
+  "w:awareness": [
+   "s1/s2"
+  ],
+  "w:baseline": [
+   "s1/s2"
+  ],
+  "w:basically": [
+   "s1/s2"
+  ],
+  "w:biochemical": [
+   "s1/s2"
+  ],
+  "w:bottomless": [
+   "s1/s2"
+  ],
+  "w:brighten": [
+   "s1/s3"
+  ],
+  "w:brightness": [
+   "s1/s2"
+  ],
+  "w:carefully": [
+   "s1/s2"
+  ],
+  "w:cater": [
+   "s1/s2"
+  ],
+  "w:celebration": [
+   "s1/s2"
+  ],
+  "w:certification": [
+   "s1/s2"
+  ],
+  "w:checkout": [
+   "s2/s3"
+  ],
+  "w:childcare": [
+   "s1/s2"
+  ],
+  "w:clear-up": [
+   "s3/s4"
+  ],
+  "w:clinical": [
+   "s1/s2"
+  ],
+  "w:combination": [
+   "s1/s2"
+  ],
+  "w:completely": [
+   "s1/s2"
+  ],
+  "w:confirmation": [
+   "s1/s2"
+  ],
+  "w:connection": [
+   "s2/s3"
+  ],
+  "w:connectivity": [
+   "s1/s2"
+  ],
+  "w:considerable": [
+   "s1/s2"
+  ],
+  "w:consistently": [
+   "s1/s2"
+  ],
+  "w:constantly": [
+   "s1/s2"
+  ],
+  "w:constructive": [
+   "s1/s2"
+  ],
+  "w:consult": [
+   "s1/s2"
+  ],
+  "w:continually": [
+   "s1/s2"
+  ],
+  "w:daylight": [
+   "s1/s2"
+  ],
+  "w:deepen": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:deeply": [
+   "s1/s3"
+  ],
+  "w:define": [
+   "s2/s4"
+  ],
+  "w:definite": [
+   "s1/s2"
+  ],
+  "w:demonstration": [
+   "s1/s2"
+  ],
+  "w:dependence": [
+   "s1/s2"
+  ],
+  "w:developer": [
+   "s1/s2"
+  ],
+  "w:devotion": [
+   "s1/s2"
+  ],
+  "w:differentiate": [
+   "s2/s3"
+  ],
+  "w:directly": [
+   "s1/s2"
+  ],
+  "w:disadvantage": [
+   "s1/s2"
+  ],
+  "w:disagreement": [
+   "s1/s2"
+  ],
+  "w:disbelief": [
+   "s1/s2"
+  ],
+  "w:distinction": [
+   "s1/s2"
+  ],
+  "w:distinctive": [
+   "s1/s2"
+  ],
+  "w:distribute": [
+   "s1/s2"
+  ],
+  "w:diver": [
+   "s1/s2"
+  ],
+  "w:diversity": [
+   "s1/s2"
+  ],
+  "w:dominant": [
+   "s1/s2"
+  ],
+  "w:doorstep": [
+   "s1/s2"
+  ],
+  "w:doubtful": [
+   "s1/s3"
+  ],
+  "w:ecosystem": [
+   "s1/s2"
+  ],
+  "w:effective": [
+   "s1/s2"
+  ],
+  "w:emptiness": [
+   "s1/s2"
+  ],
+  "w:encouragement": [
+   "s1/s2"
+  ],
+  "w:endless": [
+   "s1/s2"
+  ],
+  "w:enjoyment": [
+   "s1/s2"
+  ],
+  "w:enlarge": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:equally": [
+   "s1/s2"
+  ],
+  "w:establish": [
+   "s3/s8"
+  ],
+  "w:exception": [
+   "s1/s2"
+  ],
+  "w:explanation": [
+   "s1/s2"
+  ],
+  "w:explode": [
+   "s1/s5"
+  ],
+  "w:exploration": [
+   "s1/s2"
+  ],
+  "w:explorer": [
+   "s1/s2"
+  ],
+  "w:faithful": [
+   "s1/s2"
+  ],
+  "w:familiarity": [
+   "s1/s2"
+  ],
+  "w:fatty": [
+   "s1/s2"
+  ],
+  "w:fictional": [
+   "s1/s2"
+  ],
+  "w:fingerprint": [
+   "s1/s2"
+  ],
+  "w:fluency": [
+   "s1/s2"
+  ],
+  "w:forgiveness": [
+   "s1/s2"
+  ],
+  "w:freely": [
+   "s1/s2"
+  ],
+  "w:freezer": [
+   "s1/s2"
+  ],
+  "w:generally": [
+   "s1/s2"
+  ],
+  "w:geometric": [
+   "s1/s2"
+  ],
+  "w:gladly": [
+   "s1/s2"
+  ],
+  "w:govern": [
+   "s2/s3"
+  ],
+  "w:harden": [
+   "s1/s2"
+  ],
+  "w:haven": [
+   "s1/s2"
+  ],
+  "w:heady": [
+   "s1/s2"
+  ],
+  "w:helpless": [
+   "s1/s2"
+  ],
+  "w:hesitation": [
+   "s1/s2"
+  ],
+  "w:historical": [
+   "s1/s2"
+  ],
+  "w:honorable": [
+   "s1/s2"
+  ],
+  "w:identification": [
+   "s1/s2"
+  ],
+  "w:imagination": [
+   "s1/s2"
+  ],
+  "w:imperfection": [
+   "s1/s2"
+  ],
+  "w:improper": [
+   "s1/s2"
+  ],
+  "w:improvement": [
+   "s1/s2"
+  ],
+  "w:inconsistency": [
+   "s1/s2"
+  ],
+  "w:indication": [
+   "s1/s2"
+  ],
+  "w:indirect": [
+   "s1/s2"
+  ],
+  "w:industrial": [
+   "s1/s2"
+  ],
+  "w:inference": [
+   "s1/s2"
+  ],
+  "w:informal": [
+   "s1/s2"
+  ],
+  "w:inspect": [
+   "s1/s2"
+  ],
+  "w:intelligence": [
+   "s1/s2"
+  ],
+  "w:intensely": [
+   "s1/s2"
+  ],
+  "w:intensify": [
+   "s1/s2"
+  ],
+  "w:intensive": [
+   "s1/s2"
+  ],
+  "w:interactive": [
+   "s1/s2"
+  ],
+  "w:interpretation": [
+   "s1/s2"
+  ],
+  "w:judgment": [
+   "s1/s3"
+  ],
+  "w:landmark": [
+   "s1/s2"
+  ],
+  "w:layout": [
+   "s1/s3"
+  ],
+  "w:lengthen": [
+   "s1/s2"
+  ],
+  "w:lessen": [
+   "s1/s2"
+  ],
+  "w:lifeless": [
+   "s1/s2"
+  ],
+  "w:lighten": [
+   "s1/s2"
+  ],
+  "w:likewise": [
+   "s1/s2"
+  ],
+  "w:limitation": [
+   "s1/s2"
+  ],
+  "w:loosen": [
+   "s1/s2"
+  ],
+  "w:manageable": [
+   "s1/s2"
+  ],
+  "w:meaningless": [
+   "s1/s2"
+  ],
+  "w:mechanical": [
+   "s1/s2"
+  ],
+  "w:mindless": [
+   "s1/s2"
+  ],
+  "w:modification": [
+   "s1/s2"
+  ],
+  "w:motivation": [
+   "s1/s2"
+  ],
+  "w:muddy": [
+   "s3/s4"
+  ],
+  "w:multiply": [
+   "s1/s3"
+  ],
+  "w:mutually": [
+   "s1/s2"
+  ],
+  "w:mysterious": [
+   "s1/s2"
+  ],
+  "w:noticeable": [
+   "s1/s2"
+  ],
+  "w:offender": [
+   "s1/s2"
+  ],
+  "w:orderly": [
+   "s1/s2"
+  ],
+  "w:outer": [
+   "s1/s2"
+  ],
+  "w:outright": [
+   "s2/s3"
+  ],
+  "w:outsider": [
+   "s1/s2"
+  ],
+  "w:particularly": [
+   "s1/s2"
+  ],
+  "w:passionate": [
+   "s1/s2"
+  ],
+  "w:passively": [
+   "s1/s2"
+  ],
+  "w:playful": [
+   "s1/s2"
+  ],
+  "w:poisonous": [
+   "s1/s2"
+  ],
+  "w:possibility": [
+   "s1/s2"
+  ],
+  "w:prayer": [
+   "s1/s2"
+  ],
+  "w:preparation": [
+   "s1/s2"
+  ],
+  "w:presence": [
+   "s1/s2"
+  ],
+  "w:promotion": [
+   "s2/s3"
+  ],
+  "w:protection": [
+   "s1/s2"
+  ],
+  "w:punishment": [
+   "s1/s2"
+  ],
+  "w:purposeful": [
+   "s1/s2"
+  ],
+  "w:quicken": [
+   "s2/s3"
+  ],
+  "w:quickly": [
+   "s1/s2"
+  ],
+  "w:read": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:reasonable": [
+   "s1/s2"
+  ],
+  "w:recollection": [
+   "s1/s2"
+  ],
+  "w:recommendation": [
+   "s1/s3"
+  ],
+  "w:reduction": [
+   "s1/s2"
+  ],
+  "w:rejection": [
+   "s1/s2"
+  ],
+  "w:relation": [
+   "s1/s2"
+  ],
+  "w:relaxation": [
+   "s1/s2"
+  ],
+  "w:relic": [
+   "s1/s2"
+  ],
+  "w:remark": [
+   "s1/s2"
+  ],
+  "w:reopen": [
+   "s1/s2"
+  ],
+  "w:representation": [
+   "s1/s2"
+  ],
+  "w:residence": [
+   "s1/s2"
+  ],
+  "w:resist": [
+   "s1/s3"
+  ],
+  "w:respondent": [
+   "s1/s2"
+  ],
+  "w:restriction": [
+   "s1/s2"
+  ],
+  "w:retirement": [
+   "s1/s2"
+  ],
+  "w:reunion": [
+   "s1/s2"
+  ],
+  "w:reuse": [
+   "s1/s2"
+  ],
+  "w:reviewer": [
+   "s1/s2"
+  ],
+  "w:rhythmic": [
+   "s1/s2"
+  ],
+  "w:routinely": [
+   "s1/s2"
+  ],
+  "w:safely": [
+   "s1/s2"
+  ],
+  "w:sandy": [
+   "s1/s2"
+  ],
+  "w:separation": [
+   "s1/s2"
+  ],
+  "w:sharp-eyed": [
+   "s1/s2"
+  ],
+  "w:sharpen": [
+   "s1/s2"
+  ],
+  "w:shorten": [
+   "s1/s2"
+  ],
+  "w:similarity": [
+   "s1/s2"
+  ],
+  "w:similarly": [
+   "s1/s2"
+  ],
+  "w:slight": [
+   "s3/s4"
+  ],
+  "w:smoky": [
+   "s1/s2"
+  ],
+  "w:softly": [
+   "s1/s2"
+  ],
+  "w:specialize": [
+   "s1/s2"
+  ],
+  "w:sponsorship": [
+   "s1/s2"
+  ],
+  "w:starve": [
+   "s1/s4"
+  ],
+  "w:statement": [
+   "s1/s2"
+  ],
+  "w:static": [
+   "s1/s2"
+  ],
+  "w:stimulation": [
+   "s1/s2"
+  ],
+  "w:storage": [
+   "s1/s2"
+  ],
+  "w:straighten": [
+   "s1/s2"
+  ],
+  "w:strongly": [
+   "s1/s2"
+  ],
+  "w:summarize": [
+   "s1/s2"
+  ],
+  "w:sunrise": [
+   "s1/s2"
+  ],
+  "w:survivor": [
+   "s1/s2"
+  ],
+  "w:sustainable": [
+   "s1/s2"
+  ],
+  "w:symbolize": [
+   "s1/s2"
+  ],
+  "w:tense": [
+   "s2/s3"
+  ],
+  "w:thinker": [
+   "s1/s2"
+  ],
+  "w:tighten": [
+   "s1/s2"
+  ],
+  "w:timeless": [
+   "s1/s2"
+  ],
+  "w:timely": [
+   "s1/s2"
+  ],
+  "w:tourism": [
+   "s1/s2"
+  ],
+  "w:transformation": [
+   "s1/s2"
+  ],
+  "w:trip": [
+   "s2/s3"
+  ],
+  "w:truly": [
+   "s1/s2"
+  ],
+  "w:uncertain": [
+   "s1/s2"
+  ],
+  "w:unclear": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:uncover": [
+   "s2/s3"
+  ],
+  "w:unemployment": [
+   "s1/s2"
+  ],
+  "w:unity": [
+   "s1/s2"
+  ],
+  "w:universal": [
+   "s1/s2"
+  ],
+  "w:unlike": [
+   "s1/s2"
+  ],
+  "w:unofficial": [
+   "s1/s2"
+  ],
+  "w:unseen": [
+   "s1/s2"
+  ],
+  "w:unspoken": [
+   "s1/s2"
+  ],
+  "w:useless": [
+   "s1/s2"
+  ],
+  "w:variable": [
+   "s2/s3"
+  ],
+  "w:virtually": [
+   "s1/s2"
+  ],
+  "w:visibility": [
+   "s1/s2"
+  ],
+  "w:vitality": [
+   "s1/s2"
+  ],
+  "w:waterfront": [
+   "s1/s2"
+  ],
+  "w:weaken": [
+   "s1/s2"
+  ],
+  "w:whichever": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:whoever": [
+   "s1/s2"
+  ],
+  "w:wholly": [
+   "s1/s2"
+  ],
+  "w:widely": [
+   "s1/s2"
+  ],
+  "w:widen": [
+   "s1/s2"
+  ],
+  "w:worsen": [
+   "s1/s2"
+  ],
+  "w:wrongly": [
+   "s1/s2"
+  ],
+  "w:yearly": [
+   "s1/s2"
+  ],
+  "w:youthful": [
+   "s1/s2"
+  ]
  },
  "baseline": {
-  "w:absolute": ["s1/s2", "s1/s3"],
-  "w:abstraction": ["s1/s3", "s2/s3"],
-  "w:abusive": ["s1/s2"],
-  "w:accessibility": ["s1/s2"],
-  "w:accessible": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:accommodate": ["s1/s2"],
-  "w:admission": ["s1/s2"],
-  "w:adoption": ["s1/s2"],
-  "w:alcoholic": ["s1/s2"],
-  "w:amazingly": ["s1/s2"],
-  "w:annoyance": ["s1/s2"],
-  "w:anticipation": ["s1/s2"],
-  "w:apparent": ["s1/s2"],
-  "w:appearance": ["s1/s2"],
-  "w:appoint": ["s1/s2"],
-  "w:appreciation": ["s1/s2"],
-  "w:approval": ["s1/s2"],
-  "w:architecture": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:argument": ["s1/s3"],
-  "w:arrange": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:artistic": ["s1/s2"],
-  "w:assignment": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:associate": ["s1/s2", "s-new-9c1a4e974d27d3a2/s4"],
-  "w:athletic": ["s1/s2"],
-  "w:attachment": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:attendance": ["s1/s2"],
-  "w:attentive": ["s1/s2"],
-  "w:attraction": ["s1/s3", "s2/s3"],
-  "w:awaken": ["s1/s3", "s2/s3"],
-  "w:awkwardness": ["s1/s2"],
-  "w:badly": ["s1/s2"],
-  "w:baggage": ["s1/s2"],
-  "w:belly": ["s1/s2"],
-  "w:biological": ["s1/s2"],
-  "w:bittersweet": ["s1/s2"],
-  "w:blindly": ["s1/s2"],
-  "w:blueprint": ["s1/s2"],
-  "w:bottleneck": ["s1/s2"],
-  "w:bottomless": ["s1/s3", "s2/s3"],
-  "w:breakdown": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:breathless": ["s1/s2"],
-  "w:briefly": ["s1/s2"],
-  "w:brighten": ["s1/s2", "s2/s3"],
-  "w:brilliance": ["s1/s2"],
-  "w:broadly": ["s1/s2"],
-  "w:calculator": ["s1/s2"],
-  "w:capitalize": ["s1/s2"],
-  "w:cater": ["s1/s3", "s2/s3"],
-  "w:championship": ["s1/s2"],
-  "w:changeable": ["s1/s2"],
-  "w:characterize": ["s1/s2"],
-  "w:checkout": ["s1/s2", "s1/s3"],
-  "w:cheerful": ["s1/s2"],
-  "w:cheesy": ["s1/s2"],
-  "w:citation": ["s1/s2"],
-  "w:classified": ["s1/s2"],
-  "w:classy": ["s1/s2"],
-  "w:clearly": ["s1/s2"],
-  "w:climber": ["s1/s2"],
-  "w:closeness": ["s1/s2"],
-  "w:closure": ["s1/s2"],
-  "w:collective": ["s1/s2"],
-  "w:combination": ["s1/s3", "s2/s3"],
-  "w:comforter": ["s1/s2"],
-  "w:comparable": ["s1/s2"],
-  "w:competitive": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:competitor": ["s1/s2"],
-  "w:conception": ["s1/s2"],
-  "w:conductor": ["s1/s2"],
-  "w:connection": ["s1/s2", "s1/s3"],
-  "w:conserve": ["s1/s2"],
-  "w:consideration": ["s1/s2"],
-  "w:construct": ["s1/s2"],
-  "w:consult": ["s1/s3", "s1/s4", "s2/s3", "s2/s4", "s3/s4"],
-  "w:consumer": ["s1/s2"],
-  "w:container": ["s1/s2"],
-  "w:continuous": ["s1/s2"],
-  "w:contribute": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:contributor": ["s1/s2"],
-  "w:conversational": ["s1/s2"],
-  "w:cooker": ["s1/s2"],
-  "w:cooperative": ["s2/s3"],
-  "w:cornerstone": ["s1/s2"],
-  "w:counter": ["s1/s2"],
-  "w:creation": ["s1/s2"],
-  "w:critically": ["s1/s2"],
-  "w:crossroads": ["s1/s2"],
-  "w:curiously": ["s1/s2"],
-  "w:darkness": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:deadly": ["s1/s2"],
-  "w:decisive": ["s1/s2"],
-  "w:decoration": ["s1/s2"],
-  "w:deeply": ["s1/s2", "s2/s3"],
-  "w:defender": ["s1/s2"],
-  "w:defensive": ["s1/s2"],
-  "w:define": ["s1/s2", "s1/s3", "s1/s4", "s2/s3", "s3/s4"],
-  "w:degradation": ["s1/s2"],
-  "w:delivery": ["s1/s2"],
-  "w:depression": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:desperately": ["s1/s2"],
-  "w:destroyer": ["s1/s2"],
-  "w:determination": ["s1/s2"],
-  "w:differentiate": ["s1/s2", "s1/s3"],
-  "w:directly": ["s1/s3", "s2/s3"],
-  "w:discharge": ["s2/s3"],
-  "w:disconnect": ["s2/s3"],
-  "w:disorder": ["s1/s2"],
-  "w:disorganized": ["s1/s2"],
-  "w:displace": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:dissection": ["s1/s2"],
-  "w:dissolve": ["s1/s2"],
-  "w:disturbance": ["s1/s2"],
-  "w:doubtful": ["s1/s2", "s2/s3"],
-  "w:downfall": ["s1/s2"],
-  "w:downstream": ["s1/s2"],
-  "w:dresser": ["s1/s2"],
-  "w:dusty": ["s1/s2"],
-  "w:economical": ["s1/s2"],
-  "w:effectively": ["s1/s2"],
-  "w:elect": ["s1/s2"],
-  "w:elegance": ["s1/s2"],
-  "w:elementary": ["s1/s2"],
-  "w:emotional": ["s1/s2"],
-  "w:emotionally": ["s1/s2"],
-  "w:empower": ["s1/s2"],
-  "w:enclosed": ["s1/s2"],
-  "w:energize": ["s1/s2"],
-  "w:engagement": ["s1/s2"],
-  "w:enrich": ["s1/s2"],
-  "w:entertain": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:environmental": ["s1/s2"],
-  "w:equality": ["s1/s2"],
-  "w:equip": ["s1/s2"],
-  "w:establishment": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:evergreen": ["s2/s3"],
-  "w:excel": ["s1/s2"],
-  "w:excitement": ["s1/s2"],
-  "w:exhaustion": ["s1/s2"],
-  "w:exhibit": ["s1/s2", "s3/s4"],
-  "w:experimental": ["s1/s2"],
-  "w:explosion": ["s1/s2"],
-  "w:expression": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:extreme": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:fairly": ["s1/s2"],
-  "w:familiarity": ["s1/s3", "s2/s3"],
-  "w:fearful": ["s1/s2"],
-  "w:firmly": ["s1/s2"],
-  "w:fishery": ["s1/s2"],
-  "w:fitness": ["s1/s2"],
-  "w:flatten": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:flexibility": ["s1/s2"],
-  "w:flourish": ["s1/s2"],
-  "w:follower": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:footprint": ["s1/s2"],
-  "w:formation": ["s1/s2"],
-  "w:formative": ["s1/s2"],
-  "w:founder": ["s2/s3"],
-  "w:frankly": ["s1/s2"],
-  "w:functional": ["s1/s2"],
-  "w:gateway": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:getaway": ["s1/s2"],
-  "w:golden": ["s1/s2", "s1/s3", "s1/s4", "s2/s3", "s2/s4", "s3/s4"],
-  "w:govern": ["s1/s2", "s1/s3"],
-  "w:graduation": ["s1/s2"],
-  "w:grassy": ["s1/s2"],
-  "w:growth": ["s1/s2"],
-  "w:guardian": ["s1/s2"],
-  "w:haircut": ["s1/s2"],
-  "w:handful": ["s1/s2"],
-  "w:handy": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:happily": ["s1/s2"],
-  "w:harden": ["s1/s3", "s2/s3"],
-  "w:heavily": ["s1/s2"],
-  "w:high-pressure": ["s1/s2"],
-  "w:highly": ["s1/s2"],
-  "w:historically": ["s1/s2"],
-  "w:holder": ["s1/s2"],
-  "w:home-grown": ["s1/s2"],
-  "w:honestly": ["s1/s2"],
-  "w:hopeful": ["s1/s2"],
-  "w:hopeless": ["s1/s2"],
-  "w:hunger": ["s1/s2"],
-  "w:hunter": ["s1/s2"],
-  "w:identification": ["s1/s3", "s2/s3"],
-  "w:ignorant": ["s1/s2"],
-  "w:illustration": ["s1/s2"],
-  "w:immature": ["s1/s2"],
-  "w:immediate": ["s1/s2"],
-  "w:impatient": ["s1/s2"],
-  "w:implication": ["s1/s2"],
-  "w:inactive": ["s1/s2"],
-  "w:incredibly": ["s1/s2"],
-  "w:inequality": ["s1/s2"],
-  "w:inform": ["s1/s2"],
-  "w:initiate": ["s1/s2"],
-  "w:inquiry": ["s1/s2"],
-  "w:insecure": ["s1/s2"],
-  "w:inspiration": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:instrumental": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:intake": ["s1/s2"],
-  "w:intelligence": ["s1/s3", "s2/s3"],
-  "w:interface": ["s1/s2"],
-  "w:interpreter": ["s1/s2"],
-  "w:intersection": ["s1/s2"],
-  "w:intolerant": ["s1/s2"],
-  "w:invitation": ["s1/s2"],
-  "w:judgment": ["s1/s2", "s2/s3"],
-  "w:juicy": ["s1/s2"],
-  "w:keeper": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:keystone": ["s1/s2"],
-  "w:killer": ["s2/s3"],
-  "w:layout": ["s1/s2", "s2/s3"],
-  "w:lecturer": ["s1/s2"],
-  "w:left-hand": ["s1/s2"],
-  "w:leftover": ["s1/s2"],
-  "w:legally": ["s1/s2"],
-  "w:lemonade": ["s1/s2"],
-  "w:lifeline": ["s1/s2"],
-  "w:lighten": ["s1/s3", "s2/s3"],
-  "w:lightweight": ["s1/s2"],
-  "w:literal": ["s1/s2"],
-  "w:locally": ["s1/s2"],
-  "w:locate": ["s1/s2"],
-  "w:lookout": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:lover": ["s1/s2"],
-  "w:low-impact": ["s1/s2"],
-  "w:magical": ["s1/s2"],
-  "w:magician": ["s1/s2"],
-  "w:mailbox": ["s1/s2"],
-  "w:marker": ["s1/s2"],
-  "w:marketplace": ["s1/s2"],
-  "w:mathematical": ["s1/s2"],
-  "w:measurement": ["s1/s2"],
-  "w:mechanical": ["s1/s3", "s2/s3"],
-  "w:messy": ["s1/s2"],
-  "w:microwave": ["s1/s2"],
-  "w:mislead": ["s1/s2"],
-  "w:misty": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:mobility": ["s1/s2"],
-  "w:moderation": ["s1/s2"],
-  "w:morally": ["s1/s2"],
-  "w:muddy": ["s1/s2", "s3/s5", "s4/s5"],
-  "w:multiply": ["s1/s2", "s2/s3"],
-  "w:musical": ["s2/s3"],
-  "w:narrowly": ["s1/s2"],
-  "w:naturally": ["s1/s2"],
-  "w:negatively": ["s1/s2"],
-  "w:normalize": ["s1/s2"],
-  "w:novelty": ["s1/s2"],
-  "w:nursery": ["s1/s2"],
-  "w:observation": ["s1/s2"],
-  "w:observer": ["s1/s2"],
-  "w:offline": ["s1/s2"],
-  "w:offload": ["s1/s2"],
-  "w:offshore": ["s1/s2"],
-  "w:open-ended": ["s1/s2"],
-  "w:openness": ["s1/s2"],
-  "w:operational": ["s1/s2"],
-  "w:opposition": ["s1/s2"],
-  "w:organizer": ["s1/s2"],
-  "w:originate": ["s1/s2"],
-  "w:outfit": ["s1/s2"],
-  "w:outlook": ["s1/s2"],
-  "w:outward": ["s2/s3"],
-  "w:outweigh": ["s1/s2"],
-  "w:overlook": ["s1/s2"],
-  "w:overnight": ["s1/s2"],
-  "w:overturn": ["s1/s2"],
-  "w:ownership": ["s1/s2"],
-  "w:painful": ["s1/s2"],
-  "w:painfully": ["s1/s2"],
-  "w:painter": ["s1/s2"],
-  "w:partial": ["s1/s2"],
-  "w:partnership": ["s1/s2"],
-  "w:pathway": ["s1/s2"],
-  "w:peaceful": ["s1/s2"],
-  "w:perception": ["s1/s2"],
-  "w:perfectly": ["s1/s2"],
-  "w:personally": ["s1/s2"],
-  "w:philosophical": ["s1/s2"],
-  "w:physical": ["s1/s2"],
-  "w:placement": ["s1/s2"],
-  "w:planner": ["s1/s2"],
-  "w:plantation": ["s1/s2"],
-  "w:planter": ["s1/s2"],
-  "w:poetic": ["s1/s2"],
-  "w:pointer": ["s1/s2"],
-  "w:portion": ["s1/s2"],
-  "w:positively": ["s1/s2"],
-  "w:possess": ["s1/s2"],
-  "w:possibly": ["s1/s2"],
-  "w:practically": ["s1/s2"],
-  "w:prayer": ["s1/s3", "s2/s3"],
-  "w:prioritize": ["s1/s2"],
-  "w:producer": ["s1/s2"],
-  "w:production": ["s1/s2"],
-  "w:productive": ["s1/s2"],
-  "w:professionally": ["s1/s2"],
-  "w:progressive": ["s1/s2"],
-  "w:promotion": ["s1/s2", "s1/s3"],
-  "w:propose": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:protective": ["s1/s2"],
-  "w:protector": ["s1/s2"],
-  "w:provincial": ["s1/s2"],
-  "w:psychological": ["s1/s2"],
-  "w:publication": ["s1/s2"],
-  "w:publicity": ["s1/s2"],
-  "w:quicken": ["s1/s2", "s1/s3"],
-  "w:reactive": ["s1/s2"],
-  "w:reader": ["s1/s2"],
-  "w:readily": ["s1/s2"],
-  "w:reasonably": ["s1/s2"],
-  "w:receiver": ["s1/s2"],
-  "w:reception": ["s1/s2"],
-  "w:reclaim": ["s1/s2"],
-  "w:recommendation": ["s1/s2", "s2/s3"],
-  "w:reconnect": ["s1/s2"],
-  "w:reconstruct": ["s1/s2"],
-  "w:recorder": ["s1/s2"],
-  "w:recovery": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:redirect": ["s1/s2", "s3/s4"],
-  "w:refine": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:refined": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:reflection": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:reflective": ["s1/s2"],
-  "w:reinvent": ["s1/s2"],
-  "w:remarkably": ["s1/s2"],
-  "w:renew": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:renewable": ["s1/s2"],
-  "w:rental": ["s1/s2"],
-  "w:replacement": ["s1/s2"],
-  "w:replay": ["s2/s3"],
-  "w:reproduce": ["s1/s2"],
-  "w:reproduction": ["s1/s2"],
-  "w:reservation": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:resist": ["s1/s2", "s2/s3"],
-  "w:resistant": ["s1/s2"],
-  "w:restless": ["s1/s2"],
-  "w:revision": ["s1/s2"],
-  "w:revisit": ["s1/s2"],
-  "w:revolutionary": ["s1/s2"],
-  "w:roadblock": ["s1/s2"],
-  "w:rocky": ["s1/s2"],
-  "w:rosy": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:roughly": ["s1/s2"],
-  "w:runner": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:runoff": ["s1/s2"],
-  "w:sadly": ["s1/s2"],
-  "w:scanner": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:secondhand": ["s1/s2"],
-  "w:selection": ["s1/s2"],
-  "w:sensation": ["s1/s2"],
-  "w:sensible": ["s1/s2"],
-  "w:seriously": ["s1/s2"],
-  "w:server": ["s1/s2"],
-  "w:settlement": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:severity": ["s1/s2"],
-  "w:shaky": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:short-sighted": ["s1/s2"],
-  "w:shortcut": ["s1/s2"],
-  "w:shortly": ["s1/s2"],
-  "w:showcase": ["s2/s3"],
-  "w:sickness": ["s1/s2"],
-  "w:sideline": ["s1/s2"],
-  "w:signature": ["s1/s2"],
-  "w:significance": ["s1/s2"],
-  "w:simply": ["s1/s2"],
-  "w:sitter": ["s1/s2"],
-  "w:skater": ["s1/s2"],
-  "w:skilled": ["s1/s2"],
-  "w:slippery": ["s1/s2"],
-  "w:smoky": ["s1/s3", "s2/s3"],
-  "w:so-called": ["s1/s2"],
-  "w:socialize": ["s1/s2"],
-  "w:soften": ["s1/s2"],
-  "w:solidify": ["s1/s2"],
-  "w:specialty": ["s1/s2"],
-  "w:spiritual": ["s1/s2"],
-  "w:spotlight": ["s1/s2"],
-  "w:springboard": ["s1/s2"],
-  "w:statement": ["s1/s3", "s2/s3"],
-  "w:steamer": ["s1/s2"],
-  "w:sticky": ["s1/s2"],
-  "w:stormy": ["s1/s2"],
-  "w:submission": ["s1/s2"],
-  "w:sunset": ["s1/s2"],
-  "w:surely": ["s1/s2"],
-  "w:sweaty": ["s1/s2"],
-  "w:sweetness": ["s1/s2"],
-  "w:symbolic": ["s1/s2"],
-  "w:symbolically": ["s1/s2"],
-  "w:sympathize": ["s1/s2"],
-  "w:thankfully": ["s1/s2"],
-  "w:thoughtful": ["s1/s2"],
-  "w:thoughtfully": ["s1/s2"],
-  "w:throwaway": ["s1/s2"],
-  "w:toolbox": ["s1/s2"],
-  "w:trainer": ["s1/s2"],
-  "w:transit": ["s1/s2"],
-  "w:translation": ["s1/s2"],
-  "w:transplant": ["s2/s3"],
-  "w:turner": ["s1/s2"],
-  "w:ultimate": ["s1/s2"],
-  "w:unaccompanied": ["s1/s2"],
-  "w:unaffected": ["s1/s2"],
-  "w:unchecked": ["s1/s2"],
-  "w:uncomfortable": ["s1/s2"],
-  "w:uncommon": ["s1/s2"],
-  "w:unconcerned": ["s1/s2"],
-  "w:unconscious": ["s1/s2"],
-  "w:uncover": ["s1/s2", "s1/s3"],
-  "w:underline": ["s2/s3"],
-  "w:underlying": ["s1/s2"],
-  "w:uneven": ["s1/s2"],
-  "w:unfold": ["s1/s2"],
-  "w:unhappy": ["s1/s2"],
-  "w:unlock": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:unpack": ["s1/s2"],
-  "w:unpaid": ["s1/s2"],
-  "w:untouched": ["s1/s2"],
-  "w:unused": ["s1/s2"],
-  "w:upside": ["s1/s2"],
-  "w:usable": ["s1/s2"],
-  "w:usage": ["s1/s2"],
-  "w:viewpoint": ["s1/s2"],
-  "w:violent": ["s1/s2"],
-  "w:violently": ["s1/s2"],
-  "w:visionary": ["s2/s3"],
-  "w:walker": ["s1/s2"],
-  "w:warmly": ["s1/s2"],
-  "w:warmth": ["s1/s2"],
-  "w:watery": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:wavelength": ["s1/s2"],
-  "w:weakness": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:weighty": ["s1/s2"],
-  "w:wide-eyed": ["s1/s2"],
-  "w:wildly": ["s1/s2"],
-  "w:withdrawal": ["s1/s2", "s1/s3", "s2/s3"],
-  "w:wooden": ["s1/s2"],
-  "w:woodwork": ["s1/s2"],
-  "w:workshop": ["s1/s2"],
-  "w:worn-out": ["s1/s2"],
-  "w:yearbook": ["s1/s2"]
+  "w:absolute": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:abstraction": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:abusive": [
+   "s1/s2"
+  ],
+  "w:accessibility": [
+   "s1/s2"
+  ],
+  "w:accessible": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:accommodate": [
+   "s1/s2"
+  ],
+  "w:admission": [
+   "s1/s2"
+  ],
+  "w:adoption": [
+   "s1/s2"
+  ],
+  "w:alcoholic": [
+   "s1/s2"
+  ],
+  "w:amazingly": [
+   "s1/s2"
+  ],
+  "w:annoyance": [
+   "s1/s2"
+  ],
+  "w:anticipation": [
+   "s1/s2"
+  ],
+  "w:apparent": [
+   "s1/s2"
+  ],
+  "w:appearance": [
+   "s1/s2"
+  ],
+  "w:appoint": [
+   "s1/s2"
+  ],
+  "w:appreciation": [
+   "s1/s2"
+  ],
+  "w:approval": [
+   "s1/s2"
+  ],
+  "w:architecture": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:argument": [
+   "s1/s3"
+  ],
+  "w:arrange": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:artistic": [
+   "s1/s2"
+  ],
+  "w:assignment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:associate": [
+   "s1/s2",
+   "s-new-9c1a4e974d27d3a2/s4"
+  ],
+  "w:athletic": [
+   "s1/s2"
+  ],
+  "w:attachment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:attendance": [
+   "s1/s2"
+  ],
+  "w:attentive": [
+   "s1/s2"
+  ],
+  "w:attraction": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:awaken": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:awkwardness": [
+   "s1/s2"
+  ],
+  "w:badly": [
+   "s1/s2"
+  ],
+  "w:baggage": [
+   "s1/s2"
+  ],
+  "w:belly": [
+   "s1/s2"
+  ],
+  "w:biological": [
+   "s1/s2"
+  ],
+  "w:bittersweet": [
+   "s1/s2"
+  ],
+  "w:blindly": [
+   "s1/s2"
+  ],
+  "w:blueprint": [
+   "s1/s2"
+  ],
+  "w:bottleneck": [
+   "s1/s2"
+  ],
+  "w:bottomless": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:breakdown": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:breathless": [
+   "s1/s2"
+  ],
+  "w:briefly": [
+   "s1/s2"
+  ],
+  "w:brighten": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:brilliance": [
+   "s1/s2"
+  ],
+  "w:broadly": [
+   "s1/s2"
+  ],
+  "w:calculator": [
+   "s1/s2"
+  ],
+  "w:capitalize": [
+   "s1/s2"
+  ],
+  "w:cater": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:championship": [
+   "s1/s2"
+  ],
+  "w:changeable": [
+   "s1/s2"
+  ],
+  "w:characterize": [
+   "s1/s2"
+  ],
+  "w:checkout": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:cheerful": [
+   "s1/s2"
+  ],
+  "w:cheesy": [
+   "s1/s2"
+  ],
+  "w:citation": [
+   "s1/s2"
+  ],
+  "w:classified": [
+   "s1/s2"
+  ],
+  "w:classy": [
+   "s1/s2"
+  ],
+  "w:clearly": [
+   "s1/s2"
+  ],
+  "w:climber": [
+   "s1/s2"
+  ],
+  "w:closeness": [
+   "s1/s2"
+  ],
+  "w:closure": [
+   "s1/s2"
+  ],
+  "w:collective": [
+   "s1/s2"
+  ],
+  "w:combination": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:comforter": [
+   "s1/s2"
+  ],
+  "w:comparable": [
+   "s1/s2"
+  ],
+  "w:competitive": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:competitor": [
+   "s1/s2"
+  ],
+  "w:conception": [
+   "s1/s2"
+  ],
+  "w:conductor": [
+   "s1/s2"
+  ],
+  "w:connection": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:conserve": [
+   "s1/s2"
+  ],
+  "w:consideration": [
+   "s1/s2"
+  ],
+  "w:construct": [
+   "s1/s2"
+  ],
+  "w:consult": [
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:consumer": [
+   "s1/s2"
+  ],
+  "w:container": [
+   "s1/s2"
+  ],
+  "w:continuous": [
+   "s1/s2"
+  ],
+  "w:contribute": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:contributor": [
+   "s1/s2"
+  ],
+  "w:conversational": [
+   "s1/s2"
+  ],
+  "w:cooker": [
+   "s1/s2"
+  ],
+  "w:cooperative": [
+   "s2/s3"
+  ],
+  "w:cornerstone": [
+   "s1/s2"
+  ],
+  "w:counter": [
+   "s1/s2"
+  ],
+  "w:creation": [
+   "s1/s2"
+  ],
+  "w:critically": [
+   "s1/s2"
+  ],
+  "w:crossroads": [
+   "s1/s2"
+  ],
+  "w:curiously": [
+   "s1/s2"
+  ],
+  "w:darkness": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:deadly": [
+   "s1/s2"
+  ],
+  "w:decisive": [
+   "s1/s2"
+  ],
+  "w:decoration": [
+   "s1/s2"
+  ],
+  "w:deeply": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:defender": [
+   "s1/s2"
+  ],
+  "w:defensive": [
+   "s1/s2"
+  ],
+  "w:define": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s3/s4"
+  ],
+  "w:degradation": [
+   "s1/s2"
+  ],
+  "w:delivery": [
+   "s1/s2"
+  ],
+  "w:depression": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:desperately": [
+   "s1/s2"
+  ],
+  "w:destroyer": [
+   "s1/s2"
+  ],
+  "w:determination": [
+   "s1/s2"
+  ],
+  "w:differentiate": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:directly": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:discharge": [
+   "s2/s3"
+  ],
+  "w:disconnect": [
+   "s2/s3"
+  ],
+  "w:disorder": [
+   "s1/s2"
+  ],
+  "w:disorganized": [
+   "s1/s2"
+  ],
+  "w:displace": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:dissection": [
+   "s1/s2"
+  ],
+  "w:dissolve": [
+   "s1/s2"
+  ],
+  "w:disturbance": [
+   "s1/s2"
+  ],
+  "w:doubtful": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:downfall": [
+   "s1/s2"
+  ],
+  "w:downstream": [
+   "s1/s2"
+  ],
+  "w:dresser": [
+   "s1/s2"
+  ],
+  "w:dusty": [
+   "s1/s2"
+  ],
+  "w:economical": [
+   "s1/s2"
+  ],
+  "w:effectively": [
+   "s1/s2"
+  ],
+  "w:elect": [
+   "s1/s2"
+  ],
+  "w:elegance": [
+   "s1/s2"
+  ],
+  "w:elementary": [
+   "s1/s2"
+  ],
+  "w:emotional": [
+   "s1/s2"
+  ],
+  "w:emotionally": [
+   "s1/s2"
+  ],
+  "w:empower": [
+   "s1/s2"
+  ],
+  "w:enclosed": [
+   "s1/s2"
+  ],
+  "w:energize": [
+   "s1/s2"
+  ],
+  "w:engagement": [
+   "s1/s2"
+  ],
+  "w:enrich": [
+   "s1/s2"
+  ],
+  "w:entertain": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:environmental": [
+   "s1/s2"
+  ],
+  "w:equality": [
+   "s1/s2"
+  ],
+  "w:equip": [
+   "s1/s2"
+  ],
+  "w:establishment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:evergreen": [
+   "s2/s3"
+  ],
+  "w:excel": [
+   "s1/s2"
+  ],
+  "w:excitement": [
+   "s1/s2"
+  ],
+  "w:exhaustion": [
+   "s1/s2"
+  ],
+  "w:exhibit": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:experimental": [
+   "s1/s2"
+  ],
+  "w:explosion": [
+   "s1/s2"
+  ],
+  "w:expression": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:extreme": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:fairly": [
+   "s1/s2"
+  ],
+  "w:familiarity": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:fearful": [
+   "s1/s2"
+  ],
+  "w:firmly": [
+   "s1/s2"
+  ],
+  "w:fishery": [
+   "s1/s2"
+  ],
+  "w:fitness": [
+   "s1/s2"
+  ],
+  "w:flatten": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:flexibility": [
+   "s1/s2"
+  ],
+  "w:flourish": [
+   "s1/s2"
+  ],
+  "w:follower": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:footprint": [
+   "s1/s2"
+  ],
+  "w:formation": [
+   "s1/s2"
+  ],
+  "w:formative": [
+   "s1/s2"
+  ],
+  "w:founder": [
+   "s2/s3"
+  ],
+  "w:frankly": [
+   "s1/s2"
+  ],
+  "w:functional": [
+   "s1/s2"
+  ],
+  "w:gateway": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:getaway": [
+   "s1/s2"
+  ],
+  "w:golden": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:govern": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:graduation": [
+   "s1/s2"
+  ],
+  "w:grassy": [
+   "s1/s2"
+  ],
+  "w:growth": [
+   "s1/s2"
+  ],
+  "w:guardian": [
+   "s1/s2"
+  ],
+  "w:haircut": [
+   "s1/s2"
+  ],
+  "w:handful": [
+   "s1/s2"
+  ],
+  "w:handy": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:happily": [
+   "s1/s2"
+  ],
+  "w:harden": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:heavily": [
+   "s1/s2"
+  ],
+  "w:high-pressure": [
+   "s1/s2"
+  ],
+  "w:highly": [
+   "s1/s2"
+  ],
+  "w:historically": [
+   "s1/s2"
+  ],
+  "w:holder": [
+   "s1/s2"
+  ],
+  "w:home-grown": [
+   "s1/s2"
+  ],
+  "w:honestly": [
+   "s1/s2"
+  ],
+  "w:hopeful": [
+   "s1/s2"
+  ],
+  "w:hopeless": [
+   "s1/s2"
+  ],
+  "w:hunger": [
+   "s1/s2"
+  ],
+  "w:hunter": [
+   "s1/s2"
+  ],
+  "w:identification": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:ignorant": [
+   "s1/s2"
+  ],
+  "w:illustration": [
+   "s1/s2"
+  ],
+  "w:immature": [
+   "s1/s2"
+  ],
+  "w:immediate": [
+   "s1/s2"
+  ],
+  "w:impatient": [
+   "s1/s2"
+  ],
+  "w:implication": [
+   "s1/s2"
+  ],
+  "w:inactive": [
+   "s1/s2"
+  ],
+  "w:incredibly": [
+   "s1/s2"
+  ],
+  "w:inequality": [
+   "s1/s2"
+  ],
+  "w:inform": [
+   "s1/s2"
+  ],
+  "w:initiate": [
+   "s1/s2"
+  ],
+  "w:inquiry": [
+   "s1/s2"
+  ],
+  "w:insecure": [
+   "s1/s2"
+  ],
+  "w:inspiration": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:instrumental": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:intake": [
+   "s1/s2"
+  ],
+  "w:intelligence": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:interface": [
+   "s1/s2"
+  ],
+  "w:interpreter": [
+   "s1/s2"
+  ],
+  "w:intersection": [
+   "s1/s2"
+  ],
+  "w:intolerant": [
+   "s1/s2"
+  ],
+  "w:invitation": [
+   "s1/s2"
+  ],
+  "w:judgment": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:juicy": [
+   "s1/s2"
+  ],
+  "w:keeper": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:keystone": [
+   "s1/s2"
+  ],
+  "w:killer": [
+   "s2/s3"
+  ],
+  "w:layout": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:lecturer": [
+   "s1/s2"
+  ],
+  "w:left-hand": [
+   "s1/s2"
+  ],
+  "w:leftover": [
+   "s1/s2"
+  ],
+  "w:legally": [
+   "s1/s2"
+  ],
+  "w:lemonade": [
+   "s1/s2"
+  ],
+  "w:lifeline": [
+   "s1/s2"
+  ],
+  "w:lighten": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:lightweight": [
+   "s1/s2"
+  ],
+  "w:literal": [
+   "s1/s2"
+  ],
+  "w:locally": [
+   "s1/s2"
+  ],
+  "w:locate": [
+   "s1/s2"
+  ],
+  "w:lookout": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:lover": [
+   "s1/s2"
+  ],
+  "w:low-impact": [
+   "s1/s2"
+  ],
+  "w:magical": [
+   "s1/s2"
+  ],
+  "w:magician": [
+   "s1/s2"
+  ],
+  "w:mailbox": [
+   "s1/s2"
+  ],
+  "w:marker": [
+   "s1/s2"
+  ],
+  "w:marketplace": [
+   "s1/s2"
+  ],
+  "w:mathematical": [
+   "s1/s2"
+  ],
+  "w:measurement": [
+   "s1/s2"
+  ],
+  "w:mechanical": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:messy": [
+   "s1/s2"
+  ],
+  "w:microwave": [
+   "s1/s2"
+  ],
+  "w:mislead": [
+   "s1/s2"
+  ],
+  "w:misty": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:mobility": [
+   "s1/s2"
+  ],
+  "w:moderation": [
+   "s1/s2"
+  ],
+  "w:morally": [
+   "s1/s2"
+  ],
+  "w:muddy": [
+   "s1/s2",
+   "s3/s5",
+   "s4/s5"
+  ],
+  "w:multiply": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:musical": [
+   "s2/s3"
+  ],
+  "w:narrowly": [
+   "s1/s2"
+  ],
+  "w:naturally": [
+   "s1/s2"
+  ],
+  "w:negatively": [
+   "s1/s2"
+  ],
+  "w:normalize": [
+   "s1/s2"
+  ],
+  "w:novelty": [
+   "s1/s2"
+  ],
+  "w:nursery": [
+   "s1/s2"
+  ],
+  "w:observation": [
+   "s1/s2"
+  ],
+  "w:observer": [
+   "s1/s2"
+  ],
+  "w:offline": [
+   "s1/s2"
+  ],
+  "w:offload": [
+   "s1/s2"
+  ],
+  "w:offshore": [
+   "s1/s2"
+  ],
+  "w:open-ended": [
+   "s1/s2"
+  ],
+  "w:openness": [
+   "s1/s2"
+  ],
+  "w:operational": [
+   "s1/s2"
+  ],
+  "w:opposition": [
+   "s1/s2"
+  ],
+  "w:organizer": [
+   "s1/s2"
+  ],
+  "w:originate": [
+   "s1/s2"
+  ],
+  "w:outfit": [
+   "s1/s2"
+  ],
+  "w:outlook": [
+   "s1/s2"
+  ],
+  "w:outward": [
+   "s2/s3"
+  ],
+  "w:outweigh": [
+   "s1/s2"
+  ],
+  "w:overlook": [
+   "s1/s2"
+  ],
+  "w:overnight": [
+   "s1/s2"
+  ],
+  "w:overturn": [
+   "s1/s2"
+  ],
+  "w:ownership": [
+   "s1/s2"
+  ],
+  "w:painful": [
+   "s1/s2"
+  ],
+  "w:painfully": [
+   "s1/s2"
+  ],
+  "w:painter": [
+   "s1/s2"
+  ],
+  "w:partial": [
+   "s1/s2"
+  ],
+  "w:partnership": [
+   "s1/s2"
+  ],
+  "w:pathway": [
+   "s1/s2"
+  ],
+  "w:peaceful": [
+   "s1/s2"
+  ],
+  "w:perception": [
+   "s1/s2"
+  ],
+  "w:perfectly": [
+   "s1/s2"
+  ],
+  "w:personally": [
+   "s1/s2"
+  ],
+  "w:philosophical": [
+   "s1/s2"
+  ],
+  "w:physical": [
+   "s1/s2"
+  ],
+  "w:placement": [
+   "s1/s2"
+  ],
+  "w:planner": [
+   "s1/s2"
+  ],
+  "w:plantation": [
+   "s1/s2"
+  ],
+  "w:planter": [
+   "s1/s2"
+  ],
+  "w:poetic": [
+   "s1/s2"
+  ],
+  "w:pointer": [
+   "s1/s2"
+  ],
+  "w:portion": [
+   "s1/s2"
+  ],
+  "w:positively": [
+   "s1/s2"
+  ],
+  "w:possess": [
+   "s1/s2"
+  ],
+  "w:possibly": [
+   "s1/s2"
+  ],
+  "w:practically": [
+   "s1/s2"
+  ],
+  "w:prayer": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:prioritize": [
+   "s1/s2"
+  ],
+  "w:producer": [
+   "s1/s2"
+  ],
+  "w:production": [
+   "s1/s2"
+  ],
+  "w:productive": [
+   "s1/s2"
+  ],
+  "w:professionally": [
+   "s1/s2"
+  ],
+  "w:progressive": [
+   "s1/s2"
+  ],
+  "w:promotion": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:propose": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:protective": [
+   "s1/s2"
+  ],
+  "w:protector": [
+   "s1/s2"
+  ],
+  "w:provincial": [
+   "s1/s2"
+  ],
+  "w:psychological": [
+   "s1/s2"
+  ],
+  "w:publication": [
+   "s1/s2"
+  ],
+  "w:publicity": [
+   "s1/s2"
+  ],
+  "w:quicken": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:reactive": [
+   "s1/s2"
+  ],
+  "w:reader": [
+   "s1/s2"
+  ],
+  "w:readily": [
+   "s1/s2"
+  ],
+  "w:reasonably": [
+   "s1/s2"
+  ],
+  "w:receiver": [
+   "s1/s2"
+  ],
+  "w:reception": [
+   "s1/s2"
+  ],
+  "w:reclaim": [
+   "s1/s2"
+  ],
+  "w:recommendation": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:reconnect": [
+   "s1/s2"
+  ],
+  "w:reconstruct": [
+   "s1/s2"
+  ],
+  "w:recorder": [
+   "s1/s2"
+  ],
+  "w:recovery": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:redirect": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:refine": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:refined": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:reflection": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:reflective": [
+   "s1/s2"
+  ],
+  "w:reinvent": [
+   "s1/s2"
+  ],
+  "w:remarkably": [
+   "s1/s2"
+  ],
+  "w:renew": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:renewable": [
+   "s1/s2"
+  ],
+  "w:rental": [
+   "s1/s2"
+  ],
+  "w:replacement": [
+   "s1/s2"
+  ],
+  "w:replay": [
+   "s2/s3"
+  ],
+  "w:reproduce": [
+   "s1/s2"
+  ],
+  "w:reproduction": [
+   "s1/s2"
+  ],
+  "w:reservation": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:resist": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:resistant": [
+   "s1/s2"
+  ],
+  "w:restless": [
+   "s1/s2"
+  ],
+  "w:revision": [
+   "s1/s2"
+  ],
+  "w:revisit": [
+   "s1/s2"
+  ],
+  "w:revolutionary": [
+   "s1/s2"
+  ],
+  "w:roadblock": [
+   "s1/s2"
+  ],
+  "w:rocky": [
+   "s1/s2"
+  ],
+  "w:rosy": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:roughly": [
+   "s1/s2"
+  ],
+  "w:runner": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:runoff": [
+   "s1/s2"
+  ],
+  "w:sadly": [
+   "s1/s2"
+  ],
+  "w:scanner": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:secondhand": [
+   "s1/s2"
+  ],
+  "w:selection": [
+   "s1/s2"
+  ],
+  "w:sensation": [
+   "s1/s2"
+  ],
+  "w:sensible": [
+   "s1/s2"
+  ],
+  "w:seriously": [
+   "s1/s2"
+  ],
+  "w:server": [
+   "s1/s2"
+  ],
+  "w:settlement": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:severity": [
+   "s1/s2"
+  ],
+  "w:shaky": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:short-sighted": [
+   "s1/s2"
+  ],
+  "w:shortcut": [
+   "s1/s2"
+  ],
+  "w:shortly": [
+   "s1/s2"
+  ],
+  "w:showcase": [
+   "s2/s3"
+  ],
+  "w:sickness": [
+   "s1/s2"
+  ],
+  "w:sideline": [
+   "s1/s2"
+  ],
+  "w:signature": [
+   "s1/s2"
+  ],
+  "w:significance": [
+   "s1/s2"
+  ],
+  "w:simply": [
+   "s1/s2"
+  ],
+  "w:sitter": [
+   "s1/s2"
+  ],
+  "w:skater": [
+   "s1/s2"
+  ],
+  "w:skilled": [
+   "s1/s2"
+  ],
+  "w:slippery": [
+   "s1/s2"
+  ],
+  "w:smoky": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:so-called": [
+   "s1/s2"
+  ],
+  "w:socialize": [
+   "s1/s2"
+  ],
+  "w:soften": [
+   "s1/s2"
+  ],
+  "w:solidify": [
+   "s1/s2"
+  ],
+  "w:specialty": [
+   "s1/s2"
+  ],
+  "w:spiritual": [
+   "s1/s2"
+  ],
+  "w:spotlight": [
+   "s1/s2"
+  ],
+  "w:springboard": [
+   "s1/s2"
+  ],
+  "w:statement": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:steamer": [
+   "s1/s2"
+  ],
+  "w:sticky": [
+   "s1/s2"
+  ],
+  "w:stormy": [
+   "s1/s2"
+  ],
+  "w:submission": [
+   "s1/s2"
+  ],
+  "w:sunset": [
+   "s1/s2"
+  ],
+  "w:surely": [
+   "s1/s2"
+  ],
+  "w:sweaty": [
+   "s1/s2"
+  ],
+  "w:sweetness": [
+   "s1/s2"
+  ],
+  "w:symbolic": [
+   "s1/s2"
+  ],
+  "w:symbolically": [
+   "s1/s2"
+  ],
+  "w:sympathize": [
+   "s1/s2"
+  ],
+  "w:thankfully": [
+   "s1/s2"
+  ],
+  "w:thoughtful": [
+   "s1/s2"
+  ],
+  "w:thoughtfully": [
+   "s1/s2"
+  ],
+  "w:throwaway": [
+   "s1/s2"
+  ],
+  "w:toolbox": [
+   "s1/s2"
+  ],
+  "w:trainer": [
+   "s1/s2"
+  ],
+  "w:transit": [
+   "s1/s2"
+  ],
+  "w:translation": [
+   "s1/s2"
+  ],
+  "w:transplant": [
+   "s2/s3"
+  ],
+  "w:turner": [
+   "s1/s2"
+  ],
+  "w:ultimate": [
+   "s1/s2"
+  ],
+  "w:unaccompanied": [
+   "s1/s2"
+  ],
+  "w:unaffected": [
+   "s1/s2"
+  ],
+  "w:unchecked": [
+   "s1/s2"
+  ],
+  "w:uncomfortable": [
+   "s1/s2"
+  ],
+  "w:uncommon": [
+   "s1/s2"
+  ],
+  "w:unconcerned": [
+   "s1/s2"
+  ],
+  "w:unconscious": [
+   "s1/s2"
+  ],
+  "w:uncover": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:underline": [
+   "s2/s3"
+  ],
+  "w:underlying": [
+   "s1/s2"
+  ],
+  "w:uneven": [
+   "s1/s2"
+  ],
+  "w:unfold": [
+   "s1/s2"
+  ],
+  "w:unhappy": [
+   "s1/s2"
+  ],
+  "w:unlock": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:unpack": [
+   "s1/s2"
+  ],
+  "w:unpaid": [
+   "s1/s2"
+  ],
+  "w:untouched": [
+   "s1/s2"
+  ],
+  "w:unused": [
+   "s1/s2"
+  ],
+  "w:upside": [
+   "s1/s2"
+  ],
+  "w:usable": [
+   "s1/s2"
+  ],
+  "w:usage": [
+   "s1/s2"
+  ],
+  "w:viewpoint": [
+   "s1/s2"
+  ],
+  "w:violent": [
+   "s1/s2"
+  ],
+  "w:violently": [
+   "s1/s2"
+  ],
+  "w:visionary": [
+   "s2/s3"
+  ],
+  "w:walker": [
+   "s1/s2"
+  ],
+  "w:warmly": [
+   "s1/s2"
+  ],
+  "w:warmth": [
+   "s1/s2"
+  ],
+  "w:watery": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:wavelength": [
+   "s1/s2"
+  ],
+  "w:weakness": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:weighty": [
+   "s1/s2"
+  ],
+  "w:wide-eyed": [
+   "s1/s2"
+  ],
+  "w:wildly": [
+   "s1/s2"
+  ],
+  "w:withdrawal": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:wooden": [
+   "s1/s2"
+  ],
+  "w:woodwork": [
+   "s1/s2"
+  ],
+  "w:workshop": [
+   "s1/s2"
+  ],
+  "w:worn-out": [
+   "s1/s2"
+  ],
+  "w:yearbook": [
+   "s1/s2"
+  ]
  }
 }

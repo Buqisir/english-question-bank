@@ -1,0 +1,103 @@
+{
+  "entryId": "w:outgrow",
+  "headword": "outgrow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:grow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "grow",
+        "kind": "base",
+        "entryId": "w:grow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈɡrəʊ/",
+    "us": "/ˌaʊtˈɡroʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outgrow#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈɡrəʊ/",
+        "us": "/ˌaʊtˈɡroʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "outgrown",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "outgrowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outgrows",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outgrew",
+      "tags": [
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outgrow#s1",
+      "pos": "v.",
+      "glossZh": "长大而穿不下；长大后不再需要",
+      "pronunciationId": "w:outgrow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

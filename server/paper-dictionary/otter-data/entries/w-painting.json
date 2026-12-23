@@ -1,0 +1,79 @@
+{
+  "entryId": "w:painting",
+  "headword": "painting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:paint",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "paint",
+        "kind": "base",
+        "entryId": "w:paint"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪnɪŋ/",
+    "us": "/ˈpeɪnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:painting#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪnɪŋ/",
+        "us": "/ˈpeɪnɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "paintings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:painting#s1",
+      "pos": "n.",
+      "glossZh": "画；画作；绘画",
+      "pronunciationId": "w:painting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

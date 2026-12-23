@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cherish",
+  "headword": "cherish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃerɪʃ/",
+    "us": "/ˈtʃerɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cherish#p-main",
+      "ipa": {
+        "uk": "/ˈtʃerɪʃ/",
+        "us": "/ˈtʃerɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cherishes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cherishing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cherished",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cherish#s1",
+      "pos": "v.",
+      "glossZh": "珍惜；珍爱",
+      "pronunciationId": "w:cherish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:assure",
+  "headword": "assure",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈʃʊə/",
+    "us": "/əˈʃʊr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:assure#p-main",
+      "ipa": {
+        "uk": "/əˈʃʊə/",
+        "us": "/əˈʃʊr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "assures",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "assuring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "assured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:assure#s1",
+      "pos": "v.",
+      "glossZh": "向……保证；使确信",
+      "pronunciationId": "w:assure#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:inclusive",
+  "headword": "inclusive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈkluːsɪv/",
+    "us": "/ɪnˈkluːsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inclusive#p-main",
+      "ipa": {
+        "uk": "/ɪnˈkluːsɪv/",
+        "us": "/ɪnˈkluːsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inclusive#s1",
+      "pos": "adj.",
+      "glossZh": "包容的",
+      "pronunciationId": "w:inclusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inclusive#s2",
+      "pos": "adj.",
+      "glossZh": "包括在内的；综合的",
+      "pronunciationId": "w:inclusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

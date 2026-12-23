@@ -1,0 +1,112 @@
+{
+  "entryId": "w:echo",
+  "headword": "echo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈekəʊ/",
+    "us": "/ˈekoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:echo#p-main",
+      "ipa": {
+        "uk": "/ˈekəʊ/",
+        "us": "/ˈekoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "echoes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "echos",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "echoing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "echoed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:echo#s1",
+      "pos": "n.",
+      "glossZh": "回声；回响",
+      "pronunciationId": "w:echo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:echo#s2",
+      "pos": "v.",
+      "glossZh": "回响",
+      "pronunciationId": "w:echo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:echo#s3",
+      "pos": "v.",
+      "glossZh": "重复；附和",
+      "pronunciationId": "w:echo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

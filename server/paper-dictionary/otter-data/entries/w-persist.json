@@ -1,0 +1,92 @@
+{
+  "entryId": "w:persist",
+  "headword": "persist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈsɪst/",
+    "us": "/pərˈsɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:persist#p-main",
+      "ipa": {
+        "uk": "/pəˈsɪst/",
+        "us": "/pərˈsɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "persists",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "persisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "persisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:persist#s1",
+      "pos": "v.",
+      "glossZh": "坚持",
+      "pronunciationId": "w:persist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:persist#s2",
+      "pos": "v.",
+      "glossZh": "持续存在",
+      "pronunciationId": "w:persist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

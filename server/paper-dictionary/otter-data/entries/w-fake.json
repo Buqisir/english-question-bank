@@ -1,0 +1,118 @@
+{
+  "entryId": "w:fake",
+  "headword": "fake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/feɪk/",
+    "us": "/feɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fake#p-main",
+      "ipa": {
+        "uk": "/feɪk/",
+        "us": "/feɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fakes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "faking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "faked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "faker",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "fakest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fake#s1",
+      "pos": "adj.",
+      "glossZh": "假的；伪造的",
+      "pronunciationId": "w:fake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fake#s2",
+      "pos": "v.",
+      "glossZh": "伪造；假装",
+      "pronunciationId": "w:fake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fake#s3",
+      "pos": "n.",
+      "glossZh": "假货",
+      "pronunciationId": "w:fake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

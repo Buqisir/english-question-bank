@@ -1,0 +1,82 @@
+{
+  "entryId": "w:devalue",
+  "headword": "devalue",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/diːˈvæljuː/",
+    "us": "/diːˈvæljuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:devalue#p-main",
+      "ipa": {
+        "uk": "/diːˈvæljuː/",
+        "us": "/diːˈvæljuː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "devalued",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "devaluing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "devalues",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:devalue#s1",
+      "pos": "v.",
+      "glossZh": "贬低；（使）贬值",
+      "pronunciationId": "w:devalue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

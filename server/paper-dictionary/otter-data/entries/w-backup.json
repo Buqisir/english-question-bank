@@ -1,0 +1,85 @@
+{
+  "entryId": "w:backup",
+  "headword": "backup",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "back-up"
+  ],
+  "ipa": {
+    "uk": "/ˈbækˌʌp/",
+    "us": "/ˈbækˌʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:backup#p-main",
+      "ipa": {
+        "uk": "/ˈbækˌʌp/",
+        "us": "/ˈbækˌʌp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "backups",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "back-ups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:backup#s1",
+      "pos": "n.",
+      "glossZh": "备份；后备",
+      "pronunciationId": "w:backup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:backup#s2",
+      "pos": "adj.",
+      "glossZh": "备用的",
+      "pronunciationId": "w:backup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

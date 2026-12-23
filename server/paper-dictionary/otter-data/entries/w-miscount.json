@@ -1,0 +1,94 @@
+{
+  "entryId": "w:miscount",
+  "headword": "miscount",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:count",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "count",
+        "kind": "base",
+        "entryId": "w:count"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈkaʊnt/",
+    "us": "/ˌmɪsˈkaʊnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:miscount#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈkaʊnt/",
+        "us": "/ˌmɪsˈkaʊnt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "miscounted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "miscounting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "miscounts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:miscount#s1",
+      "pos": "v.",
+      "glossZh": "数错；计数错误",
+      "pronunciationId": "w:miscount#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

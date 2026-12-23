@@ -1,0 +1,79 @@
+{
+  "entryId": "w:drawing",
+  "headword": "drawing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:draw",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "draw",
+        "kind": "base",
+        "entryId": "w:draw"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdrɔːɪŋ/",
+    "us": "/ˈdrɑːɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:drawing#p-main",
+      "ipa": {
+        "uk": "/ˈdrɔːɪŋ/",
+        "us": "/ˈdrɑːɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "drawings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:drawing#s1",
+      "pos": "n.",
+      "glossZh": "图画；绘画",
+      "pronunciationId": "w:drawing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

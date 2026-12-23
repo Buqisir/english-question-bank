@@ -1,0 +1,72 @@
+{
+  "entryId": "w:optimistically",
+  "headword": "optimistically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:optimistic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "optimistic",
+        "kind": "base",
+        "entryId": "w:optimistic"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒptɪˈmɪstɪkli/",
+    "us": "/ˌɑːptɪˈmɪstɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:optimistically#p-main",
+      "ipa": {
+        "uk": "/ˌɒptɪˈmɪstɪkli/",
+        "us": "/ˌɑːptɪˈmɪstɪkli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:optimistically#s1",
+      "pos": "adv.",
+      "glossZh": "乐观地",
+      "pronunciationId": "w:optimistically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

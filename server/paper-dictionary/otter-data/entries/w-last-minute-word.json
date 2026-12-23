@@ -1,0 +1,57 @@
+{
+  "entryId": "w:last-minute-word",
+  "headword": "last-minute",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɑːst ˈmɪnɪt/",
+    "us": "/ˌlæst ˈmɪnɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:last-minute-word#p-main",
+      "ipa": {
+        "uk": "/ˌlɑːst ˈmɪnɪt/",
+        "us": "/ˌlæst ˈmɪnɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:last-minute-word#s1",
+      "pos": "adj.",
+      "glossZh": "最后一刻的",
+      "pronunciationId": "w:last-minute-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

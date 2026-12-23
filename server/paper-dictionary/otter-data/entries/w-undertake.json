@@ -1,0 +1,85 @@
+{
+  "entryId": "w:undertake",
+  "headword": "undertake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈteɪk/",
+    "us": "/ˌʌndərˈteɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undertake#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈteɪk/",
+        "us": "/ˌʌndərˈteɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "undertakes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "undertaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "undertook",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "undertaken",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undertake#s1",
+      "pos": "v.",
+      "glossZh": "着手做；承担；从事",
+      "pronunciationId": "w:undertake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

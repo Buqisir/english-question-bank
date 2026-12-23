@@ -1,0 +1,57 @@
+{
+  "entryId": "w:deliberately",
+  "headword": "deliberately",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈlɪbrətli/",
+    "us": "/dɪˈlɪbrətli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deliberately#p-main",
+      "ipa": {
+        "uk": "/dɪˈlɪbrətli/",
+        "us": "/dɪˈlɪbrətli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deliberately#s1",
+      "pos": "adv.",
+      "glossZh": "故意地；有意地",
+      "pronunciationId": "w:deliberately#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

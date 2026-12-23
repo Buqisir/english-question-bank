@@ -1,0 +1,79 @@
+{
+  "entryId": "w:complicate",
+  "headword": "complicate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmplɪkeɪt/",
+    "us": "/ˈkɑːmplɪkeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:complicate#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmplɪkeɪt/",
+        "us": "/ˈkɑːmplɪkeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "complicates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "complicating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "complicated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:complicate#s1",
+      "pos": "v.",
+      "glossZh": "使复杂化",
+      "pronunciationId": "w:complicate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

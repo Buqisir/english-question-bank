@@ -1,0 +1,79 @@
+{
+  "entryId": "w:activate",
+  "headword": "activate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈæktɪˌveɪt/",
+    "us": "/ˈæktɪˌveɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:activate#p-main",
+      "ipa": {
+        "uk": "/ˈæktɪˌveɪt/",
+        "us": "/ˈæktɪˌveɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "activates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "activating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "activated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:activate#s1",
+      "pos": "v.",
+      "glossZh": "激活；启动",
+      "pronunciationId": "w:activate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

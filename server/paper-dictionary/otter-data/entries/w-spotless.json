@@ -1,0 +1,72 @@
+{
+  "entryId": "w:spotless",
+  "headword": "spotless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:spot",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "spot",
+        "kind": "base",
+        "entryId": "w:spot"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɒtləs/",
+    "us": "/ˈspɑːtləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spotless#p-main",
+      "ipa": {
+        "uk": "/ˈspɒtləs/",
+        "us": "/ˈspɑːtləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spotless#s1",
+      "pos": "adj.",
+      "glossZh": "一尘不染的",
+      "pronunciationId": "w:spotless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
