@@ -713,7 +713,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     const index = focusPassageRef.current
     if (index === null) return
     focusPassageRef.current = null
-    passageListRef.current?.querySelectorAll<HTMLElement>('.eqb-row-hit')[index]?.focus({ preventScroll: true })
+    passageListRef.current?.querySelectorAll<HTMLElement>('.concierge-group-row-line > .eqb-row-hit')[index]?.focus({ preventScroll: true })
   }, [passageLimit])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
