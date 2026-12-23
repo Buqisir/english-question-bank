@@ -297,6 +297,32 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     const whileFailing = await savedTitle()
     await until(async () => await savedTitle() === '写不进去', 12000)
     check(`${label}：改完马上刷新不丢；一时写不进去会说一声、自己补上`, told && whileFailing === '马上刷新' && await savedTitle() === '写不进去', `${whileFailing} / ${await savedTitle()}`)
+
+    // 一直写不进去时，变窄再变宽、返回再打开，看到的都是最新的；写得进去后自己存上，不用再改。
+    const named = text => page.getByRole('button', { name: `卷名：${text}，点击修改` })
+    await page.evaluate(() => { window.blocked = true
+      const put = IDBObjectStore.prototype.put
+      IDBObjectStore.prototype.put = function (...args) { if (window.blocked) throw new DOMException('full', 'QuotaExceededError'); return put.apply(this, args) }
+    })
+    await retitle('还没写进去')
+    await until(() => notice.isVisible())
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.locator('.deck-preview-page').first().waitFor()
+    await page.setViewportSize({ width: 1470, height: 801 })
+    await named('还没写进去').waitFor()
+    await page.locator('.topbar-back').click()
+    await page.getByRole('button', { name: '做成课件' }).first().waitFor()
+    await page.goBack()
+    await page.getByRole('button', { name: '接着上次的改' }).click()
+    const reopened = await until(() => named('还没写进去').isVisible())
+    const blockedTitle = await savedTitle()
+    await page.evaluate(() => { window.blocked = false })
+    // 重试的间隔会拉长；切回页面时马上再试。
+    await until(async () => {
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+      return await savedTitle() === '还没写进去'
+    }, 12000)
+    check(`${label}：写不进去时返回再打开，还是最新的，之后自己存上`, reopened && blockedTitle === '写不进去' && await savedTitle() === '还没写进去', `${reopened} / ${blockedTitle} / ${await savedTitle()}`)
     await context.close()
 
     // 2) 窄屏只读预览：不下载编辑器。

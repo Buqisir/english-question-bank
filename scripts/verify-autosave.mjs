@@ -89,7 +89,9 @@ function setup({ initial = null, fate = () => 'ok', latency = () => 100 } = {}) 
     else if (left.ref.revision === server.doc.revision) server.doc = { value: left.value, revision: left.ref.revision + 1 }
   }
   return { time, server, saver, seen, stop, close, wake: () => wake(), conflicts: () => conflicts, listening: () => listening,
-    change(text) { current = { text }; saver.change(current); return current } }
+    change(text) { current = { text }; saver.change(current); return current },
+    /** 撤销：改回那边存着的那一份，是同一个对象。 */
+    revert() { current = saver.getState().saved.value; saver.change(current); return current } }
 }
 const status = t => t.saver.getState().status
 const old = { text: '旧' }
@@ -225,6 +227,16 @@ await test('关网页后又回来，别处真的改过：照样提示', async ()
   t.change('甲'); t.server.doc = { value: { text: '别处' }, revision: 2 }; void t.close(true); t.wake(); await t.time.advance(3000)
   assert.deepEqual([t.server.doc.value.text, t.conflicts()], ['甲', 1])
 })
+await test('路上就撤销、随即离开：那边最后是撤销后的，不停在路上那份', async () => {
+  for (const fate of ['ok', 'lost', 'down']) for (const leaveNow of [true, false]) {
+    const t = setup({ initial: old, fate: plan(fate) })
+    t.change('换成的'); void t.saver.flush(); await t.time.advance(20)
+    t.revert(); assert.ok(t.saver.unsaved(), '撤销的还没存上')
+    if (leaveNow) t.stop()
+    await t.time.advance(10_000)
+    assert.deepEqual([t.server.doc.value.text, status(t), t.conflicts()], ['旧', 'saved', 0], `${fate} ${leaveNow}`)
+  }
+})
 await test('flush 等到这一轮落定', async () => {
   const t = setup({ initial: old })
   t.change('甲')
@@ -249,6 +261,7 @@ async function chaos(seed) {
     if (roll < 0.55) text = t.change(`${seed}-${i}`).text
     else if (roll < 0.65) t.wake()
     else if (roll < 0.72) void t.saver.flush()
+    else if (roll >= 0.86 && roll < 0.93 && t.saver.getState().saved) text = t.revert().text
     else if (roll >= 0.93) void t.close(next() < 0.6)
     else if (elsewhere && roll < 0.78 && t.server.doc) { others += 1; t.server.doc = { value: { text: `别处${i}` }, revision: t.server.doc.revision + 1 } }
     await t.time.advance(next() * 2000)

@@ -64,11 +64,15 @@ function readKeptDeck(key: string): SavedDeck | null {
 
 export async function readSavedDeck(key: string): Promise<SavedDeck | null> {
   const kept = readKeptDeck(key)
-  if (kept) {
-    // 写进 IndexedDB 后 writeSavedDeck 会清掉它；没写进去就留着，下次再搬。
-    await writeSavedDeck(key, kept.recipe)
-    return kept
-  }
+  const stored = await readStoredDeck(key)
+  // 两边都有就用较新的：关网页时没放进去（空间满），留着的可能是更早一次的。
+  if (!kept || (stored && stored.savedAt > kept.savedAt)) return stored
+  // 写进 IndexedDB 后 writeSavedDeck 会清掉它；没写进去就留着，下次再搬。
+  await writeSavedDeck(key, kept.recipe)
+  return kept
+}
+
+async function readStoredDeck(key: string): Promise<SavedDeck | null> {
   try {
     const value = await run<SavedDeck | undefined>('readonly', store => store.get(key))
     // 旧格式或坏数据（比如 0 页）当没有保存，免得编辑器、放映拿到坏配方。
@@ -80,11 +84,14 @@ export async function readSavedDeck(key: string): Promise<SavedDeck | null> {
 
 /** 存一份；成功为 true。 */
 export async function writeSavedDeck(key: string, recipe: DeckRecipeV1): Promise<boolean> {
+  let savedAt = 0
   try {
-    await run('readwrite', store => store.put({ recipe, savedAt: Date.now() } satisfies SavedDeck, key))
+    await run('readwrite', store => store.put({ recipe, savedAt: savedAt = Date.now() } satisfies SavedDeck, key))
   } catch {
     return false
   }
+  // 写的这会儿网页正在关、又留了更新的一份：那份不能清。
+  if ((readKeptDeck(key)?.savedAt ?? 0) > savedAt) return true
   try { window.localStorage.removeItem(closingKey(key)) } catch { /* 读不了 localStorage 的浏览器里也没放过。 */ }
   return true
 }
