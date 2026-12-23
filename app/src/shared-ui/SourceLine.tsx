@@ -10,6 +10,7 @@
  * 只出同样样式的文字，不做成链接（BUB-479）。
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { missingQuotes } from '../../../shared/paper-dictionary/halfQuotes.mjs'
 import { ChevronRight } from '../icons'
 import { ButtonLink } from './Button'
 import './sourceLine.css'
@@ -72,9 +73,11 @@ export function SourceLine({ text, span, ranges, label, href, tag, layout = 'kwi
   const [open, setOpen] = useState(false)
   const points = [...text]
   const [from, to] = span ?? [0, 0]
-  const before = points.slice(0, from).join('')
+  // 从引语中间切出来的句子只剩半边引号：缺的那半只在这里画，不进 text，区间也不用挪（BUB-572）。
+  const quotes = missingQuotes(text)
+  const before = quotes.before + points.slice(0, from).join('')
   const match = points.slice(from, to).join('')
-  const after = points.slice(to).join('')
+  const after = points.slice(to).join('') + quotes.after
   const kwic = layout === 'kwic' && Boolean(match) && !open
   return (
     <div className="eqb-source-line" role="listitem" data-layout={kwic ? 'kwic' : 'sentence'}>
@@ -92,8 +95,8 @@ export function SourceLine({ text, span, ranges, label, href, tag, layout = 'kwi
           },
         } : {})}>
         {!kwic && ranges && ranges.length > 1 ? ranges.map(([start, end], index) => (
-          <span key={start}>{points.slice(ranges[index - 1]?.[1] ?? 0, start).join('')}<strong>{points.slice(start, end).join('')}</strong>
-            {index === ranges.length - 1 && points.slice(end).join('')}</span>
+          <span key={start}>{index === 0 && quotes.before}{points.slice(ranges[index - 1]?.[1] ?? 0, start).join('')}<strong>{points.slice(start, end).join('')}</strong>
+            {index === ranges.length - 1 && points.slice(end).join('') + quotes.after}</span>
         )) : <>
           <FitBefore text={before} active={kwic} />
           {/* 对齐版式里前后两截各自成块，贴着关键词的空格会被吞掉：只在原文真有空格的一侧补留白，后面跟标点就不补。 */}

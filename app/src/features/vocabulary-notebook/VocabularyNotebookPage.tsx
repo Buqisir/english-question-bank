@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { missingQuotes, withMissingQuotes } from '../../../../shared/paper-dictionary/halfQuotes.mjs'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Paper, Trash } from '../../icons'
@@ -53,11 +54,12 @@ function pronounce(entry: NotebookEntry) {
 }
 
 function MarkedSentence({ text, start, end }: { text: string; start: number; end: number }) {
+  const quotes = missingQuotes(text)
   return (
     <>
-      {text.slice(0, start)}
+      {quotes.before}{text.slice(0, start)}
       <strong>{text.slice(start, end)}</strong>
-      {text.slice(end)}
+      {text.slice(end)}{quotes.after}
     </>
   )
 }
@@ -289,7 +291,7 @@ function NotebookSheet({
         confirm={{ label: verifying ? '核实结果' : removal?.context ? '删除例句' : '删除词条', busy,
           onClick: () => void confirmRemoval() }}
       >
-        {removal?.context && <p className="notebook-removal-sentence">{removal.context.source.sentenceText}</p>}
+        {removal?.context && <p className="notebook-removal-sentence">{withMissingQuotes(removal.context.source.sentenceText)}</p>}
         {removalError && <Notice kind="error">{removalError}</Notice>}
       </Dialog>
     </article>

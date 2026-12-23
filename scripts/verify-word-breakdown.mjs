@@ -16,6 +16,7 @@ const files = [
   'shared/paper-dictionary/sharedForms.test.mjs',
   'server/paper-dictionary/wordBreakdown.test.mjs',
   'shared/paper-dictionary/formSense.test.mjs',
+  'shared/paper-dictionary/halfQuotes.test.mjs',
   'server/paper-dictionary/wordGuess.test.mjs',
   'server/paper-dictionary/otterSearchFallback.test.mjs',
   'scripts/paper-dictionary/stray-gloss/daily.test.mjs',

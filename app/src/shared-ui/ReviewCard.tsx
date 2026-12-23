@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { missingQuotes } from '../../../shared/paper-dictionary/halfQuotes.mjs'
 import { Surface } from './Surface.tsx'
 import { clozeBlank } from './reviewCardBlank.ts'
 import './reviewCard.css'
@@ -31,9 +32,11 @@ export function ReviewCard({
   /** 读屏名字，如「第 3 张」。 */
   label: string
 }) {
-  const before = sentence.slice(0, target.start)
+  // 只剩半边引号的句子，缺的那半只在这里画，target 不用挪（BUB-572）。
+  const quotes = missingQuotes(sentence)
+  const before = quotes.before + sentence.slice(0, target.start)
   const word = sentence.slice(target.start, target.end)
-  const after = sentence.slice(target.end)
+  const after = sentence.slice(target.end) + quotes.after
   const blank = clozeBlank(word)
   return (
     <Surface as="article" variant="sheet" padding="md" className="eqb-review-card" aria-label={label} data-flipped={back ? '' : undefined}>
