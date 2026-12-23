@@ -1143,7 +1143,12 @@ async function processPaper(ctx, paper) {
     return
   }
   if (paper.state === 'soft-published' && !paper.pendingProduction && paper.done.walk && doneRecheckNamed(ctx.opts, paper.paperId)) {
-    try { checkPaused(ctx); await recheckDoneSheet(ctx, paper) } catch (error) { block(ctx, paper, error) }
+    // Already published: a failed recheck leaves the paper as it was, or --retry would publish it again.
+    try { checkPaused(ctx); await recheckDoneSheet(ctx, paper) } catch (error) {
+      paper.doneSheet = `重查没跑成：${error.message}`
+      console.error(`${paper.paperName}（${paper.paperId}）：${paper.doneSheet}`)
+      ctx.save()
+    }
     return
   }
   if (['blocked', 'reported', 'soft-published'].includes(paper.state) && !paper.pendingProduction) return
@@ -1291,8 +1296,8 @@ async function runBatch(ctx) {
   await lock(path.join(batchRoot, 'runner.lock'), async (updateLock) => lock(path.join(ctx.dir, 'batch.lock'), async () => {
     recordChildren = () => updateLock({ children: [...children].map((child) => child.pid).filter(Boolean) })
     if (ctx.opts['clear-pause']) clearPause(ctx)
-    const unknown = idList(ctx.opts['recheck-done']).filter(id => !ctx.state.papers[id]?.done?.walk)
-    if (unknown.length) fail(`--recheck-done 只收本批次已走查过的卷：${unknown.join('、')}`)
+    const unknown = idList(ctx.opts['recheck-done']).filter(id => !ctx.state.papers[id]?.done?.walk || ctx.state.papers[id].state !== 'soft-published')
+    if (unknown.length) fail(`--recheck-done 只收本批次已软发布并走查过的卷：${unknown.join('、')}`)
     for (const id of idList(ctx.opts.retry)) retryPaper(ctx, id)
     checkPaused(ctx)
     const origin = reviewOrigin({ allowLocal: ctx.opts['local-only'] })
