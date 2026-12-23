@@ -1,5 +1,6 @@
 // Spec docs/cuts/agent-soft-publish/spec.md S8 / D8: the server decides whether a repair
 // of a public paper changed only what the walkthrough agent may hard-publish.
+import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { agentHardPublishInput, classifyAgentHardPublication, spellingEdit } from './agentHardPublish.mjs'
@@ -83,7 +84,7 @@ test('more than two changed words in one string, or a long rewrite of one word, 
 })
 
 test('the walk report is bound to the paper and revision, clean, and digested by the server', () => {
-  const report = { paperId: 'paper-x', revisionId: 'rev-1', blockers: 0, layoutFailures: 0 }
+  const report = { paperId: 'paper-x', revisionId: 'rev-1', blockers: 0, layoutFailures: 0, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })) }
   const input = { bundleDigest: 'b', rendererBuildId: 'r', walkReport: report, walkReportSha256: digestJson(report) }
   const parsed = agentHardPublishInput(input, 'paper-x', 'rev-1')
   assert.deepEqual(parsed.publish, { intent: 'publish', targetVisibility: 'public', bundleDigest: 'b', rendererBuildId: 'r' })
@@ -93,4 +94,10 @@ test('the walk report is bound to the paper and revision, clean, and digested by
   const dirty = { ...report, blockers: 1 }
   assert.throws(() => agentHardPublishInput({ ...input, walkReport: dirty, walkReportSha256: digestJson(dirty) }, 'paper-x', 'rev-1'),
     error => error.code === 'AGENT_HARD_PUBLISH_WALK_NOT_CLEAN')
+  // BUB-627: a part that did not run, and a report from before the parts existed, are both refused.
+  const { parts, ...old } = report
+  for (const incomplete of [old, { ...report, parts: parts.with(-1, { part: 'listening', status: 'failed' }) }, { ...report, parts: parts.slice(1) }]) {
+    assert.throws(() => agentHardPublishInput({ ...input, walkReport: incomplete, walkReportSha256: digestJson(incomplete) }, 'paper-x', 'rev-1'),
+      error => error.code === 'AGENT_HARD_PUBLISH_WALK_INCOMPLETE')
+  }
 })

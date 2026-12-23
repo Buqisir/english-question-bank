@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildWalkFindings, compareWalkRounds, hardPublishWalkReport, routeOf, walkFindingsMarkdown } from './walkFindings.mjs'
+import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
+
+const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
+const partsWith = (part, status, reason) => ALL_RAN.map((entry) => entry.part === part ? { part, status, reason } : entry)
+const buildWalkFindings = (input) => buildWithParts({ parts: ALL_RAN, ...input })
 
 test('rules route by root cause: paper content to repair, site code to a ticket', () => {
   assert.deepEqual(routeOf('T1.straight-double-quote'), { rootCause: 1, route: 'repair' })
@@ -25,7 +29,7 @@ test('answer changes repair only when the Owner allowed that rule; content candi
   assert.equal(asked.findings.length, 4, 'the same finding twice is one entry')
   assert.equal(asked.findings.find((f) => f.ruleId.startsWith('A1')).route, 'owner')
   assert.equal(asked.findings.find((f) => f.ruleId.startsWith('W8')).route, 'repair')
-  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 2, owner: 1, codeTicket: 1 })
+  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 2, owner: 1, codeTicket: 1, notRun: 0 })
   assert.equal(asked.clean, false)
 
   const allowed = buildWalkFindings({ paperId: 'p', rows, approvedAnswerRules: ['A1.grammar-answer-capitalized-mid-sentence'] })
@@ -93,4 +97,37 @@ test('renderer spacing and known false positives do not reach repair (太原二�
   assert.equal(route('T2.em-dash-in-english', '网页'), 'repair')
   assert.equal(route('L1.sound-before-first-word'), 'repair')
   assert.equal(route('S1.paragraph-split'), 'repair')
+})
+
+test('a listening step that threw, or a paper with listening but no segments, is not a pass (BUB-627)', () => {
+  const thrown = buildWalkFindings({ paperId: 'p', revisionId: 'rev-1', parts: partsWith('listening', 'failed', 'ffmpeg 失败'),
+    rows: [{ ruleId: 'X0.listening-check-failed', level: 'candidate', source: '听力', excerpt: 'ffmpeg 失败' }] })
+  assert.equal(thrown.clean, false)
+  assert.equal(thrown.blockers, 1, 'the number the hard publish gate reads')
+  assert.equal(hardPublishWalkReport(thrown).parts.at(-1).status, 'failed')
+  assert.match(walkFindingsMarkdown(thrown), /不算通过。没跑成：听力（ffmpeg 失败）/u)
+
+  const asset = { content: { groups: { 'group:listening:text-1': {} } } }
+  const audio = { url: '/a.mp3', segments: [{ segmentId: 's1' }] }
+  assert.equal(listeningWalkPart({ audio, asset }), null, 'segments present: check them')
+  assert.equal(listeningWalkPart({ audio: { ...audio, segments: [] }, asset }).status, 'failed')
+  assert.equal(listeningWalkPart({ audio: null, asset }).status, 'failed')
+  assert.equal(listeningWalkPart({ audio, asset, skipped: true }).status, 'failed')
+  const none = listeningWalkPart({ audio: null, asset: { content: { groups: { 'group:reading:a': {} } } } })
+  assert.equal(none.status, 'not_needed')
+  assert.equal(buildWalkFindings({ paperId: 'p', rows: [], parts: partsWith('listening', none.status, none.reason) }).clean, true)
+})
+
+test('a part nobody reported counts as not run, also in a report from before the parts existed', () => {
+  assert.equal(buildWithParts({ paperId: 'p', rows: [] }).clean, false)
+  assert.deepEqual(walkPartsNotRun({ clean: true }).map(({ part }) => part), WALK_PARTS.map(([part]) => part))
+})
+
+test('an earlier listening item is not called fixed when listening did not run again', () => {
+  const cut = { ruleId: 'L1.sound-before-first-word', level: 'candidate', source: '听力', excerpt: 's1' }
+  const quote = { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: '"Go' }
+  const before = buildWalkFindings({ paperId: 'p', rows: [cut, quote] })
+  const diff = compareWalkRounds(before, buildWalkFindings({ paperId: 'p', rows: [], parts: partsWith('listening', 'failed') }))
+  assert.deepEqual([diff.fixed.length, diff.remaining.length], [1, 1])
+  assert.match(diff.remaining[0], /^L1\./u)
 })
