@@ -13,7 +13,7 @@ export const FIGURE_DECISIONS_FILE = 'signals/figure-decisions.json'
 export const FIGURES_LOOK = '题图要看一遍'
 const MIN_SHOWN_PPI = 200
 const FIGURES_PER_SHEET = 3
-// A picture this much of the frame is the figure itself, not an icon in it.
+// A picture smaller than this share of the frame is an icon in it, not the figure.
 const PICTURE_SHARE = 0.25
 
 export const contentFigures = materialization => (materialization.media ?? []).filter(media => media.usage === 'content' && media.kind === 'figure')
@@ -23,15 +23,15 @@ const shownSha256 = media => media.displayVariant?.sha256 ?? media.sha256
 export const figureBatchDigest = materialization => digestJson(contentFigures(materialization)
   .map(media => ({ mediaId: media.mediaId, region: media.extraction?.region ?? null, shownSha256: shownSha256(media) })))
 
-// null on a page of vectors, which can be drawn at any resolution.
+// null on a page of vectors, which can be drawn at any resolution. Poppler does not say where a picture
+// stands, so any picture large enough to be the figure counts, and the lowest one decides.
 function sourcePpi(pdfBytes, { page, region }) {
   const placed = pagePictures(pdfBytes, page)
   const scan = scanDensity(placed)
   if (scan) return scan
-  const width = region.width * placed.width, height = region.height * placed.height
-  const inside = placed.pictures.filter(picture => picture.width <= width * 1.05 && picture.height <= height * 1.05
-    && picture.width * picture.height >= width * height * PICTURE_SHARE)
-  return inside.length ? Math.round(Math.min(...inside.map(({ x, y }) => Math.max(x, y)))) : null
+  const frame = region.width * placed.width * region.height * placed.height
+  const large = placed.pictures.filter(picture => picture.width * picture.height >= frame * PICTURE_SHARE)
+  return large.length ? Math.round(Math.min(...large.map(({ x, y }) => Math.max(x, y)))) : null
 }
 
 const pngWidth = bytes => Buffer.from(bytes).readUInt32BE(16)
@@ -44,11 +44,12 @@ function figureUse(materialization, mediaId) {
 
 /**
  * Cuts every figure again. `sourceBytes(document)` gives the sealed PDF, `readFile(path)` a kept picture,
- * `edgeReason(media)` the written reason for a frame that seems to cut the drawing.
+ * `edgeReason(media)` the written reason for a frame that seems to cut the drawing, `ownCuts` the digests of
+ * cuts this step made before, also in a frame that has changed since.
  * Returns { materialization, files, figures, narrow, refused }; `narrow` are frames that cut the drawing
  * without a written reason, `refused` Chinese lines about figures that cannot be cut.
  */
-export function planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason = () => null }) {
+export function planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason = () => null, ownCuts = [] }) {
   let next = materialization
   const files = [], figures = [], narrow = [], refused = []
   const pages = new Map()
@@ -62,16 +63,17 @@ export function planFigureRecut({ materialization, evidence, sourceBytes, readFi
     const pdfBytes = new Uint8Array(sourceBytes(materialization.documents.find(entry => entry.documentId === documentId)))
     const key = `${documentId}#${page}`
     if (!pages.has(key)) pages.set(key, grayPage(pdfBytes, page))
-    const cut = cutSides(edgeShares(pages.get(key), region))
+    const variant = media.displayVariant
+    // A redrawn picture, or a cut whose range or mark somebody approved, is not replaced.
+    const approved = variant && variant.path !== cleanPicturePath(mediaId, region) && !ownCuts.includes(variant.sha256)
+    const cut = approved ? null : cutSides(edgeShares(pages.get(key), region))
     figure.edgesChecked = true
     if (cut) {
       figure.edgeReason = edgeReason(media)
       if (!figure.edgeReason) narrow.push({ page, mediaId, extraction, cut })
     }
     figure.sourcePpi = sourcePpi(pdfBytes, extraction)
-    const variant = media.displayVariant
-    // A redrawn picture, or a cut whose range or mark somebody approved, is not replaced.
-    if (variant && variant.path !== cleanPicturePath(mediaId, region)) {
+    if (approved) {
       figure.method = variant.generator === 'page-crop' ? 'recut' : 'redraw'
       // The approved range may be wider than the frame, so this can only read high for a cut.
       const ppi = Math.round(pngWidth(readFile(variant.path)) / (region.width * pagePictures(pdfBytes, page).width))

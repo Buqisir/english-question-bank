@@ -51,6 +51,14 @@ test('a figure is cut again in its own frame at the resolution of the scan; the 
   deepStrictEqual(planFigureRecut({ ...paper(WHOLE), materialization, readFile: () => files[0].bytes }).materialization, materialization)
 })
 
+test('a frame changed by hand gets a new cut in place of the one made here', () => {
+  const first = planFigureRecut(paper(WHOLE))
+  first.materialization.media[0].extraction.region = box(0.1, 0.1, 0.6, 0.6)
+  const again = planFigureRecut({ ...paper(WHOLE), materialization: first.materialization, readFile: () => first.files[0].bytes, ownCuts: [sha256(first.files[0].bytes)] })
+  equal(again.files.length, 1)
+  equal(again.figures[0].shownSha256 === first.figures[0].shownSha256, false)
+})
+
 test('a frame through the drawing is reported unless a reason stands for it', () => {
   match(planFigureRecut(paper(NARROW)).narrow[0].cut, /^右边 \d+%$/u)
   const excused = planFigureRecut({ ...paper(NARROW), edgeReason: () => '右边是另一张图' })
@@ -86,6 +94,10 @@ test('decisions keep the agreed fields, and a low scan or an unapproved redraw i
   deepStrictEqual(Object.keys(decisions.figures[0]), ['mediaId', 'page', 'use', 'method', 'status', 'sourcePpi', 'shownPpi', 'originalSha256', 'shownSha256',
     'figureBlockDigest', 'edgesChecked', 'textChecked', 'reason', 'ownerRef'])
   equal(planFigureRecut(paper(WHOLE, {}, scan(150))).figures[0].shownPpi, 150)
+  // A 96 ppi picture with white around it, larger than the frame, on a page of its own size and type.
+  const placed = execFileSync('magick', ['-size', '300x300', 'xc:white', '-fill', 'black', '-draw', 'rectangle 60,60 240,240', '-density', '96', '-page', '595x842+100+300', 'pdf:-'])
+  const inner = planFigureRecut(paper(box(0.22, 0.42, 0.28, 0.2), {}, placed)).figures[0]
+  equal(inner.shownPpi < 200, true, JSON.stringify(inner))
 })
 
 test('four figures make two sheets, and no working files stay', t => {
@@ -137,7 +149,8 @@ test('after-proofread stops once for a look at the figures, and again when a fra
   equal(stale.status, 2, stale.stderr)
   match(stale.stderr, /要重建下游：.*--redo-from figure-recut/u)
 
-  write(stateFile, { paperId, steps: completed(before), background: {}, data: { summaryParts: [] } })
+  // A redo keeps the listening steps; they must not send the run back to the same redo.
+  write(stateFile, { paperId, steps: completed([...before, 'asr-apple-rule-v2', 'listening-review']), background: {}, data: { summaryParts: [] } })
   // The flag cannot stand for pictures nobody was shown.
   const first = run('--issues-resolved', '--figures-checked')
   equal(first.status, 2, first.stderr)

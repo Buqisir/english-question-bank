@@ -956,15 +956,18 @@ async function afterProofread(ctx, args) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
 }
 
-// A finished paper is no longer edited by after-proofread.
-const finishedPaper = ctx => ctx.state.data.status === 'local_ready' || ['push', 'local-preview'].some(name => ctx.state.steps[name])
+// A finished paper is no longer edited by after-proofread. A push known to have failed finished nothing.
+const finishedPaper = ctx => ctx.state.data.status === 'local_ready' || Boolean(ctx.state.steps['local-preview'])
+  || Boolean(ctx.state.steps.push && !reconciledPush(ctx))
 
 const afterProofreadCommand = (ctx, args, ...more) => ['node scripts/import-pipeline/fast-import.mjs after-proofread', ctx.paperId,
   ...(args.includes('--issues-resolved') ? ['--issues-resolved'] : []), ...more].join(' ')
 
 // The frame of a figure in pixels of the page image, as compile prints it, and the draft of that page.
 function figureFrame(ctx, { documentId, page, region }) {
-  const trace = readJson(path.join(ctx.work, 'trace.json')).pages.find(entry => entry.documentId === documentId && entry.page === page)
+  const traceFile = path.join(ctx.work, 'trace.json')
+  const trace = existsSync(traceFile) && readJson(traceFile).pages.find(entry => entry.documentId === documentId && entry.page === page)
+  if (!trace) throw new Stop(`第 ${page} 页有题图的框切断了画面，但工作目录里没有这一页的校对底稿（trace.json），改不了框；先恢复校对目录`)
   const png = readFileSync(trace.imagePath)
   const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)]
   return { draft: path.join(ctx.work, 'drafts', `${trace.key}.json`), pixels: { x: Math.round(region.x * width), y: Math.round(region.y * height),
@@ -979,7 +982,8 @@ function figureEdgeReason(ctx, { extraction }) {
 // Every figure is cut again at the resolution of its page, then somebody looks at all of them once. The
 // look counts for exactly those pictures: any other frame or picture asks again.
 async function recutFigures(ctx, args) {
-  const later = STEP_ORDER.slice(STEP_ORDER.indexOf('figure-recut') + 1)
+  // A redo keeps the listening steps, so they say nothing about the figures.
+  const later = STEP_ORDER.slice(STEP_ORDER.indexOf('figure-recut') + 1, STEP_ORDER.indexOf('asr-wait'))
   const redo = afterProofreadCommand(ctx, args, '--redo-from figure-recut')
   const figures = contentFigures(readJson(materializationPath(ctx)))
   if (figures.length && finishedPaper(ctx)) {
@@ -996,7 +1000,8 @@ async function recutFigures(ctx, args) {
     const materialization = readJson(materializationPath(ctx))
     if (!figures.length) return { digest: figureBatchDigest(materialization), figures: [] }
     const evidence = readJson(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
-    const plan = planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason: media => figureEdgeReason(ctx, media) })
+    const plan = planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason: media => figureEdgeReason(ctx, media),
+      ownCuts: ctx.state.data.figureCuts })
     if (plan.refused.length) throw new Stop(`这些题图重截不了：\n${plan.refused.join('\n')}`)
     if (plan.narrow.length) {
       throw new Stop(`题图的框要再看，在草稿里改；放宽了框就用 --redo-from compile 重跑，只写理由就直接重跑：\n${
@@ -1004,6 +1009,8 @@ async function recutFigures(ctx, args) {
       { writeTo: path.relative(root, path.join(ctx.work, 'drafts')) })
     }
     for (const { path: file, bytes } of plan.files) writeFileSync(path.join(ctx.paperDir, file), bytes)
+    ctx.state.data.figureCuts = [...new Set([...ctx.state.data.figureCuts ?? [], ...plan.files.map(file => sha256(file.bytes))])]
+    save(ctx)
     writeJson(materializationPath(ctx), plan.materialization)
     return { digest: figureBatchDigest(plan.materialization), figures: plan.figures }
   })
