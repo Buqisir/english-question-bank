@@ -30,7 +30,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparato
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs, syncListeningText,
+  syncLectureParagraphs, syncListeningText, listeningEditMoved,
 } from './lib-text-repair.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -341,6 +341,16 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     next.reviewedAt = new Date().toISOString()
     // A join adds a relation only; every review target still points at the same text run.
     next.materializationSha256 = sha256(materializationBytes)
+    const segments = JSON.parse(materializationBytes).listening?.transcript ?? []
+    for (const change of changes) {
+      const segment = segments[TRANSCRIPT_TARGET.exec(change.jsonPointer)?.[1]]
+      if (!segment) continue
+      for (let step = 1; step < change.steps.length; step++) {
+        if (listeningEditMoved(next.listeningEdits, segment.segmentId, textSplice(change.steps[step - 1], change.steps[step]))) {
+          fail(`${segment.segmentId} 改动处后面已有听力更正，位置会错开；请人工改这一段`)
+        }
+      }
+    }
     // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them).
     applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), listeningAudio)
     writeFileSync(path.join(bundle, REVIEW_FILE), jsonText(next))
@@ -364,7 +374,6 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
         }
       }
     }
-    const segments = JSON.parse(materializationBytes).listening?.transcript ?? []
     const lecture = documents['analysis-listening.json']
     for (const change of changes) {
       const segment = segments[TRANSCRIPT_TARGET.exec(change.jsonPointer)?.[1]]

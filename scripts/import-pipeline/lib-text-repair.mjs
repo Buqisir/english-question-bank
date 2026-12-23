@@ -415,6 +415,13 @@ export function rebindDigests(text, replacements) {
   return out
 }
 
+// Listening edits (sport → sports) are anchored by offset in the reviewed transcript. A mark edit before one
+// moves its place, and an insertion there would land wrong without any other check noticing.
+export function listeningEditMoved(listeningEdits, segmentId, { start, before, after }) {
+  return before.length !== after.length && (listeningEdits ?? []).some(edit =>
+    edit.segmentId === segmentId && !edit.scope && edit.start > start)
+}
+
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
 // text and UTF-16 range, and the quoted evidence. All of them follow the same splice, translations stay.
 // The lecture text also carries the listening edits (sport → sports), so offsets may differ from the

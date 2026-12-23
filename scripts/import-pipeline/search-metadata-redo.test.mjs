@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -145,4 +145,13 @@ test('page-wide mark rules leave listening transcripts alone', () => {
   const review = { schemaVersion: 'spelling-review-v5', targets: [target('/listening/transcript/0/text'), target('/groups/0/blocks/0/content/0/text')] }
   const { changes } = planReviewTextEdits(review, new Set(['T1.straight-apostrophe', 'T3.no-space-after-punctuation']))
   deepStrictEqual(changes.map(change => change.jsonPointer), ['/groups/0/blocks/0/content/0/text'])
+})
+
+test('a mark edit before a listening edit in the same segment stops the repair', () => {
+  const splice = textSplice('It is a fast- moving world and I like it.', 'It is a fast-moving world and I like it.')
+  const inserted = start => [{ segmentId: 't1', start, before: '', after: ' really' }]
+  equal(listeningEditMoved(inserted(32), 't1', splice), true)
+  equal(listeningEditMoved(inserted(5), 't1', splice), false)
+  equal(listeningEditMoved(inserted(32), 't2', splice), false)
+  equal(listeningEditMoved(undefined, 't1', splice), false)
 })
