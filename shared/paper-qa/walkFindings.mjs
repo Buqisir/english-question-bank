@@ -9,6 +9,48 @@
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 
+// The parts of one walk (BUB-627, 2026-12-23: a listening step that threw left only a candidate row
+// and the paper still read as clean). Every part must say ran / failed / not_needed; one that failed,
+// or that nobody reported, means the walk proves nothing about it, so the paper is not clean.
+export const WALK_PARTS = [
+  ['page-desktop', '网页', ['网页']],
+  ['page-mobile', '手机', ['手机']],
+  ['pdf', '四款 PDF', ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly', 'PDF']],
+  ['answers', '答案', ['答案']],
+  ['listening', '听力', ['听力']],
+]
+const PART_LABEL = new Map(WALK_PARTS.map(([part, label]) => [part, label]))
+const PART_OF_SOURCE = new Map(WALK_PARTS.flatMap(([part,, sources]) => sources.map(source => [source, part])))
+const PART_STATUS_ZH = { ran: '跑成', failed: '没跑成', not_needed: '本卷不需要' }
+
+function completeParts(parts) {
+  const given = new Map((parts || []).map(entry => [entry.part, entry]))
+  return WALK_PARTS.map(([part]) => {
+    const entry = given.get(part)
+    if (!entry || !Object.hasOwn(PART_STATUS_ZH, entry.status)) return { part, status: 'failed', reason: '没有这一部分的记录' }
+    return { part, status: entry.status, ...(entry.reason ? { reason: String(entry.reason).slice(0, 200) } : {}) }
+  })
+}
+
+export function walkPartsNotRun(report) {
+  return completeParts(report?.parts).filter(({ status }) => status === 'failed')
+}
+
+export function walkPartsText(parts) {
+  return parts.map(({ part, reason }) => `${PART_LABEL.get(part)}${reason ? `（${reason}）` : ''}`).join('、')
+}
+
+/** What the listening part can do for this paper: null means check the segments. */
+export function listeningWalkPart({ audio, asset, skipped = false }) {
+  const hasQuestions = Object.entries(asset?.content?.groups || {})
+    .some(([id, group]) => /listening/iu.test(id) || /listening/iu.test(String(group?.groupType ?? '')))
+  if (!audio?.url && !hasQuestions) return { part: 'listening', status: 'not_needed', reason: '本卷没有听力' }
+  if (skipped) return { part: 'listening', status: 'failed', reason: '运行时加了 --no-listening' }
+  if (!audio?.url) return { part: 'listening', status: 'failed', reason: '本卷有听力题，没取到录音' }
+  if (!audio.segments?.length) return { part: 'listening', status: 'failed', reason: '本卷有听力，没取到分段' }
+  return null
+}
+
 // [rule id prefix, root cause, route]; the first matching prefix wins, so specific ids come first.
 const ROUTES = [
   ['W0.page-not-loaded', 5, 'owner'],
@@ -70,10 +112,10 @@ function keyOf(finding) {
 
 /**
  * @param {{ paperId: string, version?: string, revisionId?: string, rows: { ruleId: string, level: string, source: string, excerpt?: string, detail?: object }[],
- *           approvedAnswerRules?: string[] }} input
+ *           parts?: { part: string, status: 'ran'|'failed'|'not_needed', reason?: string }[], approvedAnswerRules?: string[] }} input
  *   approvedAnswerRules: answer rules the Owner allowed to fix without asking (e.g. 'A1.grammar-answer-capitalized-mid-sentence').
  */
-export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, approvedAnswerRules = [] }) {
+export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, parts, approvedAnswerRules = [] }) {
   const approved = new Set(approvedAnswerRules)
   const byKey = new Map()
   for (const row of rows || []) {
@@ -95,21 +137,25 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
   const findings = [...byKey.values()].sort((a, b) =>
     (a.level === b.level ? 0 : a.level === 'fail' ? -1 : 1) || a.rootCause - b.rootCause || a.ruleId.localeCompare(b.ruleId))
   const count = (filter) => findings.filter(filter).length
+  const allParts = completeParts(parts)
+  const notRun = allParts.filter(({ status }) => status === 'failed').length
   return {
-    schemaVersion: WALK_FINDINGS_VERSION, paperId, version, revisionId,
+    schemaVersion: WALK_FINDINGS_VERSION, paperId, version, revisionId, parts: allParts,
     counts: {
       fail: count((f) => f.level === 'fail'),
       candidate: count((f) => f.level === 'candidate'),
       repair: count((f) => f.route === 'repair'),
       owner: count((f) => f.route === 'owner'),
       codeTicket: count((f) => f.route === 'code-ticket'),
+      notRun,
     },
     // The two numbers D8 agent hard publish checks (both must be 0).
-    // blockers: fails this paper itself must fix (site-wide code tickets are tracked once, not per paper).
+    // blockers: fails this paper itself must fix (site-wide code tickets are tracked once, not per paper),
+    // plus every part of the walk that did not run.
     // layoutFailures: PDF layout fails; Owner rule 2026-12-08: a paper with a layout failure is not promoted.
-    blockers: count((f) => f.level === 'fail' && f.route !== 'code-ticket'),
+    blockers: count((f) => f.level === 'fail' && f.route !== 'code-ticket') + notRun,
     layoutFailures: count((f) => f.level === 'fail' && f.ruleId.startsWith('P')),
-    clean: !findings.some((f) => f.level === 'fail' && (f.route !== 'code-ticket' || f.ruleId.startsWith('P'))),
+    clean: notRun === 0 && !findings.some((f) => f.level === 'fail' && (f.route !== 'code-ticket' || f.ruleId.startsWith('P'))),
     findings,
   }
 }
@@ -128,6 +174,7 @@ export function hardPublishWalkReport(report) {
   }
   return {
     schemaVersion: WALK_FINDINGS_VERSION, paperId: report.paperId, revisionId: report.revisionId, version: report.version,
+    parts: completeParts(report.parts),
     blockers: report.blockers, layoutFailures: report.layoutFailures, counts: report.counts,
     rules: [...rules.values()].slice(0, 120),
   }
@@ -138,7 +185,10 @@ const LEVEL_ZH = { fail: '不合格', candidate: '候选' }
 
 export function walkFindingsMarkdown(report) {
   const { counts } = report
-  const head = report.clean
+  const notRun = walkPartsNotRun(report)
+  const head = notRun.length
+    ? `结论：没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
+    : report.clean
     ? `结论：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。`
     : `结论：不合格（挡发布 ${report.blockers} 条，排版失败 ${report.layoutFailures} 条）。返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
   const groups = new Map()
@@ -152,21 +202,26 @@ export function walkFindingsMarkdown(report) {
     return `| ${f.ruleId} | ${LEVEL_ZH[f.level]} | ${ROUTE_ZH[f.route]} | ${f.rootCause} | ${list.length} | ${[...new Set(list.map((x) => x.source))].join('、')} | ${examples} |`
   })
   return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', head, '',
+    '| 部分 | 结果 | 说明 |', '|---|---|---|', ...completeParts(report.parts).map(({ part, status, reason }) =>
+      `| ${PART_LABEL.get(part)} | ${PART_STATUS_ZH[status]} | ${String(reason ?? '').replace(/\|/gu, '/').replace(/\n/gu, ' ')} |`), '',
     '| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...rows, ''].join('\n')
 }
 
 /**
  * After a repair round: which of the earlier repair items are gone, which are still there, and which
  * paper-owned fails are new (a repair that broke something). Code tickets are site-wide and left out.
+ * An item is fixed only if the part that found it ran again: a part that failed cannot show it is gone.
  */
 export function compareWalkRounds(before, after) {
   const owned = (report) => report.findings.filter((f) => f.level === 'fail' && f.route !== 'code-ticket')
   const afterKeys = new Set(after.findings.map((f) => f.key))
   const beforeKeys = new Set(before.findings.map((f) => f.key))
   const targeted = before.findings.filter((f) => f.route === 'repair')
+  const unread = new Set(walkPartsNotRun(after).map(({ part }) => part))
+  const gone = (f) => !afterKeys.has(f.key) && !unread.has(PART_OF_SOURCE.get(f.source))
   return {
-    fixed: targeted.filter((f) => !afterKeys.has(f.key)).map((f) => f.key),
-    remaining: targeted.filter((f) => afterKeys.has(f.key)).map((f) => f.key),
+    fixed: targeted.filter(gone).map((f) => f.key),
+    remaining: targeted.filter((f) => !gone(f)).map((f) => f.key),
     regressions: owned(after).filter((f) => !beforeKeys.has(f.key)).map((f) => f.key),
   }
 }

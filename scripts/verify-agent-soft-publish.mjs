@@ -11,6 +11,7 @@ import { createImportReviewStore } from '../server/import-review/importReviewSto
 import { createSinglePaperPromotionService } from '../server/import-review/singlePaperPromotion.mjs'
 import { agentSoftPublishInput } from '../server/import-review/agentSoftPublish.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
+import { WALK_PARTS } from '../shared/paper-qa/walkFindings.mjs'
 import { createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { createPublicationReader, publishedAssetPaths } from '../server/paper-canonical/visibility.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
@@ -194,7 +195,8 @@ try {
   const newSource = makeReviewRoot(path.join(directory, 'public-3-source'), publicId, 'agent replaced source 3')
   const newSourceRevision = finalizeReviewFixture({ directory: newSource.reviewRoot, output, store, approve: false,
     projection: freezeReviewFixture(newSource.reviewRoot) }).revision
-  const newSourceReport = { paperId: publicId, revisionId: newSourceRevision.id, blockers: 0, layoutFailures: 0 }
+  const newSourceReport = { paperId: publicId, revisionId: newSourceRevision.id, blockers: 0, layoutFailures: 0,
+    parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })) }
   const sourceRefused = await post({ bundleDigest: newSourceRevision.bundleDigest, rendererBuildId: newSourceRevision.rendererBuildId,
     walkReport: newSourceReport, walkReportSha256: digestJson(newSourceReport) }, agentHeaders,
   `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${newSourceRevision.id}/agent-hard-publish`)
@@ -205,7 +207,8 @@ try {
   const thirdRevision = finalizeReviewFixture({ directory: third.reviewRoot, output, store, approve: false,
     projection: freezeReviewFixture(third.reviewRoot) }).revision
   const hardUrl = `${started.origin}/api/import-agent-reviews/papers/${publicId}/revisions/${thirdRevision.id}/agent-hard-publish`
-  const walkReport = { paperId: publicId, revisionId: thirdRevision.id, blockers: 0, layoutFailures: 0, checkedAt: '2026-12-09T08:00:00Z' }
+  const walkReport = { paperId: publicId, revisionId: thirdRevision.id, blockers: 0, layoutFailures: 0, checkedAt: '2026-12-09T08:00:00Z',
+    parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })) }
   const hardBody = (report = walkReport, digest = digestJson(report)) => ({ bundleDigest: thirdRevision.bundleDigest,
     rendererBuildId: thirdRevision.rendererBuildId, walkReport: report, walkReportSha256: digest })
   for (const headers of [ownerHeaders, { 'content-type': 'application/json' },

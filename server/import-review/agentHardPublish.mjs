@@ -3,6 +3,7 @@
 // public paper only changed what an agent may publish: lecture analysis, layout and PDFs,
 // and small spelling fixes in visible text. Everything else stays with the Owner (S3).
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
 
 function hardPublishError(code, message, status, extra = {}) {
@@ -115,6 +116,10 @@ export function agentHardPublishInput(input, paperId, revisionId) {
   if (digest !== input.walkReportSha256) throw invalid('walkReportSha256 does not match walkReport')
   if (report.paperId !== paperId || report.revisionId !== revisionId) {
     throw hardPublishError('AGENT_HARD_PUBLISH_WALK_MISMATCH', 'The walk report is for another paper or revision', 409)
+  }
+  // BUB-627: a report from before the parts existed cannot show that every part ran; walk again.
+  if (!Array.isArray(report.parts) || walkPartsNotRun(report).length) {
+    throw hardPublishError('AGENT_HARD_PUBLISH_WALK_INCOMPLETE', 'Some parts of the walk did not run; walk the paper again', 409)
   }
   if (report.blockers !== 0 || report.layoutFailures !== 0) {
     throw hardPublishError('AGENT_HARD_PUBLISH_WALK_NOT_CLEAN', 'The walk report still has blockers or layout failures', 409)
