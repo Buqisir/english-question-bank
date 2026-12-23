@@ -111,14 +111,20 @@ function isShortHeading(text) {
 
 // One label per paragraph: 「第 N 段」 in a plain passage; the section head in
 // a passage of headed sections (with 「第 k 段」 when a section has several);
-// 「标题」 and 「小标题」 for the heads themselves.
+// 「标题」 and 「小标题」 for the heads themselves. A table cell is named by its
+// section alone (「表格」 without sections): no reader can count cells as paragraphs.
+const TABLE_CELL = /:cell-\d+-\d+$/u
+const isTableCell = paragraphId => typeof paragraphId === 'string' && TABLE_CELL.test(paragraphId)
+
 export function passagePlace(group, paragraphId) {
   const paragraphs = array(group?.passage?.paragraphs)
   const texts = paragraphs.map(paragraph => nonEmptyString(paragraph?.text).trim())
   // Short lines in a row that share one shape (Week 1 | July 8 -- 12,
   // Week 2 | July 15 -- 19: the same first two words once digits are set
   // aside) are a list, not section heads; a marked subtitle stays a head.
-  const short = texts.map(isShortHeading)
+  // Neither a table cell nor a line with a blank is guessed to be a head.
+  const short = texts.map((line, index) => isShortHeading(line)
+    && !isTableCell(paragraphs[index].paragraphId) && !/__\d+__/u.test(line))
   const shape = index => texts[index].replace(/\d+/gu, '#').split(/\s+/u).slice(0, 2).join(' ')
   const listed = index => index > 0 && ((index > 1 && short[index - 1] && shape(index - 1) === shape(index))
     || (short[index + 1] && shape(index + 1) === shape(index)))
@@ -133,6 +139,15 @@ export function passagePlace(group, paragraphId) {
   }
   const labels = paragraphs.map((_, index) => short[index] ? label(index) : undefined)
   const field = index => labels[index] !== undefined && labels.filter(other => other === labels[index]).length >= 2
+  // Two or more short lines right after a line that ends in a colon are its
+  // list (Please bring: Warm clothes, A strong torch), not heads.
+  const items = new Set()
+  for (const [index, line] of texts.entries()) {
+    if (!/[:：]$/u.test(line)) continue
+    let end = index + 1
+    while (short[end]) end += 1
+    if (end - index > 2) for (let item = index + 1; item < end; item += 1) items.add(item)
+  }
   // A short last line heads nothing (Park Place, Cardiff CF10 3LN under the
   // last venue), nor does a source credit (©2026 The Pew Charitable Trusts):
   // both stay in the section above.
@@ -144,7 +159,7 @@ export function passagePlace(group, paragraphId) {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
     if (!short[index] || /^[©◎]/u.test(texts[index])) return null
     if (index === 0) return hasTitle ? null : 'title'
-    return !marked && index < paragraphs.length - 1 && !listed(index) && !field(index) ? 'subtitle' : null
+    return !marked && index < paragraphs.length - 1 && !listed(index) && !items.has(index) && !field(index) ? 'subtitle' : null
   })
   // On such a glued line the head is the part after the join (New Theatre in
   // Senghennydd Road, Cardiff CF24 4YEwww. shermancymru. co. ukNew Theatre);
@@ -169,6 +184,10 @@ export function passagePlace(group, paragraphId) {
       continue
     }
     if (sections.length === 0) sections.push({ heading: '', ids: [] })
+    if (isTableCell(paragraph.paragraphId)) {
+      sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
+      continue
+    }
     const ids = sections.at(-1).ids
     // A paragraph cut at a page break comes in as two; the second half starts
     // in lower case and still counts as the paragraph it continues.
@@ -184,6 +203,8 @@ export function passagePlace(group, paragraphId) {
   if (role === 'subtitle' && !glued(headingIndex)) return '小标题'
   const headed = marked
     || sections.filter(section => section.heading).length >= 2
+  const table = sections.find(section => section.cells?.includes(paragraphId))
+  if (table) return table.heading || (headed ? '开头' : '表格')
   if (!headed) {
     const index = sections.flatMap(section => section.ids).findIndex(id => [id].flat().includes(paragraphId))
     return index >= 0 ? `第 ${index + 1} 段` : ''
@@ -219,7 +240,7 @@ export function readingProseParts(value, group) {
   for (const match of source.matchAll(PARAGRAPH_TOKEN)) {
     const place = passagePlace(group, match[1])
     const index = match[2] === undefined ? -1 : sentenceOfWords(texts.get(match[1]), match[2])
-    const sentence = place && index >= 0 ? sentencePlace(group, match[1], index) : ''
+    const sentence = place && index >= 0 && !isTableCell(match[1]) ? sentencePlace(group, match[1], index) : ''
     const label = !place ? '原文' : !sentence ? place : /段$/u.test(place) ? `${place}${sentence}` : `${place} ${sentence}`
     parts.push({ text: source.slice(last, match.index) }, { text: label, label: true })
     last = match.index + match[0].length

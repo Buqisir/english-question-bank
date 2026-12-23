@@ -119,8 +119,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 // A stored blank mark (__39__) on the page is always an error (BUB-640):
 // stop before the PDF is made and name every place.
 export function assertNoRawBlankMarks(html) {
-  const text = html.slice(Math.max(0, html.indexOf('<body'))).replace(/<!--[\s\S]*?-->/gu, '').replace(/<[^>]+>/gu, '')
-  const marks = [...text.matchAll(/_{2,}\s*\d+\s*_{2,}/gu)]
+  const text = html.slice(Math.max(0, html.indexOf('<body'))).replace(/<!--[\s\S]*?-->/gu, '')
+    .replace(/<\/?(?:b|strong|em|i|u|span|mark|a)\b[^>]*>/gu, '').replace(/<[^>]+>/gu, '\n')
+  const marks = [...text.matchAll(/__\d+__/gu)]
   if (!marks.length) return
   const error = new Error(`解析 PDF 里有没填答案的空位标记：${marks.map(({ 0: mark, index }) =>
     `「${text.slice(Math.max(0, index - 20), index + mark.length + 20).replace(/\s+/gu, ' ').trim()}」`).join('、')}`)

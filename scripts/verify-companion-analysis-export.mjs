@@ -102,6 +102,14 @@ for (const [hasSource, hasAi, expected] of [
   if (hasSource) assert.ok(revision.includes('SOURCE_ESSAY_SENTINEL</p></div><p class="model-paragraph">SECOND_SOURCE_PARAGRAPH</p>'))
   assert.equal(revision.includes('data-continuation-section="modelAnswer"'), expected.length > 0)
 }
+{
+  // BUB-640: the PDF itself refuses a raw blank mark, before any browser starts.
+  const { renderCompanionAnalysisPdf } = await import('../server/exports/companionAnalysisRenderer.mjs')
+  const answer = v2Writing.modelAnswer
+  v2Writing.modelAnswer = 'A model __39__ answer.'
+  assert.throws(() => renderCompanionAnalysisPdf(writingProjection), { code: 'COMPANION_ANALYSIS_RAW_BLANK' })
+  v2Writing.modelAnswer = answer
+}
 const translatedSource = structuredClone(source)
 for (const group of Object.values(translatedSource.analyses.reading.groups)) {
   group.fullTranslationZh = '这是阅读文章的完整中文译文。'
@@ -306,6 +314,12 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
   assert.deepEqual(placesOf(passageOf([long], ['Start small', 'subtitle'], [long], ['Anna Clark'], [long], ['__39__'], [long])),
     ['开头', 'Start small', ...[1, 2, 3].map(n => `Start small 第 ${n} 段`), restored, restored],
     'marked subheads are the subheads; only a line that is nothing but a blank joins them')
+  assert.deepEqual(placesOf(passageOf([long], ['Safety', 'subtitle'], [`${long} Officers will:`], ['Escort you home.'], ['__39__'], ['Investigate crimes.'], [long], ['Work', 'subtitle'], [long])),
+    ['开头', 'Safety', ...[1, 2, 3, 4, 5].map(n => `Safety 第 ${n} 段`), 'Work', 'Work'], 'a blank among list items is an item, marked passage or not')
+  assert.deepEqual(placesOf(passageOf([long], ['Be early.'], [`${long} Bring:`], ['A pen.'], ['A notebook.'], ['__39__'], [long], ['Sleep well.'], [long])),
+    ['开头', 'Be early.', ...[1, 2, 3].map(n => `Be early. 第 ${n} 段`), restored, restored, 'Sleep well.', 'Sleep well.'], 'a blank right above a long paragraph is the next subhead')
+  // Known limit: with no marks, a worded subhead right under a list reads as its last item.
+  assert.equal(placesOf(passageOf([long], ['Be early.'], [`${long} Bring:`], ['A pen.'], ['A notebook.'], ['Stay calm.'], [long], ['Sleep well.'], [long]))[5], 'Be early. 第 4 段')
   assert.deepEqual(placesOf(passageOf([`${long.slice(0, -1)} and people`], ['use it to draft emails.'], [`${long.slice(0, -1)} with the`], ['tool, in its own format.'], [long])),
     ['第 1 段', '第 1 段', '第 2 段', '第 2 段', '第 3 段'], 'the rest of a sentence is not a subhead')
   assert.deepEqual(placesOf(passageOf([long], ['Step 1: __39__'], [long], ['Step 2: __38__'], [long])).slice(1),
@@ -319,6 +333,7 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
   assertNoRawBlankMarks('<head><style>.a__39__{}</style></head><body><!-- __39__ --><p data-id="__39__">[39] filled ____</p></body>')
   assert.throws(() => assertNoRawBlankMarks('<body><p>见 <b>__39__</b> (especially)</p></body>'),
     { code: 'COMPANION_ANALYSIS_RAW_BLANK', message: /见 __39__ \(especially\)/u })
+  assertNoRawBlankMarks('<body><p>Name: ____ 3 ____</p><p>a ____</p><p>12 ____</p></body>')
   const plain = { passage: { paragraphs: [
     { paragraphId: 't', text: 'An Unsung Hero' },
     ...[1, 2, 3, 4].map(n => ({ paragraphId: `p${n}`, text: `Paragraph ${n} of the story goes on for a while. __${35 + n}__ Then it ends.` })),
@@ -656,6 +671,21 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   assert.deepEqual(['d1', 'b1', 'd2', 'b2'].map(id => passagePlace(datedPosts, id)),
     ['Beach Cleanup – Channel Islands 第 1 段', 'Beach Cleanup – Channel Islands 第 2 段', 'OBJECTIVES: 第 1 段', 'OBJECTIVES: 第 2 段'],
     'where the import marks the section heads, a date or name line is not one (BUB-288, BUB-640)')
+  const { readingProseText } = await import('../shared/analysis/readingProse.mjs')
+  const cell = (row, column) => `block:p:reading-a:figure-1:cell-${row}-${column}`
+  const priced = (...heads) => ({ passage: { paragraphs: [
+    { paragraphId: 'b0', text: 'Welcome to our bike shop in the city.' }, ...heads,
+    { paragraphId: cell(1, 1), text: 'Hand Brake' }, { paragraphId: cell(1, 2), text: '1 hour' }, { paragraphId: cell(2, 1), text: 'Any day. Any time.' },
+    { paragraphId: 'b1', text: 'Prices include a helmet for every rider.' },
+  ] } })
+  const pricedPlaces = group => [cell(1, 1), cell(1, 2), cell(2, 1), 'b1'].map(id => passagePlace(group, id))
+  assert.deepEqual(pricedPlaces(priced({ paragraphId: 'h', role: 'subtitle', text: 'Prices' })), ['Prices', 'Prices', 'Prices', 'Prices'],
+    'a table cell is named by its section and is not counted as a paragraph')
+  assert.deepEqual(pricedPlaces(priced()), ['表格', '表格', '表格', '第 2 段'])
+  assert.equal(readingProseText(`见[[${cell(2, 1)}|Any time.]]`, priced()), '见表格', 'a cell has no sentence number')
+  const packing = { passage: { paragraphs: ['A Trip', 'We leave at dawn from the school gate. Please bring:', 'Warm clothes', 'A strong torch', 'Plenty of water',
+    'The bus is back by six in the evening.'].map((text, index) => ({ paragraphId: `k${index}`, text })) } }
+  assert.deepEqual([2, 3, 4, 5].map(index => passagePlace(packing, `k${index}`)), ['第 2 段', '第 3 段', '第 4 段', '第 5 段'], 'the short lines a colon opens are its list')
   const glued = { passage: { paragraphs: [
     { paragraphId: 't', text: 'Theatres' },
     { paragraphId: 'h1', text: 'St David’s Hall' },

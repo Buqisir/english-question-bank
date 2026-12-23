@@ -107,7 +107,7 @@ function renderUnaimedExtras(extraOptions, optionByLabel) {
 // Where a part of a seven-choices passage sits, counted the way a teacher
 // counts on the exam paper. The title and the subheads are not paragraphs.
 // A passage whose import marks its subheads has those, plus any line that is
-// only a blank (__39__: workers cannot always tell it is one). With none
+// only a blank (__39__: workers cannot always tell it is one) and not in a list. With none
 // marked, a subhead is a short 「●」 line or, when the passage has at least two
 // in all, a short one-sentence line before a longer paragraph or a line that is
 // only a blank; not the rest of a sentence (it starts in lower case), nor an
@@ -132,19 +132,22 @@ function sevenPassageParts(group, restore) {
   const marked = paragraphs.some((paragraph) => paragraph?.role === 'subtitle')
   // The short lines right after a line that ends in a colon are its list when
   // there are two or more; one alone is the first subhead (「Here are some tips:」).
+  // A blank-only line right above a longer paragraph is the next subhead, not the last item.
   const listed = new Set()
   for (const [index, text] of texts.entries()) {
     if (!/[:：]$/u.test(text)) continue
     let end = index + 1
     while (end < texts.length && shortLine(end)) end += 1
-    if (end - index > 2) for (let item = index + 1; item < end; item += 1) listed.add(item)
+    if (end - index > 2) for (let item = index + 1; item < end; item += 1) {
+      if (!blankOnly(item) || item + 1 < end) listed.add(item)
+    }
   }
   const kinds = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
     if (index === 0) {
       return shortLine(index) && !blankOnly(index) && !/[.!?。！？]["”’)]?$/u.test(texts[index]) ? 'title' : 'body'
     }
-    if (marked ? !blankOnly(index) : listed.has(index) || CONTINUES.test(texts[index])) return 'body'
+    if (listed.has(index) || (marked ? !blankOnly(index) : CONTINUES.test(texts[index]))) return 'body'
     if (BULLET.test(texts[index]) && texts[index].length < 80) return 'subtitle'
     const next = texts[index + 1]
     if (next === undefined) return 'body'
