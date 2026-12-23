@@ -26,7 +26,7 @@ import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, DICTATION_WORD_KINDS, dictatio
 import { sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { materialKey, rankByStemType, rankMaterials, seedOf } from './rank.mjs'
 import { logEvent } from '../observability.mjs'
-import { clamGrantFor, grantKeepsakeSafely, keepsakeEligible, requestTimeZone } from '../my-space/keepsakes.mjs'
+import { clamGrantFor, grantKeepsakeSafely, grantStudyDay, keepsakeEligible, requestTimeZone } from '../my-space/keepsakes.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -207,6 +207,8 @@ function saveAttempts({ request, context, input }) {
     } catch (error) {
       console.warn(`[keepsakes] clam skipped: ${error?.message ?? error}`)
     }
+    // 小海湾花田：今天做过听力题。
+    grantStudyDay(context, request, context.resolveDataUserId(context), 'listen')
   }
   return { recorded, duplicates, answeredCorrectly }
 }

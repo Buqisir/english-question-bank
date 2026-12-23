@@ -6,6 +6,7 @@ import { renderCopybookDocumentHtml } from '../../shared/copybook/copybookHtml.m
 import { resolveDataUserId } from '../auth/auth.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { embeddedPaperFontCss } from '../paper-fonts.mjs'
+import { grantStudyDay } from '../my-space/keepsakes.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { runtimeState } from '../runtimeState.mjs'
@@ -183,6 +184,8 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
         const document = withUserDb(context, db => createWorkshopDocument(db, userIdFrom(context), body, {
           validateRecipe: validatorFor(body?.tool),
         }))
+        // 小海湾花田：今天做了一本字帖。
+        if (document.tool === 'copybook') grantStudyDay(context, request, userIdFrom(context), 'copybook')
         send(response, 201, { document })
       } catch (error) {
         sendError(response, error, requestId)
