@@ -92,7 +92,7 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
   const startFresh = useCallback((source: DeckSource) => setPhase({ kind: 'start', source }), [])
 
   const topbar = (title: string) => (
-    <AppTopbar {...shellNav} variant="sub" pageTitle={title} onBack={onBack} pageWidth="standard" />
+    <AppTopbar {...shellNav} variant="sub" pageTitle={title} onBack={onBack} backLabel="返回这组题" pageWidth="standard" />
   )
 
   if (phase.kind === 'loading' || waitPhase === 'waiting') {

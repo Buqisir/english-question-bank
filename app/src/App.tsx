@@ -1703,7 +1703,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <Suspense fallback={routeFallback}>
         <CopybookShelfPage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenCopybook={documentId => navigate('copybook', { documentId })}
@@ -1717,7 +1717,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <PageShellBoundary fallback={pageFallback}>
         <DraftShelfPage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
@@ -1733,7 +1733,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <Suspense fallback={routeFallback}>
         <CovePage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenPaper={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
@@ -1961,7 +1961,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     if (!isOwnerView) {
       return (
         <div className="app-shell">
-          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} pageWidth="standard" />
+          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} backLabel="返回这组题" pageWidth="standard" />
           <main {...pageColumnProps('standard')}>
             <h1 className="visually-hidden">做课件</h1>
             <EmptyState scene="gone" action={{ label: '回到这组题', onClick: backToGroup, tone: 'strong' }}>暂不可用</EmptyState>
