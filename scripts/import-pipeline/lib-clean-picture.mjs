@@ -9,8 +9,8 @@ import { rasterPdfRegion } from '../../server/paper-canonical/pdfRegionRaster.mj
 import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 
 export const CLEAN_PICTURE_RULE = 'V2.clean-picture'
-const DRAWN_DENSITY = 300
-const MAX_DENSITY = 600
+export const DRAWN_DENSITY = 300
+export const MAX_DENSITY = 600
 // A scanned page is one picture over most of the paper.
 const SCAN_SHARE = 0.5
 // OCR boxes may sit inside the ink of a wide Han character, so each side moves out until it meets
@@ -60,16 +60,24 @@ function markRuns(observations) {
   return runs.filter(run => !runs.some(other => other.length > run.length && run.every(entry => other.includes(entry))))
 }
 
-// The resolution of the scan that fills the page, so a cut keeps every printed dot and adds none. A page
-// drawn as vectors has none of its own, even with a small picture placed on it.
-export function pageDensity(pdfBytes, page) {
+// The pictures placed on a page, largest first: resolution, and printed size in inches.
+export function pagePictures(pdfBytes, page) {
   const poppler = (tool, ...flags) => execFileSync(tool, [...flags, '-f', String(page), '-l', String(page), '-'], { input: pdfBytes, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
   const [, wide, high] = /size:\s+([\d.]+) x ([\d.]+) pts/u.exec(poppler('pdfinfo')) ?? []
-  const images = poppler('pdfimages', '-list').split('\n').slice(2).map(line => line.trim().split(/\s+/u)).filter(cells => cells[2] === 'image')
-    .map(cells => ({ pixels: cells[3] * cells[4], x: Number(cells[12]), y: Number(cells[13]) }))
-  const scan = images.sort((a, b) => b.pixels - a.pixels)[0]
-  const fills = scan && scan.pixels / (scan.x * scan.y) >= wide / 72 * high / 72 * SCAN_SHARE
-  const own = fills ? Math.round(Math.max(scan.x, scan.y)) : DRAWN_DENSITY
+  const pictures = poppler('pdfimages', '-list').split('\n').slice(2).map(line => line.trim().split(/\s+/u)).filter(cells => cells[2] === 'image')
+    .map(cells => ({ pixels: cells[3] * cells[4], x: Number(cells[12]), y: Number(cells[13]), width: cells[3] / cells[12], height: cells[4] / cells[13] }))
+    .sort((a, b) => b.pixels - a.pixels)
+  return { width: wide / 72, height: high / 72, pictures }
+}
+
+// The resolution of the scan that fills the page, so a cut keeps every printed dot and adds none. A page
+// drawn as vectors has none of its own, even with a small picture placed on it.
+export function scanDensity({ width, height, pictures: [scan] }) {
+  return scan && scan.width * scan.height >= width * height * SCAN_SHARE ? Math.round(Math.max(scan.x, scan.y)) : null
+}
+
+export function pageDensity(pdfBytes, page) {
+  const own = scanDensity(pagePictures(pdfBytes, page)) ?? DRAWN_DENSITY
   return Number.isFinite(own) && own >= 72 ? Math.min(MAX_DENSITY, own) : DRAWN_DENSITY
 }
 
@@ -116,6 +124,9 @@ function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach, density }) {
   if (!line(top - 1, bottom + 1, y => white(left - 1, y) && white(right + 1, y))) return null
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
+
+/** Where a cut of this range is kept; `boxes` are the marks painted over. */
+export const cleanPicturePath = (mediaId, crop, boxes = []) => `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes]).slice(7, 15)}.png`
 
 // Lecture notes name places on the figure: text boxes, or the parts of a figure block (BUB-619).
 const pointsInside = media => Boolean(media.textRegions || media.figureBlock)
@@ -268,7 +279,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   const bytes = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-alpha', 'off', '-fill', 'white',
     ...boxes.flatMap(({ x, y, width, height }) => ['-draw', `rectangle ${x},${y} ${x + width},${y + height}`]),
     '-colorspace', 'sRGB', '-define', 'png:exclude-chunks=tEXt,zTXt,iTXt,tIME', 'png24:-'], { input: raster.bytes, maxBuffer: 50 * 1024 * 1024 })
-  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes]).slice(7, 15)}.png`
+  const path = cleanPicturePath(mediaId, crop, boxes)
   media.displayVariant = { path, sha256: sha256(bytes), byteLength: bytes.byteLength, generator: 'page-crop', textCheck: 'verified' }
   const capped = keepPrintedSize(media, crop)
   return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, ...rangeNotes({ added, dropped }), capped, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }

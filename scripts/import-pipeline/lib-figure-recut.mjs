@@ -1,0 +1,133 @@
+// BUB-635: the import cuts evidence pictures at 144 ppi while most scans hold 267 to 344. Every figure
+// gets a display version cut again at the resolution of its own page, in the same frame; the evidence
+// crop stays. `figureDecisions` is what the done sheet reads (signals/figure-decisions.json).
+import { execFileSync } from 'node:child_process'
+import { readdirSync, rmSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { DRAWN_DENSITY, MAX_DENSITY, cleanPicturePath, pagePictures, planCleanPicture, scanDensity } from './lib-clean-picture.mjs'
+import { contextPicture, cutSides, edgeShares, grayPage } from './lib-figure-edges.mjs'
+
+export const FIGURE_DECISIONS_FILE = 'signals/figure-decisions.json'
+// batch-run recognises the stop by this opening.
+export const FIGURES_LOOK = '题图要看一遍'
+const MIN_SHOWN_PPI = 200
+const FIGURES_PER_SHEET = 3
+// A picture this much of the frame is the figure itself, not an icon in it.
+const PICTURE_SHARE = 0.25
+
+export const contentFigures = materialization => (materialization.media ?? []).filter(media => media.usage === 'content' && media.kind === 'figure')
+const shownSha256 = media => media.displayVariant?.sha256 ?? media.sha256
+
+/** Names exactly what a person looked at: any other frame or picture gives another digest. */
+export const figureBatchDigest = materialization => digestJson(contentFigures(materialization)
+  .map(media => ({ mediaId: media.mediaId, region: media.extraction?.region ?? null, shownSha256: shownSha256(media) })))
+
+// null on a page of vectors, which can be drawn at any resolution.
+function sourcePpi(pdfBytes, { page, region }) {
+  const placed = pagePictures(pdfBytes, page)
+  const scan = scanDensity(placed)
+  if (scan) return scan
+  const width = region.width * placed.width, height = region.height * placed.height
+  const inside = placed.pictures.filter(picture => picture.width <= width * 1.05 && picture.height <= height * 1.05
+    && picture.width * picture.height >= width * height * PICTURE_SHARE)
+  return inside.length ? Math.round(Math.min(...inside.map(({ x, y }) => Math.max(x, y)))) : null
+}
+
+const pngWidth = bytes => Buffer.from(bytes).readUInt32BE(16)
+
+function figureUse(materialization, mediaId) {
+  const holds = (node, test) => Boolean(node) && typeof node === 'object' && (test(node) || Object.values(node).some(child => holds(child, test)))
+  if (holds(materialization.groups, node => node.figure?.mediaId === mediaId)) return 'option'
+  return holds(materialization.groups, node => node.kind === 'media_ref' && node.mediaId === mediaId) ? 'table-cell' : 'content'
+}
+
+/**
+ * Cuts every figure again. `sourceBytes(document)` gives the sealed PDF, `readFile(path)` a kept picture,
+ * `edgeReason(media)` the written reason for a frame that seems to cut the drawing.
+ * Returns { materialization, files, figures, narrow, refused }; `narrow` are frames that cut the drawing
+ * without a written reason, `refused` Chinese lines about figures that cannot be cut.
+ */
+export function planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason = () => null }) {
+  let next = materialization
+  const files = [], figures = [], narrow = [], refused = []
+  const pages = new Map()
+  for (const media of contentFigures(materialization)) {
+    const { mediaId, extraction } = media
+    const figure = { mediaId, page: extraction?.page ?? null, use: figureUse(materialization, mediaId), method: 'keep',
+      sourcePpi: null, shownPpi: null, originalSha256: media.sha256, shownSha256: shownSha256(media), edgesChecked: false, edgeReason: null }
+    figures.push(figure)
+    if (extraction?.kind !== 'pdf_crop') continue
+    const { documentId, page, region } = extraction
+    const pdfBytes = new Uint8Array(sourceBytes(materialization.documents.find(entry => entry.documentId === documentId)))
+    const key = `${documentId}#${page}`
+    if (!pages.has(key)) pages.set(key, grayPage(pdfBytes, page))
+    const cut = cutSides(edgeShares(pages.get(key), region))
+    figure.edgesChecked = true
+    if (cut) {
+      figure.edgeReason = edgeReason(media)
+      if (!figure.edgeReason) narrow.push({ page, mediaId, extraction, cut })
+    }
+    figure.sourcePpi = sourcePpi(pdfBytes, extraction)
+    const variant = media.displayVariant
+    // A redrawn picture, or a cut whose range or mark somebody approved, is not replaced.
+    if (variant && variant.path !== cleanPicturePath(mediaId, region)) {
+      figure.method = variant.generator === 'page-crop' ? 'recut' : 'redraw'
+      // The approved range may be wider than the frame, so this can only read high for a cut.
+      const ppi = Math.round(pngWidth(readFile(variant.path)) / (region.width * pagePictures(pdfBytes, page).width))
+      figure.shownPpi = figure.method === 'recut' ? Math.min(ppi, figure.sourcePpi ?? ppi) : ppi
+      continue
+    }
+    const plan = planCleanPicture({ materialization: next, evidence, sourceBytes: () => pdfBytes },
+      { detail: { mediaId, reason: '按原卷分辨率重截', region } })
+    if (plan.reason) { refused.push(`第 ${page} 页 ${mediaId}：${plan.reason}`); continue }
+    next = plan.materialization
+    files.push({ path: plan.path, bytes: plan.bytes })
+    Object.assign(figure, { method: 'recut', shownPpi: Math.min(MAX_DENSITY, figure.sourcePpi ?? DRAWN_DENSITY),
+      shownSha256: shownSha256(next.media.find(entry => entry.mediaId === mediaId)) })
+  }
+  return { materialization: next, files, figures, narrow, refused }
+}
+
+/**
+ * Writes the pictures to look at into `directory`, a few figures each, and returns their names: the page around
+ * the frame on the left, what readers will see on the right.
+ */
+export function writeFigureSheets({ materialization, sourceBytes, readFile, directory }) {
+  const figures = contentFigures(materialization).filter(media => media.extraction?.kind === 'pdf_crop')
+  const names = []
+  for (let start = 0; start < figures.length; start += FIGURES_PER_SHEET) {
+    const rows = figures.slice(start, start + FIGURES_PER_SHEET).map(({ extraction, displayVariant }, index) => {
+      const pdfBytes = new Uint8Array(sourceBytes(materialization.documents.find(entry => entry.documentId === extraction.documentId)))
+      const sides = [contextPicture(pdfBytes, extraction.page, extraction.region), readFile(displayVariant.path)].map((bytes, side) => {
+        const file = path.join(directory, `part-${index}-${side}.png`)
+        writeFileSync(file, bytes)
+        return file
+      })
+      return ['(', ...sides.flatMap(file => ['(', file, '-background', 'white', '-alpha', 'remove', '-resize', '1000x800>', '-bordercolor', '#888', '-border', '6', ')']), '-background', '#888', '+append', ')']
+    })
+    const name = `sheet-${names.length + 1}.png`
+    execFileSync('magick', [...rows.flat(), '-background', '#888', '-append', path.join(directory, name)])
+    for (const file of readdirSync(directory)) if (file.startsWith('part-')) rmSync(path.join(directory, file))
+    names.push(name)
+  }
+  return names
+}
+
+function decide({ method, shownPpi, ownerRef = null, sourcePpi: source }) {
+  if (method === 'keep') return ['pending', '这张图不是从原卷 PDF 截的，这一步量不出清晰度']
+  if (method === 'redraw') return ownerRef ? ['final', '用的是模型重出的图'] : ['waiting-owner', '用了重画版，还没写 Owner 同意的出处']
+  if (shownPpi < MIN_SHOWN_PPI) return ['waiting-owner', `原卷这张图只有 ${source ?? shownPpi} ppi，重截到不了 ${MIN_SHOWN_PPI}，等 Owner 定要不要重出`]
+  return ['final', `按原卷分辨率重截（${shownPpi} ppi）`]
+}
+
+/** signals/figure-decisions.json. The fields are agreed with the done sheet (BUB-626). */
+export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures }) {
+  return { schemaVersion: 'figure-decisions-v1', paperId, sourceDigest, candidateDigest, checkedAt,
+    figures: figures.map(({ mediaId, page, use, method, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, edgesChecked, edgeReason, ownerRef = null }) => {
+      const [status, reason] = decide({ method, shownPpi, ownerRef, sourcePpi: source })
+      return { mediaId, page, use, method, status, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, figureBlockDigest: null,
+        edgesChecked, textChecked: true, reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef }
+    }),
+    replaced: [] }
+}

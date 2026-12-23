@@ -11,6 +11,7 @@
   "scripts/import-pipeline/finish-owner-listening.test.mjs": 0.2,
   "scripts/import-pipeline/in-image-option-labels.test.mjs": 220.1,
   "scripts/import-pipeline/inline-blank-gloss.test.mjs": 0.1,
+  "scripts/import-pipeline/lib-figure-recut.test.mjs": 9.0,
   "scripts/import-pipeline/lecture-redo.test.mjs": 15.9,
   "scripts/import-pipeline/lib-listening-cut-snap.test.mjs": 0.1,
   "scripts/import-pipeline/lib-listening-repair.test.mjs": 0.2,

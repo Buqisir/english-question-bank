@@ -49,6 +49,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 用 opus。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
+| `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
 
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture`。

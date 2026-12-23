@@ -1,0 +1,167 @@
+import { deepStrictEqual, equal, match, throws } from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { repairRecorded, repairsSpent } from './batch-run.mjs'
+import { checkFigureEdges } from './ocr-proofread.mjs'
+import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
+import { FIGURES_LOOK, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+
+const box = (x, y, width, height) => ({ x, y, width, height })
+const fixtures = path.join(import.meta.dirname, 'fixtures/figure-edges')
+
+// Real pages at 100 ppi. Only the pixels beside the two frames are kept, the rest of the page is white.
+for (const { file, pageSize: [width, height], at, old, next } of JSON.parse(readFileSync(path.join(fixtures, 'frames.json')))) {
+  test(`${file}: the frame that cut the drawing stops, the corrected one passes (BUB-635)`, () => {
+    const strip = readFileSync(path.join(fixtures, file))
+    const [wide, high] = [strip.readUInt32BE(16), strip.readUInt32BE(20)]
+    const pixels = execFileSync('magick', ['png:-', '-depth', '8', 'gray:-'], { input: strip })
+    const gray = Buffer.alloc(width * height, 255)
+    for (let row = 0; row < high; row += 1) pixels.copy(gray, (row + at[1]) * width + at[0], row * wide, (row + 1) * wide)
+    const cut = frame => cutSides(edgeShares({ gray, width, height }, box(...frame)))
+    match(cut(old), /边 \d+%/u)
+    equal(cut(next), null)
+  })
+}
+
+// A scan of 100 x 100 points at 344 ppi with one black square from 20 to 60.
+const scan = density => execFileSync('magick', ['-size', '478x478', 'xc:white', '-fill', 'black', '-draw', 'rectangle 96,96 286,286', '-density', String(density), 'pdf:-'])
+const pdf = scan(344)
+const WHOLE = box(0.15, 0.15, 0.5, 0.5), NARROW = box(0.15, 0.15, 0.35, 0.5)
+const paper = (region, more = {}, bytes = pdf) => ({
+  materialization: { documents: [{ documentId: 'q', sha256: sha256(bytes) }], groups: [], media: [{ mediaId: 'media:p:1', usage: 'content', kind: 'figure', sha256: 'sha256:old',
+    extraction: { kind: 'pdf_crop', documentId: 'q', page: 1, region, density: 144 }, presentation: { widthRatio: 0.5 }, ...more }] },
+  evidence: { documents: [{ documentId: 'q', pages: [{ page: 1, observations: [] }] }] },
+  sourceBytes: () => bytes,
+})
+
+test('a figure is cut again in its own frame at the resolution of the scan; the source crop stays', () => {
+  const { materialization, files, figures, narrow, refused } = planFigureRecut(paper(WHOLE))
+  deepStrictEqual([narrow, refused, files.length], [[], [], 1])
+  const [media] = materialization.media
+  deepStrictEqual([media.extraction, media.presentation, media.sha256], [paper(WHOLE).materialization.media[0].extraction, { widthRatio: 0.5 }, 'sha256:old'])
+  equal(Buffer.from(files[0].bytes).readUInt32BE(16) > 230, true)
+  const [figure] = figures
+  deepStrictEqual([figure.method, figure.use, figure.sourcePpi, figure.shownPpi, figure.originalSha256, figure.shownSha256],
+    ['recut', 'content', 344, 344, 'sha256:old', sha256(files[0].bytes)])
+  // Cut again: the earlier cut of the same frame is replaced by the same bytes.
+  deepStrictEqual(planFigureRecut({ ...paper(WHOLE), materialization, readFile: () => files[0].bytes }).materialization, materialization)
+})
+
+test('a frame through the drawing is reported unless a reason stands for it', () => {
+  match(planFigureRecut(paper(NARROW)).narrow[0].cut, /^右边 \d+%$/u)
+  const excused = planFigureRecut({ ...paper(NARROW), edgeReason: () => '右边是另一张图' })
+  deepStrictEqual([excused.narrow, excused.figures[0].edgeReason], [[], '右边是另一张图'])
+})
+
+test('a redrawn picture and a cut somebody approved are left alone', () => {
+  const png = execFileSync('magick', ['-size', '500x500', 'xc:white', 'png:-'])
+  for (const [generator, method] of [['codex-cli', 'redraw'], ['page-crop', 'recut']]) {
+    const variant = { path: 'materialization/media/approved.png', sha256: 'sha256:approved', generator }
+    const { files, figures } = planFigureRecut({ ...paper(WHOLE, { displayVariant: variant }), readFile: () => png })
+    deepStrictEqual([files, figures[0].method, figures[0].shownSha256], [[], method, 'sha256:approved'])
+  }
+})
+
+test('compile stops on a narrow frame; the reason counts for that exact box only', () => {
+  const pixels = box(30, 30, 70, 100)
+  const check = edgeReason => checkFigureEdges({ documents: [{ documentId: 'q', bytes: pdf }],
+    trace: { pages: [{ key: 'q-p01', documentId: 'q', page: 1 }] }, figures: [{ key: 'q-p01', label: 'q-p01 figure a', region: NARROW, pixels, edgeReason }] })
+  throws(() => check(), /q-p01 figure a: 图在框外还接着画（右边 \d+%），框窄了.*"box":\{"x":30,"y":30,"width":70,"height":100\}/u)
+  check({ box: pixels, reason: '右边是另一张图' })
+  throws(() => check({ box: { ...pixels, width: 71 }, reason: '右边是另一张图' }), /框窄了/u)
+  equal(edgeExcused({ box: pixels, reason: 'fine' }, pixels), false)
+})
+
+test('decisions keep the agreed fields, and a low scan or an unapproved redraw is never final', () => {
+  const figure = { mediaId: 'm', page: 1, use: 'content', method: 'recut', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: 'b', edgesChecked: true, edgeReason: null }
+  const status = change => figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [{ ...figure, ...change }] }).figures[0].status
+  deepStrictEqual([status({}), status({ sourcePpi: 143, shownPpi: 143 }), status({ method: 'redraw' }), status({ method: 'redraw', ownerRef: 'card' }), status({ method: 'keep', shownPpi: null })],
+    ['final', 'waiting-owner', 'waiting-owner', 'final', 'pending'])
+  const decisions = figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [figure] })
+  deepStrictEqual(Object.keys(decisions), ['schemaVersion', 'paperId', 'sourceDigest', 'candidateDigest', 'checkedAt', 'figures', 'replaced'])
+  deepStrictEqual(Object.keys(decisions.figures[0]), ['mediaId', 'page', 'use', 'method', 'status', 'sourcePpi', 'shownPpi', 'originalSha256', 'shownSha256',
+    'figureBlockDigest', 'edgesChecked', 'textChecked', 'reason', 'ownerRef'])
+  equal(planFigureRecut(paper(WHOLE, {}, scan(150))).figures[0].shownPpi, 150)
+})
+
+test('four figures make two sheets, and no working files stay', t => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'figure-sheets-'))
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  const { materialization, files } = planFigureRecut(paper(WHOLE))
+  materialization.media = Array.from({ length: 4 }, () => materialization.media[0])
+  deepStrictEqual(writeFigureSheets({ materialization, sourceBytes: () => pdf, readFile: () => files[0].bytes, directory }), ['sheet-1.png', 'sheet-2.png'])
+  deepStrictEqual(readdirSync(directory).sort(), ['sheet-1.png', 'sheet-2.png'])
+})
+
+test('a batch worker may only look; looks and repairs are counted apart', () => {
+  const recorded = change => repairRecorded({ outcome: { figuresChecked: true }, edits: null, oldEdits: [], changed: [], fast: 'w/fast/', ...change })
+  deepStrictEqual([recorded({}), recorded({ changed: ['w/fast/a.json'] }), recorded({ changed: ['papers/p/m.json'] }), recorded({ outcome: {} }),
+    recorded({ outcome: {}, edits: [{ target: 'a', reason: 'b' }] })], [true, true, false, false, true])
+  const repairs = ['a', 'b', 'c'].map(stop => ({ stop }))
+  deepStrictEqual([repairsSpent(repairs, 'd'), repairsSpent(repairs, `${FIGURES_LOOK}（1 张）`)], [true, false])
+})
+
+test('after-proofread stops once for a look at the figures, and again when a frame or picture changes', t => {
+  const paperId = `paper-synthetic-figure-recut-${process.pid}`
+  const paperDir = path.join(import.meta.dirname, 'papers', paperId)
+  const work = path.resolve(import.meta.dirname, '../../imports/ocr-proofread', paperId)
+  equal(existsSync(paperDir) || existsSync(work), false)
+  t.after(() => { for (const directory of [paperDir, work]) rmSync(directory, { recursive: true, force: true }) })
+  const read = file => JSON.parse(readFileSync(file, 'utf8'))
+  const write = (file, value) => {
+    mkdirSync(path.dirname(file), { recursive: true })
+    writeFileSync(file, typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value))
+  }
+  const { materialization, evidence } = paper(WHOLE)
+  const materializationFile = path.join(paperDir, 'materialization/nck1-source-materialization-v1.json')
+  const stateFile = path.join(work, 'fast/state.json')
+  write(path.join(paperDir, 'config.json'), { listening: 'absent-by-exam-design' })
+  write(path.join(paperDir, 'universal-source-manifest.json'), { documents: [{ documentId: 'q', path: 'source/q.pdf' }] })
+  write(path.join(paperDir, 'source/q.pdf'), pdf)
+  write(materializationFile, materialization)
+  mkdirSync(path.join(paperDir, 'materialization/media'))
+  write(path.join(paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'), evidence)
+  const completed = (names, result = {}) => Object.fromEntries(names.map(name => [name, { startedAt: 't', finishedAt: 't', seconds: 0, result }]))
+  const before = ['flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes']
+  const after = ['subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests']
+  write(stateFile, { paperId, steps: completed([...before, ...after]), background: {}, data: { summaryParts: [] } })
+  const run = (...args) => spawnSync(process.execPath, [path.join(import.meta.dirname, 'fast-import.mjs'), 'after-proofread', paperId, ...args], { encoding: 'utf8' })
+  const next = () => read(path.join(work, 'fast/next.json'))
+
+  // Finished downstream before this step existed.
+  const stale = run()
+  equal(stale.status, 2, stale.stderr)
+  match(stale.stderr, /要重建下游：.*--redo-from figure-recut/u)
+
+  write(stateFile, { paperId, steps: completed(before), background: {}, data: { summaryParts: [] } })
+  // The flag cannot stand for pictures nobody was shown.
+  const first = run('--issues-resolved', '--figures-checked')
+  equal(first.status, 2, first.stderr)
+  match(first.stderr, /需要处理：题图要看一遍（1 张/u)
+  equal(existsSync(path.join(work, 'fast/figure-recut/sheet-1.png')), true)
+  match(JSON.stringify(next()), /figure-recut\/sheet-1\.png/u)
+  match(JSON.stringify(next()), /after-proofread \S+ --issues-resolved --figures-checked/u)
+  equal(run().status, 2)
+
+  // Seen: the rest of the run goes on, and the decisions carry the verified digests.
+  const state = read(stateFile)
+  write(stateFile, { ...state, steps: { ...state.steps, ...completed(after, { sourceDigest: 's', candidateDigest: 'c' }) } })
+  const seen = run('--figures-checked')
+  equal(seen.status, 0, seen.stderr)
+  const decisions = read(path.join(paperDir, 'signals/figure-decisions.json'))
+  deepStrictEqual([decisions.sourceDigest, decisions.candidateDigest, decisions.figures[0].status, decisions.figures[0].shownSha256],
+    ['s', 'c', 'final', read(materializationFile).media[0].displayVariant.sha256])
+  equal(run().status, 0)
+
+  const changed = read(materializationFile)
+  changed.media[0].extraction.region.width = 0.51
+  equal(figureBatchDigest(changed) === figureBatchDigest(read(materializationFile)), false)
+  write(materializationFile, changed)
+  const again = run('--figures-checked')
+  equal(again.status, 2, again.stderr)
+  match(again.stderr, /题图在重截后又变了/u)
+})
