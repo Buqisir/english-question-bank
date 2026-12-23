@@ -333,6 +333,17 @@ test('routes: QC queue is for the import agent and owner only, and carries answe
     const first = queue.payload.items.find(entry => entry.answers[0] === 'on' && entry.stages.length === 3)
     assert.deepEqual(first.answers, ['on'])
     assert.deepEqual(first.stages.map(stage => stage.expand), [0, 1, 2])
+
+    // 完工单（BUB-626）：只报一卷。和真题共用的空也算在模拟卷名下。
+    const paper = async () => (await call(store, 'GET', '/api/grammar-single-blank/qc-queue?paperId=paper-mock-x', { session: AGENT })).payload.paper
+    const before = await paper()
+    assert.ok(before.questions > 0)
+    assert.equal(before.pending.length, before.questions)
+    const entries = Object.fromEntries(store.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', expand: 0, checkedBy: 'test-model' }]))
+    await call(store, 'PUT', '/api/grammar-single-blank/qc', { session: AGENT, body: { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries } })
+    assert.deepEqual(await paper(), { ...before, pending: [] })
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/qc-queue?paperId=paper-mock-x')).status, 403)
+    assert.equal((await call(store, 'GET', '/api/grammar-single-blank/qc-queue?paperId=..%2Fx', { session: AGENT })).status, 400)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 

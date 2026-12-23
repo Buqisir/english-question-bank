@@ -6,6 +6,7 @@
 //   GET  /api/listening-mistakes/material    点开一道错题时取它那一段（不依赖推荐标签）
 // 推荐列表只用离线快照 + 发布表查版本（毫秒级）；完整读卷每卷约 1 秒、同步，只在学生点开那一段时读一卷。
 //   PUT  /api/listening-rec-labels/:paperId  上传一卷的陷阱和证据词组标签（v2 按内容指纹：导题账号或 Owner；v1 只限 Owner）
+//   GET  /api/listening-rec-labels/:paperId  这一卷还缺标签的题（Owner 或导题账号，BUB-626）
 // 底座 A（2026-12-10）：作答带 clientId / session，写入后同一事务按日志重算派生状态；读的接口只读状态表。
 //   POST /api/listening-sessions             只记一次练习（伴听 replay 只听、今日听力进场）
 //   GET  /api/listening-progress/units       材料进度：?notebookId= 或 ?keys=paperId|segmentId,…（≤50）
@@ -474,6 +475,25 @@ function mistakeMaterial({ context, url }) {
   return { entries }
 }
 
+// GET：一卷当前听力题里哪些还没有标签（导题完工单用，BUB-626），不给标签内容。
+function readLabels({ response, match, context }) {
+  const session = context.session
+  if (context.authMode === 'enforced' && session?.role !== 'owner' && session?.accountKind !== 'import_agent') {
+    context.sendJson(response, 403, { error: 'forbidden' })
+    return
+  }
+  if (!context.listeningRecLabelStore) {
+    context.sendJson(response, 503, { error: '听力推荐标签存储未启用' })
+    return
+  }
+  try {
+    context.sendJson(response, 200, context.listeningRecLabelStore.readPaperLabels(decodeURIComponent(match[1])))
+  } catch (error) {
+    const status = error instanceof URIError ? 400 : error.status || 500
+    context.sendJson(response, status, { error: status >= 500 ? publicErrorMessage(error) : error.message })
+  }
+}
+
 async function uploadLabels({ request, response, match, context }) {
   const session = context.session
   // v2（按内容指纹）由导题账号送审后上传，也允许 Owner；v1（按版本号和字母）只留给 Owner 离线回填。
@@ -535,6 +555,7 @@ export function createListeningRecRoutes() {
     userRoute('POST', /^\/api\/listening-sessions$/, saveSession, { json: true }),
     userRoute('GET', /^\/api\/listening-mistakes\/material$/, mistakeMaterial, { canonicalTargets: queryPaperTarget }),
     userRoute('POST', /^\/api\/listening-dictations$/, saveDictation, { json: true }),
+    defineRoute('GET', /^\/api\/listening-rec-labels\/([^/]+)$/, readLabels),
     defineRoute('PUT', /^\/api\/listening-rec-labels\/([^/]+)$/, uploadLabels),
   ]
 }
