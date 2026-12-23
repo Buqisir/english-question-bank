@@ -33,7 +33,7 @@
 .eqb-range-all {
   left: calc(6px + var(--range-min) * var(--range-room));
   width: calc((var(--range-max) - var(--range-min)) * var(--range-room));
-  border-radius: 3px;
+  border-radius: var(--eqb-radius-badge);
   background: var(--eqb-color-border);
 }
 .eqb-range-most {
@@ -90,7 +90,7 @@
   color: var(--eqb-color-text-muted);
 }
 .eqb-range-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.eqb-range-swatch { width: 14px; height: 10px; border-radius: 2px; background: var(--eqb-color-border); }
+.eqb-range-swatch { width: 14px; height: 10px; border-radius: var(--eqb-radius-badge); background: var(--eqb-color-border); }
 .eqb-range-swatch[data-part='most'] { background: var(--eqb-color-border-strong); }
 
 @media print { .eqb-range, .eqb-range-legend { print-color-adjust: exact; } }

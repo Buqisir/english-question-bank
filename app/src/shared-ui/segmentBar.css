@@ -28,7 +28,7 @@
   color: var(--eqb-color-text-muted);
 }
 .eqb-segment-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.eqb-segment-legend i { width: 14px; height: 10px; border-radius: 2px; }
+.eqb-segment-legend i { width: 14px; height: 10px; border-radius: var(--eqb-radius-badge); }
 
 @media print { .eqb-segment-bar, .eqb-segment-legend { print-color-adjust: exact; } }
 @media (forced-colors: active) { .eqb-segment-bar > i, .eqb-segment-legend i { forced-color-adjust: none; } }

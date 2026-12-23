@@ -373,7 +373,7 @@ export const firstGloss = gloss => glossItems(String(gloss ?? '').replace(/（[^
 
 /** 人教初中旧版五册的单词释义：词条编号 → 学过的意思，几册都有就按册序合着、去重（BUB-643 的词表，不参与匹配）。 */
 export function readJuniorGlosses(rootDir) {
-  const { words } = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/pep-junior-lists-v1.json'), 'utf8'))
+  const { words } = JSON.parse(readFileSync(path.join(rootDir, 'server/vocabulary-data/pep-junior-lists-v1.json'), 'utf8'))
   const map = new Map()
   for (const { book, phrase, proper, glossZh, entryIds } of words) {
     if (!book.startsWith('old-') || phrase || proper) continue

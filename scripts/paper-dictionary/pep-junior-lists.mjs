@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 人教版初中课本分单元词表（BUB-643）：data/vocabulary/pep-junior-lists-v1.json，旧版 5 册在前，新版 6 册在后，每条带獭獭词条编号。
+// 人教版初中课本分单元词表（BUB-643）：server/vocabulary-data/pep-junior-lists-v1.json，旧版 5 册在前，新版 6 册在后，每条带獭獭词条编号。
 // 只按 entryId 查，不写词条的 textbookLists：那个字段参与匹配，写了要重配全部卷。接不上的条目 entryIds 为空，不为它们新建词条。
 //   node scripts/paper-dictionary/pep-junior-lists.mjs --from <目录>   从整理稿（books.json、old-*.tsv、new-*.tsv）重建
 //   node scripts/paper-dictionary/pep-junior-lists.mjs                 词条变了以后重算 entryIds
@@ -12,7 +12,7 @@ import { fold } from '../../server/paper-dictionary/otterMatch.mjs'
 import { readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
-const file = path.join(root, 'data/vocabulary/pep-junior-lists-v1.json')
+const file = path.join(root, 'server/vocabulary-data/pep-junior-lists-v1.json')
 const BOOKS = ['old-7a', 'old-7b', 'old-8a', 'old-8b', 'old-9', 'new-7a', 'new-7b', 'new-8a', 'new-8b', 'new-9a', 'new-9b']
 
 // 课本词头的几种写法：a (an)、color (=colour)、be strict (with sb.)、turn right/left、call (sb.) back、turn ... into。
