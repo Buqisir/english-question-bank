@@ -125,6 +125,12 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   match(swap({}, png('100x100')).reason, /还小/u)
   match(swap({}, execFileSync('magick', ['-size', '800x800', 'xc:gray', 'jpg:-'])).reason, /PNG/u)
   match(swap({}, Buffer.from('not a picture')).reason, /PNG/u)
+  match(swap({}, file.subarray(0, file.length - 30)).reason, /文件坏了/u)
+  for (const [field, value, why] of [['textRegions', [{}], /按位置/u], ['displayVariant', { generator: 'page-crop' }, /已经重截过/u]]) {
+    const changed = sources()
+    changed.materialization.media[0][field] = value
+    match(run({ redrawn: { file: '/x.png', sha256: sha256(file) }, ownerRef: 'card' }, changed).reason, why)
+  }
   const kept = sources()
   kept.materialization.media[0].displayVariant = { generator: 'codex-cli' }
   match(run({ redrawn: { file: '/x.png', sha256: sha256(file) }, ownerRef: 'card' }, kept).reason, /重画版/u)
@@ -145,6 +151,14 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     const [entry] = cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped })
     deepStrictEqual([fixed, skipped, existsSync(at(entry.added[0]))], [['k'], [], true])
     equal(JSON.parse(readFileSync(at('spelling-review-v1.json'), 'utf8')).materializationSha256, sha256(readFileSync(at(materializationFile))))
+    // A redrawn picture is read from the disk of the machine that runs the repair.
+    const redrawn = execFileSync('magick', ['-size', '800x800', 'xc:gray', 'png:-'])
+    writeFileSync(at('redrawn.png'), redrawn)
+    const fresh = structuredClone(sources.materialization)
+    Object.assign(fresh.media[0], { pixelWidth: 200, pixelHeight: 200 })
+    writeFileSync(at(materializationFile), JSON.stringify(fresh))
+    const [swapped] = cleanPictures({ bundle: directory, plan: { pictures: [{ key: 'r', detail: { ...detail, ownerRef: 'card', redrawn: { file: at('redrawn.png'), sha256: sha256(redrawn) } } }] }, fixed, skipped })
+    deepStrictEqual([fixed.at(-1), readFileSync(at(swapped.added[0]))], ['r', redrawn])
     cleanPictures({ bundle: directory, plan: { pictures: [finding, finding] }, fixed, skipped })
     match(skipped[0].reason, /写了两条/u)
     rmSync(at(confirmationFile))

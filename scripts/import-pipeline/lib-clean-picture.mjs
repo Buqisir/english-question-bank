@@ -129,12 +129,17 @@ function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason
   const media = next.media.find(entry => entry.mediaId === mediaId)
   const refused = notCut(media)
   if (refused) return { reason: refused }
+  if (media.textRegions) return { reason: '讲评按位置指着图里的字，换重画图可能错位，交人工' }
+  // An earlier cut may have changed the shape and the printed width with it.
+  if (media.displayVariant) return { reason: '这张图已经重截过，形状和印出的宽度可能变了，交人工' }
   let bytes
   try { bytes = redrawnBytes(redrawn.file) } catch { return { reason: `重画图读不到：${redrawn.file}` } }
   if (sha256(bytes) !== redrawn.sha256) return { reason: '重画图和 Owner 看过的那份不是同一个文件' }
   if (bytes.byteLength > MAX_REDRAWN_BYTES) return { reason: '重画图超过 5 MB' }
   if (!Buffer.from(bytes).subarray(0, 8).equals(PNG_SIGNATURE)) return { reason: '重画图要用 PNG' }
-  const [width, height] = execFileSync('magick', ['identify', '-format', '%w %h', 'png:-'], { input: bytes, encoding: 'utf8' }).split(' ').map(Number)
+  let width, height
+  // Decodes every pixel, so a file cut short is found here.
+  try { [width, height] = execFileSync('magick', ['png:-', '-regard-warnings', '-format', '%w %h', 'info:'], { input: bytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).split(' ').map(Number) } catch { return { reason: '重画图打不开，文件坏了' } }
   const { pixelWidth, pixelHeight } = media
   if (!(pixelWidth > 0 && pixelHeight > 0)) return { reason: '材料里没有原图的像素尺寸，比不了形状' }
   if (Math.abs(width / height / (pixelWidth / pixelHeight) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
