@@ -25,6 +25,23 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "time",
+          "foot",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "weekends"
+        ]
+      }
     ]
   },
   "ipa": {

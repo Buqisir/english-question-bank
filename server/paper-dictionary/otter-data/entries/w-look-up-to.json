@@ -31,6 +31,17 @@
         "up",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "sky",
+          "space",
+          "stars",
+          "ceiling",
+          "see"
+        ]
+      }
     ]
   },
   "ipa": {

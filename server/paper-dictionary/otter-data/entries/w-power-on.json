@@ -8,7 +8,7 @@
       "power",
       "on"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "power",
@@ -24,6 +24,13 @@
       ],
       [
         "powers",
+        "on"
+      ],
+      [
+        "power",
+        {
+          "slot": "sb/sth"
+        },
         "on"
       ]
     ]

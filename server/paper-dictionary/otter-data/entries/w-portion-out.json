@@ -8,7 +8,7 @@
       "portion",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "portion",
@@ -24,6 +24,13 @@
       ],
       [
         "portions",
+        "out"
+      ],
+      [
+        "portion",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

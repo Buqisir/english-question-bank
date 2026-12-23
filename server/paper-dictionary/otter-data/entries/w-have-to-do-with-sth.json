@@ -9,9 +9,7 @@
     "tokens": [
       "have",
       "to",
-      {
-        "slot": "do"
-      },
+      "do",
       "with",
       {
         "slot": "sth"
@@ -22,9 +20,25 @@
       [
         "have",
         "to",
+        "do",
+        "with",
         {
-          "slot": "do"
-        },
+          "slot": "sth"
+        }
+      ],
+      [
+        "has",
+        "to",
+        "do",
+        "with",
+        {
+          "slot": "sth"
+        }
+      ],
+      [
+        "having",
+        "to",
+        "do",
         "with",
         {
           "slot": "sth"
@@ -75,7 +89,8 @@
           ":be"
         ]
       }
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

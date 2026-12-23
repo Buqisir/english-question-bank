@@ -8,7 +8,7 @@
       "dream",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "dream",
@@ -28,6 +28,13 @@
       ],
       [
         "dreamt",
+        "up"
+      ],
+      [
+        "dream",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

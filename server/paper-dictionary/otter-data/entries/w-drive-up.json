@@ -8,7 +8,7 @@
       "drive",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "drive",
@@ -29,7 +29,22 @@
       [
         "drove",
         "up"
+      ],
+      [
+        "drive",
+        {
+          "slot": "sb/sth"
+        },
+        "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "cut",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "cut",
@@ -20,6 +20,13 @@
       ],
       [
         "cutting",
+        "up"
+      ],
+      [
+        "cut",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

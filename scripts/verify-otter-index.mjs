@@ -236,6 +236,30 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We narrow the gap year by year.', 'w:bridge-the-gap=narrow the gap'],
       ['I see what you mean.', 'w:i-see=I see'],
       ['Go to a place that calls to you.', 'w:call-to=calls to'],
+      // BUB-600：只写在 alternatives 里的变形
+      ['A man held on to the rail.', 'w:hold-on=held on'],
+      ['The police pulled him over and he pulls over.', 'w:pull-over=pulls over'],
+      ['The clouds rolled over.', 'w:roll-over=rolled over'],
+      // 缩写、倒装
+      ['We’re supposed to wait.', 'w:be-supposed-to=We’re supposed to'],
+      ['How are we supposed to work?', 'w:be-supposed-to=are we supposed to'],
+      ['When was Mike supposed to send it?', 'w:be-supposed-to=was Mike supposed to'],
+      ['We’d better go.', 'w:had-better=We’d better'],
+      ['Would you like to come?', 'w:would-like=Would you like'],
+      ['It’s time to go home.', 'w:it-is-time-to-do=It’s time to'],
+      // 换人称、复数、own
+      ['We can’t make up our minds.', 'w:make-up-ones-mind=make up our minds'],
+      ['He must make up his own mind.', 'w:make-up-ones-mind=make up his own mind'],
+      // 短语里面的动词换时态
+      ['When it came to food, he was picky.', 'w:when-it-comes-to-sth=When it came to'],
+      // 新标的夹宾语
+      ['He signed me up for it.', 'w:sign-up=signed me up'],
+      ['Please switch it off.', 'w:switch-off=switch it off'],
+      ['They cancel each other out.', 'w:cancel-out=cancel each other out'],
+      ['He was kicked out of the club.', 'w:kick-sb-out=kicked out'],
+      ['It brings us closer together.', 'w:bring-together=brings us closer together'],
+      ['It turned out that he was right.', 'w:it-turns-out-that=It turned out that'],
+      ['That competition opened many doors.', 'w:open-the-door=opened many doors'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -358,6 +382,24 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It makes the effort worthwhile.', 'w:make-an-effort'],
       ['We had a super fun time.', 'w:have-fun'],
       ['You know that big box of corn?', 'w:you-know'],
+      // BUB-600：末词是普通介词的不放开；放开的几类误配各一条
+      ['The show was held in April.', 'w:hold-in'], // 不放开（registeredOnly）
+      ['The meeting was held on Monday.', 'w:hold-on'], // 前后文
+      ['There are seven colors in a rainbow.', 'w:color-in'], // 首词是名词
+      ['He draws branches out for each topic.', 'w:branch-out'],
+      ['She has a big smile on her face.', 'w:smile-on'],
+      ['Let it dig in.', 'w:let-in'], // 宾语后面还有动词
+      ['The person serving me looked up.', 'w:serve-up'],
+      ['He helped sort out meals.', 'w:help-out'],
+      ['He takes the correct turn and continues on.', 'w:take-on'],
+      ['You should cut a short slit.', 'w:cut-short'],
+      ['She was there to help.', 'w:be-to'], // 倒装
+      ['What are you up to?', 'w:be-up-to-sb'],
+      ['They train their thinking skills through tests.', 'w:think-through'],
+      ['She opened the door and smiled.', 'w:open-the-door'],
+      ['Pick up the kids on time.', 'w:kid-on'],
+      ['He gets to work on time.', 'w:get-to-work-on-sth'],
+      ['That’s all right.', 'w:thats-all'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
@@ -369,6 +411,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           assert(entry.pattern.tokens.includes(token) && entry.pattern.modifiers, `${entry.entryId} swaps ${token} is one of its tokens, with modifiers`)
           assert(Array.isArray(others) && others.every(word => word === fold(word) && !/\s/u.test(word)), `${entry.entryId} swaps ${token} lists folded words`)
         }
+        // 不放开的词条要写明原因（BUB-600）。
+        if (entry.pattern?.registeredOnly !== undefined) assert(typeof entry.pattern.registeredOnly === 'string' && entry.pattern.registeredOnly.length > 10, `${entry.entryId} registeredOnly gives the reason`)
         if (entry.pattern?.contexts === undefined) continue
         withContexts++
         assert(entry.kind === 'phrase' && Array.isArray(entry.pattern.contexts) && entry.pattern.contexts.length > 0, `${entry.entryId} contexts is a non-empty list`)
@@ -1845,6 +1889,8 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.swaps': () => changes('w:fill-the-gap', entry => ({ ...entry, pattern: { ...entry.pattern, swaps: { fill: ['plug'] } } })),
     'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
     'entry.pattern.contexts': () => changes('w:kind-of', entry => ({ ...entry, pattern: { ...entry.pattern, contexts: undefined } })),
+    'entry.pattern.separable': () => changes('w:switch-off', entry => ({ ...entry, pattern: { ...entry.pattern, separable: false } })),
+    'entry.pattern.registeredOnly': () => changes('w:hold-in', entry => ({ ...entry, pattern: { ...entry.pattern, registeredOnly: undefined } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),

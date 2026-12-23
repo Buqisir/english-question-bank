@@ -8,11 +8,18 @@
       "nail",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "nail",
+        "down"
+      ],
+      [
+        "nail",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

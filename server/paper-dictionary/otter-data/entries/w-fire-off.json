@@ -8,7 +8,7 @@
       "fire",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "fire",
@@ -24,6 +24,13 @@
       ],
       [
         "firing",
+        "off"
+      ],
+      [
+        "fire",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

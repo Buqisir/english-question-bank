@@ -39,6 +39,18 @@
         "the",
         "world"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "way",
+          "as",
+          "through",
+          "in",
+          "from",
+          "differently"
+        ]
+      }
     ]
   },
   "ipa": {

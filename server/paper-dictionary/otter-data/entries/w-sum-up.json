@@ -8,11 +8,18 @@
       "sum",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "sum",
+        "up"
+      ],
+      [
+        "sum",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

@@ -8,7 +8,7 @@
       "pull",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "pull",
@@ -24,6 +24,13 @@
       ],
       [
         "pulls",
+        "out"
+      ],
+      [
+        "pull",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -10,7 +10,7 @@
       "wear",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "wear",
@@ -30,6 +30,13 @@
       ],
       [
         "worn",
+        "down"
+      ],
+      [
+        "wear",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

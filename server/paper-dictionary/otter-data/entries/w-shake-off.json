@@ -8,11 +8,18 @@
       "shake",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "shake",
+        "off"
+      ],
+      [
+        "shake",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

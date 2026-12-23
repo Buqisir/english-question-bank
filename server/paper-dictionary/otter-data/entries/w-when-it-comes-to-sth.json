@@ -25,6 +25,15 @@
         {
           "slot": "sth"
         }
+      ],
+      [
+        "when",
+        "it",
+        "came",
+        "to",
+        {
+          "slot": "sth"
+        }
       ]
     ]
   },

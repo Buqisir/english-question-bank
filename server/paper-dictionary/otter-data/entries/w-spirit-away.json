@@ -8,7 +8,7 @@
       "spirit",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "spirit",
@@ -24,6 +24,13 @@
       ],
       [
         "spirits",
+        "away"
+      ],
+      [
+        "spirit",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

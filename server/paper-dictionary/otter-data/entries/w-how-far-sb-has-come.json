@@ -23,6 +23,60 @@
         },
         "has",
         "come"
+      ],
+      [
+        "how",
+        "far",
+        {
+          "slot": "sb"
+        },
+        "have",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        {
+          "slot": "sb"
+        },
+        "had",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "we've",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "you've",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "i've",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "they've",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "he's",
+        "come"
+      ],
+      [
+        "how",
+        "far",
+        "she's",
+        "come"
       ]
     ]
   },

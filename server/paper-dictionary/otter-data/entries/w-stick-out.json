@@ -8,7 +8,7 @@
       "stick",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "stick",
@@ -24,6 +24,13 @@
       ],
       [
         "stuck",
+        "out"
+      ],
+      [
+        "stick",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

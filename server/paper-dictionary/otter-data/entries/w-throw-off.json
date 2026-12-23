@@ -8,7 +8,7 @@
       "throw",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "throw",
@@ -28,6 +28,13 @@
       ],
       [
         "throws",
+        "off"
+      ],
+      [
+        "throw",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

@@ -28,6 +28,17 @@
         "sits",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "while",
+          "as",
+          "when"
+        ]
+      }
     ]
   },
   "ipa": {

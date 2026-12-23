@@ -28,6 +28,33 @@
         "hung",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "hung"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      },
+      {
+        "is": [
+          "hung"
+        ],
+        "after": [
+          ":edge",
+          "to",
+          "for",
+          "until",
+          "till",
+          "and",
+          "while",
+          "tight",
+          "tightly",
+          "as"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -26,6 +26,41 @@
         "longs",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "long"
+        ]
+      },
+      {
+        "is": [
+          "long"
+        ],
+        "notBefore": [
+          "take",
+          "took",
+          "takes",
+          "taken",
+          "last",
+          "lasted",
+          "lasts",
+          "too",
+          "so",
+          "very",
+          "that",
+          "how",
+          "as",
+          "wait",
+          "waited",
+          "waiting",
+          "not",
+          "for",
+          ":be",
+          ":det",
+          ":num"
+        ]
+      }
     ]
   },
   "ipa": {

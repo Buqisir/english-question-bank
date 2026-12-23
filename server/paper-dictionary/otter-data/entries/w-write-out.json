@@ -10,7 +10,7 @@
       "write",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "write",
@@ -30,6 +30,13 @@
       ],
       [
         "written",
+        "out"
+      ],
+      [
+        "write",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

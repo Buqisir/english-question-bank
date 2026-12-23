@@ -11,7 +11,7 @@
       "break",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "break",
@@ -31,6 +31,13 @@
       ],
       [
         "broken",
+        "up"
+      ],
+      [
+        "break",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

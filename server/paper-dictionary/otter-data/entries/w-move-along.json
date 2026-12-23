@@ -26,6 +26,13 @@
         "moving",
         "along"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

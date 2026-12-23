@@ -8,7 +8,7 @@
       "balance",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "balance",
@@ -24,6 +24,13 @@
       ],
       [
         "balancing",
+        "out"
+      ],
+      [
+        "balance",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

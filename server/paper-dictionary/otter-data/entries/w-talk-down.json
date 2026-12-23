@@ -8,7 +8,7 @@
       "talk",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "talk",
@@ -24,6 +24,13 @@
       ],
       [
         "talks",
+        "down"
+      ],
+      [
+        "talk",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

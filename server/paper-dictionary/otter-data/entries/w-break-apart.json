@@ -8,7 +8,7 @@
       "break",
       "apart"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "break",
@@ -29,7 +29,21 @@
       [
         "broken",
         "apart"
+      ],
+      [
+        "break",
+        {
+          "slot": "sb/sth"
+        },
+        "apart"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "breaks"
+        ]
+      }
     ]
   },
   "ipa": {

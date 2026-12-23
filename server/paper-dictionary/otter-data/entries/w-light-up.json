@@ -10,7 +10,7 @@
       "light",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "light",
@@ -31,7 +31,21 @@
       [
         "lighted",
         "up"
+      ],
+      [
+        "light",
+        {
+          "slot": "sb/sth"
+        },
+        "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

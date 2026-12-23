@@ -11,7 +11,7 @@
       "away",
       "from"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "keep",
@@ -30,6 +30,14 @@
       ],
       [
         "kept",
+        "away",
+        "from"
+      ],
+      [
+        "keep",
+        {
+          "slot": "sb/sth"
+        },
         "away",
         "from"
       ]

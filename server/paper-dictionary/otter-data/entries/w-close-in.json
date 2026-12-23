@@ -26,6 +26,19 @@
         "closing",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "around",
+          "for",
+          "fast",
+          "and",
+          "from"
+        ]
+      }
     ]
   },
   "ipa": {

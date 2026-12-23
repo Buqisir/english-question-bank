@@ -8,11 +8,18 @@
       "cap",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "cap",
+        "off"
+      ],
+      [
+        "cap",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

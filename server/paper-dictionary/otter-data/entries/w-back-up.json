@@ -8,7 +8,7 @@
       "back",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "back",
@@ -24,6 +24,13 @@
       ],
       [
         "backs",
+        "up"
+      ],
+      [
+        "back",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

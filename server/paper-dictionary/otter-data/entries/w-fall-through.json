@@ -32,6 +32,19 @@
         "fell",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "because",
+          "at",
+          "when",
+          "and",
+          "due",
+          "after"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "fish",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "fish",
@@ -24,6 +24,13 @@
       ],
       [
         "fishing",
+        "out"
+      ],
+      [
+        "fish",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

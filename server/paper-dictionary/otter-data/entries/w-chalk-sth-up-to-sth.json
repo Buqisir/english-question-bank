@@ -36,6 +36,30 @@
         "up",
         "to",
         "something"
+      ],
+      [
+        "chalked",
+        "up",
+        {
+          "slot": "sth"
+        },
+        "to"
+      ],
+      [
+        "chalk",
+        "up",
+        {
+          "slot": "sth"
+        },
+        "to"
+      ],
+      [
+        "chalks",
+        "up",
+        {
+          "slot": "sth"
+        },
+        "to"
       ]
     ]
   },

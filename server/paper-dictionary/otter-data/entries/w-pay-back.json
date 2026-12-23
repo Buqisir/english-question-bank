@@ -8,7 +8,7 @@
       "pay",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "pay",
@@ -24,6 +24,13 @@
       ],
       [
         "pays",
+        "back"
+      ],
+      [
+        "pay",
+        {
+          "slot": "sb/sth"
+        },
         "back"
       ]
     ]

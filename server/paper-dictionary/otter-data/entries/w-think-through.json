@@ -10,7 +10,7 @@
       "think",
       "through"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "think",
@@ -27,7 +27,30 @@
       [
         "thought",
         "through"
+      ],
+      [
+        "think",
+        {
+          "slot": "sb/sth"
+        },
+        "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "thinking"
+        ]
+      },
+      {
+        "is": [
+          "thinking"
+        ],
+        "notInside": [
+          ":verb",
+          ":plural"
+        ]
+      }
     ]
   },
   "ipa": {

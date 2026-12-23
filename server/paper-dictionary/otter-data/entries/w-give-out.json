@@ -11,7 +11,7 @@
       "give",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "give",
@@ -31,6 +31,13 @@
       ],
       [
         "gives",
+        "out"
+      ],
+      [
+        "give",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

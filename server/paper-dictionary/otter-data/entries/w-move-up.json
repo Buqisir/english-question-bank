@@ -8,7 +8,7 @@
       "move",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "move",
@@ -24,6 +24,13 @@
       ],
       [
         "moving",
+        "up"
+      ],
+      [
+        "move",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

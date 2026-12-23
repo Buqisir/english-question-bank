@@ -10,11 +10,20 @@
       "for",
       "sale"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "put",
+        "up",
+        "for",
+        "sale"
+      ],
+      [
+        "put",
+        {
+          "slot": "sb/sth"
+        },
         "up",
         "for",
         "sale"

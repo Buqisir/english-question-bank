@@ -8,7 +8,7 @@
       "push",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "push",
@@ -24,6 +24,13 @@
       ],
       [
         "pushing",
+        "away"
+      ],
+      [
+        "push",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

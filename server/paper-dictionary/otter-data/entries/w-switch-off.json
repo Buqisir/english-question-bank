@@ -8,7 +8,7 @@
       "switch",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "switch",
@@ -24,6 +24,13 @@
       ],
       [
         "switching",
+        "off"
+      ],
+      [
+        "switch",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

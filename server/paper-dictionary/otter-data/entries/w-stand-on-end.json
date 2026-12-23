@@ -9,7 +9,7 @@
       "on",
       "end"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "stand",
@@ -28,6 +28,14 @@
       ],
       [
         "stood",
+        "on",
+        "end"
+      ],
+      [
+        "stand",
+        {
+          "slot": "sb/sth"
+        },
         "on",
         "end"
       ]

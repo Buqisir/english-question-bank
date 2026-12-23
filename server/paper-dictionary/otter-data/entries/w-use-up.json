@@ -11,7 +11,7 @@
       "use",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "use",
@@ -27,6 +27,13 @@
       ],
       [
         "used",
+        "up"
+      ],
+      [
+        "use",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

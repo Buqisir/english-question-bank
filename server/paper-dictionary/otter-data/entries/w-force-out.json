@@ -8,7 +8,7 @@
       "force",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "force",
@@ -24,6 +24,13 @@
       ],
       [
         "forcing",
+        "out"
+      ],
+      [
+        "force",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

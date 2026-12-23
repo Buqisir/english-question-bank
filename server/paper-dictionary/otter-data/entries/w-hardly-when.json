@@ -26,6 +26,23 @@
           "slot": "…"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "had"
+        ]
+      },
+      {
+        "before": [
+          "had",
+          "i'd",
+          "he'd",
+          "she'd",
+          "we'd",
+          "they'd"
+        ]
+      }
     ]
   },
   "ipa": {

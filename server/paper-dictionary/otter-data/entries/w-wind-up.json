@@ -26,6 +26,13 @@
         "wound",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

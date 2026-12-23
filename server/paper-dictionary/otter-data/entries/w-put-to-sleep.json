@@ -9,7 +9,7 @@
       "to",
       "sleep"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "put",
@@ -23,6 +23,14 @@
       ],
       [
         "putting",
+        "to",
+        "sleep"
+      ],
+      [
+        "put",
+        {
+          "slot": "sb/sth"
+        },
         "to",
         "sleep"
       ]

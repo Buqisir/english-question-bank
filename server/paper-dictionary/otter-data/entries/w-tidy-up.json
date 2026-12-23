@@ -8,11 +8,18 @@
       "tidy",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "tidy",
+        "up"
+      ],
+      [
+        "tidy",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

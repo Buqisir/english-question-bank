@@ -69,6 +69,11 @@
   - 改匹配器或短语词条的提交，交审必须附上带 `OTTER_AGENT_GOLD` 的全量结果：CI 只查仓库里的 1,016 行，绿灯不代表全量对过。
   - 改完必须用全部金标跑 verify-otter-phrase-recall，再在 verify-otter-index 里给这一类各加一句正例和反例。
   - 加条件前先扫全库：看这个词条的行里哪些用法是对的，条件要按用法的类写，不按单句写。判过的位置丢了会被 verify-otter-phrase-recall 拦下。
+- 核对时认匹配写法的全部变形（`otter-match-6`，BUB-600）：以前匹配器会按 `pattern.alternatives` 找，核对那一步却只认词头、变体和 `forms` 里登记过的写法，只写在 alternatives 里的变形（took root）永远挂不上，三千多个短语里有一千三百多个中招。现在两边用同一份写法，新词条不用再把变形抄进 `forms`。
+- `pattern.registeredOnly: "<原因>"`（可选，BUB-600）：不放名单。变形后大半是字面用法、又写不出前后文条件的短语（held in April、sat with my daughter）标上它，仍只认登记过的写法；值是一句原因，不能空。能写出条件的用 `pattern.contexts`，不要标它。它进匹配指纹。
+- 首词也是名词的短语（plan on、dawn on），放开出来的变形前后要看得出是动词（`phraseSlots.mjs` 的 `verbHere`）；后面是 through 的不查。
+- be / had / would 开头的短语认缩写（I’m、we’d、it’s）和倒装（Are you、Would you）；`be to` 不展开；词条 `forms` 里本来就有不带 be 的写法时也不展开。`one's` 后面的名词认复数（their minds），中间可以有 own。
+- `pattern.separable: true` 的「动词＋小品词」：动词和小品词连着写时也认变形。中间的宾语不收缩写、不收 let it dig in 这种宾语自己做动作的写法。标 separable 前要确认没有同形不同义的短语（put in place、clock up）。
 - 句子边界和名词所有格（`phraseOccurrence.mjs`）：核对一处短语时，句子边界认 `splitSentences` 的结果，原来的句末标点正则只作补充（它不认省略号，也不认引号后没有空格的断句，会丢掉整句的短语）。`one's` 空位认名词所有格，前面可以再有一两个词（a child’s heart）；`one's own` 只认 my、your、his 这类。
 - 判过义的短语位置是金标：`scripts/verify-otter-phrase-recall.mjs` 用当前匹配器在原句上重跑，漏挂数只许降。 Agent 判出义项的行另有一份金标，逐行对账：丢任何一行都报错，确认是误配或让给了别的短语，才写进 `scripts/paper-dictionary/otter-gold/agent-phrases-dropped.json`，并写明原因。全部金标带生产卷原句，仓库是公开的，所以只放在项目共享目录 `otter-dictionary/gold/agent-phrases.ndjson`；每行是「词条、义项、句内起点、终点、句子」，从生产 `sense_annotation` 里 `source = agent` 的行只读导出，去掉重复。
 - 词条合并：`otter-data/entry-redirects.json` 列出并进别的词条的旧词条（源 → 保留）。源词条文件、查词、词条页都留着，但它不参与匹配（匹配器和匹配指纹都跳过它，出处为空），它原来的行由增量重建归到保留词条；已判义的行按 `sense-moves.json` 的 `rehome` 表改挂（写入线程对账时先改挂再重建；`moves` 表只给一次性补录）。源词条每个义项要么在 rehome 里有去向，要么写进该条的 `notMoved`；不许链式和循环（verify-otter-index 检查）。读侧（BUB-512）：`otter.entryById(源 id)` 给保留词条并带 `redirectedFrom`，词条页把地址换成保留 id；查词和看板（`otter.isRedirected`）不出源 id（worker 词条投影照旧含全部词条文件，和 worker 自己读目录一致）；保留词条带 `mergedHeadwords`（词条页「也写作」）。用户库：生词本里 entry_id 是源 id 的词在列表读取时走现有 `relinkWord` 改挂到保留词条（同 key 已有词就并入，出处不丢，日志 `entry-redirect relink`，幂等）；出处和复习卡上的旧 sense_id 不改写，读时经 `server/paper-dictionary/entryRedirects.mjs` 按 rehome 解析（null 按词条显示并打日志），复习卡同义项去重（siblingKey）也按解析后的义项认。

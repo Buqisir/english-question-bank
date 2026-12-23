@@ -8,10 +8,17 @@
       "drown",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "drown",
+        "out"
+      ],
+      [
+        "drown",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

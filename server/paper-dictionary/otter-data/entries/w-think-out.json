@@ -8,7 +8,7 @@
       "think",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "think",
@@ -25,7 +25,26 @@
       [
         "thought",
         "out"
+      ],
+      [
+        "think",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of",
+          "loud"
+        ],
+        "notInside": [
+          ":verb",
+          ":plural"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -10,7 +10,7 @@
       "line",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "line",
@@ -26,6 +26,13 @@
       ],
       [
         "lining",
+        "up"
+      ],
+      [
+        "line",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

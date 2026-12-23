@@ -8,7 +8,7 @@
       "split",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "split",
@@ -20,6 +20,13 @@
       ],
       [
         "splitting",
+        "up"
+      ],
+      [
+        "split",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

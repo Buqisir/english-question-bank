@@ -28,6 +28,13 @@
         "having",
         "got"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "had"
+        ]
+      }
     ]
   },
   "ipa": {

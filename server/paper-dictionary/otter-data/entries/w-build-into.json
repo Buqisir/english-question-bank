@@ -8,7 +8,7 @@
       "build",
       "into"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "build",
@@ -24,6 +24,13 @@
       ],
       [
         "built",
+        "into"
+      ],
+      [
+        "build",
+        {
+          "slot": "sb/sth"
+        },
         "into"
       ]
     ]

@@ -8,11 +8,18 @@
       "plug",
       "in"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "plug",
+        "in"
+      ],
+      [
+        "plug",
+        {
+          "slot": "sb/sth"
+        },
         "in"
       ]
     ]

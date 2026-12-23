@@ -10,7 +10,7 @@
       "send",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "send",
@@ -26,6 +26,13 @@
       ],
       [
         "sent",
+        "out"
+      ],
+      [
+        "send",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -8,7 +8,7 @@
       "speed",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "speed",
@@ -28,6 +28,13 @@
       ],
       [
         "speeds",
+        "up"
+      ],
+      [
+        "speed",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

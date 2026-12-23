@@ -10,7 +10,7 @@
       "set",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "set",
@@ -22,6 +22,13 @@
       ],
       [
         "sets",
+        "down"
+      ],
+      [
+        "set",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

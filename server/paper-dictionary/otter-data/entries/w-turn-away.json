@@ -10,7 +10,7 @@
       "turn",
       "away"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "turn",
@@ -26,6 +26,13 @@
       ],
       [
         "turns",
+        "away"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sb/sth"
+        },
         "away"
       ]
     ]

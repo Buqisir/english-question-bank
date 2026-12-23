@@ -11,7 +11,7 @@
       "turn",
       "into"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "turn",
@@ -27,6 +27,13 @@
       ],
       [
         "turned",
+        "into"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sb/sth"
+        },
         "into"
       ]
     ]

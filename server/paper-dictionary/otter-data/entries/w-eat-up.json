@@ -8,7 +8,7 @@
       "eat",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
@@ -29,6 +29,13 @@
       ],
       [
         "eats",
+        "up"
+      ],
+      [
+        "eat",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

@@ -10,7 +10,7 @@
       "get",
       "straight"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "get",
@@ -31,7 +31,21 @@
       [
         "gotten",
         "straight"
+      ],
+      [
+        "get",
+        {
+          "slot": "sb/sth"
+        },
+        "straight"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

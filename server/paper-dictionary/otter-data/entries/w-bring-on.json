@@ -10,7 +10,7 @@
       "bring",
       "on"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "bring",
@@ -26,6 +26,13 @@
       ],
       [
         "brought",
+        "on"
+      ],
+      [
+        "bring",
+        {
+          "slot": "sb/sth"
+        },
         "on"
       ]
     ]

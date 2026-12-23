@@ -8,7 +8,7 @@
       "scale",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "scale",
@@ -24,6 +24,13 @@
       ],
       [
         "scaling",
+        "up"
+      ],
+      [
+        "scale",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

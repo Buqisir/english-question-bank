@@ -25,6 +25,61 @@
         {
           "slot": "do"
         }
+      ],
+      [
+        "it's",
+        "time",
+        "to",
+        {
+          "slot": "do"
+        }
+      ],
+      [
+        "it",
+        "was",
+        "time",
+        "to",
+        {
+          "slot": "do"
+        }
+      ],
+      [
+        "it's",
+        "time",
+        "for",
+        {
+          "slot": "sb"
+        },
+        "to",
+        {
+          "slot": "do"
+        }
+      ],
+      [
+        "it",
+        "is",
+        "time",
+        "for",
+        {
+          "slot": "sb"
+        },
+        "to",
+        {
+          "slot": "do"
+        }
+      ],
+      [
+        "it",
+        "was",
+        "time",
+        "for",
+        {
+          "slot": "sb"
+        },
+        "to",
+        {
+          "slot": "do"
+        }
       ]
     ]
   },

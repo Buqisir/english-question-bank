@@ -11,7 +11,7 @@
       "turn",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "turn",
@@ -28,7 +28,21 @@
       [
         "turns",
         "back"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sb/sth"
+        },
+        "back"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "into"
+        ]
+      }
     ]
   },
   "ipa": {

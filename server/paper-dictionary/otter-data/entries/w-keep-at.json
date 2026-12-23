@@ -26,6 +26,14 @@
         "kept",
         "at"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "it",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

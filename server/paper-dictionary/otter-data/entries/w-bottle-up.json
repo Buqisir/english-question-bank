@@ -8,7 +8,7 @@
       "bottle",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "bottle",
@@ -24,6 +24,13 @@
       ],
       [
         "bottling",
+        "up"
+      ],
+      [
+        "bottle",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

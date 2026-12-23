@@ -8,7 +8,7 @@
       "beat",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "beat",
@@ -24,6 +24,13 @@
       ],
       [
         "beats",
+        "up"
+      ],
+      [
+        "beat",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

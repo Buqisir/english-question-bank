@@ -8,7 +8,7 @@
       "block",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "block",
@@ -24,6 +24,13 @@
       ],
       [
         "blocks",
+        "out"
+      ],
+      [
+        "block",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

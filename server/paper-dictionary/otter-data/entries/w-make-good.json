@@ -26,6 +26,17 @@
         "making",
         "good"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "for",
+          "in",
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,11 +8,18 @@
       "carve",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "carve",
+        "out"
+      ],
+      [
+        "carve",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -8,7 +8,7 @@
       "ring",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "ring",
@@ -28,6 +28,13 @@
       ],
       [
         "rung",
+        "up"
+      ],
+      [
+        "ring",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

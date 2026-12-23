@@ -8,11 +8,18 @@
       "brush",
       "off"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
         "brush",
+        "off"
+      ],
+      [
+        "brush",
+        {
+          "slot": "sb/sth"
+        },
         "off"
       ]
     ]

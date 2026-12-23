@@ -10,7 +10,7 @@
       "build",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "build",
@@ -26,6 +26,13 @@
       ],
       [
         "built",
+        "up"
+      ],
+      [
+        "build",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

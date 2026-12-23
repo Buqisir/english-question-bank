@@ -32,6 +32,23 @@
         "taking",
         "after"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "his",
+          "her",
+          "my",
+          "your",
+          "their",
+          "me",
+          "him",
+          "you",
+          "us",
+          "our",
+          "them"
+        ]
+      }
     ]
   },
   "ipa": {

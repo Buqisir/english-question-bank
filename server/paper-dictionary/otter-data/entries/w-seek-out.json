@@ -10,7 +10,7 @@
       "seek",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "seek",
@@ -26,6 +26,13 @@
       ],
       [
         "sought",
+        "out"
+      ],
+      [
+        "seek",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -22,6 +22,52 @@
           "slot": "sb"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "is",
+          "was",
+          "be",
+          "it's",
+          "that's",
+          "been"
+        ],
+        "notAfter": [
+          ":edge",
+          ":num",
+          "tonight",
+          "today",
+          "lately",
+          "recently",
+          "these",
+          "no",
+          "something",
+          "nothing",
+          "it",
+          "a",
+          "an",
+          "this",
+          "something",
+          "date",
+          "speed",
+          "now",
+          "about",
+          "around",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ]
+      }
     ]
   },
   "ipa": {

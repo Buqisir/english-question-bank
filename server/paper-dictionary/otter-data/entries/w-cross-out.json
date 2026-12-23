@@ -8,7 +8,7 @@
       "cross",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "cross",
@@ -24,6 +24,13 @@
       ],
       [
         "crossing",
+        "out"
+      ],
+      [
+        "cross",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

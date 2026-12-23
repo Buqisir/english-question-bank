@@ -10,7 +10,7 @@
       "shoot",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "shoot",
@@ -26,6 +26,13 @@
       ],
       [
         "shot",
+        "out"
+      ],
+      [
+        "shoot",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

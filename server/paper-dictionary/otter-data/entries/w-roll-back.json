@@ -8,7 +8,7 @@
       "roll",
       "back"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "roll",
@@ -24,6 +24,13 @@
       ],
       [
         "rolls",
+        "back"
+      ],
+      [
+        "roll",
+        {
+          "slot": "sb/sth"
+        },
         "back"
       ]
     ]

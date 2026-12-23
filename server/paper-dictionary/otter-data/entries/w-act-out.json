@@ -10,7 +10,7 @@
       "act",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "act",
@@ -26,6 +26,13 @@
       ],
       [
         "acts",
+        "out"
+      ],
+      [
+        "act",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

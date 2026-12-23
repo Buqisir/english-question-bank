@@ -8,7 +8,7 @@
       "separate",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "separate",
@@ -24,6 +24,13 @@
       ],
       [
         "separating",
+        "out"
+      ],
+      [
+        "separate",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -8,10 +8,17 @@
       "tone",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "tone",
+        "down"
+      ],
+      [
+        "tone",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

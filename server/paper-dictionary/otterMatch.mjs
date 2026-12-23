@@ -5,7 +5,7 @@ import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits } from './phraseSlots.mjs'
+import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits, verbHere } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
@@ -97,6 +97,15 @@ export function nounPluralsOf(entries) {
 
 const isOnes = token => token?.slot === "one's"
 
+// 以 be、had、would 开头的短语：缩写（I'm able to、we'd better、he's supposed to）连着代词是一个词，倒装（are we supposed to、
+// would you rather）中间隔着主语（BUB-600）。缩写只认代词的，the man's able to 这类和所有格分不开。
+const CONTRACTED = { be: ["i'm", "you're", "he's", "she's", "it's", "we're", "they're", "that's", "there's", "who's", "what's"],
+  had: ["i'd", "you'd", "he'd", "she'd", "it'd", "we'd", "they'd"] }
+CONTRACTED.would = CONTRACTED.had
+const FINITE_BE = ['am', 'is', 'are', 'was', 'were']
+const INVERTED = { be: FINITE_BE, would: ['would'], had: [] }
+const SUBJECT_PRONOUNS = new Set(['i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those', 'there', 'people', 'everyone', 'anyone'])
+
 // 一个短语的全部匹配 pattern（原有的 + 首词变形展开的），和 locatePhraseOccurrence 核对用的补充形态（展开后的固定词，
 // 空位 one's 照写）。expanded 只列展开出来的那些，指纹用。
 // 原 pattern 带 one's 的也列进 checkForms：词条 forms 常漏掉 one's（put one's stamp on sth 的 form 是 put stamp on），核对时会全被丢。
@@ -133,8 +142,10 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
     if (!seen.has(key)) expanded.push(pattern)
     seen.add(key)
   }
+  // 能夹宾语的「动词 + 小品词」，连着写的也展开变形（being kicked out）。
+  const splits = entry.pattern?.separable && entry.pattern.alternatives.some(pattern => pattern.length === 3 && hasMiddleObject(pattern))
   for (const pattern of entry.pattern?.alternatives ?? []) {
-    if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern) || entry.pattern.inflects)) continue
+    if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern) || entry.pattern.inflects || (splits && pattern.length === 2))) continue
     const verbs = verbForms.get(fold(pattern[0])) ?? []
     if (entry.pattern.inflects && pattern.includes('oneself')) {
       for (const verb of [pattern[0], ...verbs]) for (const self of ONESELF) {
@@ -142,21 +153,46 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
       }
     } else for (const form of verbs) push([form, ...pattern.slice(1)])
   }
+  // make up our minds、make up his own mind：one's 后面的名词跟着变复数，前面可以加 own（BUB-600）。on one's own 本身不算。
+  for (const pattern of [...entry.pattern?.alternatives ?? [], ...expanded]) {
+    const at = pattern.findIndex(isOnes)
+    if (at < 0 || typeof pattern[at + 1] !== 'string' || pattern[at + 1] === 'own') continue
+    for (const noun of [pattern[at + 1], ...nounPlurals.get(fold(pattern[at + 1])) ?? []]) {
+      const rest = [noun, ...pattern.slice(at + 2)]
+      push([...pattern.slice(0, at + 1), ...rest])
+      push([...pattern.slice(0, at + 1), 'own', ...rest])
+    }
+  }
   // is also home to、are now used to：be 和后面的词之间可以有一个副词。词条的 forms 本来就有不带 be 的写法（going to）时不用，
   // is not going to 还是只盖 going to。
   const plain = new Set(formsOf(entry).map(fold))
   if (entry.pattern?.inflects) for (const pattern of entry.pattern.alternatives) {
     if (pattern[0] === 'be' && pattern.length > 1 && !plain.has(pattern.slice(1).join(' '))) for (const form of ['be', ...verbForms.get('be') ?? []]) push([form, { slot: 'adverb' }, ...pattern.slice(1)])
   }
+  const opener = entry.pattern?.tokens?.[0]
+  const phraseText = pattern => pattern.filter(token => typeof token === 'string' || isOnes(token)).map(token => typeof token === 'string' ? token : "one's").join(' ')
+  const bare = new Set([...plain, ...(entry.pattern?.alternatives ?? []).map(phraseText)])
+  if (Object.hasOwn(CONTRACTED, opener)) for (const pattern of entry.pattern.alternatives) {
+    if (pattern[0] !== opener || pattern.length === 1 || (opener === 'be' && bare.has(phraseText(pattern.slice(1))))) continue
+    for (const word of CONTRACTED[opener]) push([word, ...pattern.slice(1)])
+    // be to 只剩一个 to，倒装认不出来（was there to help、are the requirements to be）。
+    if (pattern[1] !== 'to') for (const word of INVERTED[opener]) push([word, { slot: 'subject' }, ...pattern.slice(1)])
+  }
   if (entry.pattern?.swaps) for (const words of swappedTokens(entry.pattern)) {
     for (const verb of [words[0], ...verbForms.get(fold(words[0])) ?? []]) push([verb, ...words.slice(1)])
     const modifiers = words[entry.pattern.tokens.indexOf(entry.pattern.modifiers)]
     for (const pattern of modifierPatterns({ tokens: words, modifiers, swaps: entry.pattern.swaps }, verbForms, nounPlurals)) push(pattern)
   } else if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
-  const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => pattern.some(isOnes)), ...expanded]
-  const checkForms = checked.map(pattern => pattern.filter(token => typeof token === 'string' || isOnes(token))
-    .map(token => typeof token === 'string' ? token : "one's").join(' '))
-  return { patterns: [...base, ...expanded], expanded, checkForms }
+  // 核对时认 alternatives 里的全部写法（pulls over、held on，BUB-600）。以前只认登记在 forms 里的，没登记的配上了也被丢掉。
+  // pattern.registeredOnly（写明原因）的词条照旧只认登记过的：放开后多半是误配，又没有能分开的前后文。
+  const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => !entry.pattern.registeredOnly || pattern.some(isOnes)), ...expanded]
+  const checkForms = checked.map(phraseText)
+    // 以前核对不过、现在才认的写法；首词兼名词的要过 verbHere。
+  const known = new Set([entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)].map(fold))
+  const [head] = entry.pattern?.tokens ?? []
+  const opened = nounPlurals.has(fold(String(head))) && verbForms.has(fold(String(head))) && !entry.pattern.registeredOnly
+    ? [...entry.pattern.alternatives, ...splits && !entry.pattern.inflects ? expanded : []].filter(pattern => pattern.length > 1 && pattern.every(token => typeof token === 'string') && !known.has(fold(phraseText(pattern)))) : []
+  return { patterns: [...base, ...expanded], expanded, checkForms, opened }
 }
 
 // 核对定位用的词条：locatePhraseOccurrence 只认词条 forms 里的写法，展开出来的（plays a key role、shook his head）要补进去。
@@ -198,19 +234,20 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
     if (++built % 250 === 0) yield
     if (entry.redirectTo) continue // merged into another entry (otter-data/entry-redirects.json): it makes no rows
     if (entry.kind === 'phrase') {
-      const { patterns, expanded, checkForms } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
+      const { patterns, expanded, checkForms, opened } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const check = withCheckForms(entry, checkForms)
       for (const pattern of patterns) {
         const first = typeof pattern[0] === 'string' ? fold(pattern[0]) : null
         if (!phraseIndex.has(first)) phraseIndex.set(first, [])
         // 夹宾语的：展开出来的都过护栏；原形的只管「动词开头、小品词结尾」（so … that、not only … but also 不管）。空位是 sb/sth、
         // 以小品词结尾的短语首词都是动词（词条里核过），不用再查词性：key 在单词词条里没有动词形态，查了反而漏掉 key {sth} in。
-        const guarded = (hasMiddleSlot(pattern) && expanded.includes(pattern)) || (hasMiddleObject(pattern) && endsInParticle(pattern))
+        const guarded = (hasMiddleSlot(pattern) && expanded.includes(pattern)) || (hasMiddleObject(pattern) && (endsInParticle(pattern) || entry.pattern.separable))
         const slot = pattern.find(isModifierSlot)
         const fits = slot ? (items, fixed) => modifiersFit({ words: items.slice(fixed[0] + 1, fixed[1]).map(item => item.word).filter(word => word !== '-'),
           before: items[fixed[0] - 1]?.word, after: items[fixed.at(-1) + 1]?.word, verb: fold(entry.pattern.tokens[0]), slot, verbForms: allVerbForms })
           : guarded ? (items, fixed) => objectFits(items, fixed, slotForms)
-            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern) : null
+            : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern)
+              : opened.includes(pattern) ? (items, fixed) => verbHere(items, fixed, slotForms, fold(entry.pattern.tokens[0])) : null
         phraseIndex.get(first).push({ entry, pattern, check, fits, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
@@ -299,6 +336,13 @@ function followedAsRequired(entry, items, fixed) {
   return !required?.length || required.includes(items[fixed.at(-1) + 1]?.word)
 }
 
+// 倒装里的主语：一个主格代词，或一个大写的名字（was Mike supposed to），或 the 加一两个词（would the man like to）。
+function subjectEnds(items, at) {
+  const { word, capital } = items[at]
+  if (SUBJECT_PRONOUNS.has(word) || (capital && slotWord.test(word))) return [at + 1]
+  return word === 'the' || pronounPossessive.test(word) ? [2, 3].filter(length => items.slice(at + 1, at + length).every(item => slotWord.test(item.word))).map(length => at + length) : []
+}
+
 function matchPattern(pattern, items, at, coordinated, step = 0, fixed = []) {
   if (step === pattern.length) return [fixed]
   const item = items[at]
@@ -334,6 +378,7 @@ function matchPattern(pattern, items, at, coordinated, step = 0, fixed = []) {
     }
     return matches
   }
+  if (token.slot === 'subject') return subjectEnds(items, at).flatMap(end => matchPattern(pattern, items, end, coordinated, step + 1, fixed))
   if (token.slot === 'adverb') return isAdverb(item.word) ? matchPattern(pattern, items, at + 1, coordinated, step + 1, fixed) : []
   for (let length = 1; length <= 3 && slotWord.test(items[at + length - 1]?.word ?? ''); length++) {
     matches.push(...matchPattern(pattern, items, at + length, coordinated, step + 1, fixed))

@@ -8,7 +8,7 @@
       "help",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "help",
@@ -25,7 +25,21 @@
       [
         "helps",
         "out"
+      ],
+      [
+        "help",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "read",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "read",
@@ -20,6 +20,13 @@
       ],
       [
         "reads",
+        "out"
+      ],
+      [
+        "read",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -9,7 +9,7 @@
       "to",
       "work"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "set",
@@ -23,6 +23,14 @@
       ],
       [
         "setting",
+        "to",
+        "work"
+      ],
+      [
+        "set",
+        {
+          "slot": "sb/sth"
+        },
         "to",
         "work"
       ]

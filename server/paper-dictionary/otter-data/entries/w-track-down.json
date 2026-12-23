@@ -8,7 +8,7 @@
       "track",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "track",
@@ -25,7 +25,21 @@
       [
         "tracks",
         "down"
+      ],
+      [
+        "track",
+        {
+          "slot": "sb/sth"
+        },
+        "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -8,7 +8,7 @@
       "drive",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "drive",
@@ -28,6 +28,13 @@
       ],
       [
         "drove",
+        "down"
+      ],
+      [
+        "drive",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

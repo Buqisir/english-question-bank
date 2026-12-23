@@ -8,7 +8,7 @@
       "crowd",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "crowd",
@@ -24,6 +24,13 @@
       ],
       [
         "crowds",
+        "out"
+      ],
+      [
+        "crowd",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

@@ -10,7 +10,7 @@
       "cut",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "cut",
@@ -23,7 +23,21 @@
       [
         "cuts",
         "out"
+      ],
+      [
+        "cut",
+        {
+          "slot": "sb/sth"
+        },
+        "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "corners"
+        ]
+      }
     ]
   },
   "ipa": {

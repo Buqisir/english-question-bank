@@ -15,7 +15,9 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // otter-match-4：名词所有格（author's、students'）归到去尾后的词（nounPossessive.mjs）。
 // 同一版还有短语的三处（BUB-509）：夹宾语的动词变形加护栏（phraseSlots.mjs）、one's 空位认名词所有格、句子边界按 splitSentences 认。
 // otter-match-5（BUB-568）：并列的宾语（Saturday and Sunday）、be 后夹一个副词、词条的前后文条件 pattern.contexts。
-export const OTTER_MATCHER_VERSION = 'otter-match-5'
+// otter-match-6（BUB-600）：核对时认 pattern.alternatives 的全部写法（pulls over、held on）；be / had / would 的缩写和倒装（I'm able to、are we
+// supposed to）；one's 后面的名词换复数、加 own；宾语后面还有动词时小品词不归前面（let it dig in）。
+export const OTTER_MATCHER_VERSION = 'otter-match-6'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
@@ -179,13 +181,16 @@ export function* matchKeysSteps(entries) {
     if (entry.redirectTo) continue
     if (entry.kind === 'phrase') {
       // 首词变形展开的 pattern 进指纹（没有展开的短语指纹和以前一样）和词集，见 otterMatch phrasePatternsOf。
-      const { patterns, expanded } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
+      const { patterns, expanded, opened } = phrasePatternsOf(entry, verbForms, formsOf, nounPlurals)
       const base = patterns.slice(0, patterns.length - expanded.length)
       // pattern.followedBy（that is 只在逗号前算）也改匹配结果；没有它的短语指纹和以前一样。
       const followedBy = [...entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : [],
-        ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts }] : []]
+        ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts }] : [],
+        // 首词兼名词、要过 verbHere 的写法（BUB-600）；不放开的词条带着原因。
+        ...opened.length ? [{ opened }] : [], ...entry.pattern?.registeredOnly ? [{ registeredOnly: true }] : [],
+        ...entry.pattern?.separable ? [{ separable: true }] : []]
       // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
-      const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern))).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
+      const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern)) || opened.includes(pattern)).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
       // have a look、have fun 的护栏还看全部动词变形（had taken a good look，modifiersFit），变形取决于标签，单词的指纹里没有。
       const haveForms = entry.pattern?.modifiers && fold(entry.pattern.tokens[0]) === 'have' ? [{ allVerbForms }] : []
       const nouns = [...(pluralFirst.length ? [{ pluralFirst }] : []), ...haveForms]

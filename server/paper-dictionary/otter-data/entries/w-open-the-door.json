@@ -32,6 +32,82 @@
         "opens",
         "the",
         "door"
+      ],
+      [
+        "open",
+        "doors"
+      ],
+      [
+        "opens",
+        "doors"
+      ],
+      [
+        "opened",
+        "doors"
+      ],
+      [
+        "opening",
+        "doors"
+      ],
+      [
+        "open",
+        "many",
+        "doors"
+      ],
+      [
+        "opens",
+        "many",
+        "doors"
+      ],
+      [
+        "opened",
+        "many",
+        "doors"
+      ],
+      [
+        "open",
+        "new",
+        "doors"
+      ],
+      [
+        "opens",
+        "new",
+        "doors"
+      ],
+      [
+        "opened",
+        "new",
+        "doors"
+      ],
+      [
+        "opening",
+        "new",
+        "doors"
+      ],
+      [
+        "open",
+        "up",
+        "doors"
+      ],
+      [
+        "opened",
+        "up",
+        "doors"
+      ],
+      [
+        "open",
+        "the",
+        "doors"
+      ],
+      [
+        "opened",
+        "the",
+        "doors"
+      ],
+      [
+        "opens",
+        "the",
+        "doors"
       ]
     ],
     "contexts": [
@@ -70,6 +146,13 @@
           "woman",
           "guests",
           "visitors"
+        ]
+      },
+      {
+        "inside": [
+          "many",
+          "new",
+          "up"
         ]
       }
     ]

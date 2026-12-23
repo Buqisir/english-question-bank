@@ -10,7 +10,7 @@
       "talk",
       "over"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "talk",
@@ -26,6 +26,13 @@
       ],
       [
         "talks",
+        "over"
+      ],
+      [
+        "talk",
+        {
+          "slot": "sb/sth"
+        },
         "over"
       ]
     ]

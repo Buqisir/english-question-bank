@@ -8,7 +8,7 @@
       "strike",
       "down"
     ],
-    "separable": false,
+    "separable": true,
     "inflects": true,
     "alternatives": [
       [
@@ -25,6 +25,13 @@
       ],
       [
         "struck",
+        "down"
+      ],
+      [
+        "strike",
+        {
+          "slot": "sb/sth"
+        },
         "down"
       ]
     ]

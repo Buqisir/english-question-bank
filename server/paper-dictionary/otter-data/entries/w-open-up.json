@@ -10,7 +10,7 @@
       "open",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "open",
@@ -26,6 +26,13 @@
       ],
       [
         "opens",
+        "up"
+      ],
+      [
+        "open",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

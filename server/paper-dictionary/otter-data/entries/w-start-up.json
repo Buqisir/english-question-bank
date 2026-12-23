@@ -8,7 +8,7 @@
       "start",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "start",
@@ -24,6 +24,13 @@
       ],
       [
         "starts",
+        "up"
+      ],
+      [
+        "start",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]

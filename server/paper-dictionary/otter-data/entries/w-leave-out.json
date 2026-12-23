@@ -11,7 +11,7 @@
       "leave",
       "out"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "leave",
@@ -27,6 +27,13 @@
       ],
       [
         "left",
+        "out"
+      ],
+      [
+        "leave",
+        {
+          "slot": "sb/sth"
+        },
         "out"
       ]
     ]

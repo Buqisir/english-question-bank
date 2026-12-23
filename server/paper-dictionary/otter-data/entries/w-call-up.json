@@ -10,7 +10,7 @@
       "call",
       "up"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "call",
@@ -26,6 +26,13 @@
       ],
       [
         "calls",
+        "up"
+      ],
+      [
+        "call",
+        {
+          "slot": "sb/sth"
+        },
         "up"
       ]
     ]
