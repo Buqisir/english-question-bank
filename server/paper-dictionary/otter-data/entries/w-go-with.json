@@ -33,6 +33,13 @@
         "gone",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "wind"
+        ]
+      }
     ]
   },
   "ipa": {

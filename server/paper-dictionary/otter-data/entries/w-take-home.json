@@ -47,7 +47,10 @@
           "subway",
           "cab",
           "tram",
-          "ferry"
+          "ferry",
+          "underground",
+          "metro",
+          "tube"
         ]
       }
     ]

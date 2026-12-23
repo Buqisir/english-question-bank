@@ -42,6 +42,20 @@
         "drunk",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "and",
+          "or",
+          "some",
+          "any",
+          ":det"
+        ],
+        "notAfter": [
+          "share"
+        ]
+      }
     ]
   },
   "ipa": {

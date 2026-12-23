@@ -147,7 +147,10 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
   const splits = entry.pattern?.separable && entry.pattern.alternatives.some(pattern => pattern.length === 3 && hasMiddleObject(pattern))
   for (const pattern of entry.pattern?.alternatives ?? []) {
     if (typeof pattern[0] !== 'string' || !(pattern.some(isOnes) || hasMiddleSlot(pattern) || entry.pattern.inflects || (splits && pattern.length === 2))) continue
-    const verbs = verbForms.get(fold(pattern[0])) ?? []
+    // single、fade 没有动词词形（只收了形容词，或者没有词条）时，用这个短语自己列出的写法：singled out → singled me out。
+    const own = splits && pattern.length > 2 ? entry.pattern.alternatives.filter(other => other.length === pattern.length - 1 && typeof other[0] === 'string'
+      && other[0] !== pattern[0] && other.at(-1) === pattern.at(-1)).map(([first]) => first) : []
+    const verbs = verbForms.get(fold(pattern[0])) ?? own
     if (entry.pattern.inflects && pattern.includes('oneself')) {
       for (const verb of [pattern[0], ...verbs]) for (const self of ONESELF) {
         push([verb, ...pattern.slice(1).map(token => token === 'oneself' ? self : token)])
@@ -309,7 +312,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         }
         for (const { entry, pattern, check, fits, whole } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
           for (const fixed of matchPattern(pattern, items, j, coordinated)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
+            if (fixed.length && followedAsRequired(entry, items, fixed) && !(fixed.length > 1 && items[fixed.at(-1)].word === 'at' && AT_PHRASE.has(items[fixed.at(-1) + 1]?.word)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
           }
         }
       }
@@ -329,6 +332,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   match.steps = steps
   return match
 }
+
+// stopped talking at once、getting at least 150 minutes：at 归后面的固定搭配。
+const AT_PHRASE = new Set(['once', 'least', 'times'])
 
 // pattern.followedBy (optional): the token right after the match must be one of these, e.g. w:that-is only
 // as「即」before a comma ("that is, …"), not the relative clause "a system that is gaining".
@@ -399,15 +405,16 @@ function matchPattern(pattern, items, at, coordinated, step = 0, fixed = []) {
 
 const envelope = row => [row.sentenceStart + row.start, row.sentenceStart + row.end]
 const overlap = ([a, b], [c, d]) => a < d && c < b
+const AS_PRONOUN = new Set(['w:each-other', 'w:one-another'])
 export function phraseWinners(rows, priority = () => 0) {
   const accepted = []
   // whole：中间夹修饰词的（made a lot of sense）按整段比长短，不让里面的 a lot of 抢走；和一字不差的词条（play a leading role in）
-  // 一样长时让后者。
+  // 一样长时让后者。each other 相当于一个代词，词数一样时让给夹着它的短语（cancel each other out，BUB-600）。
   const parts = row => row.whole ? [[row.start, row.end]] : row.parts ?? [[row.start, row.end]]
   const length = row => parts(row).reduce((sum, [a, b]) => sum + b - a, 0)
   const words = row => parts(row).reduce((sum, [a, b]) =>
     sum + [...row.sentenceText].slice(a, b).join('').split(/\s+/u).length, 0)
-  for (const row of [...rows].sort((a, b) => priority(b) - priority(a) || words(b) - words(a) || length(b) - length(a) ||
+  for (const row of [...rows].sort((a, b) => priority(b) - priority(a) || words(b) - words(a) || AS_PRONOUN.has(a.entryId) - AS_PRONOUN.has(b.entryId) || length(b) - length(a) ||
     Boolean(a.whole) - Boolean(b.whole) ||
     envelope(a)[0] - envelope(b)[0] || envelope(a)[1] - envelope(b)[1] || a.entryId.localeCompare(b.entryId))) {
     if (!accepted.some(previous => overlap(envelope(previous), envelope(row)))) accepted.push(row)

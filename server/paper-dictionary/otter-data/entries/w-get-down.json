@@ -39,6 +39,13 @@
         },
         "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "pat"
+        ]
+      }
     ]
   },
   "ipa": {

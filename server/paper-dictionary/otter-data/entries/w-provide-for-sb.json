@@ -20,6 +20,14 @@
           "slot": "sb"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notSentence": [
+          "what",
+          "which"
+        ]
+      }
     ]
   },
   "ipa": {

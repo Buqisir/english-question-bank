@@ -29,12 +29,28 @@
     ],
     "contexts": [
       {
+        "notIs": [
+          "heads"
+        ],
         "notAfter": [
           "to",
           "onto",
           "into",
           "towards",
           "toward"
+        ]
+      },
+      {
+        "is": [
+          "heads"
+        ],
+        "notAfter": [
+          "to",
+          "onto",
+          "into",
+          "towards",
+          "toward",
+          ":edge"
         ]
       }
     ]

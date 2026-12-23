@@ -62,7 +62,7 @@
   - `is` / `notIs`：首词是（不是）其中之一。
   - `before` / `notBefore`、`after` / `notAfter`：前、后一个词是（不是）其中之一；中间隔一个副词时隔着看的那个词也算。
   - `inside`：首尾两词之间有其中之一（连固定词也看，narrow the gap 的 the）。`notInside`：夹在空位里的词都不是其中之一。`sentence` / `notSentence`：这一句里有（没有）其中之一。`near` / `notNear`：后面四个词里有（没有）其中之一。`next`：紧跟着的几个词是其中一串（`the next day`、`more than`，逐词对）；要认紧挨着的说法就用它，不要用 `near`（隔着词碰到就算，容易误放）。
-  - 词都写小写；前后文的四个键、`inside`、`notInside` 和 `near` 还认这些类：`:plural` 以 s 结尾的词形（分不出第三人称单数动词）、`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。
+  - 词都写小写；前后文的四个键、`inside`、`notInside`、`near` 和 `notNear` 还认这些类：`:plural` 以 s 结尾的词形（分不出第三人称单数动词）、`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。
   - 它进匹配指纹。`:verb` 和并列宾语看一个词是不是动词，所以单词自己的指纹里也有这一项，变了只重配含这个词头的卷。写法由 verify-otter-index 检查，拼错键或类会报错。
   - 谁来加：条件由做匹配规则的线程加，判义线程只报误配，不直接改词条。先把误配按用法归类，全库扫过同类再写。只有一两处、又分不出类的，不写条件，留给判义判「都不对」。
   - 新卷进来时怎么发现缺条件：每批判义完，把 Agent 判成「都不对」、标 phrase-misfit 的短语按词条汇总。同一个词条出现两处以上，或几个词条错法相同（后面接动词、是名词用法、in / on 后面接地点），就是缺一条条件。标 missing 的是词条缺义项，不归这里。
@@ -74,6 +74,9 @@
 - 首词也是名词的短语（plan on、dawn on），放开出来的变形前后要看得出是动词（`phraseSlots.mjs` 的 `verbHere`）；后面是 through 的不查。
 - be / had / would 开头的短语认缩写（I’m、we’d、it’s）和倒装（Are you、Would you）；`be to` 不展开；词条 `forms` 里本来就有不带 be 的写法时也不展开。`one's` 后面的名词认复数（their minds），中间可以有 own。
 - `pattern.separable: true` 的「动词＋小品词」：动词和小品词连着写时也认变形。中间的宾语不收缩写、不收 let it dig in 这种宾语自己做动作的写法。宾语最后一个词是动词、前面是代词、复数名词、单数名词或人名的都算这种（does the woman get up、made the team stand out）。首词是 do 的疑问句挡不全，do 开头的不标 separable。标 separable 前要确认没有同形不同义的短语（put in place、clock up）。
+- 夹着的宾语里有 me、him、it、them、us 时，代词自己就是整个宾语（let me check you in、give it 3 stars out 不算）；over 后面是一段时间（over time、over the years）、out of 后面是数字、动词短语的 at 后面是 once / least / times 时，这个小品词归后面的搭配。
+- 完形选项整个就是一个短语（grew on、locks onto）：没有前后文可看，`after`、`near`、`next` 这三个要求不算它不满足，`not…` 的照查；以 to 结尾的除外。`:name` 不认句首的疑问词。
+- each other、one another 当代词看，词数一样时让给夹着它的短语（cancel each other out）。动词没有单词词形的（single、fade），夹宾语时用这个短语自己列出的变形。
 - 单词的指纹带自己的名词复数形态（`pluralFormsOf`）：短语的护栏要看一个词是不是名词复数、兼不兼名词，标签变了，含这个词的卷要重配。
 - 句子边界和名词所有格（`phraseOccurrence.mjs`）：核对一处短语时，句子边界认 `splitSentences` 的结果，原来的句末标点正则只作补充（它不认省略号，也不认引号后没有空格的断句，会丢掉整句的短语）。`one's` 空位认名词所有格，前面可以再有一两个词（a child’s heart）；`one's own` 只认 my、your、his 这类。
 - 判过义的短语位置是金标：`scripts/verify-otter-phrase-recall.mjs` 用当前匹配器在原句上重跑，漏挂数只许降。 Agent 判出义项的行另有一份金标，逐行对账：丢任何一行都报错，确认是误配或让给了别的短语，才写进 `scripts/paper-dictionary/otter-gold/agent-phrases-dropped.json`，并写明原因。全部金标带生产卷原句，仓库是公开的，所以只放在项目共享目录 `otter-dictionary/gold/agent-phrases.ndjson`；每行是「词条、义项、句内起点、终点、句子」，从生产 `sense_annotation` 里 `source = agent` 的行只读导出，去掉重复。

@@ -13,6 +13,18 @@
       [
         "fade",
         "out"
+      ],
+      [
+        "fades",
+        "out"
+      ],
+      [
+        "faded",
+        "out"
+      ],
+      [
+        "fading",
+        "out"
       ]
     ],
     "inflects": true

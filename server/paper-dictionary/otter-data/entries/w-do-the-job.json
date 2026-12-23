@@ -38,6 +38,41 @@
         "the",
         "job"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "does",
+          "did"
+        ]
+      },
+      {
+        "is": [
+          "does"
+        ],
+        "notBefore": [
+          "what",
+          "which",
+          "how",
+          "why",
+          "where",
+          "when",
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "did"
+        ],
+        "notBefore": [
+          "what",
+          "which",
+          "how",
+          "why",
+          "where",
+          "when"
+        ]
+      }
     ]
   },
   "ipa": {

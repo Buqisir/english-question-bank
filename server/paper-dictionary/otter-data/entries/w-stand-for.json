@@ -28,6 +28,28 @@
         "stood",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "years",
+          "year",
+          "centuries",
+          "century",
+          "decades",
+          "hours",
+          "hour",
+          "minutes",
+          "minute",
+          "months",
+          "days",
+          "weeks",
+          "generations",
+          "ages",
+          "while",
+          "long"
+        ]
+      }
     ]
   },
   "ipa": {

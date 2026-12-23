@@ -20,6 +20,18 @@
           "slot": "sth"
         },
         "out"
+      ],
+      [
+        "sniffs",
+        "out"
+      ],
+      [
+        "sniffed",
+        "out"
+      ],
+      [
+        "sniffing",
+        "out"
       ]
     ],
     "inflects": true

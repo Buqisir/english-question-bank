@@ -33,6 +33,21 @@
         "gotten",
         "high"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "off",
+          "from",
+          "and",
+          "when",
+          "by",
+          "with",
+          "or"
+        ]
+      }
     ]
   },
   "ipa": {

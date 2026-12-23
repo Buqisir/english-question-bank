@@ -42,6 +42,22 @@
           "its",
           "this",
           "earth"
+        ],
+        "notNear": [
+          "farm",
+          "farms",
+          "houseboats",
+          "houseboat",
+          "boats",
+          "boat",
+          "island",
+          "islands",
+          "street",
+          "streets",
+          "floor",
+          "planet",
+          "coast",
+          "side"
         ]
       }
     ]

@@ -14,6 +14,19 @@
         "apart",
         "from"
       ]
+    ],
+    "contexts": [
+      {
+        "notSentence": [
+          "set",
+          "sets",
+          "setting",
+          "tell",
+          "tells",
+          "telling",
+          "told"
+        ]
+      }
     ]
   },
   "ipa": {

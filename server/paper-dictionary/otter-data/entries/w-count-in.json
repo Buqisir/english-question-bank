@@ -33,6 +33,29 @@
         },
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "me",
+          "him",
+          "her",
+          "them",
+          "us",
+          "you",
+          "it",
+          ":name",
+          ":det"
+        ]
+      },
+      {
+        "is": [
+          "counted"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

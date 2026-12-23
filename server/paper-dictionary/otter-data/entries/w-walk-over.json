@@ -26,6 +26,13 @@
         "walks",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":num"
+        ]
+      }
     ]
   },
   "ipa": {
