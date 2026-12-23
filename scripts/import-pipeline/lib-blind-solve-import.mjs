@@ -11,7 +11,7 @@ import { WORKER_TIERS } from './lib-next-queue.mjs'
 const root = path.resolve(import.meta.dirname, '../..')
 const relative = file => path.relative(root, file)
 
-function sources(paperDir) {
+export function blindSolveSources(paperDir) {
   const { materialization, answerCorrections } = loadNck1ReviewSource(paperDir)
   return { materialization, effective: projectEffectiveAnswers(materialization, answerCorrections) }
 }
@@ -26,7 +26,7 @@ function imagePaths(paperDir, materialization) {
   return mediaId => files.get(digests.get(mediaId)) ?? null
 }
 
-export function runBlindSolve(ctx, source = sources(ctx.paperDir)) {
+export function runBlindSolve(ctx, source = blindSolveSources(ctx.paperDir)) {
   return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile: path.join(ctx.paperDir, BLIND_SOLVE_FILE),
     images: imagePaths(ctx.paperDir, source.materialization), ...source })
 }
@@ -67,7 +67,7 @@ export function blindSolveStop({ need }, { resume, localPreview }) {
 
 // One sentence for the handoff report.
 export function blindSolveSummary(ctx) {
-  const { state, document } = readBlindSolve(ctx.paperDir, sources(ctx.paperDir))
+  const { state, document } = readBlindSolve(ctx.paperDir, blindSolveSources(ctx.paperDir))
   if (state === 'missing') return '本卷没有独立做题。'
   if (state === 'stale') return '独立做题的结果已过期（题面或答案后来改过），需重做。'
   const { questions, agreedFirst, agreedSecond, solverWrong, waitingOwner } = document.counts

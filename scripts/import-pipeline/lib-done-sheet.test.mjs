@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
+import { doneSheetOf } from './batch-run.mjs'
+import { buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetLines, doneSheetTable } from './lib-done-sheet.mjs'
+import { onlineSession, readLocal, readOnline } from './lib-done-sheet-read.mjs'
+import { doneCheckAfterRepair } from './repair.mjs'
+
+const paperId = 'paper-fixture'
+const group = name => `group:${paperId}:${name}`
+const question = number => `question:${paperId}:${number}`
+const BASE = `/paper-assets/${paperId}/versions/v1`
+const ANALYSES = {
+  'reading-choice-analysis-v1.json': { questions: { [question(21)]: {}, [question(22)]: {}, [question(23)]: {} } },
+  'cloze-analysis-v1.json': { blanks: { [question(41)]: {} } },
+  'grammar-fill-analysis-v1.json': { blanks: { [question(56)]: {} } },
+  'writing-analysis-v1.json': { groups: { [group('writing-application')]: {} } },
+  'listening-analysis-v1.json': { materials: { t1: { transcript: 'W: Hi.', summaryZh: '打招呼', sentences: [{ id: 's1', passes: [{ start: 1, end: 2 }] }] } } },
+}
+
+// Answers like the server, so one removed thing online is one line changed in `routes`.
+function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
+  const base = BASE.replace('v1', version)
+  const routes = {
+    [`/api/paper-browse/open?paperId=${paperId}`]: {
+      version, publicationDigest: `sha256:${version}`, assetBase: base,
+      asset: { content: { groups: {
+        [group('listening-short')]: { groupType: 'listening', questionIds: ['question:listening:1'] },
+        [group('reading-a')]: { groupType: 'reading', questionIds: [question(21), question(22)] },
+        [group('reading-b')]: { groupType: 'reading', questionIds: [question(23)] },
+        [group('cloze')]: { groupType: 'cloze', questionIds: [question(41)] },
+        [group('grammar-fill')]: { groupType: 'grammarFill', questionIds: [question(56)] },
+        [group('error-correction')]: { groupType: 'errorCorrection', questionIds: [question(66)] },
+        [group('writing-application')]: { groupType: 'writing', questionIds: [] } } } },
+      consumption: { mediaArtifacts: [{ mediaId: 'fig-1', sha256: 'a', displayVariant: { sha256: 'b' } }],
+        listeningAudio: { url: '/a.mp3', segments: [{ segmentId: 't1', questionNumbers: [1] }] } },
+      productReview: { status: 'ok', detail: { published: { revisionId }, latest: { id: revisionId } } },
+      pdfInventory: { status: 'ok', inventory: { editions: ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'], analysisAvailable: true } },
+    },
+    ...Object.fromEntries(Object.entries(ANALYSES).map(([file, body]) => [`${base}/analyses/${file}`, structuredClone(body)])),
+    [`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`]: { source: { publicationDigest: `sha256:${version}` },
+      pack: { status: 'active', pageCounts: { noListening8: 8, listening8: 8, listeningComfort: 10 } } },
+    [`/api/search-phrases/${paperId}`]: { groups: Object.fromEntries(['reading-a', 'reading-b', 'cloze', 'grammar-fill'].map(name => [group(name), { status: 'fresh' }])), missing: [] },
+    [`/api/similar-vectors/pending?paperId=${paperId}`]: { items: [] },
+    [`/api/similar-vectors/pending?paperId=${paperId}&kind=listening`]: { items: [] },
+    [`/api/paper-dictionary/sense-queue/${paperId}?limit=1`]: { paper: { versionName: version }, items: [], nextCursor: null },
+    [`/api/grammar-single-blank/qc-queue?paperId=${paperId}`]: { paper: { questions: 1, excluded: 0, pending: [] } },
+    [`/api/listening-connected-speech?paperId=${paperId}`]: { segments: { t1: {} }, dropped: 0 },
+    [`/api/listening-rec-labels/${paperId}`]: { questions: 1, missing: [] },
+    [`${base}/listening/playback-opus24.webm`]: {}, [`${base}/listening/playback-aac32.m4a`]: {},
+  }
+  return { routes, online: () => readOnline(paperId, async target => target in routes
+    ? (typeof routes[target] === 'number' ? { status: routes[target], body: {} } : { status: 200, body: routes[target] }) : { status: 404, body: {} }) }
+}
+
+const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
+const local = extra => ({
+  figures: { schemaVersion: 'figure-decisions-v1', figures: [{ mediaId: 'fig-1', status: 'final', method: 'recut', shownPpi: 300, originalSha256: 'a', shownSha256: 'b', figureBlockDigest: null }] },
+  blindSolve: { state: 'settled', required: true, waitingOwner: [] },
+  doubts: [{ id: '校对 p1-3', text: 'recieve' }],
+  decisions: { uncertain: [{ id: '校对 p1-3', text: 'recieve', conclusion: 'kept', reason: '原卷如此' }] },
+  series: { series: [{ label: '山西', children: [{ label: '太原', paperIds: [paperId] }] }] },
+  walks: [walk('rev-1')], ...extra,
+})
+const sheetOf = async (site, more = {}, previous = null) =>
+  buildDoneSheet({ paperId, online: await site.online(), local: local(more.local), ownerPromotes: more.ownerPromotes ?? null }, previous)
+const item = (sheet, key) => sheet.items.find(entry => entry.key === key)
+const partOf = (sheet, key, name) => item(sheet, key).parts.find(entry => entry.name.includes(name))
+const open = sheet => sheet.items.filter(({ status }) => !['齐了', '本卷不需要'].includes(status)).map(({ key, status }) => `${key} ${status}`)
+
+test('a complete paper is done, and what it does without is shown with the reason', async () => {
+  const sheet = await sheetOf(server())
+  assert.deepEqual(open(sheet), [])
+  assert.deepEqual([sheet.done, doneSheetFixes(sheet)], [true, []])
+  assert.equal(sheet.items.every(({ checkedVersion }) => checkedVersion === 'v1'), true)
+  assert.match(doneSheetTable(sheet), /短文改错 error-correction（本卷不需要：这种题型没有讲评合同/u)
+  assert.deepEqual(doneSheetLines([{ paperId, paperName: '甲', sheet }]), [])
+})
+
+// Acceptance (BUB-626): take one thing away online, that item alone is 缺, on the same version.
+for (const [what, key, name, take, fix] of [
+  ['one passage vector', 'search', '文章向量', routes => routes[`/api/similar-vectors/pending?paperId=${paperId}`].items.push({ groupId: group('reading-a'), reason: 'missing' }), ['vectors']],
+  ['one listening topic vector', 'search', '听力话题向量', routes => routes[`/api/similar-vectors/pending?paperId=${paperId}&kind=listening`].items.push({ groupId: 't1', reason: 'missing' }), ['vectors']],
+  ['one group of search phrases', 'search', '搜法', routes => { delete routes[`/api/search-phrases/${paperId}`].groups[group('cloze')]; routes[`/api/search-phrases/${paperId}`].missing.push(group('cloze')) }, ['phrases']],
+  ['one passage summary, which the pending list leaves out', 'search', '文章向量', routes => { delete routes[`/api/search-phrases/${paperId}`].groups[group('reading-b')] }, []],
+  ['one listening summary, which the pending list leaves out', 'search', '听力话题向量', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.summaryZh = ' ' }, []],
+  ['one analysis file', 'analyses', '完形', routes => { delete routes[`${BASE}/analyses/cloze-analysis-v1.json`] }, []],
+  ['one group inside an analysis file', 'analyses', 'reading-b', routes => { delete routes[`${BASE}/analyses/reading-choice-analysis-v1.json`].questions[question(23)] }, []],
+  ['one new PDF', 'pdfs', '新款有听力大字', routes => { delete routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.pageCounts.listeningComfort }, ['pdfPack']],
+  ['all new PDFs', 'pdfs', '新款无听力大字', routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null }, ['pdfPack']],
+  ['one transcript', 'listening', '原文', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.transcript = '' }, []],
+  ['one sentence cut', 'listening', '切点', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.sentences.push({ id: 's2', passes: [] }) }, []],
+  ['the connected speech marks', 'listening', '连读', routes => { routes[`/api/listening-connected-speech?paperId=${paperId}`].segments = {} }, ['speech']],
+  ['one listening label', 'listening', '推荐标签', routes => routes[`/api/listening-rec-labels/${paperId}`].missing.push('question:listening:1'), ['labels']],
+  ['one low-data track', 'listening', 'AAC', routes => { delete routes[`${BASE}/listening/playback-aac32.m4a`] }, ['renditions']],
+  ['the sense judging', 'senses', '判义', routes => routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].items.push({}), []],
+  ['one blank check', 'grammarQc', '单空质检', routes => routes[`/api/grammar-single-blank/qc-queue?paperId=${paperId}`].paper.pending.push(question(56)), []],
+]) test(`without ${what} the paper is not done`, async () => {
+  const site = server()
+  const before = await sheetOf(site)
+  take(site.routes)
+  const sheet = await sheetOf(site, {}, before)
+  assert.deepEqual(open(sheet), [`${key} 缺`])
+  assert.equal(partOf(sheet, key, name).status, '缺')
+  assert.deepEqual(doneSheetFixes(sheet), fix)
+  assert.equal(sheet.complete, false)
+})
+
+test('after a repair the touched items are 过期 and the others stay 齐了', async () => {
+  const before = await sheetOf(server())
+  const site = server({ version: 'v2', revisionId: 'rev-2' })
+  site.routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null
+  site.routes[`/api/similar-vectors/pending?paperId=${paperId}`].items.push({ groupId: group('reading-a'), reason: 'stale' })
+  site.routes[`/api/listening-connected-speech?paperId=${paperId}`].dropped = 2
+  site.routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].paper.versionName = 'v1'
+  const sheet = await sheetOf(site, {}, before)
+  assert.deepEqual(open(sheet), ['pdfs 过期', 'listening 过期', 'search 过期', 'senses 过期', 'walk 过期'])
+  assert.match(partOf(sheet, 'pdfs', '新款有听力小字').reason, /v1 时是齐的，换成 v2/u)
+  assert.equal(partOf(sheet, 'search', '搜法').status, '齐了')
+  // Still 过期 on the next look, and never mistaken for a query that failed.
+  assert.equal(partOf(await sheetOf(site, {}, sheet), 'pdfs', '新款有听力小字').status, '过期')
+  site.routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`] = 503
+  assert.equal(partOf(await sheetOf(site, {}, sheet), 'pdfs', '新款有听力小字').status, '缺')
+})
+
+test('what cannot be read is 缺 with the reason, for one read and for the whole site', async () => {
+  const site = server()
+  site.routes[`/api/listening-rec-labels/${paperId}`] = 405
+  assert.match(partOf(await sheetOf(site), 'listening', '推荐标签').reason, /查不到：HTTP 405/u)
+  // An empty pending list from a server that does not know the paper proves nothing.
+  delete site.routes[`/api/search-phrases/${paperId}`]
+  site.routes[`/api/search-phrases/${paperId}`] = 500
+  assert.equal(partOf(await sheetOf(site), 'search', '文章向量').status, '缺')
+  delete site.routes[`/api/paper-browse/open?paperId=${paperId}`]
+  const gone = await sheetOf(site)
+  assert.deepEqual([gone.complete, item(gone, 'analyses').status, item(gone, 'blindSolve').status], [false, '缺', '齐了'])
+  assert.match(item(gone, 'pdfs').parts[0].reason, /线上没有这份卷/u)
+})
+
+test('a paper without listening or pictures does not need their items', async () => {
+  const site = server()
+  const page = site.routes[`/api/paper-browse/open?paperId=${paperId}`]
+  delete page.asset.content.groups[group('listening-short')]
+  page.consumption = {}
+  page.pdfInventory.inventory.editions = ['largeNoListening', 'economy8', 'answerOnly']
+  site.routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.pageCounts = { noListening8: 8 }
+  const sheet = await sheetOf(site, { local: { figures: null } })
+  assert.deepEqual([open(sheet), item(sheet, 'listening').status, item(sheet, 'figures').status], [[], '本卷不需要', '本卷不需要'])
+})
+
+test('the online revision has to be the latest one submitted', async () => {
+  const site = server()
+  site.routes[`/api/paper-browse/open?paperId=${paperId}`].productReview.detail.latest.id = 'rev-2'
+  assert.equal(item(await sheetOf(site), 'version').status, '过期')
+  const waiting = await sheetOf(site, { ownerPromotes: 'rev-2' })
+  assert.deepEqual([item(waiting, 'version').status, waiting.complete, waiting.done], ['等 Owner', true, false])
+})
+
+test('figures: every picture online needs a final decision about that very picture', async () => {
+  const site = server()
+  const figure = local().figures.figures[0]
+  const judge = async change => item(await sheetOf(site, { local: { figures: { schemaVersion: 'figure-decisions-v1', figures: [{ ...figure, ...change }] } } }), 'figures').status
+  assert.equal(await judge({ shownSha256: 'old' }), '过期')
+  assert.equal(await judge({ mediaId: 'other' }), '缺')
+  assert.equal(await judge({ status: 'pending' }), '缺')
+  assert.equal(await judge({ status: 'waiting-owner', reason: '原卷也糊' }), '等 Owner')
+  assert.equal(await judge({ shownPpi: 144 }), '缺')
+  assert.equal(await judge({ method: 'redraw', shownPpi: 100 }), '缺')
+  assert.equal(await judge({ method: 'redraw', shownPpi: 100, ownerRef: 'msg' }), '齐了')
+  assert.equal(await judge({ method: 'figure-block' }), '缺')
+  assert.equal(item(await sheetOf(site, { local: { figures: null } }), 'figures').status, '缺')
+})
+
+test('independent answers, doubtful words, series and the walk', async () => {
+  const site = server()
+  const status = async (key, more) => item(await sheetOf(site, { local: more }), key).status
+  const solve = (state, required = true) => status('blindSolve', { blindSolve: { state, required, waitingOwner: [41] } })
+  assert.deepEqual([await solve('stale'), await solve('waiting_owner'), await solve('missing'), await solve('missing', false), await solve('unclassified')],
+    ['过期', '等 Owner', '缺', '本卷不需要', '缺'])
+  const doubt = uncertain => status('doubts', { decisions: { uncertain } })
+  const entry = { id: '校对 p1-3', text: 'recieve', conclusion: 'changed', reason: '按上下文' }
+  assert.deepEqual([await doubt([]), await doubt([entry]), await doubt([{ ...entry, text: 'other' }]), await doubt([{ ...entry, conclusion: 'waiting_owner' }]), await doubt([{ ...entry, reason: '' }])],
+    ['缺', '齐了', '过期', '等 Owner', '缺'])
+  assert.equal(await status('series', { series: null }), '缺')
+  assert.equal(await status('series', { series: null, decisions: { series: { none: true, reason: '单独命题' }, uncertain: [entry] } }), '本卷不需要')
+  assert.equal(await status('walk', { walks: [walk('rev-0')] }), '过期')
+  assert.equal(await status('walk', { walks: [] }), '缺')
+  assert.equal(await status('walk', { walks: [walk('rev-1', { blockers: 1 })] }), '缺')
+  assert.equal(await status('walk', { walks: [walk('rev-1', { parts: [] })] }), '缺', 'a part that did not run')
+})
+
+test('local facts come from the paper directory; another machine cannot vouch for them', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-done-'))
+  try {
+    const paths = { paperDir: path.join(dir, 'paper'), work: dir, fast: path.join(dir, 'fast'), blindSolveRequired: true, seriesFile: path.join(dir, 'none.json'), sources: () => ({}) }
+    const away = readLocal(paths)
+    assert.match(away.doubts.unread, /没有这份卷/u)
+    assert.deepEqual([away.walks, away.series], [[], null])
+    mkdirSync(path.join(dir, 'paper/signals'), { recursive: true })
+    mkdirSync(path.join(dir, 'fast/walk/rev-1'), { recursive: true })
+    writeFileSync(path.join(dir, 'fast/walk/rev-1/walk-findings.json'), JSON.stringify(walk('rev-1')))
+    writeFileSync(path.join(dir, 'proofread-input.json'), JSON.stringify({ correctionNotes: [{ itemId: 'p1-3', kind: 'uncertain', sourceText: 'recieve' }, { itemId: 'p1-4', kind: 'ocr_repair' }] }))
+    writeFileSync(path.join(dir, 'paper/spelling-review-v1.json'), JSON.stringify({ targets: [{ jsonPointer: '/a', before: 'x', decision: 'uncertain', note: 'n' }, { jsonPointer: '/b', decision: 'unchanged' }] }))
+    const here = readLocal(paths)
+    assert.deepEqual(here.doubts.map(({ id }) => id), ['校对 p1-3', '文字复核 /a'])
+    assert.deepEqual([here.blindSolve.state, here.walks[0].revisionId, here.figures], ['missing', 'rev-1', null])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('a figure paper answers as multipart, and a missing account is said plainly', async () => {
+  await assert.rejects(onlineSession({ password: '' }), /没有走查账号/u)
+  const form = new FormData()
+  form.set('meta', JSON.stringify({ version: 'v1' }))
+  const get = await onlineSession({ origin: 'http://x', password: 'p', request: async url => url.endsWith('/login')
+    ? new Response('{}', { headers: { 'set-cookie': 'eqb_session=1; Path=/' } }) : new Response(form) })
+  assert.deepEqual(await get('/open'), { status: 200, body: { version: 'v1' } })
+})
+
+test('the batch summary names only papers that are not done, from stored sheets', async () => {
+  const site = server()
+  site.routes[`/api/similar-vectors/pending?paperId=${paperId}`].items.push({ groupId: group('reading-a'), reason: 'missing' })
+  const sheet = await sheetOf(site)
+  assert.equal(doneSheetHeadline(sheet), '没导完：检索缺')
+  assert.deepEqual(doneSheetLines([{ paperId, paperName: '甲', sheet }, { paperId: 'paper-b', paperName: '乙', sheet: null }, { paperId: 'paper-c', paperName: '丙', sheet: { done: true } }]),
+    ['完工单没齐：2 份卷', '- 甲（paper-fixture）：没导完：检索缺', '- 乙（paper-b）：还没有完工单'])
+  assert.equal(doneSheetOf('paper-no-such-paper'), null)
+})
+
+test('a repair publication judges the sheet again and never fails on it', () => {
+  const calls = []
+  assert.equal(doneCheckAfterRepair(paperId, { exec: (_node, args) => calls.push(args.slice(1)) }), true)
+  assert.deepEqual(calls, [['done-check', paperId]])
+  const warnings = []
+  assert.equal(doneCheckAfterRepair(paperId, { exec: () => { throw new Error('exit 1') }, warn: line => warnings.push(line) }), false)
+  assert.match(warnings[0], /已软发布，完工单还没齐/u)
+})
+
+test('a segment that cannot be cut into sentences needs a written reason, and then asks for no marks', async () => {
+  const site = server()
+  delete site.routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.sentences
+  site.routes[`/api/listening-connected-speech?paperId=${paperId}`].segments = {}
+  assert.deepEqual(open(await sheetOf(site)), ['listening 缺'])
+  const sheet = await sheetOf(site, { local: { decisions: { ...local().decisions, wholeSegments: [{ segmentId: 't1', reason: '录音和原文对不齐' }] } } })
+  assert.deepEqual(open(sheet), [])
+  assert.match(doneSheetTable(sheet), /t1 按整段播放，录音和原文对不齐/u)
+})

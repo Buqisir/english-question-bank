@@ -412,6 +412,16 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
   return recorded
 }
 
+// BUB-626: a repair puts a new version online, so the paper's done sheet is judged again. The publish
+// is already recorded; an incomplete sheet is shown and never fails it.
+export function doneCheckAfterRepair(paperId, { exec = execFileSync, warn = message => console.error(message) } = {}) {
+  const args = [path.join(import.meta.dirname, 'fast-import.mjs'), 'done-check', paperId]
+  try { exec(process.execPath, args, { stdio: 'inherit' }); return true } catch {
+    warn(`⚠ 返修已软发布，完工单还没齐（见上）。处理后重查：node scripts/import-pipeline/fast-import.mjs done-check ${paperId}`)
+    return false
+  }
+}
+
 const usage = '用法：repair.mjs run|prepare --request R.json --work DIR | apply|push|soft-publish --work DIR'
 
 async function main() {
@@ -424,7 +434,9 @@ async function main() {
   if (command === 'run' || command === 'prepare') await prepare(work, path.resolve(values.request))
   if (command === 'run' || command === 'apply') apply(work)
   if (command === 'run' || command === 'push') await pushPreparedCandidate(work)
-  if (command === 'run' || command === 'soft-publish') softPublish(work)
+  if (command === 'run' || command === 'soft-publish') {
+    if (softPublish(work).outcome === 'done') doneCheckAfterRepair(readJson(path.join(work, 'request.json')).paperId)
+  }
 }
 
 if (import.meta.main) main().catch(error => {
