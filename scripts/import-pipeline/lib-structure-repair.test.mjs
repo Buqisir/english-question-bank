@@ -388,3 +388,21 @@ test('a filled blank after a tight dash keeps the space the server prints (BUB-6
   const gloss = remapLecturesForJoin({ b: documents.b }, { keptId: 'k', droppedId: 'd', keptText: 'to restock（补', droppedText: '给）. Then __3__' })
   equal(gloss.documents.b.completedSourceTexts[0].text, 'to restock（补给）. Then __')
 })
+
+test('a flush passage under blank lines, tips and table columns stay apart (BUB-605 review)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const words = n => Array.from({ length: n }, (_, at) => `word${'abcdefghi'[at]}`)
+  const para = (id, top, x, tail) => item(1, id, top, [[x, ...words(x > 0.1 ? 8 : 9), 'and'], [0.09, ...words(9), tail]])
+  const run = (...items) => detect(sources(items)).found.map(entry => entry.blockIds)
+  const indented = [para('a1', 0.1, 0.17, 'end.'), para('a2', 0.14, 0.17, 'end.')]
+  // Passage B opens flush and leaves a blank line between paragraphs.
+  deepStrictEqual(run(...indented, para('b1', 0.24, 0.09, 'times.'), para('b2', 0.32, 0.09, 'times.')), [])
+  const other = sources([...indented, para('b1', 0.24, 0.09, 'times.'), para('b2', 0.28, 0.09, 'times.')])
+  const [a1, a2, ...b] = other.materialization.groups[0].blocks
+  other.materialization.groups = [{ groupId: 'group:a', blocks: [a1, a2] }, { groupId: 'group:b', blocks: b }]
+  deepStrictEqual(detect(other).found, [], 'indents of another passage prove nothing')
+  for (const [tail, lower] of [['times.', ['Listen', 'carefully.']], ['follow:', ['Never', 'leave', 'the', 'group.']]]) {
+    deepStrictEqual(run(...indented, para('b1', 0.18, 0.17, tail), item(1, 'b2', 0.22, [[0.09, ...lower]])), [], lower.join(' '))
+  }
+  deepStrictEqual(run(...indented, item(1, 'l', 0.24, [[0.09, 'Adults', 'ten', 'pounds', 'each']]), item(1, 'r', 0.24, [[0.415, 'Children', 'five', 'pounds']])), [])
+})

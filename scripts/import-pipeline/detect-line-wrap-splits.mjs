@@ -79,7 +79,7 @@ function papersDirs(dirs) {
 // The two halves sit on one printed line, the lower one right after the upper: the OCR cut a line.
 function sameLine(linesA, linesB) {
   const [a, b] = [linesA.at(-1), linesB[0]]
-  return Math.abs(a.y - b.y) < 0.006 && b.x > a.right - 0.005 && b.x - a.right < 0.03
+  return Math.abs(a.y - b.y) < 0.006 && b.x > a.right - 0.005 && b.x - a.right < 0.02
 }
 
 // A break after a full stop or a colon looks like a real paragraph end in the text; only the page
@@ -94,8 +94,10 @@ const endsWithBlank = block => {
   return parts.at(-1)?.kind === 'blank_ref'
 }
 const stops = block => SENTENCE_END.test(blockText(block).trim()) || /[:：]$/u.test(blockText(block).trim()) || endsWithBlank(block)
-function continuesAfterStop(sources, upper, lower, frameOf) {
+function continuesAfterStop(sources, group, upper, lower, frameOf) {
   const [a, b] = [blockText(upper).trim(), blockText(lower).trim()]
+  // After a colon only a quotation or a lowercase start runs on; a capital opens a list.
+  if (/[:：]$/u.test(a) && !/^[a-z“"]/u.test(b)) return false
   if (a.length < 40 || /^\p{L}[^.!?]{0,24}[:：]/u.test(b) || exclusion(upper, lower, { afterStop: true })) return false
   const [itemA, itemB] = [blockItem(sources, upper), blockItem(sources, lower)]
   if (!itemA || !itemB || [...itemA.observations, ...itemB.observations].some(entry => entry && entry.region.height > LINE_HEIGHT)) return false
@@ -110,13 +112,25 @@ function continuesAfterStop(sources, upper, lower, frameOf) {
   if (!linesA.length || !linesB.length || !frameA || !(frameB?.indented >= 2)) return false
   // The OCR leaves a blank's underline out of the box: a line ending on one looks shorter.
   const short = endsWithBlank(upper) ? 0.14 : INDENT
+  const full = linesA.at(-1).right >= frameA.right - INDENT
   if (linesA.at(-1).right < frameA.right - short || Math.abs(linesB[0].x - frameB.left) > NEAR) return false
   // The upper half opens a paragraph (indented) or is itself a line at the margin, never a list item or a caption.
   const opens = linesA[0].x - frameA.left
   if (opens < INDENT ? Math.abs(opens) > NEAR : opens > 0.1) return false
+  // A flush upper half proves nothing by itself: another paragraph of the same passage must open indented,
+  // or the passage separates its paragraphs by blank lines instead.
+  if (opens < INDENT && !(group.blocks ?? []).some(block => {
+    if (block.kind !== 'paragraph' || block.source?.kind !== 'page_region') return false
+    const [frame, first] = [frameOf(block.source), visualLines(blockItem(sources, block)?.observations ?? [])[0]]
+    return frame && first && first.x - frame.left > INDENT && first.x - frame.left < 0.1 && first.right >= frame.right - 0.03
+  })) return false
+  const oneShort = linesB.length === 1 && linesB[0].right < frameB.right - 0.03
+  // A short sentence of its own may be a heading or a tip (「Listen carefully.」).
+  if (oneShort && (!full || (b.length < 40 && !/^[“"]/u.test(b)))) return false
   // One short line without a stop is a heading, a signature or the lead-in of a list.
-  if (linesB.length === 1 && !SENTENCE_END.test(b) && !endsWithBlank(lower) && linesB[0].right < frameB.right - 0.03) return false
+  if (oneShort && !SENTENCE_END.test(b) && !endsWithBlank(lower)) return false
   if (upper.source.page === lower.source.page) {
+    if (!frameA.step || linesB[0].y - linesA.at(-1).y > frameA.step * 1.4) return false
     const page = sources.confirmation.documents.find(document => document.documentId === upper.source.documentId)
       ?.pages.find(entry => entry.page === upper.source.page)
     return page.orderedItems.indexOf(itemB.item) === page.orderedItems.indexOf(itemA.item) + 1
@@ -144,7 +158,7 @@ export function detect(sources) {
         || (sa.page !== sb.page && sb.page !== sa.page + 1)) continue
       const record = { groupId: group.groupId, family: group.family, page: sa.page, blockIds: [upper.blockId, lower.blockId],
         upperTail: blockText(upper).trim().slice(-60), lowerHead: blockText(lower).trim().slice(0, 60) }
-      if (stops(upper) && continuesAfterStop(sources, upper, lower, frameOf)) {
+      if (stops(upper) && continuesAfterStop(sources, group, upper, lower, frameOf)) {
         found.push({ ...record, kind: sa.page === sb.page ? 'same-page' : 'cross-page', afterStop: true, lowerCapital: false,
           merged: `${blockText(upper).trim()} ${blockText(lower).trim()}` })
         continue
@@ -152,7 +166,7 @@ export function detect(sources) {
       if (sa.page === sb.page) {
         const [itemA, itemB] = [blockItem(sources, upper), blockItem(sources, lower)]
         const [linesA, linesB] = [visualLines(itemA?.observations ?? []), visualLines(itemB?.observations ?? [])]
-        if (linesA.length && linesB.length && sameLine(linesA, linesB) && !exclusion(upper, lower, { afterStop: true })) {
+        if (linesA.length && linesB.length && sameLine(linesA, linesB) && !/^\p{Lu}/u.test(blockText(lower).trim()) && !exclusion(upper, lower, { afterStop: true })) {
           found.push({ ...record, kind: 'same-page', sameLine: true, lowerCapital: false, merged: `${blockText(upper).trim()} ${blockText(lower).trim()}` })
           continue
         }

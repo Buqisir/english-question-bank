@@ -114,7 +114,7 @@ const median = values => values.sort((a, b) => a - b)[values.length >> 1]
 
 /**
  * The text column of one page, read from its full-width lines: `left` where continuation lines
- * start, `right` where full lines end, `indented` how many items open with an indented line.
+ * start, `right` where full lines end, `indented` how many items open with an indented line, `step` the distance between lines.
  * An OCR that gives one item per printed line is measured the same way. Lets a half of a single
  * line be measured against the page (BUB-605).
  */
@@ -141,7 +141,10 @@ export function pageFrame({ evidence, confirmation }, { documentId, page }) {
   }
   const indented = items.filter(lines => lines[0].x - left > INDENT && lines[0].x - left < 0.1
     && (lines.length > 1 ? lines[1].x < lines[0].x - INDENT : lines[0].right >= right - 0.03)).length
-  return { left, right, indented }
+  // The usual step from one full line to the next; a blank line between paragraphs is wider.
+  const tops = wide.map(line => line.y).sort((a, b) => a - b)
+  const steps = tops.slice(1).map((y, at) => y - tops[at]).filter(step => step > 0.008)
+  return { left, right, indented, step: steps.length ? median(steps) : null }
 }
 
 export const startsWithBlank = block => (block.content ?? []).find(part => part.kind !== 'text' || part.text?.trim())?.kind === 'blank_ref'
