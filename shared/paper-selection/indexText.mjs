@@ -6,6 +6,7 @@
 // 或拿底座的位置回卷面标出来的地方，都先过这里：
 //   leafPieces       一个叶子按底座的块切开（多数就一块）
 //   alignIndexText   一块卷面文字和底座那一块逐字对齐；除了空和中文注释括号的写法，任何一个字不同就不认（卷子返修过）
+//   findQuoteRange   解析的引文（抄自导题原文）在一块卷面文字里的位置，注释括号的写法不同也找得到
 //   locateFocusWord  反方向：底座的（段落, 句序, 句内起止）在卷面哪里。浏览器手上没有底座原文，按导题的写法拼（indexWordings）
 // 这个文件浏览器也用，不要引 node 模块。
 import { splitSentences } from './segmentation.mjs'
@@ -77,6 +78,24 @@ function matchLiteral(literal, brackets, indexText, at) {
     to += 1
   }
   return { to, pairs }
+}
+
+/**
+ * 引文在一块卷面文字里的 UTF-16 区间 [start, end)，找不到返回 null。一字不差的优先；没有时才放宽到
+ * matchLiteral 认的那几种写法（中文注释的括号、空白长短、直弯撇号，BUB-633）。
+ */
+export function findQuoteRange(text, quote) {
+  const wanted = quote.trim()
+  if (!wanted) return null
+  const exact = text.indexOf(wanted)
+  if (exact >= 0) return [exact, exact + wanted.length]
+  const brackets = glossBrackets(wanted)
+  for (let at = 0; at < text.length; at += 1) {
+    if (isSpace(text[at])) continue
+    const hit = matchLiteral(wanted, brackets, text, at)
+    if (hit) return [at, hit.to]
+  }
+  return null
 }
 
 /**

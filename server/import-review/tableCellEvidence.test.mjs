@@ -3,6 +3,8 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
 import { makeFixture } from '../../scripts/verify-nck1-source-materialization.mjs'
 import { buildNck1CompatibilityPaperAsset } from './revisionProjection.mjs'
 import { buildNck1AnalysisProjection, validateNck1StagedAnalysis } from './nck1AnalysisProjection.mjs'
@@ -58,20 +60,22 @@ try {
   assert.throws(() => validateNck1StagedAnalysis(request, forged), /精确匹配原文/)
 
   // Execute the actual page-local bridge against two equal-priced DOM cells.
-  const page = readFileSync(new URL('../../app/src/features/paper-browse/PaperBrowsePage.tsx', import.meta.url), 'utf8')
-  const functionSource = page.slice(page.indexOf('function mountCanonicalReadingEvidenceAnchor('), page.indexOf('\nfunction renderSectionHeadingText('))
   const requireApp = createRequire(new URL('../../app/package.json', import.meta.url))
-  const { transpile } = requireApp('typescript')
   const { chromium } = requireApp('playwright')
+  const { outputFiles: [bridge] } = await build({
+    entryPoints: [fileURLToPath(new URL('../../app/src/features/paper-browse/readingEvidenceAnchor.ts', import.meta.url))],
+    bundle: true, write: false, format: 'iife', globalName: 'bridge',
+  })
   const browser = await chromium.launch({ channel: 'chromium', headless: true })
   try {
     const tab = await browser.newPage()
     await tab.setContent('<div class="ps-canonical-reading"><table><tr>'
       + cells.map((cell) => `<td data-canonical-cell-id="${cell.cellId}"><span data-canonical-content-node-id="${cell.cellId}:text">$10</span></td>`).join('')
       + '</tr></table></div>')
-    await tab.addScriptTag({ content: transpile(functionSource) })
+    await tab.addScriptTag({ content: bridge.text })
     const result = await tab.evaluate((cellId) => {
       const card = document.body
+      const { mountCanonicalReadingEvidenceAnchor } = bridge
       const cleanup = mountCanonicalReadingEvidenceAnchor(card, { evidenceId: 'cell-evidence', kind: 'support', quote: '$10', paragraphId: cellId })
       const selected = card.querySelector('mark').closest('td').dataset.canonicalCellId
       const connector = card.querySelector('mark').dataset.paperBrowseEvidenceLineAnchor
@@ -81,10 +85,42 @@ try {
       return { selected, connector, cleaned, legacy: card.querySelector('mark').closest('td').dataset.canonicalCellId }
     }, cells[1].cellId)
     assert.deepEqual(result, { selected: cells[1].cellId, connector: 'cell-evidence', cleaned: true, legacy: cells[0].cellId })
+
+    // BUB-633: the lecture quotes the source's 「word（中文）next」, the paper prints 「word (中文) next」.
+    const marked = await tab.evaluate(() => {
+      document.body.innerHTML = '<div class="ps-canonical-reading">'
+        + '<p data-canonical-block-id="p1"><span data-canonical-content-node-id="p1:0">Early on, the grid (电网) ran. The grid (电网) is old.</span></p>'
+        + '<p data-canonical-block-id="p2"><span data-canonical-content-node-id="p2:0">Now the </span><i data-canonical-content-node-id="p2:1">grid (电网)</i>'
+        + '<span data-canonical-content-node-id="p2:2"> is old, and the grid has no spare room.</span></p></div>'
+      const before = document.body.innerHTML
+      const words = (quote, paragraphId) => {
+        const release = bridge.mountCanonicalReadingEvidenceAnchor(document.body, { evidenceId: 'e', kind: 'support', quote, paragraphId })
+        const marks = [...document.querySelectorAll('mark')]
+        const seen = release && { text: marks.map((mark) => mark.textContent), in: marks[0].closest('p').dataset.canonicalBlockId, lines: document.querySelectorAll('[data-paper-evidence-id]').length }
+        release?.()
+        return seen
+      }
+      return {
+        gloss: words('The grid（电网）is old', 'p1'),
+        scoped: words('grid（电网）is old', 'p2'),
+        spanning: words('the grid (电网) is old', 'p2'),
+        missing: words('The grid（电网）is new', 'p1'),
+        noSpace: words('spareroom', 'p2'),
+        restored: document.body.innerHTML === before,
+      }
+    })
+    assert.deepEqual(marked, {
+      gloss: { text: ['The grid (电网) is old'], in: 'p1', lines: 1 },
+      scoped: { text: ['grid (电网)', ' is old'], in: 'p2', lines: 1 },
+      spanning: { text: ['the ', 'grid (电网)', ' is old'], in: 'p2', lines: 1 },
+      missing: null,
+      noSpace: null,
+      restored: true,
+    })
   } finally {
     await browser.close()
   }
-  console.log('PASS cell evidence: projection, staged/full validation, unchanged summary targets, exact cell highlight/connector anchor, legacy fallback')
+  console.log('PASS cell evidence: projection, staged/full validation, unchanged summary targets, exact cell highlight/connector anchor, legacy fallback, Chinese gloss written two ways, a quote across styled words')
 } finally {
   rmSync(root, { recursive: true, force: true })
 }

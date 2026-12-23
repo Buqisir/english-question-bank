@@ -288,6 +288,8 @@ console.log('paper-browse verify: whole-paper preview page (刀B v1)')
 const appSrc = read('app/src/App.tsx')
 const detailViewSrc = read('app/src/features/question-detail/QuestionGroupDetailView.tsx')
 const pageSrc = read('app/src/features/paper-browse/PaperBrowsePage.tsx')
+const readingAnchorSrc = read('app/src/features/paper-browse/readingEvidenceAnchor.ts')
+const markTextRangeSrc = read('app/src/shared-ui/papersurface/markTextRange.ts')
 const evidenceLineSrc = read(
   'app/src/features/paper-intelligence/preview/paperIntelligenceEvidenceLine.tsx',
 )
@@ -1419,9 +1421,9 @@ assert(
 )
 assert(
   'Canonical Reading restores one exact page-local evidence anchor before mounting the shared connector (no PaperSurface contract change)',
-  /function mountCanonicalReadingEvidenceAnchor\(/.test(pageSrc) &&
-    /\.ps-canonical-reading \[data-canonical-content-node-id\]/.test(pageSrc) &&
-    /mark\.setAttribute\('data-paper-evidence-id', input\.evidenceId\)/.test(pageSrc) &&
+  /= mountCanonicalReadingEvidenceAnchor\(card, /.test(pageSrc) &&
+    /\.ps-canonical-reading \[data-canonical-content-node-id\]/.test(readingAnchorSrc) &&
+    /mark\.setAttribute\('data-paper-evidence-id', evidenceId\)/.test(markTextRangeSrc) &&
     /readingEvidenceAnchorReadyId === readingEvidenceLineContext\.evidenceId/.test(pageSrc),
   'missing the Canonical Reading quote anchor bridge or connector-ready gate',
 )
