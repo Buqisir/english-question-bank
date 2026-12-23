@@ -1,6 +1,6 @@
-# 词图第 052 批（高中词书替换图，34 张卡 69 张图，画风 v3）
+# 词图第 052 批（高中词书替换图，35 张卡 70 张图，画风 v3）
 
-第 052 批 = 高中词书替换图的补漏批（BUB-544，指导线程 12-22 PT 预审时点出的漏排）：31 张卡、66 张，外加 live、spare、button 三个词的过生词单词纸各缺一张词性对得上的新图，共 34 张卡、69 张。漏排的原因：排队时把 advanced、freezing 这类变形义项按「等派生词条」暂停、把 within、tend 这类判过「主图不配图」的词悄悄跳过，这次一起补上。每条 slot="rotation"，promotesToPrimary 的那张会换下旧图标（scare、inquire、statistic、throughout s2、percentage、spare、button），请画得最认真。画的主体以 draw.clue 为准。percentage 有一张带 draw.allowText，只写一个「%」。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
+第 052 批 = 高中词书替换图的补漏批（BUB-544，指导线程 12-22 PT 预审时点出的漏排）：31 张卡、66 张，外加 live、spare、button 三个词的过生词单词纸各缺一张词性对得上的新图，共 35 张卡、70 张。漏排的原因：排队时把 advanced、freezing 这类变形义项按「等派生词条」暂停、把 within、tend 这类判过「主图不配图」的词悄悄跳过，这次一起补上。每条 slot="rotation"，promotesToPrimary 的那张会换下旧图标（scare、inquire、statistic、throughout s2、percentage、spare、button），请画得最认真。画的主体以 draw.clue 为准。percentage 有一张带 draw.allowText，只写一个「%」。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
 
 统计：一个人 13 / 多人 30 / 只有手 6 / 无人 20（无人或只有手 37.7%）。
 
@@ -75,3 +75,4 @@
 | 67 | percentage | n. 百分比 | 2 | What percentage of the class walks to school? | people | school | In a classroom a teacher counts raised hands beside a round chart with one large slice shaded. | koboyo-icon -/-：The percentage of students who passed the exam is high. |
 | 68 | percentage | n. 百分比 | 3 | The label shows the percentage of cotton in the shirt. | none | close-up | Close view of a cloth label sewn in a shirt collar with one big % sign beside a small cotton flower. | koboyo-icon -/-：The percentage of students who passed the exam is high. |
 | 69 | politics | n. 政治学 | 1 | My sister is preparing for her politics exam. | people | home | At a dining table a student with a model of a parliament building and a tall pile of books practises her answer in front of her little brother, who holds a card. | eqb-v3 public/people：She chose to study politics and history at university. |
+| 70 | medal | v. 获得奖牌 | 主图 | She medaled in her first big race. | people | sport | Beside a running track a girl in running clothes and muddy shoes proudly shows the medal hanging round her neck to her cheering grandparents at the fence, other runners resting on the grass behind her. | 没有 |
