@@ -23,6 +23,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
@@ -486,8 +487,9 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
 // and the joins and in-image option labels inside the materialization, whose proof the compiler runs
 // again on the new text.
-const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
-  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => ({ ...decision, confirmationDigest })) } : {}),
+// Version 2 of the option labels also binds a measured layout to the whole decision, so it is not rebound here.
+export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
+  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => (decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2 ? decision : { ...decision, confirmationDigest })) } : {}),
   ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
   ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
 // `confirmationKept`: a repair that leaves the confirmed text alone.

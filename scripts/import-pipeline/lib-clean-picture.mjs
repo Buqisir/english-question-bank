@@ -10,6 +10,8 @@ import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs
 export const CLEAN_PICTURE_RULE = 'V2.clean-picture'
 const DRAWN_DENSITY = 300
 const MAX_DENSITY = 600
+// A scanned page is one picture over most of the paper.
+const SCAN_SHARE = 0.5
 // OCR boxes may sit inside the ink of a wide Han character, so each side moves out until it meets
 // white paper, at most this share of the page width.
 const REACH = 0.01
@@ -51,14 +53,16 @@ function markRuns(observations) {
   return runs.filter(run => !runs.some(other => other.length > run.length && run.every(entry => other.includes(entry))))
 }
 
-// The resolution of the scan that fills the page, so a cut keeps every printed dot and adds none; a page
-// drawn as vectors has none of its own.
+// The resolution of the scan that fills the page, so a cut keeps every printed dot and adds none. A page
+// drawn as vectors has none of its own, even with a small picture placed on it.
 export function pageDensity(pdfBytes, page) {
-  const listed = execFileSync('pdfimages', ['-list', '-f', String(page), '-l', String(page), '-'], { input: pdfBytes, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
-  const images = listed.split('\n').slice(2).map(line => line.trim().split(/\s+/u)).filter(cells => cells[2] === 'image')
+  const poppler = (tool, ...flags) => execFileSync(tool, [...flags, '-f', String(page), '-l', String(page), '-'], { input: pdfBytes, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })
+  const [, wide, high] = /size:\s+([\d.]+) x ([\d.]+) pts/u.exec(poppler('pdfinfo')) ?? []
+  const images = poppler('pdfimages', '-list').split('\n').slice(2).map(line => line.trim().split(/\s+/u)).filter(cells => cells[2] === 'image')
     .map(cells => ({ pixels: cells[3] * cells[4], x: Number(cells[12]), y: Number(cells[13]) }))
   const scan = images.sort((a, b) => b.pixels - a.pixels)[0]
-  const own = scan ? Math.round(Math.max(scan.x, scan.y)) : DRAWN_DENSITY
+  const fills = scan && scan.pixels / (scan.x * scan.y) >= wide / 72 * high / 72 * SCAN_SHARE
+  const own = fills ? Math.round(Math.max(scan.x, scan.y)) : DRAWN_DENSITY
   return Number.isFinite(own) && own >= 72 ? Math.min(MAX_DENSITY, own) : DRAWN_DENSITY
 }
 
@@ -69,6 +73,19 @@ function lineBox(run) {
   const middle = values => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]
   const y = middle(run.map(({ region }) => region.y))
   return { x, width, y, height: middle(run.map(({ region }) => region.y + region.height)) - y }
+}
+
+// Ink of these words outside the painted box would stay on the page. Only a rule may stand there, and a rule
+// runs on past the box on both sides.
+function leavesInk(words, { x, y, width, height }, { gray, width: across, height: down }) {
+  const inked = (px, py) => px >= 0 && py >= 0 && px < across && py < down && gray[py * across + px] <= PAPER
+  return words.some(([x1, y1, x2, y2]) => {
+    for (let row = Math.max(0, y1); row <= Math.min(down - 1, y2); row += 1) {
+      if ((row >= y && row <= y + height) || (inked(x - 1, row) && inked(x + width + 1, row))) continue
+      for (let px = x1; px <= x2; px += 1) if (inked(px, row)) return true
+    }
+    return false
+  })
 }
 
 const inPixels = ([x1, y1, x2, y2]) => ({ x: x1, y: y1, width: x2 - x1, height: y2 - y1 })
@@ -93,18 +110,19 @@ function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach, density }) {
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
-/** detail: { mediaId, reason, region?, added?, dropped?, eraseMark? }; region as shares of the page. */
+/** detail: { mediaId, reason, region?, added?, dropped?, eraseMark?, ownerRef? }; region as shares of the page. */
 export function planCleanPicture({ materialization, evidence, sourceBytes }, finding) {
-  const { mediaId, reason, region, added = [], dropped = [], eraseMark = false } = finding.detail ?? {}
+  const { mediaId, reason, region, added = [], dropped = [], eraseMark = false, ownerRef } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
   if ((!region && eraseMark !== true) || (region && !valid(region))) return { reason: '没写明重截的范围，也没说要盖掉标记' }
+  if (eraseMark && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '盖标记要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
   const next = structuredClone(materialization)
   const media = next.media.find(entry => entry.mediaId === mediaId)
   if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return { reason: '这张图不是从原卷 PDF 截的' }
   if (media.textRegions && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
   // A redrawn picture was checked against the page by hand; a new cut would quietly replace it.
   if (media.displayVariant && media.displayVariant.generator !== 'page-crop') return { reason: '这张图已经有核对过的重画版，不再重截' }
-  const { documentId, page, region: old } = media.extraction
+  const { documentId, page, region: old, density: before = 0 } = media.extraction
   const crop = region ?? old
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
   if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了图里的字' }
@@ -122,7 +140,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
   const document = next.documents.find(entry => entry.documentId === documentId)
   const pdfBytes = new Uint8Array(sourceBytes(document))
   if (sha256(pdfBytes) !== document.sha256) return { reason: '原卷 PDF 和材料里登记的不同' }
-  const density = pageDensity(pdfBytes, page)
+  const density = Math.max(before, pageDensity(pdfBytes, page))
   const raster = rasterPdfRegion({ pdfBytes, page, region: crop, density })
   const pixels = ({ x, y, width, height }) => [[x - crop.x, crop.width, raster.pixelWidth], [y - crop.y, crop.height, raster.pixelHeight],
     [x + width - crop.x, crop.width, raster.pixelWidth], [y + height - crop.y, crop.height, raster.pixelHeight]]
@@ -136,6 +154,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
       const words = run.map(entry => pixels(entry.region))
       if (words.some(([x1], index) => index && x1 - words[index - 1][2] > words[index - 1][3] - words[index - 1][1])) return { reason: `标记「${texts(run).join(' ')}」中间隔得太开，可能夹着别的东西，交人工` }
       const box = whiteEdges(pixels(lineBox(run)), { gray, width: raster.pixelWidth, height: raster.pixelHeight, reach, density })
+      if (box && leavesInk(words, box, { gray, width: raster.pixelWidth, height: raster.pixelHeight })) return { reason: `标记「${texts(run).join(' ')}」高低不齐，一个框盖不全，交人工` }
       if (!box) return { reason: `标记「${texts(run).join(' ')}」连着图上别的东西，盖不准，交人工` }
       const hit = observations.filter(entry => !run.includes(entry) && holds(box, { region: inPixels(pixels(entry.region)) }))
       if (hit.length) return { reason: `标记贴着别的字，盖掉会伤到：${texts(hit).join(' ')}` }
@@ -152,5 +171,5 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
     media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / old.width).toFixed(4)))
   }
   return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, added.length && `重截补回的字：${added.join(' ')}`,
-    dropped.length && `重截去掉的字：${dropped.join(' ')}`, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}`].filter(Boolean).join('；') }
+    dropped.length && `重截去掉的字：${dropped.join(' ')}`, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }
 }
