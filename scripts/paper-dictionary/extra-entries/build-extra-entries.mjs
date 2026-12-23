@@ -10,6 +10,7 @@
 // 输入文件钉死 sha256，输出排序固定、version 取内容哈希：同样的输入重跑逐字节一致。
 // 释义只留词性行，去掉 [网络] [经] 这类领域行（没有词性行时才留一行），最多三行；只有人名地名或缩写释义的词不收；
 // 不是考试词又没有词频的词不收。
+// gloss-overrides.json 里有的词用那里的释义（按卷子用法改写过的），音标、词频和收不收仍按 ECDICT。
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -26,6 +27,9 @@ const text = readFileSync(csvFile, 'utf8')
 if (sha256(text) !== ECDICT_SHA256) throw new Error(`ecdict.csv is not the pinned file (sha256 ${ECDICT_SHA256})`)
 const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.txt'), 'utf8').split('\n').map(line => line.trim()).filter(Boolean))
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
+
+const overridesText = readFileSync(path.join(import.meta.dirname, 'gloss-overrides.json'), 'utf8')
+const overrides = new Map(Object.entries(JSON.parse(overridesText).glosses))
 
 const matchEntries = readMatchEntries(rootDir)
 // 已经有 w: 词条的词（教材词 beg、due 这类，以及各词条的变体、短语词条写成一个词的形式 laughingstock）不再出 x: 词条。
@@ -104,7 +108,7 @@ for (const row of rows) {
   considered++
   const kind = classify(word)
   if (kind.kind !== 'offList' || kind.lemma !== word || ownEntries.has(word)) continue
-  const glosses = glossesOf(row[col.translation])
+  const glosses = overrides.get(word) ?? glossesOf(row[col.translation])
   if (!glosses.length) continue
   entries[`x:${word}`] = {
     headword: word,
@@ -120,7 +124,7 @@ const entriesSha256 = sha256(JSON.stringify(sorted))
 const out = {
   version: Number.parseInt(entriesSha256.slice(0, 8), 16),
   source: 'ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei',
-  inputs: { 'ecdict.csv': `sha256:${ECDICT_SHA256}` },
+  inputs: { 'ecdict.csv': `sha256:${ECDICT_SHA256}`, 'gloss-overrides.json': `sha256:${sha256(overridesText)}` },
   note: '超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。',
   entriesSha256,
   entries: sorted,
