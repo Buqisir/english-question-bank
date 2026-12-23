@@ -30,8 +30,8 @@ export const QUESTION_QUOTES = [
   { path: 'optionAnalysis[].trapEvidence[].quote', para: ['paragraphId', 'targetParagraphId'], inside: ['anchor'] },
   { path: 'optionAnalysis[].trap.sourceQuote', para: ['paragraphId', 'targetParagraphId'], inside: ['sourceHighlight', 'sourceEntity', 'sourceText'] },
   { path: 'optionAnalysis[].trap.sourceText', para: ['paragraphId', 'targetParagraphId'], unless: 'sourceQuote', inside: ['sourceHighlight', 'sourceEntity'], soft: true },
-  { path: 'optionAnalysis[].trap.sourceHighlight', para: ['paragraphId', 'targetParagraphId'], unless: 'sourceText', soft: true },
-  { path: 'optionAnalysis[].trap.sourceEntity', para: ['paragraphId', 'targetParagraphId'], unless: 'sourceText', soft: true },
+  { path: 'optionAnalysis[].trap.sourceHighlight', para: ['paragraphId', 'targetParagraphId'], unless: ['sourceQuote', 'sourceText'], soft: true },
+  { path: 'optionAnalysis[].trap.sourceEntity', para: ['paragraphId', 'targetParagraphId'], unless: ['sourceQuote', 'sourceText'], soft: true },
   { path: 'locationParaphrases[].targetText', para: ['targetParagraphId', 'paragraphId'], inside: ['targetCue'], sentence: true },
   // Seven choices (analyzeSevenChoices.mjs, sevenChoicesTeaching.mjs)
   { path: 'contextEvidence.beforeQuote', para: ['paragraphId'] },
@@ -129,8 +129,18 @@ export function moveRange({ start, oldEnd, newEnd }, from, to, now = null) {
   return from > start || to < oldEnd ? null : [from, to + delta]
 }
 
+// A repeated word taken out ("the the cat"): either one may be the one that went, so words that still stand
+// where they were, or just moved up, are kept. Gives that place.
+function readsTheSame({ start, oldEnd, newEnd }, [from, to], reads) {
+  if (newEnd !== start || from >= oldEnd || to <= start) return null
+  const delta = newEnd - oldEnd
+  return [[from, to], [from + delta, to + delta]].find(place => place[0] >= 0 && reads(...place)) ?? null
+}
+
 export function remapRange(range, region, newText) {
   const now = points(newText)
+  const same = readsTheSame(region, [range.start, range.end], (from, to) => now.slice(from, to).join('') === range.quote)
+  if (same) return { ...range, start: same[0], end: same[1] }
   const moved = moveRange(region, range.start, range.end, now)
   if (!moved) return null
   const [start, end] = moved
@@ -172,7 +182,7 @@ function spliceRegion(text, located, replacement) {
 }
 
 // The text with its blanks filled in, exactly as the submission check fills them; null when it cannot be.
-function filledIn(text, questions, onInsertion) {
+export function filledIn(text, questions, onInsertion) {
   if (!questions) return null
   try { return answerCompletedSentence(text, questions, { onInsertion }) } catch { return null }
 }
@@ -192,13 +202,27 @@ export const paragraphMention = paragraphId => new RegExp(`\\[\\[${escapeRegExp(
 
 // --- quotes found by their words --------------------------------------------------------------------
 
+const latin = character => character !== undefined && /[\p{Script=Latin}\p{N}]/u.test(character)
+// `form` is quoted where it is a word; inside `perform` only when it stands nowhere as a word.
+const isWhole = (text, [from, to]) => !(latin(text[from]) && latin(text[from - 1])) && !(latin(text[to - 1]) && latin(text[to]))
+const wholeWords = (text, places) => {
+  const whole = places.filter(place => isWhole(text, place))
+  return whole.length ? whole : places
+}
+
+/** Whether these very words stand in the text, not as a part of other words. */
+export const standsIn = (text, words) => {
+  for (let at = text.indexOf(words); at >= 0; at = text.indexOf(words, at + 1)) if (isWhole(text, [at, at + words.length])) return true
+  return false
+}
+
 // The submission checks read straight and curly quotes, and any run of blanks, as the same.
 function placesOf(text, quote) {
   const found = []
   for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) found.push([at, at + quote.length])
-  if (found.length) return { places: found, exact: true }
+  if (found.length) return { places: wholeWords(text, found), exact: true }
   const pattern = escapeRegExp(quote).replace(/['‘’]/gu, "['‘’]").replace(/["“”]/gu, '["“”]').replace(/\s+/gu, '\\s+')
-  return { places: [...text.matchAll(new RegExp(pattern, 'gu'))].map(match => [match.index, match.index + match[0].length]), exact: false }
+  return { places: wholeWords(text, [...text.matchAll(new RegExp(pattern, 'gu'))].map(match => [match.index, match.index + match[0].length])), exact: false }
 }
 
 // One text the lecture quotes, before and after the edit, with the region as string indexes.
@@ -220,10 +244,15 @@ function followIn({ oldText, newText, region }, quote, elsewhere = 0, sentence =
     return moved
   }
   const touched = places.filter(place => { const moved = move(place); return !moved || newText.slice(...moved) !== oldText.slice(...place) })
-  if (!touched.length) return null
+  if (!touched.length) {
+    // The blank beside it went ("every day" → "everyday"): the letters stand, the word does not.
+    const swallowed = places.length === 1 && isWhole(oldText, places[0]) && !isWhole(newText, move(places[0]))
+    return swallowed ? { problem: '改后并进了旁边的词，请人看引文要不要改', stale: false } : null
+  }
   const left = placesOf(newText, quote)
   // Written with other quote marks or blanks than the passage, and still read as the same words.
   if (!exact && left.places.length) return null
+  if (exact && places.length === 1 && readsTheSame(region, places[0], (from, to) => newText.slice(from, to) === quote)) return null
   if (places.length + elsewhere > 1) return { problem: '原文里不止一处，不知道引的是哪一处', stale: left.places.length + elsewhere === 0 || (exact && !left.exact && elsewhere === 0) }
   const moved = move(touched[0])
   if (!moved) return { problem: '只有一端落在改动里', stale: true }
@@ -294,17 +323,6 @@ export function* lectureQuotes(document, { question = QUESTION_QUOTES, group: gr
   }
 }
 
-/** Every field of one lecture that is carried here, by its place: what stands in them is followed or reported already. */
-export function quoteFields(document) {
-  const places = new Set()
-  const tables = [{}, { question: OPTION_QUOTES, group: GROUP_OPTION_QUOTES }, { question: STEM_QUOTES, group: [] }]
-  for (const { where, key, field } of tables.flatMap(table => [...lectureQuotes(document, table)])) {
-    places.add(where)
-    for (const name of [...field.inside ?? [], ...field.path === 'locationParaphrases[].targetText' ? ['answerText'] : []]) places.add(`${where.slice(0, -String(key).length)}${name}`)
-  }
-  return place => places.has(place) || /^\/groups\/[^/]+\/(?:teachingContent\/|selectedLongSentences\/\d+\/(?:sourceText|displayText|underline))/u.test(place)
-}
-
 const EXCERPT = { path: 'excerpt', starters: true }
 function* excerpts(value, where) {
   if (!value || typeof value !== 'object') return
@@ -325,7 +343,9 @@ function replaceCopies(value, before, after) {
 }
 
 // The longer field beside this one holds the same words and carries them (`inside`).
-const carriedBeside = ({ holder, key, owner, field }) => Boolean(field.unless && filled(owner[field.unless]) && placesOf(owner[field.unless], holder[key]).places.length)
+const carriedBeside = ({ holder, key, owner, field }) => [field.unless ?? []].flat().some(name => filled(owner[name]) && placesOf(owner[name], holder[key]).places.length > 0)
+// Parts of a quote no submission check reads.
+const softParts = new Set([...QUESTION_QUOTES, ...OPTION_QUOTES].filter(({ soft, unless }) => soft && unless).map(({ path }) => path.split('.').at(-1)))
 
 function carryQuotes(document, { change, paragraph, group, completed, optionTexts, note }) {
   const planned = []
@@ -364,7 +384,7 @@ function writeQuotes(document, planned, note) {
     const part = owner[name]
     if (!filled(part) || !placesOf(printed, part).places.length) return
     const result = followIn(carrier(printed, after, codePointRegion(printed, after)), part)
-    if (result?.problem) note(result.stale, `${label}.${name} ${shown(part)}：${result.problem}`)
+    if (result?.problem) note(result.stale && !softParts.has(name), `${label}.${name} ${shown(part)}：${result.problem}`)
     else if (result) planned.push({ holder: owner, key: name, before: part, after: result.quote })
   }
   for (const entry of [...planned]) for (const name of entry.field.inside ?? []) inner(entry.owner, name, entry.label, entry)
@@ -380,16 +400,25 @@ function writeQuotes(document, planned, note) {
   const cues = Object.entries(document.questions ?? {}).flatMap(([id, item]) => stemLocateItems(item)
     .filter(located => planned.some(({ holder }) => holder === located)).map(located => ({ id, located, was: { ...located } })))
   const prose = new Map()
-  for (const { holder, key, owner, field, before, after, label } of planned) {
-    holder[key] = after
-    if (!field?.prose || !filled(owner[field.prose])) continue
-    const old = owner[field.prose]
-    const { places } = placesOf(old, before)
-    if (!places.length) { note(true, `${label} ${shown(before)}：说明里没有原样引这一句`); continue }
-    owner[field.prose] = places.reduceRight((text, [from, to]) => text.slice(0, from) + after + text.slice(to), old)
-    prose.set(owner, { first: prose.get(owner)?.first ?? old, last: owner[field.prose] })
+  for (const entry of planned) {
+    entry.holder[entry.key] = entry.after
+    const { owner, field } = entry
+    if (field?.prose && filled(owner[field.prose])) prose.set(owner, [...prose.get(owner) ?? [], entry])
   }
-  for (const { first, last } of prose.values()) if (first.length >= 8 && first !== last) replaceCopies(document, first, last)
+  const rewritten = []
+  for (const [owner, entries] of prose) {
+    const name = entries[0].field.prose
+    const old = owner[name]
+    // All quotes of one sentence at once, the longest first: one may be a part of another.
+    const spots = []
+    for (const { before, after } of [...entries].sort((a, b) => b.before.length - a.before.length)) {
+      for (const [from, to] of placesOf(old, before).places) if (spots.every(spot => to <= spot.from || from >= spot.to)) spots.push({ from, to, after })
+    }
+    owner[name] = spots.sort((a, b) => b.from - a.from).reduce((text, { from, to, after }) => text.slice(0, from) + after + text.slice(to), old)
+    for (const { before, after, label } of entries) if (!placesOf(owner[name], after).places.length) note(true, `${label} ${shown(before)}：说明里没有原样引这一句`)
+    if (owner[name] !== old) rewritten.push([old, owner[name]])
+  }
+  for (const [first, last] of rewritten) if (first.length >= 8) replaceCopies(document, first, last)
   for (const { id, located, was } of cues) settleCue(located, was, `第 ${Number(questionNo(id)) || id} 题 locationParaphrases[]`, note)
 }
 
@@ -532,19 +561,28 @@ export function carryLectureQuotes(documents, change, { paragraphs, questions, o
 // Both model essays of a continuation open their paragraphs with the printed starters.
 function carryEssayOpening(document, change, note) {
   const forms = [[change.oldText, change.newText], [essayStarter(change.oldText), essayStarter(change.newText)]]
+  // The essay with the new starter; null when it does not open with the old one.
+  const reopened = essay => {
+    const found = forms.map(([before, after]) => ({ ...placesOf(essay, before), after }))
+    // Without the printed words: it may already read as the new ones, but for the kind of quote marks.
+    if (!found.some(({ exact, places }) => exact && places.length) && forms.some(([, after]) => placesOf(essay, after).places.length === 1)) return essay
+    for (const { places, after } of found) {
+      if (places.length === 1) return essay.slice(0, places[0][0]) + after + essay.slice(places[0][1])
+    }
+    return null
+  }
   const analysis = document.continuationAnalysis
   if (analysis?.schemaVersion !== CONTINUATION_ANALYSIS_V3) {
     // Older lectures keep one model essay, which no check compares with the starters.
-    const form = filled(document.modelAnswer) && forms.find(([before]) => document.modelAnswer.split(before).length === 2)
-    if (form) document.modelAnswer = document.modelAnswer.replace(form[0], () => form[1])
+    if (filled(document.modelAnswer)) document.modelAnswer = reopened(document.modelAnswer) ?? document.modelAnswer
     return
   }
   for (const [name, notes] of [['standard', analysis.standard?.notes?.flatMap(entry => entry.items ?? [])], ['advanced', analysis.advanced?.beyondStandard]]) {
     const essay = analysis[name]?.essay
     if (!filled(essay) || forms.every(([before, after]) => before === after)) continue
-    const form = forms.find(([before]) => essay.split(before).length === 2)
-    if (!form) { note(true, `续写 ${name}.essay：范文里找不到这句段首句`); continue }
-    const next = essay.replace(form[0], () => form[1])
+    const next = reopened(essay)
+    if (next === null) { note(true, `续写 ${name}.essay：范文里找不到这句段首句`); continue }
+    if (next === essay) continue
     if (document.modelAnswer === essay) document.modelAnswer = next
     analysis[name].essay = next
     const into = carrier(essay, next, codePointRegion(essay, next))
@@ -568,6 +606,7 @@ function carryLongSentence(sentence, { change, region, replacement, where, unres
   // An edit touching the boundary from outside (e.g. a space inserted just before the
   // sentence) is not part of it; one that straddles the boundary cannot be carried.
   const now = points(change.newText)
+  if (readsTheSame(region, [from, to], (first, last) => now.slice(first, last).join('') === sentence.sourceText)) return
   const [newFrom, newTo] = moveRange(region, from, to, now) ?? []
   // … except a word at its edge that grew: that part of the edit is the sentence's own.
   const grown = region.oldEnd <= from ? now.slice(newFrom, from + region.newEnd - region.oldEnd).join('') : now.slice(to, newTo).join('')

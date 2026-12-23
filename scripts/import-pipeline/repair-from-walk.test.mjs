@@ -1,13 +1,13 @@
-import { deepStrictEqual, equal, ok, throws } from 'node:assert/strict'
+import { deepStrictEqual, equal, match, ok, throws } from 'node:assert/strict'
 import test from 'node:test'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
-  effectiveText, goldenFixes, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
+  effectiveText, goldenFixes, lectureMentions, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryTextEdit, classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
+import { carryTextEdit, classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -383,3 +383,43 @@ for (const { name, family, document, group, validate } of lectureFixtures().filt
     validate(next, now)
   })
 }
+
+test('a run of a table cell or a framed column is found by its place, though other cells read the same', () => {
+  const run = text => [{ kind: 'text', text }]
+  const source = { questions: [], blocks: [
+    { kind: 'table', blockId: 't', rows: [{ cells: [{ cellId: 'c1', content: run('One two') }, { cellId: 'c2', content: run('One two') }] }] },
+    { kind: 'framed_columns', blockId: 'f', columns: [{ blocks: [{ kind: 'paragraph', blockId: 'f1', content: run('Fre entry') }] }] },
+  ] }
+  const evidence = (paragraphId, quote) => ({ paragraphId, quote })
+  const documents = { lecture: { questions: { 'q:21': { optionAnalysis: [{ label: 'A', evidence: [evidence('c1', 'One two'), evidence('c2', 'One two'), evidence('f1', 'Fre entry')] }] } } } }
+  const texts = [{ groupId: 'g', lectures: ['lecture'], source, questions: { questions: [], optionBank: [] }, joins: [], paragraphs: [['c1', 'One two'], ['c2', 'One two'], ['f1', 'Fre entry']].map(([paragraphId, text]) => ({ paragraphId, text })) }]
+  const edits = [['/groups/0/blocks/0/rows/0/cells/1/content/0/text', 'One two', 'One, two'], ['/groups/0/blocks/1/columns/0/blocks/0/content/0/text', 'Fre entry', 'Free entry']]
+  for (const [jsonPointer, oldText, newText] of edits) deepStrictEqual(carryTextEdit(texts, documents, { jsonPointer, oldText, newText }), { unresolved: [], review: [] })
+  deepStrictEqual(documents.lecture.questions['q:21'].optionAnalysis[0].evidence.map(({ quote }) => quote), ['One two', 'One, two', 'Free entry'])
+})
+
+test('a run that stands twice in its paragraph is found by its place', () => {
+  const content = [{ kind: 'text', text: 'He said yes,' }, { kind: 'blank', blankId: 'b' }, { kind: 'text', text: 'He said yes,' }]
+  const texts = [{ groupId: 'g', lectures: ['lecture'], source: { questions: [], blocks: [{ kind: 'paragraph', blockId: 'p', content }] }, questions: { questions: [], optionBank: [] }, joins: [], paragraphs: [{ paragraphId: 'p', text: 'He said yes,__41__He said yes,' }] }]
+  carryTextEdit(texts, { lecture: {} }, { jsonPointer: '/groups/0/blocks/0/content/2/text', oldText: 'He said yes,', newText: 'He said yes.' })
+  equal(texts[0].paragraphs[0].text, 'He said yes,__41__He said yes.')
+})
+
+test('a blank put at the break of a joined paragraph changes nothing', () => {
+  const texts = [{ groupId: 'g', lectures: ['lecture'], questions: { questions: [], optionBank: [] }, joins: [{ fragments: [{ blockId: 'b:1' }, { blockId: 'b:2' }], space: left => (/\s$/u.test(left) ? '' : ' ') }], paragraphs: [{ paragraphId: 'b:1', text: 'One here.' }, { paragraphId: 'b:2', text: 'Then there.' }] }]
+  deepStrictEqual(carryTextEdit(texts, { lecture: {} }, { jsonPointer: '/groups/0/blocks/0/content/0/text', oldText: 'One here.', newText: 'One here. ' }), { unresolved: [], review: [] })
+})
+
+test('words that no longer stand in the paper are listed wherever they are kept; quotes that still read as printed are not', () => {
+  const group = { questions: { questions: [], optionBank: [] }, joins: [], paragraphs: [{ paragraphId: 'p', text: 'They receive many gifts, authentic ones, and think again.' }] }
+  const lecture = { questions: { 'q:36': { topicClues: ['recieve 礼物', 'think again', 'then', 'Recieve'], mechanismSignals: [{ targetText: 'recieve + gifts' }, { targetText: 'think / gifts' }], contextEvidence: { headingAnchor: 'recieve the gifts' } } } }
+  const edits = [{ edits: ['recieve', 'think', 'then'].map(before => ({ ruleId: 'X1.reviewed-text-edit', category: 'spelling', before })) }]
+  deepStrictEqual(lectureMentions({ lecture }, edits, stillPrinted(group, lecture)), ['topicClues/0：recieve', 'topicClues/2：then', 'topicClues/3：recieve', 'mechanismSignals/0/targetText：recieve', 'contextEvidence/headingAnchor：recieve'].map(at => `lecture/questions/q:36/${at}`))
+})
+
+test('an edit of a printed hint stops and names the question', () => {
+  const texts = [{ groupId: 'g', lectures: ['lecture'], source: { questions: [{ questionId: 'b:57', canonicalNumber: 57, options: [] }] }, questions: { questions: [], optionBank: [] }, joins: [], paragraphs: [] }]
+  const { unresolved } = carryTextEdit(texts, { lecture: { blanks: { 'b:57': { hint: 'reveel' } } } }, { jsonPointer: '/groups/0/questions/0/prompt', oldText: 'reveel', newText: 'reveal' })
+  equal(unresolved.length, 1)
+  match(unresolved[0], /第 57 题/u)
+})
