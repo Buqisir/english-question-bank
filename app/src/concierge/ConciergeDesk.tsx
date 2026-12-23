@@ -1362,7 +1362,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     }}
                     highlightTerms={highlightTerms}
                     onOpenDetail={stableOpenDetail}
-                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    onOpenAnalysis={noteOpened}
+                    onOpenPaperBrowse={openResultPaper}
                     questionGroupById={questionGroupById}
                     isSimilarPassagesOpen={expandedSimilarGroupId === group.id}
                     similarPassagesRequest={expandedSimilarGroupId === group.id ? similarPassagesRequest : null}

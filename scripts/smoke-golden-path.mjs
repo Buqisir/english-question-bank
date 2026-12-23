@@ -178,11 +178,15 @@ async function searchAndOpenGroupCard(page, searchText, groupId) {
 }
 
 // BUB-631：找题页的搜索、点开、加入都要落到服务器的搜索记录里，且不带账号。上报是发了就不等的，所以这里等文件。
-async function verifySearchLog({ accountType, query, groupId, username }) {
+function readSearchLogEntries(accountType) {
   const dir = checkDataRoots(tempRoot).QUESTION_BANK_SEARCH_QUERY_LOG_ROOT
-  const read = () => (existsSync(dir) ? readdirSync(dir) : [])
+  return (existsSync(dir) ? readdirSync(dir) : [])
     .flatMap(name => readFileSync(path.join(dir, name), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)))
     .filter(entry => entry.accountType === accountType)
+}
+
+async function verifySearchLog({ accountType, query, groupId, username }) {
+  const read = () => readSearchLogEntries(accountType)
   const deadline = Date.now() + 5_000
   let entries = read()
   while (!entries.some(entry => entry.event === 'added') && Date.now() < deadline) {
@@ -193,6 +197,49 @@ async function verifySearchLog({ accountType, query, groupId, username }) {
   const events = entries.filter(entry => entry.searchId === search?.searchId && entry.groupId === groupId).map(entry => entry.event)
   if (!search || search.hits < 1 || events.join() !== 'opened,added' || JSON.stringify(entries).includes(username)) {
     fail('The search log must hold the search, the opened group and the added group, without the account', JSON.stringify(entries, null, 2))
+  }
+}
+
+// 搜索结果「按篇章看」时，篇章卡菜单里的「看整卷」「阅读解析」也算点开（BUB-631）。
+async function verifyPassageMenuSearchLog(memberPage, { accountType, query, groupId }) {
+  for (const [name, dataAttribute, matches] of [
+    ['看整卷', 'data-open-paper-id', entry => entry.paperId === 'golden-paper'],
+    ['阅读解析', 'data-ra-entry', entry => entry.groupId === groupId],
+  ]) {
+    const page = await memberPage.context().newPage()
+    try {
+      // 黄金路径的题组没有整卷：在题组列表里给它补上整卷和解析入口，看的是菜单、跳转和上报。
+      await page.route(url => url.pathname === '/api/question-groups', async route => {
+        const response = await route.fetch()
+        const data = await response.json()
+        const group = data.questionGroups.find(row => row.id === groupId)
+        // 同卷再放一组没命中的，不然整卷都中，会改成按卷排。
+        data.questionGroups.find(row => row.id === OWNER_GROUP_ID).canonicalPaperId = 'golden-paper'
+        Object.assign(group, { canonicalPaperId: 'golden-paper', hasPaperSurfaceAnalysis: true, paperSurfaceLabel: '阅读解析',
+          paperSurfaceHref: `/?view=paper-browse&paperId=golden-paper&groupId=${groupId}` })
+        await route.fulfill({ response, json: data })
+      })
+      await page.goto(new URL('/', memberPage.url()).href)
+      const seen = readSearchLogEntries(accountType).length
+      const card = await searchAndOpenGroupCard(page, query, groupId)
+      if (await card.getAttribute('data-layout') !== 'passage') fail('This search should list passages first')
+      const from = page.url()
+      await card.getByRole('button', { name: '更多操作' }).click()
+      const item = page.getByRole('menuitem', { name })
+      if (await item.getAttribute(dataAttribute) === null) fail(`${name} is not the passage card entry`)
+      await item.click()
+      await page.waitForURL(url => url.href !== from && url.searchParams.get('view') === 'paper-browse', { timeout: 10_000 })
+      const deadline = Date.now() + 5_000
+      let opened = []
+      while (!opened.length && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 100))
+        opened = readSearchLogEntries(accountType).slice(seen).filter(entry => entry.event === 'opened')
+      }
+      if (opened.length !== 1 || !matches(opened[0])) fail(`${name} must write one opened entry`, JSON.stringify(opened))
+      pass(`${name} from a passage result opens the paper and is in the search log once`)
+    } finally {
+      await page.close()
+    }
   }
 }
 
@@ -798,6 +845,7 @@ async function runMemberFlow(browser, ownerDraftPaperId) {
       fail("Member's workbench outline must not contain the owner's group")
     }
     pass("Member walks find -> detail -> add -> workbench with full user-data isolation")
+    await verifyPassageMenuSearchLog(page, { accountType: 'teacher', query: MEMBER_GROUP_TITLE, groupId: MEMBER_GROUP_ID })
 
     if (pageErrors.length > 0) {
       fail('No browser page errors expected in member flow', pageErrors.join('\n'))
