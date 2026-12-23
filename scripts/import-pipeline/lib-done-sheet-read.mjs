@@ -8,6 +8,7 @@ import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.m
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
+import { hasPaperSeries } from './lib-import-submit-gate.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -154,6 +155,8 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     }) : away,
     doubts: here ? read(() => readDoubts(paperDir, work)) : away,
     decisions: readDoneDecisions(fast),
+    // null when this machine has no config to tell: then the series is still asked for.
+    hasSeries: read(() => { const file = path.join(paperDir, 'config.json'); return existsSync(file) ? hasPaperSeries(readJson(file)) : null }),
     series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
     walks: read(() => readWalks(fast)),
     packChecks: readPackChecks(fast),

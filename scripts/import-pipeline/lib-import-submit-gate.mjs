@@ -126,11 +126,16 @@ export function coverNameIssue(paperDir) {
 }
 
 // 找题页特色分类（BUB-570）：模拟卷该进哪个系列。只给建议，不写对照表；认不准的不许猜，列给 Owner。
+/** Only mock papers belong to a series; 真题 do not. */
+export function hasPaperSeries({ paperId, provenance }) {
+  return typeof paperId === 'string' && (provenance?.sourceType === '模拟题' || paperId.startsWith('paper-mock-'))
+}
+
 export function paperSeriesIssue(paperDir) {
   const configFile = path.join(paperDir, 'config.json')
   if (!existsSync(configFile)) return null
   const { paperId, provenance } = JSON.parse(readFileSync(configFile, 'utf8'))
-  if (typeof paperId !== 'string' || !(provenance?.sourceType === '模拟题' || paperId.startsWith('paper-mock-'))) return null
+  if (!hasPaperSeries({ paperId, provenance })) return null
   const { status, keys } = suggestPaperSeries({ paperId, paperName: provenance?.paperName })
   if (status !== 'sure' && status !== 'ask') return null
   const names = keys.map(key => `${paperSeriesLabel(key)}（${key}）`).join('、')
