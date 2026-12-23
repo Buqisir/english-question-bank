@@ -24,7 +24,7 @@
               </div>
               <div style={{ borderColor: '#D5DACF', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  登录页已上线 · 另三张等上线
+                  准备上线
                 </div>
               </div>
             </div>
@@ -33,13 +33,13 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            登录页是 2026-11-17 换成平涂獭獭以后的样子，代码和线上同一版。另外三张是 2026-12-22 在本地站点实拍的真页面，用的是演示账号和准备上线的那版代码（第 133 条）。
+            四张都是 2026-12-22 在本地站点实拍的真页面，用的是准备上线的那版代码（第 133 条）。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', gap: '24px' }}>
           {[
-            ['../../evidence/login-2026-11-17-green.png', '登录页 · 08 雾海', '第 67、68、121、130 条 · 1440 × 900',
-              '右半屏的雾海里潜着獭獭，品牌四色平涂、无描边，第一次打开时淡入。这只还是旧画法，等照新的身体重画。标语和表单区不放标志。'],
+            ['../../evidence/login-2026-12-22.png', '登录页 · 08 雾海', '第 67、121、130、133 条 · 1440 × 900',
+              '右半屏的雾海里潜着獭獭：头朝左下，后脚和尾巴在右上。平涂、无描边，第一次打开时淡入，之后慢慢摆。标语和表单区不放标志。'],
             ['../../evidence/states-2026-12-22/1-mistakes-empty.png', '整页空白 · 错题', '第 133 条 · 截取中间 740 × 462',
               '獭獭掀开一块石头往下看：这里找的是错题。图下面一句话说清楚现在有什么，再给一个能走的按钮。'],
             ['../../evidence/states-2026-12-22/2-search-not-found.png', '没找到 · 找题', '第 31、133 条 · 窄窗口 920 × 575',
@@ -141,7 +141,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.4–§4.8、§1.6 · 第 31、50、67、118、121、130、131、133 条 · 截图 evidence/login-2026-11-17-green.png、states-2026-12-22/
+          出处：BRAND.md §4.4–§4.8、§1.6 · 第 31、50、67、118、121、130、131、133 条 · 截图 evidence/login-2026-12-22.png、states-2026-12-22/
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           19
