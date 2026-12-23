@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Backpack, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
+import { Armchair, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
 import { backLabel, readBackOrigin } from './backOrigin.ts'
@@ -307,7 +307,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            icon={<Backpack size={16} variant={inMySpace ? 'fill' : 'line'} />}
+            icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >
