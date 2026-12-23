@@ -858,5 +858,45 @@
     "seq": 175,
     "outputFile": "otter-suspect--s3--b037--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 176,
+    "outputFile": "otter-sustain--s4--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 177,
+    "outputFile": "otter-sweet--s6--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 180,
+    "outputFile": "otter-take-hold--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 181,
+    "outputFile": "otter-take-in--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 182,
+    "outputFile": "otter-take-off--s4--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 183,
+    "outputFile": "otter-take-steps--s1--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 187,
+    "outputFile": "otter-tax--s2--b037--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "otter-team-up--s1--b037--v3.svg",
+    "note": ""
   }
 ]
