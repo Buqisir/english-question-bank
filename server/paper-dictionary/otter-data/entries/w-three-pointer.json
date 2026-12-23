@@ -2,9 +2,7 @@
   "entryId": "w:three-pointer",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "three-pointer"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "three",

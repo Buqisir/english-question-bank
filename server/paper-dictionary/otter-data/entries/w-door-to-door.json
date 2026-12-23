@@ -2,7 +2,9 @@
   "entryId": "w:door-to-door",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "door-to-door"
+  ],
   "pattern": {
     "tokens": [
       "door",

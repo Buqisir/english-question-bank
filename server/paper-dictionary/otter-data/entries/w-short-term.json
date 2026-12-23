@@ -2,7 +2,9 @@
   "entryId": "w:short-term",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "short-term"
+  ],
   "pattern": {
     "tokens": [
       "short",

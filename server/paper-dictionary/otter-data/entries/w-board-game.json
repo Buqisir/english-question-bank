@@ -2,7 +2,9 @@
   "entryId": "w:board-game",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "board-game"
+  ],
   "pattern": {
     "tokens": [
       "board",

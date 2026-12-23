@@ -2,7 +2,9 @@
   "entryId": "w:in-person",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "in-person"
+  ],
   "pattern": {
     "tokens": [
       "in",

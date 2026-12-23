@@ -2,7 +2,9 @@
   "entryId": "w:plug-in",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "plug-in"
+  ],
   "pattern": {
     "tokens": [
       "plug",

@@ -2,7 +2,9 @@
   "entryId": "w:call-in",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "call-in"
+  ],
   "pattern": {
     "tokens": [
       "call",

@@ -2,7 +2,9 @@
   "entryId": "w:artificial-intelligence",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "artificial-intelligence"
+  ],
   "pattern": {
     "tokens": [
       "artificial",

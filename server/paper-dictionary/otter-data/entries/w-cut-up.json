@@ -2,7 +2,9 @@
   "entryId": "w:cut-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "cut-up"
+  ],
   "pattern": {
     "tokens": [
       "cut",

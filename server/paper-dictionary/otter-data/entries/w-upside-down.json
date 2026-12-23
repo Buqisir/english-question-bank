@@ -2,7 +2,9 @@
   "entryId": "w:upside-down",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "upside-down"
+  ],
   "pattern": {
     "tokens": [
       "upside",

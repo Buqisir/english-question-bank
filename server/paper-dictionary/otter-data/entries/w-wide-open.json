@@ -2,7 +2,9 @@
   "entryId": "w:wide-open",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "wide-open"
+  ],
   "pattern": {
     "tokens": [
       "wide",

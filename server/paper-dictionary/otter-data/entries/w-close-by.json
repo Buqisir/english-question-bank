@@ -2,7 +2,9 @@
   "entryId": "w:close-by",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "close-by"
+  ],
   "pattern": {
     "tokens": [
       "close",

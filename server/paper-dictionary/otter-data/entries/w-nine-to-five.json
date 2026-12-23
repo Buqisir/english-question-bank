@@ -2,7 +2,9 @@
   "entryId": "w:nine-to-five",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "nine-to-five"
+  ],
   "pattern": {
     "tokens": [
       "nine",

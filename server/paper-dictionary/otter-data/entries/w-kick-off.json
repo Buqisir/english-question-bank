@@ -2,7 +2,9 @@
   "entryId": "w:kick-off",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "kick-off"
+  ],
   "pattern": {
     "tokens": [
       "kick",

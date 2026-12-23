@@ -2,7 +2,9 @@
   "entryId": "w:lost-and-found",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "lost-and-found"
+  ],
   "pattern": {
     "tokens": [
       "lost",

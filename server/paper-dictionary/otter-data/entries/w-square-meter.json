@@ -4,7 +4,8 @@
   "lists": [],
   "variants": [
     "square metre",
-    "square metres"
+    "square metres",
+    "square-meter"
   ],
   "pattern": {
     "tokens": [

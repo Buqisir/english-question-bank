@@ -2,7 +2,9 @@
   "entryId": "w:deep-learning",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "deep-learning"
+  ],
   "pattern": {
     "tokens": [
       "deep",

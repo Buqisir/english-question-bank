@@ -2,7 +2,9 @@
   "entryId": "w:all-around",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "all-around"
+  ],
   "pattern": {
     "tokens": [
       "all",

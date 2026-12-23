@@ -2,7 +2,9 @@
   "entryId": "w:blow-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "blown-up"
+  ],
   "pattern": {
     "tokens": [
       "blow",

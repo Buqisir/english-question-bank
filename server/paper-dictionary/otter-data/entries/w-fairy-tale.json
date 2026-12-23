@@ -2,7 +2,9 @@
   "entryId": "w:fairy-tale",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "fairy-tale"
+  ],
   "pattern": {
     "tokens": [
       "fairy",

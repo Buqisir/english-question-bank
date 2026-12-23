@@ -2,7 +2,9 @@
   "entryId": "w:in-demand",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "in-demand"
+  ],
   "pattern": {
     "tokens": [
       "in",

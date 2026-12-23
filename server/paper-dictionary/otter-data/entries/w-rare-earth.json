@@ -2,7 +2,9 @@
   "entryId": "w:rare-earth",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "rare-earth"
+  ],
   "pattern": {
     "tokens": [
       "rare",

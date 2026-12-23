@@ -2,7 +2,9 @@
   "entryId": "w:on-the-go",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "on-the-go"
+  ],
   "pattern": {
     "tokens": [
       "on",

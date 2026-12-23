@@ -2,7 +2,9 @@
   "entryId": "w:on-time",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "on-time"
+  ],
   "pattern": {
     "tokens": [
       "on",

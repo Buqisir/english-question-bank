@@ -2,7 +2,9 @@
   "entryId": "w:round-trip",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "round-trip"
+  ],
   "pattern": {
     "tokens": [
       "round",

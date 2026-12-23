@@ -2,7 +2,9 @@
   "entryId": "w:pay-it-forward",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "pay-it-forward"
+  ],
   "pattern": {
     "tokens": [
       "pay",

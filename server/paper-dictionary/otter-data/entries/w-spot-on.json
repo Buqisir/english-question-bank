@@ -2,7 +2,9 @@
   "entryId": "w:spot-on",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "spot-on"
+  ],
   "pattern": {
     "tokens": [
       "spot",

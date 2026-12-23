@@ -2,7 +2,9 @@
   "entryId": "w:black-and-white",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "black-and-white"
+  ],
   "pattern": {
     "tokens": [
       "black",

@@ -2,7 +2,9 @@
   "entryId": "w:long-term",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "long-term"
+  ],
   "pattern": {
     "tokens": [
       "long",

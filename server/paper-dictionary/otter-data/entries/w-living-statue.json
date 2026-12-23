@@ -2,7 +2,9 @@
   "entryId": "w:living-statue",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "living-statue"
+  ],
   "pattern": {
     "tokens": [
       "living",

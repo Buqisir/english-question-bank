@@ -2,7 +2,9 @@
   "entryId": "w:ground-floor",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "ground-floor"
+  ],
   "pattern": {
     "tokens": [
       "ground",
