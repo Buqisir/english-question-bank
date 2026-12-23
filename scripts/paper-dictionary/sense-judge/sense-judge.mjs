@@ -20,6 +20,7 @@
 // OTTER_SENSE_LIBRARY（样本库目录，默认 /mnt/project-files/otter-dictionary/sense-library；没有就跳过近邻、全交 Agent）、
 // OTTER_SENSE_PYTHON（默认 python3，需装 requirements.txt）。
 // 写回是生产写入：只有 Owner 授权后才在导题流程和定时任务里启用（2026-12-10 线程「提速判义并收录超纲词」）。
+import { cloudSecret } from '../../lib/cloudEnv.mjs'
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -42,11 +43,11 @@ const writeLines = (file, rows) => writeFileSync(file, rows.map(row => JSON.stri
 
 let cookie = ''
 async function login() {
-  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) throw new Error('没有 EQBANK_AGENT_CLOUD_PASSWORD，这台机器不能写回判义')
+  if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) throw new Error('没有 EQBANK_AGENT_CLOUD_PASSWORD，这台机器不能写回判义')
   let response
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     response = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
+      body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD') }) })
     if (![502, 503, 504].includes(response.status) || attempt === 6) break
     say(`登录 HTTP ${response.status}，站点可能在部署，${attempt * 30} 秒后重试`)
     await sleep(attempt * 30_000)

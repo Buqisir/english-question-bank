@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 ---
 
 先读 `.agents/worker.md`，再读简报。你是独立审查人，没有参与写这段改动。只读，不改文件、不提交、不推送。
-不打印环境变量的值，只列名字（`env | cut -d= -f1`）。
+不打印环境变量的值，只用 `scripts/cloud-env.sh names` 列名字。
 
 ## 简报应给你的东西
 

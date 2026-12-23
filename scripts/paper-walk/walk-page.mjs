@@ -4,6 +4,7 @@
 // usage: node scripts/paper-walk/walk-page.mjs <paperId> <outDir>
 //   env EQB_WALK_BASE (default https://eqbank.cc), EQB_WALK_USERNAME (default agent-cloud),
 //       EQBANK_AGENT_CLOUD_PASSWORD
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -18,7 +19,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const launch = { headless: true, args: ['--disable-features=PostQuantumKyber'] }
 const b = await chromium.launch({ ...launch, channel: 'chromium' }).catch(() => chromium.launch(launch))
 const rep = { paperId, at: new Date().toISOString() }
-async function ctxFor(opts) { const c = await b.newContext(opts); const r = await c.request.post(BASE + '/api/auth/login', { data: { username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD } }); if (r.status() !== 200) throw new Error('login ' + r.status()); return c }
+async function ctxFor(opts) { const c = await b.newContext(opts); const r = await c.request.post(BASE + '/api/auth/login', { data: { username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD') } }); if (r.status() !== 200) throw new Error('login ' + r.status()); return c }
 
 // Runs in the page: per-question option geometry and layout findings.
 function layoutProbe(isMobile) {

@@ -9,6 +9,13 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 #   bash .agents/cloud-import-setup.sh
 # (Owner 2026-12-07: a new import thread starts ready instead of reusing one thread.)
 
+# Keeps secrets out of what commands can print; BASH_ENV in the environment settings points here (BUB-661).
+install -D -m 644 .agents/hide-env.sh /usr/local/lib/eqb/hide-env.sh
+# A bash whose stdin is a socket reads bash.bashrc instead of BASH_ENV.
+if ! grep -q 'eqb hide-env' /etc/bash.bashrc; then
+  sed -i '1i [ ! -r "${BASH_ENV:-}" ] || . "$BASH_ENV" # eqb hide-env' /etc/bash.bashrc
+fi
+
 # OCR (Tesseract chi_sim+eng), ImageMagick, ffmpeg, poppler, signal Python, Node 24,
 # Parakeet TDT v2 (onnx-asr int8) + Whisper large-v3-turbo with pinned snapshots.
 bash .agents/setup --import-tools-only

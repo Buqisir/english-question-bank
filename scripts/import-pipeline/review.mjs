@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import {
@@ -169,7 +170,7 @@ function agentUsername() {
 }
 
 function agentPassword(username) {
-  const supplied = String(process.env.QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD || '')
+  const supplied = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
   if (supplied) return supplied
   try {
     return execFileSync('security', ['find-generic-password', '-a', username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'], {

@@ -155,6 +155,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
 ```
 
 - 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
+  密码由脚本自己读，环境变量里看不到；查有没有用 `scripts/cloud-env.sh names`（BUB-661）。
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
 - 新三款 PDF 默认不自动出，完工单报「缺」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，

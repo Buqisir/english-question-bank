@@ -16,6 +16,7 @@
 //
 // Production safety (project rule, 2026-12-07 incident): only this paper's own page, PDFs, listening
 // analysis and audio are requested, one at a time with pauses; never the review detail routes.
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -60,7 +61,7 @@ async function login() {
   let response
   for (let attempt = 1; attempt <= 6; attempt += 1) {
     response = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: process.env.EQBANK_AGENT_CLOUD_PASSWORD }) })
+      body: JSON.stringify({ username: process.env.EQB_WALK_USERNAME || 'agent-cloud', password: cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD') }) })
     if (![502, 503, 504].includes(response.status) || attempt === 6) break
     say(`登录 HTTP ${response.status}，站点可能在部署，${attempt * 30} 秒后重试`)
     await sleep(attempt * 30_000)
