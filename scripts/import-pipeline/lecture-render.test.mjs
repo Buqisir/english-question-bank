@@ -99,10 +99,12 @@ test('a seven-choices clue filed under the half it was joined from keeps its hig
   // The analysis writes 「word（中文）」 and 「it's」 where the paper prints 「word (中文)」 and 「it’s」; twice in one sentence is still twice.
   blocks.findLast(block => isParagraph(block) && block !== first).inlines.push({ kind: 'text', nodeId: 'text:bub-633',
     text: ' The grid (电网) ran and the grid (电网) stopped at the bank (银行). We say zq’s good and zq’s cheap.' })
-  analysis.questions[questionId].topicClues = [clue, 'grid（电网）', 'bank（银行）', "zq's"]
+  first.inlines.push({ kind: 'text', nodeId: 'text:bub-633-own', text: ' The tide (潮) met the tide (潮).' })
+  analysis.questions[questionId].topicClues = [clue, 'grid（电网）', 'bank（银行）', "zq's", 'tide（潮）']
   const [glossed] = surface(analysis).chains
   assert.deepEqual(glossed.unresolvedClues, ['topic:grid（电网）', "topic:zq's"])
   assert.equal(glossed.leftHighlights.at(-1).text, 'bank（银行）')
+  assert.ok(glossed.leftHighlights.some(({ text }) => text === 'tide（潮）'), "the blank's own paragraph does not need it to be the only one")
 })
 
 test('a reading quote over a sentence break is still listed, and one the passage lacks is not', () => {
