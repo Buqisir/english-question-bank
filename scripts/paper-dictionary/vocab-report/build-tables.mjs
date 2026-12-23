@@ -38,6 +38,7 @@ for (const [key, item] of Object.entries(raw.passages)) {
     ...(Object.keys(defined).length ? { defined } : {}),
     ...(item.asked.length ? { asked: item.asked } : {}),
     ...(item.pinyin ? { pinyin: item.pinyin } : {}),
+    ...(item.at?.length ? { at: item.at } : {}),
   }
 }
 
