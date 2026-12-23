@@ -75,7 +75,7 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation }: {
+export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation, unitList, onNext }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
@@ -92,6 +92,10 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   unlock?: UnlockAnswers
   /** 登录了才记听写结果（第三刀）；不给也能听写和对照。 */
   saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+  /** 题单，作答时宽屏放在播放控制下面。 */
+  unitList?: ReactNode
+  /** 核对后去下一段；最后一段不给。 */
+  onNext?: () => void
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -213,6 +217,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
       })), { ...state.session, unlimited: state.unlimited, device: wide ? 'wide' : 'narrow' })
     }
     dispatch({ type: 'openReview', checking })
+    // 先看到答对几题，再往下看讲解。
+    window.scrollTo({ top: 0 })
   }
 
   // 分享页刷新后停在解析（这段每题都核对过）：用本机记下的作答再取一次答案。
@@ -259,7 +265,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   if (failed && refreshAudio) return <Notice kind="error" action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
 
   if (phase === 'answer') return <MaterialAnswerView entries={entries} state={shown} player={player} audio={audio}
-    audioBlocked={audioBlocked} capped={playbackCapped(shown)} canSkip={!unlock} onActivate={activate}
+    audioBlocked={audioBlocked} capped={playbackCapped(shown)} canSkip={!unlock} wide={wide} unitList={unitList} onActivate={activate}
     onPlaybackError={refreshAudio ? () => setFailed(true) : undefined}
     onToggleUnlimited={() => dispatch({ type: 'toggleUnlimited' })}
     onPick={(index, optionId) => dispatch({ type: 'pick', index, optionId })}
@@ -274,7 +280,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   return <MaterialReviewView entries={entries} state={shown} player={player} wide={wide} audio={audio} audioBlocked={audioBlocked}
     analyses={analyses} evidence={evidence} sentences={sentences} sentenceMarks={sentenceMarks} connected={connected} transcriptText={first.transcript}
-    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo}
+    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo} onNext={onNext}
     onToggleQuestion={id => dispatch(shown.selected === id ? { type: 'deselect' } : selectEvent(id))}
     onQuestionInTranscript={number => {
       const entry = entries.find(item => item.question.questionNo === number)

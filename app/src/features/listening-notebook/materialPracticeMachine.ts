@@ -72,7 +72,7 @@ export function initialMaterialPractice(answers: readonly AnswerState[], session
     selected: null,
     // 直接以解析打开（我的错题、回到做过的段）也先停在第一道错题上。
     focusWrong: phase === 'review',
-    dictating: null, dictationCompared: false, snap: 'half', reviewedSentence: null,
+    dictating: null, dictationCompared: false, snap: 'peek', reviewedSentence: null,
     unlocking: false, unlockFailed: false,
     session: { ...session, plays: 0 },
   }
@@ -97,7 +97,7 @@ export function materialPracticeReducer(state: MaterialPracticeState, event: Mat
       return {
         ...state,
         answers: event.checking ? state.answers.map(answer => ({ ...answer, checked: answer.choice !== null })) : state.answers,
-        selected: null, focusWrong: true, snap: 'half', phase: 'review',
+        selected: null, focusWrong: true, snap: 'peek', phase: 'review',
       }
     case 'redo':
       return {

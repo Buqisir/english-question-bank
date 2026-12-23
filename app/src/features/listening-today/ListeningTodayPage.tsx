@@ -10,7 +10,7 @@ import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { Row, RowChevron, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList, RowTag } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
@@ -111,7 +111,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
               {item.kind !== 'dictation' && <span className="notebook-muted listening-today-step-source">{materialLine(item)}</span>}
             </span>
             {done && <span className="listening-today-done"><Check size={16} />做完了</span>}
-            <RowChevron expanded={open === item.kind} />
+            {!open && item === items.find(entry => !isDone(entry)) ? <RowTag tone="accent">开始</RowTag> : <RowChevron expanded={open === item.kind} />}
           </Row>
         })}
       </RowList>}

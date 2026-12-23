@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { Check } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
@@ -251,7 +252,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
-  const paperTitle = lead.availability !== 'unavailable' ? lead.paperTitle : null
+  const paperTitle = rowPaperName(lead)
   const material = current.items.every(isMaterialEntry) ? current.items as MaterialEntry[] : null
   const currentProgress = progress && unitProgressLabel(unitProgressOf(progress, current))
   // 题单：都是同一套卷时卷名只在头上写一次，混排时行里写短卷名。
@@ -281,39 +282,43 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
     onUnitChecked?.(current, attempts, session)
   }
   const saveDictation = similar ? (dictation: DictationSave) => sendDictation(userId, dictation) : undefined
+  const unitRows = <RowList className="notebook-question-list" gapClick={false}>
+    {units.map((unit, row) => {
+      const last = progress && unitProgressOf(progress, unit)
+      const paper = !onePaper && rowPaperName(unit.items[0])
+      return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
+        data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
+          onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>
+        <div className="notebook-row-title">
+          <span>{unit.title}</span>
+          {paper && <span className="notebook-muted">{paper}</span>}
+        </div>
+        {progress && <span className="notebook-unit-state" data-wrong={last?.lastWrongs ? true : undefined}>
+          {!last?.sessions ? '没练过' : last.lastWrongs ? `上次错 ${last.lastWrongs} 题` : <><Check size={14} aria-hidden="true" />全对</>}</span>}
+        {renderUnitActions?.(unit, row)}
+      </Row>
+    })}
+  </RowList>
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
       memory={memory} onAnswer={keyFor === answerKeyFor ? onAnswer : undefined} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
       onChecked={similar ? (keyFor === answerKeyFor ? own : recordAs('similar')) : undefined} similar={similarBlock || undefined} unlock={unlock}
-      saveDictation={saveDictation} />
+      saveDictation={saveDictation} unitList={single ? undefined : <section className="material-console-list" aria-label="题单">{unitRows}</section>}
+      onNext={!single && index < units.length - 1 ? () => { choose(units[index + 1].id); window.scrollTo({ top: 0 }) } : undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
     <header className="notebook-practice-head">
       <div>
         <h2 id="notebook-question" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{current.title}</h2>
-        <p className="notebook-muted">{[paperTitle, !single && `第 ${index + 1} / ${units.length} 段`, currentProgress].filter(Boolean).join(' · ')}</p>
+        <p className="notebook-muted">{[paperTitle, currentProgress].filter(Boolean).join(' · ')}</p>
       </div>
       {!single && <Button tone="strong" ref={listButton} aria-expanded={listOpen} aria-haspopup="dialog"
-        onClick={() => setListOpen(value => !value)}>题单 · {units.length} 段</Button>}
+        onClick={() => setListOpen(value => !value)}>题单 {index + 1}/{units.length}</Button>}
     </header>
     <Popover open={listOpen} onClose={() => setListOpen(false)} anchorRef={listButton} label="题单" placement="bottom-end"
       className="notebook-unit-popover">
       <p className="notebook-muted">{[`${units.length} 段`, `${units.reduce((sum, unit) => sum + unit.items.length, 0)} 题`, onePaper && rowPaperName(units[0].items[0])].filter(Boolean).join(' · ')}</p>
-      <RowList className="notebook-question-list" gapClick={false}>
-        {units.map((unit, row) => {
-          const first = unit.items[0]
-          const meta = [!onePaper && rowPaperName(first), progress && unitProgressLabel(unitProgressOf(progress, unit))].filter(Boolean).join(' · ')
-          return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
-            data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
-              onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>
-            <div className="notebook-row-title">
-              <span>{unit.title}</span>
-              {meta && <span className="notebook-muted">{meta}</span>}
-            </div>
-            {renderUnitActions?.(unit, row)}
-          </Row>
-        })}
-      </RowList>
+      {unitRows}
     </Popover>
     {extra ? <>
       <div className="notebook-similar-bar">
