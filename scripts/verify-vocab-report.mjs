@@ -20,7 +20,7 @@ import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsigh
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
-import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages,
+import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
   onSyllabus, readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
@@ -31,6 +31,7 @@ const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-vocab-report
 const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, name), 'utf8'))
 const files = { words: read('words.json'), passages: read('passages.json'), senses: read('senses.json') }
 const tables = readVocabReportTables(rootDir)
+const juniorGlosses = readJuniorGlosses(rootDir)
 // 题干、选项里点的词：表里归在课标内的不出旧的「超纲」标签；红词、没判过的照旧。
 assert.deepEqual(['scholar', 'Evolution', 'evolved', 'rotted', 'zzz'].map(word => onSyllabus(tables, word)), [true, true, true, false, false])
 const lexicon = (await loadEntryMetaAsync(rootDir)).vocabWords()
@@ -62,7 +63,11 @@ try {
   const SENSE = /^[wp]:[a-z0-9'’.-]+#s[a-z0-9-]+$/u
   for (const [id, item] of Object.entries(files.senses.unfamiliar)) {
     assert(SENSE.test(id) && files.senses.sources.includes(item.by) && Object.keys(item).every(field => ['by', 'headword', 'taught'].includes(field)), id)
-    assert(item.headword ? /^[a-z’' -]{1,30}$/u.test(item.headword) : item.taught.length > 0 && item.taught.every(sense => SENSE.test(sense)), `${id} 只能指向词头或义项编号`)
+    assert(item.headword === undefined || /^[a-z’' -]{1,30}$/u.test(item.headword), id)
+    // 初中按词条编号查词表，高中按词头查单元包，都没有的才指向词典义项；课本释义本身不进这张表。
+    if (item.by === 'pep-junior-old') assert(juniorGlosses.get(id.split('#')[0])?.length && !item.taught, `${id} 初中旧版没收`)
+    else if (item.by === 'pep-senior-2019') assert(item.headword && !item.taught, id)
+    else assert(item.taught.length > 0 && item.taught.every(sense => SENSE.test(sense)) && !juniorGlosses.has(id.split('#')[0]), `${id} 课本收了就不用词典释义`)
     assert(!(files.senses.judged[id.split('#')[0]] ?? []).includes(id.split('#')[1]), `${id} 同时记了算和不算`)
   }
   console.log(`ok 判断表：${Object.keys(files.words.words).length} 个词形、${Object.keys(files.passages.passages).length} 篇、${Object.keys(files.senses.unfamiliar).length} 个生义，没有句子、定义原文和释义`)
@@ -244,7 +249,7 @@ try {
   // 课本释义从单元包读；没有包时不编一个。
   const packDir = path.join(directory, 'packs')
   mkdirSync(packDir)
-  const senior = Object.keys(files.senses.unfamiliar).find(id => files.senses.unfamiliar[id].headword)
+  const senior = Object.keys(files.senses.unfamiliar).find(id => files.senses.unfamiliar[id].by === 'pep-senior-2019')
   const { headword } = files.senses.unfamiliar[senior]
   const word = (name, glossZh) => ({ key: `w:${name}`, headword: name, isPhrase: false, textbookItems: [{ headword: name, isPhrase: false, glossZh }] })
   writeFileSync(path.join(packDir, 'b1-u1.json'), JSON.stringify({ visibility: 'public', unit: { order: 1 }, words: [word(headword, 'n. 甲；乙'), word('unrelatedword', 'n. 丙')] }))
@@ -264,14 +269,19 @@ try {
   db.prepare('UPDATE occurrence SET sense_id = ? WHERE id = ?').run(`${phrase}#s1`, phraseRow)
   assert.equal(senseOf({}), undefined, '已判短语里的词不列生义')
   db.prepare('DELETE FROM occurrence WHERE id = ?').run(phraseRow)
-  // 只给员工的单元包：同一个报告器，员工先看过，会员还是拿不到。
+  // 只给员工的单元包：「学过的意思」这一行会员也拿得到，包里别的内容（语境句、练习）一样都不出去。
   const staffDir = path.join(directory, 'staff-packs')
   mkdirSync(staffDir)
-  writeFileSync(path.join(staffDir, 'b1-u1.json'), JSON.stringify({ visibility: 'staff', unit: { order: 1 }, words: [word(headword, 'n. 甲')] }))
+  writeFileSync(path.join(staffDir, 'b1-u1.json'), JSON.stringify({ visibility: 'staff', unit: { order: 1 }, words: [{ ...word(headword, 'n. 甲'), contexts: [{ sid: 's1', text: 'STAFF-ONLY', source: { paperId: 'paper-x' } }] }] }))
   const shared = createVocabReports({ rootDir, tables: local })
-  const taughtFor = staff => runStepsSync(shared.steps(index, { paperId: 'paper-2025-ii', viewer: { staff }, lexicon, textbookDir: staffDir }))
-    .passages.flatMap(item => item.senses).find(sense => sense.senseId === senior).taught
-  assert.deepEqual([taughtFor(true), taughtFor(false), taughtFor(true)], ['甲', null, '甲'])
+  const reportFor = staff => runStepsSync(shared.steps(index, { paperId: 'paper-2025-ii', viewer: { staff }, lexicon, textbookDir: staffDir }))
+  const seniorSense = report => report.passages.flatMap(item => item.senses).find(sense => sense.senseId === senior)
+  assert.deepEqual([seniorSense(reportFor(true)).taught, seniorSense(reportFor(false)).taught], ['甲', '甲'])
+  assert.deepEqual(Object.keys(seniorSense(reportFor(false))).sort(), ['block', 'by', 'end', 'nth', 'senseId', 'start', 'taught', 'word'])
+  assert(!JSON.stringify(reportFor(false)).includes('STAFF-ONLY'), '单元包的其他内容不出去')
+  // 初中旧版：几册都有的合着给，新版不用；高中也收了的接在后面。
+  assert.deepEqual(juniorGlosses.get('w:stick'), ['棍', '条', '粘贴', '将……刺入'])
+  assert(!juniorGlosses.has('w:unit'), '只有新版收的词不算')
   const shown = withSenseGlosses({ passages: [{ senses: [{ senseId: 'w:a#s2', taughtFrom: ['w:a#s1', 'w:a#s3'] }, { senseId: 'w:b#s1', taught: '丁' }] }] },
     id => ({ 'w:a#s1': '甲（子）；乙', 'w:a#s2': '戊', 'w:a#s3': '己' })[id])
   assert.deepEqual(shown.passages[0].senses, [{ senseId: 'w:a#s2', here: '戊', taught: '甲；己' }, { senseId: 'w:b#s1', here: null, taught: '丁' }])

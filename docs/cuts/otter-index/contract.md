@@ -328,4 +328,4 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - `status`：`ready`；`partial` = 待核的词超过计入词的 2%，不显示比例和标色；`none` = 没有正文。`reviewed: false` 是没人逐词核过的篇，里面句子中间的大写词不自动当专名，算待核；`changed: true` 是核过以后正文改了词。
 - `stat.pendingSenses`：正文里课标词的位置，索引里还没判义，或判了但表里没有这个义项。虚词名单、已判短语盖住的词、专名、有注释的词、猜词题考的词不算。
 - `senses` 不列已判短语的固定词（picked up 里的 picked）。点词接口的回包带 `onSyllabus: true` 时，表示这个写法在 `words.json` 里归在课标内，题干、选项里点它也不出旧的「超纲」标签。
-- `senses[].taught`（学过的意思）：`by: 'pep-senior-2019'` 从服务器上的单元包读（`unitPackStore.directoryOf`），包不在时为 null；只给员工看的单元包（`visibility` 不是 `public`），释义也只给员工，会员得到 null（包的可见范围改了，最多 60 秒后生效）；`by: 'dictionary'` 暂用词典里常见的义项，等初中课本词表。换对照来源只动 `senses`，不动归类和比例。
+- `senses[].taught`（学过的意思，会员和员工都给）：对照来源是人教初中旧版五册加人教高中七册。`by: 'pep-junior-old'` 按词条编号查 `data/vocabulary/pep-junior-lists-v1.json`（几册都有就按册序合着、去重），高中也收了的带 `headword`，接在后面；`by: 'pep-senior-2019'` 只有高中收，从服务器上的单元包读（`unitPackStore.directoryOf`），包不在时为 null。单元包本身仍按自己的 `visibility`，这里只取词头和中文释义这一行，包里别的内容不出去。`by: 'dictionary'` 是两边都没收的词，用词典里常见的义项。换对照来源只动 `senses`，不动归类和比例。

@@ -362,12 +362,25 @@ export function glossItems(gloss) {
 /** 词典里的释义只取头一项，去掉中文括注。 */
 export const firstGloss = gloss => glossItems(String(gloss ?? '').replace(/（[^）]*）/gu, ''))[0] ?? ''
 
+/** 人教初中旧版五册的单词释义：词条编号 → 学过的意思，几册都有就按册序合着、去重（BUB-643 的词表，不参与匹配）。 */
+export function readJuniorGlosses(rootDir) {
+  const { words } = JSON.parse(readFileSync(path.join(rootDir, 'data/vocabulary/pep-junior-lists-v1.json'), 'utf8'))
+  const map = new Map()
+  for (const { book, phrase, proper, glossZh, entryIds } of words) {
+    if (!book.startsWith('old-') || phrase || proper) continue
+    for (const entryId of entryIds) map.set(entryId, mergeGlosses(map.get(entryId), glossZh.split('\u3000')))
+  }
+  return map
+}
+/** 新的释义拆开后并进已有的，一样的不重复。 */
+const mergeGlosses = (list = [], glosses) => [...new Set([...list, ...glosses.flatMap(glossItems)])]
+
 const PACK_CHECK_MS = 60_000
 /**
  * 人教高中课本的释义：读服务器上已有的单元包（server/unit-pack/store.mjs，导题账号上传，不进 git），不另开写入接口。
- * 只给员工看的单元包，释义也只给员工（和单元包接口同一条规矩）。只留表里用得到的词头；目录里哪个文件变了就重读。没有单元包时为空，页面不出「学过的意思」。
+ * 单元包本身多半只给员工看，但「学过的意思」这一行会员也给（Owner 2026-12-23）：这里只取词头和中文释义，别的内容不出去。只留表里用得到的词头；目录里哪个文件变了就重读。没有单元包时为空，页面不出「学过的意思」。
  */
-export function createTextbookGlosses({ now = () => Date.now(), staff = false } = {}) {
+export function createTextbookGlosses({ now = () => Date.now() } = {}) {
   let kept = null
   return function* glosses(directory, headwords) {
     if (!directory) return { signature: 'none', map: new Map() }
@@ -379,7 +392,7 @@ export function createTextbookGlosses({ now = () => Date.now(), staff = false } 
         return [name, mtimeMs, size]
       })
     } catch { /* 目录还没建：当没有单元包 */ }
-    const signature = sha(JSON.stringify([staff, files]))
+    const signature = sha(JSON.stringify(files))
     if (kept?.directory === directory && kept.headwords === headwords && kept.signature === signature) {
       kept.checkedAt = now()
       return kept
@@ -389,7 +402,6 @@ export function createTextbookGlosses({ now = () => Date.now(), staff = false } 
       yield
       try {
         const pack = JSON.parse(readFileSync(path.join(directory, name), 'utf8'))
-        if (pack.visibility !== 'public' && !staff) continue
         const items = (pack.words ?? []).flatMap(word => word.isPhrase ? [] : word.textbookItems ?? [])
           .filter(item => !item.isPhrase && item.glossZh && headwords.has(String(item.headword).toLowerCase()))
           .map(({ headword, glossZh }) => [headword.toLowerCase(), glossZh])
@@ -399,9 +411,7 @@ export function createTextbookGlosses({ now = () => Date.now(), staff = false } 
     packs.sort((a, b) => a[0] - b[0] || a[1] - b[1])
     const map = new Map()
     for (const [headword, gloss] of packs.flatMap(([, , items]) => items)) {
-      const list = map.get(headword) ?? []
-      for (const item of glossItems(gloss)) if (!list.includes(item)) list.push(item)
-      map.set(headword, list)
+      map.set(headword, mergeGlosses(map.get(headword), [gloss]))
     }
     kept = { directory, headwords, signature, map, checkedAt: now() }
     return kept
@@ -420,8 +430,8 @@ const REPORT_CACHE = 40
 export function createVocabReports({ rootDir, tables = null, now } = {}) {
   let loaded = tables
   let headwords = null
-  const staffGlosses = createTextbookGlosses({ now, staff: true })
-  const publicGlosses = createTextbookGlosses({ now })
+  let junior = null
+  const seniorGlosses = createTextbookGlosses({ now })
   const cache = new Map()
   return { *steps(index, args) {
     if (!index?.db) return null
@@ -435,10 +445,11 @@ export function createVocabReports({ rootDir, tables = null, now } = {}) {
   function* read(index, { paperId, version = null, viewer, lexicon, textbookDir = null }) {
     loaded ??= readVocabReportTables(rootDir)
     headwords ??= new Set(Object.values(loaded.unfamiliar).filter(item => item.headword).map(item => item.headword))
+    junior ??= readJuniorGlosses(rootDir)
     const db = index.db
     const paper = db.prepare('SELECT version_name, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed' || (version && version !== paper.version_name) || (paper.visibility !== 'public' && !viewer?.staff)) return null
-    const textbook = yield* (viewer?.staff ? staffGlosses : publicGlosses)(textbookDir, headwords)
+    const textbook = yield* seniorGlosses(textbookDir, headwords)
     const key = JSON.stringify([paperId, paper.version_name, paper.publication_digest, paper.indexed_at, index.generation ?? null, loaded.version, textbook.signature])
     const cached = cache.get(key)
     if (cached) {
@@ -449,7 +460,7 @@ export function createVocabReports({ rootDir, tables = null, now } = {}) {
     const passages = readPassages(db, paperId)
     yield
     const senseRows = passages.size ? yield* readSenseRows(db, paperId, passages) : new Map()
-    const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map })
+    const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map, junior })
     const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, ...result }
     cache.set(key, report)
     while (cache.size > REPORT_CACHE) cache.delete(cache.keys().next().value)
@@ -503,7 +514,7 @@ const codePoints = text => {
   return at => map[at]
 }
 
-export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook = new Map() }) {
+export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook = new Map(), junior = new Map() }) {
   const texts = new Map([...passages].map(([groupId, { blocks }]) => [groupId, blocks.map(block => block.text).join('\n')]))
   const lowercased = new Set()
   for (const text of texts.values()) for (const [word] of curly(text).matchAll(WORD)) if (word === word.toLowerCase()) lowercased.add(wordForm(word))
@@ -555,7 +566,8 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         const points = [...block.text]
         const word = points.slice(row.start, row.end).join('')
         senses.push({ ...place, start: row.start, end: row.end, word, nth: wordOrdinal(block.text, word, points.slice(0, row.start).join('').length), senseId: row.senseId, by: item.by,
-          ...(item.headword ? { taught: (textbook.get(item.headword) ?? []).join('；') || null } : { taughtFrom: item.taught }) })
+          ...(item.taught ? { taughtFrom: item.taught }
+            : { taught: mergeGlosses(item.by === 'pep-junior-old' ? junior.get(row.senseId.split('#')[0]) : [], textbook.get(item.headword) ?? []).join('；') || null }) })
       }
       for (const state of seen.values()) if (state === 'pending') pendingSenses += 1
       offset = end + 1

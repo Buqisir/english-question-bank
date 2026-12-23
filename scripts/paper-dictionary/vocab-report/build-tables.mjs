@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'
-import { VOCAB_REPORT_DATA_DIR, passageTextSha, sentenceSha, wordForm } from '../../../server/paper-dictionary/vocabReport.mjs'
+import { VOCAB_REPORT_DATA_DIR, passageTextSha, readJuniorGlosses, sentenceSha, wordForm } from '../../../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const batches = process.argv.slice(2).map(file => JSON.parse(readFileSync(file, 'utf8')))
@@ -53,13 +53,15 @@ for (const [key, item] of Object.entries(raw.passages)) {
   }
 }
 
-// 对照哪个来源判的：人教高中课本收了的词看课本释义（运行时从单元包读），其余暂用词典里常见的义项，等初中课本词表。
-const TAUGHT_SENSES = { 'w:lot': ['w:lots-of#s1'], 'w:score': ['w:score#s4'], 'w:foot': ['w:foot#s1'], 'w:lead': ['w:lead#s2', 'w:lead#s1'] }
+// 学过的意思从哪来：人教初中旧版五册（按词条编号，仓库里的词表）、人教高中（按词头，运行时从单元包读），两边都有就合着给；
+// 两边都没收的用词典里常见的义项。
+const JUNIOR = new Set(readJuniorGlosses(rootDir).keys())
 const unfamiliar = {}
 for (const [senseId, item] of Object.entries(raw.unfamiliar)) {
-  const entryId = senseId.split('#')[0]
-  unfamiliar[senseId] = item.by === '人教' ? { by: 'pep-senior-2019', headword: item.head.toLowerCase() }
-    : { by: 'dictionary', taught: item.tau ? TAUGHT_SENSES[entryId] : item.ids }
+  const junior = JUNIOR.has(senseId.split('#')[0])
+  unfamiliar[senseId] = junior || item.by === '人教'
+    ? { by: junior ? 'pep-junior-old' : 'pep-senior-2019', ...(item.by === '人教' ? { headword: item.head.toLowerCase() } : {}) }
+    : { by: 'dictionary', taught: item.ids }
 }
 const judged = {}
 for (const senseId of raw.judged) {
@@ -77,5 +79,5 @@ const write = (name, value, keep) => {
 }
 write('words.json', { schema: 'vocab-report-words-v1', words: raw.words }, ['words'])
 write('passages.json', { schema: 'vocab-report-passages-v1', passages }, ['passages'])
-write('senses.json', { schema: 'vocab-report-senses-v1', sources: ['pep-senior-2019', 'dictionary'], unfamiliar, judged }, ['unfamiliar', 'judged'])
+write('senses.json', { schema: 'vocab-report-senses-v1', sources: ['pep-junior-old', 'pep-senior-2019', 'dictionary'], unfamiliar, judged }, ['unfamiliar', 'judged'])
 console.log(`词 ${Object.keys(raw.words).length}，篇 ${Object.keys(passages).length}，生义 ${Object.keys(unfamiliar).length}，判过不算 ${Object.values(judged).flat().length}`)
