@@ -14,7 +14,7 @@ import { NotebookWorkspace } from './NotebookPractice'
 import { MistakeSkillsOverview } from './MistakeSkillsOverview'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, type DictationCause } from '../../../../shared/listening-rec/dictation.mjs'
-import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
+import { paperName } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import './listeningNotebook.css'
 
 /**
@@ -62,7 +62,7 @@ function rowChoice({ items }: MistakeRow) {
 const rowCauses = ({ items }: MistakeRow) =>
   [...new Map(items.flatMap(item => item.cause ? [[item.cause.id, item.cause] as const] : [])).values()]
 
-const paperName = (item: MistakeItem) => item.paperTitle ? shortPaperTitle(item.paperId, item.paperTitle) : item.paperId
+const nameOf = (item: MistakeItem) => paperName(item.paperId, item.paperTitle)
 
 export function ListeningMistakesSection({ userId, onReturnContentReady, openFirst, onEmpty, headingRef, onOpenedChange }: {
   userId: string | undefined
@@ -242,11 +242,11 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
           </header>
           <RowList aria-labelledby={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>
             {mistakeRows(group.items).map(row => <Row key={row.key} data-mistake={row.key} action={{
-              kind: 'button', label: `${rowTitle(row)} ${paperName(row.items[0])}`, onClick: () => void open(row, group),
+              kind: 'button', label: `${rowTitle(row)} ${nameOf(row.items[0])}`, onClick: () => void open(row, group),
             }}>
               <div className="notebook-row-title">
                 <span>{rowTitle(row)}</span>
-                <span className="notebook-muted">{paperName(row.items[0])}</span>
+                <span className="notebook-muted">{nameOf(row.items[0])}</span>
               </div>
               {rowCauses(row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
               <span className="notebook-muted">{rowChoice(row)}</span>

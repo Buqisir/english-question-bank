@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ensureVocabularyNotebookShape } from '../server/vocabulary-notebook/store.mjs'
 import { createScheduler, createWordReviewRuntime, siblingKey, startOfLocalDay } from '../server/word-review/runtime.mjs'
+import { createSourceNames } from '../server/paper-title/sourceNames.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -46,8 +47,8 @@ function addContextIn(seed, userId, n, headword, sentence, word, gloss, { legacy
   seed.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, source_revision, paper_title,
     group_id, group_label, group_order, block_kind, block_id, paragraph_id, sentence, start_cp, end_cp, block_hash, sentence_text, sentence_digest,
     surface, sense_id, anchor_status, legacy_selection_start, gloss_zh, gloss_status, policy_version, created_at, updated_at)
-    VALUES (?, ?, ?, 'paper', 'paper-a', 'r1', '2024 新课标 II 卷', ?, '阅读 D', 1, 'paragraph', ?, ?, 1, ?, ?, 'h', ?, ?, ?, ?, ?, ?, ?, 'ready', 'v1', ?, ?)`)
-    .run(`c-${userId}-${n}`, userId, wordId, `g${n}`, `b${n}`, `p${n}`,
+    VALUES (?, ?, ?, 'paper', 'paper-gaokao-2024-ii', 'r1', '', ?, '第一节 阅读下列短文，从每题所给的 A、B、C、D 四个选项中选出最佳选项。', 1, 'paragraph', ?, ?, 1, ?, ?, 'h', ?, ?, ?, ?, ?, ?, ?, 'ready', 'v1', ?, ?)`)
+    .run(`c-${userId}-${n}`, userId, wordId, `group-reading-d`, `b${n}`, `p${n}`,
       legacy ? null : startCp, legacy ? null : startCp + Array.from(word).length, sentence, `d${n}`, word, senseId,
       legacy ? 'legacy' : 'anchored', legacy ? start : null, gloss, t, t)
 }
@@ -59,8 +60,11 @@ addContext('u5', 0, 'café', 'Le café — we met at the café near school.', 'c
 seed.close()
 
 let now = new Date('2026-12-10T02:00:00.000Z') // 北京时间 10:00
+// BUB-646：卡上只有卷号和题组号，出处在显示时写。
+const sourceNames = createSourceNames({ titleOf: paperId => paperId === 'paper-gaokao-2024-ii' ? '2024 新课标 II 卷' : null })
 const runtime = createWordReviewRuntime({
   openUserDatabase,
+  sourceNames,
   now: () => now,
   scheduler: createScheduler({ enable_fuzz: false }),
   dictationScheduler: createScheduler({ enable_fuzz: false, enable_short_term: false }),
@@ -203,7 +207,7 @@ check('a split phrase (pick ... up) gets a card covering the whole span', (() =>
     VALUES ('e-u6-0', 'u6', 'p:pick-up', 'p:pick-up', 'phrase', 'pick up', '[]', '2026-12-01', '2026-12-01', '2026-12-01')`).run()
   db.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, paper_title, group_id, group_label, block_id, sentence,
     start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, anchor_status, policy_version, created_at, updated_at)
-    VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-a', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
+    VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-gaokao-2024-ii', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
       'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
   db.close()
   const card = runtime.queue('u6', {}).cards[0]

@@ -6,6 +6,7 @@ import { ensureMySpaceDatabaseShape } from './mySpace.mjs'
 import { readDraftPreview } from './draftPreview.mjs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
+import { createSourceNames } from '../paper-title/sourceNames.mjs'
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
@@ -183,19 +184,22 @@ test('pdf and vocabulary boards summarise counts and the latest two', () => {
   addWord(db, 'w2', 'grasp', '2026-12-05T00:00:00Z', [{ pos: '动词', items: [{ dialect: '英', ipa: 'ɡrɑːsp' }] }])
   addWord(db, 'w3', 'deleted', '2026-12-06T00:00:00Z', [], '2026-12-07T00:00:00Z')
   addWord(db, 'w4', 'orphan', '2026-12-04T00:00:00Z')
-  addOccurrence(db, 'w1', 'p1', '卷一', '2026-12-01T00:00:00Z')
-  addOccurrence(db, 'w2', 'p1', '卷一', '2026-12-05T00:00:00Z')
-  addOccurrence(db, 'w1', 'p2', '卷二', '2026-12-02T00:00:00Z')
+  addOccurrence(db, 'w1', 'paper-gaokao-2024-ii', '卷一', '2026-12-01T00:00:00Z')
+  addOccurrence(db, 'w2', 'paper-gaokao-2024-ii', '卷一', '2026-12-05T00:00:00Z')
+  addOccurrence(db, 'w1', 'paper-mock-x-2026-03', '卷二', '2026-12-02T00:00:00Z')
   addOccurrence(db, 'w4', 'p3', '卷三', '2026-12-04T00:00:00Z', '2026-12-05T00:00:00Z')
   addOccurrence(db, 'w3', 'p4', '卷四', '2026-12-06T00:00:00Z')
-  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  // 出处里存的卷名不用；卷名在显示时按卷号读（BUB-646）。
+  const names = { 'paper-gaokao-2024-ii': '2024 年普通高等学校招生全国统一考试（新课标 II 卷）' }
+  const sourceNames = createSourceNames({ titleOf: paperId => names[paperId] ?? null })
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1', sourceNames })
   assert.equal(overview.shelf.pdfs.count, 3)
   assert.deepEqual(overview.shelf.pdfs.recent.map(row => row.title), ['a2.pdf', '三模'])
   // 同一个词在两份卷里收过只算一个词；删掉的词和出处不算。
   assert.equal(overview.shelf.vocabulary.count, 2)
   assert.deepEqual(overview.shelf.vocabulary.latest, { headword: 'grasp', ipa: 'ɡrɑːsp' })
   assert.equal(overview.shelf.vocabulary.paperCount, 2)
-  assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'p1', paperTitle: '卷一', entryCount: 2 }, { paperId: 'p2', paperTitle: '卷二', entryCount: 1 }])
+  assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'paper-gaokao-2024-ii', paperTitle: '2024 新课标 II 卷', entryCount: 2 }, { paperId: 'paper-mock-x-2026-03', paperTitle: '2026 模拟卷', entryCount: 1 }])
   assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
 })
 

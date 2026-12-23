@@ -2443,6 +2443,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return new Set([...seen].filter(([, words]) => sets.some(set => set.every(word => words.has(word)))).map(([paperId]) => paperId))
   }
 
+  // 卷名原文，出处显示用（BUB-646）：按主键读一行。没有这份卷给 null。
+  function paperTitle(paperId) {
+    return q('SELECT title FROM paper_index WHERE paper_id = ?').get(paperId)?.title ?? null
+  }
+
   function indexedPapers() {
     return new Map(q('SELECT * FROM paper_index').all().map(row => [row.paper_id, {
       versionName: row.version_name, publicationDigest: row.publication_digest, visibility: row.visibility,
@@ -2476,7 +2481,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2729,7 +2734,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

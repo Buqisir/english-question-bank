@@ -4,6 +4,7 @@ import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 import { sentenceRange } from '../../shared/vocabulary-notebook/anchor.mjs'
 import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, WORD_SOURCE_KINDS } from './store.mjs'
 import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
+import { createSourceNames } from '../paper-title/sourceNames.mjs'
 
 // 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
 export const SCHEDULER_PARAMS = Object.freeze({
@@ -120,6 +121,8 @@ export const DICTATION_SCHEDULER_OVERRIDES = Object.freeze({ enable_short_term: 
 
 export function createWordReviewRuntime({
   openUserDatabase,
+  // 出处只存卷号和题组号，出卡时换成卷名和题型（BUB-646）。
+  sourceNames = createSourceNames(),
   now: clock = () => new Date(),
   scheduler = createScheduler(),
   dictationScheduler = createScheduler(DICTATION_SCHEDULER_OVERRIDES),
@@ -152,7 +155,7 @@ export function createWordReviewRuntime({
     const contexts = db.prepare(`
       SELECT o.id, o.paper_id, o.version_name, o.source_revision, o.group_id, o.block_id, o.paragraph_id, o.question_id,
              o.sentence, o.start_cp, o.end_cp, o.block_hash, o.anchor_status, o.legacy_selection_start, o.surface,
-             o.sentence_text, o.sentence_digest, o.gloss_zh, o.sense_id, o.paper_title, o.group_label,
+             o.sentence_text, o.sentence_digest, o.gloss_zh, o.sense_id,
              w.word_key AS lexical_key, w.entry_id, w.headword, w.pronunciation_json
       FROM vocabulary_notebook_occurrences o
       JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id
@@ -194,7 +197,7 @@ export function createWordReviewRuntime({
             blockHash: context.block_hash ?? null,
             sentenceDigest: context.sentence_digest,
           },
-          sourceLabel: [context.paper_title, context.group_label].filter(Boolean).join(' · '),
+          sourceLabel: '',
           glossZh: context.gloss_zh,
           ipa: firstIpa(context.pronunciation_json),
         }
@@ -214,6 +217,7 @@ export function createWordReviewRuntime({
   function cardDto(row, at) {
     const card = cardStateFromRow(row)
     const preview = schedulerFor(row).repeat(card, at)
+    const anchor = JSON.parse(row.anchor_json)
     return {
       id: row.id,
       kind: row.card_kind,
@@ -221,7 +225,7 @@ export function createWordReviewRuntime({
       ipa: row.ipa,
       sentence: row.sentence_text,
       target: { start: row.target_start, end: row.target_end },
-      source: { label: row.source_label, kind: row.source_kind, anchor: JSON.parse(row.anchor_json) },
+      source: { label: row.source_kind === 'notebook' ? sourceNames.sourceLabel(anchor) : row.source_label, kind: row.source_kind, anchor },
       glosses: row.gloss_zh ? { 'zh-Hans': row.gloss_zh } : {},
       isNew: row.state === 0,
       next: {

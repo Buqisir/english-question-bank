@@ -12,6 +12,7 @@ import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-
 import { runRoutes } from '../server/router/index.mjs'
 import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
+import { createSourceNames, groupName } from '../server/paper-title/sourceNames.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { matcher } from './paper-dictionary/dict-update/match.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
@@ -110,7 +111,7 @@ function paperFixture({ paperId = 'paper-a', revision = 'rev-1', body = textA, t
     paperTitle: title,
     publicationDigest: null,
     versionName: 'v1',
-    groups: new Map([['reading-a', { label: 'A篇', order: 0 }], ['reading-b', { label: 'B篇', order: 1 }]]),
+    groups: new Map([['reading-a', { order: 0 }], ['reading-b', { order: 1 }]]),
   }
 }
 const papers = new Map([['paper-a', paperFixture()], ['paper-b', paperFixture({ paperId: 'paper-b', title: '2025 二模', body: 'Their approach was new.' })]])
@@ -125,8 +126,11 @@ const placeReads = whole => whole && {
   listPaperBlocks: (...args) => whole.listPaperOccurrences(...args)?.blocks ?? null,
   listBlockOccurrences: (paperId, blockKey, ...args) => whole.listPaperOccurrences(paperId, ...args)?.rows.filter(row => row.blockKey === blockKey) ?? null,
 }
+// BUB-646: names are read when shown, from the paper index in the server.
+const sourceNames = createSourceNames({ titleOf: paperId => papers.get(paperId)?.paperTitle ?? null })
 function makeRuntime(file, extra = {}) {
   return createVocabularyNotebookRuntime({
+    sourceNames,
     rootDir: dir,
     openUserDatabase: database(file),
     loadPaper: (paperId) => {
@@ -220,8 +224,55 @@ check('words paginate with a cursor', page1.items.length === 2 && page1.nextCurs
 check('words filter by paper', runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).items.every(item => item.paperCount >= 1)
   && runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).total === 1)
 const list = runtime.listPapers('local').papers
-check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 届高三一模英语'
+check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 一模'
   && list.find(item => item.paperId === 'paper-b')?.entryCount === 1)
+
+// BUB-646: a saved word keeps ids only, and nothing a student reads shows an id, a placeholder or the paper's
+// printed instructions: every way to save (selection v1, one anchor v2, batch, listening), every place that shows it,
+// with and without a readable title.
+const REAL_PAPER = 'paper-gaokao-2021-eight-provinces-jan'
+const REAL_GROUP = 'group-2021-eight-provinces-jan-cloze'
+const instruction = '第三部分 语言运用 阅读下面短文，从每题所给的 A、B、C、D 四个选项中选出可以填入空白处的最佳选项。'
+const realPaper = paperFixture({ paperId: REAL_PAPER, title: instruction })
+for (const stream of realPaper.source.streams) if (stream.groupId === 'reading-a') stream.groupId = REAL_GROUP
+realPaper.groups = new Map([[REAL_GROUP, { order: 0 }], ['reading-b', { order: 1 }]])
+const realAnchor = (sentence, start, end) => ({ groupId: REAL_GROUP, paragraphId: 'para-a1', blockKind: 'paragraph', sentence, start, end })
+for (const [title, expected] of [['2021 年普通高等学校招生全国统一考试适应性考试（八省联考）', '2021 八省联考 1 月'], [null, '2021 八省联考 1 月']]) {
+  const file = `source-names-${title ? 'title' : 'none'}.sqlite`
+  papers.set(REAL_PAPER, realPaper)
+  const shown = makeRuntime(file, { sourceNames: createSourceNames({ titleOf: () => title }) })
+  await shown.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'names-v1', REAL_PAPER))
+  await shown.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'names-v2',
+    item: { paperId: REAL_PAPER, anchor: realAnchor(1, 4, 15) } })
+  const saved = await shown.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'names-batch', items: [
+    { paperId: REAL_PAPER, anchor: realAnchor(2, 4, 10) },
+    { paperId: REAL_PAPER, anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+      sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
+  ] })
+  const db = database(file)()
+  const stored = db.prepare('SELECT DISTINCT paper_title AS title, group_label AS label FROM vocabulary_notebook_occurrences').all()
+  db.close()
+  const words = shown.listWords('local', {}, { viewer })
+  const views = [words, shown.listPapers('local'), await shown.listPaper('local', REAL_PAPER, { viewer }), await shown.marks('local', REAL_PAPER, { viewer })]
+  for (const item of words.items) views.push(await shown.getWordDetail('local', item.wordId, { viewer }))
+  const names = []
+  const collect = value => {
+    if (!value || typeof value !== 'object') return
+    for (const [key, inner] of Object.entries(value)) {
+      if (typeof inner === 'string' && ['paperTitle', 'groupTitle', 'groupLabel', 'label'].includes(key)) names.push(inner)
+      else collect(inner)
+    }
+  }
+  views.forEach(collect)
+  for (const label of Object.values(views[3].groups)) names.push(label)
+  check(`every saved word stores ids only (${title ? 'title known' : 'no title'})`, saved.results.every(item => item.created)
+    && stored.length === 1 && stored[0].title === '' && stored[0].label === '', JSON.stringify({ saved, stored }))
+  check(`names shown are the paper and the question type (${title ? 'title known' : 'no title'})`,
+    JSON.stringify([...new Set(names)].sort()) === JSON.stringify([expected, '完形填空', '听力'].sort()), JSON.stringify([...new Set(names)]))
+}
+check('an unknown paper or group never shows its id', createSourceNames().sourceLabel({ paperId: 'paper-mock-somewhere-2026-03', groupId: 'group-x-unknown' }) === '2026 模拟卷'
+  && createSourceNames({ titleOf: () => { throw new Error('index closed') } }).paperName('paper-gaokao-2024-national-a') === '2024 全国甲卷' && groupName('') === '')
+papers.delete(REAL_PAPER)
 
 // BUB-497: the paper list reads the reader's publication rows, never a paper's files; availability follows
 // who is asking, and every other field stays as it was.
@@ -251,7 +302,7 @@ check('staff can open both', JSON.stringify(availability(listedBy(staffActor))) 
 const counts = papersList => JSON.stringify(papersList.map(({ paperId, entryCount, occurrenceCount, lastAddedAt }) =>
   [paperId, entryCount, occurrenceCount, lastAddedAt]))
 check('counts and order are unchanged', counts(asStudent) === counts(list))
-check('the title is the one stored when the word was added', asStudent.every(item => item.paperTitle
+check('the title does not depend on who is asking', asStudent.every(item => item.paperTitle
   === list.find(other => other.paperId === item.paperId).paperTitle))
 publish('paper-a', 'withdrawn')
 check('a withdrawn paper lists as not openable', listedBy(staffActor).find(item => item.paperId === 'paper-a').available === false)
@@ -262,15 +313,15 @@ check('public to staff-only: closed for students, open for staff',
 check('the list never loads a paper', paperLoads === 0)
 bank.close()
 const detail = await runtime.listPaper('local', 'paper-a', { viewer })
-const entryA = detail.revisions[0].groups.find(group => group.groupLabel === 'A篇').entries.find(entry => entry.headword === 'approach')
+const entryA = detail.revisions[0].groups.find(group => group.groupLabel === '阅读 A').entries.find(entry => entry.headword === 'approach')
 check('per-paper view keeps the v1 shape with focus params', entryA.contexts.length === 3
   && entryA.contexts.every(context => context.alignment === 'exact' && context.focus?.sentence >= 1))
 const marked = await runtime.marks('local', 'paper-a', { viewer })
 check('marks list every exact occurrence on the current paper', marked.marks.length >= 5 && marked.marks.every(mark => mark.anchor.blockHash))
 check('marks carry gloss, group title and a mastery slot', marked.marks.every(mark => mark.gloss && 'pending' in mark.gloss
-  && mark.groupTitle === marked.groups[mark.groupId] && mark.mastery === null) && marked.groups['reading-a'] === 'A篇')
+  && mark.groupTitle === marked.groups[mark.groupId] && mark.mastery === null) && marked.groups['reading-a'] === '阅读 A')
 check('contexts give the span in UTF-16 and code points and the group title', entryA.contexts.every(context =>
-  context.source.groupTitle === 'A篇' && context.source.spanCodePoints?.start === context.anchor.start
+  context.source.groupTitle === '阅读 A' && context.source.spanCodePoints?.start === context.anchor.start
   && context.source.sentenceText.slice(context.source.selectionInSentence.start, context.source.selectionInSentence.end) === 'approach'))
 const withFrequency = makeRuntime('user.sqlite', {
   frequencyReader: ids => new Map(ids.map(id => [id, { gaokao: 30, mock: 395, papers: 25, realPapers: 37, byYear: { 2024: 2 }, years: [2024] }])),
