@@ -3,7 +3,7 @@
 //
 // 课件台一期 B（BUB-474，规格第 9 节第 3、4、6 条）：真浏览器（Chromium；装了 WebKit 时也跑 WebKit）里走一遍课件台页面。
 // 本地无登录（开放）模式打开 ?view=deck：开始页生成、点进文本框改字、撤销、重做、藏起和显示答案、加一页、删一页（不确认，可撤销）、
-// 放映请求浏览器全屏、先出答案再翻页、Esc 退出、浏览器退出全屏时放映跟着关、导出 PPT（文件里有改过的字、每页有备注、有答案的页带点击出现）、刷新后「接着上次的改」内容还在。
+// 放映请求浏览器全屏、先出答案再翻页、Esc 退出、浏览器退出全屏时放映跟着关、导出 PPT（文件里有改过的字、每页有备注、有答案的页带点击出现）、刷新后「接着上次的改」内容还在，改完马上刷新不丢，一时写不进去会说一声、自己补上。
 // 另查：member 账号直接开地址是「暂不可用」，整卷页题组操作条上没有「做成课件」（staff 有）；窄屏（390）只读预览不下载编辑器；
 // 首页不下载课件台代码；全程没有站外请求。接口用 Playwright 拦截，数据是夹具 paper-zj-2024-jan（和整卷页同一个打开接口）。
 import { readFileSync } from 'node:fs'
@@ -111,7 +111,7 @@ async function run(browserType, { label, launch = {}, optional = false }) {
   try {
     const seen = { external: [], scripts: [], errors: [] }
     // 1) 课件台主流程（电脑宽度）。
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
+    const context = await browser.newContext({ viewport: { width: 1470, height: 801 }, deviceScaleFactor: process.env.SHOTS ? 2 : 1, acceptDownloads: true })
     const page = await preparePage(context, 'open', seen)
     await page.goto(deckUrl)
     const generate = page.getByRole('button', { name: /^生成 \d+ 页课件$/u })
@@ -263,6 +263,40 @@ async function run(browserType, { label, launch = {}, optional = false }) {
     await page.getByRole('button', { name: '接着上次的改' }).click()
     await title.waitFor()
     check(`${label}：刷新后接着上次的改`, (await title.innerText()).includes('ZZQ') && await thumbs.count() === pageCount)
+
+    // BUB-630 自动保存：改完马上刷新不丢；本机一时写不进去，不用再改也会自己补上。
+    const savedTitle = () => page.evaluate(() => new Promise(resolve => {
+      const open = indexedDB.open('eqb-deck')
+      open.onsuccess = () => {
+        const all = open.result.transaction('recipes').objectStore('recipes').getAll()
+        all.onsuccess = () => { open.result.close(); resolve(all.result[0]?.recipe.title) }
+      }
+    }))
+    const retitle = async text => {
+      await page.getByRole('button', { name: /^卷名/ }).click()
+      await page.locator('input:focus').fill(text)
+      await page.locator('input:focus').press('Enter')
+    }
+    await retitle('马上刷新')
+    await page.reload()
+    await page.getByRole('button', { name: '接着上次的改' }).click()
+    await page.getByRole('button', { name: '卷名：马上刷新，点击修改' }).waitFor()
+    await page.evaluate(() => {
+      const put = IDBObjectStore.prototype.put
+      window.failedPuts = 0
+      IDBObjectStore.prototype.put = function (...args) {
+        if (window.failedPuts++ < 2) throw new DOMException('full', 'QuotaExceededError')
+        return put.apply(this, args)
+      }
+    })
+    await retitle('写不进去')
+    await until(() => page.evaluate(() => window.failedPuts > 0))
+    const notice = page.locator('.eqb-toast', { hasText: '课件没能保存在这台电脑上' })
+    const told = await until(() => notice.isVisible())
+    if (process.env.SHOTS) await page.waitForTimeout(400).then(() => page.screenshot({ path: path.join(process.env.SHOTS, '课件没存进本机.png') }))
+    const whileFailing = await savedTitle()
+    await until(async () => await savedTitle() === '写不进去', 12000)
+    check(`${label}：改完马上刷新不丢；一时写不进去会说一声、自己补上`, told && whileFailing === '马上刷新' && await savedTitle() === '写不进去', `${whileFailing} / ${await savedTitle()}`)
     await context.close()
 
     // 2) 窄屏只读预览：不下载编辑器。
