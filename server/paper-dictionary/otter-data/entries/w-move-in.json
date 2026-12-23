@@ -5,7 +5,8 @@
   "variants": [
     "moved in",
     "moves in",
-    "moving in"
+    "moving in",
+    "move-in"
   ],
   "pattern": {
     "tokens": [

@@ -2,7 +2,9 @@
   "entryId": "w:fade-out",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "fade-out"
+  ],
   "pattern": {
     "tokens": [
       "fade",

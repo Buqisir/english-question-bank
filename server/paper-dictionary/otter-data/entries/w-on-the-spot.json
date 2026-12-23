@@ -2,7 +2,9 @@
   "entryId": "w:on-the-spot",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "on-the-spot"
+  ],
   "pattern": {
     "tokens": [
       "on",

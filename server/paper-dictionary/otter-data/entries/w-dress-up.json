@@ -2,7 +2,9 @@
   "entryId": "w:dress-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "dress-up"
+  ],
   "pattern": {
     "tokens": [
       "dress",

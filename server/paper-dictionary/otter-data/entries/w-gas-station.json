@@ -2,7 +2,9 @@
   "entryId": "w:gas-station",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "gas-station"
+  ],
   "pattern": {
     "tokens": [
       "gas",

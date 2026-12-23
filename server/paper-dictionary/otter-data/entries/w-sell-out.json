@@ -3,7 +3,9 @@
   "kind": "phrase",
   "lists": [],
   "variants": [
-    "sold out"
+    "sold out",
+    "sold-out",
+    "sell-out"
   ],
   "pattern": {
     "tokens": [

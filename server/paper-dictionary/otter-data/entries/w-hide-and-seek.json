@@ -2,7 +2,9 @@
   "entryId": "w:hide-and-seek",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "hide-and-seek"
+  ],
   "pattern": {
     "tokens": [
       "hide",

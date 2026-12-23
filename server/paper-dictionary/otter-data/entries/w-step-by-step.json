@@ -2,7 +2,9 @@
   "entryId": "w:step-by-step",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "step-by-step"
+  ],
   "pattern": {
     "tokens": [
       "step",

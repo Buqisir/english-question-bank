@@ -2,7 +2,9 @@
   "entryId": "w:all-out",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "all-out"
+  ],
   "pattern": {
     "tokens": [
       "all",

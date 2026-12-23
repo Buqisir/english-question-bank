@@ -3,6 +3,22 @@
   "headword": "willing",
   "kind": "word",
   "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:will",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "will",
+        "kind": "base",
+        "entryId": "w:will"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
   "variants": [],
   "ipa": {
     "uk": "/ˈwɪlɪŋ/",

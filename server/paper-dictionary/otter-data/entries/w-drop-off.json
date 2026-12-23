@@ -2,7 +2,9 @@
   "entryId": "w:drop-off",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "drop-off"
+  ],
   "pattern": {
     "tokens": [
       "drop",

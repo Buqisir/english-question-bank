@@ -835,11 +835,13 @@ function strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum,
     if (!/^[a-z][a-z-]*[a-z]$/u.test(surface)) continue
     if ((covered.get(`${stray.blockKey}|${stray.sentence}`) ?? []).some(([start, end]) => stray.start >= start && stray.end <= end)) continue
     const word = String((stray.entryId ? entryById(stray.entryId)?.headword : stray.lemma) || singular(String(stray.fold || surface).toLowerCase())).toLowerCase()
-    if (word.length < thresholds.strayMinLength || knownWordForm(word, { findId, isOffSyllabus, curriculum })) continue
+    if (word.length < thresholds.strayMinLength) continue
+    // 有词条的看词条自己的标记，不再按词尾猜一遍：edition、colony 标着超纲，会被 edit、colonial 猜成已知（BUB-596）。
     if (stray.entryId) {
       offSyllabusRows.push(stray)
       continue
     }
+    if (knownWordForm(word, { findId, isOffSyllabus, curriculum })) continue
     const row = {
       ...stray,
       groupId: stray.groupId ?? block.groupId,

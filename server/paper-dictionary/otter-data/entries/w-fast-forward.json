@@ -2,7 +2,10 @@
   "entryId": "w:fast-forward",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "fast-forward",
+    "fast-forwarding"
+  ],
   "pattern": {
     "tokens": [
       "fast",

@@ -2,7 +2,9 @@
   "entryId": "w:dead-end",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "dead-end"
+  ],
   "pattern": {
     "tokens": [
       "dead",

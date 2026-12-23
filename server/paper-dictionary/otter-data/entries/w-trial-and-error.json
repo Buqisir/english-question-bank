@@ -2,7 +2,9 @@
   "entryId": "w:trial-and-error",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "trial-and-error"
+  ],
   "pattern": {
     "tokens": [
       "trial",

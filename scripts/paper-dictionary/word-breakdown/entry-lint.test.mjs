@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, phraseVariantProblems, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -43,6 +43,11 @@ test('each rule catches the error it was written for', () => {
   assert.equal(spellingVariantPairs([{ ...cellphone, relatedPhrases: [cell.entryId] }, cell]).length, 1)
   assert.deepEqual(spellingVariantPairs([{ ...cellphone, relatedPhrases: [cell.entryId] }, { ...cell, relatedPhrases: [cellphone.entryId] }]), [])
   assert.deepEqual(spellingVariantPairs(pair('check', 'cheque')), [])
+  // 短语的写法里又列了另有词条的单词，卷里一处就挂两条。
+  const shortList = { entryId: 'w:short-list', headword: 'short list', kind: 'phrase', variants: ['shortlist'] }
+  const shortlist = { entryId: 'w:shortlist', headword: 'shortlist', kind: 'word' }
+  assert.equal(phraseVariantProblems([shortList, shortlist]).length, 1)
+  assert.deepEqual(phraseVariantProblems([{ ...shortList, variants: [] }, shortlist]), [])
 })
 
 test('every committed promoted entry passes, and no two spellings of one word stand unmerged', () => {
@@ -53,6 +58,7 @@ test('every committed promoted entry passes, and no two spellings of one word st
   const bad = promoted.flatMap(item => lintPromotedEntry(item, { senseOrder }).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
   assert.deepEqual(bad, [])
   assert.deepEqual(spellingVariantPairs(entries, redirected), [])
+  assert.deepEqual(phraseVariantProblems(entries, redirected), [])
   // 已提交义项的 id 只增不改，新义项也要进账本（apply-entry-fixes.mjs 维护）。
   const ledger = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/promoted-sense-ids.json'), 'utf8')).entries
   const moves = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8')).moves

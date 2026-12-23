@@ -2,7 +2,9 @@
   "entryId": "w:next-door",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "next-door"
+  ],
   "pattern": {
     "tokens": [
       "next",

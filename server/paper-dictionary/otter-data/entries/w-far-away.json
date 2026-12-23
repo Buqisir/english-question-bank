@@ -2,7 +2,9 @@
   "entryId": "w:far-away",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "far-away"
+  ],
   "pattern": {
     "tokens": [
       "far",

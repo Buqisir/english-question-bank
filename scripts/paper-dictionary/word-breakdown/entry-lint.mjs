@@ -229,3 +229,9 @@ export function spacedSpellingProblems(entries) {
   }
   return problems
 }
+
+// 短语词条的写法里不再列另有单词词条的写法：short list 列了 shortlist，卷里一处 shortlist 就同时挂短语和单词。
+export function phraseVariantProblems(entries, redirected = new Set()) {
+  const words = new Map(entries.filter(entry => entry.kind === 'word' && !redirected.has(entry.entryId)).map(entry => [entry.headword.toLowerCase(), entry.entryId]))
+  return entries.filter(entry => entry.kind === 'phrase').flatMap(entry => (entry.variants ?? []).filter(item => words.has(item.toLowerCase())).map(item => `${entry.entryId} ${item} → ${words.get(item.toLowerCase())}`))
+}

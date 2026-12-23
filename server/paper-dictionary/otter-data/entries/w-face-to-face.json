@@ -2,7 +2,9 @@
   "entryId": "w:face-to-face",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "face-to-face"
+  ],
   "pattern": {
     "tokens": [
       "face",

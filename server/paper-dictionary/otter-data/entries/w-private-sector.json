@@ -2,7 +2,9 @@
   "entryId": "w:private-sector",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "private-sector"
+  ],
   "pattern": {
     "tokens": [
       "private",

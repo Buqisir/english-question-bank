@@ -2,7 +2,9 @@
   "entryId": "w:end-product",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "end-products"
+  ],
   "pattern": {
     "tokens": [
       "end",

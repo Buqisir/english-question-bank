@@ -2,7 +2,9 @@
   "entryId": "w:beat-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "beat-up"
+  ],
   "pattern": {
     "tokens": [
       "beat",

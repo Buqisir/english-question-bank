@@ -2,7 +2,9 @@
   "entryId": "w:square-mile",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "square-mile"
+  ],
   "pattern": {
     "tokens": [
       "square",

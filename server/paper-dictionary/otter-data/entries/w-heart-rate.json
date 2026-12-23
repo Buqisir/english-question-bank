@@ -2,7 +2,9 @@
   "entryId": "w:heart-rate",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "heart-rate"
+  ],
   "pattern": {
     "tokens": [
       "heart",

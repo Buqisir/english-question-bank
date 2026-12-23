@@ -2,7 +2,9 @@
   "entryId": "w:in-between",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "in-between"
+  ],
   "pattern": {
     "tokens": [
       "in",

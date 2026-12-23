@@ -3,7 +3,8 @@
   "kind": "phrase",
   "lists": [],
   "variants": [
-    "running late"
+    "running late",
+    "running-late"
   ],
   "pattern": {
     "tokens": [

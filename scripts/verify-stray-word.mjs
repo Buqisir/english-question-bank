@@ -26,12 +26,12 @@ const classify = createStrayClassifier({
 const expect = {
   "can't": 'contraction', "author's": 'contraction',
   shots: 'inflection',
-  exactness: 'derivation', playfulness: 'derivation', probable: 'derivation',
-  bookcase: 'compound', 'one-hour': 'compound', 'counter-reaction': 'compound',
+  exactness: 'derivation', playfulness: 'derivation', probable: 'inflection',
+  bookcase: 'inflection', 'one-hour': 'compound', 'counter-reaction': 'compound',
   revenue: 'offList', solitude: 'offList', moderate: 'offList', shed: 'offList', stove: 'offList',
-  dependency: 'derivation', commissioned: 'offList', rep: 'offList',
-  // 课标只列了派生词的词根（adorable 在表里，adore 不在）算已知；意思不相干的拼法不算。
-  adore: 'rootOfListed', adored: 'rootOfListed',
+  dependency: 'inflection', commissioned: 'offList', rep: 'offList',
+  // 课标只列了派生词的词根（constitution 在表里，constitute 不在）算已知；意思不相干的拼法不算。
+  constitute: 'rootOfListed', constituted: 'rootOfListed',
   // 由课标词派生、合成的常用词升了正式词条（indexTier，BUB-518 Owner 12-17）按自己的词条算已知。
   carefully: 'inflection', unexpected: 'inflection', importance: 'inflection', happily: 'inflection', wildlife: 'inflection',
   textbook: 'inflection', exact: 'inflection', bottleneck: 'inflection', timetable: 'inflection', urgency: 'inflection',
@@ -135,25 +135,25 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-stray-'))
   try {
     const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
-    const small = { version: 7, entries: { 'x:revenue': doc.entries['x:revenue'], 'x:solitude': doc.entries['x:solitude'] } }
+    const small = { version: 7, entries: { 'x:accordion': doc.entries['x:accordion'], 'x:abalone': doc.entries['x:abalone'] } }
     assert.deepEqual(syncExtraEntries(index, small), { written: 2 })
     assert.deepEqual(syncExtraEntries(index, small), { skipped: 'current' })
     index.db.prepare(`INSERT INTO extra_entry VALUES ('x:zzagent', 'zzagent', 'agent', '{"headword":"zzagent"}', 1, 'now')`).run()
-    assert.deepEqual(syncExtraEntries(index, { version: 8, entries: { 'x:revenue': doc.entries['x:revenue'] } }), { written: 1 })
-    assert.equal(getExtraEntry(index, 'x:solitude'), null, 'a newer file replaces the old ecdict rows')
+    assert.deepEqual(syncExtraEntries(index, { version: 8, entries: { 'x:accordion': doc.entries['x:accordion'] } }), { written: 1 })
+    assert.equal(getExtraEntry(index, 'x:abalone'), null, 'a newer file replaces the old ecdict rows')
     assert.equal(getExtraEntry(index, 'x:zzagent').source, 'agent', 'other sources stay')
-    assert.equal(getExtraEntry(index, 'x:revenue').glosses[0].pos, 'n.')
+    assert.equal(getExtraEntry(index, 'x:accordion').glosses[0].pos, 'n.')
     const insert = index.db.prepare(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface, fold, lemma)
       VALUES ('paper-t', 'b', 1, 0, ?, ?, ?, ?, ?)`)
     insert.run(0, 11, 'Solitudes', 'solitudes', null)
     insert.run(20, 31, 'solitudes', 'solitudes', null)
     insert.run(40, 47, 'revenue', 'revenue', 'kept')
     insert.run(50, 57, 'Strokes', 'strokes', null)
-    insert.run(60, 65, 'adored', 'adored', null)
+    insert.run(60, 65, 'constituted', 'constituted', null)
     const lemmatize = createStrayLemmatizer(readMatchEntries(rootDir))
     // 新库先记下分类版本，已有原形（kept）也按当前规则重补。
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 })
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'adorable'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'constitution'])
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
     // 升分类版本后旧原形清掉重补；原形没变的行不重写（只写 1 行）。
     index.setMeta('stray_classifier_version', 'stray-0')
@@ -178,13 +178,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     resumed.next()
     resumed.return()
     // 断点之前的词形改回旧值：真的接着断点走就碰不到它（从头重走会把它改掉，filled 变 1）。
-    index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'adored'").run()
+    index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'constituted'").run()
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
-    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'adored'").get().lemma, 'old', 'resumes after the cursor')
-    index.db.prepare("UPDATE stray_word SET lemma = 'adorable' WHERE fold = 'adored'").run()
+    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'constituted'").get().lemma, 'old', 'resumes after the cursor')
+    index.db.prepare("UPDATE stray_word SET lemma = 'constitution' WHERE fold = 'constituted'").run()
     assert.notEqual(index.meta('stray_classifier_version'), 'stray-0')
     assert.equal(index.meta('stray_relemma_cursor'), null)
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'adorable'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'constitution'])
     // 补完记下「没有空原形」，之后不再扫；建卷写进空原形时才再查（那时会设上标记）。
     assert.equal(index.meta('stray_lemmas_missing'), '0')
     insert.run(70, 77, 'Revenues', 'revenues', null)

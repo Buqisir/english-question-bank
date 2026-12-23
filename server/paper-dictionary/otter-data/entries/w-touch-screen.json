@@ -2,9 +2,7 @@
   "entryId": "w:touch-screen",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "touchscreen"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "touch",

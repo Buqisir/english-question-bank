@@ -2,7 +2,9 @@
   "entryId": "w:mountain-lion",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "mountain-lion"
+  ],
   "pattern": {
     "tokens": [
       "mountain",

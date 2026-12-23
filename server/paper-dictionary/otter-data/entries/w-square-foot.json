@@ -2,7 +2,9 @@
   "entryId": "w:square-foot",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "square-foot"
+  ],
   "pattern": {
     "tokens": [
       "square",

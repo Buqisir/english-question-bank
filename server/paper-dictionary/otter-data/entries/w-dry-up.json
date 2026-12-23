@@ -2,7 +2,9 @@
   "entryId": "w:dry-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "dried-up"
+  ],
   "pattern": {
     "tokens": [
       "dry",

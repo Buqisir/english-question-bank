@@ -2,7 +2,9 @@
   "entryId": "w:fossil-fuel",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "fossil-fuel"
+  ],
   "pattern": {
     "tokens": [
       "fossil",

@@ -2,7 +2,9 @@
   "entryId": "w:free-of-charge",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "free-of-charge"
+  ],
   "pattern": {
     "tokens": [
       "free",

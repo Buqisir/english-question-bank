@@ -2,7 +2,9 @@
   "entryId": "w:in-depth",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "in-depth"
+  ],
   "pattern": {
     "tokens": [
       "in",

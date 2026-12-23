@@ -2,7 +2,9 @@
   "entryId": "w:behind-the-scenes",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "behind-the-scenes"
+  ],
   "pattern": {
     "tokens": [
       "behind",

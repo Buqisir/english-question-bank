@@ -2,9 +2,7 @@
   "entryId": "w:short-list",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "shortlist"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "short",

@@ -2,7 +2,9 @@
   "entryId": "w:brand-new",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "brand-new"
+  ],
   "pattern": {
     "tokens": [
       "brand",

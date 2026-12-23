@@ -2,7 +2,9 @@
   "entryId": "w:wrap-up",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "wrap-up"
+  ],
   "pattern": {
     "tokens": [
       "wrap",

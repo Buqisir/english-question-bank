@@ -2,7 +2,9 @@
   "entryId": "w:on-demand",
   "kind": "phrase",
   "lists": [],
-  "variants": [],
+  "variants": [
+    "on-demand"
+  ],
   "pattern": {
     "tokens": [
       "on",
