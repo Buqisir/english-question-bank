@@ -7,7 +7,7 @@
 // - 花按日历长，来不来都长；种下的位置不再变。
 // 全部现算，不存；前后端共用的纯函数。清单里只有最近几件也能算（个人空间页顶那一条用），
 // 所以品种和位置只看种类，不看先后。
-import { daysBetween } from './keepsakes.mjs'
+import { addDays, daysBetween } from './keepsakes.mjs'
 import { hashSeed, seededOrder, seededRandom } from './cove.mjs'
 
 /** 会种花的种类。只能往后加：下标决定品种和位置，挪动会让老用户的花换种。 */
@@ -17,6 +17,17 @@ export const FIELD_KINDS = Object.freeze(['stone', 'flower', 'scallop', 'clam', 
 export const FIELD_SPECIES = Object.freeze(['lupine', 'platycodon', 'dahlia', 'jasmine', 'hibiscus', 'protea', 'sunflower', 'tulip',
   'dandelion', 'ixora', 'balsam', 'cantuta', 'daffodil', 'strelitzia', 'hydrangea', 'peony', 'daylily', 'cosmos', 'adey', 'orchid',
   'siam', 'amaranth', 'azalea', 'kpaw'])
+
+/**
+ * 碰巧才有的两株（server/my-space/luckyFinds.mjs），不进随机名单，也不添肥、不撒种。
+ * lead：发现它的那天，它已经长了多少天。昙花是他不在的那三周里长好的；四叶草一直混在三叶草里，今天才看见。
+ */
+export const FOUND_PLANTS = Object.freeze({
+  moonflower: Object.freeze({ species: 'epiphyllum', lead: 21 }),
+  clover: Object.freeze({ species: 'clover', lead: 9 }),
+})
+/** 鲁冰花自己撒下的种子，三颗里大约一颗开白花。 */
+const WHITE_ONE_IN = 3
 
 export const FEED_BRANCH_DAYS = Object.freeze([3, 7, 15, 31])
 export const FEED_SOW_DAYS = Object.freeze([15, 31])
@@ -34,23 +45,35 @@ export function fieldSpecies(coveSeed, kind) {
 
 /**
  * items：[{ id, kind, day, occurredAt }]，顺序不限。返回按种下先后排好的植株：
- * { key, kind, species, day（种下那天）, feeds（之后添肥的日子，已去重）, seed, form, plot, parent }。
+ * { key, kind, species, day（种下那天）, feeds（之后添肥的日子，已去重）, seed, form, plot, parent, white, found }。
+ * white：开白花的鲁冰花。found：碰巧才有的那两株是哪天看见的，别的是 null。
  */
 export function coveField(coveSeed, items) {
   const plots = seededOrder(hashSeed('field-plots', coveSeed), FIELD_PLOTS)
-  const ordered = items.filter(item => FIELD_KINDS.includes(item.kind))
+  const ordered = items.filter(item => FIELD_KINDS.includes(item.kind) || Object.hasOwn(FOUND_PLANTS, item.kind))
     .sort((a, b) => (a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : a.id < b.id ? -1 : 1))
   const plants = []
   const byKind = new Map()
   const plant = (kind, day, key, parent = null) => {
     const random = seededRandom(hashSeed('field-plant', coveSeed, key))
     const entry = { key, kind, species: fieldSpecies(coveSeed, kind), day, feeds: [], seed: 1 + Math.floor(random() * 100_000),
-      form: Math.floor(random() * 4), plot: plots[FIELD_KINDS.indexOf(kind) % FIELD_PLOTS], parent }
+      form: Math.floor(random() * 4), plot: plots[FIELD_KINDS.indexOf(kind) % FIELD_PLOTS], parent, white: false, found: null }
+    if (parent && entry.species === 'lupine' && random() * WHITE_ONE_IN < 1) Object.assign(entry, { white: true, form: 0 })
     plants.push(entry)
     return entry
   }
   for (const item of ordered) {
     const own = byKind.get(item.kind)
+    const lucky = FOUND_PLANTS[item.kind]
+    if (lucky) {
+      if (own) continue
+      const random = seededRandom(hashSeed('field-plant', coveSeed, item.kind))
+      const entry = { key: item.kind, kind: item.kind, species: lucky.species, day: addDays(item.day, -lucky.lead), feeds: [],
+        seed: 1 + Math.floor(random() * 100_000), form: 0, plot: 0, parent: null, white: false, found: item.day }
+      byKind.set(item.kind, entry)
+      plants.push(entry)
+      continue
+    }
     if (!own) {
       byKind.set(item.kind, plant(item.kind, item.day, item.kind))
       continue
