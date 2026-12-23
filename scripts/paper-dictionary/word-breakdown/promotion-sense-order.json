@@ -1801,9 +1801,14 @@
      "pos": "v.",
      "zh": "伸出；露出（常和 out 连用）",
      "note": "stick your head out of the window。"
+    },
+    {
+     "pos": "v.",
+     "zh": "坚持；遵守（和 to 连用）",
+     "note": "stick to the plan。"
     }
    ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）；第五批：完形选项用到、单词下缺的意思（规划 12-23）"
   },
   "develop": {
    "add": [
@@ -2598,6 +2603,66 @@
     "w:hit#s7": "突然强烈地影响；（念头）突然出现"
    },
    "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "deal": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "处理；应对（和 with 连用）",
+     "note": "deal with a problem。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "sick": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "厌倦的；受够了的（和 of 连用）",
+     "note": "be sick of waiting。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "charge": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "负责；掌管",
+     "note": "in charge of、take charge。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "weigh": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "使担忧；压在心头（和 on、down 连用）",
+     "note": "weigh on her mind。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "cross": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "划掉（和 out、off 连用）",
+     "note": "cross a name off the list。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
+  },
+  "personally": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "（当作）针对个人地；往心里去",
+     "note": "take it personally。"
+    }
+   ],
+   "reason": "第五批：完形选项用到、单词下缺的意思（规划 12-23）"
   }
  }
 }

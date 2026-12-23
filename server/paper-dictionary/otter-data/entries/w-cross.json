@@ -420,6 +420,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:cross#s-new-3e2bfb8616a72307",
+      "pos": "v.",
+      "glossZh": "划掉（和 out、off 连用）",
+      "pronunciationId": "w:cross#p-main",
+      "note": "cross a name off the list。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -428,8 +442,8 @@
       "reason": "数理、体育或纸牌专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -3715,6 +3715,22 @@
     },
     "swap": "前者说的是车里，后者说的是电脑屏幕上，互换后读不通。"
    }
+  },
+  "w:personally": {
+   "s1/s3": {
+    "examples": {
+     "w:personally#s1": "Personally, I prefer tea.",
+     "w:personally#s3": "Don't take his words personally."
+    },
+    "swap": "一个是说话人表明自己的看法，一个是把别人的话当成冲着自己来的；「别就个人而言他的话」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:personally#s2": "The manager thanked us personally.",
+     "w:personally#s3": "Don't take his words personally."
+    },
+    "swap": "一个是本人出面做，一个是觉得在说自己；「别亲自对待他的话」意思变了"
+   }
   }
  },
  "pending": {
