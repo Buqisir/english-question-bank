@@ -23,8 +23,12 @@ const DIGESTS = ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const fileDigest = file => sha256(readFileSync(file))
-export const lectureRequestDigest = ({ sourceGroup, authoritativeAnswers }) =>
-  digestJson(cloneJson({ sourceGroup, authoritativeAnswers }))
+// `material.paper` carries the digest of the whole paper: with it, one corrected word anywhere would
+// send every group back to its writer (found on the 2026-12-23 rehearsal, 9 groups for one word).
+export function lectureRequestDigest({ sourceGroup, authoritativeAnswers }) {
+  const { paper: _paper, ...material } = sourceGroup.material
+  return digestJson(cloneJson({ sourceGroup: { ...sourceGroup, material }, authoritativeAnswers }))
+}
 
 const numbersLabel = numbers => numbers?.length
   ? (numbers.length === 1 ? `第 ${numbers[0]} 题` : `第 ${Math.min(...numbers)}–${Math.max(...numbers)} 题`) : '写作'

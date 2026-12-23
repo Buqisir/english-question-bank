@@ -146,7 +146,7 @@ test('a redo keeps the drafts of unchanged groups only', t => {
     mkdirSync(path.join(directory, 'drafts'))
     for (const [group, answer] of Object.entries(answers)) write(path.join(directory, 'requests', `${group}.request.json`), {
       group, baseRevisionId: revision, draftPath: path.join(directory, 'drafts', `${group}-${revision}.json`),
-      sourceGroup: { groupKey: group }, authoritativeAnswers: { q: answer }, outputContract: 'v1' })
+      sourceGroup: { groupKey: group, material: { paper: { sourceHash: revision }, group: { groupId: group } } }, authoritativeAnswers: { q: answer }, outputContract: 'v1' })
     return directory
   }
   const previous = make('old', 'rev-old', { cloze: 'A', grammar: 'went' })
