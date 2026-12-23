@@ -53,7 +53,8 @@ const papers = Object.fromEntries(kept.map(id => [id, merged[id]]))
 const ids = new Set(kept)
 console.log(`参照组 ${kept.length} 份。新增：${kept.filter(id => !before[id]).join('、') || '无'}；退出：${Object.keys(before).filter(id => !ids.has(id)).join('、') || '无'}`)
 for (const id of kept) {
-  const { slots, paper } = papers[id]
+  const { slots, paper, missing = [] } = papers[id]
+  delete papers[id].missing
   const gaps = Object.entries(slots).flatMap(([slot, item]) => [
     item.words < 100 ? `${slot} 只有 ${item.words} 个词，正文或表格没录全` : null, item.derived === undefined ? `${slot} 待核太多，不参加占比` : null,
     (slot.startsWith('reading') || slot === 'seven-choices') && item.choices === undefined ? `${slot} 选项没录全` : null]).filter(Boolean)
@@ -61,13 +62,19 @@ for (const id of kept) {
   for (const [slot, item] of Object.entries(slots)) {
     if (item.words >= 100) continue
     for (const metric of ['words', 'sentence', 'derived', 'off']) delete item[metric]
-    if (slot.startsWith('reading-')) delete paper.load
+    for (const metric of Object.keys(paper)) delete paper[metric]
+  }
+  if (missing.some(slot => kept.filter(other => papers[other].slots[slot]).length >= 5)) {
+    console.log(`  ${id}：${missing.join('、')} 正文里没有英文词，整卷的数不参加`)
+    for (const metric of Object.keys(paper)) delete paper[metric]
   }
 }
 const [old, now] = [rangesOf(before), rangesOf(papers)]
 const changes = Object.entries(now).filter(([key, { min, max }]) => old[key]?.min !== min || old[key]?.max !== max)
 for (const [key, { min, max, count }] of changes) console.log(`  ${key}：${old[key] ? `${old[key].min}–${old[key].max} → ` : ''}${min}–${max}（${count} 份）`)
-if (!changes.length) console.log('  区间没有变')
+const lost = Object.keys(old).filter(key => !now[key])
+if (lost.length) console.log(`  没有区间了：${lost.join('、')}`)
+if (!changes.length && !lost.length) console.log('  区间没有变')
 if (values.write) {
   const line = ([id, item]) => `${JSON.stringify(id)}:${JSON.stringify(item)}`
   writeFileSync(file, `{"schema":"vocab-reference-v1","papers":{\n${Object.entries(papers).map(line).join(',\n')}\n}}\n`)

@@ -649,9 +649,9 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
     all.reviewed &&= reviewed
     yield
   }
-  // 四篇阅读的正文、题干、选项一共多少词；少一篇或选项没录全就不给。
+  // 四篇阅读的正文、题干、选项一共多少词；少一篇、有一篇正文没有英文词、选项没录全，都不给。
   const readings = out.filter(item => /^reading-[a-d]$/u.test(item.family))
-  const readingLoad = readings.length === 4 && readings.every(item => item.stat.choices)
+  const readingLoad = readings.length === 4 && readings.every(item => item.stat.choices && item.stat.words)
     ? readings.reduce((sum, { stat: { words, choices, stemWords } }) => sum + words + choices.words + stemWords, 0) : null
   const stat = { ...reportStat(all.tokens, all.sentences, all.pendingSenses), unfamiliar: all.unfamiliar, readingLoad }
   return { paper: { status: statusOf(stat), reviewed: all.reviewed, stat }, passages: out, ...(shape ? { shape } : {}) }

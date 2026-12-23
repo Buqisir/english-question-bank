@@ -252,6 +252,12 @@ try {
   const less = compare('paper-mock-x', partial)
   assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-a'].sentence, less.paper.load, less.slots['reading-b'].off, less.incomplete.join()], [false, undefined, undefined, undefined, undefined, 'reading-a'])
   assert.equal(less.total, self.total - 2 * Object.keys(partial.slots).length - 3)
+  // 少一篇（不管是哪种题）整卷的数就都不比；整篇做成图、一个英文词都没有的也一样；真题这个题位本来就没有正文的不算。
+  const wholeOf = change => { const copy = structuredClone(files26['paper-gaokao-2024-i']); change(copy); const { incomplete, senses, paper } = compare('paper-mock-x', copy); return [incomplete, senses === undefined, Object.keys(paper)] }
+  assert.deepEqual(wholeOf(() => {}), [[], false, ['load', 'sentence', 'derived', 'off']])
+  assert.deepEqual(wholeOf(copy => { copy.slots.cloze.words = 30 }), [['cloze'], true, []])
+  assert.deepEqual(wholeOf(copy => { delete copy.slots['reading-a']; copy.missing = ['reading-a'] }), [['reading-a'], true, []])
+  assert.deepEqual(wholeOf(copy => { copy.missing = ['application-writing'] })[0], [])
   // 还有不少词没判义：熟词生义的处数不完整，不给真题平均。
   const unsure = pendingSenses => compare('paper-mock-x', measuredReport({ passages: [], paper: { status: 'ready', stat: { counted: 1000, pendingSenses, unfamiliar: 0, avgSentence: 16, pct: { derived: 5, off: 0 } } } })).senses
   assert(unsure(100) > 0 && unsure(101) === undefined)

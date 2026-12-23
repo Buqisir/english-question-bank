@@ -133,6 +133,16 @@ try {
   arrive({ paper: { paperId: 'paper-fixture', shortTitle: '2022 新 I', title: null }, items: [], counts: {}, answersIncluded: true })
   await heading.getByText('2022 新 I').waitFor()
   assert.equal(await fresh.title(), '2022 新 I · 本卷词汇')
+  // 8. 卷名比报告晚到、长到表头折成两行：重新量一遍，还是放得下，不裁最下面的。
+  paperName = new Promise(resolve => { arrive = resolve })
+  const late = await open({ width: 1470, height: 801 }, '')
+  await late.getByRole('button', { name: '打印 A4' }).waitFor()
+  await late.waitForTimeout(300)
+  arrive({ paper: { paperId: 'paper-fixture', shortTitle: '2026 某某名校大联考某某省第二次学业水平联合检测', title: null }, items: [], counts: {}, answersIncluded: true })
+  await late.locator('.paper-vocabulary-title h1').getByText('联合检测').waitFor()
+  await late.waitForTimeout(300)
+  const folded = await late.locator('.paper-report-sheet').evaluate(node => ({ head: node.querySelector('header').offsetHeight, tall: node.scrollHeight, room: node.clientHeight }))
+  assert.ok(folded.head > 45 && folded.tall <= folded.room, JSON.stringify(folded))
   assert.deepEqual(pageErrors, [])
   console.log('ok: 词汇报告页：读屏、展开、跳回原句、没核完、A4 一页、手机')
 } finally {

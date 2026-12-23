@@ -75,6 +75,7 @@ function Conclusion({ report, foldable = false, slightLeft = 0 }: { report: Pape
         ? <FoldSection summaryClassName="paper-report-fold" summary={open => <>略微出界 {slight.length} 项<ChevronDown size={16} aria-hidden="true" data-open={open ? '' : undefined} /></>}><OutList items={slight} /></FoldSection>
         : <div><OutList title="略微出界" items={slight} drop="slight" />{!foldable && <DropNote group="slight">还有 {slightLeft} 项见网页</DropNote>}</div>)}
     </div>}
+    {compare.incomplete.length > 0 && <p className="paper-report-edge">正文没录全：{compare.incomplete.map(passageLabel).join('、')}。整卷的数只列出来，不和真题比。</p>}
     <p className="paper-report-edge">只说篇幅和用词，不说设问和答案质量。真题区间：{yearsText(basis)}{basis.self ? '其余' : ''} {basis.papers} 份真题在同一题位的最低到最高。</p>
   </>
 }
@@ -84,13 +85,13 @@ function Tiles({ report }: { report: PaperVocabReport }) {
   const load = paper.stat.readingLoad
   return (
     <dl className="paper-report-tiles">
-      <div><dt>四篇阅读总词数</dt><dd>{load ? <RangeStrip size="lg" label="四篇阅读总词数" value={load} unit="词" range={compare?.paper.load} place={compare?.paper.load} /> : <span className="paper-report-none">没有四篇阅读</span>}</dd></div>
+      <div><dt>四篇阅读总词数</dt><dd>{load ? <RangeStrip size="lg" label="四篇阅读总词数" value={load} unit="词" range={compare?.paper.load} place={compare?.paper.load} /> : <span className="paper-report-none">{compare?.incomplete.some(family => family.startsWith('reading-')) ? '有阅读正文没录全' : '没有四篇阅读'}</span>}</dd></div>
       {([['sentence', '整卷平均句长'], ['derived', '派生合成占比'], ['off', '超纲占比']] as const).map(([metric, label]) => (
         <div key={metric}><dt>{label}</dt><dd><Metric size="lg" metric={metric} label={label} passage={paper} item={compare?.paper[metric]} /></dd></div>
       ))}
       <div><dt>熟词生义</dt><dd>{paper.status === 'ready'
-        ? compare && compare.senses === undefined && paper.stat.pendingSenses > 0
-          ? <span className="paper-report-none">已找到 {paper.stat.unfamiliar} 处，还有 {paper.stat.pendingSenses} 处的意思没核，先不比</span>
+        ? compare?.senses === undefined && paper.stat.pendingSenses > 0
+          ? <span className="paper-report-none">已找到 {paper.stat.unfamiliar} 处，还有 {paper.stat.pendingSenses} 处的意思没核{compare && '，先不比'}</span>
           : <><span className="paper-report-number">{paper.stat.unfamiliar}<small>处</small></span>{compare?.senses !== undefined && <span className="paper-report-small">真题平均 {compare.senses} 处</span>}</>
         : <span className="paper-report-none">词还没核完</span>}</dd></div>
     </dl>
@@ -252,7 +253,7 @@ function ReportPrintSheet({ title, report, passages }: { title: string; report: 
     measure()
     void document.fonts?.ready.then(measure)
     return () => { live = false }
-  }, [report])
+  }, [report, title])
   const slightTotal = useMemo(() => outOfRange(report).slight.length, [report])
   const { compare } = report
   return (

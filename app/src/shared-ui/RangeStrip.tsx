@@ -78,8 +78,8 @@ export function RangeStripLegend({ basis = '真题' }: { basis?: string }) {
       <li><i className="eqb-range-swatch" data-part="all" aria-hidden="true" />{basis}最低到最高</li>
       <li><i className="eqb-range-swatch" data-part="most" aria-hidden="true" />多数{basis}</li>
       <li><i className="eqb-range-mark" data-side="in" aria-hidden="true" />这一篇</li>
-      <li><i className="eqb-range-mark" data-side="over" aria-hidden="true" />略超</li>
-      <li><i className="eqb-range-mark" data-side="over" data-clear="" aria-hidden="true" />明显超出</li>
+      <li><i className="eqb-range-mark" data-side="over" aria-hidden="true" />略微出界</li>
+      <li><i className="eqb-range-mark" data-side="over" data-clear="" aria-hidden="true" />明显出界</li>
     </ul>
   )
 }

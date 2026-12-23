@@ -44,8 +44,9 @@ export function measuredReport({ paper, passages, shape }) {
     words: stat.words, ...(stat.choices ? { choices: stat.choices.average } : {}), sentence: stat.avgSentence, ...share(status, stat),
     ...(status === 'ready' && stat.pendingSenses === 0 ? { senses: stat.unfamiliar } : {}),
   }]))
+  const missing = passages.filter(item => item.status === 'none').map(item => item.family)
   return {
-    ...(shape ? { shape } : {}), slots,
+    ...(shape ? { shape } : {}), slots, ...(missing.length ? { missing } : {}),
     paper: { ...(paper.stat.readingLoad ? { load: paper.stat.readingLoad } : {}), sentence: paper.stat.avgSentence, ...share(paper.status, paper.stat),
       ...(paper.status === 'ready' && paper.stat.pendingSenses <= paper.stat.counted * PENDING_SENSE_RATIO ? { senses: paper.stat.unfamiliar } : {}) },
   }
@@ -112,23 +113,26 @@ export function vocabReference({ papers = {} } = {}) {
       if (item) counted.push([slot, metric, item.side])
       return item
     }
-    // 正文没录全的篇：词数、句长、占比都不是这一篇的，只有选项还能比；它是阅读的话，四篇总词数也不比。
-    const incomplete = Object.keys(measured.slots).filter(slot => {
+    // 正文没录全的篇：词数、句长、占比都不是这一篇的，只有选项还能比。正文里一个英文词都没有（整篇做成了图）的，真题这个题位有正文就算没录全。
+    const short = Object.keys(measured.slots).filter(slot => {
       const item = compareAt(measured, others, slot, 'words')
       return item && item.value < item.min * MISSING_TEXT_RATIO
     })
-    const load = incomplete.some(slot => slot.startsWith('reading-')) ? null : add(null, 'load')
+    const incomplete = [...short, ...(measured.missing ?? []).filter(slot => others.filter(other => other.slots[slot]).length >= MIN_PAPERS)]
+    // 少了一篇，整卷的数就不是整卷的：总词数、句长、占比、生义处数都不比。
+    const whole = !incomplete.length
+    const load = whole ? add(null, 'load') : null
     for (const slot of Object.keys(measured.slots)) {
       slots[slot] = Object.fromEntries((incomplete.includes(slot) ? ['choices'] : SLOT_METRICS).map(metric => [metric, add(slot, metric)]).filter(([, item]) => item))
     }
     // 整卷的句长和占比只摆出来，不另计一项（各篇已经数过）。
-    const paper = Object.fromEntries([['load', load], ...['sentence', 'derived', 'off'].map(metric => [metric, compareAt(measured, others, null, metric)])].filter(([, item]) => item))
+    const paper = Object.fromEntries([['load', load], ...(whole ? ['sentence', 'derived', 'off'] : []).map(metric => [metric, compareAt(measured, others, null, metric)])].filter(([, item]) => item))
     const senses = others.map(other => other.paper.senses).filter(Number.isInteger)
     const years = others.map(other => other.year)
     return {
       basis: { from: Math.min(...years), to: Math.max(...years), papers: others.length, self: others.length < group.length },
       total: counted.length, inside: counted.filter(([, , side]) => side === 'in').length, peers: peers(group, counted),
-      paper, slots, incomplete, ...(senses.length && measured.paper.senses !== undefined ? { senses: round(senses.reduce((sum, value) => sum + value, 0) / senses.length, 1) } : {}),
+      paper, slots, incomplete, ...(whole && senses.length && measured.paper.senses !== undefined ? { senses: round(senses.reduce((sum, value) => sum + value, 0) / senses.length, 1) } : {}),
     }
   }
 }
