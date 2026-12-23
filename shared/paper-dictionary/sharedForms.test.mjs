@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { neighbourWords, sharedFormSide } from './sharedForms.mjs'
+import { capitalisedMidSentence } from './wordToken.mjs'
 
+const names = new Set(['tom', 'becca'])
 const adjectives = new Set(['daily', 'longer', 'social', 'dead', 'green'])
 const side = (sentence, form) => {
   const at = sentence.toLowerCase().indexOf(form)
-  return sharedFormSide(form, { ...neighbourWords(sentence, at, at + form.length), isAdjective: word => adjectives.has(word) })
+  return sharedFormSide(form, { ...neighbourWords(sentence, at, at + form.length), isAdjective: word => adjectives.has(word),
+    isKnown: word => !names.has(word) })
 }
 
 test('lives、leaves 看前后的词分名词和动词（真实卷面句）', () => {
@@ -16,6 +19,21 @@ test('lives、leaves 看前后的词分名词和动词（真实卷面句）', ()
     ['her legacy lives on in us', 'lives', 'verb'], ['The leaves were bug-infested', 'leaves', 'noun'], ['through dead leaves the size', 'leaves', 'noun'],
     ['The heat leaves me drained', 'leaves', 'verb'], ['But that leaves the solo', 'leaves', 'verb'], ['the supply chain leaves a carbon', 'leaves', 'verb'],
     ['black tea leaves', 'leaves', 'noun'], ['He left. Leaves fell', 'leaves', 'noun'],
+    ['Tom lives with his parents.', 'lives', 'verb'], ['Becca leaves at nine.', 'leaves', 'verb'], ['When not on duty, Hunter lives comfortably', 'lives', 'verb'],
+    ['He was born blind and lives with ongoing pain', 'lives', 'verb'], ['Saving lives is their job.', 'lives', 'noun'],
+    ['Saving lives with new drugs', 'lives', 'noun'], ['They save lives in Africa', 'lives', 'noun'], ['Green leaves fell', 'leaves', 'noun'],
+    ['When Will Fall Leaves Peak For You?', 'leaves', 'noun'], ['The Intellectual Lives of Children', 'lives', 'noun'],
   ]) assert.equal(side(sentence, form), expected, sentence)
   assert.equal(sharedFormSide('bases', { before: 'he' }), null)
+})
+
+test('句中大写又查不到的词当人名地名；句首、标题冒号后和全大写的不算', () => {
+  for (const [sentence, word, expected] of [
+    ['He met Rossi in Rome.', 'Rossi', true], ['a man from Mālama, Kona said', 'Kona', true], ['It was Dr. Puett who spoke.', 'Puett', true],
+    ['‘Henderson left,’ he said.', 'Henderson', false], ['He left. Henderson stayed.', 'Henderson', false], ['Rossi left.', 'Rossi', false],
+    ['W: Rossi, come here.', 'Rossi', false], ['the FDA said', 'FDA', false], ['He said, “Yeah.”', 'Yeah', false], ['She said\nRossi left', 'Rossi', false],
+  ]) {
+    const at = sentence.indexOf(word)
+    assert.equal(capitalisedMidSentence(sentence, at, at + word.length), expected, sentence)
+  }
 })

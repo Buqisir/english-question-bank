@@ -1,4 +1,6 @@
 // 拆词卡要的点词上下文（BUB-518 侧表原文义）。
+import { capitalisedMidSentence, wordAtSelection } from '../../../../shared/paper-dictionary/wordToken.mjs'
+
 // 听力逐句稿一句一层：句里每个词各包一个 span，不认这一层就只看得到半个词。
 const BLOCK = '.listening-follow-sentence, [data-paper-paragraph-id], [data-canonical-block-id], [data-paper-question-id], p, li'
 // 夹在正文里的题号标签和角标不是原文：part-time 后面的角标 3 不能连成 part-time3。
@@ -52,4 +54,11 @@ export function precedingWordOf(range: Range | null | undefined): string {
   head.setStart(block, 0)
   try { head.setEnd(range.startContainer, range.startOffset) } catch { return '' }
   return plainText(head).match(/([A-Za-z]+(?:['’]s|s['’])?)[^A-Za-z]*$/u)?.[1] ?? ''
+}
+
+/** 查不到时说什么：句中大写的词多半是人名地名；句首大写分不清，照旧说「暂未加入」。 */
+export function notFoundText(range: Range): string {
+  const { text, start, end } = textAround(range)
+  const word = wordAtSelection(text, start, end)
+  return word && capitalisedMidSentence(text, word.start, word.end) ? '可能是人名或地名' : '该词暂未加入'
 }

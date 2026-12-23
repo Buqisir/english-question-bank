@@ -10,3 +10,6 @@ export function wordAtSelection(
   start: number,
   end: number,
 ): { surface: string; start: number; end: number } | null
+
+/** The word is capitalised inside a sentence (not at its start, not all caps), so it is probably a name. */
+export function capitalisedMidSentence(text: string, start: number, end: number): boolean

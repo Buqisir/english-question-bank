@@ -92,3 +92,19 @@ export function wordAtSelection(text, start, end) {
   const pieceEnd = to === word.end || text[to] === '-' || (to === word.end - 1 && isApostrophe(text[to]))
   return pieceStart && pieceEnd ? word : null
 }
+
+// Mr.、Dr.、J. 后面的点不是句号，后面的大写词还在句中。
+const TITLE_DOT = /(?:^|[^A-Za-z])(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|[A-Z])\.$/u
+
+/**
+ * 一个词在句中却大写（James、Beijing），多半是人名地名（BUB-595）。句首、说话人冒号后、引号开头的大写分不清，算不是；
+ * 全大写的缩写（FDA）也不是。
+ */
+export function capitalisedMidSentence(text, start, end) {
+  const word = String(text).slice(start, end)
+  if (!/^[A-Z]/u.test(word) || /^[A-Z\d-]{2,}$/u.test(word)) return false
+  const before = String(text).slice(Math.max(0, start - 60), start)
+  if (/\n\s*$/u.test(before)) return false
+  const near = before.trimEnd()
+  return TITLE_DOT.test(near) || /[A-Za-z\d,;)’'\-–—&]$/u.test(near) && !/(?:^|\s)['’]$/u.test(near)
+}

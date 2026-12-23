@@ -250,6 +250,21 @@ try {
   await page.waitForFunction(() => String(window.getSelection()).trim().length > 0)
   for (let wait = 0; wait < 20 && !searched.length; wait++) await page.waitForTimeout(100)
   assert.equal(searched.at(-1), 'two-week', `double-clicking half of a hyphenated word looks up the whole word (${searched.join(', ')})`)
+  // 句中大写又查不到的词说「可能是人名或地名」，句首的照旧。
+  const notFound = await page.evaluate(async () => {
+    const { notFoundText } = await import('/src/features/dictionary/breakdownContext.ts')
+    const host = document.createElement('p')
+    host.innerHTML = '<span>Rossi</span> met <span>Puett</span>.'
+    document.body.append(host)
+    const says = [...host.querySelectorAll('span')].map(node => {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return notFoundText(range)
+    })
+    host.remove()
+    return says
+  })
+  assert.deepEqual(notFound, ['该词暂未加入', '可能是人名或地名'])
   const marked = await page.evaluate(async () => {
     const { textAround } = await import('/src/features/dictionary/breakdownContext.ts')
     const host = document.createElement('div')

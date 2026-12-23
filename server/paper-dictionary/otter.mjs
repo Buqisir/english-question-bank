@@ -530,7 +530,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     const ids = [...new Set(shared.get(key).map(id => keptId(id)))].filter(id => searchById.get(id)?.kind === 'word')
     if (ids.length < 2) return null
     const isAdjective = word => { const positions = searchById.get(findId(word))?.positions; return Boolean(positions?.has('adj.') && !positions.has('n.')) }
-    const side = sharedFormSide(key, { ...around, isAdjective })
+    const side = sharedFormSide(key, { ...around, isAdjective, isKnown: word => Boolean(findId(word)) })
     const first = side ? SHARED_FORMS[key][side] : search(key, null, findId)?.entryId
     const entryId = ids.includes(first) ? first : ids[0]
     return { entryId, alternatives: ids.filter(id => id !== entryId).map(id => ({ entryId: id, headword: headwordOf.get(id) })) }
