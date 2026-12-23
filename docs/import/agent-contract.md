@@ -56,7 +56,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
-中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白，命令自己查像素），多带进来、
+中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白，浅色底也不行，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
 按该页扫描图自己的分辨率（矢量页 300，上限 600 ppi）重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据；
 已有人工核对过的重画版的图不再重截。只想变清楚的，`region` 照抄这张图原来的范围。
@@ -65,7 +65,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 用 `eraseMark` 必须在 `ownerRef` 写明 Owner 点头的依据，没有就拒收。
 Owner 看过前后对照、同意用的重画图，也走这条规则：`detail` 写 `mediaId`、中文 `reason`、`ownerRef` 和
 `redrawn: { file, sha256 }`（本机 PNG 的绝对路径，和 Owner 看过的那份的哈希，写成 `sha256:` 加 64 位十六进制）。命令原样放进 `displayVariant`（`generator: "codex-cli"`，
-指由工具重画），原截图留作证据；文件对不上、长宽比差 2% 以上、比原图小或超过 5 MB 就拒收；图已经重截过，或讲评按位置指着图里的字，也交人工。
+指由工具重画），原截图留作证据；文件对不上、长宽比差 2% 以上、比原图小或超过 5 MB 就拒收；图已经重截过（再重截也不能换范围），或讲评按位置指着图里的字，也交人工。
 重画图照放宽后的范围画的，加 `region`，多带进来、去掉的 OCR 字同样写进 `added`、`dropped`，形状按新范围比。图里的字要先逐个对过原页。
 
 原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写

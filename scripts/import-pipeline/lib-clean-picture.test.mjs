@@ -54,6 +54,10 @@ test('a cut takes the resolution of the scan on its page, and never replaces a r
   const redrawn = paper()
   redrawn.materialization.media[0].displayVariant = { generator: 'codex-cli' }
   match(run({ region: box(0.2, 0.2, 0.4, 0.4) }, redrawn).reason, /重画版/u)
+  const twice = paper()
+  twice.materialization.media[0].displayVariant = { generator: 'page-crop' }
+  equal(run({ region: box(0.2, 0.2, 0.4, 0.4) }, twice).reason, undefined)
+  match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, twice).reason, /已经重截过/u)
 })
 
 test('a wider cut keeps the printed size, and names what it brings in or leaves out', () => {
@@ -75,6 +79,20 @@ test('a new range may leave out plain white paper of any width, never ink', () =
   const tight = run({ region: box(0.21, 0.29, 0.4, 0.31) }, roomy)
   deepStrictEqual([tight.reason, tight.materialization.media[0].presentation.widthRatio], [undefined, 0.4])
   match(run({ region: box(0.22, 0.29, 0.4, 0.31) }, roomy).reason, /有墨迹/u)
+  // Ink reaches 200 of 400 to the right, from 118 down to 196: a cut inside it on any side is refused.
+  for (const region of [box(0.1, 0.31, 0.5, 0.29), box(0.1, 0.2, 0.39, 0.4), box(0.1, 0.2, 0.5, 0.28)]) {
+    const lost = roomy.evidence.documents[0].pages[0].observations.filter(({ region: at }) => {
+      const [x, y] = [at.x + at.width / 2, at.y + at.height / 2]
+      return y > 0.2 && (x < region.x || x > region.x + region.width || y < region.y || y > region.y + region.height)
+    }).map(({ text }) => text)
+    match(run({ region, dropped: lost }, roomy).reason, /有墨迹/u)
+  }
+  // A tint is part of the picture, however pale.
+  for (const tint of ['#ffff99', '#eaf6ea', '#f5f5f5']) {
+    const bytes = draw(['-fill', tint, '-draw', 'rectangle 44,84 70,236'])
+    const tinted = { ...roomy, materialization: { ...roomy.materialization, documents: [{ documentId: 'q', sha256: sha256(bytes) }] }, sourceBytes: () => bytes }
+    match(run({ region: box(0.21, 0.29, 0.4, 0.31) }, tinted).reason, /有墨迹/u)
+  }
   match(run({ region: box(0.7, 0.29, 0.2, 0.31), dropped: roomy.evidence.documents[0].pages[0].observations.slice(0, 7).map(({ text }) => text) }, roomy).reason, /没有包住/u)
   match(run({ region: box(0.21, 0.29, 0.4, 0.31) }, { ...roomy, sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
   const file = execFileSync('magick', ['-size', '800x620', 'xc:gray', 'png:-'])
