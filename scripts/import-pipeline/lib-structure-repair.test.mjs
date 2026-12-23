@@ -332,6 +332,11 @@ test('a break after a full stop joins only where the page shows no new paragraph
 test('a capital, a quote or a lowercase line after a colon continues where the page says so (BUB-605)', async () => {
   const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
   const block = text => ({ content: [{ kind: 'text', text }] })
+  // An aside between two dashes runs on; a single leading dash is still a bullet or an attribution.
+  equal(exclusion(block('A thousand fibers connect us.” The judge'), block('— her poetry circle regular — pronounced the rent increase unreasonable')), null)
+  for (const head of ['— her poetry circle regular', '— Free fine wines — spirits, champagne', '– open to all']) {
+    equal(exclusion(block('A thousand fibers connect us and the judge'), block(head)), '下段以项目符号、编号、选项字母或引号开头', head)
+  }
   equal(exclusion(block('Its mind was limited to associative memories:'), block('recollections of the past')), null)
   equal(exclusion(block('Bring the things on this list with you:'), block('Water and food')), '上段以冒号结尾')
   equal(exclusion(block('van Beethoven, often referred to as the'), block('“Viennese Classical School”.')), null)
