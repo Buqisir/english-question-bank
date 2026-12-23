@@ -370,12 +370,34 @@
 }
 
 .listening-player-time {
-  min-width: 42px;
+  /* 「正在缓冲」四个 12px 字加 14px 所以点：先留够，录音卡住时进度条和后面的键不挪。 */
+  min-width: 62px;
   color: var(--desk-ink);
   font-family: inherit;
   font-size: 12px;
   font-variant-numeric: tabular-nums lining-nums;
   text-align: center;
+}
+
+/* 「正在缓冲」叠在时间原来的地方：时间还占着位。所以点跟在字后面，不另加间距（waiting.css）。 */
+.listening-player-time[data-buffering] {
+  display: inline-grid;
+  place-items: center;
+}
+
+.listening-player-time[data-buffering] > * {
+  grid-area: 1 / 1;
+}
+
+.listening-player-time[data-buffering] > .listening-player-clock {
+  visibility: hidden;
+}
+
+.listening-player-buffering {
+  display: inline-flex;
+  align-items: center;
+  color: var(--desk-muted);
+  white-space: nowrap;
 }
 
 .listening-player-track {

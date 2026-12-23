@@ -4,7 +4,6 @@ import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
 import { ListeningSegmentPlayer, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { sentencePlayback } from '../paper-browse/sentencePlayback'
-import { pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
 import { MaterialAnswerView } from './MaterialAnswerView'
@@ -33,7 +32,7 @@ const WIDE = '(min-width: 900px)'
 function playFrom(audio: HTMLAudioElement, seconds: number) {
   sentencePlayback(audio).seekWithLead(seconds)
   audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
-  return playListeningAudio(audio)
+  playListeningAudio(audio)
 }
 
 function useWide() {
@@ -249,10 +248,10 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     if (!audio || !sentence) return
     activate(audio)
     if (!wide) dispatch({ type: 'raiseSheet' })
-    void playFrom(audio, sentence.passes[0].start).catch(() => {})
+    playFrom(audio, sentence.passes[0].start)
   }
 
-  const player = <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : pickListeningAudioSrc(first.audio)} fallbackSrc={refreshAudio ? undefined : first.audio.url}
+  const player = <span hidden><ListeningSegmentPlayer source={refreshAudio ? undefined : first.audio}
     label={materialHeading(entries)} startSeconds={first.audio.startSeconds} endSeconds={first.audio.endSeconds}
     playerId={`material:${first.id}`} onActivate={() => {}} onPlayerAudio={attach} lecture /></span>
 
