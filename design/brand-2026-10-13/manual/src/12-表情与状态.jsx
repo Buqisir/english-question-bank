@@ -52,7 +52,7 @@
         <div style={{ ...box, alignItems: 'center', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ ...box, color: '#60665C', fontFamily: PF, fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ ...box, color: '#60665C', fontFamily: PF, fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>

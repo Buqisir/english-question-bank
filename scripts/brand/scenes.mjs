@@ -10,41 +10,14 @@
 // 用法：node scripts/brand/scenes.mjs（改了身体或道具以后重跑，页面不用改）
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { ROOT, D, C, body, pts, front, at, water, above, stone, P2, fan, ribs, resetIds } from './otter-parts.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const D = path.join(ROOT, 'design/brand-2026-10-13/mascot/scenes/body-')
 const MARK = path.join(ROOT, 'app/public/brand/mark.svg')
 const OUT = path.join(ROOT, 'app/public/brand/scenes')
-const C = { mist: '#F2FAF6', pale: '#DDF1E8', mint: '#72BFA4', dark: '#4FA189', ink: '#191D18', slate: '#6E828C', stone: '#8FA3AC', deep: '#4F6570', line: '#C9D6DB' }
-let uid = 0
-const nums = q => q.match(/-?[\d.]+/g).map(Number)
-function body(id) {
-  const file = D + id + '.svg'
-  let s = fs.readFileSync(file, 'utf8'); const [w, h] = nums(s.match(/viewBox="([^"]+)"/)[1]).slice(2), k = 'o' + (++uid)
-  s = s.replace(/^<svg[^>]*>|<\/svg>$/g, ''); const cid = s.match(/clipPath id="([^"]+)"/)[1]
-  s = s.replaceAll(`id="${cid}"`, `id="${k}"`).replaceAll(`url(#${cid})`, `url(#${k})`)
-  // 脸斑以外的小白块去掉
-  s = s.replace(/(<path fill="#F2FAF6" d=")([^"]+)/, (_, a, d) => { const parts = d.split(/(?=M)/), size = q => { const x = nums(q).filter((_, i) => i % 2 === 0); return Math.max(...x) - Math.min(...x) }, m = Math.max(...parts.map(size)); return a + parts.filter(q => size(q) > m * .3).join('') })
-  // 眼睛和胡须点分开：眼睛要会眨
-  let eyes = ''; s = s.replace(/<g fill="#191D18">(.*?)<\/g>/, (_, g) => { const keep = []; for (const e of g.match(/<(circle|ellipse)[^>]*>/g) || []) { const n = Object.fromEntries([...e.matchAll(/(cx|cy|rx|ry|r)="([\d.]+)"/g)].map(m => [m[1], +m[2]])), r = Math.max(n.r || 0, n.rx || 0)
-    if (r > 7.3 && r < 14) eyes += `<g transform="translate(${n.cx} ${n.cy})"><g class="eye">${e.replace(/cx="[^"]+"/, 'cx="0"').replace(/cy="[^"]+"/, 'cy="0"').replace(/rotate\((-?\d+)[^)]*\)/, 'rotate($1)')}</g></g>`
-    else keep.push(n.rx && n.rx < 14 ? `<circle cx="${n.cx}" cy="${n.cy}" r="${((n.rx + n.ry) / 2).toFixed(1)}"/>` : e) } return `<g fill="${C.ink}">${keep.join('')}</g>` })
-  const over = s.replace(/<clipPath.*?<\/clipPath>/, '')
-  return { s: s + `<g fill="${C.ink}">${eyes}</g>`, over, w, h, k }
-}
-const pts = p => p.map(q => q.join(',')).join(' ')
-const front = (b, tag, p) => `<clipPath id="${b.k + tag}"><polygon points="${pts(p)}"/></clipPath><g clip-path="url(#${b.k + tag})">${b.over}</g>`
-const at = (x, y, k, inner) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`
-const wave = (x0, x1, y, a = 4, n = 80) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += n) d += `q${n / 4} ${-a} ${n / 2} 0t${n / 2} 0`; return d }
-function water(x0, x1, y, h = 28) { const id = 'w' + (++uid), cx = (x0 + x1) / 2, r = (x1 - x0) / 2, dash = 'M' + [60, 190, 250, 400, 500].map((x, i) => `${x0 + x - 80} ${y + (i % 2 ? 17 : 11)}q10-3 ${[20, 34, 26, 38, 22][i] / 2} 0t${[20, 34, 26, 38, 22][i] / 2} 0`).join('M')
-  return `<clipPath id="${id}"><path d="M${x0} ${y - 12}H${x1}V${y + 2}C${x1 - r * .12} ${y + h} ${cx + r * .5} ${y + h} ${cx} ${y + h}S${x0 + r * .12} ${y + h} ${x0} ${y + 2}Z"/></clipPath><g clip-path="url(#${id})"><path class="wv" d="${wave(x0 - 160, x1 + 80, y)}V${y + h + 8}H${x0 - 160}Z" fill="${C.pale}"/><path class="wd" d="${dash}" fill="none" stroke="${C.mint}" stroke-width="3" stroke-linecap="round"/></g>` }
-const above = (y, inner) => { const id = 'a' + (++uid); return `<clipPath id="${id}"><rect x="-20" y="-40" width="680" height="${y + 40}"/></clipPath><g clip-path="url(#${id})">${inner}</g>` }
 const E = 'cubic-bezier(.45,0,.55,1)'
 const css = loop => { const n = loop ? 'infinite' : '2'; return `<style>.bob{transform-origin:320px 330px;animation:b 2.4s ${E} ${n}}@keyframes b{50%{transform:translateY(5px) rotate(.7deg)}}.wv{animation:w 2.4s linear ${n}}.wd{animation:w 2.4s linear ${n}}@keyframes w{to{transform:translateX(80px)}}.eye{animation:e ${loop ? '4.8s infinite 1.1s' : '1.5s 1 .9s'}}@keyframes e{0%,${loop ? 5 : 16}%,to{transform:none}${loop ? 2 : 7}%,${loop ? 3 : 9}%{transform:scaleY(.08)}}.pr{transform-origin:468px 0;animation:pr 4.8s infinite}.pl{transform-origin:468px 0;animation:pl 4.8s infinite}@keyframes pr{0%,55%{transform:none;opacity:0}60%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.5,0,1,.6)}67%,to{transform:scaleX(0);opacity:1}}@keyframes pl{0%,67%{transform:scaleX(0);animation-timing-function:cubic-bezier(0,.4,.5,1)}76%{transform:none;opacity:1}80%,to{transform:none;opacity:0}}.lift{transform-origin:530px 380px;animation:l .9s cubic-bezier(.3,0,.2,1) .15s backwards}@keyframes l{0%{transform:rotate(-9deg)}}</style>` }
 const svg = (inner, label, loop) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><title>${label}</title>${css(loop)}${inner}</svg>`
 const S = {}
-const stone = `<path d="M-90 8C-90-26-46-48 2-48S90-26 90 6 52 48 0 48-90 38-90 8Z" fill="${C.slate}"/><path d="M-62-14C-46-36-20-42 6-42S60-34 72-14C44-2 22 2-4 2S-46-2-62-14Z" fill="${C.stone}"/>`
 const K = .2160 // 书脊的斜率：x = 468 - K·y
 const book = turn => { const TL = [305, 180], ST = [424, 204], SB = [389, 366], BL = [276, 346], TR = [530, 138], BR = [474, 330]
   const lines = (a, b, c, d) => [0, 1, 2, 3].map(i => { const t = (i + 1.1) / 5, p = [a[0] + (d[0] - a[0]) * t, a[1] + (d[1] - a[1]) * t], q = [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t], m = v => `${(p[0] + (q[0] - p[0]) * v).toFixed(1)} ${(p[1] + (q[1] - p[1]) * v).toFixed(1)}`; return `<path d="M${m(.16)}L${m(i === 3 ? .55 : .84)}"/>` }).join('')
@@ -80,10 +53,6 @@ S.saved = loop => svg(at(180, 6, .2, body('sit').s), '獭獭坐在石头上', lo
 S['not-found'] = loop => { const b = body('swim'); b.s = b.s.replace(/<path fill="#6E828C"[^>]*>/, ''); return svg(`<g class="up">${at(60, 60, .56, b.s)}</g>`, '獭獭从水面探出来看一眼', loop).replace('0 0 640 400', '50 44 600 220').replace('<style>', '<style>.up{animation:u .7s cubic-bezier(.2,.7,.2,1) backwards}@keyframes u{0%{transform:translateY(210px)}}') }
 // 贝壳：合着 = 暂时打不开；空壳 = 已经不在了。道具，不是角色
 const pond = (rx = 170) => `<path d="M${320 - rx} 330C${320 - rx} 314 ${320 - rx * .5} 306 320 306S${320 + rx} 314 ${320 + rx} 330 ${320 + rx * .5} 356 320 356 ${320 - rx} 346 ${320 - rx} 330Z" fill="${C.pale}"/>`
-const P2 = (r, a) => `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`
-const A = i => (-172 + 164 * i / 7) * Math.PI / 180
-const fan = (R, bulge = 1.09) => { let d = `M0 0L${P2(R * .93, A(0))}`; for (let i = 0; i < 7; i++) d += `Q${P2(R * bulge * 1.07, (A(i) + A(i + 1)) / 2)} ${P2(R, A(i + 1))}`; return d + 'Z' }
-const ribs = (r0, r1, w0, w1) => Array.from({ length: 7 }, (_, i) => { const m = (A(i) + A(i + 1)) / 2; return `M${P2(r0, m - w0)}L${P2(r1, m - w1)}Q${P2(r1 + 13, m)} ${P2(r1, m + w1)}L${P2(r0, m + w0)}Z` }).join('')
 const hinge = c => `<path d="M-46-16C-30-22 30-22 46-16L36 12C20 18-20 18-36 12Z" fill="${c}"/>`
 S.offline = loop => svg(`${pond()}<g transform="translate(320 322)"><path d="${fan(196)}" fill="${C.slate}"/><path d="${ribs(44, 172, .1, .115)}" fill="${C.stone}"/>${hinge(C.deep)}</g>`, '合着的贝壳', loop)
 S.gone = loop => svg(`${pond(200)}<g transform="translate(320 290)"><path d="${fan(176)}" fill="${C.slate}"/><path d="${fan(156)}" fill="${C.mist}"/><path d="${ribs(40, 128, .05, .06)}" fill="${C.pale}"/></g><g transform="translate(320 278) scale(1.04 -.34)"><path d="${fan(176)}" fill="${C.deep}"/></g><g transform="translate(320 272) scale(1.04 -.34)"><path d="${fan(176)}" fill="${C.slate}"/><path d="${fan(158)}" fill="${C.mist}"/><path d="${ribs(40, 128, .05, .06)}" fill="${C.pale}"/></g>`, '空的贝壳', loop)
@@ -100,7 +69,7 @@ const write = (name, art, quiet = art) => {
   fs.writeFileSync(path.join(OUT, 'still', `${name}.svg`), still(quiet) + '\n')
 }
 for (const name of Object.keys(S)) {
-  uid = 0
+  resetIds()
   if (name === 'read') write('wait', S.read(true), S.read(false))
   else write(name, S[name](false))
 }
@@ -123,5 +92,5 @@ for (const [name, held] of Object.entries(HELD)) {
 }
 
 // 登录页：往下潜的一只（LoginPage 内联，画布和原来一样大，位置和摆动都在 LoginPage.css）
-uid = 95
+resetIds(95)
 fs.writeFileSync(path.join(ROOT, 'app/src/auth/login-otter.svg'), still(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1015"><g transform="translate(524 476) rotate(-9) scale(1.02) translate(-524 -368)">${body('dive').s}</g></svg>`) + '\n')
