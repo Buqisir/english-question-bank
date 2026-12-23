@@ -26,7 +26,7 @@ test('push-ocr CLI reconciles a lost part reply before resuming over HTTP', { ti
   const pipeline = path.join(root, 'scripts/import-pipeline')
   mkdirSync(path.join(pipeline, 'papers'), { recursive: true })
   mkdirSync(path.join(root, '.amp'))
-  for (const dir of ['server', 'shared', 'import-ops', 'scripts/similar']) {
+  for (const dir of ['server', 'shared', 'import-ops', 'scripts/lib', 'scripts/similar']) {
     symlinkSync(path.resolve(import.meta.dirname, '../..', dir), path.join(root, dir))
   }
   for (const file of readdirSync(import.meta.dirname).filter(name => name.endsWith('.mjs'))) {

@@ -15,6 +15,7 @@
 //   submit <paperId>                 after PDF QA: push the Candidate, then Screen tiles
 //   report <paperId> --screen "<what was checked>" --pdf "<what was checked>"
 //   status <paperId>
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
@@ -1759,7 +1760,7 @@ export async function sourceReferences(ctx, execute = run) {
 function screenAccount() {
   if (!target.local) {
     // Same order as review.mjs: the environment password (cloud) before the macOS Keychain.
-    const password = String(process.env.QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD || '')
+    const password = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
       || execFileSync('security', ['find-generic-password', '-a', target.username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/u, '')
     return { appOrigin: target.origin, username: target.username, password }
@@ -2926,7 +2927,7 @@ async function buildPdfUpgradePack(ctx, revisionId) {
     ctx.state.data.pdfUpgradePack = { ...fields, revisionId, at: new Date().toISOString() }
     save(ctx)
   }
-  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+  if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) {
     record({ ok: false, warning: '没有 EQBANK_AGENT_CLOUD_PASSWORD' })
     say(`⚠ 新三款 PDF 没出（这台机器没有走查账号）。请在云端会话运行：${command}`)
     return
@@ -3064,7 +3065,7 @@ async function walkSoftPublished(ctx) {
   const published = ctx.state.steps['soft-publish']
   const submitted = ctx.state.data.softPublishRevisionId
   if (!published?.finishedAt || !submitted) fail('先 soft-publish，再走查')
-  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+  if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) {
     say('跳过走查：这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）。请在云端会话跑 fast-import.mjs walk。')
     paperDone = true
     return

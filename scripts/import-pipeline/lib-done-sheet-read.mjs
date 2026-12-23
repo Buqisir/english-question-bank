@@ -1,6 +1,7 @@
 // Facts for one paper's done sheet (lib-done-sheet.mjs): what is online now, and what its work
 // directory records. Read-only. One paper per run, about twenty small requests one after another;
 // never loop this over the bank (project rule: no bulk iteration of production APIs).
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
@@ -18,7 +19,7 @@ const message = error => String(error?.message || error).split('\n')[0]
 
 // The walk account (owner role) sees staff-only versions and every read below.
 export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https://eqbank.cc', username = process.env.EQB_WALK_USERNAME || 'agent-cloud',
-  password = process.env.EQBANK_AGENT_CLOUD_PASSWORD, request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
+  password = cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD'), request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   if (!password) throw new Error('这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）')
   // A deploy restarts the server for a minute or two, often right after a soft publish.
   const signIn = () => request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },

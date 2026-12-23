@@ -50,7 +50,8 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
   Never run `scripts/pull-run-push.mjs` against production without authorization for that operation.
 - Ask before expanding privileges, secret access, the target environment or irreversible scope.
   Keep secrets out of repositories, logs, prompts and reusable memory. Command output is
-  a log too: list environment variable names only (`env | cut -d= -f1`), never values. Keep account data,
+  a log too: look at environment variables only with `scripts/cloud-env.sh names [text]`, which prints
+  names and never values; `run NAME -- command` gives one command a secret. Keep account data,
   private student data and full copyrighted passages out of reusable memory.
 - For an UNKNOWN result, preserve evidence and locks and reconcile the same operation
   read-only using supported status checks and receipts. Never replay an UNKNOWN operation

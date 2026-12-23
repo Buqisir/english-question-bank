@@ -30,7 +30,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
   十段首遍约 6 分钟片段上 Whisper turbo 约 5 分钟。Parakeet 词时比能量包络晚约 0.3 秒，
   切点时间以能量为准。
 - 收件（云端）：`scripts/import-pipeline/drive-inbox.py ls|find|get`，Drive 只读服务账号，
-  密钥在环境变量 `EQB_DRIVE_SA_JSON_B64`（原始 JSON 或 base64 都可）。
+  密钥是 `EQB_DRIVE_SA_JSON_B64`（原始 JSON 或 base64 都可），脚本自己会读；云端会话的环境变量里看不到它（BUB-661）。
 - ASR（包括 VAD / 非 VAD 和 `asr-extra`）跨卷、跨 worktree 共用 `~/.cache/eqbank/asr-slots` 系统文件锁，整机默认同时只转写 1 个，其余后台排队，进程退出或崩溃自动释放；所有调用统一设置 `EQB_ASR_CONCURRENCY` 可调并发，`EQB_ASR_LOCK_DIR` 可覆盖锁目录（同机调用须保持一致）。
 - `tesseract`（chi_sim+eng）、`magick`、`pdftoppm`、`pdftotext`、`ffmpeg`。
 - 页面重放缓存：`EQB_OCR_RASTER_CACHE_DIR`（编排脚本默认 `~/.cache/eqbank/ocr-raster-v1`），

@@ -5,7 +5,8 @@
   drive-inbox.py find <name substring>             files and folders shared with the account
   drive-inbox.py get  <folderId> <dest-dir>        download a paper folder's files (md5 checked)
 
-The key comes from EQB_DRIVE_SA_JSON_B64: raw service-account JSON or its base64.
+The key is EQB_DRIVE_SA_JSON_B64 (raw service-account JSON or its base64): the variable, or the file
+.agents/hide-env.sh moved it to in a cloud session.
 The default folder is EQB_DRIVE_INBOX_FOLDER, else the Owner's 导题 inbox.
 Never prints the key or the access token.
 """
@@ -27,7 +28,8 @@ INBOX = os.environ.get("EQB_DRIVE_INBOX_FOLDER") or "1iWrq0FRLsMo31AAeZ5shjEFd9p
 
 
 def session():
-    raw = os.environ.get("EQB_DRIVE_SA_JSON_B64", "").strip()
+    hidden = Path.home() / ".config/eqb-secrets/EQB_DRIVE_SA_JSON_B64"
+    raw = (os.environ.get("EQB_DRIVE_SA_JSON_B64") or (hidden.read_text() if hidden.exists() else "")).strip()
     if not raw:
         sys.exit("EQB_DRIVE_SA_JSON_B64 is not set")
     try:
