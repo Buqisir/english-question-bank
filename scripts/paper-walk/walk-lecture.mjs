@@ -33,7 +33,11 @@ function readRail({ family }) {
 export async function walkLecture({ page, open, analyses, mobile, outDir, settled, consoleErrors = [] }) {
   const started = Date.now()
   const groups = open?.asset?.content?.groups || {}
-  await page.locator('.paper-browse-lecture-toggle').first().click()
+  // The phone page hides its top bar, and the 讲评 button in it, once the reader scrolls down.
+  const toggle = page.locator('.paper-browse-lecture-toggle').first()
+  await toggle.evaluate(() => { for (const element of document.querySelectorAll('*')) if (element.scrollTop > 0) element.scrollTop = 0; window.scrollTo(0, 0) })
+  await page.waitForTimeout(600)
+  await toggle.click({ timeout: 10_000 })
   await page.locator('.paper-browse-lecture-panel').first().waitFor({ state: 'attached', timeout: 10_000 })
   await settled(expectedSidecars(groups))
   await page.waitForTimeout(800)

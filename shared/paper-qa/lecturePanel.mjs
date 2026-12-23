@@ -17,18 +17,19 @@ const FAMILY_OF_GROUP_TYPE = { reading: 'reading', sevenChoices: 'seven-choices'
 // Words only: the paper may hang a gloss, a blank number or a line break inside a quote.
 const plain = (text) => String(text ?? '').toLowerCase().replace(/[’‘]/gu, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim()
 
-// Letters only, blanks dropped: on the whole group's text a quote may run over sentences, paragraphs and blanks.
-const letters = (text) => plain(String(text ?? '').replace(/_{2,}\s*(?:\d{1,3}\s*_{2,})?/gu, ' ')).replace(/ /gu, '')
+// Whole words, blanks dropped: on the whole group's text a quote may run over sentences, paragraphs and blanks.
+// A single quotation mark is not part of the word it touches.
+const words = (text) => plain(String(text ?? '').replace(/_{2,}\s*(?:\d{1,3}\s*_{2,})?/gu, ' ').replace(/(?<![\p{L}\p{N}])['’‘]|['’‘](?![\p{L}\p{N}])/gu, ' '))
 
 // Everything a reader sees of one group, in reading order.
 function groupText(group, questions) {
   const parts = [...(group.passage?.paragraphs || []).map(({ text }) => text), group.title, ...(group.optionBank || []).map(({ text }) => text)]
   for (const id of group.questionIds || []) parts.push(questions[id]?.stem, ...(questions[id]?.options || []).map(({ text }) => text))
-  return letters(parts.filter(Boolean).join(' '))
+  return ` ${words(parts.filter(Boolean).join(' '))} `
 }
 
 // A quote may skip words with an ellipsis; each piece has to be on the paper.
-const onPaper = (quote, paper) => String(quote).split(/…+|\.{3,}/u).map(letters).filter(Boolean).every((piece) => paper.includes(piece))
+const onPaper = (quote, paper) => String(quote).split(/[…⋯]+|(?:\.\s*){3,}/u).map(words).filter(Boolean).every((piece) => paper.includes(` ${piece} `))
 
 function quotesOf(family, entry) {
   const evidence = (entry.evidence || [])
@@ -76,7 +77,7 @@ export function lectureItems({ analyses, groups, questions = {} }) {
         const raw = [...new Set(quotesOf(family, entry).filter((quote) => plain(quote)))]
         const quotes = [...new Set(raw.map(plain))]
         // targetText is the finished phrase the lecture puts together, not words copied from the paper.
-        const composed = new Set((entry.evidence || []).map(({ targetText }) => targetText))
+        const composed = new Set(raw.length && Array.isArray(entry.evidence) ? entry.evidence.map(({ targetText }) => targetText) : [])
         const absentQuotes = raw.filter((quote) => !composed.has(quote) && !onPaper(quote, paperText(groupId, group)))
         items.push({ family, groupId, questionId, blankId: entry.blankId ?? null, no: questions[questionId]?.questionNo ?? entry.blankNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null),
           quotes, needsMark: quotes.length > 0, absentQuotes })

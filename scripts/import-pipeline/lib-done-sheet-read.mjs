@@ -141,7 +141,7 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     decisions: readDoneDecisions(fast),
     series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
     walks: read(() => readWalks(fast)),
-    packChecks: read(() => readPackChecks(fast)),
+    packChecks: readPackChecks(fast),
   }
 }
 
@@ -153,11 +153,14 @@ function readDoubts(paperDir, work) {
     ...targets.map(({ jsonPointer, before, note }) => ({ id: `文字复核 ${jsonPointer}`, text: before, reason: note }))]
 }
 
-// Checks of the new three PDFs, by the walk or by an earlier done-check. Each names the pack it read.
+// Checks of the new three PDFs, by the walk or by an earlier done-check, newest first. Each names the pack
+// it read; one that cannot be read is no check, and done-check does it again.
 function readPackChecks(fast) {
   const walks = path.join(fast, 'walk')
   return [path.join(fast, 'pack-check'), ...(existsSync(walks) ? readdirSync(walks).map(name => path.join(walks, name, 'block-pdf')) : [])]
-    .map(dir => path.join(dir, PACK_CHECK_FILE)).filter(file => existsSync(file)).map(readJson)
+    .map(dir => path.join(dir, PACK_CHECK_FILE)).filter(file => existsSync(file))
+    .flatMap(file => { try { return [readJson(file)] } catch { return [] } })
+    .sort((a, b) => String(b.checkedAt).localeCompare(String(a.checkedAt)))
 }
 
 // Newest first; the report itself names the revision the page opened.

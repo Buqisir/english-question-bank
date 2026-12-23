@@ -583,16 +583,19 @@ async function compareWithSource(ctx, paper, products, binding) {
     return part
   }))
   // A doubt is settled by looking again or stays blocking, as in the product check above.
+  const rechecks = []
   const review = await resolveVisualParts({ parts, images: sheets.files, sha256: binding, recheck: async ({ index, issues, pages, images }) => {
+    const label = `和原卷并排复核 ${binding.slice(7, 23)} ${index + 1}`
+    rechecks.push(label)
     const output = path.join(logs, `source-compare-${binding.slice(7, 23)}-context-${index + 1}.json`)
-    await agent(ctx, paper, `和原卷并排复核 ${binding.slice(7, 23)} ${index + 1}`, 'sol', [
+    await agent(ctx, paper, label, 'sol', [
       `左边是原卷，右边是我们的 PDF。复核这些疑点 ${JSON.stringify(issues)}。打开全部 ${JSON.stringify(images)}，并排图序号依次是 ${JSON.stringify(pages)}；`
         + `原卷某页没配到我们的页时，在产品文字版 ${path.relative(root, path.join(workDir(paper.paperId), 'handoff/qa', `${sheets.product}.txt`))} 里找这页的内容，逐段核对有没有漏。`,
       `只写 ${output}，${contract}。`,
       '另加 decisions 数组，每个疑点 ID 恰好一次：{"id":"完整ID","status":"resolved","pages":[并排图序号],"evidence":"看到的具体证据"}，或 {"id":"…","status":"blocking","reason":"确证的问题"}，或 {"id":"…","status":"needsContext","reason":"仍不能判断的原因"}。',
     ].join('\n'), [output], { timeout: VISUAL_AGENT_TIMEOUT })
     return json(output)
-  } })
+  } }).catch((error) => { for (const label of rechecks) delete paper.completed[label]; ctx.save(); throw error })
   return { blocking: [...say(review.blocking), ...missing], notes: say(review.notes), checkedImages: sheets.files }
 }
 

@@ -134,13 +134,17 @@ function pdfParts({ online, paperId, local }) {
 
 // Built is not checked: the pack mostly comes the night after the walk (BUB-627). A pack built again has
 // another sha256 and is checked again.
-function packCheckParts({ online: { pack, publicationDigest }, local: { packChecks } }) {
+function packCheckParts({ online: { pack, publicationDigest }, local: { packChecks, decisions } }) {
   const name = '新三款核查'
   if (pack.unread || pack.publicationDigest !== publicationDigest || pack.status !== 'active') return []
-  if (packChecks.unread) return [unread(name, packChecks.unread)]
   const checked = packChecks.find(({ packSha256 }) => packSha256 === pack.sha256)
   if (!checked) return [part(name, MISSING, '出了还没核查', { fix: 'packCheck' })]
-  return [checked.problems.length ? part(name, MISSING, `有问题：${list(checked.problems)}`) : part(name, OK, checked.warnings.length ? `要看：${list(checked.warnings)}` : '')]
+  // Checked again each time: the pack stays the same when it was the rule that was wrong.
+  if (checked.problems.length) return [part(name, MISSING, `有问题：${list(checked.problems)}`, { fix: 'packCheck' })]
+  if (!checked.warnings.length) return [part(name, OK)]
+  // A warning is for someone to look at the pages, so it stays open until they wrote what they saw.
+  const seen = decisions.packWarnings?.find(({ packSha256, reason }) => packSha256 === pack.sha256 && reason)
+  return [seen ? part(name, OK, seen.reason) : part(name, MISSING, `要看：${list(checked.warnings)}。看完把结论写进 done-decisions.json 的 packWarnings，packSha256 是 ${pack.sha256}`)]
 }
 
 function listeningParts({ online, local }) {

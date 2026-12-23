@@ -160,7 +160,8 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
   - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
-    `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`
+    `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
+    新三款核查有「要看」的，看过页图后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
   - 有图的卷要有 `signals/figure-decisions.json`（题图重截和图形块接进导题后由那一步写），找题页系列要等 BUB-570 上线；在那之前这两项照实报缺，
     不要为了过关写假结论。
   - 「解析」一项只证明每组都有解析文件，页面显不显示由走查看。`repair.mjs` 软发布后会自动重查。

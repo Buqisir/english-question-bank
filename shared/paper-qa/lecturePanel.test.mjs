@@ -67,13 +67,14 @@ test('a mark inside another word is not the quote', () => {
 })
 
 test('a quote found anywhere in the group is the page\'s marking problem (BUB-633); one the paper does not have is this paper\'s', () => {
-  const passage = { paragraphs: [{ text: 'They think in patterns. Educator E. D.' }, { text: 'Hirsch（赫希） says the __41__ helps.' }] }
+  const passage = { paragraphs: [{ text: 'They think in patterns. Educator E. D.' }, { text: 'Hirsch（赫希） says the __41__ helps, ‘Ask me!’' }] }
   const evidence = (...quotes) => ({ optionAnalysis: [{ status: 'correct', evidence: quotes.map((quote) => ({ quote })) }] })
   const read = (entry) => lectureItems({ analyses: { 'reading-choice': { questions: { q1: entry } } }, groups: { g: { groupType: 'reading', questionIds: ['q1'], passage } }, questions: { q1: { questionNo: 1, stem: '' } } }).items[0]
   // Over two sentences and two paragraphs, brackets written another way, words skipped, a blank in between.
-  const found = read(evidence('patterns. Educator E. D. Hirsch (赫希) says', 'They think … the helps'))
+  const found = read(evidence('patterns. Educator E. D. Hirsch (赫希) says', 'They think … the helps', 'Ask me'))
   assert.deepEqual(found.absentQuotes, [])
   assert.equal(judgeLectureClick(found, { panel: 'shown', marked: false }), 'unmarked')
+  assert.deepEqual(read(evidence('ink')).absentQuotes, ['ink'], 'part of a word is not the word')
   const wrong = read(evidence('They think in pictures.'))
   assert.deepEqual(wrong.absentQuotes, ['They think in pictures.'])
   assert.equal(judgeLectureClick(wrong, { panel: 'shown', marked: false }), null)
@@ -85,4 +86,9 @@ test('the finished phrase a cloze lecture puts together is not taken for a quote
   const blanks = { 'q41': { evidence: [{ signalSide: 'context-after', signalText: 'shoulder', targetText: 'the cold shoulder' }] } }
   const [item] = lectureItems({ analyses: { cloze: { blanks } }, groups: { g: { groupType: 'cloze', questionIds: ['q41'], passage: { paragraphs: [{ text: 'gave me the teenage __41__ shoulder' }] } } }, questions: {} }).items
   assert.deepEqual(item.absentQuotes, [])
+})
+
+test('a listening lecture, whose evidence is one object, has no quotes to look for (南开 2026 二模)', () => {
+  const [item] = lectureItems({ analyses: { listening: { questions: { q1: { evidence: { sentenceId: 's1' } } } } }, groups: { g: { groupType: 'listening', questionIds: ['q1'] } } }).items
+  assert.deepEqual([item.needsMark, item.absentQuotes], [false, []])
 })
