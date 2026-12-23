@@ -57,7 +57,7 @@ import {
 } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { planHeadingRepairs } from './ocr-heading-repair.mjs'
 import { missingFigureHints, missingFigureMessage } from './ocr-figure-guard.mjs'
-import { figureTextProblems, hasFooter } from './lib-figure-text-check.mjs'
+import { figureTextStops } from './lib-figure-text-check.mjs'
 import { writeFigureCrosscheck } from './ocr-figure-crosscheck.mjs'
 import { computeLineFacts } from './ocr-line-facts.mjs'
 import { matchesLineRole, firstLineRole, watermarkMatches,
@@ -873,13 +873,10 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
         const regionId = `${document.documentId}:page-${tracePage.page}:figure-${figures.length + 1}`
         const cut = figureRegion(tracePage, resolvedItems, start, end, figureLabel)
         figures.push({ key: label, regionId, ...cut })
-        const reason = resolvedItems[start].figureReason
-        const explained = typeof reason === 'string' && /\p{Script=Han}/u.test(reason)
         if (document.role === 'question_source') {
-          for (const problem of figureTextProblems({ words: tracePage.words, pixels: cut.pixels, pageWidth: pngSize(tracePage.imagePath).width, pageHeight: pngSize(tracePage.imagePath).height })) {
-            if (hasFooter(problem)) problems.push(`${figureLabel}: ${problem}`)
-            else if (!explained) problems.push(`${figureLabel}: ${problem}；确实该是图的，在首个图形 item 写 figureReason（中文）`)
-          }
+          const { width: pageWidth, height: pageHeight } = pngSize(tracePage.imagePath)
+          problems.push(...figureTextStops({ words: tracePage.words, pixels: cut.pixels, pageWidth, pageHeight }, resolvedItems[start].figureReason)
+            .map(message => `${figureLabel}: ${message}`))
         }
         visualClassifications.push({
           regionId,
