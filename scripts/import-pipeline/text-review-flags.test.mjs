@@ -774,7 +774,16 @@ test('owner_edit fixes a wrongly printed stretch only with the approval, never b
   assert.equal(apply({ before: '21th', after: '21st' }), text.replace('21th', '21st'))
   assert.equal(apply({ before: 'Perez said, 21.', after: 'Perez, 21, said.' }), text.replace('Perez said, 21.', 'Perez, 21, said.'))
   for (const change of [{ ownerRef: ' ' }, { ownerRef: undefined }, { reason: 'typo' }, { before: '__41__', after: '__42__' }, { before: 'grow', after: 'slow' },
-    { after: ' ' }, { after: 'x'.repeat(61) }, { category: 'spelling' }]) assert.throws(() => apply(change), /Spelling review/, JSON.stringify(change))
+    { after: ' ' }, { after: 'growth of AI ' }, { after: 'x'.repeat(61) }, { category: 'spelling' }]) assert.throws(() => apply(change), /Spelling review/, JSON.stringify(change))
   assert.throws(() => apply({}, 1), /owner_edit/)
   assert.throws(() => apply({}, 0, TEXT_REVIEW_POLICY_V4))
+  const spoken = Buffer.from(JSON.stringify({ listening: { state: 'captured', transcript: [{ segmentId: 's', text: 'M: Hello there.\nW: Hi to you.' }] } }))
+  const listen = (before, after) => {
+    const report = { ...prepareSpellingReview(spoken, TEXT_REVIEW_POLICY_V5), reviewedBy: 'import_agent', reviewedAt: '2026-12-23T00:00:00Z' }
+    const [target] = report.targets
+    Object.assign(target, { decision: 'correct', corrections: [{ start: target.before.indexOf(before), before, after, category: 'owner_edit', certainty: 'unambiguous', reason: '原卷印错', ownerRef: 'cmsg_x' }] })
+    return applySpellingReview(spoken, Buffer.from(JSON.stringify(report))).listening.transcript[0].text
+  }
+  assert.equal(listen('Hi to you', 'Hi, all'), 'M: Hello there.\nW: Hi, all.')
+  assert.throws(() => listen('M: Hello', 'W: Hello'), /owner_edit/)
 })

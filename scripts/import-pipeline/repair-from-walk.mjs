@@ -32,7 +32,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs, syncListeningText, listeningEditMoved,
+  syncLectureParagraphs, syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
@@ -470,7 +470,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: lectureMentions(documents, changes), identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
@@ -1043,7 +1043,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
-        joinedBreaks: joinedBreaksOf(applied.joins) })
+        joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
       if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length) {
         writeUploadReceipt(resultFile, result)
         return result
@@ -1068,7 +1068,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     await pushPreparedCandidate(directory)
   }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins) })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))

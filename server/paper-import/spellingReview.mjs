@@ -47,11 +47,13 @@ export function isOwnerEdit(before, after) {
     && before.trim() !== '' && after.trim() !== '' && before !== after
     && before.length <= OWNER_EDIT_LENGTH && after.length <= OWNER_EDIT_LENGTH
     && !/[_()[\]（）\r\n\u2028\u2029]/u.test(before + after) && !/ {2}/u.test(after)
+    && before.trim() === before && after.trim() === after
 }
 
-// Never cuts an English word or a number in two.
+// Never cuts a word or a number in two; Chinese has no spaces to tell.
+const inWord = character => /(?!\p{Script=Han})[\p{L}\p{N}]/u.test(character ?? '')
 const splitsWord = (text, { start, before }) => [start, start + before.length]
-  .some(at => /[A-Za-z0-9]/u.test(text[at - 1] ?? '') && /[A-Za-z0-9]/u.test(text[at] ?? ''))
+  .some(at => inWord(text[at - 1]) && inWord(text[at]))
 
 const MONTH_DAY_YEAR = /\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? \d{1,2}), ?(\d{4})(?!\d)/gu
 
@@ -607,6 +609,10 @@ function insertListeningSentences(materialization, insertions, listeningAudio, p
   }
 }
 
+// Who speaks is not wording: the lecture and the clips are bound to it.
+const touchesSpeakerLabel = (text, { start, before, after }) => after.search(listeningEditSpeakerLabels) >= 0
+  || [...text.matchAll(listeningEditSpeakerLabels)].some(label => start < label.index + label[0].length && start + before.length > label.index)
+
 // The numbers a mark fix must keep are the printed ones after the Owner's own edits.
 const withOwnerEdits = target => target.corrections.filter(correction => correction.category === 'owner_edit')
   .reduceRight((text, { start, before, after }) => text.slice(0, start) + after + text.slice(start + before.length), target.before)
@@ -673,7 +679,8 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
           || !isOwnerEdit(correction.before, correction.after)
           || !Number.isInteger(correction.start) || correction.start < end
           || target.before.slice(correction.start, correction.start + correction.before.length) !== correction.before
-          || splitsWord(target.before, correction)) fail(`invalid owner_edit at ${expected.jsonPointer}`)
+          || splitsWord(target.before, correction)
+          || /^\/listening\/transcript\//u.test(target.jsonPointer) && touchesSpeakerLabel(target.before, correction)) fail(`invalid owner_edit at ${expected.jsonPointer}`)
         corrected += target.before.slice(end, correction.start) + correction.after
         end = correction.start + correction.before.length
         continue
