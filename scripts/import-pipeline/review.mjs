@@ -83,6 +83,7 @@ import {
 } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { publishUniversalNck1Import } from '../../server/paper-import/publisher.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { expireDoneSheet } from './lib-done-sheet-read.mjs'
 import { assertNotNck1SourceOnly } from './nck1-source-only.mjs'
 import { hydratedEvidenceBase, isLocalReviewOrigin, resolveReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 export { hydratedEvidenceBase } from './review-target.mjs'
@@ -616,7 +617,8 @@ async function pushSearchPhrases(paperId) {
   const file = option('--file')
   if (!file) fail('push-search-phrases requires --file <search-phrases-v1.json>')
   const body = readFileSync(path.resolve(file))
-  const result = await api(`/api/search-phrases/${encodeURIComponent(paperId)}`, {
+  // --merge: only the groups in this file; the paper's other stored groups stay (BUB-626).
+  const result = await api(`/api/search-phrases/${encodeURIComponent(paperId)}${process.argv.includes('--merge') ? '?merge=1' : ''}`, {
     method: 'PUT', headers: { 'content-type': 'application/json' }, body,
   })
   console.log(JSON.stringify({ paperId, ...result, status: 'search_phrases_uploaded' }))
@@ -2223,6 +2225,7 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     process.exitCode = 1
     return
   }
+  expireDoneSheet(path.join(root, 'imports/ocr-proofread', paperId, 'fast'), `软发布了 ${revisionId}，还没重查`)
   if (fillHere) reportVectors(fill(paperId))
 }
 

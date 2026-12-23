@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
 import { doneSheetOf } from './batch-run.mjs'
 import { buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetLines, doneSheetTable } from './lib-done-sheet.mjs'
-import { onlineSession, readLocal, readOnline } from './lib-done-sheet-read.mjs'
+import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { doneCheckAfterRepair } from './repair.mjs'
 
 const paperId = 'paper-fixture'
@@ -94,7 +94,7 @@ for (const [what, key, name, take, fix] of [
   ['one transcript', 'listening', '原文', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.transcript = '' }, []],
   ['one sentence cut', 'listening', '切点', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.sentences.push({ id: 's2', passes: [] }) }, []],
   ['the connected speech marks', 'listening', '连读', routes => { routes[`/api/listening-connected-speech?paperId=${paperId}`].segments = {} }, ['speech']],
-  ['one listening label', 'listening', '推荐标签', routes => routes[`/api/listening-rec-labels/${paperId}`].missing.push('question:listening:1'), ['labels']],
+  ['one listening label', 'listening', '推荐标签', routes => routes[`/api/listening-rec-labels/${paperId}`].missing.push({ questionId: 'question:listening:1', fingerprint: 'f' }), ['labels']],
   ['one low-data track', 'listening', 'AAC', routes => { delete routes[`${BASE}/listening/playback-aac32.m4a`] }, ['renditions']],
   ['the sense judging', 'senses', '判义', routes => routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].items.push({}), []],
   ['one blank check', 'grammarQc', '单空质检', routes => routes[`/api/grammar-single-blank/qc-queue?paperId=${paperId}`].paper.pending.push(question(56)), []],
@@ -246,4 +246,26 @@ test('a segment that cannot be cut into sentences needs a written reason, and th
   const sheet = await sheetOf(site, { local: { decisions: { ...local().decisions, wholeSegments: [{ segmentId: 't1', reason: '录音和原文对不齐' }] } } })
   assert.deepEqual(open(sheet), [])
   assert.match(doneSheetTable(sheet), /t1 按整段播放，录音和原文对不齐/u)
+})
+
+test('a new version or a check that died takes the last answer back, but keeps what was there', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-done-'))
+  try {
+    expireDoneSheet(dir, 'no sheet yet: nothing to do')
+    const file = path.join(dir, 'done-sheet.json')
+    writeFileSync(file, JSON.stringify(await sheetOf(server())))
+    expireDoneSheet(dir, '软发布了 rev-2，还没重查')
+    const expired = JSON.parse(readFileSync(file, 'utf8'))
+    assert.deepEqual([expired.done, doneSheetHeadline(expired)], [false, '没查完：软发布了 rev-2，还没重查'])
+    const site = server({ version: 'v2', revisionId: 'rev-2' })
+    site.routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null
+    const next = await sheetOf(site, { local: { walks: [walk('rev-2')] } }, expired)
+    assert.deepEqual([open(next), next.unchecked], [['pdfs 过期'], undefined])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the online revision is read alone for the walk', async () => {
+  const { routes } = server()
+  assert.deepEqual(await readOnlineRevision(paperId, async target => ({ status: 200, body: routes[target] })), { revisionId: 'rev-1', latestRevisionId: 'rev-1' })
+  assert.deepEqual(await readOnlineRevision(paperId, async () => ({ status: 503, body: null })), {})
 })

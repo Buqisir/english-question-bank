@@ -21,8 +21,10 @@ import { checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
+import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { buildWalkFindings, hardPublishWalkReport, listeningWalkPart, openedRevision, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
+import { buildWalkFindings, hardPublishWalkReport, listeningWalkPart, openedRevision, paperHasListening, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
 import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
 
 const here = import.meta.dirname
@@ -37,7 +39,6 @@ if (!paperId || !outArg) {
 }
 const out = path.resolve(outArg)
 const BASE = process.env.EQB_WALK_BASE || 'https://eqbank.cc'
-const PRODUCTS = ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const say = (line) => process.stderr.write(`${line}\n`)
 mkdirSync(path.join(out, 'pdf'), { recursive: true })
@@ -104,7 +105,9 @@ if (open) {
   say('[2/4] 四款 PDF：文字规则、版面规则')
   const md5 = new Map()
   const unread = []
-  for (const product of PRODUCTS) {
+  // A paper without listening has no 大字完整版.
+  const products = paperHasListening({ audio: open.consumption?.listeningAudio, asset: open.asset }) ? PAPER_PDF_EDITIONS : NO_LISTENING_EDITIONS
+  for (const product of products) {
     const file = path.join(out, 'pdf', `${product}.pdf`)
     try {
       await download(`/api/exports/papers/${encodeURIComponent(paperId)}/pdf?edition=${product}&publicationDigest=${encodeURIComponent(open.publicationDigest)}`, file)

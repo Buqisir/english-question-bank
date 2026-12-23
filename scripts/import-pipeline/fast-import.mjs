@@ -83,7 +83,7 @@ import { overwrittenLines } from './lib-line-restore.mjs'
 import { compareWalkRounds, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
-import { onlineSession, readLocal, readOnline } from './lib-done-sheet-read.mjs'
+import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -2527,6 +2527,11 @@ async function lecture(ctx) {
     save(ctx)
     say(`题面和答案没变、沿用旧讲评的题组：${carried.join('、') || '无'}`)
   }
+  // The Owner's or the Agent's latest decision counts, not the one of the last preview.
+  if (ctx.state.data.blindSolve) {
+    const stop = blindSolveStop(runBlindSolve(ctx), { resume, localPreview: true })
+    if (stop) throw new Stop(stop.message, stop.details)
+  }
   const waitingOwner = groupsWaitingOwner(ctx.paperDir)
   const solversMissed = groupsSolversMissed(ctx.paperDir)
   if (!waitingOwner) say('⚠ 没有独立做题记录（signals/blind-solve.json），答案没有经过独立核对')
@@ -2841,7 +2846,9 @@ export function walkNeedsRerun(steps, name, revisionId) {
   const result = steps[name]?.result
   if (result?.revisionId !== revisionId) return true
   const round = name === 'walk' ? 1 : Number(name.slice('walk-'.length)) + 1
-  const replaced = steps[`walk-repair-${round}`]?.result?.fromRevisionId === revisionId
+  // A repair that published nothing leaves this revision online.
+  const repair = steps[`walk-repair-${round}`]?.result
+  const replaced = repair?.fromRevisionId === revisionId && Boolean(repair.softPublished && repair.revisionId)
   return !replaced && walkPartsNotRun(result).length > 0
 }
 
@@ -2855,9 +2862,17 @@ async function walkRevision(ctx, name, revisionId) {
     [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),
   walkNeedsRerun(ctx.state.steps, name, revisionId))
   // revisionId keys the rerun check; openedRevisionId is what the page really showed.
-  ctx.state.steps[name].result = { ...result, revisionId, openedRevisionId: result.revisionId }
+  ctx.state.steps[name].result = { ...result, revisionId, openedRevisionId: result.openedRevisionId ?? result.revisionId }
   save(ctx)
-  return { result, out, findings: path.join(out, 'walk-findings.json') }
+  return { result: ctx.state.steps[name].result, out, findings: path.join(out, 'walk-findings.json') }
+}
+
+// Where a walk starts (BUB-626): the revision this flow published, or the one a separate repair put
+// online after it. An older online version is left to the walk itself, which refuses to pass it.
+export function walkStart({ published, steps, online }) {
+  const repaired = Object.entries(steps).filter(([name]) => name.startsWith('walk-repair-')).map(([, step]) => step.result?.revisionId)
+  if (!online?.revisionId || online.revisionId !== online.latestRevisionId || [published, ...repaired].includes(online.revisionId)) return published
+  return online.revisionId
 }
 
 // The walk → repair → walk-again loop, with its side effects passed in (tested in walk-repair-loop.test.mjs).
@@ -2892,14 +2907,18 @@ export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairRead
 async function walkSoftPublished(ctx) {
   if (target.local) fail('走查只对线上软发布的版本；本机预览没有这一步')
   const published = ctx.state.steps['soft-publish']
-  const firstRevision = ctx.state.data.softPublishRevisionId
-  if (!published?.finishedAt || !firstRevision) fail('先 soft-publish，再走查')
+  const submitted = ctx.state.data.softPublishRevisionId
+  if (!published?.finishedAt || !submitted) fail('先 soft-publish，再走查')
   if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
     say('跳过走查：这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）。请在云端会话跑 fast-import.mjs walk。')
     paperDone = true
     return
   }
   const rel = (file) => path.relative(root, file)
+  const online = await readOnlineRevision(ctx.paperId, await onlineSession(target.local ? {} : { origin: target.origin }))
+  if (published.result?.status === 'owner_promotes' && online.revisionId !== submitted) fail(`${submitted} 要等 Owner 转正才上线，转正后再走查`)
+  const firstRevision = walkStart({ published: submitted, steps: ctx.state.steps, online })
+  if (firstRevision !== submitted) say(`线上已是另外返修出的 ${firstRevision}，从这一版走查。`)
   const { walk, revisionId, rounds } = await walkRepairLoop({
     firstRevision,
     walk: (name, revision) => walkRevision(ctx, name, revision),
@@ -2907,7 +2926,8 @@ async function walkSoftPublished(ctx) {
     repair: (round, findings, fromRevision) => {
       const name = `walk-repair-${round}`
       return step(ctx, name, () => run(ctx, name, [REPAIR_FROM_WALK, ctx.paperId, findings, '--round', String(round)]),
-        ctx.state.steps[name]?.result?.fromRevisionId !== fromRevision)
+        // One that published nothing runs again: it answers from its own receipt unless the findings changed.
+        ctx.state.steps[name]?.result?.fromRevisionId !== fromRevision || !ctx.state.steps[name].result.softPublished)
     },
     readFindings: readJson,
     say,
@@ -2921,7 +2941,7 @@ async function walkSoftPublished(ctx) {
     appendFileSync(path.join(out, 'summary.md'), `\n## 合段较多，请抽看 PDF\n\n返修自动合了 ${joinedBreaks} 处断行（超过 ${MASS_JOIN_BREAKS} 处），请 Fable 或 Owner 抽看这份卷的 PDF。\n`)
     say(`注意：这份卷返修自动合了 ${joinedBreaks} 处断行，超过 ${MASS_JOIN_BREAKS} 处，已在走查报告里标出，请抽看 PDF。`)
   }
-  ctx.state.data.walk = { revisionId, openedRevisionId: result.revisionId, version: result.version, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
+  ctx.state.data.walk = { revisionId, openedRevisionId: result.openedRevisionId, version: result.version, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
     findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds, joinedBreaks, ...(massJoin ? { massJoin } : {}) }
   save(ctx)
   await buildPdfUpgradePack(ctx, revisionId)
@@ -2949,30 +2969,83 @@ const doneCheckCommand = ctx => `node scripts/import-pipeline/fast-import.mjs do
 // The missing pieces that need no writer, each uploaded the way the import itself does it.
 const DONE_FIXES = {
   vectors: ['检索向量', ctx => { ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() } }],
-  phrases: ['搜法', uploadSearchPhrases],
-  speech: ['连读标注', async ctx => { await connectedSpeech(ctx); await uploadConnectedSpeech(ctx) }],
-  labels: ['听力推荐标签', uploadRecLabels],
+  phrases: ['搜法', fillSearchPhrases],
+  speech: ['连读标注', fillConnectedSpeech],
+  labels: ['听力推荐标签', fillRecLabels],
   renditions: ['省流量音轨', uploadListeningOpus],
-  pdfPack: ['新三款 PDF', (ctx, revisionId) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, revisionId) }],
+  pdfPack: ['新三款 PDF', (ctx, { online }) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, online.revisionId) }],
+}
+
+// A repair changes the online version and not this work directory, so a fill sends only what the
+// server says is missing, and only where the local copy was made for the content now online.
+async function fillSearchPhrases(ctx) {
+  const pendingFile = path.join(ctx.fast, 'search-phrases-pending.jsonl')
+  await run(ctx, 'search-phrases-pending', cli('review.mjs', 'search-phrases-pending', '--paper', ctx.paperId, '--out', pendingFile), { review: true })
+  const pending = readFileSync(pendingFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const local = existsSync(searchPhrasesPath(ctx)) ? readJson(searchPhrasesPath(ctx)) : { groups: {} }
+  const groups = pendingPhraseGroups(local, pending)
+  const count = Object.keys(groups).length
+  if (count) {
+    const file = path.join(ctx.fast, 'search-phrases-fill.json')
+    writeJson(file, { ...local, groups })
+    await run(ctx, 'search-phrases-fill', cli('review.mjs', 'push-search-phrases', ctx.paperId, '--file', file, '--merge'), { review: true })
+  }
+  if (count < pending.length) say(`⚠ ${pending.length - count} 组搜法本机没有对得上的稿，要先写：node scripts/import-pipeline/review.mjs search-phrases-pending --paper ${ctx.paperId} --out <file>`)
+}
+
+export const pendingPhraseGroups = (document, pending) => Object.fromEntries(pending
+  .filter(({ groupId, profileHash }) => document.groups[groupId]?.profileHash === profileHash).map(({ groupId }) => [groupId, document.groups[groupId]]))
+
+async function fillConnectedSpeech(ctx, { get, online }) {
+  const local = path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  const { status, body } = await get(`${online.assetBase}/analyses/listening-analysis-v1.json`)
+  if (status !== 200 || !existsSync(local) || !sameSentences(readJson(local), body)) {
+    say('⚠ 连读标注没补：本机的听力讲评和线上这一版的句子或切点不一样，补了也对不上。先取回线上这一版再标')
+    return
+  }
+  await connectedSpeech(ctx)
+  await uploadConnectedSpeech(ctx)
+}
+
+export const sameSentences = (left, right) => {
+  const cuts = analysis => Object.entries(analysis?.materials ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, { sentences }]) => [id, (sentences ?? []).map(({ id: sentence, en, passes }) => [sentence, en, (passes ?? []).map(({ start, end }) => [start, end])])])
+  return digestJson(cuts(left)) === digestJson(cuts(right))
+}
+
+async function fillRecLabels(ctx, { online }) {
+  const local = existsSync(recLabelsPath(ctx)) ? readJson(recLabelsPath(ctx)) : { questions: {} }
+  const questions = Object.fromEntries(online.labels.missing.filter(({ fingerprint }) => local.questions[fingerprint])
+    .map(({ fingerprint }) => [fingerprint, local.questions[fingerprint]]))
+  const count = Object.keys(questions).length
+  if (count) {
+    const file = path.join(ctx.fast, 'listening-rec-labels-fill.json')
+    writeJson(file, { ...local, questions })
+    await run(ctx, 'rec-labels-fill', cli('review.mjs', 'push-rec-labels', ctx.paperId, '--file', file), { review: true })
+  }
+  if (count < online.labels.missing.length) say(`⚠ ${online.labels.missing.length - count} 题的推荐标签本机没有合格的稿，要改听力讲解稿里的 recLabels 再重跑 finish`)
 }
 
 // BUB-626: one paper's done sheet from what is online now. What a script can fill is filled once,
 // then everything is read again. Returns whether nothing is 缺 or 过期.
 async function doneCheck(ctx, { fix = true } = {}) {
+  // A check that dies halfway must not leave the last answer standing.
+  expireDoneSheet(ctx.fast, '上次查完工单没查完')
   const get = await onlineSession(target.local ? {} : { origin: target.origin })
   const file = path.join(ctx.fast, DONE_SHEET_FILE)
   const published = ctx.state.steps['soft-publish']?.result
+  let online
   const read = async () => buildDoneSheet({ paperId: ctx.paperId,
     ownerPromotes: published?.status === 'owner_promotes' ? ctx.state.data.softPublishRevisionId : null,
     local: readLocal({ paperDir: ctx.paperDir, work: ctx.work, fast: ctx.fast, blindSolveRequired: ctx.state.data.blindSolve }),
-    online: await readOnline(ctx.paperId, get) }, existsSync(file) ? readJson(file) : null)
+    online: online = await readOnline(ctx.paperId, get) }, existsSync(file) ? readJson(file) : null)
   let sheet = await read()
   const fixes = doneSheetFixes(sheet)
   if (fixes.length && fix && target.local) say(`这几样能自动补，但现在绑的是本机 Review，没有补：${fixes.map(name => DONE_FIXES[name][0]).join('、')}`)
   else if (fixes.length && fix) {
     for (const name of fixes) {
       say(`完工单补一次：${DONE_FIXES[name][0]}`)
-      try { await DONE_FIXES[name][1](ctx, sheet.online.revisionId) } catch (error) { say(`⚠ ${DONE_FIXES[name][0]}没补上：${tail(error.message, 3)}`) }
+      try { await DONE_FIXES[name][1](ctx, { get, online }) } catch (error) { say(`⚠ ${DONE_FIXES[name][0]}没补上：${tail(error.message, 3)}`) }
     }
     save(ctx)
     sheet = await read()
@@ -3653,7 +3726,7 @@ if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try 
   if (command === 'reopen' && args.length) fail('Usage: fast-import.mjs reopen <paperId>')
   const run = () => runCommand(command, paperId, args)
   const writesState = ['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'reopen',
-    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'done-check', 'lecture', 'asr-extra'].includes(command)
+    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'walk', 'done-check', 'lecture', 'asr-extra'].includes(command)
   if (!writesState && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
     fail(`${command} 不接受 --redo-from`)
   }

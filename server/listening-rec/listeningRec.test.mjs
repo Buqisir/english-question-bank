@@ -532,7 +532,7 @@ test('labels v2 from import: built from the worker\'s letters, uploaded, and rea
     // 完工单（BUB-626）：按题报哪些还没有标签；第 2 题删掉标签就报出来。
     const status = await call('GET', '/api/listening-rec-labels/paper-r', null, agent)
     assert.equal(status.status, 200)
-    assert.deepEqual([status.payload.stored, status.payload.missing.includes('question:listening:1')], [2, false])
+    assert.deepEqual([status.payload.stored, status.payload.missing.some(entry => entry.questionId === 'question:listening:1')], [2, false])
     assert.equal((await call('GET', '/api/listening-rec-labels/paper-r', null, { ...agent, session: { role: 'member', accountKind: 'human' } })).status, 403)
     assert.equal((await call('GET', '/api/listening-rec-labels/paper-none', null, agent)).status, 404)
 
@@ -559,7 +559,7 @@ test('labels v2 from import: built from the worker\'s letters, uploaded, and rea
     const stored = JSON.parse(readFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), 'utf8'))
     const { [fingerprint]: _gone, ...others } = stored.questions
     writeFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), JSON.stringify({ ...stored, questions: others }))
-    assert.equal(store.readPaperLabels('paper-r').missing.includes('question:listening:1'), true)
+    assert.ok(store.readPaperLabels('paper-r').missing.some(entry => entry.questionId === 'question:listening:1' && entry.fingerprint === fingerprint))
     stored.questions[fingerprint].evidence = [{ heard: 'not in the recording', option: 'will be late' }]
     writeFileSync(path.join(labelsDir, 'v2', 'paper-r.json'), JSON.stringify(stored))
     store.invalidate()
