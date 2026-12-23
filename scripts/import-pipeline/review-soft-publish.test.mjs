@@ -2,8 +2,9 @@
 // exact latest renderer-current Candidate, with the digests the server holds.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import { unfinishedVectorLines } from './batch-run.mjs'
-import { SOFT_PUBLISH_MEMORY_BUSY_EXIT, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
+import { patientDispatcher, SOFT_PUBLISH_MEMORY_BUSY_EXIT, SOFT_PUBLISH_WAIT_MS, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
 
 const revisionId = 'rev-11111111-2222-3333-4444-555555555555'
 const status = (latest, extra = {}) => ({ latestRevisionId: latest?.id ?? null, latest, rendererStale: false, ...extra })
@@ -90,4 +91,27 @@ test('a batch lists every paper whose vectors are not complete, with the command
   const lines = unfinishedVectorLines({ a: { paperName: '甲', paperId: 'paper-a', vectorsUnfinished: ['fill a', 'fill b'] } })
   assert.match(lines[0], /1 份卷/u)
   assert.deepEqual(lines.slice(1), ['- 甲（paper-a）', '  fill a', '  fill b'])
+})
+
+// BUB-651: 150 s of memory wait plus 300 s for the result must not end as "fetch failed".
+test('the publish request waits longer than the memory wait plus the result wait, and still ends as an error when it runs out', async (t) => {
+  assert.ok(SOFT_PUBLISH_WAIT_MS > 150_000 + 300_000)
+  const server = createServer((_request, response) => setTimeout(() => response.end('late'), 2_500))
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const url = `http://127.0.0.1:${server.address().port}/`
+  assert.equal(await (await fetch(url, { dispatcher: patientDispatcher(20_000) })).text(), 'late')
+  await assert.rejects(fetch(url, { dispatcher: patientDispatcher(500) }), (error) => error.cause?.code === 'UND_ERR_HEADERS_TIMEOUT')
+  let sent
+  const argv = process.argv
+  process.argv = [...argv.slice(0, 2), 'soft-publish', 'paper-x', '--revision', revisionId, '--fill-by-caller']
+  t.mock.method(console, 'log', () => {})
+  try {
+    await softPublish('paper-x', { request: async (_url, options) => {
+      if (!options) return status(candidate)
+      sent = options
+      return { status: 'published' }
+    } })
+  } finally { process.argv = argv }
+  assert.equal(typeof sent.dispatcher?.dispatch, 'function')
 })

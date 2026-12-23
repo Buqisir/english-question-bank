@@ -18,7 +18,7 @@ import { acquireReviewCompatibilityLeader, inspectPromotionReservation, reserveP
   promotionSlotProcessRecords, handoffPromotionSlot, reconcileDeadReviewCompatibilityLeader,
   closedPromotionSlot, restoreRebootedPromotionSlot, promotionSlotRebootRestoration } from './reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, matchingReviewProcess, recordedProcessGroupMembers,
-  killReviewProcessTree } from './reviewProcessTree.mjs'
+  killReviewProcessTree, reviewProcessesForOperation } from './reviewProcessTree.mjs'
 
 import { waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { logEvent } from '../observability.mjs'
@@ -153,7 +153,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     child.stderr.on('data', bytes => { stderr = (stderr + bytes.toString()).slice(-4096) })
     const base = { version: PROMOTION_PROTOCOL, operationId: row.id, nonce }
     return new Promise((resolve, reject) => {
-      let phase = 'ready', settled = false, result = null
+      let phase = 'ready', settled = false, result = null, metrics = null
       const timer = setTimeout(() => unknown('HTTP_WAIT_TIMEOUT'), Math.min(config.deadlineMs + 10_000, 300_000))
       function settle(callback) {
         if (settled) return
@@ -168,7 +168,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
           if (['completed', 'rejected'].includes(current?.state)
             && closedPromotionSlot(row.host_slot_token, row.id, realpathSync(config.reviewDbPath))) {
             return settle(() => {
-              try { resolve({ ...currentResult(current), metrics: result?.metrics }) }
+              try { resolve({ ...currentResult(current), metrics: metrics ?? undefined }) }
               catch (error) { reject(error) }
             })
           }
@@ -181,6 +181,8 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
         }
         // The supervisor retains its deadline and reservation. No cancellation.
         const error = promotionOperationError('UNKNOWN', row.id)
+        // For the log line only; the HTTP answer to an unknown result stays unchanged.
+        Object.defineProperty(error, 'promotionEvidence', { value: { reason, metrics } })
         if (inspecting) error.reconciliationReason = reason
         settle(() => reject(error))
       }
@@ -191,6 +193,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       child.on('message', message => {
         if (!message || message.version !== PROMOTION_PROTOCOL || message.operationId !== row.id
           || message.nonce !== nonce || Buffer.byteLength(JSON.stringify(message)) > 20_000) return unknown('INVALID_SUPERVISOR_IPC')
+        if (message.metrics) metrics = message.metrics
         if (message.type === 'unknown') return unknown(message.reasonCode)
         if (phase === 'ready' && message.type === 'ready' && Object.keys(message).length === 4) {
           phase = 'armed'; send('launch')
@@ -315,7 +318,15 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       }
       // A previous-boot executor's process group died with that boot (D6).
       if ((await recordedProcessGroupMembers(executor)).length) return { blocked: 'PROCESS_TREE_REMAINS', operationId: row.id }
-    } else if (!previousBoot && (row.worker_pid || supervisor)) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
+    } else if (!previousBoot && (row.worker_pid || supervisor)) {
+      // BUB-651: the executor can die before it reports ready (a failed start, a kill),
+      // so it was never recorded. It touches the database only after GO, which only its
+      // supervisor sends. With that supervisor dead, nothing registered or started, and
+      // no process carrying this operation left, the launch is over; anything less stays fenced.
+      const over = supervisor && !row.worker_pid && !row.started_at
+        && await reviewProcessesForOperation(row.id).then(pids => pids.length === 0, () => false)
+      if (!over) return { blocked: 'EXECUTOR_START_WINDOW', operationId: row.id }
+    }
     for (const identity of promotionSlotProcessRecords(slot.token)) {
       const state = await matchingReviewProcess(identity)
       if (state !== 'dead') return { blocked: state === 'live' ? 'RECOVERY_IN_PROGRESS' : 'PROCESS_IDENTITY_AMBIGUOUS', operationId: row.id }
@@ -327,6 +338,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       if (inspectPromotionReservation().operationId !== row.id) return { blocked: 'SLOT_CHANGED' }
       const fresh = operations.get(row.id)
       if (!fresh || fresh.supervisor_pid !== row.supervisor_pid || fresh.worker_pid !== row.worker_pid
+        || fresh.started_at !== row.started_at
         || JSON.stringify(readPromotionSlotProcess(slot.token, 'supervisor')) !== JSON.stringify(supervisor)
         || JSON.stringify(readPromotionSlotProcess(slot.token, 'executor')) !== JSON.stringify(executor)) {
         return { blocked: 'PROCESS_EVIDENCE_CHANGED', operationId: row.id }
@@ -363,6 +375,13 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
   }
   function storePromotionPublished(row) {
     return getStore().operationPromotion(row.promotion_id)?.state === 'published'
+  }
+  // A slot held for an operator refuses every publication; say so once, not every 5 seconds.
+  let blockedLogged = null
+  function logBlocked({ blocked, operationId } = {}) {
+    const key = blocked ? `${blocked}:${operationId ?? ''}` : null
+    if (key && key !== blockedLogged) logEvent('promotion-reconcile-blocked', { blocked, operationId })
+    blockedLogged = key
   }
   function reconcile() {
     return recovery ||= reconcileOnce().finally(() => { recovery = null })
@@ -465,7 +484,23 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     // The gate hands back the heavy-work lock (held until this publication ends or fails).
     const memory = await timedPhase('memory_headroom', () => waitForMemory({ heavy: 'publication',
       log: ({ ev, ...fields }) => logEvent(ev, { paperId, revisionId: expected.revisionId, ...fields }) }))
-    try { return await reservedPublication() } finally { memory?.release?.() }
+    // BUB-651: one line per publication; the memory limit of its own cgroup (BUB-649) is
+    // chosen from this distribution. RSS counts the supervisor and shared pages too.
+    const publishStarted = performance.now()
+    const logPublication = (status, { operationId, metrics } = {}, reasonCode) => logEvent('promotion-finished', {
+      paperId, revisionId: expected.revisionId, operationId, status, ...(reasonCode ? { reasonCode } : {}),
+      peakTreeRssMb: metrics?.peakTreeRssBytes ? Math.round(metrics.peakTreeRssBytes / 1024 ** 2) : null,
+      memoryWaitMs: Math.round(memory?.waitedMs ?? 0), publishMs: Math.round(performance.now() - publishStarted) })
+    try {
+      const published = await reservedPublication()
+      logPublication(published.status, published)
+      return published
+    } catch (error) {
+      // An unknown outcome may still turn out published: keep it apart from a real failure.
+      logPublication(error.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN' ? 'unknown' : 'failed', { operationId: error.operationId, metrics: error.promotionEvidence?.metrics },
+        error.promotionEvidence?.reason ?? error.reasonCode ?? error.code)
+      throw error
+    } finally { memory?.release?.() }
     async function reservedPublication() {
       const owner = await timedPhase('process_identity', async () => {
         await reconcileDeadReviewCompatibilityLeader()
@@ -687,9 +722,9 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
     },
     reconcile,
     ready() {
-      recoveryTimer ||= setInterval(() => { void reconcile().catch(() => {}) }, 5000)
+      recoveryTimer ||= setInterval(() => { void reconcile().then(logBlocked, () => {}) }, 5000)
       recoveryTimer.unref()
-      return reconcile()
+      return reconcile().then(result => { logBlocked(result); return result })
     },
     stop() { clearInterval(recoveryTimer) },
   }

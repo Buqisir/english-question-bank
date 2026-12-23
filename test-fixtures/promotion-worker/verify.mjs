@@ -23,6 +23,11 @@ const checkpointBudgets = { control: 20_000, publication: 90_000, recovery: 90_0
 const publicationStages = ['before-compatibility', 'compatibility-input', 'after-compatibility', 'before-publisher', 'after-bank-commit',
   'before-mark-published', 'after-mark-published', 'before-worker-ipc']
 const publicationRecords = Object.fromEntries(publicationStages.map(stage => [stage, 'record']))
+async function stopUnrecorded(identity) {
+  assert.equal(await matchingReviewProcess(identity), 'live')
+  process.kill(identity.pid, 'SIGKILL')
+  await until(async () => await matchingReviewProcess(identity) === 'dead', 'unrecorded executor death')
+}
 const safeTail = value => String(value).replace(/(bearer\s+)\S+/gi, '$1<redacted>')
   .replace(/((?:token|nonce|secret|authorization)["']?\s*[:=]\s*["']?)[^\s"',}]+/gi, '$1<redacted>').slice(-4000)
 function replySummary(value, transport) {
@@ -1479,6 +1484,111 @@ export async function verifyPromotionWorkerMatrix({ root, seedDb, seedFiles, shi
       assert.equal((await response).type, 'error')
       assert.equal(t.promotions().length, 0)
       assert.equal(query(t.dbPath, 'SELECT state FROM import_review_publication_requests WHERE id=?', [scoped.requestId])[0].state, 'granted')
+    })
+  // BUB-651: an executor that dies before "ready" was never recorded. The slot must not
+  // stay held for ever, and must stay held while anything about the launch is uncertain.
+  await trial('executor death before ready releases the slot and the same paper publishes again',
+    'executor-before-ready', 'exit', async t => {
+      const a = await t.client()
+      const lost = await a.call(shipMessage)
+      assert.equal(lost.code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', JSON.stringify(lost))
+      const row = t.rows()[0]
+      assert.equal(row.state, 'unknown')
+      assert.ok(row.supervisor_pid)
+      assert.equal(row.worker_pid, null)
+      assert.equal(row.started_at, null)
+      assert.equal(t.registered().some(identity => identity.role === 'executor'), false)
+      const b = await t.client({ faults: false })
+      await until(async () => {
+        const { result } = await b.call({ type: 'reconcile' })
+        return result?.rejected === row.id || t.rows()[0].state === 'rejected'
+      }, 'unrecorded executor death releases the slot')
+      const released = t.rows()[0]
+      assert.equal(released.state, 'rejected')
+      assert.equal(JSON.parse(released.outcome_json).reasonCode, 'NOT_BEGUN')
+      assert.equal(t.slot(released), 'closed')
+      assert.equal(t.promotions().length, 0)
+      const again = await b.call(shipMessage)
+      assert.equal(again.result?.status, 'published', JSON.stringify(again))
+      assert.equal(t.promotions().length, 1)
+    })
+  await trial('a live unrecorded executor keeps the slot until that exact process is gone',
+    'executor-before-ready', 'block', async t => {
+      const a = await t.client()
+      const running = a.call(shipMessage)
+      const checkpoint = await t.checkpoint('executor-before-ready', running, { flow: 'control', transport: 'ipc' })
+      const row = t.rows()[0]
+      const executor = await reviewProcessIdentity(checkpoint.pid)
+      assert.ok(executor)
+      t.ownedIdentities.push({ ...executor, role: 'unrecorded-executor' })
+      process.kill(row.supervisor_pid, 'SIGKILL')
+      assert.equal((await running).code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+      await t.deadSupervisor(row)
+      const b = await t.client({ faults: false })
+      for (let attempt = 0; attempt < 3; attempt++) {
+        assert.equal((await b.call({ type: 'reconcile' })).result.blocked, 'EXECUTOR_START_WINDOW')
+        assert.equal(await matchingReviewProcess(executor), 'live')
+        assert.equal(t.slot(row), 'reserved')
+      }
+      await stopUnrecorded(executor)
+      await until(async () => { await b.call({ type: 'reconcile' }); return t.rows()[0].state === 'rejected' },
+        'slot release after the unrecorded executor is gone')
+      assert.equal(t.slot(t.rows()[0]), 'closed')
+      assert.equal(t.promotions().length, 0)
+    })
+  await trial('an unreadable or partial process listing keeps the slot although the launch is over',
+    'executor-before-ready', 'exit', async t => {
+      const a = await t.client()
+      assert.equal((await a.call(shipMessage)).code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+      await a.stop()
+      const row = t.rows()[0]
+      await t.deadSupervisor(row)
+      // Only the command-line listing is broken; the other ps calls stay real.
+      const bin = path.join(t.directory, 'bin'), mode = path.join(t.directory, 'ps-mode')
+      mkdirSync(bin)
+      writeFileSync(path.join(bin, 'ps'), `#!/bin/sh
+case "$*" in *args=*) case "$(cat '${mode}')" in
+  fail) exit 1 ;;
+  partial) echo '    1 Ss   init'; exit 0 ;;
+esac ;; esac
+exec '${spawnSync('/bin/sh', ['-c', 'command -v ps'], { encoding: 'utf8' }).stdout.trim()}' "$@"
+`)
+      chmodSync(path.join(bin, 'ps'), 0o755)
+      t.env.PATH = `${bin}:${process.env.PATH}`
+      writeFileSync(mode, 'fail')
+      const b = await t.client({ faults: false })
+      for (const broken of ['fail', 'partial']) {
+        writeFileSync(mode, broken)
+        assert.equal((await b.call({ type: 'reconcile' })).result.blocked, 'EXECUTOR_START_WINDOW', broken)
+        assert.equal(t.rows()[0].state, 'unknown')
+        assert.equal(t.slot(row), 'reserved')
+      }
+      writeFileSync(mode, 'real')
+      await until(async () => { await b.call({ type: 'reconcile' }); return t.rows()[0].state === 'rejected' },
+        'a complete listing releases the slot')
+    })
+  await trial('a launch with any started or registered executor evidence stays fenced',
+    'executor-before-ready', 'exit', async t => {
+      const a = await t.client()
+      assert.equal((await a.call(shipMessage)).code, 'IMPORT_REVIEW_PROMOTION_UNKNOWN')
+      await a.stop()
+      const row = t.rows()[0]
+      await t.deadSupervisor(row)
+      const set = (column, value) => {
+        const db = new DatabaseSync(t.dbPath)
+        try { db.prepare(`UPDATE import_review_promotion_operations SET ${column}=? WHERE id=?`).run(value, row.id) }
+        finally { db.close() }
+      }
+      const b = await t.client({ faults: false })
+      for (const [column, value] of [['started_at', new Date().toISOString()], ['worker_pid', 2 ** 22 + 1]]) {
+        set(column, value)
+        assert.equal((await b.call({ type: 'reconcile' })).result.blocked, 'EXECUTOR_START_WINDOW', column)
+        assert.equal(t.rows()[0].state, 'unknown')
+        assert.equal(t.slot(row), 'reserved')
+        set(column, null)
+      }
+      await until(async () => { await b.call({ type: 'reconcile' }); return t.rows()[0].state === 'rejected' },
+        'the untouched launch is released')
     })
   assert.ok(selected.length > 0, 'every fault slice runs at least one trial')
   console.log(`PROMOTION_FAULT_SLICE ${slice ? `${slice.index}/${slice.count}` : 'all'} ran=${selected.length} declared=${declared}`)

@@ -2172,6 +2172,16 @@ export function softPublishBody(status, revisionId) {
 // waiting and posting again cannot double-publish. Other failures still never replay.
 export const SOFT_PUBLISH_MEMORY_BUSY_EXIT = 75
 const MEMORY_BUSY = Symbol('memory-busy')
+// BUB-651: the server may wait 150 s for memory and then up to 300 s for the result (a publication
+// that also has to run its compatibility check first can take longer still), while
+// Node's fetch gives up on response headers after 300 s and would report a publication that
+// is still running as failed. Same dispatcher (and proxy), longer wait; running out of it is
+// still an unknown result that is never replayed.
+export const SOFT_PUBLISH_WAIT_MS = 600_000
+export function patientDispatcher(waitMs = SOFT_PUBLISH_WAIT_MS) {
+  return { dispatch: (options, handler) => globalThis[Symbol.for('undici.globalDispatcher.1')]
+    .dispatch({ ...options, headersTimeout: waitMs, bodyTimeout: waitMs }, handler) }
+}
 export async function withMemoryBusyRetry(post, {
   attempts = 3, delayMs = 60_000, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
@@ -2214,7 +2224,8 @@ export async function softPublish(paperId, { request = api, requireDependency = 
   if (fillHere) requireDependency()
   const result = await withMemoryBusyRetry(() => request(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
-    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      dispatcher: patientDispatcher() },
   ))
   if (result === MEMORY_BUSY) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'memory_busy' }, null, 2))
