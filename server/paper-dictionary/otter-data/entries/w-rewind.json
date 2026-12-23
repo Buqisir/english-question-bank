@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rewind",
+  "headword": "rewind",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈwaɪnd/",
+    "us": "/riːˈwaɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rewind#p-main",
+      "ipa": {
+        "uk": "/riːˈwaɪnd/",
+        "us": "/riːˈwaɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rewinds",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rewinding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rewound",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rewind#s1",
+      "pos": "v.",
+      "glossZh": "倒带；倒退；（使时间）倒流",
+      "pronunciationId": "w:rewind#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

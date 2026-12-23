@@ -1,0 +1,76 @@
+{
+  "entryId": "w:relational",
+  "headword": "relational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:relate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "relate",
+        "kind": "base",
+        "entryId": "w:relate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈleɪʃənl/",
+    "us": "/rɪˈleɪʃənl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:relational#p-main",
+      "ipa": {
+        "uk": "/rɪˈleɪʃənl/",
+        "us": "/rɪˈleɪʃənl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:relational#s1",
+      "pos": "adj.",
+      "glossZh": "关系的；相互关联的",
+      "pronunciationId": "w:relational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

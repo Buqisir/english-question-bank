@@ -1,0 +1,81 @@
+{
+  "entryId": "w:voice-over",
+  "headword": "voice-over",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "voice",
+        "kind": "part",
+        "entryId": "w:voice"
+      },
+      {
+        "text": "over",
+        "kind": "part",
+        "entryId": "w:over"
+      }
+    ]
+  },
+  "variants": [
+    "voiceover"
+  ],
+  "ipa": {
+    "uk": "/ˈvɔɪsəʊvə/",
+    "us": "/ˈvɔɪsoʊvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:voice-over#p-main",
+      "ipa": {
+        "uk": "/ˈvɔɪsəʊvə/",
+        "us": "/ˈvɔɪsoʊvər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "voice-overs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:voice-over#s1",
+      "pos": "n.",
+      "glossZh": "画外音；旁白",
+      "pronunciationId": "w:voice-over#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

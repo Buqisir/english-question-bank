@@ -1,0 +1,130 @@
+{
+  "entryId": "w:mold",
+  "headword": "mold",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "mould"
+  ],
+  "ipa": {
+    "uk": "/məʊld/",
+    "us": "/moʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mold#p-main",
+      "ipa": {
+        "uk": "/məʊld/",
+        "us": "/moʊld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "molds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "molding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "molded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "moulds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "moulded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "moulding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mold#s1",
+      "pos": "n.",
+      "glossZh": "霉菌",
+      "pronunciationId": "w:mold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mold#s2",
+      "pos": "n.",
+      "glossZh": "模具；模子",
+      "pronunciationId": "w:mold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mold#s3",
+      "pos": "v.",
+      "glossZh": "塑造；影响",
+      "pronunciationId": "w:mold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

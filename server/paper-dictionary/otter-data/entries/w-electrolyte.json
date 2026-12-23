@@ -1,0 +1,64 @@
+{
+  "entryId": "w:electrolyte",
+  "headword": "electrolyte",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈlektrəˌlaɪt/",
+    "us": "/ɪˈlektrəˌlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:electrolyte#p-main",
+      "ipa": {
+        "uk": "/ɪˈlektrəˌlaɪt/",
+        "us": "/ɪˈlektrəˌlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "electrolytes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:electrolyte#s1",
+      "pos": "n.",
+      "glossZh": "电解质",
+      "pronunciationId": "w:electrolyte#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

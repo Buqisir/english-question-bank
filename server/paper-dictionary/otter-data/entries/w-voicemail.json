@@ -1,0 +1,84 @@
+{
+  "entryId": "w:voicemail",
+  "headword": "voicemail",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "voice",
+        "kind": "part",
+        "entryId": "w:voice"
+      },
+      {
+        "text": "mail",
+        "kind": "part",
+        "entryId": "w:mail"
+      }
+    ]
+  },
+  "variants": [
+    "voice-mail"
+  ],
+  "ipa": {
+    "uk": "/ˈvɔɪsmeɪl/",
+    "us": "/ˈvɔɪsmeɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:voicemail#p-main",
+      "ipa": {
+        "uk": "/ˈvɔɪsmeɪl/",
+        "us": "/ˈvɔɪsmeɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "voicemails",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:voicemail#s1",
+      "pos": "n.",
+      "glossZh": "语音留言；语音信箱",
+      "pronunciationId": "w:voicemail#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

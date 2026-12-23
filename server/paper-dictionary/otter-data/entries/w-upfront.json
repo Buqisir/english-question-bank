@@ -1,0 +1,72 @@
+{
+  "entryId": "w:upfront",
+  "headword": "upfront",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "up-front"
+  ],
+  "ipa": {
+    "uk": "/ʌpˈfrʌnt/",
+    "us": "/ʌpˈfrʌnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:upfront#p-main",
+      "ipa": {
+        "uk": "/ʌpˈfrʌnt/",
+        "us": "/ʌpˈfrʌnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:upfront#s1",
+      "pos": "adj.",
+      "glossZh": "预付的；坦率的",
+      "pronunciationId": "w:upfront#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:upfront#s2",
+      "pos": "adv.",
+      "glossZh": "预先；提前",
+      "pronunciationId": "w:upfront#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

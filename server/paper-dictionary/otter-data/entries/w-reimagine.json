@@ -1,0 +1,94 @@
+{
+  "entryId": "w:reimagine",
+  "headword": "reimagine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:imagine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "imagine",
+        "kind": "base",
+        "entryId": "w:imagine"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪˈmædʒɪn/",
+    "us": "/ˌriːɪˈmædʒɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reimagine#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪˈmædʒɪn/",
+        "us": "/ˌriːɪˈmædʒɪn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reimagines",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reimagined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "reimagining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reimagine#s1",
+      "pos": "v.",
+      "glossZh": "重新想象；重新构思",
+      "pronunciationId": "w:reimagine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:one-third",
+  "headword": "one-third",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "third",
+        "kind": "part",
+        "entryId": "w:third"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn ˈθɜːd/",
+    "us": "/ˌwʌn ˈθɜːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-third#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn ˈθɜːd/",
+        "us": "/ˌwʌn ˈθɜːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-third#s1",
+      "pos": "n.",
+      "glossZh": "三分之一",
+      "pronunciationId": "w:one-third#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

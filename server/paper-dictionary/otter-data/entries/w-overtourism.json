@@ -1,0 +1,72 @@
+{
+  "entryId": "w:overtourism",
+  "headword": "overtourism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tourism",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "tourism",
+        "kind": "base",
+        "entryId": "w:tourism"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈtʊərɪzəm/",
+    "us": "/ˌoʊvərˈtʊrɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overtourism#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈtʊərɪzəm/",
+        "us": "/ˌoʊvərˈtʊrɪzəm/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overtourism#s1",
+      "pos": "n.",
+      "glossZh": "过度旅游",
+      "pronunciationId": "w:overtourism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:eclipse",
+  "headword": "eclipse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈklɪps/",
+    "us": "/ɪˈklɪps/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:eclipse#p-main",
+      "ipa": {
+        "uk": "/ɪˈklɪps/",
+        "us": "/ɪˈklɪps/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "eclipses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "eclipsing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "eclipsed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:eclipse#s1",
+      "pos": "n.",
+      "glossZh": "（日、月）食",
+      "pronunciationId": "w:eclipse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:eclipse#s2",
+      "pos": "v.",
+      "glossZh": "使失色；使相形见绌",
+      "pronunciationId": "w:eclipse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

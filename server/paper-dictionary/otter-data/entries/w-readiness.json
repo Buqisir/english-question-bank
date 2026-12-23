@@ -1,0 +1,72 @@
+{
+  "entryId": "w:readiness",
+  "headword": "readiness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ready",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ready",
+        "kind": "base",
+        "entryId": "w:ready"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈredɪnəs/",
+    "us": "/ˈredɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:readiness#p-main",
+      "ipa": {
+        "uk": "/ˈredɪnəs/",
+        "us": "/ˈredɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:readiness#s1",
+      "pos": "n.",
+      "glossZh": "准备就绪；乐意",
+      "pronunciationId": "w:readiness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

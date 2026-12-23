@@ -1,0 +1,79 @@
+{
+  "entryId": "w:trademark",
+  "headword": "trademark",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "trade",
+        "kind": "part",
+        "entryId": "w:trade"
+      },
+      {
+        "text": "mark",
+        "kind": "part",
+        "entryId": "w:mark"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtreɪdmɑːk/",
+    "us": "/ˈtreɪdmɑːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trademark#p-main",
+      "ipa": {
+        "uk": "/ˈtreɪdmɑːk/",
+        "us": "/ˈtreɪdmɑːrk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trademarks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trademark#s1",
+      "pos": "n.",
+      "glossZh": "商标；（个人的）标志",
+      "pronunciationId": "w:trademark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

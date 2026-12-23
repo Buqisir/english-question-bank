@@ -1,0 +1,76 @@
+{
+  "entryId": "w:unashamedly",
+  "headword": "unashamedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ashamed",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "ashamed",
+        "kind": "base",
+        "entryId": "w:ashamed"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnəˈʃeɪmdli/",
+    "us": "/ˌʌnəˈʃeɪmdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unashamedly#p-main",
+      "ipa": {
+        "uk": "/ˌʌnəˈʃeɪmdli/",
+        "us": "/ˌʌnəˈʃeɪmdli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unashamedly#s1",
+      "pos": "adv.",
+      "glossZh": "毫不害羞地；坦然地",
+      "pronunciationId": "w:unashamedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

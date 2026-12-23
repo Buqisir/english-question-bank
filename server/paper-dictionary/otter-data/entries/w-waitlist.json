@@ -1,0 +1,94 @@
+{
+  "entryId": "w:waitlist",
+  "headword": "waitlist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "wait-list"
+  ],
+  "ipa": {
+    "uk": "/ˈweɪtlɪst/",
+    "us": "/ˈweɪtlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:waitlist#p-main",
+      "ipa": {
+        "uk": "/ˈweɪtlɪst/",
+        "us": "/ˈweɪtlɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "waitlists",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "waitlisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "waitlisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:waitlist#s1",
+      "pos": "n.",
+      "glossZh": "等候名单",
+      "pronunciationId": "w:waitlist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:waitlist#s2",
+      "pos": "v.",
+      "glossZh": "把……列入等候名单",
+      "pronunciationId": "w:waitlist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

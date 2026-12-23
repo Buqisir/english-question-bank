@@ -1,0 +1,72 @@
+{
+  "entryId": "w:randomness",
+  "headword": "randomness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:random",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "random",
+        "kind": "base",
+        "entryId": "w:random"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrændəmnəs/",
+    "us": "/ˈrændəmnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:randomness#p-main",
+      "ipa": {
+        "uk": "/ˈrændəmnəs/",
+        "us": "/ˈrændəmnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:randomness#s1",
+      "pos": "n.",
+      "glossZh": "随机性",
+      "pronunciationId": "w:randomness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

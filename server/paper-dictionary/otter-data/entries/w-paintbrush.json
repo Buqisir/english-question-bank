@@ -1,0 +1,79 @@
+{
+  "entryId": "w:paintbrush",
+  "headword": "paintbrush",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "paint",
+        "kind": "part",
+        "entryId": "w:paint"
+      },
+      {
+        "text": "brush",
+        "kind": "part",
+        "entryId": "w:brush"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪntbrʌʃ/",
+    "us": "/ˈpeɪntbrʌʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:paintbrush#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪntbrʌʃ/",
+        "us": "/ˈpeɪntbrʌʃ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "paintbrushes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:paintbrush#s1",
+      "pos": "n.",
+      "glossZh": "画笔；漆刷",
+      "pronunciationId": "w:paintbrush#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

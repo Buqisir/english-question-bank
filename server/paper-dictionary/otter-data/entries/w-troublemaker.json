@@ -1,0 +1,79 @@
+{
+  "entryId": "w:troublemaker",
+  "headword": "troublemaker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "trouble",
+        "kind": "part",
+        "entryId": "w:trouble"
+      },
+      {
+        "text": "maker",
+        "kind": "part",
+        "entryId": "w:maker"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrʌblmeɪkə/",
+    "us": "/ˈtrʌblmeɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:troublemaker#p-main",
+      "ipa": {
+        "uk": "/ˈtrʌblmeɪkə/",
+        "us": "/ˈtrʌblmeɪkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "troublemakers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:troublemaker#s1",
+      "pos": "n.",
+      "glossZh": "惹麻烦的人",
+      "pronunciationId": "w:troublemaker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

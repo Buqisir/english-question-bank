@@ -1,0 +1,76 @@
+{
+  "entryId": "w:reforestation",
+  "headword": "reforestation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:forest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "forest",
+        "kind": "base",
+        "entryId": "w:forest"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːfɒrɪˈsteɪʃn/",
+    "us": "/ˌriːfɔːrɪˈsteɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reforestation#p-main",
+      "ipa": {
+        "uk": "/ˌriːfɒrɪˈsteɪʃn/",
+        "us": "/ˌriːfɔːrɪˈsteɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reforestation#s1",
+      "pos": "n.",
+      "glossZh": "重新造林",
+      "pronunciationId": "w:reforestation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

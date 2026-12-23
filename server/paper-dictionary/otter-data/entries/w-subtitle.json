@@ -1,0 +1,79 @@
+{
+  "entryId": "w:subtitle",
+  "headword": "subtitle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:title",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sub",
+        "kind": "prefix"
+      },
+      {
+        "text": "title",
+        "kind": "base",
+        "entryId": "w:title"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌbtaɪtəl/",
+    "us": "/ˈsʌbtaɪtəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:subtitle#p-main",
+      "ipa": {
+        "uk": "/ˈsʌbtaɪtəl/",
+        "us": "/ˈsʌbtaɪtəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "subtitles",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:subtitle#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）字幕；副标题",
+      "pronunciationId": "w:subtitle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

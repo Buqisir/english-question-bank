@@ -1,0 +1,72 @@
+{
+  "entryId": "w:store-bought",
+  "headword": "store-bought",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "store",
+        "kind": "part",
+        "entryId": "w:store"
+      },
+      {
+        "text": "bought",
+        "kind": "part",
+        "entryId": "w:buy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/stor bɒt/",
+    "us": "/stor bɔːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:store-bought#p-main",
+      "ipa": {
+        "uk": "/stor bɒt/",
+        "us": "/stor bɔːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:store-bought#s1",
+      "pos": "adj.",
+      "glossZh": "商店里买的",
+      "pronunciationId": "w:store-bought#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

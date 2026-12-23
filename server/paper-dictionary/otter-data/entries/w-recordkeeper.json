@@ -1,0 +1,81 @@
+{
+  "entryId": "w:recordkeeper",
+  "headword": "recordkeeper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "record",
+        "kind": "part",
+        "entryId": "w:record"
+      },
+      {
+        "text": "keeper",
+        "kind": "part",
+        "entryId": "w:keeper"
+      }
+    ]
+  },
+  "variants": [
+    "record-keeper"
+  ],
+  "ipa": {
+    "uk": "/ˈrekɔːdkiːpə/",
+    "us": "/ˈrekərdkiːpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recordkeeper#p-main",
+      "ipa": {
+        "uk": "/ˈrekɔːdkiːpə/",
+        "us": "/ˈrekərdkiːpər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "record-keepers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recordkeeper#s1",
+      "pos": "n.",
+      "glossZh": "记录员",
+      "pronunciationId": "w:recordkeeper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

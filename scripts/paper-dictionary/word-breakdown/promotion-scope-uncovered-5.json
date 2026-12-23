@@ -1,0 +1,8680 @@
+{
+ "note": "BUB-596「所有的词都能查」（Owner 12-22）：338 份卷里查不到、或只有 ECDICT 粗释义的词升正式词条。顺序：真题完形选项 → 查不到的 → 超纲表里排前的。释义按卷子用法写在 promotion-gloss-source.json。sharedForms：和动词变形同形的词归哪边，没列的两边都作候选；own 独占只给出现 ≥20 次且动词用法不到 5% 的，和没人当动词用的（skydiving、sunburned、overpopulated、oxygenated）。",
+ "sharedForms": {},
+ "words": [
+  {
+   "word": "noise-canceling",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "noise",
+      "part",
+      "w:noise"
+     ],
+     [
+      "canceling",
+      "part",
+      "w:cancel"
+     ]
+    ]
+   },
+   "variants": [
+    "noise-cancelling"
+   ]
+  },
+  {
+   "word": "non-invasive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "non-transferable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:transfer",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "transfer",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "noteworthy",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "note",
+      "part",
+      "w:note"
+     ],
+     [
+      "worthy",
+      "part",
+      "w:worthy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "objectivity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:objective",
+    "parts": [
+     [
+      "objective",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "observant",
+   "row": {
+    "kind": "derivation",
+    "base": "w:observe",
+    "parts": [
+     [
+      "observe",
+      "base"
+     ],
+     [
+      "ant",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-of-a-kind",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "of",
+      "part",
+      "w:of"
+     ],
+     [
+      "a",
+      "part",
+      "w:a"
+     ],
+     [
+      "kind",
+      "part",
+      "w:kind"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-on-one",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "one",
+      "part",
+      "w:one"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-size-fits-all",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "size",
+      "part",
+      "w:size"
+     ],
+     [
+      "fits",
+      "part",
+      "w:fit"
+     ],
+     [
+      "all",
+      "part",
+      "w:all"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-stop",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "stop",
+      "part",
+      "w:stop"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-tenth",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "tenth",
+      "part",
+      "w:tenth"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-third",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "third",
+      "part",
+      "w:third"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-time",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-to-one",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "one",
+      "part",
+      "w:one"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "one-way",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "one",
+      "part",
+      "w:one"
+     ],
+     [
+      "way",
+      "part",
+      "w:way"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "open-source",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "open",
+      "part",
+      "w:open"
+     ],
+     [
+      "source",
+      "part",
+      "w:source"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "out-of-this-world",
+   "entryId": "w:out-of-this-world-word",
+   "row": {}
+  },
+  {
+   "word": "outpouring",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pour",
+    "parts": [
+     [
+      "out",
+      "prefix"
+     ],
+     [
+      "pour",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "outskirts",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "overactive",
+   "row": {
+    "kind": "derivation",
+    "base": "w:active",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "active",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overbite",
+   "row": {
+    "kind": "derivation",
+    "base": "w:bite",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "bite",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overboard",
+   "row": {
+    "kind": "derivation",
+    "base": "w:board",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "board",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overconfident",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "overcooked",
+   "row": {
+    "kind": "derivation",
+    "base": "w:cook",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "cook",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overcrowded",
+   "row": {
+    "kind": "derivation",
+    "base": "w:crowded",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "crowded",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overexposure",
+   "row": {
+    "kind": "derivation",
+    "base": "w:exposure",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "exposure",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overheat",
+   "row": {
+    "kind": "derivation",
+    "base": "w:heat",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "heat",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overland",
+   "row": {
+    "kind": "derivation",
+    "base": "w:land",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "land",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overpriced",
+   "row": {
+    "kind": "derivation",
+    "base": "w:price",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "price",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overprotection",
+   "row": {
+    "kind": "derivation",
+    "base": "w:overprotect",
+    "parts": [
+     [
+      "overprotect",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "oversampled",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sample",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "sample",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "oversight",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "oversights",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "oversimplified",
+   "row": {
+    "kind": "derivation",
+    "base": "w:simplify",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "simplify",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overspend",
+   "row": {
+    "kind": "derivation",
+    "base": "w:spend",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "spend",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "overspent",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "overspending",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "overspends",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "overstate",
+   "row": {
+    "kind": "derivation",
+    "base": "w:state",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "state",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overstuff",
+   "row": {
+    "kind": "derivation",
+    "base": "w:stuff",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "stuff",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overthink",
+   "row": {
+    "kind": "derivation",
+    "base": "w:think",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "think",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "overthought",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "overthinking",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "overthinks",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "overtourism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:tourism",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "tourism",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "paintbrush",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "paint",
+      "part",
+      "w:paint"
+     ],
+     [
+      "brush",
+      "part",
+      "w:brush"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "payable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pay",
+    "parts": [
+     [
+      "pay",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "perfectionism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:perfection",
+    "parts": [
+     [
+      "perfection",
+      "base"
+     ],
+     [
+      "ism",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "persuasion",
+   "row": {
+    "kind": "derivation",
+    "base": "w:persuade",
+    "parts": [
+     [
+      "persuade",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "photocopy",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "photo",
+      "part",
+      "w:photo"
+     ],
+     [
+      "copy",
+      "part",
+      "w:copy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "picker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pick",
+    "parts": [
+     [
+      "pick",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "pickers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pigment",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pigments",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "planetary",
+   "row": {
+    "kind": "derivation",
+    "base": "w:planet",
+    "parts": [
+     [
+      "planet",
+      "base"
+     ],
+     [
+      "ary",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "planting",
+   "row": {
+    "kind": "derivation",
+    "base": "w:plant",
+    "parts": [
+     [
+      "plant",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "plantings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "playable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:play",
+    "parts": [
+     [
+      "play",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "playbook",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pleasurable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pleasure",
+    "parts": [
+     [
+      "pleasure",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "plentiful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:plenty",
+    "parts": [
+     [
+      "plenty",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pointy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "polarization",
+   "row": {
+    "kind": "derivation",
+    "base": "w:polar",
+    "parts": [
+     [
+      "polar",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "polarisation"
+   ],
+   "forms": [
+    {
+     "form": "polarisations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "polarized",
+   "row": {
+    "kind": "derivation",
+    "base": "w:polar",
+    "parts": [
+     [
+      "polar",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "polarised"
+   ]
+  },
+  {
+   "word": "politically",
+   "row": {
+    "kind": "derivation",
+    "base": "w:political",
+    "parts": [
+     [
+      "political",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "polluter",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pollute",
+    "parts": [
+     [
+      "pollute",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "polluters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "popularly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:popular",
+    "parts": [
+     [
+      "popular",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "populate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "portal",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "portals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "porter",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "porters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "postage",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "postcrossing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:cross",
+    "parts": [
+     [
+      "post",
+      "prefix"
+     ],
+     [
+      "cross",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "postdoctoral",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "poverty-stricken",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "poverty",
+      "part",
+      "w:poverty"
+     ],
+     [
+      "stricken",
+      "part",
+      "w:strike"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "powerhouse",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "power",
+      "part",
+      "w:power"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "practicality",
+   "row": {
+    "kind": "derivation",
+    "base": "w:practical",
+    "parts": [
+     [
+      "practical",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pre-existing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:exist",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "exist",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "preexisting"
+   ]
+  },
+  {
+   "word": "pre-made",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "premade"
+   ]
+  },
+  {
+   "word": "predictability",
+   "row": {
+    "kind": "derivation",
+    "base": "w:predict",
+    "parts": [
+     [
+      "predict",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "preferably",
+   "row": {
+    "kind": "derivation",
+    "base": "w:prefer",
+    "parts": [
+     [
+      "prefer",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "premature",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "present-day",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "present",
+      "part",
+      "w:present"
+     ],
+     [
+      "day",
+      "part",
+      "w:day"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "presenter",
+   "row": {
+    "kind": "derivation",
+    "base": "w:present",
+    "parts": [
+     [
+      "present",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "preservative",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "preservatives",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "preset",
+   "row": {
+    "kind": "derivation",
+    "base": "w:set",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "set",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "presidential",
+   "row": {
+    "kind": "derivation",
+    "base": "w:president",
+    "parts": [
+     [
+      "president",
+      "base"
+     ],
+     [
+      "ial",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "preventable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:prevent",
+    "parts": [
+     [
+      "prevent",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "preview",
+   "row": {
+    "kind": "derivation",
+    "base": "w:view",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "view",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "price-point",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "price",
+      "part",
+      "w:price"
+     ],
+     [
+      "point",
+      "part",
+      "w:point"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "prize-winning",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "prize",
+      "part",
+      "w:prize"
+     ],
+     [
+      "winning",
+      "part",
+      "w:win"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "probable",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "professionalism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:professional",
+    "parts": [
+     [
+      "professional",
+      "base"
+     ],
+     [
+      "ism",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "programmer",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "programmers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "progression",
+   "row": {
+    "kind": "derivation",
+    "base": "w:progress",
+    "parts": [
+     [
+      "progress",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "projection",
+   "row": {
+    "kind": "derivation",
+    "base": "w:project",
+    "parts": [
+     [
+      "project",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "projections",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "projector",
+   "row": {
+    "kind": "derivation",
+    "base": "w:project",
+    "parts": [
+     [
+      "project",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "provision",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "psychologically",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "purifier",
+   "row": {
+    "kind": "derivation",
+    "base": "w:purify",
+    "parts": [
+     [
+      "purify",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "purity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pure",
+    "parts": [
+     [
+      "pure",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "quickness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:quick",
+    "parts": [
+     [
+      "quick",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "quotation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:quote",
+    "parts": [
+     [
+      "quote",
+      "base"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "quotations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "radioactive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "rainbow-colored",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rainbow",
+      "part",
+      "w:rainbow"
+     ],
+     [
+      "colored",
+      "part",
+      "w:colour"
+     ]
+    ]
+   },
+   "variants": [
+    "rainbow-coloured"
+   ]
+  },
+  {
+   "word": "raiser",
+   "row": {
+    "kind": "derivation",
+    "base": "w:raise",
+    "parts": [
+     [
+      "raise",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "randomized",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "randomised"
+   ]
+  },
+  {
+   "word": "randomness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:random",
+    "parts": [
+     [
+      "random",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rational",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "reactor",
+   "row": {
+    "kind": "derivation",
+    "base": "w:react",
+    "parts": [
+     [
+      "react",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "readership",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "readiness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:ready",
+    "parts": [
+     [
+      "ready",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ready-to-eat",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ready",
+      "part",
+      "w:ready"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "eat",
+      "part",
+      "w:eat"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "realism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:real",
+    "parts": [
+     [
+      "real",
+      "base"
+     ],
+     [
+      "ism",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reapply",
+   "row": {
+    "kind": "derivation",
+    "base": "w:apply",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "apply",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reassign",
+   "row": {
+    "kind": "derivation",
+    "base": "w:assign",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "assign",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rebellion",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "rebound",
+   "row": {
+    "kind": "derivation",
+    "base": "w:bound",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "bound",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "record-breaking",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "record",
+      "part",
+      "w:record"
+     ],
+     [
+      "breaking",
+      "part",
+      "w:break"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "recordkeeper",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "record",
+      "part",
+      "w:record"
+     ],
+     [
+      "keeper",
+      "part",
+      "w:keeper"
+     ]
+    ]
+   },
+   "variants": [
+    "record-keeper"
+   ],
+   "forms": [
+    {
+     "form": "record-keepers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "recycler",
+   "row": {
+    "kind": "derivation",
+    "base": "w:recycle",
+    "parts": [
+     [
+      "recycle",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "recyclers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "red-light",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "red",
+      "part",
+      "w:red"
+     ],
+     [
+      "light",
+      "part",
+      "w:light"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reddish",
+   "row": {
+    "kind": "derivation",
+    "base": "w:red",
+    "parts": [
+     [
+      "red",
+      "base"
+     ],
+     [
+      "ish",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "redecorate",
+   "row": {
+    "kind": "derivation",
+    "base": "w:decorate",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "decorate",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "redevelopment",
+   "row": {
+    "kind": "derivation",
+    "base": "w:development",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "development",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "referee",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "referees",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "refill",
+   "row": {
+    "kind": "derivation",
+    "base": "w:fill",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "fill",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "refillable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:fill",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "fill",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "refinement",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "reflectivity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:reflective",
+    "parts": [
+     [
+      "reflective",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reforestation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:forest",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "forest",
+      "base"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "regenerate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "regeneration",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "regionally",
+   "row": {
+    "kind": "derivation",
+    "base": "w:region",
+    "parts": [
+     [
+      "region",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reimagine",
+   "row": {
+    "kind": "derivation",
+    "base": "w:imagine",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "imagine",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "reimagines",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "reimagined",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "reimagining",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "reinforcement",
+   "row": {
+    "kind": "derivation",
+    "base": "w:reinforce",
+    "parts": [
+     [
+      "reinforce",
+      "base"
+     ],
+     [
+      "ment",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reintroduction",
+   "row": {
+    "kind": "derivation",
+    "base": "w:introduce",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "introduce",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reinvest",
+   "row": {
+    "kind": "derivation",
+    "base": "w:invest",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "invest",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rejuvenation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rejuvenate",
+    "parts": [
+     [
+      "rejuvenate",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "relational",
+   "row": {
+    "kind": "derivation",
+    "base": "w:relate",
+    "parts": [
+     [
+      "relate",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "relativity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:relative",
+    "parts": [
+     [
+      "relative",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "relocation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:location",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "location",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "remote-controlled",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "remote",
+      "part",
+      "w:remote"
+     ],
+     [
+      "controlled",
+      "part",
+      "w:control"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "renter",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rent",
+    "parts": [
+     [
+      "rent",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "renters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "reportedly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:report",
+    "parts": [
+     [
+      "report",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "repost",
+   "row": {
+    "kind": "derivation",
+    "base": "w:post",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "post",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "requester",
+   "row": {
+    "kind": "derivation",
+    "base": "w:request",
+    "parts": [
+     [
+      "request",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "requesters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "resale",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sale",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "sale",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "residency",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "resourceful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:resource",
+    "parts": [
+     [
+      "resource",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "responsibly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:responsible",
+    "parts": [
+     [
+      "responsible",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "restful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rest",
+    "parts": [
+     [
+      "rest",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "restlessness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rest",
+    "parts": [
+     [
+      "rest",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "retailer",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "retailers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "retention",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "retiree",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "retirees",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "retrain",
+   "row": {
+    "kind": "derivation",
+    "base": "w:train",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "train",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rewilding",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wild",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "wild",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rewind",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "rewound",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "rewinding",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "rewinds",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "richness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rich",
+    "parts": [
+     [
+      "rich",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rightful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:right",
+    "parts": [
+     [
+      "right",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rigidly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rigid",
+    "parts": [
+     [
+      "rigid",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "riser",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rise",
+    "parts": [
+     [
+      "rise",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "risers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "riverbank",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "river",
+      "part",
+      "w:river"
+     ],
+     [
+      "bank",
+      "part",
+      "w:bank"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "riverbanks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "roadside",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "road",
+      "part",
+      "w:road"
+     ],
+     [
+      "side",
+      "part",
+      "w:side"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "roadsides",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "rock-climbing",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rock",
+      "part",
+      "w:rock"
+     ],
+     [
+      "climbing",
+      "part",
+      "w:climb"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "role-playing",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "role",
+      "part",
+      "w:role"
+     ],
+     [
+      "playing",
+      "part",
+      "w:play"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "router",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "royalty",
+   "row": {
+    "kind": "derivation",
+    "base": "w:royal",
+    "parts": [
+     [
+      "royal",
+      "base"
+     ],
+     [
+      "ty",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "runner-up",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "runners-up",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "runny",
+   "row": {
+    "kind": "derivation",
+    "base": "w:run",
+    "parts": [
+     [
+      "run",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sailor",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sail",
+    "parts": [
+     [
+      "sail",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "sailors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "saltwater",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "salt",
+      "part",
+      "w:salt"
+     ],
+     [
+      "water",
+      "part",
+      "w:water"
+     ]
+    ]
+   },
+   "variants": [
+    "salt-water"
+   ],
+   "forms": [
+    {
+     "form": "salt-waters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sandstorm",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sand",
+      "part",
+      "w:sand"
+     ],
+     [
+      "storm",
+      "part",
+      "w:storm"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "sandstorms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "saver",
+   "row": {
+    "kind": "derivation",
+    "base": "w:save",
+    "parts": [
+     [
+      "save",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "scalability",
+   "row": {
+    "kind": "derivation",
+    "base": "w:scale",
+    "parts": [
+     [
+      "scale",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "school-age",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "school",
+      "part",
+      "w:school"
+     ],
+     [
+      "age",
+      "part",
+      "w:age"
+     ]
+    ]
+   },
+   "variants": [
+    "school-aged"
+   ]
+  },
+  {
+   "word": "school-bus",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "school",
+      "part",
+      "w:school"
+     ],
+     [
+      "bus",
+      "part",
+      "w:bus"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "schooler",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "schoolers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "science-fiction",
+   "entryId": "w:science-fiction-word",
+   "row": {}
+  },
+  {
+   "word": "scoreboard",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "score",
+      "part",
+      "w:score"
+     ],
+     [
+      "board",
+      "part",
+      "w:board"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "screen-free",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "screen",
+      "part",
+      "w:screen"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "screening",
+   "row": {
+    "kind": "derivation",
+    "base": "w:screen",
+    "parts": [
+     [
+      "screen",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "screenings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "screenplay",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "screen",
+      "part",
+      "w:screen"
+     ],
+     [
+      "play",
+      "part",
+      "w:play"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sea-level",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sea",
+      "part",
+      "w:sea"
+     ],
+     [
+      "level",
+      "part",
+      "w:level"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sea-view",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sea",
+      "part",
+      "w:sea"
+     ],
+     [
+      "view",
+      "part",
+      "w:view"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "seawall",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sea",
+      "part",
+      "w:sea"
+     ],
+     [
+      "wall",
+      "part",
+      "w:wall"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "seawalls",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "seeker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:seek",
+    "parts": [
+     [
+      "seek",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "seekers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "selectivity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:select",
+    "parts": [
+     [
+      "select",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-acceptance",
+   "row": {
+    "kind": "derivation",
+    "base": "w:acceptance",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "acceptance",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-assessment",
+   "row": {
+    "kind": "derivation",
+    "base": "w:assessment",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "assessment",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "self-assessments",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "self-aware",
+   "row": {
+    "kind": "derivation",
+    "base": "w:aware",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "aware",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-conscious",
+   "row": {
+    "kind": "derivation",
+    "base": "w:conscious",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "conscious",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-critical",
+   "row": {
+    "kind": "derivation",
+    "base": "w:critical",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "critical",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-criticism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:criticism",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "criticism",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-directed",
+   "row": {
+    "kind": "derivation",
+    "base": "w:direct",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "direct",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-discovery",
+   "row": {
+    "kind": "derivation",
+    "base": "w:discovery",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "discovery",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-expression",
+   "row": {
+    "kind": "derivation",
+    "base": "w:expression",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "expression",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-focus",
+   "row": {
+    "kind": "derivation",
+    "base": "w:focus",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "focus",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-guided",
+   "row": {
+    "kind": "derivation",
+    "base": "w:guide",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "guide",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-identity",
+   "row": {
+    "kind": "derivation",
+    "base": "w:identity",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "identity",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-learning",
+   "row": {
+    "kind": "derivation",
+    "base": "w:learn",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "learn",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-made",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self-management",
+   "row": {
+    "kind": "derivation",
+    "base": "w:management",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "management",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-paced",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pace",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "pace",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-perception",
+   "row": {
+    "kind": "derivation",
+    "base": "w:perception",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "perception",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "self-perceptions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "self-powered",
+   "row": {
+    "kind": "derivation",
+    "base": "w:power",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "power",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-reinforcing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:reinforce",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "reinforce",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-reported",
+   "row": {
+    "kind": "derivation",
+    "base": "w:report",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "report",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-report",
+   "row": {
+    "kind": "derivation",
+    "base": "w:report",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "report",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "self-reports",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "self-satisfaction",
+   "row": {
+    "kind": "derivation",
+    "base": "w:satisfaction",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "satisfaction",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-service",
+   "row": {
+    "kind": "derivation",
+    "base": "w:service",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "service",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-study",
+   "row": {
+    "kind": "derivation",
+    "base": "w:study",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "study",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-sufficient",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sufficient",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "sufficient",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-sustaining",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sustain",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "sustain",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-talk",
+   "row": {
+    "kind": "derivation",
+    "base": "w:talk",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "talk",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "selfishness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:selfish",
+    "parts": [
+     [
+      "selfish",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "semiconductor",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "shady",
+   "row": {
+    "kind": "derivation",
+    "base": "w:shade",
+    "parts": [
+     [
+      "shade",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "shameful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:shame",
+    "parts": [
+     [
+      "shame",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sharpness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sharp",
+    "parts": [
+     [
+      "sharp",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sheer",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "shipbuilding",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ship",
+      "part",
+      "w:ship"
+     ],
+     [
+      "building",
+      "part",
+      "w:building"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "shoebox",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "shoe",
+      "part",
+      "w:shoe"
+     ],
+     [
+      "box",
+      "part",
+      "w:box"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "short-form",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "short",
+      "part",
+      "w:short"
+     ],
+     [
+      "form",
+      "part",
+      "w:form"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "shortlist",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "shutdown",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "shut",
+      "part",
+      "w:shut"
+     ],
+     [
+      "down",
+      "part",
+      "w:down"
+     ]
+    ],
+    "phrase": "w:shut-down"
+   }
+  },
+  {
+   "word": "sign-up",
+   "entryId": "w:sign-up-word",
+   "row": {},
+   "variants": [
+    "signup"
+   ],
+   "forms": [
+    {
+     "form": "sign-ups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "signify",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sign",
+    "parts": [
+     [
+      "sign",
+      "base"
+     ],
+     [
+      "ify",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "signing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sign",
+    "parts": [
+     [
+      "sign",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "signings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "silky",
+   "row": {
+    "kind": "derivation",
+    "base": "w:silk",
+    "parts": [
+     [
+      "silk",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "skier",
+   "row": {
+    "kind": "derivation",
+    "base": "w:ski",
+    "parts": [
+     [
+      "ski",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "skin-deep",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "skincare",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "skin",
+      "part",
+      "w:skin"
+     ],
+     [
+      "care",
+      "part",
+      "w:care"
+     ]
+    ]
+   },
+   "variants": [
+    "skin-care"
+   ]
+  },
+  {
+   "word": "skylight",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sky",
+      "part",
+      "w:sky"
+     ],
+     [
+      "light",
+      "part",
+      "w:light"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "skylights",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "skyline",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sky",
+      "part",
+      "w:sky"
+     ],
+     [
+      "line",
+      "part",
+      "w:line"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "skylines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sleeper",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sleep",
+    "parts": [
+     [
+      "sleep",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "sleepers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sleepless",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sleep",
+    "parts": [
+     [
+      "sleep",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "slowdown",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "small-sized",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "small",
+      "part",
+      "w:small"
+     ],
+     [
+      "sized",
+      "part",
+      "w:size"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "small-town",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "small",
+      "part",
+      "w:small"
+     ],
+     [
+      "town",
+      "part",
+      "w:town"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smallness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:small",
+    "parts": [
+     [
+      "small",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smartly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:smart",
+    "parts": [
+     [
+      "smart",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smelly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:smell",
+    "parts": [
+     [
+      "smell",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smoker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:smoke",
+    "parts": [
+     [
+      "smoke",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "smokers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "smokescreen",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "smoke-screen"
+   ],
+   "forms": [
+    {
+     "form": "smoke-screens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "snow-capped",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "snow",
+      "part",
+      "w:snow"
+     ],
+     [
+      "capped",
+      "part",
+      "w:cap"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "snowboard",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "snowfall",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "snow",
+      "part",
+      "w:snow"
+     ],
+     [
+      "fall",
+      "part",
+      "w:fall"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "social-media",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "social",
+      "part",
+      "w:social"
+     ],
+     [
+      "media",
+      "part",
+      "w:medium"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "socialization",
+   "row": {
+    "kind": "derivation",
+    "base": "w:social",
+    "parts": [
+     [
+      "social",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "socialisation"
+   ]
+  },
+  {
+   "word": "solar-powered",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "solar",
+      "part",
+      "w:solar"
+     ],
+     [
+      "powered",
+      "part",
+      "w:power"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "solid-state",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "solid",
+      "part",
+      "w:solid"
+     ],
+     [
+      "state",
+      "part",
+      "w:state"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "solidly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:solid",
+    "parts": [
+     [
+      "solid",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "solver",
+   "row": {
+    "kind": "derivation",
+    "base": "w:solve",
+    "parts": [
+     [
+      "solve",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "solvers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "southeastern",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "south",
+      "part",
+      "w:south"
+     ],
+     [
+      "eastern",
+      "part",
+      "w:eastern"
+     ]
+    ]
+   },
+   "variants": [
+    "south-eastern"
+   ]
+  },
+  {
+   "word": "space-saving",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "space",
+      "part",
+      "w:space"
+     ],
+     [
+      "saving",
+      "part",
+      "w:saving"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "spaceflight",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "space",
+      "part",
+      "w:space"
+     ],
+     [
+      "flight",
+      "part",
+      "w:flight"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "spacewalk",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "space",
+      "part",
+      "w:space"
+     ],
+     [
+      "walk",
+      "part",
+      "w:walk"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "spacewalks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "speedily",
+   "row": {
+    "kind": "derivation",
+    "base": "w:speed",
+    "parts": [
+     [
+      "speed",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "speedy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:speed",
+    "parts": [
+     [
+      "speed",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "spender",
+   "row": {
+    "kind": "derivation",
+    "base": "w:spend",
+    "parts": [
+     [
+      "spend",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "springtime",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "spring",
+      "part",
+      "w:spring"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "staircase",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stair",
+      "part",
+      "w:stair"
+     ],
+     [
+      "case",
+      "part",
+      "w:case"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "standout",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "standstill",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stand",
+      "part",
+      "w:stand"
+     ],
+     [
+      "still",
+      "part",
+      "w:still"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "state-of-the-art",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "state",
+      "part",
+      "w:state"
+     ],
+     [
+      "of",
+      "part",
+      "w:of"
+     ],
+     [
+      "the",
+      "part",
+      "w:the"
+     ],
+     [
+      "art",
+      "part",
+      "w:art"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stay-at-home",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stay",
+      "part",
+      "w:stay"
+     ],
+     [
+      "at",
+      "part",
+      "w:at"
+     ],
+     [
+      "home",
+      "part",
+      "w:home"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "steadiness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:steady",
+    "parts": [
+     [
+      "steady",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "steamy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:steam",
+    "parts": [
+     [
+      "steam",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sticker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:stick",
+    "parts": [
+     [
+      "stick",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "stickers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stony",
+   "row": {
+    "kind": "derivation",
+    "base": "w:stone",
+    "parts": [
+     [
+      "stone",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stopover",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stop",
+      "part",
+      "w:stop"
+     ],
+     [
+      "over",
+      "part",
+      "w:over"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "store-bought",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "store",
+      "part",
+      "w:store"
+     ],
+     [
+      "bought",
+      "part",
+      "w:buy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "storehouse",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "store",
+      "part",
+      "w:store"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "storehouses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "storey",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "storeys",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "storyline",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "story",
+      "part",
+      "w:story"
+     ],
+     [
+      "line",
+      "part",
+      "w:line"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "storylines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "strategist",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "streamlined",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "streetlight",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "street",
+      "part",
+      "w:street"
+     ],
+     [
+      "light",
+      "part",
+      "w:light"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "streetlights",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stress-free",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stress",
+      "part",
+      "w:stress"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stretchy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:stretch",
+    "parts": [
+     [
+      "stretch",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "striker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:strike",
+    "parts": [
+     [
+      "strike",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "structurally",
+   "row": {
+    "kind": "derivation",
+    "base": "w:structure",
+    "parts": [
+     [
+      "structure",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stuffy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:stuff",
+    "parts": [
+     [
+      "stuff",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stylist",
+   "row": {
+    "kind": "derivation",
+    "base": "w:style",
+    "parts": [
+     [
+      "style",
+      "base"
+     ],
+     [
+      "ist",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "subconscious",
+   "row": {
+    "kind": "derivation",
+    "base": "w:conscious",
+    "parts": [
+     [
+      "sub",
+      "prefix"
+     ],
+     [
+      "conscious",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "submarine",
+   "row": {
+    "kind": "derivation",
+    "base": "w:marine",
+    "parts": [
+     [
+      "sub",
+      "prefix"
+     ],
+     [
+      "marine",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "submarines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "subscriber",
+   "row": {
+    "kind": "derivation",
+    "base": "w:subscribe",
+    "parts": [
+     [
+      "subscribe",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "subscribers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "subsidy",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "subtitle",
+   "row": {
+    "kind": "derivation",
+    "base": "w:title",
+    "parts": [
+     [
+      "sub",
+      "prefix"
+     ],
+     [
+      "title",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "subtitles",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "subtopic",
+   "row": {
+    "kind": "derivation",
+    "base": "w:topic",
+    "parts": [
+     [
+      "sub",
+      "prefix"
+     ],
+     [
+      "topic",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "subtopics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "suburban",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sufferer",
+   "row": {
+    "kind": "derivation",
+    "base": "w:suffer",
+    "parts": [
+     [
+      "suffer",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "sufferers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sufficiently",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sufficient",
+    "parts": [
+     [
+      "sufficient",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sugar-free",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sugar",
+      "part",
+      "w:sugar"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sun-dried",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sun",
+      "part",
+      "w:sun"
+     ],
+     [
+      "dried",
+      "part",
+      "w:dry"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "supercharge",
+   "row": {
+    "kind": "derivation",
+    "base": "w:charge",
+    "parts": [
+     [
+      "super",
+      "prefix"
+     ],
+     [
+      "charge",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "supernatural",
+   "row": {
+    "kind": "derivation",
+    "base": "w:natural",
+    "parts": [
+     [
+      "super",
+      "prefix"
+     ],
+     [
+      "natural",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "superpower",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "supplier",
+   "row": {
+    "kind": "derivation",
+    "base": "w:supply",
+    "parts": [
+     [
+      "supply",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "suppliers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "suppress",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "suspension",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sustainably",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sustainable",
+    "parts": [
+     [
+      "sustainable",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "swimsuit",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "swim",
+      "part",
+      "w:swim"
+     ],
+     [
+      "suit",
+      "part",
+      "w:suit"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "symbolism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:symbol",
+    "parts": [
+     [
+      "symbol",
+      "base"
+     ],
+     [
+      "ism",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tablecloth",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "table",
+      "part",
+      "w:table"
+     ],
+     [
+      "cloth",
+      "part",
+      "w:cloth"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "tablecloths",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "takeover",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "take",
+      "part",
+      "w:take"
+     ],
+     [
+      "over",
+      "part",
+      "w:over"
+     ]
+    ],
+    "phrase": "w:take-over"
+   }
+  },
+  {
+   "word": "taker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:take",
+    "parts": [
+     [
+      "take",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tasteless",
+   "row": {
+    "kind": "derivation",
+    "base": "w:taste",
+    "parts": [
+     [
+      "taste",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tasting",
+   "row": {
+    "kind": "derivation",
+    "base": "w:taste",
+    "parts": [
+     [
+      "taste",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "tastings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "teacup",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tea",
+      "part",
+      "w:tea"
+     ],
+     [
+      "cup",
+      "part",
+      "w:cup"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "teacups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "teahouse",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tea",
+      "part",
+      "w:tea"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "teahouses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "technologically",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "teller",
+   "row": {
+    "kind": "derivation",
+    "base": "w:tell",
+    "parts": [
+     [
+      "tell",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "tellers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "tender",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "territorial",
+   "row": {
+    "kind": "derivation",
+    "base": "w:territory",
+    "parts": [
+     [
+      "territory",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tester",
+   "row": {
+    "kind": "derivation",
+    "base": "w:test",
+    "parts": [
+     [
+      "test",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "testers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "thankless",
+   "row": {
+    "kind": "derivation",
+    "base": "w:thank",
+    "parts": [
+     [
+      "thank",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "theatrical",
+   "row": {
+    "kind": "derivation",
+    "base": "w:theatre",
+    "parts": [
+     [
+      "theatre",
+      "base"
+     ],
+     [
+      "ical",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "thereafter",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "there",
+      "part",
+      "w:there"
+     ],
+     [
+      "after",
+      "part",
+      "w:after"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "thicken",
+   "row": {
+    "kind": "derivation",
+    "base": "w:thick",
+    "parts": [
+     [
+      "thick",
+      "base"
+     ],
+     [
+      "en",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "third-party",
+   "entryId": "w:third-party-word",
+   "row": {}
+  },
+  {
+   "word": "thirteenth",
+   "row": {
+    "kind": "derivation",
+    "base": "w:thirteen",
+    "parts": [
+     [
+      "thirteen",
+      "base"
+     ],
+     [
+      "th",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "three-dimensional",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "three-pointer",
+   "entryId": "w:three-pointer-word",
+   "row": {},
+   "forms": [
+    {
+     "form": "three-pointers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "three-quarters",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "three",
+      "part",
+      "w:three"
+     ],
+     [
+      "quarters",
+      "part",
+      "w:quarter"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "thunderous",
+   "row": {
+    "kind": "derivation",
+    "base": "w:thunder",
+    "parts": [
+     [
+      "thunder",
+      "base"
+     ],
+     [
+      "ous",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tightness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:tight",
+    "parts": [
+     [
+      "tight",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "top-quality",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "top",
+      "part",
+      "w:top"
+     ],
+     [
+      "quality",
+      "part",
+      "w:quality"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "touchscreen",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "touch",
+      "part",
+      "w:touch"
+     ],
+     [
+      "screen",
+      "part",
+      "w:screen"
+     ]
+    ]
+   },
+   "variants": [
+    "touch-screen"
+   ]
+  },
+  {
+   "word": "tracker",
+   "row": {
+    "kind": "derivation",
+    "base": "w:track",
+    "parts": [
+     [
+      "track",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "trackers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "trade-off",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "trade",
+      "part",
+      "w:trade"
+     ],
+     [
+      "off",
+      "part",
+      "w:off"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "trade-offs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "trademark",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "trade",
+      "part",
+      "w:trade"
+     ],
+     [
+      "mark",
+      "part",
+      "w:mark"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "trader",
+   "row": {
+    "kind": "derivation",
+    "base": "w:trade",
+    "parts": [
+     [
+      "trade",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "traders",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "trainable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:train",
+    "parts": [
+     [
+      "train",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "treehouse",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tree",
+      "part",
+      "w:tree"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "treehouses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "troublemaker",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "trouble",
+      "part",
+      "w:trouble"
+     ],
+     [
+      "maker",
+      "part",
+      "w:maker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "trustworthy",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "trust",
+      "part",
+      "w:trust"
+     ],
+     [
+      "worthy",
+      "part",
+      "w:worthy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "truthful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:truth",
+    "parts": [
+     [
+      "truth",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "truthfulness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:truth",
+    "parts": [
+     [
+      "truth",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tryout",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "try-out"
+   ],
+   "forms": [
+    {
+     "form": "try-outs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "turntable",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "turn",
+      "part",
+      "w:turn"
+     ],
+     [
+      "table",
+      "part",
+      "w:table"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "twofold",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "two-fold"
+   ]
+  },
+  {
+   "word": "two-thirds",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "two",
+      "part",
+      "w:two"
+     ],
+     [
+      "thirds",
+      "part",
+      "w:third"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "two-way",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "two",
+      "part",
+      "w:two"
+     ],
+     [
+      "way",
+      "part",
+      "w:way"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unachievable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:achievable",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "achievable",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unaided",
+   "row": {
+    "kind": "derivation",
+    "base": "w:aid",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "aid",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unashamedly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:ashamed",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "ashamed",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unattainable",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unbelievably",
+   "row": {
+    "kind": "derivation",
+    "base": "w:believe",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "believe",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unbroken",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unchangeable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:changeable",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "changeable",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unconfirmed",
+   "row": {
+    "kind": "derivation",
+    "base": "w:confirm",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "confirm",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unconnected",
+   "row": {
+    "kind": "derivation",
+    "base": "w:connect",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "connect",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "uncontrollably",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "uncontrolled",
+   "row": {
+    "kind": "derivation",
+    "base": "w:control",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "control",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undeniably",
+   "row": {
+    "kind": "derivation",
+    "base": "w:deny",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "deny",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undercut",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "undercut",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "undercutting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "undercuts",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "underestimation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:underestimate",
+    "parts": [
+     [
+      "underestimate",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "underlie",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "underlay",
+     "tags": [
+      "past"
+     ]
+    },
+    {
+     "form": "underlain",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "underlying",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "underlies",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "underscore",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "understaffed",
+   "row": {
+    "kind": "derivation",
+    "base": "w:staff",
+    "parts": [
+     [
+      "under",
+      "prefix"
+     ],
+     [
+      "staff",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undervalue",
+   "row": {
+    "kind": "derivation",
+    "base": "w:value",
+    "parts": [
+     [
+      "under",
+      "prefix"
+     ],
+     [
+      "value",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "underway",
+   "row": {
+    "kind": "derivation",
+    "base": "w:way",
+    "parts": [
+     [
+      "under",
+      "prefix"
+     ],
+     [
+      "way",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "underweight",
+   "row": {
+    "kind": "derivation",
+    "base": "w:weight",
+    "parts": [
+     [
+      "under",
+      "prefix"
+     ],
+     [
+      "weight",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undesirable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:desire",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "desire",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undetected",
+   "row": {
+    "kind": "derivation",
+    "base": "w:detect",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "detect",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unending",
+   "row": {
+    "kind": "derivation",
+    "base": "w:end",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "end",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unenthusiastic",
+   "row": {
+    "kind": "derivation",
+    "base": "w:enthusiastic",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "enthusiastic",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unequal",
+   "row": {
+    "kind": "derivation",
+    "base": "w:equal",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "equal",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unexamined",
+   "row": {
+    "kind": "derivation",
+    "base": "w:examine",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "examine",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unexplored",
+   "row": {
+    "kind": "derivation",
+    "base": "w:explore",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "explore",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unfailingly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:fail",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "fail",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unfounded",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unhurried",
+   "row": {
+    "kind": "derivation",
+    "base": "w:hurry",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "hurry",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unintended",
+   "row": {
+    "kind": "derivation",
+    "base": "w:intend",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "intend",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unintentional",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unkind",
+   "row": {
+    "kind": "derivation",
+    "base": "w:kind",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "kind",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unknowing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unlucky",
+   "row": {
+    "kind": "derivation",
+    "base": "w:lucky",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "lucky",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unmanageable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:manageable",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "manageable",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unmanned",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unmatched",
+   "row": {
+    "kind": "derivation",
+    "base": "w:match",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "match",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unmotivated",
+   "row": {
+    "kind": "derivation",
+    "base": "w:motivate",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "motivate",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unnamed",
+   "row": {
+    "kind": "derivation",
+    "base": "w:name",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "name",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unoccupied",
+   "row": {
+    "kind": "derivation",
+    "base": "w:occupy",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "occupy",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unopened",
+   "row": {
+    "kind": "derivation",
+    "base": "w:open",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "open",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unoriginal",
+   "row": {
+    "kind": "derivation",
+    "base": "w:original",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "original",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unpolished",
+   "row": {
+    "kind": "derivation",
+    "base": "w:polish",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "polish",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unpredictably",
+   "row": {
+    "kind": "derivation",
+    "base": "w:unpredictable",
+    "parts": [
+     [
+      "unpredictable",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unprocessed",
+   "row": {
+    "kind": "derivation",
+    "base": "w:process",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "process",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unpublished",
+   "row": {
+    "kind": "derivation",
+    "base": "w:publish",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "publish",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unquestioned",
+   "row": {
+    "kind": "derivation",
+    "base": "w:question",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "question",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unquestioningly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:question",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "question",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unresolved",
+   "row": {
+    "kind": "derivation",
+    "base": "w:resolve",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "resolve",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unresponsive",
+   "row": {
+    "kind": "derivation",
+    "base": "w:response",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "response",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unrest",
+   "row": {
+    "kind": "derivation",
+    "base": "w:rest",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "rest",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unrestricted",
+   "row": {
+    "kind": "derivation",
+    "base": "w:restrict",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "restrict",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unscientific",
+   "row": {
+    "kind": "derivation",
+    "base": "w:scientific",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "scientific",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsettling",
+   "row": {
+    "kind": "derivation",
+    "base": "w:settle",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "settle",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unskilled",
+   "row": {
+    "kind": "derivation",
+    "base": "w:skill",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "skill",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsold",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unsolved",
+   "row": {
+    "kind": "derivation",
+    "base": "w:solve",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "solve",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsuccessful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:successful",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "successful",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsustainable",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "untapped",
+   "row": {
+    "kind": "derivation",
+    "base": "w:tap",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "tap",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "untreated",
+   "row": {
+    "kind": "derivation",
+    "base": "w:treat",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "treat",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "untrusted",
+   "row": {
+    "kind": "derivation",
+    "base": "w:trust",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "trust",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unwell",
+   "row": {
+    "kind": "derivation",
+    "base": "w:well",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "well",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unwillingness",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unwind",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wind",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "wind",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "unwound",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "unwinding",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "unwinds",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "unworthy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:worthy",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "worthy",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "upcycle",
+   "row": {
+    "kind": "derivation",
+    "base": "w:cycle",
+    "parts": [
+     [
+      "up",
+      "prefix"
+     ],
+     [
+      "cycle",
+      "base"
+     ]
+    ]
+   },
+   "variants": [
+    "up-cycle"
+   ],
+   "forms": [
+    {
+     "form": "upcycling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "up-cycling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "upcycled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "up-cycled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "upcycles",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "upbringing",
+   "row": {
+    "kind": "derivation",
+    "base": "w:bring",
+    "parts": [
+     [
+      "up",
+      "prefix"
+     ],
+     [
+      "bring",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "upfront",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "up-front"
+   ]
+  },
+  {
+   "word": "upper-class",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "upper",
+      "part",
+      "w:upper"
+     ],
+     [
+      "class",
+      "part",
+      "w:class"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "upturned",
+   "row": {
+    "kind": "derivation",
+    "base": "w:turn",
+    "parts": [
+     [
+      "up",
+      "prefix"
+     ],
+     [
+      "turn",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "urbanization",
+   "row": {
+    "kind": "derivation",
+    "base": "w:urban",
+    "parts": [
+     [
+      "urban",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "urbanisation"
+   ]
+  },
+  {
+   "word": "user-friendly",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "user",
+      "part",
+      "w:user"
+     ],
+     [
+      "friendly",
+      "part",
+      "w:friendly"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "validation",
+   "row": {
+    "kind": "derivation",
+    "base": "w:valid",
+    "parts": [
+     [
+      "valid",
+      "base"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "vastness",
+   "row": {
+    "kind": "derivation",
+    "base": "w:vast",
+    "parts": [
+     [
+      "vast",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "visualization",
+   "row": {
+    "kind": "derivation",
+    "base": "w:visual",
+    "parts": [
+     [
+      "visual",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "visualisation"
+   ],
+   "forms": [
+    {
+     "form": "visualisations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "voice-over",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "voice",
+      "part",
+      "w:voice"
+     ],
+     [
+      "over",
+      "part",
+      "w:over"
+     ]
+    ]
+   },
+   "variants": [
+    "voiceover"
+   ]
+  },
+  {
+   "word": "voicemail",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "voice",
+      "part",
+      "w:voice"
+     ],
+     [
+      "mail",
+      "part",
+      "w:mail"
+     ]
+    ]
+   },
+   "variants": [
+    "voice-mail"
+   ]
+  },
+  {
+   "word": "waitlist",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "wait-list"
+   ],
+   "forms": [
+    {
+     "form": "waitlists",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "waitlisted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "waitlisting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "waitstaff",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wait",
+      "part",
+      "w:wait"
+     ],
+     [
+      "staff",
+      "part",
+      "w:staff"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "walk-in",
+   "entryId": "w:walk-in-word",
+   "row": {},
+   "forms": [
+    {
+     "form": "walk-ins",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "walkable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:walk",
+    "parts": [
+     [
+      "walk",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "walkway",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "walkways",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "wallpaper",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wall",
+      "part",
+      "w:wall"
+     ],
+     [
+      "paper",
+      "part",
+      "w:paper"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wartime",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "war",
+      "part",
+      "w:war"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wastewater",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "waste",
+      "part",
+      "w:waste"
+     ],
+     [
+      "water",
+      "part",
+      "w:water"
+     ]
+    ]
+   },
+   "variants": [
+    "waste-water"
+   ]
+  },
+  {
+   "word": "watchtower",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "watch",
+      "part",
+      "w:watch"
+     ],
+     [
+      "tower",
+      "part",
+      "w:tower"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "watercolor",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "water",
+      "part",
+      "w:water"
+     ],
+     [
+      "color",
+      "part",
+      "w:colour"
+     ]
+    ]
+   },
+   "variants": [
+    "watercolour"
+   ],
+   "forms": [
+    {
+     "form": "watercolours",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "waterway",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "water",
+      "part",
+      "w:water"
+     ],
+     [
+      "way",
+      "part",
+      "w:way"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "waterways",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "wavy",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wave",
+    "parts": [
+     [
+      "wave",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "weight-loss",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "weight",
+      "part",
+      "w:weight"
+     ],
+     [
+      "loss",
+      "part",
+      "w:loss"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "weightless",
+   "row": {
+    "kind": "derivation",
+    "base": "w:weight",
+    "parts": [
+     [
+      "weight",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-earned",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "earned",
+      "part",
+      "w:earn"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-equipped",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "equipped",
+      "part",
+      "w:equip"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-liked",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "liked",
+      "part",
+      "w:like"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-made",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "made",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-preserved",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "preserved",
+      "part",
+      "w:preserve"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-respected",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "respected",
+      "part",
+      "w:respect"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-written",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "written",
+      "part",
+      "w:write"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "whiteout",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "wholemeal",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "whole",
+      "part",
+      "w:whole"
+     ],
+     [
+      "meal",
+      "part",
+      "w:meal"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "winery",
+   "tier": "derived",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "winged",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "wirelessly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wireless",
+    "parts": [
+     [
+      "wireless",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wishful",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wish",
+    "parts": [
+     [
+      "wish",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wither",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "wooded",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "woodworking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "woody",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wood",
+    "parts": [
+     [
+      "wood",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "woolly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:wool",
+    "parts": [
+     [
+      "wool",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   },
+   "variants": [
+    "wooly"
+   ]
+  },
+  {
+   "word": "word-for-word",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "word",
+      "part",
+      "w:word"
+     ],
+     [
+      "for",
+      "part",
+      "w:for"
+     ],
+     [
+      "word",
+      "part",
+      "w:word"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wordlessly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:word",
+    "parts": [
+     [
+      "word",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "work-study",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "work",
+      "part",
+      "w:work"
+     ],
+     [
+      "study",
+      "part",
+      "w:study"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "workforce",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "worksheet",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "work",
+      "part",
+      "w:work"
+     ],
+     [
+      "sheet",
+      "part",
+      "w:sheet"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "worksheets",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "world-famous",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "world",
+      "part",
+      "w:world"
+     ],
+     [
+      "famous",
+      "part",
+      "w:famous"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "worldly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:world",
+    "parts": [
+     [
+      "world",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "worldview",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "world-view"
+   ],
+   "forms": [
+    {
+     "form": "world-views",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "worriedly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:worry",
+    "parts": [
+     [
+      "worry",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "would-be",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "year-on-year",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "year",
+      "part",
+      "w:year"
+     ],
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "year",
+      "part",
+      "w:year"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "asteroid",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "asteroids",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pi",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "oyster",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "oysters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "methane",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nostalgia",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hare",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hares",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hedgehog",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hedgehogs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "buck",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "phobia",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "phobias",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sibling",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "siblings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "humility",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mold",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "mould"
+   ],
+   "forms": [
+    {
+     "form": "moulds",
+     "tags": [
+      "plural",
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "moulded",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "moulding",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "probe",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "probes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "meteor",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "meteors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ivy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "radar",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "plaque",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "plaques",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "salon",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "salons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "kale",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "crab",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "crabs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "rage",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "beekeeping",
+   "tier": "compound",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "expo",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "petal",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "petals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "algorithmic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "electrolyte",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "electrolytes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "finch",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "finches",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "detox",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bait",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "spiral",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "spirals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "bull",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "comet",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "comets",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "primate",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "primates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "bead",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "beads",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "photosynthesis",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "grotto",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "grottoes",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "grottos",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "peck",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pecks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "neuron",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "neurons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "eclipse",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "canoe",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "canoes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "compulsive",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "compulsives",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cement",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "audiobook",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "audiobooks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  }
+ ]
+}

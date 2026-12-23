@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unchangeable",
+  "headword": "unchangeable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:changeable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "changeable",
+        "kind": "base",
+        "entryId": "w:changeable"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈtʃeɪndʒəbl/",
+    "us": "/ˌʌnˈtʃeɪndʒəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unchangeable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈtʃeɪndʒəbl/",
+        "us": "/ˌʌnˈtʃeɪndʒəbl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unchangeable#s1",
+      "pos": "adj.",
+      "glossZh": "不能改变的",
+      "pronunciationId": "w:unchangeable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

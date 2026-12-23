@@ -3265,6 +3265,159 @@
     },
     "swap": "前者是测量用的仪器，后者是音乐里乐器的安排，互换后都读不通。"
    }
+  },
+  "w:oversight": {
+   "s1/s2": {
+    "examples": {
+     "w:oversight#s1": "The program needs human oversight.",
+     "w:oversight#s2": "The mistake was a simple oversight."
+    },
+    "swap": "前者是有人看管，后者是没注意到，意思相反，互换后都读不通。"
+   }
+  },
+  "w:polarization": {
+   "s1/s2": {
+    "examples": {
+     "w:polarization#s1": "Social media increases political polarization.",
+     "w:polarization#s2": "The lens uses polarization to block glare."
+    },
+    "swap": "前者说意见对立，后者说光的性质，互换后都读不通。"
+   }
+  },
+  "w:polarized": {
+   "s1/s2": {
+    "examples": {
+     "w:polarized#s1": "Voters are deeply polarized on this issue.",
+     "w:polarized#s2": "These sunglasses block polarized light."
+    },
+    "swap": "前者说的是人们的意见，后者说的是光，互换后都读不通。"
+   }
+  },
+  "w:projection": {
+   "s1/s2": {
+    "examples": {
+     "w:projection#s1": "The show uses digital projections on the wall.",
+     "w:projection#s2": "Sales projections for next year look good."
+    },
+    "swap": "前者是投出的画面，后者是估计的数字，互换后都读不通。"
+   }
+  },
+  "w:provision": {
+   "s1/s2": {
+    "examples": {
+     "w:provision#s1": "The charity is in charge of the provision of food.",
+     "w:provision#s2": "A provision in the contract protects workers."
+    },
+    "swap": "前者是供给，后者是条文，互换后都读不通。"
+   }
+  },
+  "w:screening": {
+   "s1/s2": {
+    "examples": {
+     "w:screening#s1": "Health screening can save lives.",
+     "w:screening#s2": "The screening of the film starts at eight."
+    },
+    "swap": "前者是查病，后者是放电影，互换后都读不通。"
+   }
+  },
+  "w:shady": {
+   "s1/s2": {
+    "examples": {
+     "w:shady#s1": "We sat under a shady tree.",
+     "w:shady#s2": "He bought it from a shady dealer."
+    },
+    "swap": "前者说有树荫，后者说人不可靠，互换后都读不通。"
+   }
+  },
+  "w:sheer": {
+   "s1/s2": {
+    "examples": {
+     "w:sheer#s1": "He won by sheer hard work.",
+     "w:sheer#s2": "The path ended at a sheer cliff."
+    },
+    "swap": "前者表示程度，后者说地势，互换后都读不通。"
+   }
+  },
+  "w:stuffy": {
+   "s1/s2": {
+    "examples": {
+     "w:stuffy#s1": "The room was hot and stuffy.",
+     "w:stuffy#s2": "The dinner was formal and stuffy."
+    },
+    "swap": "前者说空气不流通，后者说气氛拘谨，互换后都读不通。"
+   }
+  },
+  "w:superpower": {
+   "s1/s2": {
+    "examples": {
+     "w:superpower#s1": "Flying is my dream superpower.",
+     "w:superpower#s2": "The country became a superpower."
+    },
+    "swap": "前者是一种能力，后者是国家，互换后都读不通。"
+   }
+  },
+  "w:suspension": {
+   "s1/s2": {
+    "examples": {
+     "w:suspension#s1": "The car has a soft suspension.",
+     "w:suspension#s2": "Bad weather led to the suspension of flights."
+    },
+    "swap": "前者是悬挂装置，后者是停下不做，互换后都读不通。"
+   }
+  },
+  "w:teller": {
+   "s1/s2": {
+    "examples": {
+     "w:teller#s1": "The bank teller counted the money.",
+     "w:teller#s2": "Grandpa was a great story teller."
+    },
+    "swap": "前者在银行工作，后者讲故事，互换后都读不通。"
+   }
+  },
+  "w:tender": {
+   "s1/s2": {
+    "examples": {
+     "w:tender#s1": "The meat was tender.",
+     "w:tender#s2": "She gave him a tender smile."
+    },
+    "swap": "前者说食物，后者说态度，互换后都读不通。"
+   }
+  },
+  "w:buck": {
+   "s1/s2": {
+    "examples": {
+     "w:buck#s1": "The hat cost ten bucks.",
+     "w:buck#s2": "A buck ran out of the trees."
+    },
+    "swap": "前者说的是钱，后者说的是动物，互换后读不通。"
+   }
+  },
+  "w:mold": {
+   "s1/s2": {
+    "examples": {
+     "w:mold#s1": "Mold grew on the bread.",
+     "w:mold#s2": "Pour the jelly into a mold."
+    },
+    "swap": "前者说的是长出来的脏东西，后者说的是做形状的工具，互换后读不通。"
+   }
+  },
+  "w:plaque": {
+   "s1/s2": {
+    "examples": {
+     "w:plaque#s1": "A plaque on the wall names the writer.",
+     "w:plaque#s2": "Plaque builds up on teeth."
+    },
+    "swap": "前者说的是墙上的牌子，后者说的是身体里长的东西，互换后读不通。"
+   }
+  },
+  "w:salon": {
+   "s1/s2": {
+    "examples": {
+     "w:salon#s1": "Writers met at her weekly salon.",
+     "w:salon#s2": "She had her hair cut at a salon."
+    },
+    "swap": "前者说的是聚会，后者说的是店，互换后读不通。"
+   }
   }
  },
  "pending": {

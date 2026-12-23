@@ -1,0 +1,57 @@
+{
+  "entryId": "w:unmanned",
+  "headword": "unmanned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈmænd/",
+    "us": "/ʌnˈmænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unmanned#p-main",
+      "ipa": {
+        "uk": "/ʌnˈmænd/",
+        "us": "/ʌnˈmænd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unmanned#s1",
+      "pos": "adj.",
+      "glossZh": "无人驾驶的；无人操作的",
+      "pronunciationId": "w:unmanned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

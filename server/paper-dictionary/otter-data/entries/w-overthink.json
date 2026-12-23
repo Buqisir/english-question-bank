@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overthink",
+  "headword": "overthink",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:think",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "think",
+        "kind": "base",
+        "entryId": "w:think"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈθɪŋk/",
+    "us": "/ˌoʊvərˈθɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overthink#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈθɪŋk/",
+        "us": "/ˌoʊvərˈθɪŋk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overthought",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overthinking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overthinks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overthink#s1",
+      "pos": "v.",
+      "glossZh": "想得太多；过度思考",
+      "pronunciationId": "w:overthink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

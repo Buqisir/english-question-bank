@@ -1,0 +1,72 @@
+{
+  "entryId": "w:one-time",
+  "headword": "one-time",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn ˈtaɪm/",
+    "us": "/ˌwʌn ˈtaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-time#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn ˈtaɪm/",
+        "us": "/ˌwʌn ˈtaɪm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-time#s1",
+      "pos": "adj.",
+      "glossZh": "一次性的",
+      "pronunciationId": "w:one-time#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

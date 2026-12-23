@@ -1,0 +1,79 @@
+{
+  "entryId": "w:quotation",
+  "headword": "quotation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:quote",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "quote",
+        "kind": "base",
+        "entryId": "w:quote"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kwəʊˈteɪʃən/",
+    "us": "/kwoʊˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quotation#p-main",
+      "ipa": {
+        "uk": "/kwəʊˈteɪʃən/",
+        "us": "/kwoʊˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "quotations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quotation#s1",
+      "pos": "n.",
+      "glossZh": "引语；引文",
+      "pronunciationId": "w:quotation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

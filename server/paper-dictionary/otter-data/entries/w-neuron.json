@@ -1,0 +1,70 @@
+{
+  "entryId": "w:neuron",
+  "headword": "neuron",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnjʊərɒn/",
+    "us": "/ˈnʊrɑːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:neuron#p-main",
+      "ipa": {
+        "uk": "/ˈnjʊərɒn/",
+        "us": "/ˈnʊrɑːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "neurons",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "neura",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:neuron#s1",
+      "pos": "n.",
+      "glossZh": "神经元",
+      "pronunciationId": "w:neuron#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,86 @@
+{
+  "entryId": "w:populate",
+  "headword": "populate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:population",
+      "headword": "population"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒpjʊˌleɪt/",
+    "us": "/ˈpɑːpjəˌleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:populate#p-main",
+      "ipa": {
+        "uk": "/ˈpɒpjʊˌleɪt/",
+        "us": "/ˈpɑːpjəˌleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "populates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "populating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "populated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:populate#s1",
+      "pos": "v.",
+      "glossZh": "居住于；使（某处）有（人或物）",
+      "pronunciationId": "w:populate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:price-point",
+  "headword": "price-point",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "price",
+        "kind": "part",
+        "entryId": "w:price"
+      },
+      {
+        "text": "point",
+        "kind": "part",
+        "entryId": "w:point"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpraɪs ˈpɔɪnt/",
+    "us": "/ˌpraɪs ˈpɔɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:price-point#p-main",
+      "ipa": {
+        "uk": "/ˌpraɪs ˈpɔɪnt/",
+        "us": "/ˌpraɪs ˈpɔɪnt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:price-point#s1",
+      "pos": "n.",
+      "glossZh": "价位",
+      "pronunciationId": "w:price-point#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

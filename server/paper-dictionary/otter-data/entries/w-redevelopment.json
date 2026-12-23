@@ -1,0 +1,72 @@
+{
+  "entryId": "w:redevelopment",
+  "headword": "redevelopment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:development",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "development",
+        "kind": "base",
+        "entryId": "w:development"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈveləpmənt/",
+    "us": "/ˌriːdɪˈveləpmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:redevelopment#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈveləpmənt/",
+        "us": "/ˌriːdɪˈveləpmənt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:redevelopment#s1",
+      "pos": "n.",
+      "glossZh": "重新开发；改建",
+      "pronunciationId": "w:redevelopment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

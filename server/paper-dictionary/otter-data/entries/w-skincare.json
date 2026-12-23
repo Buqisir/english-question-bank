@@ -1,0 +1,74 @@
+{
+  "entryId": "w:skincare",
+  "headword": "skincare",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "skin",
+        "kind": "part",
+        "entryId": "w:skin"
+      },
+      {
+        "text": "care",
+        "kind": "part",
+        "entryId": "w:care"
+      }
+    ]
+  },
+  "variants": [
+    "skin-care"
+  ],
+  "ipa": {
+    "uk": "/ˈskɪnkeə/",
+    "us": "/ˈskɪnker/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skincare#p-main",
+      "ipa": {
+        "uk": "/ˈskɪnkeə/",
+        "us": "/ˈskɪnker/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skincare#s1",
+      "pos": "n.",
+      "glossZh": "护肤",
+      "pronunciationId": "w:skincare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

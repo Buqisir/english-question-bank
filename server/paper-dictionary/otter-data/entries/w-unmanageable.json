@@ -1,0 +1,72 @@
+{
+  "entryId": "w:unmanageable",
+  "headword": "unmanageable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:manageable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "manageable",
+        "kind": "base",
+        "entryId": "w:manageable"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈmænɪdʒəbl/",
+    "us": "/ˌʌnˈmænədʒəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unmanageable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈmænɪdʒəbl/",
+        "us": "/ˌʌnˈmænədʒəbl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unmanageable#s1",
+      "pos": "adj.",
+      "glossZh": "难以应付的；难以控制的",
+      "pronunciationId": "w:unmanageable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

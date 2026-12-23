@@ -1,0 +1,94 @@
+{
+  "entryId": "w:retrain",
+  "headword": "retrain",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:train",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "train",
+        "kind": "base",
+        "entryId": "w:train"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈtreɪn/",
+    "us": "/ˌriːˈtreɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retrain#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈtreɪn/",
+        "us": "/ˌriːˈtreɪn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retraining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retrained",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "retrains",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retrain#s1",
+      "pos": "v.",
+      "glossZh": "重新培训；再训练",
+      "pronunciationId": "w:retrain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

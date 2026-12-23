@@ -1,0 +1,72 @@
+{
+  "entryId": "w:weight-loss",
+  "headword": "weight-loss",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "weight",
+        "kind": "part",
+        "entryId": "w:weight"
+      },
+      {
+        "text": "loss",
+        "kind": "part",
+        "entryId": "w:loss"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌweɪt ˈlɒs/",
+    "us": "/ˌweɪt ˈlɔːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weight-loss#p-main",
+      "ipa": {
+        "uk": "/ˌweɪt ˈlɒs/",
+        "us": "/ˌweɪt ˈlɔːs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weight-loss#s1",
+      "pos": "adj.",
+      "glossZh": "减肥的；减重的",
+      "pronunciationId": "w:weight-loss#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

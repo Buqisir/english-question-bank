@@ -1,0 +1,108 @@
+{
+  "entryId": "w:rebound",
+  "headword": "rebound",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bound",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "bound",
+        "kind": "base",
+        "entryId": "w:bound"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈbaʊnd/",
+    "us": "/ˈriːbaʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rebound#p-main",
+      "ipa": {
+        "uk": "/riːˈbaʊnd/",
+        "us": "/ˈriːbaʊnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rebounds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rebounding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rebounded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rebound#s1",
+      "pos": "n.",
+      "glossZh": "反弹；回升；篮板球",
+      "pronunciationId": "w:rebound#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rebound#s2",
+      "pos": "v.",
+      "glossZh": "反弹；回升",
+      "pronunciationId": "w:rebound#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

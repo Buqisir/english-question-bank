@@ -1,0 +1,57 @@
+{
+  "entryId": "w:uncontrollably",
+  "headword": "uncontrollably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnkənˈtrəʊləbli/",
+    "us": "/ˌʌnkənˈtroʊləbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uncontrollably#p-main",
+      "ipa": {
+        "uk": "/ˌʌnkənˈtrəʊləbli/",
+        "us": "/ˌʌnkənˈtroʊləbli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uncontrollably#s1",
+      "pos": "adv.",
+      "glossZh": "控制不住地",
+      "pronunciationId": "w:uncontrollably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,98 @@
+{
+  "entryId": "w:stuffy",
+  "headword": "stuffy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:stuff",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "stuff",
+        "kind": "base",
+        "entryId": "w:stuff"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstʌfi/",
+    "us": "/ˈstʌfi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stuffy#p-main",
+      "ipa": {
+        "uk": "/ˈstʌfi/",
+        "us": "/ˈstʌfi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stuffier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "stuffiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stuffy#s1",
+      "pos": "adj.",
+      "glossZh": "闷热的；不通风的",
+      "pronunciationId": "w:stuffy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stuffy#s2",
+      "pos": "adj.",
+      "glossZh": "古板的；一本正经的",
+      "pronunciationId": "w:stuffy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:refinement",
+  "headword": "refinement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rəˈfaɪnmənt/",
+    "us": "/rəˈfaɪnmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refinement#p-main",
+      "ipa": {
+        "uk": "/rəˈfaɪnmənt/",
+        "us": "/rəˈfaɪnmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refinement#s1",
+      "pos": "n.",
+      "glossZh": "改进；完善",
+      "pronunciationId": "w:refinement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

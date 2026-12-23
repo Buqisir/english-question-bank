@@ -1,0 +1,72 @@
+{
+  "entryId": "w:self-sufficient",
+  "headword": "self-sufficient",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sufficient",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "sufficient",
+        "kind": "base",
+        "entryId": "w:sufficient"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself səˈfɪʃnt/",
+    "us": "/ˌself səˈfɪʃnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-sufficient#p-main",
+      "ipa": {
+        "uk": "/ˌself səˈfɪʃnt/",
+        "us": "/ˌself səˈfɪʃnt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-sufficient#s1",
+      "pos": "adj.",
+      "glossZh": "自给自足的",
+      "pronunciationId": "w:self-sufficient#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

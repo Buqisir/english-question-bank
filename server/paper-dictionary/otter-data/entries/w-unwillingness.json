@@ -1,0 +1,57 @@
+{
+  "entryId": "w:unwillingness",
+  "headword": "unwillingness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈwɪlɪŋnəs/",
+    "us": "/ʌnˈwɪlɪŋnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unwillingness#p-main",
+      "ipa": {
+        "uk": "/ʌnˈwɪlɪŋnəs/",
+        "us": "/ʌnˈwɪlɪŋnəs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unwillingness#s1",
+      "pos": "n.",
+      "glossZh": "不愿意",
+      "pronunciationId": "w:unwillingness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

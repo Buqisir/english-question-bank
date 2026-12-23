@@ -1,0 +1,97 @@
+{
+  "entryId": "w:thicken",
+  "headword": "thicken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thick",
+        "kind": "base",
+        "entryId": "w:thick"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθɪkən/",
+    "us": "/ˈθɪkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thicken#p-main",
+      "ipa": {
+        "uk": "/ˈθɪkən/",
+        "us": "/ˈθɪkən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "thickened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "thickening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "thickens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thicken#s1",
+      "pos": "v.",
+      "glossZh": "（使）变稠；（使）变厚；变密集",
+      "pronunciationId": "w:thicken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

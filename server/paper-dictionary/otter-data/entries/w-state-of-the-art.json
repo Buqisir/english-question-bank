@@ -1,0 +1,82 @@
+{
+  "entryId": "w:state-of-the-art",
+  "headword": "state-of-the-art",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "state",
+        "kind": "part",
+        "entryId": "w:state"
+      },
+      {
+        "text": "of",
+        "kind": "part",
+        "entryId": "w:of"
+      },
+      {
+        "text": "the",
+        "kind": "part",
+        "entryId": "w:the"
+      },
+      {
+        "text": "art",
+        "kind": "part",
+        "entryId": "w:art"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsteɪt ˈəv ðə ɑːt/",
+    "us": "/ˌsteɪt ˈəv ðə ɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:state-of-the-art#p-main",
+      "ipa": {
+        "uk": "/ˌsteɪt ˈəv ðə ɑːt/",
+        "us": "/ˌsteɪt ˈəv ðə ɑːrt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:state-of-the-art#s1",
+      "pos": "adj.",
+      "glossZh": "最先进的",
+      "pronunciationId": "w:state-of-the-art#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

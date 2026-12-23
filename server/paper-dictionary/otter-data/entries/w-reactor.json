@@ -1,0 +1,79 @@
+{
+  "entryId": "w:reactor",
+  "headword": "reactor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:react",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "react",
+        "kind": "base",
+        "entryId": "w:react"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈæktə/",
+    "us": "/riˈæktər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reactor#p-main",
+      "ipa": {
+        "uk": "/riːˈæktə/",
+        "us": "/riˈæktər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reactors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reactor#s1",
+      "pos": "n.",
+      "glossZh": "反应堆；反应器",
+      "pronunciationId": "w:reactor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,96 @@
+{
+  "entryId": "w:shortlist",
+  "headword": "shortlist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɔːtlɪst/",
+    "us": "/ˈʃɔːrtlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shortlist#p-main",
+      "ipa": {
+        "uk": "/ˈʃɔːtlɪst/",
+        "us": "/ˈʃɔːrtlɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shortlists",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "shortlisting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shortlisted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:short-list"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shortlist#s1",
+      "pos": "n.",
+      "glossZh": "入围名单；候选名单",
+      "pronunciationId": "w:shortlist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shortlist#s2",
+      "pos": "v.",
+      "glossZh": "把……列入候选名单",
+      "pronunciationId": "w:shortlist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

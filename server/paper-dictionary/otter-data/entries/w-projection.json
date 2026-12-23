@@ -1,0 +1,92 @@
+{
+  "entryId": "w:projection",
+  "headword": "projection",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:project",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "project",
+        "kind": "base",
+        "entryId": "w:project"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈdʒekʃən/",
+    "us": "/prəˈdʒekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:projection#p-main",
+      "ipa": {
+        "uk": "/prəˈdʒekʃən/",
+        "us": "/prəˈdʒekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "projections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:projection#s1",
+      "pos": "n.",
+      "glossZh": "投影；投射",
+      "pronunciationId": "w:projection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:projection#s2",
+      "pos": "n.",
+      "glossZh": "预测；推算",
+      "pronunciationId": "w:projection#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

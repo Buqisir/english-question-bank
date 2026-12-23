@@ -1,0 +1,57 @@
+{
+  "entryId": "w:unbroken",
+  "headword": "unbroken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈbrəʊkn/",
+    "us": "/ʌnˈbroʊkn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unbroken#p-main",
+      "ipa": {
+        "uk": "/ʌnˈbrəʊkn/",
+        "us": "/ʌnˈbroʊkn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unbroken#s1",
+      "pos": "adj.",
+      "glossZh": "完整的；连续不断的；（纪录）未被打破的",
+      "pronunciationId": "w:unbroken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

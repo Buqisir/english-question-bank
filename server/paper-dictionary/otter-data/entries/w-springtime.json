@@ -1,0 +1,82 @@
+{
+  "entryId": "w:springtime",
+  "headword": "springtime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "spring",
+        "kind": "part",
+        "entryId": "w:spring"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsprɪŋtaɪm/",
+    "us": "/ˈsprɪŋtaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:springtime#p-main",
+      "ipa": {
+        "uk": "/ˈsprɪŋtaɪm/",
+        "us": "/ˈsprɪŋtaɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "springtimes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:springtime#s1",
+      "pos": "n.",
+      "glossZh": "春季",
+      "pronunciationId": "w:springtime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

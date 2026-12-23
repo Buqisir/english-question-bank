@@ -1,0 +1,72 @@
+{
+  "entryId": "w:top-quality",
+  "headword": "top-quality",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      },
+      {
+        "text": "quality",
+        "kind": "part",
+        "entryId": "w:quality"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtɒp ˈkwɒləti/",
+    "us": "/ˌtɑːp ˈkwɑːləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:top-quality#p-main",
+      "ipa": {
+        "uk": "/ˌtɒp ˈkwɒləti/",
+        "us": "/ˌtɑːp ˈkwɑːləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:top-quality#s1",
+      "pos": "adj.",
+      "glossZh": "优质的；顶级的",
+      "pronunciationId": "w:top-quality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

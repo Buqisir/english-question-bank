@@ -1,0 +1,79 @@
+{
+  "entryId": "w:projector",
+  "headword": "projector",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:project",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "project",
+        "kind": "base",
+        "entryId": "w:project"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈdʒektə/",
+    "us": "/prəˈdʒektər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:projector#p-main",
+      "ipa": {
+        "uk": "/prəˈdʒektə/",
+        "us": "/prəˈdʒektər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "projectors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:projector#s1",
+      "pos": "n.",
+      "glossZh": "投影仪",
+      "pronunciationId": "w:projector#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

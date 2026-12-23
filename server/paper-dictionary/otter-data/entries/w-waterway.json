@@ -1,0 +1,79 @@
+{
+  "entryId": "w:waterway",
+  "headword": "waterway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      },
+      {
+        "text": "way",
+        "kind": "part",
+        "entryId": "w:way"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɔːtəweɪ/",
+    "us": "/ˈwɔːtərweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:waterway#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːtəweɪ/",
+        "us": "/ˈwɔːtərweɪ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "waterways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:waterway#s1",
+      "pos": "n.",
+      "glossZh": "水路；航道",
+      "pronunciationId": "w:waterway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

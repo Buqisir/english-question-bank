@@ -1,0 +1,72 @@
+{
+  "entryId": "w:sun-dried",
+  "headword": "sun-dried",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sun",
+        "kind": "part",
+        "entryId": "w:sun"
+      },
+      {
+        "text": "dried",
+        "kind": "part",
+        "entryId": "w:dry"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌn draɪd/",
+    "us": "/ˈsʌn draɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sun-dried#p-main",
+      "ipa": {
+        "uk": "/ˈsʌn draɪd/",
+        "us": "/ˈsʌn draɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sun-dried#s1",
+      "pos": "adj.",
+      "glossZh": "晒干的",
+      "pronunciationId": "w:sun-dried#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,81 @@
+{
+  "entryId": "w:wastewater",
+  "headword": "wastewater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "waste",
+        "kind": "part",
+        "entryId": "w:waste"
+      },
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      }
+    ]
+  },
+  "variants": [
+    "waste-water"
+  ],
+  "ipa": {
+    "uk": "/ˈweɪstwɔːtə/",
+    "us": "/ˈweɪstwɔːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wastewater#p-main",
+      "ipa": {
+        "uk": "/ˈweɪstwɔːtə/",
+        "us": "/ˈweɪstwɔːtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wastewaters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wastewater#s1",
+      "pos": "n.",
+      "glossZh": "废水",
+      "pronunciationId": "w:wastewater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

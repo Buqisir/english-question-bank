@@ -1,0 +1,79 @@
+{
+  "entryId": "w:regenerate",
+  "headword": "regenerate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈdʒenəreɪt/",
+    "us": "/riːˈdʒenəreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regenerate#p-main",
+      "ipa": {
+        "uk": "/riːˈdʒenəreɪt/",
+        "us": "/riːˈdʒenəreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "regenerates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "regenerating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "regenerated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regenerate#s1",
+      "pos": "v.",
+      "glossZh": "（使）再生；复兴",
+      "pronunciationId": "w:regenerate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:poverty-stricken",
+  "headword": "poverty-stricken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "poverty",
+        "kind": "part",
+        "entryId": "w:poverty"
+      },
+      {
+        "text": "stricken",
+        "kind": "part",
+        "entryId": "w:strike"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒvəti strɪkən/",
+    "us": "/ˈpɑːvərti strɪkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:poverty-stricken#p-main",
+      "ipa": {
+        "uk": "/ˈpɒvəti strɪkən/",
+        "us": "/ˈpɑːvərti strɪkən/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:poverty-stricken#s1",
+      "pos": "adj.",
+      "glossZh": "贫困不堪的",
+      "pronunciationId": "w:poverty-stricken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

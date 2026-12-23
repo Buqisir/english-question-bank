@@ -1,0 +1,75 @@
+{
+  "entryId": "w:playable",
+  "headword": "playable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:play",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "play",
+        "kind": "base",
+        "entryId": "w:play"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpleɪəbl/",
+    "us": "/ˈpleɪəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:playable#p-main",
+      "ipa": {
+        "uk": "/ˈpleɪəbl/",
+        "us": "/ˈpleɪəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:playable#s1",
+      "pos": "adj.",
+      "glossZh": "可以玩的；可演奏的",
+      "pronunciationId": "w:playable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

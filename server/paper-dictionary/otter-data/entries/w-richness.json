@@ -1,0 +1,72 @@
+{
+  "entryId": "w:richness",
+  "headword": "richness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rich",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rich",
+        "kind": "base",
+        "entryId": "w:rich"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrɪtʃnəs/",
+    "us": "/ˈrɪtʃnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:richness#p-main",
+      "ipa": {
+        "uk": "/ˈrɪtʃnəs/",
+        "us": "/ˈrɪtʃnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:richness#s1",
+      "pos": "n.",
+      "glossZh": "丰富",
+      "pronunciationId": "w:richness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

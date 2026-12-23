@@ -1,0 +1,76 @@
+{
+  "entryId": "w:reportedly",
+  "headword": "reportedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:report",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "report",
+        "kind": "base",
+        "entryId": "w:report"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈpɔːtɪdli/",
+    "us": "/rɪˈpɔːtɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reportedly#p-main",
+      "ipa": {
+        "uk": "/rɪˈpɔːtɪdli/",
+        "us": "/rɪˈpɔːtɪdli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reportedly#s1",
+      "pos": "adv.",
+      "glossZh": "据说；据报道",
+      "pronunciationId": "w:reportedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:unfounded",
+  "headword": "unfounded",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈfaʊndɪd/",
+    "us": "/ʌnˈfaʊndɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfounded#p-main",
+      "ipa": {
+        "uk": "/ʌnˈfaʊndɪd/",
+        "us": "/ʌnˈfaʊndɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfounded#s1",
+      "pos": "adj.",
+      "glossZh": "没有根据的",
+      "pronunciationId": "w:unfounded#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

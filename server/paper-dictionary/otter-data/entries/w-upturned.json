@@ -1,0 +1,76 @@
+{
+  "entryId": "w:upturned",
+  "headword": "upturned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:turn",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "up",
+        "kind": "prefix"
+      },
+      {
+        "text": "turn",
+        "kind": "base",
+        "entryId": "w:turn"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌpˈtɜːnd/",
+    "us": "/ˌʌpˈtɜːrnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:upturned#p-main",
+      "ipa": {
+        "uk": "/ˌʌpˈtɜːnd/",
+        "us": "/ˌʌpˈtɜːrnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:upturned#s1",
+      "pos": "adj.",
+      "glossZh": "倒扣的；朝上的",
+      "pronunciationId": "w:upturned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

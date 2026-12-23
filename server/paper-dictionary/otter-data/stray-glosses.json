@@ -1,5 +1,5 @@
 {
- "version": "stray-1-9ae7ba00a4fd",
+ "version": "stray-1-86a18fc45499",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -37,95 +37,6 @@
        "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
        "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
        "sentence": "Entry fee Free (1 photo), $10 each, $35 (5+ single photos), $45 (a series of max.10 photos), 20% off for students"
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "self-expression": {
-   "forms": [
-    "self-expression"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "自我表达",
-     "anchors": [
-      {
-       "paperId": "paper-mock-fujian-fuzhou-2025-m1",
-       "groupId": "group:paper-mock-fujian-fuzhou-2025-m1:cloze",
-       "sentence": "Cooking doesn’t have to be a ____— it can be a form of self-expression."
-      },
-      {
-       "paperId": "paper-mock-hubei-huanggang-2025-09-senior-three-first-mock",
-       "groupId": "group:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-c",
-       "sentence": "Lina’s attitude represents a growing trend among today’s youth: light socializing, a pattern that prioritizes self-expression over intensive emotional bonds in the virtual world."
-      },
-      {
-       "paperId": "paper-mock-jiangsu-suzhou-2025-09-senior-three-opening-survey",
-       "groupId": "group:paper-mock-jiangsu-suzhou-2025-09-senior-three-opening-survey:grammar-fill",
-       "sentence": "Nonetheless, Su Shi’s calligraphy reflected his open nature ____ desire for self-expression."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "watercolor": {
-   "forms": [
-    "watercolor",
-    "watercolors"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "水彩（颜料）",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2024-national-a",
-       "groupId": "group:paper-gaokao-2024-national-a:reading-a",
-       "sentence": "Learn about the materials and qualities of watercolor paint with experts from the Harvard Art Museums Materials Lab."
-      },
-      {
-       "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-       "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:cloze",
-       "sentence": "Jordan Heber, a Santa Monica-based artist, ____ an offer on social media: she would paint, for free, watercolor portraits of the homes damaged by the wildfires."
-      },
-      {
-       "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
-       "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:writing-continuation",
-       "sentence": "Lily stared at the wrinkled rejection letter from the national art competition, her watercolor phoenix (凤凰) lying untouched beside her."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "whiteout": {
-   "forms": [
-    "whiteout"
-   ],
-   "transparent": false,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "（暴风雪造成的）白茫茫一片、能见度极低",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2022-zhejiang-jan",
-       "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-       "sentence": "heavy flooding and storms in Alabama and total whiteout conditions in Kansas."
-      },
-      {
-       "paperId": "paper-gaokao-2026-i",
-       "groupId": "group:paper-gaokao-2026-i:writing-continuation",
-       "sentence": "The blinding whiteout made driving nearly impossible."
       }
      ]
     }

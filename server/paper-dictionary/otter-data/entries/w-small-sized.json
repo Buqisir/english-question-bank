@@ -1,0 +1,72 @@
+{
+  "entryId": "w:small-sized",
+  "headword": "small-sized",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "small",
+        "kind": "part",
+        "entryId": "w:small"
+      },
+      {
+        "text": "sized",
+        "kind": "part",
+        "entryId": "w:size"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɔːl saɪzd/",
+    "us": "/ˈsmɔːl saɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:small-sized#p-main",
+      "ipa": {
+        "uk": "/ˈsmɔːl saɪzd/",
+        "us": "/ˈsmɔːl saɪzd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:small-sized#s1",
+      "pos": "adj.",
+      "glossZh": "小型的",
+      "pronunciationId": "w:small-sized#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

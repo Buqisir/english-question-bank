@@ -1,0 +1,72 @@
+{
+  "entryId": "w:present-day",
+  "headword": "present-day",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "present",
+        "kind": "part",
+        "entryId": "w:present"
+      },
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpreznt ˈdeɪ/",
+    "us": "/ˌpreznt ˈdeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:present-day#p-main",
+      "ipa": {
+        "uk": "/ˌpreznt ˈdeɪ/",
+        "us": "/ˌpreznt ˈdeɪ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:present-day#s1",
+      "pos": "adj.",
+      "glossZh": "当今的",
+      "pronunciationId": "w:present-day#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

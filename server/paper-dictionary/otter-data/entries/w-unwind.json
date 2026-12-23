@@ -1,0 +1,94 @@
+{
+  "entryId": "w:unwind",
+  "headword": "unwind",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wind",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "wind",
+        "kind": "base",
+        "entryId": "w:wind"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈwɪnd/",
+    "us": "/ˌʌnˈwɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unwind#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈwɪnd/",
+        "us": "/ˌʌnˈwɪnd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unwinds",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "unwinding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unwound",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unwind#s1",
+      "pos": "v.",
+      "glossZh": "放松；解开",
+      "pronunciationId": "w:unwind#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

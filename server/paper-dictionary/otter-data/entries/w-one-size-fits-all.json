@@ -1,0 +1,82 @@
+{
+  "entryId": "w:one-size-fits-all",
+  "headword": "one-size-fits-all",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "size",
+        "kind": "part",
+        "entryId": "w:size"
+      },
+      {
+        "text": "fits",
+        "kind": "part",
+        "entryId": "w:fit"
+      },
+      {
+        "text": "all",
+        "kind": "part",
+        "entryId": "w:all"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn saɪz fɪts ˈɔːl/",
+    "us": "/ˌwʌn saɪz fɪts ˈɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-size-fits-all#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn saɪz fɪts ˈɔːl/",
+        "us": "/ˌwʌn saɪz fɪts ˈɔːl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-size-fits-all#s1",
+      "pos": "adj.",
+      "glossZh": "一刀切的；通用的",
+      "pronunciationId": "w:one-size-fits-all#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

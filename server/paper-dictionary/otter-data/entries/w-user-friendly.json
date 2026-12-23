@@ -1,0 +1,72 @@
+{
+  "entryId": "w:user-friendly",
+  "headword": "user-friendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "user",
+        "kind": "part",
+        "entryId": "w:user"
+      },
+      {
+        "text": "friendly",
+        "kind": "part",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌjuːzə ˈfrendli/",
+    "us": "/ˌjuːzər ˈfrendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:user-friendly#p-main",
+      "ipa": {
+        "uk": "/ˌjuːzə ˈfrendli/",
+        "us": "/ˌjuːzər ˈfrendli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:user-friendly#s1",
+      "pos": "adj.",
+      "glossZh": "易使用的；用户友好的",
+      "pronunciationId": "w:user-friendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

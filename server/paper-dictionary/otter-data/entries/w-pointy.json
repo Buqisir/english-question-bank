@@ -1,0 +1,70 @@
+{
+  "entryId": "w:pointy",
+  "headword": "pointy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɔɪnti/",
+    "us": "/ˈpɔɪnti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pointy#p-main",
+      "ipa": {
+        "uk": "/ˈpɔɪnti/",
+        "us": "/ˈpɔɪnti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pointier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "pointiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pointy#s1",
+      "pos": "adj.",
+      "glossZh": "尖的",
+      "pronunciationId": "w:pointy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:plentiful",
+  "headword": "plentiful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:plenty",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "plenty",
+        "kind": "base",
+        "entryId": "w:plenty"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈplentɪfl/",
+    "us": "/ˈplentɪfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:plentiful#p-main",
+      "ipa": {
+        "uk": "/ˈplentɪfl/",
+        "us": "/ˈplentɪfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:plentiful#s1",
+      "pos": "adj.",
+      "glossZh": "充足的；丰富的",
+      "pronunciationId": "w:plentiful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

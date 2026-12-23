@@ -1,0 +1,77 @@
+{
+  "entryId": "w:stay-at-home",
+  "headword": "stay-at-home",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "stay",
+        "kind": "part",
+        "entryId": "w:stay"
+      },
+      {
+        "text": "at",
+        "kind": "part",
+        "entryId": "w:at"
+      },
+      {
+        "text": "home",
+        "kind": "part",
+        "entryId": "w:home"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsteɪ ˈət həʊm/",
+    "us": "/ˌsteɪ ˈət hoʊm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stay-at-home#p-main",
+      "ipa": {
+        "uk": "/ˌsteɪ ˈət həʊm/",
+        "us": "/ˌsteɪ ˈət hoʊm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stay-at-home#s1",
+      "pos": "adj.",
+      "glossZh": "（为照顾孩子）不上班在家的",
+      "pronunciationId": "w:stay-at-home#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

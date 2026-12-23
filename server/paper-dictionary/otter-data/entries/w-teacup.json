@@ -1,0 +1,79 @@
+{
+  "entryId": "w:teacup",
+  "headword": "teacup",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "tea",
+        "kind": "part",
+        "entryId": "w:tea"
+      },
+      {
+        "text": "cup",
+        "kind": "part",
+        "entryId": "w:cup"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtiːkʌp/",
+    "us": "/ˈtiːkʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:teacup#p-main",
+      "ipa": {
+        "uk": "/ˈtiːkʌp/",
+        "us": "/ˈtiːkʌp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "teacups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:teacup#s1",
+      "pos": "n.",
+      "glossZh": "茶杯",
+      "pronunciationId": "w:teacup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

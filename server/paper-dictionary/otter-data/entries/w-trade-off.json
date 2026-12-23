@@ -1,0 +1,79 @@
+{
+  "entryId": "w:trade-off",
+  "headword": "trade-off",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "trade",
+        "kind": "part",
+        "entryId": "w:trade"
+      },
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtreɪd ˈɒf/",
+    "us": "/ˌtreɪd ˈɔːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trade-off#p-main",
+      "ipa": {
+        "uk": "/ˌtreɪd ˈɒf/",
+        "us": "/ˌtreɪd ˈɔːf/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trade-offs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trade-off#s1",
+      "pos": "n.",
+      "glossZh": "权衡；取舍",
+      "pronunciationId": "w:trade-off#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:resourceful",
+  "headword": "resourceful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:resource",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "resource",
+        "kind": "base",
+        "entryId": "w:resource"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈsɔːsfl/",
+    "us": "/ˈriːsɔːrsfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:resourceful#p-main",
+      "ipa": {
+        "uk": "/rɪˈsɔːsfl/",
+        "us": "/ˈriːsɔːrsfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:resourceful#s1",
+      "pos": "adj.",
+      "glossZh": "足智多谋的；善于想办法的",
+      "pronunciationId": "w:resourceful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

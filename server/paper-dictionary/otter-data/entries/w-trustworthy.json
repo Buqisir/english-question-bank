@@ -1,0 +1,72 @@
+{
+  "entryId": "w:trustworthy",
+  "headword": "trustworthy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "trust",
+        "kind": "part",
+        "entryId": "w:trust"
+      },
+      {
+        "text": "worthy",
+        "kind": "part",
+        "entryId": "w:worthy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrʌstwɜːði/",
+    "us": "/ˈtrʌstˌwɜːrði/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trustworthy#p-main",
+      "ipa": {
+        "uk": "/ˈtrʌstwɜːði/",
+        "us": "/ˈtrʌstˌwɜːrði/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trustworthy#s1",
+      "pos": "adj.",
+      "glossZh": "值得信赖的",
+      "pronunciationId": "w:trustworthy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}
