@@ -90,6 +90,15 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
   entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
   check('a sentence cut off without end punctuation gives way to a whole one', await pick([8, 9]) === sentence)
   check('it is still used when the sense has nothing else', await pick([8]) === half)
+  // 从中间切开的后半截：选项里的短语不能顶掉它，正文里的完整句能（BUB-572）。
+  const cut = 'she praised his sighted friend for acting on stage.'
+  const cuts = { ...index, senseOccurrencesById: (entryId, senseId, ids) => [row({ id: 8, sentenceText: cut, start: 16, end: 23 }),
+    row({ id: 10, sentenceText: 'His remarkable sighted friend.', role: 'option', start: 15, end: 22 }), row({ id: 9 })].filter(item => ids.includes(item.id)) }
+  const pickCut = async ids => (await fillSenseExamples({ index: { ...cuts, pageSenseOccurrences: () => ({ after: 99, done: true,
+    rows: ids.map(id => ({ id, role: id === 10 ? 'option' : 'passage', tier: 'mock', year: 2024 })) }) },
+  entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
+  check('an option phrase does not replace the tail of a cut sentence', await pickCut([8, 10]) === cut)
+  check('a whole sentence of the passage does', await pickCut([8, 10, 9]) === sentence)
 }
 calls.length = 0
 await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })

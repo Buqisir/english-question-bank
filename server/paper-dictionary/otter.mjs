@@ -78,31 +78,33 @@ const isUnfinished = text => {
   const trimmed = String(text ?? '').trim()
   return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !/[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
 }
-// 小写开头又有句末标点，是从一句话中间切开的后半截（she asked back.）；选项里的短语没有句末标点，不算。iPhone 这类词照常。
-// 括号不成对：切在括号里面。句首的编号「1)」「A）」不算。
+// 小写开头又有句末标点，是从一句话中间切开的后半截（she asked back.）；选项里的短语没有句末标点，不算。iPhone、x-rays 照常。
+// 括号不成对：切在括号里面。编号「1)」「A）」不算。
+const LIST_MARK = /(?<![(（\p{L}\d])(?:\p{L}|\d{1,2})[)）]/gu
+const parensPaired = text => (text.match(/[(（]/gu)?.length ?? 0) === (text.match(/[)）]/gu)?.length ?? 0)
 const isCutInside = text => {
   const trimmed = String(text ?? '').trim()
-  if (/^\p{Ll}(?!\p{Lu})/u.test(trimmed)) return /[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
-  const inner = trimmed.replace(/^[\p{L}\d]{1,2}[)）]/u, '')
-  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS
-    && (inner.match(/[(（]/gu)?.length ?? 0) !== (inner.match(/[)）]/gu)?.length ?? 0)
+  if (/^\p{Ll}(?![\p{Lu}\-)）])/u.test(trimmed)) return /[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
+  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !parensPaired(trimmed) && !parensPaired(trimmed.replace(LIST_MARK, ''))
 }
 export const isHalfSentence = text => isUnfinished(text) || isCutInside(text)
 
-function withoutHalfSentences(examples) {
-  const finished = examples.filter(example => !isUnfinished(cleanExample(example.text)))
-  const shown = finished.length ? finished : examples
+/** 半截句让位给完整句，词条例句和从侧库补的例句共用。textOf、isOption 说明怎么从一条里取句子、怎么认出它来自选项。 */
+export function withoutHalfSentences(items, { textOf, isOption }) {
+  const finished = items.filter(item => !isUnfinished(textOf(item)))
+  const shown = finished.length ? finished : items
   // 选项里的多是短语（His acting talent.），不能顶掉切开的半句：正文里有完整句才换，第一句由它接上。
-  const whole = shown.filter(example => !isHalfSentence(cleanExample(example.text)))
-  const body = whole.find(example => example.source?.locator?.option === undefined)
+  const whole = shown.filter(item => !isHalfSentence(textOf(item)))
+  const body = whole.find(item => !isOption(item))
   if (!body) return shown
-  return whole[0] === shown[0] ? whole : [body, ...whole.filter(example => example !== body)]
+  return whole[0] === shown[0] ? whole : [body, ...whole.filter(item => item !== body)]
 }
 
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     const shown = sense.examples.filter(example => !isStemExample(example))
-    sense.examples = withoutHalfSentences(shown)
+    sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
+      isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source

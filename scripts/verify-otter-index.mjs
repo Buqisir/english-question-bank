@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { isHalfSentence, openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { isHalfSentence, openOtterDictionary, readOtterOccurrence, withoutHalfSentences } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
 import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
@@ -537,6 +537,14 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(isHalfSentence('iPhone sales rose again last year.'), false)
   assert.equal(isHalfSentence('What’s making him so sad?”), then suggest how he could help (“Maybe later.”).'), true)
   assert.equal(isHalfSentence('A) Fill in the form (in English) before you leave.'), false)
+  for (const text of ['a) Fill in the form before you leave.', 'You can 1) call us, 2) write to us or 3) visit.', 'x-rays are harmful.',
+    'Read the notes (see page 2) before you leave today.']) assert.equal(isHalfSentence(text), false, text)
+  const pick = (...items) => withoutHalfSentences(items.map(([text, option]) => ({ text, option })),
+    { textOf: item => item.text, isOption: item => Boolean(item.option) }).map(item => item.text)
+  const [cut, phrase, body] = [['she praised his talent for acting on stage.'], ['His acting talent.', true], ['He has a talent for music.']]
+  assert.deepEqual(pick(cut, phrase), [cut[0], phrase[0]], 'an option phrase does not replace a cut-off sentence')
+  assert.deepEqual(pick(cut, phrase, body), [body[0], phrase[0]], 'a whole sentence of the passage takes the first place')
+  assert.deepEqual(pick(phrase, cut, body), [phrase[0], body[0]], 'the order stays when the first one is not dropped')
   let halfOnly = 0
   for (const name of readdirSync(path.join(dataDir, 'entries'))) {
     const { entryId } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
