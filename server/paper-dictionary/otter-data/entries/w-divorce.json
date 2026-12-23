@@ -1,0 +1,93 @@
+{
+  "entryId": "w:divorce",
+  "headword": "divorce",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈvɔːs/",
+    "us": "/dɪˈvɔːrs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:divorce#p-main",
+      "ipa": {
+        "uk": "/dɪˈvɔːs/",
+        "us": "/dɪˈvɔːrs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "divorces",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "divorcing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "divorced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:divorce#s1",
+      "pos": "n.",
+      "glossZh": "离婚",
+      "pronunciationId": "w:divorce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:divorce#s2",
+      "pos": "v.",
+      "glossZh": "离婚",
+      "pronunciationId": "w:divorce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

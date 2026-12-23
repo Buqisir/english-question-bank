@@ -1,0 +1,73 @@
+{
+  "entryId": "w:yummy",
+  "headword": "yummy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈjʌmi/",
+    "us": "/ˈjʌmi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:yummy#p-main",
+      "ipa": {
+        "uk": "/ˈjʌmi/",
+        "us": "/ˈjʌmi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "yummier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "yummiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:yummy#s1",
+      "pos": "adj.",
+      "glossZh": "美味的",
+      "pronunciationId": "w:yummy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

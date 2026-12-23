@@ -1,0 +1,89 @@
+{
+  "entryId": "w:creep",
+  "headword": "creep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kriːp/",
+    "us": "/kriːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:creep#p-main",
+      "ipa": {
+        "uk": "/kriːp/",
+        "us": "/kriːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "creeps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "creeping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crept",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "creeped",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:creep#s1",
+      "pos": "v.",
+      "glossZh": "悄悄移动；（情绪等）渐渐出现",
+      "pronunciationId": "w:creep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

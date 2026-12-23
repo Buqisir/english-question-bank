@@ -1,0 +1,89 @@
+{
+  "entryId": "w:kneel",
+  "headword": "kneel",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/niːl/",
+    "us": "/niːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kneel#p-main",
+      "ipa": {
+        "uk": "/niːl/",
+        "us": "/niːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "kneels",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "kneeling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "knelt",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "kneeled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kneel#s1",
+      "pos": "v.",
+      "glossZh": "跪；跪下",
+      "pronunciationId": "w:kneel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

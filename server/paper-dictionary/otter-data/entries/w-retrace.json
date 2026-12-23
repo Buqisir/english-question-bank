@@ -1,0 +1,79 @@
+{
+  "entryId": "w:retrace",
+  "headword": "retrace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːˈtreɪs/",
+    "us": "/riːˈtreɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retrace#p-main",
+      "ipa": {
+        "uk": "/riːˈtreɪs/",
+        "us": "/riːˈtreɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retraced",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "retracing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retraces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retrace#s1",
+      "pos": "v.",
+      "glossZh": "沿（原路）返回；重走；追溯",
+      "pronunciationId": "w:retrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

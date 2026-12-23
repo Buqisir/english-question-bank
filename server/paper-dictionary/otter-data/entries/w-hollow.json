@@ -1,0 +1,89 @@
+{
+  "entryId": "w:hollow",
+  "headword": "hollow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɒləʊ/",
+    "us": "/ˈhɑːloʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hollow#p-main",
+      "ipa": {
+        "uk": "/ˈhɒləʊ/",
+        "us": "/ˈhɑːloʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hollows",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "hollower",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "hollowest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hollow#s1",
+      "pos": "adj.",
+      "glossZh": "空的；中空的",
+      "pronunciationId": "w:hollow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hollow#s2",
+      "pos": "n.",
+      "glossZh": "洞；凹陷处",
+      "pronunciationId": "w:hollow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

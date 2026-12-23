@@ -1,0 +1,83 @@
+{
+  "entryId": "w:surplus",
+  "headword": "surplus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːpləs/",
+    "us": "/ˈsɜːrˌplʌs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:surplus#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːpləs/",
+        "us": "/ˈsɜːrˌplʌs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "surpluses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "surplusses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:surplus#s1",
+      "pos": "n.",
+      "glossZh": "剩余；过剩；盈余",
+      "pronunciationId": "w:surplus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:surplus#s2",
+      "pos": "adj.",
+      "glossZh": "过剩的；剩余的",
+      "pronunciationId": "w:surplus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

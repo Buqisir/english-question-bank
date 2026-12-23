@@ -1,0 +1,119 @@
+{
+  "entryId": "w:snap",
+  "headword": "snap",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/snæp/",
+    "us": "/snæp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:snap#p-main",
+      "ipa": {
+        "uk": "/snæp/",
+        "us": "/snæp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "snaps",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "snapping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "snapped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:snap#s1",
+      "pos": "v.",
+      "glossZh": "拍（照片）",
+      "pronunciationId": "w:snap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:snap#s2",
+      "pos": "v.",
+      "glossZh": "（使）啪地折断；断裂",
+      "pronunciationId": "w:snap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:snap#s3",
+      "pos": "v.",
+      "glossZh": "厉声说",
+      "pronunciationId": "w:snap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:snap#s4",
+      "pos": "n.",
+      "glossZh": "快照",
+      "pronunciationId": "w:snap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

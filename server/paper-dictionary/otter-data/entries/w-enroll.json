@@ -1,0 +1,88 @@
+{
+  "entryId": "w:enroll",
+  "headword": "enroll",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "enrol"
+  ],
+  "ipa": {
+    "uk": "/ɪnˈrəʊl/",
+    "us": "/enˈroʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enroll#p-main",
+      "ipa": {
+        "uk": "/ɪnˈrəʊl/",
+        "us": "/enˈroʊl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enrolls",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enrolling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "enrolled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "enrols",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enroll#s1",
+      "pos": "v.",
+      "glossZh": "（使）注册；报名；招生",
+      "pronunciationId": "w:enroll#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

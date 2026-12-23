@@ -1,0 +1,64 @@
+{
+  "entryId": "w:simulation",
+  "headword": "simulation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsɪmjʊˈleɪʃən/",
+    "us": "/ˌsɪmjəˈleɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:simulation#p-main",
+      "ipa": {
+        "uk": "/ˌsɪmjʊˈleɪʃən/",
+        "us": "/ˌsɪmjəˈleɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "simulations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:simulation#s1",
+      "pos": "n.",
+      "glossZh": "模拟；仿真",
+      "pronunciationId": "w:simulation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

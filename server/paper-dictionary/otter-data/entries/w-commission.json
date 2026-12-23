@@ -1,0 +1,106 @@
+{
+  "entryId": "w:commission",
+  "headword": "commission",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈmɪʃən/",
+    "us": "/kəˈmɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:commission#p-main",
+      "ipa": {
+        "uk": "/kəˈmɪʃən/",
+        "us": "/kəˈmɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "commissions",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "commissioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "commissioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:commission#s1",
+      "pos": "n.",
+      "glossZh": "委员会",
+      "pronunciationId": "w:commission#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:commission#s2",
+      "pos": "n.",
+      "glossZh": "佣金；（请人创作的）委托",
+      "pronunciationId": "w:commission#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:commission#s3",
+      "pos": "v.",
+      "glossZh": "委托；委托制作",
+      "pronunciationId": "w:commission#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

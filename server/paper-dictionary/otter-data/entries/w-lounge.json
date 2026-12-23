@@ -1,0 +1,93 @@
+{
+  "entryId": "w:lounge",
+  "headword": "lounge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/laʊndʒ/",
+    "us": "/laʊndʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lounge#p-main",
+      "ipa": {
+        "uk": "/laʊndʒ/",
+        "us": "/laʊndʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lounges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lounging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lounged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lounge#s1",
+      "pos": "n.",
+      "glossZh": "休息室；候机室",
+      "pronunciationId": "w:lounge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lounge#s2",
+      "pos": "v.",
+      "glossZh": "懒洋洋地躺（或坐）",
+      "pronunciationId": "w:lounge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

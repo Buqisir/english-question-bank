@@ -1,0 +1,100 @@
+{
+  "entryId": "w:queue",
+  "headword": "queue",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kjuː/",
+    "us": "/kju/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:queue#p-main",
+      "ipa": {
+        "uk": "/kjuː/",
+        "us": "/kju/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "queues",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "queueing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "queuing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "queued",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:queue#s1",
+      "pos": "n.",
+      "glossZh": "队；行列",
+      "pronunciationId": "w:queue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:queue#s2",
+      "pos": "v.",
+      "glossZh": "排队",
+      "pronunciationId": "w:queue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

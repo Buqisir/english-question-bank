@@ -1,0 +1,93 @@
+{
+  "entryId": "w:tangle",
+  "headword": "tangle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtæŋɡl/",
+    "us": "/ˈtæŋɡl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tangle#p-main",
+      "ipa": {
+        "uk": "/ˈtæŋɡl/",
+        "us": "/ˈtæŋɡl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tangles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "tangling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "tangled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tangle#s1",
+      "pos": "n.",
+      "glossZh": "一团乱；纠结在一起的东西",
+      "pronunciationId": "w:tangle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tangle#s2",
+      "pos": "v.",
+      "glossZh": "（使）缠结",
+      "pronunciationId": "w:tangle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,73 @@
+{
+  "entryId": "w:sophisticated",
+  "headword": "sophisticated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈfɪstɪkeɪtɪd/",
+    "us": "/səˈfɪstɪkeɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sophisticated#p-main",
+      "ipa": {
+        "uk": "/səˈfɪstɪkeɪtɪd/",
+        "us": "/səˈfɪstɪkeɪtɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sophisticated#s1",
+      "pos": "adj.",
+      "glossZh": "精密的；复杂的",
+      "pronunciationId": "w:sophisticated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sophisticated#s2",
+      "pos": "adj.",
+      "glossZh": "见多识广的；老练的",
+      "pronunciationId": "w:sophisticated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

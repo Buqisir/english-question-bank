@@ -1,0 +1,93 @@
+{
+  "entryId": "w:flicker",
+  "headword": "flicker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflɪkə/",
+    "us": "/ˈflɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flicker#p-main",
+      "ipa": {
+        "uk": "/ˈflɪkə/",
+        "us": "/ˈflɪkər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flickers",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "flickering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "flickered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flicker#s1",
+      "pos": "v.",
+      "glossZh": "闪烁；一闪而过",
+      "pronunciationId": "w:flicker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flicker#s2",
+      "pos": "n.",
+      "glossZh": "闪烁；一闪的念头",
+      "pronunciationId": "w:flicker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

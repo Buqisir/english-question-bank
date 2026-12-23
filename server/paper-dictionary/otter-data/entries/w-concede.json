@@ -1,0 +1,79 @@
+{
+  "entryId": "w:concede",
+  "headword": "concede",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈsiːd/",
+    "us": "/kənˈsiːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:concede#p-main",
+      "ipa": {
+        "uk": "/kənˈsiːd/",
+        "us": "/kənˈsiːd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "concedes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "conceding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "conceded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:concede#s1",
+      "pos": "v.",
+      "glossZh": "（勉强）承认；让步",
+      "pronunciationId": "w:concede#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

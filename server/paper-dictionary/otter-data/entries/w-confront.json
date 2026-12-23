@@ -1,0 +1,79 @@
+{
+  "entryId": "w:confront",
+  "headword": "confront",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈfrʌnt/",
+    "us": "/kənˈfrʌnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:confront#p-main",
+      "ipa": {
+        "uk": "/kənˈfrʌnt/",
+        "us": "/kənˈfrʌnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "confronts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "confronting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "confronted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:confront#s1",
+      "pos": "v.",
+      "glossZh": "面对；面临；当面对质",
+      "pronunciationId": "w:confront#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

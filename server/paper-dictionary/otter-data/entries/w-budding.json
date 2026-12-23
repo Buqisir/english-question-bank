@@ -1,0 +1,57 @@
+{
+  "entryId": "w:budding",
+  "headword": "budding",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʌdiːŋ/",
+    "us": "/ˈbʌdiːŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:budding#p-main",
+      "ipa": {
+        "uk": "/ˈbʌdiːŋ/",
+        "us": "/ˈbʌdiːŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:budding#s1",
+      "pos": "adj.",
+      "glossZh": "崭露头角的；萌芽的",
+      "pronunciationId": "w:budding#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

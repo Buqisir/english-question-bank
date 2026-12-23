@@ -1,0 +1,70 @@
+{
+  "entryId": "w:plateau",
+  "headword": "plateau",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈplætəʊ/",
+    "us": "/plæˈtoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:plateau#p-main",
+      "ipa": {
+        "uk": "/ˈplætəʊ/",
+        "us": "/plæˈtoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "plateaus",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "plateaux",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:plateau#s1",
+      "pos": "n.",
+      "glossZh": "高原（plateau effect 停滞期）",
+      "pronunciationId": "w:plateau#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

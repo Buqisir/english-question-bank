@@ -1,0 +1,77 @@
+{
+  "entryId": "w:vanilla",
+  "headword": "vanilla",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/vəˈnɪlə/",
+    "us": "/vəˈnɪlə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vanilla#p-main",
+      "ipa": {
+        "uk": "/vəˈnɪlə/",
+        "us": "/vəˈnɪlə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "vanillas",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vanilla#s1",
+      "pos": "n.",
+      "glossZh": "香草；香草香精",
+      "pronunciationId": "w:vanilla#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:vanilla#s2",
+      "pos": "adj.",
+      "glossZh": "香草味的",
+      "pronunciationId": "w:vanilla#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

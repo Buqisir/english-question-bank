@@ -1,0 +1,101 @@
+{
+  "entryId": "w:numb",
+  "headword": "numb",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/nʌm/",
+    "us": "/nʌm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:numb#p-main",
+      "ipa": {
+        "uk": "/nʌm/",
+        "us": "/nʌm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "numbs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "numbing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "numbed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "numbest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:numb#s1",
+      "pos": "adj.",
+      "glossZh": "麻木的；失去知觉的",
+      "pronunciationId": "w:numb#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:numb#s2",
+      "pos": "v.",
+      "glossZh": "使麻木",
+      "pronunciationId": "w:numb#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

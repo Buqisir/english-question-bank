@@ -1,0 +1,93 @@
+{
+  "entryId": "w:shepherd",
+  "headword": "shepherd",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃepəd/",
+    "us": "/ˈʃepərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shepherd#p-main",
+      "ipa": {
+        "uk": "/ˈʃepəd/",
+        "us": "/ˈʃepərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shepherds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shepherding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shepherded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shepherd#s1",
+      "pos": "n.",
+      "glossZh": "牧羊人",
+      "pronunciationId": "w:shepherd#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shepherd#s2",
+      "pos": "v.",
+      "glossZh": "带领；引导",
+      "pronunciationId": "w:shepherd#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

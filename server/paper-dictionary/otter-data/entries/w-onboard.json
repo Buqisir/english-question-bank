@@ -1,0 +1,70 @@
+{
+  "entryId": "w:onboard",
+  "headword": "onboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɒnˈbɔːd/",
+    "us": "/ɑːnˈbɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:onboard#p-main",
+      "ipa": {
+        "uk": "/ɒnˈbɔːd/",
+        "us": "/ɑːnˈbɔːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:onboard#s1",
+      "pos": "adj.",
+      "glossZh": "在船（飞机、车）上的；机载的",
+      "pronunciationId": "w:onboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:onboard#s2",
+      "pos": "adv.",
+      "glossZh": "在船（飞机、车）上",
+      "pronunciationId": "w:onboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

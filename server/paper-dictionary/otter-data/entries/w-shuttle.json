@@ -1,0 +1,106 @@
+{
+  "entryId": "w:shuttle",
+  "headword": "shuttle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃʌtəl/",
+    "us": "/ˈʃʌtəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shuttle#p-main",
+      "ipa": {
+        "uk": "/ˈʃʌtəl/",
+        "us": "/ˈʃʌtəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shuttles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shuttling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shuttled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shuttle#s1",
+      "pos": "v.",
+      "glossZh": "往返；穿梭",
+      "pronunciationId": "w:shuttle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shuttle#s2",
+      "pos": "n.",
+      "glossZh": "班车；接驳车",
+      "pronunciationId": "w:shuttle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shuttle#s3",
+      "pos": "n.",
+      "glossZh": "航天飞机（space shuttle）",
+      "pronunciationId": "w:shuttle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

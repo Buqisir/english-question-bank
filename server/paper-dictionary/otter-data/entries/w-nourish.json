@@ -1,0 +1,79 @@
+{
+  "entryId": "w:nourish",
+  "headword": "nourish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnʌrɪʃ/",
+    "us": "/ˈnʌrɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nourish#p-main",
+      "ipa": {
+        "uk": "/ˈnʌrɪʃ/",
+        "us": "/ˈnʌrɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nourishes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "nourishing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "nourished",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nourish#s1",
+      "pos": "v.",
+      "glossZh": "滋养；给……营养",
+      "pronunciationId": "w:nourish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

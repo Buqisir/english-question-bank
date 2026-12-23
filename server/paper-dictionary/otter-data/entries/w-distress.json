@@ -1,0 +1,93 @@
+{
+  "entryId": "w:distress",
+  "headword": "distress",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstres/",
+    "us": "/dɪˈstres/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:distress#p-main",
+      "ipa": {
+        "uk": "/dɪˈstres/",
+        "us": "/dɪˈstres/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "distresses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "distressing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "distressed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:distress#s1",
+      "pos": "n.",
+      "glossZh": "痛苦；忧虑",
+      "pronunciationId": "w:distress#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:distress#s2",
+      "pos": "v.",
+      "glossZh": "使痛苦；使忧虑",
+      "pronunciationId": "w:distress#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

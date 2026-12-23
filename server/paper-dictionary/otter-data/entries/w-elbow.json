@@ -1,0 +1,93 @@
+{
+  "entryId": "w:elbow",
+  "headword": "elbow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈelbəʊ/",
+    "us": "/ˈelboʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:elbow#p-main",
+      "ipa": {
+        "uk": "/ˈelbəʊ/",
+        "us": "/ˈelboʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "elbows",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "elbowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "elbowed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:elbow#s1",
+      "pos": "n.",
+      "glossZh": "肘；胳膊肘",
+      "pronunciationId": "w:elbow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:elbow#s2",
+      "pos": "v.",
+      "glossZh": "用肘推挤",
+      "pronunciationId": "w:elbow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

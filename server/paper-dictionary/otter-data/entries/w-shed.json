@@ -1,0 +1,109 @@
+{
+  "entryId": "w:shed",
+  "headword": "shed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃed/",
+    "us": "/ʃed/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shed#p-main",
+      "ipa": {
+        "uk": "/ʃed/",
+        "us": "/ʃed/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "sheds",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shedding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shed#s1",
+      "pos": "v.",
+      "glossZh": "发出（光）；使显现",
+      "pronunciationId": "w:shed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shed#s2",
+      "pos": "v.",
+      "glossZh": "脱落；去掉（体重等）；流（泪）",
+      "pronunciationId": "w:shed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shed#s3",
+      "pos": "n.",
+      "glossZh": "棚子；小屋",
+      "pronunciationId": "w:shed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

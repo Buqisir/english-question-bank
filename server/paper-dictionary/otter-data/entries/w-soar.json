@@ -1,0 +1,92 @@
+{
+  "entryId": "w:soar",
+  "headword": "soar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/sɔː/",
+    "us": "/sor/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:soar#p-main",
+      "ipa": {
+        "uk": "/sɔː/",
+        "us": "/sor/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "soars",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "soaring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "soared",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:soar#s1",
+      "pos": "v.",
+      "glossZh": "猛增；急升",
+      "pronunciationId": "w:soar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:soar#s2",
+      "pos": "v.",
+      "glossZh": "高飞；（心情）高涨",
+      "pronunciationId": "w:soar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

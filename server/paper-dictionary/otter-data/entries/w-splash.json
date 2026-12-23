@@ -1,0 +1,93 @@
+{
+  "entryId": "w:splash",
+  "headword": "splash",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/splæʃ/",
+    "us": "/splæʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:splash#p-main",
+      "ipa": {
+        "uk": "/splæʃ/",
+        "us": "/splæʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "splashes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "splashing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "splashed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:splash#s1",
+      "pos": "v.",
+      "glossZh": "（使）溅起；泼洒",
+      "pronunciationId": "w:splash#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:splash#s2",
+      "pos": "n.",
+      "glossZh": "溅泼声；溅起的水",
+      "pronunciationId": "w:splash#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

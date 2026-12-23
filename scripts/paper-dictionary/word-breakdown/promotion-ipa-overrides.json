@@ -1848,6 +1848,282 @@
   "pedestrian": {
    "uk": "/pəˈdestriən/",
    "us": "/pəˈdestriən/"
+  },
+  "diner": {
+   "uk": "/ˈdaɪnə/",
+   "us": "/ˈdaɪnər/"
+  },
+  "pollinator": {
+   "uk": "/ˈpɒləneɪtə/",
+   "us": "/ˈpɑːləneɪtər/"
+  },
+  "inborn": {
+   "uk": "/ˌɪnˈbɔːn/",
+   "us": "/ˌɪnˈbɔːrn/"
+  },
+  "certified": {
+   "uk": "/ˈsɜːtɪfaɪd/",
+   "us": "/ˈsɜːrtɪfaɪd/"
+  },
+  "bioluminescence": {
+   "uk": "/ˌbaɪəʊˌluːmɪˈnesns/",
+   "us": "/ˌbaɪoʊˌluːmɪˈnesns/"
+  },
+  "herder": {
+   "uk": "/ˈhɜːdə/",
+   "us": "/ˈhɜːrdər/"
+  },
+  "antarctic": {
+   "uk": "/ænˈtɑːktɪk/",
+   "us": "/ænˈtɑːrktɪk/"
+  },
+  "waterfowl": {
+   "uk": "/ˈwɔːtəfaʊl/",
+   "us": "/ˈwɔːtərfaʊl/"
+  },
+  "poacher": {
+   "uk": "/ˈpəʊtʃə/",
+   "us": "/ˈpoʊtʃər/"
+  },
+  "scholarly": {
+   "uk": "/ˈskɒləli/",
+   "us": "/ˈskɑːlərli/"
+  },
+  "divorced": {
+   "uk": "/dɪˈvɔːst/",
+   "us": "/dɪˈvɔːrst/"
+  },
+  "airflow": {
+   "uk": "/ˈeəfləʊ/",
+   "us": "/ˈerfloʊ/"
+  },
+  "wanderlust": {
+   "uk": "/ˈwɒndəlʌst/",
+   "us": "/ˈwɑːndərlʌst/"
+  },
+  "coordinator": {
+   "uk": "/kəʊˈɔːdɪneɪtə/",
+   "us": "/koʊˈɔːrdɪneɪtər/"
+  },
+  "hailstorm": {
+   "uk": "/ˈheɪlstɔːm/",
+   "us": "/ˈheɪlstɔːrm/"
+  },
+  "altimeter": {
+   "uk": "/ˈæltɪmiːtə/",
+   "us": "/ælˈtɪmətər/"
+  },
+  "whereby": {
+   "uk": "/weəˈbaɪ/",
+   "us": "/werˈbaɪ/"
+  },
+  "sword": {
+   "uk": "/sɔːd/",
+   "us": "/sɔːrd/"
+  },
+  "perfume": {
+   "uk": "/ˈpɜːfjuːm/",
+   "us": "/pərˈfjuːm/"
+  },
+  "silversmith": {
+   "uk": "/ˈsɪlvəsmɪθ/",
+   "us": "/ˈsɪlvərsmɪθ/"
+  },
+  "thermos": {
+   "uk": "/ˈθɜːməs/",
+   "us": "/ˈθɜːrməs/"
+  },
+  "circulate": {
+   "uk": "/ˈsɜːkjəleɪt/",
+   "us": "/ˈsɜːrkjəleɪt/"
+  },
+  "mustard": {
+   "uk": "/ˈmʌstəd/",
+   "us": "/ˈmʌstərd/"
+  },
+  "airmail": {
+   "uk": "/ˈeəmeɪl/",
+   "us": "/ˈermeɪl/"
+  },
+  "genetically": {
+   "uk": "/dʒəˈnetɪkli/",
+   "us": "/dʒəˈnetɪkli/"
+  },
+  "vs": {
+   "uk": "/ˈvɜːsəs/",
+   "us": "/ˈvɜːrsəs/"
+  },
+  "mm": {
+   "uk": "/ˈmɪlimiːtə/",
+   "us": "/ˈmɪlɪmiːtər/"
+  },
+  "coordinated": {
+   "uk": "/kəʊˈɔːdɪneɪtɪd/",
+   "us": "/koʊˈɔːrdɪneɪtɪd/"
+  },
+  "photovoltaic": {
+   "uk": "/ˌfəʊtəʊvɒlˈteɪɪk/",
+   "us": "/ˌfoʊtoʊvɑːlˈteɪɪk/"
+  },
+  "phytoplankton": {
+   "uk": "/ˈfaɪtəʊplæŋktən/",
+   "us": "/ˈfaɪtoʊplæŋktən/"
+  },
+  "stranded": {
+   "uk": "/ˈstrændɪd/",
+   "us": "/ˈstrændɪd/"
+  },
+  "crumpled": {
+   "uk": "/ˈkrʌmpld/",
+   "us": "/ˈkrʌmpld/"
+  },
+  "cardiologist": {
+   "uk": "/ˌkɑːdiˈɒlədʒɪst/",
+   "us": "/ˌkɑːrdiˈɑːlədʒɪst/"
+  },
+  "numerically": {
+   "uk": "/njuːˈmerɪkli/",
+   "us": "/nuːˈmerɪkli/"
+  },
+  "barbershop": {
+   "uk": "/ˈbɑːbəʃɒp/",
+   "us": "/ˈbɑːrbərʃɑːp/"
+  },
+  "chameleon": {
+   "uk": "/kəˈmiːliən/",
+   "us": "/kəˈmiːliən/"
+  },
+  "technician": {
+   "uk": "/tekˈnɪʃn/",
+   "us": "/tekˈnɪʃn/"
+  },
+  "bacterial": {
+   "uk": "/bækˈtɪəriəl/",
+   "us": "/bækˈtɪriəl/"
+  },
+  "whereas": {
+   "uk": "/ˌweərˈæz/",
+   "us": "/ˌwerˈæz/"
+  },
+  "transmission": {
+   "uk": "/trænzˈmɪʃn/",
+   "us": "/trænzˈmɪʃn/"
+  },
+  "transmit": {
+   "uk": "/trænzˈmɪt/",
+   "us": "/trænzˈmɪt/"
+  },
+  "inheritor": {
+   "uk": "/ɪnˈherɪtə/",
+   "us": "/ɪnˈherɪtər/"
+  },
+  "refrigeration": {
+   "uk": "/rɪˌfrɪdʒəˈreɪʃn/",
+   "us": "/rɪˌfrɪdʒəˈreɪʃn/"
+  },
+  "proficiency": {
+   "uk": "/prəˈfɪʃnsi/",
+   "us": "/prəˈfɪʃnsi/"
+  },
+  "extract": {
+   "uk": "/ɪkˈstrækt/",
+   "us": "/ɪkˈstrækt/"
+  },
+  "angel": {
+   "uk": "/ˈeɪndʒl/",
+   "us": "/ˈeɪndʒl/"
+  },
+  "adolescent": {
+   "uk": "/ˌædəˈlesnt/",
+   "us": "/ˌædəˈlesnt/"
+  },
+  "sociologist": {
+   "uk": "/ˌsəʊsiˈɒlədʒɪst/",
+   "us": "/ˌsoʊsiˈɑːlədʒɪst/"
+  },
+  "nourishing": {
+   "uk": "/ˈnʌrɪʃɪŋ/",
+   "us": "/ˈnɜːrɪʃɪŋ/"
+  },
+  "arugula": {
+   "uk": "/əˈruːɡələ/",
+   "us": "/əˈruːɡələ/"
+  },
+  "retrace": {
+   "uk": "/riːˈtreɪs/",
+   "us": "/riːˈtreɪs/"
+  },
+  "exploit": {
+   "uk": "/ɪkˈsplɔɪt/",
+   "us": "/ɪkˈsplɔɪt/"
+  },
+  "socioeconomic": {
+   "uk": "/ˌsəʊsiəʊˌiːkəˈnɒmɪk/",
+   "us": "/ˌsoʊsioʊˌiːkəˈnɑːmɪk/"
+  },
+  "devil": {
+   "uk": "/ˈdevl/",
+   "us": "/ˈdevl/"
+  },
+  "acetylcholine": {
+   "uk": "/ˌæsɪtaɪlˈkəʊliːn/",
+   "us": "/əˌsiːtlˈkoʊliːn/"
+  },
+  "anthropomorphism": {
+   "uk": "/ˌænθrəpəˈmɔːfɪzəm/",
+   "us": "/ˌænθrəpəˈmɔːrfɪzəm/"
+  },
+  "neolithic": {
+   "uk": "/ˌniːəˈlɪθɪk/",
+   "us": "/ˌniːəˈlɪθɪk/"
+  },
+  "onscreen": {
+   "uk": "/ˌɒnˈskriːn/",
+   "us": "/ˌɑːnˈskriːn/"
+  },
+  "spineless": {
+   "uk": "/ˈspaɪnləs/",
+   "us": "/ˈspaɪnləs/"
+  },
+  "fiftieth": {
+   "uk": "/ˈfɪftiəθ/",
+   "us": "/ˈfɪftiəθ/"
+  },
+  "greengrocer": {
+   "uk": "/ˈɡriːnɡrəʊsə/",
+   "us": "/ˈɡriːnɡroʊsər/"
+  },
+  "regress": {
+   "uk": "/rɪˈɡres/",
+   "us": "/rɪˈɡres/"
+  },
+  "bathrobe": {
+   "uk": "/ˈbɑːθrəʊb/",
+   "us": "/ˈbæθroʊb/"
+  },
+  "strainer": {
+   "uk": "/ˈstreɪnə/",
+   "us": "/ˈstreɪnər/"
+  },
+  "satiety": {
+   "uk": "/səˈtaɪəti/",
+   "us": "/səˈtaɪəti/"
+  },
+  "arrhythmic": {
+   "uk": "/əˈrɪðmɪk/",
+   "us": "/eɪˈrɪðmɪk/"
+  },
+  "dictation": {
+   "uk": "/dɪkˈteɪʃn/",
+   "us": "/dɪkˈteɪʃn/"
+  },
+  "stainless": {
+   "uk": "/ˈsteɪnləs/",
+   "us": "/ˈsteɪnləs/"
+  },
+  "aeroplane": {
+   "uk": "/ˈeərəpleɪn/",
+   "us": "/ˈerəpleɪn/"
   }
  }
 }

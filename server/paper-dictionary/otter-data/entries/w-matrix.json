@@ -1,0 +1,70 @@
+{
+  "entryId": "w:matrix",
+  "headword": "matrix",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪtrɪks/",
+    "us": "/ˈmeɪtrɪks/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:matrix#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪtrɪks/",
+        "us": "/ˈmeɪtrɪks/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "matrices",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "matrixes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:matrix#s1",
+      "pos": "n.",
+      "glossZh": "矩阵；（事物生长的）基质",
+      "pronunciationId": "w:matrix#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

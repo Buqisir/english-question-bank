@@ -1,0 +1,101 @@
+{
+  "entryId": "w:evil",
+  "headword": "evil",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːvɪl/",
+    "us": "/ˈiːvəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:evil#p-main",
+      "ipa": {
+        "uk": "/ˈiːvɪl/",
+        "us": "/ˈiːvəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "evils",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "eviller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "eviler",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "evillest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "evilest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:evil#s1",
+      "pos": "adj.",
+      "glossZh": "邪恶的",
+      "pronunciationId": "w:evil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:evil#s2",
+      "pos": "n.",
+      "glossZh": "邪恶；坏事",
+      "pronunciationId": "w:evil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

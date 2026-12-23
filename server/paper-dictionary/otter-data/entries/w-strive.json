@@ -1,0 +1,98 @@
+{
+  "entryId": "w:strive",
+  "headword": "strive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstraɪv/",
+    "us": "/ˈstraɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:strive#p-main",
+      "ipa": {
+        "uk": "/ˈstraɪv/",
+        "us": "/ˈstraɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "strives",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "striving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "strove",
+      "tags": [
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    },
+    {
+      "form": "strived",
+      "tags": [
+        "past",
+        "participle",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    },
+    {
+      "form": "striven",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:strive#s1",
+      "pos": "v.",
+      "glossZh": "努力；奋斗",
+      "pronunciationId": "w:strive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

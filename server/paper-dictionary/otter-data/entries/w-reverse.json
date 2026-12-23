@@ -1,0 +1,106 @@
+{
+  "entryId": "w:reverse",
+  "headword": "reverse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈvɜːs/",
+    "us": "/rɪˈvɜːrs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reverse#p-main",
+      "ipa": {
+        "uk": "/rɪˈvɜːs/",
+        "us": "/rɪˈvɜːrs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reverses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reversing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reversed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reverse#s1",
+      "pos": "v.",
+      "glossZh": "逆转；撤销；倒车",
+      "pronunciationId": "w:reverse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reverse#s2",
+      "pos": "n.",
+      "glossZh": "相反；反面",
+      "pronunciationId": "w:reverse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:reverse#s3",
+      "pos": "adj.",
+      "glossZh": "相反的；反向的",
+      "pronunciationId": "w:reverse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

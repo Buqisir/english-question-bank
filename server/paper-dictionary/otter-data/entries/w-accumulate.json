@@ -1,0 +1,79 @@
+{
+  "entryId": "w:accumulate",
+  "headword": "accumulate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈkjuːmjʊˌleɪt/",
+    "us": "/əˈkjuːmjəˌleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accumulate#p-main",
+      "ipa": {
+        "uk": "/əˈkjuːmjʊˌleɪt/",
+        "us": "/əˈkjuːmjəˌleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "accumulates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "accumulating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "accumulated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accumulate#s1",
+      "pos": "v.",
+      "glossZh": "积累；积聚",
+      "pronunciationId": "w:accumulate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
