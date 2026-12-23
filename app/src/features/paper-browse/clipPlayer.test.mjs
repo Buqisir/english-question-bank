@@ -10,8 +10,7 @@ globalThis.sessionStorage = { getItem: key => session.get(key) ?? null, setItem:
 const reports = []
 mock.method(globalThis, 'fetch', async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') })
 
-const { ClipPlayer, clipPlayer, recoverAudio } = await import('./clipPlayer.ts')
-const { fallingBack } = await import('./listeningAudioSource.ts')
+const { ClipPlayer } = await import('./clipPlayer.ts')
 
 const MP3 = '/rec/playback.mp3'
 const OPUS = '/rec/playback-opus24.webm'
@@ -508,39 +507,59 @@ test('加载前用户拖过进度：加载好不拉回原来的位置', async ()
   assert.equal(audio.currentTime, 30)
 })
 
-test('地址归整卷播放条管：它换回 MP3 接着放时，这一段还放到句末才收场', async () => {
-  audio.src = OPUS
-  const clip = watch(player.play({ start: 4, end: 6 }))
+test('playOn：从停下的地方一直放，没有句末；在这一段之外就从段首放', async () => {
+  const range = { startSeconds: 4, endSeconds: 6 }
+  player.setSource({ url: MP3 })
+  player.playOn(range)
   await pass(1000)
-  const at = audio.currentTime
-  fallingBack.add(audio)
-  audio.breakWith(3)
-  audio.src = MP3
-  fallingBack.delete(audio)
-  audio.currentTime = at
-  audio.play()
-  await pass(300)
-  assert.equal(clip.result, 'pending')
+  assert.ok(audio.currentTime > 4.5 && audio.currentTime < 5.2, String(audio.currentTime))
+  audio.pause()
+  await pass(20)
+  assert.equal(player.getState().phase, 'idle')
+  player.playOn(range)
   await pass(1500)
-  assert.equal(clip.result, 'ended')
-  assert.ok(Math.abs(audio.currentTime - 6) < 0.05)
+  assert.ok(audio.currentTime > 6.1, '到哪停由调用处管')
+  audio.pause()
+  await pass(20)
+  player.playOn(range)
+  await pass(500)
+  assert.ok(audio.currentTime > 4.2 && audio.currentTime < 4.8, String(audio.currentTime))
 })
 
-test('播放条重试（recoverAudio 再 play）：浏览器不认加载前的跳转，也从断的地方接着放', async () => {
-  const shared = clipPlayer(audio)
+test('playOn 接过正在放的一段：那一段按 stopped 收场，录音不停在句末', async () => {
+  player.setSource({ url: MP3 })
+  const clip = watch(player.play({ start: 4, end: 6 }))
+  await pass(500)
+  player.playOn()
+  await pass(2500)
+  assert.equal(clip.result, 'stopped')
+  assert.ok(audio.currentTime > 6.5)
+})
+
+test('playOn 时省流量音轨放不了：换回 MP3 从原处接着放，不报 failed', async () => {
+  player.setSource(source)
+  audio.net[OPUS] = 'bad'
+  player.playOn({ startSeconds: 4, endSeconds: 40 })
+  await pass(1000)
+  assert.equal(audio.src, MP3)
+  assert.ok(audio.currentTime > 4.5, String(audio.currentTime))
+  assert.ok(!phases.includes('failed'))
+})
+
+test('playOn 没放出来再按：浏览器不认加载前的跳转，也从断的地方接着放', async () => {
   audio.ignoresEarlySeek = true
-  shared.setSource({ url: MP3 })
+  player.setSource({ url: MP3 })
   await pass(20)
-  audio.currentTime = 20
+  player.moveTo(20)
   await pass(20)
-  audio.play()
+  player.playOn()
   await pass(3000)
   audio.breakWith(2)
   await pass(20)
-  assert.equal(shared.getState().phase, 'failed')
-  recoverAudio(audio)
-  audio.play()
+  assert.equal(player.getState().phase, 'failed')
+  assert.ok(audio.paused)
+  player.playOn()
   await pass(500)
+  assert.equal(player.getState().phase, 'playing')
   assert.ok(audio.currentTime > 22.5 && audio.currentTime < 24, String(audio.currentTime))
-  shared.dispose()
 })

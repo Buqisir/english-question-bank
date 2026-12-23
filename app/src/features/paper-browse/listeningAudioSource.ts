@@ -175,13 +175,3 @@ function snapshot() {
 export function useSaveData(): boolean {
   return useSyncExternalStore(subscribe, snapshot, () => false)
 }
-
-// 省流量音轨放不了、正在换回 MP3 的元素：这期间 play() 的失败不算录音坏了（整卷条和题本页播放键都看它）。
-export const fallingBack = new WeakSet<HTMLAudioElement>()
-// 最近一次按播放的时间：省流量音轨在第一次加载时就失败（还没开始放），换回 MP3 后据此决定接着放。
-export const playRequestedAt = new WeakMap<HTMLAudioElement, number>()
-
-/** 这个元素正在从省流量音轨换回 MP3（换好后会自己接着放）：调用处别把这次 play() 失败当成录音坏了。 */
-export function isFallingBackToMp3(audio: HTMLAudioElement) {
-  return fallingBack.has(audio)
-}
