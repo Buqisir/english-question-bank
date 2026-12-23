@@ -70,7 +70,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。
 `lecture` 每次做下一段：准备请求并派写稿 → 合稿 → 派复核 → 逐条定采纳或不采纳 → 目检解析 PDF → 传本机 Review → 装回本卷。
 合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。复核意见写进停单指的 `decisions.json`，每条都要理由；
-采纳的由写稿子代理改草稿，不用再送复核，别的改动会自动重新派复核。`status: done` 即讲评已装回，可以送生产。
+采纳的由写稿子代理改草稿，再在该条 `changed` 写明改了哪句、改成什么（缺了不放行），不用再送复核，别的改动会自动重新派复核。`status: done` 即讲评已装回，可以送生产。
 送生产只出一版（Owner 2026-12-23，BUB-625；起因：以前先发没讲评的一版，再补讲评发第二版）：`submit` 发现缺任何一组讲评，
 或讲评写好后题面、答案变过，就停下并列出题组。改过题面的卷重跑 `preview-local` 和 `lecture`，没变的组沿用旧稿和旧复核。
 有题在等 Owner 定答案时，那几组先不写，本卷停在这里，同批其他卷照常走。短文改错没有讲评格式，报告里写明，不算缺。
@@ -157,11 +157,13 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
 - 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
-- `soft-publish` 之后自动出这一版的新三款 PDF（`pdf-upgrade-pack.mjs`，单卷约 1 分钟），返修出了新版会再出一次；没出成只告警并给出补跑命令。
+- 新三款 PDF 默认不自动出，完工单报「缺」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
+  而且只对第一次上线的 v1；返修出的版本不自动出，由 PDF 线程按批补。（2026-12-23 定：BUB-553 C 验收前白天不跑 PDF，当时约 180 份返修卷正要重发；
+  新版本出的包直接启用，会把扣住的卷，如武汉 2025-09，没经核查就放出来。）
 - 走查按部分写「跑成 / 没跑成 / 本卷不需要」（网页、手机、PDF、答案、听力）。有一部分没跑成就不算通过，修好后重跑 `walk`。
 - 完工单（BUB-626，Owner 2026-12-23 定，起因：向量、连读、搜法没补上时只告警，卷子照样算导完）：`done-check` 查线上真实结果，
   存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
-  - 向量、搜法、连读、推荐标签、省流量音轨、新三款 PDF 缺了会自动补一次再查；其余要人处理。绑定要是生产，否则只查不补。
+  - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`
   - 有图的卷要有 `signals/figure-decisions.json`（题图重截和图形块接进导题后由那一步写），找题页系列要等 BUB-570 上线；在那之前这两项照实报缺，

@@ -110,7 +110,7 @@ function analysisParts({ online }) {
 const segmentsOf = (online, group) => (online.audio?.segments ?? [])
   .filter(segment => segment.questionNumbers.some(number => group.questionNumbers.includes(number))).map(({ segmentId }) => segmentId)
 
-function pdfParts({ online }) {
+function pdfParts({ online, paperId }) {
   const { pdfs, pack } = online
   const listening = hasListening(online)
   const frozen = (listening ? PAPER_PDF_EDITIONS : NO_LISTENING_EDITIONS).map(edition => {
@@ -126,7 +126,7 @@ function pdfParts({ online }) {
     if (!listening && edition !== 'noListening8') return part(name, NOT_NEEDED, '本卷没有听力')
     if (pack.unread) return unread(name, pack.unread)
     if (pack.publicationDigest !== online.publicationDigest) return part(name, MISSING, '查的时候线上换了版本，重查一次', { unread: true })
-    if (!pack.pageCounts?.[edition]) return part(name, MISSING, '没有按线上这一版出', { fix: 'pdfPack' })
+    if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack' })
     return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
   })
   return [...frozen, ...blocks]
