@@ -1188,5 +1188,70 @@
     "seq": 240,
     "outputFile": "otter-push-through--s3--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-push--s10--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "otter-put-aside--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 245,
+    "outputFile": "otter-put-down-to--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 246,
+    "outputFile": "otter-put-in--s3--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "otter-put-off--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 249,
+    "outputFile": "otter-put-ones-stamp-on-sth--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 192,
+    "outputFile": "otter-press-on--s1--b043--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 250,
+    "outputFile": "otter-put-sth-in-place--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 251,
+    "outputFile": "otter-put-up-with--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 248,
+    "outputFile": "otter-put-on-weight--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 253,
+    "outputFile": "otter-put--s31--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 254,
+    "outputFile": "otter-puzzle--s7--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 258,
+    "outputFile": "otter-race-to-the-top--s1--b043--v3.svg",
+    "note": ""
   }
 ]
