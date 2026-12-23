@@ -53,8 +53,10 @@ export type CoveOverview = CoveFieldPayload & {
   freshIds: string[]
 }
 
-export function readKeepsakes(signal?: AbortSignal) {
-  return requestJson<KeepsakeList>('/api/my-space/keepsakes', { cache: 'no-store', signal, headers: timeZoneHeaders() })
+export async function readKeepsakes(signal?: AbortSignal): Promise<KeepsakeList> {
+  const list = await requestJson<KeepsakeList>('/api/my-space/keepsakes', { cache: 'no-store', signal, headers: timeZoneHeaders() })
+  // 部署换版的一小会儿可能还是旧服务器答的，没有花田这几段：当作空坡，不让画面报错。
+  return { ...list, plants: list.plants ?? [], pool: list.pool ?? [], finds: list.finds ?? [] }
 }
 
 export function markKeepsakesSeen(ids: string[]) {

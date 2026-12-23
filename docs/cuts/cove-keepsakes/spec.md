@@ -98,7 +98,7 @@ Owner 2026-12-22 22:51 PT「天气彩蛋都做一下」。规则在 `server/my-s
 
 ## 上线节奏
 
-K2 画面挂上之前，首页入口和致谢里的「收进小海湾了」只对 owner 出；发放照常写库（成员以后打开时东西都在）。直接打开 `?view=my-space&spaceSection=cove` 可进，只读本人数据。
+第一版先只给 Owner 看（Owner 2026-12-22 定）：首页入口、整页和致谢里的「收进小海湾了」只对 owner 出，别人直接打开 `?view=my-space&spaceSection=cove` 出个人空间首页；发放照常写库（成员以后打开时东西都在）。放开前要再问 Owner。
 
 ## 待办
 

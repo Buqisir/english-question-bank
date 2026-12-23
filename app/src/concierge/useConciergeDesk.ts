@@ -35,6 +35,7 @@ import { errorCopy, errorText } from '../features/shared/errorCopy.ts'
 import { isPassageLocateQuery } from '../../../shared/passage-locate/fingerprint.mjs'
 import { locatePassage } from '../services/passageLocate.ts'
 import { passageLocateHits, shouldUsePassageLocate } from './passageLocateHits.ts'
+import { PASSAGE_PAGE_SIZE, type ResultsView } from './resultsView.ts'
 
 export type ConciergeDeskState =
   | { kind: 'empty' }
@@ -59,6 +60,10 @@ export type ConciergeRetrievalView = {
   liveHits: ConciergeSearchHit[]
   paperResults: PaperResult[]
   expandedPaperKey: string | null
+  /** 老师自己按过「按卷看 / 按篇章看」；没按过是 null，按默认来（resultsView.ts）。换一次搜索就清掉。 */
+  pickedView: ResultsView | null
+  /** 按篇章看时摊开了多少篇。加入草稿卷、进详情再回来都不变，换一次搜索才回到第一批。 */
+  passageLimit: number
 }
 
 /** Action slice of the 取题流: every command ConciergeDesk can fire. */
@@ -66,6 +71,8 @@ export type ConciergeRetrievalActions = {
   setIntent: (value: string) => void
   submit: (intentOverride?: string) => Promise<void>
   togglePaper: (paperKey: string) => void
+  pickView: (view: ResultsView) => void
+  showMorePassages: () => void
   reset: () => void
 }
 
@@ -78,6 +85,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
   const [intent, setIntent] = useState('')
   const [state, setState] = useState<ConciergeDeskState>({ kind: 'empty' })
   const [expandedPaperKey, setExpandedPaperKey] = useState<string | null>(null)
+  const [pickedView, setPickedView] = useState<ResultsView | null>(null)
+  const [passageLimit, setPassageLimit] = useState(PASSAGE_PAGE_SIZE)
   // Reset/new submissions revoke older requests, including their error paths.
   // Keep this synchronous: clearing the input must win before a response settles.
   const searchRequestRef = useRef(0)
@@ -92,6 +101,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
 
   const clearExpansion = useCallback(() => {
     setExpandedPaperKey(null)
+    setPickedView(null)
+    setPassageLimit(PASSAGE_PAGE_SIZE)
     lastAutoExpandKeyRef.current = null
   }, [])
 
@@ -139,6 +150,8 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
     // The expanded paper renders directly from the cards we already have.
     setExpandedPaperKey((current) => (current === paperKey ? null : paperKey))
   }, [])
+
+  const showMorePassages = useCallback(() => setPassageLimit(count => count + PASSAGE_PAGE_SIZE), [])
 
   const runSearch = useCallback(
     async (rawIntent: string, pendingQuery: string | null) => {
@@ -248,8 +261,10 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       liveHits,
       paperResults,
       expandedPaperKey,
+      pickedView,
+      passageLimit,
     }),
-    [intent, state, liveHits, paperResults, expandedPaperKey],
+    [intent, state, liveHits, paperResults, expandedPaperKey, pickedView, passageLimit],
   )
 
   const actions = useMemo<ConciergeRetrievalActions>(
@@ -257,9 +272,11 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       setIntent,
       submit,
       togglePaper,
+      pickView: setPickedView,
+      showMorePassages,
       reset,
     }),
-    [setIntent, submit, togglePaper, reset],
+    [setIntent, submit, togglePaper, showMorePassages, reset],
   )
 
   return {

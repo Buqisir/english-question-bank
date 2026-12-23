@@ -36,11 +36,13 @@ function userIdFrom(context) {
 }
 
 /** 收词成功以后记一天（小海湾花田）；没收成就照原样抛出。 */
-async function keepWord(request, context, userId, save) {
+export async function keepWord(request, context, userId, save) {
   let place = null
   const result = await save({ viewer: viewerFromContext(context), onSaved: saved => { place = saved } })
+  // 批量收词一个都没收进去时也是正常返回（逐条报错），那不算收过词。
+  if (!place) return result
   grantStudyDay(context, request, userId, 'word')
-  if (place) grantReadingFinds(context, request, userId, place)
+  grantReadingFinds(context, request, userId, place)
   return result
 }
 

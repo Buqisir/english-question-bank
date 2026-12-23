@@ -44,13 +44,17 @@ export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpac
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch { /* 取不到按服务器 UTC */ }
   const response = await apiFetch(apiPath(`/api/my-space/overview${tz ? `?${new URLSearchParams({ tz })}` : ''}`), { signal, headers: timeZoneHeaders() })
   if (!response.ok) throw await apiErrorFromResponse(response)
-  return (await response.json()) as MySpaceOverview
+  const overview = (await response.json()) as MySpaceOverview
+  // 部署换版的一小会儿可能还是旧服务器答的，cove 里没有花田：这次不画那扇窗。
+  if (overview.cove && !Array.isArray(overview.cove.plants)) delete overview.cove
+  return overview
 }
 
 // 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
-// v2（12-11）：今天不再有 weakness 行，旧缓存整份作废，读的时候顺手删掉。
-const CACHE_PREFIX = 'eqb.my-space.overview.v2:'
-const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:']
+// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。旧缓存整份作废，读的时候顺手删掉。
+// 改了汇总里任何一段的字段，就在这里升一版：页面会先拿缓存直接画。
+const CACHE_PREFIX = 'eqb.my-space.overview.v3:'
+const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:']
 
 export function readCachedOverview(userId: string): MySpaceOverview | null {
   try {

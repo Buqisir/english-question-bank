@@ -322,12 +322,13 @@ export function createWordReviewRuntime({
       }
     },
 
-    summary(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
+    /** sync: false：这个请求里刚同步过生词（个人空间首页先算今日听力），不再写一遍库。 */
+    summary(userId, { learner: rawLearner, timeZone, sources = 'word', sync = true } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
-        syncNotebook(store, db, userId, prefs, at.toISOString())
+        if (sync) syncNotebook(store, db, userId, prefs, at.toISOString())
         const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
         const dayStart = startOfLocalDay(at, timeZone)
         const counts = store.counts(userId, learner, at.toISOString(), kinds)
