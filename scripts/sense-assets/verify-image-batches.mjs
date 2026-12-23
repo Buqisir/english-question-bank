@@ -59,7 +59,8 @@ const stripOwnSubject = (t) => t
 const OFF_FRAME = /off[- ]frame|out of (the )?(picture|frame)|outside the frame|not shown/i
 // 地球和地图（12-23 PT 指导线程定）：模型把小岛简化掉，东亚朝前时漏画台湾岛；国家公开地图还要求南海诸岛、钓鱼岛，小图画不全。
 // 所以地球、地球仪只画美洲或大西洋那一面（或全被云盖住、窗外只有星星），不画世界地图和真实国家轮廓。看过成图没问题的旧条目标 draw.reviewed: ['real-map']。
-const REAL_EARTH = /\b(globes?|(the|a|small|round|paper|big) Earth|planet earth|(round|small|the) earth (in|fills|on|from|hang)|(moon|sun),? (moon )?and earth|space ?station|above the earth|around the earth)\b/
+// 大写 Earth 一律算；globe 不分大小写；小写 earth 只有当星球讲才算，当泥土讲的不算。
+const REAL_EARTH = /\bEarth\b|\b[Gg]lobes?\b|\bGLOBE\b|\bplanet earth\b|\b(round|small|whole|spinning) earth\b(?! (floor|mound|wall|heap|bank))|\bearth (fills|hangs|rises|in the (black |dark |night )?sky|from space)\b|\b(moon|sun),? (moon )?and (the )?earth\b|\b(above|around|round) the earth\b|\b[Ss]pace ?station\b/
 const SAFE_EARTH = /turned to North and South America|covered with clouds so that no land shows|only stars in the (window|(black|dark) sky)/
 const WORLD_MAP = /\b(world maps?|maps? of (the world|a real country|China|Asia|Europe)|wall map of (China|Asia|Europe))\b/i
 const INVENTED_MAP = /invented|(street|town|subway|trail|treasure|park|valley|island|city) maps?|rolled(-up)? (sea )?maps?|maps? (stay )?rolled/i

@@ -213,7 +213,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 205 | deep | 深的 | The lake is very deep in the middle. | none | A deep blue lake seen from a cliff, the water near the shore light and the middle very dark. |
 | 206 | nearly | 几乎 | It's nearly midnight, so we should go home. | people | A family leaving a friend's house at night, the street lamps on and the moon high. |
 | 207 | anything | 任何事(物) | Is there anything I can do for you? | people | A young man offering to help an elderly woman carrying heavy shopping bags on the street. |
-| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a coin placed on one corner of a large town map of winding streets, a river and a park, a hand just letting go of it. |
+| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a hand lets go of a coin on one small town dot of a large map of an invented valley with a river, hills and a few towns. |
 | 209 | force | 迫使 | The heavy rain forced us to cancel the picnic. | people | A family packing up a picnic in a hurry as heavy rain starts, running toward their car. |
 | 210 | worth | 值得…的 | The book is worth reading twice. | hands | Close-up: a well-worn book with many sticky bookmarks lying on a bedside table next to reading glasses. |
 | 211 | noise | 噪音 | The noise from the construction site kept me awake all night. | people | A man in bed with a pillow over his head, a construction crane visible through the window at night. |

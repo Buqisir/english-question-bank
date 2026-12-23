@@ -140,7 +140,7 @@
 | 137 | day after day | 短语 日复一日；一天又一天 | Day after day, the old dog waited at the station. | 新写已批 | none | travel | An old dog sits on a bare platform and looks down the rails, the ground worn smooth where it sits. |
 | 138 | display | v. 表露；表现出 | The firefighter displayed great courage. | 新写已批 | people | street | A firefighter runs out of a burning house with a child in his arms, flames in the windows behind. |
 | 139 | distinct | adj. 清楚可辨的；明显的 | There were distinct paw prints in the snow. | 新写已批 | none | nature | Smooth fresh snow with one line of sharp, deep paw prints that leads to a hole under a fence. |
-| 140 | distribution | n. 分布；分布范围 | This map shows the distribution of wild pandas. | 新写已批 | hands | school | A hand sets one more tiny panda figure on a wall map where many others stand close together in one mountain corner. |
+| 140 | distribution | n. 分布；分布范围 | This map shows the distribution of wild pandas. | 新写已批 | hands | school | A hand sets one more tiny panda figure on a map of an invented valley with hills, a river and woods, where many others stand close together in one hilly corner. |
 | 141 | disturb | adj. 令人不安的 | The news showed a disturbing picture. | 新写已批 | people | home | At dinner a couple turn from the TV with chopsticks down, one with a hand over her mouth; the back of the TV faces us. |
 | 142 | eliminate | v. 消除 | The new cat eliminated our mouse problem. | 新写已批 | none | home | A proud cat sits beside an empty mouse hole and a trap whose cheese nobody has touched, cobwebs over it. |
 | 143 | exercise | v. 行使（权利） | Every citizen should exercise the right to vote. | 新写已批 | people | public | In a village hall an old woman drops a folded paper into a ballot box while others wait behind her. |

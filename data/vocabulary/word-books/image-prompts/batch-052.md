@@ -1,6 +1,6 @@
-# 词图第 052 批（高中词书替换图，36 张卡 71 张图，画风 v3）
+# 词图第 052 批（高中词书替换图，37 张卡 72 张图，画风 v3）
 
-第 052 批 = 高中词书替换图的补漏批（BUB-544，指导线程 12-22 PT 预审时点出的漏排）：31 张卡、66 张，外加 live、spare、button 三个词的过生词单词纸各缺一张词性对得上的新图，共 36 张卡、71 张。漏排的原因：排队时把 advanced、freezing 这类变形义项按「等派生词条」暂停、把 within、tend 这类判过「主图不配图」的词悄悄跳过，这次一起补上。每条 slot="rotation"，promotesToPrimary 的那张会换下旧图标（scare、inquire、statistic、throughout s2、percentage、spare、button），请画得最认真。画的主体以 draw.clue 为准。percentage 有一张带 draw.allowText，只写一个「%」。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
+第 052 批 = 高中词书替换图的补漏批（BUB-544，指导线程 12-22 PT 预审时点出的漏排）：31 张卡、66 张，外加 live、spare、button 三个词的过生词单词纸各缺一张词性对得上的新图，共 37 张卡、72 张。漏排的原因：排队时把 advanced、freezing 这类变形义项按「等派生词条」暂停、把 within、tend 这类判过「主图不配图」的词悄悄跳过，这次一起补上。每条 slot="rotation"，promotesToPrimary 的那张会换下旧图标（scare、inquire、statistic、throughout s2、percentage、spare、button），请画得最认真。画的主体以 draw.clue 为准。percentage 有一张带 draw.allowText，只写一个「%」。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people / draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。本批一次写完（cluesReady=true），可以直接开画。
 
 统计：一个人 13 / 多人 30 / 只有手 6 / 无人 20（无人或只有手 37.7%）。
 
@@ -77,3 +77,4 @@
 | 69 | politics | n. 政治学 | 1 | My sister is preparing for her politics exam. | people | home | At a dining table a student with a model of a parliament building and a tall pile of books practises her answer in front of her little brother, who holds a card. | eqb-v3 public/people：She chose to study politics and history at university. |
 | 70 | medal | v. 获得奖牌 | 主图 | She medaled in her first big race. | people | sport | Beside a running track a girl in running clothes and muddy shoes proudly shows the medal hanging round her neck to her cheering grandparents at the fence, other runners resting on the grass behind her. | 没有 |
 | 71 | Asia | 专名 亚洲 | 1（替旧图标） | Pandas, tigers and elephants all live in Asia. | none | nature | In a wide valley a panda sits and chews bamboo, an elephant drinks at a river and a tiger rests on a flat rock. | 大陆轮廓图标 |
+| 72 | global | adj. 全球的 | 1（替 001 批旧图，旧图登记时收起） | The internet has made global communication easier. | people | home | At a desk at night a girl seen from behind video-calls a friend, who sits in bright daylight with a palm tree behind him on the laptop screen; a desk lamp and a book beside the laptop, the moon in the window. | 桌上有东亚朝前的地球仪 |
