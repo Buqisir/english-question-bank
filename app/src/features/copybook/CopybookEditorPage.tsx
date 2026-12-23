@@ -169,6 +169,8 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   const [printing, setPrinting] = useState(false)
   const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>(preset && !preset.groupId ? 'half' : 'peek')
   const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>(preset ? 'source' : 'style')
+  // 面板收着时两个入口都不算开着（BUB-642）。
+  const openSheetPanel = sheetSnap === 'peek' ? null : sheetPanel
   const narrow = useNarrow()
   const savedDoc = useRef<{ id: string; revision: number } | null>(null)
   const latest = useRef(recipe)
@@ -520,8 +522,8 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
                 </div>
               )}
               <div className="copybook-sheet-switch">
-                <Button tone={sheetPanel === 'source' ? 'strong' : 'quiet'} aria-pressed={sheetPanel === 'source'} onClick={() => { setSheetPanel('source'); setSheetSnap('half') }}>＋ 素材</Button>
-                <Button tone={sheetPanel === 'style' ? 'strong' : 'quiet'} aria-pressed={sheetPanel === 'style'} onClick={() => { setSheetPanel('style'); setSheetSnap('half') }}>更多版式</Button>
+                <Button tone={openSheetPanel === 'source' ? 'strong' : 'quiet'} aria-pressed={openSheetPanel === 'source'} onClick={() => { setSheetPanel('source'); setSheetSnap('half') }}>＋ 素材</Button>
+                <Button tone={openSheetPanel === 'style' ? 'strong' : 'quiet'} aria-pressed={openSheetPanel === 'style'} onClick={() => { setSheetPanel('style'); setSheetSnap('half') }}>更多版式</Button>
               </div>
             </div>
           )}
