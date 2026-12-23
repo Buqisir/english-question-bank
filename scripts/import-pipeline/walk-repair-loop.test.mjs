@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { WALK_PARTS, buildWalkFindings } from '../../shared/paper-qa/walkFindings.mjs'
 import { walkOutcome } from './batch-run.mjs'
-import { pendingPhraseGroups, sameSentences, walkNeedsRerun, walkRepairLoop, walkStart } from './fast-import.mjs'
+import { autoPdfPack, pendingPhraseGroups, sameSentences, walkNeedsRerun, walkRepairLoop, walkStart } from './fast-import.mjs'
 
 const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const quote = { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' }
@@ -105,4 +105,20 @@ test('a fill sends only pending groups written for the online text, and marks on
   assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hi.', 2)), true)
   assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hi.', 2.4)), false, 'the repair moved the cut')
   assert.equal(sameSentences(analysis('Hi.', 2), analysis('Hey.', 2)), false)
+})
+
+test('the new PDFs are not built by themselves unless switched on', () => {
+  const state = { steps: { 'soft-publish': { result: { status: 'published', versionName: 'v1' } } }, data: { softPublishRevisionId: 'rev-0' } }
+  assert.equal(autoPdfPack(state, 'rev-0', {}), false)
+  assert.equal(autoPdfPack(state, 'rev-0', { EQB_AUTO_PDF_PACK: '0' }), false)
+  assert.equal(autoPdfPack(state, 'rev-0', { EQB_AUTO_PDF_PACK: '1' }), true)
+})
+
+test('a repaired version never builds them, even when switched on', () => {
+  const on = { EQB_AUTO_PDF_PACK: '1' }
+  const state = versionName => ({ steps: { 'soft-publish': { result: { status: 'published', versionName } } }, data: { softPublishRevisionId: 'rev-0' } })
+  assert.equal(autoPdfPack(state('v1'), 'rev-1', on), false, 'the walk or repair.mjs put rev-1 online')
+  assert.equal(autoPdfPack(state('v2'), 'rev-0', on), false, 'a returned paper submitted again')
+  assert.equal(autoPdfPack(state(null), 'rev-0', on), false, 'version not known')
+  assert.equal(autoPdfPack({ steps: {}, data: {} }, 'rev-0', on), false, 'a paper repaired without an import of ours')
 })
