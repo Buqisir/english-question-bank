@@ -124,8 +124,29 @@ function notCut(media) {
   return media.displayVariant && media.displayVariant.generator !== 'page-crop' ? '这张图已经有核对过的重画版，不再替换' : null
 }
 
+function sealedPage(materialization, documentId, sourceBytes) {
+  const document = materialization.documents.find(entry => entry.documentId === documentId)
+  const pdfBytes = new Uint8Array(sourceBytes(document))
+  return sha256(pdfBytes) === document.sha256 ? pdfBytes : null
+}
+
+const grayPixels = bytes => execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: bytes, maxBuffer: 200 * 1024 * 1024 })
+
+// Whether the page is plain white wherever the old range reaches past the new one.
+function leavesOnlyWhite({ pdfBytes, page, old, crop, density }) {
+  const { bytes, pixelWidth: across, pixelHeight: down } = rasterPdfRegion({ pdfBytes, page, region: old, density })
+  const gray = grayPixels(bytes)
+  const [left, right] = [crop.x, crop.x + crop.width].map(x => (x - old.x) / old.width * across)
+  const [top, bottom] = [crop.y, crop.y + crop.height].map(y => (y - old.y) / old.height * down)
+  // A pixel the new edge runs through is in the new picture too.
+  return gray.every((value, at) => {
+    const x = at % across, y = Math.floor(at / across)
+    return value > PAPER || (x + 1 > left && x < right && y + 1 > top && y < bottom)
+  })
+}
+
 // The range a new picture covers. It keeps the old figure and names every word it brings in or leaves out.
-function newRange({ media, evidence, region, added, dropped }) {
+function newRange({ materialization, sourceBytes, media, evidence, region, added, dropped }) {
   const { documentId, page, region: old } = media.extraction
   const crop = region ?? old
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
@@ -134,10 +155,16 @@ function newRange({ media, evidence, region, added, dropped }) {
   const lost = texts(observations.filter(entry => holds(old, entry) && !holds(crop, entry)))
   if (!sameList(gained, added)) return { reason: `重截多带进来的字，对着原页核过再写进 detail.added：${gained.join(' ')}` }
   if (!sameList(lost, dropped)) return { reason: `重截去掉的字，对着原页核过再写进 detail.dropped：${lost.join(' ')}` }
-  // One edge may give up a stray line; the drawing itself stays.
+  // One edge may give up a stray line, or any width of white paper; the drawing itself stays.
   const kept = Math.min(old.x + old.width, crop.x + crop.width) - Math.max(old.x, crop.x)
   const keptDown = Math.min(old.y + old.height, crop.y + crop.height) - Math.max(old.y, crop.y)
-  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) return { reason: '重截的范围没有包住原来这张图' }
+  if (kept <= 0 || keptDown <= 0) return { reason: '重截的范围没有包住原来这张图' }
+  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) {
+    const pdfBytes = sealedPage(materialization, documentId, sourceBytes)
+    if (!pdfBytes) return { reason: '原卷 PDF 和材料里登记的不同' }
+    const density = Math.max(media.extraction.density ?? 0, pageDensity(pdfBytes, page))
+    if (!leavesOnlyWhite({ pdfBytes, page, old, crop, density })) return { reason: '重截的范围没有包住原来这张图：去掉的地方在原卷上有墨迹' }
+  }
   return { crop, observations }
 }
 
@@ -152,7 +179,7 @@ function keepPrintedSize(media, crop) {
 }
 
 // A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure, or of the wider range it names.
-function planRedrawnPicture({ materialization, evidence, redrawnBytes }, { mediaId, reason, redrawn, region, added = [], dropped = [], eraseMark, ownerRef }) {
+function planRedrawnPicture({ materialization, evidence, sourceBytes, redrawnBytes }, { mediaId, reason, redrawn, region, added = [], dropped = [], eraseMark, ownerRef }) {
   if (eraseMark) return { reason: '换重画图时不盖标记，分开写' }
   if (region && !valid(region)) return { reason: '重画图的范围写得不对' }
   if (!(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '重画图要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
@@ -177,7 +204,7 @@ function planRedrawnPicture({ materialization, evidence, redrawnBytes }, { media
   const [wide, high] = region ? [pixelWidth * region.width / old.width, pixelHeight * region.height / old.height] : [pixelWidth, pixelHeight]
   if (Math.abs(width / height / (wide / high) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
   if (width < wide) return { reason: '重画图比原图还小' }
-  const range = newRange({ media, evidence, region, added, dropped })
+  const range = newRange({ materialization, sourceBytes, media, evidence, region, added, dropped })
   if (range.reason) return range
   const capped = keepPrintedSize(media, range.crop)
   const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${redrawn.sha256.slice(7, 15)}.png`
@@ -192,7 +219,7 @@ function planRedrawnPicture({ materialization, evidence, redrawnBytes }, { media
 export function planCleanPicture({ materialization, evidence, sourceBytes, redrawnBytes }, finding) {
   const { mediaId, reason, region, added = [], dropped = [], eraseMark = false, ownerRef } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
-  if (finding.detail.redrawn) return planRedrawnPicture({ materialization, evidence, redrawnBytes }, finding.detail)
+  if (finding.detail.redrawn) return planRedrawnPicture({ materialization, evidence, sourceBytes, redrawnBytes }, finding.detail)
   if ((!region && eraseMark !== true) || (region && !valid(region))) return { reason: '没写明重截的范围，也没说要盖掉标记' }
   if (eraseMark && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '盖标记要先给 Owner 看前后对照，点头后把依据写进 detail.ownerRef' }
   const next = structuredClone(materialization)
@@ -201,15 +228,14 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   if (refused) return { reason: refused }
   if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
   const { documentId, page, density: before = 0 } = media.extraction
-  const range = newRange({ media, evidence, region, added, dropped })
+  const range = newRange({ materialization, sourceBytes, media, evidence, region, added, dropped })
   if (range.reason) return range
   const { crop, observations } = range
 
   const runs = eraseMark ? markRuns(observations.filter(entry => overlaps(entry.region, crop))) : []
   if (eraseMark && !runs.length) return { reason: '图里没有 OCR 读出来的公众号标记，盖不准，交人工' }
-  const document = next.documents.find(entry => entry.documentId === documentId)
-  const pdfBytes = new Uint8Array(sourceBytes(document))
-  if (sha256(pdfBytes) !== document.sha256) return { reason: '原卷 PDF 和材料里登记的不同' }
+  const pdfBytes = sealedPage(next, documentId, sourceBytes)
+  if (!pdfBytes) return { reason: '原卷 PDF 和材料里登记的不同' }
   const density = Math.max(before, pageDensity(pdfBytes, page))
   const raster = rasterPdfRegion({ pdfBytes, page, region: crop, density })
   const pixels = ({ x, y, width, height }) => [[x - crop.x, crop.width, raster.pixelWidth], [y - crop.y, crop.height, raster.pixelHeight],
@@ -217,7 +243,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
     .map(([offset, size, count]) => Math.round(offset / size * count))
   const boxes = []
   if (runs.length) {
-    const gray = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: raster.bytes, maxBuffer: 200 * 1024 * 1024 })
+    const gray = grayPixels(raster.bytes)
     const reach = Math.round(REACH / crop.width * raster.pixelWidth)
     for (const run of runs) {
       // Something OCR did not read may stand in a wide gap between two words of the mark.
