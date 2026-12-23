@@ -2468,22 +2468,18 @@ export function lecturePrompt(request, draft, missed = []) {
   ].join('\n')
 }
 
-const missedText = missed => missed.map(({ number, first, second }) =>
-  `第 ${number} 题（他们选了 ${[...new Set([first.answer, second.answer])].join('、')}）`).join('；')
+const missedText = missed => missed.map(({ number, chosen }) => `第 ${number} 题（他们选了 ${chosen.join('、')}）`).join('；')
 
 // Questions of a blind-solve result (BUB-624) by group; null when the paper has none.
-function blindSolvedGroups(document, keep) {
-  if (!document) return null
-  return Map.groupBy((document.questions ?? []).filter(keep), ({ groupId }) => groupId)
-}
+const byGroup = questions => questions && Map.groupBy(questions, ({ groupId }) => groupId)
 
 // Groups whose question waits for the Owner's answer decision: a lecture written on an answer that
 // may change would have to be written twice.
-export const groupsWaitingOwner = document => blindSolvedGroups(document, ({ status }) => status === 'waiting_owner')
+export const groupsWaitingOwner = document => byGroup(document && document.questions.filter(({ status }) => status === 'waiting_owner'))
 
 // Questions both solvers got wrong although the official answer holds: the lecture has to say why
 // their choice fails.
-export const groupsSolversMissed = document => blindSolvedGroups(document, ({ verdict }) => verdict === 'solver_wrong')
+export const groupsSolversMissed = document => byGroup(document && document.commonMistakes)
 
 // Each run does the next missing piece: prepare the requests and queue the writers, merge the drafts,
 // queue the independent review, settle its findings, queue the analysis PDF check, upload to the local
