@@ -2,7 +2,7 @@
 
 第 041 批 = 「画满所有义项」圈三第十批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 040 的下 400 个，逐条判能不能画（已判 369 个：A 292 / B 58 / N 19；N 不配图；另有 31 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 3 条画面、补 10 条。
 
-统计：一个人 71 / 多人 172 / 只有手 29 / 无人 78（无人或只有手 30.6%）。
+统计：一个人 72 / 多人 171 / 只有手 29 / 无人 78（无人或只有手 30.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -161,7 +161,7 @@
 | 153 | fall apart | 短语 （人、信心等）崩溃；彻底垮掉 | She fell apart when she lost the finals. | 新写已批 | people | sport | On the floor of a changing room a girl in sports clothes sobs with her face in a towel, and her coach kneels and holds her shoulders. |
 | 154 | fall away | 短语 逐渐减少、减弱或消失 | The noise of the city fell away as we climbed. | 新写已批 | people | nature | High on a hill two walkers rest under a pine and listen with a smile, and the town with its packed roads is small in the haze below. |
 | 155 | fall back into sth | 短语 重新陷入原来的状态；恢复旧习惯 | He fell back into his old habit of late-night games. | 新写已批 | person | home | In a dark room under a blanket a boy plays on a small game set, the moon outside and an alarm clock thrown under the bed. |
-| 156 | fall for sb/sth | 短语 信以为真而上当 | He fell for the old trick again. | 新写已批 | people | street | On a pavement a man bends to pick up a wallet, and two giggling children behind a wall pull it away on a thin thread. |
+| 156 | fall for sb/sth | 短语 信以为真而上当 | The dog fell for the old trick again. | 新写已批 | person | nature | In a park a dog races away across the grass to look for a ball, while a girl behind it smiles and hides the ball behind her back. |
 | 157 | fall in love with sb/sth | 短语 爱上某人；对某人产生爱意 | She fell in love with a boy from the bakery. | 新写已批 | people | public | At a bakery counter a girl and a young baker look into each other's eyes, and flour runs from his tipped scoop onto the floor. |
 | 158 | fall in love | 短语 爱上某物；迷上某个地方或活动 | He tried surfing once and fell in love. | 新写已批 | person | sport | At sunset on a beach a young man with wet hair hugs a surfboard and lays his cheek against it. |
 | 159 | fall into place | 短语 （事情）逐渐理顺；各环节顺利衔接 | On the last day of practice, everything fell into place. | 新写已批 | people | school | On a school stage actors in costume stand in a neat half circle, the band sits ready below under bright lamps, and a teacher in front lifts both hands and lets her shoulders sink with a smile. |

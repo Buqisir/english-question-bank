@@ -9,8 +9,8 @@
     "items": 334,
     "none": 79,
     "hands": 25,
-    "person": 89,
-    "people": 141,
+    "person": 88,
+    "people": 142,
     "noPeopleShare": 0.311,
     "sentenceTypes": {
       "new-owner-approved": 332,
@@ -7850,16 +7850,16 @@
       },
       "drawStatus": "draw",
       "draw": {
-        "scene": "In a dark cinema a boy squeezes sideways past a row of knees with his own knees pressed together and a hurried face.",
-        "clue": "his own knees pressed together and a hurried face",
-        "avoid": "No text.",
-        "people": "person",
+        "scene": "In a dark cinema a boy with his knees pressed together hurries up the aisle to a side door with a toilet sign of a simple man and woman, while rows of heads watch the bright screen.",
+        "clue": "hurries up the aisle to a side door with a toilet sign of a simple man and woman",
+        "avoid": "No text, no letters on the sign.",
+        "people": "people",
         "sceneCategory": "public",
         "altZh": "配图：看电影时他得去上厕所。",
         "outputFile": "otter-go-to-the-bathroom--s1--b038--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He had to go to the bathroom during the film. Scene: In a dark cinema a boy squeezes sideways past a row of knees with his own knees pressed together and a hurried face. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: He had to go to the bathroom during the film. Scene: In a dark cinema a boy with his knees pressed together hurries up the aisle to a side door with a toilet sign of a simple man and woman, while rows of heads watch the bright screen. Avoid: No text, no letters on the sign."
     },
     {
       "seq": 160,
@@ -8810,16 +8810,16 @@
       },
       "drawStatus": "draw",
       "draw": {
-        "scene": "Seen from the stage past the back of a bowing actor, every seat of a theater is taken up to the highest balcony, and all the people clap.",
-        "clue": "every seat of a theater is taken up to the highest balcony",
-        "avoid": "No text.",
+        "scene": "Seen from behind, three long rows of theater seats are all taken, the people drawn as simple round heads, and on the stage in front one actor bows.",
+        "clue": "three long rows of theater seats are all taken",
+        "avoid": "No balcony, no small details in the crowd, no text.",
         "people": "people",
         "sceneCategory": "public",
         "altZh": "配图：首演那晚剧院座无虚席。",
         "outputFile": "otter-house--s10--b038--v3.svg"
       },
       "styleVersion": 3,
-      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There was a full house on the first night. Scene: Seen from the stage past the back of a bowing actor, every seat of a theater is taken up to the highest balcony, and all the people clap. Avoid: No text."
+      "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: There was a full house on the first night. Scene: Seen from behind, three long rows of theater seats are all taken, the people drawn as simple round heads, and on the stage in front one actor bows. Avoid: No balcony, no small details in the crowd, no text."
     },
     {
       "seq": 190,

@@ -2,7 +2,7 @@
 
 第 043 批 = 「画满所有义项」圈三第十二批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 042 的下 400 个，逐条判能不能画（已判 354 个：A 328 / B 25 / N 1；N 不配图；另有 46 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 5 条画面，3 条改共用。
 
-统计：一个人 87 / 多人 142 / 只有手 30 / 无人 94（无人或只有手 35.1%）。
+统计：一个人 87 / 多人 142 / 只有手 29 / 无人 95（无人或只有手 35.1%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -186,7 +186,7 @@
 | 180 | pose | v. 冒充 | The thief posed as a window cleaner. | 新写已批 | person | home | On a ladder at an open window a man in overalls wipes the glass with one hand and drops a silver candlestick into his bucket with the other. |
 | 181 | positive | adj. 阳性的（检测结果） | Only one of the six tests was positive. | 新写已批 | none | close-up | On a white tray six small flat test strips lie in a row, five of them with one dark line and one with two dark lines. |
 | 182 | pot | n. 壶 | She made a pot of tea for us. | 新写已批 | hands | home | One hand pours hot water from a kettle into a round teapot, and a spoon of tea leaves lies beside its lid. |
-| 183 | pot | n. 集中起来供分享的钱 | At closing time the waiters shared out the pot. | 新写已批 | hands | work | On a cafe table four hands in white cuffs slide equal small piles of coins apart, an emptied big jar on its side between them. |
+| 183 | pot | n. 集中起来供分享的钱 | At closing time the waiters shared out the pot. | 新写已批 | none | work | On a cafe table at night stand an empty glass jar and three equal neat piles of coins, each pile beside a folded waiter's apron. |
 | 184 | potential | n. 电势；电位 | The cloud and the ground are at very different potentials. | 新写已批 | none | nature | From a heavy dark cloud a jagged flash of lightning jumps to a single bare tree on a wide plain. |
 | 185 | power | v. 发力完成；奋力挺过（power through） | She powered through the last mile in the mud. | 新写已批 | person | sport | With mud up to her knees and clenched teeth a runner drives forward through a flooded field in heavy rain. |
 | 186 | power | n. 强国 | The small island became a great sea power. | 新写已批 | none | travel | Below a fortress on a small rocky island lie dozens of tall warships with many sails, more than the harbour can hold. |
@@ -195,7 +195,7 @@
 | 189 | preference | n. 优先待遇 | Families with babies get preference at the gate. | 新写已批 | people | travel | At an airport gate an officer unhooks a rope and lets a mother with a baby in a sling through first, and a line of travelers waits behind. |
 | 190 | prepare | v. 制备（样品等） | He prepared the leaf sample for the microscope. | 新写已批 | hands | school | Under a lamp tweezers in one hand lay a paper-thin slice of leaf on a small glass plate, and the other hand holds a drop of water above it. |
 | 191 | president | n. （医院的）院长 | The president of the hospital visits every ward. | 新写已批 | people | work | In a ward an old woman in a suit under a white coat shakes a patient's hand, and a row of doctors stands behind her with folded hands. |
-| 192 | press on | 短语 坚持做下去；继续前进 | The little ant pressed on with its huge leaf. | 新写已批 | none | nature | An ant under a leaf ten times its size climbs over a thick twig on a long slope of sand. |
+| 192 | press on | 短语 坚持做下去；继续前进 | The little duck pressed on against the wind. | 新写已批 | none | nature | On a long path a duckling with its head low and its feathers blown back walks into a strong wind, and dry leaves fly past it. |
 | 193 | press | v. 紧逼对手；施压 | The home team pressed hard in the last minutes. | 新写已批 | people | sport | On a football pitch all the players in striped shirts crowd round the ball just before the goal, and three defenders are pushed back to their own line. |
 | 194 | press | v. 把……强加给（press on） | He presses his taste in music on everyone. | 新写已批 | people | travel | On a bus a man pushes his big headphones onto a stranger's ears, and she leans away against the window with both hands up. |
 | 195 | press | v. 压在心头；使烦扰 | The broken vase pressed on his mind. | 新写已批 | person | home | At night with the moon in the window a boy sits up in bed with his arms round his knees, and pieces of a vase stick out from under the bed. |

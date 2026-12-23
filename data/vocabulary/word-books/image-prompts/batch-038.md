@@ -2,7 +2,7 @@
 
 第 038 批 = 「画满所有义项」圈三第七批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 037 的下 400 个，逐条判能不能画（已判 371 个：A 227 / B 107 / N 37；N 不配图；另有 29 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 6 条画面、补 7 条；mature 待合并撤下。
 
-统计：一个人 89 / 多人 141 / 只有手 25 / 无人 79（无人或只有手 31.1%）。
+统计：一个人 88 / 多人 142 / 只有手 25 / 无人 79（无人或只有手 31.1%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -164,7 +164,7 @@
 | 156 | give birth to | 短语 催生；使……产生 | The railway gave birth to this town. | 新写已批 | none | travel | On a wide empty plain one railway line runs from edge to edge, and tight around its small station stands a cluster of houses, a church and a mill. |
 | 157 | go for | 短语 努力争取（目标、成绩等） | She is going for the gold medal. | 新写已批 | person | sport | On a track before sunrise a woman alone in the empty stadium leaps a row of hurdles, her breath in clouds. |
 | 158 | go for | 短语 同样适用于 | Slow down, and the same goes for you on the scooter! | 新写已批 | people | public | In a park an old keeper holds up a flat hand to a boy on a bike, and a girl on a scooter behind him brakes hard too. |
-| 159 | go to the bathroom | 短语 上厕所；大小便 | He had to go to the bathroom during the film. | 新写已批 | person | public | In a dark cinema a boy squeezes sideways past a row of knees with his own knees pressed together and a hurried face. |
+| 159 | go to the bathroom | 短语 上厕所；大小便 | He had to go to the bathroom during the film. | 新写已批 | people | public | In a dark cinema a boy with his knees pressed together hurries up the aisle to a side door with a toilet sign of a simple man and woman, while rows of heads watch the bright screen. |
 | 160 | goal | n. 球门 | A dog slept in front of the goal. | 新写已批 | none | sport | On an empty football field two posts and a crossbar with a net stand behind a dog that sleeps on the line with a ball under its chin. |
 | 161 | golden age | 短语 黄金时代；最繁荣或最兴盛的时期 | It was the golden age of sailing ships. | 新写已批 | none | travel | A wide harbor is a forest of masts, with dozens of proud tall ships side by side and more on the horizon under full sail. |
 | 162 | good luck | 短语 好运；有利的运气 | Finding a four-leaf clover means good luck. | 新写已批 | hands | nature | Two fingers lift one stem with four round leaves out of a patch of clover that all has three. |
@@ -194,7 +194,7 @@
 | 186 | horror | n. 惨状；可怕的经历 | The museum shows the horrors of war. | 新写已批 | people | public | In a museum hall quiet visitors stand before a very large photo of a bombed street with one doll among the bricks, and a man takes off his hat. |
 | 187 | hostess | n. 女主持人 | The hostess greeted the audience with a smile. | 新写已批 | people | public | On a television stage with big lamps and cameras a woman in a long dress holds a microphone and opens one arm to a cheering crowd. |
 | 188 | hot dog | 短语 热狗（夹香肠的长面包） | He put too much mustard on his hot dog. | 新写已批 | hands | street | One hand holds a long soft bun with a sausage in it, and the other squeezes a bottle so that sauce runs over his fingers. |
-| 189 | house | n. （剧院的）观众 | There was a full house on the first night. | 新写已批 | people | public | Seen from the stage past the back of a bowing actor, every seat of a theater is taken up to the highest balcony, and all the people clap. |
+| 189 | house | n. （剧院的）观众 | There was a full house on the first night. | 新写已批 | people | public | Seen from behind, three long rows of theater seats are all taken, the people drawn as simple round heads, and on the stage in front one actor bows. |
 | 190 | hug | v. 紧贴；沿……延伸 | The narrow road hugs the coast. | 新写已批 | none | travel | A narrow road winds along the very foot of high cliffs with the sea right beside it, and follows every bay and corner. |
 | 191 | I see | 短语 明白了；懂了 | "I see!" he said and found the missing screw. | 新写已批 | people | home | On a workshop floor a boy holds a tiny screw up to an open old clock, and beside him his grandfather nods with a wide smile. |
 | 192 | ice | n. 糖霜（icing） | She covered the cake with thick icing. | 新写已批 | hands | home | Two hands spread thick smooth cream with a flat knife over a round cake on a turning plate, and it drips a little down the side. |

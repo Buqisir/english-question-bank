@@ -2,7 +2,7 @@
 
 第 037 批 = 「画满所有义项」圈三第六批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 036 的下 400 个，逐条判能不能画（已判 381 个：A 273 / B 59 / N 49；N 不配图；另有 19 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。带 draw.colourWord 的一条（brown 棕色的熊）是颜色词，照样画黑白线稿，主物体画成大块、闭合、留白的形状，颜色由登记时统一填。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。带 draw.allowText 的条目，图里只画它指定的那一个符号，此外不出现任何文字、数字和标志。12-22：词典要合并的义项和与旧图几乎一样的条目撤下不画，整条留在 pendingMerge / pendingShare。
 
-统计：一个人 76 / 多人 133 / 只有手 38 / 无人 85（无人或只有手 37.0%）。
+统计：一个人 76 / 多人 132 / 只有手 39 / 无人 85（无人或只有手 37.3%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -204,8 +204,8 @@
 | 201 | trial | v. 试用；试验 | The farm is trialing a robot that picks strawberries. | 新写已批 | person | work | Between rows of strawberry plants a small robot on wheels grips one berry with a thin arm, and a farmer squats beside it with a pencil and a notebook. |
 | 202 | trick | 短语 奏效；达到预期效果 | A little butter did the trick. | 新写已批 | hands | home | Over a butter dish two hands slide a tight ring off a shiny greased finger. |
 | 203 | trip over sth | 短语 说话或朗读时卡壳；把词念磕巴了 | He tripped over the long words in the text. | 新写已批 | people | school | In a classroom a boy stands with a hot face and a finger under a line of his book, and a classmate behind him hides a smile. |
-| 204 | turn (sb/sth) down | 短语 拒绝；不接受（请求、提议等） | She turned down a third piece of cake. | 新写已批 | people | home | At a tea table an old lady holds out one more slice, and her guest lifts one flat hand and rests the other on her full stomach. |
-| 205 | up and down | 短语 上上下下；一上一下地 | The children jumped up and down on the bed. | 新写已批 | people | home | In a bedroom one child is high in the air above a mattress, the other lands deep in it, and feathers fly from a pillow. |
+| 204 | turn (sb/sth) down | 短语 拒绝；不接受（请求、提议等） | She turned down a third piece of cake. | 新写已批 | hands | home | Across a tea table one hand holds out a plate with a slice of cake, and a second hand is raised flat to refuse it, above a plate with crumbs and a used fork. |
+| 205 | up and down | 短语 上上下下；一上一下地 | The children jumped up and down on the bed. | 新写已批 | people | home | Seen from behind, two children in pajamas whose long sleeves cover their hands jump on a bed, one high in the air and one with bent knees on the mattress, and a pillow bounces beside them. |
 | 206 | vital | adj. 充满活力的 | At eighty, Grandma is as vital as ever. | 新写已批 | person | public | In a park a white-haired woman in sneakers turns a cartwheel on the grass, her handbag and walking stick left on a bench. |
 | 207 | walk | v. 逐步指导（walk someone through） | The pilot walked the boy through the controls. | 新写已批 | people | travel | In the cockpit of a parked plane a boy in a big cap sits in the seat with his hands on the wheel, and the pilot bends in and lays a hand on one lever. |
 | 208 | wall | n. 岩壁；陡壁 | Two climbers moved slowly up the rock wall. | 新写已批 | people | sport | On a sheer rock face high above a forest two tiny climbers hang on one rope. |

@@ -2,7 +2,7 @@
 
 第 044 批 = 「画满所有义项」圈三第十三批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 043 的下 400 个，逐条判能不能画（已判 354 个：A 333 / B 20 / N 1；N 不配图；另有 46 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 5 条、补 1 条。
 
-统计：一个人 113 / 多人 120 / 只有手 42 / 无人 78（无人或只有手 34.0%）。
+统计：一个人 114 / 多人 120 / 只有手 41 / 无人 78（无人或只有手 33.7%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -164,7 +164,7 @@
 | 156 | spare | n. 备用品 | Luckily, she had a spare in the back. | 新写已批 | person | travel | On a country road a woman lifts a full round wheel out of the back of her car, and one of the car's tyres lies flat on the road. |
 | 157 | speak for sb/sth | 短语 本身就能说明问题 | The empty plates speak for themselves. | 新写已批 | person | home | A cook in a tall hat looks over a long table of plates licked clean, one lonely pea left, and folds her arms with a wide smile. |
 | 158 | speak of | 短语 说到……；谈起……（用来引出相关话题） | Speaking of dogs, here comes yours! | 新写已批 | people | home | At a garden table two women with teacups turn round, and a huge muddy dog gallops up to them with a shoe in its mouth. |
-| 159 | speak of | 短语 显示；表明 | His hands speak of a life of hard work. | 新写已批 | hands | close-up | Two big old hands with cracks, thick skin and a bent finger rest on the handle of a spade. |
+| 159 | speak of | 短语 显示；表明 | The lines on his face speak of a life at sea. | 新写已批 | person | close-up | Close up, an old sailor in a cap has deep lines round his eyes and across his cheeks, and behind him are a ship's wheel and the open sea. |
 | 160 | speak out | 短语 把（心里的话）说出声来 | Alone with her horse, she spoke out her worries. | 新写已批 | person | nature | In a stable a girl leans her forehead on the nose of a horse and talks, one tear on her cheek, and the horse turns an ear to her. |
 | 161 | special sauce | 短语 成功的秘诀；起关键作用的因素 | Practice is her special sauce. | 新写已批 | person | home | In a yard a girl keeps five plates turning on sticks, and behind her lies a hill of broken plates as high as her waist. |
 | 162 | spell | n. 一段时间 | We had a cold spell in May. | 新写已批 | none | nature | On an apple tree in full blossom hang rows of icicles, and a crust of snow lies on every flower. |
