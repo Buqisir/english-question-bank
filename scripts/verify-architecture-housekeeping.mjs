@@ -326,6 +326,17 @@ const sharingData = allChecks.filter((script) => {
 assert('every check that starts the API keeps its data in its own temp directory (scripts/lib/checkDataRoots.mjs)',
   sharingData.length === 0, sharingData.join(', '))
 
+// The runner gives every check its own Vite cache in EQB_VITE_CACHE_DIR, and app/vite.config.ts reads it.
+// A server that skips that file must read the variable itself, or it rebuilds the shared
+// app/node_modules/.vite under the other checks (BUB-659).
+assert('app/vite.config.ts keeps its cache where the check runner says',
+  /cacheDir: process\.env\.EQB_VITE_CACHE_DIR/.test(read('app/vite.config.ts')))
+const sharingViteCache = allChecks.filter((script) => {
+  const source = read(script)
+  return /configFile: *false/.test(source) && /\b(?:createViteServer|createServer)\(\s*\{/.test(source) && !/\bcacheDir\b/.test(source)
+})
+assert('a check that starts Vite without app/vite.config.ts sets cacheDir itself', sharingViteCache.length === 0, sharingViteCache.join(', '))
+
 // Every check either runs in CI or says why it cannot (BUB-589).
 const manualChecks = JSON.parse(read('scripts/lib/manualChecks.json'))
 const unregistered = repositoryUnregisteredChecks(rootDir, registered)

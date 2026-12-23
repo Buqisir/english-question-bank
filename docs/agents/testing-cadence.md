@@ -19,6 +19,9 @@
 - 检查自己启动 `server/api.mjs` 时，环境变量里在 `...process.env` 后面展开 `checkDataRoots(临时目录)`
   （`scripts/lib/checkDataRoots.mjs`），否则数据会落进仓库的 `data/`，影响同时或之后跑的检查；
   `verify-architecture-housekeeping.mjs` 会拦。（BUB-582，2026-12-22）
+- 检查里起 Vite 不用管依赖缓存：预检和 CI 的运行器给每个检查一个单独的缓存目录（`EQB_VITE_CACHE_DIR`，`app/vite.config.ts` 会读），
+  用完就删；`verify.yml` 里直接用 `node` 跑的没有这层，但它们是依次跑的。只有写了 `configFile: false` 的要自己设 `cacheDir`。手动同时跑几个检查时没有这层隔离，要各设一个目录，
+  不然页面可能收到 504 白屏。（BUB-659，2026-12-23）
 - 失败的检查在 origin/main 上复跑，只有同一条断言也失败才算本机环境或原有问题、不拦。main 上因为别的原因失败要拦；
   没真的跑起来的（缺包、缺程序、缺浏览器、端口被占、服务没起来、内存或磁盘不够、中途被杀）两边一样也拦，因为什么都没测到。
   跳过的会在结尾列出名字。（BUB-614，2026-12-23。起因：没装依赖的工作树 78 项里 43 项缺包，全被放行。）

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 
 import {
   runVerificationCommand,
@@ -33,6 +34,15 @@ async function waitForMatch(readOutput, pattern, message) {
   }
   assert.fail(message)
 }
+
+// Each command has its own Vite cache directory while it runs, gone afterwards (BUB-659).
+const cacheOutputs = ['', '']
+await Promise.all(cacheOutputs.map((_, index) => runVerificationCommand(process.execPath,
+  ['-e', "const dir = process.env.EQB_VITE_CACHE_DIR; require('node:fs').mkdirSync(dir + '/deps'); console.log(dir)"],
+  { cwd: process.cwd(), stdout: (chunk) => { cacheOutputs[index] += chunk } })))
+const cacheDirs = cacheOutputs.map((text) => text.trim())
+assert(cacheDirs.every(Boolean) && cacheDirs[0] !== cacheDirs[1], `one Vite cache each: ${cacheDirs}`)
+assert(cacheDirs.every((dir) => !existsSync(dir)), 'the Vite caches are removed')
 
 const fixture = String.raw`
   const { spawn } = require('node:child_process')

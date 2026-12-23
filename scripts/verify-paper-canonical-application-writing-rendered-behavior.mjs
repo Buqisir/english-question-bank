@@ -985,7 +985,6 @@ async function assertActualPaperSurfaceArtifacts() {
   const vite = await import('../app/node_modules/vite/dist/node/index.js')
   const viteServer = await vite.createServer({
     root: path.resolve('app'),
-    cacheDir: path.join(tmpdir(), 'eqb-canonical-application-vite'),
     server: { host: '127.0.0.1', port: 0 },
   })
   await viteServer.listen()
