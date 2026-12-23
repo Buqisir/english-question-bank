@@ -1,0 +1,69 @@
+{
+  "entryId": "w:mind-map",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "mind",
+      "map"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "mind",
+        "map"
+      ],
+      [
+        "mind",
+        "maps"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "mind maps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "mind map",
+  "senses": [
+    {
+      "senseId": "w:mind-map#s1",
+      "pos": "n.",
+      "glossZh": "思维导图",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

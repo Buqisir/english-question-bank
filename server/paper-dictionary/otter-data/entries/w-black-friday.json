@@ -1,0 +1,58 @@
+{
+  "entryId": "w:black-friday",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Black",
+      "Friday"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Black",
+        "Friday"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Black Friday",
+  "senses": [
+    {
+      "senseId": "w:black-friday#s1",
+      "pos": "n.",
+      "glossZh": "黑色星期五（感恩节次日的大促销）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:law-firm",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "law",
+      "firm"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "law",
+        "firm"
+      ],
+      [
+        "law",
+        "firms"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "law firms",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "law firm",
+  "senses": [
+    {
+      "senseId": "w:law-firm#s1",
+      "pos": "n.",
+      "glossZh": "律师事务所",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:curtain-call",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "curtain",
+      "call"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "curtain",
+        "call"
+      ],
+      [
+        "curtain",
+        "calls"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "curtain calls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "curtain call",
+  "senses": [
+    {
+      "senseId": "w:curtain-call#s1",
+      "pos": "n.",
+      "glossZh": "（演出结束时的）谢幕",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

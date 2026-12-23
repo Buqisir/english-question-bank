@@ -1,0 +1,69 @@
+{
+  "entryId": "w:fairy-tale",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "fairy",
+      "tale"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fairy",
+        "tale"
+      ],
+      [
+        "fairy",
+        "tales"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "fairy tales",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "fairy tale",
+  "senses": [
+    {
+      "senseId": "w:fairy-tale#s1",
+      "pos": "n.",
+      "glossZh": "童话；童话故事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

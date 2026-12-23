@@ -1,0 +1,71 @@
+{
+  "entryId": "w:touch-screen",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "touchscreen"
+  ],
+  "pattern": {
+    "tokens": [
+      "touch",
+      "screen"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "touch",
+        "screen"
+      ],
+      [
+        "touch",
+        "screens"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "touch screens",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "touch screen",
+  "senses": [
+    {
+      "senseId": "w:touch-screen#s1",
+      "pos": "n.",
+      "glossZh": "触摸屏",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

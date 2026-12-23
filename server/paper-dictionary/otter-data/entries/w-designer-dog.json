@@ -1,0 +1,69 @@
+{
+  "entryId": "w:designer-dog",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "designer",
+      "dog"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "designer",
+        "dog"
+      ],
+      [
+        "designer",
+        "dogs"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "designer dogs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "designer dog",
+  "senses": [
+    {
+      "senseId": "w:designer-dog#s1",
+      "pos": "n.",
+      "glossZh": "（特意杂交培育的）名种杂交犬",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

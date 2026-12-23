@@ -1,0 +1,94 @@
+{
+  "entryId": "w:run-the-show",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "run",
+      "the",
+      "show"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "run",
+        "the",
+        "show"
+      ],
+      [
+        "runs",
+        "the",
+        "show"
+      ],
+      [
+        "ran",
+        "the",
+        "show"
+      ],
+      [
+        "running",
+        "the",
+        "show"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "runs the show",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "ran the show",
+      "tags": []
+    },
+    {
+      "form": "running the show",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "run the show",
+  "senses": [
+    {
+      "senseId": "w:run-the-show#s1",
+      "pos": "短语",
+      "glossZh": "主持一切；说了算",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,71 @@
+{
+  "entryId": "w:short-list",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "shortlist"
+  ],
+  "pattern": {
+    "tokens": [
+      "short",
+      "list"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "short",
+        "list"
+      ],
+      [
+        "short",
+        "lists"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "short lists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "short list",
+  "senses": [
+    {
+      "senseId": "w:short-list#s1",
+      "pos": "n.",
+      "glossZh": "决选名单；入围名单",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

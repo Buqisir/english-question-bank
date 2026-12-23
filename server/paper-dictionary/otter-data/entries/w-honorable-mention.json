@@ -1,0 +1,75 @@
+{
+  "entryId": "w:honorable-mention",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "honourable mention"
+  ],
+  "pattern": {
+    "tokens": [
+      "honorable",
+      "mention"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "honorable",
+        "mention"
+      ],
+      [
+        "honorable",
+        "mentions"
+      ],
+      [
+        "honourable",
+        "mention"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "honorable mentions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "honorable mention",
+  "senses": [
+    {
+      "senseId": "w:honorable-mention#s1",
+      "pos": "n.",
+      "glossZh": "优秀奖；荣誉提名",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

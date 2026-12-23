@@ -1,0 +1,70 @@
+{
+  "entryId": "w:soap-opera",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "soap",
+      "opera"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "soap",
+        "opera"
+      ],
+      [
+        "soap",
+        "operas"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "soap operas",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "soap opera",
+  "senses": [
+    {
+      "senseId": "w:soap-opera#s1",
+      "pos": "n.",
+      "glossZh": "肥皂剧；（长篇）连续剧",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

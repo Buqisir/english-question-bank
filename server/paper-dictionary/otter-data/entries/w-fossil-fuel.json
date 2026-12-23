@@ -1,0 +1,70 @@
+{
+  "entryId": "w:fossil-fuel",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "fossil",
+      "fuel"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fossil",
+        "fuel"
+      ],
+      [
+        "fossil",
+        "fuels"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "fossil fuels",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "fossil fuel",
+  "senses": [
+    {
+      "senseId": "w:fossil-fuel#s1",
+      "pos": "n.",
+      "glossZh": "化石燃料",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

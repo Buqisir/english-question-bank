@@ -1,0 +1,70 @@
+{
+  "entryId": "w:dumpster-diver",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "dumpster",
+      "diver"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "dumpster",
+        "diver"
+      ],
+      [
+        "dumpster",
+        "divers"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "dumpster divers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "dumpster diver",
+  "senses": [
+    {
+      "senseId": "w:dumpster-diver#s1",
+      "pos": "n.",
+      "glossZh": "翻垃圾箱找可用物品的人",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

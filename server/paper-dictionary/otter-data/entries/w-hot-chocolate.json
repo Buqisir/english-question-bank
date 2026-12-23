@@ -1,0 +1,69 @@
+{
+  "entryId": "w:hot-chocolate",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "hot",
+      "chocolate"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "hot",
+        "chocolate"
+      ],
+      [
+        "hot",
+        "chocolates"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "hot chocolates",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "hot chocolate",
+  "senses": [
+    {
+      "senseId": "w:hot-chocolate#s1",
+      "pos": "n.",
+      "glossZh": "热巧克力（饮料）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:black-soldier-fly",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "black",
+      "soldier",
+      "fly"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "black",
+        "soldier",
+        "fly"
+      ],
+      [
+        "black",
+        "soldier",
+        "flies"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "black soldier flies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "black soldier fly",
+  "senses": [
+    {
+      "senseId": "w:black-soldier-fly#s1",
+      "pos": "n.",
+      "glossZh": "黑水虻",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

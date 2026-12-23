@@ -1,0 +1,80 @@
+{
+  "entryId": "w:telephone-box",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "phone box",
+    "phone boxes"
+  ],
+  "pattern": {
+    "tokens": [
+      "telephone",
+      "box"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "telephone",
+        "box"
+      ],
+      [
+        "telephone",
+        "boxes"
+      ],
+      [
+        "phone",
+        "box"
+      ],
+      [
+        "phone",
+        "boxes"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "telephone boxes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "telephone box",
+  "senses": [
+    {
+      "senseId": "w:telephone-box#s1",
+      "pos": "n.",
+      "glossZh": "（公用）电话亭",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

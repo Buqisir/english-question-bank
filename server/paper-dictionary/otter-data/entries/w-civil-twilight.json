@@ -1,0 +1,59 @@
+{
+  "entryId": "w:civil-twilight",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "civil",
+      "twilight"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "civil",
+        "twilight"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "civil twilight",
+  "senses": [
+    {
+      "senseId": "w:civil-twilight#s1",
+      "pos": "n.",
+      "glossZh": "民用晨昏蒙影（太阳刚在地平线下的微明时段）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

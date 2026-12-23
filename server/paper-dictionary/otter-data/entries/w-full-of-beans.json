@@ -1,0 +1,60 @@
+{
+  "entryId": "w:full-of-beans",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "full",
+      "of",
+      "beans"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "full",
+        "of",
+        "beans"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "full of beans",
+  "senses": [
+    {
+      "senseId": "w:full-of-beans#s1",
+      "pos": "短语",
+      "glossZh": "精力充沛；兴高采烈",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

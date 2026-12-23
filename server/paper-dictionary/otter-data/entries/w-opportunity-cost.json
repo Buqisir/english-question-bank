@@ -1,0 +1,69 @@
+{
+  "entryId": "w:opportunity-cost",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "opportunity",
+      "cost"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "opportunity",
+        "cost"
+      ],
+      [
+        "opportunity",
+        "costs"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "opportunity costs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "opportunity cost",
+  "senses": [
+    {
+      "senseId": "w:opportunity-cost#s1",
+      "pos": "n.",
+      "glossZh": "机会成本",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

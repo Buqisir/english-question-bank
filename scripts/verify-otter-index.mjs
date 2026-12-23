@@ -182,6 +182,9 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Shanghai, known for its towers, is busy.', 'w:be-known-for=known for'],
       ['The park, home to rare birds, is closed.', 'w:be-home-to=home to'],
       ['It took off in the past couple of years.', 'w:a-couple-of=couple of'],
+      // 字面也说得通的复合词按句子里说的事分（BUB-596）
+      ['To most users an AI model is a black box.', 'w:black-box=black box'],
+      ['They each wrote their first name on a card.', 'w:first-name=first name'],
       // 双宾语、写死的人称、名词合成词的复数
       ['We paid him a visit.', 'w:pay-a-visit=paid him a visit'],
       ['They take full advantage of it.', 'w:take-advantage-of=take full advantage of'],
@@ -314,6 +317,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Tears streamed down his face.', 'w:tear-down'],
       ['She saw him and rushed off.', 'w:see-sb-off'],
       ['He found a way out.', 'w:find-out'],
+      ['She came back holding a black box with a ribbon.', 'w:black-box'],
+      ['He went out and called the first name on the list.', 'w:first-name'],
       ['It is just steps away from our house.', 'w:step-away-from'],
       ['By then I had taken a good look at it.', 'w:have-a-look'],
       ['They carry the weight of the world.', 'w:carry-weight'],

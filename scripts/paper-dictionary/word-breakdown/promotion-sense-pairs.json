@@ -2952,6 +2952,15 @@
     },
     "swap": "前者说的是可能的得失，后者说的是插在地里的，互换后读不通。"
    }
+  },
+  "w:vice-president": {
+   "s1/s2": {
+    "examples": {
+     "w:vice-president#s1": "The vice president took over when the president fell ill.",
+     "w:vice-president#s2": "She is vice president of sales at a toy company."
+    },
+    "swap": "前者是国家的副职，后者是公司里管一块业务的职位，互换后身份就错了。"
+   }
   }
  },
  "pending": {

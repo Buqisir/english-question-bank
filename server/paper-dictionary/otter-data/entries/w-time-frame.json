@@ -1,0 +1,71 @@
+{
+  "entryId": "w:time-frame",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "timeframe"
+  ],
+  "pattern": {
+    "tokens": [
+      "time",
+      "frame"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "time",
+        "frame"
+      ],
+      [
+        "time",
+        "frames"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "time frames",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "time frame",
+  "senses": [
+    {
+      "senseId": "w:time-frame#s1",
+      "pos": "n.",
+      "glossZh": "时间范围；期限",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

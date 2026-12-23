@@ -1,0 +1,104 @@
+{
+  "entryId": "w:black-box",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "black",
+      "box"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "black",
+        "box"
+      ],
+      [
+        "black",
+        "boxes"
+      ]
+    ],
+    "contexts": [
+      {
+        "sentence": [
+          "ai",
+          "algorithm",
+          "algorithms",
+          "logic",
+          "model",
+          "models",
+          "system",
+          "systems",
+          "brain",
+          "plane",
+          "planes",
+          "aircraft",
+          "flight",
+          "crash",
+          "recorder",
+          "recorders"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "black boxes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "black box",
+  "senses": [
+    {
+      "senseId": "w:black-box#s1",
+      "pos": "n.",
+      "glossZh": "（飞机的）黑匣子",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:black-box#s2",
+      "pos": "n.",
+      "glossZh": "黑箱（内部运作不为人知的系统）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

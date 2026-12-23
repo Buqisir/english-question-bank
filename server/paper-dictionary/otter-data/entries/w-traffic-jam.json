@@ -1,0 +1,69 @@
+{
+  "entryId": "w:traffic-jam",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "traffic",
+      "jam"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "traffic",
+        "jam"
+      ],
+      [
+        "traffic",
+        "jams"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "traffic jams",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "traffic jam",
+  "senses": [
+    {
+      "senseId": "w:traffic-jam#s1",
+      "pos": "n.",
+      "glossZh": "交通堵塞",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

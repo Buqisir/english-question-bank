@@ -1,0 +1,80 @@
+{
+  "entryId": "w:square-meter",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "square metre",
+    "square metres"
+  ],
+  "pattern": {
+    "tokens": [
+      "square",
+      "meter"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "square",
+        "meter"
+      ],
+      [
+        "square",
+        "meters"
+      ],
+      [
+        "square",
+        "metre"
+      ],
+      [
+        "square",
+        "metres"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "square meters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "square meter",
+  "senses": [
+    {
+      "senseId": "w:square-meter#s1",
+      "pos": "n.",
+      "glossZh": "平方米",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

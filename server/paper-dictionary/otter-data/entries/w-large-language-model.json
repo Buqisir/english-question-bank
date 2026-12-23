@@ -1,0 +1,72 @@
+{
+  "entryId": "w:large-language-model",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "large",
+      "language",
+      "model"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "large",
+        "language",
+        "model"
+      ],
+      [
+        "large",
+        "language",
+        "models"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "large language models",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "large language model",
+  "senses": [
+    {
+      "senseId": "w:large-language-model#s1",
+      "pos": "n.",
+      "glossZh": "大语言模型",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

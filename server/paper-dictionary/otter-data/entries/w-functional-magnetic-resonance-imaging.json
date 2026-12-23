@@ -1,0 +1,69 @@
+{
+  "entryId": "w:functional-magnetic-resonance-imaging",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "functional MRI"
+  ],
+  "pattern": {
+    "tokens": [
+      "functional",
+      "magnetic",
+      "resonance",
+      "imaging"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "functional",
+        "magnetic",
+        "resonance",
+        "imaging"
+      ],
+      [
+        "functional",
+        "MRI"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "functional magnetic resonance imaging",
+  "senses": [
+    {
+      "senseId": "w:functional-magnetic-resonance-imaging#s1",
+      "pos": "n.",
+      "glossZh": "功能性磁共振成像（fMRI）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
