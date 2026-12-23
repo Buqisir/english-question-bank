@@ -100,7 +100,7 @@
     {
       "senseId": "w:normalize#s1",
       "pos": "v.",
-      "glossZh": "使恢复正常；使关系正常化",
+      "glossZh": "使恢复正常；使常态化；使被视为正常",
       "pronunciationId": "w:normalize#p-main",
       "origin": "dictionary",
       "counts": {
@@ -125,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

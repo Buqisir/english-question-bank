@@ -84,9 +84,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:takeaway#s3",
+      "pos": "n.",
+      "glossZh": "要点；值得记住的收获",
+      "pronunciationId": "w:takeaway#p-main",
+      "note": "key takeaways。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

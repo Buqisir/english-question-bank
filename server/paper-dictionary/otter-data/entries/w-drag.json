@@ -213,6 +213,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:drag#s-new-126335f6bbb48b01",
+      "pos": "v.",
+      "glossZh": "（时间、事情）过得很慢；拖拉地持续",
+      "pronunciationId": "w:drag#p-main",
+      "note": "drag on。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -221,8 +235,8 @@
       "reason": "行业和运动专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -399,6 +399,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:so#s-new-204b7f4bbf32f49c",
+      "pos": "adv.",
+      "glossZh": "那么（用在句首，引出话题或问题）",
+      "pronunciationId": "w:so#p-main",
+      "note": "So, how was your trip?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -407,8 +421,8 @@
       "reason": "唱名、同形缩写或日语借词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

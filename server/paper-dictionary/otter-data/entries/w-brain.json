@@ -203,6 +203,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:brain#s-new-2c384d3e7864f849",
+      "pos": "n.",
+      "glossZh": "聪明人",
+      "pronunciationId": "w:brain#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -211,6 +224,6 @@
       "reason": "行业用法、罕见动词义或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

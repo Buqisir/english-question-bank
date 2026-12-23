@@ -1116,5 +1116,223 @@
     "senseId": "w:vital#s-new-2394ac9828dbc150",
     "pos": "n.",
     "glossZh": "（复数）生命体征"
+  },
+  "w:advance#s-new-211cad24a27de151": {
+    "entryId": "w:advance",
+    "senseId": "w:advance#s-new-211cad24a27de151",
+    "pos": "adj.",
+    "glossZh": "预先的",
+    "note": "advance booking。"
+  },
+  "w:again#s-new-86c432c35eac81dc": {
+    "entryId": "w:again",
+    "senseId": "w:again#s-new-86c432c35eac81dc",
+    "pos": "adv.",
+    "glossZh": "再说一遍（用在问句末，请对方重复）",
+    "note": "What was your name again?"
+  },
+  "w:brain#s-new-2c384d3e7864f849": {
+    "entryId": "w:brain",
+    "senseId": "w:brain#s-new-2c384d3e7864f849",
+    "pos": "n.",
+    "glossZh": "聪明人"
+  },
+  "w:build#s-new-ad1ee565f9cd6653": {
+    "entryId": "w:build",
+    "senseId": "w:build#s-new-ad1ee565f9cd6653",
+    "pos": "v.",
+    "glossZh": "（情绪、力量等）逐渐增强",
+    "note": "The tension built."
+  },
+  "w:claim#s-new-c492c616659b3515": {
+    "entryId": "w:claim",
+    "senseId": "w:claim#s-new-c492c616659b3515",
+    "pos": "v.",
+    "glossZh": "夺得（奖项、胜利等）",
+    "note": "claim the title。"
+  },
+  "w:couple#s-new-08387af7331cdb40": {
+    "entryId": "w:couple",
+    "senseId": "w:couple#s-new-08387af7331cdb40",
+    "pos": "n.",
+    "glossZh": "两个；几个",
+    "note": "a couple feet of snow；the last couple of years。"
+  },
+  "w:drag#s-new-126335f6bbb48b01": {
+    "entryId": "w:drag",
+    "senseId": "w:drag#s-new-126335f6bbb48b01",
+    "pos": "v.",
+    "glossZh": "（时间、事情）过得很慢；拖拉地持续",
+    "note": "drag on。"
+  },
+  "w:drop#s-new-f33f69d1d409fe63": {
+    "entryId": "w:drop",
+    "senseId": "w:drop#s-new-f33f69d1d409fe63",
+    "pos": "v.",
+    "glossZh": "让……（中途）下车；开车把……送到",
+    "note": "drop me here；drop sb off。"
+  },
+  "w:engage#s-new-50570b82eb1a7438": {
+    "entryId": "w:engage",
+    "senseId": "w:engage#s-new-50570b82eb1a7438",
+    "pos": "v.",
+    "glossZh": "与……交往互动；接触",
+    "note": "engage with sb/sth。"
+  },
+  "w:far#s-new-f8e10d23dfa3602c": {
+    "entryId": "w:far",
+    "senseId": "w:far#s-new-f8e10d23dfa3602c",
+    "pos": "adj.",
+    "glossZh": "更多的；进一步的（further）",
+    "note": "further research。"
+  },
+  "w:follow#s-new-59cc485ccee97201": {
+    "entryId": "w:follow",
+    "senseId": "w:follow#s-new-59cc485ccee97201",
+    "pos": "v.",
+    "glossZh": "追求；听从（梦想、内心等）",
+    "note": "follow your dream / heart。"
+  },
+  "w:form#s-new-8df9cd7a41ef6f52": {
+    "entryId": "w:form",
+    "senseId": "w:form#s-new-8df9cd7a41ef6f52",
+    "pos": "v.",
+    "glossZh": "塑造；影响……的成长"
+  },
+  "w:have#s-new-ee938e315188e592": {
+    "entryId": "w:have",
+    "senseId": "w:have#s-new-ee938e315188e592",
+    "pos": "v.",
+    "glossZh": "使处于（某种状态）",
+    "note": "have it ready；have it all worked out。"
+  },
+  "w:have#s-new-4a46428b6d82e716": {
+    "entryId": "w:have",
+    "senseId": "w:have#s-new-4a46428b6d82e716",
+    "pos": "v.",
+    "glossZh": "邀请……来做客；接待",
+    "note": "Thank you for having me."
+  },
+  "w:life#s-new-f19190f6353bd1b7": {
+    "entryId": "w:life",
+    "senseId": "w:life#s-new-f19190f6353bd1b7",
+    "pos": "n.",
+    "glossZh": "生气；活力",
+    "note": "full of life；bring new life to。"
+  },
+  "w:look#s-new-022dd619517ce332": {
+    "entryId": "w:look",
+    "senseId": "w:look#s-new-022dd619517ce332",
+    "pos": "int.",
+    "glossZh": "听着；喂（引起对方注意）",
+    "note": "Look, I really need your help."
+  },
+  "w:lost#s-new-9394703fd25d5092": {
+    "entryId": "w:lost",
+    "senseId": "w:lost#s-new-9394703fd25d5092",
+    "pos": "adj.",
+    "glossZh": "沉浸于……的；入神的",
+    "note": "lost in a book。"
+  },
+  "w:love#s-new-279dabc2e0e13fa2": {
+    "entryId": "w:love",
+    "senseId": "w:love#s-new-279dabc2e0e13fa2",
+    "pos": "n.",
+    "glossZh": "亲爱的（称呼）"
+  },
+  "w:out#s-new-bf317ad55c4b8a78": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-bf317ad55c4b8a78",
+    "pos": "adv.",
+    "glossZh": "（因伤等）不能上场；缺席"
+  },
+  "w:reach#s-new-559b11eee2acf339": {
+    "entryId": "w:reach",
+    "senseId": "w:reach#s-new-559b11eee2acf339",
+    "pos": "v.",
+    "glossZh": "伸手去够；伸（手）",
+    "note": "reach for the phone；reach into the bag。"
+  },
+  "w:right#s-new-a611d876bd1c96b4": {
+    "entryId": "w:right",
+    "senseId": "w:right#s-new-a611d876bd1c96b4",
+    "pos": "int.",
+    "glossZh": "好的；对；好，那么（应答，或引出下文）"
+  },
+  "w:rush#s-new-558858499693c3f7": {
+    "entryId": "w:rush",
+    "senseId": "w:rush#s-new-558858499693c3f7",
+    "pos": "n.",
+    "glossZh": "（上下班等的）高峰时段",
+    "note": "the morning rush。"
+  },
+  "w:set#s-new-6f29f4f178c934e4": {
+    "entryId": "w:set",
+    "senseId": "w:set#s-new-6f29f4f178c934e4",
+    "pos": "v.",
+    "glossZh": "给（头发）做造型",
+    "note": "set one’s hair。"
+  },
+  "w:so#s-new-204b7f4bbf32f49c": {
+    "entryId": "w:so",
+    "senseId": "w:so#s-new-204b7f4bbf32f49c",
+    "pos": "adv.",
+    "glossZh": "那么（用在句首，引出话题或问题）",
+    "note": "So, how was your trip?"
+  },
+  "w:speak#s-new-95b9e868d4eb8376": {
+    "entryId": "w:speak",
+    "senseId": "w:speak#s-new-95b9e868d4eb8376",
+    "pos": "n.",
+    "glossZh": "说话；口语；演讲",
+    "note": "public speaking。"
+  },
+  "w:strength#s-new-fcb105a0047bae17": {
+    "entryId": "w:strength",
+    "senseId": "w:strength#s-new-fcb105a0047bae17",
+    "pos": "n.",
+    "glossZh": "实力",
+    "note": "economic strength。"
+  },
+  "w:there#s-new-940bee6a9497e752": {
+    "entryId": "w:there",
+    "senseId": "w:there#s-new-940bee6a9497e752",
+    "pos": "int.",
+    "glossZh": "好了；瞧",
+    "note": "There! That’s much better."
+  },
+  "w:time#s-new-be4130c83b16eed9": {
+    "entryId": "w:time",
+    "senseId": "w:time#s-new-be4130c83b16eed9",
+    "pos": "n.",
+    "glossZh": "时间（指不断流逝的时间）",
+    "note": "time flies；travel back in time。"
+  },
+  "w:up#s-new-a03453db56573629": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-a03453db56573629",
+    "pos": "adv.",
+    "glossZh": "（数目、年龄）及以上",
+    "note": "aged 12 and up。"
+  },
+  "w:up#s-new-01ae2a766ba3edac": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-01ae2a766ba3edac",
+    "pos": "adj.",
+    "glossZh": "轮到（某人）的",
+    "note": "You’re up next."
+  },
+  "w:wear#s-new-db07d31ffb854cff": {
+    "entryId": "w:wear",
+    "senseId": "w:wear#s-new-db07d31ffb854cff",
+    "pos": "v.",
+    "glossZh": "面带（某种表情）",
+    "note": "wear a smile。"
+  },
+  "w:wild#s-new-09abff77cbc71449": {
+    "entryId": "w:wild",
+    "senseId": "w:wild#s-new-09abff77cbc71449",
+    "pos": "adj.",
+    "glossZh": "惊人的；不可思议的"
   }
 }

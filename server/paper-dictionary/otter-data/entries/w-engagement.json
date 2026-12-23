@@ -77,9 +77,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:engagement#s3",
+      "pos": "n.",
+      "glossZh": "交往；接触",
+      "pronunciationId": "w:engagement#p-main",
+      "note": "engagement with the outside world。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

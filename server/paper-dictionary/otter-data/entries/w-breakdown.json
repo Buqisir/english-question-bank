@@ -92,8 +92,22 @@
     {
       "senseId": "w:breakdown#s3",
       "pos": "n.",
-      "glossZh": "关系或系统的崩溃",
+      "glossZh": "（关系、系统、精神的）崩溃",
       "pronunciationId": "w:breakdown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breakdown#s4",
+      "pos": "n.",
+      "glossZh": "分解；降解",
+      "pronunciationId": "w:breakdown#p-main",
+      "note": "the breakdown of waste。",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -104,6 +118,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

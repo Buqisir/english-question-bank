@@ -1349,6 +1349,349 @@
     },
     "swap": "前者说的是包括一段时间或范围，后者说的是桥架在上面，互换后读不通。"
    }
+  },
+  "w:accessible": {
+   "s1/s4": {
+    "examples": {
+     "w:accessible#s1": "The village is accessible only by boat.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "说村子坐船才「容易得到」不通，网络「容易到达」也不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:accessible#s2": "The museum is fully accessible to wheelchair users.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "坐轮椅的人要的是能进出；网络「无障碍」就成了给残障人士改造过的意思。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:accessible#s3": "The writer made a hard subject accessible to children.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "难懂的学科是「容易理解」，不是「容易得到」；家庭得到网络和看不看得懂无关。"
+   }
+  },
+  "w:arrival": {
+   "s1/s3": {
+    "examples": {
+     "w:arrival#s1": "We called home on our arrival at the airport.",
+     "w:arrival#s3": "The zoo gave its new arrival, a baby panda, a name."
+    },
+    "swap": "「在我们新到的人时打电话」不通；给「抵达」起名字也不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:arrival#s2": "The arrival of the smartphone changed our lives.",
+     "w:arrival#s3": "The zoo gave its new arrival, a baby panda, a name."
+    },
+    "swap": "改变生活的是智能手机的出现，不是新到的人；熊猫宝宝不能说成「来临」。"
+   }
+  },
+  "w:bathe": {
+   "s1/s2": {
+    "examples": {
+     "w:bathe#s1": "She bathes the baby every evening.",
+     "w:bathe#s2": "The hills were bathed in soft morning light."
+    },
+    "swap": "给婴儿洗澡不是「笼罩」；山「洗澡」在晨光里不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:bathe#s1": "She bathes the baby every evening.",
+     "w:bathe#s3": "Bathe the wound in warm salt water."
+    },
+    "swap": "洗的是伤口的一处，不是给伤口洗澡；婴儿每晚「浸泡」意思变了。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:bathe#s2": "The hills were bathed in soft morning light.",
+     "w:bathe#s3": "Bathe the wound in warm salt water."
+    },
+    "swap": "山不能「浸泡」在光里；伤口也不是被盐水「笼罩」。"
+   }
+  },
+  "w:breakdown": {
+   "s1/s4": {
+    "examples": {
+     "w:breakdown#s1": "The bus had a breakdown on the way to school.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "汽车「降解」不通；枯叶「出故障」不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:breakdown#s2": "The report gives a breakdown of the costs by month.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "按月列出费用的是明细；细菌加快的不是明细。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:breakdown#s3": "He suffered a breakdown after losing his job.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "人不能「降解」；枯叶不会「精神崩溃」。"
+   }
+  },
+  "w:citation": {
+   "s1/s3": {
+    "examples": {
+     "w:citation#s1": "Citation of other people's work is a rule in science.",
+     "w:citation#s3": "The nurse received a citation for bravery."
+    },
+    "swap": "引用别人的研究不是「嘉奖」；护士不会因勇敢得到「引用」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:citation#s2": "The essay ends with a list of twelve citations.",
+     "w:citation#s3": "The nurse received a citation for bravery."
+    },
+    "swap": "文末列的是参考文献，不是十二个嘉奖；护士得到的不是文献。"
+   }
+  },
+  "w:closure": {
+   "s1/s3": {
+    "examples": {
+     "w:closure#s1": "The manager announced the closure of the talks.",
+     "w:closure#s3": "The storm led to the closure of three schools."
+    },
+    "swap": "会谈「停止开放」不通；学校因暴风雪「收尾」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:closure#s2": "Saying goodbye gave her a sense of closure.",
+     "w:closure#s3": "The storm led to the closure of three schools."
+    },
+    "swap": "告别带来的是心里放下，不是停止开放；学校关门不是心理上的了结。"
+   }
+  },
+  "w:connection": {
+   "s1/s4": {
+    "examples": {
+     "w:connection#s1": "The internet connection in the hotel was slow.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "网速慢的是连接，不是转车；误了的是下一班车，不是「联结」。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:connection#s2": "There is a clear connection between sleep and memory.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "睡眠和记忆之间是关联，不能「换乘」；误了「关联」不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:connection#s3": "She felt a deep connection with her grandmother.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "对外婆的是亲近感；火车晚点误了的不是亲近感。"
+   }
+  },
+  "w:consideration": {
+   "s1/s3": {
+    "examples": {
+     "w:consideration#s1": "After careful consideration, he took the job.",
+     "w:consideration#s3": "He turned the music down out of consideration for his neighbours."
+    },
+    "swap": "接受工作前是反复思量，不是体贴；调低音乐是出于关心邻居，不是出于「思量」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:consideration#s2": "Price is an important consideration when buying a car.",
+     "w:consideration#s3": "He turned the music down out of consideration for his neighbours."
+    },
+    "swap": "价格是一个考虑因素，不是「体贴」；「出于考虑因素为邻居」不通。"
+   }
+  },
+  "w:distinction": {
+   "s1/s3": {
+    "examples": {
+     "w:distinction#s1": "The book draws a distinction between needs and wants.",
+     "w:distinction#s3": "She passed the exam with distinction."
+    },
+    "swap": "需要和想要之间是区别，不是「荣誉」；考试以「区别」通过不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:distinction#s2": "The distinction of true from false is not always easy.",
+     "w:distinction#s3": "She passed the exam with distinction."
+    },
+    "swap": "分清真假是区分，不是优异；考试以「区分」通过不通。"
+   }
+  },
+  "w:engagement": {
+   "s1/s3": {
+    "examples": {
+     "w:engagement#s1": "The engagement of the gears made a loud click.",
+     "w:engagement#s3": "The trip was his first real engagement with another culture."
+    },
+    "swap": "齿轮是啮合，不能「交往」；和另一种文化「啮合」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:engagement#s2": "Group games raise student engagement in class.",
+     "w:engagement#s3": "The trip was his first real engagement with another culture."
+    },
+    "swap": "小组游戏提高的是课堂投入度；第一次和另一种文化的是接触，不是「参与度」。"
+   }
+  },
+  "w:functional": {
+   "s1/s3": {
+    "examples": {
+     "w:functional#s1": "The old clock is still functional.",
+     "w:functional#s3": "Doctors found a functional change in the patient's heart."
+    },
+    "swap": "旧钟还能走，不是「功能性的」；心脏「运转正常的变化」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:functional#s2": "The kitchen is plain but functional.",
+     "w:functional#s3": "Doctors found a functional change in the patient's heart."
+    },
+    "swap": "厨房朴素但实用；病人心脏的变化不是「实用的」。"
+   }
+  },
+  "w:hopefully": {
+   "s1/s2": {
+    "examples": {
+     "w:hopefully#s1": "Hopefully, the rain will stop soon.",
+     "w:hopefully#s2": "The dog looked up hopefully at the food."
+    },
+    "swap": "雨不会「满怀希望地」停；狗抬头看不是说话人的「但愿」。"
+   }
+  },
+  "w:narrowly": {
+   "s1/s3": {
+    "examples": {
+     "w:narrowly#s1": "The law defines the word too narrowly.",
+     "w:narrowly#s3": "The guard watched the stranger narrowly."
+    },
+    "swap": "给词下定义太窄，不是太「仔细」；警卫「狭隘地」看着陌生人不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:narrowly#s2": "The car narrowly missed the tree.",
+     "w:narrowly#s3": "The guard watched the stranger narrowly."
+    },
+    "swap": "车是险些撞树，不是「仔细地」没撞；警卫「险些」看着不通。"
+   }
+  },
+  "w:overtime": {
+   "s1/s3": {
+    "examples": {
+     "w:overtime#s1": "She did ten hours of overtime last week.",
+     "w:overtime#s3": "They scored the winning goal in overtime."
+    },
+    "swap": "每周十小时的是加班；进球在加时赛，不在「加班时间」。"
+   }
+  },
+  "w:production": {
+   "s1/s3": {
+    "examples": {
+     "w:production#s1": "The factory started production in May.",
+     "w:production#s3": "The school is putting on a production of a famous play."
+    },
+    "swap": "工厂五月开始的是生产；学校排的是一出戏，不是「制造」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:production#s2": "Rice production rose by ten percent.",
+     "w:production#s3": "The school is putting on a production of a famous play."
+    },
+    "swap": "大米涨的是产量；学校上演的不是「产量」。"
+   }
+  },
+  "w:punishment": {
+   "s1/s3": {
+    "examples": {
+     "w:punishment#s1": "No television for a week was his punishment.",
+     "w:punishment#s3": "These boots can take a lot of punishment on rocky paths."
+    },
+    "swap": "不许看电视是受罚；靴子经得起的是磨损，不是挨罚。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:punishment#s2": "The judge decided on a lighter punishment.",
+     "w:punishment#s3": "These boots can take a lot of punishment on rocky paths."
+    },
+    "swap": "法官定的是刑罚；靴子不受「刑罚」。"
+   }
+  },
+  "w:renew": {
+   "s1/s4": {
+    "examples": {
+     "w:renew#s1": "A good night's sleep renewed her strength.",
+     "w:renew#s4": "You can renew your library books online."
+    },
+    "swap": "睡一觉恢复的是体力，不能「续期」；书不是「恢复如新」，是延长借期。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:renew#s2": "The hotel renews the towels every day.",
+     "w:renew#s4": "You can renew your library books online."
+    },
+    "swap": "毛巾是换新的，不是「续借」；续借的书没有换成另一本。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:renew#s3": "They renewed their friendship after ten years.",
+     "w:renew#s4": "You can renew your library books online."
+    },
+    "swap": "友谊是重新开始，不能「续借」；书一直借着，不是「重新开始」。"
+   }
+  },
+  "w:rental": {
+   "s1/s4": {
+    "examples": {
+     "w:rental#s1": "The car outside is a rental.",
+     "w:rental#s4": "The shop makes most of its money from bike rental."
+    },
+    "swap": "停在外面的是一辆租来的车，不是「租赁」这件事；店靠出租自行车赚钱，不是靠「租来的东西」。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:rental#s2": "The monthly rental is eight hundred dollars.",
+     "w:rental#s4": "The shop makes most of its money from bike rental."
+    },
+    "swap": "八百美元是租金；bike rental 是出租业务，不是「自行车租金」这笔钱。"
+   }
+  },
+  "w:takeaway": {
+   "s1/s3": {
+    "examples": {
+     "w:takeaway#s1": "We ordered a Chinese takeaway for dinner.",
+     "w:takeaway#s3": "The main takeaway from the talk is to start small."
+    },
+    "swap": "点的是外卖，不是「要点」；讲座的「外卖」不通。"
+   }
+  },
+  "w:terribly": {
+   "s1/s2": {
+    "examples": {
+     "w:terribly#s1": "I'm terribly sorry for being late.",
+     "w:terribly#s2": "The team played terribly and lost."
+    },
+    "swap": "道歉是「非常」抱歉，不是「糟糕地」抱歉；球队「非常」踢球不通。"
+   }
+  },
+  "w:virtually": {
+   "s1/s3": {
+    "examples": {
+     "w:virtually#s1": "The hall was virtually empty.",
+     "w:virtually#s3": "Students can visit the museum virtually from home."
+    },
+    "swap": "大厅是几乎空了，不是「在网上」空了；学生在家「几乎」参观意思反了。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:virtually#s2": "By refusing to answer, he virtually admitted it.",
+     "w:virtually#s3": "Students can visit the museum virtually from home."
+    },
+    "swap": "不回答实际上等于承认，和上网无关；学生在家参观靠的是网络。"
+   }
   }
  },
  "pending": {

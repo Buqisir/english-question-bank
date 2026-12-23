@@ -328,6 +328,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:there#s-new-940bee6a9497e752",
+      "pos": "int.",
+      "glossZh": "好了；瞧",
+      "pronunciationId": "w:there#p-main",
+      "note": "There! That’s much better.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -336,8 +350,8 @@
       "reason": "拼写错误"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -68,9 +68,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:hopefully#s2",
+      "pos": "adv.",
+      "glossZh": "满怀希望地",
+      "pronunciationId": "w:hopefully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

@@ -104,7 +104,7 @@
     {
       "senseId": "w:sideline#s3",
       "pos": "v.",
-      "glossZh": "使不能上场",
+      "glossZh": "使不能上场；使靠边站",
       "pronunciationId": "w:sideline#p-main",
       "origin": "dictionary",
       "counts": {
@@ -116,6 +116,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

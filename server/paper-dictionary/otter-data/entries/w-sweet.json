@@ -135,7 +135,7 @@
     {
       "senseId": "w:sweet#s2",
       "pos": "adj.",
-      "glossZh": "可爱的",
+      "glossZh": "可爱的；体贴的，贴心的",
       "pronunciationId": "w:sweet#p-main",
       "origin": "gaokao",
       "counts": {
@@ -395,8 +395,8 @@
       "reason": "专名或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -418,6 +418,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:engage#s-new-50570b82eb1a7438",
+      "pos": "v.",
+      "glossZh": "与……交往互动；接触",
+      "pronunciationId": "w:engage#p-main",
+      "note": "engage with sb/sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -426,8 +440,8 @@
       "reason": "低频法律义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

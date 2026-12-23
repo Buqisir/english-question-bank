@@ -222,6 +222,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:couple#s-new-08387af7331cdb40",
+      "pos": "n.",
+      "glossZh": "两个；几个",
+      "pronunciationId": "w:couple#p-main",
+      "note": "a couple feet of snow；the last couple of years。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -230,8 +244,8 @@
       "reason": "物理或行业术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

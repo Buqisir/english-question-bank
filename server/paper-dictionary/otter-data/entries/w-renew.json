@@ -97,9 +97,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:renew#s4",
+      "pos": "v.",
+      "glossZh": "续借；续期；延长……的有效期",
+      "pronunciationId": "w:renew#p-main",
+      "note": "renew a library book。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

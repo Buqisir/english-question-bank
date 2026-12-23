@@ -84,9 +84,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:production#s3",
+      "pos": "n.",
+      "glossZh": "（影视、戏剧等的）作品；演出",
+      "pronunciationId": "w:production#p-main",
+      "note": "a stage production。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

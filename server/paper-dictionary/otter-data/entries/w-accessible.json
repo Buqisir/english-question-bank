@@ -90,9 +90,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:accessible#s4",
+      "pos": "adj.",
+      "glossZh": "容易得到的；可使用的",
+      "pronunciationId": "w:accessible#p-main",
+      "note": "accessible to everyone。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }
