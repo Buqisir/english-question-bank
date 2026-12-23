@@ -33,7 +33,7 @@ function markRuns(observations) {
       if (last && (Math.abs(entry.region.y + entry.region.height / 2 - last.y - last.height / 2) > last.height || entry.region.x < last.x)) break
       text += entry.text
       run.push(entry)
-      if (text.length > 14) break
+      if (text.length > 15) break
       if (text.replace(MARK, '') === '') runs.push([...run])
     }
   }

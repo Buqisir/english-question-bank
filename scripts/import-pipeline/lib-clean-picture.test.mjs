@@ -17,7 +17,7 @@ const paper = (more = []) => ({
   materialization: { documents: [{ documentId: 'q', sha256: sha256(pdf) }], media: [{ mediaId: 'media:p:1', usage: 'content', kind: 'figure',
     extraction: { kind: 'pdf_crop', documentId: 'q', page: 1, region: box(0.2, 0.2, 0.4, 0.4) }, presentation: { widthRatio: 0.5 } }] },
   evidence: { documents: [{ documentId: 'q', pages: [{ page: 1, observations: [
-    word('公众', 0.3, 0.3, 0.03), word('号', 0.34, 0.3, 0.02), word('IAI', 0.37, 0.3, 0.03), word('English', 0.41, 0.3, 0.05),
+    word('微信', 0.26, 0.3, 0.03), word('公众', 0.3, 0.3, 0.03), word('号', 0.34, 0.3, 0.02), word('IAI', 0.37, 0.3, 0.03), word('English', 0.41, 0.3, 0.05),
     word('Price', 0.3, 0.45, 0.1), word('English', 0.45, 0.45, 0.05), word('Title', 0.3, 0.12, 0.1), ...more] }] }] },
   sourceBytes: () => pdf,
 })
@@ -32,9 +32,9 @@ test('only the mark is painted over, on a display version; the source crop stays
   equal(validDisplayVariant(media.displayVariant), true)
   deepStrictEqual([media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, sha256(bytes), 'page-crop'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
-  // 400 px a page: the mark spans 40..104 by 40..60 of the crop; the label 「English」 below it stays.
-  deepStrictEqual([white(bytes, 42, 50), white(bytes, 100, 50), white(bytes, 115, 50), white(bytes, 105, 110), white(bytes, 80, 20)], [true, true, false, false, false])
-  match(basis, /盖掉的标记：公众 号 IAI English$/u)
+  // 400 px a page: the mark spans 24..104 by 40..60 of the crop; the label 「English」 below it stays.
+  deepStrictEqual([white(bytes, 26, 50), white(bytes, 100, 50), white(bytes, 115, 50), white(bytes, 105, 110), white(bytes, 80, 20)], [true, true, false, false, false])
+  match(basis, /盖掉的标记：微信 公众 号 IAI English$/u)
   deepStrictEqual(sources.materialization, paper().materialization)
 })
 
@@ -53,7 +53,7 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   match(run({ region: box(0.2, 0.2, 0.2, 0.2), dropped: ['Price', 'English'], added: [] }).reason, /detail\.dropped|没有包住/u)
   match(run({}).reason, /没写明/u)
   const sources = paper()
-  sources.evidence.documents[0].pages[0].observations.splice(0, 4)
+  sources.evidence.documents[0].pages[0].observations.splice(0, 5)
   match(run({ eraseMark: true }, sources).reason, /没有 OCR 读出来的公众号标记/u)
   match(run({ eraseMark: true }, paper([word('Close', 0.3, 0.33, 0.05)])).reason, /会伤到：Close/u)
   match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
