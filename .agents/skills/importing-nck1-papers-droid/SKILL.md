@@ -102,7 +102,9 @@ reused by ID, so do not redispatch workers.
   file and projects the revision on the request thread. Run Review-bound steps
   (after-proofread, submit, report) for one paper at a time, never bulk-read
   `GET /api/import-agent-reviews/papers/<id>` for other papers, and do not retry a
-  slow read. For source dedup read `universal-source-manifest.json` through
+  slow read. Its OCR confirmations leave out `confirmation.documents` and
+  `correctionReport.entries` (marked `documentsOmitted` / `entriesOmitted`); one revision's full
+  receipt is `GET /api/import-agent-reviews/revisions/<id>/ocr-confirmation`. For source dedup read `universal-source-manifest.json` through
   `GET /api/import-agent-reviews/revisions/<id>/files?path=…`.
 - Sources are circulated copies, not the exam's original print (Owner 2026-11-11).
   Correct obvious circulation errors (stray punctuation, glued or split words,

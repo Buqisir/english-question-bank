@@ -42,6 +42,7 @@ import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs
 import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
+import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -730,6 +731,15 @@ function revisionRow(row) {
   }
 }
 
+// Every revision of a paper, newest first, without the two long lists of an OCR receipt.
+function lightRevisions(db, paperId) {
+  return revisionListRows(db, paperId).map(row => {
+    const revision = revisionRow(row)
+    markLightReceipt(revision.approval)
+    return revision
+  })
+}
+
 function issueRow(row) {
   if (!row) return null
   return {
@@ -1099,8 +1109,7 @@ export function createImportReviewStore({
   // bundles retain their existing identity and behavior when the base is absent.
   function assertOcrGenerationBase(db, manifest, ownRevisionId = null) {
     if (reviewKind(manifest) !== 'ocr' || !manifest.expectedBaseRevisionId) return
-    const revisions = db.prepare('SELECT * FROM import_review_revisions WHERE paper_id = ? AND void_receipt_json IS NULL')
-      .all(manifest.paperId).map(revisionRow)
+    const revisions = lightRevisions(db, manifest.paperId).filter(item => !item.voidedUpload)
     const base = revisions.find(item => item.id === manifest.expectedBaseRevisionId)
     const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
       .get(manifest.paperId)?.latest_revision_id
@@ -1116,7 +1125,9 @@ export function createImportReviewStore({
       throw storeError('IMPORT_REVIEW_OCR_GENERATION_INVALID',
         'Explicit OCR generation requires an approved OCR base, unchanged sources, new evidence and no Candidate or competing operation')
     }
-    if (manifest.confirmationRevision) deriveOcrConfirmationRevision(manifest, base)
+    if (manifest.confirmationRevision) {
+      deriveOcrConfirmationRevision(manifest, revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(base.id)))
+    }
   }
 
   function createRevision(rawManifest, { actor = 'internal' } = {}) {
@@ -1585,9 +1596,7 @@ export function createImportReviewStore({
     if (status.revision.reviewKind === 'candidate'
       && projection.importProfile === 'public-paper-v1' && projection.manifest?.documents) {
       const originalSourceDigest = nck1OcrSourceSetDigest(projection.manifest.documents)
-      const requiresReport = withDb(false, (db) => db.prepare(`
-        SELECT manifest_json, approval_receipt_json FROM import_review_revisions WHERE paper_id = ?
-      `).all(status.revision.paperId).some((row) => {
+      const requiresReport = withDb(false, (db) => revisionListRows(db, status.revision.paperId).some((row) => {
         if (reviewKind(parseJson(row.manifest_json, {})) !== 'ocr') return false
         const receipt = parseJson(row.approval_receipt_json)
         return receipt?.candidateReportRequired === true && receipt.sourceSetDigest === originalSourceDigest
@@ -1912,9 +1921,7 @@ export function createImportReviewStore({
       SELECT * FROM import_review_papers WHERE paper_id = ?
     `).get(paperId))
     if (!paper) throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Paper not found', 404)
-    const revisions = withDb(false, (db) => db.prepare(`
-      SELECT * FROM import_review_revisions WHERE paper_id = ? ORDER BY revision_number DESC
-    `).all(paperId).map(revisionRow))
+    const revisions = withDb(false, db => lightRevisions(db, paperId))
     const issues = withDb(false, (db) => db.prepare(`
       SELECT * FROM import_review_issues WHERE paper_id = ? ORDER BY created_at DESC
     `).all(paperId).map(issueRow))
@@ -1944,6 +1951,10 @@ export function createImportReviewStore({
         : cachedProjectionOnly ? projectionCache.get(latest.id) || cachedDetailView(latest) || null
           : projectionOrCachedView(latest.id))
       : null
+    // The one confirmation the page may compare with, whole. A status answer keeps the marked light one.
+    const historical = revisions.find(revision => revision.id === latestProjection?.ocrCorrectionReport?.ocrRevisionId)
+    const historicalOcrReport = (historical && !cachedProjectionOnly
+      ? getRevision(historical.id) : historical)?.approval?.correctionReport || null
     const visibleStructure = latestProjection?.consumption?.visibleStructure || []
     const sourceVisuals = latestProjection?.sourceVisuals || []
     const mediaDerivations = (latestProjection?.mediaDerivations || []).map(
@@ -1977,8 +1988,7 @@ export function createImportReviewStore({
       mediaConfirmations,
       ocrReview: latestProjection?.ocrReview || null,
       ocrCorrectionReport: latestProjection?.ocrCorrectionReport || null,
-      historicalOcrReport: revisions.find((revision) =>
-        revision.id === latestProjection?.ocrCorrectionReport?.ocrRevisionId)?.approval?.correctionReport || null,
+      historicalOcrReport,
       ocrCorrectionReportBinding: latestProjection?.ocrCorrectionReport ? {
         historical: {
           revisionId: latestProjection.ocrCorrectionReport.ocrRevisionId,

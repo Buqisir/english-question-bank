@@ -116,6 +116,8 @@ Owner 仅授权本地完成时，必须先把 Review 绑定到已核实的隔离
   哈希该修订全部文件并做投影。连续请求大卷会把进程挤进 swap，整站 API 卡住几分钟
   （2026-10-17 实测约 30 分钟）。因此：prep 可多卷同时跑；after-proofread、submit、report 一次只跑一卷；
   不批量读别的卷的状态，读慢了不重试。
+  返回里的 OCR 确认不带 `confirmation.documents` 和 `correctionReport.entries`（标 `documentsOmitted`／`entriesOmitted`），
+  全文按修订读 `GET /api/import-agent-reviews/revisions/<id>/ocr-confirmation`。
 - 卷列表 `GET /api/import-agent-reviews`（以及 Owner 的 `/api/import-reviews`）对每套 Candidate 卷
   同步重算一次 renderer 源码树哈希（生产未设 `QUESTION_BANK_BUILD_ID`），2026-10-17 实测超过 15 秒
   不返回。release e8f4f5e8（#513）起每次列表只算一次，2026-10-17 部署后实测 2.7 秒。批量编排仍不调用它，

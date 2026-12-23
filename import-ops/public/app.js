@@ -116,6 +116,24 @@ function actorApi() {
   return state.actor === 'owner' ? '/api/import-reviews' : '/api/import-agent-reviews'
 }
 
+// Status answers leave the long list of corrections out of an OCR confirmation; read that one confirmation whole,
+// once: it never changes, and the page asks for the status again every 30 seconds.
+let readCorrections = null
+async function withCorrectionReport(detail) {
+  const report = detail.historicalOcrReport || detail.latest?.approval?.correctionReport
+  const revisionId = detail.historicalOcrReport ? detail.ocrCorrectionReport?.ocrRevisionId : detail.latest?.id
+  if (report?.entriesOmitted && revisionId) {
+    try {
+      if (readCorrections?.revisionId !== revisionId) {
+        const { receipt } = await request(`/api/import-agent-reviews/revisions/${encodeURIComponent(revisionId)}/ocr-confirmation`)
+        readCorrections = { revisionId, entries: receipt.correctionReport.entries }
+      }
+      report.entries = readCorrections.entries
+    } catch { /* the report says that it could not be read */ }
+  }
+  return detail
+}
+
 async function loadPapers({ preserveSelection = true } = {}) {
   const result = await request(actorApi())
   state.papers = result.papers || []
@@ -136,7 +154,7 @@ async function loadDetail(paperId, shouldRender = true) {
   state.pagination = null
   state.paginationError = null
   try {
-    state.detail = await request(`${actorApi()}/papers/${encodeURIComponent(paperId)}`)
+    state.detail = await withCorrectionReport(await request(`${actorApi()}/papers/${encodeURIComponent(paperId)}`))
     if (
       state.detail.latest?.reviewKind === 'ocr'
       && (state.detail.latestRevisionId !== previousRevisionId || !state.ocrDraft)
@@ -970,6 +988,7 @@ function correctionReportHtml(historicalOnly = false) {
   if (!report) return `<p class="empty-state">${isOcrReview() && !state.detail.latest?.approval
     ? 'Agent 正在对照原图校对，完成后显示报告。'
     : '此版本未留存校对报告，不能据此判断为零处修改。'}</p>`
+  if (!report.entries) return '<p class="empty-state">校对报告的明细没有读到，重新打开这份卷再试。</p>'
   const labels = {
     ocr_misrecognition: 'OCR 识别修正', source_spelling_error: '原题单词错误', source_layout_error: '原题排版错误',
     ocr_repair: 'OCR 识别修正', source_typo: '原题问题（历史未分类）', uncertain: '识别存疑',
@@ -1414,7 +1433,7 @@ function bind() {
     const page = String(data.get('pageNumber') || '').trim()
     const visual = selectedSourceVisual()
     try {
-      state.detail = await request(
+      state.detail = await withCorrectionReport(await request(
         `/api/import-reviews/papers/${encodeURIComponent(state.paperId)}/issues`,
         {
           method: 'POST',
@@ -1435,7 +1454,7 @@ function bind() {
             message: String(data.get('message') || '').trim(),
           }),
         },
-      )
+      ))
       state.target = null
       render()
     } catch (error) {
@@ -1450,14 +1469,14 @@ function bind() {
       const issueId = event.currentTarget.dataset.replyIssue
       const base = state.actor === 'owner' ? '/api/import-reviews' : '/api/import-agent-reviews'
       try {
-        state.detail = await request(
+        state.detail = await withCorrectionReport(await request(
           `${base}/papers/${encodeURIComponent(state.paperId)}/issues/${encodeURIComponent(issueId)}/messages`,
           {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ message: String(data.get('message') || '').trim() }),
           },
-        )
+        ))
         render()
       } catch (error) {
         state.error = error.message
@@ -1468,7 +1487,7 @@ function bind() {
   document.querySelectorAll('[data-issue-action]').forEach((button) => {
     button.addEventListener('click', async () => {
       try {
-        state.detail = await request(
+        state.detail = await withCorrectionReport(await request(
           `/api/import-reviews/papers/${encodeURIComponent(state.paperId)}`
             + `/issues/${encodeURIComponent(button.dataset.issueId)}`,
           {
@@ -1476,7 +1495,7 @@ function bind() {
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ action: button.dataset.issueAction }),
           },
-        )
+        ))
         render()
       } catch (error) {
         state.error = error.message
