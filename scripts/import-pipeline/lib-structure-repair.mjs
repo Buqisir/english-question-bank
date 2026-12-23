@@ -11,6 +11,7 @@
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { isTightBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { paragraphMention } from './lib-lecture-quotes.mjs'
 import { clozeTextUnits } from '../../server/paper-import-ai/clozeMainLine.mjs'
 
 export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
@@ -300,7 +301,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const shift = keptText.length + separator.length
   // [[id]] or [[id|quoted words]]: both name the paragraph; the words stay inside the joined one.
   const mention = `[[${droppedId}`
-  const mentionPattern = new RegExp(`\\[\\[${droppedId.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=[\\]|])`, 'gu')
+  const mentionPattern = paragraphMention(droppedId)
   const carry = text => text.replace(mentionPattern, `[[${keptId}`)
   // Completed texts (completedSourceTexts: blanks filled with their answers, one entry per
   // paragraph under its own textId) carry their own ranges: those shift by the kept paragraph's

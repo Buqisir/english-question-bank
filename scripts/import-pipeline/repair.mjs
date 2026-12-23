@@ -18,6 +18,7 @@ import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mj
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
+import { carryCompletedText } from './lib-lecture-quotes.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
@@ -172,18 +173,22 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
     const texts = new Map((teaching?.completedSourceTexts ?? []).map((entry, index) => [entry.textId, { entry, index }]))
     for (const [annotationIndex, annotation] of (teaching?.annotations ?? []).entries()) {
       if (annotation.kind !== 'answer-insertion' || !annotation.questionIds?.includes(questionId)) continue
-      for (const [rangeIndex, range] of (annotation.sourceRanges ?? []).entries()) {
+      const noteQuote = (at, index) => note(encodePointer(['groups', groupId, 'teachingContent', 'annotations', at, 'sourceRanges', index, 'quote']), 'quote')
+      for (const rangeIndex of (annotation.sourceRanges ?? []).keys()) {
+        const range = annotation.sourceRanges[rangeIndex]
         const completed = texts.get(range.textId)
         if (!completed) continue
-        const slice = completed.entry.text.slice(range.start, range.end)
+        const slice = Array.from(completed.entry.text).slice(range.start, range.end).join('')
         if (slice === officialAnswer) {
-          const { text } = completed.entry
-          completed.entry.text = text.slice(0, range.start) + correctedAnswer + text.slice(range.end)
+          // Every annotation that covers the answer (a whole sentence, say) quotes the new spelling with it.
+          const { moved, stopped } = carryCompletedText(teaching, completed.entry, { start: range.start, oldEnd: range.end }, correctedAnswer)
+          if (stopped.length) stop(`${questionId} 有讲评标注只盖住答案的一部分，不能自动跟着改`)
           note(encodePointer(['groups', groupId, 'teachingContent', 'completedSourceTexts', completed.index, 'text']), 'completed-text')
+          for (const [at, index] of moved) noteQuote(at, index)
         } else if (slice !== correctedAnswer) stop(`${questionId} 补全原文位置 ${range.start}-${range.end} 不是答案`)
-        if (range.quote === officialAnswer) {
+        else if (range.quote === officialAnswer) {
           range.quote = correctedAnswer
-          note(encodePointer(['groups', groupId, 'teachingContent', 'annotations', annotationIndex, 'sourceRanges', rangeIndex, 'quote']), 'quote')
+          noteQuote(annotationIndex, rangeIndex)
         }
       }
     }
