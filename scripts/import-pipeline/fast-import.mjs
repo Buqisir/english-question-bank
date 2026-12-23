@@ -2469,7 +2469,7 @@ export function lecturePrompt(request, draft, missed = []) {
 const missedText = missed => missed.map(({ number, first, second }) =>
   `第 ${number} 题（他们选了 ${[...new Set([first.answer, second.answer])].join('、')}）`).join('；')
 
-// Questions of signals/blind-solve.json (BUB-624) by group; null when the paper has no such record.
+// Questions of a blind-solve result (BUB-624) by group; null when the paper has none.
 function blindSolvedGroups(document, keep) {
   if (!document) return null
   return Map.groupBy((document.questions ?? []).filter(keep), ({ groupId }) => groupId)
