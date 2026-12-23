@@ -1,5 +1,5 @@
 import { canonicalGroupBlocks, joinedParagraphId, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
-import { findQuoteRange } from '../../../../shared/paper-selection/indexText.mjs'
+import { findQuoteRanges } from '../../../../shared/paper-selection/indexText.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
@@ -507,18 +507,19 @@ function findAllTextRanges(textMap: PaperTextMap, needle: string, paragraphId?: 
   }
   if (ranges.length > 0) return ranges
   // 没有一字不差的，再认注释括号写法不同的（卷面「word (中文)」，解析「word（中文）」，BUB-633）。
-  for (const { id, text } of paragraphs.flatMap((paragraph) => paragraph.sentences)) {
-    const range = findQuoteRange(text, trimmed)
-    if (range) ranges.push({ sentenceId: id, start: range[0], end: range[1] })
-  }
-  return ranges
+  return findLooseTextRanges(paragraphs, trimmed)
 }
 
-/** 整篇里唯一的一处（按整词算），没有或不止一处都返回 null。 */
+function findLooseTextRanges(paragraphs: PaperTextMap['paragraphs'], needle: string): PaperTextRange[] {
+  return paragraphs.flatMap((paragraph) => paragraph.sentences)
+    .flatMap(({ id, text }) => findQuoteRanges(text, needle).map(([start, end]) => ({ sentenceId: id, start, end })))
+}
+
+/** 整篇里唯一的一处（按整词算，写法稍有不同的也算一处），没有或不止一处都返回 null。 */
 function findOnlyTextRange(textMap: PaperTextMap, needle: string): PaperTextRange | null {
   const wordChar = /[\p{L}\p{N}]/u
   const sentences = new Map(textMap.paragraphs.flatMap((paragraph) => paragraph.sentences).map(({ id, text }) => [id, text]))
-  const ranges = findAllTextRanges(textMap, needle).filter(({ sentenceId, start, end }) => {
+  const ranges = findLooseTextRanges(textMap.paragraphs, needle).filter(({ sentenceId, start, end }) => {
     const text = sentences.get(sentenceId) ?? ''
     return !(wordChar.test(text[start - 1] ?? '') && wordChar.test(text[start]))
       && !(wordChar.test(text[end] ?? '') && wordChar.test(text[end - 1]))

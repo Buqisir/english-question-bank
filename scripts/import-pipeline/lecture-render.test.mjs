@@ -95,6 +95,14 @@ test('a seven-choices clue filed under the half it was joined from keeps its hig
   const [far] = surface(analysis).chains
   assert.deepEqual(far.unresolvedClues, [`topic:${twice}`])
   assert.deepEqual([far.leftHighlights[0].text, far.leftHighlights.at(-1).text], [clue, once], "the blank's own paragraph stays first")
+
+  // The analysis writes 「word（中文）」 and 「it's」 where the paper prints 「word (中文)」 and 「it’s」; twice in one sentence is still twice.
+  blocks.findLast(block => isParagraph(block) && block !== first).inlines.push({ kind: 'text', nodeId: 'text:bub-633',
+    text: ' The grid (电网) ran and the grid (电网) stopped at the bank (银行). We say zq’s good and zq’s cheap.' })
+  analysis.questions[questionId].topicClues = [clue, 'grid（电网）', 'bank（银行）', "zq's"]
+  const [glossed] = surface(analysis).chains
+  assert.deepEqual(glossed.unresolvedClues, ['topic:grid（电网）', "topic:zq's"])
+  assert.equal(glossed.leftHighlights.at(-1).text, 'bank（银行）')
 })
 
 test('a reading quote over a sentence break is still listed, and one the passage lacks is not', () => {
@@ -103,14 +111,15 @@ test('a reading quote over a sentence break is still listed, and one the passage
   const model = buildPaperAssetSurfaceModel({ groupId,
     asset: { schemaVersion: 'paper-asset-v1', paper: { paperId: 'p' }, sources: {}, answerKey: { answers: { [questionId]: { answer: 'A' } } }, content: {
       groups: { [groupId]: { groupId, groupType: 'reading', title: 'Reading A', questionIds: [questionId],
-        passage: { paragraphs: [{ paragraphId, text: 'In 2000, educator E. D. Hirsch wrote an essay. He was right. Nobody listened.' }] } } },
+        passage: { paragraphs: [{ paragraphId, parts: [{ paragraphId }, { paragraphId: 'p:1b' }], text: 'In 2000, educator E. D. Hirsch wrote an essay. He was right. Nobody listened.' }] } } },
       questions: { [questionId]: { questionId, questionNo: 21, stem: 'Who?', options: [{ label: 'A', text: 'Hirsch' }, { label: 'B', text: 'Bob' }] } } } },
     analysis: { schemaVersion: 'reading-choice-analysis-v1', paperId: 'p', groups: {}, questions: { [questionId]: { optionAnalysis: [
-      { label: 'A', status: 'correct', evidence: quotes.map(quote => ({ paragraphId, quote, role: 'primary' })) },
+      { label: 'A', status: 'correct', evidence: quotes.map(quote => ({ paragraphId: 'p:1b', quote, role: 'primary' })) },
       { label: 'B', status: 'wrong', trapEvidence: [{ paragraphId, quote: quotes[1], role: 'trap' }] }] } } } })
   const view = model.analysisByQuestionId[questionId]
   assert.deepEqual(view.supportEvidenceRows.map(({ quote }) => quote), quotes.slice(0, 2))
   assert.deepEqual(view.options[1].trapEvidenceRows.map(({ quote }) => quote), [quotes[1]])
   assert.equal(model.evidenceKindById[view.supportEvidenceId], 'support')
   assert.ok(model.surfaceData.evidence.every(({ range }) => range))
+  assert.ok(view.supportEvidenceRows.every(row => row.paragraphId === paragraphId), 'a half is named by its joined paragraph')
 })
