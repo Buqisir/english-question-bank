@@ -35,7 +35,7 @@ import {
   syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
-import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, settleLectures, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
@@ -206,6 +206,29 @@ function lecturesOfEdit(texts, documents, { jsonPointer }) {
   return Object.keys(documents).filter(name => !group || (group.writing ? documents[name].taskType === 'continuation' : documents[name].applicationAnalysis))
 }
 
+/** Carries all edits of one repair, step by step, and judges the finished lectures. */
+export function carryEdits(texts, documents, changes) {
+  const originals = structuredClone(documents)
+  const found = { unresolved: [], review: [] }
+  const add = ({ unresolved, review }) => { found.unresolved.push(...unresolved); found.review.push(...review) }
+  for (const { jsonPointer, steps } of changes) {
+    for (let step = 1; step < steps.length; step++) add(carryTextEdit(texts, documents, { jsonPointer, oldText: steps[step - 1], newText: steps[step] }))
+  }
+  const touched = new Set(changes.map(({ jsonPointer }) => Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])))
+  for (const [index, group] of texts.entries()) {
+    if (!touched.has(index) || !group.paragraphs) continue
+    const lectures = Object.fromEntries(group.lectures.map(name => [name, documents[name]]))
+    add(settleLectures(lectures, originals, { layouts: [joinedParagraphs(group.paragraphs, group.joins), group.paragraphs], questions: group.questions }))
+  }
+  return found
+}
+
+/** Notes that still hold a corrected word, in the lectures the edits can reach. */
+export function mentionsLeft(texts, documents, changes) {
+  return changes.flatMap(change => lecturesOfEdit(texts, documents, change).flatMap(name => (
+    lectureMentions({ [name]: documents[name] }, [change], stillPrinted(texts[/^\/groups\/(\d+)\//u.exec(change.jsonPointer)?.[1]], documents[name])))))
+}
+
 // Whether a text of the lecture stands word for word in what the lecture quotes, as it reads after the edits.
 export function stillPrinted(group, document) {
   const flat = text => normalizeContinuationText(text)
@@ -248,7 +271,9 @@ function carryQuestionEdit(group, documents, [, questionIndex, optionIndex, bank
     found.unresolved.push(...carried.unresolved)
     found.review.push(...carried.review)
   }
-  if (!stem) group.questions = withOptionText(group.questions, change)
+  group.questions = stem
+    ? { ...group.questions, questions: group.questions.questions.map(entry => (entry.id === change.questionId ? { ...entry, stem: entry.stem?.replace(oldText, () => newText) } : entry)) }
+    : withOptionText(group.questions, change)
   return found
 }
 
@@ -516,14 +541,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
     // One paragraph change per edited run, so every region stays a single exact splice.
     const texts = lectureTexts(sealed, documents, reviewedJoins(bundle))
-    const unresolved = []
-    for (const change of changes) {
-      for (let step = 1; step < change.steps.length; step++) {
-        const carried = carryTextEdit(texts, documents, { jsonPointer: change.jsonPointer, oldText: change.steps[step - 1], newText: change.steps[step] })
-        unresolved.push(...carried.unresolved)
-        lectureReview.push(...carried.review)
-      }
-    }
+    const { unresolved, review: left } = carryEdits(texts, documents, changes)
+    lectureReview.push(...left)
     const lecture = documents['analysis-listening.json']
     for (const change of changes) {
       const segment = segments[TRANSCRIPT_TARGET.exec(change.jsonPointer)?.[1]]
@@ -543,11 +562,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
     // Notes a person wrote about a corrected word: they are read, not changed.
-    for (const change of changes) {
-      for (const name of lecturesOfEdit(texts, documents, change)) {
-        lectureReview.push(...lectureMentions({ [name]: documents[name] }, [change], stillPrinted(texts[/^\/groups\/(\d+)\//u.exec(change.jsonPointer)?.[1]], documents[name])))
-      }
-    }
+    lectureReview.push(...mentionsLeft(texts, documents, changes))
   }
   if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
@@ -1225,6 +1240,13 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   return result
 }
 
+/** The result line stays the last one on stdout; the list a person reads goes beside it. */
+export function printResult(result, { log = console.log, error = console.error } = {}) {
+  const left = result.lectureMentions ?? []
+  if (left.length) error(`讲评里有 ${left.length} 处没跟着改，请人看：\n${left.map(entry => `- ${entry}`).join('\n')}`)
+  log(JSON.stringify(result))
+}
+
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { round: { type: 'string' }, work: { type: 'string' }, 'dry-run': { type: 'boolean' } } })
   const [paperId, findingsFile] = positionals
@@ -1233,11 +1255,7 @@ async function main() {
   }
   const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
     work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true })
-  // The result line stays the last one on stdout; the list a person reads goes beside it.
-  if (result.lectureMentions?.length) {
-    console.error(`讲评里有 ${result.lectureMentions.length} 处没跟着改，请人看：\n${result.lectureMentions.map(entry => `- ${entry}`).join('\n')}`)
-  }
-  console.log(JSON.stringify(result))
+  printResult(result)
 }
 
 if (import.meta.main) main().catch(error => {

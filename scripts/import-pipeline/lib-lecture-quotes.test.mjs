@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { validateContinuationAnalysisV3, validateNarrativeContinuationAnalysis } from '../../server/paper-import-ai/analyzeNarrativeContinuation.mjs'
 import { essayStarter } from '../../shared/writing/continuationAnalysisV3.mjs'
-import { carryLectureQuotes, carryOptionText, carryStemText, withOptionText } from './lib-lecture-quotes.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, settleLectures, withOptionText } from './lib-lecture-quotes.mjs'
 import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
 
 const fixtures = lectureFixtures()
@@ -234,6 +234,14 @@ test('an option is found by its question and letter, not by its words', () => {
   assert.deepEqual(next.questions['q:22'], lecture.questions['q:22'])
 })
 
+test('an option edit leaves the same letter of another question alone, though both print the same words', () => {
+  const analysis = () => ({ optionAnalysis: [{ label: 'A', status: 'wrong', trap: { optionText: 'raise mony' } }] })
+  const lecture = { questions: { 'q:21': analysis(), 'q:22': analysis() } }
+  const { next, unresolved, review } = carryOption(lecture, { questionId: 'q:21', label: 'A', oldText: 'To raise mony.', newText: 'To raise money.' }, reading)
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.deepEqual(['q:21', 'q:22'].map(id => next.questions[id].optionAnalysis[0].trap.optionText), ['raise money', 'raise mony'])
+})
+
 test('words that several options of the blank hold are listed, or stop once they are gone', () => {
   const cloze = { questions: [{ id: 'b:41', stem: '41', answerKey: 'A', options: { A: 'kindd of', B: 'kindd man', C: 'x', D: 'y' } }] }
   const lecture = { blanks: { 'b:41': { evidence: [{ signalText: 'kindd', signalSide: 'option' }, { signalText: 'kindd of', signalSide: 'option' }] } } }
@@ -263,7 +271,9 @@ test('a stem and a passage that come to read alike lose the glosses, and gain th
   const located = extra => ({ questions: { 'q:21': { locationParaphrases: [{ sourceRole: 'stem', relationType: 'locationCue', targetText: 'He saw a wasteful age.', targetParagraphId: 'p', ...extra }] } } })
   const stem = (lecture, oldText, newText) => {
     const next = structuredClone(lecture)
-    return { ...carryStemText({ lecture: next }, { questionId: 'q:21', oldText, newText }), item: next.questions['q:21'].locationParaphrases[0] }
+    const carried = carryStemText({ lecture: next }, { questionId: 'q:21', oldText, newText })
+    const settled = settleLectures({ lecture: next }, { lecture }, { layouts: [[]], questions: { questions: [] } })
+    return { unresolved: [...carried.unresolved, ...settled.unresolved], review: [...carried.review, ...settled.review], item: next.questions['q:21'].locationParaphrases[0] }
   }
   const alike = stem(located({ sourceText: 'wastefull', targetCue: 'wasteful', sourceZh: '浪费', targetCueZh: '浪费的' }), 'Why wastefull?', 'Why wasteful?')
   assert.deepEqual([alike.unresolved, alike.review.length, alike.item.sourceText, alike.item.targetCue, alike.item.sourceZh, alike.item.targetCueZh], [[], 1, 'wasteful', 'wasteful', undefined, undefined])

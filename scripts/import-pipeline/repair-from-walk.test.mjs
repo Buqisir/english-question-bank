@@ -1,13 +1,14 @@
 import { deepStrictEqual, equal, match, ok, throws } from 'node:assert/strict'
 import test from 'node:test'
+import { passageSentences } from '../../shared/analysis/readingProse.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
   effectiveText, goldenFixes, lectureMentions, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
 } from './lib-text-repair.mjs'
-import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
+import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryTextEdit, classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
+import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -364,7 +365,10 @@ for (const { name, family, document, group, validate } of lectureFixtures().filt
     const texts = [{ groupId: group.groupId, lectures: ['lecture'], source, questions: { optionBank: [], ...group }, joins: [], paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }]
     const next = structuredClone(document)
     const now = structuredClone(group)
+    const sealed = structuredClone(texts)
+    const changes = []
     const edit = (jsonPointer, oldText, newText) => {
+      changes.push({ jsonPointer, steps: [oldText, newText] })
       const { unresolved, review } = carryTextEdit(texts, { lecture: next }, { jsonPointer, oldText, newText })
       // A stem and its passage are misspelt one at a time, so only their locating word is worth a look.
       deepStrictEqual([unresolved, review.filter(text => !text.includes('的写法不再相同'))], [[], []], `${jsonPointer} ${newText}`)
@@ -381,8 +385,105 @@ for (const { name, family, document, group, validate } of lectureFixtures().filt
     })
     now.paragraphs.forEach((paragraph, index) => { paragraph.text = edit(`/groups/0/blocks/${index}/content/0/text`, paragraph.text, misspell(paragraph.text)) })
     validate(next, now)
+    const documents = { lecture: structuredClone(document) }
+    deepStrictEqual(carryEdits(sealed, documents, changes).unresolved, [])
+    validate(documents.lecture, now)
   })
 }
+
+// The passage of a fixture as the repair holds it, each paragraph one run.
+const passageTexts = (group, paragraphs = group.paragraphs) => [{ groupId: group.groupId, lectures: ['lecture'],
+  source: { questions: group.questions.map(({ id }) => ({ questionId: id, options: [] })), blocks: paragraphs.map(({ id, text }) => ({ kind: 'paragraph', blockId: id, content: [{ kind: 'text', text }] })) },
+  questions: { optionBank: [], ...group }, joins: [], paragraphs: paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }]
+const editRun = (index, oldText, newText) => ({ jsonPointer: `/groups/0/blocks/${index}/content/0/text`, steps: [oldText, newText] })
+
+for (const { name, family, document, group, validate } of lectureFixtures()) {
+  test(`${name}: an edit that moves the end of a sentence is accepted by the submission check or stops with the sentence`, context => {
+    const count = { edits: 0, stopped: [], refused: [] }
+    const run = (before, index, newText, lecture) => {
+      const documents = { lecture: structuredClone(lecture) }
+      const { unresolved } = carryEdits(passageTexts(group, before), documents, [editRun(index, before[index].text, newText)])
+      const now = { ...group, paragraphs: before.map((entry, at) => (at === index ? { ...entry, text: newText } : entry)) }
+      count.edits += 1
+      if (unresolved.length) { count.stopped.push(...unresolved); return null }
+      try { validate(documents.lecture, now) } catch (error) { count.refused.push(error.message); return null }
+      return { lecture: documents.lecture, paragraphs: now.paragraphs }
+    }
+    for (const [index, { text }] of group.paragraphs.entries()) {
+      for (const { start, end, after } of sentenceEdits(text)) run(group.paragraphs, index, text.slice(0, start) + after + text.slice(end), document)
+      // The paper printed without a full stop, its lecture written for that; the repair puts it back.
+      for (const { index: stop } of text.matchAll(/(?<=[a-z])\. (?=[A-Z])/gu)) {
+        const printed = text.slice(0, stop) + text.slice(stop + 1)
+        const paragraphs = group.paragraphs.map((entry, at) => (at === index ? { ...entry, text: printed } : entry))
+        const lecture = structuredClone(document)
+        carryTextEdit(passageTexts(group), { lecture }, { ...editRun(index, text, printed), oldText: text, newText: printed })
+        for (const item of Object.values(lecture.questions ?? {})) {
+          for (const located of item.locationParaphrases ?? []) {
+            if (located.sourceRole !== 'stem' || located.targetParagraphId !== group.paragraphs[index].id) continue
+            const sentence = passageSentences(printed).find(entry => entry.text.includes(located.targetText.trim()))
+            if (sentence) located.targetText = sentence.text.trim()
+          }
+        }
+        try { validate(structuredClone(lecture), { ...group, paragraphs }) } catch { continue }
+        run(paragraphs, index, text, lecture)
+      }
+    }
+    context.diagnostic(`${name}: ${count.edits} edits, ${count.stopped.length} stopped, ${count.refused.length} refused`)
+    deepStrictEqual(count.refused.slice(0, 5), [], 'refused by the submission check, and not reported')
+    // The locating sentences of reading A are lines of an advert, which end without a mark.
+    if (family === 'reading' && name !== 'reading-a') ok(count.stopped.some(entry => /第 \d+ 题 定位句 「.+」：.*完整的一句/u.test(entry)))
+  })
+}
+
+test('a word misspelt in the stem and the passage, both corrected in one repair, leaves nothing to look at', () => {
+  const lecture = { questions: { 'q:25': { locationParaphrases: [{ sourceRole: 'stem', relationType: 'locationCue', sourceText: 'wastefull', targetText: 'It is a wastefull age.', targetParagraphId: 'p' }] } } }
+  const group = { groupId: 'g', paragraphs: [{ id: 'p', text: 'It is a wastefull age.' }], questions: [{ id: 'q:25', stem: 'Why wastefull?' }] }
+  const passage = editRun(0, 'It is a wastefull age.', 'It is a wasteful age.')
+  const stem = { jsonPointer: '/groups/0/questions/0/stem', steps: ['Why wastefull?', 'Why wasteful?'] }
+  for (const changes of [[passage, stem], [stem, passage]]) {
+    const documents = { lecture: structuredClone(lecture) }
+    deepStrictEqual(carryEdits(passageTexts(group), documents, changes), { unresolved: [], review: [] })
+    deepStrictEqual(documents.lecture.questions['q:25'].locationParaphrases, [{ ...lecture.questions['q:25'].locationParaphrases[0], sourceText: 'wasteful', targetText: 'It is a wasteful age.' }])
+  }
+  const documents = { lecture: structuredClone(lecture) }
+  const { review } = carryEdits(passageTexts(group), documents, [passage])
+  equal(review.length, 1)
+  match(review[0], /第 25 题.*写法不再相同/u)
+  equal(documents.lecture.questions['q:25'].locationParaphrases[0].targetCue, 'wasteful')
+})
+
+test('what did not follow reaches the list, from the quotes and from the notes, and the list is printed beside the result', () => {
+  const group = { groupId: 'g', paragraphs: [{ id: 'p', text: 'I recieve it. You recieve it too.' }], questions: [{ id: 'q:21', stem: 'Why?' }] }
+  const documents = { lecture: { questions: { 'q:21': { topicClues: ['recieve 礼物'], optionAnalysis: [{ label: 'A', evidence: [{ paragraphId: 'p', quote: 'recieve it' }] }] } } } }
+  const texts = passageTexts(group)
+  const changes = [{ ...editRun(0, group.paragraphs[0].text, 'I receive it. You recieve it too.'), edits: [{ ruleId: 'X1.reviewed-text-edit', category: 'spelling', before: 'recieve' }] }]
+  const { unresolved, review } = carryEdits(texts, documents, changes)
+  deepStrictEqual([unresolved, review.length], [[], 1])
+  match(review[0], /evidence/u)
+  deepStrictEqual(mentionsLeft(texts, documents, changes), ['lecture/questions/q:21/topicClues/0：recieve'])
+
+  // An option edit has a branch of its own.
+  const chosen = { lecture: { questions: { 'q:21': { optionAnalysis: [{ label: 'A', trap: { optionText: 'mony' } }, { label: 'B', trap: { optionText: 'mony' } }] } } } }
+  const asked = { ...group, questions: [{ id: 'q:21', stem: 'Why?', options: { A: 'mony or mony', B: 'mony' } }] }
+  const optioned = passageTexts(asked)
+  optioned[0].source.questions[0].options = [{ label: 'A', text: 'mony or mony' }, { label: 'B', text: 'mony' }]
+  equal(carryEdits(optioned, chosen, [{ jsonPointer: '/groups/0/questions/0/options/0/text', steps: ['mony or mony', 'money or mony'] }]).review.length, 1)
+
+  const printed = []
+  const out = { log: line => printed.push(['log', line]), error: line => printed.push(['error', line]) }
+  printResult({ fixed: [], lectureMentions: ['one', 'two'] }, out)
+  deepStrictEqual(printed, [['error', '讲评里有 2 处没跟着改，请人看：\n- one\n- two'], ['log', '{"fixed":[],"lectureMentions":["one","two"]}']])
+  printResult({ fixed: [] }, out)
+  equal(printed.length, 3)
+})
+
+test('words marked in a note that the edit cuts into two sentences stop the repair', () => {
+  const group = { groupId: 'g', paragraphs: [{ id: 'p', text: 'He ran home, then he slept.' }], questions: [{ id: 'q:21', stem: 'Why?' }] }
+  const documents = { lecture: { questions: { 'q:21': { optionAnalysis: [{ label: 'A', status: 'wrong', trap: { explanation: '见 [[p|ran home, then he slept]]。' } }] } } } }
+  const { unresolved } = carryEdits(passageTexts(group), documents, [editRun(0, group.paragraphs[0].text, 'He ran home. Then he slept.')])
+  equal(unresolved.length, 1)
+  match(unresolved[0], /第 21 题.*不跨句/u)
+})
 
 test('a run of a table cell or a framed column is found by its place, though other cells read the same', () => {
   const run = text => [{ kind: 'text', text }]

@@ -8,7 +8,7 @@
 // its words here is a JavaScript string index.
 
 import { answerCompletedSentence } from '../../server/paper-import-ai/analyzerProviderShell.mjs'
-import { sameLocateWords, stemLocateItems } from '../../server/paper-import-ai/readingLocate.mjs'
+import { hasReadingLocate, proseIssues, resolveReadingLocate, sameLocateWords, stemLocateItems } from '../../server/paper-import-ai/readingLocate.mjs'
 import { CONTINUATION_ANALYSIS_V3, essayStarter } from '../../shared/writing/continuationAnalysisV3.mjs'
 
 /**
@@ -422,24 +422,60 @@ function writeQuotes(document, planned, note) {
   for (const { id, located, was } of cues) settleCue(located, was, `第 ${Number(questionNo(id)) || id} 题 locationParaphrases[]`, note)
 }
 
-// The locate check wants `targetCue` where the stem's word is written otherwise in the passage, and no glosses
-// where it is the same: an edit of one side can turn one case into the other.
+const stemWordIn = ({ sourceText, targetText }) => new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(sourceText.trim()).replace(/\s+/gu, '\\s+')}(?![A-Za-z0-9])`, 'iu').exec(targetText)
+
+// The locate check wants `targetCue` where the stem's word is written otherwise in the passage: an edit of
+// one side writes down the other side's words while their place is known (settleLectures has the last word).
 function settleCue(located, was, label, note) {
-  const wordIn = ({ sourceText, targetText }) => new RegExp(`(?<![A-Za-z0-9])${sourceText.trim().replace(/[.*+?^${}()|[\]\\]/gu, '\\$&').replace(/\s+/gu, '\\s+')}(?![A-Za-z0-9])`, 'iu').exec(targetText)
-  if (!filled(located.sourceText) || !filled(located.targetText)) return
-  if (!filled(located.targetCue)) {
-    const old = wordIn(was)
-    if (!old || wordIn(located)) return
-    const { region } = carrier(was.targetText, located.targetText, codePointRegion(was.targetText, located.targetText))
-    const moved = was.targetText === located.targetText ? [old.index, old.index + old[0].length] : moveRange(region, old.index, old.index + old[0].length, located.targetText)
-    if (!moved) { note(true, `${label} ${shown(located.sourceText)}：定位词在原文里的位置跟不准`); return }
-    located.targetCue = located.targetText.slice(...moved)
-    note(false, `${label} ${shown(located.sourceText)}：题干和原文「${located.targetCue}」的写法不再相同，已补上原文写法，请人看`)
-  } else if ((located.sourceZh || located.targetCueZh) && sameLocateWords(located.sourceText, located.targetCue)) {
-    delete located.sourceZh
-    delete located.targetCueZh
-    note(false, `${label} ${shown(located.sourceText)}：题干和原文写法现在相同，按规则去掉了两边的中文释义`)
+  if (!filled(located.sourceText) || !filled(located.targetText) || filled(located.targetCue)) return
+  const old = stemWordIn(was)
+  if (!old || stemWordIn(located)) return
+  const { region } = carrier(was.targetText, located.targetText, codePointRegion(was.targetText, located.targetText))
+  const moved = was.targetText === located.targetText ? [old.index, old.index + old[0].length] : moveRange(region, old.index, old.index + old[0].length, located.targetText)
+  if (moved) located.targetCue = located.targetText.slice(...moved)
+  else note(true, `${label} ${shown(located.sourceText)}：定位词在原文里的位置跟不准`)
+}
+
+/**
+ * Once all edits of a repair are carried: what only the finished paper can tell. A stem and its passage may be
+ * corrected one after the other, and a full stop put in or taken out moves the ends of the sentences.
+ * originals: the lectures before the first edit; layouts: the ways a lecture may read the paragraphs now.
+ */
+export function settleLectures(documents, originals, { layouts, questions }) {
+  const unresolved = []
+  const review = []
+  const passages = layouts.map(paragraphs => new Map(paragraphs.map(({ paragraphId, text }) => [paragraphId, text])))
+  // The submission check takes either layout; its first complaint about the last one is the one it prints.
+  const complaint = check => passages.map(check).reduce((found, error) => found && error)
+  for (const [file, document] of Object.entries(documents)) {
+    for (const [id, item] of Object.entries(document.questions ?? {})) {
+      const label = `${file} 第 ${Number(questionNo(id)) || id} 题`
+      const before = stemLocateItems(originals[file]?.questions?.[id])
+      for (const [index, located] of stemLocateItems(item).entries()) {
+        const word = `${label} locationParaphrases[] ${shown(located.sourceText)}`
+        if (filled(located.targetCue) && !filled(before[index]?.targetCue)) {
+          if (stemWordIn(located)) delete located.targetCue
+          else review.push(`${word}：题干和原文「${located.targetCue}」的写法不再相同，已补上原文写法，请人看`)
+        }
+        if (filled(located.targetCue) && (located.sourceZh || located.targetCueZh) && sameLocateWords(located.sourceText, located.targetCue)) {
+          delete located.sourceZh
+          delete located.targetCueZh
+          review.push(`${word}：题干和原文写法现在相同，按规则去掉了两边的中文释义`)
+        }
+      }
+      const correct = item?.optionAnalysis?.find(option => option?.status === 'correct')
+      const question = questions?.questions.find(entry => entry.id === id)
+      const locate = hasReadingLocate(item) && question && complaint(paragraphs => resolveReadingLocate({ entry: item, stem: question.stem, paragraphs,
+        correctEvidence: correct?.evidence, options: question.options, answer: correct?.label }).errors[0])
+      if (locate) unresolved.push(`${label} 定位句 ${shown(stemLocateItems(item)[0]?.targetText ?? '')}：${locate}`)
+      const prose = [...(item?.locationParaphrases ?? []).map(entry => entry?.note), ...(item?.optionAnalysis ?? []).flatMap(option => [option?.trap?.explanation, option?.trap?.relationNote])]
+      for (const value of prose.filter(text => filled(text) && text.includes('[['))) {
+        const problem = complaint(paragraphs => proseIssues(value, paragraphs)[0])
+        if (problem) unresolved.push(`${label} ${problem}`)
+      }
+    }
   }
+  return { unresolved, review }
 }
 
 // Words copied into [[paragraphId|words]] marks, in any prose field.

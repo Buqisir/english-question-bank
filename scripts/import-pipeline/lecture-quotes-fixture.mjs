@@ -141,3 +141,8 @@ export function* smallEdits(text) {
     yield { start: index, end: index + word.length, after: `${word},` }
   }
 }
+
+/** Every mark that ends or parts a sentence, written as the other kind: sentences run together or fall apart. */
+export function* sentenceEdits(text) {
+  for (const { 0: mark, index } of text.matchAll(/[.,;!?](?=\s|$)/gu)) yield { start: index, end: index + 1, after: mark === '.' ? ',' : '.' }
+}
