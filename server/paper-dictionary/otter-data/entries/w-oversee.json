@@ -1,0 +1,85 @@
+{
+  "entryId": "w:oversee",
+  "headword": "oversee",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈsiː/",
+    "us": "/ˌoʊvərˈsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:oversee#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈsiː/",
+        "us": "/ˌoʊvərˈsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "oversees",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overseeing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "oversaw",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "overseen",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:oversee#s1",
+      "pos": "v.",
+      "glossZh": "监督；监管",
+      "pronunciationId": "w:oversee#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

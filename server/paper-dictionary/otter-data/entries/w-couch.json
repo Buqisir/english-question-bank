@@ -1,0 +1,67 @@
+{
+  "entryId": "w:couch",
+  "headword": "couch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kaʊtʃ/",
+    "us": "/kaʊtʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:couch#p-main",
+      "ipa": {
+        "uk": "/kaʊtʃ/",
+        "us": "/kaʊtʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "couches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:couch#s1",
+      "pos": "n.",
+      "glossZh": "长沙发",
+      "pronunciationId": "w:couch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

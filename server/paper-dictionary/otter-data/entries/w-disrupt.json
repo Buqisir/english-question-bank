@@ -1,0 +1,79 @@
+{
+  "entryId": "w:disrupt",
+  "headword": "disrupt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈrʌpt/",
+    "us": "/dɪsˈrʌpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disrupt#p-main",
+      "ipa": {
+        "uk": "/dɪsˈrʌpt/",
+        "us": "/dɪsˈrʌpt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disrupts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disrupting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disrupted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disrupt#s1",
+      "pos": "v.",
+      "glossZh": "扰乱；打断",
+      "pronunciationId": "w:disrupt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

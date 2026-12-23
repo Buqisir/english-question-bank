@@ -1,0 +1,93 @@
+{
+  "entryId": "w:glow",
+  "headword": "glow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡləʊ/",
+    "us": "/ɡloʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:glow#p-main",
+      "ipa": {
+        "uk": "/ɡləʊ/",
+        "us": "/ɡloʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "glows",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "glowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "glowed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:glow#s1",
+      "pos": "v.",
+      "glossZh": "发光；容光焕发",
+      "pronunciationId": "w:glow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:glow#s2",
+      "pos": "n.",
+      "glossZh": "柔和的光；光辉",
+      "pronunciationId": "w:glow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

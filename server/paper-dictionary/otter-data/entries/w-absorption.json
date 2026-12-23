@@ -1,0 +1,70 @@
+{
+  "entryId": "w:absorption",
+  "headword": "absorption",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əbˈzɔːpʃn/",
+    "us": "/æbˈsɔːrpʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:absorption#p-main",
+      "ipa": {
+        "uk": "/əbˈzɔːpʃn/",
+        "us": "/æbˈsɔːrpʃn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:absorption#s1",
+      "pos": "n.",
+      "glossZh": "吸收",
+      "pronunciationId": "w:absorption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:absorption#s2",
+      "pos": "n.",
+      "glossZh": "专注；全神贯注",
+      "pronunciationId": "w:absorption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

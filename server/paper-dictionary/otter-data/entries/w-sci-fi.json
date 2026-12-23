@@ -1,0 +1,70 @@
+{
+  "entryId": "w:sci-fi",
+  "headword": "sci-fi",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/saɪfaɪ/",
+    "us": "/saɪfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sci-fi#p-main",
+      "ipa": {
+        "uk": "/saɪfaɪ/",
+        "us": "/saɪfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sci-fi#s1",
+      "pos": "n.",
+      "glossZh": "科幻作品",
+      "pronunciationId": "w:sci-fi#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sci-fi#s2",
+      "pos": "adj.",
+      "glossZh": "科幻的",
+      "pronunciationId": "w:sci-fi#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

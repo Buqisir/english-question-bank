@@ -1,0 +1,57 @@
+{
+  "entryId": "w:half-hearted",
+  "headword": "half-hearted",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhɑːf ˈhɑːtɪd/",
+    "us": "/ˌhæf ˈhɑːrtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:half-hearted#p-main",
+      "ipa": {
+        "uk": "/ˌhɑːf ˈhɑːtɪd/",
+        "us": "/ˌhæf ˈhɑːrtɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:half-hearted#s1",
+      "pos": "adj.",
+      "glossZh": "不热心的；敷衍的",
+      "pronunciationId": "w:half-hearted#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

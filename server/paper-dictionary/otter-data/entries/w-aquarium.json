@@ -1,0 +1,70 @@
+{
+  "entryId": "w:aquarium",
+  "headword": "aquarium",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈkweriːjəm/",
+    "us": "/əˈkweriːjəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:aquarium#p-main",
+      "ipa": {
+        "uk": "/əˈkweriːjəm/",
+        "us": "/əˈkweriːjəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "aquaria",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "aquariums",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:aquarium#s1",
+      "pos": "n.",
+      "glossZh": "水族馆；鱼缸",
+      "pronunciationId": "w:aquarium#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

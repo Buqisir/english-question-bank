@@ -1,0 +1,121 @@
+{
+  "entryId": "w:prime",
+  "headword": "prime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/praɪm/",
+    "us": "/praɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prime#p-main",
+      "ipa": {
+        "uk": "/praɪm/",
+        "us": "/praɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "primes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "priming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "primed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "primer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "primest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prime#s1",
+      "pos": "adj.",
+      "glossZh": "最好的；主要的",
+      "pronunciationId": "w:prime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:prime#s2",
+      "pos": "n.",
+      "glossZh": "鼎盛时期",
+      "pronunciationId": "w:prime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:prime#s3",
+      "pos": "v.",
+      "glossZh": "使做好准备",
+      "pronunciationId": "w:prime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

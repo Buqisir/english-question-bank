@@ -11,7 +11,6 @@ elevate w:elevator
 emote w:emotion
 infect w:infection
 insure w:insurance
-irrigate w:irrigation
 migrate w:migration
 opine w:opinion
 populate w:population

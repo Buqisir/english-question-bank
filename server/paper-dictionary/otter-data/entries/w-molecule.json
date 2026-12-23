@@ -1,0 +1,70 @@
+{
+  "entryId": "w:molecule",
+  "headword": "molecule",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɒləkjuːl/",
+    "us": "/ˈmɑːləkjuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:molecule#p-main",
+      "ipa": {
+        "uk": "/ˈmɒləkjuːl/",
+        "us": "/ˈmɑːləkjuːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "molecules",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "moleculae",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:molecule#s1",
+      "pos": "n.",
+      "glossZh": "分子",
+      "pronunciationId": "w:molecule#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

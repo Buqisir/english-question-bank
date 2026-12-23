@@ -1,0 +1,105 @@
+{
+  "entryId": "w:cutting",
+  "headword": "cutting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cut",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cut",
+        "kind": "base",
+        "entryId": "w:cut"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌtɪŋ/",
+    "us": "/ˈkʌtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cutting#p-main",
+      "ipa": {
+        "uk": "/ˈkʌtɪŋ/",
+        "us": "/ˈkʌtɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cuttings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cutting#s1",
+      "pos": "n.",
+      "glossZh": "（植物的）插枝；插条",
+      "pronunciationId": "w:cutting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cutting#s2",
+      "pos": "n.",
+      "glossZh": "剪报",
+      "pronunciationId": "w:cutting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cutting#s3",
+      "pos": "adj.",
+      "glossZh": "尖刻伤人的",
+      "pronunciationId": "w:cutting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,86 @@
+{
+  "entryId": "w:irrigate",
+  "headword": "irrigate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:irrigation",
+      "headword": "irrigation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪrɪɡeɪt/",
+    "us": "/ˈɪrɪɡeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:irrigate#p-main",
+      "ipa": {
+        "uk": "/ˈɪrɪɡeɪt/",
+        "us": "/ˈɪrɪɡeɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "irrigated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "irrigating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "irrigates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:irrigate#s1",
+      "pos": "v.",
+      "glossZh": "灌溉",
+      "pronunciationId": "w:irrigate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

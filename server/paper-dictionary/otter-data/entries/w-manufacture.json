@@ -1,0 +1,93 @@
+{
+  "entryId": "w:manufacture",
+  "headword": "manufacture",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmanjʊˈfaktʃə/",
+    "us": "/ˌmænjuːˈfæktʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:manufacture#p-main",
+      "ipa": {
+        "uk": "/ˌmanjʊˈfaktʃə/",
+        "us": "/ˌmænjuːˈfæktʃər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "manufactures",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "manufacturing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "manufactured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:manufacture#s1",
+      "pos": "v.",
+      "glossZh": "（大量）制造；生产",
+      "pronunciationId": "w:manufacture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:manufacture#s2",
+      "pos": "n.",
+      "glossZh": "制造；制造业",
+      "pronunciationId": "w:manufacture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

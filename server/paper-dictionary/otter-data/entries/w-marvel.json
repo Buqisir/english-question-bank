@@ -1,0 +1,111 @@
+{
+  "entryId": "w:marvel",
+  "headword": "marvel",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːvl/",
+    "us": "/ˈmɑːrvl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:marvel#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːvl/",
+        "us": "/ˈmɑːrvl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "marvels",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "marveling",
+      "tags": [
+        "US",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "marvelling",
+      "tags": [
+        "UK",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "marveled",
+      "tags": [
+        "US",
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "marvelled",
+      "tags": [
+        "UK",
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:marvel#s1",
+      "pos": "v.",
+      "glossZh": "惊叹；感到惊奇",
+      "pronunciationId": "w:marvel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:marvel#s2",
+      "pos": "n.",
+      "glossZh": "奇迹；令人惊叹的事物",
+      "pronunciationId": "w:marvel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

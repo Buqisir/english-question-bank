@@ -1,0 +1,122 @@
+{
+  "entryId": "w:stroke",
+  "headword": "stroke",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/strəʊk/",
+    "us": "/stroʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stroke#p-main",
+      "ipa": {
+        "uk": "/strəʊk/",
+        "us": "/stroʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "strokes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stroking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stroked",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stroke#s1",
+      "pos": "n.",
+      "glossZh": "中风",
+      "pronunciationId": "w:stroke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stroke#s2",
+      "pos": "n.",
+      "glossZh": "（游泳、划船的）一划；划水动作",
+      "pronunciationId": "w:stroke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stroke#s3",
+      "pos": "n.",
+      "glossZh": "（写字、画画的）一笔；笔画",
+      "pronunciationId": "w:stroke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stroke#s4",
+      "pos": "v.",
+      "glossZh": "轻抚；抚摸",
+      "pronunciationId": "w:stroke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

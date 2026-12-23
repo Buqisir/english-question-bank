@@ -1596,10 +1596,10 @@ evilRuntime.close()
       shown.length > 9300 && shown.every(ipa => /^\/[^әєε:'.,;^@?\\]+\/$/u.test(ipa)) && extraIpa("ә'nælәsis") === '/əˈnæləsɪs/'
       && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
     for (const [surface, expected] of [
-      ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['accordions', 'x:accordion'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
-      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['stock', 'x:stock'],
+      ['abhorrent', 'x:abhorrent'], ['Abhorrent', 'x:abhorrent'], ['accordions', 'x:accordion'], ['abalone’s', 'x:abalone'], ['abalones’', 'x:abalone'],
+      ['accolades', 'x:accolade'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['acronym', 'x:acronym'],
       ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
-      ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
+      ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['abhorrent skills', null], ['zzxqy', null], ['', null],
     ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))
     check('a leading part of speech or subject tag inside an ECDICT gloss is dropped', cards.every(card => card.senses.every(sense =>
       !/^(?:vt|vi|v|n|a|ad|adv|adj)\.\s*\S/u.test(sense.glossZh) && !/^\[(?:农|微|乐|汽车)\]/u.test(sense.glossZh))))
@@ -1607,35 +1607,35 @@ evilRuntime.close()
       dict.sharedFormKeys().join(' ') === 'ad ads analyses bases bathed bathes bathing diagnoses leaves lives sunburnt', dict.sharedFormKeys().join(' '))
     check('been and skies belong to be and sky only', dict.findId('been') === 'w:be' && dict.findId('skies') === 'w:sky')
     check('country and place names are flagged so the card does not call them 超纲', dict.entryById('x:beijing')?.properName === true
-      && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:cognitive').properName === undefined)
+      && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:abhorrent').properName === undefined)
     const accented = 'a café in the Galápagos'
     check('letters with accents belong to the word', classifyCompleteEnglishWord(accented, 2, 6)?.surface === 'café' && classifyCompleteEnglishWord(accented, 2, 5) === null
       && classifyCompleteEnglishWord(accented, 14, 23)?.surface === 'Galápagos' && classifyCompleteEnglishWord('读word书', 1, 5)?.surface === 'word')
     const searched = query => { const hit = dict.searchAll(query, null); return hit && [hit.entryId, ...hit.alternatives.map(item => item.entryId)].join(' ') }
     check('the search box finds extra entries, a phrase starting with the word goes to the alternatives, listed words are untouched',
-      searched('cognitive') === 'x:cognitive' && searched('accordions') === 'x:accordion' && searched('agony') === 'x:agony w:agony-aunt'
+      searched('abhorrent') === 'x:abhorrent' && searched('accordions') === 'x:accordion' && searched('agony') === 'x:agony w:agony-aunt'
       && searched('anymore') === 'w:any-more' && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
-      && dict.search('cognitive', null) === null, JSON.stringify(['cognitive', 'agony', 'value'].map(searched)))
+      && dict.search('abhorrent', null) === null, JSON.stringify(['abhorrent', 'agony', 'value'].map(searched)))
     check('a stored extra id whose word got its own entry answers with that entry; an unknown one with nothing',
       dict.entryById('x:value')?.entryId === 'w:value' && dict.entryById('x:value').redirectedFrom === 'x:value' && dict.entryById('x:zzxqy') === null)
     const loaded = await openOtterDictionaryAsync(rootDir)
     check('the asynchronous open carries the same extra entries',
-      JSON.stringify(loaded.entryById('x:cognitive')) === JSON.stringify(dict.entryById('x:cognitive')) && loaded.findFallbackId('accordions') === 'x:accordion')
+      JSON.stringify(loaded.entryById('x:abhorrent')) === JSON.stringify(dict.entryById('x:abhorrent')) && loaded.findFallbackId('accordions') === 'x:accordion')
 
-    const extraText = 'Cognitive skills matter, and she gave accordions advice. My brother lives in Rome and it changed our lives. It’s been said.'
+    const extraText = 'Abhorrent skills matter, and she gave accordions advice. My brother lives in Rome and it changed our lives. It’s been said.'
     const extraSource = { paperId: 'paper-extra', sourceRevision: 'rev-extra', streams: [
       { streamId: 'g/body', text: extraText, role: 'passage-body', groupId: 'g', flow: true, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: extraText.length }] },
-      { streamId: 'g/option', text: 'cognitive', role: 'option', groupId: 'g', optionClass: 'cloze-option', leaves: [{ kind: 'option', id: 'q1:A', start: 0, end: 9 }] }] }
+      { streamId: 'g/option', text: 'abhorrent', role: 'option', groupId: 'g', optionClass: 'cloze-option', leaves: [{ kind: 'option', id: 'q1:A', start: 0, end: 9 }] }] }
     const extraRuntime = createPaperDictionaryRuntime({ rootDir, loadSource: () => extraSource,
       env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: path.join(temp, 'missing-legacy.sqlite'), QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' } })
     const extraContext = { ...context, paperDictionary: extraRuntime }
     const pick = async (selectedText, stream = extraSource.streams[0]) => (await lookup({ schemaVersion: 'paper-dictionary-request-v1',
       paperId: extraSource.paperId, sourceRevision: extraSource.sourceRevision, segments: [{ streamId: stream.streamId,
         start: stream.text.indexOf(selectedText), end: stream.text.indexOf(selectedText) + selectedText.length, selectedText }] }, extraContext)).parsed
-    const [cognitive, accordions, gave, option] = [await pick('Cognitive'), await pick('accordions'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
+    const [abhorrent, accordions, gave, option] = [await pick('Abhorrent'), await pick('accordions'), await pick('gave'), await pick('abhorrent', extraSource.streams[1])]
     check('a word on the paper without an entry answers with the extra entry and no in-text sense; a listed word is untouched',
-      cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh.startsWith('认知的') && cognitive.otterSenseId === null
-      && accordions.otter?.entryId === 'x:accordion' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
+      abhorrent.status === 'found' && abhorrent.lookupSource === 'extra' && abhorrent.otter.senses[0].glossZh.startsWith('令人憎恨的') && abhorrent.otterSenseId === null
+      && accordions.otter?.entryId === 'x:accordion' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(abhorrent))
     const sideOf = (form, before, after) => dict.sharedForm(form, { before, after })?.entryId
     check('analyses and diagnoses are plurals unless the words around say verb; bathed goes to bathe',
       sideOf('analyses', 'data', 'suggest') === 'w:analysis' && sideOf('analyses', 'that', 'camera') === 'w:analyse' && sideOf('analyses', 'her', 'showed') === 'w:analysis'
@@ -1646,7 +1646,7 @@ evilRuntime.close()
       shareds[0].otter?.entryId === 'w:live' && shareds[0].alternatives?.[0]?.entryId === 'w:life' && shareds[0].status === 'found'
       && shareds[1].otter?.entryId === 'w:be' && !shareds[1].alternatives, JSON.stringify([shareds[0].otter?.entryId, shareds[0].alternatives, shareds[1].otter?.entryId]))
     check('an option word answers with the same extra entry and no lead sense', option.optionClass === 'cloze-option' && option.leadSenseId === null
-      && JSON.stringify(option.otter) === JSON.stringify(cognitive.otter))
+      && JSON.stringify(option.otter) === JSON.stringify(abhorrent.otter))
     // 缩写和序数词（BUB-595 收尾）：10 am 不是 be，LED 不是 lead，U. S. 先给「美国」。
     const shortStream = { ...extraSource.streams[0], streamId: 'g/short', text: 'From 10 am in the U. S. the LED lamps of the 20th century.' }
     const plainStream = { ...extraSource.streams[0], streamId: 'g/plain', text: 'I am here.' }
@@ -1662,11 +1662,11 @@ evilRuntime.close()
       await routeBy('GET', `/api/paper-dictionary/${route}`).handle({ response, url: new URL(`http://x/api/paper-dictionary/${route}?${new URLSearchParams(query)}`), context: extraContext })
       return response
     }
-    const byId = await get('entry', { id: 'x:cognitive' })
+    const byId = await get('entry', { id: 'x:abhorrent' })
     const byWord = await get('entry', { w: 'accordions' })
-    const found = await get('search', { w: 'cognitive' })
+    const found = await get('search', { w: 'abhorrent' })
     check('the entry and search endpoints serve extra entries by id and by word',
-      byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:accordion' && found.parsed.entryId === 'x:cognitive'
+      byId.parsed.headword === 'abhorrent' && byWord.parsed.entryId === 'x:accordion' && found.parsed.entryId === 'x:abhorrent'
       && (await get('entry', { id: 'x:zzxqy' })).statusCode === 404 && (await get('entry', { w: 'zzxqy' })).statusCode === 404)
     // 缩写逐词给链接，读法都列（BUB-595）。
     const read = parts => parts.map(part => `${part.text}${part.entryId ? '*' : ''}`).join('+')
@@ -2083,10 +2083,10 @@ async function verifyBrowser() {
       !(await phraseHref('experienced', false, { optionClass: 'cloze-option', leadSenseId: null })).includes('wordSense')
       && (await phraseHref('experienced', true, {})).includes('wordSense='))
     // 超纲词条（BUB-595）：同一张卡，标「超纲」，没有「本文」，不去问本文义。
-    const cognitiveCard = await optionCard('cognitive', openOtterDictionary(rootDir).entryById('x:cognitive'), null, { otterSenseId: null })
+    const extraWordCard = await optionCard('abhorrent', openOtterDictionary(rootDir).entryById('x:abhorrent'), null, { otterSenseId: null })
     check('an extra entry uses the usual card: 超纲, IPA, part of speech and gloss, no 本文 and no sense call',
-      ['超纲', '/ˈkɒɡnɪtɪv/', 'adj.', '认知的', '完整词条'].every(text => cognitiveCard.text.includes(text))
-      && !cognitiveCard.text.includes('本文') && cognitiveCard.senseCalls === 0, JSON.stringify(cognitiveCard))
+      ['超纲', '/əbˈhɒrənt/', 'adj.', '令人憎恨的', '完整词条'].every(text => extraWordCard.text.includes(text))
+      && !extraWordCard.text.includes('本文') && extraWordCard.senseCalls === 0, JSON.stringify(extraWordCard))
     check('the same sense outside an option is still marked 本文',
       (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))
 

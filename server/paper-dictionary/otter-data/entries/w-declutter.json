@@ -1,0 +1,92 @@
+{
+  "entryId": "w:declutter",
+  "headword": "declutter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːˈklʌtə/",
+    "us": "/ˌdiːˈklʌtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:declutter#p-main",
+      "ipa": {
+        "uk": "/ˌdiːˈklʌtə/",
+        "us": "/ˌdiːˈklʌtər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "declutters",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "decluttered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "decluttering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:declutter#s1",
+      "pos": "v.",
+      "glossZh": "清理（杂物）",
+      "pronunciationId": "w:declutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:declutter#s2",
+      "pos": "n.",
+      "glossZh": "清理；断舍离",
+      "pronunciationId": "w:declutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

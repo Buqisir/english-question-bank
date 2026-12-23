@@ -1,0 +1,93 @@
+{
+  "entryId": "w:trigger",
+  "headword": "trigger",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrɪɡə/",
+    "us": "/ˈtrɪɡər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trigger#p-main",
+      "ipa": {
+        "uk": "/ˈtrɪɡə/",
+        "us": "/ˈtrɪɡər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "triggers",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "triggering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "triggered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trigger#s1",
+      "pos": "v.",
+      "glossZh": "触发；引起",
+      "pronunciationId": "w:trigger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:trigger#s2",
+      "pos": "n.",
+      "glossZh": "诱因；扳机",
+      "pronunciationId": "w:trigger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

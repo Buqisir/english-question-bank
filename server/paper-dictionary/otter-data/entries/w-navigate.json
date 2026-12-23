@@ -1,0 +1,92 @@
+{
+  "entryId": "w:navigate",
+  "headword": "navigate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnævɪɡeɪt/",
+    "us": "/ˈnævɪɡeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:navigate#p-main",
+      "ipa": {
+        "uk": "/ˈnævɪɡeɪt/",
+        "us": "/ˈnævɪɡeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "navigates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "navigating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "navigated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:navigate#s1",
+      "pos": "v.",
+      "glossZh": "导航；找到路线",
+      "pronunciationId": "w:navigate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:navigate#s2",
+      "pos": "v.",
+      "glossZh": "应对；处理（复杂情况）",
+      "pronunciationId": "w:navigate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

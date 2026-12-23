@@ -1,0 +1,93 @@
+{
+  "entryId": "w:sequence",
+  "headword": "sequence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiːkwəns/",
+    "us": "/ˈsiːkwəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sequence#p-main",
+      "ipa": {
+        "uk": "/ˈsiːkwəns/",
+        "us": "/ˈsiːkwəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sequences",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sequencing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sequenced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sequence#s1",
+      "pos": "n.",
+      "glossZh": "顺序；序列",
+      "pronunciationId": "w:sequence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sequence#s2",
+      "pos": "v.",
+      "glossZh": "测定……的序列",
+      "pronunciationId": "w:sequence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

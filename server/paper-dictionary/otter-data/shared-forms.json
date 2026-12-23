@@ -14,6 +14,10 @@
       "w:astonishing",
       "w:astonish"
     ],
+    "automated": [
+      "w:automated",
+      "w:automate"
+    ],
     "being": [
       "w:being",
       "w:be"
@@ -42,6 +46,10 @@
       "w:bored",
       "w:bore"
     ],
+    "breeding": [
+      "w:breeding",
+      "w:breed"
+    ],
     "building": [
       "w:building",
       "w:build"
@@ -65,6 +73,10 @@
     "crowded": [
       "w:crowded",
       "w:crowd"
+    ],
+    "cutting": [
+      "w:cutting",
+      "w:cut"
     ],
     "dazzling": [
       "w:dazzling",
@@ -102,6 +114,10 @@
       "w:endangered",
       "w:endanger"
     ],
+    "ending": [
+      "w:ending",
+      "w:end"
+    ],
     "entitled": [
       "w:entitled",
       "w:entitle"
@@ -122,9 +138,17 @@
       "w:frightened",
       "w:frighten"
     ],
+    "furnishing": [
+      "w:furnishing",
+      "w:furnish"
+    ],
     "gifted": [
       "w:gifted",
       "w:gift"
+    ],
+    "glowing": [
+      "w:glowing",
+      "w:glow"
     ],
     "housing": [
       "w:housing",
@@ -146,9 +170,17 @@
       "w:living",
       "w:live"
     ],
+    "lodging": [
+      "w:lodging",
+      "w:lodge"
+    ],
     "lost": [
       "w:lost",
       "w:lose"
+    ],
+    "manufacturing": [
+      "w:manufacturing",
+      "w:manufacture"
     ],
     "means": [
       "w:means",
@@ -214,9 +246,17 @@
       "w:saying",
       "w:say"
     ],
+    "scrolling": [
+      "w:scrolling",
+      "w:scroll"
+    ],
     "setting": [
       "w:setting",
       "w:set"
+    ],
+    "shot": [
+      "w:shot",
+      "w:shoot"
     ],
     "softened": [
       "w:softened",
@@ -233,6 +273,10 @@
     "standardized": [
       "w:standardized",
       "w:standardize"
+    ],
+    "stocking": [
+      "w:stocking",
+      "w:stock"
     ],
     "stunning": [
       "w:stunning",

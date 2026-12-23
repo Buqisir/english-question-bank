@@ -1,0 +1,57 @@
+{
+  "entryId": "w:bone-chilling",
+  "headword": "bone-chilling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbəʊnˌtʃɪlɪŋ/",
+    "us": "/ˈboʊnˌtʃɪlɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bone-chilling#p-main",
+      "ipa": {
+        "uk": "/ˈbəʊnˌtʃɪlɪŋ/",
+        "us": "/ˈboʊnˌtʃɪlɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bone-chilling#s1",
+      "pos": "adj.",
+      "glossZh": "寒冷刺骨的；令人胆寒的",
+      "pronunciationId": "w:bone-chilling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

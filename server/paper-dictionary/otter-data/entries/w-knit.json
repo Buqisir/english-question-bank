@@ -1,0 +1,86 @@
+{
+  "entryId": "w:knit",
+  "headword": "knit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/nɪt/",
+    "us": "/nɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:knit#p-main",
+      "ipa": {
+        "uk": "/nɪt/",
+        "us": "/nɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "knits",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "knitting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "knitted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "knit",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:knit#s1",
+      "pos": "v.",
+      "glossZh": "编织；织（毛衣等）",
+      "pronunciationId": "w:knit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

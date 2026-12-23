@@ -1,0 +1,64 @@
+{
+  "entryId": "w:manuscript",
+  "headword": "manuscript",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmænjəˌskrɪpt/",
+    "us": "/ˈmænjəˌskrɪpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:manuscript#p-main",
+      "ipa": {
+        "uk": "/ˈmænjəˌskrɪpt/",
+        "us": "/ˈmænjəˌskrɪpt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "manuscripts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:manuscript#s1",
+      "pos": "n.",
+      "glossZh": "手稿；原稿",
+      "pronunciationId": "w:manuscript#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

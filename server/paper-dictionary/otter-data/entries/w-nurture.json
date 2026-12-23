@@ -1,0 +1,93 @@
+{
+  "entryId": "w:nurture",
+  "headword": "nurture",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnɜːtʃə/",
+    "us": "/ˈnɜːrtʃər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nurture#p-main",
+      "ipa": {
+        "uk": "/ˈnɜːtʃə/",
+        "us": "/ˈnɜːrtʃər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nurtures",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "nurturing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "nurtured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nurture#s1",
+      "pos": "v.",
+      "glossZh": "培养；养育",
+      "pronunciationId": "w:nurture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nurture#s2",
+      "pos": "n.",
+      "glossZh": "培养；养育",
+      "pronunciationId": "w:nurture#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

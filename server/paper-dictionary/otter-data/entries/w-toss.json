@@ -1,0 +1,92 @@
+{
+  "entryId": "w:toss",
+  "headword": "toss",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/tɒs/",
+    "us": "/tɔːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:toss#p-main",
+      "ipa": {
+        "uk": "/tɒs/",
+        "us": "/tɔːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tosses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "tossing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "tossed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:toss#s1",
+      "pos": "v.",
+      "glossZh": "扔；抛",
+      "pronunciationId": "w:toss#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:toss#s2",
+      "pos": "v.",
+      "glossZh": "翻来覆去",
+      "pronunciationId": "w:toss#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

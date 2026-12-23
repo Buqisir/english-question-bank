@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overhear",
+  "headword": "overhear",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:hear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "hear",
+        "kind": "base",
+        "entryId": "w:hear"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈhɪə/",
+    "us": "/ˌoʊvərˈhɪr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overhear#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈhɪə/",
+        "us": "/ˌoʊvərˈhɪr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overheard",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overhearing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overhears",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overhear#s1",
+      "pos": "v.",
+      "glossZh": "无意中听到",
+      "pronunciationId": "w:overhear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

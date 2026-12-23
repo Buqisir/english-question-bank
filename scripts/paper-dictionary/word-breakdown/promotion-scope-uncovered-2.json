@@ -1,0 +1,5659 @@
+{
+ "note": "BUB-596「所有的词都能查」（Owner 12-22）：338 份卷里查不到、或只有 ECDICT 粗释义的词升正式词条。顺序：真题完形选项 → 查不到的 → 超纲表里排前的。释义按卷子用法写在 promotion-gloss-source.json。sharedForms：和动词变形同形的词归哪边，没列的两边都作候选；own 独占只给出现 ≥20 次且动词用法不到 5% 的，和没人当动词用的（skydiving、sunburned、overpopulated、oxygenated）。",
+ "sharedForms": {},
+ "words": [
+  {
+   "word": "able-bodied",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "absent-mindedly",
+   "row": {
+    "kind": "derivation",
+    "base": "w:absent-minded",
+    "parts": [
+     [
+      "absent-minded",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "all-inclusive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "allocentric",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "anti-inflammatory",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "attractant",
+   "row": {
+    "kind": "derivation",
+    "base": "w:attract",
+    "parts": [
+     [
+      "attract",
+      "base"
+     ],
+     [
+      "ant",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "attractants",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "backbreaking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bagger",
+   "row": {
+    "kind": "derivation",
+    "base": "w:bag",
+    "parts": [
+     [
+      "bag",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bidder",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bimonthly",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "biodegradability",
+   "row": {
+    "kind": "derivation",
+    "base": "w:biodegradable",
+    "parts": [
+     [
+      "biodegradable",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "blacklisted",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bobtail",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bone-chilling",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bot",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "bots",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "brushstroke",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "brushstrokes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "buzz",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "calligrapher",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "calligraphers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "capita",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "car-centric",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cardio",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cliché",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "cliche"
+   ],
+   "forms": [
+    {
+     "form": "cliches",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cocklebur",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "cockleburs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "comedic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "copier",
+   "row": {
+    "kind": "derivation",
+    "base": "w:copy",
+    "parts": [
+     [
+      "copy",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "couscous",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "craftsperson",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "craftspeople",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cross-legged",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "crowdfunding",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "crystal-clear",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cutting",
+   "row": {
+    "kind": "derivation",
+    "base": "w:cut",
+    "parts": [
+     [
+      "cut",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "cuttings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cyber",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cybersecurity",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "debater",
+   "row": {
+    "kind": "derivation",
+    "base": "w:debate",
+    "parts": [
+     [
+      "debate",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "declutter",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "declutters",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "decluttered",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "decluttering",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "deskmate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "discoloration",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "discolouration"
+   ]
+  },
+  {
+   "word": "dumbphone",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "dyehouse",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "e-scooter",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "e-scooters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "economics",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "emoji",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "emojis",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ending",
+   "row": {
+    "kind": "derivation",
+    "base": "w:end",
+    "parts": [
+     [
+      "end",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "endings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "erhu",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "expressionism",
+   "row": {
+    "kind": "derivation",
+    "base": "w:expression",
+    "parts": [
+     [
+      "expression",
+      "base"
+     ],
+     [
+      "ism",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "extracurricular",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "extracurriculars",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "fax",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "fiberglass",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fiber",
+      "part",
+      "w:fibre"
+     ],
+     [
+      "glass",
+      "part",
+      "w:glass"
+     ]
+    ]
+   },
+   "variants": [
+    "fibreglass"
+   ]
+  },
+  {
+   "word": "flavorful",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "flavourful"
+   ]
+  },
+  {
+   "word": "fmri",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "foxtail",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "foxtails",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "fundraiser",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "fundraisers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "furnishing",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "furnishings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "furnish",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "game-changer",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "game-changers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "glow-in-the-dark",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "go-getter",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "gonna",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "gosh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "greenwashing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "guzheng",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "half-hearted",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hanfu",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hardwired",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "hard-wired"
+   ]
+  },
+  {
+   "word": "harmonize",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "harmonise"
+   ],
+   "forms": [
+    {
+     "form": "harmonised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "harmonising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "harmonises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hashtag",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hashtags",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "high-density",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hillwalking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "housecleaning",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "housewarming",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "huh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hunter-gatherer",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hunter-gatherers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hutong",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hutongs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hydrofluorocarbon",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hydrofluorocarbons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ill-intentioned",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "incompetently",
+   "row": {
+    "kind": "derivation",
+    "base": "w:competent",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "competent",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "infographic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "infographics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ionocaloric",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "irrigate",
+   "row": {
+    "kind": "rootOf",
+    "related": "w:irrigation"
+   }
+  },
+  {
+   "word": "isoprene",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "keychain",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "keychains",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "kind-hearted",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "krona",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "kronor",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "kwh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "labiodental",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "labiodentals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "left-hander",
+   "row": {
+    "kind": "derivation",
+    "base": "w:left-hand",
+    "parts": [
+     [
+      "left-hand",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "left-handers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lens",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "limited-edition",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "litre",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "liter"
+   ],
+   "forms": [
+    {
+     "form": "litres",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lithium-ion",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "livestream",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "live",
+      "part",
+      "w:live"
+     ],
+     [
+      "stream",
+      "part",
+      "w:stream"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "livestreams",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "logger",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "loggers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "login",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "low-emission",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "low-maintenance",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "low-tech",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "marvel",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "marveling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "marvelling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "marveled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "marvelled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "marvels",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "meetup",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "meet-up"
+   ],
+   "forms": [
+    {
+     "form": "meetups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "meta-analysis",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "meta-analyses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "metalworking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "micrometer",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "micrometre"
+   ],
+   "forms": [
+    {
+     "form": "micrometres",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "minimalism",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "modularly",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "multilingualism",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nanoplastic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "nanoplastics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "netizen",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "netizens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "neuroplasticity",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "non-toxic",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "nontoxic"
+   ]
+  },
+  {
+   "word": "non-verbal",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "nonverbal"
+   ]
+  },
+  {
+   "word": "nonaerobic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nutria",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "odds",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "overhear",
+   "row": {
+    "kind": "derivation",
+    "base": "w:hear",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "hear",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "overheard",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "overlay",
+   "row": {
+    "kind": "derivation",
+    "base": "w:lay",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "lay",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "overlaid",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "oversee",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "oversaw",
+     "tags": [
+      "past"
+     ]
+    },
+    {
+     "form": "overseen",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "oversleep",
+   "row": {
+    "kind": "derivation",
+    "base": "w:sleep",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "sleep",
+      "base"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "overslept",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "peatland",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "peatlands",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "people-pleaser",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "people-pleasers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "performative",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pinyin",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pipa",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "plantsman",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "plantsmen",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "playwriting",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "podcast",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "podcasts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pom-pom",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pom-poms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pounder",
+   "row": {
+    "kind": "derivation",
+    "base": "w:pound",
+    "parts": [
+     [
+      "pound",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "prebuilt",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "preservationist",
+   "row": {
+    "kind": "derivation",
+    "base": "w:preservation",
+    "parts": [
+     [
+      "preservation",
+      "base"
+     ],
+     [
+      "ist",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "proofreading",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "qipao",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "reachable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:reach",
+    "parts": [
+     [
+      "reach",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "redeye",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "red-eye"
+   ],
+   "forms": [
+    {
+     "form": "red-eyes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "relatable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:relate",
+    "parts": [
+     [
+      "relate",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "repairable",
+   "row": {
+    "kind": "derivation",
+    "base": "w:repair",
+    "parts": [
+     [
+      "repair",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reportage",
+   "row": {
+    "kind": "derivation",
+    "base": "w:report",
+    "parts": [
+     [
+      "report",
+      "base"
+     ],
+     [
+      "age",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reputational",
+   "row": {
+    "kind": "derivation",
+    "base": "w:reputation",
+    "parts": [
+     [
+      "reputation",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "restorer",
+   "row": {
+    "kind": "derivation",
+    "base": "w:restore",
+    "parts": [
+     [
+      "restore",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "restorers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "riches",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "right-hander",
+   "row": {
+    "kind": "derivation",
+    "base": "w:right-hand",
+    "parts": [
+     [
+      "right-hand",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "right-handers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "robotaxi",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "robotaxis",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "robotics",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sandbag",
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sand",
+      "part",
+      "w:sand"
+     ],
+     [
+      "bag",
+      "part",
+      "w:bag"
+     ]
+    ]
+   },
+   "forms": [
+    {
+     "form": "sandbags",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "savor",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "savour"
+   ],
+   "forms": [
+    {
+     "form": "savoring",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "savouring",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "savored",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "savoured",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "savors",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "savours",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sci-fi",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self-deprecating",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self-destructive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self-esteem",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self-regulation",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "selfie",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "selfies",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "shortcoming",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "shortcomings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "shot",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "shots",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "siheyuan",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "single-mindedness",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "situated",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "spearfishing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sportsman",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sportsmen",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stainless-steel",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "staycation",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "stir-fry",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stir-fries",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "stir-fried",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "stir-frying",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stocking",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stockings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stock",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stocks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stoicism",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "stroke",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "strokes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sweetgum",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sweetgums",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "theorize",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "theorise"
+   ],
+   "forms": [
+    {
+     "form": "theorising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "theorised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "theorises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "thought-provoking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "thumbs-up",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "toddlerhood",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "toiletries",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tuber",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "tubers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ultra-processed",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "visa-free",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "vlog",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vlogs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "vlogger",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "weightlifting",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "weiqi",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "whole-hearted",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "wholehearted"
+   ]
+  },
+  {
+   "word": "winemaking",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "woodcarving",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "woollen",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "woolen"
+   ]
+  },
+  {
+   "word": "wow",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "yeah",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "zero-emission",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "oh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hey",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cognitive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tech",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "lily",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "emission",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "emissions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "genetic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "trail",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "trails",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "algorithm",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "algorithms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "nutrient",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "nutrients",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "code",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "codes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "stem",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stems",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "accuracy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "therapy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "yuan",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "via",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "garage",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "garages",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "profound",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "whistle",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "whistles",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "van",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "academy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pursuit",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pursuits",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "immune",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "thrive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "navigate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "self",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "selves",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "glow",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "glows",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "glowing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "foster",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mechanism",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "mechanisms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "audio",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "particle",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "particles",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "reef",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "reefs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "seaweed",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "maintenance",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nap",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "naps",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "trait",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "traits",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "dot",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "dots",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ah",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tag",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "tags",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "artifact",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "artefact"
+   ],
+   "forms": [
+    {
+     "form": "artefacts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "knot",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "knots",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "trash",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "narrative",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "narratives",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "yoga",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "culinary",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "evolutionary",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "legacy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "dull",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "fossil",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "fossils",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "install",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "gear",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "gears",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "solo",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "grid",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "grids",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "roar",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "roars",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "dementia",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "obesity",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "dioxide",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nerve",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "nerves",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "gaze",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "gazes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "literacy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "km",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "glacier",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "glaciers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "gut",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "guts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "dirt",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "oak",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "oaks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "euro",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "euros",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "humanoid",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "humanoids",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ongoing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "ion",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "ions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pitch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "teammate",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "team-mate"
+   ],
+   "forms": [
+    {
+     "form": "team-mates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lane",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "lanes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "compound",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "compounds",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "internship",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "internships",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "etc",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "edition",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "editions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "brake",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "brakes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "tutor",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "tutors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "choir",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "choirs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "blend",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "blends",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "fungus",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "fungi",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "funguses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "blink",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "blinks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "prompt",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "prompts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "alright",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "clean-up",
+   "entryId": "w:clean-up-word",
+   "row": {},
+   "variants": [
+    "cleanup"
+   ],
+   "forms": [
+    {
+     "form": "cleanups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lawn",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "lawns",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "navigation",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mere",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "knit",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "knit",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "knitted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "knitting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "knits",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "immersive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "antibiotic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "antibiotics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "laser",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "lasers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "module",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "modules",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "resilience",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "minimize",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "minimise"
+   ],
+   "forms": [
+    {
+     "form": "minimising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "minimised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "minimises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "authentic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "ape",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "apes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "rid",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "rid",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "ridding",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "rids",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "medication",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "medications",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cue",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "cues",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "curriculum",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "curricula",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "curriculums",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "colony",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mini",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "acre",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "acres",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "turbine",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "turbines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "quantum",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "ghost",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "ghosts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "maximize",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "maximise"
+   ],
+   "forms": [
+    {
+     "form": "maximising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "maximised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "maximises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hostel",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hostels",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pumpkin",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pumpkins",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "peanut",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "peanuts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "alike",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "trigger",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "triggers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "tumor",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "tumour"
+   ],
+   "forms": [
+    {
+     "form": "tumours",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "schoolmate",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "schoolmates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "molecule",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "molecules",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "zebra",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "grief",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "canyon",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "scent",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "scents",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "avenue",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "avenues",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "neuroscience",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "neurosciences",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "spill",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "spilt",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "spilled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "spilling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "spills",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pro",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pros",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "manufacturing",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "manufacture",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "jewelry",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "jewellery"
+   ]
+  },
+  {
+   "word": "filter",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "filters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "critic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "critics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "vitamin",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vitamins",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "commute",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "commutes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "executive",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "executives",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "posture",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "postures",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "harbor",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "harbour"
+   ],
+   "forms": [
+    {
+     "form": "harbouring",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "harbours",
+     "tags": [
+      "plural",
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "harboured",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hormone",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hormones",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "burger",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "burgers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "junk",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "decode",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "persistence",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "autonomy",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cherry",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "penny",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pennies",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "pence",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "expedition",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "expeditions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "syndrome",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "neural",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "flip",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "flips",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lodge",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "lodges",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lodging",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "subtle",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "necklace",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "aesthetic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "scroll",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "scrolls",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "scrolling",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "manuscript",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "manuscripts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lithium",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "melody",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "monster",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "monsters",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "jar",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "jars",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "bronze",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "grizzly",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sketch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "audition",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "auditions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "um",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "maple",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tray",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "trays",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "predator",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "predators",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "microbe",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "microbes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "prime",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "viral",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nurture",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "nurtures",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "patch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "intangible",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "oneself",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "quiz",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "squirrel",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "squirrels",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "archaeological",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "archeological"
+   ]
+  },
+  {
+   "word": "installation",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "installations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "latter",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tuition",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "kg",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "arouse",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "logo",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "logos",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "setup",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "set-up"
+   ],
+   "forms": [
+    {
+     "form": "set-ups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "parrot",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "parrots",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cognition",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "hawk",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hawks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sparrow",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sparrows",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "mentor",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "mentors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "retreat",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "retreats",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pest",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pests",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "embroidery",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "volcanic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "bulb",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "bulbs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "roommate",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "roommates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "crystal",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "crystals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "forth",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "vaccine",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vaccines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "simulate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "diabetes",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "cardiovascular",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "safari",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "safaris",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "porch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "scatter",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "strain",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "strains",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "album",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "albums",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cortex",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "cortices",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "cortexes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "spider",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "spiders",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "workmate",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "workmates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lord",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "therapist",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "therapists",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "script",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "scripts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "calcium",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "horizon",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "horizons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "drum",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "drums",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "practitioner",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "practitioners",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "infrastructure",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "paw",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "paws",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "minimal",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "stove",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stoves",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "moisture",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "nitrogen",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "rhino",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "rhinos",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "flaw",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "flaws",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "glimpse",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "glimpses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "pine",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pines",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "beam",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "beams",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "chill",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "chills",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "thread",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "threads",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "dopamine",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "inherit",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mammal",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "mammals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "craze",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "crazes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "sequence",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sequences",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "visa",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "visas",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "bucket",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "buckets",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "jellyfish",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "jellyfish",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "lifespan",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "lifespans",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "watt",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "watts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "absorption",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "stereotype",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "stereotypes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "aquarium",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "automated",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "automate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "peony",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pigeon",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pigeons",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "phoenix",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "neuroscientist",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "neuroscientists",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "jade",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "jades",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "uh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "forum",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "forums",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ceramic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "ceramics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "vocal",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vocals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "romance",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "romances",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "persistent",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "vet",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vets",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "chronic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sleeve",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sleeves",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "orientation",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "orientations",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "creek",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "creeks",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "wherever",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "chimp",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "chimps",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "specimen",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "specimens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "opt",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "resonate",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "resemble",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tide",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "tides",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "prescription",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "prescriptions",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "transparent",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "railroad",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "railroads",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "instinct",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "instincts",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "isolation",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "renowned",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "silicon",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "pedestrian",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "pedestrians",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "intuitive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "sector",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "sectors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "ramp",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "ramps",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "harsh",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "skeptical",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "sceptical"
+   ]
+  },
+  {
+   "word": "mimic",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "mimicked",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "mimicking",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "mimics",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "mate",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "mates",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "laundry",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "procrastination",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "paradox",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "vegetation",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "rat",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "rats",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "alien",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "aliens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "straw",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "straws",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "chi",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "chis",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "density",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mural",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "murals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "hectare",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "hectares",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "disrupt",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "worm",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "worms",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "scratch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "toss",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "tonne",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "tonnes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "couch",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "longevity",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "vessel",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "vessels",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "manufacturer",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "manufacturers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "breed",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "bred",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "breeding",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "breeds",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "breeding",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "despair",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "iconic",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "dial",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "dialled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "dialed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "dialling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "dialing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "dials",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "genre",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "genres",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "synchronize",
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "synchronise"
+   ],
+   "forms": [
+    {
+     "form": "synchronised",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "synchronising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "synchronises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "dental",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "donor",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "donors",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "exclusive",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "gorilla",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "gorillas",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "genome",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "genomes",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "cliff",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "cliffs",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "surge",
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "fragment",
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "fragments",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  }
+ ]
+}

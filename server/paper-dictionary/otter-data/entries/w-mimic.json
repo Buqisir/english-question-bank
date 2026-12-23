@@ -1,0 +1,93 @@
+{
+  "entryId": "w:mimic",
+  "headword": "mimic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪmɪk/",
+    "us": "/ˈmɪmɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mimic#p-main",
+      "ipa": {
+        "uk": "/ˈmɪmɪk/",
+        "us": "/ˈmɪmɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mimics",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "mimicking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "mimicked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mimic#s1",
+      "pos": "v.",
+      "glossZh": "模仿",
+      "pronunciationId": "w:mimic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mimic#s2",
+      "pos": "n.",
+      "glossZh": "模仿者",
+      "pronunciationId": "w:mimic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

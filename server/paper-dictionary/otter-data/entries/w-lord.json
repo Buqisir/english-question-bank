@@ -1,0 +1,92 @@
+{
+  "entryId": "w:lord",
+  "headword": "lord",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/lɔːd/",
+    "us": "/lɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lord#p-main",
+      "ipa": {
+        "uk": "/lɔːd/",
+        "us": "/lɔːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lords",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lording",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lorded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lord#s1",
+      "pos": "n.",
+      "glossZh": "勋爵；领主；上帝",
+      "pronunciationId": "w:lord#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lord#s2",
+      "pos": "v.",
+      "glossZh": "作威作福（lord it over sb）",
+      "pronunciationId": "w:lord#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

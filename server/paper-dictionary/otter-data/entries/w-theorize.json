@@ -1,0 +1,102 @@
+{
+  "entryId": "w:theorize",
+  "headword": "theorize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "theorise"
+  ],
+  "ipa": {
+    "uk": "/ˈθɪəraɪz/",
+    "us": "/ˈθiːəraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:theorize#p-main",
+      "ipa": {
+        "uk": "/ˈθɪəraɪz/",
+        "us": "/ˈθiːəraɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "theorizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "theorized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "theorizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "theorising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "theorised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "theorises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:theorize#s1",
+      "pos": "v.",
+      "glossZh": "提出理论；推测",
+      "pronunciationId": "w:theorize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

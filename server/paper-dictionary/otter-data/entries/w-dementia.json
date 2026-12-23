@@ -1,0 +1,70 @@
+{
+  "entryId": "w:dementia",
+  "headword": "dementia",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈmenʃə/",
+    "us": "/dɪˈmenʃə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dementia#p-main",
+      "ipa": {
+        "uk": "/dɪˈmenʃə/",
+        "us": "/dɪˈmenʃə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dementias",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "dementiae",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dementia#s1",
+      "pos": "n.",
+      "glossZh": "失智症；痴呆",
+      "pronunciationId": "w:dementia#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

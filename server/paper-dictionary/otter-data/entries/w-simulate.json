@@ -1,0 +1,79 @@
+{
+  "entryId": "w:simulate",
+  "headword": "simulate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪmjʊˌleɪt/",
+    "us": "/ˈsɪmjəˌleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:simulate#p-main",
+      "ipa": {
+        "uk": "/ˈsɪmjʊˌleɪt/",
+        "us": "/ˈsɪmjəˌleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "simulates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "simulating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "simulated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:simulate#s1",
+      "pos": "v.",
+      "glossZh": "模拟；模仿",
+      "pronunciationId": "w:simulate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

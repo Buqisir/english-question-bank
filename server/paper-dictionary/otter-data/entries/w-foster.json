@@ -1,0 +1,92 @@
+{
+  "entryId": "w:foster",
+  "headword": "foster",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɒstə/",
+    "us": "/ˈfɔːstər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:foster#p-main",
+      "ipa": {
+        "uk": "/ˈfɒstə/",
+        "us": "/ˈfɔːstər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fosters",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "fostering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "fostered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:foster#s1",
+      "pos": "v.",
+      "glossZh": "培养；促进",
+      "pronunciationId": "w:foster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:foster#s2",
+      "pos": "v.",
+      "glossZh": "收养；寄养",
+      "pronunciationId": "w:foster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

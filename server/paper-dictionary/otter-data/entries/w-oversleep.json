@@ -1,0 +1,94 @@
+{
+  "entryId": "w:oversleep",
+  "headword": "oversleep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sleep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "sleep",
+        "kind": "base",
+        "entryId": "w:sleep"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈsliːp/",
+    "us": "/ˌoʊvərˈsliːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:oversleep#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈsliːp/",
+        "us": "/ˌoʊvərˈsliːp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "oversleeping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "oversleeps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overslept",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:oversleep#s1",
+      "pos": "v.",
+      "glossZh": "睡过头",
+      "pronunciationId": "w:oversleep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

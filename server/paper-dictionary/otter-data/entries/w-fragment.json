@@ -1,0 +1,93 @@
+{
+  "entryId": "w:fragment",
+  "headword": "fragment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfræɡmənt/",
+    "us": "/ˈfræɡmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fragment#p-main",
+      "ipa": {
+        "uk": "/ˈfræɡmənt/",
+        "us": "/ˈfræɡmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fragments",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "fragmenting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "fragmented",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fragment#s1",
+      "pos": "n.",
+      "glossZh": "碎片；片段",
+      "pronunciationId": "w:fragment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fragment#s2",
+      "pos": "v.",
+      "glossZh": "（使）破碎；分裂",
+      "pronunciationId": "w:fragment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,100 @@
+{
+  "entryId": "w:cue",
+  "headword": "cue",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkjuː/",
+    "us": "/ˈkjuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cue#p-main",
+      "ipa": {
+        "uk": "/ˈkjuː/",
+        "us": "/ˈkjuː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cues",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cueing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cuing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cued",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cue#s1",
+      "pos": "n.",
+      "glossZh": "提示；暗示",
+      "pronunciationId": "w:cue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cue#s2",
+      "pos": "v.",
+      "glossZh": "给……提示",
+      "pronunciationId": "w:cue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

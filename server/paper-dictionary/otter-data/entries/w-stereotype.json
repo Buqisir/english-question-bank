@@ -1,0 +1,93 @@
+{
+  "entryId": "w:stereotype",
+  "headword": "stereotype",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsteriəˌtaɪp/",
+    "us": "/ˈsteriəˌtaɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stereotype#p-main",
+      "ipa": {
+        "uk": "/ˈsteriəˌtaɪp/",
+        "us": "/ˈsteriəˌtaɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stereotypes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stereotyping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stereotyped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stereotype#s1",
+      "pos": "n.",
+      "glossZh": "刻板印象；成见",
+      "pronunciationId": "w:stereotype#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stereotype#s2",
+      "pos": "v.",
+      "glossZh": "对……形成刻板印象",
+      "pronunciationId": "w:stereotype#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

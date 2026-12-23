@@ -1,0 +1,117 @@
+{
+  "entryId": "w:harbor",
+  "headword": "harbor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "harbour"
+  ],
+  "ipa": {
+    "uk": "/ˈhɑːbə/",
+    "us": "/ˈhɑːrbər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:harbor#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːbə/",
+        "us": "/ˈhɑːrbər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "harbors",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "harboring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "harbored",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "harbouring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "harbours",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "harboured",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:harbor#s1",
+      "pos": "n.",
+      "glossZh": "港口；海港",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:harbor#s2",
+      "pos": "v.",
+      "glossZh": "怀有（想法、感情）",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

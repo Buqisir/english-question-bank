@@ -1,0 +1,57 @@
+{
+  "entryId": "w:self-deprecating",
+  "headword": "self-deprecating",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌselfˈdeprəˌkeɪtɪŋ/",
+    "us": "/ˌselfˈdeprəˌkeɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-deprecating#p-main",
+      "ipa": {
+        "uk": "/ˌselfˈdeprəˌkeɪtɪŋ/",
+        "us": "/ˌselfˈdeprəˌkeɪtɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-deprecating#s1",
+      "pos": "adj.",
+      "glossZh": "自嘲的",
+      "pronunciationId": "w:self-deprecating#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

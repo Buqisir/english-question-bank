@@ -1,0 +1,102 @@
+{
+  "entryId": "w:savor",
+  "headword": "savor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "savour"
+  ],
+  "ipa": {
+    "uk": "/ˈseɪvə/",
+    "us": "/ˈseɪvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:savor#p-main",
+      "ipa": {
+        "uk": "/ˈseɪvə/",
+        "us": "/ˈseɪvər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "savoring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "savored",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "savors",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "savouring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "savoured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "savours",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:savor#s1",
+      "pos": "v.",
+      "glossZh": "细细品味；享受",
+      "pronunciationId": "w:savor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
