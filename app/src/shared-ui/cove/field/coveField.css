@@ -43,6 +43,9 @@
   width: min(390px, 42%);
 }
 
+/* 鲸、海石竹那张卡只有几行字，不拉满高 */
+.eqb-cove-plant[data-size='short'] { bottom: auto; }
+
 .eqb-cove-plant > * { flex-shrink: 0; margin: 0; }
 .eqb-cove-plant > .eqb-cove-field-close { position: absolute; right: 10px; top: 10px; }
 .eqb-cove-plant h2 { font-size: 28px; font-weight: 600; line-height: 1.2; padding-right: 32px; }
@@ -100,6 +103,7 @@
     width: auto;
   }
 
+  .eqb-cove-plant[data-size='short'] { bottom: 0; }
   .eqb-cove-plant h2 { font-size: 23px; }
   .eqb-cove-plant h2 i { font-size: 17px; }
   .eqb-cove-plant > dl { font-size: 14px; gap: 2px 12px; margin-top: 4px; }
