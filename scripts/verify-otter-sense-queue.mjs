@@ -494,6 +494,20 @@ try {
   console.log('ok agent packet keeps integer anchors; marked text in its own field')
 }
 
+// 短句和选项（rowClass）：答案行带着类别走，选项一题四项同进同出，少一处整包不发（指导验收线程 2026-12-22）。
+{
+  const { agentRow, optionGroupProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const option = (start, group = '41', size = 4) => agentRow({ paperId: 'p', blockKey: 'b', sentence: 1, start, end: start + 1, blockHash: 'h',
+    surface: 'a', sentenceText: 'a', rowClass: 'cloze-option', optionGroup: group, optionGroupSize: size }, 'w:a', 'w:a#s1')
+  assert.equal(option(0).rowClass, 'cloze-option')
+  assert.equal(optionGroupProblem([0, 1, 2, 3].map(start => option(start))), null)
+  assert.match(optionGroupProblem([0, 1, 2].map(start => option(start))), /应写 4 处，实际 3 处/)
+  assert.match(optionGroupProblem([option(0, '41', 1), option(1, '42', 2)]), /42 应写 2 处/)
+  assert.match(optionGroupProblem([{ ...option(0), optionGroup: undefined }]), /缺 optionGroup/)
+  assert.equal(optionGroupProblem([{ paperId: 'p', rowClass: 'short' }, { paperId: 'p' }]), null)
+  console.log('ok option rows go out four together or not at all; short rows keep their class')
+}
+
 // 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
 {
   const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')

@@ -248,7 +248,24 @@ export function agentRow(item, entryId, senseId) {
   for (const key of ['sentence', 'start', 'end']) {
     if (!Number.isInteger(anchor[key])) throw new Error(`题包 idx ${item.idx} 的 ${key} 不是整数（旧题包？用 queue.json 重建）`)
   }
-  return { ...anchor, entryId, senseId, sentenceText: item.sentenceText }
+  return { ...anchor, entryId, senseId, sentenceText: item.sentenceText, ...(item.rowClass ? { rowClass: item.rowClass } : {}),
+    ...(item.optionGroup ? { optionGroup: item.optionGroup, optionGroupSize: item.optionGroupSize } : {}) }
+}
+
+// 完形等选项一题四项同进同出（指导验收线程 12-22）：题包里 rowClass 是 cloze-option 的行要带 optionGroup（哪一题）
+// 和 optionGroupSize（这一题要写的处数，四项的实词全算上）。写出的处数不等于它，整包不发：只写一部分会漏答案。
+export function optionGroupProblem(rows) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (row.rowClass !== 'cloze-option') continue
+    if (!row.optionGroup || !Number.isInteger(row.optionGroupSize)) return `选项行缺 optionGroup 或 optionGroupSize：${row.paperId} ${row.blockKey}`
+    const group = groups.get(`${row.paperId}|${row.optionGroup}`) ?? { size: row.optionGroupSize, count: 0 }
+    if (group.size !== row.optionGroupSize) return `同一题的 optionGroupSize 不一致：${row.paperId} ${row.optionGroup}`
+    group.count += 1
+    groups.set(`${row.paperId}|${row.optionGroup}`, group)
+  }
+  for (const [key, group] of groups) if (group.count !== group.size) return `选项要一题四项同进同出：${key} 应写 ${group.size} 处，实际 ${group.count} 处`
+  return null
 }
 
 export function markSentence(item) {
@@ -389,7 +406,7 @@ async function writeAuto(paperId, queue, picks, { dryRun = false } = {}) {
     // Ledger for the daily review sample (no sentence text: the review re-reads it from the queue file).
     if (!dryRun && !HOLD_WRITES && existsSync(LIBRARY)) {
       appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), sentRows.map(row => JSON.stringify({
-        at: new Date().toISOString(), paperId, source, entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row),
+        at: new Date().toISOString(), paperId: row.paperId ?? paperId, source, entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row),
         sentenceText: sentences.get(JSON.stringify([row.blockKey, row.sentence, row.start, row.end])) ?? null })).join('\n') + (sentRows.length ? '\n' : ''))
     }
     failWriteBack(written[source])
@@ -564,6 +581,8 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   if (rehomed || withdrawn.length) say(`撤下的义项（sense-moves）：改写成去处 ${rehomed} 处，没有去处、不写的 ${withdrawn.filter(row => row.reason === 'movedNull').length} 处，去处不在候选里、不写的 ${withdrawn.filter(row => row.reason === 'movedNoCandidate').length} 处`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const deferred = rows.splice(maxRows)
+  const optionProblem = optionGroupProblem(rows)
+  if (optionProblem) throw new Error(optionProblem)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
@@ -593,15 +612,22 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     // Agent 写回也记进 picks-ledger（盲审 agent-review 从这里抽），并把这些卷从 auto-swept 放回：近邻样本变了。
     const at = new Date().toISOString()
     appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), accepted.map(row => JSON.stringify({ at, paperId: row.paperId,
-      source: 'agent', entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row), sentenceText: row.sentenceText ?? null })).join('\n') + '\n')
+      source: 'agent', entryId: row.entryId, senseId: row.senseId, anchor: anchorOf(row), sentenceText: row.sentenceText ?? null,
+      ...(row.rowClass ? { rowClass: row.rowClass } : {}) })).join('\n') + '\n')
     appendFileSync(path.join(LIBRARY, 'auto-swept.ndjson'), [...new Set(accepted.map(row => row.paperId))]
       .map(paperId => JSON.stringify({ at, paperId, release: true })).join('\n') + '\n')
   }
   if (!dryRun && accepted.length && existsSync(path.join(LIBRARY, 'manifest.json'))) {
     const file = path.join(dir, 'agent-rows.ndjson')
     writeLines(file, accepted)
-    execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'add', '--rows', file, '--library', LIBRARY, '--source', 'agent'],
-      { stdio: ['ignore', 'inherit', 'inherit'] })
+    // 短句和选项（带 rowClass 的行）不进近邻样本库：孤立的一两个词不是用法样本。
+    const samples = accepted.filter(row => !row.rowClass)
+    if (samples.length) {
+      const sampleFile = samples.length === accepted.length ? file : path.join(dir, 'agent-samples.ndjson')
+      if (sampleFile !== file) writeLines(sampleFile, samples)
+      execFileSync(PYTHON, [path.join(here, 'neighbor.py'), 'add', '--rows', sampleFile, '--library', LIBRARY, '--source', 'agent'],
+        { stdio: ['ignore', 'inherit', 'inherit'] })
+    }
   }
   say(`写回 ${result.accepted} 处，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
   markPhraseSwept(dir, packet, answers, { dryRun, incomplete: Boolean(result.problem) || deferred.length > 0 })
