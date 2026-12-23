@@ -67,6 +67,23 @@ test('a wider cut keeps the printed size, and names what it brings in or leaves 
   equal(run({ region: box(0.2, 0.219, 0.4, 0.381), dropped: ['Below'] }, stray).reason, undefined)
 })
 
+test('a new range may leave out plain white paper of any width, never ink', () => {
+  // The ink nearest the left edge starts at 84 of 400; the old range starts at 0.1.
+  const roomy = paper()
+  Object.assign(roomy.materialization.media[0].extraction, { region: box(0.1, 0.2, 0.5, 0.4) })
+  Object.assign(roomy.materialization.media[0], { pixelWidth: 200, pixelHeight: 160 })
+  const tight = run({ region: box(0.21, 0.29, 0.4, 0.31) }, roomy)
+  deepStrictEqual([tight.reason, tight.materialization.media[0].presentation.widthRatio], [undefined, 0.4])
+  match(run({ region: box(0.22, 0.29, 0.4, 0.31) }, roomy).reason, /有墨迹/u)
+  match(run({ region: box(0.7, 0.29, 0.2, 0.31), dropped: roomy.evidence.documents[0].pages[0].observations.slice(0, 7).map(({ text }) => text) }, roomy).reason, /没有包住/u)
+  match(run({ region: box(0.21, 0.29, 0.4, 0.31) }, { ...roomy, sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
+  const file = execFileSync('magick', ['-size', '800x620', 'xc:gray', 'png:-'])
+  const redrawn = { redrawn: { file: '/x.png', sha256: sha256(file) }, ownerRef: 'card' }
+  const swapped = run({ ...redrawn, region: box(0.21, 0.29, 0.4, 0.31) }, { ...roomy, redrawnBytes: () => file })
+  deepStrictEqual([swapped.reason, swapped.materialization.media[0].presentation.widthRatio], [undefined, 0.4])
+  match(run({ ...redrawn, region: box(0.22, 0.29, 0.4, 0.31) }, { ...roomy, redrawnBytes: () => file }).reason, /有墨迹/u)
+})
+
 test('a cut that loses the drawing, or a mark that cannot be told apart, is refused', () => {
   match(run({ region: box(0.2, 0.2, 0.2, 0.2), dropped: ['Price', 'English'], added: [] }).reason, /detail\.dropped|没有包住/u)
   match(run({}).reason, /没写明/u)

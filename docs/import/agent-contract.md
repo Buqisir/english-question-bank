@@ -56,7 +56,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
-中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%），多带进来、
+中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
 按该页扫描图自己的分辨率（矢量页 300，上限 600 ppi）重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据；
 已有人工核对过的重画版的图不再重截。只想变清楚的，`region` 照抄这张图原来的范围。
