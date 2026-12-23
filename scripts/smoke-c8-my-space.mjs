@@ -14,6 +14,7 @@ import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
+import { paperName } from '../shared/paper-title/shortPaperTitle.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -596,6 +597,8 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   assert.equal(first.entryId, second.entryId)
   assert.notEqual(first.contextId, second.contextId)
   const detailUrl = `${origin}/?view=vocabulary-notebook&paperId=${paperId}`
+  // 这份样卷不在词典索引里，没有卷名原文，按卷号写。
+  const notebookPaperName = paperName(paperId, null)
 
   const delayedBroadcast = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts')
   await (await selectWordFromPaper(desktop, group, 'lunar')).click()
@@ -652,14 +655,9 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   const observedContext = observer.locator(`[data-context-id="${first.contextId}"]`)
   await observedContext.waitFor()
   const list = await desktop.context().newPage()
-  const [initialCatalog] = await Promise.all([
-    list.waitForResponse((response) => new URL(response.url()).pathname === '/api/question-groups'),
-    list.goto(`${origin}/?view=vocabulary-notebook`, { waitUntil: 'networkidle' }),
-  ])
-  await initialCatalog.finished()
-  // The App's initial catalog can finish before the list's title lookup.
-  // Start measuring only after the title supplied by that lookup renders.
-  await list.getByRole('button', { name: 'Canonical User Scope Verify', exact: true }).waitFor()
+  await list.goto(`${origin}/?view=vocabulary-notebook`, { waitUntil: 'networkidle' })
+  // 卷名随生词本接口给，这一页不读题目目录；等卷名画出来再开始数。
+  await list.getByRole('button', { name: notebookPaperName, exact: true }).waitFor()
   const catalogReads = []
   const network = await list.context().newCDPSession(list)
   await network.send('Network.enable')
@@ -752,7 +750,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
 
   const listUrl = `${origin}/?view=vocabulary-notebook`
   const readList = (response) => response.url().endsWith('/api/vocabulary-notebook/papers')
-  const listing = (tab) => tab.getByRole('button', { name: 'Canonical User Scope Verify', exact: true })
+  const listing = (tab) => tab.getByRole('button', { name: notebookPaperName, exact: true })
   // 整行目标是行里的一个透明按钮（shared-ui/Row），行上的字是它的兄弟，数字要到行里找。
   const listingRow = (tab) => tab.locator('.home-row').filter({ has: listing(tab) })
   const entryCount = async (response) => {

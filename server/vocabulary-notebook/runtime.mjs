@@ -454,7 +454,7 @@ export function createVocabularyNotebookRuntime({
         // this place since, or none yet.
         const placed = senseAtPlace(row, viewer)
         return placed ? { pos: placed.sense.pos || null, text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
-          : { pos: null, text: null, senseId: null, pending: true }
+          : { pos: null, text: null, senseId: null, pending: true, unread: !otterIndex() }
       }
       const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
       const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
@@ -468,7 +468,9 @@ export function createVocabularyNotebookRuntime({
     if (plain) return { pos: plain[0].pos || null, text: plain.map(sense => sense.zh).join('；'), senseId: null, pending: false }
     // 獭獭没有词条的词：旧词典的第一义，等以后判准。
     const first = row?.surface ? lookupLexical(row.surface).candidates?.[0] : null
-    return first?.gloss ? { pos: first.pos || null, text: first.gloss, senseId: null, pending: true } : { pos: null, text: null, senseId: null, pending: true }
+    if (first?.gloss) return { pos: first.pos || null, text: first.gloss, senseId: null, pending: true }
+    // unread: the word has an entry but the dictionary is not loaded (yet), so an empty gloss says nothing about the word.
+    return { pos: null, text: null, senseId: null, pending: true, unread: Boolean(word?.entry_id && !otter) }
   }
 
   // ---- adding ----------------------------------------------------------------------------------
@@ -1179,7 +1181,8 @@ export function createVocabularyNotebookRuntime({
     const ordered = [...groups.values()].sort((a, b) => a.groupOrder - b.groupOrder)
       .map(group => ({ ...group, entries: [...group.entries.values()] }))
     const entryCount = ordered.reduce((sum, group) => sum + group.entries.length, 0)
-    const paperTitle = sourceNames.paperName(paperId)
+    // A paper this reader cannot open and saved nothing from: its name is not told.
+    const paperTitle = synced.paper || synced.items.length ? sourceNames.paperName(paperId) : '试卷'
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       paperId,

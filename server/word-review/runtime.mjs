@@ -68,7 +68,7 @@ function firstIpa(pronunciationJson) {
 
 /**
  * 同一个义项在生词本里可能有好几处出处（跨卷、跨版本都是不同条目），一次只出一张，其余留到下次。
- * 有獭獭义项编号时按 entryId+senseId 认；还没回填的按「词头键 + 中文义」认。
+ * 有獭獭义项编号时按 entryId+senseId 认；只有词条、还没判义的按词条认（背面都是第一义）；没有词条的按「词头键 + 中文义」认。
  */
 export function siblingKey(row) {
   // 并掉的旧词条（BUB-512）和搬走的义项（BUB-561，found#s4 → find#s1）：旧卡和去处词条的新卡按现在的义项认作同一个。
@@ -76,6 +76,7 @@ export function siblingKey(row) {
   const redirects = entryRedirects()
   const sense = row.sense_id ? redirects.sense(row.sense_id) : null
   if (row.entry_id && sense?.senseId) return `sense:${sense.moved ? sense.entryId : redirects.entry(row.entry_id)}#${sense.senseId}`
+  if (row.entry_id && !row.sense_id) return `entry:${redirects.entry(row.entry_id)}`
   return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
 }
 
@@ -168,7 +169,9 @@ export function createWordReviewRuntime({
         if (!word) continue
         const known = existing.delete(row.id)
         // 两本词典都没有释义的词不进复习：卡背是空的，没法判断记没记住。补了词条下次自动进来；已有的卡先收起，进度留着。
-        const answerable = Boolean(glossAt(word, row, viewer).text)
+        // 词典还没加载好时读不出释义，不算没有：卡照旧，这一次先不出。
+        const gloss = glossAt(word, row, viewer)
+        const answerable = Boolean(gloss.text || gloss.unread)
         if (known) store.setSuspended(userId, 'self', 'notebook', row.id, !answerable, nowIso)
         if (!answerable) continue
         const range = targetInSentence(row)
