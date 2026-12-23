@@ -1183,5 +1183,40 @@
     "seq": 238,
     "outputFile": "otter-format--s3--b041--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 156,
+    "outputFile": "otter-fall-for-sb--s2--b041--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 241,
+    "outputFile": "otter-fountain--s3--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 243,
+    "outputFile": "otter-frame--s9--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "otter-free--s10--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 239,
+    "outputFile": "otter-fortune--s3--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 240,
+    "outputFile": "otter-found--s2--b041--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-frame--s11--b041--v3.svg",
+    "note": ""
   }
 ]
