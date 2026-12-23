@@ -26,7 +26,8 @@ const THANKS = [
 ]
 
 const matches = (patterns, text) => patterns.some(pattern => pattern.test(String(text ?? '').trim()))
-const isLetterEnd = text => matches(LETTER_END, text)
+/** 「Yours,」 「Yours sincerely, Li Hua」: how a letter ends, unlike the thanks of a speech. */
+export const isLetterEnd = text => matches(LETTER_END, text)
 
 /** A whole line that ends the answer: 「Yours,」 「Thank you for listening!」. */
 export const isClosingLine = text => isLetterEnd(text) || matches(THANKS, text)
@@ -77,6 +78,8 @@ export function classifyWritingGivens(givens) {
     if (/^Dear\b.*[,，]$/iu.test(text) && !bottom) role = 'salutation'
     else if (isLetterEnd(text) && previous?.assumed !== 'signature') role = 'closing'
     else if (index > 0 && isClosingLine(text) && previous.assumed !== 'signature' && (bottom || !MAY_OPEN.test(text))) role = 'closing'
+    // 「Thank you for your time.」 right after the salutation opens a letter or ends a speech: ask.
+    else if (index > 0 && !bottom && isClosingLine(text)) role = null
     else if (previous?.role === 'closing') role = 'signature'
     else if (index === 1 && !bottom && GREETING.test(String(givens[0].text).trim()) && /[.!?。！？]$/u.test(text)) role = 'opening'
     else if (givens.length === 1 && isOpenSentence({ ...given, text })) role = 'opening'

@@ -49,7 +49,7 @@ test('the import reads the place first and the wording second', () => {
   assert.deepEqual(classifyWritingGivens(RIGHT[1][1]).map(entry => entry.assumed), ['title', 'salutation', 'signature', 'signature'])
   assert.deepEqual(classifyWritingGivens(RIGHT[0][1]).map(entry => entry.assumed), ['title', 'opening'], 'a date on top stays on top')
   assert.deepEqual(classifyWritingGivens([{ text: 'Many Thanks', source: at(.44, .5, .12, .01) }]), [{ role: 'title', assumed: 'title' }])
-  assert.deepEqual(classifyWritingGivens([{ text: 'Dear Jim,', source: at(.09, .7, .1, .012) }, { text: 'Thank you for your support.', source: at(.126, .72, .3, .012) }])[1], { role: 'opening', assumed: 'opening' })
+  assert.deepEqual(classifyWritingGivens([{ text: 'Dear Jim,', source: at(.09, .7, .1, .012) }, { text: 'Thank you for your support.', source: at(.126, .72, .3, .012) }])[1], { role: null, assumed: 'opening' })
   // A DOCX part has no place: the wording alone still knows an ending, and asks about the rest.
   const part = text => ({ text, source: { kind: 'docx_part' } })
   assert.deepEqual(classifyWritingGivens([part('Dear all,'), part('Thank you!')]).map(entry => entry.role), ['salutation', 'closing'])
