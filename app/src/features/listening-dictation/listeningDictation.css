@@ -104,6 +104,8 @@
   margin: 0;
   color: var(--eqb-color-text-secondary);
   font-size: var(--eqb-font-size-lg);
+  /* 出错那句在手机上要折行：只在标点处折，不把键名「听这一句」拆成两行。 */
+  word-break: keep-all;
 }
 
 .listening-dictation-phase[data-phase="playing"],
