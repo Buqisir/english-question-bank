@@ -8,7 +8,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSyn
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  candidateInputs, changedInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle, runtimeProblems, whyNothingReused,
+  candidateInputs, changedInputs, dependencyKey, failureLines, notRun, whyNotExcused, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle, runtimeProblems, whyNothingReused,
 } from './lib/shipMainFailures.mjs'
 import { DEPENDENCY_TREES, expectedStamp, writeStamp } from './lib/dependencyStamp.mjs'
 
@@ -47,6 +47,81 @@ await check('node:test failures are found, passes are not, and long lists are cu
   const many = linesOf(Array.from({ length: 99 }, (_, n) => `FAIL ${n}`).join('\n'))
   assert.equal(many.length, 41)
   assert.match(many.at(-1), /另有 59 行/u)
+})
+
+// Real runs: the same check in two directories, as ship-main runs it here and on origin/main.
+const runIn = (dir, source, options = {}) => {
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(path.join(dir, 'check.mjs'), source)
+  const { stdout, stderr, signal } = spawnSync(process.execPath, [...(options.args ?? []), path.join(dir, 'check.mjs')], { cwd: dir, encoding: 'utf8' })
+  return { output: stdout + stderr, signal }
+}
+await check('a check that never ran blocks, also when main fails the same way', () => {
+  const trees = mkdtempSync(path.join(tmpdir(), 'eqb-excuse-'))
+  try {
+    for (const [source, named, options] of [
+      ["import 'eqb-no-such-package'", /缺包或模块 eqb-no-such-package/u],
+      ["import './gone.mjs'", /缺包或模块 .*gone\.mjs/u],
+      ["import { execFileSync } from 'node:child_process'; execFileSync('eqb-no-such-tool')", /缺程序 eqb-no-such-tool/u],
+      ["import { spawnSync } from 'node:child_process'; process.stderr.write(spawnSync('sh', ['-c', 'eqb-no-such-tool'], { encoding: 'utf8' }).stderr); process.exit(1)", /缺程序 eqb-no-such-tool/u],
+      ["import { spawnSync } from 'node:child_process'; const r = spawnSync('python3', ['-c', 'import eqb_no_such'], { encoding: 'utf8' }); console.error(r.stderr); process.exit(1)", /缺包或模块 eqb_no_such/u],
+      ["import net from 'node:net'; const a = net.createServer().listen(0, () => net.createServer().listen(a.address().port))", /端口被占/u],
+      ["const all = []; for (;;) all.push(new Array(1e5).fill({}).map(() => ({ a: 1 })))", /内存不够/u, { args: ['--max-old-space-size=20'] }],
+      ["process.kill(process.pid, 'SIGKILL')", /中途被 SIGKILL 停掉/u],
+      ["console.log('no word about what failed'); process.exit(1)", /没说是哪条断言失败/u],
+    ]) {
+      const [here, onMain] = ['here', 'main'].map((side) => runIn(path.join(trees, side), source, options))
+      assert.match(whyNotExcused(here, onMain) ?? 'let through', named, source)
+    }
+    for (const [output, named] of [
+      ["browserType.launch: Executable doesn't exist at /ms/chrome\n╔═══", /缺浏览器或系统库 \/ms\/chrome/u],
+      ['Error: write ENOSPC', /名额用完/u],
+      ["AssertionError [ERR_ASSERTION]: The input did not match. Input:\n\n'node:internal\\n' +\n  \"Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported\"", /模块 ajv/u],
+      ["  actual: 'Error: Cannot find package \\'ajv\\' imported from'", /模块 ajv/u],
+      ["  File \"a.py\", line 1\nImportError: cannot import name '_ccallback_c'", /模块 cannot import name/u],
+      ["FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'", /缺程序 ffmpeg/u],
+      ['Error: Timed out waiting for http://127.0.0.1:9892/api/health', /服务没起来 http/u],
+      ...['API did not start:', 'server did not come up on port 9321', 'API startup timed out: x', 'API exited 1: x', 'API exited before readiness (1): x']
+        .map((text) => [`Error: ${text}`, /服务没起来 (?:API|server)/u]),
+      ['Error: spawn /x/chrome EACCES', /缺程序 \/x\/chrome/u],
+      ['chrome: error\nError: loading shared libraries: libnss3.so: cannot open', /系统库 libnss3\.so/u],
+      ['Error: pagedjs polyfill not found (dist/x)', /pagedjs polyfill/u],
+    ]) assert.match(notRun({ output }) ?? 'ran', named, output)
+    assert.equal(notRun({ output: "PASS says Cannot find package 'x' when it is missing\nFAIL title\n  got 2" }), null, 'an expected message of a passing line')
+  } finally { rmSync(trees, { recursive: true, force: true }) }
+})
+await check('main excuses only the same failed assertion, whatever the paths, numbers and ids', () => {
+  const trees = mkdtempSync(path.join(tmpdir(), 'eqb-excuse-'))
+  try {
+    const at = (side, source) => runIn(path.join(trees, side), source)
+    const thrown = (actual, message = '') => `import assert from 'node:assert/strict'; const at = import.meta.dirname; assert.equal(${actual}, 'x'${message && `, \`${message}\``})`
+    assert.equal(whyNotExcused(at('here', thrown('`${at}/a-${process.pid}`')), at('main', thrown('`${at}/a-${process.pid}`'))), null)
+    assert.match(whyNotExcused(at('here', thrown("'left'")), at('main', thrown("'right'"))), /不是这条/u, 'the generic message alone does not make them the same')
+    assert.match(whyNotExcused(at('here', thrown("'y'", 'title is shown')), at('main', "import 'eqb-no-such-package'")), /main 上没跑起来（缺包/u)
+    const play = { output: '    ^\n\nlocator.click: Timeout 300ms exceeded.\nCall log:\n    at /a/b.mjs:3:4 {\n  name: \'TimeoutError\'\n}' }
+    assert.equal(whyNotExcused(play, play), null, 'Playwright errors have no "Error:" in front')
+    for (const [mine, theirs] of [
+      ['FAIL ipv6\nTypeError: x is null', 'FAIL ipv6'],
+      ['FAIL harness\n  TypeError: x is null', 'FAIL harness\n  Error: page.goto timeout'],
+      ['FAIL harness\nTypeError: x is null', 'FAIL harness\nError: page.goto timeout'],
+      ['FAIL 390px: menu', 'FAIL 1280px: menu'],
+      ['FAIL a\n  got 1', 'FAIL a\n  got 2'],
+      ['FAIL a {"width":390}', 'FAIL a {"width":128}'],
+    ]) assert.match(whyNotExcused({ output: mine }, { output: theirs }) ?? 'let through', /不是这条/u, mine)
+    assert.match(whyNotExcused(at('here', thrown('3')), at('main', thrown('7'))), /不是这条/u)
+    assert.equal(whyNotExcused({ output: 'FAIL reply\n  took 412 ms, score 0.61, port :41235\n  pid: 7123, port 8123, :::8123, at 2026-12-23T09:01:02.123Z' }, { output: 'FAIL reply\n  took 398 ms, score 0.59, port :50001\n  pid: 812, port 912, :::9123, at 2026-12-23T10:11:12.456Z' }), null)
+    assert.equal(notRun({ output: 'FAIL glide did not start on tap\nError: Timed out waiting for the browse promise' }), null)
+    assert.match(whyNotExcused({ output: 'FAIL a', status: 13 }, { output: 'FAIL a', status: 1 }), /退出码不同/u)
+    const lines = (...names) => ({ output: names.map((name) => `FAIL ${name}`).join('\n') })
+    assert.equal(whyNotExcused(lines('ipv6 listen 41235'), lines('ipv6 listen 50001', 'other')), null)
+    assert.match(whyNotExcused(lines('ipv6 listen', 'new regression'), lines('ipv6 listen')), /不是这条：FAIL new regression/u)
+    assert.equal(whyNotExcused(lines('a'), undefined), '只在本分支失败')
+  } finally { rmSync(trees, { recursive: true, force: true }) }
+  const source = readFileSync(path.join(rootDir, 'scripts/ship-main.mjs'), 'utf8')
+  assert.match(source, /const why = whyNotExcused\(failure, baseFailures\.get\(failure\.script\)\)\n\s+if \(why \|\| redOnMain\.has\(failure\.script\)\) blocking\.push/u)
+  assert.match(source, /onSignal: \(name\) => \{ signal = name \}/u)
+  assert.match(source, /failures\.push\(\{ script: item\.script, status, output, signal \}\)/u)
+  assert.match(source, /if \(stillMissing\.length > 0\) fail\(/u)
 })
 
 const timing = ['t1', 't2']
@@ -243,7 +318,7 @@ try {
   await check('installing anything changes the dependency key, and node_modules that do not match give none', () => {
     const deps = path.join(root, 'deps')
     const at = (file, content) => put(`deps/${file}`, content)
-    for (const tree of DEPENDENCY_TREES) for (const input of tree.inputs) at(input, input)
+    for (const tree of DEPENDENCY_TREES) for (const input of tree.inputs) at(input, input.endsWith('package.json') ? '{}' : input)
     const markers = ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']
     at('.nvmrc', '24\n')
     const problems = (node = 'v24.1.0') => runtimeProblems(deps, { node }).join('\n')

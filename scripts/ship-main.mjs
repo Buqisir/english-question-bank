@@ -23,8 +23,8 @@
 // 40 分钟就停下报告，不硬推。
 //
 // 推前小检只选和改动相关的检查，外加 ≤30 秒的常红检查（Owner 2026-12-15 定，不再每次跑全部秒级检查）。
-// 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上也失败的算本机环境或原有问题，
-// 列出来但不拦；只在本分支失败的才拦。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
+// 失败的检查会在 origin/main 的临时 worktree 上再跑一次：main 上同一条断言也失败的算本机环境或
+// 原有问题，列出来但不拦；其余都拦，没真的跑起来的（缺包、缺程序、被杀）两边一样也拦（BUB-614）。慢检查（CI 中位数超过上限）留给 CI，并逐个列出。
 // 量时间、动画帧、CPU 的检查（scripts/lib/timingChecks.json）在并发里失败时，等别的检查跑完、CPU 空下来，
 // 单独重跑一次再决定拦不拦，过了会写明「重跑后通过」；其他检查不重跑（BUB-581）。
 // 例外（Owner 2026-12-11 定，BUB-486）：改动碰到的页面浏览器检查（scripts/lib/shipMainPageChecks.mjs
@@ -42,7 +42,7 @@ import {
 } from './lib/shipMainQueue.mjs'
 import {
   candidateInputs, dependencyKey, failureLines, passRecord, planResume, rerunTimingFailures, runtimeProblems,
-  whyNothingReused,
+  notRun, whyNothingReused, whyNotExcused,
 } from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
@@ -288,7 +288,9 @@ if (build) {
 }
 
 // 云端旧容器可能缺检查要用的外部程序：先补装，装不上就说清楚（BUB-582）。
-ensureCheckTools()
+const stillMissing = ensureCheckTools()
+// 缺程序的检查常常只报「null !== 0」，事后认不出来，所以在这里就停（BUB-614）。
+if (stillMissing.length > 0) fail(`本机缺检查要用的程序，装不上：${stillMissing.join('、')}`)
 
 // 6. 跑检查（沿用 verify-ci 的资源锁：浏览器、固定端口、独占）。
 // 通过的逐个记下来，--resume 时沿用。有未跟踪文件时不记也不沿用：检查可能读到它们，提交号管不到。
@@ -347,12 +349,13 @@ async function runChecks(scripts, cwd, concurrency, { remember = false, rerun = 
     signal: abort.signal,
     async run(item) {
       let output = ''
+      let signal = null
       const collect = (chunk) => { output += chunk }
       const status = await runVerificationCommand(process.execPath, [item.script],
-        { cwd, abortSignal: abort.signal, stdout: collect, stderr: collect })
+        { cwd, abortSignal: abort.signal, stdout: collect, stderr: collect, onSignal: (name) => { signal = name } })
       // 2 = 跳过（离仓库的数据不在），同 verify-ci：不算通过，也不拦。
       if (status === 2) skipped.add(item.script)
-      if (status !== 0 && status !== 2) failures.push({ script: item.script, status, output })
+      if (status !== 0 && status !== 2) failures.push({ script: item.script, status, output, signal })
       if (remember && record) record.add(item.script, status === 0 && unchanged(), { rerun })
       return status
     },
@@ -360,7 +363,8 @@ async function runChecks(scripts, cwd, concurrency, { remember = false, rerun = 
   return failures
 }
 
-// 7. 失败的在 origin/main 上复跑：main 上也挂的算本机环境或原有问题。
+// 7. 失败的在 origin/main 上复跑：main 上同一条断言也挂的，算本机环境或原有问题。没真的跑起来的
+//    （缺包、缺程序、被杀……）两边都没测到，一律拦（BUB-614，2026-12-23）。
 let blocking = failed
 // --fix-red（2026-12-21 协调要求）：和普通模式一样，origin/main 上同样失败的本机环境检查不拦；
 // 只有 main 的 CI 上真正红的那些检查（要修的灯）不豁免，必须在本分支通过。读不出 CI 上红了哪些
@@ -388,18 +392,21 @@ if (failed.length > 0 && redOnMain === null) {
   console.log('\n--fix-red：读不出 main 的 CI 上红了哪些检查，失败一律拦')
 } else if (failed.length > 0) {
   if (flag('--fix-red')) console.log(`\n--fix-red：main 的 CI 上红的检查不豁免：${[...redOnMain].join(', ') || '（没有）'}`)
-  step(`在 origin/main 上复跑 ${failed.length} 个失败检查`)
+  const ran = failed.filter((failure) => !notRun(failure))
+  step(`在 origin/main 上复跑 ${ran.length} 个失败检查${ran.length < failed.length ? `（另有 ${failed.length - ran.length} 个没真的跑起来，直接拦）` : ''}`)
   const baseTree = mkdtempSync(path.join(tmpdir(), 'eqb-ship-base-'))
   try {
     git('worktree', 'add', '--detach', '--quiet', baseTree, base)
     for (const dir of ['app/node_modules', 'server/node_modules', 'ops-mcp/node_modules']) {
       if (existsSync(path.join(rootDir, dir))) symlinkSync(path.join(rootDir, dir), path.join(baseTree, dir), 'dir')
     }
-    const onBase = failed.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
-    const baseFailures = new Set((await runChecks(onBase, baseTree, jobs)).map(({ script }) => script))
-    blocking = failed.filter(({ script }) => !onBase.includes(script) || !baseFailures.has(script) || redOnMain.has(script))
-    for (const { script } of failed) {
-      if (!blocking.some((item) => item.script === script)) console.log(`  ~ ${script}：origin/main 上同样失败，按本机环境或原有问题处理，不拦`)
+    const onBase = ran.filter(({ script }) => existsSync(path.join(baseTree, script))).map(({ script }) => script)
+    const baseFailures = new Map((onBase.length ? await runChecks(onBase, baseTree, jobs) : []).map((failure) => [failure.script, failure]))
+    blocking = []
+    for (const failure of failed) {
+      const why = whyNotExcused(failure, baseFailures.get(failure.script))
+      if (why || redOnMain.has(failure.script)) blocking.push({ ...failure, why })
+      else console.log(`  ~ ${failure.script}：origin/main 上同样失败，按本机环境或原有问题处理，不拦`)
     }
   } finally {
     spawnSync('git', ['worktree', 'remove', '--force', baseTree], { cwd: rootDir })
@@ -408,15 +415,15 @@ if (failed.length > 0 && redOnMain === null) {
 }
 if (blocking.length > 0) {
   if (record) console.log('\n只是偶发、不用改代码时，加 --resume 重跑：同一提交、main 没动就只跑还没通过的')
-  const why = ({ script }) => redOnMain === null ? '，没和 origin/main 对比' : redOnMain.has(script) ? '，main 的 CI 上也红，要在本分支修好' : ''
-  fail(`${blocking.length} 个检查${flag('--fix-red') ? '没通过' : '只在本分支失败'}：${blocking.map((item) => `${item.script}${item.rerun ? '（单独重跑仍失败）' : ''}${why(item)}`).join('；')}`)
+  const why = ({ script, why: reason }) => redOnMain === null ? '，没和 origin/main 对比' : redOnMain.has(script) ? '，main 的 CI 上也红，要在本分支修好' : `，${reason}`
+  fail(`${blocking.length} 个检查没通过：\n  ${blocking.map((item) => `${item.script}${item.rerun ? '（单独重跑仍失败）' : ''}${why(item)}`).join('\n  ')}`)
 }
 
 // 8. 推送。
 const recoveredAll = [...recovered.map(({ script }) => script), ...recoveredEarlier]
 for (const script of recoveredAll) console.log(`\n注意：${script} 并发时失败，重跑后通过；${recoveredEarlier.includes(script) ? '是上一次预检里的事，这次沿用' : '失败的是哪条见上面'}`)
 const passedCount = selection.selected.length - failed.length - [...skipped].filter((script) => selection.selected.includes(script)).length
-const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过${recoveredAll.length ? `（其中 ${recoveredAll.length} 个重跑后通过）` : ''}${reused.length ? `（其中 ${reused.length} 个沿用同一提交上次的结果）` : ''}，${skipped.size ? `${skipped.size} 个跳过，` : ''}`
+const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过${recoveredAll.length ? `（其中 ${recoveredAll.length} 个重跑后通过）` : ''}${reused.length ? `（其中 ${reused.length} 个沿用同一提交上次的结果）` : ''}，${skipped.size ? `${skipped.size} 个跳过没测到（${[...skipped].map((script) => path.basename(script)).join('、')}），` : ''}`
   + `${failed.length} 个在 origin/main 上同样失败（不拦），留给 CI ${selection.deferred.length} 个，总用时 ${seconds(started)}s`
 console.log(`\n${summary}`)
 if (!flag('--push')) {
