@@ -773,5 +773,25 @@
     "seq": 158,
     "outputFile": "otter-break-off--s2--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 159,
+    "outputFile": "otter-break-open--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 160,
+    "outputFile": "otter-break-out--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 162,
+    "outputFile": "otter-break--s15--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 165,
+    "outputFile": "otter-break--s23--b040--v3.svg",
+    "note": ""
   }
 ]
