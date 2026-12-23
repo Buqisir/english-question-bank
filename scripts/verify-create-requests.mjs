@@ -22,9 +22,9 @@ import { createWorkshopRoutes } from '../server/workshop/workshopRoutes.mjs'
 import { defaultCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 import { createOnce } from '../app/src/services/createOnce.ts'
 import { createCopybookDocument, saveCopybookDocument } from '../app/src/services/copybook.ts'
-import { deleteCopybookDocument, duplicateCopybookDocument } from '../app/src/services/copybookShelf.ts'
+import { deleteCopybookDocument, duplicateCopybookDocument, fetchCopybookShelf } from '../app/src/services/copybookShelf.ts'
 import { copyDraftPaper, createBlankDraftPaper, fetchDraftPaper, updateDraftPaper } from '../app/src/services/draftPapers.ts'
-import { saveDraftPaperToMySpace } from '../app/src/services/mySpace.ts'
+import { saveDraftPaperToMySpace, updateMySpaceArtifact } from '../app/src/services/mySpace.ts'
 import { ApiError } from '../app/src/services/httpClient.ts'
 
 const temp = mkdtempSync(path.join(tmpdir(), 'eqb-create-requests-'))
@@ -258,6 +258,24 @@ await test('复制字帖：没收到回信后删了那份副本，再复制是�
   await deleteCopybookDocument(copy)
   play('ok')
   assert.notEqual((await duplicateCopybookDocument(seedCopybook.json.document.id)).id, copy)
+})
+await test('复制字帖：没收到回信后重新读过列表、看见了那份副本，再复制是新的一份', async () => {
+  const before = count('workshop_documents')
+  play('lost', 'lost'); await outcome(duplicateCopybookDocument(seedCopybook.json.document.id))
+  assert.equal((await fetchCopybookShelf()).length, before + 1)
+  play('ok'); await duplicateCopybookDocument(seedCopybook.json.document.id)
+  assert.equal(count('workshop_documents'), before + 2)
+})
+await test('存 PDF：没收到回信后把那份改了名，再存是新的一份，用的是现在的文件名', async () => {
+  const input = { draftPaperId: source.id, product: 'student', fileName: '原名', folderId: null }
+  play('lost', 'lost'); await outcome(saveDraftPaperToMySpace(input))
+  const db = open()
+  const first = db.prepare("SELECT id FROM my_space_artifacts WHERE file_name = '原名.pdf'").get().id
+  db.close()
+  await updateMySpaceArtifact(first, { fileName: '改过名' })
+  play('ok')
+  const { artifact } = await saveDraftPaperToMySpace(input)
+  assert.notEqual(artifact.id, first); assert.equal(artifact.fileName, '原名.pdf')
 })
 await test('新字帖：首存丢了回信又改了内容，拿回同一份并标明是旧内容，接着能存上', async () => {
   const before = count('workshop_documents')

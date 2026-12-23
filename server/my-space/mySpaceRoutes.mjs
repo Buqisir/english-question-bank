@@ -354,6 +354,8 @@ export function createMySpaceRoutes() {
           }
         }
       } catch (error) {
+        const transient = transientErrorResponse(error, { lane: 'my-space' })
+        if (transient) return context.sendJson(response, transient.status, transient.body)
         if (!(error instanceof CreateRequestError)) throw error
         return context.sendJson(response, error.status, { error: error.message, code: error.code })
       }
