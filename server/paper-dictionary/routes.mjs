@@ -215,7 +215,7 @@ export function createPaperDictionaryRoutes() {
       let asked = null
       const note = entry => {
         if (asked) noteLookup({ request, context }, { from: 'paper', paperId: asked.paperId,
-          word: Array.isArray(asked.segments) ? asked.segments.map(segment => segment?.selectedText).join(' ') : '', ...entry })
+          word: Array.isArray(asked.segments) ? asked.segments.map(segment => segment?.selectedText).filter(text => typeof text === 'string').join(' ') : '', ...entry })
       }
       try {
         assertSameOrigin(request, { publicOrigin: runtime.config.publicOrigin })

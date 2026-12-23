@@ -3,7 +3,7 @@
  *
  * 报五种里的四种：没接住的报错、代码块加载失败、接口没连上、超标的慢（LCP / INP / 接口）。录音的等播放模块（BUB-632）。
  * 同一件事一次打开只报一次，一次打开最多 20 条。断网时先留在内存里，连上再发，不写 localStorage。
- * 只在 main.tsx 里装上才工作；这里出任何错都不能影响页面。报错信息里的网址、编号由服务器去掉再写。
+ * 只在 main.tsx 里装上才工作；这里出任何错都不能影响页面。报错信息由服务器只留固定句式。
  *
  * 做法参考 Sentry 浏览器端（两个全局入口、去重、噪音名单）；LCP / INP 用 web-vitals，门槛是它定的「差」。
  */
@@ -107,7 +107,10 @@ export function reportPageError(error: unknown, fallbackMessage = '') {
     if (!installed || leaving) return
     const known = error instanceof Error ? error : null
     const name = known?.name || 'Error'
-    const message = (known ? known.message : typeof error === 'string' ? error : fallbackMessage).slice(0, 1_000)
+    // 服务器原话里可能有标题、姓名，接口报错只报状态和错误码。服务器只认固定句式，300 字够认了。
+    const api = name === 'ApiError' ? error as { status?: number; code?: string | null } : null
+    const message = (api ? `HTTP ${api.status}${api.code ? ` ${api.code}` : ''}`
+      : known ? known.message : typeof error === 'string' ? error : fallbackMessage).slice(0, 300)
     const stack = known?.stack ?? ''
     // 主动中止的不算错；没连上的 apiFetch 已经记过 network。
     if (name === 'AbortError' || (name === 'ApiError' && (error as { status?: number }).status === 0)) return

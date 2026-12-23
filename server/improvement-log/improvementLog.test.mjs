@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { analyzeImprovementLog, readImprovementLog } from '../../scripts/improvement-log/export.mjs'
 import { createPaperDictionaryRoutes } from '../paper-dictionary/routes.mjs'
 import { defineRoute, runRoutes } from '../router/index.mjs'
-import { CLIENT_LOG_VIEWS, cleanErrorMessage, createClientLogRoutes, parseClientLogBatch } from './clientLog.mjs'
+import { CLIENT_LOG_VIEWS, createClientLogRoutes, knownErrorMessage, parseClientLogBatch } from './clientLog.mjs'
 import { createImprovementLog, improvementAccountType, lookupEntry } from './improvementLog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -24,38 +24,44 @@ const withDir = async run => {
 const readAll = dir => readdirSync(dir).map(name => readFileSync(path.join(dir, name), 'utf8')).join('')
 const lines = (dir, prefix) => readFileSync(path.join(dir, `${prefix}-2026-12-24.jsonl`), 'utf8').trim().split('\n').map(JSON.parse)
 
-test('error messages lose addresses, codes, ids and quoted text but keep what names the bug', () => {
-  const cases = [
-    ["Cannot read properties of undefined (reading 'groupId')", "Cannot read properties of undefined (reading 'groupId')"],
-    ["undefined is not an object (evaluating 'a.items.length')", "undefined is not an object (evaluating 'a.items.length')"],
-    [`Unexpected token 'T', "${PASSAGE.slice(0, 14)}"... is not valid JSON`, "Unexpected token 'T', …"],
-    ['JSON Parse error: Unexpected identifier "The"', 'JSON Parse error: Unexpected identifier …'],
-    ["Failed to execute 'querySelector' on 'Document': '#group:2026-i:reading' is not a valid selector", "Failed to execute 'querySelector' on 'Document': '…' is not a valid selector"],
-    ['load https://eqbank.cc/assets/main.js?t=9 failed', 'load main.js failed'],
-    ['load https://eqbank.cc/vocabulary/listen/shareABC failed', 'load [网址] failed'],
-    ['GET /api/public/listening-dictations/K7M2QX 404', 'GET [路径] 404'],
-    ['sheet K7M2QX of 00000000-0000-4000-8000-000000000009 missing', 'sheet [编号] of [编号] missing'],
-    ['家长 138-1234-5678 li@example.com', '家长 [数字] [邮箱]'],
+test('only the browser and React wordings are kept; any other wording leaves no text', () => {
+  const kept = [
+    ["Cannot read properties of undefined (reading 'groupId')", "Cannot read properties of undefined 'groupId'"],
+    ["Uncaught TypeError: Cannot set properties of null (setting 'x')", "Cannot set properties of null 'x'"],
+    ["Cannot read properties of undefined (reading 'K7M2QX')", "Cannot read properties of undefined '…'"],
+    ["Cannot read properties of undefined (reading 'ABCDEF')", "Cannot read properties of undefined '…'"],
+    ["Cannot read properties of undefined (reading '张小明')", 'Cannot read properties of undefined'],
+    ["undefined is not an object (evaluating 'a.items.length')", "undefined is not an object 'a.items.length'"],
+    ['can\'t access property "url", data.audio is undefined', "can't access property 'url'"],
+    ["Can't find variable: Zed", 'Zed is not defined'],
+    ["a.map is not a function. (In 'a.map(b)', 'a.map' is undefined)", 'a.map is not a function'],
+    [`Failed to execute 'querySelector' on 'Document': '${PASSAGE}' is not a valid selector`, "Failed to execute 'querySelector' on 'Document'"],
+    ['Minified React error #185; visit https://react.dev/errors/185 for the full message', 'Minified React error #185'],
+    ['HTTP 404 DRAFT_NOT_FOUND: 草稿卷「高三张小明的周测」不存在', 'HTTP 404 DRAFT_NOT_FOUND'],
+    ['HTTP 400: 学生李娜没有', 'HTTP 400'],
+    [`Unexpected token 'T', "${PASSAGE.slice(0, 14)}"... is not valid JSON`, 'JSON parse error'],
+    ['Failed to fetch', 'Failed to fetch'],
   ]
-  for (const [input, expected] of cases) assert.equal(cleanErrorMessage(input), expected)
-  assert.equal(cleanErrorMessage('x '.repeat(3_000)).length, 200)
+  for (const [input, expected] of kept) assert.equal(knownErrorMessage(input), expected)
+  for (const text of ['草稿卷「高三张小明的周测」不存在', '学生‘张小明’没有', "Can't find student 'Zhang San' in class", "Unknown name 'LiMing'",
+    'code=ABCDEFGH', 'ip 203.0.113.9', PASSAGE, 'The boy is not a function of his past', 'sheet K7M2QX missing', '13812345678', '']) assert.equal(knownErrorMessage(text), '', text)
   const started = performance.now()
-  for (const bad of ['/a'.repeat(2_000), 'a-'.repeat(2_000), "'".repeat(4_000), 'a1'.repeat(2_000), '1 '.repeat(2_000)]) cleanErrorMessage(bad)
-  assert.ok(performance.now() - started < 1_000, 'no regex blows up on hostile input')
+  for (const bad of ['/a', 'a-', "'", 'a1', '1 ', 'a.', 'Cannot read '].map(part => part.repeat(4_000))) knownErrorMessage(bad)
+  assert.ok(performance.now() - started < 50, 'hostile input stays cheap')
 })
 
 test('a client batch keeps only the listed fields; bad events are skipped, a bad batch is refused', () => {
   const batch = events => parseClientLogBatch({ visit: VISIT, device: 'phone', username: 'li-na', events }, { pathTemplate: () => '/api/x/:p' })
   assert.deepEqual(batch([
-    { event: 'error', name: 'TypeError', message: 'boom', at: 'assets/App-x.js:1:20', view: 'paper-browse', paperId: 'paper-2026-i', url: 'https://x/?code=1', stack: 's' },
+    { event: 'error', name: 'TypeError', message: 'boom is not defined', at: 'assets/App-x.js:1:20', view: 'paper-browse', paperId: 'paper-2026-i', url: 'https://x/?code=1', stack: 's' },
     { event: 'error', name: '<b>', message: 7, at: 'https://evil.example/x.js:1:1', view: 'share K7M2QX', paperId: 'K7M2QX' },
     { event: 'chunk', file: 'DeckPage-Ab1.js', view: 'deck' }, { event: 'chunk', file: '../../etc/passwd', view: 'deck' },
     { event: 'network', path: '/api/public/listening-dictations/K7M2QX', view: 'listening-dictation' },
     { event: 'slow', kind: 'api', ms: 9000, path: '/api/x/1', view: 'home' }, { event: 'slow', kind: 'lcp', ms: 4500, path: '/api/x/1', view: 'home' },
     { event: 'slow', kind: 'api', ms: -1 }, { event: 'slow', kind: 'fps', ms: 5 }, { event: 'typed', text: PASSAGE }, null, 'x',
   ]), [
-    { event: 'error', view: 'paper-browse', paperId: 'paper-2026-i', name: 'TypeError', message: 'boom', at: 'assets/App-x.js:1:20' },
-    { event: 'error', view: 'other', name: 'Error', message: '' },
+    { event: 'error', view: 'paper-browse', paperId: 'paper-2026-i', name: 'TypeError', message: 'boom is not defined', at: 'assets/App-x.js:1:20' },
+    { event: 'error', view: 'other', name: 'Error' },
     { event: 'chunk', view: 'deck', file: 'DeckPage-Ab1.js' }, { event: 'chunk', view: 'deck', file: 'unknown' },
     { event: 'network', view: 'listening-dictation', path: '/api/x/:p' },
     { event: 'slow', view: 'home', kind: 'api', ms: 9000, path: '/api/x/:p' }, { event: 'slow', view: 'home', kind: 'lcp', ms: 4500 },
@@ -96,7 +102,7 @@ async function call(routes, request, pathname, context) {
 test('anyone can report, limited per address and per site; the log holds no account, address or share code', () => withDir(async dir => {
   const log = createImprovementLog({ dir, now })
   const listRoutes = () => [defineRoute('GET', /^\/api\/public\/listening-dictations\/([^/]+)$/, () => {})]
-  const routes = createClientLogRoutes({ listRoutes, perSource: 2, perSite: 4, now: () => 0 })
+  const routes = createClientLogRoutes({ listRoutes, perSource: 2, perSite: 3, now: () => 0 })
   const events = [
     { event: 'network', path: '/api/public/listening-dictations/K7M2QX', view: 'listening-dictation' },
     { event: 'network', path: '/api/secret/K7M2QX', view: 'listening-dictation' },
@@ -118,6 +124,18 @@ test('anyone can report, limited per address and per site; the log holds no acco
   assert.deepEqual(written.map(entry => entry.accountType), ['guest', 'guest', 'guest', 'teacher', 'teacher', 'teacher'])
   assert.deepEqual(written.slice(0, 2).map(entry => entry.path), ['/api/public/listening-dictations/:p', 'other'])
   assert.equal(statSync(path.join(dir, 'client-events-2026-12-24.jsonl')).mode & 0o777, 0o600)
+}))
+
+test('one address cannot use up the day; a wrong content type costs nobody', () => withDir(async dir => {
+  const log = createImprovementLog({ dir, now })
+  const routes = createClientLogRoutes({ listRoutes: () => [], perSource: 3, sourceDailyBytes: 200, now: () => 0 })
+  const post = (ip, type = 'application/json') => call(routes, jsonRequest('POST', { visit: VISIT, events: [{ event: 'chunk', view: 'home' }] },
+    { 'x-forwarded-for': ip, 'content-type': type }), '/api/client-log', { session: null, authMode: 'enforced', improvementLog: log })
+  for (let index = 0; index < 5; index += 1) assert.equal(await post('203.0.113.7', 'text/plain'), 415)
+  assert.equal(await post('203.0.113.7'), 202)
+  assert.equal(await post('203.0.113.7'), 429, 'over its daily bytes')
+  assert.equal(await post('203.0.113.8'), 202)
+  await log.clientEvents({ session: null }, [{ event: 'last' }])
 }))
 
 test('lookups: found, several, missing and failed are kept; the first 503 is not, because the page asks again', () => withDir(async dir => {
@@ -174,7 +192,8 @@ test('switched off, unwritable or full: nothing throws and nothing more is writt
   writeFileSync(blocker, '')
   const warnings = []
   const warn = message => warnings.push(message)
-  assert.equal(await createImprovementLog({ dir: path.join(blocker, 'logs'), warn }).draftItem({ session: teacher }, 'removed', 'group:a'), false)
+  const broken = createImprovementLog({ dir: path.join(blocker, 'logs'), warn, now })
+  for (let index = 0; index < 5; index += 1) assert.equal(await broken.draftItem({ session: teacher }, 'removed', 'group:a'), false)
   assert.equal(warnings.length, 1)
 
   let time = '2026-12-24T10:00:00Z'

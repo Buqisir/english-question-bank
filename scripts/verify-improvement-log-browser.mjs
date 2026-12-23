@@ -84,13 +84,13 @@ async function guestFlow(browser, base) {
   assert.deepEqual([offline.accountType, offline.view, offline.device, offline.path], ['guest', 'listening-dictation', 'phone', '/api/public/listening-dictations/:p'])
   pass('学生扫码页断网：连上以后才发，记 guest，没有分享码')
 
-  await throwLater(page, 'boom one'); await throwLater(page, 'boom one')
-  const [thrown] = await waitForEntry('抛出的错', entry => entry.message === 'boom one')
+  await throwLater(page, 'boomOne is not defined'); await throwLater(page, 'boomOne is not defined')
+  const [thrown] = await waitForEntry('抛出的错', entry => entry.message === 'boomOne is not defined')
   assert.equal(thrown.name, 'TypeError')
-  for (let index = 0; index < 30; index += 1) await throwLater(page, `flood ${'abcdefghijklmnopqrstuvwxyzABCD'[index]}`)
+  for (let index = 0; index < 30; index += 1) await throwLater(page, `flood.${'abcdefghijklmnopqrstuvwxyzABCD'[index]} is not a function`)
   await page.waitForTimeout(2_000)
   const mine = read().filter(entry => entry.visit === thrown.visit)
-  assert.equal(mine.filter(entry => entry.message === 'boom one').length, 1, '同一个错只记一次')
+  assert.equal(mine.filter(entry => entry.message === 'boomOne is not defined').length, 1, '同一个错只记一次')
   assert.equal(mine.length, 20, '一次打开最多 20 条')
   pass('抛出的错记一次；一次打开最多 20 条')
 
@@ -122,13 +122,24 @@ async function guestFlow(browser, base) {
   assert.ok(inp.ms >= 800, `INP ${inp.ms}`)
   pass('按下后卡住 0.9 秒，离开页面时报了')
 
-  await page.route('**/api/client-log', route => route.fulfill({ status: 500, json: { error: 'x' } }))
+  // 上报接口一直回 500：隔 15、30、60、120 秒重试，满 5 次停。
+  let tries = 0
+  await page.route('**/api/client-log', route => { tries += 1; return route.fulfill({ status: 500, json: { error: 'x' } }) })
+  await page.clock.install()
   await page.goto(dictationUrl(base))
-  await throwLater(page, 'server down')
-  await page.waitForTimeout(1_500)
   await page.getByText('没有找到这份听写单').waitFor()
-  assert.equal(read().filter(entry => entry.message === 'server down').length, 0)
-  pass('报错接口回 500：页面照常')
+  await page.evaluate(() => { void Promise.reject(new TypeError('serverDown is not defined')) }) // 假时钟会吞掉定时器里抛的错
+  for (const [index, wait] of [2_000, 16_000, 31_000, 61_000, 121_000].entries()) {
+    await page.clock.runFor(wait)
+    for (const deadline = Date.now() + 5_000; tries <= index && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(tries, index + 1)
+    await page.waitForTimeout(100)
+  }
+  await page.clock.runFor(1_000_000)
+  assert.equal(tries, 5)
+  await page.getByText('没有找到这份听写单').waitFor()
+  assert.equal(read().filter(entry => entry.message === 'serverDown is not defined').length, 0)
+  pass('报错接口回 500：页面照常，重试 5 次后停')
   await context.close()
 }
 

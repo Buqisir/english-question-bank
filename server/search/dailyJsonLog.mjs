@@ -9,6 +9,7 @@ export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o
   let lastPruneDay = null
   let queue = Promise.resolve()
   let fullDay = null
+  let lastWarnedMinute = null
 
   async function prune(day) {
     if (lastPruneDay === day) return
@@ -41,6 +42,10 @@ export function createDailyJsonLog({ dir, prefix, retentionDays = 180, mode = 0o
       await prune(day)
       return true
     }).catch(error => {
+      // 目录坏了时每条都会失败：一分钟只警告一次。
+      const minute = Math.floor(time.getTime() / 60_000)
+      if (lastWarnedMinute === minute) return false
+      lastWarnedMinute = minute
       warn(`[${prefix}] 写日志失败：${error?.message || error}`)
       return false
     })

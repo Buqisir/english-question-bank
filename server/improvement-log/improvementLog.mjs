@@ -58,7 +58,8 @@ export function createImprovementLog({ dir, enabled = true, retentionDays = 180,
       return Promise.resolve(false)
     }
   }
-  // 草稿卷的几条只留到小时：时间到秒就能和用户库里的草稿卷对上是谁的。
+  // 草稿卷的几条只留到小时，不能按时间和用户库里的草稿卷对上。printed 那几篇的组合本身仍可能和用户库对上：
+  // 只有能同时读服务器日志和用户库的人做得到。
   const hour = () => `${now().toISOString().slice(0, 13)}:00:00.000Z`
 
   return {
