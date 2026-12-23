@@ -41,6 +41,7 @@ try {
   const origin = `http://127.0.0.1:${vite.httpServer.address().port}`
   browser = await chromium.launch({ channel: 'chromium' })
   const pageErrors = []
+  let paperName = null
   const open = async (viewport, query, data = report) => {
     const page = await (await browser.newContext({ viewport })).newPage()
     page.on('pageerror', error => pageErrors.push(String(error)))
@@ -48,6 +49,7 @@ try {
       const { pathname } = new URL(route.request().url())
       if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'member' } } })
       if (pathname.endsWith('/vocab-report')) return route.fulfill({ json: data })
+      if (paperName && pathname.endsWith('/vocabulary')) return paperName.then(json => route.fulfill({ json }))
       return route.fulfill({ status: 404, json: {} })
     })
     await page.goto(`${origin}/?view=paper-vocabulary&paperId=paper-fixture&version=v1&tab=report${query}`)
@@ -118,6 +120,19 @@ try {
   assert.equal(await fold.getAttribute('aria-expanded'), 'false')
   await fold.click()
   await phone.getByText('原文词数 350 词，超出真题区间 6 词').first().waitFor()
+
+  // 7. 从卷面整页跳进来没有来处：返回键说的就是去哪；卷名没到之前留骨架，不先写「本卷」。
+  let arrive
+  paperName = new Promise(resolve => { arrive = resolve })
+  const fresh = await open({ width: 1470, height: 801 }, '')
+  await fresh.getByRole('button', { name: '返回整卷' }).waitFor()
+  const heading = fresh.locator('.paper-vocabulary-title h1')
+  assert.equal(await heading.innerText(), '本卷词汇')
+  assert.equal(await heading.locator('.eqb-skeleton').count(), 1)
+  assert.doesNotMatch(await fresh.title(), /本卷/)
+  arrive({ paper: { paperId: 'paper-fixture', shortTitle: '2022 新 I', title: null }, items: [], counts: {}, answersIncluded: true })
+  await heading.getByText('2022 新 I').waitFor()
+  assert.equal(await fresh.title(), '2022 新 I · 本卷词汇')
   assert.deepEqual(pageErrors, [])
   console.log('ok: 词汇报告页：读屏、展开、跳回原句、没核完、A4 一页、手机')
 } finally {

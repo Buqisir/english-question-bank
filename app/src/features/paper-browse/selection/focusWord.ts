@@ -12,7 +12,7 @@
  * 卷子出了新版本、偏移对不上时，先按 focusWord 在那一句里找一次；还找不到就只停在段落上，不报错。
  */
 import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'
-import { streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
+import { domRangeLocator, streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
 import type { VocabMark } from './vocabMarks'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
@@ -95,9 +95,10 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
   const api = registry()
   if (!api) return null
   const ranges: Range[] = []
+  const rangeOf = domRangeLocator(source, host)
   for (const anchor of anchors) {
     const located = locateFocusWord(source, anchor, 'page')
-    const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
+    const range = located && rangeOf(located.streamId, located.start, located.end)
     if (range) ranges.push(range)
   }
   return paintRanges(api, name, ranges)
@@ -108,7 +109,8 @@ export function paintStreamRanges(name: string, spans: readonly { streamId: stri
   { source, host, priority }: { source: PaperSelectionSourceView; host: Element; priority?: number }): (() => void) | null {
   const api = registry()
   if (!api) return null
-  const ranges = spans.map(span => streamRangeToDomRange(source, host, span.streamId, span.start, span.end)).filter(range => range !== null)
+  const rangeOf = domRangeLocator(source, host)
+  const ranges = spans.map(span => rangeOf(span.streamId, span.start, span.end)).filter(range => range !== null)
   return paintRanges(api, name, ranges, priority)
 }
 

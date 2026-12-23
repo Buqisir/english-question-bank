@@ -49,6 +49,11 @@ function check(name, condition, details = '') {
   check('report: a pending or unlisted word has no verdict', at('blurry') === null && at('The') === null)
   check('report: the sense line needs the same sense on the card', at('ran', 'w:run#s14').line === '熟词生义，常用的意思是「奔跑」' && at('ran', 'w:run#s1').line === null && at('ran').line === null)
   check('report: no textbook gloss, no quote', at('rather', 'w:rather#s2').line === '熟词生义，和人教课本教的意思不同')
+  // 整卷一次找几千处：卷面只切一遍，不为每个词重新走一遍（以前手机上要卡一两秒）。
+  let walks = 0
+  const counted = { streams: [{ ...source.streams[0], get leaves() { walks += 1; return source.streams[0].leaves } }] }
+  vocabMarksOf({ passages: [passage('ready'), passage('ready', 'reading-b')] }, counted)
+  check('report: the paper is cut once, not once per word', walks === 1, `${walks}`)
   const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
   check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)
   const sections = reportSections({ paperId: 'p', version: null }, [passage('ready'), passage('ready', 'reading-b')])

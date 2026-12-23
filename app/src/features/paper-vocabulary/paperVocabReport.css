@@ -150,7 +150,7 @@
 .paper-report-sheet td :is(.eqb-range-all, .eqb-range-most) { top: 3px; height: 8px; }
 .paper-report-sheet td .eqb-range-track > .eqb-range-mark { top: 7px; }
 .paper-report-sheet td { position: relative; }
-.paper-report-print-fk { position: absolute; right: 8pt; bottom: 3pt; line-height: 1.2; font-size: 7.5pt; color: var(--eqb-color-text-muted); }
+.paper-report-print-fk { position: absolute; left: 42pt; bottom: 3pt; line-height: 1.2; font-size: 7.5pt; color: var(--eqb-color-text-muted); }
 .paper-report-sheet .paper-report-legends { gap: 2pt 14pt; margin-top: 4pt; }
 .paper-report-sheet :is(.eqb-range-legend, .eqb-segment-legend) { gap: 2pt 8pt; font-size: 7.5pt; }
 .paper-report-sheet [lang='en'] { font-family: var(--pv-serif); font-size: 9pt; }

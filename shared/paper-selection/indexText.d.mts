@@ -10,10 +10,10 @@ export function indexWordings(piece: { text: string; blanks?: IndexBlank[] }): s
 export function indexRangeOf(piece: { text: string; blanks?: IndexBlank[] }, indexText: string, from: number, to: number): [number, number] | null
 export type FocusWordTarget = { paragraphId: string; sentence: number; start: number; end: number; word?: string | null }
 export function wordOrdinal(text: string, word: string, at: number): number | null
-export function locateBlockWord(
-  source: { streams: readonly { streamId: string; text: string; leaves: Array<LeafSource & { kind: string }> }[] },
-  target: { paragraphId: string; word: string; nth: number | null },
-): { streamId: string; start: number; end: number } | null
+type BlockWordSource = { streams: readonly { streamId: string; text: string; leaves: Array<LeafSource & { kind: string }> }[] }
+type BlockWordTarget = { paragraphId: string; word: string; nth: number | null }
+export function blockWordLocator(source: BlockWordSource): (target: BlockWordTarget) => { streamId: string; start: number; end: number } | null
+export function locateBlockWord(source: BlockWordSource, target: BlockWordTarget): { streamId: string; start: number; end: number } | null
 export function locateFocusWord(
   source: { streams: readonly { streamId: string; text: string; leaves: Array<LeafSource & { kind: string }> }[] },
   target: FocusWordTarget,

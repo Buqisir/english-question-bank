@@ -17,7 +17,7 @@ const MISSING_TEXT_RATIO = 0.5
 /** 正文里超过这么大比例的词还没判义，熟词生义的处数就还不完整，不和真题平均比。 */
 const PENDING_SENSE_RATIO = 0.1
 
-/** 计入「N 项里 M 项」的数。派生合成、超纲只有偏高才算出界。 */
+/** 计入「N 项里 M 项」的数，偏高、偏低都算出界；points 是占比，按百分点分档。 */
 const METRICS = {
   words: { digits: 0 }, choices: { digits: 1 }, sentence: { digits: 1 },
   derived: { digits: 1, points: true }, off: { digits: 1, points: true }, load: { digits: 0 },
@@ -67,15 +67,11 @@ function rangeOf(values, metric) {
 export function placeInRange(metric, raw, range) {
   const { digits, points } = METRICS[metric]
   const value = round(raw, digits)
-  if (value > range.max) {
-    const gap = round(value - range.max, digits)
-    return { value, side: 'over', gap, clear: points ? gap >= CLEAR_POINTS : gap > range.max * CLEAR_RATIO }
-  }
-  if (value < range.min && !points) {
-    const gap = round(range.min - value, digits)
-    return { value, side: 'under', gap, clear: gap > range.min * CLEAR_RATIO }
-  }
-  return { value, side: 'in' }
+  if (value >= range.min && value <= range.max) return { value, side: 'in' }
+  const side = value > range.max ? 'over' : 'under'
+  const edge = side === 'over' ? range.max : range.min
+  const gap = round(Math.abs(value - edge), digits)
+  return { value, side, gap, clear: points ? gap >= CLEAR_POINTS : gap > edge * CLEAR_RATIO }
 }
 
 const valueAt = (measured, slot, metric) => (slot ? measured.slots[slot] : measured.paper)?.[metric]

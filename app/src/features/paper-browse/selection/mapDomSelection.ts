@@ -250,6 +250,53 @@ export function mapDomRangeToSegments(
   return segments
 }
 
+/** 卷面 stream 区间 → DOM Range。标一批词用这个：段落元素只查一遍，每段的文字节点只走一遍。卷面改过要重新建。 */
+export function domRangeLocator(source: PaperSelectionSourceView, host: Element) {
+  const roots = new Map<string, Element>()
+  for (const element of host.querySelectorAll('[data-paper-paragraph-id], [data-canonical-block-id]')) {
+    if (element.getAttribute('data-canonical-block-kind') === 'table') continue
+    const id = element.getAttribute('data-paper-paragraph-id') || element.getAttribute('data-canonical-block-id')
+    if (id && !roots.has(id)) roots.set(id, element)
+  }
+  const texts = new Map<Element, { text: string; nodes: { node: Node; from: number; to: number }[] }>()
+  const textsOf = (root: Element) => {
+    const known = texts.get(root)
+    if (known) return known
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const nodes: { node: Node; from: number; to: number }[] = []
+    let from = 0
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const to = from + (node.textContent?.length ?? 0)
+      nodes.push({ node, from, to })
+      from = to
+    }
+    const made = { text: root.textContent ?? '', nodes }
+    texts.set(root, made)
+    return made
+  }
+  return (streamId: string, start: number, end: number): Range | null => {
+    const stream = source.streams.find((item) => item.streamId === streamId)
+    if (!stream || end <= start) return null
+    const leaf = stream.leaves.find((item) => item.kind === 'paragraph' && item.start <= start && end <= item.end)
+    const root = leaf && roots.get(leaf.id)
+    if (!root) return null
+    const { text: rootText, nodes } = textsOf(root)
+    const leafText = stream.text.slice(leaf.start, leaf.end)
+    const hiddenPrefix = rootText !== leafText && rootText && leafText.endsWith(rootText)
+      ? leafText.length - rootText.length : 0
+    const localStart = Math.max(0, start - leaf.start - hiddenPrefix)
+    const localEnd = end - leaf.start - hiddenPrefix
+    if (localEnd <= localStart) return null
+    const first = nodes.find((item) => item.to >= localStart)
+    const last = nodes.find((item) => item.to >= localEnd)
+    if (!first || !last) return null
+    const range = document.createRange()
+    range.setStart(first.node, localStart - first.from)
+    range.setEnd(last.node, localEnd - last.from)
+    return range
+  }
+}
+
 export function streamRangeToDomRange(
   source: PaperSelectionSourceView,
   host: Element,
@@ -257,50 +304,7 @@ export function streamRangeToDomRange(
   start: number,
   end: number,
 ): Range | null {
-  const stream = source.streams.find((item) => item.streamId === streamId)
-  if (!stream || end <= start) return null
-  const leaf = stream.leaves.find((item) => item.kind === 'paragraph' && item.start <= start && end <= item.end)
-  if (!leaf) return null
-  const candidates = [...host.querySelectorAll<HTMLElement>('[data-paper-paragraph-id], [data-canonical-block-id]')]
-  const root = candidates.find((element) => {
-    if (element.getAttribute('data-canonical-block-kind') === 'table') return false
-    const id = element.getAttribute('data-paper-paragraph-id') || element.getAttribute('data-canonical-block-id')
-    return id === leaf.id
-  })
-  if (!root) return null
-  const leafText = stream.text.slice(leaf.start, leaf.end)
-  const rootText = root.textContent ?? ''
-  const hiddenPrefix = rootText !== leafText && rootText && leafText.endsWith(rootText)
-    ? leafText.length - rootText.length : 0
-  const localStart = Math.max(0, start - leaf.start - hiddenPrefix)
-  const localEnd = end - leaf.start - hiddenPrefix
-  if (localEnd <= localStart) return null
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  let consumed = 0
-  let startNode: Node | null = null
-  let startOffset = 0
-  let endNode: Node | null = null
-  let endOffset = 0
-  let current = walker.nextNode()
-  while (current) {
-    const length = current.textContent?.length ?? 0
-    if (!startNode && consumed + length >= localStart) {
-      startNode = current
-      startOffset = localStart - consumed
-    }
-    if (consumed + length >= localEnd) {
-      endNode = current
-      endOffset = localEnd - consumed
-      break
-    }
-    consumed += length
-    current = walker.nextNode()
-  }
-  if (!startNode || !endNode) return null
-  const range = document.createRange()
-  range.setStart(startNode, startOffset)
-  range.setEnd(endNode, endOffset)
-  return range
+  return domRangeLocator(source, host)(streamId, start, end)
 }
 
 export function selectionRange(): Range | null {

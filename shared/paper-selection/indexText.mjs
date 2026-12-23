@@ -7,14 +7,13 @@
 //   leafPieces       一个叶子按底座的块切开（多数就一块）
 //   alignIndexText   一块卷面文字和底座那一块逐字对齐；除了空和中文注释括号的写法，任何一个字不同就不认（卷子返修过）
 //   findQuoteRange   解析的引文（抄自导题原文）在一块卷面文字里的位置，注释括号的写法不同也找得到
-//   locateBlockWord  反方向：底座某一块里第几个这样写的词（词汇报告给的就是这种，wordOrdinal 数）在卷面哪里
+//   blockWordLocator、locateBlockWord  反方向：底座某一块里第几个这样写的词（词汇报告给的就是这种，wordOrdinal 数）在卷面哪里
 //   locateFocusWord  反方向：底座的（段落, 句序, 句内起止）在卷面哪里。浏览器手上没有底座原文，按导题的写法拼（indexWordings）
 // 这个文件浏览器也用，不要引 node 模块。
 import { splitSentences } from './segmentation.mjs'
 
 const isSpace = char => /\s/u.test(char)
 const plain = char => (char === '‘' || char === '’' ? "'" : char)
-const escape = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
 
 /** 叶子按底座的块切：{ id, start, end, text, blanks }；start/end 是 stream 内 UTF-16，blanks 是块内 UTF-16。 */
 export function leafPieces(streamText, leaf) {
@@ -255,16 +254,32 @@ export function indexWordings({ text, blanks = [] }) {
 
 const fold = text => text.replace(/[‘’]/g, "'").toLowerCase()
 
-/** 一段文字里所有这样写的整词（不分大小写、弯直撇号）；图表占位里的不算。
- * 紧挨着数字也算：卷面的空显示成题号，「65he」里的 he 是一个词。 */
-const wordMatches = (text, word) => [...fold(hideMarkers(text)).matchAll(
-  new RegExp(`(?<![\\p{L}\\p{M}])${escape(fold(word))}(?![\\p{L}\\p{M}])`, 'gu'))]
+const LETTER = /[\p{L}\p{M}]/u
+const letterBefore = (text, at) => at > 0 && LETTER.test(
+  at > 1 && /[\uDC00-\uDFFF]/.test(text[at - 1]) ? text.slice(at - 2, at) : text[at - 1])
+const letterAfter = (text, at) => at < text.length && LETTER.test(String.fromCodePoint(text.codePointAt(at)))
+
+/** 比词用的写法：不分大小写、弯直撇号，图表占位当空白。 */
+const searchable = text => fold(hideMarkers(text))
+
+/** searchable 过的文字里所有这样写的整词 [起, 止)。紧挨着数字也算：卷面的空显示成题号，「65he」里的 he 是一个词。
+ * 整卷要找几千个词，不为每个词编一条正则。 */
+function wordRanges(text, word) {
+  const wanted = fold(word)
+  const ranges = []
+  for (let at = wanted ? text.indexOf(wanted) : -1; at >= 0;) {
+    const end = at + wanted.length
+    const whole = !letterBefore(text, at) && !letterAfter(text, end)
+    if (whole) ranges.push([at, end])
+    at = text.indexOf(wanted, whole ? end : at + 1)
+  }
+  return ranges
+}
 
 /** 在句子里按词形找离 near（code point）最近的一处（整词），给偏移对不上时兜底。返回 UTF-16 句内区间。 */
 function findWord(sentence, word, near) {
-  const far = match => Math.abs(codePoints(sentence, match.index) - near)
-  const best = wordMatches(sentence, word).reduce((kept, match) => (kept && far(kept) <= far(match) ? kept : match), null)
-  return best && [best.index, best.index + best[0].length]
+  const far = ([at]) => Math.abs(codePoints(sentence, at) - near)
+  return wordRanges(searchable(sentence), word).reduce((kept, range) => (kept && far(kept) <= far(range) ? kept : range), null)
 }
 
 /** 在一段文字里按「句序 + 去掉首尾空白后的句内 code point」取 UTF-16 区间；给了 word 就要对得上。 */
@@ -321,20 +336,30 @@ export function locateFocusWord(source, target, coordinates = 'index') {
  * 词汇报告里的一处在卷面的 stream 区间（UTF-16）；找不到返回 null。
  * 块内偏移在浏览器里不好换：空、中文注释、图表占位两边写法不同，底座原文又不在手上。
  * 词是一样的，所以按「这一块里第几个（从 0 起）这样写的词」认，服务端用 wordOrdinal 数好。
+ * 一份卷要找几千处：blockWordLocator 只切一次块、同一块同一个词只找一次，成批找都用它；locateBlockWord 找一处。
  */
-export function locateBlockWord(source, { paragraphId, word, nth }) {
+export function blockWordLocator(source) {
+  const blocks = new Map()
   for (const stream of source.streams) for (const leaf of stream.leaves) {
     if (leaf.kind !== 'paragraph') continue
-    const piece = leafPieces(stream.text, leaf).find(item => item.id === paragraphId)
-    if (!piece) continue
-    const found = wordMatches(piece.text, word)[nth]
-    return found ? { streamId: stream.streamId, start: piece.start + found.index, end: piece.start + found.index + found[0].length } : null
+    for (const piece of leafPieces(stream.text, leaf)) {
+      if (!blocks.has(piece.id)) blocks.set(piece.id, { streamId: stream.streamId, piece, text: null, words: new Map() })
+    }
   }
-  return null
+  return ({ paragraphId, word, nth }) => {
+    const block = blocks.get(paragraphId)
+    if (!block) return null
+    block.text ??= searchable(block.piece.text)
+    if (!block.words.has(word)) block.words.set(word, wordRanges(block.text, word))
+    const found = block.words.get(word)[nth]
+    return found ? { streamId: block.streamId, start: block.piece.start + found[0], end: block.piece.start + found[1] } : null
+  }
 }
+
+export const locateBlockWord = (source, target) => blockWordLocator(source)(target)
 
 /** 底座一块原文里，从 UTF-16 位置 at 起的 word 是第几个（从 0 起）；那里不是一个整词返回 null。 */
 export function wordOrdinal(text, word, at) {
-  const nth = wordMatches(text, word).findIndex(match => match.index === at)
+  const nth = wordRanges(searchable(text), word).findIndex(([start]) => start === at)
   return nth < 0 ? null : nth
 }

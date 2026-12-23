@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
+import { readBackOrigin } from '../../components/backOrigin'
 import { Button } from '../../shared-ui/Button'
 import { Checkbox } from '../../shared-ui/Checkbox'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
@@ -153,6 +154,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const current = result.key === requestKey ? result : null
   const data = current?.data
   const error = current?.error ?? ''
+  const settled = data !== undefined || Boolean(error)
 
   useEffect(() => {
     // 打印完回到完整版，免得下次在屏幕上看到的还是紧凑版的样子。
@@ -167,7 +169,8 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const selected = visible.filter(checkedOf)
   const dictationWords = selected.filter((item) => item.dictation)
   const recall = recallItems(selected)
-  const title = data?.paper.shortTitle ?? data?.paper.title ?? '本卷'
+  // 卷名没到之前标题留骨架，不先写「本卷」再换。
+  const title = data?.paper.shortTitle ?? data?.paper.title ?? null
   const allVisibleChecked = visible.length > 0 && selected.length === visible.length
   const sections = filter === 'all'
     ? PAPER_VOCABULARY_CATEGORY_ORDER.map((category) => ({
@@ -177,8 +180,9 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
     : [{ category: filter, items: sortVocabulary(visible, sortMode) }]
 
   useEffect(() => {
-    document.title = `${title} · 本卷词汇`
-  }, [title])
+    if (title) document.title = `${title} · 本卷词汇`
+    else if (settled) document.title = '本卷词汇'
+  }, [title, settled])
 
   function toggle(item: PaperVocabularyItem) {
     setPicked((current) => new Map(current).set(item.entryId, !(current.get(item.entryId) ?? item.defaultSelected)))
@@ -206,23 +210,22 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()))
   }
 
-  const pending = data === undefined && !error
   const tooMany = dictationWords.length > DICTATION_WORD_LIMIT
 
   return (
     <div className="app-shell paper-vocabulary-shell">
-      <AppTopbar {...shellNav} variant="sub" pageTitle="本卷词汇" onBack={onBack} pageWidth="standard" />
+      <AppTopbar {...shellNav} variant="sub" pageTitle="本卷词汇" onBack={onBack} backLabel={readBackOrigin() ? undefined : '返回整卷'} pageWidth="standard" />
       <main {...pageColumnProps('standard', 'paper-vocabulary-page')} data-print-mode={tab === 'report' ? 'report' : printMode}>
         <header className="paper-vocabulary-title">
-          <h1>{title}<span>本卷词汇{data && tab === 'words' ? ` ${items.length} 词` : ''}</span></h1>
+          <h1>{title ?? (!settled && <Skeleton inline width={160} height={20} />)}<span>本卷词汇{data && tab === 'words' ? ` ${items.length} 词` : ''}</span></h1>
           <SegmentedField className="paper-vocabulary-tab" label="看什么" hideLabel size="sm" value={tab}
             options={[{ value: 'words', label: '词表' }, { value: 'report', label: '词汇报告' }]} onChange={openTab} />
           {tab === 'report' && reportReady && !printBlocked && <Button tone="strong" className="paper-vocabulary-print" onClick={() => window.print()}>打印 A4</Button>}
         </header>
-        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} title={title} onReady={setReportReady} />}
+        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} title={title ?? '本卷'} onReady={setReportReady} />}
         {tab === 'report' && reportReady && printBlocked && <Notice kind="info">这个应用里不能打印，用系统浏览器打开再打印</Notice>}
         {tab === 'words' && <>
-        {pending && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
+        {!settled && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
           <Skeleton height={28} width="60%" /><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} />
         </>} />}
         {error && <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{`${error}。`}</EmptyState>}
@@ -274,7 +277,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
           {printBlocked && <Notice kind="info">这个应用里不能打印，可以复制词表，或用系统浏览器打开再打印</Notice>}
           {clipboard.error && <Notice kind="error">{clipboard.error}</Notice>}
           <div className="paper-vocabulary-print-head" aria-hidden="true">
-            <strong>{title} · {printMode === 'recall' ? '短语与超纲词默写' : '本卷词汇'}</strong>
+            <strong>{title ? `${title} · ` : ''}{printMode === 'recall' ? '短语与超纲词默写' : '本卷词汇'}</strong>
             <span>{printMode === 'recall' ? `${recall.length} 条` : `${selected.length} 词`}</span>
           </div>
           {recall.length > 0 && <div className="paper-vocabulary-recall" aria-hidden="true">

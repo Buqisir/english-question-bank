@@ -3,7 +3,7 @@
  * 判定全在接口里（server/paper-dictionary/vocabReport.mjs），这里只把块内位置换到卷面、换成一句话，不再判。
  * 待核太多的篇（status 不是 ready）不标色；身份行按每个词自己的判定给，待核的词不给。
  */
-import { locateBlockWord } from '../../../../../shared/paper-selection/indexText.mjs'
+import { blockWordLocator } from '../../../../../shared/paper-selection/indexText.mjs'
 import type { PaperVocabReport, VocabReportPassage } from '../../../services/paperDictionary.ts'
 import type { PaperSelectionSourceView } from './mapDomSelection.ts'
 
@@ -39,9 +39,10 @@ function senseLine({ by, taught }: VocabReportPassage['senses'][number]): string
 
 export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSourceView): VocabMark[] {
   const marks: VocabMark[] = []
+  const locate = blockWordLocator(source)
   for (const passage of report.passages) {
     const spanOf = (spot: { block: number; word: string; nth: number | null }) =>
-      locateBlockWord(source, { word: spot.word, nth: spot.nth, paragraphId: passage.blocks[spot.block].paragraphId })
+      locate({ word: spot.word, nth: spot.nth, paragraphId: passage.blocks[spot.block].paragraphId })
     for (const token of passage.tokens) {
       if (token.class === 'pending') continue
       const span = spanOf(token)

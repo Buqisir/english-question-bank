@@ -234,11 +234,12 @@ try {
   const known = [...new Set(Object.keys(files.passages.passages).map(key => key.split(':')[0]))]
   const absent = selectReference([...known, ...Object.keys(files26)]).filter(id => !files26[id])
   if (absent.length) console.warn(`提示：真题区间表缺 ${absent.join('、')}，跑 scripts/paper-dictionary/vocab-report/update-reference.mjs`)
-  // 分档只在出界时有；派生、超纲偏低不算出界。
+  // 分档只在出界时有；偏高、偏低一样算，占比按百分点分档。
   const range = { min: 100, p10: 110, p90: 190, max: 200 }
   assert.deepEqual([200, 201, 220, 221, 99, 89].map(value => { const { side, clear, gap } = placeInRange('words', value, range); return [side, clear, gap] }),
     [['in', undefined, undefined], ['over', false, 1], ['over', false, 20], ['over', true, 21], ['under', false, 1], ['under', true, 11]])
-  assert.deepEqual([1.6, 2.3, 0].map(value => { const { side, clear } = placeInRange('off', value, { min: 0.1, max: 1.3 }); return [side, clear] }), [['over', false], ['over', true], ['in', undefined]])
+  assert.deepEqual([1.6, 2.3, 0].map(value => { const { side, clear } = placeInRange('off', value, { min: 0.1, max: 1.3 }); return [side, clear] }), [['over', false], ['over', true], ['under', false]])
+  assert.deepEqual([2.8, 2.2, 1.8].map(value => { const { side, clear, gap } = placeInRange('derived', value, { min: 2.8, max: 11.9 }); return [side, clear, gap] }), [['in', undefined, undefined], ['under', false, 0.6], ['under', true, 1]])
   // 自己不和自己比；同样的项数里真题互相比几项在区间内。
   const compare = vocabReference({ papers: files26 })
   const self = compare('paper-gaokao-2024-i', files26['paper-gaokao-2024-i'])
