@@ -10,6 +10,7 @@
  * - 别处直接让这个 <audio> 出声（播放条、逐句键、锁屏上的播放）也认：当成「想放」，断网、换音轨一样管，只是没有句末。
  * - failed 之后不自动出声，等人再按；再按时先 load()（出过错的 <audio> 直接 play() 永远放不出来）。
  */
+import { reportAudioBuffering, reportAudioFailure } from '../../services/clientLog.ts'
 import { fallingBack, noteOpusFailure, pickListeningAudioSrc, type ListeningAudioSource } from './listeningAudioSource.ts'
 
 /** floor：句首提前量不越过这里（这段材料的起点），不给就是录音开头。 */
@@ -79,6 +80,7 @@ export class ClipPlayer {
   /** 上次没放出来，再放之前要先 load()。 */
   private needsLoad = false
   private frame = 0
+  private bufferingSince: number | null = null
   private bufferingTimer: ReturnType<typeof setTimeout> | undefined
   private stalledTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -184,7 +186,24 @@ export class ClipPlayer {
   private set(phase: ClipPhase) {
     if (phase === this.state.phase) return
     this.state = { phase }
+    this.noteTrouble(phase)
     this.listeners.forEach(listener => listener())
+  }
+
+  /** 放不出来、缓冲太久记进改进日志（BUB-639）。等不及直接关页面的也算，所以缓冲时听 pagehide。 */
+  private noteTrouble(phase: ClipPhase) {
+    if (phase === 'buffering') {
+      this.bufferingSince = performance.now() - BUFFERING_DELAY_MS
+      globalThis.addEventListener?.('pagehide', this.noteBuffered)
+    } else this.noteBuffered()
+    if (phase === 'failed') reportAudioFailure()
+  }
+
+  private noteBuffered = () => {
+    if (this.bufferingSince === null) return
+    reportAudioBuffering(performance.now() - this.bufferingSince)
+    this.bufferingSince = null
+    globalThis.removeEventListener?.('pagehide', this.noteBuffered)
   }
 
   private position() {
