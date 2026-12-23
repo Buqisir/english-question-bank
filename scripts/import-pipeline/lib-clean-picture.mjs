@@ -139,7 +139,7 @@ function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason
   if (!Buffer.from(bytes).subarray(0, 8).equals(PNG_SIGNATURE)) return { reason: '重画图要用 PNG' }
   let width, height
   // Decodes every pixel, so a file cut short is found here.
-  try { [width, height] = execFileSync('magick', ['png:-', '-regard-warnings', '-format', '%w %h', 'info:'], { input: bytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).split(' ').map(Number) } catch { return { reason: '重画图打不开，文件坏了' } }
+  try { [width, height] = execFileSync('magick', ['png:-', '-regard-warnings', '-format', '%w %h', 'info:'], { input: bytes, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).split(' ').map(Number) } catch { return { reason: '重画图读取时有警告，或文件坏了' } }
   const { pixelWidth, pixelHeight } = media
   if (!(pixelWidth > 0 && pixelHeight > 0)) return { reason: '材料里没有原图的像素尺寸，比不了形状' }
   if (Math.abs(width / height / (pixelWidth / pixelHeight) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
