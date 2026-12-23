@@ -128,7 +128,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 120 | pet | 宠物 | My pet dog likes to play outside. | people | A boy throwing a ball for his pet dog in a backyard. |
 | 121 | stranger | 陌生人 | Don't talk to strangers. | people | A mother holding her young son's hand firmly on a busy street, the boy looking back at a man in a hat. |
 | 122 | friendship | 友谊 | Their friendship has lasted for over ten years. | people | Two old friends laughing together on a bench, one showing the other a photo album. |
-| 123 | discussion | 讨论 | We had a heated discussion about the environment. | people | A group of students around a classroom table in a lively discussion, one gesturing toward a globe. |
+| 123 | discussion | 讨论 | We had a heated discussion about the environment. | people | A group of students around a classroom table talk with lively hands, a heap of empty plastic bottles and a small tree in a pot between them. |
 | 124 | July | 七月 | My birthday is in July. | none | A sunny July patio with a birthday cake with candles, glasses of lemonade and a wrapped gift on an outdoor table. |
 | 125 | finally | 最后 | After a long delay, the plane finally took off. | none | An airport runway where a plane is lifting off after rain, wet ground reflecting the plane. |
 | 126 | remain | 仍处于某种状态 | The weather remains cold in this area. | none | A small mountain town in winter: snow still on roofs and pine trees, smoke rising from chimneys under a grey sky. |
@@ -213,7 +213,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 205 | deep | 深的 | The lake is very deep in the middle. | none | A deep blue lake seen from a cliff, the water near the shore light and the middle very dark. |
 | 206 | nearly | 几乎 | It's nearly midnight, so we should go home. | people | A family leaving a friend's house at night, the street lamps on and the moon high. |
 | 207 | anything | 任何事(物) | Is there anything I can do for you? | people | A young man offering to help an elderly woman carrying heavy shopping bags on the street. |
-| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a coin placed on one city on the large paper map spread on a table, a hand just letting go of it. |
+| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a coin placed on one corner of a large town map of winding streets, a river and a park, a hand just letting go of it. |
 | 209 | force | 迫使 | The heavy rain forced us to cancel the picnic. | people | A family packing up a picnic in a hurry as heavy rain starts, running toward their car. |
 | 210 | worth | 值得…的 | The book is worth reading twice. | hands | Close-up: a well-worn book with many sticky bookmarks lying on a bedside table next to reading glasses. |
 | 211 | noise | 噪音 | The noise from the construction site kept me awake all night. | people | A man in bed with a pillow over his head, a construction crane visible through the window at night. |

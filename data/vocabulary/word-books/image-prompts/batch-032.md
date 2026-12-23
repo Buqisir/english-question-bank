@@ -106,7 +106,7 @@
 | 109 | gap | n. 间隔期 | There was a long gap between trains, so he took a nap. | 新写已批 | person | travel | On an empty station platform a traveler sleeps across a bench with his head on his bag, the bare rails running off into the distance. |
 | 110 | hit | v. 突然强烈地影响 | The bad news hit her hard. | 新写已批 | person | home | A woman sinks onto the stairs with a phone loose in one hand and the other hand over her mouth. |
 | 111 | mine | v. 开采 | They mine salt deep under this hill. | 新写已批 | people | work | In a tunnel cut from pale rock two miners in helmet lamps break off large salt blocks and load them in a cart. |
-| 112 | search | v. 在网上搜索 | She searched online for a cheap flight. | 新写已批 | hands | travel | Thumbs scroll a phone that shows a list of small plane pictures beside wavy lines; a travel map and a passport lie under it. |
+| 112 | search | v. 在网上搜索 | She searched online for a cheap flight. | 新写已批 | hands | travel | Thumbs scroll a phone that shows a list of small plane pictures beside wavy lines; sunglasses and a dark booklet with a big white round crest lie beside it. |
 | 113 | spread | v. 延展开 | The whole city spread out below them. | 新写已批 | people | nature | Two hikers stand on a hilltop above a wide carpet of tiny roofs and streets that runs to the horizon. |
 | 114 | trade | v. 交换 | I'll trade my apple for your banana. | 新写已批 | hands | school | Over two lunch boxes one hand holds out an apple and another hand holds out a banana. |
 | 115 | background | n. 背景资料；来龙去脉 | The guide gave us some background on the castle. | 新写已批 | people | travel | In front of an old castle a guide holds up an old picture album for a small tour group before they walk in. |

@@ -24,6 +24,7 @@
 //   sound-light       释义是声音或光（声/响/音/噪/叫/光/亮/照/闪），scene 里却没写人的反应或投影、亮斑（声音画人的反应，光画投影或亮斑轮廓）
 //   second-party      （020 起为错误，旧批为警告）scene 或 clue 里点了第二方（观众、人群、孩子、学生、球迷、一家人、婴儿、乘客、客人……），draw.people 却是 person：
 //                     Codex 按 person 只画一个人，第二方就缺了（017 抽检 E 类）。改 people 为 people，并在 clue 里写全两方；第二方确实在画外时把画外写进 scene（off-frame / out of the picture）。
+//   real-map          scene 里有地球、地球仪、空间站却没写画哪一面，或写了世界地图、真实国家轮廓；053 起地图要写明是虚构的
 //   second-person     （警告）draw.people 是 person，clue 里却有两种以上的人物名词（lifeguard + boy）：single person 只画一个人，另一个会缺。
 //                     另一个人只露手、在屏幕里或本来就不用画的，看过后写 draw.reviewed: ["second-person"] 免报。
 //   negated-highlight （警告）高亮词前的同一分句里有否定词（not/no/never/without/ended/instead of/says no to…）：图容易只剩反面
@@ -56,6 +57,13 @@ const stripOwnSubject = (t) => t
   .replace(/\bkey detail:\s*(an?|the)\s+(\w+\s+){0,2}?(child|kid|baby|toddler)\b/gi, '')
   .replace(/\bfamily\s+(table|kitchen|photos?|pictures?|car|home|house|dog|cat|album|dinner|meal)\b/gi, '')
 const OFF_FRAME = /off[- ]frame|out of (the )?(picture|frame)|outside the frame|not shown/i
+// 地球和地图（12-23 PT 指导线程定）：模型把小岛简化掉，东亚朝前时漏画台湾岛；国家公开地图还要求南海诸岛、钓鱼岛，小图画不全。
+// 所以地球、地球仪只画美洲或大西洋那一面（或全被云盖住、窗外只有星星），不画世界地图和真实国家轮廓。看过成图没问题的旧条目标 draw.reviewed: ['real-map']。
+const REAL_EARTH = /\b(globes?|(the|a|small|round|paper|big) Earth|planet earth|(round|small|the) earth (in|fills|on|from|hang)|(moon|sun),? (moon )?and earth|space ?station|above the earth|around the earth)\b/
+const SAFE_EARTH = /turned to North and South America|covered with clouds so that no land shows|only stars in the (window|(black|dark) sky)/
+const WORLD_MAP = /\b(world maps?|maps? of (the world|a real country|China|Asia|Europe)|wall map of (China|Asia|Europe))\b/i
+const INVENTED_MAP = /invented|(street|town|subway|trail|treasure|park|valley|island|city) maps?|rolled(-up)? (sea )?maps?|maps? (stay )?rolled/i
+const INVENTED_MAP_FROM = 53
 // 「缺第二方」的单数人物：person 只画一个人，clue 里点了两种人就要核
 const PERSON_NOUNS = /\b(boy|girl|man|woman|child|kid|baby|toddler|teacher|student|coach|player|runner|doctor|nurse|patient|driver|passenger|waiter|customer|shopkeeper|farmer|mother|father|mum|dad|grandma|grandpa|friend|lifeguard|swimmer|guide|tourist|visitor|guard|officer|judge|brother|sister|neighbour|clerk|seller|classmate|teammate|audience|crowd|children|people|others|team|men|women)s?\b/gi
 // 句子没有 not，但说的是「目标词不在了」：忘带、丢了、缺、用完、在……之外（pole 配「忘带鱼竿」，图里没有竿），025 抽检
@@ -268,6 +276,13 @@ for (const n of batches) {
       if (spoken && spoken[0].toLowerCase().includes(String(item.sentence?.highlight ?? '-').toLowerCase()) && !/敢|猜|觉得|认为|意思是|口语/.test(item.sense ?? '') && !reviewed.includes('spoken-filler')) add('warn', 'spoken-filler', n, item, `口头语「${spoken[0]}」`)
       const about = `${item.sentence?.english ?? ''} ${item.sense ?? ''} ${item.draw?.scene ?? ''}`.replace(/\bgas (knob|stove|cooker|ring|burner|station|bottle|cylinder)s?\b/gi, '')
       if (INVISIBLE.test(about) && !VISIBLE_CARRIER.test(text)) add('warn', 'invisible-thing', n, item, (about.match(INVISIBLE) ?? [''])[0])
+    }
+    {
+      const scene = String(item.draw?.scene ?? '')
+      const where = !(item.draw?.reviewed ?? []).includes('real-map')
+      if (where && REAL_EARTH.test(scene) && !SAFE_EARTH.test(scene)) add('error', 'real-map', n, item, `${(scene.match(REAL_EARTH) ?? [''])[0]}：要写明地球朝哪一面`)
+      if (where && WORLD_MAP.test(scene)) add('error', 'real-map', n, item, `${(scene.match(WORLD_MAP) ?? [''])[0]}：不画世界地图和真实国家轮廓`)
+      if (where && n >= INVENTED_MAP_FROM && /\bmaps?\b/i.test(scene) && !INVENTED_MAP.test(scene)) add('error', 'real-map', n, item, 'map：写明是虚构的，或只画街道、小路')
     }
     for (const field of ['scene', 'clue']) {
       const text = String(item.draw?.[field] ?? '').replace(/\b(no|nobody|not|never|without)\s+(one\s+)?point(s|ing|ed)?\b/gi, '')

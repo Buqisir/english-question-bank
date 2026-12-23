@@ -27,7 +27,7 @@
 | 20 | sharp | adj. 清晰鲜明的 | This photo came out nice and sharp. | 新写已批 | hands | close-up | A hand holds two photos of the same owl: in one every feather is crisp, in the other the owl is only a soft blur. |
 | 21 | shock | adj. 令人震惊的 | The state of the kitchen was shocking. | 新写已批 | none | home | A kitchen lies in ruins: cupboards open, flour all over the floor, a pan stuck to the ceiling, and a dog sits in the middle with a string of sausages. |
 | 22 | smooth | adj. 平缓的 | The road makes a smooth curve around the lake. | 新写已批 | none | nature | Seen from a hill, a road swings in one long even bend along the shore of a lake, a single car on it. |
-| 23 | spacecraft | n. 航天器 | The spacecraft landed softly on the moon. | 新写已批 | none | travel | A spacecraft with four thin legs stands on dusty ground full of craters, a round planet hanging in the dark sky. |
+| 23 | spacecraft | n. 航天器 | The spacecraft landed softly on the moon. | 新写已批 | none | travel | A spacecraft with four thin legs stands on dusty ground full of craters, only stars in the black sky. |
 | 24 | stick | v. 持续下来；成为习惯 | He tried a morning swim once, and the habit stuck. | 新写已批 | person | nature | Through deep snow an old man in swimming trunks walks down a well-worn path into a lake, his robe on a post with a hook made for it. |
 | 25 | stress (sb) out | 短语 压力很大；焦虑不安 | Packing always stresses him out. | 新写已批 | person | home | A man sits on the floor with both hands in his hair among heaps of clothes and a suitcase that will not close. |
 | 26 | stretch | v. 考验能力 | The steep wall stretched her to the limit. | 新写已批 | person | sport | High on a climbing wall a woman hangs by her fingertips, one leg swinging free, teeth clenched, reaching for the next hold. |
