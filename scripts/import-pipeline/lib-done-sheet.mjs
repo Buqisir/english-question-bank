@@ -243,7 +243,8 @@ function grammarParts({ online }) {
   return [qc.pending.length ? part('单空质检', MISSING, `${qc.pending.length}/${qc.questions} 空没有质检${excluded}`) : part('单空质检', OK, `${qc.questions} 空${excluded}`)]
 }
 
-function seriesParts({ paperId, local: { series, decisions } }) {
+function seriesParts({ paperId, local: { series, hasSeries, decisions } }) {
+  if (hasSeries === false) return [part('系列', NOT_NEEDED, '真题不分系列')]
   if (series?.unread) return [unread('系列', series.unread)]
   // 康德 lists its papers itself, without a second level.
   const home = (series?.series ?? []).flatMap(top => [

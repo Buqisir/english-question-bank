@@ -219,6 +219,7 @@ test('independent answers, doubtful words, series and the walk', async () => {
   assert.equal(await status('series', { series: JSON.parse(readFileSync(new URL('../../shared/paper-series/paper-series-v1.json', import.meta.url), 'utf8')) }), '缺', 'the real table')
   assert.equal(await status('series', { series: { series: [{ label: '康德', paperIds: [paperId] }] } }), '齐了')
   assert.equal(await status('series', { series: null, decisions: { series: { none: true, reason: '单独命题' }, uncertain: [entry] } }), '本卷不需要')
+  assert.equal(await status('series', { hasSeries: false, series: { series: [] } }), '本卷不需要', '真题')
   assert.equal(await status('walk', { walks: [walk('rev-0')] }), '过期')
   assert.equal(await status('walk', { walks: [] }), '缺')
   assert.equal(await status('walk', { walks: [walk('rev-1', { blockers: 1 })] }), '缺')
@@ -232,8 +233,10 @@ test('local facts come from the paper directory; another machine cannot vouch fo
     const paths = { paperDir: path.join(dir, 'paper'), work: dir, fast: path.join(dir, 'fast'), blindSolveRequired: true, seriesFile: path.join(dir, 'none.json'), sources: () => ({}) }
     const away = readLocal(paths)
     assert.match(away.doubts.unread, /没有这份卷/u)
-    assert.deepEqual([away.walks, away.series], [[], null])
+    assert.deepEqual([away.walks, away.series, away.hasSeries], [[], null, null])
     mkdirSync(path.join(dir, 'paper/signals'), { recursive: true })
+    const hasSeries = config => { writeFileSync(path.join(dir, 'paper/config.json'), JSON.stringify(config)); return readLocal(paths).hasSeries }
+    assert.deepEqual([hasSeries({ paperId: 'paper-gaokao-2026-new', provenance: { sourceType: '真题' } }), hasSeries({ paperId: 'paper-mock-new' })], [false, true])
     mkdirSync(path.join(dir, 'fast/walk/rev-1'), { recursive: true })
     writeFileSync(path.join(dir, 'fast/walk/rev-1/walk-findings.json'), JSON.stringify(walk('rev-1')))
     // A walk meant for rev-0 that found rev-1 open: rev-1's own walk still stands.

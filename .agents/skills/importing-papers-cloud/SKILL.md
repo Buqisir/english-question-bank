@@ -172,7 +172,8 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
     新三款核查有「要看」的，看过页图（`fast/pack-check/sheet.png`，走查时查的在 `fast/walk/<修订>/block-pdf/sheet.png`）后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
-  - 有图的卷要有 `signals/figure-decisions.json`（`after-proofread` 重截题图后写，加了图形块要重跑 verify；每张图查过四边没裁掉画面才写 `edgesChecked: true`，没写按缺算；`figureBlockDigest` 要和线上那个图形块一致），「系列」看 `shared/paper-series/paper-series-v1.json`，没归也没写明不属于的报缺。
+  - 有图的卷要有 `signals/figure-decisions.json`（`after-proofread` 重截题图后写，加了图形块要重跑 verify；每张图查过四边没裁掉画面才写 `edgesChecked: true`，没写按缺算；`figureBlockDigest` 要和线上那个图形块一致），「系列」看 `shared/paper-series/paper-series-v1.json`，模拟卷没归也没写明不属于的报缺，真题不分系列。
+    走查返修换过题图的，这张图的结论会报过期：看过新图四边后，把 `figure-decisions.json` 里那一条的 `originalSha256`、`shownSha256`、`shownPpi`、`edgesChecked` 改成新图的。每批导完，系列表的改动要报协调推上 main，这一批才算收尾。
     不要为了过关写假结论。
   - 「解析」一项只证明每组都有解析文件，页面显不显示由走查看。`repair.mjs` 软发布后会自动重查，缺的照上面自动补传。
 - 已上线的卷改讲评仍用 `lecture-redo.mjs`（[云端讲评](../../../docs/agents/cloud-lecture-review.md)），会出新一版。
