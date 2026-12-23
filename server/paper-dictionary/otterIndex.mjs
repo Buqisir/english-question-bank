@@ -4,6 +4,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
@@ -2432,7 +2433,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         for (const [token] of tokens(row.text)) {
           const word = fold(token)
           // author's 也归到 author（otterMatch）：author 的写法变了，只有 author's 的卷也要重配。
-          for (const form of [word, nounPossessiveBase(word)]) {
+          const base = nounPossessiveBase(word)
+          for (const form of [word, base, withoutAccents(word), withoutAccents(base)]) {
             if (form === null || !wanted.has(form)) continue
             if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
             seen.get(row.paper_id).add(form)

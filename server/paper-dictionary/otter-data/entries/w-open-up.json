@@ -57,8 +57,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "open up",
   "senses": [
     {
@@ -372,6 +372,19 @@
       "senseId": "w:open-up#s5",
       "pos": "短语",
       "glossZh": "变宽；变得开阔",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:open-up#s-new-266731dcbd359b61",
+      "pos": "短语",
+      "glossZh": "（opening-up）（国家、市场）对外开放",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

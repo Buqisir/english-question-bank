@@ -1,9 +1,9 @@
 // 查词查不到 w: 词条时退到超纲词条（BUB-595）：otter-data/extra-entries.json 里的 ECDICT 释义，换成词条卡认的形状。
 // 屈折形还原和游离词分类用同一份（strayWord.mjs 的 plainFormsOf、名词所有格），这里不另写规则。
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { plainFormsOf } from '../../shared/paper-dictionary/strayWord.mjs'
 
-const ACCENT_MATTERS = new Set(['lamé', 'maté', 'saké', 'pâté', 'rosé', 'exposé'])
 export const isExtraEntryId = id => typeof id === 'string' && id.startsWith('x:')
 
 // ECDICT 的词性 → 词典现有写法。动词不分及物不及物，和 w: 词条一样写 v.。
@@ -68,9 +68,8 @@ export function createExtraEntryCards({ doc, lemmas, breakdowns = {} }) {
   function findId(surface) {
     const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‘’]/gu, "'").replace(/[‐‑]/gu, '-')
     // 编号只收 a–z：résumé、Galápagos 去掉重音再找；去掉就成了另一个词的不找（lamé 不是 lame）。
-    if (ACCENT_MATTERS.has(word.replace(/'?s$/u, ''))) return null
-    const plain = word.normalize('NFD').replace(/\p{M}/gu, '')
-    if (!/^[a-z][a-z'-]*$/u.test(plain)) return null
+    const plain = /[^\u0000-\u007f]/u.test(word) ? withoutAccents(word) : word
+    if (plain === null || !/^[a-z][a-z'-]*$/u.test(plain)) return null
     const base = nounPossessiveBase(plain)
     return formsOf(plain) ?? (base ? formsOf(base) : null)
   }

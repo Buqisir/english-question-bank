@@ -14,6 +14,7 @@ const files = [
   'shared/paper-dictionary/abbreviations.test.mjs',
   'shared/paper-dictionary/contractions.test.mjs',
   'shared/paper-dictionary/sharedForms.test.mjs',
+  'shared/paper-dictionary/spelledForms.test.mjs',
   'server/paper-dictionary/wordBreakdown.test.mjs',
   'shared/paper-dictionary/formSense.test.mjs',
   'shared/paper-dictionary/halfQuotes.test.mjs',
