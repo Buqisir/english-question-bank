@@ -24,8 +24,8 @@ const RELAXED = new Set(['year', 'genre', 'section', 'family'])
 export function maskPersonalText(text) {
   return String(text)
     .replace(/[\w.+\-\uFF10-\uFF5A]*[@＠][\w.\-\uFF0E\uFF10-\uFF5A]+/gu, '[邮箱]')
-    // 手机号：1 开头 11 位，数字之间可夹最多 3 个空白、标点或看不见的字符，前面可带 86。
-    .replace(/(?<!\p{Nd})(?:[8８][6６][\s\p{P}\p{Cf}]{0,3})?[1１][\s\p{P}\p{Cf}]{0,3}[3-9３-９](?:[\s\p{P}\p{Cf}]{0,3}\p{Nd}){9}(?!\p{Nd})/gu, '[数字]')
+    // 手机号：1 开头 11 位，数字之间可夹最多 3 个空白、标点、符号或看不见的字符，前面可带 86。
+    .replace(/(?<!\p{Nd})(?:[8８][6６][\s\p{P}\p{S}\p{Cf}]{0,3})?[1１][\s\p{P}\p{S}\p{Cf}]{0,3}[3-9３-９](?:[\s\p{P}\p{S}\p{Cf}]{0,3}\p{Nd}){9}(?!\p{Nd})/gu, '[数字]')
     .replace(/\p{Nd}{7,}/gu, '[数字]')
 }
 

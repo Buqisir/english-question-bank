@@ -8,6 +8,7 @@
 //   notOpened     有结果，但没点开也没加入。中键或按住修饰键开新标签的记不到，也会落在这一堆
 //   reworded      这次没点，10 分钟内在同一次打开的页面里换了说法，后面那次点到了：原说法 → 想要的篇章。
 //                 前后两次可能根本不是找同一样东西，用之前要看一眼。
+//   点到/加入也包括：搜索结果还在时，从相似篇章或词典加入的命中篇章，以及同一份卷里没命中的篇章（sibling）。
 // 贴英文找原卷的（pasted）只有字数，只进计数。
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
