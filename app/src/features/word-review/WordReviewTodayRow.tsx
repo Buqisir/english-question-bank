@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Card, ChevronRight } from '../../icons'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Card } from '../../icons'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { fetchWordReviewSummary, type WordReviewSummary } from '../../services/wordReview.ts'
 
 /**
@@ -22,7 +22,7 @@ export function WordReviewTodayRow({ onOpen, className }: { onOpen: () => void; 
         <Row padding="home" className="home-row" action={{ kind: 'button', label: title, onClick: onOpen }}>
           <span className="home-row-icon" aria-hidden="true"><Card size={16} /></span>
           <span className="home-row-text"><span className="home-row-title">{title}</span></span>
-          <span className="home-row-aside"><ChevronRight size={14} /></span>
+          <span className="home-row-aside"><RowChevron /></span>
         </Row>
       </RowList>
     </section>

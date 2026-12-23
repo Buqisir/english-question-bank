@@ -18,13 +18,11 @@ import {
   type AccountLookup, type CapabilityCell, type CapabilityRow, type CapabilityTableState,
 } from './capabilityTableApi'
 import type { ApiError } from '../../services/httpClient'
+import { dayLabel, dayTimeLabel } from '../../domain/dateLabel.ts'
 import './capabilityTable.css'
 
 type Editing = { pack: string; capability: string; anchor: HTMLButtonElement }
 
-// 时间按浏览器本地时区显示（Owner 在加州）。
-const timeFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
-const dateFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric' })
 
 export function CapabilityTable() {
   const [state, setState] = useState<CapabilityTableState | null>(null)
@@ -229,7 +227,7 @@ function ChangeLog({ state, packLabel, busy, onRevert }: {
     <h2 id="capability-log-heading">改动记录</h2>
     {state.log.length === 0 ? <p>还没改过，全部是仓库里的默认值。</p> : <ul>{state.log.map(entry => {
       if (entry.action === 'reset-all') return <li key={entry.id}>
-        <div><strong>全部恢复默认</strong><small>{timeFormat.format(new Date(entry.createdAt))} · {entry.actor}</small></div>
+        <div><strong>全部恢复默认</strong><small>{dayTimeLabel(entry.createdAt)} · {entry.actor}</small></div>
       </li>
       const row = rowOf(entry.capability)
       const label = `${packLabel(entry.pack)} · ${row?.label ?? entry.capability}`
@@ -238,7 +236,7 @@ function ChangeLog({ state, packLabel, busy, onRevert }: {
         <div>
           <strong>{label}</strong>
           <span>{verb}：{cellText(entry.before, row?.limit ?? null)} → {cellText(entry.after, row?.limit ?? null)}</span>
-          <small>{timeFormat.format(new Date(entry.createdAt))} · {entry.actor}</small>
+          <small>{dayTimeLabel(entry.createdAt)} · {entry.actor}</small>
         </div>
         <Button tone="quiet" size="sm" disabled={busy} onClick={() => onRevert(entry.id, label)}>改回 {cellText(entry.before, row?.limit ?? null)}</Button>
       </li>
@@ -303,7 +301,7 @@ function AccountLookupPanel() {
         <div><dt>类型</dt><dd>{result.user.accountTypeLabel}</dd></div>
         <div><dt>授权</dt><dd>{result.grants.length === 0 ? '没有' : <ul>{result.grants.map(grant => <li key={grant.id} data-active={grant.active ? '' : undefined}>
           {grant.targetLabel}
-          <small>{grant.source}{grant.endsAt ? ` · 到 ${dateFormat.format(new Date(grant.endsAt))}` : ' · 不到期'}{grant.active ? '' : ` · ${grant.inactiveReason ?? '未生效'}`}{grant.note ? ` · ${grant.note}` : ''}</small>
+          <small>{grant.source}{grant.endsAt ? ` · 到 ${dayLabel(grant.endsAt)}` : ' · 不到期'}{grant.active ? '' : ` · ${grant.inactiveReason ?? '未生效'}`}{grant.note ? ` · ${grant.note}` : ''}</small>
         </li>)}</ul>}</dd></div>
       </dl>
       <div className="capability-lookup-toolbar">

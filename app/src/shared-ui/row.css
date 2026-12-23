@@ -111,3 +111,17 @@
   color: var(--eqb-color-accent-fill-ink);
   padding: 2px 10px;
 }
+
+/* 行尾箭头（RowChevron）。悬停只变颜色，不往右挪（Owner 2026-11-20：悬停是「状态」，不动位置）。 */
+.eqb-row-chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--eqb-color-text-muted);
+  transition: color var(--motion-state);
+}
+
+.eqb-row[data-fluid-hover-active] .eqb-row-chevron,
+.eqb-row:has(> .eqb-row-hit:focus-visible) .eqb-row-chevron {
+  color: var(--eqb-color-text);
+}

@@ -8,6 +8,7 @@
 .otter-page > * { max-width: var(--eqb-measure); }
 
 .otter-page > .eqb-search { width: min(100%, 320px); }
+.otter-home-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--eqb-font-size-sm); }
 
 .otter-entry {
   --otter-serif: 'EQB Termes', 'EQB Source Han Serif', serif;

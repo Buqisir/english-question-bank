@@ -5,7 +5,7 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { TextField } from '../../shared-ui/Field'
 import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
@@ -100,10 +100,12 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
       {today && <Row action={{ kind: 'link', href: todayHref(), label: '今日听力' }}>
         <span className="notebook-row-title">今日听力</span>
         <span className="notebook-muted">{today.remaining ? `还剩 ${today.remaining} 项` : '做完了'}</span>
+        <RowChevron />
       </Row>}
       {!!mistakes && <Row action={{ kind: 'link', href: mistakesHref(), label: '我的错题', onNavigate: () => onOpen(MISTAKES_NOTEBOOK_ID) }}>
         <span className="notebook-row-title">我的错题</span>
         <span className="notebook-muted">{mistakes} 道</span>
+        <RowChevron />
       </Row>}
     </RowList>}
     <SkeletonGate pending={!notebooks && !loadError} label="正在读取听力题本" skeleton={<RowListSkeleton />}>

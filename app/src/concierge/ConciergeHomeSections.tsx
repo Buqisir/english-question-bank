@@ -10,17 +10,17 @@
  */
 
 import { useEffect, useId, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'
-import { Row, RowList } from '../shared-ui/Row.tsx'
+import { Row, RowChevron, RowList } from '../shared-ui/Row.tsx'
 import { groupTypeLabel, type DraftPaperSummary, type QuestionGroupCard } from '../domain/questionBank.ts'
 import { fetchDraftPapers } from '../services/draftPapers.ts'
-import { ChevronRight } from '../icons'
 import { pickDailyPassage } from './dailyPassage.ts'
 import { collectionDate } from './defaultFeed.ts'
 import { homePaperName, homePaperOrigin } from './homePaperName.ts'
 import type { PaperResult } from './aggregatePaperResults.ts'
 import { buildTopicText, compactPassageTitle, compactSummary } from './passageText.ts'
 import { representativeTopics } from './representativeTopics.ts'
-import { relativeTimeLabel, type RecentlyOpenedEntry } from './recentlyOpened.ts'
+import { relativeTimeLabel } from '../domain/dateLabel.ts'
+import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 
 const RECENT_PASSAGE_LIMIT = 3
 
@@ -91,7 +91,7 @@ function HomeRow({ year, title, fullTitle, detail, aside, action, href, onOpen, 
       <span className="home-row-aside">
         {aside && <span className="home-row-time">{aside}</span>}
         {action && <span className="home-row-action">{action}</span>}
-        <span className="home-row-chevron" aria-hidden="true"><ChevronRight size={14} /></span>
+        <RowChevron />
       </span>
     </Row>
   )
