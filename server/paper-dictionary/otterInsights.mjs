@@ -3,6 +3,7 @@
 // （index.db 只读句柄，表见 docs/cuts/otter-index/contract.md），不写库、不调模型。
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
 
+import { createHash } from 'node:crypto'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { exampleSourceLabel } from './otter.mjs'
@@ -39,24 +40,43 @@ export const DIFFICULTY_BANDS = Object.freeze({
 })
 
 /**
+ * 冻结的难度（otter-data/frozen-bands.json，BUB-596，临时做法）：补词条会让少数篇跳档，换不换口径由 Owner 定之前，
+ * 冻结时已有的阅读篇照旧显示当时的覆盖率和档位。按正文指纹认，指纹只看英文字母：返修常改空格、引号、括号，不该因此换档；新导入的卷和改过英文字词的篇对不上，按现在的词条算。
+ * 英文字母和旧篇完全相同的新篇也沿用旧结果。词表、严格覆盖率不冻结，只有 coverage 和 band 冻结。
+ * 要切换时删掉那个文件。分界线换了版本，冻结的结果自动作废。
+ */
+export const bandFingerprint = texts => createHash('sha256').update(texts.join('').replace(/[^A-Za-z]/gu, '')).digest('hex').slice(0, 16)
+export function frozenBandsOf(body) {
+  const passages = Object.entries(body?.passages ?? {})
+  // 空文件、缺字段都报错：悄悄当成没冻结，标签会直接跳档。
+  if (typeof body?.bandVersion !== 'string' || passages.length === 0) throw new Error('frozen-bands.json is broken')
+  if (body.bandVersion !== DIFFICULTY_BANDS.version) return null
+  return new Map(passages.map(([fingerprint, [coverage, band]]) => [fingerprint, { coverage, band }]))
+}
+
+/**
  * 篇章难度用的已知词口径，和判义线程同一套（shared/paper-dictionary/strayWord.mjs）：
  * 已知词条 = lists 含 3000/3100 或 yiwuLists 非空（KNOWN_LISTS）；只有教材词表标记的 w: 词条和 x: 超纲词条不算。
  * 不在任何词条里的游离词交给 createStrayClassifier：缩写、屈折、派生、合成算认识（词族），offList 算超纲。
- * entries = readMatchEntries 的结果；lemmas = ecdict-lemmas.json 的 lemmas。
+ * entries = readMatchEntries 的结果；lemmas = ecdict-lemmas.json 的 lemmas；frozen = frozenBandsOf 的结果，不给就全部现算。
  */
-export function difficultyLexicon(entries, { lemmas = {} } = {}) {
+export function difficultyLexicon(entries, { lemmas = {}, frozen = null } = {}) {
   const forms = knownWordForms(entries)
   const classifyOnce = createStrayClassifier({ known: forms, lemmas })
   // 同一个游离词在各卷反复出现，分类结果记下来（全量时分类占单卷耗时的一半）。
   const memo = new Map()
   const classify = fold => memo.get(fold) ?? memo.set(fold, classifyOnce(fold)).get(fold)
-  return { knownEntries: new Set(forms.values()), classify, version: STRAY_CLASSIFIER_VERSION }
+  return { knownEntries: new Set(forms.values()), classify, frozen, version: STRAY_CLASSIFIER_VERSION }
 }
 
 // 句首（前面只有引号、括号、空白）的大写词不算专名。
 function sentenceInitial(text, stray) {
   return cpSlice(text, stray.sentence_start, stray.sentence_start + stray.start_cp).replace(/[\s"“‘'(（[—–-]/gu, '') === ''
 }
+
+// 会分档的题型（现在只有阅读）：界面上的难度标签和筛选只出这些。
+export const BANDED_TYPES = new Set(Object.entries(DIFFICULTY_BANDS.byGroupType)
+  .filter(([, band]) => band.easy - band.hard >= MIN_BAND_SPREAD).map(([type]) => type))
 
 export function bandFor(groupType, coverage, bands = DIFFICULTY_BANDS) {
   const band = bands.byGroupType[groupType]
@@ -90,11 +110,12 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   const groups = new Map()
   for (const block of blocks) {
     if (!groups.has(block.group_id)) {
-      groups.set(block.group_id, { groupId: block.group_id, groupType: block.group_type, keys: new Set(), sentences: 0,
+      groups.set(block.group_id, { groupId: block.group_id, groupType: block.group_type, keys: new Set(), texts: [], sentences: 0,
         words: 0, known: 0, family: 0, proper: 0, off: new Map(), familyWords: new Map() })
     }
     const group = groups.get(block.group_id)
     group.keys.add(block.block_key)
+    if (lexicon.frozen && BANDED_TYPES.has(block.group_type)) group.texts.push(block.text)
     group.sentences += Math.max(1, splitSentences(block.text).length)
   }
   // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
@@ -155,8 +176,10 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   for (const group of groups.values()) {
     const offCount = [...group.off.values()].reduce((a, b) => a + b, 0)
     group.words = group.known + group.family + offCount
-    if (group.words < minTokens) continue
-    const coverage = (group.known + group.family) / group.words
+    // 先认冻结的：词条变了，词数跌到门槛下也不能丢标签。
+    const frozen = group.texts.length ? lexicon.frozen.get(bandFingerprint(group.texts)) : null
+    if (group.words < minTokens && !frozen) continue
+    const coverage = frozen?.coverage ?? (group.known + group.family) / group.words
     passages.push({
       groupId: group.groupId, groupType: group.groupType, words: group.words,
       coverage: round(coverage), strictCoverage: round(group.known / group.words),
@@ -164,7 +187,8 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
       familyKnown: [...group.familyWords].map(([pair, count]) => ({ word: pair.split('→')[0], base: pair.split('→')[1], count })),
       properNouns: group.proper,
       avgSentenceWords: round(group.words / Math.max(1, group.sentences), 1),
-      band: bandFor(group.groupType, coverage),
+      band: frozen?.band ?? bandFor(group.groupType, coverage),
+      ...(frozen && { frozen: true }),
     })
   }
   return { paperId, tier: paper.tier, bandVersion: DIFFICULTY_BANDS.version, passages }

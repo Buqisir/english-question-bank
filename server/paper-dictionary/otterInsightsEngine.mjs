@@ -12,9 +12,10 @@ import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
 import { LONG_OPS, NO_META_OPS } from './otterEntryProjection.mjs'
-import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
+import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, frozenBandsOf, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
   scanEntryInsights } from './otterInsights.mjs'
 
+export const FROZEN_BANDS_FILE = path.join(import.meta.dirname, 'otter-data/frozen-bands.json')
 export const BAND_CACHE_VERSION = 'otter-band-cache-1'
 // 搭配和完形同组的预算结果文件（<索引目录>/otter-insights-precomputed.json）。版本或参数对不上的文件当没有。
 export const PRECOMPUTED_VERSION = 'otter-entry-insights-1'
@@ -37,7 +38,7 @@ export async function loadEntryMetaAsync(rootDir, { pause = () => new Promise(re
   }
   const entries = await readMatchEntriesAsync(rootDir, { pause, onEntry, pauseEachBatch: true })
   await pause()
-  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas(), frozenText: await readFrozenBands() })
 }
 
 // 服务里的 worker：主线程已载好的词典投影过来的字节（otterEntryProjection.mjs entryProjectionOf）→ 和 loadEntryMetaAsync 一样的元数据，
@@ -55,7 +56,7 @@ export async function metaFromProjection(bytes, { pause = () => new Promise(reso
     senseText.push(...english)
   }
   await pause()
-  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas() })
+  return metaFrom(entries, { pos, senseText, lemmas: await readLemmas(), frozenText: await readFrozenBands() })
 }
 
 async function readLemmas() {
@@ -64,12 +65,23 @@ async function readLemmas() {
   } catch { return {} /* 没有词形表时只按规则还原（单测、本地缺数据） */ }
 }
 
-function metaFrom(entries, { pos, senseText, lemmas }) {
-  const lexicon = difficultyLexicon(entries, { lemmas })
+// 冻结的难度（见 otterInsights.mjs frozenBandsOf）。没有这个文件就是不冻结；文件坏了要报错，不能悄悄换档；
+// 这份元数据搭配、完形同组的预算也用，那时它们会一起停，已有的分档缓存照给。
+async function readFrozenBands() {
+  try { return await readFile(FROZEN_BANDS_FILE, 'utf8') } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+
+function metaFrom(entries, { pos, senseText, lemmas, frozenText = null }) {
+  const lexicon = difficultyLexicon(entries, { lemmas, frozen: frozenText !== null ? frozenBandsOf(JSON.parse(frozenText)) : null })
   // 分档缓存跨部署落盘：口径版本之外再带上已知词和词形表的内容指纹，只换数据不升版本时也会重算。
   const digest = createHash('sha256')
   for (const id of [...lexicon.knownEntries].sort()) digest.update(`${id}\n`)
   for (const key of Object.keys(lemmas).sort()) digest.update(`${key}>${lemmas[key]}\n`)
+  // 冻结文件换了、删了也要重算。
+  if (frozenText !== null) digest.update(frozenText)
   lexicon.version = `${lexicon.version}:${digest.digest('hex').slice(0, 12)}`
   const phrases = phraseSpans([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.headword).concat(senseText))
   return { lexicon, phrases, headwordOf: id => entries.get(id)?.headword ?? null, posOf: id => pos.get(id) ?? null }
