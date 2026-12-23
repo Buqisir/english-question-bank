@@ -128,7 +128,7 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
     const digest = file => sha256(readFileSync(at(file)))
     const [materializationFile, , confirmationFile] = Object.keys(files)
     for (const [file, value] of [['answer-corrections.json', { sourceDigest: digest(materializationFile) }], ['source-references-v1.json', { bound: digest(confirmationFile) }],
-      ['listening-instruction-correction-v1.json', {}], ['writing-givens-review-v1.json', {}]]) {
+      ['writing-givens-review-v1.json', {}]]) {
       write(file, value)
       const { restored, skipped } = run()
       equal(restored.length, 0)
@@ -136,8 +136,13 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
       rmSync(at(file))
     }
     deepStrictEqual(read(materializationFile), sources.materialization, 'a skipped finding writes nothing')
+    // The listening records judge text this repair does not touch: they follow the new bytes.
+    write('listening-instruction-correction-v1.json', { materializationSha256: 'old', transcriptDigest: 't' })
+    write(materializationFile, { ...sources.materialization, listeningSourceDecision: { documentId: 'a', confirmationSha256: digest(confirmationFile) } })
     const { restored, fixed } = run()
     deepStrictEqual([restored.length, fixed], [1, ['k']])
+    deepStrictEqual(read('listening-instruction-correction-v1.json'), { materializationSha256: digest(materializationFile), transcriptDigest: 't' })
+    deepStrictEqual(read(materializationFile).listeningSourceDecision, { documentId: 'a', confirmationSha256: digest(confirmationFile) })
     equal(read('spelling-review-v1.json').materializationSha256, digest(materializationFile))
     const joins = read('paragraph-join-review-v1.json')
     deepStrictEqual([joins.materializationSha256, joins.confirmationSha256], [digest(materializationFile), digest(confirmationFile)])
