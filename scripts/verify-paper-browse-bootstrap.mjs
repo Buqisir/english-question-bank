@@ -562,7 +562,8 @@ try {
         await input.fill('Scoped paper title')
         await input.press('Enter')
       }
-      const button = page.locator(surface + ' ' + listPaper)
+      // 首页「最近上新」整行就是进整卷的链接（2026-12-23）；浏览、搜索的卷行还是行尾「看整卷」。
+      const button = page.locator(surface + ' ' + listPaper + (surface === '[aria-label="最近上新"]' ? ' .eqb-row-hit' : ''))
       await button.waitFor()
       const fonts = []
       page.on('request', request => { if (request.resourceType() === 'font') fonts.push(request.url()) })

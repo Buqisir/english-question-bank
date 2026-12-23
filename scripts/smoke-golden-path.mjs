@@ -33,6 +33,9 @@ import { checkDataRoots } from './lib/checkDataRoots.mjs'
 // ≥1440 开着讲评时换成讲评栏底固定条里的「草稿卷」（BUB-522）。
 const DRAFT_CHIP = ':is(.basket-chip, .paper-browse-lecture-draft, .paper-browse-group-dock-draft):visible'
 
+// 首页没有浮着的草稿卷键（2026-12-23，草稿卷在「接着做」里），回到首页后要看组数就到浏览页看。
+const HOME_DRAFT_CHIP_ROUTE = '/?view=browse'
+
 // BUB-376 第 4 步：题组名单收进「目录」浮层，平时不挂；页轨上的 data-draft-order 是同一份顺序。
 const draftOrder = (page) => page.evaluate(() => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').filter(Boolean))
 const waitForDraftGroup = (page, groupId) => page.waitForFunction((id) => (document.querySelector('.draft-page-rail')?.dataset.draftOrder ?? '').split(' ').includes(id), groupId, { timeout: 10_000 })
@@ -354,6 +357,7 @@ async function verifyNoArgumentDraftRefresh(page, context, pendingCorpus, mode) 
       await page.unroute(summaryUrl, holdSummary)
       await visitAppRoute(page, '/?view=my-space&spaceSection=files')
       await leaveMySpaceForBrowse(page)
+      await visitAppRoute(page, HOME_DRAFT_CHIP_ROUTE)
       await count(0).waitFor()
       await visitAppRoute(page, `/?view=detail&groupId=${OWNER_GROUP_ID}`)
       await page.getByRole('button', { name: '加入草稿卷' }).click()
@@ -828,6 +832,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
     const retrySummary = waitSummary()
     await page.locator('.concierge-data-error').getByRole('button', { name: '重试' }).click()
     await assertSummary(await retrySummary, { id: first.id, count: 2 })
+    await visitAppRoute(page, HOME_DRAFT_CHIP_ROUTE)
     await badge(2).waitFor()
     pass('Active retry recovers from confirmed null with the actual count including an absent card')
 
@@ -842,6 +847,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
     const sameDraftSummary = waitSummary()
     await backFromMySpace()
     await assertSummary(await sameDraftSummary, { id: first.id, count: 3 })
+    await visitAppRoute(page, HOME_DRAFT_CHIP_ROUTE)
     await badge(3).waitFor()
     pass('Returning from My Space reads same-draft count changes even when visible cards are unchanged')
 
@@ -853,6 +859,7 @@ async function verifyActiveDraftRefreshAndMySpaceReturn(browser) {
     const differentDraftSummary = waitSummary()
     await backFromMySpace()
     await assertSummary(await differentDraftSummary, { id: second.id, count: 1 })
+    await visitAppRoute(page, HOME_DRAFT_CHIP_ROUTE)
     await badge(1).waitFor()
     await page.locator(DRAFT_CHIP).click()
     await page.waitForURL(url => url.searchParams.get('draftPaperId') === second.id)
@@ -1211,6 +1218,7 @@ async function verifyCurrentDraftReadAndReceiptBoundaries(browser) {
     await visitAppRoute(page, '/?view=my-space&spaceSection=files')
     await leaveMySpaceForBrowse(page)
     const d2Summary = await readSummary()
+    await visitAppRoute(page, HOME_DRAFT_CHIP_ROUTE)
     await page.locator(DRAFT_CHIP).getByText(`草稿卷（${d2Summary.count} 组）`, { exact: true }).waitFor()
     await visitAppRoute(page, detailUrl)
     await detail.getByRole('button', { name: '加入草稿卷' }).waitFor()
@@ -1391,7 +1399,7 @@ async function verifySearchUsesCurrentDraftCards(browser) {
     if (!originalCard || originalCard.currentDraftPaperId !== d1.id) fail('Search fixture requires a D1 member card')
 
     await page.goto(base)
-    await page.getByText('草稿卷（1 组）', { exact: true }).waitFor()
+    await page.locator('[data-home-section="continue"] a[href*="draftPaperId='+d1.id+'"]').waitFor()
     await page.getByRole('textbox', { name: '自然语言搜索' }).fill(OWNER_GROUP_TITLE)
     await page.getByRole('button', { name: '搜索', exact: true }).click()
     await waitForDraftHref(page, row, d1.id)
