@@ -38,7 +38,7 @@ import './MySpaceHome.css'
 import './mySpaceDesk.css'
 
 // 海湾画面只有页顶这一处用，另包加载：先出桌上的东西，画晚一步到（位置先留好，不推版面）。
-const CoveScene = lazy(() => import('../../shared-ui/cove/CoveScene.tsx').then(module => ({ default: module.CoveScene })))
+const CoveFieldStrip = lazy(() => import('../../shared-ui/cove/field/CoveField.tsx').then(module => ({ default: module.CoveFieldStrip })))
 
 export type MySpaceHomeNav = {
   /** 听力题本列表；导题账号没有听力题本时不给，题本板就不出。 */
@@ -288,15 +288,13 @@ function ShelfSection({ items }: { items: ShelfItem[] }): ReactNode {
 
 // ── 窗外：小海湾 ──
 
-// 页顶总是晴天的白天：夜里和雾天裁成这一窄条只剩一片灰（2026-12-22 逐种天气截图比过）；真的早晚和天气在小海湾页里看。
-const WINDOW_WEATHER = { state: 'clear', windLevel: 0, isDay: true } as const
+// 页顶总是白天：夜里裁成这一窄条只剩一片灰（2026-12-22 截图比过）；真的早晚在小海湾页里看。
 
 function CoveWindow({ cove, onOpen }: { cove: NonNullable<MySpaceOverview['cove']>; onOpen: () => void }): ReactNode {
   return (
     <a className="my-space-window" href={href.cove} onClick={follow(onOpen)} aria-label={copy.cove}>
       <Suspense fallback={null}>
-        <CoveScene pictureOnly className="my-space-window-scene" coveSeed={cove.coveSeed} today={cove.today} keepsakes={cove.recent}
-          timeOfDay="day" weather={WINDOW_WEATHER} />
+        <CoveFieldStrip className="my-space-window-scene" model={cove} />
       </Suspense>
       <span className="my-space-window-name">{copy.cove}<ChevronRight size={14} /></span>
     </a>

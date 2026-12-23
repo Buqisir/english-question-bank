@@ -31,20 +31,12 @@
   height: 178px;
   overflow: hidden;
   border-radius: var(--eqb-radius-card);
-  background: #f4f8fa; /* 海湾画布色（cove/palette.ts canvas）：画还没到时先是这一片雾 */
+  background: #dceaee; /* 天海的底色（cove/field/scene.js day）：画还没到时先是这一片 */
 }
 
 .my-space-window:focus-visible { border-radius: var(--eqb-radius-card); }
 
-.eqb-cove.my-space-window-scene {
-  position: absolute;
-  inset: 0 0 auto;
-  pointer-events: none;
-  /* 露出海面、远岬和岸石顶上的花：百分比按画自己的高算。 */
-  transform: translateY(-26%);
-}
-
-.my-space-window-scene .eqb-cove-picture { border-radius: 0; box-shadow: none; }
+.my-space-window-scene { pointer-events: none; }
 
 .my-space-window-name {
   position: absolute;

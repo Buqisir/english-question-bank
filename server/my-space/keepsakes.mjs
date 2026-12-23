@@ -18,6 +18,7 @@ import {
   keepsakeDay,
   normalizeTimeZone,
 } from '../../shared/keepsakes/keepsakes.mjs'
+import { coveField } from '../../shared/keepsakes/coveField.mjs'
 export { ensureKeepsakesShape } from '../user-data/keepsakesSchema.mjs'
 
 export const KEEPSAKES_SCHEMA = 1
@@ -192,6 +193,20 @@ export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone 
 
 // —— 读 ——
 
+/** 潮池里放得下的物件：每样只放最早那一件。 */
+const POOL_KINDS = ['stone', 'starfish', 'scallop', 'clam']
+
+/** 坡上的花和潮池里的物件（规则在 shared/keepsakes/coveField.mjs）。按「种类 + 本地日」归并，做得再多也只有几百行。 */
+function coveFieldFor(db, userId, seed) {
+  const days = db.prepare(`SELECT MIN(id) AS id, kind, MIN(occurred_at) AS occurredAt, local_day AS day FROM keepsakes
+    WHERE user_id = ? GROUP BY kind, local_day ORDER BY occurredAt, id`).all(userId)
+  const pool = POOL_KINDS.flatMap(kind => {
+    const first = days.find(row => row.kind === kind)
+    return first ? [{ kind, day: first.day }] : []
+  })
+  return { plants: coveField(seed, days), pool }
+}
+
 function rowToItem(row, { followUp }) {
   let detail = {}
   try { detail = JSON.parse(row.detail_json) } catch { detail = {} }
@@ -214,13 +229,16 @@ function rowToItem(row, { followUp }) {
  * followUp(row) → { kind: 'fixed', at } | null（扇贝的「已按你说的改了」由路由按报告和线上版本现算）。
  */
 export function listKeepsakes(db, userId, { now = new Date(), timeZone = KEEPSAKE_FALLBACK_TIME_ZONE, followUp = null } = {}) {
-  const rows = hasTable(db, 'keepsakes')
+  const stored = hasTable(db, 'keepsakes')
+  const seed = coveSeed(userId)
+  const rows = stored
     ? db.prepare(`SELECT * FROM keepsakes WHERE user_id = ? ORDER BY occurred_at DESC, id LIMIT ?`).all(userId, KEEPSAKES_LIST_MAX)
     : []
   return {
     schemaVersion: KEEPSAKES_SCHEMA,
-    coveSeed: coveSeed(userId),
+    coveSeed: seed,
     today: keepsakeDay(now, timeZone),
+    ...(stored ? coveFieldFor(db, userId, seed) : { plants: [], pool: [] }),
     items: rows.map(row => rowToItem(row, { followUp })),
   }
 }
@@ -235,9 +253,11 @@ export function coveOverview(db, userId, { now = new Date(), timeZone = KEEPSAKE
   const rows = db.prepare(`SELECT id, kind, occurred_at, local_day, seen_at FROM keepsakes WHERE user_id = ?
     ORDER BY occurred_at DESC, id LIMIT ?`).all(userId, COVE_SCENE_MAX)
   if (!rows.length) return null
+  const seed = coveSeed(userId)
   return {
-    coveSeed: coveSeed(userId),
+    coveSeed: seed,
     today: keepsakeDay(now, timeZone),
+    ...coveFieldFor(db, userId, seed),
     recent: rows.map(row => ({ id: row.id, kind: row.kind, occurredAt: row.occurred_at, day: row.local_day })),
     freshIds: rows.filter(row => !row.seen_at).map(row => row.id),
   }
