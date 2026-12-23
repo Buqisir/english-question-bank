@@ -98,3 +98,35 @@ test('cove objects match the brand objects', () => {
   const result = spawnSync(process.execPath, ['scripts/brand/cove-objects.mjs', '--check'], { cwd: rootDir, encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr || result.stdout)
 })
+
+// —— 2026-12-23 推前审查补的几条 ——
+
+test('an overview cached before the hillside, or sent by the old server, never reaches the painter', async () => {
+  const saved = new Map([
+    ['eqb.my-space.overview.v2:u1', JSON.stringify({ schemaVersion: 1, today: { rows: [] }, shelf: {}, cove: { coveSeed: 's', today: '2026-12-22', recent: [], freshIds: [] } })],
+  ])
+  const oldServer = { schemaVersion: 1, today: { rows: [] }, shelf: {}, items: [], cove: { coveSeed: 's', today: '2026-12-22', recent: [], freshIds: [] } }
+  const before = { window: globalThis.window, fetch: globalThis.fetch }
+  globalThis.window = { localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) } }
+  globalThis.fetch = async () => new Response(JSON.stringify(oldServer), { status: 200, headers: { 'content-type': 'application/json' } })
+  try {
+    const { fetchMySpaceOverview, readCachedOverview } = await import('../app/src/services/mySpaceOverview.ts')
+    const { readKeepsakes } = await import('../app/src/features/cove/coveApi.ts')
+    assert.equal(readCachedOverview('u1'), null)
+    assert.equal(saved.size, 0, 'the retired copy is removed')
+    assert.equal((await fetchMySpaceOverview()).cove, undefined)
+    const list = await readKeepsakes()
+    assert.deepEqual([list.plants, list.pool, list.finds], [[], [], []])
+  } finally {
+    Object.assign(globalThis, before)
+  }
+})
+
+test('a batch that saved no word plants nothing', async () => {
+  const { keepWord } = await import('../server/vocabulary-notebook/routes.mjs')
+  let opened = 0
+  const context = { openUserDatabase() { opened += 1; throw new Error('not here') } }
+  const failed = { results: [{ index: 0, error: { code: 'NOTEBOOK_REQUEST_INVALID' } }] }
+  assert.equal(await keepWord({ headers: {} }, context, 'u1', async () => failed), failed)
+  assert.equal(opened, 0)
+})

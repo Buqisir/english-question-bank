@@ -151,16 +151,18 @@ export function createMySpaceRoutes() {
       const labelSnapshot = timeServerPhase('overview_labels', () => context.listeningRecLabelStore?.getSnapshot() ?? null)
       // 听力那一行用今日听力的数（还剩几项）；读不出来就退回原来的临时逻辑，不挡首页。
       let listeningToday
+      let wordsSynced = false
       if (listening) {
         try {
           listeningToday = timeServerPhase('overview_today', () => todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined }))
+          wordsSynced = true
         } catch { listeningToday = undefined }
       }
       // 该复习的词：复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
       let reviewToday = 0
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
-          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined }).today)
+          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced }).today)
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }
