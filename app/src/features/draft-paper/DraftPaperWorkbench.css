@@ -1287,3 +1287,33 @@
   top: 0;
   z-index: -1;
 }
+
+/* 换缩放档的走位（BUB-508，DraftPaperWorkbench.tsx requestZoom）：选中框按落定位置量，走位时藏起来，落定后重新量、按 selection.css 的过渡淡回。 */
+/* data-zoom-hold 从点下就挂上（还没到走位那次提交）、落定重量后才撤：期间收成 0 高、放在顶上，旧位置不把文档撑高
+   （Fable 12-13 第二轮：页面底部缩小时滚动落在落定范围之外）。 */
+.draft-preview-desk.is-zoom-travelling .draft-selection-ring,
+.draft-paper-col[data-zoom-hold] .draft-selection-ring {
+  opacity: 0;
+  transition: none;
+}
+
+.draft-paper-col[data-zoom-hold] .draft-selection-ring {
+  top: 0 !important;
+  height: 0 !important;
+}
+
+/* 换缩放档走位期间撑住纸栏横滚宽度的空块（DraftPaperWorkbench.tsx 换档的布局效果里设宽、落定撤）。 */
+.draft-zoom-width-hold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 操作带里的条对着纸的中线（A3 对中缝）：换缩放档时中线跟着纸走，条用同一段时长和曲线跟过去，不在点下那一帧跳。 */
+.draft-preview-desk.is-zoom-travelling .draft-object-toolbar-anchor {
+  transition: transform var(--motion-travel-large);
+}
