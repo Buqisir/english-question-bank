@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { parseArgs } from 'node:util'
+import { curriculumRelatives } from './paper-dictionary/vocab-report/red-relatives.mjs'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
@@ -23,6 +24,8 @@ import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, c
   readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
+// 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
+const BASE_WORDS = new Set(['according', 'physical', 'headline', 'oscar'])
 const { values } = parseArgs({ options: { judgments: { type: 'string' } } })
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-vocab-report-')))
 const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, name), 'utf8'))
@@ -62,6 +65,32 @@ try {
   }
   console.log(`ok 判断表：${Object.keys(files.words.words).length} 个词形、${Object.keys(files.passages.passages).length} 篇、${Object.keys(files.senses.unfamiliar).length} 个生义，没有句子、定义原文和释义`)
 
+  // 红词固定检查：拆得到课标词头的，每个都要有理由；理由对不上现在拆出来的也报错。派生词的基础词要真是基础词。
+  const checked = JSON.parse(readFileSync(path.join(rootDir, 'scripts/paper-dictionary/vocab-report/red-reasons.json'), 'utf8'))
+  const headOf = form => lexicon.best(form) < 9 ? lexicon.headwordAt(form, lexicon.best(form)) : null
+  const wanted = {}
+  for (const [form, row] of Object.entries(files.words.words)) {
+    if (row[0] === 'off') { const heads = curriculumRelatives(form, headOf); if (heads.length) wanted[form] = heads }
+    if (row[0] === 'only-3100' && row[1]) assert.equal(Math.max(...row[1].toLowerCase().split(' + ').map(part => lexicon.best(part))), 2, `${form} 标黄，基础词 ${row[1]} 要只在 3100`)
+    if (row[0] !== 'derived') continue
+    for (const part of row[1].split('+').map(item => item.trim().toLowerCase())) {
+      if (/^-|-$/u.test(part)) continue
+      assert(lexicon.best(part) < 2 || lexicon.derivedFrom(part) || ['derived', 'listed-derived'].includes(files.words.words[part]?.[0]) || BASE_WORDS.has(part),
+        `${form} 的基础词 ${part} 不在 3000 和义教课标里`)
+    }
+  }
+  const given = Object.fromEntries(Object.entries(checked.words).map(([form, codes]) => {
+    assert(Object.keys(codes).every(code => checked.reasons[code]), form)
+    return [form, Object.values(codes).flat().sort()]
+  }))
+  for (const [form, heads] of Object.entries(wanted)) assert.deepEqual(given[form], heads, `红词 ${form} 拆得到 ${heads.join('、')}：改判派生或标黄，或在 red-reasons.json 写明为什么不算`)
+  assert.deepEqual(Object.keys(given).filter(form => !wanted[form]), [], '红词理由表里有不再需要的词')
+  const probe = { mystery: 'mystery', gene: 'gene', driven: 'drive', cautious: 'cautious', craft: 'craft', stage: 'stage' }
+  for (const [form, head] of [['mysterious', 'mystery'], ['gene-driven', 'gene'], ['cautions', 'cautious'], ['stagecraft', 'stage'], ['craftsmanship', 'craft']]) {
+    assert(curriculumRelatives(form, item => probe[item] ?? null).includes(head), `${form} 要查得到 ${head}`)
+  }
+  console.log(`ok 红词：${Object.values(files.words.words).filter(row => row[0] === 'off').length} 个都拆过，${Object.keys(wanted).length} 个拆得到课标词头，都写了理由`)
+
   // ---- 2. 归类规则（自己写的句子） ----
   const entry = (headword, more = {}) => ({ entryId: `w:${headword}`, kind: 'word', headword, variants: [], lists: ['3000'], yiwuLists: [], forms: [], ...more })
   const small = vocabLexicon([
@@ -91,6 +120,7 @@ try {
   assert.deepEqual(reviewed.of('rose'), ['excluded/name', 'junior/list'], '同一写法大小写分开认')
   assert.deepEqual(reviewed.of('bill'), ['junior/list', 'excluded/name'], '同一写法按那一句的第几次单独定')
   for (const token of reviewed.tokens) assert.equal(passage.slice(token.start, token.end).toLowerCase(), token.form)
+  assert.deepEqual(run(passage, { ...judgment, asked: ['vendor'] }).of('vendor'), ['excluded/asked'], '猜词题考的词也不标黄')
   // 只在 3100 的词不能当派生的基础词；拆不到底的派生词条也不算。
   assert.equal(small.derivedFrom('kiosky'), null)
   assert.equal(small.derivedFrom('loner'), null)

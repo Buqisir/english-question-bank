@@ -202,6 +202,8 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     }
     if (is('abbreviation')) return { class: 'excluded', why: 'abbreviation' }
     if (is('interjection')) return { class: 'excluded', why: 'interjection' }
+    // 猜词题考的词不标红也不标黄。
+    if (guess && is('only-3100')) return { class: 'excluded', why: 'asked' }
     if (rank === RANK.only3100) {
       if (is('listed-derived')) return { class: 'senior', why: 'only-3100-derived', base: row[1] }
       if (notes.has(word)) return { class: 'senior', why: 'only-3100-noted', note: notes.get(word) }

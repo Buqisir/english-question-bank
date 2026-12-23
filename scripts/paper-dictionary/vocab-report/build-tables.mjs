@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 词汇报告（BUB-634）三张判断表：由判定原料出 otter-data/vocab-report/{words,passages,senses}.json。
-// 用法：node scripts/paper-dictionary/vocab-report/build-tables.mjs <判定原料.json>
+// 用法：node scripts/paper-dictionary/vocab-report/build-tables.mjs <判定原料.json> [下一批.json ...]（按批次顺序；同一个词、同一篇以先判的为准，冲突就报错）
 // 原料里有考题正文和课本释义，只放项目文件夹，不进 git。写出来的表只有词形、归类、基础词、每篇专名、猜词题考的词、
 // 义项编号和正文指纹；scripts/verify-vocab-report.mjs 守着。
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -9,7 +9,18 @@ import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs
 import { VOCAB_REPORT_DATA_DIR, passageTextSha, sentenceSha, wordForm } from '../../../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
-const raw = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+const batches = process.argv.slice(2).map(file => JSON.parse(readFileSync(file, 'utf8')))
+const raw = { words: {}, passages: {}, unfamiliar: {}, judged: [] }
+for (const batch of batches) {
+  for (const part of ['words', 'passages', 'unfamiliar']) {
+    for (const [key, item] of Object.entries(batch[part])) {
+      if (raw[part][key] && JSON.stringify(raw[part][key]) !== JSON.stringify(item)) throw new Error(`两批判得不一样：${part} ${key}`)
+      raw[part][key] = item
+    }
+  }
+  raw.judged.push(...batch.judged)
+}
+for (const row of Object.values(raw.words)) if (row[1]) row[1] = row[1].split('+').map(part => part.trim()).join(' + ')
 const sorted = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)))
 const wordsIn = text => new Set(text.toLowerCase().match(/[a-z]+/gu) ?? [])
 
@@ -31,7 +42,7 @@ const passages = {}
 for (const [key, item] of Object.entries(raw.passages)) {
   const [paper, family] = key.split(':')
   const defined = sorted(Object.fromEntries(Object.entries(item.defs).map(([form, definition]) => [form, definingSentence(item.text, form, definition)])))
-  passages[`paper-gaokao-${paper}:${family}`] = {
+  passages[`${paper.startsWith('paper-') ? paper : `paper-gaokao-${paper}`}:${family}`] = {
     textSha: passageTextSha(item.text),
     ...(item.names.length ? { names: [...new Set(item.names)].sort() } : {}),
     ...(item.noted.length ? { noted: item.noted } : {}),
