@@ -1,4 +1,4 @@
-import { equal, ok, throws, deepStrictEqual, strictEqual } from 'node:assert/strict'
+import { match, equal, ok, throws, deepStrictEqual, strictEqual } from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -86,7 +86,10 @@ test('X1 edits marks in listening options and model essays only when named exact
   equal(reviewedTextEdits(at(option, text), hyphen(option)).edits?.[0].category, 'source_mark')
   ok(reviewedTextEdits(at(option, text), hyphen()).reason, 'an option needs its pointer')
   ok(reviewedTextEdits(at(essay, text), hyphen(essay)).reason, 'an essay needs the Owner')
-  equal(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x' })).edits?.length, 1)
+  match(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x' })).edits?.[0].reason, /cmsg_x/u)
+  for (const [before, after] of [['were', 'we’re'], ['may be', 'maybe']]) {
+    ok(reviewedTextEdits(at(option, `They ${before} late.`), { detail: { context: `They ${before} late.`, jsonPointer: option, reason: '原卷错字', edits: [{ before, after }] } }).reason, before)
+  }
   ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')
   for (const pointer of ['/listening/transcript/0/text', '/answers/3/value']) ok(reviewedTextEdits(at(pointer, text), hyphen(pointer)).reason)
 })

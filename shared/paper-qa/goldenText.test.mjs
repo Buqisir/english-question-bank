@@ -30,18 +30,21 @@ test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; rea
     assert.deepEqual(ids(checkGoldenText(text)), ['T2.hyphen-joined-dash'], text)
   }
   for (const text of ['The little boy -his name', 'the “bear capital”-the town', 'Figure It Out!-Playing with Math', 'you help?- Emma',
-    'their wild ancestors-wolves', 'critical functions-like turn signals', 'links the-sea and health', 'Change an-Attitude', 'purposeful-or at least']) {
+    'their wild ancestors-wolves', 'critical functions-like turn signals', 'links the-sea and health', 'Change an-Attitude', 'purposeful-or at least',
+    'I will call this weekend -I’ll bring it', 'one thing -a friend', 'it was late-I was tired', 'in 2020 -the year', 'home, -he said', 'he left -“Go home” she said', 'Walk 1- The Natural World']) {
     const found = checkGoldenText(text)
     assert.deepEqual(found.map(({ ruleId, level }) => [ruleId, level]), [['T2.hyphen-joined-dash-suspect', 'candidate']], text)
   }
-  for (const text of ['a self- fulfilling prophecy', 'tug-of- war', 'a T- shirt', 'use words- not fists']) {
+  for (const text of ['a self- fulfilling prophecy', 'tug-of- war', 'a win- win deal', 'a T- shirt', 'use words- not fists', 'a 5- year-old boy', 'a 30- minute walk']) {
     assert.deepEqual(ids(checkGoldenText(text)), ['T3.space-after-hyphen'], text)
   }
   for (const text of ['high- and low-skill users', '16- to 21-year-olds', 'one- or two-word answers', 'wind- and storm-resistant',
     'state-of-the-art hands-on work', 'decades-long, values-driven, points-based', 'passers-by and runners-up', 'an either-or choice', 'a what-if story',
     'a human-like, sought-after must-have', 'a straight-A student', 'words ending -o are nouns', 'D.C.-area writers', 'a jack-o’-lantern',
     'a rent-a-car desk', 'a “win-win”-style deal', 'Barcelona-Real Madrid', 'the Myers-Briggs test', 'a glow-in-the-dark toy',
-    'visit www.a.org/the-sea', 'thank-you notes', 'a know-it-all', 'the self-\nfulfilling prophecy']) {
+    'visit www.a.org/the-sea', 'thank-you notes', 'a know-it-all', 'the self-\nfulfilling prophecy',
+    'We-we should go', 'I- I don’t know', 'first- then second-year pupils', 'long- rather than short-term', 'two- by four-inch boards',
+    'a B- average', 'nouns, an -a ending', 'all words ending -ing', 'why-not', 'Kim Ji-a', 'a forget-\nme-not']) {
     assert.deepEqual(ids(checkGoldenText(text)).filter((id) => /hyphen/u.test(id)), [], text)
   }
 })

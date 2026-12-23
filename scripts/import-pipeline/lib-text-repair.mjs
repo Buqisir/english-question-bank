@@ -214,6 +214,9 @@ export function spellingEdit(review, finding) {
 // A listening transcript never does: it goes through repair-listening-transcript.mjs.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
+// Only the hyphen or dash itself and the spaces around it change: 「were」→「we’re」 or 「may be」→「maybe」 does not.
+const hyphenOnly = (before, after) => /[-–—]/u.test(before) && before.replace(/[-–— ]/gu, '') === after.replace(/[-–— ]/gu, '')
+
 // A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
 function indexOfWhole(text, needle, from) {
   const word = /[\p{L}\p{N}]/u
@@ -248,9 +251,11 @@ export function reviewedTextEdits(review, finding) {
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) ? 'source_mark'
       : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null
-    if (markOnly(target.jsonPointer) && category !== 'source_mark') return { reason: '听力选项和范文只接受改标点空格，不改字' }
+    if (markOnly(target.jsonPointer) && !hyphenOnly(before, after)) return { reason: '听力选项和范文只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
-    planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous', reason })
+    planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',
+      // The approval travels with the correction, so the sealed review shows who allowed it.
+      reason: ownerRef ? `${reason}（Owner 批准：${ownerRef}）` : reason })
     cursor = offset + before.length
   }
   if (planned.some(edit => target.corrections.some(existing => overlaps(edit, existing)))) return { reason: '这一处已有更正' }

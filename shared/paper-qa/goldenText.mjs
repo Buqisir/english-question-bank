@@ -15,13 +15,32 @@ const CJK = '\\u3400-\\u9fff'
 // BUB-597: retyped source papers print a dash as a bare hyphen with a space on one side or none
 // (「rain-your umbrella」, 「boy -his」). No compound word ends in one of these words, so a single
 // hyphen before one is a dash (「nano-and microplastic」 lacks a space instead; both are wrong).
-const DASH_BEFORE = 'and|but|nor|(?<!what-|as-)if|unless|although|though|because|which|whose|where|when|while|including|especially|perhaps|he|she|we|they|your|his|her|their|our|this|that|these|those|the|a|had|has|was|were|should|would|could|not|sure|again'
+const DASH_BEFORE = 'and|but|nor|if|unless|although|though|because|which|whose|where|when|while|including|especially|perhaps|he|she|we|they|your|his|her|their|our|this|that|these|those|the|a|had|has|was|were|should|would|could|not|sure|again'
 const CONTRACTION = '(?:I|you|he|she|it|we|they|that|there)’(?:s|m|d|ll|re|ve)'
 // Second parts of compounds whose first part is a plural (hands-on, decades-long, values-driven).
 const AFTER_PLURAL = 'on|off|up|by|old|long|free|only|based|focused|driven|related|oriented|style|type|wide|mad|loving|productivity|injury|old-fashioned'
+// What may follow a suspended hyphen (「high- and low-skill」, 「first- then second-year」).
+const SUSPENDED = 'and|or|to|nor|but|versus|vs|through|then|rather|as|by|instead'
 // Not inside a longer compound (state-of-the-art), an address or a name such as Barcelona-Real.
 const WORD_START = `(?<![${LATIN}0-9’'./@_-])`
 const WORD_END = `(?![${LATIN}0-9’'/@_-]|\\.[${LATIN}])`
+
+// Pairs and spots the hyphen patterns must leave alone: set phrases, a stutter in a dialogue
+// (「We-we」), a name (「Kim Ji-a」), a compound wrapped after an earlier hyphen (「forget-⏎me-not」),
+// a grade (「a B- average」), and a suffix or letter under discussion (「words ending -ing」).
+const HYPHEN_PAIR_OK = new Set(['what-if', 'as-if', 'why-not', 'he-she', 'either-or'])
+function hyphenIsFine(text, match) {
+  const at = match.index + match[0].indexOf('-')
+  const leftText = text.slice(Math.max(0, at - 40), at)
+  const left = /([A-Za-z0-9’]+) ?$/u.exec(leftText)?.[1] ?? ''
+  const right = /^-+ ?([A-Za-z’]+)/u.exec(text.slice(at, at + 40))?.[1] ?? ''
+  const pair = `${left}-${right}`.toLowerCase()
+  if (/^(i|we|he|she|they|you|it|the|a|well|no|yes)-\1$/u.test(pair) || HYPHEN_PAIR_OK.has(pair)) return true
+  if (right === 'a' && /^[A-Z]/u.test(left) && !/ $/u.test(leftText)) return true
+  if (/-\n[A-Za-z]+$/u.test(leftText)) return true
+  if (/^[A-F]$/u.test(left) && text[at + 1] === ' ') return true
+  return / $/u.test(leftText) && /^(?:an?|the|with|in|ending|suffix|and|or)$/iu.test(left)
+}
 
 // Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
 // it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
@@ -38,11 +57,11 @@ const TEXT_RULES = [
   { id: 'T2.hyphen-joined-dash-suspect', level: 'candidate',
     // A space only before the hyphen, a hyphen right after a closing mark, a plural before the
     // hyphen, or an article or 「is」 before it (「the-sea」): a person decides from the sentence.
-    pattern: new RegExp(`(?<=[${LATIN}]{2}) -(?=[${LATIN}]{2})|(?<=[!?”])- ?(?=[${LATIN}“](?!tyle\\b|ype\\b|ike\\b))|(?<=${WORD_START}[${LATIN}]{3,}[^aiosu\\W\\d_]s)-(?=(?!(?:${AFTER_PLURAL})\\b)[a-z]+${WORD_END})|(?<=${WORD_START}(?:[Tt]he|an|is))-(?=[${LATIN}]+${WORD_END})|(?<=[a-z]-is)-(?=now\\b)|(?<=${WORD_START}(?!either)[${LATIN}]{3,})-(?=or${WORD_END})`, 'gu'),
+    pattern: new RegExp(`(?<=[${LATIN}]|\\d|[,;:.!?”’)]) -(?=[${LATIN}]{2}|(?:I[ ’]|a )|“)|(?<=${WORD_START}[${LATIN}]*[a-z])-(?=I [a-z])|(?<=\\d)- (?=[A-Z])|(?<=[!?”])- ?(?=[${LATIN}“](?!tyle\\b|ype\\b|ike\\b))|(?<=${WORD_START}[${LATIN}]{3,}[^aiosu\\W\\d_]s)-(?=(?!(?:${AFTER_PLURAL})\\b)[a-z]+${WORD_END})|(?<=${WORD_START}(?:[Tt]he|an|is))-(?=[${LATIN}]+${WORD_END})|(?<=[a-z]-is)-(?=now\\b)|(?<=${WORD_START}(?!either|three|four|five|six|seven|eight|nine|ten)[${LATIN}]{4,})-(?=or${WORD_END})`, 'gu'),
     message: '疑似破折号印成了连字符，或词间多了连字符，对照原卷和句意' },
   { id: 'T3.space-after-hyphen', level: 'fail',
     // 「high- and low-skill」 is a suspended compound and keeps its space.
-    pattern: new RegExp(`(?<=[${LATIN}])- (?=(?!(?:and|or|to|nor|but|versus|vs|through)\\b)[${LATIN}])`, 'gu'),
+    pattern: new RegExp(`(?<=[${LATIN}])- (?=(?!(?:${SUSPENDED})\\b)[${LATIN}])|(?<=\\d)- (?=(?!(?:${SUSPENDED})\\b)[a-z])`, 'gu'),
     message: '连字符后多空格：复合词应连写（self-fulfilling）；句意是插入语时改成破折号「 – 」' },
   { id: 'T2.em-dash-in-english', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?”’]) ?— ?(?=[${LATIN}“‘]|\\s*$)`, 'gmu'),
     message: '英文里用了 em-dash，金样是前后各一空格的 en-dash「 – 」' },
@@ -117,6 +136,7 @@ export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {
       // Doubled capitalized words are names (Walla Walla, Baden-Baden style), not typos.
       if (rule.id === 'T7.doubled-word' && (DOUBLE_OK.has(match[1].toLowerCase())
         || match[0].split(' ').every((word) => /^[A-Z]/u.test(word)))) continue
+      if (/hyphen-joined|after-hyphen/u.test(rule.id) && hyphenIsFine(value, match)) continue
       const length = Math.max(1, match[0].length)
       findings.push({ ruleId: rule.id, level: rule.level, index: match.index, length,
         excerpt: excerptAt(value, match.index, length), message: rule.message })
