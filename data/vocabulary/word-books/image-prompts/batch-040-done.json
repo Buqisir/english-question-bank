@@ -1618,5 +1618,30 @@
     "seq": 325,
     "outputFile": "otter-broadcast--s3--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 328,
+    "outputFile": "otter-away--s15--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 324,
+    "outputFile": "otter-body--s9--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 326,
+    "outputFile": "otter-career--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 330,
+    "outputFile": "otter-chapter--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 334,
+    "outputFile": "otter-chart--s6--b040--v3.svg",
+    "note": ""
   }
 ]
