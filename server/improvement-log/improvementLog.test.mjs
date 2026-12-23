@@ -148,6 +148,20 @@ test('draft removals keep the hour only', () => withDir(async dir => {
   assert.equal(await log.draftItem({ session: teacher }, 'removed', undefined), false)
 }))
 
+test('an exported draft keeps which passages went out, once per change, never its id, title or label', () => withDir(async dir => {
+  const log = createImprovementLog({ dir, now })
+  const context = { session: teacher, authMode: 'enforced' }
+  const draft = groups => ({ id: 'draft-9', title: '高二周测', studentLabel: '李娜', blocks: [{ id: 'b1', text: PASSAGE }], items: groups.map(groupId => ({ groupId })) })
+  assert.equal(await log.draftPrinted(context, draft(['group:c', 'group:a', 'group:b'])), true)
+  assert.equal(await log.draftPrinted(context, draft(['group:c', 'group:a', 'group:b'])), false, 'unchanged')
+  assert.equal(await log.draftPrinted(context, draft(['group:c', 'group:a'])), true)
+  assert.equal(await log.draftPrinted(context, { id: 'draft-empty', items: [], blocks: [] }), false)
+  const line = groupIds => ({ time: '2026-12-24T10:00:00.000Z', accountType: 'teacher', event: 'printed', groupIds, blocks: 1 })
+  assert.deepEqual(lines(dir, 'draft-items'), [line(['group:c', 'group:a', 'group:b']), line(['group:c', 'group:a'])])
+  const { printed, removed } = analyzeImprovementLog(readImprovementLog(dir))
+  assert.deepEqual([printed.map(row => row.times), removed], [[2, 2, 1], []])
+}))
+
 test('switched off, unwritable or full: nothing throws and nothing more is written', () => withDir(async dir => {
   const off = createImprovementLog({ dir: path.join(dir, 'off'), enabled: false })
   assert.equal(await off.draftItem({ session: teacher }, 'removed', 'group:a'), false)

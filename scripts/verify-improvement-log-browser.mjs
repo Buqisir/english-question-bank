@@ -24,6 +24,7 @@ const env = { ...process.env, ...checkDataRoots(temp), QUESTION_BANK_DB: path.jo
 const GROUPS = ['group-2026-i-reading-a', 'group-2026-i-reading-b', 'group-2026-i-reading-c']
 const USERNAME = 'improvement-teacher'
 const PASSWORD = 'improvement-teacher-pw-1'
+const STUDENT_LABEL = '李小满'
 const SHARE_CODE = 'K7M2QX'
 const children = []
 const pass = name => console.log(`PASS ${name}`)
@@ -200,9 +201,28 @@ async function teacherFlow(browser, base) {
   assert.equal(restored.groupId, removed.groupId)
   pass('草稿卷删一篇再撤销，两条能抵消')
 
+  // 组 3 篇导出、再导一次（没改，不重复记）、删一篇再导出：日志里两条，一条 3 篇、一条 2 篇。
+  const print = async () => {
+    const response = await context.request.post(`${base}/api/draft-papers/${draft.id}/print-pdf`, { data: { product: 'student' }, timeout: 60_000 })
+    assert.ok(response.ok(), await response.text())
+  }
+  const renamed = await context.request.patch(`${base}/api/draft-papers/${draft.id}`, { data: { title: '高二三班周测', studentLabel: STUDENT_LABEL } })
+  assert.ok(renamed.ok(), await renamed.text())
+  await print()
+  await print()
+  const { draftPaper: now } = await (await context.request.get(`${base}/api/draft-papers/${draft.id}`)).json()
+  const dropped = await context.request.delete(`${base}/api/draft-papers/${draft.id}/items/${now.items[0].id}`)
+  assert.ok(dropped.ok(), await dropped.text())
+  await print()
+  await waitForEntry('第二次导出', entry => entry.event === 'printed' && entry.groupIds.length === 2)
+  const prints = read().filter(entry => entry.event === 'printed')
+  assert.deepEqual(prints.map(entry => entry.groupIds), [now.items.map(item => item.groupId), now.items.slice(1).map(item => item.groupId)])
+  assert.deepEqual(Object.keys(prints[0]).sort(), ['accountType', 'blocks', 'event', 'groupIds', 'log', 'time'])
+  pass('组三篇导出、删一篇再导出：两条，没改过的不重复记')
+
   const everything = JSON.stringify(read())
   const { user } = await login.json()
-  for (const secret of [USERNAME, user.id, SHARE_CODE, draft.id, '127.0.0.1', draft.title]) assert.ok(!everything.includes(secret), `日志里不该有 ${secret}`)
+  for (const secret of [USERNAME, user.id, SHARE_CODE, draft.id, '127.0.0.1', draft.title, now.title, STUDENT_LABEL]) assert.ok(!everything.includes(secret), `日志里不该有 ${secret}`)
   assert.ok(!/"(?:url|ip|ua|stack|sentence)"/.test(everything))
   pass('日志全文没有账号、地址、分享码、草稿卷编号和标题')
   await context.close()

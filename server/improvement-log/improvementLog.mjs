@@ -14,6 +14,8 @@ export const LOOKUP_WORD_MAX_CHARS = 64
 export const IMPROVEMENT_LOG_MAX_DAILY_BYTES = 5_000_000
 const PAPER_ID = /^paper-[a-z0-9-]{1,120}$/
 const GROUP_ID = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/
+// 只在内存里记最近这么多份草稿卷上次导出的样子；挤掉了或重启后，同一份再导出会多记一条。
+const PRINTED_DRAFTS_KEPT = 2000
 const ERROR_CODE = /^[A-Z][A-Z0-9_]{0,59}$/
 const LOOKUP_RESULTS = new Set(['found', 'ambiguous', 'not-found', 'error'])
 
@@ -43,6 +45,8 @@ export function createImprovementLog({ dir, enabled = true, retentionDays = 180,
   const open = prefix => createDailyJsonLog({ dir, prefix, retentionDays, mode: 0o600, maxDailyBytes, now, warn })
   const logs = { lookups: open('lookups'), draftItems: open('draft-items'), client: open('client-events') }
 
+  const lastPrinted = new Map()
+
   // build 返回一条或 null（不记）。
   const write = (log, context, build) => {
     if (!enabled) return Promise.resolve(false)
@@ -66,6 +70,18 @@ export function createImprovementLog({ dir, enabled = true, retentionDays = 180,
     /** event：removed 删篇；restored 撤销删篇。读数时两条抵消。 */
     draftItem: (context, event, groupId) => write(logs.draftItems, context,
       () => (GROUP_ID.test(groupId || '') ? { time: hour(), event, groupId } : null)),
+    /** 导出成功那一刻是哪几篇、几个内容块。没改过又导一次（学生卷、答案各下一次）不重复记；草稿卷编号只留在内存里比对。 */
+    draftPrinted: (context, draftPaper) => write(logs.draftItems, context, () => {
+      const groupIds = (draftPaper?.items || []).map(item => item.groupId).filter(groupId => GROUP_ID.test(groupId || ''))
+      const blocks = draftPaper?.blocks?.length || 0
+      const composition = JSON.stringify([groupIds, blocks])
+      if (!groupIds.length && !blocks) return null
+      if (lastPrinted.get(draftPaper.id) === composition) return null
+      lastPrinted.delete(draftPaper.id)
+      lastPrinted.set(draftPaper.id, composition)
+      if (lastPrinted.size > PRINTED_DRAFTS_KEPT) lastPrinted.delete(lastPrinted.keys().next().value)
+      return { time: hour(), event: 'printed', groupIds, blocks }
+    }),
     clientEvents: (context, entries) => Promise.all(entries.map(entry => write(logs.client, context, () => entry))),
   }
 }

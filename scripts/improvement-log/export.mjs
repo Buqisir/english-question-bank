@@ -6,6 +6,7 @@
 //   notFound     查不到的词，按次数排，带在哪几份卷里；lookupErrors 查词出错，按错误码
 //   problems     页面报错和卡顿，按签名（同一种错、同一个位置）合并，按碰到的页面打开次数排
 //   removed      删得最多的篇：删的次数减去撤销的次数
+//   printed      导出最多的篇：出现在几次导出里（同一份没改过不重复算）；每次导出的完整篇目看原始日志
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -74,6 +75,8 @@ export function analyzeImprovementLog(logs, { types = TYPES.filter(type => type 
       const { removed = 0, restored = 0 } = countBy(list, 'event')
       return { groupId: list[0].groupId, removed, restored, net: Math.max(0, removed - restored) }
     }).filter(row => row.net > 0).sort((a, b) => b.net - a.net),
+    printed: groupBy(draftItems.filter(entry => entry.event === 'printed').flatMap(entry => entry.groupIds.map(groupId => ({ groupId }))), entry => entry.groupId)
+      .map(list => ({ groupId: list[0].groupId, times: list.length })).sort((a, b) => b.times - a.times),
   }
 }
 
@@ -94,6 +97,7 @@ function main() {
     ['查词出错', 'lookupErrors', row => `${row.times}×  ${row.code}  如 ${row.words.join('、')}`],
     ['页面报错和卡顿', 'problems', row => `${row.visits} 次打开 / ${row.times} 条  ${row.what}  [${row.views.join('、')}]${row.maxMs ? `  中位 ${row.medianMs} ms，最长 ${row.maxMs} ms` : ''}`],
     ['删得最多的篇', 'removed', row => `净删 ${row.net}（删 ${row.removed}，撤销 ${row.restored}）  ${row.groupId}`],
+    ['导出最多的篇', 'printed', row => `${row.times}×  ${row.groupId}`],
   ]
   result.summary.rows = Object.fromEntries(piles.map(([, key]) => [key, result[key].length]))
   for (const [, key] of piles) result[key] = result[key].slice(0, limit)

@@ -582,6 +582,7 @@ function draftPaperRouteList() {
         const result = await context.draftPaperStore.exportDraftPaperPdf(userId, decodeURIComponent(match[1]), { product })
         response.setHeader('x-paper-page-count', String(result.pageCount))
         context.sendPdf(response, result.body, result.fileName, result.outputPath)
+        void context.improvementLog?.draftPrinted(context, result.draftPaper)
       } catch (error) {
         // Shared with the sibling pagination route (GET /:id/pagination) and every
         // item-mutation route: NOT_FOUND_MESSAGES → 404, RENDERER_MISSING/ENOENT →
