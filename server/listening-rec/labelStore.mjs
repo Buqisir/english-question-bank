@@ -487,7 +487,14 @@ export function createListeningRecLabelStore({
       // 途中又失效就接着重建最新的，同时只有一份在建（没变的卷不重读）。连发几份卷时原来会各起一次整库重建（BUB-632）。
       for (;;) {
         const started = epoch
-        const snapshot = await runWithReader(() => buildSliced(() => started !== epoch))
+        let snapshot
+        try {
+          snapshot = await runWithReader(() => buildSliced(() => started !== epoch))
+        } catch (error) {
+          // 出错的是旧的一轮，途中又来了新的：等着的人要的是新的，接着建。
+          if (started !== epoch) continue
+          throw error
+        }
         if (!snapshot || started !== epoch) continue
         cache = snapshot
         return cache
