@@ -65,6 +65,9 @@ function figureParts({ online, local }) {
     if (figure.originalSha256 !== sha256 || figure.shownSha256 !== shownSha256) return at([STALE, '线上的图和做结论时的不是同一张'])
     if (figure.status === 'waiting-owner') return at([OWNER, figure.reason])
     if (figure.status !== 'final') return at([MISSING, '还没处理完'])
+    // Also for redraw and figure-block: made from a cut picture, they lack the same part (10 of 197
+    // figures on 2026-12-23 had a frame drawn too tight, BUB-619).
+    if (figure.edgesChecked !== true) return at([MISSING, '没查过框边有没有裁掉画面'])
     if (figure.method === 'redraw' && !figure.ownerRef) return at([MISSING, '模型重出的图没有 Owner 同意的出处'])
     if (figure.method === 'figure-block' && !figure.figureBlockDigest) return at([MISSING, '写了用图形块，没有图形块'])
     if (!['redraw', 'figure-block'].includes(figure.method) && !(figure.shownPpi >= MIN_FIGURE_PPI)) return at([MISSING, `只有 ${figure.shownPpi ?? '未知'} ppi，不到 ${MIN_FIGURE_PPI}`])
