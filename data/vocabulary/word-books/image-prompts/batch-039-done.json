@@ -943,5 +943,60 @@
     "seq": 192,
     "outputFile": "otter-stay-put--s1--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "otter-starve--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 190,
+    "outputFile": "otter-station--s10--b039--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 194,
+    "outputFile": "otter-steady--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 195,
+    "outputFile": "otter-steal-the-spotlight--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 189,
+    "outputFile": "otter-starve--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-stick-on--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 193,
+    "outputFile": "otter-steady--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 196,
+    "outputFile": "otter-step-forward--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-step-up--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-stick-around--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 204,
+    "outputFile": "otter-stop-it--s1--b039--v3.svg",
+    "note": ""
   }
 ]

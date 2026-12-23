@@ -1053,5 +1053,75 @@
     "seq": 216,
     "outputFile": "otter-stone--s4--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 204,
+    "outputFile": "otter-stay-on--s2--b044--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 214,
+    "outputFile": "otter-still--s9--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 218,
+    "outputFile": "otter-storm-out--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 215,
+    "outputFile": "otter-stock-up--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 217,
+    "outputFile": "otter-stop-short--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 219,
+    "outputFile": "otter-strength--s7--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 220,
+    "outputFile": "otter-stress--s5--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 222,
+    "outputFile": "otter-strike-down--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 223,
+    "outputFile": "otter-strike-up--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 211,
+    "outputFile": "otter-stick-out--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 221,
+    "outputFile": "otter-stress--s7--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 226,
+    "outputFile": "otter-student--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 224,
+    "outputFile": "otter-strike--s15--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 227,
+    "outputFile": "otter-study--s9--b044--v3.svg",
+    "note": ""
   }
 ]
