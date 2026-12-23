@@ -59,6 +59,8 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
 重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据。
+盖标记是「禁止擦水印」的例外：Owner 2026-12-23 批准了泉州 2025-09、九五 2026-10、县域 2025-12、嵊州 2025-12 v2 各一张图；
+别的图要盖，先给 Owner 看前后对照，点头了再用 `eraseMark`。
 
 ## Current isolated rehearsal agreement
 
