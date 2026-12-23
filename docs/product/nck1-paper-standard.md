@@ -51,8 +51,7 @@ cloze + grammar_cloze + writing×2)。导题源含完整听力且音频证据通
   `nck1-source-materialization-v1`,可信 adapter 从不可变原始字节重新
   派生 Candidate。正常标题、分页、空格、表格、图片和版式变化不得新增
   paperId 登记或格式刀。语义表格结构化重画;真实图片、图标、条码和图表
-  从源提取/裁剪,不得 AI 重画;只有 Owner 看过前后对照、逐张同意的可作
-  `displayVariant`,原截图保留(见 `docs/import/agent-contract.md` 的 `V2.clean-picture`)。缺页、缺权威答案、来源矛盾或结构不确定
+  从源提取/裁剪,不得 AI 重画。缺页、缺权威答案、来源矛盾或结构不确定
   必须 fail closed。旧格式①/②/③脚本只保留存量回退,停止新增登记。
 - **语义保真**：保持篇章和题意。题干、选项的明显拼写和语法错误按
   [根规则](../../AGENTS.md#product-and-import-boundaries)直接改并写进报告。
