@@ -29,9 +29,16 @@
     "contexts": [
       {
         "notBefore": [
-          ":det"
+          ":det",
+          "on"
+        ],
+        "notSentence": [
+          "sun"
         ]
       }
+    ],
+    "plain": [
+      "time"
     ]
   },
   "ipa": {

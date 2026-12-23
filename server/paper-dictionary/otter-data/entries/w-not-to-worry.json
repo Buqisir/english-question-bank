@@ -16,6 +16,13 @@
         "to",
         "worry"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

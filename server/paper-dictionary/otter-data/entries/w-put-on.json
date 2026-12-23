@@ -32,6 +32,19 @@
         "putting",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      },
+      {
+        "near": [
+          "face",
+          "smile"
+        ]
+      }
     ]
   },
   "ipa": {

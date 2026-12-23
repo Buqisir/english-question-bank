@@ -70,6 +70,13 @@
         },
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "piece"
+        ]
+      }
     ]
   },
   "ipa": {

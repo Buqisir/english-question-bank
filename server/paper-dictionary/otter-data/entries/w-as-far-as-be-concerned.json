@@ -1,0 +1,170 @@
+{
+  "entryId": "w:as-far-as-be-concerned",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "as",
+      "far",
+      "as",
+      {
+        "slot": "sth"
+      },
+      "is",
+      "concerned"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "is",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "are",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "was",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "were",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "am",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        {
+          "slot": "sth"
+        },
+        "'m",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "i'm",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "we're",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "you're",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "they're",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "he's",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "she's",
+        "concerned"
+      ],
+      [
+        "as",
+        "far",
+        "as",
+        "it's",
+        "concerned"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "as far as … be concerned",
+  "senses": [
+    {
+      "senseId": "w:as-far-as-be-concerned#s1",
+      "pos": "短语",
+      "glossZh": "就……而言；在……看来",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "as far as I’m concerned：依我看。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

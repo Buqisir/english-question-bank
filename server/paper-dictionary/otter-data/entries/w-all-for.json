@@ -14,6 +14,18 @@
         "all",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "you",
+          "them",
+          "us",
+          "be",
+          "that's",
+          "thank"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -51,8 +51,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "stick with sb/sth",
   "senses": [
     {
@@ -285,6 +285,18 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:stick-with#s-new-d342b0d2eb01dc22",
+      "pos": "短语",
+      "glossZh": "（be stuck with）摆脱不掉；只好接受",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

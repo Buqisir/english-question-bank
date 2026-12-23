@@ -47,8 +47,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "come under sth",
   "senses": [
     {
@@ -76,6 +76,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:come-under#s-new-5aa4521c71a9ea20",
+      "pos": "短语",
+      "glossZh": "受到（批评、审查、压力等）",
+      "note": "come under attack / pressure / fire。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -34,6 +34,16 @@
         "fallen",
         "into"
       ]
+    ],
+    "plain": [
+      "place"
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "step"
+        ]
+      }
     ]
   },
   "ipa": {

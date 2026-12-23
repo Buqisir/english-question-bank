@@ -33,6 +33,21 @@
         "falls",
         "over"
       ]
+    ],
+    "plain": [
+      "place"
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "silence",
+          "hush",
+          "quiet",
+          "darkness",
+          "shadow",
+          "calm"
+        ]
+      }
     ]
   },
   "ipa": {

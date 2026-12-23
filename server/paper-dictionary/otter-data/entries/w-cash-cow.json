@@ -18,6 +18,13 @@
         "cash",
         "cows"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "vintage"
+        ]
+      }
     ]
   },
   "ipa": {

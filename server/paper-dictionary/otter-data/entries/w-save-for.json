@@ -31,8 +31,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "save for sth",
   "senses": [
     {
@@ -79,6 +79,19 @@
         "gaokao": 0,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:save-for#s-new-a97a84ee03536a98",
+      "pos": "短语",
+      "glossZh": "（为……）存钱；攒钱",
+      "note": "也说 save up for。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

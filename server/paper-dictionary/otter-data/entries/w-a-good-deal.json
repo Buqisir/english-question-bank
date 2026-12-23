@@ -16,6 +16,84 @@
         "good",
         "deal"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "of",
+          "more",
+          "less",
+          "better",
+          "worse",
+          "larger",
+          "smaller",
+          "higher",
+          "lower",
+          "longer",
+          "shorter",
+          "faster",
+          "easier",
+          "harder",
+          "cheaper",
+          "older",
+          "younger",
+          "further",
+          "greater",
+          "about",
+          "from"
+        ]
+      },
+      {
+        "after": [
+          ":edge",
+          "and",
+          "but",
+          "when",
+          "since",
+          "over",
+          "in"
+        ],
+        "notBefore": [
+          ":be",
+          "it's",
+          "that's",
+          "he's",
+          "she's",
+          "such",
+          "get",
+          "gets",
+          "got",
+          "getting",
+          "find",
+          "found",
+          "saw",
+          "see",
+          "make",
+          "made",
+          "making",
+          "offer",
+          "offered",
+          "offers",
+          "like",
+          "for",
+          "what",
+          "a",
+          "really",
+          "very",
+          "with",
+          "on",
+          "want",
+          "have",
+          "had",
+          "know",
+          "knows",
+          "recognize",
+          "spot",
+          "miss",
+          "strike",
+          "struck"
+        ]
+      }
     ]
   },
   "ipa": {

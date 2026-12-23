@@ -7,7 +7,7 @@ import { KNOWN_TIERS } from '../../shared/paper-dictionary/strayWord.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits, verbHere } from './phraseSlots.mjs'
+import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits, verbHere, nounHere, placeOnly, timeAfter } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
@@ -264,6 +264,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const nounPlurals = nounPluralsOf(entries)
   const allVerbForms = new Set([...verbForms.values()].flat())
   const slotForms = phraseSlotForms(entries, fold, indexedWordEntry)
+  // 词条标 pattern.plain 的那几类不查（a focus on 还是这个短语，见 contract.md §4）。
+  const plainWords = ({ pattern: { plain = [], tokens: [verb] } }, items, fixed) => (!plain.includes('noun') && nounHere(items, fixed, slotForms))
+    || (!plain.includes('time') && timeAfter(items, fixed)) || (!plain.includes('place') && placeOnly(fold(verb), items, fixed, slotForms))
   const coordinated = words => coordinatedObject(words, slotForms)
   yield
   for (const entry of entries.values()) {
@@ -284,7 +287,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           : guarded ? (items, fixed) => objectFits(items, fixed, slotForms)
             : entry.pattern?.inflects && expanded.includes(pattern) ? (items, fixed) => verbFits(items, fixed, slotForms, pattern)
               : opened.includes(pattern) ? (items, fixed) => verbHere(items, fixed, slotForms, fold(entry.pattern.tokens[0])) : null
-        phraseIndex.get(first).push({ entry, pattern, check, fits, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
+        // 连着写的「动词＋小品词 / 介词」：先看这几个词是不是只是碰巧挨着（BUB-611）。
+        const verbHead = pattern.length === 2 && endsInParticle(pattern, true) && typeof pattern[0] === 'string' && patterns.some(other => other !== pattern && other.at(-1) === pattern[1] && allVerbForms.has(fold(String(other[0]))))
+        phraseIndex.get(first).push({ entry, pattern, check, fits, verbHead, whole: Boolean(entry.pattern?.modifiers) && expanded.includes(pattern) })
       }
     } else if (indexedWordEntry(entry)) {
       for (const form of formsOf(entry)) {
@@ -360,9 +365,9 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           strayRows.push({ sentence: i + 1, sentenceStart: span.sentenceStart, start: span.start, end: span.end,
             surface: span.surface, fold: item.word })
         }
-        for (const { entry, pattern, check, fits, whole } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
+        for (const { entry, pattern, check, fits, whole, verbHead } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
           for (const fixed of matchPattern(pattern, items, j, coordinated)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed) && !(fixed.length > 1 && items[fixed.at(-1)].word === 'at' && AT_PHRASE.has(items[fixed.at(-1) + 1]?.word)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
+            if (fixed.length && followedAsRequired(entry, items, fixed) && !(fixed.length > 1 && items[fixed.at(-1)].word === 'at' && AT_PHRASE.has(items[fixed.at(-1) + 1]?.word)) && !(verbHead && plainWords(entry, items, fixed)) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
           }
         }
       }

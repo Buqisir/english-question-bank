@@ -29,6 +29,29 @@
         "had",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "offer"
+        ]
+      },
+      {
+        "after": [
+          "offer"
+        ],
+        "notSentence": [
+          "what",
+          "everything",
+          "all",
+          "that",
+          "anything",
+          "much",
+          "nothing",
+          "something",
+          "lot"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -51,8 +51,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "get through",
   "senses": [
     {
@@ -376,6 +376,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:get-through#s-new-6154091d93d9de44",
+      "pos": "短语",
+      "glossZh": "（从障碍、人群等中）通过；穿过",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

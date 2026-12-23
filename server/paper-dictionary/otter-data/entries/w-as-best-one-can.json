@@ -1,0 +1,140 @@
+{
+  "entryId": "w:as-best-one-can",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "as",
+      "best",
+      "i",
+      "can"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "as",
+        "best",
+        "i",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "i",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "you",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "you",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "he",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "he",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "she",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "she",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "it",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "it",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "we",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "we",
+        "could"
+      ],
+      [
+        "as",
+        "best",
+        "they",
+        "can"
+      ],
+      [
+        "as",
+        "best",
+        "they",
+        "could"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "as best one can",
+  "senses": [
+    {
+      "senseId": "w:as-best-one-can#s1",
+      "pos": "短语",
+      "glossZh": "尽自己所能",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -20,6 +20,20 @@
         },
         "best"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "my",
+          "your",
+          "his",
+          "her",
+          "its",
+          "our",
+          "their",
+          "one's"
+        ]
+      }
     ]
   },
   "ipa": {

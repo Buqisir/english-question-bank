@@ -33,6 +33,13 @@
         },
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "here"
+        ]
+      }
     ]
   },
   "ipa": {

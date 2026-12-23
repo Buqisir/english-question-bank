@@ -30,6 +30,22 @@
         "runs",
         "across"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "countries",
+          "floors",
+          "floor",
+          "street",
+          "road",
+          "field",
+          "lawn",
+          "yard",
+          "checkerboard",
+          "ground"
+        ]
+      }
     ]
   },
   "ipa": {

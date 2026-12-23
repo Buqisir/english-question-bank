@@ -1,0 +1,87 @@
+{
+  "entryId": "w:to-the-point",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "to",
+      "the",
+      "point"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "to",
+        "the",
+        "point"
+      ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and"
+        ],
+        "before": [
+          ":edge",
+          "and",
+          "straight",
+          "get",
+          "gets",
+          "getting",
+          "is",
+          "are",
+          "was",
+          "be",
+          "more",
+          "short",
+          "clear",
+          "right",
+          "come",
+          "came",
+          ":ly"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "to the point",
+  "senses": [
+    {
+      "senseId": "w:to-the-point#s1",
+      "pos": "短语",
+      "glossZh": "切题；说到重点",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -30,6 +30,13 @@
         "throws",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "air"
+        ]
+      }
     ]
   },
   "ipa": {

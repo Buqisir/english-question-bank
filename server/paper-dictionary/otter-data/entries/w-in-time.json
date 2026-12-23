@@ -14,6 +14,23 @@
         "in",
         "time"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ]
+      },
+      {
+        "before": [
+          ":edge",
+          "but",
+          "and"
+        ],
+        "notAfter": [
+          "perception"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -55,6 +55,42 @@
         "on",
         "their",
         "heads"
+      ],
+      [
+        "flip",
+        {
+          "slot": "sb/sth"
+        },
+        "on",
+        "its",
+        "head"
+      ],
+      [
+        "flips",
+        {
+          "slot": "sb/sth"
+        },
+        "on",
+        "its",
+        "head"
+      ],
+      [
+        "flipped",
+        {
+          "slot": "sb/sth"
+        },
+        "on",
+        "its",
+        "head"
+      ],
+      [
+        "flipping",
+        {
+          "slot": "sb/sth"
+        },
+        "on",
+        "its",
+        "head"
       ]
     ]
   },

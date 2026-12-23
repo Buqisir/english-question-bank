@@ -1,0 +1,82 @@
+{
+  "entryId": "w:take-the-part-of",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      "the",
+      "part",
+      "of"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "take",
+        "the",
+        "part",
+        "of"
+      ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "engine",
+          "machine",
+          "car",
+          "body",
+          "cake",
+          "book",
+          "land",
+          "city",
+          "problem",
+          "money",
+          "work",
+          "day",
+          "house"
+        ]
+      }
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "take the part of",
+  "senses": [
+    {
+      "senseId": "w:take-the-part-of#s1",
+      "pos": "短语",
+      "glossZh": "扮演（某个角色）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

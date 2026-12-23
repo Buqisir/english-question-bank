@@ -10,7 +10,7 @@
       "get",
       "across"
     ],
-    "separable": false,
+    "separable": true,
     "alternatives": [
       [
         "get",
@@ -31,7 +31,52 @@
       [
         "gotten",
         "across"
+      ],
+      [
+        "get",
+        {
+          "slot": "sb/sth"
+        },
+        "across"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "a",
+          "this",
+          "safely"
+        ],
+        "notSentence": [
+          "boat",
+          "boats",
+          "ferry",
+          "river",
+          "bridge",
+          "horses",
+          "horse"
+        ]
+      },
+      {
+        "notInside": [
+          "boat",
+          "boats",
+          "car",
+          "horses",
+          "horse",
+          "raft",
+          "him",
+          "them",
+          "us",
+          "me"
+        ],
+        "before": [
+          "to",
+          "can",
+          "could"
+        ]
+      }
     ]
   },
   "ipa": {

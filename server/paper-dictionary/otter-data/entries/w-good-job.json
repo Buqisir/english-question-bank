@@ -18,6 +18,46 @@
         "good",
         "jobs"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ],
+        "before": [
+          ":edge"
+        ]
+      },
+      {
+        "sentence": [
+          "do",
+          "does",
+          "did",
+          "done",
+          "doing"
+        ],
+        "notBefore": [
+          "have",
+          "has",
+          "found",
+          "find"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          "you",
+          "we",
+          "they",
+          "i",
+          "he",
+          "she",
+          "on",
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {

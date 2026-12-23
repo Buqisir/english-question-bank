@@ -1,0 +1,104 @@
+{
+  "entryId": "w:shed-light-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "shed",
+      "light",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "shed",
+        "light",
+        "on"
+      ],
+      [
+        "shed",
+        "new",
+        "light",
+        "on"
+      ],
+      [
+        "shed",
+        "some",
+        "light",
+        "on"
+      ],
+      [
+        "shed",
+        "more",
+        "light",
+        "on"
+      ],
+      [
+        "shed",
+        "light",
+        "upon"
+      ],
+      [
+        "shed",
+        "a",
+        "light",
+        "on"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "the",
+          "a",
+          "garden",
+          "his",
+          "her",
+          "our",
+          "my",
+          "their"
+        ]
+      }
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "shed light on",
+  "senses": [
+    {
+      "senseId": "w:shed-light-on#s1",
+      "pos": "短语",
+      "glossZh": "阐明；使……更清楚",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

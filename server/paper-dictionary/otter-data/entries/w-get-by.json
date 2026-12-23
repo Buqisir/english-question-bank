@@ -33,6 +33,58 @@
         "gotten",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "with",
+          "without",
+          "in",
+          "for",
+          "until",
+          "as",
+          "just",
+          "and",
+          "financially",
+          "each",
+          "every",
+          "thanks",
+          "by",
+          "somehow",
+          "when",
+          "if",
+          "because",
+          "but",
+          "or",
+          "at",
+          "this",
+          "these",
+          "only",
+          "well",
+          "fine",
+          "okay",
+          "easily",
+          "day",
+          "there",
+          "here",
+          "month",
+          "most"
+        ],
+        "notSentence": [
+          "what",
+          "which"
+        ]
+      },
+      {
+        "before": [
+          "to"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

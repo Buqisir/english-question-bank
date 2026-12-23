@@ -20,6 +20,14 @@
         "deal",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "a",
+          "such"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -29,6 +29,58 @@
         "coming",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "food",
+          "magazines",
+          "cameras",
+          "gifts",
+          "presents",
+          "flowers",
+          "supplies"
+        ]
+      },
+      {
+        "is": [
+          "comes",
+          "come"
+        ],
+        "before": [
+          "phone",
+          "phones",
+          "package",
+          "set",
+          "box",
+          "kit",
+          "ticket",
+          "meal",
+          "product",
+          "products",
+          "model",
+          "device",
+          "computer",
+          "laptop",
+          "it",
+          "which",
+          "that",
+          "room",
+          "house",
+          "one",
+          "each",
+          "camera",
+          "car",
+          "bike",
+          "job"
+        ],
+        "notSentence": [
+          "party",
+          "visitor",
+          "guest",
+          "guests"
+        ]
+      }
     ]
   },
   "ipa": {

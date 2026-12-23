@@ -26,6 +26,41 @@
         "runs",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "run"
+        ],
+        "before": [
+          "to",
+          "will",
+          "can",
+          "could",
+          "would",
+          "should",
+          "must",
+          "let",
+          "i'll",
+          "let's",
+          "i",
+          "you",
+          "we",
+          "they",
+          "me",
+          "him",
+          "them",
+          "us",
+          "please"
+        ]
+      },
+      {
+        "is": [
+          "ran",
+          "runs",
+          "running"
+        ]
+      }
     ]
   },
   "ipa": {

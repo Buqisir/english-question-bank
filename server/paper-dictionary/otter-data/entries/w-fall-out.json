@@ -32,6 +32,19 @@
         "falls",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "fashion"
+        ]
+      },
+      {
+        "after": [
+          "over",
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {

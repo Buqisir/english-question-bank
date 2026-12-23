@@ -18,6 +18,26 @@
         "the",
         "air"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "throw",
+          "threw",
+          "held",
+          "hold",
+          "fly",
+          "flying",
+          "flew",
+          "high",
+          "jump",
+          "jumped",
+          "rise",
+          "tossed",
+          "toss",
+          "hands"
+        ]
+      }
     ]
   },
   "ipa": {

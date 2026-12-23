@@ -14,6 +14,48 @@
         "refer",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "refer",
+          "refers",
+          "referring"
+        ]
+      },
+      {
+        "notBefore": [
+          "be",
+          "been",
+          "are",
+          "is",
+          "was",
+          "were",
+          "being"
+        ]
+      },
+      {
+        "after": [
+          "as",
+          "by",
+          "in",
+          ":edge",
+          "here",
+          "above",
+          "with",
+          "simply",
+          "only",
+          "often",
+          "throughout",
+          "when",
+          "at",
+          "for",
+          "during",
+          "mainly",
+          "again",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

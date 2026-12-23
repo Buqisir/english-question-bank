@@ -45,6 +45,18 @@
         "acts",
         "upon"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "tv",
+          "stage",
+          ":place"
+        ],
+        "notNear": [
+          "stage"
+        ]
+      }
     ]
   },
   "ipa": {

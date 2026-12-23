@@ -26,6 +26,13 @@
         "living",
         "off"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "campus"
+        ]
+      }
     ]
   },
   "ipa": {

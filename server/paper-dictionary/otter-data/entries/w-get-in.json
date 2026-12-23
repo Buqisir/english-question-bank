@@ -33,6 +33,15 @@
         "gotten",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "habit",
+          "supermarket",
+          "minds"
+        ]
+      }
     ]
   },
   "ipa": {

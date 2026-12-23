@@ -1807,5 +1807,99 @@
     "senseId": "w:put-up#s-new-9fdc5bd2d001728c",
     "pos": "短语",
     "glossZh": "放上去；送到高处"
+  },
+  "w:out-of#s-new-528a7b015764701c": {
+    "entryId": "w:out-of",
+    "senseId": "w:out-of#s-new-528a7b015764701c",
+    "pos": "短语",
+    "glossZh": "用完；缺货",
+    "note": "be out of milk、run out of time。"
+  },
+  "w:on-the-back-of#s-new-0e1851644d6630b3": {
+    "entryId": "w:on-the-back-of",
+    "senseId": "w:on-the-back-of#s-new-0e1851644d6630b3",
+    "pos": "短语",
+    "glossZh": "在……的背面；在……的背部",
+    "note": "和「凭借」不同，这里是字面意思。"
+  },
+  "w:get-through#s-new-6154091d93d9de44": {
+    "entryId": "w:get-through",
+    "senseId": "w:get-through#s-new-6154091d93d9de44",
+    "pos": "短语",
+    "glossZh": "（从障碍、人群等中）通过；穿过"
+  },
+  "w:too-bad#s-new-54a5938d1165a0e3": {
+    "entryId": "w:too-bad",
+    "senseId": "w:too-bad#s-new-54a5938d1165a0e3",
+    "pos": "短语",
+    "glossZh": "（not too bad）不算太糟；还行"
+  },
+  "w:run-down#s-new-f86e5b2a9e863a0e": {
+    "entryId": "w:run-down",
+    "senseId": "w:run-down#s-new-f86e5b2a9e863a0e",
+    "pos": "短语",
+    "glossZh": "（泪水、汗水等）顺着……流下"
+  },
+  "w:stick-with#s-new-d342b0d2eb01dc22": {
+    "entryId": "w:stick-with",
+    "senseId": "w:stick-with#s-new-d342b0d2eb01dc22",
+    "pos": "短语",
+    "glossZh": "（be stuck with）摆脱不掉；只好接受"
+  },
+  "w:get-into#s-new-02c256a81dc358e9": {
+    "entryId": "w:get-into",
+    "senseId": "w:get-into#s-new-02c256a81dc358e9",
+    "pos": "短语",
+    "glossZh": "投入（角色、状态）；进入（气氛）"
+  },
+  "w:come-up#s-new-9de2a03b180a15c2": {
+    "entryId": "w:come-up",
+    "senseId": "w:come-up#s-new-9de2a03b180a15c2",
+    "pos": "短语",
+    "glossZh": "（在某环境、行业里）成长；一步步出道"
+  },
+  "w:nothing-more-than#s-new-cb73595352b6d8ce": {
+    "entryId": "w:nothing-more-than",
+    "senseId": "w:nothing-more-than#s-new-cb73595352b6d8ce",
+    "pos": "短语",
+    "glossZh": "（want / enjoy nothing more than）最想……；最喜欢……"
+  },
+  "w:come-under#s-new-5aa4521c71a9ea20": {
+    "entryId": "w:come-under",
+    "senseId": "w:come-under#s-new-5aa4521c71a9ea20",
+    "pos": "短语",
+    "glossZh": "受到（批评、审查、压力等）",
+    "note": "come under attack / pressure / fire。"
+  },
+  "w:fall-down#s-new-7898124c47653de0": {
+    "entryId": "w:fall-down",
+    "senseId": "w:fall-down#s-new-7898124c47653de0",
+    "pos": "短语",
+    "glossZh": "落下；掉下；滑落"
+  },
+  "w:save-for#s-new-a97a84ee03536a98": {
+    "entryId": "w:save-for",
+    "senseId": "w:save-for#s-new-a97a84ee03536a98",
+    "pos": "短语",
+    "glossZh": "（为……）存钱；攒钱",
+    "note": "也说 save up for。"
+  },
+  "w:step-up#s-new-54541aa1adafd74a": {
+    "entryId": "w:step-up",
+    "senseId": "w:step-up#s-new-54541aa1adafd74a",
+    "pos": "短语",
+    "glossZh": "走上前；登上（台、领奖处等）"
+  },
+  "w:on-the-spot#s-new-e54504df3beae888": {
+    "entryId": "w:on-the-spot",
+    "senseId": "w:on-the-spot#s-new-e54504df3beae888",
+    "pos": "短语",
+    "glossZh": "（put sb on the spot）使某人为难；让人下不来台"
+  },
+  "w:stay-on#s-new-9864e16de17e6eea": {
+    "entryId": "w:stay-on",
+    "senseId": "w:stay-on#s-new-9864e16de17e6eea",
+    "pos": "短语",
+    "glossZh": "（目光、注意力等）停留在……上"
   }
 }

@@ -7,7 +7,7 @@ import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.
 import { spelledForms } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, nounPluralsOf, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
-import { hasMiddleSlot, isVerbEntry, pluralFormsOf, phraseSlotForms } from './phraseSlots.mjs'
+import { endsInParticle, hasMiddleSlot, hasPlural, isMoveVerb, isVerbEntry, pluralFormsOf, phraseSlotForms } from './phraseSlots.mjs'
 import { shortPaperTitle } from './otter.mjs'
 import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 
@@ -21,7 +21,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // 被动后又来一个谓语（be stored flows away）、turned his back 的 back 都不算宾语。
 // otter-match-7（BUB-608）：shared-forms.json 的 pointed，按写法和前后文归词条（LED、No. 5、Sun 11.00、a saw）。
 // 同一版：-ing 名词的复数和重音符号按写法归词条（spelledForms.mjs，BUB-596）。
-export const OTTER_MATCHER_VERSION = 'otter-match-7'
+// otter-match-8（BUB-611）：连着写的「动词＋小品词 / 介词」只是碰巧挨着的不算（phraseSlots.mjs 的 nounHere、timeAfter、placeOnly）。
+export const OTTER_MATCHER_VERSION = 'otter-match-8'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
@@ -183,8 +184,9 @@ export function* matchKeysSteps(entries) {
     JSON.stringify(a).localeCompare(JSON.stringify(b)))
   const verbForms = verbFormsOf(entries)
   const nounPlurals = nounPluralsOf(entries)
-  const { plurals } = phraseSlotForms(entries, fold, indexedWordEntry)
-  const allVerbForms = digest([...new Set([...verbForms.values()].flat())].sort())
+  const { plurals, inflected } = phraseSlotForms(entries, fold, indexedWordEntry)
+  const verbFormSet = new Set([...verbForms.values()].flat())
+  const allVerbForms = digest([...verbFormSet].sort())
   yield
   for (const entry of entries.values()) {
     if (++done % 100 === 0) yield
@@ -198,13 +200,19 @@ export function* matchKeysSteps(entries) {
       const followedBy = [...entry.pattern?.followedBy?.length ? [{ followedBy: entry.pattern.followedBy }] : [],
         ...entry.pattern?.contexts ? [{ contexts: entry.pattern.contexts }] : [],
         // 首词兼名词、要过 verbHere 的写法（BUB-600）；不放开的词条带着原因。
-        ...opened.length ? [{ opened }] : [], ...entry.pattern?.registeredOnly ? [{ registeredOnly: true }] : [],
+        ...opened.length ? [{ opened }] : [], ...entry.pattern?.plain ? [{ plain: entry.pattern.plain }] : [], ...entry.pattern?.registeredOnly ? [{ registeredOnly: true }] : [],
         ...entry.pattern?.separable ? [{ separable: true }] : []]
       // 夹宾语的和展开变形的，护栏看首词是不是也是名词复数（hands、tears，phraseSlots.mjs）：复数标签变了，这个短语要重配。
       const pluralFirst = [...new Set(patterns.filter(pattern => hasMiddleSlot(pattern) || (entry.pattern?.inflects && expanded.includes(pattern)) || opened.includes(pattern)).map(pattern => fold(String(pattern[0]))))].filter(word => plurals.has(word)).sort()
       // have a look、have fun 的护栏还看全部动词变形（had taken a good look，modifiersFit），变形取决于标签，单词的指纹里没有。
       const haveForms = entry.pattern?.modifiers && fold(entry.pattern.tokens[0]) === 'have' ? [{ allVerbForms }] : []
-      const nouns = [...(pluralFirst.length ? [{ pluralFirst }] : []), ...haveForms]
+      // 「动词＋小品词 / 介词」看首词兼不兼名词（the first step in，nounHere）。
+      const nounFirst = [...new Set(patterns.filter(pattern => pattern.length === 2 && endsInParticle(pattern, true)).map(pattern => fold(String(pattern[0]))))].filter(word => hasPlural(word, plurals)).map(word => inflected.has(word) ? `${word}#inflected` : word).sort()
+      // 这类写法还要看同词条的首词算不算动词变形（otterMatch 的 verbHead）、是不是跑走掉躺（placeOnly）。
+      const headed = patterns.some(pattern => pattern.length === 2 && endsInParticle(pattern, true))
+      const verbFirst = headed ? [...new Set(patterns.map(pattern => fold(String(pattern[0]))))].filter(word => verbFormSet.has(word)).sort() : []
+      const moves = headed && isMoveVerb(fold(String(entry.pattern?.tokens[0]))) ? [{ moves: true }] : []
+      const nouns = [...(pluralFirst.length ? [{ pluralFirst }] : []), ...(nounFirst.length ? [{ nounFirst }] : []), ...(verbFirst.length ? [{ verbFirst }] : []), ...moves, ...haveForms]
       keys.set(entry.entryId, {
         fp: digest(expanded.length ? ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, expanded, ...followedBy, ...nouns]
           : ['phrase', entry.headword, entry.variants, fingerprintForms(entry), base, ...followedBy, ...nouns]),

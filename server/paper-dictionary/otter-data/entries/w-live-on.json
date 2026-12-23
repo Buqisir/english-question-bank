@@ -58,12 +58,16 @@
           "floor",
           "planet",
           "coast",
-          "side"
+          "side",
+          "terms"
         ]
       },
       {
         "next": [
           "the land"
+        ],
+        "notNear": [
+          "terms"
         ]
       }
     ]

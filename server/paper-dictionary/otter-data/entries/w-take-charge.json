@@ -31,6 +31,31 @@
       [
         "took",
         "charge"
+      ],
+      [
+        "take",
+        "full",
+        "charge"
+      ],
+      [
+        "takes",
+        "full",
+        "charge"
+      ],
+      [
+        "taken",
+        "full",
+        "charge"
+      ],
+      [
+        "taking",
+        "full",
+        "charge"
+      ],
+      [
+        "took",
+        "full",
+        "charge"
       ]
     ]
   },

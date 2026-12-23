@@ -1,0 +1,75 @@
+{
+  "entryId": "w:push-the-boundaries",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "push",
+      "the",
+      "boundaries"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "push",
+        "the",
+        "boundaries"
+      ],
+      [
+        "push",
+        "boundaries"
+      ],
+      [
+        "push",
+        "the",
+        "limits"
+      ],
+      [
+        "push",
+        "the",
+        "boundary"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "push the boundaries",
+  "senses": [
+    {
+      "senseId": "w:push-the-boundaries#s1",
+      "pos": "短语",
+      "glossZh": "突破界限；打破常规",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

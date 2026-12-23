@@ -33,6 +33,13 @@
         "spoken",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "devil"
+        ]
+      }
     ]
   },
   "ipa": {

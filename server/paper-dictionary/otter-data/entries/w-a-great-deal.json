@@ -18,6 +18,24 @@
         "great",
         "deal"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "it's",
+          "is",
+          "such",
+          "me",
+          "that's",
+          "was",
+          "get",
+          "got",
+          "a"
+        ],
+        "notAfter": [
+          "on"
+        ]
+      }
     ]
   },
   "ipa": {

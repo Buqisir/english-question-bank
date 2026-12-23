@@ -14,6 +14,40 @@
         "if",
         "anything"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":edge",
+          "but",
+          "and"
+        ],
+        "after": [
+          "it",
+          "it's",
+          "the",
+          "he",
+          "she",
+          "they",
+          "i",
+          "we",
+          "more",
+          "less",
+          "this",
+          "that"
+        ]
+      },
+      {
+        "after": [
+          "feels",
+          "seems"
+        ]
+      }
     ]
   },
   "ipa": {

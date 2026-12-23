@@ -16,6 +16,19 @@
         "it",
         "is"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "but",
+          "now",
+          "and",
+          "or",
+          "don't",
+          "instead"
+        ]
+      }
     ]
   },
   "ipa": {

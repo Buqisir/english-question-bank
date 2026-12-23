@@ -34,7 +34,32 @@
         "in"
       ]
     ],
-    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配"
+    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配",
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "on",
+          "during"
+        ]
+      },
+      {
+        "before": [
+          "roof",
+          "ceiling",
+          "wall",
+          "walls",
+          "bridge",
+          "tunnel",
+          "house",
+          "building",
+          "floor",
+          "roofs",
+          "mine"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,

@@ -51,8 +51,40 @@
       {
         "notAfter": [
           "bed"
+        ],
+        "notNear": [
+          "scanner",
+          "hospital",
+          "sun",
+          "grass",
+          "bed"
+        ]
+      },
+      {
+        "before": [
+          "difference",
+          "differences",
+          "problem",
+          "answer",
+          "key",
+          "reason",
+          "value",
+          "beauty",
+          "strength",
+          "secret",
+          "solution",
+          "cause",
+          "root",
+          "truth",
+          "power",
+          "importance",
+          "challenge",
+          "significance"
         ]
       }
+    ],
+    "plain": [
+      "place"
     ]
   },
   "ipa": {

@@ -33,6 +33,13 @@
         "gone",
         "ahead"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -1,0 +1,84 @@
+{
+  "entryId": "w:give-it-a-try",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "give",
+      "it",
+      "a",
+      "try"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "give",
+        "it",
+        "a",
+        "try"
+      ],
+      [
+        "give",
+        {
+          "slot": "sth"
+        },
+        "a",
+        "try"
+      ],
+      [
+        "give",
+        "it",
+        "a",
+        "go"
+      ],
+      [
+        "give",
+        "it",
+        "a",
+        "shot"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "give it a try",
+  "senses": [
+    {
+      "senseId": "w:give-it-a-try#s1",
+      "pos": "短语",
+      "glossZh": "试一试",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也说 give it a go / shot。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

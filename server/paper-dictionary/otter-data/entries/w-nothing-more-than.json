@@ -28,8 +28,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "nothing more than",
   "senses": [
     {
@@ -109,6 +109,18 @@
         "gaokao": 0,
         "mock": 2
       }
+    },
+    {
+      "senseId": "w:nothing-more-than#s-new-cb73595352b6d8ce",
+      "pos": "短语",
+      "glossZh": "（want / enjoy nothing more than）最想……；最喜欢……",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

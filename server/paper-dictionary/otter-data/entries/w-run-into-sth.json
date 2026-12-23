@@ -41,6 +41,58 @@
         "runs",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "room",
+          "store",
+          "house",
+          "hospital",
+          "school",
+          "kitchen",
+          "shop",
+          "building",
+          "eyes",
+          "office",
+          "bathroom"
+        ]
+      },
+      {
+        "after": [
+          "him",
+          "them",
+          "you",
+          "me",
+          "us",
+          "someone",
+          "somebody"
+        ]
+      },
+      {
+        "after": [
+          ":name"
+        ],
+        "notAfter": [
+          ":det"
+        ]
+      },
+      {
+        "after": [
+          "trouble",
+          "problems",
+          "difficulties",
+          "difficulty",
+          "problem",
+          "obstacles",
+          "an",
+          "someone",
+          "somebody"
+        ]
+      }
+    ],
+    "plain": [
+      "place"
     ]
   },
   "ipa": {

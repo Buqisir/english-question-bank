@@ -1,0 +1,61 @@
+{
+  "entryId": "w:quite-a-few",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "quite",
+      "a",
+      "few"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "quite",
+        "a",
+        "few"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "quite a few",
+  "senses": [
+    {
+      "senseId": "w:quite-a-few#s1",
+      "pos": "短语",
+      "glossZh": "相当多；不少",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "后面接可数名词复数；quite a little 接不可数名词。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

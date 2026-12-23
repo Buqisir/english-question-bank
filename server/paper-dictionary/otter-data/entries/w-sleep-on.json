@@ -31,8 +31,47 @@
     ],
     "contexts": [
       {
+        "after": [
+          "it",
+          "this",
+          "that",
+          "the",
+          "him",
+          "her",
+          "them"
+        ],
         "notAfter": [
           ":place"
+        ],
+        "notBefore": [
+          ":det",
+          "enough"
+        ]
+      },
+      {
+        "before": [
+          "don't",
+          "not",
+          "never",
+          "didn't"
+        ],
+        "notAfter": [
+          ":place"
+        ]
+      },
+      {
+        "near": [
+          "decision",
+          "decisions",
+          "idea",
+          "problem",
+          "question",
+          "matter",
+          "issue",
+          "offer",
+          "proposal",
+          "plan",
+          "choice"
         ]
       }
     ]

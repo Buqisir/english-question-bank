@@ -29,6 +29,13 @@
         "coming",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "own"
+        ]
+      }
     ]
   },
   "ipa": {

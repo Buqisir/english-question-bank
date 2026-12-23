@@ -54,7 +54,7 @@
       "tags": []
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-23",
   "headword": "stay on",
   "senses": [
@@ -168,6 +168,18 @@
       "pos": "短语",
       "glossZh": "不偏离（话题、正轨等）",
       "note": "stay on topic。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stay-on#s-new-9864e16de17e6eea",
+      "pos": "短语",
+      "glossZh": "（目光、注意力等）停留在……上",
       "counts": {
         "gaokao": 0,
         "mock": 0

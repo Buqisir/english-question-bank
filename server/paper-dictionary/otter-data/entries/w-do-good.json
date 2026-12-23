@@ -33,6 +33,47 @@
         "done",
         "good"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "ourselves",
+          "has",
+          "is",
+          "can",
+          "for",
+          "in",
+          "and",
+          "to",
+          "by",
+          "with",
+          "without",
+          "makes",
+          "feel",
+          "feels",
+          "through",
+          "while",
+          "because",
+          "or",
+          "but",
+          "than",
+          "when",
+          "if",
+          "are",
+          "was",
+          "were",
+          "will",
+          "should",
+          "at",
+          "brings",
+          "gives",
+          "always",
+          "often",
+          "usually",
+          "every"
+        ]
+      }
     ]
   },
   "ipa": {
