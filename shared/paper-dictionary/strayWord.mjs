@@ -288,9 +288,15 @@ export function createStrayClassifier({ known, lemmas = {} }) {
 // 和升词条前按 rootOfListed 算认识同一口径）。
 // 由课标词派生、合成的常用词升的词条（indexTier：derived/compound/opaque，carefully、wildlife、participant）也算已知
 // （stray-7，BUB-518，规划线程 12-17 定：分类器原本就判它们派生或合成，不是 offList）。
+// 超纲词升的词条（indexTier: offSyllabus，glow、liver）不算已知（stray-8，BUB-596，12-22 定：升了词条仍标超纲）。
 export const KNOWN_LISTS = ['3000', '3100', 'yw2022-3', 'yw2022-2']
+// indexTier 有值的词条都进出现索引；算不算已知看这里：前三档已知，offSyllabus（超纲词升的词条，glow、liver，BUB-596）
+// 有了词条也仍是超纲，分类器照旧给 offList。看板、本卷词汇、难度、单元包都用这个判断。
+export const KNOWN_TIERS = ['derived', 'compound', 'opaque']
+export const knownTier = entry => KNOWN_TIERS.includes(entry?.indexTier)
+export const offSyllabusTier = entry => entry?.indexTier === 'offSyllabus'
 // 分类规则或已知词集合一变就升版本，下游（词表、难度分档）据此重算。
-export const STRAY_CLASSIFIER_VERSION = 'stray-7'
+export const STRAY_CLASSIFIER_VERSION = 'stray-8'
 
 // 短语词条里写成一个词的形式（laughing stock 的 laughingstock、cutting edge 的 cutting-edge）：有自己的词条，
 // 不再算游离词，也不出 x: 词条（2026-12-11 规划线程定）。省略号词头（… speaking）和缩写（there's）不算。
@@ -311,10 +317,10 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
   const known = new Map()
   const listed = [...entries.values()].filter(entry => entry.kind !== 'phrase'
     && ([...(entry.lists ?? []), ...(entry.yiwuLists ?? [])].some(list => lists.includes(list)) || entry.curriculumRoot === true
-      || Boolean(entry.indexTier)))
+      || knownTier(entry)))
   for (const entry of listed) known.set(entry.headword.toLowerCase(), entry.entryId)
   const tagged = (entry, tags) => (entry.forms ?? []).some(form => (form.tags ?? []).some(tag => tags.includes(tag)))
-  known.promotedEntries = new Set(listed.filter(entry => entry.indexTier).map(entry => entry.entryId))
+  known.promotedEntries = new Set(listed.filter(knownTier).map(entry => entry.entryId))
   known.nounOnlyEntries = new Set(listed.filter(entry => tagged(entry, ['plural', 'comparative', 'superlative'])
     && !tagged(entry, ['participle', 'past', 'third-person'])).map(entry => entry.entryId))
   for (const entry of listed) {

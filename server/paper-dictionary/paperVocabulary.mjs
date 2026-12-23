@@ -12,13 +12,14 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
 import { onSyllabus, readVocabReportTables } from './vocabReport.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 
 export const PAPER_VOCABULARY_SCHEMA = 'paper-vocabulary-v1'
-export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v3'
+export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v4'
 // 一个词同时属于几类时，「全部」视图里按这个顺序决定它排在哪一节（规划线程定的类别优先顺序）。
 export const PAPER_VOCABULARY_CATEGORIES = ['newSense', 'cloze', 'lowFrequency', 'phrase', 'outOfSyllabus', 'grammar']
 
@@ -494,6 +495,7 @@ export function buildPaperVocabulary({
   facts = { numbers: new Map(), prompts: [] },
   entryById,
   findId = () => null,
+  isOffSyllabus = entryId => entryById(entryId)?.indexTier === 'offSyllabus',
   curriculum = sharedCurriculumIndex(),
   familiarity = sharedSenseFamiliarity(),
   statsFor = null,
@@ -514,15 +516,21 @@ export function buildPaperVocabulary({
   const sentenceText = row => row.sentenceText
     ?? sentenceOf(blockText.get(row.blockKey), row.sentence)
   const byEntry = new Map()
+  // 升了词条的超纲词（indexTier offSyllabus，BUB-596）仍按「超纲词」那套口径收：大写开头、被短语盖住、按构词法能拆开的
+  // 照旧不列。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
+  const strayRows = new Set(strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers }).offSyllabusRows)
+  const picked = pickOffSyllabusCandidates(occurrences.rows, { isOffSyllabus, entryById })
+  const offSyllabusListed = new Set([...strayRows].filter(row => !row.ambiguous || picked.has(row)).map(row => row.entryId))
   occurrences.rows.forEach((row, order) => {
-    if (row.ambiguous) return
+    if (row.ambiguous && !picked.has(row)) return
+    const counted = !isOffSyllabus(row.entryId) || strayRows.has(row)
     if (!answers && (row.role === 'answer' || row.isCorrect != null)) {
       // 没有看答案的权限时，答案派生的信息一律丢掉（底座按 viewer 也不会给，这里再挡一道）。
       if (row.role === 'answer') return
       row = { ...row, isCorrect: null }
     }
     if (!byEntry.has(row.entryId)) byEntry.set(row.entryId, [])
-    byEntry.get(row.entryId).push({ ...row, order })
+    byEntry.get(row.entryId).push({ ...row, order, counted })
   })
 
   const listed = entry => curriculum.has(String(entry.headword).toLowerCase()) || (entry.lists ?? []).length > 0
@@ -534,11 +542,17 @@ export function buildPaperVocabulary({
     for (const row of occurrences.rows) if (offSyllabus.inJudged(row)) rowsAt.set(row.blockKey, [...rowsAt.get(row.blockKey) ?? [], row])
     for (const spot of offSyllabus.off) {
       const here = (rowsAt.get(spot.blockKey) ?? []).filter(row => usable(row.entryId) && offSyllabus.covers(row, spot))
-      if (here.some(row => !row.ambiguous)) continue
+      if (here.some(row => !row.ambiguous || picked.has(row))) continue
       const entryId = here[0]?.entryId ?? [findId(spot.surface.toLowerCase())].find(usable)
       if (!entryId) { offWithoutEntry.push(spot); continue }
       if (!byEntry.has(entryId)) byEntry.set(entryId, [])
-      byEntry.get(entryId).push({ ...spot, entryId, order: occurrences.rows.length })
+      byEntry.get(entryId).push({ ...spot, entryId, order: occurrences.rows.length, counted: true })
+    }
+    // 升了词条的超纲词和没有词条的同一口径：判完的篇只数报告标红的，别处照旧规则数过再去掉课标内的。
+    for (const [entryId, rows] of byEntry) {
+      if (!isOffSyllabus(entryId)) continue
+      const kept = new Set([...rows.filter(offSyllabus.isOff), ...offSyllabus.outside(rows.filter(row => row.counted))])
+      for (const row of rows) row.counted = kept.has(row)
     }
   }
 
@@ -576,14 +590,16 @@ export function buildPaperVocabulary({
     // 课标只收了派生词的词根（curriculumRoot，contribute ← contribution）：升词条前按 rootOfListed 算认识、不进词表，
     // 升了词条也一样，不算超纲、不算低频（BUB-518，规划线程 12-16 定）。
     // 由课标词派生、合成的常用词升的词条（indexTier，BUB-518 12-17）同一口径：算已知。
-    const curriculumRoot = kind === 'word' && (entry.curriculumRoot === true || Boolean(entry.indexTier))
+    const offTier = kind === 'word' && isOffSyllabus(entryId)
+    const curriculumRoot = kind === 'word' && (entry.curriculumRoot === true || knownTier(entry))
     const categories = new Set()
     if (kind === 'phrase' && !isBasicPhrase(entry, curriculum, thresholds)) categories.add('phrase')
     const beyondList = kind === 'word' && (entry.outOfSyllabus === true || !inCurriculumList)
     if (offSyllabus && beyondList) {
       const prompts = (promptsByEntry.get(entryId) ?? []).map(prompt => ({ groupId: prompt.groupId, surface: prompt.prompt }))
-      if (rows.some(offSyllabus.isOff) || offSyllabus.outside([...rows, ...prompts], curriculumRoot).length) categories.add('outOfSyllabus')
+      if (offTier ? rows.some(row => row.counted) : rows.some(offSyllabus.isOff) || offSyllabus.outside([...rows, ...prompts], curriculumRoot).length) categories.add('outOfSyllabus')
     } else if (curriculumRoot) { /* 已知词，只看下面的考点 */ }
+    else if (offTier) { if (offSyllabusListed.has(entryId)) categories.add('outOfSyllabus') }
     else if (beyondList) categories.add('outOfSyllabus')
     else if (kind === 'word' && (!curriculumItem
       || (curriculumItem.stage === 'low' && curriculumItem.level !== 'initial'))) categories.add('lowFrequency')
@@ -696,7 +712,7 @@ export function buildPaperVocabulary({
       example: exampleText && exampleAt ? { ...exampleText, ...exampleAt } : null,
     })
   }
-  items.push(...strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }))
+  items.push(...strayItems(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }))
 
   // 没有正文行的语法填空提示词：按题号排在它那一组的位置。
   function questionPosition(number) {
@@ -738,8 +754,10 @@ const STRAY_PREFIXES = ['un', 'in', 'im', 'il', 'ir', 'dis', 're', 'over', 'out'
   'co', 'self', 'inter', 'super', 'sub', 'up', 'down', 'on', 'off', 'mid', 'bi', 'tri']
 
 function knownWordForm(word, lookup, depth = 0) {
-  const { findId, curriculum } = lookup
-  const known = candidate => candidate.length > 1 && (Boolean(findId(candidate)) || curriculum.has(candidate))
+  const { findId, isOffSyllabus = () => false, curriculum } = lookup
+  // 超纲词升的词条不算认识：glow 有了词条，glowing 不因此从超纲词里消失。
+  const listed = id => Boolean(id) && !isOffSyllabus(id)
+  const known = candidate => candidate.length > 1 && (listed(findId(candidate)) || curriculum.has(candidate))
   if (known(word)) return true
   if (depth > 2) return false
   // 连字符合成词：每一段都认识。
@@ -777,25 +795,50 @@ function paperGlossAfter(sentence, end) {
   return PAPER_GLOSS.exec(sentence.slice(end))?.[1]?.trim() ?? null
 }
 
-function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus = null, offWithoutEntry = [] }) {
+// 同一处写法的候选全是超纲词条时选一条：词头就是这个写法的优先，否则 entryId 最小的。
+function pickOffSyllabusCandidates(rows, { isOffSyllabus, entryById }) {
+  const spots = new Map()
+  for (const row of rows) {
+    if (!row.ambiguous) continue
+    const key = `${row.blockKey}|${row.sentence}|${row.start}|${row.end}`
+    if (!spots.has(key)) spots.set(key, [])
+    spots.get(key).push(row)
+  }
+  const picked = new Set()
+  for (const candidates of spots.values()) {
+    if (!candidates.every(row => isOffSyllabus(row.entryId))) continue
+    const own = candidates.find(row => String(entryById(row.entryId)?.headword).toLowerCase() === row.surface.toLowerCase())
+    picked.add(own ?? candidates.reduce((a, b) => (a.entryId <= b.entryId ? a : b)))
+  }
+  return picked
+}
+
+// 卷面上的超纲词：byWord 是没有词条的（词 → 各处），offSyllabusRows 是升了词条、口径上仍该列的行。
+function strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers, offSyllabus = null, offWithoutEntry = [] }) {
   const blocks = new Map(occurrences.blocks.map(block => [block.blockKey, block]))
   // 落在已匹配词条（多半是短语，如 according to）范围里的不算。
   const covered = new Map()
   for (const row of occurrences.rows) {
+    if (isOffSyllabus(row.entryId)) continue
     const key = `${row.blockKey}|${row.sentence}`
     if (!covered.has(key)) covered.set(key, [])
     covered.get(key).push([row.start, row.end])
   }
   const byWord = new Map()
-  for (const stray of occurrences.strays ?? []) {
+  const offSyllabusRows = []
+  for (const stray of [...occurrences.strays ?? [], ...occurrences.rows.filter(row => isOffSyllabus(row.entryId))]) {
     const block = blocks.get(stray.blockKey)
     if (!block || (block.blockKind === 'answer' && !answers)) continue
     const surface = String(stray.surface ?? '')
     // 人名地名（大写开头）、缩写（带撇号）、带数字的都不算；句首大写的普通词会漏掉，宁缺勿滥。
     if (!/^[a-z][a-z-]*[a-z]$/u.test(surface)) continue
     if ((covered.get(`${stray.blockKey}|${stray.sentence}`) ?? []).some(([start, end]) => stray.start >= start && stray.end <= end)) continue
-    const word = String(stray.lemma || singular(String(stray.fold || surface).toLowerCase())).toLowerCase()
-    if (word.length < thresholds.strayMinLength || knownWordForm(word, { findId, curriculum })) continue
+    const word = String((stray.entryId ? entryById(stray.entryId)?.headword : stray.lemma) || singular(String(stray.fold || surface).toLowerCase())).toLowerCase()
+    if (word.length < thresholds.strayMinLength || knownWordForm(word, { findId, isOffSyllabus, curriculum })) continue
+    if (stray.entryId) {
+      offSyllabusRows.push(stray)
+      continue
+    }
     const row = {
       ...stray,
       groupId: stray.groupId ?? block.groupId,
@@ -832,6 +875,11 @@ function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText,
       byWord.delete(word)
     }
   }
+  return { byWord, offSyllabusRows }
+}
+
+function strayItems(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }) {
+  const { byWord } = strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers, offSyllabus, offWithoutEntry })
   const items = []
   for (const [word, rows] of byWord) {
     rows.sort((a, b) => positionOf(a) - positionOf(b))
@@ -981,6 +1029,7 @@ export function readPaperVocabulary({ context, paperId, otter, version = null, r
     facts,
     entryById: otter.entryById,
     findId: otter.findId,
+    ...otter.isOffSyllabus ? { isOffSyllabus: otter.isOffSyllabus } : {},
     statsFor: source === 'index' ? ids => index.entryStats(ids, { viewer }) : null,
     answers: viewer.answers,
     source,

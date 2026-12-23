@@ -124,6 +124,23 @@ try {
     : lexicon.classify(fold) }
   const byCoverage = passageDifficulty(index, 'paper-gaokao-2025-a', { lexicon: phraseLexicon, minTokens: 5 }).passages.find(item => item.groupType === 'reading')
   assert(byCoverage.offSyllabus.some(item => item.word === 'generally'), 'a phrase form counts by its coverage class, not by kind')
+  // 超纲词升了词条（indexTier offSyllabus，BUB-596）：词数、覆盖率、专名、超纲词清单和升条前一样；和已知词同形时算已知。
+  {
+    const promote = headword => [`w:${headword}`, { ...entries.get('w:acupuncturist'), entryId: `w:${headword}`, headword, indexTier: 'offSyllabus' }]
+    const more = new Map([...entries, promote('acupuncturist'), promote('farber'), promote('students')])
+    const student = more.get('w:student')
+    more.set('w:student', { ...student, forms: [{ form: 'students', tags: ['plural'] }] })
+    more.sharedForms = { students: ['w:students', 'w:student'] }
+    const after = openOtterIndex({ filePath: path.join(directory, 'off-syllabus.sqlite') })
+    after.syncEntries(more)
+    indexPaper(after, paper('paper-gaokao-2025-a'), { match: createIndexMatcher(more), matcherVersion: 'test-1' })
+    after.setMeta('index_enabled', '1')
+    const promotedReading = passageDifficulty(after, 'paper-gaokao-2025-a', { lexicon: difficultyLexicon(more), minTokens: 5 })
+      .passages.find(item => item.groupType === 'reading')
+    for (const key of ['words', 'coverage', 'offSyllabus', 'properNouns', 'band']) assert.deepEqual(promotedReading[key], reading[key], key)
+    assert(after.listPaperOccurrences('paper-gaokao-2025-a', {}).rows.some(row => row.entryId === 'w:acupuncturist'), 'the promoted word has occurrence rows')
+    after.close()
+  }
   console.log('ok passage difficulty: family known, proper nouns, staff visibility, narrow-spread types unbanded')
 
   // ---- collocations ----

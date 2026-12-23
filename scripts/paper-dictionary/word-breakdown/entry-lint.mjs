@@ -40,7 +40,8 @@ export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
     const us = p.ipa?.us
     if (us && !EXCEPTIONS.usRhotic.has(word) && codaRs(word) > (us.match(/r/gu) ?? []).length) problems.push({ rule: 'usRhotic', detail: us })
   }
-  if (/(?:ed|less|ful|ing)$/u.test(word)) {
+  // 连字符词比较级变在第一段（long-running → longest-running），不算怪。
+  if (/(?:ed|less|ful|ing)$/u.test(word) && !word.includes('-')) {
     for (const form of entry.forms ?? []) {
       if (form.tags?.some(tag => tag === 'comparative' || tag === 'superlative')) problems.push({ rule: 'oddDegree', detail: form.form })
     }

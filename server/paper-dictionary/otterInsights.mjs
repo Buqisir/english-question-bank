@@ -4,7 +4,7 @@
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
 
 import { createHash } from 'node:crypto'
-import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
+import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { exampleSourceLabel } from './otter.mjs'
 
@@ -66,7 +66,8 @@ export function difficultyLexicon(entries, { lemmas = {}, frozen = null } = {}) 
   // 同一个游离词在各卷反复出现，分类结果记下来（全量时分类占单卷耗时的一半）。
   const memo = new Map()
   const classify = fold => memo.get(fold) ?? memo.set(fold, classifyOnce(fold)).get(fold)
-  return { knownEntries: new Set(forms.values()), classify, frozen, version: STRAY_CLASSIFIER_VERSION }
+  const offSyllabusEntries = new Set([...entries.values()].filter(offSyllabusTier).map(entry => entry.entryId))
+  return { knownEntries: new Set(forms.values()), offSyllabusEntries, classify, frozen, version: STRAY_CLASSIFIER_VERSION }
 }
 
 // 句首（前面只有引号、括号、空白）的大写词不算专名。
@@ -120,23 +121,35 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   }
   // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
   // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。
-  // 歧义候选组只数一次（组里 id 最小的那条）。原来用相关子查询，生产大库上单卷要上百毫秒，改成取出后在这里去重。
+  // 歧义候选组只数一次（组里有已知词条就算已知，其余取 id 最小的那条）。原来用相关子查询，生产大库上单卷要上百毫秒，改成取出后在这里去重。
   // 一行一行读、每行可让出：冷盘上整卷一口气读完曾占住 worker 很久。
   const rows = []
-  for (const row of db.prepare(`SELECT o.id, o.block_key, o.entry_id, o.ambiguous, o.candidate_group, e.headword, e.out_of_syllabus
+  for (const row of db.prepare(`SELECT o.id, o.block_key, o.entry_id, o.ambiguous, o.candidate_group, o.surface, o.sentence_start, o.start_cp, e.headword, e.out_of_syllabus
     FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
     WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'`).iterate(paperId)) {
     rows.push(row)
     yield
   }
+  const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
+  const groupOf = new Map()
+  for (const group of groups.values()) for (const key of group.keys) groupOf.set(key, group)
+  const rankIn = row => lexicon.offSyllabusEntries?.has(row.entry_id) ? 1 : 0
   const firstOfGroup = new Map()
   for (const row of rows) {
     if (!row.ambiguous || row.candidate_group === null) continue
-    if (!firstOfGroup.has(row.candidate_group) || row.id < firstOfGroup.get(row.candidate_group)) firstOfGroup.set(row.candidate_group, row.id)
+    const first = firstOfGroup.get(row.candidate_group)
+    if (!first || rankIn(row) < rankIn(first) || (rankIn(row) === rankIn(first) && row.id < first.id)) firstOfGroup.set(row.candidate_group, row)
   }
   const hits = new Map()
   for (const row of rows) {
-    if (row.ambiguous && row.candidate_group !== null && firstOfGroup.get(row.candidate_group) !== row.id) continue
+    if (row.ambiguous && row.candidate_group !== null && firstOfGroup.get(row.candidate_group) !== row) continue
+    // 超纲词升了词条后，句中大写（Grant、Lily）仍按专名算，和它还是游离词时同一规则。
+    if (lexicon.offSyllabusEntries?.has(row.entry_id) && /^\p{Lu}/u.test(row.surface)
+      && !sentenceInitial(blockText.get(row.block_key) ?? '', row)) {
+      const group = groupOf.get(row.block_key)
+      if (group) group.proper++
+      continue
+    }
     const key = `${row.block_key}\u0000${row.entry_id}`
     const hit = hits.get(key) ?? hits.set(key, { ...row, n: 0 }).get(key)
     hit.n++
@@ -144,9 +157,6 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   yield
   const strays = db.prepare('SELECT block_key, surface, fold, sentence_start, start_cp FROM stray_word WHERE paper_id = ?').all(paperId)
   yield
-  const blockText = new Map(blocks.map(block => [block.block_key, block.text]))
-  const groupOf = new Map()
-  for (const group of groups.values()) for (const key of group.keys) groupOf.set(key, group)
   for (const row of hits.values()) {
     const group = groupOf.get(row.block_key)
     if (!group) continue

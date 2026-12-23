@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
-import { createStrayClassifier, knownWordForms } from '../../shared/paper-dictionary/strayWord.mjs'
+import { createStrayClassifier, knownWordForms, offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { createIndexMatcher, readMatchEntries } from '../../server/paper-dictionary/otterIndexer.mjs'
 import { indexedWordEntry } from '../../server/paper-dictionary/otterMatch.mjs'
 import { isStandardSearchForm } from '../../server/paper-dictionary/store.mjs'
@@ -37,7 +37,10 @@ export function loadData() {
   }
   const extra = readJson('server/paper-dictionary/otter-data/extra-entries.json').entries
   const matchEntries = readMatchEntries(rootDir)
-  const match = createIndexMatcher(matchEntries)
+  // 超纲词升的词条（indexTier offSyllabus，BUB-596）不进这里的匹配：它们照旧走游离词那套规则（专名、可推断、超进度），
+  // 有了词条不改变哪些词算没学过。
+  const learnable = Object.assign(new Map([...matchEntries].filter(([, entry]) => !offSyllabusTier(entry))), { sharedForms: matchEntries.sharedForms })
+  const match = createIndexMatcher(learnable)
   const classify = createStrayClassifier({
     known: knownWordForms(matchEntries, isStandardSearchForm),
     lemmas: readJson('shared/paper-dictionary/data/ecdict-lemmas.json').lemmas,

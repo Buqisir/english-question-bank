@@ -14,6 +14,9 @@
 // - 词形取底层词典的标准变形（去掉 lemma、古体、方言）。
 // - indexTier：派生 derived / 合成 compound / 只释义（拆了看不出意思）opaque，有值就进出现索引（存储线程 12-17 定）；
 //   拆词表 rootOf（课标只收了派生词的词根）照 12-16 做法标 curriculumRoot。
+//   分类器（strayWord）判成超纲（offList）的词一律 offSyllabus：进索引、有词条，但仍算超纲（BUB-596）。
+// - scope 的行可带 variants（mould）、forms（底层词典缺的变形 [{form,tags}]）；scope.sharedForms 定同形词归属：
+//   both 两边作候选（默认）、own 独占给同形词头、写词条 id 就只给那一条（dropping 只归 w:drop）。
 // - morphology：拆词表里的拆法（parts、base、phrase、related），词条页标题下显示构词行；只释义词没有。
 // 同一次运行从 word-breakdowns.json、stray-glosses.json 撤掉这些词（正式词条和拆词表/侧表不重叠，wordBreakdown.test）。
 import { createHash } from 'node:crypto'
@@ -22,6 +25,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { findHomographs } from '../../../server/paper-dictionary/sharedForms.mjs'
+import { createStrayClassifier, knownWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
+import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
 import { lintPromotedEntry, senseLedgerProblems, sensePairProblems } from './entry-lint.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
@@ -38,6 +43,10 @@ const readEntry = id => built.get(id) ?? JSON.parse(readFileSync(entryFile(id), 
 // --scope：默认 1,446 那批（promotion-scope.json）；补漏批用 promotion-scope-gap.json，拆词表外的词自带 row。
 const scope = JSON.parse(readFileSync(path.resolve(import.meta.dirname, option('--scope') ?? 'promotion-scope.json'), 'utf8'))
 const scopeRows = new Map(scope.words.filter(row => row.row).map(row => [row.word, row.row]))
+const scopeByWord = new Map(scope.words.map(row => [row.word, row]))
+// 归类用这批写进去之前的词条表：同批词互相不影响算不算超纲。
+const classify = createStrayClassifier({ known: knownWordForms(readMatchEntries(rootDir), isStandardSearchForm),
+  lemmas: JSON.parse(readFileSync(path.join(rootDir, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8')).lemmas })
 const only = option('--words')?.split(',').map(word => word.trim()).filter(Boolean)
 const words = only ?? scope.words.map(row => row.word)
 const sideFile = name => JSON.parse(readFileSync(path.join(import.meta.dirname, name), 'utf8'))
@@ -308,20 +317,22 @@ function buildEntry(word) {
     }
   }
 
-  // 底层词典没有这个词（释义来自 promotion-gloss-source）：词形取 ECDICT 的 exchange（s 复数、p/d 过去式/分词、i -ing、3 三单）。
-  if (!groups.length && glossSource[word]) {
+  // 底层词典没有这个词、或没有释义写的这个词性（释义来自 promotion-gloss-source）：词形取 ECDICT 的 exchange（s 复数、p/d 过去式/分词、i -ing、3 三单）。
+  const missingPos = new Set(senses.filter(sense => sense.group.missing).map(sense => POS[sense.group.pos]))
+  if (missingPos.size && glossSource[word]) {
     const TAGS = { s: ['plural'], p: ['past'], d: ['participle', 'past'], i: ['participle', 'present'], 3: ['present', 'third-person'] }
-    const nounOnly = glossSource[word].every(item => item.pos === 'n.')
     for (const item of (ecdictExchange.get(word) ?? '').split('/')) {
       const [kind, form] = item.split(':')
       if (!TAGS[kind] || !form || form === word || !/^[a-z][a-z-]*$/u.test(form)) continue
-      if (kind === 's' && !glossSource[word].some(sense => sense.pos === 'n.')) continue
-      if (kind !== 's' && nounOnly) continue
+      if (!missingPos.has(kind === 's' ? 'n.' : 'v.')) continue
       if (kind === 's' && ABSTRACT_NOUN.test(word) && !corpusWords.has(form)) continue
       const known = forms.get(form)
       forms.set(form, { form, tags: known ? [...new Set([...known.tags, ...TAGS[kind]])] : TAGS[kind] })
     }
   }
+
+  for (const { form, tags } of scopeByWord.get(word)?.forms ?? []) forms.set(form, { form, tags: [...new Set([...forms.get(form)?.tags ?? [], ...tags])] })
+  for (const form of scopeByWord.get(word)?.dropForms ?? []) forms.delete(form)
 
   // 构词行（词条页标题下）：链到的词条要在，链接带词头；部件缺词条的合成词不出这一行（同拆词卡）。
   const link = id => id && hasEntry(id) ? { entryId: id, headword: readEntry(id).headword } : null
@@ -331,7 +342,7 @@ function buildEntry(word) {
       ...link(row.phrase) ? { phrase: link(row.phrase) } : {} }
       : row.kind !== 'compound' && row.parts && link(row.base) ? { kind: 'derivation',
         parts: row.parts.map(([text, kind]) => ({ text, kind, ...kind === 'base' ? { entryId: row.base } : {} })) } : null
-  const indexTier = row.kind === 'rootOf' ? null : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
+  const indexTier = row.kind === 'rootOf' ? null : classify(word).coverage === 'offList' ? 'offSyllabus' : row.kind === 'compound' ? 'compound' : row.parts || (row.kind === 'derivation' && row.base) ? 'derived' : 'opaque'
   // 部件不全的合成词、词根不在的派生词：照常进索引，只是不显示构词行。
   const entry = {
     entryId, headword: word, kind: 'word', lists: [],
@@ -339,7 +350,7 @@ function buildEntry(word) {
     // 不规则派生（explanation ← explain）没有字面拆法，只记真实词源。
     ...row.base && (row.parts || row.kind === 'derivation') && link(row.base) ? { derivedFrom: row.base } : {},
     ...morphology ? { morphology } : {},
-    variants: [],
+    variants: scopeByWord.get(word)?.variants ?? [],
     ipa: pronunciations[0]?.ipa ?? { uk: null, us: null },
     audio: { uk: null, us: null },
     pronunciations,
@@ -410,11 +421,13 @@ if (!dryRun) {
   report.sharedForms = []
   for (const [form, ids] of findHomographs(matchEntries)) {
     if (Object.hasOwn(shared.forms, form) || Object.hasOwn(shared.exclusive, form)) continue
-    shared.forms[form] = ids
-    report.sharedForms.push(`${form}: ${ids.join(' ')}`)
+    const owner = scope.sharedForms?.[form] ?? 'both'
+    if (owner === 'own') shared.exclusive[form] = ids
+    else shared.forms[form] = owner === 'both' ? ids : [owner]
+    report.sharedForms.push(`${form}: ${owner === 'both' ? '' : `${owner} ← `}${ids.join(' ')}`)
   }
   if (report.sharedForms.length) {
-    shared.forms = Object.fromEntries(Object.entries(shared.forms).sort(([a], [b]) => a.localeCompare(b)))
+    for (const table of ['forms', 'exclusive']) shared[table] = Object.fromEntries(Object.entries(shared[table]).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
 }
