@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { createCopybookBlock, defaultCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
@@ -152,7 +153,17 @@ async function editing(options) {
   await saved(await t.open({ id: 'doc-1' }))
   return t
 }
-const until = async (what, test) => { for (let i = 0; i < 80; i += 1) { if (await test()) return; await wait(50) } assert.fail(`没等到：${what}`) }
+const until = async (what, test) => { for (let i = 0; i < 160; i += 1) { if (await test()) return; await wait(50) } assert.fail(`没等到：${what}`) }
+/** 服务器上的标题和本机留的份数最后是这样。 */
+const ends = async (t, titles, kept = 0) => {
+  let now
+  await until('存好', async () => isDeepStrictEqual(now = [t.titles(), (await t.local()).length], [titles, kept])).catch(() => assert.deepEqual(now, [titles, kept]))
+}
+/** 听着「已退出」。返回的函数等它真的送到：浏览器在窗口之间传通知，机器忙时要几百毫秒。 */
+const signOutHeard = async (view) => {
+  await view.evaluate(() => window.addEventListener('storage', (event) => { if (event.key === 'eqb-copybook-sign-out' && event.newValue) window.told = true }))
+  return () => until('退出通知送到', () => view.evaluate(() => window.told === true))
+}
 
 const cases = {
   async '改完等一下：已保存'() {
@@ -179,7 +190,7 @@ const cases = {
   async '改完马上刷新：是新的'() {
     const t = await editing()
     await rename(t.view, '乙'); await t.view.reload(); await named(t.view, '乙'); await saved(t.view); await quiet(t.view)
-    assert.deepEqual([t.titles(), await t.local()], [['乙'], []]); return t
+    await ends(t, ['乙']); return t
   },
   async '内容太长、关网页时发不出去：下次打开补存'() {
     const t = await editing()
@@ -195,13 +206,13 @@ const cases = {
     await t.offline(true); await rename(t.view, '乙'); await wait(1200); await t.leave(); await t.offline(false)
     assert.deepEqual(t.titles(), ['甲'])
     await named(await t.open({ id: 'doc-1' }), '乙'); await saved(t.view); await quiet(t.view)
-    assert.deepEqual([t.titles(), await t.local()], [['乙'], []]); return t
+    await ends(t, ['乙']); return t
   },
   async '断网时关掉（新字帖）：下次开列表就有，只有一份'() {
     const t = await setup(); await t.open({})
     await t.offline(true); await rename(t.view, '新的'); await wait(1200); await t.leave(); await t.offline(false)
     await t.open({ page: 'shelf' }); await listed(t.view, '新的').waitFor()
-    assert.deepEqual([t.titles(), await t.local()], [['新的'], []]); return t
+    await ends(t, ['新的']); return t
   },
   async '断网时关掉（新字帖），下次又新建：各是各的'() {
     const t = await setup(); await t.open({})
@@ -247,7 +258,7 @@ const cases = {
       await t.view.getByRole('button', { name: '撤销', exact: true }).click(); await named(t.view, '接着改'); await until('撤销存上了', () => t.titles()[0] === '接着改')
       assert.equal((await t.local()).length, 1, '撤销后那一份还留着')
       await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '本机改的'); await until('又换了', () => t.titles()[0] === '本机改的'); await saved(t.view)
-      assert.deepEqual([t.titles(), await t.local()], [['本机改的'], []])
+      await ends(t, ['本机改的'])
       if (name === '手机') return t
       await t.context.close()
     }
@@ -278,10 +289,10 @@ const cases = {
     const t = await setup(); await t.open({})
     await t.offline(true); await rename(t.view, '旧的'); await wait(1000)
     await t.view.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState })
-    await wait(300); assert.equal((await t.local()).length, 1)
+    await until('本机留着', async () => (await t.local()).length === 1)
     await rename(t.view, '新的'); await t.offline(false); await t.view.evaluate(() => window.go({ page: 'shelf' }))
     await listed(t.view, '新的').waitFor(); await wait(1000)
-    assert.deepEqual([t.titles(), await t.local()], [['新的'], []]); return t
+    await ends(t, ['新的']); return t
   },
   async '「换成那一份」还在路上就撤销，随即返回：留下的是撤销后的'() {
     const t = await editing()
@@ -315,9 +326,7 @@ const cases = {
     const first = t.view
     await t.open({ page: 'shelf' }); const second = t.view
     await t.offline(true); await rename(first, '没存上'); await wait(1000)
-    // 等通知真的送到：浏览器在窗口之间传它，机器忙时要几百毫秒。
-    await first.evaluate(() => window.addEventListener('storage', (event) => { if (event.key === 'eqb-copybook-sign-out' && event.newValue) window.told = true }))
-    await second.evaluate(() => window.signOut()); await until('通知送到', () => first.evaluate(() => window.told === true))
+    const heard = await signOutHeard(first); await second.evaluate(() => window.signOut()); await heard()
     t.view = first; await t.leave(); t.view = second; assert.deepEqual(await t.local(), []); return t
   },
   async '从导题审核页退出登录：本机那份和别的窗口的也清掉'() {
@@ -327,7 +336,7 @@ const cases = {
     const exit = review.getByRole('button', { name: '退出', exact: true }); await exit.waitFor()
     t.state.down = true; await rename(first, '没存上')
     await first.evaluate(() => { window.dispatchEvent(new Event('pagehide')); window.dispatchEvent(new Event('pageshow')) }); await until('本机留着', async () => (await t.local()).length === 1)
-    await exit.click(); await until('清掉', async () => (await t.local()).length === 0)
+    const heard = await signOutHeard(first); await exit.click(); await heard(); await ends(t, ['甲'])
     t.view = first; await t.leave(); t.view = review; assert.deepEqual([t.titles(), await t.local()], [['甲'], []]); return t
   },
   async '本机存满了：不报错，关之前那一次照样发'() {
