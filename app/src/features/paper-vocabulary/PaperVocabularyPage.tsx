@@ -35,6 +35,7 @@ import {
   type SortMode,
 } from './paperVocabularyModel'
 import { errorText } from '../shared/errorCopy.ts'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './paperVocabulary.css'
 
 /**
@@ -210,14 +211,14 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
         {data === null && <EmptyState>这份卷还没整理词汇，稍后再来看</EmptyState>}
         {data && <>
           <div className="paper-vocabulary-tools">
-            <div className="paper-vocabulary-filters" role="group" aria-label="按类别看">
+            <ScrollRow className="paper-vocabulary-filters" role="group" aria-label="按类别看">
               <ChipToggle pressed={filter === 'all'} onClick={() => setFilter('all')}>全部 {items.length}</ChipToggle>
               {PAPER_VOCABULARY_CATEGORY_ORDER.filter((category) => data.counts[category] > 0).map((category) => (
                 <ChipToggle key={category} pressed={filter === category} onClick={() => setFilter(category)}>
                   {PAPER_VOCABULARY_CATEGORY_LABELS[category]} {data.counts[category]}
                 </ChipToggle>
               ))}
-            </div>
+            </ScrollRow>
             <SegmentedField className="paper-vocabulary-sort" label="排序" hideLabel size="sm" value={sortMode}
               options={[{ value: 'paper', label: '卷面顺序' }, { value: 'frequency', label: '真题频次' }]}
               onChange={setSortMode} />

@@ -41,7 +41,8 @@ import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
-import { Button, ButtonLink } from './shared-ui/Button.tsx'
+import { Button } from './shared-ui/Button.tsx'
+import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
@@ -1880,12 +1881,16 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             w: result.entryId, wordSense: null,
             ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
           }, { state: { wordSearch: result } })} />
-          {!route.word && <ButtonLink size="sm" href={appRouteUrl('word-frequency', { w: null, wordSense: null }).search}
-            className="otter-frequency-link" onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-              event.preventDefault()
-              navigate('word-frequency', { w: null, wordSense: null })
-            }}>真题词频看板</ButtonLink>}
+          {!route.word && <RowList className="otter-home-list">
+            <Row padding="home" className="otter-home-row" action={{
+              kind: 'link', label: '真题词频看板',
+              href: appRouteUrl('word-frequency', { w: null, wordSense: null }).search,
+              onNavigate: () => navigate('word-frequency', { w: null, wordSense: null }),
+            }}>
+              <span>真题词频看板</span>
+              <RowChevron />
+            </Row>
+          </RowList>}
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
