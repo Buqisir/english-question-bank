@@ -1,0 +1,69 @@
+{
+  "entryId": "w:to-do-list",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "to-do",
+      "list"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "to-do",
+        "list"
+      ],
+      [
+        "to-do",
+        "lists"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "to-do lists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "to-do list",
+  "senses": [
+    {
+      "senseId": "w:to-do-list#s1",
+      "pos": "n.",
+      "glossZh": "待办清单",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

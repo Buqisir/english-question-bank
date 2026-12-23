@@ -1,0 +1,69 @@
+{
+  "entryId": "w:rock-n-roll",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "rock'n'roll",
+    "rock and roll"
+  ],
+  "pattern": {
+    "tokens": [
+      "rock",
+      "'n'",
+      "roll"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "rock",
+        "'n'",
+        "roll"
+      ],
+      [
+        "rock",
+        "and",
+        "roll"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "rock 'n' roll",
+  "senses": [
+    {
+      "senseId": "w:rock-n-roll#s1",
+      "pos": "n.",
+      "glossZh": "摇滚乐",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

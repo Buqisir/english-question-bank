@@ -1,0 +1,70 @@
+{
+  "entryId": "w:doctoral-candidate",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "doctoral",
+      "candidate"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "doctoral",
+        "candidate"
+      ],
+      [
+        "doctoral",
+        "candidates"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "doctoral candidates",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "doctoral candidate",
+  "senses": [
+    {
+      "senseId": "w:doctoral-candidate#s1",
+      "pos": "n.",
+      "glossZh": "博士候选人；博士生",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:concentration-camp",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "concentration",
+      "camp"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "concentration",
+        "camp"
+      ],
+      [
+        "concentration",
+        "camps"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "concentration camps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "concentration camp",
+  "senses": [
+    {
+      "senseId": "w:concentration-camp#s1",
+      "pos": "n.",
+      "glossZh": "集中营",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

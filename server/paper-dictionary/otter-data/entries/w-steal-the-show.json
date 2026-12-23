@@ -1,0 +1,94 @@
+{
+  "entryId": "w:steal-the-show",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "steal",
+      "the",
+      "show"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "steal",
+        "the",
+        "show"
+      ],
+      [
+        "steals",
+        "the",
+        "show"
+      ],
+      [
+        "stole",
+        "the",
+        "show"
+      ],
+      [
+        "stealing",
+        "the",
+        "show"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "steals the show",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stole the show",
+      "tags": []
+    },
+    {
+      "form": "stealing the show",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "steal the show",
+  "senses": [
+    {
+      "senseId": "w:steal-the-show#s1",
+      "pos": "短语",
+      "glossZh": "抢尽风头；最受瞩目",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

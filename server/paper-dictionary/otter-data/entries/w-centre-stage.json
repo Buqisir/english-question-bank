@@ -1,0 +1,64 @@
+{
+  "entryId": "w:centre-stage",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "center stage"
+  ],
+  "pattern": {
+    "tokens": [
+      "centre",
+      "stage"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "centre",
+        "stage"
+      ],
+      [
+        "center",
+        "stage"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "centre stage",
+  "senses": [
+    {
+      "senseId": "w:centre-stage#s1",
+      "pos": "n.",
+      "glossZh": "舞台中央；最受关注的位置",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

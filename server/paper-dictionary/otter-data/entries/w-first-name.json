@@ -1,0 +1,76 @@
+{
+  "entryId": "w:first-name",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "first",
+      "name"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "first",
+        "name"
+      ],
+      [
+        "first",
+        "names"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "the"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "first names",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "first name",
+  "senses": [
+    {
+      "senseId": "w:first-name#s1",
+      "pos": "n.",
+      "glossZh": "名（不含姓）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:bank-holiday",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bank",
+      "holiday"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bank",
+        "holiday"
+      ],
+      [
+        "bank",
+        "holidays"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "bank holidays",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "bank holiday",
+  "senses": [
+    {
+      "senseId": "w:bank-holiday#s1",
+      "pos": "n.",
+      "glossZh": "（英国的）公共假日",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

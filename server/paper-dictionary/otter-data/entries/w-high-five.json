@@ -1,0 +1,72 @@
+{
+  "entryId": "w:high-five",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "high-five",
+    "high-fives"
+  ],
+  "pattern": {
+    "tokens": [
+      "high",
+      "five"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "high",
+        "five"
+      ],
+      [
+        "high",
+        "fives"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "high fives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "high five",
+  "senses": [
+    {
+      "senseId": "w:high-five#s1",
+      "pos": "n.",
+      "glossZh": "击掌（庆祝）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

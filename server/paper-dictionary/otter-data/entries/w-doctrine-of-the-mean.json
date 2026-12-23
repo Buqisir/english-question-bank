@@ -1,0 +1,63 @@
+{
+  "entryId": "w:doctrine-of-the-mean",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Doctrine",
+      "of",
+      "the",
+      "Mean"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Doctrine",
+        "of",
+        "the",
+        "Mean"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Doctrine of the Mean",
+  "senses": [
+    {
+      "senseId": "w:doctrine-of-the-mean#s1",
+      "pos": "n.",
+      "glossZh": "中庸；中庸之道",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

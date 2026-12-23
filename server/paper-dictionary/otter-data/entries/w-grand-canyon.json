@@ -1,0 +1,59 @@
+{
+  "entryId": "w:grand-canyon",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Grand",
+      "Canyon"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Grand",
+        "Canyon"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Grand Canyon",
+  "senses": [
+    {
+      "senseId": "w:grand-canyon#s1",
+      "pos": "n.",
+      "glossZh": "大峡谷（多指美国的科罗拉多大峡谷）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

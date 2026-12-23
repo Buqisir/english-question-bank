@@ -1,0 +1,69 @@
+{
+  "entryId": "w:clinical-trial",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "clinical",
+      "trial"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "clinical",
+        "trial"
+      ],
+      [
+        "clinical",
+        "trials"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "clinical trials",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "clinical trial",
+  "senses": [
+    {
+      "senseId": "w:clinical-trial#s1",
+      "pos": "n.",
+      "glossZh": "临床试验",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

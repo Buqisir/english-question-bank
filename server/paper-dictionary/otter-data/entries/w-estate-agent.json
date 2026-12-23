@@ -1,0 +1,83 @@
+{
+  "entryId": "w:estate-agent",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "real estate agent",
+    "real estate agents"
+  ],
+  "pattern": {
+    "tokens": [
+      "estate",
+      "agent"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "estate",
+        "agent"
+      ],
+      [
+        "estate",
+        "agents"
+      ],
+      [
+        "real",
+        "estate",
+        "agent"
+      ],
+      [
+        "real",
+        "estate",
+        "agents"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "estate agents",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "estate agent",
+  "senses": [
+    {
+      "senseId": "w:estate-agent#s1",
+      "pos": "n.",
+      "glossZh": "房产中介；房地产经纪人",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

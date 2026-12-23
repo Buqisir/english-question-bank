@@ -1,0 +1,66 @@
+{
+  "entryId": "w:high-speed-rail",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "high speed rail"
+  ],
+  "pattern": {
+    "tokens": [
+      "high-speed",
+      "rail"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "high-speed",
+        "rail"
+      ],
+      [
+        "high",
+        "speed",
+        "rail"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "high-speed rail",
+  "senses": [
+    {
+      "senseId": "w:high-speed-rail#s1",
+      "pos": "n.",
+      "glossZh": "高速铁路；高铁",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

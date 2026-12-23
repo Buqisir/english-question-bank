@@ -1,0 +1,72 @@
+{
+  "entryId": "w:great-white-shark",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "great",
+      "white",
+      "shark"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "great",
+        "white",
+        "shark"
+      ],
+      [
+        "great",
+        "white",
+        "sharks"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "great white sharks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "great white shark",
+  "senses": [
+    {
+      "senseId": "w:great-white-shark#s1",
+      "pos": "n.",
+      "glossZh": "大白鲨",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

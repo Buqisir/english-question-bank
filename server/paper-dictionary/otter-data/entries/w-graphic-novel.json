@@ -1,0 +1,70 @@
+{
+  "entryId": "w:graphic-novel",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "graphic",
+      "novel"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "graphic",
+        "novel"
+      ],
+      [
+        "graphic",
+        "novels"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "graphic novels",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "graphic novel",
+  "senses": [
+    {
+      "senseId": "w:graphic-novel#s1",
+      "pos": "n.",
+      "glossZh": "图像小说；长篇漫画",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

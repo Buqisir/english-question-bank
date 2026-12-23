@@ -1,0 +1,65 @@
+{
+  "entryId": "w:down-syndrome",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "Down's syndrome"
+  ],
+  "pattern": {
+    "tokens": [
+      "Down",
+      "syndrome"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Down",
+        "syndrome"
+      ],
+      [
+        "Down's",
+        "syndrome"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Down syndrome",
+  "senses": [
+    {
+      "senseId": "w:down-syndrome#s1",
+      "pos": "n.",
+      "glossZh": "唐氏综合征",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

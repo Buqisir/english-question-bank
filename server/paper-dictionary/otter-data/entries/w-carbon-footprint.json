@@ -1,0 +1,69 @@
+{
+  "entryId": "w:carbon-footprint",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "carbon",
+      "footprint"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "carbon",
+        "footprint"
+      ],
+      [
+        "carbon",
+        "footprints"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "carbon footprints",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "carbon footprint",
+  "senses": [
+    {
+      "senseId": "w:carbon-footprint#s1",
+      "pos": "n.",
+      "glossZh": "碳足迹",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

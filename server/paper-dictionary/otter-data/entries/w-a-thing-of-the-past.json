@@ -1,0 +1,72 @@
+{
+  "entryId": "w:a-thing-of-the-past",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "thing of the past"
+  ],
+  "pattern": {
+    "tokens": [
+      "a",
+      "thing",
+      "of",
+      "the",
+      "past"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "a",
+        "thing",
+        "of",
+        "the",
+        "past"
+      ],
+      [
+        "thing",
+        "of",
+        "the",
+        "past"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "a thing of the past",
+  "senses": [
+    {
+      "senseId": "w:a-thing-of-the-past#s1",
+      "pos": "短语",
+      "glossZh": "过去的事；已成历史",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

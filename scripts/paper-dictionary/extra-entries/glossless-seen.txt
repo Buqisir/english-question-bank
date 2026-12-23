@@ -234,7 +234,6 @@ headteacher
 headwaters
 headwear
 heartening
-heatwave
 hidebound
 high-efficiency
 high-schoolers
@@ -243,7 +242,6 @@ homeownership
 homepage
 homeschooled
 homesickness
-homestay
 homestays
 horror-cruelty
 horselike
@@ -537,7 +535,6 @@ shockwave
 shoebox
 shoplift
 shortbread
-shortlist
 shoutout
 showrunner
 shutoffs
@@ -594,7 +591,6 @@ thunderclap
 timelessly
 timescale
 tire-sandals
-touchscreen
 trainability
 transfiguration
 transit-accessible

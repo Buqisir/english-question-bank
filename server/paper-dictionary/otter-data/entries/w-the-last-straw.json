@@ -1,0 +1,68 @@
+{
+  "entryId": "w:the-last-straw",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "the final straw"
+  ],
+  "pattern": {
+    "tokens": [
+      "the",
+      "last",
+      "straw"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "the",
+        "last",
+        "straw"
+      ],
+      [
+        "the",
+        "final",
+        "straw"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "the last straw",
+  "senses": [
+    {
+      "senseId": "w:the-last-straw#s1",
+      "pos": "短语",
+      "glossZh": "最后一根稻草；使人终于受不了的事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

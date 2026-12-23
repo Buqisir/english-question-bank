@@ -1,0 +1,59 @@
+{
+  "entryId": "w:prefrontal-cortex",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "prefrontal",
+      "cortex"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "prefrontal",
+        "cortex"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "prefrontal cortex",
+  "senses": [
+    {
+      "senseId": "w:prefrontal-cortex#s1",
+      "pos": "n.",
+      "glossZh": "前额叶皮层",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

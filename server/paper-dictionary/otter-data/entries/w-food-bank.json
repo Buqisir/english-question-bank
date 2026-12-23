@@ -1,0 +1,69 @@
+{
+  "entryId": "w:food-bank",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "food",
+      "bank"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "food",
+        "bank"
+      ],
+      [
+        "food",
+        "banks"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "food banks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "food bank",
+  "senses": [
+    {
+      "senseId": "w:food-bank#s1",
+      "pos": "n.",
+      "glossZh": "食物银行（向穷人免费发放食品的机构）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

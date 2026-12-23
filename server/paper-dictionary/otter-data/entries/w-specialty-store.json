@@ -1,0 +1,69 @@
+{
+  "entryId": "w:specialty-store",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "specialty",
+      "store"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "specialty",
+        "store"
+      ],
+      [
+        "specialty",
+        "stores"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "specialty stores",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "specialty store",
+  "senses": [
+    {
+      "senseId": "w:specialty-store#s1",
+      "pos": "n.",
+      "glossZh": "专卖店；专营店",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:peace-offering",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "peace",
+      "offering"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "peace",
+        "offering"
+      ],
+      [
+        "peace",
+        "offerings"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "peace offerings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "peace offering",
+  "senses": [
+    {
+      "senseId": "w:peace-offering#s1",
+      "pos": "n.",
+      "glossZh": "求和的礼物；表示和解的举动",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

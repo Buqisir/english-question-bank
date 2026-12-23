@@ -1,0 +1,71 @@
+{
+  "entryId": "w:three-pointer",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "three-pointer"
+  ],
+  "pattern": {
+    "tokens": [
+      "three",
+      "pointer"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "three",
+        "pointer"
+      ],
+      [
+        "three",
+        "pointers"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "three pointers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "three pointer",
+  "senses": [
+    {
+      "senseId": "w:three-pointer#s1",
+      "pos": "n.",
+      "glossZh": "（篮球）三分球",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

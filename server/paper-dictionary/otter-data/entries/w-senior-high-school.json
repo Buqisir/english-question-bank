@@ -1,0 +1,78 @@
+{
+  "entryId": "w:senior-high-school",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "senior high"
+  ],
+  "pattern": {
+    "tokens": [
+      "senior",
+      "high",
+      "school"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "senior",
+        "high",
+        "school"
+      ],
+      [
+        "senior",
+        "high",
+        "schools"
+      ],
+      [
+        "senior",
+        "high"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "senior high schools",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "senior high school",
+  "senses": [
+    {
+      "senseId": "w:senior-high-school#s1",
+      "pos": "n.",
+      "glossZh": "高中",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
