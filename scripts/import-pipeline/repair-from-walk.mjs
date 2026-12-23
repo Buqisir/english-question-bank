@@ -528,7 +528,8 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
   for (const finding of plan.pictures) {
     const at = file => path.join(bundle, file)
     const read = file => (existsSync(at(file)) ? readJson(at(file)) : null)
-    const refused = boundToSource(bundle)
+    const refused = plan.pictures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
+      : ![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file))) ? '这份卷没有封存 OCR 证据，证明不了图里的字' : boundToSource(bundle)
     const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
       sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
@@ -552,6 +553,7 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   if (bound) return refuse(bound)
   // Paragraphs move the blocks below them; only the review and the correction report follow.
   if (plan.images.some(finding => finding.detail?.paragraphs)) {
+    if (plan.lines.length) return refuse('图改成段落会移动正文的位置，和改回错行分两轮做')
     const naming = jsonFiles(bundle).filter(file => ![REVIEW_FILE, OCR_REPORT_FILE].includes(file) && !file.startsWith('signals/') && !file.startsWith('products/')
       && hasBlockPointer(readJson(at(file))))
     if (naming.length) return refuse(`${naming.join('、')} 按位置指着正文段落，改成段落后会错位，交人工`)
@@ -564,8 +566,11 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
   skipped.push(...refused)
   if (!next) return []
   writeSource(bundle, next)
-  if (next.report && tables.some(table => table.blocks)) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
-  return tables.map(({ key, mediaId, groupIndex, blockIndex, declaration, basis, blocks = [null] }) => {
+  if (tables.some(table => table.blocks)) {
+    if (next.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
+    if (next.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(next.summaries))
+  }
+  return tables.map(({ key, mediaId, groupIndex, finalIndex, declaration, basis, blocks }) => {
     const stem = mediaId.replaceAll(':', '__')
     const removed = readdirSync(at(MEDIA_DIRECTORY)).filter(name => name.startsWith(`${stem}.`) || name.startsWith(`${stem}--`))
       .map(name => `${MEDIA_DIRECTORY}/${name}`)
@@ -573,7 +578,7 @@ export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
     if (variant && !removed.includes(variant)) removed.push(variant)
     for (const file of removed) rmSync(at(file))
     fixed.push(key)
-    return { key, reason: declaration?.basis ?? basis, mediaId, removed, targets: blocks.map((_, index) => `/groups/${groupIndex}/blocks/${blockIndex + index}`) }
+    return { key, reason: declaration?.basis ?? basis, mediaId, removed, paragraphs: Boolean(blocks), targets: (blocks ?? [null]).map((_, index) => `/groups/${groupIndex}/blocks/${finalIndex + index}`) }
   })
 }
 
@@ -939,7 +944,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
     || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE].includes(file))
-    || applied.restored.some(entry => entry.added?.includes(file))
+    || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')

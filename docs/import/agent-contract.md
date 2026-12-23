@@ -52,12 +52,13 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 再由命令生成上面的声明。确认稿和 OCR 都没读到的字要写进 `added`，不属于表格的字（水印、误读）写进 `dropped`，
 只有 OCR 读到、对过原页是误读的写进 `misread`，对不上就拒收；清单都留在 `basis` 里。标点、小数点和符号也算字。
 封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录；框里的文字和后面正文连成一篇的，
-改写 `paragraphs`（确认稿的每一行，一字不差），图框归为 furniture，各行成为正文段落。
+改写 `paragraphs`（确认稿的每一行，一字不差）和 `summaries`（每段一句中文大意），图框归为 furniture，各行成为正文段落。
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
-中文 `reason`，加 `region`（重截范围）或 `erase`（要盖白的框），坐标都是占整页的比例。命令从封存的原卷 PDF
-重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据；要盖的框里 OCR 只读到标记的字才放行。
+中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图，多带进来、
+去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
+重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据。
 
 ## Current isolated rehearsal agreement
 

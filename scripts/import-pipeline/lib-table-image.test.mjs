@@ -126,6 +126,14 @@ test('framed text becomes body paragraphs, and what points below it moves down',
   equal(next.materialization.sourceCoverage.visuals[0].ocrReclassification.confirmationDigest, digestJson(next.confirmation))
   equal(next.review.targets.find(target => target.jsonPointer === '/groups/0/blocks/5/content/0/text').corrections[0], 2)
   deepStrictEqual(next.report.entries.map(entry => entry.materializationTarget.jsonPointer), [2, 5].map(index => `/groups/0/blocks/${index}/content/0/text`))
+  // The passage has gists: each new paragraph brings one, in place.
+  sources.materialization.groups[0].groupId = 'g'
+  sources.summaries = { groups: [{ groupId: 'g', paragraphs: ['t1', 't2', 't3'].map(paragraphId => ({ paragraphId, summary: '大意' })) }] }
+  match(planTableImages(sources, [framed]).refused[0].reason, /detail\.summaries/u)
+  const withGists = planTableImages(sources, [finding('b', { ...framed.detail, summaries: ['大人和小孩', '半天票价'] }), site])
+  deepStrictEqual(withGists.next.summaries.groups[0].paragraphs.map(entry => entry.paragraphId), ['t1', 't2', 'block-b:line-1', 'block-b:line-2', 't3'])
+  sources.evidence.documents[0].pages[0].observations[6].text = 'Half Day €10 €5 Closed'
+  match(planTableImages(sources, [framed]).refused[0].reason, /misread：Closed/u)
   match(planTableImages(paper(), [finding('b', { paragraphs: ['Adult Child'] })]).refused[0].reason, /每一行不同/u)
 })
 

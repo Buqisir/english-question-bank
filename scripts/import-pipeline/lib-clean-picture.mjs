@@ -1,50 +1,96 @@
 // V2 (BUB-616): a figure whose crop carries another publisher's mark, or cuts off part of the
 // drawing, gets a display version cut again from the same sealed page. The original crop stays as
-// evidence. Nothing is drawn: the only change allowed is white over words OCR read as that mark.
+// evidence. Nothing is drawn. The command finds the mark itself in the sealed OCR and paints only
+// those words white; a new edge names every word it brings in or leaves out.
 import { execFileSync } from 'node:child_process'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { rasterPdfRegion } from '../../server/paper-canonical/pdfRegionRaster.mjs'
+import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 
 export const CLEAN_PICTURE_RULE = 'V2.clean-picture'
 const DENSITY = 288
-const MARK_WORD = /^[^\p{L}\p{N}]*(?:微|信|公|众|号|微信|公众|公众号|微信公众号|IAI|English|IAIEnglish)*[^\p{L}\p{N}]*$/u
+const MARGIN = 0.003
+// The mark as printed: 「微信公众号 IAI English」, or 「IAI English」 alone.
+const MARK = /(?:(?:微信)?公众号)?IAIEnglish|(?:微信)?公众号/gu
 const valid = box => box && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(box[key]) && box[key] >= 0)
   && box.width > 0 && box.height > 0 && box.x + box.width <= 1 && box.y + box.height <= 1
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+const holds = (box, { region }) => {
+  const x = region.x + region.width / 2, y = region.y + region.height / 2
+  return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
+}
+const texts = observations => observations.map(entry => entry.text)
+const sameList = (left, right) => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort())
 
-/** detail: { mediaId, reason, region?, erase?: [box] }, boxes as shares of the page. */
+// Runs of whole OCR words on one line that spell the mark.
+function markRuns(observations) {
+  const runs = []
+  for (let start = 0; start < observations.length; start += 1) {
+    let text = ''
+    const run = []
+    for (const entry of observations.slice(start)) {
+      const last = run.at(-1)?.region
+      if (last && (Math.abs(entry.region.y + entry.region.height / 2 - last.y - last.height / 2) > last.height || entry.region.x < last.x)) break
+      text += entry.text
+      run.push(entry)
+      if (text.length > 14) break
+      if (text.replace(MARK, '') === '') runs.push([...run])
+    }
+  }
+  // The longest reading of the same words.
+  return runs.filter(run => !runs.some(other => other.length > run.length && run.every(entry => other.includes(entry))))
+}
+
+/** detail: { mediaId, reason, region?, added?, dropped?, eraseMark? }; region as shares of the page. */
 export function planCleanPicture({ materialization, evidence, sourceBytes }, finding) {
-  const { mediaId, reason, region, erase = [] } = finding.detail ?? {}
+  const { mediaId, reason, region, added = [], dropped = [], eraseMark = false } = finding.detail ?? {}
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
-  if ((!region && !erase.length) || ![...(region ? [region] : []), ...erase].every(valid)) return { reason: '没写明重截的范围或要盖掉的标记' }
+  if ((!region && eraseMark !== true) || (region && !valid(region))) return { reason: '没写明重截的范围，也没说要盖掉标记' }
   const next = structuredClone(materialization)
   const media = next.media.find(entry => entry.mediaId === mediaId)
   if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return { reason: '这张图不是从原卷 PDF 截的' }
-  const { documentId, page } = media.extraction
-  const crop = region ?? media.extraction.region
-  if (!overlaps(crop, media.extraction.region)) return { reason: '重截的范围不在原来这张图上' }
+  if (media.textRegions && region) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
+  const { documentId, page, region: old } = media.extraction
+  const crop = region ?? old
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
-  if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了盖掉的是标记' }
-  for (const box of erase) {
-    const under = observations.filter(entry => overlaps(entry.region, box))
-    const other = under.filter(entry => !MARK_WORD.test(entry.text))
-    if (!under.length || other.length) return { reason: `要盖掉的地方不只是标记：${other.map(entry => entry.text).join(' ') || '没读到字'}` }
-  }
+  if (!observations) return { reason: '这份卷没有封存 OCR 证据，证明不了图里的字' }
+  const gained = texts(observations.filter(entry => holds(crop, entry) && !holds(old, entry)))
+  const lost = texts(observations.filter(entry => holds(old, entry) && !holds(crop, entry)))
+  if (!sameList(gained, added)) return { reason: `重截多带进来的字，对着原页核过再写进 detail.added：${gained.join(' ')}` }
+  if (!sameList(lost, dropped)) return { reason: `重截去掉的字，对着原页核过再写进 detail.dropped：${lost.join(' ')}` }
+  // One edge may give up a stray line; the drawing itself stays.
+  const kept = Math.min(old.x + old.width, crop.x + crop.width) - Math.max(old.x, crop.x)
+  const keptDown = Math.min(old.y + old.height, crop.y + crop.height) - Math.max(old.y, crop.y)
+  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) return { reason: '重截的范围没有包住原来这张图' }
+
+  const runs = eraseMark ? markRuns(observations.filter(entry => overlaps(entry.region, crop))) : []
+  if (eraseMark && !runs.length) return { reason: '图里没有 OCR 读出来的公众号标记，盖不准，交人工' }
+  // A little room around the words, less where another line stands close.
+  const boxes = runs.map(run => {
+    const { x, y, width, height } = unionRegion(run)
+    const grown = room => ({ x: x - MARGIN, y: y - room, width: width + 2 * MARGIN, height: height + 2 * room })
+    const free = room => observations.every(entry => run.includes(entry) || !overlaps(entry.region, grown(room)))
+    return { run, box: grown([MARGIN, MARGIN / 2, MARGIN / 4].find(free) ?? 0) }
+  })
+  const touched = boxes.flatMap(({ run, box }) => observations.filter(entry => !run.includes(entry) && overlaps(entry.region, box)))
+  if (touched.length) return { reason: `标记贴着别的字，盖掉会伤到：${texts(touched).join(' ')}` }
+
   const document = next.documents.find(entry => entry.documentId === documentId)
   const pdfBytes = new Uint8Array(sourceBytes(document))
   if (sha256(pdfBytes) !== document.sha256) return { reason: '原卷 PDF 和材料里登记的不同' }
   const raster = rasterPdfRegion({ pdfBytes, page, region: crop, density: DENSITY })
-  const inCrop = box => [[box.x - crop.x, crop.width, raster.pixelWidth], [box.y - crop.y, crop.height, raster.pixelHeight],
-    [box.x + box.width - crop.x, crop.width, raster.pixelWidth], [box.y + box.height - crop.y, crop.height, raster.pixelHeight]]
-    .map(([offset, size, pixels]) => Math.round(offset / size * pixels))
+  const pixels = ({ x, y, width, height }) => [[x - crop.x, crop.width, raster.pixelWidth], [y - crop.y, crop.height, raster.pixelHeight],
+    [x + width - crop.x, crop.width, raster.pixelWidth], [y + height - crop.y, crop.height, raster.pixelHeight]]
+    .map(([offset, size, count]) => Math.round(offset / size * count))
   const bytes = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-alpha', 'off', '-fill', 'white',
-    ...erase.flatMap(box => { const [x1, y1, x2, y2] = inCrop(box); return ['-draw', `rectangle ${x1},${y1} ${x2},${y2}`] }),
+    ...boxes.flatMap(({ box }) => { const [x1, y1, x2, y2] = pixels(box); return ['-draw', `rectangle ${x1},${y1} ${x2},${y2}`] }),
     '-colorspace', 'sRGB', '-define', 'png:exclude-chunks=tEXt,zTXt,iTXt,tIME', 'png24:-'], { input: raster.bytes, maxBuffer: 50 * 1024 * 1024 })
-  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, erase]).slice(7, 15)}.png`
+  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes.map(({ box }) => box)]).slice(7, 15)}.png`
   media.displayVariant = { path, sha256: sha256(bytes), byteLength: bytes.byteLength, generator: 'page-crop', textCheck: 'verified' }
   // A wider cut keeps the printed size of the drawing.
   if (region && media.presentation?.widthRatio) {
-    media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / media.extraction.region.width).toFixed(4)))
+    media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / old.width).toFixed(4)))
   }
-  return { materialization: next, path, bytes, basis: `原卷第 ${page} 页：${reason}` }
+  return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, added.length && `重截补回的字：${added.join(' ')}`,
+    dropped.length && `重截去掉的字：${dropped.join(' ')}`, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}`].filter(Boolean).join('；') }
 }
