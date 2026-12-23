@@ -77,12 +77,12 @@ export const COPYBOOK_CSS = `
 .copybook-sheet .cb-a3:last-child { break-after: auto; page-break-after: auto; }
 .copybook-sheet .cb-a3 > .workshop-print-page { flex: none; break-after: auto; page-break-after: auto; }
 .copybook-sheet .cb-head { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.top)}; height: ${mm(COPYBOOK_PAGE.headerHeight)}; display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; padding-bottom: 1.6mm; box-sizing: border-box; border-bottom: 0.25mm solid var(--cb-ink); font-family: ${paperFontStack}; }
-.copybook-sheet .cb-title { margin: 0; font-size: 5mm; line-height: 1.2; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copybook-sheet .cb-title { margin: -1mm 0; padding: 1mm 0; font-size: 5mm; line-height: 1.2; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .copybook-sheet .cb-name { flex: none; font-size: 3.5mm; line-height: 1.2; white-space: nowrap; display: flex; gap: 4mm; align-items: flex-end; }
 .copybook-sheet .cb-name i { display: inline-block; width: 24mm; border-bottom: 0.2mm solid var(--cb-ink); margin-left: 1mm; }
 .copybook-sheet .cb-name b { font-weight: 400; margin-left: 1mm; }
 .copybook-sheet .cb-foot { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.footerBaseline - 3)}; display: flex; justify-content: space-between; gap: 6mm; font-family: ${paperFontStack}; font-size: 2.8mm; line-height: 1.2; color: ${COPYBOOK_COLORS.muted}; }
-.copybook-sheet .cb-foot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copybook-sheet .cb-foot span:first-child { margin: -1mm 0; padding: 1mm 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `
 
 function guidesSvg(items) {
