@@ -148,7 +148,7 @@ export function matcherVersionFor(entries) {
     hash.update(JSON.stringify([entry.entryId, entry.kind, entry.headword, entry.variants, entry.lists, entry.textbookLists ?? [], entry.pattern,
       entry.forms.map(form => isPartsOnlyForm(form.tags) ? `${form.form}#parts-only` : form.form),
       ...entry.redirectTo ? [{ redirectTo: entry.redirectTo }] : [], ...entry.curriculumRoot ? [{ curriculumRoot: true }] : [],
-      ...entry.indexTier ? [{ indexTier: entry.indexTier }] : []]))
+      ...entry.indexTier ? [{ indexTier: entry.indexTier }] : [], ...entry.kind === 'phrase' ? [] : [{ spelled: spelledForms(entry) }]]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
   if (entries.pointedForms?.length) hash.update(JSON.stringify(entries.pointedForms))
@@ -214,8 +214,9 @@ export function* matchKeysSteps(entries) {
       const forms = formsOf(entry)
       const verb = isVerbEntry(entry) // 短语的宾语和前后文条件看一个词是不是动词（phraseSlots.mjs）
       const plural = pluralFormsOf(entry) // 也看一个词是不是名词复数、兼不兼名词
-      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : [], ...plural.length ? [{ plural }] : []]),
-        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, ...plural.length ? { plural } : {}, sets: unique([...forms, ...spelledForms(entry)].map(form => [fold(form)])) } })
+      const spelled = spelledForms(entry) // 看变形的标签（participle + present），词形文字没变也可能变
+      keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : [], ...plural.length ? [{ plural }] : [], ...spelled.length ? [{ spelled }] : []]),
+        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, ...plural.length ? { plural } : {}, sets: unique([...forms, ...spelled].map(form => [fold(form)])) } })
     }
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {

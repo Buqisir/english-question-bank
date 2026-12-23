@@ -10,7 +10,9 @@
     "yw2022-3",
     "yw2022-2"
   ],
-  "variants": [],
+  "variants": [
+    "okay"
+  ],
   "ipa": {
     "uk": "/ˌəʊˈkeɪ/",
     "us": "/ˌoʊˈkeɪ/"
@@ -109,6 +111,27 @@
       "tags": [
         "participle",
         "present"
+      ]
+    },
+    {
+      "form": "okays",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "okayed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "okaying",
+      "tags": [
+        "present",
+        "participle"
       ]
     }
   ],
@@ -343,6 +366,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

@@ -58,6 +58,11 @@ const matchEntries = () => {
   const redirects = JSON.parse(read(dir('entry-redirects.json')) ?? '{}').redirects ?? {}
   return new Map([...entries].filter(([id]) => !Object.hasOwn(redirects, id)))
 }
+// 同形词归谁和出现索引一致（shared-forms.json）：led、saw、felt、spoke 平时归动词，LED、a saw 归名词。
+const matchOptions = () => {
+  const { forms = {}, sole = {}, pointed = [] } = JSON.parse(read(dir('shared-forms.json')) ?? '{}')
+  return { sharedForms: { ...forms, ...sole }, pointedForms: pointed }
+}
 const counters = () => ({ gaokao: 0, mock: 0 })
 const fingerprint = row => JSON.stringify([row.blockHash, row.sentence, row.start, row.end, row.entryId, row.parts])
 const ref = b => JSON.stringify([b.groupId, b.id])
@@ -165,7 +170,7 @@ async function prepare() {
       locator.sentence, example.target.start, example.target.end)
     legacyQuotes.set(key, example.text)
   }
-  const match = matcher(matchEntries())
+  const match = matcher(matchEntries(), matchOptions())
   const packets = new Map()
   const stats = { added: 0, changed: 0, withdrawn: 0, hits: 0, automatic: 0, pending: counters() }
   let legacyDropped = 0
@@ -614,7 +619,7 @@ async function addReplacementExamples(available, detail, updated, current) {
     }
   }
   if (!wanted.size) return
-  const match = matcher(matchEntries())
+  const match = matcher(matchEntries(), matchOptions())
   for (const summary of [...available].sort((a, b) => tierOf(a).localeCompare(tierOf(b)))) {
     const id = summary.paperId
     if (updated.has(id) || !exists(shard(id))) continue

@@ -516,8 +516,8 @@ export function buildPaperVocabulary({
   const sentenceText = row => row.sentenceText
     ?? sentenceOf(blockText.get(row.blockKey), row.sentence)
   const byEntry = new Map()
-  // 升了词条的超纲词（indexTier offSyllabus，BUB-596）仍按「超纲词」那套口径收：大写开头、被短语盖住、按构词法能拆开的
-  // 照旧不列。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
+  // 升了词条的超纲词（indexTier offSyllabus，BUB-596）仍按「超纲词」那套口径收：大写开头、被短语盖住的照旧不列；
+  // 有词条的按词条的档算，不再按构词法拆。glow/glowing 两边都作候选、候选全是超纲词时只有一个词条能选，取词头就是这个写法的那条，不因歧义整个漏掉。
   const strayRows = new Set(strayWords(occurrences, { findId, entryById, isOffSyllabus, curriculum, thresholds, answers }).offSyllabusRows)
   const picked = pickOffSyllabusCandidates(occurrences.rows, { isOffSyllabus, entryById })
   const offSyllabusListed = new Set([...strayRows].filter(row => !row.ambiguous || picked.has(row)).map(row => row.entryId))

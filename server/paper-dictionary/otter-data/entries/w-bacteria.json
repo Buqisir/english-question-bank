@@ -34,6 +34,12 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "bacterium",
+      "tags": [
+        "singular"
+      ]
     }
   ],
   "counts": {
@@ -124,6 +130,6 @@
       "reason": "罕见的贬义用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

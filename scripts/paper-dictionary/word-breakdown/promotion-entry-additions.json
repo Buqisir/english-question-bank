@@ -1144,6 +1144,44 @@
      ]
     }
    ]
+  },
+  "w:ok": {
+   "variants": [
+    "okay"
+   ],
+   "forms": [
+    {
+     "form": "okays",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "okayed",
+     "tags": [
+      "past",
+      "participle"
+     ]
+    },
+    {
+     "form": "okaying",
+     "tags": [
+      "present",
+      "participle"
+     ]
+    }
+   ]
+  },
+  "w:bacteria": {
+   "forms": [
+    {
+     "form": "bacterium",
+     "tags": [
+      "singular"
+     ]
+    }
+   ]
   }
  }
 }

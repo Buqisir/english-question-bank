@@ -593,11 +593,26 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['She felt cold in a felt hat.', ['w:feel=felt', 'w:felt=felt'], []],
       ['Wool fibres can become felt.', ['w:felt=felt'], ['w:feel=felt']],
       ['The effects were felt by many, and she felt better.', ['w:feel=felt'], ['w:felt=felt']],
+      ["The LED's light and the saw's blade.", ['w:led=LED', 'w:see=saw'], ['w:lead=LED']],
+      ["He held a saw's handle.", ['w:saw=saw'], ['w:see=saw']],
+      ['A saw is sharp. Vitamin A saw an increase.', ['w:saw=saw', 'w:see=saw'], []],
+      ['The answer is no. 20 students came.', ['w:no=no'], ['w:number=no']],
+      ['Wool gloves, she felt, were warm.', ['w:feel=felt'], ['w:felt=felt']],
+      ['He spoke of her writings in a cafe\u0301.', ['w:speak=spoke', 'w:write=writings', 'w:caf\u00e9=cafe\u0301'], ['w:spoke=spoke']],
+      ['Her r\u00e9sum\u00e9 is at the cafe\u2019s door; the spokes broke.', ['w:resume=r\u00e9sum\u00e9', 'w:caf\u00e9=cafe', 'w:spoke=spokes'], []],
       ['Its meaning is clear.', ['w:meaning=meaning', 'w:mean=meaning'], []],
     ]) {
       const got = wordsIn(raw)
       for (const item of yes) assert(got.includes(item), `${raw} should give ${item}: ${got.join(' ')}`)
       for (const item of no) assert(!got.includes(item), `${raw} should not give ${item}`)
+    }
+    {
+      // 只改变形的标签（文字没变）也会让 writings 认不认变样：指纹和版本都要跟着变。
+      const write = real.get('w:write')
+      const retagged = { ...write, forms: write.forms.map(form => form.form === 'writing' ? { ...form, tags: ['participle'] } : form) }
+      const [was, now] = [write, retagged].map(entry => new Map([['w:write', entry]]))
+      assert.notEqual(matcherVersionFor(was), matcherVersionFor(now), 'the tags spelledForms reads are part of the matcher version')
+      assert(changedMatchKeys(matchKeysFor(was), matchKeysFor(now)).sets.some(set => set.includes('writings')), 'a tag change reaches the papers with writings')
     }
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
