@@ -876,7 +876,7 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
         const reason = resolvedItems[start].figureReason
         const explained = typeof reason === 'string' && /\p{Script=Han}/u.test(reason)
         if (document.role === 'question_source') {
-          for (const problem of figureTextProblems({ words: tracePage.words, pixels: cut.pixels, pageWidth: pngSize(tracePage.imagePath).width })) {
+          for (const problem of figureTextProblems({ words: tracePage.words, pixels: cut.pixels, pageWidth: pngSize(tracePage.imagePath).width, pageHeight: pngSize(tracePage.imagePath).height })) {
             if (hasFooter(problem)) problems.push(`${figureLabel}: ${problem}`)
             else if (!explained) problems.push(`${figureLabel}: ${problem}；确实该是图的，在首个图形 item 写 figureReason（中文）`)
           }
