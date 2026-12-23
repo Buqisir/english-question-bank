@@ -126,7 +126,7 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   match(swap({}, execFileSync('magick', ['-size', '800x800', 'xc:gray', 'jpg:-'])).reason, /PNG/u)
   match(swap({}, Buffer.from('not a picture')).reason, /PNG/u)
   match(swap({}, file.subarray(0, file.length - 30)).reason, /文件坏了/u)
-  for (const [field, value, why] of [['textRegions', [{}], /按位置/u], ['displayVariant', { generator: 'page-crop' }, /已经重截过/u]]) {
+  for (const [field, value, why] of [['textRegions', [{}], /按位置/u], ['figureBlock', {}, /按位置/u], ['displayVariant', { generator: 'page-crop' }, /已经重截过/u]]) {
     const changed = sources()
     changed.materialization.media[0][field] = value
     match(run({ redrawn: { file: '/x.png', sha256: sha256(file) }, ownerRef: 'card' }, changed).reason, why)

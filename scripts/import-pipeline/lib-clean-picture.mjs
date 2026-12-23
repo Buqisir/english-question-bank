@@ -115,6 +115,9 @@ function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach, density }) {
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
+// Lecture notes name places on the figure: text boxes, or the parts of a figure block (BUB-619).
+const pointsInside = media => Boolean(media.textRegions || media.figureBlock)
+
 function notCut(media) {
   if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return '这张图不是从原卷 PDF 截的'
   // A redrawn picture was checked against the page by hand; nothing here quietly replaces it.
@@ -129,7 +132,7 @@ function planRedrawnPicture({ materialization, redrawnBytes }, { mediaId, reason
   const media = next.media.find(entry => entry.mediaId === mediaId)
   const refused = notCut(media)
   if (refused) return { reason: refused }
-  if (media.textRegions) return { reason: '讲评按位置指着图里的字，换重画图可能错位，交人工' }
+  if (pointsInside(media)) return { reason: '讲评按位置指着图里的字，换重画图可能错位，交人工' }
   // An earlier cut may have changed the shape and the printed width with it.
   if (media.displayVariant) return { reason: '这张图已经重截过，形状和印出的宽度可能变了，交人工' }
   let bytes
@@ -163,7 +166,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   const media = next.media.find(entry => entry.mediaId === mediaId)
   const refused = notCut(media)
   if (refused) return { reason: refused }
-  if (media.textRegions && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
+  if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
   const { documentId, page, region: old, density: before = 0 } = media.extraction
   const crop = region ?? old
   const observations = evidence?.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations
