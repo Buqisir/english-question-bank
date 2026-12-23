@@ -993,5 +993,30 @@
     "seq": 202,
     "outputFile": "otter-cancel-out--s1--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "otter-call-to--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-can-you-help-me--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-cant-get-enough--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 204,
+    "outputFile": "otter-cant-help--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 208,
+    "outputFile": "otter-carbon--s8--b040--v3.svg",
+    "note": ""
   }
 ]

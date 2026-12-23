@@ -903,5 +903,45 @@
     "seq": 182,
     "outputFile": "otter-spring--s3--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 183,
+    "outputFile": "otter-stand-on-end--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 184,
+    "outputFile": "otter-stand-up-for--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 185,
+    "outputFile": "otter-stand--s15--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 180,
+    "outputFile": "otter-split-second--s1--b039--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 186,
+    "outputFile": "otter-standard--s4--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 187,
+    "outputFile": "otter-start-over--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 191,
+    "outputFile": "otter-stay-behind--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 192,
+    "outputFile": "otter-stay-put--s1--b039--v3.svg",
+    "note": ""
   }
 ]
