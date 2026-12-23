@@ -6,7 +6,7 @@ import {
   copybookCreateKey, createCopybookDocument, fetchCopybookDocument, saveCopybookDocument, sendCopybookOnClose, WorkshopConflictError,
 } from './copybook.ts'
 import {
-  attachCopybookSaves, clearLocalCopy, copybookUser, keptCopyKey, localCopyKey, readLocalCopy, removeCopiesOf,
+  attachCopybookSaves, clearLocalCopy, copybookUser, foreignCopy, keptCopyKey, localCopyKey, readLocalCopy, removeCopiesOf,
   unsavedNewCopies, writeLocalCopy, type CopybookLocalCopy, type LocalCopyHandle,
 } from './copybookLocalCopies.ts'
 import { adoptRequestId, newIntent, requestIdFor } from './createOnce.ts'
@@ -28,10 +28,24 @@ const savedListeners = new Set<() => void>()
 let closing = false
 
 const normal = (recipe: CopybookRecipe) => validateCopybookRecipe(recipe).recipe
+/** 内容的指纹，只用来认「是不是自己发过的那份」。 */
+function fingerprint(recipe: CopybookRecipe): string {
+  const text = JSON.stringify(normal(recipe))
+  let a = 0xdeadbeef, b = 0x41c6ce57
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index)
+    a = Math.imul(a ^ code, 2654435761)
+    b = Math.imul(b ^ code, 1597334677)
+  }
+  return `${text.length}-${(a >>> 0).toString(36)}${(b >>> 0).toString(36)}`
+}
 const same = (a: CopybookRecipe, b: CopybookRecipe) => JSON.stringify(normal(a)) === JSON.stringify(normal(b))
 
-function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null) {
-  const userId = copybookUser()
+/** owner 不给时，打开编辑器那一刻再定：不刷新页面就换了人时，渲染比「现在是谁」更新得早。 */
+function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null, owner: string | null) {
+  let userId = owner
+  const mine = () => userId ??= copybookUser()
+  const created = new Set<string>()
   const intent = newIntent()
   const requestId = () => requestIdFor(copybookCreateKey(intent))
   let onConflict: (() => void) | null = null
@@ -51,7 +65,8 @@ function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null
           })
           return { ref: { id: document.id, revision: document.revision } }
         }
-        const { document, replayed } = await createCopybookDocument(recipe, intent)
+        created.add(fingerprint(recipe))
+        const { document, replayed } = await createCopybookDocument(recipe, intent, mine())
         // 拿回的是上一次建好的那份（那次的回信丢了），里面可能还是旧内容。
         return { ref: { id: document.id, revision: document.revision }, stale: replayed && !same(document.recipe, recipe) }
       },
@@ -75,9 +90,12 @@ function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null
   })
 
   const saver = {
-    userId, autosave,
+    autosave, mine,
+    /** 本机那一条是不是这个正在存的留的。 */
+    holds: (key: string) => copy?.key === key,
     /** 编辑器打开着。返回的函数是离开：没存完的在后台接着存。 */
     open(conflicted: () => void) {
+      mine()
       opened += 1
       onConflict = conflicted
       live.add(saver)
@@ -104,9 +122,12 @@ function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null
       const left = stopped ? null : autosave.unsaved()
       if (!left) return
       const next: CopybookLocalCopy = {
-        userId, documentId: left.ref?.id ?? null, requestId: left.ref ? null : requestId(), revision: left.ref?.revision ?? 0,
-        uncertain: left.uncertain, latest: left.value, at: Date.now(), stamp: newIntent(),
+        userId: mine(), documentId: left.ref?.id ?? null, requestId: left.ref ? null : requestId(), revision: left.ref?.revision ?? 0,
+        uncertain: left.uncertain, latest: left.value, created: left.ref ? [] : [...created], at: Date.now(), stamp: newIntent(),
       }
+      // 两个窗口都没存上同一份：先写的那份另放，不直接盖掉。
+      const other = left.ref && foreignCopy(localCopyKey(next), mine(), copy)
+      if (other) setAside(other, localCopyKey(next), left.ref!.id)
       const written = writeLocalCopy(localCopyKey(next), next)
       if (!written) return
       if (copy && copy.key !== written.key) clearLocalCopy(copy)
@@ -114,9 +135,11 @@ function createSaver(initial: { value: CopybookRecipe; ref: CopybookRef } | null
     },
     /** 网页要关了：本机留一份，再趁关之前发一次。 */
     close() {
-      saver.keepCopy()
       const left = stopped ? null : autosave.unsaved()
-      if (left && sendCopybookOnClose(left.value, left.ref, requestId)) autosave.assumeSent()
+      if (!left) return
+      if (!left.ref) created.add(fingerprint(left.value))
+      saver.keepCopy()
+      if (sendCopybookOnClose(left.value, left.ref, requestId, mine())) autosave.assumeSent()
     },
     stop() {
       stopped = true
@@ -145,7 +168,7 @@ function listen() {
 
 export function newCopybookSaver(): CopybookSaver {
   listen()
-  return createSaver(null)
+  return createSaver(null, null)
 }
 
 export async function openCopybook(documentId: string): Promise<OpenedCopybook> {
@@ -153,7 +176,7 @@ export async function openCopybook(documentId: string): Promise<OpenedCopybook> 
   const userId = copybookUser()
   const kept = () => readLocalCopy(keptCopyKey(userId, documentId), userId)?.latest ?? null
   // 刚离开、还没存完就又打开：接着用那一个，屏幕上是最新的。
-  const going = [...live].find(saver => saver.userId === userId && saver.autosave.getState().ref?.id === documentId)
+  const going = [...live].find(saver => saver.mine() === userId && saver.autosave.getState().ref?.id === documentId)
   const left = going?.autosave.unsaved()
   if (going && left) {
     void going.autosave.flush()
@@ -165,7 +188,7 @@ export async function openCopybook(documentId: string): Promise<OpenedCopybook> 
     throw error
   })
   const recipe = normal(document.recipe)
-  const saver = createSaver({ value: recipe, ref: { id: document.id, revision: document.revision } })
+  const saver = createSaver({ value: recipe, ref: { id: document.id, revision: document.revision } }, userId)
   const key = localCopyKey({ userId, documentId, requestId: null })
   const copy = readLocalCopy(key, userId)
   if (!copy) return { saver, recipe, kept: kept() }
@@ -183,28 +206,31 @@ function setAside(copy: CopybookLocalCopy, key: string, documentId: string) {
   if (writeLocalCopy(keptCopyKey(copy.userId, documentId), { ...copy, documentId, requestId: null })) clearLocalCopy({ key, stamp: copy.stamp })
 }
 
-/** 人选了换成留着的那一份。 */
-export function takeKeptCopy(saver: CopybookSaver, documentId: string): CopybookRecipe | null {
-  const key = keptCopyKey(saver.userId, documentId)
-  const copy = readLocalCopy(key, saver.userId)
+/** 人选了换成留着的那一份。putBack：又撤销了，那一份照旧留在本机。 */
+export function takeKeptCopy(saver: CopybookSaver, documentId: string): { recipe: CopybookRecipe; putBack: () => boolean } | null {
+  const key = keptCopyKey(saver.mine(), documentId)
+  const copy = readLocalCopy(key, saver.mine())
   if (!copy) return null
   const recipe = normal(copy.latest)
   void saver.resume(recipe, { key, stamp: copy.stamp })
-  return recipe
+  return { recipe, putBack: () => writeLocalCopy(key, { ...copy, stamp: newIntent() }) !== null }
 }
 
 /** 上次关网页时还没建成的新字帖：用原来的编号在后台建好，列表里就看得见。 */
 async function createLeftBehind() {
   const userId = copybookUser()
   for (const { key, copy } of unsavedNewCopies(userId)) {
+    // 换了人就停；这个窗口里还在存的，由它自己存，不拿本机的旧内容去补。
+    if (copybookUser() !== userId) return
+    if ([...live].some(saver => saver.holds(key))) continue
     const handle = { key, stamp: copy.stamp }
     const intent = `left:${copy.requestId}`
     try {
       adoptRequestId(copybookCreateKey(intent), copy.requestId!)
-      const { document, replayed } = await createCopybookDocument(copy.latest, intent)
+      const { document, replayed } = await createCopybookDocument(copy.latest, intent, userId)
       if (!replayed || same(document.recipe, copy.latest)) clearLocalCopy(handle)
-      else if (document.revision === 1 || (copy.uncertain && same(document.recipe, copy.uncertain))) {
-        await createSaver({ value: normal(document.recipe), ref: { id: document.id, revision: document.revision } })
+      else if (copy.created?.includes(fingerprint(document.recipe))) {
+        await createSaver({ value: normal(document.recipe), ref: { id: document.id, revision: document.revision } }, userId)
           .resume(normal(copy.latest), handle)
       } else setAside(copy, key, document.id)
     } catch (error) {
@@ -246,7 +272,7 @@ export function forgetCopybook(documentId: string) {
 attachCopybookSaves({
   settle: async () => { await Promise.all([...live].map(saver => saver.autosave.flush())) },
   stop: (userId, keep) => {
-    for (const saver of [...live]) if (saver.userId === userId) {
+    for (const saver of [...live]) if (saver.mine() === userId) {
       if (keep) saver.keepCopy()
       saver.stop()
     }

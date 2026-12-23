@@ -14,6 +14,8 @@ export type CopybookLocalCopy = {
   /** 发出去了、没等到回信的那一份。 */
   uncertain: CopybookRecipe | null
   latest: CopybookRecipe
+  /** 用这个编号发过的新建内容（指纹）：服务器上那份是其中之一，就还是自己的。 */
+  created: string[]
   at: number
   stamp: string
 }
@@ -51,6 +53,12 @@ export function writeLocalCopy(key: string, copy: CopybookLocalCopy): LocalCopyH
     store.setItem(key, JSON.stringify(copy))
     return { key, stamp: copy.stamp }
   } catch { return null }
+}
+
+/** 这个位置上是不是另一个窗口写的（stamp 不是自己的）。 */
+export function foreignCopy(key: string, userId: string, own: LocalCopyHandle | null): CopybookLocalCopy | null {
+  const copy = readLocalCopy(key, userId)
+  return copy && copy.stamp !== own?.stamp ? copy : null
 }
 
 export function readLocalCopy(key: string, userId: string): CopybookLocalCopy | null {

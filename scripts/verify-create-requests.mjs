@@ -72,9 +72,9 @@ const context = (userId, url) => ({
     return { body: pdf, sourcePublications, draftPaper: { id, title: '卷' }, fileName: '卷.pdf', pageCount: 1 }
   } },
 })
-async function call(method, url, { body, requestId, userId = 'u1' } = {}) {
+async function call(method, url, { body, requestId, owner, userId = 'u1' } = {}) {
   const request = Object.assign(Readable.from(body === undefined ? [] : [Buffer.from(body)]), { method, url, headers: {
-    host: 'eqb.test', origin: 'http://eqb.test', 'content-type': 'application/json', ...(requestId !== undefined && { 'idempotency-key': requestId }) } })
+    host: 'eqb.test', origin: 'http://eqb.test', 'content-type': 'application/json', ...(requestId !== undefined && { 'idempotency-key': requestId }), ...(owner && { 'x-eqb-owner': owner }) } })
   let status, payload = ''
   const response = { setHeader() {}, getHeader() {}, writeHead(code) { status = code; return response }, end(chunk = '') { payload = String(chunk) }, once() {}, on() {} }
   assert.ok(await withPublicationReader(null, () => ({ prepare: sql => bank.prepare(sql), close() {} }), {}, () => runRoutes(routes, { request, response, url: new URL(url, 'http://eqb.test'), context: context(userId, url) })), `没有这条路由 ${method} ${url}`)
@@ -146,6 +146,12 @@ for (const [kind, { table, url, body, pick, remove }] of Object.entries(kinds)) 
     assert.equal(count(table), before + (table === other.table ? 1 : 0))
   })
 }
+await test('字帖写明是谁的：登录的人已经换了就退回，不建进他的账号', async () => {
+  const { url, body } = kinds.字帖, before = count('workshop_documents')
+  const other = await call('POST', url, { body, requestId: id(), owner: 'u1', userId: 'u2' })
+  assert.deepEqual([other.status, other.json.code, count('workshop_documents')], [409, 'workshop_owner_changed', before])
+  assert.equal((await call('POST', url, { body, requestId: id(), owner: 'u1' })).status, 201)
+})
 await test('编号按用户分开', async () => {
   const requestId = id()
   const mine = await call('POST', '/api/listening-notebooks', { body: '{"name":"甲"}', requestId })
