@@ -1722,5 +1722,17 @@
     "senseId": "w:write#s-new-4b71b6e6b1cada83",
     "pos": "n.",
     "glossZh": "写作；写作技能"
+  },
+  "w:build-up#s-new-9cb2890a8e66191c": {
+    "entryId": "w:build-up",
+    "senseId": "w:build-up#s-new-9cb2890a8e66191c",
+    "pos": "短语",
+    "glossZh": "（built-up）建筑密集的；楼房多的"
+  },
+  "w:open-up#s-new-266731dcbd359b61": {
+    "entryId": "w:open-up",
+    "senseId": "w:open-up#s-new-266731dcbd359b61",
+    "pos": "短语",
+    "glossZh": "（opening-up）（国家、市场）对外开放"
   }
 }

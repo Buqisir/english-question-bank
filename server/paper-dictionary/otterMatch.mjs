@@ -2,6 +2,7 @@ import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
   isNounPossessive, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { KNOWN_TIERS } from '../../shared/paper-dictionary/strayWord.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -250,6 +251,7 @@ function pointedEntry(table, raw, item) {
 export function* matcherSteps(entries, { ambiguous = false, strays = false, sharedForms = {}, pointedForms = [] } = {}) {
   const pointed = compilePointedForms(pointedForms, entries)
   const wordIndex = new Map()
+  const spelled = []
   const phraseIndex = new Map()
   const formsOf = formsForMatching
   let built = 0
@@ -285,8 +287,17 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         if (!wordIndex.has(key)) wordIndex.set(key, new Set())
         wordIndex.get(key).add(entry)
       }
+      spelled.push(entry)
     }
   }
+  yield
+  // 没有词条认领的写法才按 spelledForms 归（writings → write，cafe → café）。
+  const loose = new Map()
+  for (const entry of spelled) for (const form of spelledForms({ ...entry, forms: entry.forms.filter(({ tags }) => isStandardSearchForm(tags)) })) {
+    const key = fold(form)
+    if (!wordIndex.has(key)) loose.set(key, (loose.get(key) ?? new Set()).add(entry))
+  }
+  for (const [key, claims] of loose) wordIndex.set(key, claims)
   // steps(paperId, block) yields after each sentence, so one very long block (a whole article merged into
   // one paragraph) still gives the event loop back; the plain call runs it to the end.
   function* steps(paperId, block) {
@@ -324,9 +335,12 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           continue
         }
         // 先查整个词；查不到、又是名词所有格（author's、students'）时按去尾后的词查。
+        // 还查不到、带重音的（résumé）按去掉重音的写法查；长度不变，定位不受影响。
         const base = wordIndex.has(item.word) ? null : nounPossessiveBase(item.word)
-        const word = base !== null && wordIndex.has(base) ? base : item.word
-        const cut = item.word.length - word.length
+        const written = base !== null && (wordIndex.has(base) || wordIndex.has(withoutAccents(base))) ? base : item.word
+        const plain = wordIndex.has(written) ? null : withoutAccents(written)
+        const word = plain !== null && wordIndex.has(plain) ? plain : written
+        const cut = item.word.length - written.length
         const candidates = wordIndex.get(word)
         if (candidates?.size) {
           const exact = [...candidates].filter(e => fold(e.headword) === word)

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { LINE_WRAP_RULE_VERSION } from '../../shared/listening-sentences/lineWraps.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
+import { spelledForms } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 import { INDEX_TIERS, blocksOf, fold, indexedWordEntry, matcherSteps, nounPluralsOf, phrasePatternsOf, phraseWinners, verbFormsOf } from './otterMatch.mjs'
 import { hasMiddleSlot, isVerbEntry, pluralFormsOf, phraseSlotForms } from './phraseSlots.mjs'
@@ -19,6 +20,7 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // supposed to）；one's 后面的名词换复数、加 own；宾语后面还有动词时小品词不归前面（let it dig in）；夹着的只有一个动词（even opt out）、
 // 被动后又来一个谓语（be stored flows away）、turned his back 的 back 都不算宾语。
 // otter-match-7（BUB-608）：shared-forms.json 的 pointed，按写法和前后文归词条（LED、No. 5、Sun 11.00、a saw）。
+// 同一版：-ing 名词的复数和重音符号按写法归词条（spelledForms.mjs，BUB-596）。
 export const OTTER_MATCHER_VERSION = 'otter-match-7'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
@@ -213,7 +215,7 @@ export function* matchKeysSteps(entries) {
       const verb = isVerbEntry(entry) // 短语的宾语和前后文条件看一个词是不是动词（phraseSlots.mjs）
       const plural = pluralFormsOf(entry) // 也看一个词是不是名词复数、兼不兼名词
       keys.set(entry.entryId, { fp: digest([entry.kind, entry.headword, forms, ...verb ? ['verb'] : [], ...plural.length ? [{ plural }] : []]),
-        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, ...plural.length ? { plural } : {}, sets: unique(forms.map(form => [fold(form)])) } })
+        keys: { kind: entry.kind, headword: fold(entry.headword), ...verb ? { verb } : {}, ...plural.length ? { plural } : {}, sets: unique([...forms, ...spelledForms(entry)].map(form => [fold(form)])) } })
     }
   }
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {

@@ -2,7 +2,8 @@
  "note": "BUB-608 词形归错那一节（规划 12-22）：和别的词条的变形同一个写法、意思却是另一个词的（cleaner 清洁工、lighter 打火机、dove 鸽子、felt 毛毡、LED）。sharedForms 没列的两边都作候选；写词条 id 的平时只归那一条，另一条由 shared-forms.json 的 pointed 按写法和前后文认（LED、a felt hat）。",
  "sharedForms": {
   "felt": "w:feel",
-  "led": "w:lead"
+  "led": "w:lead",
+  "spoke": "w:speak"
  },
  "words": [
   {
@@ -219,6 +220,21 @@
      "tags": [
       "participle",
       "present"
+     ]
+    }
+   ]
+  },
+  {
+   "word": "spoke",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "forms": [
+    {
+     "form": "spokes",
+     "tags": [
+      "plural"
      ]
     }
    ]

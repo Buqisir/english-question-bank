@@ -15,6 +15,8 @@
 //   base: 能挂到的课标词条 entryId；offList 时为 null。
 //   entryId: offList 时为 'x:<lemma>'，否则同 base。专名（人名、地名）这里分不出来，由调用方按大写比例另判。
 
+import { spelledForms } from './spelledForms.mjs'
+
 const CLITIC = /^(.+?)(?:['’](?:s|re|ve|ll|d|m)|n['’]t|s['’])$/u
 // 后缀 → 去掉后缀后要试的补尾（'' 表示直接用词干）。按长度从长到短试。
 const SUFFIXES = [
@@ -327,6 +329,9 @@ export function knownWordForms(entries, isStandardForm = () => true, lists = KNO
     for (const form of [...(entry.variants ?? []), ...(entry.forms ?? []).filter(({ tags }) => isStandardForm(tags)).map(({ form }) => form)]) {
       if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)
     }
+  }
+  for (const entry of listed) for (const form of spelledForms(entry)) {
+    if (!known.has(form.toLowerCase())) known.set(form.toLowerCase(), entry.entryId)
   }
   // 短语写法另放，分类器归 phraseForm；连字符写法（laughing-stock、warm-up）只对照短语词头和变体的原形，
   // 去掉占位（warm (sb/sth) up → warm up），不对照屈折词形（免得 grown-up 挂 grow up、made-up 挂 make up）。

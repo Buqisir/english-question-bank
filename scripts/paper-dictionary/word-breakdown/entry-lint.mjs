@@ -5,7 +5,7 @@
 //   ipaTruncated 记音只剩前半截（mispronunciation /ˈmɪsprə/、filmmaker /ˈfɪlm/）
 //   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored）
 //   oddDegree    -ed/-less/-ful/-ing 形容词带 -er/-est（beloveder、cheerfuller、worthlesser）
-//   spellingPair 同一个词两种写法各有词条：英美拼写、连字符要并成一个（colourful/colorful、non-stop/nonstop），
+//   spellingPair 同一个词两种写法各有词条：英美拼写、连字符、重音符号（cafe/café）要并成一个（colourful/colorful、non-stop/nonstop），
 //                一个带空格的短语、一个单词（cell phone/cellphone）留两条、互相指。对全部词条查
 //   senseOrder   同一词性里义项不按来源词典顺序（id 编号）排、又没在 promotion-sense-order.json 登记理由（empower 授权/赋能）；
 //                生成器按来源顺序编 id，显示顺序要改只能走登记，id 不动
@@ -75,7 +75,7 @@ const SPELLING_RULES = [
   [/grey/gu, 'gray'], [/disk/gu, 'disc'], [/cheque/gu, 'check'], [/programme/gu, 'program'], [/(?<=.)[ao]e(?=.{2})/gu, 'e'],
   [/ence$/u, 'ense'], [/mould/gu, 'mold'], [/plough/gu, 'plow'], [/sceptic/gu, 'skeptic'], [/judgement/gu, 'judgment'], [/ageing/gu, 'aging'],
 ]
-const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase())
+const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
 
 export function spellingVariantPairs(entries, redirected = new Set(), exceptions = SPELLING_EXCEPTIONS) {
   const byKey = new Map()

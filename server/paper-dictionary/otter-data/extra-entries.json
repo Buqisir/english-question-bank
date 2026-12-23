@@ -1,4 +1,4 @@
-{"version":919489568,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"36ce4c208d50c3c347314b4d7c5550011d814cc4bc11f7db9fd1353ac47cf949","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
+{"version":3791556561,"source":"ECDICT (https://github.com/skywind3000/ECDICT), MIT License, Copyright (c) 2025 Linwei","inputs":{"ecdict.csv":"sha256:d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc","gloss-overrides.json":"sha256:b09c9ac96e53ed20be70c9a9b21f661c83ad89ef51388bf1b3b1faa4a2bb20e8"},"note":"超纲词条：课标词条和构词法都覆盖不到的词。由 scripts/paper-dictionary/extra-entries/build-extra-entries.mjs 生成，不要手改（校验会比对 entriesSha256）。","entriesSha256":"e1fe8fd13c2b8fc3a409d22843ee871d02648715ebe5ea6f94a03c0c8a379a1b","entries":{"x:aarhus":{"headword":"Aarhus","phonetic":"'ɔ:hu:s","glosses":[{"pos":"n.","zh":"奥胡斯（丹麦城市）"}],"name":true},
 "x:ab":{"headword":"ab","phonetic":"æb","glosses":[{"pos":"prep.","zh":"从, 自"}],"rank":30644},
 "x:aback":{"headword":"aback","phonetic":"ә'bæk","glosses":[{"pos":"adv.","zh":"向后, 朝后, 突然, 船顶风地"}],"rank":11826},
 "x:abalone":{"headword":"abalone","phonetic":"æbә'lәuni","glosses":[{"pos":"n.","zh":"鲍"}],"rank":27076},
@@ -1100,7 +1100,6 @@
 "x:cadence":{"headword":"cadence","phonetic":"'keidns","glosses":[{"pos":"n.","zh":"韵律, 抑扬, 调子, 节奏"}],"tags":["toefl","gre"],"rank":12193},
 "x:cadet":{"headword":"cadet","phonetic":"kә'det","glosses":[{"pos":"n.","zh":"军官学校学生"}],"tags":["gre"],"rank":8115},
 "x:cadge":{"headword":"cadge","phonetic":"kædʒ","glosses":[{"pos":"v.","zh":"行乞, 乞讨, 贩卖"}],"tags":["gre"],"rank":35131},
-"x:cafe":{"headword":"cafe","phonetic":"kɑ:'fei","glosses":[{"pos":"n.","zh":"咖啡馆；小餐馆"}],"tags":["cet4","cet6","ky","ielts"],"rank":5837},
 "x:caffeine":{"headword":"caffeine","phonetic":"'kæfi:n","glosses":[{"pos":"n.","zh":"咖啡因"}],"rank":9489},
 "x:cairo":{"headword":"Cairo","phonetic":"'kaiәrәu","glosses":[{"pos":"n.","zh":"开罗（埃及首都）"}],"name":true},
 "x:cajole":{"headword":"cajole","phonetic":"kә'dʒәul","glosses":[{"pos":"vt.","zh":"以甜言蜜语哄骗, 勾引"}],"tags":["gre"],"rank":19154},

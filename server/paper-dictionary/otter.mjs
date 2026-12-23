@@ -8,6 +8,7 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
@@ -325,6 +326,11 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const redirectTables = createEntryRedirects({ dataDir: dir })
   const redirects = redirectTables.entries
   const headwordOf = new Map(searchEntries.map(entry => [entry.entryId, entry.headword]))
+  const spelled = new Map()
+  for (const entry of searchEntries) {
+    if (entry.kind === 'phrase' || redirectTables.entries.has(entry.entryId)) continue
+    for (const form of spelledForms(entry)) if (!spelled.has(form.toLowerCase())) spelled.set(form.toLowerCase(), entry.entryId)
+  }
   // 同形词头 → 原形（found → find 的过去式，BUB-561）。
   const formBases = new Map(Object.entries(readFormBases(dir)).map(([form, base]) => [base.ownId, { form, ...base }]))
   // 并进别的词条的旧词条（entry-redirects.json）：查词只给保留词条（BUB-512）。
@@ -517,11 +523,18 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (phraseAliases.has(phrase)) return phraseAliases.get(phrase)
     return phraseAliases.get(phrase.replace(/\b(?:my|your|his|her|its|our|their)\b/g, "one's"))
   }
+  // 词条没列、按写法认得出的：writings、cafe、résumé（spelledForms.mjs，匹配器用同一份）。词形两个词条共用（null）时不走这里。
+  function spelledId(surface) {
+    const key = normalize(String(surface ?? '')).toLowerCase()
+    if (headwords.has(key) || aliases.has(key)) return null
+    const plain = withoutAccents(key)
+    return spelled.get(key) ?? (plain === null ? null : rawFindId(plain) ?? null)
+  }
   // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。点词、查词框、生词本都走这里。
   function findId(surface) {
     const base = nounPossessiveBase(surface)
     const own = rawFindId(surface)
-    const id = own || base === null ? own : rawFindId(base)
+    const id = own || (base === null ? own : rawFindId(base)) || spelledId(surface) || (base === null ? null : spelledId(base)) || own
     return id ? keptId(id) : id
   }
   // 词条、词形都查不到时退到哪（BUB-595）：词头或变体只是写法不同的词条（checkup → check-up），再到超纲词条（cognitive）。
