@@ -663,21 +663,45 @@ export function createVocabularyNotebookRuntime({
     return value
   }
 
-  async function add(userId, body, { viewer } = {}) {
+  // 小海湾的碰巧（BUB-574）：收词成功以后，这一篇写了什么、有哪些词。都用手上已经读好的卷子，要用时才算。
+  function placeOf(prepared, viewer) {
+    const groupId = prepared.anchor.groupId
+    return {
+      paperId: prepared.paperId,
+      paperTitle: prepared.paper.paperTitle,
+      groupId,
+      text: () => [...indexSourceBlocks(prepared.paper.source).values()].filter(block => block.groupId === groupId).map(block => block.text).join('\n'),
+      entryIds() {
+        const paper = indexedPaper(prepared.paperId, viewer)
+        if (!paper) return new Set()
+        // 只读这一篇的几段，不读整份卷（BUB-587）。
+        return new Set(paper.blocks.filter(block => block.groupId === groupId)
+          .flatMap(block => paper.rowsOf(block.blockKey)).filter(row => !row.ambiguous).map(row => row.entryId))
+      },
+      inSyllabus(entryId) {
+        const entry = otterDictionary()?.entryById(entryId)
+        return Boolean(entry && (entry.curriculumRoot || entry.lists?.length))
+      },
+    }
+  }
+
+  async function add(userId, body, { viewer, onSaved } = {}) {
     await warmPapers([body?.item?.paperId, body?.paperId])
     if (body?.schemaVersion === NOTEBOOK_ADD_V2_SCHEMA) {
       for (const key of Object.keys(body)) if (!V2_KEYS.has(key)) throw invalid()
       const clientMutationId = readClientMutationId(body.clientMutationId)
       const prepared = prepareItem(body.item, viewer)
       const saved = await save(userId, prepared, { viewer, clientMutationId, digest: digestOf(body.item) })
+      onSaved?.(placeOf(prepared, viewer))
       return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
     }
     const prepared = prepareV1(body)
     const saved = await save(userId, prepared, { viewer, clientMutationId: prepared.clientMutationId, digest: prepared.digest })
+    onSaved?.(placeOf(prepared, viewer))
     return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
   }
 
-  async function addBatch(userId, body, { viewer } = {}) {
+  async function addBatch(userId, body, { viewer, onSaved } = {}) {
     if (!body || body.schemaVersion !== NOTEBOOK_BATCH_SCHEMA) throw invalid()
     for (const key of Object.keys(body)) if (!BATCH_KEYS.has(key)) throw invalid()
     const clientMutationId = readClientMutationId(body.clientMutationId, 72)
@@ -686,10 +710,12 @@ export function createVocabularyNotebookRuntime({
     await warmPapers(body.items.map(item => item?.paperId))
     const papers = new Map()
     const results = []
+    let place = null
     for (const [index, item] of body.items.entries()) {
       try {
         const prepared = prepareItem(item, viewer, papers)
         const saved = await save(userId, prepared, { viewer, clientMutationId: `${clientMutationId}#${index}`, digest: digestOf(item) })
+        place = placeOf(prepared, viewer)
         results.push({ index, created: saved.created, occurrenceId: saved.contextId, wordId: saved.entryId })
       } catch (error) {
         if (!error.status || error.status >= 500) throw error
@@ -700,6 +726,7 @@ export function createVocabularyNotebookRuntime({
         }
       }
     }
+    if (place) onSaved?.(place)
     return { schemaVersion: NOTEBOOK_SCHEMA, results }
   }
 

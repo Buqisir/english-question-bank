@@ -19,6 +19,7 @@ import {
   normalizeTimeZone,
 } from '../../shared/keepsakes/keepsakes.mjs'
 import { coveField } from '../../shared/keepsakes/coveField.mjs'
+import { moonflowerGrantFor, readingFindsFor, thriftGrantFor } from './luckyFinds.mjs'
 export { ensureKeepsakesShape } from '../user-data/keepsakesSchema.mjs'
 
 export const KEEPSAKES_SCHEMA = 1
@@ -42,7 +43,7 @@ export function coveSeed(userId) {
 function cleanDetail(detail) {
   const out = {}
   if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return out
-  for (const key of ['paperTitle', 'label', 'module']) {
+  for (const key of ['paperTitle', 'label', 'module', 'word']) {
     if (typeof detail[key] !== 'string') continue
     const text = [...detail[key].replace(/[\u0000-\u001F\u007F]/g, ' ').trim()].slice(0, DETAIL_TEXT_MAX).join('').trim()
     if (text) out[key] = text
@@ -96,11 +97,23 @@ export function grantKeepsake(db, userId, input, { now = new Date(), timeZone = 
 /** 功能代码用这个：永远不抛错，发放失败不影响那件事本身（照社区线 recordCommunityUsageSafely 的写法）。 */
 export function grantKeepsakeSafely(db, userId, input, options = {}) {
   try {
+    // 隔了三周又在晚上回来（昙花）要在记下今天这件之前看；海星是别人用了他的题集，不算他回来。
+    if (input?.kind !== 'starfish') {
+      const back = moonflowerGrantFor(db, userId, { now: options.now, timeZone: normalizeTimeZone(options.timeZone) ?? KEEPSAKE_FALLBACK_TIME_ZONE })
+      if (back) grantKeepsake(db, userId, back, options)
+    }
     return grantKeepsake(db, userId, input, options)
   } catch (error) {
     console.warn(`[keepsakes] grant ${input?.kind ?? '?'} skipped: ${error?.message ?? error}`)
     return { granted: false, id: null, kind: input?.kind ?? null }
   }
+}
+
+/** 发这只蛤；错得够久的，石头缝里另长一丛海石竹（luckyFinds.mjs）。 */
+export function grantClam(db, userId, clam, options = {}) {
+  const thrift = thriftGrantFor(db, userId, clam, options)
+  grantKeepsakeSafely(db, userId, clam, options)
+  if (thrift) grantKeepsakeSafely(db, userId, thrift, options)
 }
 
 /** 同一套「开一次用户库、发、关」，给路由用；打开库失败也不抛。 */
@@ -129,6 +142,43 @@ function lastTimeZone(db, userId) {
     ?? KEEPSAKE_FALLBACK_TIME_ZONE
 }
 
+const dayTimeZone = (db, request, userId) => (request?.headers?.[KEEPSAKE_TIME_ZONE_HEADER] ? requestTimeZone(request) : lastTimeZone(db, userId))
+
+/** 打开个人空间或小海湾时看一眼昙花。先只读地问，多数时候什么也不用写。 */
+export function grantReturn(context, request, userId, { now = new Date() } = {}) {
+  if (!keepsakeEligible(context)) return
+  let db = null
+  try {
+    db = context.openUserDatabase({ readOnly: true })
+    if (!hasTable(db, 'keepsakes')) return
+    const options = { now, timeZone: requestTimeZone(request) }
+    if (!moonflowerGrantFor(db, userId, options)) return
+    db.close()
+    db = context.openUserDatabase({ readOnly: false })
+    const grant = moonflowerGrantFor(db, userId, options)
+    if (grant) grantKeepsake(db, userId, grant, options)
+  } catch (error) {
+    console.warn(`[keepsakes] moonflower skipped: ${error?.message ?? error}`)
+  } finally {
+    try { db?.close() } catch { /* ignore */ }
+  }
+}
+
+/** 收词以后看一眼有没有碰巧（鲸、四叶草，规则在 luckyFinds.mjs）。永远不抛错。 */
+export function grantReadingFinds(context, request, userId, place, { now = new Date() } = {}) {
+  if (!keepsakeEligible(context)) return
+  let db = null
+  try {
+    db = context.openUserDatabase({ readOnly: false })
+    const options = { now, timeZone: dayTimeZone(db, request, userId) }
+    for (const grant of readingFindsFor(db, userId, place, options)) grantKeepsakeSafely(db, userId, grant, options)
+  } catch (error) {
+    console.warn(`[keepsakes] finds skipped: ${error?.message ?? error}`)
+  } finally {
+    try { db?.close() } catch { /* ignore */ }
+  }
+}
+
 /**
  * 花田（BUB-574）：今天做了某一类事（听力 listen、生词 word、题本 notebook、组卷 flatstone、字帖 copybook），记一天。
  * 一天最多记一次；第一次就是坡上的一颗种子，以后是给那株添肥（shared/keepsakes/coveField.mjs）。
@@ -139,7 +189,7 @@ export function grantStudyDay(context, request, userId, kind, { now = new Date()
   let db = null
   try {
     db = context.openUserDatabase({ readOnly: false })
-    const timeZone = request?.headers?.[KEEPSAKE_TIME_ZONE_HEADER] ? requestTimeZone(request) : lastTimeZone(db, userId)
+    const timeZone = dayTimeZone(db, request, userId)
     return grantKeepsakeSafely(db, userId, { kind, sourceKey: `${kind}:${keepsakeDay(now, timeZone)}`, dailyLimit: 1 }, { now, timeZone })
   } catch (error) {
     console.warn(`[keepsakes] grant ${kind} skipped: ${error?.message ?? error}`)
@@ -212,6 +262,7 @@ export function clamGrantFor(db, userId, attempts, { now = new Date(), timeZone 
       questionId: attempt.questionId,
       detail: { paperTitle: attempt.paperTitle, label: attempt.label, module },
       dailyLimit: 1,
+      wrongAt: at,
     }
   }
   return null
@@ -230,12 +281,25 @@ function coveFieldFor(db, userId, seed) {
     const first = days.find(row => row.kind === kind)
     return first ? [{ kind, day: first.day }] : []
   })
-  return { plants: coveField(seed, days), pool }
+  // 石头缝里的海石竹、海上的鲸：只给最近那一天，画面据此决定长到哪儿、今天来不来。
+  const finds = ['thrift', 'whale'].flatMap(kind => {
+    const last = days.findLast(row => row.kind === kind)
+    return last ? [{ kind, day: last.day }] : []
+  })
+  const plants = coveField(seed, days)
+  const clover = plants.find(plant => plant.kind === 'clover')
+  if (clover) {
+    const { word } = rowDetail(db.prepare("SELECT detail_json FROM keepsakes WHERE user_id = ? AND kind = 'clover' LIMIT 1").get(userId))
+    if (word) clover.word = word
+  }
+  return { plants, pool, finds }
+}
+
+function rowDetail(row) {
+  try { return JSON.parse(row.detail_json) } catch { return {} }
 }
 
 function rowToItem(row, { followUp }) {
-  let detail = {}
-  try { detail = JSON.parse(row.detail_json) } catch { detail = {} }
   return {
     id: row.id,
     kind: row.kind,
@@ -244,7 +308,7 @@ function rowToItem(row, { followUp }) {
     paperId: row.paper_id,
     groupId: row.group_id,
     questionId: row.question_id,
-    detail,
+    detail: rowDetail(row),
     followUp: followUp ? followUp(row) : null,
     seen: Boolean(row.seen_at),
   }
@@ -264,7 +328,7 @@ export function listKeepsakes(db, userId, { now = new Date(), timeZone = KEEPSAK
     schemaVersion: KEEPSAKES_SCHEMA,
     coveSeed: seed,
     today: keepsakeDay(now, timeZone),
-    ...(stored ? coveFieldFor(db, userId, seed) : { plants: [], pool: [] }),
+    ...(stored ? coveFieldFor(db, userId, seed) : { plants: [], pool: [], finds: [] }),
     items: rows.map(row => rowToItem(row, { followUp })),
   }
 }
