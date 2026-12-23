@@ -87,7 +87,7 @@ function toTreeNav(nodes: readonly GrammarTreeNode[]): TreeNavNode[] {
   return nodes.map(node => ({ key: node.id, label: node.label, count: node.count, children: toTreeNav(node.children) }))
 }
 
-type Load<T> = { state: 'pending' } | { state: 'error'; message: string } | { state: 'ready'; value: T }
+type Load<T> = { state: 'pending' } | { state: 'error'; message: string; closed?: boolean } | { state: 'ready'; value: T }
 
 export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, onNavigate, onBack, onDraftChanged, onOpenDraft }: Props): ReactNode {
   const [facets, setFacets] = useState<Load<GrammarFacetCount[]>>({ state: 'pending' })
@@ -107,7 +107,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
     let alive = true
     fetchGrammarFacets()
       .then((value) => { if (alive) setFacets({ state: 'ready', value }) })
-      .catch((error) => { if (alive) setFacets({ state: 'error', message: describeError('加载考点', error) }) })
+      .catch((error) => { if (alive) setFacets({ state: 'error', closed: (error as { status?: number }).status === 404, message: describeError('加载考点', error) }) })
     return () => { alive = false }
   }, [attempt])
 
@@ -256,7 +256,9 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
         {/* 考点一个都没有（没读到、还在整理）：左栏和右栏都没东西可放，整页只说这一件事，电脑和手机一样。 */}
         {blocked ? <section className="gp-blocked">
           <h1 className="visually-hidden">语法考点</h1>
-          {facets.state === 'error'
+          {facets.state === 'error' && facets.closed
+            ? <EmptyState scene="saved" action={{ label: '返回找题', onClick: onBack }}>语法考点还没开放</EmptyState>
+            : facets.state === 'error'
             ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{facets.message}</EmptyState>
             : <EmptyState scene="saved">单空小题还在整理，稍后再来看。</EmptyState>}
         </section> : <>
