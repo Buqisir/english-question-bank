@@ -56,6 +56,14 @@ test('missing space after English punctuation fails; abbreviations and decimals 
   assert.deepEqual(checkGoldenText('e.g. Paris, i.e. France, at 9 a.m. The U.S. team scored 3.5 points. Mr. Smith left.'), [])
 })
 
+test('web and email addresses keep their punctuation; what stands next to them is still checked', () => {
+  for (const text of ['Author’s website: www.StephenJonThompson.com', 'see https://www.youtube.com/watch?v=abc;t=9 now', 'write to Tom.Smith@mail.example.org today',
+    'at www.a.org/my%20page/The.Book here', 'go to abc.Example.co.uk']) assert.deepEqual(ids(checkGoldenText(text)), [], text)
+  for (const text of ['see www.abc.com.Then we left', 'visit www.a.com,which is free', 'at www.a.com/list,which is free', 'Is it www.a.com?Yes', 'We used the.Combine it']) {
+    assert.deepEqual(ids(checkGoldenText(text)), ['T3.no-space-after-punctuation'], text)
+  }
+})
+
 test('spaces inside numbers', () => {
   assert.deepEqual(ids(checkGoldenText('It costs £9. 15 now.')), ['T3.space-inside-currency'])
   assert.deepEqual(ids(checkGoldenText('about 800, 000 people')), ['T3.space-inside-thousands'])

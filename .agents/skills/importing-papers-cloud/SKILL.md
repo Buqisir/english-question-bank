@@ -175,4 +175,5 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   `deriveClozeLegacyFields` 补，不要手写。草稿目录里只放草稿，中间文件放 `fast/lecture/raw/`。
   首次实跑：太原 2025 二模 9 组约 10 分钟写完（三个子代理各三组），复核无实质错误、采纳两处措辞，软发布 v3。
 - 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）、`fast/walk/<revision>/summary.md` 和完工单 `fast/done-sheet.md`。
-  走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。
+  走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。去向写「返修线程对原卷改」的（看截图报出的单卷问题）自动返修改不了，
+  由返修线程对着原卷改完再走查；原卷本身也看不清、或要取舍的，才列给 Owner。

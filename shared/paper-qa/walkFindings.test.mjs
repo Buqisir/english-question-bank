@@ -29,7 +29,7 @@ test('answer changes repair only when the Owner allowed that rule; content candi
   assert.equal(asked.findings.length, 4, 'the same finding twice is one entry')
   assert.equal(asked.findings.find((f) => f.ruleId.startsWith('A1')).route, 'owner')
   assert.equal(asked.findings.find((f) => f.ruleId.startsWith('W8')).route, 'repair')
-  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 2, owner: 1, codeTicket: 1, notRun: 0 })
+  assert.deepEqual(asked.counts, { fail: 3, candidate: 1, repair: 2, sourceCheck: 0, owner: 1, codeTicket: 1, notRun: 0 })
   assert.equal(asked.clean, false)
 
   const allowed = buildWalkFindings({ paperId: 'p', rows, approvedAnswerRules: ['A1.grammar-answer-capitalized-mid-sentence'] })
@@ -184,4 +184,13 @@ test('question types without a lecture file are named in the conclusion, not onl
   const parts = WALK_PARTS.map(([part]) => ({ part, status: 'ran', ...(part.startsWith('lecture') ? { unchecked: '解析栏没有解析文件的题型：完形' } : {}) }))
   const report = buildWalkFindings({ paperId: 'p', rows: [], parts })
   assert.match(walkConclusion(report), /部分没有查：解析栏没有解析文件的题型：完形。/u)
+})
+
+test('what the Agent saw on this paper goes to the repair thread, never to the automatic repair, and still blocks', () => {
+  const report = buildWalkFindings({ paperId: 'p', rows: [{ ruleId: 'V1.look-paper', level: 'fail', source: '截图', excerpt: '封面右边被裁' }],
+    parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })) })
+  assert.deepEqual([report.counts.repair, report.counts.sourceCheck, report.counts.owner, report.blockers, report.clean], [0, 1, 0, 1, false])
+  assert.match(walkFindingsMarkdown(report), /对原卷改 1 条，交 Owner 0 条[^]*返修线程对原卷改/u)
+  // Reworded or gone from the next look, it is never counted as repaired by the command.
+  assert.deepEqual(compareWalkRounds(report, buildWalkFindings({ paperId: 'p', rows: [], parts: report.parts })).fixed, [])
 })

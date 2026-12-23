@@ -34,7 +34,7 @@ test('a look written later changes the report without another walk', () => {
       s2: { seen: '页脚压线', problems: [{ what: '页脚压线', scope: 'site', level: 'fail' }] } }
     writeFileSync(path.join(out, LOOK_RESULT_FILE), JSON.stringify({ ...good, items }))
     const after = writeWalkReport(out)
-    assert.deepEqual([after.clean, after.counts.notRun, after.blockers, after.counts.owner, after.counts.codeTicket], [false, 0, 1, 1, 1])
+    assert.deepEqual([after.clean, after.counts.notRun, after.blockers, after.counts.sourceCheck, after.counts.codeTicket], [false, 0, 1, 1, 1])
     assert.match(readFileSync(path.join(out, 'summary.md'), 'utf8'), /题图 1，电脑：右边一列看不到/u)
     writeFileSync(path.join(out, LOOK_RESULT_FILE), JSON.stringify(good))
     assert.equal(writeWalkReport(out).clean, true)

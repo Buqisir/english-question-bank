@@ -5,6 +5,7 @@
 // 3. rebind the candidate-bound sidecars to the new digests.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
+import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
 const LATIN = 'A-Za-z'
@@ -47,9 +48,12 @@ function widen(text, start, end) {
 
 export function markFixes(text, rules) {
   const edits = []
+  const addresses = addressSpans(text)
   for (const [ruleId, pattern, replace, reason] of MARK_FIXERS) {
     if (!rules.has(ruleId)) continue
     for (const match of text.matchAll(pattern)) {
+      // A web or email address is never respaced; only an invisible character may come out of one.
+      if (ruleId !== 'T6.invisible-character' && insideAddress(addresses, match.index)) continue
       const span = widen(text, match.index, match.index + match[0].length)
       const before = text.slice(span.start, span.end)
       const after = span.left + replace(match[0]) + span.right
@@ -64,7 +68,9 @@ export function markFixes(text, rules) {
 
 export function goldenFixes(text, rules) {
   if (![...GOLDEN_RULES].some(rule => rules.has(rule))) return []
+  const addresses = addressSpans(text)
   return proposeGoldenTypography(text)
+    .filter(({ start }) => !insideAddress(addresses, start))
     .filter(proposal => rules.has(proposal.ruleId === 'G3.hyphen-as-dash' ? 'T2.hyphen-as-dash'
       : proposal.ruleId === 'G1.straight-double-quote' ? 'T1.straight-double-quote' : 'T1.straight-apostrophe'))
     .map(({ ruleId, start, before, after, reason }) => ({ ruleId, start, before, after, category: 'golden_typography', certainty: 'unambiguous', reason }))

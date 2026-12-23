@@ -2988,7 +2988,7 @@ async function walkSoftPublished(ctx) {
     setNext(nextFeed, again)
     return
   }
-  say(`走查（${revisionId}，返修 ${rounds.length} 轮后）${walkConclusion(result)}清单 ${rel(walk.findings)}，${report}。${result.clean ? '转正由 Owner 决定。' : '交 Owner。'}`)
+  say(`走查（${revisionId}，返修 ${rounds.length} 轮后）${walkConclusion(result)}清单 ${rel(walk.findings)}，${report}。${result.clean ? '转正由 Owner 决定。' : '按报告里的去向处理。'}`)
   // BUB-626: the walk stands either way; what is still open is named by the sheet and its command.
   try { if (await doneCheck(ctx)) paperDone = true } catch (error) {
     say(`⚠ 完工单没有出成，这份卷不算导完：${tail(error.message, 3)}`)

@@ -2,6 +2,7 @@
 // Every finding of the online walk-through gets its root cause (合格标准文档「补充标准」的 1–8 类)
 // and a route:
 //   repair       卷内容问题：返修命令改这张卷，再软发布，复查这一条
+//   source-check 返修线程对着原卷改：自动返修改不了，一直留在报告里；原卷也看不清或要取舍的才列给 Owner
 //   answer       改答案：只有 Owner 准许的类别才自动改，其余问 Owner
 //   code-ticket  全站代码问题：每条规则开一张单、单独修，不卡这张卷
 //   owner        判断不了或页面打不开：交 Owner
@@ -105,6 +106,7 @@ const ROUTES = [
   ['D', 5, 'owner'],
   // What the Agent saw on the screenshots: V1 this paper, V2 the same on every paper.
   ['V2.', 5, 'code-ticket'],
+  ['V1.look-paper', 8, 'source-check'],
   ['V', 8, 'owner'],
   ['P20.', 5, 'owner'], // the new three PDFs of this paper: disable that pack or build it again
   ['P6.', 2, 'repair'], // date split across a table cell: source structure
@@ -188,6 +190,7 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
       fail: count((f) => f.level === 'fail'),
       candidate: count((f) => f.level === 'candidate'),
       repair: count((f) => f.route === 'repair'),
+      sourceCheck: count((f) => f.route === 'source-check'),
       owner: count((f) => f.route === 'owner'),
       codeTicket: count((f) => f.route === 'code-ticket'),
       notRun,
@@ -226,20 +229,21 @@ export function hardPublishWalkReport(report) {
   }
 }
 
-const ROUTE_ZH = { repair: '返修', owner: '交 Owner', 'code-ticket': '全站代码单', answer: '改答案' }
+const ROUTE_ZH = { repair: '返修', 'source-check': '返修线程对原卷改', owner: '交 Owner', 'code-ticket': '全站代码单', answer: '改答案' }
 const LEVEL_ZH = { fail: '不合格', candidate: '候选' }
 
 /** The one-sentence verdict, the same in summary.md and in what fast-import prints. */
 export function walkConclusion(report) {
   const { counts } = report
+  const repairs = `返修 ${counts.repair} 条，${counts.sourceCheck ? `对原卷改 ${counts.sourceCheck} 条，` : ''}`
   const notRun = walkPartsNotRun(report)
   const absent = completeParts(report.parts).filter(({ status }) => status === 'absent')
   const partly = [...new Set(completeParts(report.parts).filter(({ unchecked }) => unchecked).map(({ unchecked }) => unchecked))]
   const unchecked = (absent.length ? `没有查：${walkPartsText(absent)}。` : '') + (partly.length ? `部分没有查：${partly.join('；')}。` : '')
   const site = report.siteLayoutFailures ? `另有全站排版问题 ${report.siteLayoutFailures} 条，Agent 不能转正，由 Owner 决定。` : ''
-  if (notRun.length) return `没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${unchecked}`
+  if (notRun.length) return `没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：${repairs}交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${unchecked}`
   if (report.clean) return `单卷合格：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${site}${unchecked}`
-  return `不合格（挡发布 ${report.blockers} 条，本卷排版失败 ${report.layoutFailures - (report.siteLayoutFailures ?? 0)} 条）。返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${site}${unchecked}`
+  return `不合格（挡发布 ${report.blockers} 条，本卷排版失败 ${report.layoutFailures - (report.siteLayoutFailures ?? 0)} 条）。${repairs}交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${site}${unchecked}`
 }
 
 function findingTable(findings) {
