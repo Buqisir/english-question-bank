@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -166,7 +166,7 @@
               <div style={{ backgroundImage: 'url(../../../../app/public/brand/scenes/still/done.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '224px 140px', boxSizing: 'border-box', flexShrink: 0, height: '140px', width: '224px' }} />
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              獭獭漂着的时候，身下一片浅雾薄荷，上面两三道细弧，不画写实的水面（第 133 条）。其余地方只用一两条细弧暗示。原来林冠透光那块深薄荷平涂的水，第 114 条起停用。
+              獭獭漂着的时候，身下一片浅雾薄荷，上面两三道细弧，不画写实的水面（第 133 条）。其余地方只用一两条细弧暗示。林冠透光中图和宣传大图用整块深薄荷平涂的水（18、20 页）。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>

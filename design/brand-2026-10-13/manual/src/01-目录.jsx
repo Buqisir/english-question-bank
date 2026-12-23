@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -90,7 +90,7 @@
               几条约定
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', whiteSpace: 'pre-wrap' }}>
-              「第 N 条」指 BRAND.md §7 决策记录；「§」指 BRAND.md 的小节。<br />图里的尺寸都是 CSS 像素，按 1 倍屏显示的大小。<br />工作名「獭石」已定（第 88 条），商标没确认：界面上只写这两个字，商标确认前不出现拉丁写法（第 89 条）；宣传图上的名字和两句话仍是占位。<br />品牌主色 2026-10-16 从竹青换成雾薄荷（第 69 条）。全册的标志、海獭、插画、宣传图、3D 宣传版和字都按 06 页换过：竹青 → 雾薄荷，深竹青 → 深薄荷，米白 → 浅雾薄荷，暖米白 → 雾白。<br />素材在仓库 design/brand-2026-10-13/；手册的源头在 manual/src/，Paper 上的画板停在 0.5（第 95 条）。<br />2026-12-22 起獭獭的身体照「甲」重画，界面里的出场也重新定了（第 133 条，10、12、15 页）；13、14 页的道具、日历还是旧画法。<br />2026-11-14 起直立、巨藻姿势、节日探头和三张巨藻场景停用（第 114 条），全身像改用坐石（第 109、113 条），物件见 09b 页。
+              「第 N 条」指 BRAND.md §7 决策记录；「§」指 BRAND.md 的小节。<br />图里的尺寸都是 CSS 像素，按 1 倍屏显示的大小。<br />工作名「獭石」已定（第 88 条），商标没确认：界面上只写这两个字，商标确认前不出现拉丁写法（第 89 条）；宣传图上用的是已定的口号和信念（第 121、122 条）。<br />品牌主色 2026-10-16 从竹青换成雾薄荷（第 69 条）。全册的标志、海獭、插画、宣传图、3D 宣传版和字都按 06 页换过：竹青 → 雾薄荷，深竹青 → 深薄荷，米白 → 浅雾薄荷，暖米白 → 雾白。<br />素材在仓库 design/brand-2026-10-13/；手册的源头在 manual/src/，Paper 上的画板停在 0.5（第 95 条）。<br />2026-12-22 起獭獭的身体照「甲」重画，界面里的出场也重新定了（第 133 条，10、12、15 页）；2026-12-23 四面图、道具、直立、日历、中图和宣传图也都换了（第 136 条）。<br />全身像用坐石（第 109、113 条），物件见 09b 页。
             </div>
           </div>
         </div>

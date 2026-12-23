@@ -5,14 +5,14 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
           03 颜色
         </div>
       </div>
-      <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0%', flexDirection: 'column', flexGrow: '1', gap: '48px', paddingBottom: '40px', paddingTop: '48px' }}>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0%', flexDirection: 'column', flexGrow: '1', gap: '40px', paddingBottom: '32px', paddingTop: '48px' }}>
         <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', gap: '80px', justifyContent: 'space-between' }}>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '20px' }}>
             <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, letterSpacing: '0.12em', lineHeight: '16px' }}>
@@ -48,7 +48,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#2C6E56', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
+                <div style={{ backgroundColor: '#2C6E56', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '72px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     深薄荷
@@ -72,7 +72,7 @@
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#72BFA4', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
+                <div style={{ backgroundColor: '#72BFA4', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '72px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     雾薄荷
@@ -127,7 +127,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', gap: '20px' }}>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#DDF1E8', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
+                <div style={{ backgroundColor: '#DDF1E8', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '72px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     浅雾薄荷
@@ -151,7 +151,7 @@
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
-                <div style={{ backgroundColor: '#F2FAF6', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
+                <div style={{ backgroundColor: '#F2FAF6', borderRadius: '12px', boxShadow: '#191D1812 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '72px' }} />
                 <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                     雾白
@@ -171,7 +171,7 @@
                   </div>
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  接替暖米白。口鼻和脸颊的里层；App 图标底；宣传大图的天；雾海里巨藻的填色。深薄荷底上的反白字也可以用它。
+                  接替暖米白。口鼻和脸颊的里层；App 图标的脸斑；宣传大图的天；雾海里巨藻的填色。深薄荷底上的反白字也可以用它。
                 </div>
               </div>
             </div>
@@ -186,7 +186,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ backgroundColor: '#191D18', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '92px' }} />
+              <div style={{ backgroundColor: '#191D18', borderRadius: '12px', boxSizing: 'border-box', flexShrink: 0, height: '72px' }} />
               <div style={{ alignItems: 'baseline', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '22px', fontWeight: 600, lineHeight: '28px' }}>
                   墨

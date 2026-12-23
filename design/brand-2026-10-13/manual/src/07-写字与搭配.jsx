@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -168,7 +168,7 @@
                   两档浅色外面要有雾薄荷
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                  雾白、浅雾薄荷对页面只有 1.03 / 1.07，不直接贴页面。例外：App 图标的雾白底在系统桌面上；雾海里的雾白巨藻和登录页的白身线稿外面有石板墨线。
+                  雾白、浅雾薄荷对页面只有 1.03 / 1.07，不直接贴页面。例外：雾海里的雾白巨藻和登录页的白身线稿外面有石板墨线。
                 </div>
               </div>
             </div>
@@ -270,7 +270,7 @@
                 <div style={{ backgroundColor: '#191D18', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                四色。手里的石头和物件用石色、石面和物件各自的颜色（第 106、113 条）；深薄荷只以巨藻的身份出现在身边（裹藻仰躺第 114 条起停用）。
+                四色。手里的石头和物件用石色、石面和物件各自的颜色（第 106、113 条）；深薄荷只以巨藻的身份出现在身边（裹藻仰躺、宣传大图）。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
