@@ -1528,7 +1528,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   const handleLogout = useCallback(() => {
     if (draftSessionRef.current) draftSessionRef.current.active = false
-    void finishCopybookSaves().then(logout).then(signOutCopybooks).finally(() => window.location.reload())
+    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => window.location.reload())
   }, [])
 
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).

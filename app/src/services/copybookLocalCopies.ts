@@ -133,9 +133,8 @@ export async function finishCopybookSaves() {
   await Promise.race([saves?.settle(), new Promise(resolve => setTimeout(resolve, 2000))])
 }
 
-/** 已经退出登录：这个人在本机留的全清掉，也告诉别的窗口。 */
-export function signOutCopybooks() {
-  const userId = copybookUser()
+/** 已经退出登录：这个人在本机留的全清掉，也告诉别的窗口。审核页不经过 App，没说过现在是谁，要自己带上。 */
+export function signOutCopybooks(userId = copybookUser()) {
   saves?.stop(userId, false)
   remove(keys(`${PREFIX}${userId}:`))
   try {
