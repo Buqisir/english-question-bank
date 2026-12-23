@@ -254,7 +254,7 @@ try {
   const notFound = await page.evaluate(async () => {
     const { notFoundText } = await import('/src/features/dictionary/breakdownContext.ts')
     const host = document.createElement('p')
-    host.innerHTML = '<span>Rossi</span> met <span>Puett</span>.'
+    host.innerHTML = '<b>What is it?</b><i class="ps-option-label">A</i><span>Rossi</span> met <span>Puett</span>.'
     document.body.append(host)
     const says = [...host.querySelectorAll('span')].map(node => {
       const range = document.createRange()

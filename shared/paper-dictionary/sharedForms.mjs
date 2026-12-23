@@ -13,27 +13,34 @@ const words = text => new Set(text.split(' '))
 const SUBJECTS = words('he she it who that which this one everyone everybody someone somebody nobody '
   + 'also always never often still usually sometimes really just then')
 // 前面是这些，后面的词是名词（our lives、of lives、the leaves）；还有所有格（people’s lives）。
-const NOUN_CUES = words('a an the my your his her its our their these those some any no many few several all both more most other '
+const NOUN_CUES = words('a an the my your his her its our their these those some any no many few several all both more most other own daily everyday '
   + 'of for from into with by to about between among across without')
 // 动词 + lives：lives 是宾语（save lives in Africa、change lives with music），后面的 in、with 不算动词的信号。
 const TAKES_LIVES = words('save saves saved saving change changes changed changing improve improves improved improving '
   + 'transform transforms transformed transforming lose loses lost losing live living lead leads led leading risk risked risking '
   + 'enrich enriched enriching touch touched touching shape shaped shaping cost costs')
+// 大写但不是主语的时间词（In October leaves fall）。
+const TIMES = words('january february march april may june july august september october november december '
+  + 'monday tuesday wednesday thursday friday saturday sunday spring summer autumn fall winter')
 
 /**
  * before、after：选区前后紧挨着的那个词（没有就空）。返回 'noun' 或 'verb'；拿不准给名词（306 卷里名词占九成）。
  * isAdjective(word)：前一个词是形容词（longer lives in）时，后面的 in 不算动词的信号。
  * 前一个词是人名（Tom lives with、my friend Grace leaves）时按动词：beforeIsName 是句中大写；句首的大写词看 isKnown(word)，
- * 词典里没有的才当人名，Saving lives、Green leaves 仍是名词。
+ * 词典里没有的才当人名，Saving lives、Green leaves 仍是名词。中间有逗号（In Canada, leaves）、能当形容词的
+ * （American lives，canDescribe）和月份星期都不算人名。
  */
-export function sharedFormSide(form, { before = '', after = '', beforeIsName = false, isAdjective = () => false, isKnown = () => true } = {}) {
+export function sharedFormSide(form, { before = '', after = '', beforeIsName = false, comma = false, isAdjective = () => false, canDescribe = () => false, isKnown = () => true } = {}) {
   const row = SHARED_FORMS[form]
   if (!row) return null
   const previous = String(before).toLowerCase().replace(/[‘’]/gu, "'")
   if (SUBJECTS.has(previous)) return 'verb'
   if (NOUN_CUES.has(previous) || /(?:'s|s')$/u.test(previous) || isAdjective(previous)) return 'noun'
   if (form === 'lives' && TAKES_LIVES.has(previous)) return 'noun'
-  if (beforeIsName || (/^[A-Z][a-z]/u.test(before) && !isKnown(previous))) return 'verb'
+  // 句首的 Withered leaves 不在词典里也不是人名。
+  const describes = canDescribe(previous) || (!beforeIsName && /(?:ed|ing)$/u.test(previous))
+  if (!comma && !TIMES.has(previous) && !describes
+    && (beforeIsName || (/^[A-Z][a-z]/u.test(before) && !isKnown(previous)))) return 'verb'
   return previous && row.after.includes(String(after).toLowerCase()) ? 'verb' : 'noun'
 }
 
@@ -43,6 +50,7 @@ export function neighbourWords(text, start, end) {
   const at = found ? start - found[0].length : 0
   return {
     before: found?.[1] ?? '',
+    comma: Boolean(found?.[2].includes(',')),
     // 词自己也大写就是标题（When Will Fall Leaves Peak），前一个词的大写不说明是人名。
     beforeIsName: Boolean(found) && /[a-z]/u.test(text[start] ?? '') && capitalisedMidSentence(text, at, at + found[1].length),
     after: /^[ \t]*([A-Za-z]+)/u.exec(text.slice(end, end + 60))?.[1] ?? '',

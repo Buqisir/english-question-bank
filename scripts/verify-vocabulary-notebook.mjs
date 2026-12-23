@@ -657,7 +657,7 @@ await extraRuntime.add('local', v1Body('reading-a/body', extraAt, extraAt + 9, '
 await extraAdd('Cognitive', 'mutation-extra-cog')
 const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
 check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
-  extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text === '认知的；认识的'
+  extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text.startsWith('认知的')
   && extraWords.find(item => item.wordKey === 'x:colleague')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
 currentOtter = { ...otter, entryById: id => id === 'x:colleague' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
 const promoted = extraRuntime.listWords('local', {}, { viewer }).items

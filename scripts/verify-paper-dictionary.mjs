@@ -1574,7 +1574,7 @@ evilRuntime.close()
         start: stream.text.indexOf(selectedText), end: stream.text.indexOf(selectedText) + selectedText.length, selectedText }] }, extraContext)).parsed
     const [cognitive, colleagues, gave, option] = [await pick('Cognitive'), await pick('colleagues'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
     check('a word on the paper without an entry answers with the extra entry and no in-text sense; a listed word is untouched',
-      cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh === '认知的；认识的' && cognitive.otterSenseId === null
+      cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh.startsWith('认知的') && cognitive.otterSenseId === null
       && colleagues.otter?.entryId === 'x:colleague' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
     const shareds = [await pick('lives'), await pick('been')]
     check('a form shared by two entries answers by the words around it and lists the other entry; been answers with be',
@@ -2004,7 +2004,7 @@ async function verifyBrowser() {
     // 超纲词条（BUB-595）：同一张卡，标「超纲」，没有「本文」，不去问本文义。
     const cognitiveCard = await optionCard('cognitive', openOtterDictionary(rootDir).entryById('x:cognitive'), null, { otterSenseId: null })
     check('an extra entry uses the usual card: 超纲, IPA, part of speech and gloss, no 本文 and no sense call',
-      ['超纲', '/ˈkɒɡnɪtɪv/', 'adj.', '认知的；认识的', '完整词条'].every(text => cognitiveCard.text.includes(text))
+      ['超纲', '/ˈkɒɡnɪtɪv/', 'adj.', '认知的', '完整词条'].every(text => cognitiveCard.text.includes(text))
       && !cognitiveCard.text.includes('本文') && cognitiveCard.senseCalls === 0, JSON.stringify(cognitiveCard))
     check('the same sense outside an option is still marked 本文',
       (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))

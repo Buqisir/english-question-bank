@@ -529,8 +529,16 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (!shared.has(key) || rawFindId(surface)) return null
     const ids = [...new Set(shared.get(key).map(id => keptId(id)))].filter(id => searchById.get(id)?.kind === 'word')
     if (ids.length < 2) return null
-    const isAdjective = word => { const positions = searchById.get(findId(word))?.positions; return Boolean(positions?.has('adj.') && !positions.has('n.')) }
-    const side = sharedFormSide(key, { ...around, isAdjective, isKnown: word => Boolean(findId(word)) })
+    const positionsOf = word => searchById.get(findId(word))?.positions
+    const isAdjective = word => { const positions = positionsOf(word); return Boolean(positions?.has('adj.') && !positions.has('n.')) }
+    const canDescribe = word => Boolean(positionsOf(word)?.has('adj.'))
+    // 超纲词条也算认识（Eucalyptus leaves），除非它的释义就是人名。
+    const isKnown = word => {
+      if (findId(word)) return true
+      const id = findFallbackId(word)
+      return Boolean(id) && !entryById(id)?.senses.some(sense => sense.glossZh.includes('人名'))
+    }
+    const side = sharedFormSide(key, { ...around, isAdjective, canDescribe, isKnown })
     const first = side ? SHARED_FORMS[key][side] : search(key, null, findId)?.entryId
     const entryId = ids.includes(first) ? first : ids[0]
     return { entryId, alternatives: ids.filter(id => id !== entryId).map(id => ({ entryId: id, headword: headwordOf.get(id) })) }

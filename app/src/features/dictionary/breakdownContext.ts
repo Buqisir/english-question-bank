@@ -4,13 +4,14 @@ import { capitalisedMidSentence, wordAtSelection } from '../../../../shared/pape
 // 听力逐句稿一句一层：句里每个词各包一个 span，不认这一层就只看得到半个词。
 const BLOCK = '.listening-follow-sentence, [data-paper-paragraph-id], [data-canonical-block-id], [data-paper-question-id], p, li'
 // 夹在正文里的题号标签和角标不是原文：part-time 后面的角标 3 不能连成 part-time3。
-const MARKS = '.pi-objective-mark-no, .pi-objective-mark-clue-no'
+// 选项标号（A.）后面是新的一句，当换行。
+const MARKS = '.pi-objective-mark-no, .pi-objective-mark-clue-no, .ps-option-label'
 
 function plainText(range: Range): string {
   const copy = range.cloneContents()
   const marks = copy.querySelectorAll(MARKS)
   if (!marks.length) return range.toString()
-  marks.forEach(mark => mark.replaceWith(mark.matches('sup') ? '' : ' '))
+  marks.forEach(mark => mark.replaceWith(mark.matches('sup') ? '' : mark.matches('.ps-option-label') ? '\n' : ' '))
   return copy.textContent ?? ''
 }
 
