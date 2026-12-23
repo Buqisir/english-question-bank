@@ -13,7 +13,56 @@
       [
         "toy",
         "with"
+      ],
+      [
+        "toyed",
+        "with"
+      ],
+      [
+        "toying",
+        "with"
+      ],
+      [
+        "toys",
+        "with"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "toyed",
+          "toying"
+        ]
+      },
+      {
+        "before": [
+          "to",
+          "not",
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she",
+          "it",
+          "who",
+          "can",
+          "could",
+          "will",
+          "would",
+          "may",
+          "might",
+          "must",
+          "should",
+          "and",
+          "or",
+          "don't",
+          "didn't",
+          "often",
+          "just",
+          "even"
+        ]
+      }
     ]
   },
   "ipa": {
