@@ -528,7 +528,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   }
   /**
    * 一个词形是两个词条的变形时先给哪个，另一个放「也可能是」（BUB-595）。around：前后紧挨着的词（neighbourWords）。
-   * lives、leaves 按 sharedForms.mjs 分名词、动词，别的照查词框的先后。整个词查得到（left、found）时不走这里，返回 null。
+   * lives、leaves、analyses 按 sharedForms.mjs 分名词、动词（bathed 固定先给 bathe），别的照查词框的先后。整个词查得到（left、found）时不走这里，返回 null。
    */
   function sharedForm(surface, around = {}) {
     const key = normalize(String(surface ?? '')).toLowerCase()
@@ -546,7 +546,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       return Boolean(id) && !entryById(id)?.senses.some(sense => sense.glossZh.includes('人名'))
     }
     const side = sharedFormSide(key, { ...around, isAdjective, canDescribe, isKnown })
-    const first = side ? SHARED_FORMS[key][side] : search(key, null, findId)?.entryId
+    const first = side ? SHARED_FORMS[key][side] : SHARED_FORMS[key]?.first ?? search(key, null, findId)?.entryId
     const entryId = ids.includes(first) ? first : ids[0]
     return { entryId, alternatives: ids.filter(id => id !== entryId).map(id => ({ entryId: id, headword: headwordOf.get(id) })) }
   }

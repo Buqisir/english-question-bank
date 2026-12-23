@@ -18,6 +18,7 @@
   - `textbookLists`：不在课标表、但人教版 2019 教材黑体的词，`["pep-2019"]`（beg、due、disappointment、nutritional、framework）。
   - `curriculumRoot: true`：课标只收了派生词、没收词根的词（contribute ← contribution 等 18 个，BUB-518 Owner 12-16 批升词条）。进匹配索引；已知词口径算已知（strayWord stray-6，同升词条前的 rootOfListed）；看板层级 `root`（只进「全部」，不归超纲）。otter.sqlite 的 `entry.lists_json` 用标记 `curriculum-root` 带出这一档。
   - `indexTier: 'derived' | 'compound' | 'opaque'`：由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant），338 卷里真题≥1 卷或总≥5 卷的约 1,430 个（BUB-518 Owner 12-17 批，存储线程定字段）。进匹配索引；三档都算已知（stray-7，规划线程 12-17 定）；看板层级 `derived`（只进「全部」）；词条卡不挂标签。`entry.lists_json` 用标记 `curriculum-derived`。`derivedFrom`（词根 entryId）和 `morphology`（构词行：parts / phrase / related）只供显示，匹配器不读。拆词表 rootOf 那 17 个照旧标 `curriculumRoot`。生成脚本 `scripts/paper-dictionary/word-breakdown/promote-entries.mjs`。
+  - `indexTier: 'offSyllabus'`：超纲词升的词条（glow、liver，BUB-596）。进匹配索引、有词条页，但**仍算超纲**：词条卡挂「超纲」，已知词只认前三档（`strayWord.knownTier`，stray-8）。超纲词清单、篇章难度、单元包按升条前的口径数它：句首大写、被短语盖住的不数。名单在 `scripts/paper-dictionary/word-breakdown/promotion-scope-uncovered.json`；义项编号记在 `promoted-sense-ids.json`，重生成时少了义项或 `extra-entries.json` 少了词会报错退出。升完用 `verify-off-syllabus-stable` 对样卷的超纲词数和难度，变了的在提交说明里逐类写原因再 `--update`。
   - 单词词条的 `variants` / `forms` 里带空格的写法（AI 的 artificial intelligence）只供查词，匹配器按单个词找、对不上；要另立同写法的短语词条，两边 `relatedPhrases` 互相指（词条页据此互链）。`entry-lint.mjs` 的 spacedSpelling 检查。
   - 匹配器单词索引收「`lists` 含 3000/3100、`textbookLists` 非空、`curriculumRoot` 或 `indexTier`」的单词词条（`otterMatch.indexedWordEntry`），其余单词词条只供查词。已知词 / 超纲判断统一用判义线程的 `strayWord.mjs`（判义分支 claude/project-thread-l0safy，待合入；`KNOWN_LISTS` 含 yw2022-3/yw2022-2；只有 textbookLists 的不算已知）。
 
@@ -187,7 +188,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 
 ### 7.2 同形词和义项改挂
 
-- `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
+- `otter-data/shared-forms.json`：`forms` 是白名单，列出的词形（found、left、rose…）在每个列出的词条下都算候选，成一个歧义组；`exclusive` 列出只归本词头的词形（better、could、people…）。`sole` 列出只归某一个词条、但不是它词头的词形（ads → w:ad、sunburnt → sunburned）；`contested` 列出不是任何词头、却被两个词条都认的词形（lives、leaves、bathing → bath / bathe），两边都作候选，登记表示看过、不是误标。它和 `excludedForms` 不同：excludedForms 是词条自己不认某个词形，这里是两个词条都认、要判义来分。新增两个词条共用的词形而两张表都没写，`verify-otter-sense-queue` 会报错。
 - `otter-data/sense-moves.json`：旧义项的去处，值是新义项 id，`null` 表示没有对应义项。两张表：`moves` 是从同形词条里撤下的义项，写入线程不自动执行，走 §7.8 的接口（补录脚本 backfill 仍按它写 `legacy-moved`）；`rehome` 是词条合并用的，写入线程每次对账先看文件内容摘要（meta `sense_moves_digest`），变了才跑，只处理新加的键（处理过的记在 meta `sense_moves_rehomed`）：标注按同一位置换到新义项所在词条，来源、规则版本、判义时间照抄，旧行删掉；该位置新词条已有标注的只删旧行；`null` 的不动。然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。12-21 以前是复制一份（source=`legacy-moved`、旧行还留着）：以前的库没有这份记录时，`REHOMED_BEFORE_RECORD`（senseMoves.mjs，当时的 28 个键）都算处理过，那些行不动，去处的判义后来被清掉的也不补回。每处写一行日志（actor `auto:rehome`，规则版本 `rehome-<摘要>`），可按 §7.8 撤回。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
 - 读的一侧：用户库里存的旧义项 id 不改写，读时用 `otter.judgedSense(entryId, senseId)` 或 `entryRedirects().sense(senseId)`（`{ senseId, entryId, moved }`）解析到去处；去处为 `null` 时按词条显示、没有本文义，不拿第一个义项顶上。
 
