@@ -25,9 +25,9 @@ const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const fileDigest = file => sha256(readFileSync(file))
 // `material.paper` carries the digest of the whole paper: with it, one corrected word anywhere would
 // send every group back to its writer (found on the 2026-12-23 rehearsal, 9 groups for one word).
-export function lectureRequestDigest({ sourceGroup, authoritativeAnswers }) {
+export function lectureRequestDigest({ sourceGroup, authoritativeAnswers, pictures = [] }) {
   const { paper: _paper, ...material } = sourceGroup.material
-  return digestJson(cloneJson({ sourceGroup: { ...sourceGroup, material }, authoritativeAnswers }))
+  return digestJson(cloneJson({ sourceGroup: { ...sourceGroup, material }, authoritativeAnswers, pictures }))
 }
 
 const numbersLabel = numbers => numbers?.length
@@ -64,7 +64,7 @@ export function installLectures({ paperDir, fast, work, project = buildLocalRevi
 
   const changed = groups.filter(({ key, requestDigest }) => requestDigest !== null
     && lectureRequestDigest(readJson(path.join(work, 'requests', `${key}.request.json`))) !== requestDigest)
-  if (changed.length) throw new Error(`讲评写好后题面或答案变了，这些组要重写：${changed.map(label).join('、')}。先重跑 preview-local，再运行 lecture（没变的组沿用旧稿）`)
+  if (changed.length) throw new Error(`讲评写好后题面、答案或题图变了，这些组要重写：${changed.map(label).join('、')}。先重跑 preview-local，再运行 lecture（没变的组沿用旧稿）`)
   const moved = DIGESTS.filter(key => manifest[key] !== before[key])
   if (moved.length) throw new Error(`本卷和写讲评时的本机版本不一致（${moved.join('、')}）。先重跑 preview-local，再运行 lecture`)
   const absent = groups.filter(({ key, path: file }) => key !== LISTENING_KEY && !merged.includes(file))
@@ -149,7 +149,7 @@ export function lectureSubmitProblems({ paperDir, fast, project = buildLocalRevi
     // Round 2 writes the listening analysis and finish binds it (assertListeningAnalysisReady).
     else if (group.key === LISTENING_KEY) continue
     else if (!entry) problems.push({ ...group, status: 'missing', reason: '讲评没有经过复核和装回' })
-    else if (entry.requestDigest !== group.requestDigest) problems.push({ ...group, status: 'stale', reason: '题面或答案在写讲评后变了' })
+    else if (entry.requestDigest !== group.requestDigest) problems.push({ ...group, status: 'stale', reason: '题面、答案或题图在写讲评后变了' })
   }
   if (!problems.length && groups.some(({ key }) => key !== LISTENING_KEY)) {
     const digest = analysisPdfDigest(projection)

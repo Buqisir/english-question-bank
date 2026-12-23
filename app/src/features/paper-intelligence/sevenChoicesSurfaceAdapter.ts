@@ -1,3 +1,4 @@
+import { canonicalGroupBlocks, joinedParagraphId, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
@@ -201,10 +202,11 @@ export function buildSevenChoicesSurfaceModel(
   const enrichmentAnalysis =
     analysisSchemaMatches && analysisPaperMatches ? analysis : null
 
-  const group = asset.content.groups[groupId]
-  if (!group) {
+  const assetGroup = asset.content.groups[groupId]
+  if (!assetGroup) {
     throw new Error(`[I0-D] paper-asset group not found: ${groupId}`)
   }
+  const group = withJoinedPassage(assetGroup, canonicalGroupBlocks(canonicalConsumption, 'seven-choices', groupId))
   if (group.groupType !== 'sevenChoices') {
     throw new Error(`[I0-D] requested group is not sevenChoices: ${groupId}`)
   }
@@ -255,6 +257,7 @@ export function buildSevenChoicesSurfaceModel(
     try {
       chains = buildChainViews({
         analysis: enrichmentAnalysis,
+        paragraphs: group.passage?.paragraphs,
         questionOrder,
         textMap,
         optionTextByLabel: new Map(
@@ -263,6 +266,7 @@ export function buildSevenChoicesSurfaceModel(
       })
     } catch (error) {
       if (!canonicalConsumption) throw error
+      console.warn(`[SEVEN_CHOICES_CHAINS_UNRESOLVED] ${groupId}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
   const chainsByQuestionId = Object.fromEntries(chains.map((chain) => [chain.questionId, chain]))
@@ -291,7 +295,8 @@ export function buildSevenChoicesSurfaceModel(
     )
     teachingSource = source
   } catch (error) {
-    console.warn(`[paper-asset] teaching unavailable for ${groupId}`, error)
+    // Walk-through and import checks look for this tag (BUB-629).
+    console.error(`[lecture-unrenderable] ${groupId}: whole-passage teaching: ${error instanceof Error ? error.message : String(error)}`)
     teachingContent = {
       unavailable: true,
       discourseSummary: '', discourseItems: [], translationParagraphs: [], longSentences: [],
@@ -370,6 +375,7 @@ function segmentSentencesForParagraph(
 
 function buildChainViews(input: {
   analysis: ReviewedSevenChoicesAnalysisV1
+  paragraphs: NonNullable<PaperContentGroup['passage']>['paragraphs'] | undefined
   questionOrder: ReadonlyArray<{
     questionId: string
     questionNo: string
@@ -377,7 +383,7 @@ function buildChainViews(input: {
   textMap: PaperTextMap
   optionTextByLabel: ReadonlyMap<string, string>
 }): SevenChoicesChainView[] {
-  const { analysis, questionOrder, textMap, optionTextByLabel } = input
+  const { analysis, paragraphs, questionOrder, textMap, optionTextByLabel } = input
 
   return questionOrder.flatMap(({ questionId, questionNo }, index): SevenChoicesChainView[] => {
     const item = analysis.questions[questionId]
@@ -389,7 +395,7 @@ function buildChainViews(input: {
     const unresolvedClues: string[] = []
     const leftHighlights: SevenChoicesHighlightRange[] = []
 
-    const blankParagraphId = item.contextEvidence.paragraphId || undefined
+    const blankParagraphId = joinedParagraphId(paragraphs, item.contextEvidence.paragraphId) || undefined
 
     for (const [signalIndex, signal] of contextSignals.entries()) {
       const ranges = findAllTextRanges(textMap, signal.signalText, blankParagraphId)
@@ -462,7 +468,7 @@ function buildChainViews(input: {
       optionSignals,
       allSignals: item.mechanismSignals ?? [],
       leftHighlights,
-      blankRange: findBlankRange(textMap, questionId, questionNo, item.contextEvidence.paragraphId) ?? findBlankRange(textMap, questionId, questionNo),
+      blankRange: findBlankRange(textMap, questionId, questionNo, blankParagraphId) ?? findBlankRange(textMap, questionId, questionNo),
       unresolvedClues,
     }]
   })

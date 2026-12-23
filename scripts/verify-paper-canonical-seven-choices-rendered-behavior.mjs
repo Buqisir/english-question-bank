@@ -538,10 +538,9 @@ async function assertActualPaperSurface() {
       assert.equal((await page.locator('body').innerText()).includes('LEGACY POISON'), false)
       assert.equal((await page.locator('body').innerText()).includes('POISONED RAW MARKERS'), false)
       if (analysisCase !== 'valid' && lecture) {
-        assert.equal(
-          await page.getByText('解析未发布', { exact: true }).count(),
-          1,
-        )
+        // A file that exists but cannot be shown is not 「未发布」 (BUB-629).
+        const text = analysisCase === 'missing' ? '解析未发布' : '这组解析暂时显示不了'
+        assert.equal(await page.getByText(text, { exact: true }).count(), 1)
       }
       if (lecture) {
         assert.equal(
@@ -644,7 +643,7 @@ if (persistActualArtifacts) {
 - Every PaperSurface and Print/PDF preview must show five numbered pair anchors (36–40), seven A–G option anchors, exactly one shared bank, and zero per-question choice sets.
 - PaperSurface plain and lecture must preserve the same semantic and occurrence signatures.
 - PaperSurface without the optional Seven Choices Analysis sidecar must preserve the same canonical signatures and blank-focus joins.
-- PaperSurface with a wrong-schema or stale-paper Analysis sidecar must degrade to the same "解析未发布" lecture state without changing canonical signatures or blank-focus joins.
+- PaperSurface with a wrong-schema or stale-paper Analysis sidecar must say "这组解析暂时显示不了" (not "解析未发布") without changing canonical signatures or blank-focus joins.
 - Student and teacher artifacts must preserve the same canonical group; teacher-only supplements may appear outside it.
 - Page-break artifacts must not repeat or split the shared bank.
 - No artifact may display \`POISONED RAW MARKERS\` or \`LEGACY POISON\`.

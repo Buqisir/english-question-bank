@@ -1718,6 +1718,7 @@ export function deriveNck1SemanticSource(
         pixelHeight: selected.pixelHeight,
         sourceArtifactRef: { artifactId: stableArtifactId(selected.bytes) },
         ...(media.textRegions ? { textRegions: structuredClone(media.textRegions) } : {}),
+        ...(media.figureBlock ? { figureBlock: structuredClone(media.figureBlock) } : {}),
         ...(media.displayVariant ? { displayVariant: {
           ...structuredClone(media.displayVariant),
           ...identifyImage(mediaById.get(mediaId).displayVariantBytes),

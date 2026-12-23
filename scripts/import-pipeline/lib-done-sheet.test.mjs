@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
-import { doneSheetOf } from './batch-run.mjs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { doneRecheckNamed, doneSheetOf } from './batch-run.mjs'
 import { buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetLines, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { doneCheckAfterRepair } from './repair.mjs'
@@ -56,7 +57,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
     ? (typeof routes[target] === 'number' ? { status: routes[target], body: {} } : { status: 200, body: routes[target] }) : { status: 404, body: {} }) }
 }
 
-const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
+const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, siteLayoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
 const local = extra => ({
   figures: { schemaVersion: 'figure-decisions-v1', figures: [{ mediaId: 'fig-1', status: 'final', method: 'recut', shownPpi: 300, originalSha256: 'a', shownSha256: 'b', figureBlockDigest: null, edgesChecked: true }] },
   blindSolve: { state: 'settled', required: true, waitingOwner: [] },
@@ -189,8 +190,19 @@ test('figures: every picture online needs a final decision about that very pictu
   for (const method of ['recut', 'redraw', 'figure-block']) for (const edgesChecked of [false, undefined]) {
     assert.equal(await judge({ method, ownerRef: 'msg', figureBlockDigest: 'd', edgesChecked }), '缺', `${method}, edges ${edgesChecked}`)
   }
-  assert.equal(await judge({ method: 'figure-block', figureBlockDigest: 'd' }), '齐了')
+  const figureBlock = { canvas: { width: 10, height: 10 }, items: [] }
+  const drawn = { method: 'figure-block', figureBlockDigest: digestJson(figureBlock) }
+  assert.equal(await judge(drawn), '过期', 'the original picture is online, its figure block is not')
+  site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.projectedOccurrences = [{ content: { blocks: [{ kind: 'figure', media: { mediaId: 'fig-1', figureBlock } }] } }]
+  assert.equal(await judge(drawn), '齐了')
+  assert.equal(await judge({ ...drawn, figureBlockDigest: 'sha256:other' }), '过期')
   assert.equal(item(await sheetOf(site, { local: { figures: null } }), 'figures').status, '缺')
+})
+
+test('a batch rerun asks production only about the papers named', () => {
+  assert.equal(doneRecheckNamed({ submit: true }, paperId), false)
+  assert.equal(doneRecheckNamed({ submit: true, 'recheck-done': `other, ${paperId}` }, paperId), true)
+  assert.equal(doneRecheckNamed({ 'recheck-done': paperId }, paperId), false)
 })
 
 test('independent answers, doubtful words, series and the walk', async () => {
@@ -208,6 +220,7 @@ test('independent answers, doubtful words, series and the walk', async () => {
   assert.equal(await status('walk', { walks: [walk('rev-0')] }), '过期')
   assert.equal(await status('walk', { walks: [] }), '缺')
   assert.equal(await status('walk', { walks: [walk('rev-1', { blockers: 1 })] }), '缺')
+  assert.equal(await status('walk', { walks: [walk('rev-1', { layoutFailures: 4 })] }), '缺', 'a layout failure of this very paper')
   assert.equal(await status('walk', { walks: [walk('rev-1', { parts: [] })] }), '缺', 'a part that did not run')
 })
 

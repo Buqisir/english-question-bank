@@ -4,7 +4,7 @@
 // 2. carry those edits into the sealed lectures (exact quotes and code-point offsets);
 // 3. rebind the candidate-bound sidecars to the new digests.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
+import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
@@ -105,8 +105,8 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
       kept.push(edit)
     }
     if (!kept.length) continue
-    // golden_typography needs policy v5; source_mark needs v3 or later.
-    if (kept.some(edit => edit.category === 'golden_typography') || !MARK_POLICIES.includes(next.schemaVersion)) {
+    // golden_typography and owner_edit need policy v5; source_mark needs v3 or later.
+    if (kept.some(edit => ['golden_typography', 'owner_edit'].includes(edit.category)) || !MARK_POLICIES.includes(next.schemaVersion)) {
       next.schemaVersion = TEXT_REVIEW_POLICY_V5
     }
     const oldText = effectiveText(target)
@@ -217,6 +217,8 @@ export function spellingEdit(review, finding) {
 // (Owner 2026-12-10: 原卷错字走走查→返修→软发布). detail.context is a passage snippet that occurs once in
 // the source; detail.edits are [{ before, after }] inside it, in order. Each edit must be a mark-only
 // change (letters and digits kept) or one-word spelling fix; anything else stays with a person.
+// A wrong word the paper itself printed may be swapped for another with detail.ownerRef (BUB-597); what is
+// neither a mark nor one word goes in as `owner_edit` (BUB-612). The same approval opens listening text.
 // detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
 // Listening text and model essays are closed by default. A hyphen or dash edit (BUB-597) may enter there
 // when jsonPointer names the exact run; a model essay is an answer, so it also needs detail.ownerRef.
@@ -237,7 +239,8 @@ function hyphenOnly(before, after) {
 
 // A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
 function indexOfWhole(text, needle, from) {
-  const word = /[\p{L}\p{N}]/u
+  // Chinese runs on without spaces, so it has no word edge to keep.
+  const word = /(?!\p{Script=Han})[\p{L}\p{N}]/u
   for (let at = text.indexOf(needle, from); at >= 0; at = text.indexOf(needle, at + 1)) {
     const leftOk = !word.test(needle[0]) || at === 0 || !word.test(text[at - 1])
     const end = at + needle.length
@@ -251,8 +254,9 @@ export function reviewedTextEdits(review, finding) {
   const { context, edits, reason, jsonPointer, ownerRef } = finding.detail ?? {}
   if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
+  const approved = typeof ownerRef === 'string' && ownerRef.trim() !== ''
   const markOnly = pointer => /^\/listening\//u.test(pointer) || /ModelAnswer/u.test(pointer)
-  if (/ModelAnswer/u.test(jsonPointer ?? '') && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '范文算答案，改标点也要写明 Owner 批准（detail.ownerRef）' }
+  if (/ModelAnswer/u.test(jsonPointer ?? '') && !approved) return { reason: '范文算答案，改标点也要写明 Owner 批准（detail.ownerRef）' }
   const hits = review.targets.filter(target => !/^\/answers\//u.test(target.jsonPointer)
     && (jsonPointer === undefined ? !markOnly(target.jsonPointer) : target.jsonPointer === jsonPointer))
     .flatMap(target => {
@@ -268,16 +272,33 @@ export function reviewedTextEdits(review, finding) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) ? 'source_mark'
-      : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null
-    if (markOnly(target.jsonPointer) && !hyphenOnly(before, after)) return { reason: '听力和范文只接受改连字符、破折号和旁边的空格' }
+      // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
+      : isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
+        && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'
+        : approved && isOwnerEdit(before, after) ? 'owner_edit' : null
+    if (markOnly(target.jsonPointer) && !(approved && /^\/listening\//u.test(target.jsonPointer)) && !hyphenOnly(before, after)) return { reason: '听力和范文只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
     planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',
       // The approval travels with the correction, so the sealed review shows who allowed it.
-      reason: ownerRef ? `${reason}（Owner 批准：${ownerRef}）` : reason })
+      reason: approved ? `${reason}（Owner 批准：${ownerRef}）` : reason, ...(category === 'owner_edit' ? { ownerRef } : {}) })
     cursor = offset + before.length
   }
   if (planned.some(edit => target.corrections.some(existing => overlaps(edit, existing)))) return { reason: '这一处已有更正' }
   return { pointer: target.jsonPointer, edits: planned }
+}
+
+// Notes and translations a person wrote about a corrected word do not follow by themselves; where the old
+// word still stands in a lecture, a person looks. Words under four letters say nothing on their own.
+export function lectureMentions(documents, changes) {
+  const words = [...new Set(changes.flatMap(change => change.edits).filter(({ ruleId, category }) => ruleId === REVIEWED_EDIT_RULE && category !== 'source_mark')
+    .map(({ before }) => before).filter(before => /\p{L}{4}/u.test(before)))]
+  const found = []
+  const walk = (value, at) => {
+    if (typeof value === 'string') for (const word of words) { if (indexOfWhole(value, word, 0) >= 0) found.push(`${at}：${word}`) }
+    if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) walk(child, `${at}/${key}`)
+  }
+  for (const [name, document] of Object.entries(documents)) walk(document, name)
+  return found
 }
 
 // --- lectures -------------------------------------------------------------------------------

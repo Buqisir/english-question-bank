@@ -46,6 +46,31 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 若已进入该事务，继续 `finish` 即可。完成 Screen/PDF 检查后，使用既有
 `submit --resolves <issueId>` 送新 revision 给 Owner 审阅。
 
+已发布的卷用 `repair-from-walk.mjs` 改，走查项的规则号写 `V1.table-image`，`detail` 写
+`mediaId`、中文 `reason`、`rows`（每格是文字，或 `[{ text, marks }]`），按需写 `merges`、`columnWidths`。
+图里的文字导题时没有逐字校对，所以这条返修会先把该区域的确认稿改成表格的文字（每个 OCR 词仍归在原区域），
+再由命令生成上面的声明。确认稿和 OCR 都没读到的字要写进 `added`，不属于表格的字（水印、误读）写进 `dropped`，
+只有 OCR 读到、对过原页是误读的写进 `misread`，对不上就拒收；清单都留在 `basis` 里。标点、小数点和符号也算字。
+封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录；框里的文字和后面正文连成一篇的，
+改写 `paragraphs`（确认稿的每一行，一字不差）和 `summaries`（每段一句中文大意），图框归为 furniture，各行成为正文段落。
+要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
+
+原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
+中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白（红绿蓝都在 246 以上，扫描噪点的下限），浅色底也算墨迹，命令自己查像素），多带进来、
+去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
+按该页扫描图自己的分辨率（矢量页 300，上限 600 ppi）重截一张作 `displayVariant`（`generator: "page-crop"`），原截图留作证据；
+已有人工核对过的重画版的图不再重截。只想变清楚的，`region` 照抄这张图原来的范围。
+盖标记是「禁止擦水印」的例外：Owner 2026-12-23 批准了泉州 2025-09、九五 2026-10、县域 2025-12、嵊州 2025-12 v2 各一张图；
+别的图要盖，先给 Owner 看前后对照，点头了再用 `eraseMark`。
+用 `eraseMark` 必须在 `ownerRef` 写明 Owner 点头的依据，没有就拒收。
+Owner 看过前后对照、同意用的重画图，也走这条规则：`detail` 写 `mediaId`、中文 `reason`、`ownerRef` 和
+`redrawn: { file, sha256 }`（本机 PNG 的绝对路径，和 Owner 看过的那份的哈希，写成 `sha256:` 加 64 位十六进制）。命令原样放进 `displayVariant`（`generator: "codex-cli"`，
+指由工具重画），原截图留作证据；文件对不上、长宽比差 2% 以上、比原图小或超过 5 MB 就拒收；图已经重截过（再截也一样），或讲评按位置指着图里的字，也交人工。
+重画图照放宽后的范围画的，加 `region`，多带进来、去掉的 OCR 字同样写进 `added`、`dropped`，形状按新范围比。图里的字要先逐个对过原页。
+
+原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写
+`ownerRef`（Owner 批准这一处的依据）。既不是标点也不是单词拼写的，记成 `owner_edit`；空位、括号、答案和范文不收，听力原文有依据才收。
+
 ## Current isolated rehearsal agreement
 
 The Owner's 2026-09-20 agreement is recorded in

@@ -16,6 +16,8 @@
  * Rules: no React, no DOM, no fetch, no router reads.
  */
 
+import { canonicalGroupBlocks, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
+import { canonicalizeVisibleEnglishTypography } from '../../../../shared/paper-canonical/visibleTypography.mjs'
 import type {
   PaperEvidence,
   PaperTextMap,
@@ -175,10 +177,11 @@ export function buildClozeAnalysisSurfaceModel(input: {
     throw new Error('[I9] cloze analysis paperId does not match paper asset.')
   }
 
-  const group = asset.content.groups[groupId]
-  if (!group || group.groupType !== 'cloze') {
+  const assetGroup = asset.content.groups[groupId]
+  if (!assetGroup || assetGroup.groupType !== 'cloze') {
     throw new Error(`[I9] group not found or not cloze: ${groupId}`)
   }
+  const group = withJoinedPassage(assetGroup, canonicalGroupBlocks(canonicalConsumption, 'cloze', groupId))
 
   const questionIds = group.questionIds ?? []
   const canonicalSurface = buildClozePaperView({
@@ -333,8 +336,14 @@ function buildEvidence(
 
       const evidenceId = `${questionId}-evidence-${i + 1}`
       const ranges = findAllTextRanges(textMap, item.signalText)
+      // The canonical surface typesets glosses (`transit(过境)` → `transit (过境)`);
+      // published signals may still quote the source spelling.
+      if (ranges.length === 0) {
+        ranges.push(...findAllTextRanges(textMap, canonicalizeVisibleEnglishTypography(item.signalText, '4')))
+      }
       if (ranges.length === 0) {
         // One unresolved passage highlight must not hide the rest of the cloze lecture.
+        console.warn(`[CLOZE_EVIDENCE_UNRESOLVED] ${evidenceId} has no range in the visible text.`)
         continue
       }
       for (const range of ranges) {

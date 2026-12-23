@@ -712,7 +712,7 @@ function inspectNck1OcrSourceEvidence({
   return issues
 }
 
-function unionRegion(observations) {
+export function unionRegion(observations) {
   const left = Math.min(...observations.map((observation) => observation.region.x))
   const top = Math.min(...observations.map((observation) => observation.region.y))
   const right = Math.max(...observations.map((observation) =>

@@ -58,7 +58,7 @@ function figureParts({ online, local }) {
   if (!decisions) return [part('题图结论', MISSING, `${online.media.length} 张图都没有处理结论（signals/figure-decisions.json）`)]
   if (decisions.schemaVersion !== FIGURE_DECISIONS_SCHEMA) return [part('题图结论', MISSING, `格式不认识：${decisions.schemaVersion}`)]
   const byId = new Map(decisions.figures.map(figure => [figure.mediaId, figure]))
-  return online.media.map(({ mediaId, sha256, shownSha256 }) => {
+  return online.media.map(({ mediaId, sha256, shownSha256, figureBlockDigest = null }) => {
     const figure = byId.get(mediaId)
     const at = extra => part(short(mediaId), ...extra)
     if (!figure) return at([MISSING, '没有处理结论'])
@@ -70,6 +70,8 @@ function figureParts({ online, local }) {
     if (figure.edgesChecked !== true) return at([MISSING, '没查过框边有没有裁掉画面'])
     if (figure.method === 'redraw' && !figure.ownerRef) return at([MISSING, '模型重出的图没有 Owner 同意的出处'])
     if (figure.method === 'figure-block' && !figure.figureBlockDigest) return at([MISSING, '写了用图形块，没有图形块'])
+    // The original picture stays the same under a figure block, so the block itself has to be online.
+    if ((figure.figureBlockDigest ?? null) !== figureBlockDigest) return at([STALE, figureBlockDigest ? '线上的图形块和做结论时的不同' : '线上还没有这个图形块'])
     if (!['redraw', 'figure-block'].includes(figure.method) && !(figure.shownPpi >= MIN_FIGURE_PPI)) return at([MISSING, `只有 ${figure.shownPpi ?? '未知'} ppi，不到 ${MIN_FIGURE_PPI}`])
     return at([OK, ''])
   })
@@ -265,14 +267,16 @@ function doubtParts({ local: { doubts, decisions } }) {
   })
 }
 
-// Site-wide layout tickets are not this paper's: only its own blockers count.
+// Site-wide layout tickets are not this paper's: only its own blockers and layout failures count.
 function walkItemParts({ online, local: { walks } }) {
   if (walks.unread) return [unread('走查', walks.unread)]
   const walk = walks.find(({ revisionId }) => revisionId === online.revisionId)
   if (!walk) return [walks.length ? part('走查', STALE, `走的是 ${list(walks.map(({ revisionId }) => revisionId ?? '（没认出版本）'), 2)}，线上是 ${online.revisionId}`) : part('走查', MISSING, '没有走查')]
   const notRun = walkPartsNotRun(walk)
   if (notRun.length) return [part('走查', MISSING, `没跑成：${walkPartsText(notRun)}`)]
-  return [walk.blockers ? part('走查', MISSING, `有 ${walk.blockers} 条挡发布的问题没解决`) : part('走查', OK)]
+  if (walk.blockers) return [part('走查', MISSING, `有 ${walk.blockers} 条挡发布的问题没解决`)]
+  const ownLayout = walk.layoutFailures - (walk.siteLayoutFailures ?? 0)
+  return [ownLayout > 0 ? part('走查', MISSING, `有 ${ownLayout} 条本卷的排版问题没解决`) : part('走查', OK)]
 }
 
 const ITEMS = [

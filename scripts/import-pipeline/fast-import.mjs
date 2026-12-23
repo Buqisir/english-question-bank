@@ -87,6 +87,7 @@ import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { overwrittenLines } from './lib-line-restore.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -2308,7 +2309,8 @@ function paperQaCheck(ctx) {
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
-    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [] })
+    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [] })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
@@ -2851,6 +2853,9 @@ const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-wa
 export const MASS_JOIN_BREAKS = 50
 const MAX_WALK_REPAIR_ROUNDS = 2
 
+const ocrSources = ctx => Object.fromEntries(['evidence', 'confirmation'].map(kind => [kind,
+  readJson(path.join(ctx.paperDir, `materialization/nck1-ocr-source-${kind}-v1.json`))]))
+const hasOcrConfirmation = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-confirmation-v1.json'))
 const hasOcrEvidence = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
 
 // A finished walk is reused, except one with a part that did not run (BUB-627), as long as that

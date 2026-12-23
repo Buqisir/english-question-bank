@@ -45,6 +45,12 @@ export function visualLines(observations) {
 const FUNCTION_WORD = /(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my)$/iu
 export const openEnded = text => /,$/u.test(text) || FUNCTION_WORD.test(text)
 
+// 「…connect us.” The judge ⏎ — her poetry circle regular — pronounced」: a dash that closes again is an
+// aside, not a bullet. A dashed list, a quote's author and a line of dialogue look the same, but none
+// of them follows running prose: the upper half must already hold a full sentence and start another.
+const asideContinues = (a, b) => /\p{L}$/u.test(a) && !LIST_START.test(a) && /[.!?]["”’')）]*\s+["“]?\p{Lu}/u.test(a)
+  && /^[–—]\s*[a-z][^–—]*[–—]\s*[a-z]/u.test(b)
+
 // `afterStop`: the page proves what the upper half's stop or colon cannot; the other rules still hold.
 export function exclusion(upper, lower, { afterStop = false } = {}) {
   const a = blockText(upper).trim()
@@ -56,7 +62,7 @@ export function exclusion(upper, lower, { afterStop = false } = {}) {
   // A colon that runs on in lowercase is one sentence; a list after a colon is not (BUB-605).
   if (!afterStop && /[:：]$/u.test(a) && !/^[a-z]/u.test(b)) return '上段以冒号结尾'
   const quoted = /^[“"‘']\s*(?:\p{L}|\d{1,2}\s)/u.test(b) && (afterStop || FUNCTION_WORD.test(a))
-  if (LIST_BRACKET.test(b) || !quoted && (!OPEN_BRACKET.test(b) && (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b))) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
+  if (LIST_BRACKET.test(b) || !quoted && !asideContinues(a, b) && (!OPEN_BRACKET.test(b) && (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b))) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
   if (LABEL_LINE.test(a) || LABEL_LINE.test(b)) return '通知类分行（Date:/Time: 等）'
   if (LETTER.test(a) || LETTER.test(b)) return '书信格式'
   if (a.length < 12) return '上段太短，像标题或署名'
@@ -199,9 +205,10 @@ export function detect(sources) {
       const margin = hanging ? linesB[0].x : linesA.length > 1 ? Math.min(...linesA.slice(1).map(line => line.x)) : linesA[0].x
       // A colon or a bullet may end on a short line; two short lines prove nothing without the page's column.
       const colon = /[:：]$/u.test(blockText(upper).trim())
+      const aside = asideContinues(blockText(upper).trim(), blockText(lower).trim())
       const frame = frameOf(sa)
-      if ((colon || hanging) && !frame) { rejected.push({ ...record, reason: '量不出这一页的右边界' }); continue }
-      const right = Math.max(...(colon || hanging ? [frame.right] : []), ...linesA.map(line => line.right), ...linesB.slice(0, -1).map(line => line.right), linesB[0].right)
+      if ((colon || hanging || aside) && !frame) { rejected.push({ ...record, reason: '量不出这一页的右边界' }); continue }
+      const right = Math.max(...(colon || hanging || aside ? [frame.right] : []), ...linesA.map(line => line.right), ...linesB.slice(0, -1).map(line => line.right), linesB[0].right)
       if (linesB.length > 1 && linesB[0].x - Math.min(...linesB.slice(1).map(line => line.x)) > INDENT) {
         rejected.push({ ...record, reason: '下段首行缩进' }); continue
       }
@@ -212,7 +219,7 @@ export function detect(sources) {
       const capital = /^[\p{Lu}\d]/u.test(blockText(lower).trim()) && !startsWithBlank(lower) && !FUNCTION_WORD.test(blockText(upper).trim())
       // Text beside a picture is narrower than the lines under it: the upper half's own lines tell.
       const ownFull = linesA.length > 1 && !capital && last.right >= Math.max(...linesA.map(line => line.right)) - 0.02
-      if ((fill < FULL && !ownFull) || ((capital || colon || hanging) && fill < 0.95)) {
+      if ((fill < FULL && !ownFull) || ((capital || colon || hanging || aside) && fill < 0.95)) {
         rejected.push({ ...record, reason: `上段末行只写到 ${Math.round(fill * 100)}%${capital ? '（下段大写开头要 95%）' : ''}` }); continue
       }
       // The upper half opens indented and the lower one sits at the page's margin: not a new paragraph.

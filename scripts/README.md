@@ -10,6 +10,7 @@
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
 | `import-pipeline/repair.test.mjs` | 捕获返修命令未经 Owner 同意改答案、讲评答案位置对不上仍硬改、讲评说明仍写旧答案、非大小写或非语法填空的答案更正自动同步讲评、没装向量依赖仍软发布、补向量没做完却没写进回执 |
+| `import-pipeline/lecture-render.test.mjs` | BUB-629：捕获合段跨过空格号的完形解析整组显示不出来、高亮落在别的词上，或「有解析但页面渲染不出来」没在送审前拦下（用太原 2025 二模完形的结构，字母已打码） |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
@@ -43,6 +44,7 @@
 | `questionGroupOrder.test.mjs` (`server/question-bank/`) | BUB-488：捕获题组列表排序（按卷、按卷内位置）又去读篇章正文、试卷和题组的整行（冷启动时一片就要把这几张表读一遍）：查询计划必须走 `idx_passages_id_source`、`idx_question_groups_list_order`、`idx_sources_list_order` 三个覆盖索引，有没有这些索引排出来都和原来的连表排序同一个顺序（含按年份/地区筛选），`schema.sql` 里有这三个索引 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
+| `verify-figure-block.mjs` | BUB-619 图形块：坏数据或对不上的构件引用没被拒收、编译时丢了构件、卷面或手机上字出框、打印占的地方和原图不一样、打印带出高亮层，以及没有图形块的卷打印被改动 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
 | `verify-review-build-identity.mjs` | 构建身份失配仍可复用 |
 | `verify-review-compatibility-store.mjs` | 兼容性状态与持久化不一致 |

@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+// 图形块（BUB-619）：格式只收声明式构件；讲解按构件编号引用；编译、卷面、打印同一份数据；
+// 打印占的地方和原图一样；手机上下排不溢出、能看原图。
+import './lib/reviewTestLockRoot.mjs'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { assertFigureBlock, figureBlockParts, validFigureBlock } from '../shared/paper-canonical/figureBlock.mjs'
+import { resolveFigureTextRegion } from '../shared/paper-canonical/richContent.mjs'
+import { sha256 } from '../shared/paper-canonical/stable.mjs'
+import { assertObjectiveTeachingAnnotations } from '../server/paper-import-ai/analyzerProviderShell.mjs'
+import { buildPrintHtml } from '../server/print-renderer.mjs'
+import { leadingCss } from '../server/draft-paper/blockStudentPdf.mjs'
+import { applyStudentProductLayout } from '../server/draft-paper/studentProductPdf.mjs'
+import { buildNck1ReviewConsumption, printConsumption } from '../server/import-review/revisionProjection.mjs'
+import { produceNck1DocxMaterialization } from '../server/paper-import/nck1DocxMaterializationProducer.mjs'
+import { compileNck1MaterializationCandidatePreview, importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
+import { canonicalConsumptionPrintPayload } from './import-pipeline/canonical-consumption-print-payload.mjs'
+import { makeSyntheticNck1DocxFixture } from '../test-fixtures/paper-import/nck1-docx-materialization-v1/fixture.mjs'
+import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
+
+const load = name => JSON.parse(readFileSync(new URL(`./fixtures/figure-block/${name}.json`, import.meta.url), 'utf8'))
+const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety') }
+const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255] }
+const partOf = (block, id) => block.parts.find(part => part.id === id)
+
+// ── 格式 ────────────────────────────────────────────────
+for (const [name, block] of Object.entries(blocks)) {
+  assert.doesNotThrow(() => assertFigureBlock(block, { pixelWidth: pixels[name][0], pixelHeight: pixels[name][1] }))
+}
+const rejects = (change, message, base = blocks.tree) => {
+  const block = structuredClone(base)
+  change(block)
+  assert.throws(() => assertFigureBlock(block), message)
+}
+assert.equal(validFigureBlock(blocks.tree, { pixelWidth: 713, pixelHeight: 400 }), false, 'the canvas keeps the picture\'s aspect ratio')
+rejects(block => { block.svg = '<svg/>' }, /unknown key/)
+rejects(block => { block.parts[0].html = '<b>x</b>' }, /unknown key/)
+rejects(block => { block.parts[1].id = block.parts[0].id }, /duplicate/)
+rejects(block => { block.parts[0].rect.x = 700 }, /outside its frame/)
+rejects(block => { block.parts[0].paragraphs[0].runs[0].text = ' ' }, /non-blank/)
+rejects(block => { block.parts[0].paragraphs[0].runs[0].marks = ['red'] }, /unsupported/)
+rejects(block => { block.parts[2].rect = { ...block.parts[1].rect } }, /overlap/)
+rejects(block => { partOf(block, 'global-food').to = 'nowhere' }, /unknown part/)
+rejects(block => { block.stack.pop() }, /is not placed/)
+rejects(block => { block.stack.push('global') }, /repeated part/)
+rejects(block => { block.stack[2].fan = 'crop' }, /entry above/)
+rejects(block => { partOf(block, 'doctor').layers[0].d = 'M0 0Z"/><script>' }, /unsupported path/, blocks.steps)
+rejects(block => { partOf(block, 'doctor').layers[0].fill = 'url(#x)' }, /unsupported colour/, blocks.steps)
+rejects(block => { partOf(block, 'bottles').areas[0].outline[0] = [500, 0] }, /outside its frame/, blocks.steps)
+for (const d of ['MZ', 'M1 2 3Z', 'M--..Z', 'M1 2L3 4', 'M1 2C1 2 3 4Z']) {
+  rejects(block => { partOf(block, 'doctor').layers[0].d = d }, /unsupported path/, blocks.steps)
+}
+for (const lineHeight of ['1.5', [1.5], 3]) rejects(block => { block.parts[0].lineHeight = lineHeight }, /lineHeight/)
+assert.equal(validFigureBlock({
+  schemaVersion: 'figure-block-v1', canvas: { width: 100, height: 100 }, fontSize: 10, stack: ['photo'],
+  parts: [{ id: 'photo', kind: 'image', rect: { x: 0, y: 0, w: 50, h: 50 }, crop: { x: 10, y: 10, w: 50, h: 50 }, label: '照片' }],
+}), true)
+
+// ── 引用：按编号，文字可以到词；含糊的一律拒收 ─────────────
+const figures = [{ figureId: 'f1', mediaId: 'm1', figureBlock: blocks.tree }, { figureId: 'f2', mediaId: 'm2', figureParts: figureBlockParts(blocks.safety) }]
+assert.equal(resolveFigureTextRegion({ figureId: 'f1', regionId: 'livestock' }, figures).text, 'Livestock and fish farms: 30% / Wild fisheries: 1%')
+assert.equal(resolveFigureTextRegion({ mediaId: 'm1', regionId: 'supply', quote: 'Transport: 6%' }, figures).id, 'supply')
+assert.equal(resolveFigureTextRegion({ figureId: 'f2', regionId: 'bottle-tip' }, figures).text, '瓶嘴')
+for (const reference of [
+  { figureId: 'f1', regionId: 'missing' },
+  { figureId: 'f1', regionId: 'supply', quote: 'Transport: 7%' },
+  { figureId: 'f1', regionId: 'crop', quote: 'Crops for' },
+  { figureId: 'f1', regionId: 'crop', quote: ' / ' },
+  { figureId: 'f2', regionId: 'bottle-tip', quote: '瓶嘴' },
+  { figureId: 'f1', regionId: 'global-food' },
+]) assert.throws(() => resolveFigureTextRegion(reference, figures), /Unknown figure region/)
+
+const group = {
+  groupId: 'figure-group', paragraphs: [{ id: 'p1', text: 'Read the figure.' }], figures,
+  questions: [{ id: 'q1', stem: 'Which is the largest?', answerKey: 'D', options: { A: 'Crops', D: 'Livestock' } }],
+}
+const analysis = buildObjectiveTeachingFixture(group)
+analysis.teachingContent.annotations.find(item => item.kind === 'answer-evidence').sourceRanges = [{ figureId: 'f1', regionId: 'livestock' }]
+const distractor = {
+  annotationId: 'wrong-a', kind: 'distractor-evidence', questionIds: ['q1'], optionLabel: 'A',
+  sourceRanges: [{ figureId: 'f1', regionId: 'crop' }], translationRanges: [],
+}
+const validate = annotation => assertObjectiveTeachingAnnotations({ ...analysis, teachingContent: {
+  ...analysis.teachingContent, annotations: [...analysis.teachingContent.annotations, annotation],
+} }, group, { sourceAssetVersion: 1 })
+assert.doesNotThrow(() => validate(distractor))
+assert.throws(() => validate({ ...distractor, optionLabel: 'D' }), /wrong option/)
+assert.throws(() => validate({ ...distractor, optionLabel: 'B' }), /wrong option/)
+assert.throws(() => validate({ ...distractor, optionLabel: ['A'] }), /wrong option/)
+assert.throws(() => validate({ ...distractor, sourceRanges: [{ figureId: 'f1', regionId: 'gone' }] }), /Unknown figure region/)
+assert.throws(() => validate({ ...distractor, sourceRanges: [{ ...analysis.teachingContent.translation.paragraphs[0] }] }))
+assert.throws(() => validate({ ...distractor, translationRanges: analysis.teachingContent.annotations[0].translationRanges }), /must be empty/)
+
+// ── 编译：和图一起进材料，一直带到卷面数据 ──────────────────
+const fixture = makeSyntheticNck1DocxFixture({ mediaLayout: true })
+const produced = produceNck1DocxMaterialization({ paperId: fixture.paperId, documents: fixture.sourceDocuments })
+const importWith = change => {
+  const materialization = structuredClone(produced.materialization)
+  change(materialization.media[0], materialization)
+  return importCanonicalCandidate({
+    kind: 'nck1-source-materialization',
+    materializationBytes: new TextEncoder().encode(JSON.stringify(materialization)),
+    documents: fixture.sourceDocuments.map(({ documentId, bytes }) => ({ documentId, bytes: new Uint8Array(bytes) })),
+    media: produced.mediaFiles.map(({ mediaId, bytes }) => ({ mediaId, bytes: new Uint8Array(bytes) })),
+  })
+}
+const compile = change => {
+  const imported = importWith(change)
+  assert.deepEqual(imported.issues, [])
+  const preview = compileNck1MaterializationCandidatePreview(imported.candidate)
+  assert.deepEqual(preview.unresolvedIssues ?? [], [])
+  return buildNck1ReviewConsumption(preview.candidate, preview.compilation)
+}
+const { pixelWidth, pixelHeight } = produced.materialization.media[0]
+const small = {
+  schemaVersion: 'figure-block-v1', canvas: { width: pixelWidth, height: pixelHeight }, fontSize: pixelHeight / 4,
+  parts: [{ id: 'only', kind: 'text', rect: { x: 0, y: 0, w: pixelWidth, h: pixelHeight }, paragraphs: [{ runs: [{ text: 'A' }] }] }],
+  stack: ['only'],
+}
+const compiled = compile(media => { media.figureBlock = small })
+assert.deepEqual(compiled.selections[0].projectedOccurrences[0].media[0].figureBlock, small)
+assert.equal(compiled.mediaArtifacts[0].sha256, produced.materialization.media[0].sha256, 'the source picture stays')
+for (const change of [
+  media => { media.figureBlock = { ...small, canvas: { width: pixelWidth, height: pixelHeight * 2 } } },
+  media => { media.figureBlock = small; media.textRegions = [{ id: 'a', text: 'A', box: { x: 0, y: 0, w: 1, h: 1 } }] },
+]) assert(importWith(change).issues.some(issue => issue.code === 'MATERIALIZATION_MEDIA_ITEM_INVALID'))
+
+const inTable = importWith((_, { media }) => {
+  const { pixelWidth: width, pixelHeight: height } = media[2]
+  media[2].figureBlock = { ...small, canvas: { width, height }, fontSize: height / 4, parts: [{ ...small.parts[0], rect: { x: 0, y: 0, w: width, h: height } }] }
+})
+assert(inTable.issues.some(issue => issue.code === 'MATERIALIZATION_FIGURE_BLOCK_UNSUPPORTED_PLACE'))
+const asOption = importWith((picture, materialization) => {
+  materialization.schemaVersion = 'nck1-source-materialization-v3'
+  const options = [...'ABCD'].map(label => ({ ...structuredClone(picture), mediaId: `media:option-${label}` }))
+  options[0].figureBlock = small
+  materialization.media.push(...options)
+  materialization.groups[0].questions[0].options = options.map(({ mediaId }, index) => ({ label: 'ABCD'[index], figure: { mediaId } }))
+})
+assert(asOption.issues.some(issue => issue.code === 'MATERIALIZATION_FIGURE_BLOCK_UNSUPPORTED_PLACE'))
+
+// ── 画面 ────────────────────────────────────────────────
+const plain = compile(() => {})
+// 特别高的图（宽高比 1:2，按版心满宽会超出一页）。
+const tall = {
+  schemaVersion: 'figure-block-v1', canvas: { width: 400, height: 800 }, fontSize: 20,
+  parts: [{ id: 'only', kind: 'box', rect: { x: 0, y: 0, w: 400, h: 800 }, paragraphs: [{ runs: [{ text: 'A tall poster' }] }] }],
+  stack: ['only'],
+}
+function consumptionWith(name, withBlock = true, tallBlock) {
+  const consumption = structuredClone(plain)
+  const [width, height] = tallBlock ? [400, 800] : pixels[name]
+  const bytes = new Uint8Array(execFileSync('magick', ['-size', `${width}x${height}`, 'xc:white', 'png24:-']))
+  const media = consumption.selections[0].projectedOccurrences[0].media[0]
+  const facts = { mimeType: 'image/png', sha256: sha256(bytes), pixelWidth: width, pixelHeight: height }
+  Object.assign(media, facts, withBlock ? { figureBlock: tallBlock ?? blocks[name] } : {})
+  media.presentation = { ...media.presentation, widthRatio: tallBlock ? 1 : name === 'tree' ? 0.732 : 0.9938 }
+  Object.assign(consumption.mediaArtifacts[0], facts, { encodedBytes: Buffer.from(bytes).toString('base64') })
+  const { groupId } = consumption.selections[0].projectedOccurrences[0]
+  return { consumption, groupId, mediaId: media.mediaId }
+}
+function printHtml(consumption) {
+  const print = printConsumption(consumption)
+  const payload = canonicalConsumptionPrintPayload(print, 'Figure block paper')
+  return buildPrintHtml({
+    title: payload.title, versionType: 'student', printStyle: payload.printStyle, blocks: payload.blocks, questionNumberStart: 1,
+    items: payload.items.map(item => ({ detail: payload.details.get(item.questionGroupId), note: '', score: 0, sectionTitle: '' })),
+    canonicalConsumption: print,
+  })
+}
+assert(!printHtml(plain).includes('figure-block'), 'papers without a figure block print exactly as before')
+
+// 构件里的字不能超出自己的格子，也不能超出图。
+const overflow = root => [...root.querySelectorAll('.figure-block-part:not([data-figure-part="path"])')].flatMap(part => {
+  const box = part.getBoundingClientRect(), frame = root.getBoundingClientRect(), range = document.createRange()
+  range.selectNodeContents(part.querySelector('.figure-block-words'))
+  return [...range.getClientRects()].some(rect => rect.left < box.left - 1 || rect.right > box.right + 1
+    || rect.top < box.top - 2 || rect.bottom > box.bottom + 2 || rect.right > frame.right + 1) ? [part.textContent.slice(0, 40)] : []
+})
+
+const vite = await import('../app/node_modules/vite/dist/node/index.js')
+const server = await vite.createServer({ root: path.resolve('app'), server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
+await server.listen()
+const playwright = await import('../app/node_modules/playwright/index.js')
+const browser = await playwright.default.chromium.launch({ headless: true, channel: 'chromium' })
+try {
+  await Promise.all(Object.keys(blocks).map(async name => {
+    const { consumption, groupId, mediaId } = consumptionWith(name)
+    const block = blocks[name]
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    await page.route('**/qa/canonical-reading-consumption.json', route => route.fulfill({ json: consumption }))
+    const url = new URL('canonical-reading-qa.html', server.resolvedUrls.local[0])
+    url.searchParams.set('groupId', groupId)
+    await page.goto(url.href)
+    const figure = page.locator(`figure[data-canonical-media-id="${mediaId}"]`)
+    const drawn = figure.locator('.figure-block')
+    await drawn.waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    assert.equal(await figure.locator('img').count(), 0)
+    assert.equal(await drawn.getAttribute('data-figure-layout'), 'wide')
+    assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a wide screen`)
+    const size = await drawn.evaluate(root => { const { width, height } = root.getBoundingClientRect(); return width / height })
+    assert(Math.abs(size - block.canvas.width / block.canvas.height) < 0.01)
+    const ids = await figure.locator('[data-canonical-figure-region-id]').evaluateAll(nodes => nodes.map(node => node.dataset.canonicalFigureRegionId))
+    assert.deepEqual(ids.sort(), figureBlockParts(block).map(part => part.id).sort(), 'every referable part has exactly one anchor')
+
+    if (name === 'tree') {
+      const marked = await page.evaluate(async () => {
+        const { markFigureQuote } = await import('/src/shared-ui/papersurface/markFigureQuote.ts')
+        const part = document.querySelector('[data-canonical-figure-region-id="supply-note"]')
+        const before = part.innerHTML
+        const release = markFigureQuote(part, 'cutting down food waste', 'e1', 'support')
+        const text = [...part.querySelectorAll('mark')].map(mark => mark.textContent).join('')
+        release()
+        const across = document.querySelector('[data-canonical-figure-region-id="crop"]')
+        const releaseAcross = markFigureQuote(across, '6% / Crops for human', 'e2', 'trap')
+        const pieces = [...across.querySelectorAll('mark')].map(mark => mark.textContent)
+        releaseAcross()
+        return { text, pieces, restored: part.innerHTML === before, missing: markFigureQuote(part, 'nowhere', 'e3', null) }
+      })
+      assert.deepEqual(marked, { text: 'cutting down food waste', pieces: ['6%', 'Crops for human'], restored: true, missing: null })
+    }
+
+    // 手机：按数据里的顺序上下排，字不小于正文，图下能看原图。
+    // QA 页两边留白 262px；版心落在 318px，和 390 宽手机上的真卷一样。
+    await page.setViewportSize({ width: 580, height: 844 })
+    await figure.locator('[data-figure-layout="stacked"]').waitFor()
+    assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a phone`)
+    const order = block.stack.flatMap(entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part])
+    assert.deepEqual(await drawn.locator('.figure-block-part').evaluateAll(nodes => nodes.map(node => node.dataset.canonicalFigureRegionId)), order)
+    const tops = await drawn.locator('.figure-block-sheet > *:not(svg)').evaluateAll(nodes => nodes
+      .map(node => (node.dataset.figureRow === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
+      .map(({ top, bottom }) => [top, bottom]))
+    tops.slice(1).forEach(([top], index) => assert(top >= tops[index][1] - 1.5, `${name}: stacked parts overlap`))
+    await figure.getByRole('button', { name: '看原图' }).click()
+    assert.equal(await page.getByRole('dialog', { name: '卷面原图' }).locator('img').evaluate(image => image.naturalWidth), pixels[name][0])
+
+    // 打印：占的地方和原图一样；没有编号、高亮层和按钮。
+    const html = printHtml(consumption)
+    for (const screenOnly of ['data-canonical-figure-region-id', 'figure-block-halo"', 'figure-block-area"', '看原图']) {
+      assert(!html.includes(screenOnly), `print must not carry ${screenOnly}`)
+    }
+    // 三款 PDF 会统一改正文的字号和行距，图里的字不能跟着变。
+    const product = applyStudentProductLayout(html, {
+      profile: 'student-friendly-v1', fontSizePt: 12, figureLayout: 'natural', answerBoxHeightsMm: { application: 65, continuation: 57 },
+    }, 'largeNoListening').replace('</head>', `<style>${leadingCss([{ lh: 19.5 }])}</style></head>`).replace('<body', '<body data-pdf-block="0"')
+    assert(product.includes('<body data-pdf-block="0"'))
+    const heights = []
+    for (const [index, source] of [html, product, printHtml(consumptionWith(name, false).consumption)].entries()) {
+      await page.setViewportSize({ width: 794, height: 1123 })
+      await page.emulateMedia({ media: 'print' })
+      await page.setContent(source, { waitUntil: 'load' })
+      await page.evaluate(() => document.fonts.ready)
+      heights.push(await page.locator(`figure[data-canonical-media-id="${mediaId}"]`).evaluate(node => node.getBoundingClientRect().height))
+      if (index < 2) assert.deepEqual(await page.locator('.figure-block').evaluate(overflow), [], `${name}: words leave their part in print`)
+    }
+    assert(Math.max(...heights) - Math.min(...heights) < 1, `${name}: print footprint changed ${heights}`)
+    if (name === 'tree') {
+      const sizes = []
+      for (const withBlock of [true, false]) {
+        await page.setContent(printHtml(consumptionWith(name, withBlock, tall).consumption), { waitUntil: 'load' })
+        sizes.push(await page.locator(`figure[data-canonical-media-id="${mediaId}"]`).evaluate(node => {
+          const { height } = node.getBoundingClientRect()
+          return [height, node.firstElementChild.getBoundingClientRect().height]
+        }))
+      }
+      for (const index of [0, 1]) assert(Math.abs(sizes[0][index] - sizes[1][index]) < 1, `a tall picture shrinks to one page: ${JSON.stringify(sizes)}`)
+    }
+    await page.close()
+  }))
+} finally {
+  await browser.close()
+  await server.close()
+}
+console.log('verify-figure-block: format, references, compile, screen, phone and print all hold')

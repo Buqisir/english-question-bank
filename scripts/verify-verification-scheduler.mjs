@@ -28,6 +28,7 @@ const transferredScripts = [
   'scripts/verify-paper-canonical-legacy-opaque-writing-rendered-behavior.mjs',
   'scripts/verify-paper-canonical-seven-choices-rendered-behavior.mjs',
   'scripts/verify-paper-canonical-application-writing-rendered-behavior.mjs',
+  'scripts/verify-figure-block.mjs',
   'scripts/verify-figure-render.mjs',
   'scripts/smoke-c8-my-space.mjs',
 ]
