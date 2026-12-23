@@ -5,8 +5,9 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
   effectiveText, goldenFixes, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
 } from './lib-text-repair.mjs'
+import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
+import { carryTextEdit, classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -313,4 +314,43 @@ test('a web or email address is never respaced; the marks around it are (BUB-627
   deepStrictEqual(goldenFixes(text, rules), [])
   const { review } = planReviewTextEdits({ schemaVersion: 'source-text-review-v5', targets: [target('/groups/0/blocks/0/content/0/text', text)] }, rules)
   equal(effectiveText(review.targets[0]), text.replace('org,then', 'org, then'))
+})
+
+// The paper keeps the two halves of a joined paragraph; a lecture written since reads them as one (BUB-637).
+for (const { name, document, group, validate } of lectureFixtures().filter(({ family }) => family !== 'reading')) {
+  test(`${name}: an edit in either half of a joined paragraph moves the lecture of the whole one`, () => {
+    // A sentence end in a paragraph with blanks on both sides, or the best there is.
+    const cuts = group.paragraphs.flatMap(({ id, text }, index) => [...text.matchAll(/[.?!]”? (?=\p{Lu})/gu)].map(({ 0: mark, index: at }) => ({ id, index, upper: text.slice(0, at + mark.length - 1), lower: text.slice(at + mark.length) })))
+    const blanks = text => text.match(/__\d+__/gu)?.length ?? 0
+    const cut = cuts.sort((a, b) => Math.min(blanks(b.upper), blanks(b.lower)) - Math.min(blanks(a.upper), blanks(a.lower)))[0]
+    const halves = [{ paragraphId: cut.id, text: cut.upper }, { paragraphId: `${cut.id}:lower`, text: cut.lower }]
+    const paragraphs = group.paragraphs.flatMap(({ id, text }) => (id === cut.id ? halves : [{ paragraphId: id, text }]))
+    const joins = [{ fragments: halves.map(({ paragraphId }) => ({ blockId: paragraphId })), space: () => ' ' }]
+    const count = { followed: 0, lost: [], refused: [] }
+    for (const half of halves) {
+      for (const edit of smallEdits(half.text)) {
+        const newText = half.text.slice(0, edit.start) + edit.after + half.text.slice(edit.end)
+        const next = structuredClone(document)
+        const texts = [{ groupId: group.groupId, lectures: ['lecture'], questions: { optionBank: [], ...group }, joins, paragraphs }]
+        const { unresolved, review } = carryTextEdit(texts, { lecture: next }, { jsonPointer: '/groups/0/blocks/0/content/0/text', oldText: half.text, newText })
+        const { lost, followed } = lostQuotes(document, next, [...unresolved, ...review], { ...edit, oldText: half.text, newText: `${newText}\n${paragraphs.filter(entry => entry !== half).map(({ text }) => text).join('\n')}`, options: [...group.optionBank ?? [], ...group.questions.flatMap(({ options }) => Object.values(options ?? {}).map(text => ({ text })))].map(({ text }) => text) })
+        count.followed += followed
+        count.lost.push(...lost)
+        if (unresolved.length) continue
+        const passage = { ...group, paragraphs: group.paragraphs.map(entry => (entry.id === cut.id ? { ...entry, text: halves.map(entry => (entry === half ? newText : entry.text)).join(' ') } : entry)) }
+        try { validate(next, passage) } catch (error) { count.refused.push(`${half.paragraphId} ${edit.start}: ${error.message}`) }
+      }
+    }
+    equal(count.followed > 0, true)
+    deepStrictEqual([count.lost.slice(0, 3), count.refused.slice(0, 3)], [[], []])
+  })
+}
+
+test('a lecture written before the join keeps pointing into the halves', () => {
+  const paragraphs = [{ paragraphId: 'b:1', text: 'One misteke here.' }, { paragraphId: 'b:2', text: 'Then a misteke there.' }]
+  const texts = [{ groupId: 'g', lectures: ['lecture'], questions: { questions: [], optionBank: [] }, joins: [{ fragments: [{ blockId: 'b:1' }, { blockId: 'b:2' }], space: () => ' ' }], paragraphs }]
+  const documents = { lecture: { groups: { g: { teachingContent: { sourceTextId: 's', completedSourceTexts: [], annotations: [{ annotationId: 'a', sourceRanges: [{ textId: 's', paragraphId: 'b:2', start: 7, end: 14, quote: 'misteke' }] }] } } } } }
+  const edit = { jsonPointer: '/groups/0/blocks/1/content/0/text', oldText: 'Then a misteke there.', newText: 'Then a mistake there.' }
+  deepStrictEqual(carryTextEdit(texts, documents, edit), { unresolved: [], review: [] })
+  deepStrictEqual(documents.lecture.groups.g.teachingContent.annotations[0].sourceRanges[0], { textId: 's', paragraphId: 'b:2', start: 7, end: 14, quote: 'mistake' })
 })

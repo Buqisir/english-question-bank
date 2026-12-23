@@ -23,6 +23,7 @@ import { applySpellingReview } from '../../server/paper-import/spellingReview.mj
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
@@ -184,10 +185,15 @@ export function authoredSearchMetadata(sidecar) {
 
 // The words the lectures quote, as the sealed canonical paper shows them, group by group in the order of the
 // materialization. They change with every edit (carryTextEdit), so the next edit reads the text before it.
-function lectureTexts(directory, documents) {
+// The paper keeps the halves of a joined paragraph; `joins` are the ones the lectures may already read as one.
+function lectureTexts(directory, documents, reviewJoins) {
   const projection = unversionedReferences(directory)
     ? buildNck1SealedReviewProjection(directory, hydratedEvidenceBase(directory).revision, { requireAnalyses: true })
     : buildLocalReviewProjection(directory, { requireAnalyses: true })
+  const joins = [
+    ...(projection.materialization.paragraphJoins ?? []).map(join => ({ ...join, space: (left, right) => (!join.joiner || needsJoinSpace(left, right) && !isAdjacentCjkText(left, right) ? join.separator : '') })),
+    ...reviewJoins.map(join => ({ ...join, space: (left, right, index) => (needsJoinSpace(left, right, { hyphen: join.noSpaceBefore?.includes(index) ?? false }) ? ' ' : '') })),
+  ]
   return projection.materialization.groups.map((source, order) => {
     const { groupId, writingTask } = source
     if (writingTask) {
@@ -198,15 +204,31 @@ function lectureTexts(directory, documents) {
     const lectures = Object.keys(documents).filter(name => documents[name].groups?.[groupId])
     if (!lectures.length) return { groupId }
     const group = buildNck1AnalysisGroup(projection.paperAsset, source, order, projection.materialization.media)
-    return { groupId, lectures, questions: group, paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
+    return { groupId, lectures, questions: group, joins: joins.filter(join => join.groupId === groupId), paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
   })
 }
 
 const optionTextsOf = ({ questions, optionBank }) => (optionBank.length ? optionBank.map(({ text }) => text) : questions.flatMap(question => Object.values(question.options ?? {}))).filter(Boolean)
+// A whole id, bare or inside a [[…]] mark: `block:1` is not `block:11`.
+const mentions = (document, id) => { const text = JSON.stringify(document); return text.includes(JSON.stringify(id)) || text.includes(`[[${id}]]`) || text.includes(`[[${id}|`) }
 const CONTINUATION_TARGET = /^\/groups\/\d+\/writingTask\/(?:(material|starter)s?\/(\d+)|prompt)$/u
 
+// The passage as a lecture reads it: a joined paragraph is one, under the id of its first half. Lectures
+// written before the join may still point into the halves; the submission check accepts both.
+export function joinedParagraphs(paragraphs, joins = []) {
+  const halves = new Map(paragraphs.map(entry => [entry.paragraphId, entry.text]))
+  const joined = new Map(halves)
+  for (const { fragments, space } of joins) {
+    const [first, ...rest] = fragments.map(({ blockId }) => blockId)
+    if (![first, ...rest].every(id => halves.has(id))) continue
+    joined.set(first, rest.reduce((text, id, index) => `${text}${space(text, halves.get(id), index + 1)}${halves.get(id)}`, halves.get(first)))
+    for (const id of rest) joined.delete(id)
+  }
+  return [...joined].map(([paragraphId, text]) => ({ paragraphId, text }))
+}
+
 // Carries one edited run of a passage or a continuation task into the lectures that quote it.
-function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
+export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
   const group = texts[Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])]
   const writing = group?.writing && CONTINUATION_TARGET.exec(jsonPointer)
   if (writing) {
@@ -222,10 +244,21 @@ function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
   if (!group?.paragraphs || !PASSAGE_TARGET.test(jsonPointer)) return found
   const [change] = paragraphChangesFor(new Map(group.paragraphs.map(({ paragraphId, text }) => [paragraphId, text])), [{ jsonPointer, oldText, newText }])
   if (!change) return found
-  const lectures = Object.fromEntries(group.lectures.map(name => [name, documents[name]]))
-  const carried = carryLectureQuotes(lectures, change, { paragraphs: structuredClone(group.paragraphs), questions: group.questions, optionTexts: optionTextsOf(group.questions) })
-  group.paragraphs.find(({ paragraphId }) => paragraphId === change.paragraphId).text = change.newText
-  return carried
+  const before = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
+  group.paragraphs = group.paragraphs.map(entry => (entry.paragraphId === change.paragraphId ? { ...entry, text: change.newText } : entry))
+  const after = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
+  const lowers = (group.joins ?? []).flatMap(join => join.fragments.slice(1).map(({ blockId }) => blockId))
+  const optionTexts = optionTextsOf(group.questions)
+  for (const name of group.lectures) {
+    const layout = lowers.some(id => mentions(documents[name], id)) ? 'halves' : 'joined'
+    const at = before[layout].findIndex(({ paragraphId, text }) => after[layout].find(entry => entry.paragraphId === paragraphId).text !== text)
+    const { paragraphId, text } = before[layout][at]
+    const carried = carryLectureQuotes({ [name]: documents[name] }, { paragraphId, oldText: text, newText: after[layout][at].text },
+      { paragraphs: before[layout], questions: group.questions, optionTexts })
+    found.unresolved.push(...carried.unresolved)
+    found.review.push(...carried.review)
+  }
+  return found
 }
 
 // A review target is one text run of a paragraph; its old text sits in exactly one paragraph.
@@ -420,7 +453,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       policyUpgraded = true
     }
     // One paragraph change per edited run, so every region stays a single exact splice.
-    const texts = lectureTexts(sealed, documents)
+    const texts = lectureTexts(sealed, documents, reviewedJoins(bundle))
     const unresolved = []
     for (const change of changes) {
       for (let step = 1; step < change.steps.length; step++) {
