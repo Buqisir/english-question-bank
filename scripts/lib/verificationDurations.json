@@ -6,6 +6,7 @@
   "scripts/import-pipeline/batch-agent-timeout.test.mjs": 8.2,
   "scripts/import-pipeline/batch-no-listening.test.mjs": 0.2,
   "scripts/import-pipeline/batch-rework.test.mjs": 0.1,
+  "scripts/import-pipeline/blind-solve.test.mjs": 5.8,
   "scripts/import-pipeline/derive-option-figures.test.mjs": 0.1,
   "scripts/import-pipeline/fast-products.test.mjs": 0.1,
   "scripts/import-pipeline/finish-owner-listening.test.mjs": 0.2,

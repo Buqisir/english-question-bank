@@ -96,6 +96,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/batch-agent-isolation.test.mjs',
   'scripts/import-pipeline/batch-no-listening.test.mjs',
   'scripts/import-pipeline/batch-rework.test.mjs',
+  'scripts/import-pipeline/blind-solve.test.mjs',
   'scripts/import-pipeline/fast-products.test.mjs',
   'scripts/import-pipeline/finish-owner-listening.test.mjs',
   'scripts/import-pipeline/inline-blank-gloss.test.mjs',

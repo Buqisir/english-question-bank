@@ -725,6 +725,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/batch-agent-timeout.test.mjs` | 捕获批量 Agent 超时后只杀父进程、不记截止时间或丢了重试回执 |
 | `import-pipeline/batch-no-listening.test.mjs` | 捕获批量备料没把「原卷无听力」的声明传给单卷入口，改靠有没有音频来猜 |
 | `import-pipeline/batch-rework.test.mjs` | 捕获返工复查只答一部分、SHA 不对或交空稿时，原来的疑点被悄悄放行 |
+| `import-pipeline/blind-solve.test.mjs` | 捕获独立做题的请求带出官方答案、两遍都不同的题没停给人看，或改了题面却沿用旧结果 |
 | `import-pipeline/fast-products.test.mjs` | 捕获无听力卷的产品种类改由音频文件有无决定，或有听力卷少出产品 |
 | `import-pipeline/finish-owner-listening.test.mjs` | 捕获收尾步骤在校验失败或缺切分绑定时覆盖 Owner 已判的听力切分 |
 | `import-pipeline/inline-blank-gloss.test.mjs` | 捕获空格旁的中文注释、引号被误判成缺空格，或英文单词贴着空格被放过 |

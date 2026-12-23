@@ -26,6 +26,11 @@ export function answerKeyValuesMatch(transcribed, answerKey) {
   return Boolean(left && right && left.size === right.size && [...left].every(part => right.has(part)))
 }
 
+// One given answer against a key that may list several acceptable ones.
+export function answerKeyAccepts(answerKey, answer) {
+  return Boolean(acceptedAnswers(answerKey)?.has(normalize(answer)))
+}
+
 export function comparePageAnswers(materialization, flags) {
   const transcriptions = new Map()
   const conflicts = []
