@@ -14,6 +14,9 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deserialize, serialize } from 'node:v8'
 import { logEvent } from '../observability.mjs'
+import { budget, delegatedUnitDir, enableUnitMemoryController, upgradePackCgroupLimits } from '../unitMemoryCgroup.mjs'
+
+export { upgradePackCgroupLimits }
 
 export const UPGRADE_PACK_TEMP_PREFIX = 'eqb-pdf-pack-'
 // On disk under data/ (linked to the host's shared data), not /tmp: a tmpfs
@@ -25,12 +28,6 @@ export function upgradePackTempRoot(env = process.env) {
 
 function childError(message, details = {}) {
   return Object.assign(new Error(`PDF 升级包制作进程失败：${message}`), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, ...details })
-}
-
-function budget(env, name, fallback, min, max) {
-  const value = Number(env[name] ?? fallback)
-  if (!Number.isInteger(value) || value < min || value > max) throw new Error(`Invalid ${name}`)
-  return value
 }
 
 // Trusted server configuration only; HTTP never supplies these.
@@ -55,26 +52,13 @@ export function upgradePackReserveMb(env = process.env) {
 // sibling leaf <unit>/pdf-pack with its own memory.high/max and no swap, so
 // reclaim and an OOM kill stay inside the build and never reach main. Any
 // failure to set it up leaves the build where it is (the path before C).
-// Defaults (production, 2026-12-22, 3 large papers): one build peaked at 0.80–0.85 GB
-// anon (node 0.65, Chromium 0.22), about 0.95 GB with page cache; high is that x 1.2 and more.
-export function upgradePackCgroupLimits(env = process.env) {
-  if (String(env.EQB_PDF_PACK_CGROUP ?? 'on').trim() === 'off') return null
-  const highMb = budget(env, 'EQB_PDF_PACK_CGROUP_HIGH_MB', 1280, 256, 8192)
-  const maxMb = budget(env, 'EQB_PDF_PACK_CGROUP_MAX_MB', 1536, 256, 8192)
-  if (highMb >= maxMb) throw new Error('Invalid EQB_PDF_PACK_CGROUP_HIGH_MB: must be below EQB_PDF_PACK_CGROUP_MAX_MB')
-  return Object.freeze({ highMb, maxMb })
-}
-
 const LEAF = 'pdf-pack'
 export function prepareUpgradePackCgroup({ limits = upgradePackCgroupLimits(), root = '/sys/fs/cgroup',
   read = file => readFileSync(file, 'utf8'), write = (file, text) => writeFileSync(file, text), mkdir = dir => mkdirSync(dir, { recursive: true }) } = {}) {
   if (!limits) return null
-  const line = read('/proc/self/cgroup').split('\n').find(entry => entry.startsWith('0::'))
-  const own = line?.slice(3).trim()
-  if (!own || path.posix.basename(own) !== 'main') return null // not delegated: no leaf
-  const unit = `${root}${path.posix.dirname(own)}`
-  const controllers = read(`${unit}/cgroup.subtree_control`).split(/\s+/)
-  if (!controllers.includes('memory')) write(`${unit}/cgroup.subtree_control`, '+memory')
+  const unit = delegatedUnitDir({ root, read })
+  if (!unit) return null // not delegated: no leaf
+  enableUnitMemoryController(unit, { read, write }) // normally on since start-up
   const dir = `${unit}/${LEAF}`
   mkdir(dir)
   write(`${dir}/memory.max`, String(limits.maxMb * 2 ** 20))

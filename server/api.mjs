@@ -1,3 +1,5 @@
+// First on purpose: it runs before every other module here (BUB-553).
+import { mainMemoryAccounting } from './startMemoryAccounting.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -5021,6 +5023,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       { label: '用户文件所在盘', dir: userSpaceFilesDir },
     ],
   })
+  if (mainMemoryAccounting) logEvent('main-memory-accounting', mainMemoryAccounting)
   // BUB-384: daily vector health (counts in the log; ntfy note only when the filler is overdue).
   {
     const targets = alertTargetsFromEnv()
