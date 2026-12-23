@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.12
+            视觉规范手册 · 草案 0.13
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -93,7 +93,7 @@
                 手册在 Mac 上出正式版
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                0.6–0.12 都是没有苹方的机器出的预览版，要在 Mac 上重跑出正式版。
+                0.6–0.13 都是没有苹方的机器出的预览版，要在 Mac 上重跑出正式版。
               </div>
             </div>
           </div>
@@ -113,7 +113,7 @@
                 物件进界面
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                十一件物件都没放进真实页面；物件先只当装饰，等「找题 → 组卷 → 导出」走查结果出来再挑一两处试（第 106、113 条）。
+                贝壳、石头、海星、蛤已经进了出错页、致谢时刻和小海湾（第 133、135 条）；其余物件还没放进页面。
               </div>
             </div>
           </div>
