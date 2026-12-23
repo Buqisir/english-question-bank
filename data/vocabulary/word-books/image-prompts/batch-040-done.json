@@ -1308,5 +1308,75 @@
     "seq": 268,
     "outputFile": "otter-clear--s7--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 262,
+    "outputFile": "otter-clean--s9--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 263,
+    "outputFile": "otter-clear-up--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 269,
+    "outputFile": "otter-click-through--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 270,
+    "outputFile": "otter-climb--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 271,
+    "outputFile": "otter-clinic--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 272,
+    "outputFile": "otter-clock-up--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 273,
+    "outputFile": "otter-close-by--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 250,
+    "outputFile": "otter-cheer--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 251,
+    "outputFile": "otter-cheer--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 258,
+    "outputFile": "otter-clean-break--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 279,
+    "outputFile": "otter-come-a-long-way--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 264,
+    "outputFile": "otter-clear-up--s3--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 275,
+    "outputFile": "otter-close-in--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 280,
+    "outputFile": "otter-come-across--s2--b040--v3.svg",
+    "note": ""
   }
 ]
