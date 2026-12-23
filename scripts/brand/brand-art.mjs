@@ -29,42 +29,42 @@ const PROP = {
 }
 const nearPaw = b => front(b, 'n', [[262, 236], [352, 236], [352, 356], [262, 356]])
 const farPaw = b => front(b, 'f', [[461, 222], [545, 222], [545, 334], [468, 334]])
-const afloat = inner => `${above(330, at(84, 54, .5, inner))}${water(40, 600, 322)}`
-for (const [id, [label, x, y, r, art]] of Object.entries(PROP)) save(`mascot/props/prop-${id}.svg`, '40 40 560 320', label, () => { const b = body('read'); return afloat(b.s + put(x, y, r, 1, art) + nearPaw(b) + farPaw(b)) })
+const afloat = inner => `${above(330, at(84, 54, .5, inner))}${water(78, 554, 322, 24)}`
+for (const [id, [label, x, y, r, art]] of Object.entries(PROP)) save(`mascot/props/prop-${id}.svg`, '74 62 484 288', label, () => { const b = body('read'); return afloat(b.s + put(x, y, r, 1, art) + nearPaw(b) + farPaw(b)) })
 
 // ---- 穿戴：帽子以帽檐底边中点为原点，围巾分脖子一圈和垂下来的一截 ----
 const cap = `<path d="M-70-12V24C-40 46 40 46 70 24V-12Z" fill="${C.deep}"/><path d="M0-74L150-26 0 24-150-26Z" fill="${C.slate}"/><path d="M0-26L146-25V26" fill="none" stroke="${C.stone}" stroke-width="8" stroke-linejoin="round"/><path d="M134 22H158L163 62H129Z" fill="${C.stone}"/>`
 const lying = b => `<g transform="translate(372 279)">${stone}</g>` + front(b, 'n', [[284, 250], [376, 250], [376, 318], [340, 340], [284, 346]])
 const scarfFloat = `<path d="M44 246C40 236 52 230 62 234C110 256 190 268 244 244C258 240 268 252 262 268C258 284 250 290 238 294C180 316 100 308 54 286C44 280 46 262 44 246Z" fill="${C.slate}"/><path d="M96 296L164 306 150 420 78 402Z" fill="${C.slate}"/>${line('M88 364L148 378M84 386L146 400', 9, C.mist)}<path d="M88 280C104 268 160 274 172 290C176 312 160 326 132 324C104 322 84 306 88 280Z" fill="${C.deep}"/>`
-save('mascot/props/wear-scarf.svg', '40 40 560 320', '冬天 · 围巾', () => { const b = body('float'); return afloat(b.s + lying(b) + scarfFloat) })
-save('mascot/props/wear-cap.svg', '40 0 560 360', '毕业季 · 毕业帽', () => { const b = body('float'); return afloat(b.s + lying(b) + put(152, 54, -16, 1, `<g transform="scale(-.9 .9)">${cap}</g>`)) })
+save('mascot/props/wear-scarf.svg', '74 62 484 288', '冬天 · 围巾', () => { const b = body('float'); return afloat(b.s + lying(b) + scarfFloat) })
+save('mascot/props/wear-cap.svg', '74 42 484 308', '毕业季 · 毕业帽', () => { const b = body('float'); return afloat(b.s + lying(b) + put(152, 54, -16, 1, `<g transform="scale(-.9 .9)">${cap}</g>`)) })
 
 // ---- 直立：正面站着的一只，两只前臂盖在东西上面 ----
 const arms = b => front(b, 'l', [[170, 560], [262, 560], [300, 652], [346, 706], [392, 754], [421, 796], [421, 900], [360, 900], [170, 740]]) + front(b, 'r', [[672, 560], [580, 560], [542, 652], [496, 706], [450, 754], [421, 796], [421, 900], [482, 900], [672, 740]])
 // 两只爪尖：东西在前臂前面、只由爪尖扶着的时候用
 const tips = b => `<clipPath id="${b.k}t"><ellipse cx="374" cy="822" rx="58" ry="84" transform="rotate(-34 374 822)"/><ellipse cx="468" cy="822" rx="58" ry="84" transform="rotate(34 468 822)"/></clipPath><g clip-path="url(#${b.k}t)">${b.over}</g>`
-const stand = (file, label, make) => save(file, '0 0 842 1500', label, () => { const b = body(TURN('front')); return make(b) })
+const stand = (file, label, make) => save(file, '10 20 726 1468', label, () => { const b = body(TURN('front')); return make(b) })
 const closedBook = `<rect x="-150" y="-190" width="300" height="380" rx="20" fill="${C.deep}"/><path d="M-128-172H138V166H-128Z" fill="#fff"/><rect x="-150" y="-190" width="276" height="366" rx="18" fill="${C.slate}"/><rect x="-104" y="-138" width="184" height="66" rx="12" fill="${C.mist}"/>${line('M-76-105H48', 13, C.line)}<path d="M-124-190V176" stroke="${C.deep}" stroke-width="8"/>`
 stand('mascot/upright/upright-01-hug-book.svg', '抱着书', b => b.s + put(424, 640, -5, .86, closedBook) + arms(b))
 const gift = `<path d="M-168 20C-168-52-92-98 4-98S168-52 168 14 98 98 0 98-168 90-168 20Z" fill="${C.slate}"/><path d="M-116-22C-86-62-38-76 12-76S112-60 134-22C82 0 40 6-8 6S-86-4-116-22Z" fill="${C.stone}"/><path d="M0-98V98M-166 26C-80 44 80 44 166 22" stroke="${C.mist}" stroke-width="17" fill="none"/><path d="M0-96C-30-146-84-146-84-114-84-92-34-90 0-96ZM0-96C30-146 84-146 84-114 84-92 34-90 0-96Z" fill="${C.mist}" stroke="${C.stone}" stroke-width="7"/>`
 stand('mascot/upright/upright-08-gift-stone.svg', '捧着系丝带的石头', b => b.s + put(421, 672, 0, .7, gift) + arms(b))
 const diploma = `<rect x="-216" y="-40" width="432" height="80" rx="16" fill="#fff"/><rect x="-216" y="-40" width="432" height="80" rx="16" fill="none" stroke="${C.stone}" stroke-width="10"/><ellipse cx="206" cy="0" rx="22" ry="40" fill="${C.line}" stroke="${C.stone}" stroke-width="10"/><path d="M-24-44H24V44H-24Z" fill="${C.slate}"/><path d="M0 0C-26-40-74-36-70-8-66 14-26 12 0 0ZM0 0C26-40 74-36 70-8 66 14 26 12 0 0Z" fill="${C.slate}"/>`
-save('mascot/upright/upright-07-graduate.svg', '0 -110 842 1610', '毕业', () => { const b = body(TURN('front')); return b.s + put(430, 640, -58, .84, diploma) + arms(b) + put(421, 38, 0, 1.3, cap) })
+save('mascot/upright/upright-07-graduate.svg', '10 -68 726 1556', '毕业', () => { const b = body(TURN('front')); return b.s + put(430, 640, -58, .84, diploma) + arms(b) + put(421, 38, 0, 1.3, cap) })
 const openCover = `<path d="M0 34C-60-6-150-14-224 4V206C-150 190-60 200 0 236C60 200 150 190 224 206V4C150-14 60-6 0 34Z" fill="${C.deep}"/><path d="M0 14C-56-22-140-30-206-14V184C-140 168-56 178 0 214C56 178 140 168 206 184V-14C140-30 56-22 0 14Z" fill="#fff"/><path d="M0 52C-60 14-150 8-224 24V206C-150 190-60 200 0 236C60 200 150 190 224 206V24C150 8 60 14 0 52Z" fill="${C.slate}"/><path d="M0 52V236" stroke="${C.deep}" stroke-width="8"/>`
 stand('mascot/upright/upright-06-sit-read.svg', '坐着看书', b => b.s + put(421, 616, 0, 1, openCover) + tips(b))
-save('mascot/upright/upright-02-backpack.svg', '0 0 740 1500', '背着小书包', () => { const b = body(TURN('quarter'))
+save('mascot/upright/upright-02-backpack.svg', '10 20 726 1468', '背着小书包', () => { const b = body(TURN('quarter'))
   const bag = `<path d="M262 452C150 440 74 520 74 660V850C74 900 106 924 156 924H300V452Z" fill="${C.slate}"/><path d="M80 740H262V900H150C104 900 80 884 80 846Z" fill="${C.deep}"/>${line('M118 776H214', 13, C.stone)}`
   const strap = `<path d="M300 380C352 424 372 520 356 640L316 640C326 534 306 456 262 420Z" fill="${C.slate}"/>`
   return bag + b.s + strap })
-save('mascot/upright/upright-03-wave.svg', '0 0 740 1012', '打招呼', () => body('card').s)
+save('mascot/upright/upright-03-wave.svg', '30 20 700 946', '打招呼', () => body('card').s)
 const shell = `<path d="${fan(150)}" fill="${C.slate}"/><path d="${ribs(36, 130, .09, .105)}" fill="${C.stone}"/><path d="M-36-12C-24-17 24-17 36-12L28 10C16 14-16 14-28 10Z" fill="${C.deep}"/>`
-save('mascot/upright/upright-04-shell.svg', '0 0 780 1012', '端详一枚扇贝', () => { const b = body('card'); return b.s + put(622, 272, 20, .7, shell) + front(b, 'p', [[540, 300], [566, 258], [612, 236], [660, 260], [600, 400], [520, 420]]) })
+save('mascot/upright/upright-04-shell.svg', '30 20 714 946', '端详一枚扇贝', () => { const b = body('card'); return b.s + put(622, 272, 20, .7, shell) + front(b, 'p', [[540, 300], [566, 258], [612, 236], [660, 260], [600, 400], [520, 420]]) })
 const pool = `<path d="M-40 912C-40 886 0 878 40 882Q90 872 140 882T240 882T340 882T440 882T540 882T640 882L690 882C740 880 770 892 770 910C770 934 730 942 680 942H50C0 942-40 936-40 912Z" fill="${C.pale}"/>${line('M40 914q22-8 44 0t44 0M500 918q22-8 44 0t44 0', 7, C.mint)}`
 const givePaws = `<g transform="translate(0 0)">${fs.readFileSync(path.join(BRAND, 'mascot/scenes/body-give-paws.svg'), 'utf8').replace(/<\/?svg[^>]*>/g, '')}</g>`
-const bust = (file, label, over, top = 0) => save(file, `-60 ${top} 850 ${946 - top}`, label, () => { const b = body('give'); return b.s + over + pool })
+const bust = (file, label, over, top = 0) => save(file, `-46 ${top + 6} 822 ${942 - top}`, label, () => { const b = body('give'); return b.s + over + pool })
 bust('mascot/upright/upright-05-wade-read.svg', '立在水里看书', put(355, 560, 0, 1.06, openCover) + givePaws)
 bust('mascot/calendar/peek-login-gift.svg', '递一块系丝带的石头', put(355, 744, 0, 1.12, gift) + givePaws)
-bust('mascot/calendar/peek-login-cap.svg', '戴毕业帽', put(355, 40, 0, 1.36, cap), -90)
+bust('mascot/calendar/peek-login-cap.svg', '戴毕业帽', put(355, 40, 0, 1.36, cap), -74)
 const scarfFront = `<path d="M148 346C240 398 470 398 562 346C574 342 582 350 584 362L588 400C588 414 584 420 574 426C480 474 230 474 136 426C126 420 122 414 122 400L126 362C128 350 136 342 148 346Z" fill="${C.slate}"/><path d="M196 436L290 448 280 640 176 624Z" fill="${C.slate}"/>${line('M190 560L276 572M186 592L274 604', 12, C.mist)}<path d="M180 404C204 384 290 392 306 416C312 448 288 470 246 468C204 466 174 444 180 404Z" fill="${C.deep}"/>`
 bust('mascot/calendar/peek-login-scarf.svg', '围着围巾', scarfFront)
 bust('mascot/calendar/peek-login.svg', '从水里探出来', '')
@@ -74,7 +74,7 @@ const blade = (x, y, r, k, c = KELP) => put(x, y, r, k, `<path d="M0 0C-22-26-26
 const wrap = b => { const band = d => line(d, 30, KELP)
   return `<g clip-path="url(#${b.k})">${band('M392 300C452 372 474 480 440 620')}${band('M566 280C628 352 636 470 580 620')}</g>${blade(470, 470, 74, .78)}${blade(424, 372, -62, .62)}${blade(622, 420, 70, .8)}${blade(604, 350, -58, .66)}${blade(462, 540, -76, .6)}` }
 const wrapped = () => { const b = body('float'); return b.s + wrap(b) + lying(b) }
-save('mascot/kelp/otter-kelp-wrap.svg', '40 40 560 320', '裹着巨藻漂着', () => afloat(wrapped()))
+save('mascot/kelp/otter-kelp-wrap.svg', '74 62 484 288', '裹着巨藻漂着', () => afloat(wrapped()))
 save('mascot/kelp/otter-dive.svg', '0 0 1048 736', '往下潜', () => body('dive').s)
 
 // ---- 三张中图：巨藻和水沿用 2026-11-16 的画法，只把獭獭换成新身体 ----

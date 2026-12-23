@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -93,7 +93,7 @@
                 手册在 Mac 上出正式版
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                0.6–0.13 都是没有苹方的机器出的预览版，要在 Mac 上重跑出正式版。
+                0.6–0.14 都是没有苹方的机器出的预览版，要在 Mac 上重跑出正式版。
               </div>
             </div>
           </div>
@@ -149,7 +149,7 @@
                 重画和重做
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                界面里的獭獭 2026-12-22 已照「甲」重画（第 133 条）。登录页潜水那只也换了。还是旧画法的：道具和日历（13、14 页）、三视图（11 页）、三张中图（18 页）、宣传大图和 3D 宣传版。
+                獭獭全部换成新身体了（第 133、136 条）。日历换装和直立姿势只有图，网站还没接。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '12px' }}>
@@ -157,7 +157,7 @@
                 3D 宣传版 · 剩下的
               </div>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                高清周边图和竖版 3D 2026-11-16 已出（第 128 条，提案）；还没做：贴纸和毛绒；进 App 开屏另开任务（21 页）。
+                还没做：能印大件的高清图、贴纸和毛绒；进 App 开屏另开任务（21 页）。
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: '12px' }}>
