@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
-import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { isHalfSentence, openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
 import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
@@ -527,12 +527,27 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const labels = new Set(readdirSync(path.join(dataDir, 'entries')).flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses)
     .flatMap(sense => (sense.examples ?? []).map(({ source }) => shortPaperTitle(source.paperId, source.paperTitle ?? ''))))
   assert.deepEqual([...labels].filter(label => (label.match(/20\d\d/g) ?? []).length > 1), [], 'a source label repeats the year')
+  // A long sentence without end punctuation (cut off by the page layout) shows only when the sense has no whole one (BUB-566).
+  assert.equal(isHalfSentence('The bridge was closed to motor traffic so'), true)
+  assert.equal(isHalfSentence('She said, “I will be there by six.”'), false)
+  assert.equal(isHalfSentence('Dyeing and finishing'), false, 'short phrases are not cut-off sentences')
+  let halfOnly = 0
+  for (const name of readdirSync(path.join(dataDir, 'entries'))) {
+    const { entryId } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
+    for (const sense of formDictionary.entryById(entryId)?.senses ?? []) {
+      const halves = sense.examples.filter(({ text }) => isHalfSentence(text)).length
+      assert(halves === 0 || halves === sense.examples.length, `${sense.senseId} shows a cut-off sentence next to a whole one`)
+      halfOnly += halves > 0
+    }
+  }
+  assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
   // The base section bolds the page's own form, not another form of the base verb in the same sentence
   // (being: "the traffic demand that is there is being addressed").
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
   let bolded = 0
   for (const [form, base] of Object.entries(formBases)) {
     const { formBase: section } = await formRuntime.entry({ entryId: base.ownId, context: { authMode: 'open' }, userId: `form-${form}` })
+    assert.equal(section.frequency, undefined, `${form}: the base section gives no count until counts are per form (BUB-599)`)
     const word = new RegExp(`(?<![\\p{L}\\p{M}])${form}(?![\\p{L}\\p{M}])`, 'iu')
     for (const { senseId, examples } of section.senses) for (const example of examples) {
       if (!word.test(example.text)) continue

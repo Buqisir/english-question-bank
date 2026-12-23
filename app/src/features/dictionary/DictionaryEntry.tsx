@@ -223,7 +223,6 @@ export function DictionaryEntry(props: EntryProps) {
   const baseSection = full && formBase ? (
     <section key="form-base" aria-label={`${formBase.headword} 的${formBase.label}`} className="otter-senses">
       <h3>{baseTitle}</h3>
-      {formBase.frequency && frequencyBadge(formBase.frequency)}
       <ol>{formBase.senses.map(sense => renderSense(sense, sense.examples, formsOf(formBase)))}</ol>
       <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
         看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>

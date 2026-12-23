@@ -2,7 +2,7 @@
 // 规划线程 2026-12-11 定（BUB-479）：只给缺例句的义项、每个义项 1 句、一个词条最多补 MAX_SENSES 个义项；
 // 索引没就绪（pending / 未启用）就不补；补来的句子只取当前读者打得开的卷，所以出处一定能点。
 // 词条页先出来，这一步由前端在词条渲染后另发请求，不挡首屏。
-import { sectionLabel, shortPaperTitle } from './otter.mjs'
+import { isHalfSentence, sectionLabel, shortPaperTitle } from './otter.mjs'
 
 export const MAX_SENSES = 5
 // 每次多取几行，跳过判义有歧义的、太短的（选项块里常常只有这个词本身）。
@@ -84,8 +84,10 @@ export async function fillSenseExamples({ index, entryId, senseIds, viewer, acce
     }
     await yieldToLoop()
     const picked = found.sort(better).slice(0, CANDIDATES).map(row => row.id)
-    const item = index.senseOccurrencesById(entryId, senseId, picked, { viewer: readViewer }).find(row => !row.ambiguous && access(row.paperId) === 'open'
+    const usable = index.senseOccurrencesById(entryId, senseId, picked, { viewer: readViewer }).filter(row => !row.ambiguous && access(row.paperId) === 'open'
       && [...(row.sentenceText ?? '').trim()].length >= MIN_SENTENCE_POINTS)
+    // 半截句（结尾没有标点的长句）排在完整句后面，只有它时才出。
+    const item = usable.find(row => !isHalfSentence(row.sentenceText)) ?? usable[0]
     const example = item && exampleFrom(item)
     if (example) examples[senseId] = example
     else if (!readOut) capped.push(senseId)

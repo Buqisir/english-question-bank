@@ -70,9 +70,19 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
 // 词条页照常请 sense-examples 从侧库补一句，侧库那边也不取题干。
 export const isStemExample = example => Boolean(example?.source?.locator?.questionId) && example.source.locator.option === undefined
 
+// 半截句：不短于 HALF_SENTENCE_WORDS 个词、结尾却没有句号、问号、叹号、省略号或引号（多半是版面断开的，BUB-566）。
+// 有别的句子就不拿它当例句；一个义项只有它时照出。短语、标题这类短的不算。冒号结尾是引出下文，也算半截。
+export const HALF_SENTENCE_WORDS = 6
+export const isHalfSentence = text => {
+  const trimmed = String(text ?? '').trim()
+  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !/[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
+}
+
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
-    sense.examples = sense.examples.filter(example => !isStemExample(example))
+    const shown = sense.examples.filter(example => !isStemExample(example))
+    const whole = shown.filter(example => !isHalfSentence(cleanExample(example.text)))
+    sense.examples = whole.length ? whole : shown
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source

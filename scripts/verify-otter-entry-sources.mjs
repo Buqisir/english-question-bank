@@ -81,6 +81,16 @@ check('duplicate sense ids are asked once', calls.filter(call => call.senseId ==
   check('question stems are not used (planning 12-10)', !stems.pending && !stems.examples['w:sight#s7'], JSON.stringify(stems))
   calls.length = 0
 }
+{
+  // 半截句（长句、结尾没有标点）：有完整句就让开，只有它时照出。
+  const half = 'As grizzly bears expand their range, they are increasingly being sighted by humans'
+  const halves = { ...index, senseOccurrencesById: (entryId, senseId, ids) => [row({ id: 8, sentenceText: half }), row({ id: 9 })].filter(item => ids.includes(item.id)) }
+  const pick = async ids => (await fillSenseExamples({ index: { ...halves, pageSenseOccurrences: () => ({ after: 99, done: true,
+    rows: ids.map(id => ({ id, role: 'passage', tier: id === 8 ? 'gaokao' : 'mock', year: 2024 })) }) },
+  entryId: 'w:sight', senseIds: ['w:sight#s8'], viewer: { staff: false }, access: open })).examples['w:sight#s8']?.text
+  check('a sentence cut off without end punctuation gives way to a whole one', await pick([8, 9]) === sentence)
+  check('it is still used when the sense has nothing else', await pick([8]) === half)
+}
 calls.length = 0
 await fillSenseExamples({ index, entryId: 'w:x', senseIds: Array.from({ length: 9 }, (_, n) => `w:x#s${n}`), viewer: {}, access: open })
 check(`at most ${MAX_SENSES} senses per entry`, new Set(calls.map(call => call.senseId)).size === MAX_SENSES)
