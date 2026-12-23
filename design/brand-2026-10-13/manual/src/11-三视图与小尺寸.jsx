@@ -3,9 +3,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSize: '12px', fontSynthesis: 'none', height: '1132px', lineHeight: '16px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ alignItems: 'center', borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.14
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            四面图是所有直立图的底图：同一高度，以头高 H 为单位量比例。2026-12-23 换成新身体（第 136 条）：成年海獭的长身子，脸和标志是同一张。草图由图像生成工具出，再描成少段曲线，文件进了仓库。16px 和 32px 另画像素版，不从母版缩小（第 45 条）。
+            四面图是所有直立图的底图：同一高度，以头高 H 为单位量比例。2026-12-23 换成新身体（第 136 条）：成年海獭的长身子，标志就取自四分之三侧的头（第 137 条）。草图由图像生成工具出，再描成少段曲线，文件进了仓库。16px 和 32px 另画像素版，不从母版缩小（第 45 条）。
           </div>
         </div>
         <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '48px' }}>
@@ -57,7 +57,7 @@
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/quarter.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '309px', position: 'absolute', top: '10px', width: '139px' }} />
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/side.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '515px', position: 'absolute', top: '10px', width: '138px' }} />
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/back.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '737px', position: 'absolute', top: '10px', width: '126px' }} />
-              
+
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', left: '16px', lineHeight: '16px', position: 'absolute', top: '8px', width: 'max-content' }}>
                 0
               </div>
