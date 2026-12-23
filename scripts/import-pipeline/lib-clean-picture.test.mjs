@@ -127,6 +127,10 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   deepStrictEqual([wider.reason, wider.materialization.media[0].presentation.widthRatio], [undefined, 0.75])
   match(wider.basis, /补回的字：Title/u)
   match(swap(wide).reason, /长宽比/u)
+  match(swap({ added: ['Ghost'] }).reason, /detail\.added/u)
+  const full = sources(png('900x750'))
+  full.materialization.media[0].presentation.widthRatio = 0.9
+  match(run({ redrawn: { file: '/x.png', sha256: sha256(png('900x750')) }, ownerRef: 'card', ...wide }, full).basis, /原来的 74%/u)
   match(swap({ region: wide.region }, png('900x750')).reason, /detail\.added：Title/u)
   match(swap({}, png('800x700')).reason, /长宽比/u)
   match(swap({}, png('100x100')).reason, /还小/u)

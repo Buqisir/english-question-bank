@@ -143,10 +143,12 @@ function newRange({ media, evidence, region, added, dropped }) {
 
 const rangeNotes = ({ added, dropped }) => [added.length && `重截补回的字：${added.join(' ')}`, dropped.length && `重截去掉的字：${dropped.join(' ')}`]
 
-// A wider cut keeps the printed size of the drawing.
+// A wider cut keeps the printed size of the drawing, up to the width of the column; says so when it cannot.
 function keepPrintedSize(media, crop) {
-  if (!media.presentation?.widthRatio) return
-  media.presentation.widthRatio = Math.min(1, Number((media.presentation.widthRatio * crop.width / media.extraction.region.width).toFixed(4)))
+  if (!media.presentation?.widthRatio || same(crop, media.extraction.region)) return null
+  const ratio = Number((media.presentation.widthRatio * crop.width / media.extraction.region.width).toFixed(4))
+  media.presentation.widthRatio = Math.min(1, ratio)
+  return ratio > 1 ? `放宽后超过栏宽，画面印出来是原来的 ${Math.round(100 / ratio)}%` : null
 }
 
 // A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure, or of the wider range it names.
@@ -175,14 +177,12 @@ function planRedrawnPicture({ materialization, evidence, redrawnBytes }, { media
   const [wide, high] = region ? [pixelWidth * region.width / old.width, pixelHeight * region.height / old.height] : [pixelWidth, pixelHeight]
   if (Math.abs(width / height / (wide / high) - 1) > SHAPE_SLACK) return { reason: '重画图的长宽比和原图不同，会变形' }
   if (width < wide) return { reason: '重画图比原图还小' }
-  if (region) {
-    const range = newRange({ media, evidence, region, added, dropped })
-    if (range.reason) return range
-    keepPrintedSize(media, range.crop)
-  }
+  const range = newRange({ media, evidence, region, added, dropped })
+  if (range.reason) return range
+  const capped = keepPrintedSize(media, range.crop)
   const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${redrawn.sha256.slice(7, 15)}.png`
   media.displayVariant = { path, sha256: redrawn.sha256, byteLength: bytes.byteLength, generator: 'codex-cli', textCheck: 'verified' }
-  return { materialization: next, path, bytes, basis: [`原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）`, ...rangeNotes({ added, dropped })].filter(Boolean).join('；') }
+  return { materialization: next, path, bytes, basis: [`原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）`, ...rangeNotes({ added, dropped }), capped].filter(Boolean).join('；') }
 }
 
 /**
@@ -200,7 +200,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   const refused = notCut(media)
   if (refused) return { reason: refused }
   if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
-  const { documentId, page, region: old, density: before = 0 } = media.extraction
+  const { documentId, page, density: before = 0 } = media.extraction
   const range = newRange({ media, evidence, region, added, dropped })
   if (range.reason) return range
   const { crop, observations } = range
@@ -236,6 +236,6 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
     '-colorspace', 'sRGB', '-define', 'png:exclude-chunks=tEXt,zTXt,iTXt,tIME', 'png24:-'], { input: raster.bytes, maxBuffer: 50 * 1024 * 1024 })
   const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes]).slice(7, 15)}.png`
   media.displayVariant = { path, sha256: sha256(bytes), byteLength: bytes.byteLength, generator: 'page-crop', textCheck: 'verified' }
-  if (region) keepPrintedSize(media, crop)
-  return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, ...rangeNotes({ added, dropped }), runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }
+  const capped = keepPrintedSize(media, crop)
+  return { materialization: next, path, bytes, basis: [`原卷第 ${page} 页：${reason}`, ...rangeNotes({ added, dropped }), capped, runs.length && `盖掉的标记：${runs.map(run => texts(run).join(' ')).join('、')}（Owner 批准：${ownerRef}）`].filter(Boolean).join('；') }
 }
