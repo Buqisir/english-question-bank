@@ -45,7 +45,7 @@ import { createSenseAssets, dedupeEntryAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
 import { CLOZE_OPTION, isClozeOption, optionPhraseGloss } from '../../shared/paper-selection/clozeOption.mjs'
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
-import { fillSenseExamples } from './senseExamples.mjs'
+import { exampleFrom, fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
 import { isExtraEntryId } from './extraEntryCards.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
@@ -54,6 +54,7 @@ import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
 import { createOtterFrequency, GROUP_TYPES } from './frequency.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
+import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
@@ -543,21 +544,33 @@ export function createPaperDictionaryRuntime({
     return asset ? { asset } : {}
   }
 
+  // 同一页两个徽章单位要一样：本词条的模拟次数没有篇数（没走底座）时，原形那个也按次写。
+  function baseCounts(papers, seenCounts) {
+    const { mockGroups, ...counts } = formCounts(papers, id => Boolean(paperHidden(id)))
+    return seenCounts.mockGroups === undefined ? counts : { ...counts, mockGroups }
+  }
+
   // found、left、means 这类词头又是别的词的变形（BUB-561）：带上原形的几个常用义，每义一句例句，先挑用到这个词形的句子。
-  // 不带次数：底座只有整个原形的计数（being 页会写成 be 的次数），按词形计的数出来前先不给（BUB-599）。
-  function formBaseView(base, viewSenses) {
+  // 例句和次数都只算本页这个词形（being 页不出 is、are 的句子，也不写 be 的次数，BUB-599），随 form-bases.json 走。
+  // seen 是本词条的频次（真题总卷数、年份从它来）；没给就不出次数。
+  function formBaseView(base, viewSenses, seen) {
     const usesForm = new RegExp(`(?<![\\p{L}\\p{M}])${base.form}(?![\\p{L}\\p{M}])`, 'iu')
     // 句里可能同时有原形的别的变形（「is there is being addressed」），加粗要落在本页这个词形上；区间按 code point 数。
     const markForm = example => {
       const hit = usesForm.exec(example.text)
-      if (!hit) return example
       const start = [...example.text.slice(0, hit.index)].length
       return { ...example, highlightRanges: [[start, start + [...hit[0]].length]] }
     }
-    const senses = dedupeEntryAssets(viewSenses(base.senses)).map(sense => ({ ...sense,
-      examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean).map(markForm) }))
+    const ownExample = ({ paper, title, group, paragraph, sentence, start, end, text }) => exampleFrom({ paperId: paper, paperTitle: title,
+      groupId: group, blockKey: paragraph, paragraphId: paragraph, sentence, start, end, sentenceText: text })
+    // 选好的句子所在的卷撤下了，退回词条里含这个词形的例句；再没有就不出例句，不拿别的变形顶。
+    const candidates = base.senses.map(sense => ({ ...sense, examples: [
+      ...(base.examples?.[sense.senseId] ? [ownExample(base.examples[sense.senseId])] : []),
+      ...sense.examples.filter(example => usesForm.test(example.text)).map(markForm)] }))
+    const senses = dedupeEntryAssets(viewSenses(candidates)).map(sense => ({ ...sense, examples: sense.examples.slice(0, 1) }))
     return { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
-      form: base.form, label: base.label, first: base.first, senses }
+      form: base.form, label: base.label, first: base.first, senses,
+      ...(seen && senses.length > 0 && base.counts && { frequency: { counts: baseCounts(base.counts, seen.counts), years: seen.years, realPapers: seen.realPapers } }) }
   }
 
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
@@ -602,7 +615,7 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    return { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    return { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 

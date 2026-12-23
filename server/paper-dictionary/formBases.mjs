@@ -3,6 +3,10 @@
 // 由 scripts/paper-dictionary/otter-index/build-form-bases.mjs 生成，verify-otter-index 查它没过期。
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { missingQuotes } from '../../shared/paper-dictionary/halfQuotes.mjs'
+import { isCutAtTitle, isErrorCorrectionGroup } from './exampleRules.mjs'
+import { readSenseSkipList } from './senseSkipList.mjs'
+import { paperSourceOf, paperYearOf } from './paperIds.mjs'
 import { readSharedForms } from './sharedForms.mjs'
 
 export const FORM_BASE_SENSE_LIMIT = 3
@@ -22,44 +26,115 @@ export function formLabel(tags) {
   return '变形'
 }
 
-/** 判义次数的来源：form-judgments.json 是生产索引一次只读计数（词形 → 义项 → 次数），随仓库走，生成结果可复算。 */
-export const formJudgmentsPath = rootDir => path.join(dataDirOf(rootDir), 'form-judgments.json')
+/** 来源：form-snapshot.json 是生产索引一次只读快照（词形 → 义项 → 判过的次数、按词形的出现次数、候选例句），随仓库走，生成结果可复算。 */
+export const formSnapshotPath = rootDir => path.join(dataDirOf(rootDir), 'form-snapshot.json')
+// 原形是虚词（be）的不逐处判义，次数和候选都不可靠：列哪几个义项、各配哪一句由内容线程定，写在这里。
+// 别的词形也可以写：自动挑的句子不贴切时（found「找到」），用这里给那个义项定的一句。
+export const formPicksPath = rootDir => path.join(dataDirOf(rootDir), 'form-example-picks.json')
+
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const wordOf = form => new RegExp(`(?<![\\p{L}\\p{M}])${form}(?![\\p{L}\\p{M}])`, 'iu')
+// 单看读不顺的开头（And that’s what mattered…、They could…）往后排；长度越接近 60 个字符越靠前。
+const LEANING = /^["“‘]?(?:and|but|so|or|because|it|they|he|she|this|that|these|those)\b/iu
+// 引号只剩一半或不成对的（页面会补，但多半是从对话中间切开的）、写作给的段首提示也往后排。
+const exampleKey = ({ tier, text }) => {
+  const quotes = missingQuotes(text)
+  const odd = quotes.before || quotes.after || text.split('“').length !== text.split('”').length
+  return [tier === 'gaokao' ? 0 : 1, Math.abs(text.length - 60) + (LEANING.test(text) ? 60 : 0) + (odd ? 60 : 0)
+    + (/^Paragraph \d/u.test(text) ? 200 : 0)]
+}
+const compareKeys = (a, b) => a.map((value, at) => value - b[at]).find(Boolean) ?? 0
+
+/** 快照的查询结果（form-snapshot-query.mjs 每行一个 JSON）→ form-snapshot.json 的内容。 */
+export function formSnapshotFrom(lines, takenAt) {
+  const forms = {}
+  const at = row => (forms[row.form] ??= { judged: {}, counts: {}, examples: [] })
+  for (const row of lines) {
+    if (row.k === 'judged') at(row).judged[row.sense] = row.n
+    // 一份卷一条：[次数, 题组数]。按卷存，卷子转正或撤下后次数跟着读者看得到的卷走，不用重取快照。
+    else if (row.k === 'count') (at(row).counts[row.entry] ??= {})[row.paper] = [row.n, row.groups]
+    else if (row.k === 'example') {
+      const { k: _k, form: _form, before, after, ...example } = row
+      // 短文改错的错句、被 Mrs. 切断的句子不当例句，和词条例句同一条规则。
+      if (isErrorCorrectionGroup(row.group) || isCutAtTitle(row.text, before, after)) continue
+      at(row).examples.push(example)
+    } else throw new Error(`看不懂的一行：${JSON.stringify(row).slice(0, 120)}`)
+  }
+  return { version: 1, note: '生产词典索引一次只读快照，由 build-form-bases.mjs --snapshot 写入，不手改；查询在 form-snapshot-query.mjs。', takenAt, forms }
+}
 
 /** 撤下的义项按 moves 算到去处；去处为空的不算。 */
-function judgedByForm(rootDir) {
-  const { moves = {} } = JSON.parse(readFileSync(path.join(dataDirOf(rootDir), 'sense-moves.json'), 'utf8'))
-  const { forms } = JSON.parse(readFileSync(formJudgmentsPath(rootDir), 'utf8'))
-  return new Map(Object.entries(forms).map(([form, senses]) => {
-    const counts = new Map()
-    for (const [senseId, n] of Object.entries(senses)) {
-      const target = Object.hasOwn(moves, senseId) ? moves[senseId] : senseId
-      if (target) counts.set(target, (counts.get(target) ?? 0) + n)
-    }
-    return [form, counts]
+function readSnapshot(rootDir) {
+  const { moves = {} } = readJson(path.join(dataDirOf(rootDir), 'sense-moves.json'))
+  const liveId = senseId => (Object.hasOwn(moves, senseId) ? moves[senseId] : senseId)
+  return new Map(Object.entries(readJson(formSnapshotPath(rootDir)).forms).map(([form, { judged, counts, examples }]) => {
+    const senses = new Map()
+    for (const [senseId, n] of Object.entries(judged)) if (liveId(senseId)) senses.set(liveId(senseId), (senses.get(liveId(senseId)) ?? 0) + n)
+    return [form, { judged: senses, counts, examples: examples.map(item => ({ ...item, sense: liveId(item.sense) })) }]
   }))
 }
 
 export function buildFormBases(rootDir) {
   const { forms } = readSharedForms(rootDir)
-  const judged = judgedByForm(rootDir)
-  const readEntry = id => JSON.parse(readFileSync(path.join(dataDirOf(rootDir), 'entries', `${id.replace(':', '-')}.json`), 'utf8'))
+  const snapshot = readSnapshot(rootDir)
+  const picks = readJson(formPicksPath(rootDir)).forms
+  const skipped = new Set(readSenseSkipList(rootDir).ids)
+  const readEntry = id => readJson(path.join(dataDirOf(rootDir), 'entries', `${id.replace(':', '-')}.json`))
   const out = {}
   for (const [form, [ownId, ...baseIds]] of [...forms].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const senseCounts = judged.get(form) ?? new Map()
+    const { judged: senseCounts, counts, examples } = snapshot.get(form) ?? { judged: new Map(), counts: {}, examples: [] }
     const total = entryId => [...senseCounts].reduce((sum, [senseId, n]) => sum + (senseId.startsWith(`${entryId}#`) ? n : 0), 0)
     const [base] = baseIds.map(id => ({ id, n: total(id) })).sort((a, b) => b.n - a.n)
     const entry = readEntry(base.id)
     const tags = entry.forms.filter(item => item.form.toLowerCase() === form).flatMap(item => item.tags ?? [])
-    // 同形的都是动词变形，只列动词义；这个词形自己判过的义项在前，其余按真题、模拟次数。
-    const score = sense => [senseCounts.get(sense.senseId) ?? 0, sense.folded ? 0 : 1, sense.counts.gaokao, sense.counts.mock]
     const verbs = entry.senses.filter(isVerbUse)
-    const live = verbs.filter(sense => !sense.folded || senseCounts.has(sense.senseId))
-    const senses = (live.length ? live : verbs).map(sense => ({ sense, key: score(sense) }))
-      .sort((a, b) => b.key.map((value, at) => value - a.key[at]).find(Boolean) ?? 0)
-      .slice(0, FORM_BASE_SENSE_LIMIT).map(({ sense }) => sense.senseId)
-    if (senses.length) out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n }, senses }
+    let senses
+    let chosen
+    if (skipped.has(base.id)) {
+      if (!picks[form]) throw new Error(`${form}：原形 ${base.id} 在虚词名单里，要在 form-example-picks.json 里定义项和例句`)
+      senses = Object.keys(picks[form])
+      chosen = picks[form]
+    } else {
+      // 同形的都是动词变形，只列动词义；这个词形自己判过的义项在前，其余按真题、模拟次数。
+      // 这个词形一次没判到的义项不列（不然只能配别的变形的句子）；一个都没有时（amazed）不出这一节，页面只留一行「看 amaze 的全部意思」。
+      const score = sense => [senseCounts.get(sense.senseId) ?? 0, sense.folded ? 0 : 1, sense.counts.gaokao, sense.counts.mock]
+      const live = verbs.filter(sense => !sense.folded || senseCounts.has(sense.senseId))
+      const ranked = (live.length ? live : verbs).map(sense => ({ sense, key: score(sense) })).sort((a, b) => compareKeys(b.key, a.key))
+      senses = ranked.filter(({ key }) => key[0] > 0).slice(0, FORM_BASE_SENSE_LIMIT).map(({ sense }) => sense.senseId)
+      chosen = Object.fromEntries(senses.flatMap(senseId => {
+        const [best] = picks[form]?.[senseId] ? [picks[form][senseId]] : examples.filter(item => item.sense === senseId && wordOf(form).test(item.text)).sort((a, b) => compareKeys(exampleKey(a), exampleKey(b)))
+        return best ? [[senseId, best]] : []
+      }))
+      // 只剩一个义项、又没有能放的本词形例句（frightened）：整节不出，也只留那一行链接。词条自带的例句也算，页面会退回去用它。
+      const hasOwn = senseId => chosen[senseId] || verbs.find(sense => sense.senseId === senseId).examples
+        .some(({ text, source }) => wordOf(form).test(text) && !isErrorCorrectionGroup(source?.groupId))
+      if (senses.length === 1 && !hasOwn(senses[0])) senses = []
+    }
+    out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n }, senses,
+      // 次数只数写成这个词形的原形，不是整个原形（being 页不写 be 的次数）。
+      ...(counts[base.id] && { counts: counts[base.id] }),
+      examples: Object.fromEntries(Object.entries(chosen).map(([senseId, { paper, title, group, paragraph, sentence, start, end, text }]) =>
+        [senseId, { paper, title, group, paragraph, sentence, start, end, text }])) }
   }
   return out
+}
+
+/** 徽章用的次数：只算这个读者看得到的卷；单位和整个词条的徽章一样，真题数卷，模拟数篇（题组）。 */
+export function formCounts(papers, isHidden) {
+  const counts = { real: 0, papers: 0, mock: 0, mockGroups: 0, byYear: {} }
+  for (const [paperId, [n, groups]] of Object.entries(papers)) {
+    if (isHidden(paperId)) continue
+    if (paperSourceOf(paperId) === 'mock') {
+      counts.mock += n
+      counts.mockGroups += groups
+      continue
+    }
+    const year = paperYearOf(paperId)
+    counts.real += n
+    counts.papers += 1
+    if (year) counts.byYear[year] = (counts.byYear[year] ?? 0) + n
+  }
+  return counts
 }
 
 export function readFormBases(dataDir) {
