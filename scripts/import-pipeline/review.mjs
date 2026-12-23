@@ -92,6 +92,7 @@ import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
 import { checkOcrGenerationPlan, planOcrGeneration } from './lib-ocr-generation.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
+import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { auditReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
@@ -1444,7 +1445,9 @@ function verifyAnalyses(paperId) {
   )
   console.log(JSON.stringify({
     paperId,
-    stagedInputs: 9,
+    // What is installed, not a fixed nine: papers differ in groups. Completeness is checked at submit
+    // (lib-lecture-install.mjs), because this projection lets a missing seven, cloze or grammar pass.
+    stagedInputs: NCK1_STAGED_ANALYSIS_FILES.filter(({ path: file }) => existsSync(path.join(paperDirectory(paperId), file))).length,
     previewSidecars: Object.keys(projection.analysisSidecars).sort(),
     analysisDigest: projection.analysisDigest,
     status: 'ready_for_review_push',

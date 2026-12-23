@@ -127,6 +127,8 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/ocr-join-decisions.test.mjs',
   'scripts/import-pipeline/ocr-line-roles.test.mjs',
   'scripts/import-pipeline/lecture-redo.test.mjs',
+  'scripts/import-pipeline/lib-lecture-install.test.mjs',
+  'scripts/import-pipeline/lib-lecture-review.test.mjs',
   'scripts/import-pipeline/ocr-reference-continuation.test.mjs',
   'scripts/import-pipeline/ocr-reference-figures.test.mjs',
   'scripts/import-pipeline/materialization-presentation.test.mjs',

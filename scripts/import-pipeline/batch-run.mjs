@@ -19,6 +19,8 @@ import { appendTiming } from './lib-timing.mjs'
 import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
 import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
+import { lectureProblemText, lectureSubmitProblems } from './lib-lecture-install.mjs'
+import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { visualBatches, validateVisualPart, resolveVisualParts } from './pdf-visual-shards.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -810,6 +812,11 @@ export function paperNameKey(name) {
 async function submitPaper(ctx, paper) {
   const origin = reviewOrigin()
   if (!paper.done.submit) {
+    // BUB-625: nothing was sent yet, so a paper without its lectures waits alone; the batch goes on.
+    const { problems } = lectureSubmitProblems({ paperDir: path.join(papersRoot, paper.paperId), fast: fastDir(paper.paperId) })
+    if (problems.length) {
+      throw new Blocked('needs_lecture', `讲评不齐，不能送审：${lectureProblemText(problems)}。换本机绑定跑 preview-local 和 lecture，装回后 --retry`)
+    }
     await production(ctx, paper, 'submit', async () => {
       await health(ctx, origin, '送审前')
       const { ledger, ledgerPath, hashes } = await submissionGuard(ctx, paper, origin)
@@ -860,13 +867,23 @@ async function submitPaper(ctx, paper) {
     paper.vectorsUnfinished = unfinishedVectorFill(fastState(paper.paperId).data?.similarVectorsFill)
     ctx.save()
   })
-  // Owner 2026-12-10: walk every soft publication online (read-only). A failed walk is reported,
-  // never retried and never pauses the batch: the paper is already published to staff.
-  if (paper.done.softPublish && !paper.done.walk) {
-    const result = await fast(ctx, paper, 'walk')
-    paper.walk = result.exit ? { failed: true, log: paper.lastLog } : fastState(paper.paperId).data?.walk ?? null
-    paper.done.walk = true; paper.state = 'soft-published'; ctx.save()
-  }
+  await walkPaper(ctx, paper)
+}
+
+// Owner 2026-12-10: walk every soft publication online (read-only). A failed walk never pauses the
+// batch: the paper is already published to staff. It is not done either (BUB-627): the next run of
+// the batch walks it again.
+async function walkPaper(ctx, paper) {
+  if (!paper.done.softPublish || paper.done.walk) return
+  const result = await fast(ctx, paper, 'walk')
+  Object.assign(paper, walkOutcome(result.exit, fastState(paper.paperId).data?.walk, paper.lastLog))
+  paper.done.walk = !paper.walk.failed; paper.state = 'soft-published'; ctx.save()
+}
+
+export function walkOutcome(exit, walk, log) {
+  if (exit || !walk) return { walk: { failed: true, reason: '走查没有跑完', log } }
+  const notRun = walkPartsNotRun(walk)
+  return { walk: notRun.length ? { ...walk, failed: true, reason: `没跑成：${walkPartsText(notRun)}`, log } : walk }
 }
 
 // Proofreaders have no Execute tool, so the orchestrator runs the self-check from their prompt
@@ -1007,6 +1024,10 @@ function compactMetadataIssues(feedback) {
 }
 async function processPaper(ctx, paper) {
   // An interrupted production step must surface even after the paper was reported.
+  if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.walk?.failed && !paper.done.walk) {
+    try { checkPaused(ctx); await walkPaper(ctx, paper) } catch (error) { block(ctx, paper, error) }
+    return
+  }
   if (['blocked', 'reported', 'soft-published'].includes(paper.state) && !paper.pendingProduction) return
   try {
     checkPaused(ctx)

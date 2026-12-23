@@ -11,6 +11,7 @@
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
 //   listening-redo <paperId> --feedback-fix <issueId>   hydrated Candidate, listening only
+//   lecture <paperId>                local Review: write, review and install the lectures (before a production submit)
 //   submit <paperId>                 after PDF QA: push the Candidate, then Screen tiles
 //   report <paperId> --screen "<what was checked>" --pdf "<what was checked>"
 //   status <paperId>
@@ -78,7 +79,9 @@ import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } fr
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
-import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
+import { compareWalkRounds, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
+import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
+import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -109,6 +112,7 @@ const reviewEnv = target.local ? env : {
   QUESTION_BANK_IMPORT_OPS_ORIGIN: target.origin,
   QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME: target.username,
   QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: '',
+  EQB_ORIGIN: target.origin,
 }
 
 // A judgement stop. `details` (optional) lands in next.json: evidence paths, the file the
@@ -2305,6 +2309,26 @@ function paperQaCheck(ctx) {
   return { ...summarizePaperQa(report, readPaperQaDecisions(path.join(ctx.fast, PAPER_QA_DECISIONS))), checked: report.products.length > 0 || report.issues.length > 0 }
 }
 
+// BUB-625 (Owner 2026-12-23): a new paper goes online once, with its lectures. Before this rule the
+// first online version had none and lecture-redo published a second one. Repairs of a version that is
+// already online keep their own flow (repair.mjs, lecture-redo.mjs), so they are only told.
+export function assertLecturesInstalled(ctx, inspect = lectureSubmitProblems) {
+  const receipt = readLectureInstall(ctx.fast)
+  const repair = ctx.state.data.feedbackFix || ctx.state.data.listeningRedo
+    || existsSync(path.join(ctx.paperDir, 'signals/review-restore.json'))
+    || (!receipt && ctx.state.steps.push?.finishedAt)
+  if (repair && !receipt) return
+  const { problems, withoutContract } = inspect({ paperDir: ctx.paperDir, fast: ctx.fast })
+  if (withoutContract.length) say(`没有解析的题组（不算缺，报告和完工单里都要写明）：\n${withoutContractText(withoutContract)}`)
+  if (!problems.length) return
+  const message = `讲评不齐，不能送审：\n${lectureProblemText(problems)}`
+  if (repair) {
+    say(`⚠ ${message}\n这是在改已上线的版本，不拦；发布后用 lecture-redo.mjs 改这些组。`)
+    return
+  }
+  throw new Stop(`${message}\n换回本机绑定，跑 fast-import.mjs lecture ${ctx.paperId}（题面改过的先跑 preview-local）；没变的组沿用旧稿。`)
+}
+
 // The Candidate upload. Under the batch submission rule it runs only after PDF QA found nothing
 // blocking; `--resolves` carries Owner issues fixed by this revision.
 export async function submit(ctx, args) {
@@ -2358,6 +2382,7 @@ export async function submit(ctx, args) {
       + `{ "decisions": [{ "key", "decision": "source-as-is" | "code-issue", "reason" }] } 后再送审。`)
   }
   if (!localPreview && !target.local) {
+    assertLecturesInstalled(ctx)
     const similar = await embedSimilarVectors(ctx)
     if (similar.skipped) say(`⚠ 相似篇章向量补算未成功：${similar.skipped}`)
     assertSimilarVectorsReady(ctx)
@@ -2427,34 +2452,58 @@ export async function finishSubmissionHandoff(ctx, pushed, localPreview, capture
 // Round 2 already writes the listening analysis; the lecture step covers the other groups.
 const LECTURE_SKIPPED = new Set(['listening-unit'])
 
-export function lecturePrompt(request, draft) {
+export function lecturePrompt(request, draft, missed = []) {
   return [
     '先读 .agents/worker.md。你为这套卷的一个题组写讲评草稿。',
     `1. 读请求 ${request}：sourceGroup 是题面材料，authoritativeAnswers 是权威答案（只能据此讲，不改答案、不另解），`
       + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。',
     '2. 读 docs/agents/lecture-review-standard.md 的「写稿参考」：讲解推出权威答案，引文是原话，先讲人话再给名字；文风、措辞和详略由你取舍。',
+    ...(missed.length ? [`   两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missedText(missed)}。`] : []),
     `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。不写其他文件，不联网，不跑 git。`,
     '4. 用中文简短回报：覆盖哪些题、自检做了什么、拿不准之处。',
   ].join('\n')
 }
 
-// Each run does the next missing piece: prepare the requests and queue the writers,
-// merge the drafts and queue the analysis PDF check, then upload to the local Review.
+const missedText = missed => missed.map(({ number, first, second }) =>
+  `第 ${number} 题（他们选了 ${[...new Set([first.answer, second.answer])].join('、')}）`).join('；')
+
+// Questions of signals/blind-solve.json (BUB-624) by group; null when the paper has no such record.
+function blindSolvedGroups(paperDir, keep) {
+  const file = path.join(paperDir, 'signals/blind-solve.json')
+  if (!existsSync(file)) return null
+  return Map.groupBy((readJson(file).questions ?? []).filter(keep), ({ groupId }) => groupId)
+}
+
+// Groups whose question waits for the Owner's answer decision: a lecture written on an answer that
+// may change would have to be written twice.
+export const groupsWaitingOwner = paperDir => blindSolvedGroups(paperDir, ({ status }) => status === 'waiting_owner')
+
+// Questions both solvers got wrong although the official answer holds: the lecture has to say why
+// their choice fails.
+export const groupsSolversMissed = paperDir => blindSolvedGroups(paperDir, ({ verdict }) => verdict === 'solver_wrong')
+
+// Each run does the next missing piece: prepare the requests and queue the writers, merge the drafts,
+// queue the independent review, settle its findings, queue the analysis PDF check, upload to the local
+// Review, then install the result into the paper directory for the one production submit (BUB-625).
 async function lecture(ctx) {
-  if (!target.local) fail('生产讲评按 docs/agents/cloud-lecture-review.md 双审，并经 Owner 授权后再 push')
+  if (!target.local) fail('讲评在本机写好、复核、装回之后才送生产（BUB-625）。先换回本机绑定再跑 lecture；已上线的卷改讲评用 lecture-redo.mjs')
   const candidate = ctx.state.steps['local-preview']?.result?.revisionId
   if (!ctx.state.steps['local-preview']?.finishedAt || !candidate) fail('先完成 preview-local 再写讲评')
   const work = path.join(ctx.fast, 'lecture')
+  const rel = file => path.relative(root, file)
   const resume = `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`
   const requests = path.join(work, 'requests')
-  // A redo after the lectures were prepared seals a new Candidate: start the lectures over on it.
+  // A redo after the lectures were prepared seals a new Candidate: prepare again on it and keep the
+  // drafts of the groups that did not change.
   const prepared = existsSync(requests) && readdirSync(requests).find(file => file.endsWith('.request.json'))
   const base = prepared ? readJson(path.join(requests, prepared)).baseRevisionId : null
   if (existsSync(work) && base !== candidate) {
-    renameSync(work, `${work}-${base ?? 'partial'}-${Date.now()}`)
-    delete ctx.state.steps['lecture-prepare']
-    delete ctx.state.steps['lecture-push']
+    const previous = `${work}-${base ?? 'partial'}-${Date.now()}`
+    renameSync(work, previous)
+    for (const name of ['lecture-prepare', 'lecture-push']) delete ctx.state.steps[name]
     delete ctx.state.data.lectureRevision
+    delete ctx.state.data.lectureInspected
+    if (base) ctx.state.data.lecturePrevious = previous
     save(ctx)
     say(`讲评基线 ${base ?? '未完成'} 不是当前 Candidate ${candidate}，旧讲评目录已归档，重新准备。`)
   }
@@ -2462,58 +2511,108 @@ async function lecture(ctx) {
     mkdirSync(work, { recursive: true })
     await step(ctx, 'lecture-prepare', async () => {
       await run(ctx, 'lecture-prepare', cli('lecture-redo.mjs', 'prepare', '--paper', ctx.paperId, '--work', work), { review: true })
-      return { work: path.relative(root, work) }
+      return { work: rel(work) }
     }, true)
     const fresh = readdirSync(requests).find(file => file.endsWith('.request.json'))
     const sealed = fresh ? readJson(path.join(requests, fresh)).baseRevisionId : null
     if (sealed !== candidate) fail(`Review 的最新 Candidate ${sealed} 不是本次 preview-local ${candidate}；先核对 Review 再写讲评`)
   }
+  if (ctx.state.data.lecturePrevious) {
+    const carried = carryLectureDrafts({ previous: ctx.state.data.lecturePrevious, work })
+    delete ctx.state.data.lecturePrevious
+    save(ctx)
+    say(`题面和答案没变、沿用旧讲评的题组：${carried.join('、') || '无'}`)
+  }
+  const waitingOwner = groupsWaitingOwner(ctx.paperDir)
+  const solversMissed = groupsSolversMissed(ctx.paperDir)
+  if (!waitingOwner) say('⚠ 没有独立做题记录（signals/blind-solve.json），答案没有经过独立核对')
   const groups = readdirSync(requests).filter(file => file.endsWith('.request.json')).sort()
     .map(file => ({ key: file.slice(0, -'.request.json'.length), request: path.join(requests, file) }))
     .filter(({ key }) => !LECTURE_SKIPPED.has(key))
-    .map(group => ({ ...group, draft: readJson(group.request).draftPath }))
-  const missing = groups.filter(({ draft }) => !existsSync(draft))
+    .map(group => {
+      const { draftPath: draft, sourceGroup } = readJson(group.request)
+      return { ...group, draft, missed: solversMissed?.get(sourceGroup.material.group?.groupId) ?? [], held: waitingOwner?.get(sourceGroup.material.group?.groupId) ?? [] }
+    })
+  const missing = groups.filter(({ draft, held }) => !held.length && !existsSync(draft))
   if (missing.length) {
     say(`讲评：${missing.length} 个题组待写（tier strong）。草稿全部写好后运行：${resume}`)
-    for (const { key, request, draft } of missing) {
-      enqueue(nextFeed, { kind: 'lecture', label: `讲评 ${key}`, tier: 'strong', outputs: [path.relative(root, draft)],
-        prompt: lecturePrompt(path.relative(root, request), path.relative(root, draft)) })
+    for (const { key, request, draft, missed } of missing) {
+      enqueue(nextFeed, { kind: 'lecture', label: `讲评 ${key}`, tier: 'strong', outputs: [rel(draft)],
+        prompt: lecturePrompt(rel(request), rel(draft), missed) })
     }
     setNext(nextFeed, resume)
     return
   }
-  const pdf = path.join(work, 'ready/bundle/products/analysis.pdf')
-  if (!existsSync(path.join(work, 'ready'))) {
+  const held = groups.filter(entry => entry.held.length)
+  if (held.length) {
+    throw new Stop(`等 Owner 定答案，本卷停在这里，同批其他卷照常走：\n${held.map(({ key, held: questions }) =>
+      `- ${ctx.paperId} ${key} 第 ${questions.map(({ number }) => number).join('、')} 题`).join('\n')}\nOwner 定了以后重跑 ${resume}，只写这几组。`,
+    { resume, waitingOwner: held.map(({ key, held: questions }) => ({ paperId: ctx.paperId, group: key, questions: questions.map(({ number }) => number) })) })
+  }
+  const ready = path.join(work, 'ready')
+  const qa = path.join(work, 'qa')
+  const pdf = path.join(ready, 'bundle/products/analysis.pdf')
+  const mergedDrafts = path.join(ready, 'draft-digests.json')
+  const drafts = Object.fromEntries(groups.map(({ key, draft }) => [key, sha256(readFileSync(draft))]))
+  if (!existsSync(mergedDrafts) || digestJson(readJson(mergedDrafts)) !== digestJson(drafts)) {
+    for (const directory of [ready, qa]) if (existsSync(directory)) renameSync(directory, `${directory}-${Date.now()}`)
     try {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
     } catch (error) {
       // Only a draft the validators reject goes back to its writer; anything else is a plain failure.
-      if (!/(question|blank|group|text|sentence):paper-|analysis V\d+ failed|analysis schema invalid|Writing |草稿文件名|缺少草稿|有且只有|精确匹配原文|targetCue|引文|字数/u.test(error.message)) throw error
+      if (!/(question|blank|group|text|sentence):paper-|analysis V\d+ failed|analysis schema invalid|Writing |model answer|草稿文件名|缺少草稿|有且只有|精确匹配原文|targetCue|引文|字数/u.test(error.message)) throw error
       throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${error.message}`,
-        { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => path.relative(root, draft)) })
+        { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => rel(draft)) })
     }
-  }
-  const qa = path.join(work, 'qa')
-  const sheet = path.join(qa, 'contact-analysis.png')
-  if (!existsSync(sheet)) {
     mkdirSync(qa, { recursive: true })
-    contactSheet(pdf, sheet, path.join(qa, 'analysis.txt'))
-    say(`讲评已合稿：${path.relative(root, pdf)}。目检解析 PDF 后运行：${resume}`)
+    contactSheet(pdf, path.join(qa, 'contact-analysis.png'), path.join(qa, 'analysis.txt'))
+    writeJson(mergedDrafts, drafts)
+  }
+  const text = path.join(qa, 'analysis.txt')
+  const reviewDir = path.join(work, 'review')
+  const review = advanceLectureReview({ directory: reviewDir, reviewers: lectureReviewerCount(ctx.paperId), drafts })
+  if (review.action === 'review') {
+    say(`讲评已合稿，派 ${review.reviewers.length} 位只读复核（互不看结果）。复核文件写好后运行：${resume}`)
+    const selected = groups.filter(({ key }) => review.groups.includes(key)).map(({ key, request, draft, missed }) => ({ key, request: rel(request), draft: rel(draft), missed: missed.length ? missedText(missed) : null }))
+    for (const reviewer of review.reviewers) {
+      const output = rel(reviewerFile(reviewDir, review.round, reviewer))
+      enqueue(nextFeed, { kind: 'lecture-review', label: `讲评复核 ${review.round}-${reviewer}`, tier: 'strong', outputs: [output],
+        prompt: lectureReviewPrompt({ groups: selected, output, pdfText: rel(text) }) })
+    }
+    setNext(nextFeed, resume)
+    return
+  }
+  const listed = (Array.isArray(review.findings) ? review.findings : []).map(({ id, group, question, problem }) => `- ${id} ${group} 第 ${question ?? '?'} 题：${problem}`).join('\n')
+  if (review.action === 'decide') {
+    throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
+      format: '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…" }] }' })
+  }
+  if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿：\n${listed}`, { resume, drafts: groups.map(({ draft }) => rel(draft)) })
+  const { bundleDigest } = readJson(path.join(ready, 'merge-receipt.json'))
+  if (ctx.state.data.lectureInspected !== bundleDigest) {
+    ctx.state.data.lectureInspected = bundleDigest
+    save(ctx)
+    say(`讲评已复核（${review.findings} 条意见，采纳 ${review.adopted} 条）：${rel(pdf)}。目检解析 PDF 后运行：${resume}`)
     enqueue(nextFeed, { kind: 'inspect', label: '解析 PDF 目检', tier: 'strong',
-      files: [path.relative(root, pdf), path.relative(root, sheet), path.relative(root, path.join(qa, 'analysis.txt'))] })
+      files: [rel(pdf), rel(path.join(qa, 'contact-analysis.png')), rel(text)] })
     setNext(nextFeed, resume)
     return
   }
   const pushed = await step(ctx, 'lecture-push', async () => {
     const result = await run(ctx, 'lecture-push', cli('lecture-redo.mjs', 'push', '--work', work), { review: true })
-    return { revisionId: result.revisionId }
+    return { revisionId: result.revisionId, bundleDigest }
   })
+  if (pushed.bundleDigest !== bundleDigest) say('⚠ 讲评在传本机 Review 之后又改过；本机预览还是旧讲评，装回和送审用的是新讲评')
   const screen = URL.parse(ctx.state.steps['local-screen']?.result?.url || '')
   screen?.searchParams.set('reviewRevision', pushed.revisionId)
+  const installed = installLectures({ paperDir: ctx.paperDir, fast: ctx.fast, work })
   ctx.state.data.lectureRevision = pushed.revisionId
   save(ctx)
   say(JSON.stringify({ ok: true, lectureRevision: pushed.revisionId, screen: screen?.href ?? null,
-    analysisPdf: path.relative(root, pdf) }, null, 2))
+    analysisPdf: rel(path.join(ctx.paperDir, 'products/analysis.pdf')), installed: installed.groups.map(({ key }) => key),
+    review: { reviewers: lectureReviewerCount(ctx.paperId), findings: review.findings, adopted: review.adopted } }, null, 2))
+  if (installed.withoutContract.length) say(`没有解析的题组：\n${withoutContractText(installed.withoutContract)}`)
+  say(`讲评已装回本卷。Owner 授权送生产后：绑定生产，运行 fast-import.mjs submit ${ctx.paperId}，线上只出这一版。`)
   paperDone = true
 }
 
@@ -2580,6 +2679,8 @@ async function report(ctx, args) {
     '--evidence', evidencePath, '--output', output, ...(pushed.bundle ? ['--frozen-bundle', pushed.bundle] : [])), { review: true })
   const sentenceDetail = steps['listening-sentences']?.result?.detail
   if (sentenceDetail) appendFileSync(output, `\n- 听力跟读 · ${sentenceDetail}\n`)
+  const withoutLecture = readLectureInstall(ctx.fast)?.withoutContract ?? []
+  if (withoutLecture.length) appendFileSync(output, `\n## 没有解析的题组\n\n${withoutContractText(withoutLecture)}\n`)
   if (localOnly) {
     ctx.state.data.status = 'local_ready'
     ctx.state.data.localReport = path.relative(root, output)
@@ -2595,7 +2696,7 @@ async function report(ctx, args) {
     setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs soft-publish ${ctx.paperId}`)
     return
   }
-  say(`讲评：运行 fast-import.mjs lecture ${ctx.paperId}（模拟卷 Owner 不要讲评时到此结束）`)
+  say(`讲评：运行 fast-import.mjs lecture ${ctx.paperId}（送生产前必须写好、复核并装回）`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs lecture ${ctx.paperId}`)
 }
 
@@ -2662,8 +2763,33 @@ async function softPublish(ctx) {
   ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() }
   save(ctx)
   reportUnfinishedVectors(ctx)
+  await buildPdfUpgradePack(ctx, pushed.revisionId)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
+}
+
+// The three new PDFs (BUB-524) belong to one online version, so they follow every version this flow
+// puts online: the soft publish, and the last revision of the walk-repair loop. Warn only.
+async function buildPdfUpgradePack(ctx, revisionId) {
+  const command = `node scripts/import-pipeline/pdf-upgrade-pack.mjs ${ctx.paperId}`
+  if (ctx.state.data.pdfUpgradePack?.ok && ctx.state.data.pdfUpgradePack.revisionId === revisionId) return
+  const record = fields => {
+    ctx.state.data.pdfUpgradePack = { ...fields, revisionId, at: new Date().toISOString() }
+    save(ctx)
+  }
+  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+    record({ ok: false, warning: '没有 EQBANK_AGENT_CLOUD_PASSWORD' })
+    say(`⚠ 新三款 PDF 没出（这台机器没有走查账号）。请在云端会话运行：${command}`)
+    return
+  }
+  try {
+    await run(ctx, 'pdf-upgrade-pack', cli('pdf-upgrade-pack.mjs', ctx.paperId), { review: true })
+    record({ ok: true })
+    say('新三款 PDF 已按这一版出好')
+  } catch (error) {
+    record({ ok: false, warning: tail(error.message, 3) })
+    say(`⚠ 新三款 PDF 没出（不挡走查，之后补）：${command}\n${tail(error.message, 3)}`)
+  }
 }
 
 // 听力省流量音轨（F2）：软发布之后卷子才能被导题账号看到，这时从 playback.mp3 转 Opus 24k（苹果以外）
@@ -2702,6 +2828,16 @@ const MAX_WALK_REPAIR_ROUNDS = 2
 
 const hasOcrEvidence = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
 
+// A finished walk is reused, except one with a part that did not run (BUB-627), as long as that
+// revision is still the online one: once a repair replaced it, the page shows the newer revision.
+export function walkNeedsRerun(steps, name, revisionId) {
+  const result = steps[name]?.result
+  if (result?.revisionId !== revisionId) return true
+  const round = name === 'walk' ? 1 : Number(name.slice('walk-'.length)) + 1
+  const replaced = steps[`walk-repair-${round}`]?.result?.fromRevisionId === revisionId
+  return !replaced && walkPartsNotRun(result).length > 0
+}
+
 async function walkRevision(ctx, name, revisionId) {
   const out = path.join(ctx.fast, 'walk', revisionId)
   // The first walk also lists every hard line wrap the detector proves in the local sealed source,
@@ -2710,7 +2846,7 @@ async function walkRevision(ctx, name, revisionId) {
     ? ['--line-wrap-source', ctx.paperDir] : []
   const result = await step(ctx, name, () => run(ctx, name,
     [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),
-  ctx.state.steps[name]?.result?.revisionId !== revisionId)
+  walkNeedsRerun(ctx.state.steps, name, revisionId))
   ctx.state.steps[name].result = { ...result, revisionId }
   save(ctx)
   return { result, out, findings: path.join(out, 'walk-findings.json') }
@@ -2777,11 +2913,18 @@ async function walkSoftPublished(ctx) {
     appendFileSync(path.join(out, 'summary.md'), `\n## 合段较多，请抽看 PDF\n\n返修自动合了 ${joinedBreaks} 处断行（超过 ${MASS_JOIN_BREAKS} 处），请 Fable 或 Owner 抽看这份卷的 PDF。\n`)
     say(`注意：这份卷返修自动合了 ${joinedBreaks} 处断行，超过 ${MASS_JOIN_BREAKS} 处，已在走查报告里标出，请抽看 PDF。`)
   }
-  ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts,
+  ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
     findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds, joinedBreaks, ...(massJoin ? { massJoin } : {}) }
   save(ctx)
+  await buildPdfUpgradePack(ctx, revisionId)
   const { counts } = result
   const report = `报告 ${rel(path.join(out, 'summary.md'))}`
+  const notRun = walkPartsNotRun(result)
+  if (notRun.length) {
+    say(`走查没跑完，不算通过（${revisionId}）：${walkPartsText(notRun)}。${report}。修好后重跑：fast-import.mjs walk ${ctx.paperId}`)
+    setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
+    return
+  }
   say(result.clean
     ? `走查通过（${revisionId}）：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${report}。转正由 Owner 决定。`
     : `走查不合格，交 Owner（${revisionId}，返修 ${rounds.length} 轮后）：挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条；`
@@ -2843,6 +2986,8 @@ function redoFrom(ctx, name, { retain = file => archive(ctx, file), persist = sa
     retain(path.join(ctx.fast, 'pagination'))
     for (const [key] of paginationJobs) delete ctx.state.background[key]
   }
+  // Installed lectures quote the old text; the next `lecture` keeps those whose group did not change.
+  if (index <= STEP_ORDER.indexOf('build') && !ctx.state.data.feedbackFix) uninstallLectures({ ...ctx, retain })
   for (const [owner, file] of [['summaries', 'paragraph-summaries-v1.json'], ['search-metadata', 'public-search-metadata-v1.json'],
     ['listening-review', 'listening-review-v1.json'], ['ocr-correction-report', 'agent-ocr-correction-report-v2.json'],
     ['source-references', 'source-references-v1.json'], ['pagination-plan', PAPER_PAGINATION_PLAN_FILE_NAME], ['freeze', 'products']]) {
@@ -2979,6 +3124,7 @@ export async function reopenLocalPreview(ctx, readLegacyStatuses = legacyPreview
       ...['handoff/evidence.json', 'handoff/校正报告与预处理完成表.md', 'fast/upload-timeline.jsonl',
         'fast/logs/local-preview.log', 'fast/logs/preprocessing-report.log'].map(file => path.join(ctx.work, file)),
       ...screenFiles.map(file => path.join(qa, file))]) retain(file)
+    uninstallLectures({ ...ctx, retain })
     delete ctx.state.steps.build
     redoFrom(ctx, 'source-references', { retain, persist: () => {
       for (const { file, destination } of evidenceFiles) {

@@ -427,8 +427,10 @@ analyzed package 保留已有 config/profile：
 metadata sidecar 已贯穿不可变 revision、Review store、promotion、发布存储和公共检索消费；
 写作相似题 UI 仍未实现。具体字段、生产者/消费者和阶段见计划。核心边界如下：
 
-- 每套新导真题须交讲评并过双审。完整 NCK1 public 卷使用 `config.withTeachingAnalyses: true`，
-  九份 staged 输入完整校验后投影五类 sidecar，听力讲评可选、有则校验。流程见
+- 每套新导卷的讲评写好、复核并装回后才送生产，线上只出一版；模拟卷一位复核，真题双审
+  （Owner 2026-12-23，BUB-625；此前先发无讲评版再补一版）。`fast-import.mjs lecture` 装回，`submit`
+  按本卷实际题组逐组核对，缺一组就停；短文改错没有讲评合同，单列不算缺。投影仍是五类 sidecar，
+  有听力的卷另有听力讲评。已上线卷改讲评见
   [讲评双审](https://github.com/Buqisir/english-question-bank/blob/main/docs/agents/cloud-lecture-review.md)。
   有讲评的新批准用 `layout_and_analysis`，仅版式沿用 `layout_only`。Print HTML 仍是 PDF
   内部步骤。答案等源事实由前置门禁检查。（Owner 2026-12-04 定。）
