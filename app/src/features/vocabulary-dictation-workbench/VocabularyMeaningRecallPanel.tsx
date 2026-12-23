@@ -46,6 +46,7 @@ import {
 import { prepareFileSaveTarget, type FileSaveMode } from '../../services/fileDownload.ts'
 import { getVocabularyAudioPath } from '../vocabulary-listen/vocabularyAudioVariants'
 import { failureText } from '../shared/errorCopy.ts'
+import { dayLabel } from '../../domain/dateLabel.ts'
 
 const MEANING_SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-meaning-suggestion-target-v1'
 // 「听写发音」两个选项（SegmentedField）。
@@ -94,8 +95,7 @@ function formatMeaning(entry: VocabularySetEntry) {
 
 function displayDate(value: string | null) {
   if (!value) return '—'
-  const [year, month, day] = value.slice(0, 10).split('-')
-  return `${year}.${month}.${day}`
+  return dayLabel(value.slice(0, 10))
 }
 
 function today() {

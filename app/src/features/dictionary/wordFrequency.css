@@ -27,7 +27,7 @@
 .word-frequency-columns,
 .word-frequency-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 96px 104px 72px 64px;
+  grid-template-columns: 40px minmax(0, 1fr) 96px 104px 72px 64px 14px;
   align-items: center;
   column-gap: var(--eqb-space-3);
 }
@@ -69,8 +69,8 @@
 @media (max-width: 640px) {
   .word-frequency-columns { display: none; }
   .word-frequency-row {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    grid-template-areas: 'rank word recent' 'rank bars meta';
+    grid-template-columns: 28px minmax(0, 1fr) auto 14px;
+    grid-template-areas: 'rank word recent go' 'rank bars meta go';
     row-gap: var(--eqb-space-1);
   }
   .word-frequency-rank { grid-area: rank; align-self: start; padding-block-start: 3px; }
@@ -79,6 +79,7 @@
   .word-frequency-recent small { display: inline; }
   .word-frequency-row .eqb-frequency-bars { grid-area: bars; }
   .word-frequency-papers { grid-area: meta; }
+  .word-frequency-row > .eqb-row-chevron { grid-area: go; align-self: center; }
   .word-frequency-mock { display: none; }
 }
 

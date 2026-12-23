@@ -21,7 +21,7 @@
 .textbook-book h2 { font-size: var(--eqb-font-size-md); font-weight: 600; color: var(--eqb-color-text-strong); }
 .textbook-unit-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
   align-items: baseline;
   column-gap: var(--eqb-space-3);
 }
@@ -29,7 +29,7 @@
 .textbook-unit-no { white-space: nowrap; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .textbook-unit-name [lang='en'] { font-size: var(--eqb-font-size-md); color: var(--eqb-color-text-strong); }
 .textbook-unit-structure { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
-.textbook-unit-count { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); font-variant-numeric: tabular-nums; }
+.textbook-unit-count { grid-column: 3; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); font-variant-numeric: tabular-nums; }
 
 /* 单元页头 */
 .textbook-unit-head { display: grid; gap: var(--eqb-space-1); }
@@ -140,7 +140,8 @@
 
 @media screen and (max-width: 640px) {
   .textbook-units { margin-block: var(--eqb-space-4); }
-  .textbook-unit-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .textbook-unit-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 2px; }
+  .textbook-unit-row > .eqb-row-chevron { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
   .textbook-unit-structure { grid-column: 1; grid-row: 2; font-size: var(--eqb-font-size-control); }
   .textbook-unit-count { grid-column: 2; grid-row: 1; }
   .textbook-word-panel { padding-inline: var(--eqb-space-3); }

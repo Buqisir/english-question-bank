@@ -3,7 +3,7 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy'
@@ -250,6 +250,7 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
               </div>
               {rowCauses(row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
               <span className="notebook-muted">{rowChoice(row)}</span>
+              <RowChevron />
             </Row>)}
           </RowList>
         </section>)}

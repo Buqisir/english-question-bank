@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ChevronRight, Paper, Trash } from '../../icons'
+import { Paper, Trash } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
@@ -9,7 +9,7 @@ import { ApiError, apiFetchKeepingNetworkErrors } from '../../services/httpClien
 import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
@@ -518,7 +518,7 @@ export function VocabularyNotebookPage({
                       </span>
                       <span className="home-row-aside">
                         <span className="home-row-time">{paper.entryCount} 个生词</span>
-                        <ChevronRight size={14} />
+                        <RowChevron />
                       </span>
                     </Row>
                   )

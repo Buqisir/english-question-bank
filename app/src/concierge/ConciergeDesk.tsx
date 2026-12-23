@@ -37,6 +37,7 @@ import { RowList } from '../shared-ui/Row.tsx'
 import { Skeleton } from '../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../shared-ui/useRowReveal.ts'
+import { useScrollFade } from '../shared-ui/useScrollFade.ts'
 
 /** Fluid hover: an expanded paper row's open body still belongs to its head,
  *  so the highlight stays on that head instead of jumping to the next paper. */
@@ -351,6 +352,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   }), [])
   // home-blank — rotation gating state: the input's own focus, so typing (or
   // just focusing) stops the placeholder from changing under the caret.
+  const chipFade = useScrollFade()
+  const monthFade = useScrollFade()
   const [inputFocused, setInputFocused] = useState(false)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
 
@@ -850,7 +853,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               </div>
             )}
             {isBrowseScreen && !dataLoading && state.kind === 'empty' && (
-              <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="筛选">
+              <FluidHoverList as="div" axis="xy" ref={chipFade} className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="筛选">
                 {/* 胶囊构件（shared-ui/Chip.tsx 的 ChipToggle，aria-pressed）。类名 concierge-browse-chip 只当
                     FluidHoverList 的 itemSelector 和检查脚本的钩子，样子全在 chip.css。 */}
                 <ChipToggle
@@ -910,7 +913,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               </div>
             )}
             {isBrowseScreen && !dataLoading && state.kind === 'empty' && filters.year !== undefined && browseMonths.length > 0 && (
-              <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
+              <FluidHoverList as="div" axis="xy" ref={monthFade} className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
                 <ChipToggle className="concierge-browse-chip" pressed={filters.month === undefined} onClick={() => selectBrowseMonth(undefined)}>全部月份</ChipToggle>
                 {browseMonths.map(option => (
                   <ChipToggle key={option.value} className="concierge-browse-chip" pressed={filters.month === Number(option.value)} onClick={() => selectBrowseMonth(Number(option.value))}>

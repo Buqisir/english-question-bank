@@ -27,7 +27,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -1973,7 +1973,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       }}>
                         <div><strong>{title}</strong>{named && <small>{preview}</small>}</div>
                         <small>{set.entryCount} 词{set.share?.status === 'active' ? ' · 已分享' : ''}</small>
-                        <ChevronRight size={16} aria-hidden="true" />
+                        <RowChevron />
                       </Row>
                     )
                   })}

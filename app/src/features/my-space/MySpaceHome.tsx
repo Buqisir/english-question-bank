@@ -27,7 +27,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
-import { relativeTimeLabel } from '../../concierge/recentlyOpened.ts'
+import { relativeTimeClockLabel, relativeTimeLabel } from '../../domain/dateLabel.ts'
 import {
   fetchMySpaceOverview, readCachedOverview, writeCachedOverview,
   type MySpaceOverview, type TodayRow,
@@ -155,7 +155,7 @@ function NowSection({ overview, nav, blank }: { overview: MySpaceOverview; nav: 
               text={draft.preview} layers={deskLayers(draft.itemCount * 2)} />
           </ObjectLink>
           <div className="my-space-open-text">
-            {draft.at && <p className="my-space-muted">{copy.stoppedAt(clockLabel(draft.at))}</p>}
+            {draft.at && <p className="my-space-muted">{copy.stoppedAt(relativeTimeClockLabel(draft.at))}</p>}
             <h3>{draft.title}</h3>
             <p className="my-space-muted">{copy.draftItems(draft.itemCount)}</p>
             <ButtonLink className="my-space-open-action" tone="primary" size="lg" href={openDraft.href} onClick={follow(openDraft.onOpen)}
@@ -324,14 +324,6 @@ function HomeSkeleton(): ReactNode {
   )
 }
 
-function clockLabel(iso: string): string {
-  const relative = relativeTimeLabel(iso)
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return relative
-  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-  return relative === '今天' || relative === '昨天' ? `${relative} ${time}` : relative
-}
-
 export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturnContentReady }: MySpaceHomeProps): ReactNode {
   const [load, setLoad] = useState<Load>(() => {
     const cached = readCachedOverview(userId)
@@ -393,7 +385,7 @@ export function MySpaceHome({ userId, shellNav, nav, onBackToWorkbench, onReturn
 
         {showStale && overview && (
           <Notice kind="info" className="my-space-home-notice" action={{ label: copy.retry, onClick: refresh }}>
-            {copy.offline(clockLabel(overview.generatedAt))}
+            {copy.offline(relativeTimeClockLabel(overview.generatedAt))}
           </Notice>
         )}
 

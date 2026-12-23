@@ -99,23 +99,3 @@ function writeRecentlyOpened(userScope: string, next: RecentlyOpenedEntry[]) {
     }
   }
 }
-
-/**
- * Coarse, teacher-facing relative time. Coarse on purpose: the home row
- * needs "when did I last touch this", not a timestamp.
- */
-export function relativeTimeLabel(iso: string, now = new Date()): string {
-  const time = new Date(iso).getTime()
-  if (!Number.isFinite(time)) return ''
-  const diffMs = now.getTime() - time
-  if (diffMs < 60_000) return '刚刚'
-  if (diffMs < 3_600_000) return `${Math.floor(diffMs / 60_000)} 分钟前`
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  if (time >= startOfToday) return '今天'
-  if (time >= startOfToday - 86_400_000) return '昨天'
-  const days = Math.floor((startOfToday - time) / 86_400_000) + 1
-  if (days < 7) return `${days} 天前`
-  const date = new Date(time)
-  const yearLabel = date.getFullYear() === now.getFullYear() ? '' : `${date.getFullYear()}年`
-  return `${yearLabel}${date.getMonth() + 1}月${date.getDate()}日`
-}
