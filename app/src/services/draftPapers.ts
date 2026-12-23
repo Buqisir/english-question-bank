@@ -298,8 +298,10 @@ export async function updateDraftPaper(
     items?: Array<{ id: string; pageBreakBefore: boolean }>
     expectedFingerprint?: string
   },
+  options: { keepalive?: boolean } = {},
 ): Promise<DraftPaper> {
   const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
+    ...options,
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'PATCH',

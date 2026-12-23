@@ -129,10 +129,14 @@ async function scenario(name, { failDelete = false, failRestore = false, undoDur
       await undo.click()
       await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'undo during DELETE must show the group at once')
       gates.DELETE.resolve()
-      await expectRail(['group-A-1', 'group-A-3'], 'a committed DELETE with a lost reply must follow the server')
-      await undo.waitFor({ timeout: 2000 })
-      await page.locator('.draft-save-status.error').first().waitFor({ timeout: 2000 })
-      assert.equal(writes.filter(w => w.method === 'POST').length, 0)
+      // 重新读到「已经移出」，接着把撤销做完（BUB-628；以前停在报错，要老师再点一次「撤销」）。
+      await arrived.restore.promise
+      assert.deepEqual(writes.at(-1).body, { groupId: 'group-A-2', orderIndex: 2, pageBreakBefore: false })
+      gates.restore.resolve()
+      await page.locator('.draft-save-status.saved').first().waitFor({ timeout: 2000 })
+      await expectRail(['group-A-1', 'group-A-2', 'group-A-3'], 'a committed DELETE with a lost reply is undone all the same')
+      assert.equal(await page.locator('.draft-save-status.error').count(), 0)
+      assert.equal(writes.length, 2, 'one DELETE, one restore')
     } else if (undoDuringDelete && failRestore) {
       await undo.click()
       gates.DELETE.resolve()

@@ -94,13 +94,11 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
     const match = workbench.match(new RegExp(`function ${name}\\([^)]*\\)[^{]*\\{[\\s\\S]*?\\n  \\}`))
     return match ? match[0] : ''
   }
-  // 走查卡点 2：删、撤销删 改成 `function x() { return withLayoutSave(() => xNow()) }`，
+  // 走查卡点 2：加入改成 `function x() { return withLayoutSave(() => xNow()) }`，
   // 真正干活（清快照、发请求）的是 xNow；外层只多一层「正在重排」遮罩。两层一起查。
   function bodyWithLayoutSaveDelegate(name) {
     const body = fnBody(name)
-    // BUB-376：撤销删除外层换成 `withLayoutSave(async () => { await undoDeleteNow(...); ... })`（连删一起撤销），也认。
     const delegates = body.includes(`withLayoutSave(() => ${name}Now(`)
-      || (body.includes('withLayoutSave(async () => {') && body.includes(`await ${name}Now(`))
     return delegates ? `${body}\n${fnBody(`${name}Now`)}` : body
   }
   // BUB-376 第 4 步：左栏原生拖放（handleDrop）退役，目录里的拖动 / Alt+↑↓ 走 moveItemToIndex。
@@ -109,9 +107,9 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
     const body = fnBody(name)
     assert(`${name} sends its intent to the serial order queue`, /queueOrder\(/.test(body) || (/commitOrder\(/.test(body) && /queueOrder\(/.test(fnBody('commitOrder'))))
   }
-  assert('the order queue clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('queueOrder')))
   assert('the edit entry clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('beginDraftEdit')))
-  for (const name of ['deleteItem', 'undoDelete', 'applySwapAdd']) {
+  // 移动、移除交给草稿保存模块（BUB-628 第 3 次），「改了它，撤销替换就收起」改在真浏览器里看：verify-draft-save-reconcile。
+  for (const name of ['applySwapAdd']) {
     const body = bodyWithLayoutSaveDelegate(name)
     assert(`${name} found`, body.length > 0)
     assert(`${name} clears the replacement undo snapshot via the edit entry`, /beginDraftEdit\(\)/.test(body))
