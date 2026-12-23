@@ -17,8 +17,8 @@ import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { describeError } from '../shared/errorCopy'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink.tsx'
 import { daysBetween } from '../../../../shared/keepsakes/keepsakes.mjs'
-import { CoveField, PlantFigure, type CoveFieldHandle } from '../../shared-ui/cove/field/CoveField.tsx'
-import { plantName, plantReason, plantStage } from '../../shared-ui/cove/field/fieldCopy.ts'
+import { CoveField, FindFigure, PlantFigure, type CoveFieldHandle } from '../../shared-ui/cove/field/CoveField.tsx'
+import { FINDS, plantName, plantReason, plantStage } from '../../shared-ui/cove/field/fieldCopy.ts'
 import { KeepsakeFigure } from '../../shared-ui/cove/KeepsakeFigure.tsx'
 import { calendarWeather, coveTimeOfDay } from '../../shared-ui/cove/ecology.ts'
 import { markKeepsakesSeen, readKeepsakes, type Keepsake, type KeepsakeList } from './coveApi.ts'
@@ -116,6 +116,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
 
   const list = load.state === 'loaded' ? load.list : null
   const timeOfDay = coveTimeOfDay(new Date())
+  const thrift = list?.finds.find(item => item.kind === 'thrift')
   const events = list?.items.filter(item => KEEPSAKE_NAME[item.kind]) ?? []
 
   return (
@@ -135,7 +136,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
         {!waiting && list && list.items.length === 0 && <EmptyState primitive="paper">{copy.empty}</EmptyState>}
         {!waiting && list && list.items.length > 0 && (
           <>
-            <CoveField ref={field} model={list} timeOfDay={timeOfDay} windLevel={calendarWeather(list.today, timeOfDay).windLevel}
+            <CoveField ref={field} model={list} timeOfDay={timeOfDay} weather={calendarWeather(list.today, timeOfDay)}
               since={opening.since} landing={opening.landing} formatDay={day => coveDate(day, list.today)} />
             {/* 电脑两列，手机上下排。 */}
             <div className="cove-lists">
@@ -144,7 +145,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
                 <RowList className="cove-list" aria-labelledby="cove-plants-title">
                   {list.plants.map(plant => {
                     const age = Math.max(0, daysBetween(plant.day, list.today) ?? 0) + 1
-                    const meta = `${coveDate(plant.day, list.today)} · ${plantName(plant, age)} · ${plantStage(plant, age)}`
+                    const meta = `${coveDate(plant.found ?? plant.day, list.today)} · ${plantName(plant, age)} · ${plantStage(plant, age, timeOfDay === 'night')}`
                     const sentence = plantReason(plant)
                     return (
                       <Row key={plant.key} padding="home" className="cove-line" data-kind="plant"
@@ -157,6 +158,16 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
                       </Row>
                     )
                   })}
+                  {thrift && (
+                    <Row padding="home" className="cove-line" data-kind="plant"
+                      action={{ kind: 'button', label: `${coveDate(thrift.day, list.today)} · ${FINDS.thrift.zh} · ${FINDS.thrift.reason}`, onClick: () => field.current?.open('thrift') }}>
+                      <FindFigure kind="thrift" />
+                      <span className="cove-line-text">
+                        <span className="cove-line-meta">{coveDate(thrift.day, list.today)} · {FINDS.thrift.zh}</span>
+                        <span className="cove-line-sentence">{FINDS.thrift.reason}</span>
+                      </span>
+                    </Row>
+                  )}
                 </RowList>
               </section>
               <section aria-labelledby="cove-list-title">
@@ -174,6 +185,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
                     return (
                       <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
                         {plant ? <PlantFigure plant={plant} today={list.today} />
+                          : item.kind === 'whale' ? <FindFigure kind="whale" />
                           : <span className="cove-line-figure" aria-hidden="true"><KeepsakeFigure kind={item.kind} size={44} /></span>}
                         <span className="cove-line-text">
                           <span className="cove-line-meta">{date} · {KEEPSAKE_NAME[item.kind]}</span>

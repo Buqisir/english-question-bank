@@ -27,10 +27,10 @@
 | --- | --- |
 | `id` | uuid，稳定不变 |
 | `user_id` | 只按用户编号存 |
-| `kind` | `stone` `flower` `scallop` `starfish` `clam` `kelp` `flatstone` `listen` `word` `notebook` `copybook`；在 `shared/keepsakes/keepsakes.mjs` 校验，表上不加 CHECK（SQLite 改 CHECK 要重建表；12-09 `group_type` CHECK 卡住发布） |
+| `kind` | `stone` `flower` `scallop` `starfish` `clam` `kelp` `flatstone` `listen` `word` `notebook` `copybook` `whale` `clover` `moonflower` `thrift`；在 `shared/keepsakes/keepsakes.mjs` 校验，表上不加 CHECK（SQLite 改 CHECK 要重建表；12-09 `group_type` CHECK 卡住发布） |
 | `source_key` | `UNIQUE(user_id, source_key)`，重复触发不多发 |
 | `paper_id` `group_id` `question_id` | 可空，清单回到那份卷用 |
-| `detail_json` | 文案变量快照，只收 `paperTitle` `label` `module`，各 ≤120 字 |
+| `detail_json` | 文案变量快照，只收 `paperTitle` `label` `module` `word`，各 ≤120 字 |
 | `rule_version` | 发放规则版本（`KEEPSAKE_RULE_VERSION`） |
 | `occurred_at` | UTC 时间 |
 | `local_day` `time_zone` | 发放时按用户本地日算好存下；页面在请求头 `x-eqb-time-zone` 带 IANA 时区，不合法或缺失回退 `Asia/Shanghai` |
@@ -64,11 +64,36 @@ Owner 定的规则：每类事第一次做，坡上落一颗种子；同一类�
 - 不种罂粟（Owner 2026-12-22）。海湾里不放海獭。
 - 上线以前做过的事，没有记录的不补种。
 
+## 碰巧（2026-12-23，BUB-574）
+
+Owner 2026-12-22 22:51 PT「天气彩蛋都做一下」。规则在 `server/my-space/luckyFinds.mjs`，和别的纪念物同一张表、同一套发放。
+页面上不预告、不说少见、不留空位；不绑某一个词（Owner 2026-12-22 10:12 PT），不奖励熬夜。
+
+| 看到什么 | 什么时候 | 几次 |
+| --- | --- | --- |
+| 海上来了一头鲸（`whale`） | 在一篇写海洋动物的文章里收了词。用「收了词」当作他在读这篇的凭据，网站没有别的办法知道读完没有。写没写海洋动物按正文里的词判，拿 338 套卷离线核过，约 18 篇，个别是动物园、化石这类沾边的 | 每篇一次，一天一次；来过以后，大约五天里有一天会路过 |
+| 四叶草（`clover`） | 三十天以前收的课标词，在另一份卷子里他正收词的这一篇又出现了；六篇里大约中一篇，同一篇结果固定，重复收词刷不出来 | 一人一株 |
+| 昙花（`moonflower`） | 隔了 21 天以上没来，又在晚上 7–11 点回来。发放任何一件纪念物之前、打开个人空间和小海湾时看 | 一人一株；夜里开，白天合上 |
+| 石头缝里的海石竹（`thrift`） | 三十天以前做错的题，今天做对了 | 一人一丛 |
+| 白鲁冰花 | 不发放：鲁冰花自己撒下的种子，三颗里大约一颗开白花（`coveField` 的 `white`） | |
+
+昙花和四叶草是坡上的植株，看见那天已经长好了（`FOUND_PLANTS` 的 `lead`），不添肥、不撒种，坡上一直给它们留着位置。
+
+## 天气（2026-12-23，BUB-574）
+
+晴、多云、雾、雨、风、雪，按日子和季节定（`ecology.ts` 的 `calendarWeather`），同一天所有人一样；雪只在冬天。画法在 `field/weather.js`。
+
+- 雨下一阵停一阵：下 26 秒，放晴 20 秒，白天放晴时有彩虹。不画闪电。
+- 花跟着变：雨里矮一点、偏一点；雪天朝天的边上积一层薄雪；风大时飘几片花瓣；雾里越远越淡。
+- 早晚和天气叠着算。静止或系统减少动态时停在一帧，不下落。
+- 个人空间页顶那一条用同一天的天气，时段固定白天。
+- 按真实天气显示（K6）还没做，要 Owner 定。
+
 ## 接口
 
-- `GET /api/my-space/keepsakes` → `{ schemaVersion, coveSeed, today, items: [{ id, kind, occurredAt, day, paperId, groupId, questionId, detail, followUp, seen }], plants, pool }`，`plants` 是坡上每一株（`coveField` 的返回值），`pool` 是潮池里那几样，按时间倒序，最多 1000 件。扇贝的 `followUp = { kind: 'fixed', at, day }` 读时现算：同日同卷的报告有 fixed 且那个版本已公开。
+- `GET /api/my-space/keepsakes` → `{ schemaVersion, coveSeed, today, items: [{ id, kind, occurredAt, day, paperId, groupId, questionId, detail, followUp, seen }], plants, pool, finds }`（`finds`：海石竹和鲸各自最近一次的日子）。`plants` 是坡上每一株（`coveField` 的返回值），`pool` 是潮池里那几样，按时间倒序，最多 1000 件。扇贝的 `followUp = { kind: 'fixed', at, day }` 读时现算：同日同卷的报告有 fixed 且那个版本已公开。
 - `POST /api/my-space/keepsakes/seen` `{ ids }`（≤50，同源）→ `{ changed }`。
-- `GET /api/my-space/overview` 多一段 `cove: { coveSeed, today, recent: [{ id, kind, occurredAt, day }]（≤24）, freshIds, plants, pool }`；没有纪念物就缺键。
+- `GET /api/my-space/overview` 多一段 `cove: { coveSeed, today, recent: [{ id, kind, occurredAt, day }]（≤24）, freshIds, plants, pool, finds }`；没有纪念物就缺键。
 - `POST /api/community/reports` 响应多 `keepsake: { kind } | null`，只在真的发了时有，致谢时刻据此加「收进小海湾了」。
 
 ## 上线节奏
