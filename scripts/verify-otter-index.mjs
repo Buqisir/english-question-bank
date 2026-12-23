@@ -1406,6 +1406,7 @@ async function verifyWriterWorker() {
     await writer.stop()
     assert.equal(lines.filter(line => /single-sense index not built/.test(line)).length, 1, lines.join(' | '))
   }
+  verifyEntryPaperPlans(referenceFile)
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
   const lifetimeFile = path.join(root, 'lifetime.sqlite')
@@ -1702,6 +1703,39 @@ async function verifyReads(file, rootDir) {
       ['otterPassages', { entryId: 'w:address', ...staff }, passages],
       ['otterSummary', { entryIds: ['w:address'] }, student],
     ]
+  } finally {
+    index.close()
+  }
+}
+
+// BUB-653：按「词条 + 卷」查出现行的语句必须走词条的索引。侧库没有 sqlite_stat1，带 ORDER BY 时 SQLite 会改选 occurrence_paper，
+// 把整份卷的行读一遍；词条页「在卷子里」每个词条最多读 50 份卷，生产冷盘 6–8 秒，点词排在它后面。
+// 这里截下读接口真正执行的每条语句，逐条看查询计划，新写的语句也管得到。
+function verifyEntryPaperPlans(file) {
+  const index = openOtterIndex({ filePath: file, readOnly: true })
+  const prepare = DatabaseSync.prototype.prepare
+  const statements = new Set()
+  try {
+    DatabaseSync.prototype.prepare = function (sql) { statements.add(sql); return prepare.call(this, sql) }
+    for (const viewer of [{ staff: true }, { staff: false }]) {
+      const page = index.entryPassageGroups('w:address', { viewer })
+      if (viewer.staff) assert(page.groups.length > 0, 'the fixture entry is in some papers')
+      for (const senseId of Object.keys(page.facets.senses).slice(0, 1)) index.entryPassageGroups('w:address', { viewer, senseId })
+      index.listEntryPassagesFast('w:address', { viewer })
+      index.listEntryOccurrencesFast('w:address', { viewer })
+      index.entrySummaries(['w:address'], { viewer })
+    }
+  } finally {
+    DatabaseSync.prototype.prepare = prepare
+  }
+  try {
+    const perPaper = [...statements].filter(sql => /FROM occurrence\b/.test(sql) && /entry_id = \?/.test(sql) && /paper_id = \?/.test(sql))
+    assert(perPaper.length >= 2, `statements per entry and paper were captured: ${[...statements].length}`)
+    for (const sql of perPaper) {
+      const plan = index.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...Array((sql.match(/\?/g) ?? []).length).fill(null)).map(row => row.detail).join(' / ')
+      assert(!/occurrence_paper|SCAN/.test(plan), `reads a whole paper for one entry: ${plan}\n${sql}`)
+    }
+    console.log(`ok otter reads: ${perPaper.length} per-entry-per-paper statements go through the entry index`)
   } finally {
     index.close()
   }

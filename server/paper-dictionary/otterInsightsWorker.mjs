@@ -142,7 +142,35 @@ const longIndexNow = () => {
   return longIndex
 }
 
-async function answer({ id, op, args = {} }) {
+// 每个请求记下几点发出、几点开始、几点答完、读了多少盘，还有排队时前面答的是谁（BUB-653）；主线程只把慢的写进日志。
+// 长的请求会中途让出来先答小的：ahead 里带「running」的是还没答完、正让着的那个；nested 是它让出时答掉的几个，
+// 它们的时间和读盘也算在它的 runMs、readMb 里。
+const clock = () => performance.timeOrigin + performance.now()
+const RECENT_ANSWERS = 8
+const recent = []
+const running = new Set()
+function traceOf({ op, sentAt }) {
+  const startedAt = clock()
+  const io = ioNow()
+  const self = { op, startedAt, nested: 0 }
+  const waitedBehind = [...running].map(item => `${item.op} running ${Math.round(startedAt - item.startedAt)}`)
+  running.add(self)
+  return () => {
+    const endedAt = clock()
+    running.delete(self)
+    for (const item of running) if (item.startedAt <= startedAt) item.nested += 1
+    const ahead = recent.filter(item => item.endedAt > (sentAt ?? startedAt) && item.startedAt < startedAt)
+      .map(item => `${item.op} ${Math.round(item.endedAt - item.startedAt)}`).concat(waitedBehind)
+    recent.push({ op, startedAt, endedAt })
+    if (recent.length > RECENT_ANSWERS) recent.shift()
+    const readBytes = io ? (ioNow()?.readBytes ?? NaN) - io.readBytes : NaN
+    return { op, queueMs: Math.max(0, Math.round(startedAt - (sentAt ?? startedAt))), runMs: Math.round(endedAt - startedAt),
+      readMb: Number.isFinite(readBytes) ? Math.round(readBytes / 104857.6) / 10 : null, ahead, ...(self.nested ? { nested: self.nested } : {}) }
+  }
+}
+
+async function answer({ id, op, args = {}, sentAt = null }) {
+  const trace = traceOf({ op, sentAt })
   try {
     let value
     if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
@@ -162,9 +190,9 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
     else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)
-    parentPort.postMessage({ id, ok: true, value }, value?.body instanceof ArrayBuffer ? [value.body] : [])
+    parentPort.postMessage({ id, ok: true, value, trace: trace() }, value?.body instanceof ArrayBuffer ? [value.body] : [])
   } catch (error) {
-    parentPort.postMessage({ id, ok: false, error: { message: error.message, code: error.code ?? null } })
+    parentPort.postMessage({ id, ok: false, error: { message: error.message, code: error.code ?? null }, trace: trace() })
   }
 }
 

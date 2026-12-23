@@ -2345,11 +2345,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (group.year) facets.years[group.year] = (facets.years[group.year] ?? 0) + 1
       kept.push(group)
     }
-    const placesOf = q(`SELECT o.id FROM occurrence o WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
+    // Named index: left to itself SQLite takes occurrence_paper (its order fits the ORDER BY) and reads every row of
+    // the paper, for each of up to 50 groups: 6–8 s on a cold disk, with the word lookups waiting behind it (BUB-653).
+    const placesOf = q(`SELECT o.id FROM occurrence o INDEXED BY occurrence_entry WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
       AND o.ambiguous = 0 AND o.role IN ('passage', 'option') ${senseGroups ? 'AND o.sense_id = ?' : ''}
       ORDER BY o.ordinal, o.sentence, o.start_cp LIMIT ?`)
     // 考点：这组里在选项、选项库出现过（git 版同口径）。
-    const testedIn = q(`SELECT 1 AS t FROM occurrence WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
+    const testedIn = q(`SELECT 1 AS t FROM occurrence INDEXED BY occurrence_entry WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
       AND ambiguous = 0 LIMIT 1`)
     const groups = kept.slice(0, pageSize(limit, 50)).map(group => {
       const ids = placesOf.all(entryId, group.paper_id, group.group_id, ...(senseGroups ? [senseId] : []), Math.max(1, Math.min(10, sentences)))
