@@ -1,16 +1,17 @@
 /**
  * 单元页「听力里怎么读」：点一句，从这一句句首开始放、句末停（单元包规格）。
  * 链接只带卷、段、句三个编号（paper、seg、sent），点的时候才去取这一段的录音和句子时间
- * （/api/listening-recommendations/material，和题本、错题同一个接口，一次读一卷），再交给听力 C 的
- * sentencePlayback 控制器起播：WebKit 句首提前量、句子时间口径都和题本页一样。整页只有一个 <audio>。
+ * （/api/listening-recommendations/material，和题本、错题同一个接口，一次读一卷），再交给录音播放模块：
+ * 省流量音轨、WebKit 句首提前量、断网都在那里。整页只有一个 <audio>。
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { readMaterialEntries } from '../listening-notebook/api'
-import { sentencePlayback } from '../paper-browse/sentencePlayback'
+import { clipPlayer } from '../paper-browse/clipPlayer'
+import type { ListeningAudioSource } from '../paper-browse/listeningAudioSource'
 import type { PackListeningItem } from './api'
 
-type Loaded = { url: string; sentences: ListeningSentence[] }
+type Loaded = { audio: ListeningAudioSource; sentences: ListeningSentence[] }
 export type SentencePlayerState = { key: string | null; phase: 'idle' | 'loading' | 'playing' | 'error' }
 
 export const listeningItemKey = (item: PackListeningItem) => `${item.link.paper}|${item.link.sent}`
@@ -18,26 +19,13 @@ export const listeningItemKey = (item: PackListeningItem) => `${item.link.paper}
 export function useSentencePlayer() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const cache = useRef(new Map<string, Promise<Loaded | null>>())
-  const stopAt = useRef<number | null>(null)
+  /** 每点一次一个号：又点了别的句子后，上一次的结果不算数。 */
+  const turn = useRef(0)
   const [state, setState] = useState<SentencePlayerState>({ key: null, phase: 'idle' })
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio) return undefined
-    const onTime = () => {
-      if (stopAt.current !== null && audio.currentTime >= stopAt.current) {
-        stopAt.current = null
-        audio.pause()
-      }
-    }
-    const onPause = () => setState(current => (current.phase === 'playing' ? { ...current, phase: 'idle' } : current))
-    audio.addEventListener('timeupdate', onTime)
-    audio.addEventListener('pause', onPause)
-    return () => {
-      audio.removeEventListener('timeupdate', onTime)
-      audio.removeEventListener('pause', onPause)
-      audio.pause()
-    }
+    return () => { if (audio) clipPlayer(audio).dispose() }
   }, [])
 
   const load = useCallback((paper: string, seg: string) => {
@@ -46,7 +34,7 @@ export function useSentencePlayer() {
     if (!pending) {
       pending = readMaterialEntries(paper, seg).then(entries => {
         const entry = entries.find(item => item.audio?.segmentId === seg && item.material?.sentences?.length)
-        return entry?.audio && entry.material?.sentences ? { url: entry.audio.url, sentences: entry.material.sentences } : null
+        return entry?.audio && entry.material?.sentences ? { audio: entry.audio, sentences: entry.material.sentences } : null
       })
       pending.catch(() => cache.current.delete(key))
       cache.current.set(key, pending)
@@ -57,27 +45,28 @@ export function useSentencePlayer() {
   const toggle = useCallback(async (item: PackListeningItem) => {
     const audio = audioRef.current
     if (!audio) return
+    const clip = clipPlayer(audio)
     const key = listeningItemKey(item)
     if (state.key === key && state.phase === 'playing') {
-      audio.pause()
+      clip.pause()
       return
     }
-    stopAt.current = null
-    audio.pause()
+    const mine = ++turn.current
+    clip.pause()
     setState({ key, phase: 'loading' })
     try {
       const loaded = await load(item.link.paper, item.link.seg)
-      const index = loaded?.sentences.findIndex(sentence => sentence.id === item.link.sent) ?? -1
-      if (!loaded || index < 0) throw new Error('sentence not found')
-      if (audio.getAttribute('src') !== loaded.url) audio.src = loaded.url
-      const controller = sentencePlayback(audio)
-      controller.setSentences(loaded.sentences)
-      stopAt.current = loaded.sentences[index].passes[0].end
+      if (mine !== turn.current) return
+      const sentence = loaded?.sentences.find(entry => entry.id === item.link.sent)
+      if (!loaded || !sentence) throw new Error('sentence not found')
+      // 只放一句：从媒体键恢复时没有句末，不让它往下放。
+      clip.onOutsidePlay = () => audio.pause()
+      clip.setSource(loaded.audio)
       setState({ key, phase: 'playing' })
-      await controller.play(index)
+      const result = await clip.play(sentence.passes[0])
+      if (mine === turn.current) setState({ key, phase: result === 'failed' ? 'error' : 'idle' })
     } catch {
-      stopAt.current = null
-      setState({ key, phase: 'error' })
+      if (mine === turn.current) setState({ key, phase: 'error' })
     }
   }, [load, state])
 

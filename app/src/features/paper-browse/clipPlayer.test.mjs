@@ -11,6 +11,7 @@ const reports = []
 globalThis.fetch = async (url, init) => { reports.push(JSON.parse(init.body)); return new Response('{}') }
 
 const { ClipPlayer } = await import('./clipPlayer.ts')
+const { fallingBack } = await import('./listeningAudioSource.ts')
 
 const MP3 = '/rec/playback.mp3'
 const OPUS = '/rec/playback-opus24.webm'
@@ -433,4 +434,91 @@ test('从 0 秒放起：停下再接着放，不回到开头', async () => {
   void player.resume()
   await pass(100)
   assert.ok(audio.currentTime >= at, `${at} → ${audio.currentTime}`)
+})
+
+test('句首提前量不越过这段材料的起点（苹果 WebKit）', async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Safari/604.1' } })
+  try {
+    player.setSource({ url: MP3 })
+    player.play({ start: 10, end: 12 })
+    assert.equal(audio.currentTime, 9.8)
+    player.play({ start: 10, end: 12, floor: 9.9 })
+    assert.equal(audio.currentTime, 9.9)
+    player.play({ start: 0.1, end: 2 })
+    assert.equal(audio.currentTime, 0)
+  } finally { Object.defineProperty(globalThis, 'navigator', original) }
+})
+
+test('别处让它出声（播放条、锁屏）：放过上一段的句末也不停；断网一样报，换音轨一样接着放', async () => {
+  player.setSource(source)
+  const clip = watch(player.play({ start: 4, end: 5 }))
+  await pass(1500)
+  assert.equal(clip.result, 'ended')
+  audio.play()
+  await pass(1000)
+  assert.ok(audio.currentTime > 5.5 && !audio.paused)
+  assert.equal(player.getState().phase, 'playing')
+  audio.breakWith(2)
+  assert.equal(audio.src, MP3)
+  await pass(500)
+  assert.ok(!audio.paused && audio.currentTime > 5.5, String(audio.currentTime))
+  audio.stall()
+  await pass(600)
+  assert.equal(player.getState().phase, 'buffering')
+  audio.breakWith(2)
+  await pass(20)
+  assert.equal(player.getState().phase, 'failed')
+  assert.ok(audio.paused)
+})
+
+test('别处拖着、停着时换音轨：不出声', async () => {
+  player.setSource(source)
+  audio.play()
+  await pass(500)
+  audio.pause()
+  await pass(20)
+  audio.breakWith(3)
+  await pass(500)
+  assert.equal(audio.src, MP3)
+  assert.ok(audio.paused)
+})
+
+test('没放出来之后换段：moveTo 重新加载并停在新位置，不出声', async () => {
+  audio.net[MP3] = 'down'
+  player.setSource({ url: MP3 })
+  player.play({ start: 4, end: 6 })
+  await pass(100)
+  audio.net[MP3] = 'ok'
+  player.moveTo(20)
+  await pass(100)
+  assert.equal(player.getState().phase, 'idle')
+  assert.ok(audio.paused)
+  assert.equal(audio.currentTime, 20)
+})
+
+test('加载前用户拖过进度：加载好不拉回原来的位置', async () => {
+  player.setSource({ url: MP3 })
+  player.moveTo(4)
+  audio.currentTime = 30
+  await pass(50)
+  assert.equal(audio.currentTime, 30)
+})
+
+test('地址归整卷播放条管：它换回 MP3 接着放时，这一段还放到句末才收场', async () => {
+  audio.src = OPUS
+  const clip = watch(player.play({ start: 4, end: 6 }))
+  await pass(1000)
+  const at = audio.currentTime
+  fallingBack.add(audio)
+  audio.breakWith(3)
+  audio.src = MP3
+  fallingBack.delete(audio)
+  audio.currentTime = at
+  audio.play()
+  await pass(300)
+  assert.equal(clip.result, 'pending')
+  await pass(1500)
+  assert.equal(clip.result, 'ended')
+  assert.ok(Math.abs(audio.currentTime - 6) < 0.05)
 })

@@ -7,11 +7,13 @@
  * - play() 返回的 Promise 一定会收场：ended 放到头了，stopped 被停下（暂停、换段、浏览器不让出声、系统打断），failed 放不出来。
  *   起因：听写页原来只等「放完」，录音中途断掉时那个 Promise 永远不收场，画面一直停在「第 1 遍」。
  * - 缓冲满 0.5 秒才报 buffering，短卡顿不闪。缓冲期间不插手重载：断网约 20 秒以内浏览器自己会接上，重载反而丢掉已下的部分。
+ * - 别处直接让这个 <audio> 出声（播放条、逐句键、锁屏上的播放）也认：当成「想放」，断网、换音轨一样管，只是没有句末。
  * - failed 之后不自动出声，等人再按；再按时先 load()（出过错的 <audio> 直接 play() 永远放不出来）。
  */
-import { noteOpusFailure, pickListeningAudioSrc, type ListeningAudioSource } from './listeningAudioSource.ts'
+import { fallingBack, noteOpusFailure, pickListeningAudioSrc, type ListeningAudioSource } from './listeningAudioSource.ts'
 
-export type ClipRange = { start: number; end: number }
+/** floor：句首提前量不越过这里（这段材料的起点），不给就是录音开头。 */
+export type ClipRange = { start: number; end: number; floor?: number }
 export type ClipResult = 'ended' | 'stopped' | 'failed'
 export type ClipPhase = 'idle' | 'playing' | 'buffering' | 'failed'
 export type ClipState = { phase: ClipPhase }
@@ -84,6 +86,9 @@ export class ClipPlayer {
     this.audio = audio
   }
 
+  /** 用上了没有：只被 clipPlayer() 取出来看过状态的不算。 */
+  get managed() { return this.attached }
+
   getState = () => this.state
 
   subscribe = (listener: () => void) => {
@@ -91,23 +96,39 @@ export class ClipPlayer {
     return () => { this.listeners.delete(listener) }
   }
 
-  /** 给整份录音（含省流量音轨）；同一份再给一次不重新加载。 */
-  setSource(source: ListeningAudioSource) {
+  /** 给整份录音（含省流量音轨）；同一份再给一次不重新加载。返回换没换。 */
+  setSource(source: ListeningAudioSource): boolean {
     this.attach()
     const same = this.source?.url === source.url
     this.source = source
-    if (same) return
+    if (same) return false
     this.halt('stopped')
     this.set('idle')
     this.range = null
     this.seekingTo = null
+    fallingBack.delete(this.audio)
     this.changeSrc(pickListeningAudioSrc(source))
+    return true
+  }
+
+  /** 挪到这一秒，不出声；录音还没加载、或上次没放出来时也管用。 */
+  moveTo(seconds: number) {
+    this.attach()
+    this.recover()
+    if (this.state.phase === 'failed') this.set('idle')
+    this.seek(seconds)
+  }
+
+  /** 上次没放出来就重新加载，停在断的地方。 */
+  recover() {
+    if (this.audio.error || this.needsLoad) this.reload()
   }
 
   /** 从 start 放到 end。上一段没放完的按 stopped 收场。 */
   play(range: ClipRange): Promise<ClipResult> {
     this.range = range
-    return this.begin(Math.max(0, range.start - sentenceLeadSeconds(this.audio)))
+    const floor = Math.min(range.start, range.floor ?? 0)
+    return this.begin(Math.max(0, floor, range.start - sentenceLeadSeconds(this.audio)))
   }
 
   /** 从停下的地方接着放完这一段。 */
@@ -131,7 +152,7 @@ export class ClipPlayer {
   async unlock(): Promise<boolean> {
     this.attach()
     const { audio } = this
-    if (this.audio.error || this.needsLoad) this.reload()
+    this.recover()
     this.unlocking = true
     audio.muted = true
     try {
@@ -174,7 +195,7 @@ export class ClipPlayer {
   private begin(at: number) {
     this.attach()
     this.halt('stopped')
-    if (this.audio.error || this.needsLoad) this.reload()
+    this.recover()
     this.wanted = true
     const result = new Promise<ClipResult>(resolve => { this.settle = resolve })
     this.seek(at)
@@ -215,7 +236,7 @@ export class ClipPlayer {
     const at = this.position()
     this.needsLoad = false
     this.keepRate(() => this.audio.load())
-    this.seek(at)
+    this.audio.currentTime = at
   }
 
   private changeSrc(src: string) {
@@ -242,8 +263,14 @@ export class ClipPlayer {
   /** 这条音轨放不了：省流量音轨换回 MP3，从原处接着放；MP3 也放不了就收场。 */
   private breakdown() {
     const { audio, source } = this
+    // 地址不归这里管（整卷播放条自己换回 MP3 再接着放）：等它换好，这一段还没完。
+    if (!source && fallingBack.has(audio)) {
+      this.attempt += 1
+      return
+    }
     const at = this.position()
     if (source && this.src !== source.url && noteOpusFailure(audio)) {
+      fallingBack.add(audio)
       this.changeSrc(source.url)
       this.seek(at)
       if (this.wanted) this.start()
@@ -253,6 +280,7 @@ export class ClipPlayer {
   }
 
   private giveUp(at: number) {
+    fallingBack.delete(this.audio)
     this.failedAt = at
     this.needsLoad = true
     this.seekingTo = null
@@ -268,7 +296,9 @@ export class ClipPlayer {
   }
 
   private onLoadedMetadata = () => {
-    if (this.seekingTo !== null && Math.abs(this.audio.currentTime - this.seekingTo) > 0.25) this.audio.currentTime = this.seekingTo
+    if (this.source) fallingBack.delete(this.audio)
+    // 加载前设的位置浏览器没认（还在开头）才补跳；停在别处的是用户后来拖的，不动它。
+    if (this.seekingTo !== null && this.seekingTo > 0.25 && this.audio.currentTime < 0.25) this.audio.currentTime = this.seekingTo
   }
 
   private onSeeked = () => {
@@ -277,9 +307,13 @@ export class ClipPlayer {
     this.arrived = true
   }
 
+  /** 别处让它出声的：有人接（onOutsidePlay）就交给他；没人接就当成想放，没有句末，放到哪由那边管。 */
   private onPlay = () => {
     if (this.wanted || this.unlocking || this.audio.paused) return
-    this.onOutsidePlay?.()
+    if (this.onOutsidePlay) return this.onOutsidePlay()
+    this.wanted = true
+    this.set('playing')
+    if (this.audio.readyState < HAVE_FUTURE_DATA) this.waitForData()
   }
 
   private onPause = () => {
@@ -310,7 +344,7 @@ export class ClipPlayer {
   /** 句末用逐帧看 currentTime，比 timeupdate 准；后台标签页里 rAF 停了，timeupdate 兜底。 */
   private check = () => {
     const { audio, range } = this
-    if (!this.wanted || !range || audio.seeking) return
+    if (!this.settle || !range || audio.seeking) return
     const time = audio.currentTime
     if (time < range.end - ARRIVED_EDGE) this.arrived = true
     else if (this.arrived && time >= range.end) this.halt('ended')
@@ -318,7 +352,7 @@ export class ClipPlayer {
 
   private watch = () => {
     this.check()
-    if (this.wanted) this.frame = requestAnimationFrame(this.watch)
+    if (this.settle) this.frame = requestAnimationFrame(this.watch)
   }
 
   private waitForData() {
@@ -359,6 +393,13 @@ export class ClipPlayer {
 }
 
 const players = new WeakMap<HTMLAudioElement, ClipPlayer>()
+
+/** 出过错的 <audio> 要先重新加载才能再放（或再跳）。归模块管的停回断的地方，别的回到开头。 */
+export function recoverAudio(audio: HTMLAudioElement) {
+  const player = players.get(audio)
+  if (player?.managed) player.recover()
+  else if (audio.error) audio.load()
+}
 
 export function clipPlayer(audio: HTMLAudioElement) {
   let player = players.get(audio)

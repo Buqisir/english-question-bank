@@ -4,7 +4,9 @@
 //   1. 模块检查（假 <audio>）：各种断网、换音轨、暂停，每一种 play() 都要收场；
 //   2. 真浏览器里的课堂听写页和学生扫码页（合成静音录音，服务器说断就断）：
 //      录音没取到 → 说清楚没放出来 → 网好了再按能放；放到一半断 → 「正在缓冲」→ 网好了自己接上；
-//      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放；从媒体键暂停又恢复，到句末照样停。
+//      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放；从媒体键暂停又恢复，到句末照样停；
+//   3. 今日听力的听写、连着听、教材单元「听力里怎么读」：没取到 → 说清楚 → 网好了再按能放；
+//      连着听连材料也没取到时停在这一段，不一路跳到最后。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -33,10 +35,36 @@ const play = {
   items: [{ no: 1, available: true, start: 2, end: 40 }, { no: 2, available: true, start: 50, end: 60 }],
 }
 
+const listeningEntry = (paperId, url) => ({
+  availability: 'ready', id: `e-${paperId}`, source: { paperId, groupId: 'g', questionId: 'q1' }, paperTitle: `试卷 ${paperId}`,
+  publication: { sourceAssetVersion: 'v', publicationDigest: 'd' },
+  question: { questionId: 'q1', questionNo: 1, stem: 'x', options: [] }, transcript: 'Hello there my friend.',
+  audio: { segmentId: 'listening-text-1', startSeconds: 2, endSeconds: 50, url },
+  material: { segmentId: 'listening-text-1', sentences: [{ id: 's1', text: 'Hello there my friend.', en: 'Hello there my friend.', speaker: 'W', passes: [{ start: 4, end: 26 }] }] },
+})
+const recent = paperId => ({ paperId, segmentId: 'listening-text-1', groupId: 'g', questionId: 'q1', paperTitle: `试卷 ${paperId}`, questionNumbers: [1], topic: null, lastAt: '2026-12-20T00:00:00Z' })
+const unitEntry = { unitKey: 'u1', bookKey: 'b1', book: '必修一', unit: 'Unit 1', order: 1, title: 'Teenage Life', structure: null, words: 0 }
+const LISTENING_API = {
+  '/api/listening-replay/recent': { items: [recent('p1'), recent('p2')] },
+  '/api/listening-today': {
+    dayKey: 'd', weakest: null, total: 1, remaining: 1,
+    items: [{ kind: 'dictation', done: false, target: 1, doneCount: 0, cards: [{
+      id: 'c1', sentence: 'Hello', label: 'x', isNew: false,
+      anchor: { paperId: 'p1', groupId: 'g', questionId: 'q1', segmentId: 'listening-text-1', sentenceId: 's1', startSec: 4, endSec: 26 },
+      next: { again: { unit: 'minute', value: 10 }, good: { unit: 'day', value: 1 } },
+    }] }],
+  },
+  '/api/unit-packs': { units: [unitEntry] },
+  '/api/unit-packs/u1': { pack: {
+    edition: 'e', visibility: 'public', unit: unitEntry, summary: {}, words: [],
+    listening: { status: 'ok', items: [{ headword: 'hello', text: 'Hello there my friend.', surface: 'Hello', link: { paper: 'p1', seg: 'listening-text-1', sent: 's1' } }] },
+  } },
+}
+
 /** net：ok 正常；down 一连就断；gone 给 404；cut 给前 bytes 个字节就断，之后变成 then。每页一份，互不影响。 */
 const nets = new Map()
 function serveAudio(req, res) {
-  const net = nets.get(/[?&]page=(\w+)/.exec(req.headers.referer ?? '')?.[1]) ?? { mode: 'ok' }
+  const net = nets.get(/[?&]page=(\w+)/.exec(`${req.url} ${req.headers.referer ?? ''}`)?.[1]) ?? { mode: 'ok' }
   if (net.mode === 'down') return req.socket.destroy()
   if (net.mode === 'gone') return res.writeHead(404).end()
   const [, from = 0, to] = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '') ?? []
@@ -153,7 +181,72 @@ try {
     await page.says('马上放第 2 遍')
     assert.ok(await page.time() < 41, '停在句末，不放进下一句')
   }
+
+  /** 题本那边的三页（教材单元页只有 Owner 能开）。材料里的录音地址带上 page，断不断网各管各的。 */
+  const openListening = async (key, query, net) => {
+    nets.set(key, net)
+    const page = await (await browser.newContext()).newPage()
+    page.setDefaultTimeout(20_000)
+    await page.route('**/api/**', route => {
+      const url = new URL(route.request().url())
+      if (url.pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 't', username: '演示老师', role: 'owner' } } })
+      if (url.pathname.endsWith('/material')) {
+        return net.mode === 'down' && net.materialToo ? route.abort('internetdisconnected')
+          : route.fulfill({ json: { entries: [listeningEntry(url.searchParams.get('paperId') ?? 'p1', `/rec/sheet.wav?page=${key}`)] } })
+      }
+      const json = LISTENING_API[url.pathname]
+      return json ? route.fulfill({ json }) : route.fulfill({ status: 404, json: {} })
+    })
+    await page.goto(`${base}/?${query}`)
+    return {
+      page,
+      button: name => page.getByRole('button', { name, exact: true }),
+      says: text => page.getByText(text).first().waitFor(),
+      async playsFrom(start) {
+        await page.waitForFunction(from => {
+          const audio = document.querySelector('audio')
+          return !audio.paused && audio.currentTime > from + 0.8 && audio.currentTime < from + 6
+        }, start)
+      },
+    }
+  }
+  const todayDictation = async () => {
+    const net = { mode: 'down' }
+    const { button, says, playsFrom } = await openListening('today', 'view=listening-today', net)
+    await button(/听写/).first().click()
+    await button('播放这句').click()
+    await says('录音没放出来，检查网络后点「播放这句」。')
+    net.mode = 'ok'
+    await button('播放这句').click()
+    await playsFrom(4)
+  }
+  const replay = async () => {
+    const net = { mode: 'down', materialToo: true }
+    const { page, button, says, playsFrom } = await openListening('replay', 'view=listening-replay', net)
+    await says('这段没取到，检查网络后再试。')
+    // 录音还是取不到，材料取到了。
+    net.materialToo = false
+    await button('再试一次').click()
+    const transport = page.locator('.listening-transport button').first()
+    await transport.click()
+    await says('录音未能播放')
+    assert.ok(await page.getByText('第 1 / 2 段').isVisible(), '没放出来时停在这一段')
+    net.mode = 'ok'
+    await transport.click()
+    await playsFrom(2)
+  }
+  const unit = async () => {
+    const net = { mode: 'down' }
+    const { button, says, playsFrom } = await openListening('unit', 'view=textbook&unit=u1&part=listening', net)
+    const listen = button('从这一句开始放：Hello there my friend.')
+    await listen.click()
+    await says('这一句暂时放不了')
+    net.mode = 'ok'
+    await listen.click()
+    await playsFrom(4)
+  }
   await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood(), outsideResume()])
+  await Promise.all([todayDictation(), replay(), unit()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()

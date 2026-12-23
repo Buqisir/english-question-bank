@@ -354,7 +354,6 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     onActivate(audio)
     setFollow(true)
     setError(false)
-    if (audio.error) audio.load()
     controller.play(index).catch(() => setError(true))
     jumpToCurrent.current()
   }
