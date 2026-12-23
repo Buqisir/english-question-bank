@@ -2,7 +2,7 @@
 
 第 044 批 = 「画满所有义项」圈三第十三批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 043 的下 400 个，逐条判能不能画（已判 354 个：A 333 / B 20 / N 1；N 不配图；另有 46 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 5 条、补 1 条。
 
-统计：一个人 114 / 多人 120 / 只有手 41 / 无人 78（无人或只有手 33.7%）。
+统计：一个人 113 / 多人 120 / 只有手 41 / 无人 79（无人或只有手 34.0%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -237,7 +237,7 @@
 | 229 | subject | n. 关注或情感指向的对象 | The baby panda was the subject of everyone's attention. | 新写已批 | people | public | Behind a wide window a tiny panda rolls on its back, and a dense crowd presses noses and cameras against the glass. |
 | 230 | subscribe | v. 赞同 | Grandma subscribes to the view that soup cures everything. | 新写已批 | people | home | From a huge pot an old woman fills bowls for a boy with a bandaged knee, a man with a swollen cheek and a girl with a long face. |
 | 231 | substance | n. 实质 | The present was all ribbon and no substance. | 新写已批 | person | home | A boy sits in a sea of ribbons and bows and turns a big gift box upside down, and nothing at all falls out. |
-| 232 | substance | n. 成瘾性物质 | Coffee contains a substance that is hard to give up. | 新写已批 | person | work | At a desk a man with wide open eyes and a shaking hand reaches for one more cup of coffee, and nine empty cups stand in front of him. |
+| 232 | substance | n. 成瘾性物质 | Coffee contains a substance that is hard to give up. | 新写已批 | none | work | On a desk at night nine empty coffee cups stand crowded round a keyboard, and one more full cup steams in front of them. |
 | 233 | such … as … | 短语 像……这样的……（列举实例） | We grow such vegetables as carrots, beans and pumpkins. | 新写已批 | none | nature | In a big flat basket lie a bunch of carrots, a heap of bean pods and one round pumpkin with earth still on them. |
 | 234 | such … as … | 短语 与……相同或相近的（用于比较） | Such boots as these are hard to find. | 新写已批 | hands | close-up | Two hands turn a tall boot with a carved wooden heel, stitched birds on the leather and a little silver bell at the top. |
 | 235 | sugar | n. 甜脆豌豆（sugar snap） | Sugar snaps are sweet enough to eat raw. | 新写已批 | none | home | In a bowl lies a heap of fat short pea pods, and one of them is snapped in two with round peas in its thick juicy walls. |
