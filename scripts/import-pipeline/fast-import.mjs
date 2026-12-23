@@ -1046,7 +1046,8 @@ function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
   const cut = ctx.state.steps['figure-recut']
   if (!cut?.finishedAt || finishedPaper(ctx)) return
   writeJson(path.join(ctx.paperDir, FIGURE_DECISIONS_FILE), figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
-    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures }))
+    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
+    media: readJson(materializationPath(ctx)).media }))
 }
 
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later

@@ -123,18 +123,22 @@ export function writeFigureSheets({ materialization, sourceBytes, readFile, dire
 }
 
 function decide({ method, shownPpi, ownerRef = null, sourcePpi: source }) {
+  if (method === 'figure-block') return ['final', '学生看到的是按原卷画的图形块，原图留底']
   if (method === 'keep') return ['pending', '这张图不是从原卷 PDF 截的，这一步量不出清晰度']
   if (method === 'redraw') return ownerRef ? ['final', '用的是模型重出的图'] : ['waiting-owner', '用了重画版，还没写 Owner 同意的出处']
   if (shownPpi < MIN_SHOWN_PPI) return ['waiting-owner', `原卷这张图只有 ${source ?? shownPpi} ppi，重截到不了 ${MIN_SHOWN_PPI}，等 Owner 定要不要重出`]
   return ['final', `按原卷分辨率重截（${shownPpi} ppi）`]
 }
 
-/** signals/figure-decisions.json. The fields are agreed with the done sheet (BUB-626). */
-export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures }) {
+/** signals/figure-decisions.json. The fields are agreed with the done sheet (BUB-626).
+ *  Figure blocks are added after the cut, so they are read from `media` when this is written. */
+export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures, media = [] }) {
   return { schemaVersion: 'figure-decisions-v1', paperId, sourceDigest, candidateDigest, checkedAt,
-    figures: figures.map(({ mediaId, page, use, method, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, edgesChecked, edgeReason, ownerRef = null }) => {
+    figures: figures.map(({ mediaId, page, use, method: cut, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, edgesChecked, edgeReason, ownerRef = null }) => {
+      const block = media.find(entry => entry.mediaId === mediaId)?.figureBlock
+      const method = block ? 'figure-block' : cut
       const [status, reason] = decide({ method, shownPpi, ownerRef, sourcePpi: source })
-      return { mediaId, page, use, method, status, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, figureBlockDigest: null,
+      return { mediaId, page, use, method, status, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, figureBlockDigest: block ? digestJson(block) : null,
         edgesChecked, textChecked: true, reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef }
     }),
     replaced: [] }

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { nextRepair, repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
@@ -103,6 +103,9 @@ test('decisions keep the agreed fields, and a low scan or an unapproved redraw i
   deepStrictEqual(Object.keys(decisions), ['schemaVersion', 'paperId', 'sourceDigest', 'candidateDigest', 'checkedAt', 'figures', 'replaced'])
   deepStrictEqual(Object.keys(decisions.figures[0]), ['mediaId', 'page', 'use', 'method', 'status', 'sourcePpi', 'shownPpi', 'originalSha256', 'shownSha256',
     'figureBlockDigest', 'edgesChecked', 'textChecked', 'reason', 'ownerRef'])
+  const figureBlock = { canvas: { width: 1, height: 1 } }
+  const drawn = figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [figure, { ...figure, mediaId: 'n' }], media: [{ mediaId: 'm', figureBlock }, { mediaId: 'n' }] })
+  deepStrictEqual(drawn.figures.map(entry => [entry.method, entry.status, entry.figureBlockDigest]), [['figure-block', 'final', digestJson(figureBlock)], ['recut', 'final', null]])
   equal(planFigureRecut(paper(WHOLE, {}, scan(150))).figures[0].shownPpi, 150)
   // A 96 ppi picture with white around it, larger than the frame, on a page of its own size and type.
   const placed = execFileSync('magick', ['-size', '300x300', 'xc:white', '-fill', 'black', '-draw', 'rectangle 60,60 240,240', '-density', '96', '-page', '595x842+100+300', 'pdf:-'])
