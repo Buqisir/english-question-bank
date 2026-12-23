@@ -8,7 +8,8 @@
 //   3. 今日听力的听写、连着听、教材单元「听力里怎么读」：没取到 → 说清楚 → 网好了再按能放；
 //      连着听连材料也没取到时停在这一段，不一路跳到最后；
 //   4. 整卷页的播放条和讲评栏、题本用的播放条：没取到 → 说清楚 → 网好了再按能放；放到一半断 → 「正在缓冲」，
-//      进度条和后面的键不挪位置 → 自己接上；省流量音轨放不了 → 换回 MP3 接着放，不报错。
+//      进度条和后面的键不挪位置 → 自己接上；省流量音轨放不了 → 换回 MP3 接着放，不报错；
+//      没放出来后拖进度、没加载完时双击查词，再按播放都从该在的地方放；「⋯」里的大小跟着正在放的那条。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -89,17 +90,20 @@ import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import '/src/App.css'
 import '/src/features/paper-browse/paperBrowsePage.css'
-import { ListeningSegmentPlayer, ListeningTransport } from '/src/features/paper-browse/ListeningSegmentPlayer.tsx'
+import { ListeningSegmentPlayer } from '/src/features/paper-browse/ListeningSegmentPlayer.tsx'
+import { ListeningSentenceFollow } from '/src/features/paper-browse/ListeningSentenceFollow.tsx'
 const query = new URLSearchParams(location.search)
-const source = { url: '/rec/sheet.wav?page=' + query.get('page'), renditions: JSON.parse(query.get('renditions')) }
+const source = { url: '/rec/sheet.wav?page=' + query.get('page'), byteLength: 9 * 1024 * 1024, renditions: JSON.parse(query.get('renditions')) }
 if (source.renditions.length) localStorage.setItem('eqb-listening-save-data-v1', 'on')
+const sentences = ['First sentence here.', 'Second sentence here.'].map((en, index) => ({ id: 's' + index, speaker: 'W', en, text: en, zh: '',
+  passes: [{ start: 4 + index * 36, end: 34 + index * 36 }] }))
 const h = React.createElement
 function Fixture() {
   const [audio, setAudio] = useState(null)
   const attach = useCallback((_id, node) => setAudio(node), [])
   return h('div', { style: { padding: '160px 16px 16px' } },
-    h(ListeningSegmentPlayer, { source, label: '测试', startSeconds: 2, endSeconds: 100, playerId: 'p', onActivate() {}, onPlayerAudio: attach }),
-    h('div', { style: { marginTop: 48, maxWidth: 420 } }, h(ListeningTransport, { audio, onActivate() {} })))
+    h(ListeningSegmentPlayer, { source, label: '测试', startSeconds: 2, endSeconds: 100, playerId: 'p', dataSaver: true, onActivate() {}, onPlayerAudio: attach }),
+    h('div', { style: { marginTop: 48, maxWidth: 420 } }, h(ListeningSentenceFollow, { audio, sentences, precision: true, onActivate() {} })))
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
 </script></body></html>`
@@ -357,7 +361,38 @@ try {
     assert.match(await player.page.locator('audio').getAttribute('src'), /sheet\.wav/)
     assert.equal(await player.page.evaluate(() => window.alerts), 0)
   }
-  await Promise.all([todayDictation(), replay(), replayNextMissing(), unit(), playerNotFetched(), playerBuffering(), playerFallsBack()])
+  // 没放出来以后拖进度再按：从拖到的地方放，不回到断的地方。
+  const playerSeekAfterFailure = async () => {
+    const player = await openPlayer('playerD', { mode: 'down' })
+    await player.open()
+    await player.card.getByText('录音未能播放，点 ▶ 重试').waitFor()
+    await player.card.getByRole('slider').click()
+    player.net.mode = 'ok'
+    await player.press()
+    await player.moving(48)
+    assert.ok(await player.time() < 58, '从进度条中间（约 0:51）放起')
+  }
+  // 录音还没下来时双击录音稿查词：第一下要放的那一句要整个撤回，再按播放从段首放。
+  const doubleClickBeforeLoad = async () => {
+    const player = await openPlayer('playerE', { mode: 'down' })
+    await player.page.locator('.listening-follow-sentence').nth(1).dblclick({ position: { x: 20, y: 10 } })
+    assert.equal(await player.page.evaluate(() => document.querySelector('audio').paused), true)
+    player.net.mode = 'ok'
+    await player.bar.locator('button').first().click()
+    await player.moving(2)
+    assert.ok(await player.time() < 8, '从段首放，不从双击的那句放')
+  }
+  // 「⋯」里的大小是正在放的那条音轨的，不是 MP3 的。
+  const playerShowsSize = async () => {
+    const player = await openPlayer('playerF', { mode: 'ok' },
+      [{ id: 'opus24', url: '/rec/sheet.wav?page=playerF&opus', mediaType: 'audio/webm; codecs="opus"', byteLength: 3 * 1024 * 1024 }])
+    await player.open()
+    await player.moving(2)
+    await player.card.locator('.listening-player-more').click()
+    await player.page.getByText('整卷录音约 3 MB').waitFor()
+  }
+  await Promise.all([todayDictation(), replay(), replayNextMissing(), unit()])
+  await Promise.all([playerNotFetched(), playerBuffering(), playerFallsBack(), playerSeekAfterFailure(), doubleClickBeforeLoad(), playerShowsSize()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()
