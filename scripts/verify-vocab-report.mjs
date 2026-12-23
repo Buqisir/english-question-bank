@@ -20,6 +20,8 @@ import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsigh
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
+import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
+import { VOCAB_REFERENCE_FILE, placeInRange, selectReference, vocabReference } from '../server/paper-dictionary/vocabReference.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages, readJuniorGlosses,
   onSyllabus, readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
@@ -215,6 +217,62 @@ try {
   blank.close()
   console.log(`ok 答案隔离：真完形和语法填空，${outside} 行选项和答案都不返回；去掉答案重建，报告一字不差`)
 
+  // ---- 真题区间 ----
+  // 参照组按规则挑：最近六年的新高考、浙江、几省联考；全国卷、模拟卷、更早的不进。
+  const files26 = JSON.parse(readFileSync(path.join(rootDir, VOCAB_REFERENCE_FILE), 'utf8')).papers
+  assert.deepEqual(selectReference(['paper-gaokao-2020-i', 'paper-gaokao-2021-i', 'paper-gaokao-2024-national-a', 'paper-gaokao-2026-zhejiang-jan', 'paper-mock-x-2026']),
+    ['paper-gaokao-2021-i', 'paper-gaokao-2026-zhejiang-jan'])
+  assert.deepEqual(selectReference([...Object.keys(files26), 'paper-gaokao-2027-zhejiang-jan']).filter(id => id.includes('2021')), [], '新一年进来最老一年退出')
+  assert.deepEqual(Object.keys(files26).sort(), selectReference(Object.keys(files26)), '区间表里只有参照组的卷')
+  for (const [id, item] of Object.entries(files26)) {
+    assert(Object.keys(item).every(key => ['slots', 'paper', 'shape'].includes(key)), id)
+    for (const [slot, row] of [...Object.entries(item.slots), ['paper', item.paper]]) for (const [key, value] of Object.entries(row)) {
+      assert(['words', 'choices', 'sentence', 'derived', 'off', 'senses', 'load'].includes(key) && Number.isFinite(value), `${id} ${slot} ${key} 只能是数`)
+    }
+  }
+  // 已判过的真题有符合规则却没进区间表的：提示，不让检查红（先导题、后更新区间）。
+  const known = [...new Set(Object.keys(files.passages.passages).map(key => key.split(':')[0]))]
+  const absent = selectReference([...known, ...Object.keys(files26)]).filter(id => !files26[id])
+  if (absent.length) console.warn(`提示：真题区间表缺 ${absent.join('、')}，跑 scripts/paper-dictionary/vocab-report/update-reference.mjs`)
+  // 分档只在出界时有；派生、超纲偏低不算出界。
+  const range = { min: 100, p10: 110, p90: 190, max: 200 }
+  assert.deepEqual([200, 201, 220, 221, 99, 89].map(value => { const { side, clear, gap } = placeInRange('words', value, range); return [side, clear, gap] }),
+    [['in', undefined, undefined], ['over', false, 1], ['over', false, 20], ['over', true, 21], ['under', false, 1], ['under', true, 11]])
+  assert.deepEqual([1.6, 2.3, 0].map(value => { const { side, clear } = placeInRange('off', value, { min: 0.1, max: 1.3 }); return [side, clear] }), [['over', false], ['over', true], ['in', undefined]])
+  // 自己不和自己比；同样的项数里真题互相比几项在区间内。
+  const compare = vocabReference({ papers: files26 })
+  const self = compare('paper-gaokao-2024-i', files26['paper-gaokao-2024-i'])
+  assert.deepEqual([self.basis.self, self.basis.papers, self.slots['reading-d'].words.side], [true, Object.keys(files26).length - 1, 'over'])
+  assert(self.inside < self.total && self.peers.least <= self.peers.low && self.peers.high <= self.total && self.peers.papers >= 5, JSON.stringify(self.peers))
+  // 没核完的卷不比占比，项数变少；正文没录全的篇不比词数；五篇阅读的卷没有同类就整份不比。
+  const partial = structuredClone(files26['paper-gaokao-2024-i'])
+  for (const slot of Object.values(partial.slots)) { delete slot.derived; delete slot.off }
+  partial.slots['reading-a'].words = 30
+  const less = compare('paper-mock-x', partial)
+  assert.deepEqual([less.basis.self, less.slots['reading-a'].words, less.slots['reading-b'].off], [false, undefined, undefined])
+  assert.equal(less.total, self.total - 2 * Object.keys(partial.slots).length - 1)
+  assert.equal(compare('paper-mock-x', { ...partial, shape: 'reading-a-to-e' }), null)
+  // 报告里的数：选项词数从选项块数，位置能跳回那一句。
+  for (const item of report.passages) {
+    const reading = item.family.startsWith('reading-')
+    assert.equal(item.stat.choices?.count ?? null, reading ? item.questions.length * 4 : item.family === 'seven-choices' ? 7 : null, `${item.family} ${JSON.stringify([item.stat.choices, item.questions])}`)
+    assert(item.stat.words >= item.stat.counted, `${item.family} 词数含人名`)
+    for (const spot of [...item.tokens, ...item.senses]) {
+      const text = textOf.get(item.blocks[spot.block].paragraphId).text
+      const sentence = splitSentences(text)[spot.sentence - 1].text.trim()
+      assert.equal([...sentence].slice(spot.start - spot.sentenceStart, spot.end - spot.sentenceStart).join(''), spot.word, '第几句、句内起止对得上')
+    }
+    for (const { quote, word } of item.senses) assert(quote.length === 2 && quote.join('').length < 100 && word)
+  }
+  assert(report.compare.total > 30 && report.paper.stat.readingLoad > 1200)
+  // 五篇阅读的卷另成一类。
+  db.prepare(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator, paragraph_id, text, block_hash)
+    SELECT paper_id, 'extra', 9999, 'group:paper-2025-ii:reading-e', group_type, block_kind, 'extra', 'extra', text, block_hash FROM block WHERE block_key = ?`).run(clozeBlock.block_key)
+  const five = reportOf(index, 'paper-2025-ii')
+  assert.deepEqual([five.shape, five.compare], ['reading-a-to-e', null], '换了题型结构的卷不和现在的混着比')
+  db.exec("DELETE FROM block WHERE block_key = 'extra'")
+  console.log(`ok 真题区间：${Object.keys(files26).length} 份，${report.compare.total} 项里 ${report.compare.inside} 项在区间内；分档、去掉自己、缺项、换结构`)
+
   // 没判义的行报数；判了但表里没有的义项也算没核；虚词名单和已判短语盖住的词不算。
   const place = db.prepare(`SELECT o.id, o.entry_id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     WHERE o.paper_id = 'paper-2025-ii' AND b.block_kind = 'paragraph' AND o.group_id LIKE '%reading%' AND o.ambiguous = 0 AND o.role = 'passage'
@@ -277,7 +335,7 @@ try {
   const reportFor = staff => runStepsSync(shared.steps(index, { paperId: 'paper-2025-ii', viewer: { staff }, lexicon, textbookDir: staffDir }))
   const seniorSense = report => report.passages.flatMap(item => item.senses).find(sense => sense.senseId === senior)
   assert.deepEqual([seniorSense(reportFor(true)).taught, seniorSense(reportFor(false)).taught], ['甲', '甲'])
-  assert.deepEqual(Object.keys(seniorSense(reportFor(false))).sort(), ['block', 'by', 'end', 'nth', 'senseId', 'start', 'taught', 'word'])
+  assert.deepEqual(Object.keys(seniorSense(reportFor(false))).sort(), ['block', 'by', 'end', 'nth', 'quote', 'senseId', 'sentence', 'sentenceStart', 'start', 'taught', 'word'])
   assert(!JSON.stringify(reportFor(false)).includes('STAFF-ONLY'), '单元包的其他内容不出去')
   // 初中旧版：几册都有的合着给，新版不用；高中也收了的接在后面。
   assert.deepEqual(juniorGlosses.get('w:stick'), ['棍', '条', '粘贴', '将……刺入'])
@@ -294,7 +352,7 @@ try {
   for (const stop of [1, 3, 6]) {
     const steps = createVocabReports({ rootDir, tables: local }).steps(reader, args)
     for (let step = 0; step < stop; step += 1) assert.equal(steps.next().done, false, `${stop}`)
-    db.exec("UPDATE paper_index SET version_name = 'v2', visibility = 'staff' WHERE paper_id = 'paper-2025-ii'; UPDATE block SET text = 'Changed.' WHERE paper_id = 'paper-2025-ii'")
+    db.exec("UPDATE paper_index SET version_name = 'v2', visibility = 'staff' WHERE paper_id = 'paper-2025-ii'; UPDATE block SET text = 'Changed.' WHERE paper_id = 'paper-2025-ii' AND block_kind = 'paragraph'")
     assert.deepEqual(runStepsSync(steps), whole, `让出 ${stop} 次后换版`)
     assert.equal(runStepsSync(createVocabReports({ rootDir, tables: local }).steps(reader, args)), null, '换版以后按新的可见范围')
     db.exec("UPDATE paper_index SET version_name = 'v1', visibility = 'public' WHERE paper_id = 'paper-2025-ii'")

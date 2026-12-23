@@ -6,13 +6,15 @@
 //   junior 2022 义教课标；senior 高中课标 3000，只在 3100 又不能由基础词派生的带 colour: 'yellow'；derived 由基础词
 //   （3000 + 义教课标）派生、合成；explained 本篇有中文注释或写明了意思；off 都不是，colour: 'red'；pending 还没人核过。
 //   excluded 不计入：专名、网址、缩写、语气词、拼音、猜词题考的词。
-// 完形、语法填空只看空白卷正文（block_kind = 'paragraph'），答案、选项、题干都不读。
+// 归类只看空白卷正文（block_kind = 'paragraph'）；阅读和七选五的选项、题干只数有几个词，不归类、不返回文字；答案不读。
+// 词数、选项、句长和占比同真题比（vocabReference.mjs）。
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
+import { measuredReport, readVocabReference, vocabReference } from './vocabReference.mjs'
 
 export const VOCAB_REPORT_SCHEMA = 'vocab-report-v1'
 export const VOCAB_REPORT_RULES = 'vocab-report-rules-1'
@@ -55,6 +57,13 @@ export function passageTextSha(text) {
   return sha(words.join(' '))
 }
 export const sentenceSha = text => sha(curly(text).replace(/\s+/gu, ' ').trim())
+
+const WORD_BREAK = /\s+|—|…/u
+/** 一段里的英文词数，人名也算；中文注释、空和题号不算。和归类用的 counted 不是一个数。 */
+export const textWords = text => text.replace(new RegExp(`[（(][^()（）]*[${HAN}][^()（）]*[)）]`, 'gu'), ' ').replace(/_+(?:\d+_*)?/gu, ' ')
+  .split(WORD_BREAK).filter(part => /[A-Za-z]/u.test(part)).length
+/** 题干、选项的词数：1998、30% 这类也算一个。 */
+export const choiceWords = text => text.split(WORD_BREAK).filter(part => /[A-Za-z0-9]/u.test(part)).length
 
 export function readVocabReportTables(rootDir) {
   const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, name), 'utf8'))
@@ -427,8 +436,9 @@ const REPORT_CACHE = 40
  * 中文释义不在这里：here / taughtFrom 是义项编号，主线程从已载好的词典补；taught 只有课本释义。
  * 整份在同一个读事务里读完：分步让出时写入线程可能提交，不能把两个版本拼在一起。index 要是报告专用的连接。
  */
-export function createVocabReports({ rootDir, tables = null, now } = {}) {
+export function createVocabReports({ rootDir, tables = null, reference = null, now } = {}) {
   let loaded = tables
+  let compare = reference && vocabReference(reference)
   let headwords = null
   let junior = null
   const seniorGlosses = createTextbookGlosses({ now })
@@ -446,6 +456,7 @@ export function createVocabReports({ rootDir, tables = null, now } = {}) {
     loaded ??= readVocabReportTables(rootDir)
     headwords ??= new Set(Object.values(loaded.unfamiliar).filter(item => item.headword).map(item => item.headword))
     junior ??= readJuniorGlosses(rootDir)
+    compare ??= readVocabReference(rootDir)
     const db = index.db
     const paper = db.prepare('SELECT version_name, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed' || (version && version !== paper.version_name) || (paper.visibility !== 'public' && !viewer?.staff)) return null
@@ -460,15 +471,17 @@ export function createVocabReports({ rootDir, tables = null, now } = {}) {
     const passages = readPassages(db, paperId)
     yield
     const senseRows = passages.size ? yield* readSenseRows(db, paperId, passages) : new Map()
-    const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map, junior })
-    const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, ...result }
+    const result = yield* reportSteps({ paperId, passages, senseRows, lexicon, tables: loaded, textbook: textbook.map, junior, shape: paperShape(db, paperId) })
+    const { shape, ...body } = result
+    const report = { schema: VOCAB_REPORT_SCHEMA, rulesVersion: loaded.version, paperId, versionName: paper.version_name, ...body,
+      compare: compare(paperId, measuredReport(result)), ...(shape ? { shape } : {}) }
     cache.set(key, report)
     while (cache.size > REPORT_CACHE) cache.delete(cache.keys().next().value)
     return report
   }
 }
 
-// 只取正文段落（block_kind = 'paragraph'）。完形选项、语法填空答案、题干各是别的 block_kind，这里读不到。
+// 正文段落（block_kind = 'paragraph'）；阅读、七选五另取选项和题干各几个词。完形选项、语法填空答案不读。
 function readPassages(db, paperId) {
   const passages = new Map()
   for (const row of db.prepare(`SELECT block_key, group_id, paragraph_id, text, block_hash FROM block
@@ -478,7 +491,26 @@ function readPassages(db, paperId) {
     if (!passages.has(row.group_id)) passages.set(row.group_id, { groupId: row.group_id, family, blocks: [] })
     passages.get(row.group_id).blocks.push(row)
   }
+  for (const row of db.prepare(`SELECT group_id, question_id, block_kind, option_label, text FROM block
+      WHERE paper_id = ? AND block_kind IN ('option', 'bank', 'stem', 'question') ORDER BY ordinal`).all(paperId)) {
+    const passage = passages.get(row.group_id)
+    if (!passage || !(passage.family.startsWith('reading-') || passage.family === 'seven-choices')) continue
+    const words = choiceWords(row.text)
+    if (row.block_kind === 'stem' || row.block_kind === 'question') { passage.stemWords = (passage.stemWords ?? 0) + words; continue }
+    passage.choices ??= new Map()
+    // 题号取题目编号里最后一串数字（question:paper-…:21、question-…-21）。
+    const question = row.block_kind === 'bank' ? null : Number(String(row.question_id ?? '').split('#')[0].match(/\d+/gu)?.at(-1)) || null
+    if (!passage.choices.has(question)) passage.choices.set(question, [])
+    passage.choices.get(question).push(words)
+  }
   return new Map([...passages].sort(([, a], [, b]) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family)))
+}
+
+/** 阅读多出第五篇（以后换了题型结构）时给个名字，只和同样的真题比。 */
+const paperShape = (db, paperId) => {
+  const extra = db.prepare("SELECT DISTINCT group_id FROM block WHERE paper_id = ? AND block_kind = 'paragraph'").all(paperId)
+    .map(row => /reading[.-]([e-z])$/u.exec(row.group_id)?.[1]).filter(Boolean).sort()
+  return extra.length ? `reading-a-to-${extra.at(-1)}` : null
 }
 
 /** 正文段落里单词词条的行，按块分。role 只认 passage：万一答案词形挂到正文块上也不读。 */
@@ -514,14 +546,43 @@ const codePoints = text => {
   return at => map[at]
 }
 
-export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook = new Map(), junior = new Map() }) {
+/** 选项平均词数：阅读至少两题八个选项、七选五七个都在才算，录了一半的不算。 */
+function choiceStat({ family, choices }) {
+  const lengths = [...choices?.values() ?? []].flat()
+  if (lengths.length < (family === 'seven-choices' ? 7 : 8)) return null
+  return { count: lengths.length, words: lengths.reduce((sum, length) => sum + length, 0), average: round1(lengths.reduce((sum, length) => sum + length, 0) / lengths.length) }
+}
+
+/** 这一段切好的句子（码位），卷面跳回用：第几句（从 1 起）、句内起止，口径同契约第 3 节。 */
+function sentencePlaces(text, cp) {
+  const list = splitSentences(text).map(({ start, end, text: sentence }, at) => {
+    const lead = sentence.length - sentence.trimStart().length
+    return { number: at + 1, from: cp(start + lead), to: cp(end), text: sentence.trim() }
+  })
+  return (start, end) => {
+    const hit = list.find(item => item.from <= start && end <= item.to)
+    return hit ? { sentence: hit.number, sentenceStart: hit.from, hit } : {}
+  }
+}
+/** 词前后各带三十来个字母，按词切齐。 */
+function quoteOf(sentence, start, end) {
+  const points = [...sentence]
+  const before = points.slice(0, start).join('')
+  const after = points.slice(end).join('')
+  const head = before.length > 40 ? `…${before.slice(-36).replace(/^\S*\s/u, '')}` : before
+  const tail = after.length > 44 ? `${after.slice(0, 40).replace(/\s\S*$/u, '')}…` : after
+  return [head, tail]
+}
+
+export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, textbook = new Map(), junior = new Map(), shape = null }) {
   const texts = new Map([...passages].map(([groupId, { blocks }]) => [groupId, blocks.map(block => block.text).join('\n')]))
   const lowercased = new Set()
   for (const text of texts.values()) for (const [word] of curly(text).matchAll(WORD)) if (word === word.toLowerCase()) lowercased.add(wordForm(word))
   yield
   const all = { tokens: [], sentences: [], pendingSenses: 0, unfamiliar: 0, reviewed: true }
   const out = []
-  for (const [groupId, { family, blocks }] of passages) {
+  for (const [groupId, passage] of passages) {
+    const { family, blocks } = passage
     const text = texts.get(groupId)
     const judgment = tables.passages[`${paperId}:${family}`] ?? null
     const { tokens, reviewed, changed, notes } = classifyPassage(text, { family, judgment, lexicon, tables, lowercased })
@@ -537,6 +598,7 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
       const cp = codePoints(block.text)
       // 位置：第几段（blocks 里的序号）+ 段内起止，单位是码位，和出现索引（契约第 3 节）一致。
       const place = { block: number }
+      const inSentence = sentencePlaces(block.text, cp)
       const inBlock = []
       while (at < tokens.length && tokens[at].start < end) {
         const token = tokens[at++]
@@ -544,7 +606,8 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         inBlock.push({ token, spot })
         if (token.class === 'junior') continue
         const word = text.slice(token.start, token.end)
-        listed.push({ ...spot, word, nth: wordOrdinal(block.text, word, token.start - offset), class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.colour ? { colour: token.colour } : {}),
+        const { hit: _, ...sentence } = inSentence(spot.start, spot.end)
+        listed.push({ ...spot, ...sentence, word, nth: wordOrdinal(block.text, word, token.start - offset), class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.colour ? { colour: token.colour } : {}),
           ...(token.asked ? { asked: true } : {}) })
       }
       // 生义只看课标词；专名、猜词题考的词、本篇注释过的词不算。
@@ -565,16 +628,20 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         const item = tables.unfamiliar[row.senseId]
         const points = [...block.text]
         const word = points.slice(row.start, row.end).join('')
-        senses.push({ ...place, start: row.start, end: row.end, word, nth: wordOrdinal(block.text, word, points.slice(0, row.start).join('').length), senseId: row.senseId, by: item.by,
+        const { hit: around, ...sentence } = inSentence(row.start, row.end)
+        senses.push({ ...place, start: row.start, end: row.end, ...sentence, ...(around ? { quote: quoteOf(around.text, row.start - around.from, row.end - around.from) } : {}), word, nth: wordOrdinal(block.text, word, points.slice(0, row.start).join('').length), senseId: row.senseId, by: item.by,
           ...(item.taught ? { taughtFrom: item.taught }
             : { taught: mergeGlosses(item.by === 'pep-junior-old' ? junior.get(row.senseId.split('#')[0]) : [], textbook.get(item.headword) ?? []).join('；') || null }) })
       }
       for (const state of seen.values()) if (state === 'pending') pendingSenses += 1
       offset = end + 1
     }
-    const stat = { ...reportStat(tokens, sentences, pendingSenses), unfamiliar: senses.length }
-    out.push({ groupId, status: statusOf(stat), reviewed, ...(changed ? { changed: true } : {}), stat,
-      blocks: blocks.map(block => ({ paragraphId: block.paragraph_id, blockHash: block.block_hash })), tokens: listed, senses })
+    const choices = choiceStat(passage)
+    const stat = { ...reportStat(tokens, sentences, pendingSenses), unfamiliar: senses.length,
+      words: blocks.reduce((sum, block) => sum + textWords(block.text), 0), choices, stemWords: passage.stemWords ?? 0 }
+    const questions = choices && family !== 'seven-choices' ? [...passage.choices].map(([number, lengths]) => ({ number, lengths })) : []
+    out.push({ groupId, family, status: statusOf(stat), reviewed, ...(changed ? { changed: true } : {}), stat,
+      blocks: blocks.map(block => ({ paragraphId: block.paragraph_id, blockHash: block.block_hash })), tokens: listed, senses, ...(questions.length ? { questions } : {}) })
     all.tokens.push(...tokens)
     all.sentences.push(...sentences)
     all.pendingSenses += pendingSenses
@@ -582,8 +649,12 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
     all.reviewed &&= reviewed
     yield
   }
-  const stat = { ...reportStat(all.tokens, all.sentences, all.pendingSenses), unfamiliar: all.unfamiliar }
-  return { paper: { status: statusOf(stat), reviewed: all.reviewed, stat }, passages: out }
+  // 四篇阅读的正文、题干、选项一共多少词；少一篇或选项没录全就不给。
+  const readings = out.filter(item => /^reading-[a-d]$/u.test(item.family))
+  const readingLoad = readings.length === 4 && readings.every(item => item.stat.choices)
+    ? readings.reduce((sum, { stat: { words, choices, stemWords } }) => sum + words + choices.words + stemWords, 0) : null
+  const stat = { ...reportStat(all.tokens, all.sentences, all.pendingSenses), unfamiliar: all.unfamiliar, readingLoad }
+  return { paper: { status: statusOf(stat), reviewed: all.reviewed, stat }, passages: out, ...(shape ? { shape } : {}) }
 }
 
 /** 主线程补中文释义：glossOf(senseId) 从已载好的词典取。不改 worker 给的对象。 */
