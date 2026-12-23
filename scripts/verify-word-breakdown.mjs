@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const files = [
   'shared/paper-dictionary/segment.test.mjs',
+  'shared/paper-dictionary/contractions.test.mjs',
+  'shared/paper-dictionary/sharedForms.test.mjs',
   'server/paper-dictionary/wordBreakdown.test.mjs',
   'shared/paper-dictionary/formSense.test.mjs',
   'server/paper-dictionary/wordGuess.test.mjs',

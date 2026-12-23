@@ -162,6 +162,8 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 词条：`otter-data/extra-entries.json` 由 ECDICT（MIT）离线生成，收分类为 offList、有中文释义、且是考试词或卷子里出现过的词，`data_json` 是 `{ headword, phonetic?, glosses:[{pos, zh}], tags?, rank?, name? }`。释义默认取 ECDICT；`scripts/paper-dictionary/extra-entries/gloss-overrides.json` 里有的词用那里的（按卷子里的真实用法改写，人名地名写明是人名地名）。同一文件的 `added` 是另外补的词：ECDICT 收不进来、卷子里又有的口语词、常用缩写、国名地名和语言名、被当成别的词变形的专名（Mars），原词优先于还原后的词形；已有 w: 词条或词形的自动让位。`name: true` 标专名（国名地名、民族语言、人物、机构网站、缩写、月份），不算超纲词：界面不标「超纲」，单元包照旧算专名。有没有 x: 词条不说明一个词是不是超纲，判断只看分类器和大写。服务对账时按文件 version 整批替换 `source='ecdict'` 的行，别的来源不动。读：`getExtraEntry(index, 'x:<lemma>')`（`server/paper-dictionary/extraEntries.mjs`）。
 - 查词：点词、听力原文、查词框、词条页和生词本查不到 `w:` 词条时退到这里（`otter.findFallbackId`、`server/paper-dictionary/extraEntryCards.mjs`，BUB-595），直接读部署里的 JSON，不查侧库。词性、音标换成词典写法；没有例句、频次和本文义。以这个词开头的短语优先于靠去尾猜出的超纲词（according 不给 accord）。`x:` 撤掉、词升成 `w:` 后，旧 id 给正式词条，生词本下次列表时改挂。
 - 连字符词（BUB-595）：双击只选中一段时查整个词（`wordToken.mjs` 的 `wordAtSelection`，数字开头的 10-minute 也算词）；整词没有词条时逐段给，查得到的（含超纲）给链接，查不到的照原样写，一段都查不到才说「暂未加入」。
+- 缩写（BUB-595）：`shared/paper-dictionary/contractions.mjs`（数据 `data/contractions.json`）拆成几个词逐个给链接，一种以上的读法都列；不立缩写词条。名词所有格仍归名词。
+- 两个词条共用的词形（lives、leaves、ad、ads、bases、lain，BUB-595）：`otter.sharedForm` 先给一个，另一个写「也可能是」；lives、leaves 按前后的词分名词动词（`sharedForms.mjs`）。w:bee 的 been、w:ski 的 skies 是标错的词形，查词不认（`WRONG_FORMS`）；匹配器还认，下一次全卷重建时从词条里删。
 - `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
 
 ## 8. 写入时机与上线

@@ -155,6 +155,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       density="quick" entry={entry} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
+      alternatives={lookup.alternatives}
       pending={lookup.status === 'loading'}
       notice={<>
         {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />}

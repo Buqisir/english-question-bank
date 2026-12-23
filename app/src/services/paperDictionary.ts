@@ -84,6 +84,8 @@ export type PaperDictionaryResponse = {
   /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
   optionClass?: 'cloze-option'
   leadSenseId?: string | null
+  /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
+  alternatives?: OtterEntryLink[]
   phrases?: OtterPhraseHit[]
 }
 
@@ -211,14 +213,17 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
 export type WordBreakdown = {
   word: string
-  /** rootOf：课标只收了派生词的词根（contribute ← contribution），只给释义和相关词；gloss：只有侧表原文义。 */
-  kind: 'derivation' | 'compound' | 'rootOf' | 'gloss'
+  /** rootOf：课标只收了派生词的词根（contribute ← contribution），只给释义和相关词；gloss：只有侧表原文义；
+   * contraction：缩写（don't → do + not）；possessive：代词所有格（everyone's）。 */
+  kind: 'derivation' | 'compound' | 'rootOf' | 'gloss' | 'contraction' | 'possessive'
   /** 表里没有、按构词现场拆的（superteams）：没有整词释义，部件各带常用义。 */
   guessed?: boolean
   base: OtterEntryLink | null
   /** 合成词对应的短语词条（breakthrough → break through）。 */
   phrase: OtterEntryLink | null
-  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part' | 'ending'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  /** 缩写的其他读法（it's = it + has）。 */
+  alsoParts?: NonNullable<WordBreakdown['parts']>[]
   /** rootOf 的相关词（contribution）。 */
   related?: OtterEntryLink | null
   /** inContext：侧表原文义里锚点原句就是点词这一段的那条（排在最前）。 */

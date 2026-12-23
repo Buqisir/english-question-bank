@@ -24,6 +24,7 @@ import {
   SENSE_PICK_RESERVED_INPUT_TOKENS,
   SENSE_PICK_RESPONSE_SCHEMA,
 } from '../../shared/paper-dictionary/constants.mjs'
+import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { MAX_SEGMENTS } from '../../shared/paper-selection/constants.mjs'
 import {
@@ -433,8 +434,12 @@ export function createPaperDictionaryRuntime({
       ? slice.selectedText.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : ''
     const literalId = literalText && literalText.length <= MAX_WORD_UTF16
       ? otter?.searchId?.(literalText, dictionary().db) ?? null : null
-    const listed = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
+    const settled = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
       ?? (literalId ? otter.entryById(literalId) : null)
+    // lives、leaves 这类两个词条共用的词形：按前后的词先给一个，另一个放「也可能是」（BUB-595）。
+    const shared = word && !settled
+      ? otter?.sharedForm?.(word.surface, neighbourWords(slice.stream.text, word.start, word.end)) ?? null : null
+    const listed = settled ?? (shared ? otter.entryById(shared.entryId) : null)
     // 没有词条的词退到超纲词条（cognitive，BUB-595）：只给释义，没有本文义。
     const fallbackId = word && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
     const entry = listed ?? (fallbackId ? otter.entryById(fallbackId) : null)
@@ -478,6 +483,7 @@ export function createPaperDictionaryRuntime({
       otterSenseId: option ? null : judgedSenseId,
       ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId } : {}),
       ...(phrases.length ? { phrases } : {}),
+      ...(shared ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     })
@@ -600,7 +606,7 @@ export function createPaperDictionaryRuntime({
     const found = entryId
       ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
       : surface && surface.length <= MAX_WORD_UTF16
-        && (requireOtter().find(surface) ?? otter.entryById(otter.findFallbackId?.(surface, dictionary().db) ?? ''))
+        && (requireOtter().find(surface) ?? otter.entryById(otter.sharedForm?.(surface)?.entryId ?? otter.findFallbackId?.(surface, dictionary().db) ?? ''))
     return withRelatedPhrases(found, { context })
   }
 
@@ -718,7 +724,7 @@ export function createPaperDictionaryRuntime({
     find: form => (otter?.available ? otter.find(form) : null),
     findPart: form => {
       if (!otter?.available) return null
-      const id = otter.findId(form) ?? otter.findFallbackId?.(form, dictionary().db)
+      const id = otter.findId(form) ?? otter.sharedForm?.(form)?.entryId ?? otter.findFallbackId?.(form, dictionary().db)
       return id ? otter.entryById(id) : null
     },
   })

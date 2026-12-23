@@ -3,6 +3,7 @@ import path from 'node:path'
 import { readSelection, buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
+import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
@@ -381,8 +382,9 @@ export function createVocabularyNotebookRuntime({
       if (match?.entry) return { word: wordFromOtterEntry(match.entry), senseId: match.senseId ?? null, senseSource: 'legacy' }
     }
     if (otter) {
-      // 没有词条的词退到超纲词条（x:，BUB-595），和词卡同一条。
-      const id = otter.findId(surface) ?? otter.findFallbackId?.(surface)
+      // 两个词条共用的词形（lives）按前后的词定，没有词条的词退到超纲词条（x:）：和词卡同一条（BUB-595）。
+      const around = stream && streamRange ? neighbourWords(stream.text, streamRange.start, streamRange.end) : {}
+      const id = otter.findId(surface) ?? otter.sharedForm?.(surface, around)?.entryId ?? otter.findFallbackId?.(surface)
       const entry = id ? otter.entryById(id) : null
       if (entry) return { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
     }
@@ -453,6 +455,8 @@ export function createVocabularyNotebookRuntime({
       const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
       const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
       if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
+      // 超纲词条没有判义：早先存过释义的词改挂到它以后，仍显示存的那条，不换成 ECDICT 的第一义。
+      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
     return row?.gloss_zh ? { text: row.gloss_zh, senseId: null, pending: false } : { text: null, senseId: null, pending: true }

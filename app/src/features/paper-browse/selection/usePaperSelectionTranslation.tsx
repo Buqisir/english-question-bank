@@ -1021,6 +1021,7 @@ export function usePaperSelectionTranslation({
             density="quick" entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
             before={precedingWordOf(snapshot.range)}
+            alternatives={dictionaryResult?.alternatives}
             pending={lookupState === 'loading'}
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}

@@ -7,6 +7,7 @@ import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
 import { measureCompound, numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { contractionReadings } from '../../shared/paper-dictionary/contractions.mjs'
 import { createWordGuess } from './wordGuess.mjs'
 
 export const WORD_BREAKDOWN_SCHEMA = 'eqb-word-breakdown-v1'
@@ -112,6 +113,8 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
    */
   async function lookup(surface, { context = '' } = {}) {
     const typed = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-').replace(/[‘’]/gu, "'")
+    const shortened = contractionLookup(typed)
+    if (shortened) return { ...shortened, version: (await load()).version }
     // mother-in-law's、passers-by'：按去掉所有格的词拆。
     const word = nounPossessiveBase(typed) ?? typed
     if (!WORD.test(word) || word.length > 48) return null
@@ -171,6 +174,21 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
       senses: row.senses,
       attribution: '释义：Open Dictionary / Wiktionary 衍生数据（CC BY-SA 4.0）',
     }
+  }
+
+  // 缩写（don't → do + not）逐词给链接，一种以上的读法放 alsoParts；everyone's 这类代词所有格给去尾后的词。
+  function contractionLookup(word) {
+    const link = text => {
+      const entry = findPart(text.toLowerCase())
+      return { text, kind: 'part', ...(entry ? { entryId: entry.entryId } : {}) }
+    }
+    const card = (kind, parts, alsoParts = []) => ({ schemaVersion: WORD_BREAKDOWN_SCHEMA, word, kind, base: null, phrase: null, parts,
+      ...(alsoParts.length ? { alsoParts } : {}), senses: [], attribution: '' })
+    const [first, ...others] = contractionReadings(word) ?? []
+    if (first) return card('contraction', first.map(link), others.map(words => words.map(link)))
+    const pronoun = /^([a-z]+)'s$/u.exec(word)?.[1]
+    if (!pronoun || !findPart(pronoun)) return null
+    return card('possessive', [link(pronoun), { text: "'s", kind: 'ending' }])
   }
 
   // 数词组合（one-tenth、twenty-first）按规则现算：部件能链到词条的链上（thirds → third，halves → half）。

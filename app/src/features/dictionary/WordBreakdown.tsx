@@ -2,6 +2,7 @@
  * 拆词卡（BUB-518）：獭獭词典没有词条的派生词（unhappiness、reconsider），查词落空时不再只说「该词暂未加入」，
  * 改给拆解（前缀 + 课标词 + 后缀，词根能点到它的词条，每个词缀一句说明）和通用词典的常用义；
  * 合成词（breakthrough、well-known）给两个部件的链接，有对应短语词条（break through）时先指过去。
+ * 缩写（don't → do + not）逐词给链接，一种以上的读法都列（BUB-595）。
  * 只拆意思能从字面推出来的词；拆法不可信或意思看不出来的只给释义（数据侧已经筛过，这里有什么显示什么）。
  * 查词框、词条页、点词卡（卷面和听力原文）共用；quick 是点词卡里的紧凑版。
  */
@@ -17,14 +18,16 @@ const partLabel = ({ text, kind }: { text: string; kind: string }) => kind === '
  * 构词公式行（「派生词 re- + think」「合成词 wild + life」「相关词 equipment」）：拆词卡和词条页（升了词条的派生词、
  * 合成词，BUB-518 12-17）共用。词根、部件能点到它的词条。
  */
-export function BreakdownFormula({ parts, compound, related }: {
+export function BreakdownFormula({ parts, compound, label = compound ? '合成词' : '派生词', related }: {
   parts?: Breakdown['parts']
   compound?: boolean
+  /** 行首的标签；默认按 compound 写「合成词」或「派生词」。 */
+  label?: string
   related?: OtterEntryLink | null
 }) {
   return <>
     {parts && <p className="otter-breakdown-formula" lang="en">
-      <Chip>{compound ? '合成词' : '派生词'}</Chip>{' '}
+      <Chip>{label}</Chip>{' '}
       {parts.map((part, index) => <Fragment key={index}>
         {index > 0 && <span className="otter-breakdown-plus" aria-hidden="true">+</span>}
         {(part.kind === 'base' || part.kind === 'part') && part.entryId
@@ -68,7 +71,9 @@ export function WordBreakdown({ word, density, notFound, context = '', markConte
   return (
     <section className={`otter-breakdown otter-breakdown--${density}`} aria-label="构词">
       {result.parts && <>
-        <BreakdownFormula parts={result.parts} compound={compound} />
+        <BreakdownFormula parts={result.parts} compound={compound}
+          label={result.kind === 'contraction' ? '缩写' : result.kind === 'possessive' ? '所有格' : undefined} />
+        {result.alsoParts?.map((parts, index) => <BreakdownFormula key={index} parts={parts} label="也可能是" />)}
         {/* 现场拆的派生词（guessed）没有整词释义，词根也列一条常用义；现场拆的合成词（ground-level）部件不列义：
             常用义第一条常常不是这里的意思（level 取成「程度」，Owner 12-17），只留部件链接。 */}
         <dl className="otter-breakdown-notes">

@@ -7,17 +7,17 @@ export const isExtraEntryId = id => typeof id === 'string' && id.startsWith('x:'
 
 // ECDICT 的词性 → 词典现有写法。动词不分及物不及物，和 w: 词条一样写 v.。
 const POS = { 'a.': 'adj.', 'ad.': 'adv.', 'vt.': 'v.', 'vi.': 'v.', 'int.': 'interj.', 'pref.': '前缀', 'pl.': 'n.' }
-// 释义开头的单字学科标记（[计]、[医]、[化]）学生用不上；[古]、[俚] 这类说明用法的留着。
-const FIELD_TAG = /^(?:\[[计医化机植动修法经建电]\]\s*)+/u
+// 释义开头的学科标记（[计]、[医]、[汽车]）学生用不上；[古]、[俚] 这类说明用法的留着。
+const FIELD_TAG = /^(?:\[(?:[计医化机植动修法经建电农微乐鱼疾摄地商]|汽车|眼科)\]\s*)+/u
 
 /** ECDICT 的一条释义 → { pos, glossZh }。 */
 export function extraGloss({ pos = '', zh = '' }) {
   let text = zh.replace(FIELD_TAG, '').trim()
   let kind = pos
-  // 少数没标词性的，词性写在释义开头：「vi. (使)自动化」。
-  const inline = kind ? null : /^(vt|vi|v|n|a|ad|adv|adj)\.\s*(?=\S)/u.exec(text)
+  // 少数词性写在释义开头：「vi. (使)自动化」；已经标了词性的也有（v. + 「vi. 降低」），去掉重复的。
+  const inline = /^(vt|vi|v|n|a|ad|adv|adj)\.\s*(?=\S)/u.exec(text)
   if (inline) {
-    kind = `${inline[1]}.`
+    kind ||= `${inline[1]}.`
     text = text.slice(inline[0].length)
   }
   return { pos: POS[kind] ?? kind, glossZh: text.replace(/\s*,\s*/gu, '；').trim() }
@@ -51,14 +51,16 @@ function cardOf(entryId, data, version) {
 }
 
 /**
- * doc = extra-entries.json，lemmas = ecdict-lemmas.json 的 lemmas。
+ * doc = extra-entries.json，lemmas = ecdict-lemmas.json 的 lemmas，breakdowns = word-breakdowns.json 的 words。
+ * 拆词表专门收了的词形（barbed「带倒刺的」、deranged）不还原到超纲词条，留给拆词卡的人工释义。
  * findId(surface)：这个写法对应的 x: 词条 id（本身 → 原形；名词所有格先去尾），没有返回 null。
  */
-export function createExtraEntryCards({ doc, lemmas }) {
+export function createExtraEntryCards({ doc, lemmas, breakdowns = {} }) {
   const entries = doc?.entries ?? {}
   const has = word => Object.hasOwn(entries, `x:${word}`)
   function formsOf(word) {
     if (has(word)) return `x:${word}`
+    if (Object.hasOwn(breakdowns, word)) return null
     const form = plainFormsOf(word, lemmas).find(has)
     return form === undefined ? null : `x:${form}`
   }

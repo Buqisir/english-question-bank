@@ -15,6 +15,7 @@ import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs
 
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
 export { shortPaperTitle }
+import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 
 const normalize = (text) => text.normalize('NFC').trim()
@@ -130,6 +131,10 @@ const otterDataDir = rootDir => path.join(rootDir, 'server', 'paper-dictionary',
 const extraFile = dir => path.join(dir, 'extra-entries.json')
 const LEMMA_FILE = path.join(import.meta.dirname, '../../shared/paper-dictionary/data/ecdict-lemmas.json')
 
+// 词条里标错的词形：been 不是 bee 的复数，skies 不是 ski 的三单。它们把 been（865 处）、skies 变成两个词条共用的词形，点了查不到。
+// 只在查词这边不认；词条文件要改的话出现索引会重建，留给下一次重建一起改（BUB-595）。
+const WRONG_FORMS = { 'w:bee': ['been'], 'w:ski': ['skies'] }
+
 function entryFileNames(entriesDir) {
   return readOptional(() => readdirSync(entriesDir), []).filter(name => name.endsWith('.json')).sort()
 }
@@ -141,7 +146,8 @@ export function openOtterDictionary(rootDir) {
   const index = readOptional(() => JSON.parse(readFileSync(path.join(dir, 'occurrences', 'index.json'), 'utf8')), {})
   const vocabulary = readOptional(() => JSON.parse(readFileSync(path.join(rootDir, OTTER_VOCABULARY_FILE), 'utf8')), { entries: [] })
   const doc = readOptional(() => JSON.parse(readFileSync(extraFile(dir), 'utf8')), null)
-  const extras = createExtraEntryCards({ doc, lemmas: doc ? JSON.parse(readFileSync(LEMMA_FILE, 'utf8')).lemmas : {} })
+  const breakdowns = readOptional(() => JSON.parse(readFileSync(path.join(dir, 'word-breakdowns.json'), 'utf8')).words, {})
+  const extras = createExtraEntryCards({ doc, lemmas: doc ? JSON.parse(readFileSync(LEMMA_FILE, 'utf8')).lemmas : {}, breakdowns })
   return build.finish(index, vocabulary, null, extras)
 }
 
@@ -200,9 +206,9 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
     endSlice()
   }
   rest()
-  const [indexText, vocabularyText, extraText] = await Promise.all([
+  const [indexText, vocabularyText, extraText, breakdownText] = await Promise.all([
     optionalText(path.join(dir, 'occurrences', 'index.json')), optionalText(path.join(rootDir, OTTER_VOCABULARY_FILE)),
-    optionalText(extraFile(dir)),
+    optionalText(extraFile(dir)), optionalText(path.join(dir, 'word-breakdowns.json')),
   ])
   const lemmaText = extraText === null ? null : await readFile(LEMMA_FILE, 'utf8')
   await pause()
@@ -216,7 +222,11 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
   endSlice()
   await pause()
   sliceStart = performance.now()
-  const extras = createExtraEntryCards({ doc, lemmas: lemmaText === null ? {} : JSON.parse(lemmaText).lemmas })
+  const breakdowns = breakdownText === null ? {} : JSON.parse(breakdownText).words
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const extras = createExtraEntryCards({ doc, lemmas: lemmaText === null ? {} : JSON.parse(lemmaText).lemmas, breakdowns })
   endSlice()
   await pause()
   sliceStart = performance.now()
@@ -252,9 +262,11 @@ function createOtterBuilder(rootDir) {
   const searchEntries = []
   const paperTitles = new Map()
   const senseEntries = new Map()
+  // 词形 → 共用它的单词词条（lives：life、live）。aliases 里这种词形是 null，点词时由 sharedForm 定先后。
+  const shared = new Map()
   function add(name, parsed) {
     const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [], yiwuLists = [], curriculumRoot = false, indexTier = null } = parsed
-    const forms = allForms.filter(form => isStandardSearchForm(form.tags))
+    const forms = allForms.filter(form => isStandardSearchForm(form.tags) && !WRONG_FORMS[entryId]?.includes(form.form))
     // yiwuLists：词典第二档的已知词口径要它（worker 从这份拿词条投影，不再自己读词条目录）。
     // curriculumRoot：课标只收了派生词的词根（BUB-518），看板分档和已知词口径要它。
     // indexTier：由课标词派生、合成的常用词（BUB-518 12-17），同样进看板分档和已知词口径。
@@ -271,7 +283,9 @@ function createOtterBuilder(rootDir) {
     headwords.set(normalize(headword), entryId)
     for (const form of [headword, ...variants, ...forms.map(item => item.form)]) {
       const key = normalize(form).toLowerCase()
-      aliases.set(key, !aliases.has(key) || aliases.get(key) === entryId ? entryId : null)
+      const taken = aliases.get(key)
+      if (taken !== undefined && taken !== entryId) shared.set(key, [...(shared.get(key) ?? [taken]), entryId])
+      aliases.set(key, taken === undefined || taken === entryId ? entryId : null)
       if (kind === 'phrase') {
         const phraseKey = normalizeSearch(form)
         phraseAliases.set(phraseKey, !phraseAliases.has(phraseKey) || phraseAliases.get(phraseKey) === entryId ? entryId : null)
@@ -282,12 +296,12 @@ function createOtterBuilder(rootDir) {
   }
   return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionary({
     rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries,
-    index, vocabulary, search, extras,
+    shared, index, vocabulary, search, extras,
   }) }
 }
 
 function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
-  paperTitles, senseEntries, index, vocabulary, search: builtSearch, extras }) {
+  paperTitles, senseEntries, shared, index, vocabulary, search: builtSearch, extras }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
@@ -506,6 +520,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (!own || !hit) return own
     return own === `x:${normalizeSearch(surface)}` ? own : null
   }
+  /**
+   * 一个词形是两个词条的变形时先给哪个，另一个放「也可能是」（BUB-595）。around：前后紧挨着的词（neighbourWords）。
+   * lives、leaves 按 sharedForms.mjs 分名词、动词，别的照查词框的先后。整个词查得到（left、found）时不走这里，返回 null。
+   */
+  function sharedForm(surface, around = {}) {
+    const key = normalize(String(surface ?? '')).toLowerCase()
+    if (!shared.has(key) || rawFindId(surface)) return null
+    const ids = [...new Set(shared.get(key).map(id => keptId(id)))].filter(id => searchById.get(id)?.kind === 'word')
+    if (ids.length < 2) return null
+    const isAdjective = word => { const positions = searchById.get(findId(word))?.positions; return Boolean(positions?.has('adj.') && !positions.has('n.')) }
+    const side = sharedFormSide(key, { ...around, isAdjective })
+    const first = side ? SHARED_FORMS[key][side] : search(key, null, findId)?.entryId
+    const entryId = ids.includes(first) ? first : ids[0]
+    return { entryId, alternatives: ids.filter(id => id !== entryId).map(id => ({ entryId: id, headword: headwordOf.get(id) })) }
+  }
   /** 查词框：短语只是以这个词开头（agony → agony aunt）时，超纲词条在前，短语放「也可能是」。 */
   function searchAll(surface, db) {
     const hit = search(surface, db, findId)
@@ -531,6 +560,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     findId,
     paperRows,
     findFallbackId,
+    sharedForm,
+    sharedFormKeys: () => [...shared.keys()].filter(key => sharedForm(key)).sort(),
     searchAll,
     search: (surface, db) => search(surface, db, findId),
     searchId: (surface, db) => search(surface, db, findId)?.entryId ?? null,

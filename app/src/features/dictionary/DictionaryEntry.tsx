@@ -40,6 +40,8 @@ type EntryProps = {
     surface: string
     /** 选区前一个词（precedingWordOf）：词形等于 form 义项时按它排形容词义、动词义谁在前。 */
     before?: string
+    /** 词形也是别的词条的变形（lives：life、live）。 */
+    alternatives?: OtterEntryLink[]
     pending: boolean
     fallback?: ReactNode
     notice?: ReactNode
@@ -172,7 +174,7 @@ export function DictionaryEntry(props: EntryProps) {
     ?? entry?.pronunciations[0]
   const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
   const forms = entry ? formsOf(entry) : []
-  const alternatives = props.density === 'full' ? props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? [] : []
+  const alternatives = headless ? [] : props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? []
   const verbFirst = props.density === 'full' && !context && verbFormOnly(entry, props.surface)
   const order = (senses: OtterSense[]) => {
     const sorted = verbFirst ? verbSensesFirst(senses) : senses
