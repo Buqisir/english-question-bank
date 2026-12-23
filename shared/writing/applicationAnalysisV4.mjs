@@ -209,14 +209,14 @@ function checkQuotes(entries, essay, where, problems) {
 
 /**
  * Full D3 check. `given` is the task's given lines in order; `wordCountTarget`
- * is the task's target. Returns { problems, warnings, wordCounts }.
+ * is the task's target: 80, or 100 on the national-legacy papers. Returns { problems, warnings, wordCounts }.
  */
 export function checkApplicationAnalysisV4(analysis, { given = [], wordCountTarget } = {}) {
   const problems = applicationAnalysisV4ShapeProblems(analysis)
   const warnings = []
   const wordCounts = {}
   if (problems.length > 0) return { problems, warnings, wordCounts }
-  if (wordCountTarget !== 80) {
+  if (wordCountTarget !== 80 && wordCountTarget !== 100) {
     problems.push(`word-count target ${wordCountTarget ?? 'missing'} is not supported by V4; handle manually`)
     return { problems, warnings, wordCounts }
   }
