@@ -836,7 +836,7 @@ try {
   assert.equal(posMismatchOf({ entryId: 'w:greetings' }, { 'w:greetings': { headword: 'greetings', kind: 'word', senses: [{ pos: 'int.' }] } }), 'minor-pos',
     'the queue shape (entries keyed by id, no entryId inside) is read the same way')
   // 集中判（12-20）：写回切块 ≤500 行 ≤4 卷；PT 4:00–4:30 不写；滚动 1 小时按账本 at 算。
-  const { writeChunks, inQuietWindow, inReadQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const { writeChunks, chunkGapMs, inQuietWindow, inReadQuietWindow, rowsInLastHour, readsInLastHour } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
   const rowsOf = (paper, n) => Array.from({ length: n }, (_, i) => ({ paperId: paper, start: i }))
   const chunks = writeChunks([...rowsOf('p1', 700), ...rowsOf('p2', 10), ...rowsOf('p3', 10), ...rowsOf('p4', 10), ...rowsOf('p5', 10), ...rowsOf('p6', 10)])
   assert(chunks.every(chunk => chunk.length <= 500 && new Set(chunk.map(row => row.paperId)).size <= 4), 'every chunk has at most 500 rows and 4 papers')
@@ -927,6 +927,8 @@ try {
   const hourNow = Date.parse("2026-12-21T10:00:00Z")
   const ledger = [{ at: '2026-12-21T08:59:00Z', rows: 500 }, { at: '2026-12-21T09:01:00Z', rows: 500 }, { at: '2026-12-21T09:59:00Z', rows: 300 }]
   assert.equal(rowsInLastHour(ledger, hourNow), 800, 'only the last 60 minutes count')
+  assert.equal(chunkGapMs(500, 40_000), 45_000, 'a full chunk waits long enough to stay under the hourly limit even in a short window')
+  assert.equal(chunkGapMs(10, 40_000), 20_000, 'small chunks still wait at least 20 seconds')
   assert.equal(readsInLastHour(ledger, hourNow), 2)
   // 撤下的同形混入义项（BUB-561）：判义不列、不写 sense-moves.json 的 moves 键。
   {

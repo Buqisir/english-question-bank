@@ -671,7 +671,7 @@ const latestReview = () => {
 // 集中判（Owner 12-20 19:46 PT「能跑多快跑多快，以服务器扛得住为准」；指导验收线程 + 存储线程定的护栏）：
 // 命令带 --concentrated 时，每天 12 次读题 / 5,000 行写回两条上限换成按滚动 1 小时算：
 // 读题每小时 ≤ OTTER_SENSE_HOURLY_READS（默认 20）卷、串行、两次之间 ≥5 s、单次读 >1 s 就停；
-// 写回每小时 ≤ OTTER_SENSE_HOURLY_ROWS（默认 10,000，存储线程逐档上调）行，每块 ≤500 行且 ≤4 卷，块间 ≥20 s；
+// 写回每小时 ≤ OTTER_SENSE_HOURLY_ROWS（默认 10,000，存储线程逐档上调）行，每块 ≤500 行且 ≤4 卷，块间 ≥20 s 且按行数摊匀；
 // PT 4:00–4:30 整库自检期间不写不读，等到 4:30。服务端 5xx 或没回应就停（调用方 break）。两本账照记，日报照算。
 export const CONCENTRATED = process.argv.includes('--concentrated')
 // 只判不写（--hold-writes，Owner 12-21 19:44 PT「全部判完，写回另说」）：结果落盘成 auto-rows.ndjson，任何写生产的请求都直接报错。
@@ -698,6 +698,8 @@ export const HOURLY_ROWS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_ROWS, 10_0
 export const HOURLY_READS = hourlyLimit(process.env.OTTER_SENSE_HOURLY_READS, 20, 1, 'OTTER_SENSE_HOURLY_READS')
 export const CHUNK_PAPERS = 4
 const CHUNK_GAP_MS = 20_000
+// 两块之间等多久：至少 20 秒，并且按上一块的行数摊开，短时间内也不超过每小时上限（存储线程 12-22 21:28 PT 量到前几分钟折合 5 万行/小时）。
+export const chunkGapMs = (rows, hourly = HOURLY_ROWS) => Math.max(CHUNK_GAP_MS, Math.ceil(rows / hourly * HOUR_MS))
 const READ_GAP_MS = 5_000
 export const READ_SLOW_MS = 1_000
 const HOUR_MS = 3_600_000
@@ -765,7 +767,7 @@ async function waitWriteSlot(rows) {
     await waitQuietWindow()
     const lines = readLines(ledger)
     const last = lines.length ? Date.parse(lines.at(-1).at) : 0
-    const gap = CHUNK_GAP_MS - (Date.now() - last)
+    const gap = chunkGapMs(lines.at(-1)?.rows ?? 0) - (Date.now() - last)
     if (gap > 0) { await sleep(gap); continue }
     const used = rowsInLastHour(lines)
     if (used + rows > HOURLY_ROWS) { say(`滚动 1 小时已写 ${used} 行（上限 ${HOURLY_ROWS}），等 60 s`); await sleep(60_000); continue }
