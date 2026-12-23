@@ -52,11 +52,13 @@ export function openedRevision({ open, expected = null, parts }) {
   return { revisionId, parts: WALK_PARTS.map(([part]) => ({ part, status: 'failed', reason })) }
 }
 
+/** A paper with listening questions or a recording; the others have no 大字完整版 either. */
+export const paperHasListening = ({ audio, asset }) => Boolean(audio?.url) || Object.entries(asset?.content?.groups || {})
+  .some(([id, group]) => /listening/iu.test(id) || /listening/iu.test(String(group?.groupType ?? '')))
+
 /** What the listening part can do for this paper: null means check the segments. */
 export function listeningWalkPart({ audio, asset, skipped = false }) {
-  const hasQuestions = Object.entries(asset?.content?.groups || {})
-    .some(([id, group]) => /listening/iu.test(id) || /listening/iu.test(String(group?.groupType ?? '')))
-  if (!audio?.url && !hasQuestions) return { part: 'listening', status: 'not_needed', reason: '本卷没有听力' }
+  if (!paperHasListening({ audio, asset })) return { part: 'listening', status: 'not_needed', reason: '本卷没有听力' }
   if (skipped) return { part: 'listening', status: 'failed', reason: '运行时加了 --no-listening' }
   if (!audio?.url) return { part: 'listening', status: 'failed', reason: '本卷有听力题，没取到录音' }
   if (!audio.segments?.length) return { part: 'listening', status: 'failed', reason: '本卷有听力，没取到分段' }
