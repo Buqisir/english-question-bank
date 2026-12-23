@@ -9,7 +9,7 @@ import {
   readPaperVocabulary,
   supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
-import { vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
+import { baseRelation, vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
 import { reportSections } from '../app/src/features/paper-vocabulary/vocabReportModel.ts'
 
 let failed = 0
@@ -28,7 +28,7 @@ function check(name, condition, details = '') {
   const source = { streams: [{ streamId: 's', text, leaves: [{ kind: 'paragraph', id: 'b1', start: 0, end: text.length }] }] }
   const spot = word => ({ block: 0, start: 0, end: 0, word, nth: 0 })
   const passage = (status, groupId = 'group:p:reading-a') => ({ groupId, status, blocks: [{ paragraphId: 'b1' }],
-    tokens: [{ ...spot('rotted'), class: 'off', colour: 'red' }, { ...spot('lip'), class: 'senior', base: 'lip', colour: 'yellow' },
+    tokens: [{ ...spot('rotted'), class: 'off', colour: 'red' }, { ...spot('lip'), class: 'senior', colour: 'yellow' },
       { ...spot('scholars'), class: 'derived', base: 'school' }, { ...spot('rather'), class: 'senior' }, { ...spot('blurry'), class: 'pending' }],
     senses: [{ ...spot('ran'), senseId: 'w:run#s14', by: 'dictionary', here: '刊登', taught: '奔跑' }, { ...spot('rather'), senseId: 'w:rather#s2', by: 'pep-senior-2019', taught: null }] })
   const marks = vocabMarksOf({ passages: [passage('ready')] }, source)
@@ -38,10 +38,16 @@ function check(name, condition, details = '') {
   }
   check('report: red and yellow words are painted', marks.filter(mark => mark.colour).map(mark => `${text.slice(mark.start, mark.end)}/${mark.colour}`).join() === 'rotted/red,lip/yellow')
   check('report: an off-list word says so', at('rotted').line === '超纲词，3000、3100 词表都没有')
-  check('report: a base equal to the word is not repeated', at('lip').line === '只在 3100 词表里')
+  check('report: an only-3100 word, inflected or not, has no base', at('lip').line === '只在 3100 词表里')
+  const evolution = vocabMarksOf({ passages: [{ ...passage('ready'), tokens: [{ ...spot('scholars'), class: 'senior', base: 'evolve', colour: 'yellow' }] }] }, source)
+  check('report: a word derived from an only-3100 word names both', at('scholars', null, evolution).line === '由 evolve 派生，evolve 只在 3100 词表里')
+  check('report: a base longer than the word is kin, not its source',
+    ['obvious obviously', 'scholars scholarship', 'agents agency', 'confident confidence', 'inspected inspection'].every(pair => baseRelation(...pair.split(' ')) === 'kin')
+    && ['cheesy cheese', 'winged wing', 'evolution evolve', 'treasury treasure', 'unprotected protect', 'biker bike'].every(pair => baseRelation(...pair.split(' ')) === 'from')
+    && baseRelation('ecosystem', 'ecology + system') === 'compound')
   check('report: a derived word is judged but gets no line', at('scholars')?.line === null)
   check('report: a pending or unlisted word has no verdict', at('blurry') === null && at('The') === null)
-  check('report: the sense line needs the same sense on the card', at('ran', 'w:run#s14').line === '熟词生义，常用的意思是『奔跑』' && at('ran', 'w:run#s1').line === null && at('ran').line === null)
+  check('report: the sense line needs the same sense on the card', at('ran', 'w:run#s14').line === '熟词生义，常用的意思是「奔跑」' && at('ran', 'w:run#s1').line === null && at('ran').line === null)
   check('report: no textbook gloss, no quote', at('rather', 'w:rather#s2').line === '熟词生义，和人教课本教的意思不同')
   const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
   check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)

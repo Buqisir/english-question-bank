@@ -1074,7 +1074,9 @@ export function usePaperSelectionTranslation({
     dismissSelection()
     onReport({ groupId: reportGroupId, quote, trigger })
   }
-  const verdict = snapshot?.word && vocabMarks ? vocabVerdictAt(vocabMarks, snapshot.segments[0], otterSenseId) : null
+  // 正文里按报告判的那一处；题干、选项没有那一行，但同一写法判过在课标内的，也不出旧的「超纲」标签。
+  const verdict = (snapshot?.word && vocabMarks ? vocabVerdictAt(vocabMarks, snapshot.segments[0], otterSenseId) : null)
+    ?? (dictionaryResult?.onSyllabus ? { line: null } : null)
   const notebook = snapshot?.word && !snapshot.number ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null

@@ -21,7 +21,7 @@ import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngi
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages,
-  readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
+  onSyllabus, readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 // 词形表里查不到、但当基础词没错的：according（课标收 according to）、physical（physics 同族，课标收 physical education）、headline（head + line）、Oscar（专名）。
@@ -31,6 +31,8 @@ const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-vocab-report
 const read = name => JSON.parse(readFileSync(path.join(rootDir, VOCAB_REPORT_DATA_DIR, name), 'utf8'))
 const files = { words: read('words.json'), passages: read('passages.json'), senses: read('senses.json') }
 const tables = readVocabReportTables(rootDir)
+// 题干、选项里点的词：表里归在课标内的不出旧的「超纲」标签；红词、没判过的照旧。
+assert.deepEqual(['scholar', 'Evolution', 'evolved', 'rotted', 'zzz'].map(word => onSyllabus(tables, word)), [true, true, true, false, false])
 const lexicon = (await loadEntryMetaAsync(rootDir)).vocabWords()
 
 try {
@@ -254,6 +256,14 @@ try {
   const senseOf = more => reportOf(index, 'paper-2025-ii', more).passages.flatMap(item => item.senses).find(sense => sense.senseId === senior)
   assert.equal(senseOf({ textbookDir: packDir }).taught, '甲；乙')
   assert.equal(senseOf({ textbookDir: path.join(directory, 'none') }).taught, null)
+  // 这一处是已判短语的固定词（picked up）：单词的生义不列，也不算没核；短语没判过就照旧。
+  const phrase = db.prepare("SELECT entry_id FROM entry WHERE kind = 'phrase' LIMIT 1").get().entry_id
+  const { lastInsertRowid: phraseRow } = db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, role)
+    SELECT paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, ?, NULL, role FROM occurrence WHERE id = ?`).run(phrase, verb.id)
+  assert(senseOf({}), '短语没判过，单词的生义照列')
+  db.prepare('UPDATE occurrence SET sense_id = ? WHERE id = ?').run(`${phrase}#s1`, phraseRow)
+  assert.equal(senseOf({}), undefined, '已判短语里的词不列生义')
+  db.prepare('DELETE FROM occurrence WHERE id = ?').run(phraseRow)
   // 只给员工的单元包：同一个报告器，员工先看过，会员还是拿不到。
   const staffDir = path.join(directory, 'staff-packs')
   mkdirSync(staffDir)

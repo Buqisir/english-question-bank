@@ -56,6 +56,7 @@ import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
+import { onSyllabus, readVocabReportTables } from './vocabReport.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
 // 卷面点词等底座出现行最多这么久（目标热 < 20 ms、冷 < 200 ms）；超过当没有行。慢于 LOOKUP_SLOW_MS 记一笔。
@@ -401,6 +402,15 @@ export function createPaperDictionaryRuntime({
     return { source, slices }
   }
 
+  // 词汇报告的判断表（一千多个词形），第一次点词时读。
+  let vocabReportTables = null
+  const vocabTables = () => {
+    if (!vocabReportTables) {
+      try { vocabReportTables = readVocabReportTables(rootDir ?? '.') } catch { vocabReportTables = { words: new Map() } } // 没有表：标签照旧
+    }
+    return vocabReportTables
+  }
+
   function completeWord({ stream, segment }) {
     const word = classifyCompleteEnglishWord(stream.text, segment.start, segment.end)
     return word?.start === segment.start && word.end === segment.end ? word : null
@@ -490,6 +500,7 @@ export function createPaperDictionaryRuntime({
         : short?.senseId && !judgedSenseId ? { leadSenseId: short.senseId } : {}),
       ...(phrases.length ? { phrases } : {}),
       ...(shared ? { alternatives: shared.alternatives } : {}),
+      ...(word && onSyllabus(vocabTables(), word.surface) ? { onSyllabus: true } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     })

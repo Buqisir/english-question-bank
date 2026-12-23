@@ -52,7 +52,7 @@ export function reportSections(passages: readonly VocabReportPassage[]): ReportS
       const section = sectionOf(token)
       if (!section || (token.colour && passage.status !== 'ready')) continue
       const word = token.word.toLowerCase()
-      add(section, word, { word, base: token.base === word ? undefined : token.base }, place)
+      add(section, word, { word, base: token.base }, place)
     }
     for (const sense of passage.senses) add('senses', sense.senseId, {
       word: sense.word.toLowerCase(),

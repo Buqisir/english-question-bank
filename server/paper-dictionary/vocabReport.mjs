@@ -29,6 +29,10 @@ export const reportFamilyOf = groupId => {
   return FAMILY_ORDER.includes(suffix) ? suffix : null
 }
 
+const ON_SYLLABUS = new Set(['derived', 'only-3100', 'listed-derived', 'listed', 'variant', 'number'])
+/** 题干、选项里点的词：同一写法在表里已归为课标、派生或只在 3100，词卡就不出旧的「超纲」标签（报告只判正文，不能两处说法相反）。 */
+export const onSyllabus = (tables, surface) => ON_SYLLABUS.has(tables.words.get(wordForm(surface))?.[0])
+
 const RANK = { junior: 0, senior: 1, only3100: 2, none: 9 }
 const WORD = /[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*(?:-[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*)*/gu
 const HAN = '\\u4e00-\\u9fff'
@@ -208,7 +212,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (rank === RANK.only3100) {
       if (is('listed-derived')) return { class: 'senior', why: 'only-3100-derived', base: row[1] }
       if (notes.has(word)) return { class: 'senior', why: 'only-3100-noted', note: notes.get(word) }
-      if (is('only-3100')) return { class: 'senior', why: 'only-3100', base: row[1] ?? lexicon.headwordAt(word, rank), colour: 'yellow' }
+      if (is('only-3100')) return { class: 'senior', why: 'only-3100', ...(row[1] ? { base: row[1] } : {}), colour: 'yellow' }
       return { class: 'pending', why: 'unjudged' }
     }
     if (defined.has(word)) return sentenceShas.some(item => item.sha === defined.get(word)) ? { class: 'explained', why: 'defined' } : { class: 'pending', why: 'definition-changed' }
@@ -480,7 +484,9 @@ function* readSenseRows(db, paperId, passages) {
     for (const { block_key: blockKey } of blocks) {
       rows.set(blockKey, query.all(paperId, ordinals.get(blockKey), blockKey).filter(row => row.kind !== 'phrase').map(row => ({
         entryId: row.entry_id, senseId: row.ambiguous ? null : row.sense_id, start: row.sentence_start + row.start_cp, end: row.sentence_start + row.end_cp,
-        waived: row.sense_id === null && (skipped.has(row.entry_id) || coveredByParts(parts, blockKey, row.sentence, row.start_cp, row.end_cp)),
+        // 这一处是某个已判短语的固定词（picked up）：意思归短语，单词的生义不列。
+        inPhrase: coveredByParts(parts, blockKey, row.sentence, row.start_cp, row.end_cp),
+        waived: row.sense_id === null && skipped.has(row.entry_id),
       })))
       yield
     }
@@ -534,7 +540,7 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
       const seen = new Map()
       let cursor = 0
       for (const row of [...senseRows.get(block.block_key) ?? []].sort((a, b) => a.start - b.start)) {
-        if (!(lexicon.rankOfEntry(row.entryId) <= RANK.senior)) continue
+        if (row.inPhrase || !(lexicon.rankOfEntry(row.entryId) <= RANK.senior)) continue
         while (cursor < inBlock.length && inBlock[cursor].spot.end <= row.start) cursor += 1
         const hit = inBlock[cursor]
         if (!hit || hit.spot.start > row.start || hit.spot.end < row.end) continue

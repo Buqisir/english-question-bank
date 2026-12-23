@@ -7,6 +7,7 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { Table } from '../../shared-ui/Table'
 import { fetchPaperVocabReport, type PaperVocabReport, type VocabReportStat, type VocabReportStatus } from '../../services/paperDictionary'
 import { errorText } from '../shared/errorCopy.ts'
+import { baseRelation } from '../paper-browse/selection/vocabMarks.ts'
 import { REPORT_COLUMNS, passageLabel, reportSections } from './vocabReportModel'
 
 /**
@@ -73,7 +74,7 @@ export function PaperVocabReportView({ paperId, version }: { paperId: string; ve
       </Table>
       <p className="paper-report-note">按出现次数算，每行合计 100%。句长单位是词。
         <InfoButton question="这些数怎么算？" topic="词汇报告的算法">
-          初中词按 2022 义教课标，高中词按课标 3000 和 3100；只在 3100 的词算高中词，另外列出。派生、合成词由课标词加词缀或拼合而成。有中文注释、文中写明意思的词单列。两版词表都没有、也不属于前面几类的，算超纲。人名、网址、缩写不算。只看正文，不算听力、题干和选项。FK 是按句长和音节算的英美年级，只供参考。
+          初中词按 2022 义教课标，高中词按课标 3000 和 3100。只在 3100 词表的词，还有由它们派生的词，都算在「高中」这一列，下面标黄另列。派生、合成词由课标词加词缀或拼合而成。有中文注释、文中写明意思的词单列。两版词表都没有、也不属于前面几类的，算超纲。人名、网址、缩写不算。只看正文，不算听力、题干和选项。FK 年级按句长和单词音节数估算，大约相当于英语母语学生几年级能读，只供参考。
         </InfoButton>
       </p>
       <div className="paper-vocabulary-filters" role="group" aria-label="按篇看词">
@@ -93,7 +94,9 @@ export function PaperVocabReportView({ paperId, version }: { paperId: string; ve
               </Fragment>)}</dl>
             : <ul className="paper-report-words" data-kind={section.key}>{section.items.map(item => <li key={item.key}>
                 <span lang="en" className="paper-report-word">{item.word}</span>
-                {item.base && <span lang="en" className="paper-report-base">{item.base}</span>}
+                {item.base && (baseRelation(item.word, item.base) === 'kin'
+                  ? <span className="paper-report-place">和{section.key === 'derived' ? '课标词' : ''} <span lang="en">{item.base}</span> 同族</span>
+                  : <span lang="en" className="paper-report-base">{item.base}</span>)}
                 {!shown && <span className="paper-report-place">{item.places.join('、')}</span>}
               </li>)}</ul>}
           {section.key === 'senses' && sensesNote}

@@ -12,15 +12,29 @@ export type VocabVerdict = { line: string | null; senseId?: string }
 type Span = { streamId: string; start: number; end: number }
 export type VocabMark = Span & { colour?: 'red' | 'yellow'; verdict: VocabVerdict }
 
+/**
+ * 词和它的课标词是什么关系：compound 由几个词合成；from 由它派生；kin 是倒推的（obvious 和 obviously），
+ * 说「由它派生」就反了，只说同族。
+ */
+export function baseRelation(word: string, base: string): 'compound' | 'from' | 'kin' {
+  if (base.includes(' + ')) return 'compound'
+  const form = word.toLowerCase()
+  const stem = form.replace(/ies$/, 'y').replace(/(?<=[^s])(?:s|ed|ing)$/, '')
+  return stem.length <= base.length && !(form.length >= base.length && form.startsWith(base.slice(0, -1).toLowerCase())) ? 'kin' : 'from'
+}
+
 function tokenLine({ colour, base, word }: VocabReportPassage['tokens'][number]): string | null {
   if (colour === 'red') return '超纲词，3000、3100 词表都没有'
   if (colour !== 'yellow') return null
-  return base && base !== word.toLowerCase() ? `${base} 只在 3100 词表里` : '只在 3100 词表里'
+  if (!base) return '只在 3100 词表里'
+  const relation = baseRelation(word, base)
+  if (relation === 'compound') return `由 ${base.replaceAll(' + ', '、')} 合成，其中有只在 3100 词表里的词`
+  return relation === 'kin' ? `和 ${base} 同族，${base} 只在 3100 词表里` : `由 ${base} 派生，${base} 只在 3100 词表里`
 }
 
 function senseLine({ by, taught }: VocabReportPassage['senses'][number]): string {
-  if (by !== 'dictionary') return taught ? `熟词生义，人教课本教的是『${taught}』` : '熟词生义，和人教课本教的意思不同'
-  return taught ? `熟词生义，常用的意思是『${taught}』` : '熟词生义'
+  if (by !== 'dictionary') return taught ? `熟词生义，人教课本教的是「${taught}」` : '熟词生义，和人教课本教的意思不同'
+  return taught ? `熟词生义，常用的意思是「${taught}」` : '熟词生义'
 }
 
 export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSourceView): VocabMark[] {

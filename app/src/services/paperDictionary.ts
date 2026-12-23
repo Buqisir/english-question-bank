@@ -83,6 +83,8 @@ export type PaperDictionaryResponse = {
   otterSenseId?: string | null
   /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
   optionClass?: 'cloze-option'
+  /** 同一写法在词汇报告的判断表里已归为课标、派生或只在 3100（BUB-634）：不出旧的「超纲」标签。 */
+  onSyllabus?: true
   leadSenseId?: string | null
   /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
   alternatives?: OtterEntryLink[]
