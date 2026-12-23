@@ -7,6 +7,7 @@ import { validateSevenChoicesShape } from '../../server/paper-import-ai/analyzeS
 import { validateClozeShape } from '../../server/paper-import-ai/analyzeCloze.mjs'
 import { validateGrammarFillShape } from '../../server/paper-import-ai/analyzeGrammarFill.mjs'
 import { locateSevenChoicesBlank } from '../../server/paper-import-ai/sevenChoicesTeaching.mjs'
+import { passageSentences } from '../../shared/analysis/readingProse.mjs'
 import { buildObjectiveTeachingFixture } from '../lib/objective-teaching-fixture.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -50,6 +51,23 @@ function addSevenLines(document, group) {
   }))
 }
 
+// The locating word of a stem and its sentence: the same word on both sides where the passage has it,
+// otherwise a word of the passage with a gloss on each side.
+function addLocates(document, group) {
+  const passage = group.paragraphs.flatMap(({ id, text }) => passageSentences(text).map(sentence => ({ id, text: sentence.text.trim() })))
+  for (const question of group.questions) {
+    const item = document.questions[question.id]
+    const quote = item.optionAnalysis.find(({ status }) => status === 'correct').evidence[0].quote
+    const stemWords = question.stem.match(/[A-Za-z]{4,}/gu).sort((a, b) => b.length - a.length)
+    const shared = stemWords.flatMap(word => passage.filter(({ text }) => new RegExp(`\\b${word}\\b`, 'iu').test(text)).map(sentence => ({ word, sentence })))[0]
+    const { word, sentence } = shared ?? { word: stemWords.at(-1), sentence: passage[0] }
+    const inside = sentence.text.includes(quote)
+    item.locateBy = 'stem'
+    item.locationParaphrases.push({ sourceText: word, sourceRole: 'stem', targetText: sentence.text, targetParagraphId: sentence.id, relationType: 'locationCue', answerText: quote,
+      ...(shared ? {} : { targetCue: sentence.text.match(/[A-Za-z]{4,}/u)[0], sourceZh: '题干的意思', targetCueZh: '原文的意思' }), ...(inside ? {} : { bridgeZh: '答案在别的句子里' }), note: '从题干的词找到这一句。' })
+  }
+}
+
 function addClozeLines(document, group) {
   const theme = words(group.paragraphs[0].text, 4)
   document.groups[group.groupId].mainLine = { theme: { text: `从 ${theme} 写起。`, quote: theme }, emotion: '',
@@ -79,6 +97,7 @@ export function lectureFixtures() {
     const document = { ...all, targetGroups: [source.groupId], groups: { [source.groupId]: all.groups[source.groupId] },
       [collection]: Object.fromEntries(source.questionIds.map(id => [id, all[collection][id]])) }
     Object.assign(document.groups[source.groupId], buildObjectiveTeachingFixture(group, { sourceAssetVersion: document.sourceAssetVersion }))
+    if (reading) addLocates(document, group)
     if (source.groupType === 'sevenChoices') addSevenLines(document, group)
     if (source.groupType === 'cloze') addClozeLines(document, group)
     const paper = { ...asset.paper, paperId: all.paperId }
@@ -91,21 +110,23 @@ const strings = function* (value, where = '') {
   if (typeof value === 'string') yield [where, value]
   else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) yield* strings(child, `${where}/${key}`)
 }
-const identifier = where => /^\/meta\/|(?:Id|Ids\/\d+|Label|label|Facet|schemaVersion|optionEntity|optionHighlight|characters\/\d+\/name)$/u.test(where)
+const identifier = where => /^\/meta\/|(?:Id|Ids\/\d+|Label|label|Facet|schemaVersion|skill\/primary|optionEntity|optionHighlight|characters\/\d+\/name)$/u.test(where)
 
 // Every copy of the edited words, whatever field holds it: English text that stood in the old passage over the
 // edited place, and stands nowhere in the new one, must have changed or be named in a report.
 // `options` hold the same words by right (options, and with them the words filled into the blanks).
-export function lostQuotes(before, after, reports, { oldText, newText, start, end, options = [] }) {
+// `edges`: a copy of the whole old text also has to take what was added at its end.
+export function lostQuotes(before, after, reports, { oldText, newText, start, end, options = [], edges = false }) {
   const now = new Map(strings(after))
   const lost = []
   let followed = 0
   for (const [where, quote] of strings(before)) {
-    if (quote.length < 4 || identifier(where) || !/\p{L}{2}/u.test(quote) || newText.includes(quote) || options.some(text => text.includes(quote))) continue
+    if (quote.length < 4 || identifier(where) || !/\p{L}{2}/u.test(quote) || (newText.includes(quote) && !(edges && quote === oldText)) || options.some(text => text.includes(quote))) continue
     let touched = false
-    for (let at = oldText.indexOf(quote); at >= 0 && !touched; at = oldText.indexOf(quote, at + 1)) touched = at < end && at + quote.length > start || (start === end && at < start && at + quote.length > start)
+    for (let at = oldText.indexOf(quote); at >= 0 && !touched; at = oldText.indexOf(quote, at + 1)) touched = at < end && at + quote.length > start || (start === end && at < start && at + quote.length > start) || (edges && quote === oldText)
     if (!touched) continue
     if (now.get(where) !== quote) followed += 1
+    else if (newText.includes(quote) && where.endsWith('/heading')) continue // the heading still reads as printed
     else if (!reports.some(entry => entry.includes(quote.slice(0, 57)))) lost.push(`${where}：${quote}`)
   }
   return { lost, followed }

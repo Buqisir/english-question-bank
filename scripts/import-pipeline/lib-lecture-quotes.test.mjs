@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { validateContinuationAnalysisV3, validateNarrativeContinuationAnalysis } from '../../server/paper-import-ai/analyzeNarrativeContinuation.mjs'
-import { carryLectureQuotes } from './lib-lecture-quotes.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, quoteFields, withOptionText } from './lib-lecture-quotes.mjs'
 import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
 
 const fixtures = lectureFixtures()
@@ -22,7 +22,7 @@ for (const { name, document, group, validate } of fixtures) {
         count.edits += 1
         const whole = text => paragraphs.map((entry, at) => (at === index ? text : entry.text)).join('\n')
         const shift = paragraphs.slice(0, index).reduce((sum, entry) => sum + entry.text.length + 1, 0)
-        const { lost, followed } = lostQuotes(document, next, [...unresolved, ...review], { oldText: whole(paragraph.text), newText: whole(newText), start: start + shift, end: end + shift, options: optionTexts })
+        const { lost, followed } = lostQuotes(document, next, [...unresolved, ...review], { oldText: whole(paragraph.text), newText: whole(newText), start: start + shift, end: end + shift, options: [...optionTexts, ...group.questions.map(({ stem }) => stem)] })
         count.followed += followed
         count.lost.push(...lost)
         count.listed.push(...review)
@@ -35,6 +35,59 @@ for (const { name, document, group, validate } of fixtures) {
     assert.deepEqual(count.lost.slice(0, 5), [], 'neither followed nor reported')
     assert.deepEqual(count.refused.slice(0, 5), [], 'refused by the submission check')
     if (process.env.LECTURE_QUOTES_DETAIL) console.log([...new Set([...count.stopped, ...count.listed])].join('\n'))
+  })
+}
+
+// --- options and stems -------------------------------------------------------------------------------------
+
+// Every option of a group: its question (null for a bank), letter and words.
+const optionsOf = group => (group.optionBank?.length ? group.optionBank.map(({ label, text }) => ({ questionId: null, label, oldText: text }))
+  : group.questions.flatMap(question => Object.entries(question.options ?? {}).map(([label, oldText]) => ({ questionId: question.id, label, oldText }))))
+// W4 puts a full stop at the end or takes it away; the rest are misspelt words.
+const stopEdit = text => (/\.$/u.test(text) ? { start: text.length - 1, end: text.length, after: '' } : { start: text.length, end: text.length, after: '.' })
+
+for (const { name, family, document, group, validate } of fixtures.filter(({ family }) => family !== 'grammarFill')) {
+  test(`${name}: every small edit of an option or a stem is followed or reported, and the submission check passes`, context => {
+    const paragraphs = group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text }))
+    const passage = paragraphs.map(({ text }) => text).join('\n')
+    const count = { edits: 0, followed: 0, stopped: [], listed: [], lost: [], refused: [] }
+    const check = (next, after, { unresolved, review }, where) => {
+      count.edits += 1
+      count.listed.push(...review)
+      if (unresolved.length) { count.stopped.push(...unresolved); return }
+      try { validate(next, after) } catch (error) { count.refused.push(`${where}: ${error.message}`) }
+    }
+    for (const option of optionsOf(group)) {
+      for (const { start, end, after } of [stopEdit(option.oldText), ...smallEdits(option.oldText)]) {
+        const change = { ...option, newText: option.oldText.slice(0, start) + after + option.oldText.slice(end) }
+        const next = structuredClone(document)
+        const result = carryOptionText({ lecture: next }, change, { paragraphs, questions: group })
+        const reports = [...result.unresolved, ...result.review]
+        const now = withOptionText(group, change)
+        // Copies of the whole option, and texts filled in with it: the words may stand elsewhere only by right.
+        const others = [passage, ...optionsOf(group).filter(other => other.questionId !== option.questionId || other.label !== option.label).map(({ oldText }) => oldText),
+          ...group.questions.map(question => question.stem ?? '')]
+        const { lost, followed } = lostQuotes(document, next, reports, { oldText: option.oldText, newText: change.newText, start, end, options: others, edges: true })
+        count.followed += followed
+        count.lost.push(...lost)
+        check(next, now, result, `${option.questionId ?? 'bank'} ${option.label} ${start}`)
+      }
+    }
+    for (const question of family === 'reading' ? group.questions : []) {
+      for (const { start, end, after } of smallEdits(question.stem)) {
+        const change = { questionId: question.id, oldText: question.stem, newText: question.stem.slice(0, start) + after + question.stem.slice(end) }
+        const next = structuredClone(document)
+        const result = carryStemText({ lecture: next }, change)
+        const { lost, followed } = lostQuotes(document, next, [...result.unresolved, ...result.review], { ...change, start, end, options: [passage, ...optionsOf(group).map(({ oldText }) => oldText)] })
+        count.followed += followed
+        count.lost.push(...lost)
+        check(next, { ...group, questions: group.questions.map(entry => (entry === question ? { ...entry, stem: change.newText } : entry)) }, result, `${question.id} stem ${start}`)
+      }
+    }
+    context.diagnostic(`${name} options and stems: ${count.edits} edits, ${count.followed} followed, ${count.stopped.length} stopped, ${count.listed.length} listed, ${count.lost.length} lost, ${count.refused.length} refused`)
+    if (process.env.LECTURE_QUOTES_DETAIL) console.log([...new Set([...count.stopped, ...count.listed])].join('\n'))
+    assert.deepEqual([...new Set(count.lost)].slice(0, 5), [], 'neither followed nor reported')
+    assert.deepEqual(count.refused.slice(0, 5), [], 'refused by the submission check')
   })
 }
 
@@ -161,4 +214,68 @@ test('words copied into a paragraph mark follow, and curly marks read as straigh
 test('an edit of the bracketed hint of a blank stops: the question prints the same hint', () => {
   const { unresolved } = carry({ blanks: { 'b:57': { hint: 'reveel' } } }, 'He took photos, __57__ (reveel) a new China.', 'He took photos, __57__ (reveal) a new China.')
   assert.match(unresolved.join(), /第 57 题的提示词「reveel」/u)
+})
+
+// --- options ------------------------------------------------------------------------------------------------
+
+const reading = { questions: [{ id: 'q:21', stem: 'Why?', answerKey: 'A', options: { A: 'To raise mony.', B: 'To raise mony at last.' } }, { id: 'q:22', stem: 'What?', answerKey: 'B', options: { A: 'To raise mony.', B: 'Never.' } }] }
+const carryOption = (lecture, change, questions, paragraphs = []) => {
+  const next = structuredClone(lecture)
+  return { next, ...carryOptionText({ lecture: next }, change, { paragraphs, questions }) }
+}
+
+test('an option is found by its question and letter, not by its words', () => {
+  const trap = optionText => ({ status: 'wrong', trap: { optionText } })
+  const lecture = { questions: { 'q:21': { optionAnalysis: [{ label: 'A', ...trap('raise mony') }, { label: 'B', ...trap('raise mony') }] }, 'q:22': { optionAnalysis: [{ label: 'A', ...trap('To raise mony.') }] } } }
+  const { next, unresolved, review } = carryOption(lecture, { questionId: 'q:21', label: 'B', oldText: 'To raise mony at last.', newText: 'To raise money at last.' }, reading)
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.deepEqual(next.questions['q:21'].optionAnalysis.map(option => option.trap.optionText), ['raise mony', 'raise money'])
+  assert.deepEqual(next.questions['q:22'], lecture.questions['q:22'])
+})
+
+test('words that several options of the blank hold are listed, or stop once they are gone', () => {
+  const cloze = { questions: [{ id: 'b:41', stem: '41', answerKey: 'A', options: { A: 'kindd of', B: 'kindd man', C: 'x', D: 'y' } }] }
+  const lecture = { blanks: { 'b:41': { evidence: [{ signalText: 'kindd', signalSide: 'option' }, { signalText: 'kindd of', signalSide: 'option' }] } } }
+  const { next, unresolved, review } = carryOption(lecture, { questionId: 'b:41', label: 'A', oldText: 'kindd of', newText: 'kind of' }, cloze)
+  assert.deepEqual(unresolved, [])
+  assert.match(review.join(), /第 41 题.*「kindd」/u)
+  assert.deepEqual(next.blanks['b:41'].evidence.map(entry => entry.signalText), ['kindd', 'kind of'])
+})
+
+test('a word shared by a spare option and the answer it shadows must stay in both', () => {
+  const seven = { questions: [{ id: 'q:36', stem: '36', answerKey: 'B' }], optionBank: [{ label: 'A', text: 'Take a brake.' }, { label: 'B', text: 'Take a brake now.' }] }
+  const lecture = { groups: { g: { extraOptions: { A: { shadowOf: 'B', shared: ['brake', 'take'], quotes: [] } } } } }
+  const { unresolved } = carryOption(lecture, { questionId: null, label: 'A', oldText: 'Take a brake.', newText: 'Take a break.' }, seven)
+  assert.equal(unresolved.length, 1)
+  assert.match(unresolved[0], /「brake」.*共有/u)
+})
+
+test('a completed text that was not filled with the printed answer stops the repair', () => {
+  const lecture = { groups: { g: { teachingContent: { annotations: [], completedSourceTexts: [{ textId: 'c', paragraphId: 'p', text: 'He was hapy today.' }] } } } }
+  const cloze = { questions: [{ id: 'b:41', stem: '41', answerKey: 'A', options: { A: 'glat', B: 'sad' } }] }
+  const { unresolved, next } = carryOption(lecture, { questionId: 'b:41', label: 'A', oldText: 'glat', newText: 'glad' }, cloze, [{ paragraphId: 'p', text: 'He was __41__ today.' }])
+  assert.match(unresolved.join(), /不是按现在的答案补的/u)
+  assert.deepEqual(next, lecture)
+})
+
+test('a stem and a passage that come to read alike lose the glosses, and gain the passage word when they part', () => {
+  const located = extra => ({ questions: { 'q:21': { locationParaphrases: [{ sourceRole: 'stem', relationType: 'locationCue', targetText: 'He saw a wasteful age.', targetParagraphId: 'p', ...extra }] } } })
+  const stem = (lecture, oldText, newText) => {
+    const next = structuredClone(lecture)
+    return { ...carryStemText({ lecture: next }, { questionId: 'q:21', oldText, newText }), item: next.questions['q:21'].locationParaphrases[0] }
+  }
+  const alike = stem(located({ sourceText: 'wastefull', targetCue: 'wasteful', sourceZh: '浪费', targetCueZh: '浪费的' }), 'Why wastefull?', 'Why wasteful?')
+  assert.deepEqual([alike.unresolved, alike.review.length, alike.item.sourceText, alike.item.targetCue, alike.item.sourceZh, alike.item.targetCueZh], [[], 1, 'wasteful', 'wasteful', undefined, undefined])
+  const apart = stem(located({ sourceText: 'wasteful' }), 'Why wasteful?', 'Why wastful?')
+  assert.deepEqual([apart.unresolved, apart.review.length, apart.item.sourceText, apart.item.targetCue], [[], 1, 'wastful', 'wasteful'])
+})
+
+test('fields that carry their quotes are told from the notes around them', () => {
+  const lecture = { questions: { 'q:21': { locationParaphrases: [{ sourceRole: 'stem', sourceText: 'a', targetText: 'b', targetCue: 'c', answerText: 'd', note: 'e' }], optionAnalysis: [{ label: 'A', trap: { optionText: 'f', explanation: 'g' } }] } },
+    groups: { g: { selectedLongSentences: [{ sourceText: 'h', analysisZh: 'i' }], teachingContent: { annotations: [{ sourceRanges: [{ quote: 'j' }] }] } } } }
+  const carried = quoteFields(lecture)
+  const located = '/questions/q:21/locationParaphrases/0'
+  assert.deepEqual(['sourceText', 'targetText', 'targetCue', 'answerText', 'note'].map(name => carried(`${located}/${name}`)), [true, true, true, true, false])
+  assert.deepEqual(['optionText', 'explanation'].map(name => carried(`/questions/q:21/optionAnalysis/0/trap/${name}`)), [true, false])
+  assert.deepEqual(['selectedLongSentences/0/sourceText', 'selectedLongSentences/0/analysisZh', 'teachingContent/annotations/0/sourceRanges/0/quote'].map(place => carried(`/groups/g/${place}`)), [true, false, true])
 })
