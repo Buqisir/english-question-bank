@@ -12,8 +12,9 @@
  *   2. 替换 and undo use the same atomic service call with a full
  *      draft precondition and a fresh replacement item ID.
  *   3. Undo-snapshot mutual exclusion: every "other mutation" handler
- *      (moveItem/moveItemToIndex/togglePageBreak/deleteItem/undoDelete) clears
- *      clearReplaceUndo(), and both swap actions (replace/add) clear it
+ *      (moveItem/moveItemToIndex/deleteItem/undoDelete) clears
+ *      clearReplaceUndo() (page break, title, student and paper form are
+ *      pressed for real in verify-draft-save-reconcile.mjs, BUB-628), and both swap actions (replace/add) clear it
  *      before mutating. The reorder-suggestion undo snapshot was retired
  *      with 排序建议 (DP2-SPEC-2), so it must not come back.
  *   4. The swap drawer reuses `similarPassagesRecipeSummary` (shared with
@@ -93,7 +94,7 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
     const match = workbench.match(new RegExp(`function ${name}\\([^)]*\\)[^{]*\\{[\\s\\S]*?\\n  \\}`))
     return match ? match[0] : ''
   }
-  // 走查卡点 2：分页、删、撤销删 改成 `function x() { return withLayoutSave(() => xNow()) }`，
+  // 走查卡点 2：删、撤销删 改成 `function x() { return withLayoutSave(() => xNow()) }`，
   // 真正干活（清快照、发请求）的是 xNow；外层只多一层「正在重排」遮罩。两层一起查。
   function bodyWithLayoutSaveDelegate(name) {
     const body = fnBody(name)
@@ -110,7 +111,7 @@ console.log('== 3. Undo-snapshot mutual exclusion (撤销快照互斥) ==')
   }
   assert('the order queue clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('queueOrder')))
   assert('the edit entry clears the replacement undo snapshot', /clearReplaceUndo\(\)/.test(fnBody('beginDraftEdit')))
-  for (const name of ['togglePageBreak', 'deleteItem', 'undoDelete', 'applySwapAdd']) {
+  for (const name of ['deleteItem', 'undoDelete', 'applySwapAdd']) {
     const body = bodyWithLayoutSaveDelegate(name)
     assert(`${name} found`, body.length > 0)
     assert(`${name} clears the replacement undo snapshot via the edit entry`, /beginDraftEdit\(\)/.test(body))

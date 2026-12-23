@@ -1,11 +1,100 @@
-// 草稿保存模块（BUB-628）：草稿卷工作台的「确认稿、写入排队、换草稿」都归这里管，不依赖 React，Node 里就能跑检查。
+// 草稿保存模块（BUB-628）：草稿卷工作台的「确认稿、没落定的改动、写入排队、换草稿」都归这里管，不依赖 React，Node 里就能跑检查。
 //
-// 分五次搬：这是第 1 次，只收这三样，十种改动的旧写法仍在工作台，经 at().write / at().saveLayout / at().accept 从这里过，行为不变。
-// 之后每搬一种改动，就把「做了以后什么样、怎么发、怎么从服务器的卷子上认出已存上」写进来。
+// 眼前的卷子 = 没落定的改动（pending）依次套在确认稿上（applyEdits）。每种改动只写三件事，见 KINDS：
+// 做了以后什么样（apply）、怎么发（send）、怎么从服务器的卷子上认出已存上（landed）。
+// 没收到「成了」的回信时，先重新读卷对一遍再说成没成；读也读不到才进「待核实」。
+//
+// 分五次搬，到第 2 次为止搬进来的是卷名、学生姓名、纸张、前置分页；其余几种的旧写法仍在工作台，
+// 经 at().saveLayout / at().accept 从这里过。
 //
 // generation（第几次打开）：每打开一次草稿就换一个号，A → B → A 算三次。要换草稿时号先变，新的一份读回来才显示；
 // 旧号发起的写照常落库、照常通知 App，但不再动界面。
-import type { DraftPaper } from '../../domain/questionBank'
+import type { DraftPaper, DraftPrintForm } from '../../domain/questionBank'
+import { writeOutcome } from '../shared/writeOutcome.ts'
+
+export type DraftEdit =
+  | { kind: 'title'; value: string }
+  | { kind: 'studentLabel'; value: string }
+  | { kind: 'printForm'; value: DraftPrintForm }
+  // key 是 groupId（内容块是 block:<id>），发出去那一刻才换成条目 id：移除又放回的题组会拿到新 id。
+  | { kind: 'pageBreak'; key: string; value: boolean }
+
+export type DraftTransport = {
+  read: (id: string) => Promise<DraftPaper>
+  update: (id: string, input: { title?: string; studentLabel?: string; printForm?: DraftPrintForm }) => Promise<DraftPaper>
+  patchItem: (id: string, itemId: string, input: { pageBreakBefore: boolean }) => Promise<DraftPaper>
+}
+
+type EditOf<K extends DraftEdit['kind']> = Extract<DraftEdit, { kind: K }>
+type EditRules<E> = {
+  // 改的是题组表：落定前不发分页请求、不放开导出。
+  layout: boolean
+  apply: (draft: DraftPaper, edit: E) => DraftPaper
+  // 返回 null：没东西可发（那一组已经不在卷里了），当作已经落定。
+  send: (transport: DraftTransport, draft: DraftPaper, edit: E) => Promise<DraftPaper> | null
+  landed: (draft: DraftPaper, edit: E) => boolean
+}
+
+const itemOf = (draft: DraftPaper, key: string) => draft.items.find((item) => item.groupId === key)
+
+const KINDS: { [K in DraftEdit['kind']]: EditRules<EditOf<K>> } = {
+  title: {
+    layout: false,
+    apply: (draft, { value }) => ({ ...draft, title: value }),
+    send: (transport, draft, { value }) => transport.update(draft.id, { title: value }),
+    // 服务器会去掉首尾空格。
+    landed: (draft, { value }) => draft.title === value.trim(),
+  },
+  studentLabel: {
+    layout: false,
+    apply: (draft, { value }) => ({ ...draft, studentLabel: value || null }),
+    send: (transport, draft, { value }) => transport.update(draft.id, { studentLabel: value }),
+    landed: (draft, { value }) => (draft.studentLabel || '') === value.trim(),
+  },
+  printForm: {
+    layout: false,
+    apply: (draft, { value }) => ({ ...draft, printForm: value }),
+    send: (transport, draft, { value }) => transport.update(draft.id, { printForm: value }),
+    landed: (draft, { value }) => draft.printForm === value,
+  },
+  pageBreak: {
+    layout: true,
+    apply: (draft, { key, value }) => ({
+      ...draft, items: draft.items.map((item) => (item.groupId === key ? { ...item, pageBreakBefore: value } : item)),
+    }),
+    send: (transport, draft, { key, value }) => {
+      const item = itemOf(draft, key)
+      return item ? transport.patchItem(draft.id, item.id, { pageBreakBefore: value }) : null
+    },
+    landed: (draft, { key, value }) => {
+      const item = itemOf(draft, key)
+      return Boolean(item) && Boolean(item!.pageBreakBefore) === value
+    },
+  },
+}
+const rulesOf = (edit: DraftEdit) => KINDS[edit.kind] as EditRules<DraftEdit>
+
+// 老师眼前的卷子：没落定的改动依次套在确认稿上。没有改动时原样返回同一个对象。
+export function applyEdits(draft: DraftPaper, edits: readonly DraftEdit[]): DraftPaper {
+  return edits.reduce((current, edit) => rulesOf(edit).apply(current, edit), draft)
+}
+
+export type DraftEditResult =
+  // previous：收下 draft 之前的确认稿（用来判断输入框里的字有没有被老师改过）。
+  | { status: 'saved'; previous: DraftPaper; draft: DraftPaper }
+  // 确实没存上：眼前已经退回 draft。
+  | { status: 'failed'; previous: DraftPaper; draft: DraftPaper; error: unknown }
+  // 说不准，重新读也没读到：改动还留在眼前，调 verify() 再核实。
+  | { status: 'unknown'; error: unknown }
+
+export type DraftEditHooks = {
+  // 轮到它发了。
+  started?: () => void
+  // 有结果了，和状态变化在同一刻同步调。「待核实」的核实以后还会再调一次。换了草稿就不调了。
+  finished: (result: DraftEditResult) => void
+  // 改题组表的写都落定了，位置空出来（接着发排着的顺序）。
+  onIdle?: () => void
+}
 
 export type LayoutOwner = 'order' | 'edit'
 
@@ -15,6 +104,8 @@ export type DraftSessionState = {
   generation: number
   // 改题组表的写入还有几笔没落定；为 0 才发分页请求、放开导出。
   layoutSaves: number
+  // 这份草稿还没落定的改动，按先后。
+  pending: readonly DraftEdit[]
   // 写了什么服务器说不准、重新读也没读到：先核实，不再接新的写。
   uncertain: boolean
 }
@@ -22,13 +113,15 @@ export type DraftSessionState = {
 // 一次渲染能用的那几样：记住这次渲染看到的 generation 和当时的 App 回调，之后换了草稿或换了登录，旧闭包不会串过去。
 export type DraftSessionView = {
   isCurrent: () => boolean
-  // 排进写入总队列。轮到它时已经换了草稿就不发；会话结束（AbortError）不算出错。
-  write: (id: string, run: () => Promise<void>) => Promise<void>
-  // 改题组表的写：同一时间只接一笔 edit；order 只在没有别的在路上时接。没接就直接返回，不调 onIdle。
+  // 做一笔改动：眼前立刻生效，写入排队；正待核实时先压着，核实完再发。换走以后照样在后台存完并通知 App。
+  // 已经换了草稿就不接，返回 false。
+  submit: (edit: DraftEdit, hooks: DraftEditHooks) => boolean
+  // 还没搬进来的改动：改题组表的写，同一时间只接一笔 edit；order 只在没有别的在路上时接。没接就直接返回，不调 onIdle。
+  // 轮到它时已经换了草稿就不发；正待核实就等核实完再发；会话结束（AbortError）不算出错。
   // onIdle：这一笔落定、位置空出来以后立刻调（接着发排着的顺序）。
   saveLayout: (id: string, run: () => Promise<void>, owner: LayoutOwner, onIdle?: () => void) => Promise<void>
-  // 收下服务器回的卷子。先通知 App（notify=false 时不通知）；已经换了草稿就到此为止，返回 false。
-  accept: (next: DraftPaper, notify?: boolean) => boolean
+  // 收下服务器回的卷子。先通知 App；已经换了草稿就到此为止，返回 false。
+  accept: (next: DraftPaper) => boolean
 }
 
 export type DraftSessionHost = {
@@ -55,17 +148,42 @@ export type SwitchHooks = {
   unverified: (retry: () => void) => void
 }
 
+type PendingEdit = {
+  edit: DraftEdit
+  hooks: DraftEditHooks
+  host: DraftSessionHost
+  // queued 排着或正在发；held 轮到它时正待核实，等核实完再发；unknown 就是要核实的那一笔。
+  phase: 'queued' | 'held' | 'unknown'
+  // 第几次排进总队列（压着以后会再排）。
+  turn: number
+  error?: unknown
+}
+
+// 一次打开的草稿：确认稿和它没落定的改动。换走以后这份还在，直到改动都存完。
+type OpenDraft = { id: string; generation: number; confirmed: DraftPaper; edits: PendingEdit[] }
+
+const isSessionEnded = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
+
 export class DraftSession {
-  private state: DraftSessionState = { draft: null, generation: 0, layoutSaves: 0, uncertain: false }
+  private transport: DraftTransport
+  private state: DraftSessionState = { draft: null, generation: 0, layoutSaves: 0, pending: [], uncertain: false }
   private listeners = new Set<() => void>()
   private live = 0
-  private confirmedDraft: DraftPaper | null = null
-  private owner: LayoutOwner | null = null
+  private open: OpenDraft | null = null
+  // 改题组表的写在路上几笔：排序占一笔，其余都算 edit。
+  private layoutOrders = 0
+  private layoutEdits = 0
+  private verifying = false
+  private releaseWaiters: Array<() => void> = []
   private queue: Promise<unknown> = Promise.resolve()
   private writes = new Map<string, Promise<unknown>>()
   private openedOnce = false
   // 从这份草稿换走时它还有写入没落定：换不过去要留下来，就得先核实它。
   private verifyOnStay: string | null = null
+
+  constructor(transport: DraftTransport) {
+    this.transport = transport
+  }
 
   getState = (): DraftSessionState => this.state
 
@@ -77,17 +195,44 @@ export class DraftSession {
   // 正在用（或正要打开）的是第几次打开。换草稿那一刻就变，比 getState().generation 早。
   get generation(): number { return this.live }
   // 服务器确认过的卷子；换草稿期间是 null。
-  get confirmed(): DraftPaper | null { return this.confirmedDraft }
-  get layoutOwner(): LayoutOwner | null { return this.owner }
+  get confirmed(): DraftPaper | null { return this.open?.confirmed ?? null }
+  get layoutOwner(): LayoutOwner | null { return this.layoutEdits ? 'edit' : this.layoutOrders ? 'order' : null }
   get uncertain(): boolean { return this.state.uncertain }
+
+  // 老师眼前的卷子；换草稿期间是 null。
+  get shown(): DraftPaper | null {
+    return this.open && applyEdits(this.open.confirmed, this.open.edits.map(({ edit }) => edit))
+  }
 
   setUncertain(uncertain: boolean): void {
     this.update({ uncertain })
+    if (!uncertain) this.release()
+  }
+
+  // 再核实一次待核实的那一笔。读到了就有结果（finished 再调一次），后面压着的接着发；读不到就还是待核实。
+  async verify(): Promise<void> {
+    const open = this.open
+    const entry = open?.edits.find(({ phase }) => phase === 'unknown')
+    if (!open || !entry || this.verifying) return
+    this.verifying = true
+    const latest = await this.transport.read(open.id).catch(() => null)
+    this.verifying = false
+    if (!this.isLive(open)) return
+    if (!latest) {
+      entry.hooks.finished({ status: 'unknown', error: entry.error })
+      return
+    }
+    const previous = open.confirmed
+    this.adopt(open, entry, latest)
+    this.update({ uncertain: false })
+    this.finish(open, entry, previous, rulesOf(entry.edit).landed(latest, entry.edit) ? null : { error: entry.error })
+    this.release()
   }
 
   // 工作台卸载、或要读的草稿变了：旧闭包当场失效。
   invalidate(): void {
     this.live += 1
+    this.finishInBackground()
   }
 
   // 这份草稿已经排进去的写都落定（成功失败都算）。
@@ -97,34 +242,45 @@ export class DraftSession {
 
   at(generation: number, host: DraftSessionHost): DraftSessionView {
     const isCurrent = () => generation === this.live
-    const write = (id: string, run: () => Promise<void>) => this.enqueue(id, async () => {
-      if (isCurrent()) await run()
-    }, host)
     return {
       isCurrent,
-      write,
+      submit: (edit, hooks) => {
+        const open = this.open
+        if (!isCurrent() || !open) return false
+        const entry: PendingEdit = { edit, hooks, host, phase: 'held', turn: 0 }
+        open.edits.push(entry)
+        if (this.uncertain) this.update({})
+        else this.dispatch(open, entry)
+        return true
+      },
       saveLayout: async (id, run, owner, onIdle) => {
         if (!isCurrent() || this.uncertain) return
-        if (this.owner === 'edit' || (owner === 'order' && this.owner)) return
-        this.owner = owner
-        this.update({ layoutSaves: this.state.layoutSaves + 1 })
+        if (this.layoutEdits || (owner === 'order' && this.layoutOrders)) return
+        this.beginLayout(owner)
         try {
-          await write(id, async () => {
-            if (!this.uncertain) await run()
-          })
+          let sent = false
+          while (!sent && isCurrent()) {
+            await this.enqueue(id, async () => {
+              if (isCurrent() && this.uncertain) return
+              sent = true
+              if (isCurrent()) await run()
+            }, host)
+            // 没发出去：正待核实就等核实完再排一次；会话结束就算了。
+            if (!sent && !(isCurrent() && this.uncertain)) break
+            if (!sent) await new Promise<void>((resolve) => { this.releaseWaiters.push(resolve) })
+          }
         } finally {
           if (isCurrent()) {
-            // 排序在路上时可以再接一笔 edit，它会接过位置；那时排序先落定，不能把它的位置清掉。
-            if (this.owner === owner) this.owner = null
-            this.update({ layoutSaves: this.state.layoutSaves - 1 })
-            if (!this.owner) onIdle?.()
+            this.endLayout(owner)
+            this.update({})
+            if (!this.layoutOwner) onIdle?.()
           }
         }
       },
-      accept: (next, notify = true) => {
-        if (notify) host.onDraftChanged?.(next)
+      accept: (next) => {
+        host.onDraftChanged?.(next)
         if (!isCurrent()) return false
-        this.confirmedDraft = next
+        if (this.open) this.open.confirmed = next
         this.update({ draft: next })
         return true
       },
@@ -156,10 +312,9 @@ export class DraftSession {
 
   // 在工作台里换到另一份。换不过去就留在原来那份；原来那份有写入没落定时先核实，核实前不接新的写。
   async switchTo(id: string, hooks: SwitchHooks): Promise<void> {
-    const previous = this.confirmedDraft ?? this.state.draft
+    const previous = this.confirmed ?? this.state.draft
     if (!previous) return
-    const previousWrite = this.writes.get(previous.id)
-    const mustVerify = this.uncertain || Boolean(previousWrite) || this.verifyOnStay === previous.id
+    const mustVerify = this.uncertain || this.writes.has(previous.id) || this.verifyOnStay === previous.id
     if (mustVerify) this.verifyOnStay = previous.id
     const generation = this.leave()
     const isLive = () => generation === this.live
@@ -172,14 +327,14 @@ export class DraftSession {
     } catch (error) {
       if (!isLive()) return
       this.update({ generation, uncertain: mustVerify })
-      if (!mustVerify) this.confirmedDraft = previous
+      if (!mustVerify) this.open = { id: previous.id, generation, confirmed: previous, edits: [] }
       hooks.failed(error)
       if (!mustVerify) return
       let verifying = false
       const verify = async () => {
         if (!isLive() || verifying) return
         verifying = true
-        await previousWrite
+        await this.writes.get(previous.id)
         const latest = isLive() ? await hooks.read(previous.id).catch(() => null) : null
         verifying = false
         if (!isLive()) return
@@ -197,16 +352,118 @@ export class DraftSession {
 
   private leave(): number {
     this.live += 1
-    this.confirmedDraft = null
-    this.owner = null
-    this.update({ layoutSaves: 0, uncertain: false })
+    this.finishInBackground()
+    this.open = null
+    this.layoutOrders = 0
+    this.layoutEdits = 0
+    this.verifying = false
+    this.update({ uncertain: false })
     return this.live
   }
 
   private show(generation: number, draft: DraftPaper): void {
     this.verifyOnStay = null
-    this.confirmedDraft = draft
+    this.open = { id: draft.id, generation, confirmed: draft, edits: [] }
     this.update({ draft, generation })
+  }
+
+  private isLive(open: OpenDraft): boolean {
+    return open.generation === this.live
+  }
+
+  // 换走或关掉工作台：压着没发的改动不等核实了，接着在后台发完。
+  private finishInBackground(): void {
+    for (const resolve of this.releaseWaiters.splice(0)) resolve()
+    const open = this.open
+    if (!open) return
+    for (const entry of [...open.edits]) if (entry.phase === 'held') this.dispatch(open, entry)
+  }
+
+  // 核实完了：压着的按原来的先后接着发。
+  private release(): void {
+    for (const entry of [...this.open?.edits ?? []]) if (entry.phase === 'held') this.dispatch(this.open!, entry)
+    for (const resolve of this.releaseWaiters.splice(0)) resolve()
+  }
+
+  private beginLayout(owner: LayoutOwner): void {
+    if (owner === 'order') this.layoutOrders += 1
+    else this.layoutEdits += 1
+    this.update({})
+  }
+
+  private endLayout(owner: LayoutOwner): void {
+    if (owner === 'order') this.layoutOrders -= 1
+    else this.layoutEdits -= 1
+  }
+
+  private dispatch(open: OpenDraft, entry: PendingEdit): void {
+    entry.phase = 'queued'
+    const turn = (entry.turn += 1)
+    if (this.isLive(open)) {
+      if (rulesOf(entry.edit).layout) this.beginLayout('edit')
+      else this.update({})
+    }
+    void this.enqueue(open.id, () => this.send(open, entry), entry.host).then(() => {
+      // 会话结束，没轮到它或发到一半停了：不算出错，从眼前拿掉。
+      if (entry.phase === 'queued' && entry.turn === turn && open.edits.includes(entry)) this.remove(open, entry)
+    })
+  }
+
+  private async send(open: OpenDraft, entry: PendingEdit): Promise<void> {
+    if (this.isLive(open) && this.uncertain) {
+      this.hold(open, entry, 'held')
+      return
+    }
+    if (this.isLive(open)) entry.hooks.started?.()
+    const rules = rulesOf(entry.edit)
+    const previous = open.confirmed
+    try {
+      const next = await rules.send(this.transport, previous, entry.edit)
+      if (next) this.adopt(open, entry, next)
+      this.finish(open, entry, previous, null)
+    } catch (error) {
+      if (isSessionEnded(error)) throw error
+      const refused = writeOutcome(error) === 'refused'
+      const status = (error as { status?: unknown } | null)?.status
+      // 404 / 409：服务器没动，但它手上的卷子和我们的不一样了，重新读一份。其余拒绝不用读。
+      const latest = refused && status !== 404 && status !== 409 ? null : await this.transport.read(open.id).catch(() => null)
+      if (latest) this.adopt(open, entry, latest)
+      if (latest ? rules.landed(latest, entry.edit) : false) this.finish(open, entry, previous, null)
+      else if (latest || refused || !this.isLive(open)) this.finish(open, entry, previous, { error })
+      else {
+        entry.error = error
+        this.hold(open, entry, 'unknown')
+        entry.hooks.finished({ status: 'unknown', error })
+      }
+    }
+  }
+
+  // 收下服务器的卷子并通知 App；画面在 finish 里和改动一起换，只重画一次。
+  private adopt(open: OpenDraft, entry: PendingEdit, next: DraftPaper): void {
+    open.confirmed = next
+    entry.host.onDraftChanged?.(next)
+  }
+
+  private hold(open: OpenDraft, entry: PendingEdit, phase: 'held' | 'unknown'): void {
+    entry.phase = phase
+    if (rulesOf(entry.edit).layout) this.endLayout('edit')
+    this.update({ draft: open.confirmed, uncertain: this.uncertain || phase === 'unknown' })
+  }
+
+  private remove(open: OpenDraft, entry: PendingEdit): void {
+    open.edits.splice(open.edits.indexOf(entry), 1)
+    if (!this.isLive(open)) return
+    if (entry.phase === 'queued' && rulesOf(entry.edit).layout) this.endLayout('edit')
+    this.update({ draft: open.confirmed })
+  }
+
+  private finish(open: OpenDraft, entry: PendingEdit, previous: DraftPaper, failed: { error: unknown } | null): void {
+    this.remove(open, entry)
+    if (!this.isLive(open)) return
+    entry.hooks.finished(failed
+      ? { status: 'failed', previous, draft: open.confirmed, error: failed.error }
+      : { status: 'saved', previous, draft: open.confirmed })
+    if (rulesOf(entry.edit).layout && !this.layoutOwner && !this.uncertain) entry.hooks.onIdle?.()
   }
 
   private enqueue(id: string, write: () => Promise<void>, host: DraftSessionHost): Promise<void> {
@@ -219,12 +476,19 @@ export class DraftSession {
       if (this.writes.get(id) === settled) this.writes.delete(id)
     })
     return next.catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      if (!isSessionEnded(error)) throw error
     })
   }
 
   private update(patch: Partial<DraftSessionState>): void {
-    this.state = { ...this.state, ...patch }
+    const edits = this.open?.edits ?? []
+    const { pending } = this.state
+    const same = pending.length === edits.length && pending.every((edit, index) => edit === edits[index].edit)
+    this.state = {
+      ...this.state, ...patch,
+      layoutSaves: this.layoutOrders + this.layoutEdits,
+      pending: same ? pending : edits.map(({ edit }) => edit),
+    }
     for (const listener of this.listeners) listener()
   }
 }
