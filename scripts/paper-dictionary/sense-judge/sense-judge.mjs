@@ -146,9 +146,11 @@ const anchorOf = row => ({ paperId: row.paperId, blockKey: row.blockKey, sentenc
 let rowsSent = 0
 async function writeBack(source, rows, { dryRun }) {
   if (!rows.length) return { accepted: 0, rejected: [] }
-  // 最后一道：任何来源都不写撤下的义项。
+  // 最后一道：任何来源都不写撤下的义项，也不写并进别的词条的旧词条。
   const withdrawn = rows.find(row => senseMoves().has(row.senseId))
   if (withdrawn) throw new Error(`${source} 要写撤下的义项 ${withdrawn.senseId}（sense-moves.json），整批不发`)
+  const redirected = rows.find(row => entryRedirectTable().has(row.entryId))
+  if (redirected) throw new Error(`${source} 要写并掉的旧词条 ${redirected.entryId}（entry-redirects.json），整批不发`)
   if (HOLD_WRITES) return { accepted: 0, rejected: [], heldBack: rows.length, sent: rows }
   rowsSent += rows.length
   if (dryRun) return { accepted: 0, rejected: [], dryRun: rows.length }
@@ -220,21 +222,35 @@ export function senseMoves() {
   // 近义项定稿（BUB-561）还没进 sense-moves.json 时，集中判用 OTTER_SENSE_FINAL 指到定稿文件，被并的义项一样当撤下处理。
   const moves = { ...readJson(path.join(data, 'sense-moves.json')).moves,
     ...Object.fromEntries(Object.entries(senseFinal().merges).map(([from, { to }]) => [from, to])) }
+  const rehome = readJson(path.join(data, 'sense-moves.json')).rehome ?? {}
+  const redirects = entryRedirectTable()
+  const redirectedSenses = {}
   const targets = new Set(Object.values(moves).filter(Boolean).map(senseId => senseId.split('#')[0]))
   const phrases = new Set()
   for (const name of readdirSync(path.join(data, 'entries'))) {
     if (!name.endsWith('.json')) continue
     const entry = readJson(path.join(data, 'entries', name))
     if (targets.has(entry.entryId) && entry.kind === 'phrase') phrases.add(entry.entryId)
+    // 并掉的旧词条：义项按 rehome 表换成保留词条的，表里没有或是 null 的算没有去处。
+    if (redirects.has(entry.entryId)) for (const sense of entry.senses ?? []) redirectedSenses[sense.senseId] = rehome[sense.senseId] ?? null
   }
-  return movesTable = resolveMoves(moves, entryId => phrases.has(entryId))
+  movesTable = resolveMoves(moves, entryId => phrases.has(entryId))
+  // 旧词条和保留词条同类（短语并短语、拼写并拼写），位置跨度一样，不套「去处是短语就当没有」。
+  for (const [from, to] of resolveMoves({ ...moves, ...redirectedSenses })) if (!movesTable.has(from)) movesTable.set(from, to)
+  return movesTable
+}
+let redirectTable = null
+// 并进别的词条的旧词条 → 保留词条（entry-redirects.json）。题包可能是并之前出的，候选里还是旧编号。
+export function entryRedirectTable() {
+  return redirectTable ??= new Map(Object.entries(readJson(path.join(here, '..', '..', '..', 'server', 'paper-dictionary',
+    'otter-data', 'entry-redirects.json')).redirects ?? {}).map(([from, { to }]) => [from, to]))
 }
 // 一处选中的义项 → 能写回的 { senseId } 或 { senseId: null, reason }。candidates 是这一处的候选词条。
-export function movedPick(senseId, candidates, moves = senseMoves()) {
+export function movedPick(senseId, candidates, moves = senseMoves(), redirects = entryRedirectTable()) {
   if (!moves.has(senseId)) return { senseId }
   const to = moves.get(senseId)
   if (!to) return { senseId: null, reason: 'movedNull' }
-  return candidates.includes(to.split('#')[0]) ? { senseId: to } : { senseId: null, reason: 'movedNoCandidate' }
+  return candidates.some(entryId => (redirects.get(entryId) ?? entryId) === to.split('#')[0]) ? { senseId: to } : { senseId: null, reason: 'movedNoCandidate' }
 }
 // 样本库和 picks-ledger 的原文件不改，读出来时换成去处；没有去处的保留原样。
 export function movedLedgerRow(row, moves = senseMoves()) {
@@ -606,6 +622,7 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
   }
   writeLines(path.join(dir, 'withdrawn.ndjson'), withdrawn)
   if (rehomed || withdrawn.length) say(`撤下的义项（sense-moves）：改写成去处 ${rehomed} 处，没有去处、不写的 ${withdrawn.filter(row => row.reason === 'movedNull').length} 处，去处不在候选里、不写的 ${withdrawn.filter(row => row.reason === 'movedNoCandidate').length} 处`)
+  if (withdrawn.length) say(`换不了的编号（明细在 ${path.join(dir, 'withdrawn.ndjson')}）：${[...new Set(withdrawn.map(row => row.pick))].join('、')}`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const deferred = rows.splice(maxRows)
   const optionProblem = optionGroupProblem(rows)

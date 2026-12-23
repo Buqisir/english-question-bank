@@ -958,6 +958,9 @@ try {
     assert.deepEqual(movedPick('w:found#s7', ['w:found', 'w:find']), { senseId: null, reason: 'movedNull' })
     assert.deepEqual(movedPick('w:feeling#s6', ['w:feeling']), { senseId: null, reason: 'movedNoCandidate' })
     assert.deepEqual(movedPick('w:feel#s1', ['w:feel']), { senseId: 'w:feel#s1' }, 'other senses pass through')
+    assert.deepEqual(movedPick('w:old#s2', ['w:old'], new Map([['w:old#s2', 'w:kept#s1']]), new Map([['w:old', 'w:kept']])),
+      { senseId: 'w:kept#s1' }, 'a merged entry in an older packet counts as its kept entry')
+    assert.deepEqual(movedPick('w:used-to-do#s1', ['w:used-to-do']), { senseId: 'w:used-to#s1' }, 'phrase merges keep their kept phrase')
     assert.equal(resolveMoves({ 'w:a#s1': 'p:b#s1' }, id => id === 'p:b').get('w:a#s1'), null, 'a phrase target counts as none')
     assert.equal(resolveMoves({ 'w:a#s1': 'w:b#s1', 'w:b#s1': 'w:c#s1' }).get('w:a#s1'), 'w:c#s1', 'chains end at the last target')
     for (const to of moves.values()) assert.ok(!to || !moves.has(to), 'no target is itself withdrawn')
