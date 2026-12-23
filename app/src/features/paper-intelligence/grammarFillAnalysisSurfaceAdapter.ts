@@ -27,6 +27,8 @@
  * Rules: no React, no DOM, no fetch, no router reads.
  */
 
+import { canonicalGroupBlocks, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
+import { canonicalizeVisibleEnglishTypography } from '../../../../shared/paper-canonical/visibleTypography.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import type {
   PaperEvidence,
@@ -222,10 +224,11 @@ export function buildGrammarFillAnalysisSurfaceModel(input: {
     throw new Error('[I14] grammar-fill analysis paperId does not match paper asset.')
   }
 
-  const group = asset.content.groups[groupId]
-  if (!group || group.groupType !== 'grammarFill') {
+  const assetGroup = asset.content.groups[groupId]
+  if (!assetGroup || assetGroup.groupType !== 'grammarFill') {
     throw new Error(`[I14] group not found or not grammarFill: ${groupId}`)
   }
+  const group = withJoinedPassage(assetGroup, canonicalGroupBlocks(canonicalConsumption, 'grammar-fill', groupId))
 
   const questionIds = group.questionIds ?? []
   const plainModel = buildGrammarFillPaperView({
@@ -276,7 +279,6 @@ export function buildGrammarFillAnalysisSurfaceModel(input: {
     analysis,
     questionIds,
     textMap,
-    useSelectedSurface,
   )
 
   // Build per-blank analysis views.
@@ -385,7 +387,6 @@ function buildEvidence(
   analysis: ReviewedGrammarFillAnalysisV1,
   questionIds: string[],
   textMap: PaperTextMap,
-  failOnUnresolved: boolean,
 ): { evidence: PaperEvidence[] } {
   const evidence: PaperEvidence[] = []
 
@@ -399,10 +400,15 @@ function buildEvidence(
       // Both 'passage' and 'stem' signals are searched in the passage text.
       const evidenceId = `${questionId}-evidence-${i + 1}`
       const ranges = findAllTextRangesTolerant(textMap, item.signalText)
-      if (failOnUnresolved && ranges.length === 0) {
-        throw new Error(
-          `[GRAMMAR_FILL_EVIDENCE_UNRESOLVED] ${evidenceId} has no range in canonical visible text.`,
-        )
+      // The canonical surface typesets glosses (`transit(过境)` → `transit (过境)`);
+      // published signals may still quote the source spelling.
+      if (ranges.length === 0) {
+        ranges.push(...findAllTextRangesTolerant(textMap, canonicalizeVisibleEnglishTypography(item.signalText, '4')))
+      }
+      if (ranges.length === 0) {
+        // One unresolved passage highlight must not hide the rest of the grammar lecture.
+        console.warn(`[GRAMMAR_FILL_EVIDENCE_UNRESOLVED] ${evidenceId} has no range in the visible text.`)
+        continue
       }
       for (const range of ranges) {
         evidence.push({

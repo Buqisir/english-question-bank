@@ -1,6 +1,7 @@
 import { resolveFigureTextRegion } from '../../../../shared/paper-canonical/richContent.mjs'
 import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { assertAnalysisTextRanges, partitionAnalysisText } from '../../../../shared/analysis/analysisTextRanges.mjs'
+import { resolvePassageRange, type PassagePart } from '../../../../shared/analysis/joinedPassage.mjs'
 import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
 import { canonicalizeVisibleEnglishTypography } from '../../../../shared/paper-canonical/visibleTypography.mjs'
 import { formatCanonicalBlankVisibleText } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
@@ -117,7 +118,7 @@ export type ObjectiveTeachingSourceProjection = {
   figureEvidence?: FigureTeachingEvidence[]
 }
 
-type SourceParagraph = { paragraphId?: string; id?: string; text: string }
+type SourceParagraph = { paragraphId?: string; id?: string; text: string; parts?: ReadonlyArray<PassagePart> }
 
 function codePointToUtf16(text: string, offset: number): number {
   return Array.from(text).slice(0, offset).join('').length
@@ -249,10 +250,6 @@ export function projectObjectiveTeachingSource(
   if (teaching?.schemaVersion !== 'objective-teaching-content-v1') {
     return { annotations: [], evidence: [], figureEvidence: [] }
   }
-  const sourceById = new Map(sourceParagraphs.flatMap((paragraph) => {
-    const paragraphId = paragraph.paragraphId ?? paragraph.id
-    return paragraphId ? [[paragraphId, paragraph] as const] : []
-  }))
   const annotations: PaperAnnotation[] = []
   const evidence: PaperEvidence[] = []
   const figureEvidence: FigureTeachingEvidence[] = []
@@ -273,9 +270,10 @@ export function projectObjectiveTeachingSource(
       // original exam TextMap. Their relationship remains visible in the
       // teaching panel and companion output, without rewriting a blank.
       if (sourceRange.textId !== teaching.sourceTextId) return
-      const source = sourceById.get(sourceRange.paragraphId)
-      if (!source) return
-      const { start, end, quote } = sourceRange
+      const resolved = resolvePassageRange(sourceParagraphs, sourceRange)
+      if (!resolved) return
+      const { paragraph: source, start, end } = resolved
+      const { quote } = sourceRange
       const ranges = sourceRangeToTextMapRanges(source, textMap, start, end, semanticParagraphs)
       assertAnalysisTextRanges(source.text, [{ start, end, quote }], 'teachingContent sourceRanges')
       ranges

@@ -108,6 +108,7 @@ import { finishPaginationTiming } from '../../server/draft-paper/paginationTimin
 import { fixedPageLayoutPolicy } from '../../server/draft-paper/fixedPagePdfPlanner.mjs'
 import { STUDENT_PRODUCT_EDITIONS, studentProductPolicy } from '../../server/draft-paper/studentProductPdf.mjs'
 import { assertApplicationGivenOwnership } from './lib-nck1-new-paper-locks.mjs'
+import { assertLecturesRender } from './lib-lecture-render.mjs'
 import {
   FIXED_PAGINATION_EDITIONS,
   PAPER_PAGINATION_PLAN_FILE_NAME,
@@ -472,6 +473,7 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
     renameSync(staging, file)
     projection = buildLocalReviewProjection(paperDir, options)
   }
+  assertLecturesRender(projection)
   return { manifest: reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained), projection }
 }
 

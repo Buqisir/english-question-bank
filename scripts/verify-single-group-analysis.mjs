@@ -115,18 +115,18 @@ try {
       const forgedRange = structuredClone(analysis)
       forgedRange.groups[group.groupId].teachingContent.annotations[0].sourceRanges[0].quote += 'FORGED'
       const warnings = []
-      const originalWarn = console.warn
+      const originalError = console.error
       let degradedScreen
       try {
-        console.warn = (...args) => warnings.push(args)
+        console.error = (...args) => warnings.push(args)
         degradedScreen = buildSevenChoicesSurfaceModel({ asset: paperAsset, analysis: forgedRange,
           groupId: group.groupId, canonicalConsumption: consumption })
       } finally {
-        console.warn = originalWarn
+        console.error = originalError
       }
       assert.equal(degradedScreen.teachingContent.unavailable, true)
       assert.equal(warnings.length, 1)
-      assert.match(warnings[0][1].message, /exact text range/)
+      assert.match(warnings[0][0], /exact text range/)
       assert.deepEqual(degradedScreen.surfaceData.textMap, screen.surfaceData.textMap)
       assert.deepEqual(degradedScreen.surfaceData.questions, screen.surfaceData.questions)
       assert.deepEqual(degradedScreen.surfaceData.annotations, [])
