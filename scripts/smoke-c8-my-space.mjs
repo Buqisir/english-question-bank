@@ -1022,6 +1022,10 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   assert.equal((await page.request.delete(`${origin}/api/draft-papers/draft-smoke-delete`)).status(), 404)
   await page.getByRole('link', { name: '个人空间', exact: true }).first().click()
   await page.waitForURL((url) => url.searchParams.get('view') === 'my-space' && !url.searchParams.get('spaceSection'))
+  // 第一版小海湾先只给 Owner 看：成员直接打开地址，出的是个人空间首页。
+  await page.goto(`${origin}/?view=my-space&spaceSection=cove`)
+  await page.getByRole('heading', { name: '个人空间', level: 1 }).waitFor()
+  assert.equal(await page.getByRole('heading', { name: '小海湾', level: 1 }).count(), 0)
   // Later steps reload into the PDF cabinet, so leave the page there.
   await page.goto(`${origin}/?view=my-space&spaceSection=files`)
   await page.getByRole('heading', { name: '已保存的 PDF', level: 1 }).waitFor()

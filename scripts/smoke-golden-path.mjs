@@ -1410,8 +1410,16 @@ async function verifySearchUsesCurrentDraftCards(browser) {
     await waitForDraftHref(page, row, d1.id)
     const originalTitle = await row.locator('.concierge-passage-origin > span, .concierge-group-row-title').first().textContent()
 
+    // 自己选的看法不能被刷新草稿、离开再回来冲掉（2026-12-23 审查发现：原来跟着卡片一更新就回到默认）。
+    const viewToggle = page.locator('.concierge-results-view')
+    const autoLabel = await viewToggle.textContent()
+    await viewToggle.click()
+    await page.waitForFunction(label => document.querySelector('.concierge-results-view')?.textContent !== label, autoLabel)
     setFixtureCurrent(user.id, d2.id)
     await refreshFromMySpace(page, base)
+    await viewToggle.waitFor()
+    if (await viewToggle.textContent() === autoLabel) fail('A refreshed draft must not reset the chosen results view')
+    await viewToggle.click()
     const appliedFilter = page.getByRole('button', { name: /题型：阅读理解，移除这个筛选/ })
     await appliedFilter.waitFor()
     let link = await waitForDraftHref(page, row, d2.id)
