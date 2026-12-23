@@ -65,6 +65,8 @@ const SAFE_EARTH = /turned to North and South America|covered with clouds so tha
 const WORLD_MAP = /\b(world maps?|maps? of (the world|a real country|China|Asia|Europe)|wall map of (China|Asia|Europe))\b/i
 const INVENTED_MAP = /invented|(street|town|subway|trail|treasure|park|valley|island|city) maps?|rolled(-up)? (sea )?maps?|maps? (stay )?rolled/i
 const INVENTED_MAP_FROM = 53
+// 虚构的一整块陆地看着会像某个国家（指导线程 12-23 PT）：只许街道、公路、河谷，或圆圆的小岛。
+const INVENTED_LAND = /\binvented (coasts?|coastlines?|countr(y|ies)|continents?|land|lands|shores?)\b/i
 // 「缺第二方」的单数人物：person 只画一个人，clue 里点了两种人就要核
 const PERSON_NOUNS = /\b(boy|girl|man|woman|child|kid|baby|toddler|teacher|student|coach|player|runner|doctor|nurse|patient|driver|passenger|waiter|customer|shopkeeper|farmer|mother|father|mum|dad|grandma|grandpa|friend|lifeguard|swimmer|guide|tourist|visitor|guard|officer|judge|brother|sister|neighbour|clerk|seller|classmate|teammate|audience|crowd|children|people|others|team|men|women)s?\b/gi
 // 句子没有 not，但说的是「目标词不在了」：忘带、丢了、缺、用完、在……之外（pole 配「忘带鱼竿」，图里没有竿），025 抽检
@@ -283,6 +285,7 @@ for (const n of batches) {
       const where = !(item.draw?.reviewed ?? []).includes('real-map')
       if (where && REAL_EARTH.test(scene) && !SAFE_EARTH.test(scene)) add('error', 'real-map', n, item, `${(scene.match(REAL_EARTH) ?? [''])[0]}：要写明地球朝哪一面`)
       if (where && WORLD_MAP.test(scene)) add('error', 'real-map', n, item, `${(scene.match(WORLD_MAP) ?? [''])[0]}：不画世界地图和真实国家轮廓`)
+      if (where && INVENTED_LAND.test(scene)) add('error', 'real-map', n, item, `${(scene.match(INVENTED_LAND) ?? [''])[0]}：不画成一整块陆地，改成公路、河谷或圆圆的小岛`)
       if (where && n >= INVENTED_MAP_FROM && /\bmaps?\b/i.test(scene) && !INVENTED_MAP.test(scene)) add('error', 'real-map', n, item, 'map：写明是虚构的，或只画街道、小路')
     }
     for (const field of ['scene', 'clue']) {

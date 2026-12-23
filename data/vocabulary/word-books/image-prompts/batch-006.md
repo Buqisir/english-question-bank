@@ -497,7 +497,7 @@
 | 492 | in case | 短语 以防；以备万一 | Take an umbrella in case it rains. | 新写已批 | people | home | A boy leaving home is handed an umbrella by his mother at the door, the sky slightly cloudy. |
 | 493 | keep track of | 短语 持续留意或记录，以掌握情况 | She keeps track of her seedlings with small markers. | 新写已批 | hands | close-up | A seed tray of tiny seedlings: hands push small wooden markers into each row. |
 | 494 | make a living | 短语 谋生；靠某项工作或活动维持生计 | Millions of people make a living in the fishing industry. | 真题 | people | nature | A small fishing harbour at dawn: fishermen unload baskets of fish from wooden boats. |
-| 495 | on view | 短语 在展出；供人观看 | The old map will be on view until May. | 新写已批 | people | public | A museum: an old map in a glass case under soft light, a few visitors leaning in to look. |
+| 495 | on view | 短语 在展出；供人观看 | The old map will be on view until May. | 新写已批 | people | public | A museum: an old torn map of a river valley with a castle, a bridge and small hills lies in a glass case under soft light, a few visitors lean in to look. |
 | 496 | out of sight | 短语 在视线之外；看不见 | Then she flew quickly out of sight. | 真题 | none | nature | An open sky over fields: a single bird flying away, tiny in the distance. |
 | 497 | plan ahead | 短语 提前规划；事先安排 | Plan ahead. | 真题 | hands | home | A kitchen table from above: hands spread out a paper map, a calendar and a notebook. |
 | 498 | at a loss | 短语 不知所措；不知该怎么办 | With no one else around at that moment, I was at a loss what to do. | 真题 | person | street | A crossroads in a strange town: a boy with a suitcase stands still, looking left and right, unsure where to go. |
