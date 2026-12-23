@@ -465,6 +465,7 @@ const registry = {
   'scripts/verify-sense-assets.mjs',
   'scripts/sense-assets/verify-image-batches.mjs',
   'scripts/verify-stray-word.mjs',
+  'scripts/verify-off-syllabus-stable.mjs',
   'scripts/verify-otter-insights.mjs',
   'scripts/verify-otter-insights-worker.mjs',
   'scripts/verify-vocabulary-notebook.mjs',

@@ -30,7 +30,8 @@ const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.tx
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
 
 const overridesText = readFileSync(path.join(import.meta.dirname, 'gloss-overrides.json'), 'utf8')
-const { glosses: overrideGlosses, added = {} } = JSON.parse(overridesText)
+const { glosses: overrideGlosses, names = [], added = {} } = JSON.parse(overridesText)
+const nameWords = new Set(names)
 const overrides = new Map(Object.entries(overrideGlosses))
 
 const matchEntries = readMatchEntries(rootDir)
@@ -115,17 +116,19 @@ for (const row of rows) {
   const glosses = overrides.get(word) ?? glossesOf(row[col.translation])
   if (!glosses.length) continue
   entries[`x:${word}`] = {
-    headword: word,
+    headword: nameWords.has(word) ? word.replace(/^./u, letter => letter.toUpperCase()) : word,
     ...(row[col.phonetic] ? { phonetic: row[col.phonetic] } : {}),
     glosses,
     ...(tags.length ? { tags } : {}),
     ...(ranks.length ? { rank: Math.min(...ranks) } : {}),
+    ...(nameWords.has(word) ? { name: true } : {}),
   }
 }
 
 // 补的词：上面的条件收不进来（ECDICT 没有释义或词频、被当成别的词的变形），卷子里又有、有固定中文说法的：
 // 口语词、常用缩写、国名地名、公历月份这类。已经有 w: 词条或是它的变形的跳过，升成词条后自动让位。
-// name 标国名、地名、民族和语言名：不是超纲词，界面不该标「超纲」。
+// name 标专名（国名地名、民族语言、人物、机构网站、缩写、月份）：查得到，但不是超纲词，界面不标「超纲」，单元包照旧算专名。
+// 既是普通词又是人名的（Lily、Grace）不标。
 const knownForms = knownWordForms(matchEntries, isStandardSearchForm)
 let supplied = 0
 for (const [word, { headword = word, name, glosses }] of Object.entries(added)) {

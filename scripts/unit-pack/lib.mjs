@@ -118,6 +118,13 @@ export function inferable(fold, known, affixes, entries = null) {
 const cp = text => Array.from(text)
 const GLOSS_AFTER = /^\s*[（(][^）)]{0,24}\p{Script=Han}/u
 
+// 句首大写、归为超纲的写法是不是专名：没有 x: 词条，或 x: 词条标了 name（Beijing、Shakespeare、Mars；BUB-596 起
+// 专名也有释义，有没有词条不再说明它是不是普通词）。原词的词条优先于还原后的词形（Mars 不看 mar）。
+const isNameOrUnlisted = (extra, fold, lemma) => {
+  const entry = extra[`x:${fold}`] ?? extra[`x:${lemma || fold}`]
+  return !entry || entry.name === true
+}
+
 // 一句话里每个词是否已学。只分析一句（传进来的就是句子文本）；返回超进度、可推断、原卷自带中文注、专名。
 export function analyzeSentence(text, data, known, { target = null } = {}) {
   const rows = data.match('unit-pack', { raw: text, groupId: 'unit-pack', kind: 'paragraph', id: 'p', hash: hashPhraseBlock(text) })
@@ -179,7 +186,7 @@ export function analyzeSentence(text, data, known, { target = null } = {}) {
     if (isTarget(start, end)) status = 'target'
     else if (/\p{N}/u.test(fold) || !/\p{Script=Latin}/u.test(fold) || /\p{N}/u.test(chars[start - 1] ?? '') || fold.length === 1) status = 'known' // 40th 的 th、£520m 的 m、e. g.
     else if (inCapitalRun(start) && !capital) status = 'proper'
-    else if (capital && (!firstWordAt.has(start) || inCapitalRun(start) || (result.kind === 'offList' && !data.extra[`x:${result.lemma || fold}`]))) status = 'proper'
+    else if (capital && (!firstWordAt.has(start) || inCapitalRun(start) || (result.kind === 'offList' && isNameOrUnlisted(data.extra, fold, result.lemma)))) status = 'proper'
     else if (known.forms.has(fold) || known.headwords.has(fold)) status = 'known'
     else if (glossedAt(end)) status = 'glossed'
     else if (['contraction', 'inflection'].includes(result.kind) && result.base && known.entries.has(result.base)) status = 'known'

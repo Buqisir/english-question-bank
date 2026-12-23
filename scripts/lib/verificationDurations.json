@@ -243,6 +243,7 @@
   "scripts/verify-no-ui-emoji.mjs": 0.2,
   "scripts/verify-objective-preparation.mjs": 7.9,
   "scripts/verify-ocr-figure-guard.mjs": 7.1,
+  "scripts/verify-off-syllabus-stable.mjs": 26,
   "scripts/verify-ops-mcp.mjs": 2.5,
   "scripts/verify-otter-blank-lookup.mjs": 31,
   "scripts/verify-otter-entry-sources.mjs": 0.3,
