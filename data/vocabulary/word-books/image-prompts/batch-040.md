@@ -127,7 +127,7 @@
 | 119 | bite | n. （食物的）嚼劲 | Good noodles have some bite. | 新写已批 | person | public | At a noodle bar a man pulls a thick noodle with his teeth and stretches it far from the bowl, eyes shut with joy. |
 | 120 | bite | n. （鱼的）咬钩；上钩 | I have a bite! | 新写已批 | hands | nature | On a boat's edge two hands grip a rod that bends down hard, and the float has just gone under in a ring of ripples. |
 | 121 | bite | v. 刺痛；产生明显影响 | The cold wind bit her cheeks. | 新写已批 | person | nature | On a snowy ridge a woman bends into the wind and covers both cheeks with thick mittens, ice on her scarf. |
-| 122 | bitter | adj. 严厉的；激烈的 | It was a bitter fight for the ball. | 新写已批 | people | sport | In deep mud a heap of rugby players pulls and pushes with clenched teeth, one torn sleeve in a fist, the ball somewhere under them. |
+| 122 | bitter | adj. 严厉的；激烈的 | It was a bitter fight for the ball. | 新写已批 | people | sport | On a football field two players push shoulder against shoulder with clenched teeth, and each stretches one leg for the same ball. |
 | 123 | black and white | 短语 黑白的；无彩色的 | Grandpa still watches a black and white television. | 新写已批 | person | home | In a small room an old man in slippers sits before a bulky wooden television with two long aerials that shows a cowboy. |
 | 124 | blank | adj. （脑子）一片空白的 | In the middle of the test my mind went blank. | 新写已批 | people | school | In an exam room pupils write with bent heads, and one girl in the middle stares into the air with open lips, her pencil on the floor. |
 | 125 | blank | n. 空白处；空缺 | Fill in the blank with the right word. | 新写已批 | hands | school | A hand with a pencil rests on an empty line in the middle of a row of wavy lines on a worksheet. |

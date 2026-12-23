@@ -2,7 +2,7 @@
 
 第 044 批 = 「画满所有义项」圈三第十三批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 043 的下 400 个，逐条判能不能画（已判 354 个：A 333 / B 20 / N 1；N 不配图；另有 46 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 5 条、补 1 条。
 
-统计：一个人 114 / 多人 120 / 只有手 42 / 无人 77（无人或只有手 33.7%）。
+统计：一个人 113 / 多人 120 / 只有手 42 / 无人 78（无人或只有手 34.0%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -136,7 +136,7 @@
 | 128 | snack | n. 少量、短时的一次活动 | Try a quick exercise snack between lessons. | 新写已批 | people | school | In a classroom pupils squat with straight arms beside their desks, open books and pencils still lying on them. |
 | 129 | snowy | adj. 有杂讯的 | The picture on the old TV was snowy. | 新写已批 | hands | home | A hand twists the wire antenna of a small old television, and only the faint shape of a face shows through thousands of dots on the screen. |
 | 130 | so be it | 短语 那就这样吧（表示接受） | If the dog wants the bed, so be it. | 新写已批 | person | home | A huge dog snores stretched across the middle of a bed, and a man curls up on the last narrow edge with a corner of the blanket and a smile. |
-| 131 | so far | 短语 到某个限度；只到这一步 | A ladder only gets you so far. | 新写已批 | person | nature | On the last rung of a ladder a man on tiptoe stretches up his arm, and the kite in the treetop still hangs far above his fingers. |
+| 131 | so far | 短语 到某个限度；只到这一步 | A ladder only gets you so far. | 新写已批 | none | nature | A short ladder leans against the trunk of a very tall tree, and a kite hangs in the treetop far above its last rung. |
 | 132 | so long as | 短语 只要；条件是 | The dog may stay so long as he keeps off the sofa. | 新写已批 | none | home | On a small mat a big dog lies with its chin on its paws and rolls its eyes up at the soft empty sofa right beside it. |
 | 133 | social | n. 社交聚会 | The village social starts with tea and cake. | 新写已批 | people | public | In a hall with paper flags neighbors of all ages chat round a long table of cakes and teapots, and an old man plays the accordion. |
 | 134 | soft power | 短语 软实力（凭文化、价值观等的吸引力施加影响的能力） | Good food is part of a country's soft power. | 新写已批 | people | street | On a square before an old stone church a long line of tourists waits at one small cart where a cook pulls noodles by hand. |

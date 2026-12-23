@@ -2,7 +2,7 @@
 
 第 039 批 = 「画满所有义项」圈三第八批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 038 的下 374 个，逐条判能不能画（已判 346 个：A 259 / B 69 / N 18；N 不配图；另有 28 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 7 条画面、补 5 条。
 
-统计：一个人 75 / 多人 146 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
+统计：一个人 76 / 多人 145 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -102,12 +102,12 @@
 | 94 | romantic | adj. 不切实际地理想化的 | He had a romantic idea of life on a farm. | 新写已批 | person | nature | At a pigsty a man in a light suit and a straw hat with a flower stands up to his knees in mud, a book of poems in one hand. |
 | 95 | romantic | adj. 浪漫主义的 | A Romantic painting of a wild storm hangs in the hall. | 新写已批 | none | public | In a museum hall hangs a huge canvas in a heavy carved frame that shows a tiny traveler on a cliff above high waves and torn clouds, a bench before it. |
 | 96 | roof | 短语 猛增；飙升 | When the rain began, umbrella sales went through the roof. | 新写已批 | people | street | In front of a small shop a rack for umbrellas stands bare, and everyone on the rainy street walks under the same new umbrella with dots. |
-| 97 | rough | adj. 粗暴的 | Don't be so rough with the kitten! | 新写已批 | people | home | A small boy lifts a kitten by one leg, and his sister reaches in to take it from him. |
+| 97 | rough | adj. 粗暴的 | He is too rough with his toys. | 新写已批 | person | home | A small boy sits on the floor and bangs two toy trucks together, and the wheels and a little door fly off. |
 | 98 | round | prep. 在……各处 | There were books all round the room. | 新写已批 | none | home | In a room books lie in heaps on the floor, the chairs, the stairs, the stove and the window sill. |
 | 99 | rubbish | n. 劣质内容 | The film was complete rubbish. | 新写已批 | people | public | In a cinema half of the visitors sleep in their seats, one yawns, and the others walk out with their coats on. |
 | 100 | rude | adj. 粗俗的 | Uncle Bob told a rude joke at dinner. | 新写已批 | people | home | At a dinner table a man roars with laughter alone, an aunt covers the ears of a boy, and a grandmother stares at him over her glasses. |
 | 101 | run after sb/sth | 短语 追逐；一心寻求得到（某事物） | He spent his life running after money. | 新写已批 | person | work | Late at night an old man in a cold bare office counts towers of coins by one candle, a dusty photo of a wife face down at his elbow. |
-| 102 | run into sb/sth | 短语 偶然遇见某人 | I ran into my old teacher on a mountain. | 新写已批 | people | nature | On a narrow mountain top two climbers with ropes drop their sticks and open their arms in surprise at each other. |
+| 102 | run into sb/sth | 短语 偶然遇见某人 | I ran into my old teacher on a mountain. | 新写已批 | people | nature | On a mountain path an old teacher with glasses and a walking stick and a young hiker with a backpack come round opposite sides of a big rock and throw up their arms in happy surprise. |
 | 103 | run into sb/sth | 短语 撞上（人或物） | The cyclist ran into a haystack. | 新写已批 | person | nature | From a big stack of hay only two legs and the back wheel of a bike stick out. |
 | 104 | run on | 短语 （软件）在某设备或平台上运行 | This old game still runs on my grandpa's computer. | 新写已批 | hands | home | Two hands play at the keys of a bulky old computer with a thick screen, on which a small round figure eats dots in a maze. |
 | 105 | run through | 短语 （感觉）掠过某人；（特征）贯穿整体 | A cold shiver ran through him. | 新写已批 | person | home | At the door of a dark cellar a man with raised shoulders holds his own arms, the lamp crooked in his hand. |
