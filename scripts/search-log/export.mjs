@@ -5,7 +5,7 @@
 //
 // 默认只看老师（--types teacher,student,staff 可加）。分三堆：
 //   noResult      没结果
-//   notOpened     有结果，但没点开也没加入
+//   notOpened     有结果，但没点开也没加入。中键或按住修饰键开新标签的记不到，也会落在这一堆
 //   reworded      这次没点，10 分钟内在同一次打开的页面里换了说法，后面那次点到了：原说法 → 想要的篇章。
 //                 前后两次可能根本不是找同一样东西，用之前要看一眼。
 // 贴英文找原卷的（pasted）只有字数，只进计数。
@@ -70,7 +70,7 @@ export function analyzeSearchLog(entries, { types = ['teacher'], since = null, u
       if (!later || normalized(later.query) === normalized(search.query)) return
       if (new Date(later.time) - new Date(search.time) > REWORD_WINDOW_MS) return
       reworded.push({ from: search.query, fromHits: search.hits, to: later.query,
-        chosen: actions.get(later.searchId).map(({ event, groupId, paperId, rank }) => ({ event, ...(groupId ? { groupId } : { paperId }), rank })) })
+        chosen: actions.get(later.searchId).map(({ event, groupId, paperId, rank, sibling }) => ({ event, ...(groupId ? { groupId } : { paperId }), rank, ...(sibling ? { sibling } : {}) })) })
     })
   }
   const countBy = key => all.reduce((counts, entry) => ({ ...counts, [entry[key]]: (counts[entry[key]] || 0) + 1 }), {})
@@ -116,7 +116,7 @@ function main() {
   }
   print('没结果', 'noResult', row => `${row.times}×  ${row.query}`)
   print('有结果没点', 'notOpened', row => `${row.times}×  ${row.query}  → ${row.hits} 条（${row.sources.join('、')}）`)
-  print('换了说法才点到', 'reworded', row => `${row.from}  ⇒  ${row.to}  → ${row.chosen.map(item => `${item.groupId || item.paperId}#${item.rank}`).join('、')}`)
+  print('换了说法才点到', 'reworded', row => `${row.from}  ⇒  ${row.to}  → ${row.chosen.map(item => `${item.groupId || item.paperId}（${item.paperId || item.sibling ? '第几份卷' : '第几个命中'}：${item.rank}${item.sibling ? '，同卷未命中' : ''}）`).join('、')}`)
 }
 
 if (!process.argv[1] || process.argv[1] === '-' || import.meta.url === pathToFileURL(process.argv[1]).href) main()

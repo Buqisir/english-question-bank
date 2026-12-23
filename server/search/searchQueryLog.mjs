@@ -6,7 +6,7 @@
 // 隐私（工单方案）：不记账号、不记 IP，只记账号类型；内部账号记 staff。visit 是页面每次打开时现取的随机号，
 // 和账号无关。邮箱、手机号、连续 7 位以上数字写入前打码。贴英文找原卷的只记字数，不记原文（这里再判一次，
 // 不只靠页面）。180 天后删。
-import { isPassageLocateQuery } from '../../shared/passage-locate/fingerprint.mjs'
+import { isPastedEnglish } from '../../shared/search-log/pasted.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { createDailyJsonLog } from './dailyJsonLog.mjs'
 
@@ -24,7 +24,8 @@ const RELAXED = new Set(['year', 'genre', 'section', 'family'])
 export function maskPersonalText(text) {
   return String(text)
     .replace(/[\w.+\-\uFF10-\uFF5A]*[@＠][\w.\-\uFF0E\uFF10-\uFF5A]+/gu, '[邮箱]')
-    .replace(/(?<!\p{Nd})1\p{Nd}{2}[\s-]\p{Nd}{4}[\s-]\p{Nd}{4}(?!\p{Nd})/gu, '[数字]')
+    // 手机号：1 开头 11 位，数字之间可夹最多 3 个空白、标点或看不见的字符，前面可带 86。
+    .replace(/(?<!\p{Nd})(?:[8８][6６][\s\p{P}\p{Cf}]{0,3})?[1１][\s\p{P}\p{Cf}]{0,3}[3-9３-９](?:[\s\p{P}\p{Cf}]{0,3}\p{Nd}){9}(?!\p{Nd})/gu, '[数字]')
     .replace(/\p{Nd}{7,}/gu, '[数字]')
 }
 
@@ -45,7 +46,7 @@ export function parseSearchLogEntry(body) {
     if (!SOURCES.has(body.source)) fail('source 不支持')
     const raw = typeof body.query === 'string' ? body.query.trim() : ''
     if (raw.length > RAW_TEXT_MAX_CHARS) fail('query 太长')
-    const pasted = body.source === 'locate' || body.pasted === true || isPassageLocateQuery(raw)
+    const pasted = body.source === 'locate' || body.pasted === true || isPastedEnglish(raw)
     if (!pasted && !raw) fail('缺少 query')
     return {
       ...base,
@@ -63,14 +64,15 @@ export function parseSearchLogEntry(body) {
     // 点「看整卷」没有具体题组，记卷号；名次是这份卷在结果里排第几行。
     const key = body.event === 'opened' && body.paperId != null ? 'paperId' : 'groupId'
     if (typeof body[key] !== 'string' || !TARGET_ID.test(body[key])) fail(`${key} 格式不对`)
-    return { ...base, [key]: body[key], rank: count('rank', 1) }
+    // sibling：没命中、但和命中的篇章同卷；它没有自己的名次，rank 是这份卷的名次。
+    return { ...base, [key]: body[key], rank: count('rank', 1), ...(key === 'groupId' && body.sibling === true ? { sibling: true } : {}) }
   }
   return fail('event 不支持')
 }
 
 export function createSearchQueryLog({ dir, retentionDays = 180, now, warn }) {
   const log = createDailyJsonLog({ dir, prefix: 'search-queries', retentionDays, mode: 0o600, now, warn })
-  return { dir, append: (entry, { accountType }) => log.append(() => ({ accountType, ...entry })) }
+  return { dir, startRetention: log.startRetention, append: (entry, { accountType }) => log.append(() => ({ accountType, ...entry })) }
 }
 
 async function handleSearchLog({ request, response, context }) {

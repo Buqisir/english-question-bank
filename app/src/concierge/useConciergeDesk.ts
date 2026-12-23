@@ -80,9 +80,9 @@ export type ConciergeRetrievalActions = {
   showMorePassages: () => void
   reset: () => void
   /** 从这次搜索的结果里点开了一个题组 / 一份整卷，或者把它加入了草稿卷：只记录，不改界面（BUB-631）。 */
-  noteOpened: (groupId: string) => void
+  noteOpened: (groupId: string, paperId?: string | null) => void
   notePaperOpened: (paperId: string) => void
-  noteAdded: (groupId: string) => void
+  startAddNote: () => (groupId: string, paperId?: string | null) => void
 }
 
 export type UseConciergeDeskResult = {
@@ -296,7 +296,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
       reset,
       noteOpened: searchTrail.opened,
       notePaperOpened: searchTrail.paperOpened,
-      noteAdded: searchTrail.added,
+      startAddNote: searchTrail.startAdd,
     }),
     [setIntent, submit, togglePaper, showMorePassages, reset],
   )
