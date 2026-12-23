@@ -1802,7 +1802,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [lectureLeaving])
   useLayoutEffect(() => {
     const dock = groupDockRef.current
-    if (!dock) return
+    if (!dock) {
+      // 讲评打开时题组条还没挂上（卷面还在载）：没有可淡出的，直接算淡完，不然它挂上以后一直压在讲评面板上。
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGroupDockFading(false)
+      return
+    }
     // 连点开合：新的一段从现在看得见的透明度接着走，不先跳回 1 或 0 再演（不闪）。取消前先读。
     const previous = dock.getAnimations().filter((animation) => animation.id === 'pb-lecture-dock')
     const from = previous.length > 0 ? Number.parseFloat(getComputedStyle(dock).opacity) : Number.NaN

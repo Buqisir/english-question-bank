@@ -362,6 +362,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // just focusing) stops the placeholder from changing under the caret.
   const chipFade = useScrollFade()
   const monthFade = useScrollFade()
+  const seriesFade = useScrollFade()
   const [inputFocused, setInputFocused] = useState(false)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
 
@@ -755,7 +756,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     const index = focusPassageRef.current
     if (index === null) return
     focusPassageRef.current = null
-    passageListRef.current?.querySelectorAll<HTMLElement>('.eqb-row-hit')[index]?.focus({ preventScroll: true })
+    passageListRef.current?.querySelectorAll<HTMLElement>('.concierge-group-row-line > .eqb-row-hit')[index]?.focus({ preventScroll: true })
   }, [passageLimit])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
@@ -1008,7 +1009,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             {/* 特色分类（BUB-570）：选了「模拟」才出，占月份那一排的位置，列表不下移。
                 左半段是系列，竖线右边是下一层：大市 → 城市，名校联考 → 联盟；没有下一层又选了年份时放月份。 */}
             {browseChipsShown && seriesRowShown && (
-              <FluidHoverList as="div" axis="xy" className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-row concierge-series-open' : 'concierge-browse-chips concierge-series-row'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
+              <FluidHoverList as="div" axis="xy" ref={seriesFade} className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-row concierge-series-open' : 'concierge-browse-chips concierge-series-row'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
                 {browseSeries.map(series => (
                   <ChipToggle key={series.id} className="concierge-browse-chip concierge-series-chip" pressed={activeSeries?.id === series.id}
                     onClick={() => selectBrowseSeries(activeSeries?.id === series.id ? undefined : series.id)}>
