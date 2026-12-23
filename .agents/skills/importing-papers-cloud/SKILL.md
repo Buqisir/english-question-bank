@@ -50,7 +50,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
-| `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
+| `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
 
 ### 独立做题（BUB-624）
 
@@ -148,7 +148,11 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
 - `soft-publish` 之后自动出这一版的新三款 PDF（`pdf-upgrade-pack.mjs`，单卷约 1 分钟），返修出了新版会再出一次；没出成只告警并给出补跑命令。
-- 走查按部分写「跑成 / 没跑成 / 本卷不需要」（网页、手机、PDF、答案、听力）。有一部分没跑成就不算通过，修好后重跑 `walk`。
+- 走查按部分写「跑成 / 没跑成 / 本卷不需要」（网页、手机、解析栏、PDF、新三款 PDF、答案、听力、Agent 看截图）。
+  有一部分没跑成就不算通过，修好后重跑 `walk`。新三款还没出包写「还没有」，结论会点名，不算查过。
+- 走查截完图会在 `next.json` 放一项「走查截图」：逐张打开，照 `look-request.json` 写 `look-result.json`，再跑一次 `walk`；
+  只差看图时它只合并结果，不重走。讲得对不对、答案对不对不用判。
+- 报告分两张表：「这张卷的问题」要处理；「全站的问题」已登记代码工单，不用逐卷修，但仍挡转正。
 - 完工单（BUB-626，Owner 2026-12-23 定，起因：向量、连读、搜法没补上时只告警，卷子照样算导完）：`done-check` 查线上真实结果，
   存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
   - 向量、搜法、连读、推荐标签、省流量音轨、新三款 PDF 缺了会自动补一次再查；其余要人处理。绑定要是生产，否则只查不补。

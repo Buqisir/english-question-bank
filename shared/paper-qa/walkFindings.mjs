@@ -10,18 +10,24 @@
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 
 // The parts of one walk (BUB-627, 2026-12-23: a listening step that threw left only a candidate row
-// and the paper still read as clean). Every part must say ran / failed / not_needed; one that failed,
-// or that nobody reported, means the walk proves nothing about it, so the paper is not clean.
+// and the paper still read as clean). Every part must say ran / failed / not_needed / absent. One that
+// failed, or that nobody reported, means the walk proves nothing about it, so the paper is not clean.
+// absent: the paper does not have that thing yet (new PDFs, lecture); not a failure, but the
+// conclusion names it as not checked.
 export const WALK_PARTS = [
   ['page-desktop', '网页', ['网页']],
   ['page-mobile', '手机', ['手机']],
+  ['lecture-desktop', '解析栏（电脑）', ['讲评栏']],
+  ['lecture-mobile', '解析栏（手机）', ['手机讲评栏']],
   ['pdf', '四款 PDF', ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly', 'PDF']],
+  ['block-pdf', '新三款 PDF', ['新三款 PDF']],
   ['answers', '答案', ['答案']],
   ['listening', '听力', ['听力']],
+  ['look', 'Agent 看截图', ['截图']],
 ]
 const PART_LABEL = new Map(WALK_PARTS.map(([part, label]) => [part, label]))
 const PART_OF_SOURCE = new Map(WALK_PARTS.flatMap(([part,, sources]) => sources.map(source => [source, part])))
-const PART_STATUS_ZH = { ran: '跑成', failed: '没跑成', not_needed: '本卷不需要' }
+const PART_STATUS_ZH = { ran: '跑成', failed: '没跑成', not_needed: '本卷不需要', absent: '还没有，没查' }
 
 function completeParts(parts) {
   const given = new Map((parts || []).map(entry => [entry.part, entry]))
@@ -34,6 +40,12 @@ function completeParts(parts) {
 
 export function walkPartsNotRun(report) {
   return completeParts(report?.parts).filter(({ status }) => status === 'failed')
+}
+
+/** What is still missing once every script part ran: the Agent's look at the screenshots, nothing else. */
+export function onlyLookMissing(report) {
+  const notRun = walkPartsNotRun(report)
+  return notRun.length === 1 && notRun[0].part === 'look'
 }
 
 export function walkPartsText(parts) {
@@ -84,6 +96,16 @@ const ROUTES = [
   ['S2.', 2, 'repair'], // same-page hard line wrap split into paragraphs (BUB-536)
   ['S', 1, 'repair'],
   ['A1.', 1, 'answer'],
+  // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says
+  // otherwise; a missing mark is the page's quote matching (2026-12-23: glosses inside the quote, a
+  // signal outside the blank's own paragraph).
+  ['D4.', 5, 'code-ticket'],
+  ['D5.', 5, 'code-ticket'],
+  ['D', 5, 'owner'],
+  // What the Agent saw on the screenshots: V1 this paper, V2 the same on every paper.
+  ['V2.', 5, 'code-ticket'],
+  ['V', 8, 'owner'],
+  ['P20.', 5, 'owner'], // the new three PDFs of this paper: disable that pack or build it again
   ['P6.', 2, 'repair'], // date split across a table cell: source structure
   ['P', 5, 'code-ticket'], // PDF pagination and layout
   ['L1.', 3, 'repair'], // listening clip head: re-cut
@@ -126,11 +148,14 @@ function keyOf(finding) {
 
 /**
  * @param {{ paperId: string, version?: string, revisionId?: string, rows: { ruleId: string, level: string, source: string, excerpt?: string, detail?: object }[],
- *           parts?: { part: string, status: 'ran'|'failed'|'not_needed', reason?: string }[], approvedAnswerRules?: string[] }} input
+ *           siteRules?: { ruleId: string, products?: string[] }[], parts?: { part: string, status: 'ran'|'failed'|'not_needed'|'absent', reason?: string }[], approvedAnswerRules?: string[] }} input
  *   approvedAnswerRules: answer rules the Owner allowed to fix without asking (e.g. 'A1.grammar-answer-capitalized-mid-sentence').
+ *   siteRules: the registered site-wide layout rules (scripts/import-pipeline/paper-qa-code-issues.json);
+ *   an entry taken out there counts against the paper again.
  */
-export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, parts, approvedAnswerRules = [] }) {
+export function buildWalkFindings({ paperId, version = null, revisionId = null, rows, parts, approvedAnswerRules = [], siteRules = [] }) {
   const approved = new Set(approvedAnswerRules)
+  const registered = ({ ruleId, source }) => siteRules.some((entry) => entry.ruleId === ruleId && (!entry.products || entry.products.includes(source)))
   const byKey = new Map()
   for (const row of rows || []) {
     if (!row?.ruleId || !['fail', 'candidate'].includes(row.level) || exempt(row)) continue
@@ -145,6 +170,9 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
       route: route === 'answer' ? (approved.has(row.ruleId) && row.level === 'fail' ? 'repair' : 'owner') : route,
       ...(row.detail ? { detail: row.detail } : {}),
     }
+    // One column for what the whole site has to fix, one for this paper. A PDF layout rule nobody
+    // registered as site-wide stays with the paper even though code draws it.
+    finding.siteWide = finding.route === 'code-ticket' && (!row.ruleId.startsWith('P') || registered(row))
     const key = keyOf(finding)
     if (!byKey.has(key)) byKey.set(key, { key, ...finding })
   }
@@ -169,7 +197,10 @@ export function buildWalkFindings({ paperId, version = null, revisionId = null, 
     // layoutFailures: PDF layout fails; Owner rule 2026-12-08: a paper with a layout failure is not promoted.
     blockers: count((f) => f.level === 'fail' && f.route !== 'code-ticket') + notRun,
     layoutFailures: count((f) => f.level === 'fail' && f.ruleId.startsWith('P')),
-    clean: notRun === 0 && !findings.some((f) => f.level === 'fail' && (f.route !== 'code-ticket' || f.ruleId.startsWith('P'))),
+    // How many of those are registered site-wide rules. For display: they still block promotion.
+    siteLayoutFailures: count((f) => f.level === 'fail' && f.ruleId.startsWith('P') && f.siteWide),
+    // This paper's own verdict (BUB-627, 2026-12-23): site-wide problems are listed, not held against it.
+    clean: notRun === 0 && !findings.some((f) => f.level === 'fail' && !f.siteWide),
     findings,
   }
 }
@@ -189,7 +220,7 @@ export function hardPublishWalkReport(report) {
   return {
     schemaVersion: WALK_FINDINGS_VERSION, paperId: report.paperId, revisionId: report.revisionId, version: report.version,
     parts: completeParts(report.parts),
-    blockers: report.blockers, layoutFailures: report.layoutFailures, counts: report.counts,
+    blockers: report.blockers, layoutFailures: report.layoutFailures, siteLayoutFailures: report.siteLayoutFailures, counts: report.counts,
     rules: [...rules.values()].slice(0, 120),
   }
 }
@@ -197,28 +228,38 @@ export function hardPublishWalkReport(report) {
 const ROUTE_ZH = { repair: '返修', owner: '交 Owner', 'code-ticket': '全站代码单', answer: '改答案' }
 const LEVEL_ZH = { fail: '不合格', candidate: '候选' }
 
-export function walkFindingsMarkdown(report) {
+/** The one-sentence verdict, the same in summary.md and in what fast-import prints. */
+export function walkConclusion(report) {
   const { counts } = report
   const notRun = walkPartsNotRun(report)
-  const head = notRun.length
-    ? `结论：没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
-    : report.clean
-    ? `结论：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。`
-    : `结论：不合格（挡发布 ${report.blockers} 条，排版失败 ${report.layoutFailures} 条）。返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。`
+  const absent = completeParts(report.parts).filter(({ status }) => status === 'absent')
+  const unchecked = absent.length ? `没有查：${walkPartsText(absent)}。` : ''
+  const site = report.siteLayoutFailures ? `另有全站排版问题 ${report.siteLayoutFailures} 条，Agent 不能转正，由 Owner 决定。` : ''
+  if (notRun.length) return `没查完，不算通过。没跑成：${walkPartsText(notRun)}。已查到：返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${unchecked}`
+  if (report.clean) return `单卷合格：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${site}${unchecked}`
+  return `不合格（挡发布 ${report.blockers} 条，本卷排版失败 ${report.layoutFailures - (report.siteLayoutFailures ?? 0)} 条）。返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。${site}${unchecked}`
+}
+
+function findingTable(findings) {
   const groups = new Map()
-  for (const f of report.findings) {
+  for (const f of findings) {
     const k = `${f.ruleId}|${f.level}|${f.route}`
     groups.set(k, [...(groups.get(k) || []), f])
   }
-  const rows = [...groups.values()].map((list) => {
+  if (!groups.size) return ['没有。']
+  return ['| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...[...groups.values()].map((list) => {
     const f = list[0]
     const examples = list.slice(0, 2).map((x) => String(x.excerpt ?? '').replace(/\|/gu, '/').replace(/\n/gu, ' ').slice(0, 60)).join('；')
     return `| ${f.ruleId} | ${LEVEL_ZH[f.level]} | ${ROUTE_ZH[f.route]} | ${f.rootCause} | ${list.length} | ${[...new Set(list.map((x) => x.source))].join('、')} | ${examples} |`
-  })
-  return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', head, '',
+  })]
+}
+
+export function walkFindingsMarkdown(report) {
+  return [`# ${report.paperId} 走查${report.version ? `（${report.version}）` : ''}`, '', `结论：${walkConclusion(report)}`, '',
     '| 部分 | 结果 | 说明 |', '|---|---|---|', ...completeParts(report.parts).map(({ part, status, reason }) =>
       `| ${PART_LABEL.get(part)} | ${PART_STATUS_ZH[status]} | ${String(reason ?? '').replace(/\|/gu, '/').replace(/\n/gu, ' ')} |`), '',
-    '| 规则 | 级别 | 去向 | 根因 | 处数 | 出处 | 例子 |', '|---|---|---|---|---|---|---|', ...rows, ''].join('\n')
+    '## 这张卷的问题', '', ...findingTable(report.findings.filter((f) => !f.siteWide)), '',
+    '## 全站的问题（另行修，不影响单卷结论）', '', ...findingTable(report.findings.filter((f) => f.siteWide)), ''].join('\n')
 }
 
 /**

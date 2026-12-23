@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import { walkLecture } from './walk-lecture.mjs'
 // Same browser stack as fast-import's screen tiles.
 const { chromium } = createRequire(path.resolve(import.meta.dirname, '../../server/package.json'))('playwright-core')
 const [,, paperId, outDir] = process.argv
@@ -158,11 +159,37 @@ async function readOpen(res) {
   return JSON.parse((await new Response(await res.body(), { headers: { 'content-type': type } }).formData()).get('meta'))
 }
 
+// Close-ups for the Agent (look.mjs): every figure and figure block, every writing box.
+async function lookShots(p, name) {
+  const found = await p.evaluate(() => {
+    const paper = document.querySelector('.paper-browse-content') || document.body
+    const pick = (kind, selector) => {
+      const all = [...paper.querySelectorAll(selector)].filter(e => { const r = e.getBoundingClientRect(); return r.width > 60 && r.height > 40 && !e.closest('.paper-browse-lecture-panel') })
+      const outer = all.filter(e => !all.some(o => o !== e && o.contains(e)))
+      outer.forEach((e, i) => { e.dataset.walkLook = `${kind}-${i + 1}` })
+      return outer.map((e, i) => ({ kind, id: `${kind}-${i + 1}` }))
+    }
+    return [...pick('figure', 'figure, img, [class*="figure"]'), ...pick('writing', '.pi-writing-answer-box')]
+  })
+  const view = name === 'mobile' ? '手机' : '电脑', looks = []
+  for (const { kind, id } of found) {
+    const file = `look-${name[0]}-${id}.png`
+    // The phone page moves its bars while it scrolls; a picture taken then is shifted and cuts the box.
+    const box = p.locator(`[data-walk-look="${id}"]`).first()
+    await box.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(500)
+    await box.screenshot({ path: `${outDir}/${file}`, timeout: 10000 })
+    looks.push({ file, kind, what: `${kind === 'figure' ? '题图' : '写作框'} ${id.split('-')[1]}，${view}` })
+  }
+  return looks
+}
 async function run(name, opts, step) {
   const c = await ctxFor(opts)
   const p = await c.newPage(); const bad = [], cerr = []
   let open = null
-  p.on('response', async res => { if (res.status() >= 400) bad.push(res.status() + ' ' + res.url()); if (res.url().includes('/api/paper-browse/open')) { try { open = await readOpen(res) } catch (e) { cerr.push('walk could not read the open response: ' + e.message) } } })
+  // Lecture files by stem: the JSON, or null when the server answered without one.
+  const analyses = {}
+  const readSidecar = async (stem, res) => { analyses[stem] = res.ok() ? await res.json() : null }
+  p.on('response', async res => { const stem = /\/analyses\/([a-z-]+)-analysis-v\d+\.json/.exec(res.url())?.[1]; if (stem) await readSidecar(stem, res).catch(() => {}); if (res.status() >= 400) bad.push(res.status() + ' ' + res.url()); if (res.url().includes('/api/paper-browse/open')) { try { open = await readOpen(res) } catch (e) { cerr.push('walk could not read the open response: ' + e.message) } } })
   p.on('console', m => { if (m.type() === 'error') cerr.push(m.text()) }); p.on('pageerror', e => cerr.push('pageerror ' + e.message))
   await p.goto(`${BASE}/?view=paper-browse&paperId=${paperId}`, { waitUntil: 'networkidle', timeout: 120000 }); await sleep(4000)
   if (open && name === 'desktop') fs.writeFileSync(outDir + '/open.json', JSON.stringify(open))
@@ -179,8 +206,22 @@ async function run(name, opts, step) {
     nav.push(await p.evaluate(() => { const a = document.querySelector('[aria-current="true"], [aria-current="location"], .is-active, [data-active="true"]'); return a ? a.innerText.trim().slice(0, 20) : null }))
     if (i > 80) break
   }
+  const looks = await lookShots(p, name)
+  // Lecture rail last: opening it narrows the paper, which the layout probes above must not see.
+  // The page loads the files one after another. Going on before all are answered would read a paper
+  // that has lectures as one without, so ask for any the page did not request itself.
+  const settled = async stems => {
+    for (let i = 0; i < 60 && stems.some(stem => analyses[stem] === undefined); i++) await sleep(250)
+    for (const stem of stems) if (analyses[stem] === undefined) {
+      const res = await c.request.get(`${BASE}/paper-assets/${encodeURIComponent(paperId)}/versions/${open.version}/analyses/${stem}-analysis-v1.json`)
+      if (!res.ok() && res.status() !== 404) throw new Error(`解析文件 ${stem} 取不到：HTTP ${res.status()}`)
+      await readSidecar(stem, res)
+    }
+  }
+  let lecture
+  try { lecture = open ? await walkLecture({ page: p, open, analyses, mobile: name === 'mobile', outDir, settled, consoleErrors: cerr }) : { error: '没拿到试卷数据' } } catch (e) { lecture = { error: String(e.message).split('\n')[0].slice(0, 160) } }
   await c.close()
-  return { bad, cerr, height: H.h, shots: i, stride, nav, ...probe, open: !!open }
+  return { lecture, looks, bad, cerr, height: H.h, shots: i, stride, nav, ...probe, open: !!open }
 }
 rep.desktop = await run('desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, 80)
 await sleep(2000)

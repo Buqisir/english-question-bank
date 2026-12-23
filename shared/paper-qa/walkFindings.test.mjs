@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, openedRevision, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
+import { WALK_PARTS, buildWalkFindings as buildWithParts, compareWalkRounds, hardPublishWalkReport, listeningWalkPart, onlyLookMissing, openedRevision, routeOf, walkFindingsMarkdown, walkPartsNotRun } from './walkFindings.mjs'
 
 const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const partsWith = (part, status, reason) => ALL_RAN.map((entry) => entry.part === part ? { part, status, reason } : entry)
@@ -104,7 +104,7 @@ test('a listening step that threw, or a paper with listening but no segments, is
     rows: [{ ruleId: 'X0.listening-check-failed', level: 'candidate', source: '听力', excerpt: 'ffmpeg 失败' }] })
   assert.equal(thrown.clean, false)
   assert.equal(thrown.blockers, 1, 'the number the hard publish gate reads')
-  assert.equal(hardPublishWalkReport(thrown).parts.at(-1).status, 'failed')
+  assert.equal(hardPublishWalkReport(thrown).parts.find(({ part }) => part === 'listening').status, 'failed')
   assert.match(walkFindingsMarkdown(thrown), /不算通过。没跑成：听力（ffmpeg 失败）/u)
 
   const asset = { content: { groups: { 'group:listening:text-1': {} } } }
@@ -141,4 +141,39 @@ test('the report names the revision the page opened; another one than asked for 
   assert.equal(old.revisionId, 'rev-new')
   assert.equal(old.parts.every(({ status, reason }) => status === 'failed' && /rev-old/u.test(reason)), true)
   assert.equal(openedRevision({ open: {}, expected: 'rev-old', parts }).parts[0].status, 'failed', 'a page that does not say is not proof')
+})
+
+const SITE_RULES = [{ ruleId: 'P5.options-fell-to-one-column' }, { ruleId: 'P1.orphan-chars', products: ['economy8'] }]
+const layout = (ruleId, source) => ({ ruleId, level: 'fail', source, excerpt: '第 3 页' })
+
+test('registered site-wide layout rules get their own column and leave the paper clean, but still block promotion', () => {
+  const rows = [layout('P5.options-fell-to-one-column', 'economy8'), layout('P1.orphan-chars', 'economy8')]
+  const report = buildWalkFindings({ paperId: 'p', rows, siteRules: SITE_RULES })
+  assert.deepEqual([report.clean, report.blockers, report.layoutFailures, report.siteLayoutFailures], [true, 0, 2, 2])
+  assert.match(walkFindingsMarkdown(report), /单卷合格.*另有全站排版问题 2 条，Agent 不能转正，由 Owner 决定/u)
+  const [own, site] = walkFindingsMarkdown(report).split('## 全站的问题')
+  assert.doesNotMatch(own, /P5\./u)
+  assert.match(site, /P5\.options-fell-to-one-column/u)
+  // Taken off the register, or on a product the entry does not name, it is this paper's problem again.
+  assert.equal(buildWalkFindings({ paperId: 'p', rows, siteRules: SITE_RULES.slice(1) }).clean, false)
+  assert.equal(buildWalkFindings({ paperId: 'p', rows: [layout('P1.orphan-chars', 'answerOnly')], siteRules: SITE_RULES }).clean, false)
+})
+
+test('a paper\'s own layout problem, new PDF or hidden lecture is not clean; a mark the page cannot place is a site ticket', () => {
+  const one = (row) => buildWalkFindings({ paperId: 'p', rows: [row], siteRules: SITE_RULES })
+  assert.equal(one(layout('P4.identical-products', 'PDF')).clean, false)
+  const pack = one(layout('P20.block-pdf', '新三款 PDF'))
+  assert.deepEqual([pack.clean, pack.layoutFailures, pack.siteLayoutFailures], [false, 1, 0])
+  const hidden = one({ ruleId: 'D1.lecture-not-shown', level: 'fail', source: '讲评栏', excerpt: '完形第 41–55 题' })
+  assert.deepEqual([hidden.clean, hidden.blockers, hidden.findings[0].route], [false, 1, 'owner'])
+  const unmarked = one({ ruleId: 'D4.evidence-not-highlighted', level: 'fail', source: '讲评栏', excerpt: '阅读第 22 题' })
+  assert.deepEqual([unmarked.clean, unmarked.findings[0].siteWide], [true, true])
+})
+
+test('what the paper does not have yet is not a failure, and the conclusion says it was not checked', () => {
+  const report = buildWalkFindings({ paperId: 'p', rows: [], parts: partsWith('block-pdf', 'absent', '本卷还没有') })
+  assert.equal(report.clean, true)
+  assert.match(walkFindingsMarkdown(report), /没有查：新三款 PDF（本卷还没有）/u)
+  assert.equal(onlyLookMissing({ parts: partsWith('look', 'failed', '截图还没看') }), true)
+  assert.equal(onlyLookMissing({ parts: partsWith('pdf', 'failed') }), false)
 })
