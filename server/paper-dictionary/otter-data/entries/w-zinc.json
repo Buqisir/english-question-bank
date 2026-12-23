@@ -1,0 +1,67 @@
+{
+  "entryId": "w:zinc",
+  "headword": "zinc",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/zɪŋk/",
+    "us": "/zɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:zinc#p-main",
+      "ipa": {
+        "uk": "/zɪŋk/",
+        "us": "/zɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "zincs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:zinc#s1",
+      "pos": "n.",
+      "glossZh": "锌",
+      "pronunciationId": "w:zinc#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,80 @@
+{
+  "entryId": "w:standby",
+  "headword": "standby",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstændˌbaɪ/",
+    "us": "/ˈstændˌbaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:standby#p-main",
+      "ipa": {
+        "uk": "/ˈstændˌbaɪ/",
+        "us": "/ˈstændˌbaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "standbys",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:stand-by"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:standby#s1",
+      "pos": "n.",
+      "glossZh": "待命；待机；替补",
+      "pronunciationId": "w:standby#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:standby#s2",
+      "pos": "adj.",
+      "glossZh": "备用的",
+      "pronunciationId": "w:standby#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

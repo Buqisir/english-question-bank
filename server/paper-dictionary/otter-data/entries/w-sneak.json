@@ -1,0 +1,86 @@
+{
+  "entryId": "w:sneak",
+  "headword": "sneak",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/sniːk/",
+    "us": "/sniːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sneak#p-main",
+      "ipa": {
+        "uk": "/sniːk/",
+        "us": "/sniːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sneaks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sneaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sneaked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "snuck",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sneak#s1",
+      "pos": "v.",
+      "glossZh": "偷偷地走；溜",
+      "pronunciationId": "w:sneak#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

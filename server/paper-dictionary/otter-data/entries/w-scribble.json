@@ -1,0 +1,96 @@
+{
+  "entryId": "w:scribble",
+  "headword": "scribble",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskrɪbl/",
+    "us": "/ˈskrɪbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scribble#p-main",
+      "ipa": {
+        "uk": "/ˈskrɪbl/",
+        "us": "/ˈskrɪbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "scribbling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "scribbled",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "scribbles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scribble#s1",
+      "pos": "v.",
+      "glossZh": "潦草地写；乱画",
+      "pronunciationId": "w:scribble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:scribble#s2",
+      "pos": "n.",
+      "glossZh": "潦草的字迹",
+      "pronunciationId": "w:scribble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

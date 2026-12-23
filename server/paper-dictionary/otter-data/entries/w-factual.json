@@ -1,0 +1,57 @@
+{
+  "entryId": "w:factual",
+  "headword": "factual",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfækʃəl/",
+    "us": "/ˈfæktʃəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:factual#p-main",
+      "ipa": {
+        "uk": "/ˈfækʃəl/",
+        "us": "/ˈfæktʃəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:factual#s1",
+      "pos": "adj.",
+      "glossZh": "事实的；基于事实的",
+      "pronunciationId": "w:factual#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

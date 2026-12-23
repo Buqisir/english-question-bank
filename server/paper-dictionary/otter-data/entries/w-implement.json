@@ -1,0 +1,95 @@
+{
+  "entryId": "w:implement",
+  "headword": "implement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪmplɪmənt/",
+    "us": "/ˈɪmplɪmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:implement#p-main",
+      "ipa": {
+        "uk": "/ˈɪmplɪmənt/",
+        "us": "/ˈɪmplɪmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "implements",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "implementing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "implemented",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:implement#s1",
+      "pos": "v.",
+      "glossZh": "实施；执行",
+      "pronunciationId": "w:implement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:implement#s2",
+      "pos": "n.",
+      "glossZh": "工具；器具",
+      "pronunciationId": "w:implement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

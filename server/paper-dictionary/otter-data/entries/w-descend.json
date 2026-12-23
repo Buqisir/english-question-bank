@@ -1,0 +1,82 @@
+{
+  "entryId": "w:descend",
+  "headword": "descend",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈsend/",
+    "us": "/dəˈsend/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:descend#p-main",
+      "ipa": {
+        "uk": "/dɪˈsend/",
+        "us": "/dəˈsend/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "descends",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "descending",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "descended",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:descend#s1",
+      "pos": "v.",
+      "glossZh": "下降；走下；（descending）递减",
+      "pronunciationId": "w:descend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

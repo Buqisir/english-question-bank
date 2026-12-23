@@ -1,0 +1,64 @@
+{
+  "entryId": "w:inadequacy",
+  "headword": "inadequacy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈnædɪkwəsi/",
+    "us": "/ɪˈnædɪkwəsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inadequacy#p-main",
+      "ipa": {
+        "uk": "/ɪˈnædɪkwəsi/",
+        "us": "/ɪˈnædɪkwəsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inadequacies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inadequacy#s1",
+      "pos": "n.",
+      "glossZh": "不足；不胜任",
+      "pronunciationId": "w:inadequacy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

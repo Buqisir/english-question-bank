@@ -1,0 +1,77 @@
+{
+  "entryId": "w:complication",
+  "headword": "complication",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒmplɪˈkeɪʃən/",
+    "us": "/ˌkɑːmpləˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:complication#p-main",
+      "ipa": {
+        "uk": "/ˌkɒmplɪˈkeɪʃən/",
+        "us": "/ˌkɑːmpləˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "complications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:complication#s1",
+      "pos": "n.",
+      "glossZh": "并发症",
+      "pronunciationId": "w:complication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:complication#s2",
+      "pos": "n.",
+      "glossZh": "使问题更复杂的因素",
+      "pronunciationId": "w:complication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:humane",
+  "headword": "humane",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/hjuːˈmeɪn/",
+    "us": "/hjuːˈmeɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:humane#p-main",
+      "ipa": {
+        "uk": "/hjuːˈmeɪn/",
+        "us": "/hjuːˈmeɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "humaner",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "humanest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:humane#s1",
+      "pos": "adj.",
+      "glossZh": "人道的；仁慈的",
+      "pronunciationId": "w:humane#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

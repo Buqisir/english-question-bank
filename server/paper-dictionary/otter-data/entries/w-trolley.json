@@ -1,0 +1,73 @@
+{
+  "entryId": "w:trolley",
+  "headword": "trolley",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrɒli/",
+    "us": "/ˈtrɑːli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trolley#p-main",
+      "ipa": {
+        "uk": "/ˈtrɒli/",
+        "us": "/ˈtrɑːli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "trolleys",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "trollies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trolley#s1",
+      "pos": "n.",
+      "glossZh": "手推车；有轨电车",
+      "pronunciationId": "w:trolley#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

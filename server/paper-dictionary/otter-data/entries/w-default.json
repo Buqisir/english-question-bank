@@ -1,0 +1,106 @@
+{
+  "entryId": "w:default",
+  "headword": "default",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈfɒlt/",
+    "us": "/dɪˈfɔːlt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:default#p-main",
+      "ipa": {
+        "uk": "/dɪˈfɒlt/",
+        "us": "/dɪˈfɔːlt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "defaults",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "defaulting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "defaulted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:default#s1",
+      "pos": "n.",
+      "glossZh": "默认；默认设置",
+      "pronunciationId": "w:default#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:default#s2",
+      "pos": "adj.",
+      "glossZh": "默认的",
+      "pronunciationId": "w:default#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:default#s3",
+      "pos": "v.",
+      "glossZh": "违约；默认",
+      "pronunciationId": "w:default#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

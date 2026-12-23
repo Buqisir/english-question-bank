@@ -1,0 +1,82 @@
+{
+  "entryId": "w:encase",
+  "headword": "encase",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈkeɪs/",
+    "us": "/ɪnˈkeɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:encase#p-main",
+      "ipa": {
+        "uk": "/ɪnˈkeɪs/",
+        "us": "/ɪnˈkeɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "encased",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "encasing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "encases",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:encase#s1",
+      "pos": "v.",
+      "glossZh": "包住；围住",
+      "pronunciationId": "w:encase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,64 @@
+{
+  "entryId": "w:karaoke",
+  "headword": "karaoke",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæriˌəʊki/",
+    "us": "/ˈkæriˌoʊki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:karaoke#p-main",
+      "ipa": {
+        "uk": "/ˈkæriˌəʊki/",
+        "us": "/ˈkæriˌoʊki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "karaokes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:karaoke#s1",
+      "pos": "n.",
+      "glossZh": "卡拉OK",
+      "pronunciationId": "w:karaoke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

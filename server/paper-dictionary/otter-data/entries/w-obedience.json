@@ -1,0 +1,57 @@
+{
+  "entryId": "w:obedience",
+  "headword": "obedience",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈbiːdɪəns/",
+    "us": "/oʊˈbiːdiəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:obedience#p-main",
+      "ipa": {
+        "uk": "/əˈbiːdɪəns/",
+        "us": "/oʊˈbiːdiəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:obedience#s1",
+      "pos": "n.",
+      "glossZh": "服从；顺从",
+      "pronunciationId": "w:obedience#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

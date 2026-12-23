@@ -1,0 +1,96 @@
+{
+  "entryId": "w:doze",
+  "headword": "doze",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dəʊz/",
+    "us": "/doʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doze#p-main",
+      "ipa": {
+        "uk": "/dəʊz/",
+        "us": "/doʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "dozed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "dozing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dozes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doze#s1",
+      "pos": "v.",
+      "glossZh": "打瞌睡（doze off 打盹儿）",
+      "pronunciationId": "w:doze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:doze#s2",
+      "pos": "n.",
+      "glossZh": "小睡",
+      "pronunciationId": "w:doze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

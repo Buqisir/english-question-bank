@@ -1,0 +1,93 @@
+{
+  "entryId": "w:bundle",
+  "headword": "bundle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʌndl/",
+    "us": "/ˈbʌndl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bundle#p-main",
+      "ipa": {
+        "uk": "/ˈbʌndl/",
+        "us": "/ˈbʌndl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bundles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bundling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bundled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bundle#s1",
+      "pos": "n.",
+      "glossZh": "捆；包；一批",
+      "pronunciationId": "w:bundle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bundle#s2",
+      "pos": "v.",
+      "glossZh": "捆；把……合在一起",
+      "pronunciationId": "w:bundle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

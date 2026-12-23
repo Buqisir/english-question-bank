@@ -1,0 +1,105 @@
+{
+  "entryId": "w:digitize",
+  "headword": "digitize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [
+    "digitise"
+  ],
+  "ipa": {
+    "uk": "/ˈdɪdʒɪtaɪz/",
+    "us": "/ˈdɪdʒɪtaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:digitize#p-main",
+      "ipa": {
+        "uk": "/ˈdɪdʒɪtaɪz/",
+        "us": "/ˈdɪdʒɪtaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "digitized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "digitizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "digitizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "digitising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "digitised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "digitises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:digitize#s1",
+      "pos": "v.",
+      "glossZh": "使数字化",
+      "pronunciationId": "w:digitize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -581,6 +581,25 @@
     "north-eastern"
    ]
   },
+  "w:offence": {
+   "variants": [
+    "offense"
+   ],
+   "forms": [
+    {
+     "form": "offences",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "offenses",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:offline": {
    "variants": [
     "off-line"

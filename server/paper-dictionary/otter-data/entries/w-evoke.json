@@ -1,0 +1,79 @@
+{
+  "entryId": "w:evoke",
+  "headword": "evoke",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈvəʊk/",
+    "us": "/ɪˈvoʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:evoke#p-main",
+      "ipa": {
+        "uk": "/ɪˈvəʊk/",
+        "us": "/ɪˈvoʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "evokes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "evoking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "evoked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:evoke#s1",
+      "pos": "v.",
+      "glossZh": "唤起；引起",
+      "pronunciationId": "w:evoke#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

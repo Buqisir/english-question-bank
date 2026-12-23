@@ -3418,6 +3418,303 @@
     },
     "swap": "前者说的是聚会，后者说的是店，互换后读不通。"
    }
+  },
+  "w:fig": {
+   "s1/s2": {
+    "examples": {
+     "w:fig#s1": "She picked a ripe fig from the tree.",
+     "w:fig#s2": "The results are shown in Fig. 2."
+    },
+    "swap": "前者说的是吃的水果，后者说的是书里带编号的图，互换后读不通。"
+   }
+  },
+  "w:foil": {
+   "s1/s2": {
+    "examples": {
+     "w:foil#s1": "Wrap the fish in foil.",
+     "w:foil#s2": "She won a medal in the foil."
+    },
+    "swap": "前者说的是包东西的金属薄片，后者说的是运动用的剑，互换后读不通。"
+   }
+  },
+  "w:graze": {
+   "s1/s2": {
+    "examples": {
+     "w:graze#s1": "The sheep grazed on the hill.",
+     "w:graze#s2": "The ball grazed his arm."
+    },
+    "swap": "前者说的是动物吃东西，后者说的是轻轻碰到，互换后读不通。"
+   }
+  },
+  "w:chop": {
+   "s2/s3": {
+    "examples": {
+     "w:chop#s2": "He cooked a lamb chop for dinner.",
+     "w:chop#s3": "The young singer showed off her chops on stage."
+    },
+    "swap": "前者说的是动作或肉，后者说的是人的本领，互换后读不通。"
+   }
+  },
+  "w:iris": {
+   "s1/s2": {
+    "examples": {
+     "w:iris#s1": "The iris gives the eye its color.",
+     "w:iris#s2": "Purple irises grew by the pond."
+    },
+    "swap": "前者说的是眼睛的部分，后者说的是花，互换后读不通。"
+   }
+  },
+  "w:racket": {
+   "s1/s2": {
+    "examples": {
+     "w:racket#s1": "He bought a new tennis racket.",
+     "w:racket#s2": "The children made a racket upstairs."
+    },
+    "swap": "前者说的是打球用的，后者说的是声音，互换后读不通。"
+   }
+  },
+  "w:margin": {
+   "s1/s2": {
+    "examples": {
+     "w:margin#s1": "She wrote notes in the margin.",
+     "w:margin#s2": "We won by a narrow margin."
+    },
+    "swap": "前者说的是书页的边，后者说的是相差多少，互换后读不通。"
+   }
+  },
+  "w:astronomical": {
+   "s1/s2": {
+    "examples": {
+     "w:astronomical#s1": "They built an astronomical tool.",
+     "w:astronomical#s2": "The price was astronomical."
+    },
+    "swap": "前者说的是和星空有关，后者说的是数目大得惊人，互换后读不通。"
+   }
+  },
+  "w:flush": {
+   "s1/s2": {
+    "examples": {
+     "w:flush#s1": "Her face flushed with anger.",
+     "w:flush#s2": "Please flush the toilet."
+    },
+    "swap": "前者说的是人的脸，后者说的是用水冲，互换后读不通。"
+   }
+  },
+  "w:toll": {
+   "s1/s2": {
+    "examples": {
+     "w:toll#s1": "The war took a heavy toll.",
+     "w:toll#s2": "Drivers pay a toll at the bridge."
+    },
+    "swap": "前者说的是坏的影响，后者说的是钱，互换后读不通。"
+   }
+  },
+  "w:transcript": {
+   "s1/s2": {
+    "examples": {
+     "w:transcript#s1": "Read the transcript of the interview.",
+     "w:transcript#s2": "The college asked for her transcript."
+    },
+    "swap": "前者说的是说话写成的文字，后者说的是学校里的分数，互换后读不通。"
+   }
+  },
+  "w:complication": {
+   "s1/s2": {
+    "examples": {
+     "w:complication#s1": "He had complications after surgery.",
+     "w:complication#s2": "Money was another complication."
+    },
+    "swap": "前者说的是病情，后者说的是事情更难办，互换后读不通。"
+   }
+  },
+  "w:cape": {
+   "s1/s2": {
+    "examples": {
+     "w:cape#s1": "The hero wears a red cape.",
+     "w:cape#s2": "The ship sailed round the cape."
+    },
+    "swap": "前者说的是穿的，后者说的是伸进海里的陆地，互换后读不通。"
+   }
+  },
+  "w:explosive": {
+   "s1/s2": {
+    "examples": {
+     "w:explosive#s1": "The factory stores explosive gas.",
+     "w:explosive#s2": "The report made explosive claims about the bank."
+    },
+    "swap": "前者说的是会炸开的，后者说的是消息、说法影响大，互换后读不通。"
+   }
+  },
+  "w:blast": {
+   "s1/s2": {
+    "examples": {
+     "w:blast#s1": "Music blasted from the car.",
+     "w:blast#s2": "The rocket blasted off."
+    },
+    "swap": "前者说的是声音、爆炸，后者说的是火箭起飞，互换后读不通。"
+   }
+  },
+  "w:cricket": {
+   "s1/s2": {
+    "examples": {
+     "w:cricket#s1": "He plays cricket after school.",
+     "w:cricket#s2": "A cricket sang in the grass."
+    },
+    "swap": "前者说的是运动，后者说的是昆虫，互换后读不通。"
+   }
+  },
+  "w:lace": {
+   "s2/s3": {
+    "examples": {
+     "w:lace#s2": "Her words were laced with sadness.",
+     "w:lace#s3": "He laced up his boots."
+    },
+    "swap": "前者说的是带着某种感情或东西，后者说的是把鞋带系好，互换后读不通。"
+   }
+  },
+  "w:spine": {
+   "s1/s2": {
+    "examples": {
+     "w:spine#s1": "He hurt his spine in the fall.",
+     "w:spine#s2": "The title is on the spine of the book."
+    },
+    "swap": "前者说的是身体的，后者说的是书的，互换后读不通。"
+   }
+  },
+  "w:viable": {
+   "s1/s2": {
+    "examples": {
+     "w:viable#s1": "Is this a viable plan?",
+     "w:viable#s2": "Only half of the seeds were viable."
+    },
+    "swap": "前者说的是计划、做法，后者说的是有生命的东西，互换后读不通。"
+   }
+  },
+  "w:haunt": {
+   "s1/s2": {
+    "examples": {
+     "w:haunt#s1": "The memory haunted him for years.",
+     "w:haunt#s2": "People say a ghost haunts the house."
+    },
+    "swap": "前者说的是心里放不下，后者说的是鬼怪故事，互换后读不通。"
+   }
+  },
+  "w:cultivation": {
+   "s1/s2": {
+    "examples": {
+     "w:cultivation#s1": "The cultivation of good habits takes time.",
+     "w:cultivation#s2": "The land is used for rice cultivation."
+    },
+    "swap": "前者说的是人的品质，后者说的是种地，互换后读不通。"
+   }
+  },
+  "w:descent": {
+   "s1/s2": {
+    "examples": {
+     "w:descent#s1": "The descent from the peak took hours.",
+     "w:descent#s2": "She is of Irish descent."
+    },
+    "swap": "前者说的是往下走，后者说的是祖上是哪里人，互换后读不通。"
+   }
+  },
+  "w:condense": {
+   "s1/s2": {
+    "examples": {
+     "w:condense#s1": "Steam condensed on the window.",
+     "w:condense#s2": "He condensed the report to one page."
+    },
+    "swap": "前者说的是气变成水，后者说的是变短，互换后读不通。"
+   }
+  },
+  "w:threshold": {
+   "s1/s2": {
+    "examples": {
+     "w:threshold#s1": "She has a low threshold for pain.",
+     "w:threshold#s2": "He stood on the threshold."
+    },
+    "swap": "前者说的是到某一点才起作用，后者说的是门口，互换后读不通。"
+   }
+  },
+  "w:cabinet": {
+   "s1/s2": {
+    "examples": {
+     "w:cabinet#s1": "The cups are in the cabinet.",
+     "w:cabinet#s2": "The cabinet met this morning."
+    },
+    "swap": "前者说的是家具，后者说的是政府，互换后读不通。"
+   }
+  },
+  "w:whip": {
+   "s1/s2": {
+    "examples": {
+     "w:whip#s1": "The wind whipped the flag.",
+     "w:whip#s2": "She whipped the cream."
+    },
+    "swap": "前者说的是动作快，后者说的是做吃的，互换后读不通。"
+   }
+  },
+  "w:shelve": {
+   "s1/s2": {
+    "examples": {
+     "w:shelve#s1": "She shelved the books neatly.",
+     "w:shelve#s2": "They shelved the plan for a year."
+    },
+    "swap": "前者说的是书和物品，后者说的是计划，互换后读不通。"
+   }
+  },
+  "w:chord": {
+   "s1/s2": {
+    "examples": {
+     "w:chord#s1": "He played a simple chord.",
+     "w:chord#s2": "Her words struck a chord with me."
+    },
+    "swap": "前者说的是音乐，后者说的是打动人，互换后读不通。"
+   }
+  },
+  "w:administer": {
+   "s1/s2": {
+    "examples": {
+     "w:administer#s1": "The nurse administered the drug.",
+     "w:administer#s2": "The office administers the fund."
+    },
+    "swap": "前者说的是给人用药，后者说的是管事情，互换后读不通。"
+   }
+  },
+  "w:butt": {
+   "s1/s2": {
+    "examples": {
+     "w:butt#s1": "He fell on his butt.",
+     "w:butt#s2": "He threw away the cigarette butt."
+    },
+    "swap": "前者说的是身体的部分，后者说的是剩下的一头，互换后读不通。"
+   }
+  },
+  "w:conjunction": {
+   "s1/s2": {
+    "examples": {
+     "w:conjunction#s1": "\"And\" is a conjunction.",
+     "w:conjunction#s2": "We held the show in conjunction with a school."
+    },
+    "swap": "前者说的是语法，后者说的是一起做，互换后读不通。"
+   }
+  },
+  "w:cram": {
+   "s1/s2": {
+    "examples": {
+     "w:cram#s1": "He crammed for the test all night.",
+     "w:cram#s2": "She crammed the clothes into a bag."
+    },
+    "swap": "前者说的是学习，后者说的是放东西，互换后读不通。"
+   }
+  },
+  "w:dashboard": {
+   "s1/s2": {
+    "examples": {
+     "w:dashboard#s1": "The keys are on the dashboard.",
+     "w:dashboard#s2": "The dashboard shows today's sales."
+    },
+    "swap": "前者说的是车里，后者说的是电脑屏幕上，互换后读不通。"
+   }
   }
  },
  "pending": {

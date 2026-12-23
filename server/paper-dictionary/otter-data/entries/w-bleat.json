@@ -1,0 +1,96 @@
+{
+  "entryId": "w:bleat",
+  "headword": "bleat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bliːt/",
+    "us": "/bliːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bleat#p-main",
+      "ipa": {
+        "uk": "/bliːt/",
+        "us": "/bliːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bleated",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "bleating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bleats",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bleat#s1",
+      "pos": "v.",
+      "glossZh": "（羊）咩咩叫",
+      "pronunciationId": "w:bleat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bleat#s2",
+      "pos": "n.",
+      "glossZh": "咩咩声",
+      "pronunciationId": "w:bleat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

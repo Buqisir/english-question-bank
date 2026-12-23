@@ -1,0 +1,97 @@
+{
+  "entryId": "w:blonde",
+  "headword": "blonde",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "blond"
+  ],
+  "ipa": {
+    "uk": "/blɒnd/",
+    "us": "/blɑːnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blonde#p-main",
+      "ipa": {
+        "uk": "/blɒnd/",
+        "us": "/blɑːnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blondes",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "blonder",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "blondest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "blonds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blonde#s1",
+      "pos": "adj.",
+      "glossZh": "金发的；浅色的",
+      "pronunciationId": "w:blonde#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blonde#s2",
+      "pos": "n.",
+      "glossZh": "金发女子",
+      "pronunciationId": "w:blonde#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

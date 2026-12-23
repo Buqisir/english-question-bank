@@ -1,0 +1,70 @@
+{
+  "entryId": "w:weird",
+  "headword": "weird",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɪəd/",
+    "us": "/ˈwiərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weird#p-main",
+      "ipa": {
+        "uk": "/ˈwɪəd/",
+        "us": "/ˈwiərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "weirder",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "weirdest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weird#s1",
+      "pos": "adj.",
+      "glossZh": "奇怪的；怪异的",
+      "pronunciationId": "w:weird#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:kiddo",
+  "headword": "kiddo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɪdəʊ/",
+    "us": "/ˈkɪdoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kiddo#p-main",
+      "ipa": {
+        "uk": "/ˈkɪdəʊ/",
+        "us": "/ˈkɪdoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "kiddos",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "kiddoes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kiddo#s1",
+      "pos": "n.",
+      "glossZh": "（口语，称呼）孩子；小家伙",
+      "pronunciationId": "w:kiddo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

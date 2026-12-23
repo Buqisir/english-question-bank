@@ -1,0 +1,64 @@
+{
+  "entryId": "w:graveyard",
+  "headword": "graveyard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡreɪvˌjɑːd/",
+    "us": "/ˈɡreɪvˌjɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:graveyard#p-main",
+      "ipa": {
+        "uk": "/ˈɡreɪvˌjɑːd/",
+        "us": "/ˈɡreɪvˌjɑːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "graveyards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:graveyard#s1",
+      "pos": "n.",
+      "glossZh": "墓地",
+      "pronunciationId": "w:graveyard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:geneticist",
+  "headword": "geneticist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:genetic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "genetic",
+        "kind": "base",
+        "entryId": "w:genetic"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dʒəˈnetɪsɪst/",
+    "us": "/dʒəˈnetɪsɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:geneticist#p-main",
+      "ipa": {
+        "uk": "/dʒəˈnetɪsɪst/",
+        "us": "/dʒəˈnetɪsɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "geneticists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:geneticist#s1",
+      "pos": "n.",
+      "glossZh": "遗传学家",
+      "pronunciationId": "w:geneticist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

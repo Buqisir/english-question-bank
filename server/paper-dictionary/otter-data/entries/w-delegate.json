@@ -1,0 +1,93 @@
+{
+  "entryId": "w:delegate",
+  "headword": "delegate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdelɪɡət/",
+    "us": "/ˈdelɪɡət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:delegate#p-main",
+      "ipa": {
+        "uk": "/ˈdelɪɡət/",
+        "us": "/ˈdelɪɡət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "delegates",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "delegating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "delegated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:delegate#s1",
+      "pos": "n.",
+      "glossZh": "代表",
+      "pronunciationId": "w:delegate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:delegate#s2",
+      "pos": "v.",
+      "glossZh": "委派；把……交给他人做",
+      "pronunciationId": "w:delegate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

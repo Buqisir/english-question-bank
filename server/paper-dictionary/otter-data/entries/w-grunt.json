@@ -1,0 +1,93 @@
+{
+  "entryId": "w:grunt",
+  "headword": "grunt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡrʌnt/",
+    "us": "/ɡrʌnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grunt#p-main",
+      "ipa": {
+        "uk": "/ɡrʌnt/",
+        "us": "/ɡrʌnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "grunts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "grunting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "grunted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grunt#s1",
+      "pos": "v.",
+      "glossZh": "发出哼声；咕哝",
+      "pronunciationId": "w:grunt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:grunt#s2",
+      "pos": "n.",
+      "glossZh": "哼声；咕哝声",
+      "pronunciationId": "w:grunt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

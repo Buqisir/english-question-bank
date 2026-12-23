@@ -1,0 +1,77 @@
+{
+  "entryId": "w:dashboard",
+  "headword": "dashboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdæʃˌbɔːd/",
+    "us": "/ˈdæʃˌboərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dashboard#p-main",
+      "ipa": {
+        "uk": "/ˈdæʃˌbɔːd/",
+        "us": "/ˈdæʃˌboərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dashboards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dashboard#s1",
+      "pos": "n.",
+      "glossZh": "（汽车）仪表板",
+      "pronunciationId": "w:dashboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dashboard#s2",
+      "pos": "n.",
+      "glossZh": "（数据）看板；控制面板",
+      "pronunciationId": "w:dashboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

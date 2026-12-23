@@ -1,0 +1,79 @@
+{
+  "entryId": "w:reside",
+  "headword": "reside",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈzaɪd/",
+    "us": "/rɪˈzaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reside#p-main",
+      "ipa": {
+        "uk": "/rɪˈzaɪd/",
+        "us": "/rɪˈzaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "resides",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "residing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "resided",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reside#s1",
+      "pos": "v.",
+      "glossZh": "居住；存在于",
+      "pronunciationId": "w:reside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

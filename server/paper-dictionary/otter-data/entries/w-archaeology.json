@@ -1,0 +1,66 @@
+{
+  "entryId": "w:archaeology",
+  "headword": "archaeology",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "archeology"
+  ],
+  "ipa": {
+    "uk": "/ˌɑːkiˈɒlədʒi/",
+    "us": "/ˌɑːrkiˈɑːlədʒi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:archaeology#p-main",
+      "ipa": {
+        "uk": "/ˌɑːkiˈɒlədʒi/",
+        "us": "/ˌɑːrkiˈɑːlədʒi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "archaeologies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:archaeology#s1",
+      "pos": "n.",
+      "glossZh": "考古学",
+      "pronunciationId": "w:archaeology#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

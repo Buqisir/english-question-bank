@@ -1,0 +1,79 @@
+{
+  "entryId": "w:replicate",
+  "headword": "replicate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreplɪkeɪt/",
+    "us": "/ˈrepləˌkeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:replicate#p-main",
+      "ipa": {
+        "uk": "/ˈreplɪkeɪt/",
+        "us": "/ˈrepləˌkeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "replicates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "replicating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "replicated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:replicate#s1",
+      "pos": "v.",
+      "glossZh": "复制；重复",
+      "pronunciationId": "w:replicate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

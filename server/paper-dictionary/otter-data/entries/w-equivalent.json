@@ -1,0 +1,77 @@
+{
+  "entryId": "w:equivalent",
+  "headword": "equivalent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈkwɪvələnt/",
+    "us": "/ɪˈkwɪvələnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:equivalent#p-main",
+      "ipa": {
+        "uk": "/ɪˈkwɪvələnt/",
+        "us": "/ɪˈkwɪvələnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "equivalents",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:equivalent#s1",
+      "pos": "adj.",
+      "glossZh": "相等的；相当的",
+      "pronunciationId": "w:equivalent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:equivalent#s2",
+      "pos": "n.",
+      "glossZh": "相等的事物；对应物",
+      "pronunciationId": "w:equivalent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

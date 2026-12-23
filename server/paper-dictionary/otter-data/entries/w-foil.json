@@ -1,0 +1,106 @@
+{
+  "entryId": "w:foil",
+  "headword": "foil",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/fɔɪl/",
+    "us": "/fɔɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:foil#p-main",
+      "ipa": {
+        "uk": "/fɔɪl/",
+        "us": "/fɔɪl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "foiled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "foils",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "foiling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:foil#s1",
+      "pos": "n.",
+      "glossZh": "箔；锡纸",
+      "pronunciationId": "w:foil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:foil#s2",
+      "pos": "n.",
+      "glossZh": "（击剑）花剑",
+      "pronunciationId": "w:foil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:foil#s3",
+      "pos": "v.",
+      "glossZh": "挫败；阻止",
+      "pronunciationId": "w:foil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

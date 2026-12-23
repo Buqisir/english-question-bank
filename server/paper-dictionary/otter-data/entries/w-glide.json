@@ -1,0 +1,107 @@
+{
+  "entryId": "w:glide",
+  "headword": "glide",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡlaɪd/",
+    "us": "/ˈɡlaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:glide#p-main",
+      "ipa": {
+        "uk": "/ˈɡlaɪd/",
+        "us": "/ˈɡlaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "glides",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "gliding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "glided",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "glid",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "glidden",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:glide#s1",
+      "pos": "v.",
+      "glossZh": "滑行；滑翔",
+      "pronunciationId": "w:glide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:glide#s2",
+      "pos": "n.",
+      "glossZh": "滑行；滑翔",
+      "pronunciationId": "w:glide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,64 @@
+{
+  "entryId": "w:oxytocin",
+  "headword": "oxytocin",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɑːksiːˈtəʊsɪn/",
+    "us": "/ˌɑːksiːˈtoʊsɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:oxytocin#p-main",
+      "ipa": {
+        "uk": "/ˌɑːksiːˈtəʊsɪn/",
+        "us": "/ˌɑːksiːˈtoʊsɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "oxytocins",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:oxytocin#s1",
+      "pos": "n.",
+      "glossZh": "催产素",
+      "pronunciationId": "w:oxytocin#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

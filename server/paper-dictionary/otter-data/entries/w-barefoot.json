@@ -1,0 +1,70 @@
+{
+  "entryId": "w:barefoot",
+  "headword": "barefoot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbeəfʊt/",
+    "us": "/ˈberfʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:barefoot#p-main",
+      "ipa": {
+        "uk": "/ˈbeəfʊt/",
+        "us": "/ˈberfʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:barefoot#s1",
+      "pos": "adv.",
+      "glossZh": "赤脚地",
+      "pronunciationId": "w:barefoot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:barefoot#s2",
+      "pos": "adj.",
+      "glossZh": "赤脚的",
+      "pronunciationId": "w:barefoot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

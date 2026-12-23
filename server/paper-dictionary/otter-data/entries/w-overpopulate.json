@@ -1,0 +1,87 @@
+{
+  "entryId": "w:overpopulate",
+  "headword": "overpopulate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:populate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "populate",
+        "kind": "base",
+        "entryId": "w:populate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈpɒpjuleɪt/",
+    "us": "/ˌoʊvərˈpɑːpjuleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overpopulate#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈpɒpjuleɪt/",
+        "us": "/ˌoʊvərˈpɑːpjuleɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overpopulated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overpopulating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overpopulate#s1",
+      "pos": "v.",
+      "glossZh": "使人口过多",
+      "pronunciationId": "w:overpopulate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

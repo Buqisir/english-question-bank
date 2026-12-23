@@ -1,0 +1,57 @@
+{
+  "entryId": "w:ventricular",
+  "headword": "ventricular",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/venˈtrɪkjələ/",
+    "us": "/venˈtrɪkjələr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ventricular#p-main",
+      "ipa": {
+        "uk": "/venˈtrɪkjələ/",
+        "us": "/venˈtrɪkjələr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ventricular#s1",
+      "pos": "adj.",
+      "glossZh": "心室的",
+      "pronunciationId": "w:ventricular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

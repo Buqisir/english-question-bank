@@ -1,0 +1,75 @@
+{
+  "entryId": "w:hotspot",
+  "headword": "hotspot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [
+    "hot-spot"
+  ],
+  "ipa": {
+    "uk": "/ˈhɒtspɒt/",
+    "us": "/ˈhɑːtspɑːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hotspot#p-main",
+      "ipa": {
+        "uk": "/ˈhɒtspɒt/",
+        "us": "/ˈhɑːtspɑːt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hotspots",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "hot-spots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:hot-spot"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hotspot#s1",
+      "pos": "n.",
+      "glossZh": "热门地点；热点",
+      "pronunciationId": "w:hotspot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

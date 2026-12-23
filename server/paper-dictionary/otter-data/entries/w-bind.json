@@ -1,0 +1,79 @@
+{
+  "entryId": "w:bind",
+  "headword": "bind",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/baɪnd/",
+    "us": "/baɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bind#p-main",
+      "ipa": {
+        "uk": "/baɪnd/",
+        "us": "/baɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "binds",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "binding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bound",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bind#s1",
+      "pos": "v.",
+      "glossZh": "捆绑；（使）结合",
+      "pronunciationId": "w:bind#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

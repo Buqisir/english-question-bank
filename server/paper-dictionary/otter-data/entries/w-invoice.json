@@ -1,0 +1,93 @@
+{
+  "entryId": "w:invoice",
+  "headword": "invoice",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnˌvɔɪs/",
+    "us": "/ˈɪnˌvɔɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:invoice#p-main",
+      "ipa": {
+        "uk": "/ˈɪnˌvɔɪs/",
+        "us": "/ˈɪnˌvɔɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "invoices",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "invoicing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "invoiced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:invoice#s1",
+      "pos": "n.",
+      "glossZh": "发票；费用清单",
+      "pronunciationId": "w:invoice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:invoice#s2",
+      "pos": "v.",
+      "glossZh": "给……开发票",
+      "pronunciationId": "w:invoice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}
