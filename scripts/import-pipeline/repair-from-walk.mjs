@@ -32,7 +32,9 @@ import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncLectureParagraphs, syncListeningText, listeningEditMoved,
 } from './lib-text-repair.mjs'
+import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
@@ -41,11 +43,15 @@ import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { LISTENING_INSTRUCTION_CORRECTION_FILE } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 const REVIEW_FILE = 'spelling-review-v1.json'
 const SUMMARIES_FILE = 'paragraph-summaries-v1.json'
+const EVIDENCE_FILE = `materialization/${NCK1_OCR_EVIDENCE_FILE_NAME}`
+const CONFIRMATION_FILE = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
+const OCR_REPORT_FILE = 'agent-ocr-correction-report-v2.json'
 // Passage text runs; stems and options are not passage paragraphs.
 const TRANSCRIPT_TARGET = /^\/listening\/transcript\/(\d+)\/text$/u
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
@@ -86,11 +92,13 @@ export function classifyFindings(report) {
   const listening = []
   const spelling = []
   const promptGivens = []
+  const lines = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
+    else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
@@ -102,7 +110,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -247,6 +255,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them);
   // read it before a join changes the materialization the sealed review is bound to.
   const listeningAudio = loadNck1ReviewSource(bundle).sourceInput?.listeningAudio ?? null
+  // 0a. Lines overwritten while proofreading go back to what OCR read, before any overlay is bound.
+  const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -328,6 +338,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
   const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
+  if (changes.some(change => restoredTargets.has(change.jsonPointer))) fail('刚改回的行同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
   for (const { finding, proposal } of spellingProposals) {
     const kept = proposal.edits.every(wanted => changes.some(change => change.jsonPointer === proposal.pointer && change.edits.some(edit =>
@@ -343,7 +355,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   let policyUpgraded = false
   let transcriptChanged = false
   let reboundFiles = new Set()
-  if (changes.length || joins.length) {
+  if (changes.length || joins.length || restored.length) {
     next.reviewedAt = new Date().toISOString()
     // A join adds a relation only; every review target still points at the same text run.
     next.materializationSha256 = sha256(materializationBytes)
@@ -399,7 +411,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
   }
-  if (changes.length || joins.length || givensAdded) {
+  if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
     const legacy = unversionedReferences(bundle)
     if (legacy) writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...legacy, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
@@ -429,7 +441,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
   // (a dash that splits "neuroplasticity-the" adds a word). Nothing authored changes.
-  if ((changes.length || joins.length || givensAdded) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
+  if ((changes.length || joins.length || givensAdded || restored.length) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
     const file = path.join(bundle, SEARCH_METADATA_FILE)
     const bytes = readFileSync(file, 'utf8')
     const loaded = loadNck1ReviewSource(bundle)
@@ -462,7 +474,54 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+}
+
+// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
+  .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
+
+// O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
+// review keeps its joins and is bound to the new bytes (its fragments name blocks, not text).
+const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE])
+export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
+  const restored = []
+  for (const finding of plan.lines) {
+    const at = file => path.join(bundle, file)
+    if (![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file)))) {
+      skipped.push({ key: finding.key, reason: '这份卷没有封存 OCR 证据，证明不了这一行原来读到什么' })
+      continue
+    }
+    const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(at(file))))
+    // Files bound to these exact bytes that this step does not rebind (answer corrections, given writing text, …).
+    // signals/ records how this copy was hydrated; it is not part of the Candidate.
+    const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE])
+    const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
+      const text = readFileSync(at(file), 'utf8')
+      return text.includes(old[1]) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
+    })
+    if (bound.length) { skipped.push({ key: finding.key, reason: `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` }); continue }
+    const planned = planLineRestore({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
+      confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)),
+      report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
+      joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
+    if (!planned.changed) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    const write = (file, value) => {
+      const text = jsonText(value)
+      writeFileSync(at(file), text)
+      return sha256(Buffer.from(text))
+    }
+    const materializationSha256 = write(MATERIALIZATION_FILE, planned.materialization)
+    const confirmationSha256 = write(CONFIRMATION_FILE, planned.confirmation)
+    write(REVIEW_FILE, { ...planned.review, materializationSha256 })
+    write(OCR_REPORT_FILE, planned.report)
+    if (existsSync(at(PARAGRAPH_JOIN_REVIEW_FILE))) {
+      write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(at(PARAGRAPH_JOIN_REVIEW_FILE)), materializationSha256, confirmationSha256 })
+    }
+    restored.push({ key: finding.key, reason: finding.detail.reason, lines: finding.detail.lines, targets: planned.changed })
+    fixed.push(finding.key)
+  }
+  return restored
 }
 
 // The hash swaps that follow a rebound file. A rule file may be named by the hash it was first
@@ -774,11 +833,11 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = expected.filter(name => before[name] !== after[name])
-  // A joined paragraph or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
+  // A joined paragraph, a restored line or an added given line may reflow; a run that also edits text must keep every page.
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
-  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded) {
+  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) {
     for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
   }
   const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
@@ -789,6 +848,7 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
+    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE].includes(file))
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
@@ -846,7 +906,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -873,7 +933,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
         joinedBreaks: joinedBreaksOf(applied.joins) })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged) {
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -885,7 +945,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })

@@ -138,7 +138,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [] } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [] } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -164,7 +164,19 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), writi
     }
   }
   return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
-    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps })]
+    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten)]
+}
+
+// O1 (BUB-607): proofreading wrote a neighbouring line over this one, so one line prints twice and
+// another is lost. `overwritten` comes from lib-line-restore.mjs overwrittenLines.
+// Two lines that changed places keep their words; the order is still wrong.
+function overwrittenLineIssues(overwritten) {
+  return overwritten.map((row) => {
+    const ruleId = row.kind === 'swapped' ? 'O2.lines-swapped' : 'O1.line-overwritten'
+    const what = row.kind === 'swapped' ? '这一行和旁边一行前后颠倒了' : '这一行写成了旁边一行的字，原来的字丢了'
+    return { key: issueKey({ ruleId, excerpt: `${row.itemId}:${row.text}` }), ruleId, level: 'fail', excerpt: row.text,
+      message: `第 ${row.page} 页${what}，OCR 在这里读到的是「${row.ocrText}」；对照原卷改回`, products: [{ product: 'data' }] }
+  })
 }
 
 // S1/S2 (BUB-605): one paragraph the OCR cut in two. `lineWraps` are the breaks the page itself proves
@@ -272,8 +284,8 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
-export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps } = {}) {
-  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps })
+export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten })
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
