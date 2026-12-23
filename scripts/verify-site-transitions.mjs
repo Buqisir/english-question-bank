@@ -2109,6 +2109,31 @@ async function main() {
           await page.waitForTimeout(400)
         }
 
+        // 题先选好、解析后到（BUB-647：从小卡打开讲评，或刚开讲评就点题）：解析到了要补上依据，和解析到了再点这道题一样；
+        // 等的时候不写「解析未发布」。
+        const evidence = []
+        const lectureFile = path.join(rootDir, 'test-fixtures/retired-paper-assets', new URL(page.url()).searchParams.get('paperId'), 'latest/analyses/reading-choice-analysis-v1.json')
+        for (const early of [true, false]) {
+          const other = await page.context().newPage()
+          let release = () => {}
+          const held = new Promise(resolve => { release = resolve })
+          await other.route('**/analyses/reading-choice-analysis-v1.json*', async route => { if (early) await held; await route.fulfill({ path: lectureFile }) })
+          await other.goto(page.url().replace(/[?&](lecture|questionId)=[^&]*/g, ''))
+          const stem = other.locator('.paper-browse-content .ps-question-stem-button').first()
+          await stem.waitFor()
+          await other.locator('.paper-browse-lecture-toggle').click()
+          if (!early) await other.waitForTimeout(1500)
+          await stem.click({ position: { x: 4, y: 4 } })
+          await other.waitForTimeout(700)
+          const waiting = await other.locator('.paper-browse-lecture-panel').innerText()
+          if (early) check(label('选好题等解析时不写「解析未发布」'), !waiting.includes('解析未发布'), waiting.slice(0, 120))
+          release()
+          await other.waitForTimeout(1500)
+          evidence.push(await other.evaluate(() => [...document.querySelectorAll('.paper-browse-content mark.ps-evidence-anchor--active')].map(mark => mark.textContent).join('|')))
+          await other.close()
+        }
+        check(label('解析后到也标出依据，和晚点再点题一样'), evidence[0] !== '' && evidence[0] === evidence[1], JSON.stringify(evidence).slice(0, 200))
+
         // 讲评栏换题（BUB-522 跟进，Owner 2026-12-17「点题比较跳」）：点卷面上的另一道题，100ms 内讲评栏有回应（不再等 500ms 双击窗口）；
         // 讲解区走共享 ContentSwap：旧内容的替身淡出、新内容淡入，不一帧硬切；落定后替身卸掉。
         await page.locator('.paper-browse-lecture-toggle').click()

@@ -3370,6 +3370,40 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // PaperIntelligencePaperSurfaceHarness 的 request-lecture-focus 分支
   // （cloze/grammarFill 取首条证据行，reading 取 supportEvidenceId+answer，
   // 其余(sevenChoices/writing/未发布解析)不种子，面板自行走空态）。
+  /** 选中一道题时默认标哪条依据、展开哪个选项。解析还没到时都是空，到了由下面补上。 */
+  function lectureDefaults(groupId: string, questionId: string): Pick<LectureSelection, 'evidenceId' | 'optionLabel'> {
+    const lectureEntry = lectureAnalysisByGroupId[groupId]
+    const plainEntry = groupModels[groupId]
+    if (plainEntry?.kind === 'sevenChoices') {
+      const chain = plainEntry.model.chains.find((item) => item.questionId === questionId)
+      return { evidenceId: null, optionLabel: chain?.correctOptionLabel ?? null }
+    }
+    if (lectureEntry?.kind === 'cloze') {
+      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
+      const firstPassageEvidence = blankView?.evidenceRows.find((row) => !row.isOptionSide) ?? null
+      // 和阅读一样，一换题就展开正确项。
+      return { evidenceId: firstPassageEvidence?.evidenceId ?? null, optionLabel: blankView?.correctFit.optionLabel ?? null }
+    }
+    if (lectureEntry?.kind === 'grammarFill') {
+      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
+      return { evidenceId: blankView?.evidenceRows[0]?.evidenceId ?? null, optionLabel: null }
+    }
+    if (plainEntry?.kind === 'reading') {
+      const analysis = plainEntry.model.analysisByQuestionId[questionId] ?? null
+      return { evidenceId: analysis?.supportEvidenceId ?? null, optionLabel: analysis?.answer ?? null }
+    }
+    return { evidenceId: null, optionLabel: null }
+  }
+
+  // 题先选好、解析后到（从小卡打开讲评，或刚开讲评就点题）：解析一到就补上依据和正确项，和晚点再点这道题一样。
+  const [lectureDefaultsReady, setLectureDefaultsReady] = useState(lectureAnalysisFetched)
+  if (lectureDefaultsReady !== lectureAnalysisFetched) {
+    setLectureDefaultsReady(lectureAnalysisFetched)
+    if (lectureAnalysisFetched && lectureSelection?.questionId && lectureSelection.evidenceId === null && lectureSelection.optionLabel === null) {
+      setLectureSelection({ ...lectureSelection, ...lectureDefaults(lectureSelection.groupId, lectureSelection.questionId) })
+    }
+  }
+
   function selectLectureQuestion(groupId: string, questionId: string): void {
     setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
@@ -3379,51 +3413,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // similarRequest/selection 本身，只切视图态：这样若用户误点又点回原题
     // （极少见）也不会丢已经取到的结果。
     setSimilarView('analysis')
-    const lectureEntry = lectureAnalysisByGroupId[groupId]
-    const plainEntry = groupModels[groupId]
     // 七选五讲评栏一次只讲一题（2026-12-21 跟阅读统一），卷面线索高亮也只留这一题的。
-    if (asset?.content.groups[groupId]?.groupType === 'sevenChoices') {
-      setOpenSevenChoiceQuestionIds([questionId])
-      const chain = plainEntry?.kind === 'sevenChoices'
-        ? plainEntry.model.chains.find((item) => item.questionId === questionId) ?? null
-        : null
-      setLectureSelection({ groupId, questionId, evidenceId: null, optionLabel: chain?.correctOptionLabel ?? null })
-      return
-    }
-    if (lectureEntry?.kind === 'cloze') {
-      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
-      const firstPassageEvidence = blankView?.evidenceRows.find((row) => !row.isOptionSide) ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: firstPassageEvidence?.evidenceId ?? null,
-        // 和阅读一样，一换题就展开正确项。
-        optionLabel: blankView?.correctFit.optionLabel ?? null,
-      })
-      return
-    }
-    if (lectureEntry?.kind === 'grammarFill') {
-      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
-      const firstEvidence = blankView?.evidenceRows[0] ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: firstEvidence?.evidenceId ?? null,
-        optionLabel: null,
-      })
-      return
-    }
-    if (plainEntry?.kind === 'reading') {
-      const analysis = plainEntry.model.analysisByQuestionId[questionId] ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: analysis?.supportEvidenceId ?? null,
-        optionLabel: analysis?.answer ?? null,
-      })
-      return
-    }
-    setLectureSelection({ groupId, questionId, evidenceId: null, optionLabel: null })
+    if (asset?.content.groups[groupId]?.groupType === 'sevenChoices') setOpenSevenChoiceQuestionIds([questionId])
+    setLectureSelection({ groupId, questionId, ...lectureDefaults(groupId, questionId) })
   }
 
   function selectLectureGroup(groupId: string): void {
@@ -4716,7 +4708,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               （DESIGN.md §5 Waiting，2026-11-15 第二轮，原来是一行「解析加载中…」）。 */}
           <SkeletonGate
             pending={lectureAnalysisLoading && !lectureAnalysisByGroupId[groupId]
-              && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)}
+              && (LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
+                // 阅读、七选五也等这一批；已经选好题时先画灰块，不写「解析未发布」（从小卡进讲评时题和讲评同时开）。
+                || (hasActiveQuestion && ['reading', 'sevenChoices'].includes(group.groupType)))}
             label="解析加载中"
             skeleton={<LectureAnalysisSkeleton />}
           >
