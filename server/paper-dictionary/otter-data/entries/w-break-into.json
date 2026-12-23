@@ -54,6 +54,18 @@
           "nut",
           "nuts"
         ]
+      },
+      {
+        "near": [
+          "shop",
+          "store",
+          "house",
+          "home",
+          "car",
+          "office",
+          "building",
+          "bank"
+        ]
       }
     ]
   },
