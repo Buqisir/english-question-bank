@@ -15,10 +15,16 @@ const message = error => String(error?.message || error).split('\n')[0]
 
 // The walk account (owner role) sees staff-only versions and every read below.
 export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https://eqbank.cc', username = process.env.EQB_WALK_USERNAME || 'agent-cloud',
-  password = process.env.EQBANK_AGENT_CLOUD_PASSWORD, request = fetch } = {}) {
+  password = process.env.EQBANK_AGENT_CLOUD_PASSWORD, request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   if (!password) throw new Error('这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）')
-  const login = await request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },
+  // A deploy restarts the server for a minute or two, often right after a soft publish.
+  const signIn = () => request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },
     body: JSON.stringify({ username, password }), signal: AbortSignal.timeout(60_000) })
+  let login = await signIn()
+  for (let attempt = 1; attempt <= 4 && [502, 503, 504].includes(login.status); attempt += 1) {
+    await wait(attempt * 30_000)
+    login = await signIn()
+  }
   if (!login.ok) throw new Error(`走查账号登录失败：HTTP ${login.status}`)
   const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
   return async (target, headers = {}) => {
@@ -143,6 +149,9 @@ function readDoubts(paperDir, work) {
 function readWalks(fast) {
   const dir = path.join(fast, 'walk')
   if (!existsSync(dir)) return []
-  return readdirSync(dir).map(name => path.join(dir, name, 'walk-findings.json')).filter(existsSync)
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs).map(readJson)
+  // Each walk is stored under the revision it was meant for. One that found another version open says
+  // nothing about that version and must not stand in for its own walk.
+  return readdirSync(dir).map(name => ({ name, file: path.join(dir, name, 'walk-findings.json') })).filter(({ file }) => existsSync(file))
+    .sort((a, b) => statSync(b.file).mtimeMs - statSync(a.file).mtimeMs).map(({ name, file }) => ({ name, report: readJson(file) }))
+    .filter(({ name, report }) => report.revisionId === name).map(({ report }) => report)
 }

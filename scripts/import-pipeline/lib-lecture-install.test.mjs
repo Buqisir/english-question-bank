@@ -171,25 +171,18 @@ test('submit stops a new paper with a missing lecture; a repair of an online ver
   assertLecturesInstalled(paper({ feedbackFix: { issues: ['i'] } }), () => gap)
 })
 
-test('groups with a question waiting for the Owner are held back', t => {
-  const temp = mkdtempSync(path.join(tmpdir(), 'lecture-waiting-'))
-  t.after(() => rmSync(temp, { recursive: true, force: true }))
-  assert.equal(groupsWaitingOwner(temp), null, 'no record yet: told, not blocked')
-  mkdirSync(path.join(temp, 'signals'))
-  write(path.join(temp, 'signals/blind-solve.json'), { schemaVersion: 'blind-solve-v1', questions: [
+test('groups with a question waiting for the Owner are held back', () => {
+  assert.equal(groupsWaitingOwner(null), null, 'no record yet: told, not blocked')
+  const solved = { schemaVersion: 'blind-solve-v1', questions: [
     { number: 23, groupId: 'group:reading:a', status: 'waiting_owner' }, { number: 24, groupId: 'group:reading:a', status: 'settled' },
-    { number: 41, groupId: 'group:cloze', status: 'settled' }] })
-  assert.deepEqual([...groupsWaitingOwner(temp)].map(([group, questions]) => [group, questions.map(({ number }) => number)]), [['group:reading:a', [23]]])
+    { number: 41, groupId: 'group:cloze', status: 'settled' }] }
+  assert.deepEqual([...groupsWaitingOwner(solved)].map(([group, questions]) => [group, questions.map(({ number }) => number)]), [['group:reading:a', [23]]])
 })
 
-test('a question both solvers missed is named, with their answer, to the writer', t => {
-  const temp = mkdtempSync(path.join(tmpdir(), 'lecture-missed-'))
-  t.after(() => rmSync(temp, { recursive: true, force: true }))
-  mkdirSync(path.join(temp, 'signals'))
-  write(path.join(temp, 'signals/blind-solve.json'), { questions: [
+test('a question both solvers missed is named, with their answer, to the writer', () => {
+  const missed = groupsSolversMissed({ questions: [
     { number: 23, groupId: 'group:reading:a', status: 'settled', verdict: 'solver_wrong', first: { answer: 'B' }, second: { answer: 'C' } },
-    { number: 24, groupId: 'group:reading:a', status: 'settled', verdict: null, first: { answer: 'A' }, second: null }] })
-  const missed = groupsSolversMissed(temp).get('group:reading:a')
+    { number: 24, groupId: 'group:reading:a', status: 'settled', verdict: null, first: { answer: 'A' }, second: null }] }).get('group:reading:a')
   assert.match(lecturePrompt('r.json', 'd.json', missed), /为什么不选那个答案：第 23 题（他们选了 B、C）。/u)
   assert.doesNotMatch(lecturePrompt('r.json', 'd.json'), /为什么不选/u)
 })

@@ -26,8 +26,8 @@ function imagePaths(paperDir, materialization) {
   return mediaId => files.get(digests.get(mediaId)) ?? null
 }
 
-export function runBlindSolve(ctx, source = blindSolveSources(ctx.paperDir)) {
-  return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile: path.join(ctx.paperDir, BLIND_SOLVE_FILE),
+export function runBlindSolve(ctx, { source = blindSolveSources(ctx.paperDir), resultFile = path.join(ctx.paperDir, BLIND_SOLVE_FILE) } = {}) {
+  return advanceBlindSolve({ dir: path.join(ctx.fast, 'blind-solve'), resultFile,
     images: imagePaths(ctx.paperDir, source.materialization), ...source })
 }
 
