@@ -180,9 +180,8 @@ test('groups with a question waiting for the Owner are held back', () => {
 })
 
 test('a question both solvers missed is named, with their answer, to the writer', () => {
-  const missed = groupsSolversMissed({ questions: [
-    { number: 23, groupId: 'group:reading:a', status: 'settled', verdict: 'solver_wrong', first: { answer: 'B' }, second: { answer: 'C' } },
-    { number: 24, groupId: 'group:reading:a', status: 'settled', verdict: null, first: { answer: 'A' }, second: null }] }).get('group:reading:a')
+  const missed = groupsSolversMissed({ questions: [], commonMistakes: [
+    { number: 23, groupId: 'group:reading:a', answer: 'A', chosen: ['B', 'C'], reason: '细节' }] }).get('group:reading:a')
   assert.match(lecturePrompt('r.json', 'd.json', missed), /为什么不选那个答案：第 23 题（他们选了 B、C）。/u)
   assert.doesNotMatch(lecturePrompt('r.json', 'd.json'), /为什么不选/u)
 })
