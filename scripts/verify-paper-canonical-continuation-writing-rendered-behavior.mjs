@@ -3952,7 +3952,7 @@ async function assertBrowserArtifacts() {
           assert.equal(await page.getByText('FORGED ANALYSIS EXPRESSION', { exact: true }).count(), 0)
         } else {
           await page.locator('.paper-browse-lecture-empty')
-            .filter({ hasText: '解析未发布' })
+            .filter({ hasText: '这组解析暂时显示不了' })
             .waitFor()
         }
         assert.equal(
