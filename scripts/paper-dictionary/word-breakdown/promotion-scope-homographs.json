@@ -238,6 +238,24 @@
      ]
     }
    ]
+  },
+  {
+   "word": "lineup",
+   "offSyllabus": true,
+   "row": {
+    "kind": "gloss"
+   },
+   "variants": [
+    "line-up"
+   ],
+   "forms": [
+    {
+     "form": "lineups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
   }
  ]
 }
