@@ -400,6 +400,47 @@ export async function fetchPaperVocabulary(paperId: string, version: string | nu
   return readJsonResponse<PaperVocabulary>(response)
 }
 
+// 词汇报告（BUB-634，契约第 9 节）：归类比例、标色、句长、熟词生义。
+export type VocabReportClass = 'junior' | 'senior' | 'derived' | 'explained' | 'off' | 'pending'
+type VocabReportSpot = { block: number; start: number; end: number; word: string; nth: number | null }
+export type VocabReportStat = {
+  counted: number
+  counts: Record<VocabReportClass, number>
+  pct: Record<VocabReportClass, number>
+  yellow: number
+  pendingWords: number
+  pendingSenses: number
+  sentences: number
+  avgSentence: number | null
+  longest: number | null
+  fk: number | null
+  unfamiliar: number
+}
+export type VocabReportStatus = 'ready' | 'partial' | 'none'
+export type VocabReportPassage = {
+  groupId: string
+  status: VocabReportStatus
+  stat: VocabReportStat
+  blocks: { paragraphId: string }[]
+  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
+  senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null })[]
+}
+export type PaperVocabReport = {
+  paperId: string
+  versionName: string
+  paper: { status: VocabReportStatus; stat: VocabReportStat }
+  passages: VocabReportPassage[]
+}
+
+/** 没登录、没建索引、版本对不上都当没有报告（null）：标色和身份行只是不出现。 */
+export async function fetchPaperVocabReport(paperId: string, version: string | null, signal?: AbortSignal): Promise<PaperVocabReport | null> {
+  const query = version ? `?${new URLSearchParams({ version })}` : ''
+  const response = await apiFetch(`/api/paper-dictionary/papers/${encodeURIComponent(paperId)}/vocab-report${query}`, { signal })
+  if (response.status === 401 || response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<PaperVocabReport>(response)
+}
+
 // —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——
 
 export type OtterGroupType = 'reading' | 'sevenChoices' | 'cloze' | 'grammarFill' | 'listening' | 'writing' | 'errorCorrection' | 'other'

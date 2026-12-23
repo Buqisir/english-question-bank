@@ -86,6 +86,8 @@
 }
 .otter-sentence-phrases .eqb-button-label { white-space: normal; text-align: start; }
 .otter-gloss .eqb-chip { vertical-align: middle; }
+/* 从卷面点词：这个词在本篇里的身份（词汇报告，BUB-634）。 */
+.otter-verdict { margin: 0; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .otter-example { margin-block-start: var(--eqb-space-2); }
 .otter-example p[lang="en"] { font-size: var(--eqb-font-size-md); line-height: 1.55; }
 

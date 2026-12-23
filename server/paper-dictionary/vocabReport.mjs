@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { wordOrdinal } from '../../shared/paper-selection/indexText.mjs'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { judgedPhraseParts, coveredByParts } from './phraseCover.mjs'
 
@@ -525,7 +526,8 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         const spot = { ...place, start: cp(token.start - offset), end: cp(token.end - offset) }
         inBlock.push({ token, spot })
         if (token.class === 'junior') continue
-        listed.push({ ...spot, class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.colour ? { colour: token.colour } : {}),
+        const word = text.slice(token.start, token.end)
+        listed.push({ ...spot, word, nth: wordOrdinal(block.text, word, token.start - offset), class: token.class, why: token.why, ...(token.base ? { base: token.base } : {}), ...(token.colour ? { colour: token.colour } : {}),
           ...(token.asked ? { asked: true } : {}) })
       }
       // 生义只看课标词；专名、猜词题考的词、本篇注释过的词不算。
@@ -544,7 +546,9 @@ export function* reportSteps({ paperId, passages, senseRows, lexicon, tables, te
         if (state && (!before || before === 'pending')) seen.set(spotKey, state)
         if (state !== 'unfamiliar') continue
         const item = tables.unfamiliar[row.senseId]
-        senses.push({ ...place, start: row.start, end: row.end, senseId: row.senseId, by: item.by,
+        const points = [...block.text]
+        const word = points.slice(row.start, row.end).join('')
+        senses.push({ ...place, start: row.start, end: row.end, word, nth: wordOrdinal(block.text, word, points.slice(0, row.start).join('').length), senseId: row.senseId, by: item.by,
           ...(item.headword ? { taught: (textbook.get(item.headword) ?? []).join('；') || null } : { taughtFrom: item.taught }) })
       }
       for (const state of seen.values()) if (state === 'pending') pendingSenses += 1

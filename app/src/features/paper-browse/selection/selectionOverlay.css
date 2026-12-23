@@ -737,10 +737,24 @@
   background-color: var(--eqb-color-state-selected);
 }
 
+/* 词汇报告的标色（vocabMarks.ts，BUB-634）：超纲红字加实线，只在 3100 的黄字加点线。字用语义色的小字档（看得清），
+ * 不用底色（讲评已用绿底、黄底）。优先级 -1，点词、跳回和生词本的标记画在它上面。 */
+::highlight(vocab-off) {
+  color: var(--eqb-color-danger-text);
+  text-decoration: underline solid var(--eqb-color-danger-text) 1.5px;
+  text-underline-offset: 3px;
+}
+::highlight(vocab-late) {
+  color: var(--eqb-color-warning-text);
+  text-decoration: underline dotted var(--eqb-color-warning) 2px;
+  text-underline-offset: 3px;
+}
+
 /* 打印、导出 PDF 不带这些屏幕标记（卷面打印件和没打开词典时一模一样）。 */
 @media print {
   ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
-  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark), ::highlight(reading-card) {
+  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark), ::highlight(reading-card),
+  ::highlight(vocab-off), ::highlight(vocab-late) {
     background-color: transparent;
     color: currentcolor;
     text-decoration: none;

@@ -13,6 +13,7 @@
  */
 import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'
 import { streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
+import type { VocabMark } from './vocabMarks'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
 const FADE_STEPS = ['otter-focus-fade-1', 'otter-focus-fade-2', 'otter-focus-fade-3']
@@ -76,8 +77,9 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
   return clear
 }
 
-function paintRanges(api: NonNullable<ReturnType<typeof registry>>, name: string, ranges: readonly Range[]): () => void {
-  const highlight = new api.Highlight(...ranges)
+function paintRanges(api: NonNullable<ReturnType<typeof registry>>, name: string, ranges: readonly Range[], priority = 0): () => void {
+  const highlight = new api.Highlight(...ranges) as { priority: number }
+  highlight.priority = priority
   api.highlights.set(name, highlight)
   // 同名后来又画过一次的话，这个清除函数不动后来的那一份。
   const registryWithGet = api.highlights as HighlightRegistry & { get?(name: string): unknown }
@@ -99,6 +101,22 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
     if (range) ranges.push(range)
   }
   return paintRanges(api, name, ranges)
+}
+
+/** 把一批卷面 stream 区间用一个具名高亮画上，返回清除函数。priority 小的在下面（默认 0，和别的标记一样）。 */
+export function paintStreamRanges(name: string, spans: readonly { streamId: string; start: number; end: number }[],
+  { source, host, priority }: { source: PaperSelectionSourceView; host: Element; priority?: number }): (() => void) | null {
+  const api = registry()
+  if (!api) return null
+  const ranges = spans.map(span => streamRangeToDomRange(source, host, span.streamId, span.start, span.end)).filter(range => range !== null)
+  return paintRanges(api, name, ranges, priority)
+}
+
+/** 词汇报告的标色（vocabMarks.ts）：在点词、跳回、生词本的标记下面。 */
+export function paintVocabMarks(marks: readonly VocabMark[], source: PaperSelectionSourceView, host: Element): () => void {
+  const clears = ([['vocab-off', 'red'], ['vocab-late', 'yellow']] as const).map(([name, colour]) =>
+    paintStreamRanges(name, marks.filter(mark => mark.colour === colour), { source, host, priority: -1 }))
+  return () => { for (const clear of clears) clear?.() }
 }
 
 export const LOOKUP_WORD_HIGHLIGHT = 'otter-lookup'

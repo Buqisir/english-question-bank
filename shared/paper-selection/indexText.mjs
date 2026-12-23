@@ -7,6 +7,7 @@
 //   leafPieces       一个叶子按底座的块切开（多数就一块）
 //   alignIndexText   一块卷面文字和底座那一块逐字对齐；除了空和中文注释括号的写法，任何一个字不同就不认（卷子返修过）
 //   findQuoteRange   解析的引文（抄自导题原文）在一块卷面文字里的位置，注释括号的写法不同也找得到
+//   locateBlockWord  反方向：底座某一块里第几个这样写的词（词汇报告给的就是这种，wordOrdinal 数）在卷面哪里
 //   locateFocusWord  反方向：底座的（段落, 句序, 句内起止）在卷面哪里。浏览器手上没有底座原文，按导题的写法拼（indexWordings）
 // 这个文件浏览器也用，不要引 node 模块。
 import { splitSentences } from './segmentation.mjs'
@@ -254,11 +255,15 @@ export function indexWordings({ text, blanks = [] }) {
 
 const fold = text => text.replace(/[‘’]/g, "'").toLowerCase()
 
+/** 一段文字里所有这样写的整词（不分大小写、弯直撇号）；图表占位里的不算。
+ * 紧挨着数字也算：卷面的空显示成题号，「65he」里的 he 是一个词。 */
+const wordMatches = (text, word) => [...fold(hideMarkers(text)).matchAll(
+  new RegExp(`(?<![\\p{L}\\p{M}])${escape(fold(word))}(?![\\p{L}\\p{M}])`, 'gu'))]
+
 /** 在句子里按词形找离 near（code point）最近的一处（整词），给偏移对不上时兜底。返回 UTF-16 句内区间。 */
 function findWord(sentence, word, near) {
-  const pattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escape(fold(word))}(?![\\p{L}\\p{M}\\p{N}])`, 'gu')
   const far = match => Math.abs(codePoints(sentence, match.index) - near)
-  const best = [...fold(sentence).matchAll(pattern)].reduce((kept, match) => (kept && far(kept) <= far(match) ? kept : match), null)
+  const best = wordMatches(sentence, word).reduce((kept, match) => (kept && far(kept) <= far(match) ? kept : match), null)
   return best && [best.index, best.index + best[0].length]
 }
 
@@ -310,4 +315,26 @@ export function locateFocusWord(source, target, coordinates = 'index') {
     }
   }
   return null
+}
+
+/**
+ * 词汇报告里的一处在卷面的 stream 区间（UTF-16）；找不到返回 null。
+ * 块内偏移在浏览器里不好换：空、中文注释、图表占位两边写法不同，底座原文又不在手上。
+ * 词是一样的，所以按「这一块里第几个（从 0 起）这样写的词」认，服务端用 wordOrdinal 数好。
+ */
+export function locateBlockWord(source, { paragraphId, word, nth }) {
+  for (const stream of source.streams) for (const leaf of stream.leaves) {
+    if (leaf.kind !== 'paragraph') continue
+    const piece = leafPieces(stream.text, leaf).find(item => item.id === paragraphId)
+    if (!piece) continue
+    const found = wordMatches(piece.text, word)[nth]
+    return found ? { streamId: stream.streamId, start: piece.start + found.index, end: piece.start + found.index + found[0].length } : null
+  }
+  return null
+}
+
+/** 底座一块原文里，从 UTF-16 位置 at 起的 word 是第几个（从 0 起）；那里不是一个整词返回 null。 */
+export function wordOrdinal(text, word, at) {
+  const nth = wordMatches(text, word).findIndex(match => match.index === at)
+  return nth < 0 ? null : nth
 }

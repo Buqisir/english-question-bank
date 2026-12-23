@@ -195,6 +195,8 @@ try {
     for (const spot of [...item.tokens, ...item.senses]) {
       const text = [...textOf.get(item.blocks[spot.block].paragraphId).text].slice(spot.start, spot.end).join('')
       assert(/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.-]*$/u.test(text), `位置落在正文的一个词上：${text}`)
+      assert.equal(spot.word, text, '带上原词')
+      assert(Number.isInteger(spot.nth), `${text} 数得出是第几个`)
     }
     assert.equal(Math.round(VOCAB_CLASSES.reduce((sum, name) => sum + item.stat.pct[name], 0) * 10), 1000)
     assert.equal(item.stat.pendingWords, item.tokens.filter(token => token.class === 'pending').length)

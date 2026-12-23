@@ -9,6 +9,8 @@ import {
   readPaperVocabulary,
   supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
+import { vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
+import { reportSections } from '../app/src/features/paper-vocabulary/vocabReportModel.ts'
 
 let failed = 0
 let passed = 0
@@ -18,6 +20,34 @@ function check(name, condition, details = '') {
     failed += 1
     console.error(`FAIL ${name}${details ? `: ${details}` : ''}`)
   }
+}
+
+// 词汇报告（BUB-634）：卷面标色、查词卡那一行、报告页的分栏。
+{
+  const text = 'The rotted lip ran, scholars rather blurry.'
+  const source = { streams: [{ streamId: 's', text, leaves: [{ kind: 'paragraph', id: 'b1', start: 0, end: text.length }] }] }
+  const spot = word => ({ block: 0, start: 0, end: 0, word, nth: 0 })
+  const passage = (status, groupId = 'group:p:reading-a') => ({ groupId, status, blocks: [{ paragraphId: 'b1' }],
+    tokens: [{ ...spot('rotted'), class: 'off', colour: 'red' }, { ...spot('lip'), class: 'senior', base: 'lip', colour: 'yellow' },
+      { ...spot('scholars'), class: 'derived', base: 'school' }, { ...spot('rather'), class: 'senior' }, { ...spot('blurry'), class: 'pending' }],
+    senses: [{ ...spot('ran'), senseId: 'w:run#s14', by: 'dictionary', here: '刊登', taught: '奔跑' }, { ...spot('rather'), senseId: 'w:rather#s2', by: 'pep-senior-2019', taught: null }] })
+  const marks = vocabMarksOf({ passages: [passage('ready')] }, source)
+  const at = (word, sense = null, from = marks) => {
+    const start = text.indexOf(word)
+    return vocabVerdictAt(from, { streamId: 's', start, end: start + word.length }, sense)
+  }
+  check('report: red and yellow words are painted', marks.filter(mark => mark.colour).map(mark => `${text.slice(mark.start, mark.end)}/${mark.colour}`).join() === 'rotted/red,lip/yellow')
+  check('report: an off-list word says so', at('rotted').line === '超纲词，3000、3100 词表都没有')
+  check('report: a base equal to the word is not repeated', at('lip').line === '只在 3100 词表里')
+  check('report: a derived word is judged but gets no line', at('scholars')?.line === null)
+  check('report: a pending or unlisted word has no verdict', at('blurry') === null && at('The') === null)
+  check('report: the sense line needs the same sense on the card', at('ran', 'w:run#s14').line === '熟词生义，常用的意思是『奔跑』' && at('ran', 'w:run#s1').line === null && at('ran').line === null)
+  check('report: no textbook gloss, no quote', at('rather', 'w:rather#s2').line === '熟词生义，和人教课本教的意思不同')
+  const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
+  check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)
+  const sections = reportSections([passage('ready'), passage('ready', 'group:p:reading-b')])
+  check('report: sections in order, one row per word', sections.map(section => section.key).join() === 'off,late,senses,derived' && sections[0].items.length === 1 && sections[0].items[0].places.join() === '阅读 A,阅读 B')
+  check('report: a partial passage lists no coloured words', reportSections([passage('partial')]).map(section => section.key).join() === 'senses,derived')
 }
 
 const entries = new Map(Object.entries({

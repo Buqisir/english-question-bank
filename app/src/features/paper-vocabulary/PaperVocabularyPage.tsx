@@ -36,6 +36,7 @@ import {
 } from './paperVocabularyModel'
 import { errorText } from '../shared/errorCopy.ts'
 import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
+import { PaperVocabReportView } from './PaperVocabReportView'
 import './paperVocabulary.css'
 
 /**
@@ -134,6 +135,8 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const [printMode, setPrintMode] = useState<PrintMode>('full')
   // 只记老师改过的勾，其余照服务器给的默认（虚词、初中词默认不勾）。
   const [picked, setPicked] = useState<ReadonlyMap<string, boolean>>(new Map())
+  // 词表 / 词汇报告（BUB-634）：写进地址，从卷面菜单能直接打开报告，刷新也还在。
+  const [tab, setTab] = useState<'words' | 'report'>(() => new URLSearchParams(window.location.search).get('tab') === 'report' ? 'report' : 'words')
   const clipboard = useClipboardCopy()
   const printBlocked = useMemo(() => inAppBrowser(), [])
 
@@ -180,6 +183,14 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
     setPicked((current) => new Map(current).set(item.entryId, !(current.get(item.entryId) ?? item.defaultSelected)))
   }
 
+  function openTab(next: 'words' | 'report') {
+    const url = new URL(window.location.href)
+    if (next === 'report') url.searchParams.set('tab', next)
+    else url.searchParams.delete('tab')
+    window.history.replaceState(window.history.state, '', url)
+    setTab(next)
+  }
+
   function toggleAll() {
     setPicked((current) => {
       const next = new Map(current)
@@ -202,8 +213,12 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
       <AppTopbar {...shellNav} variant="sub" pageTitle="本卷词汇" onBack={onBack} pageWidth="standard" />
       <main {...pageColumnProps('standard', 'paper-vocabulary-page')} data-print-mode={printMode}>
         <header className="paper-vocabulary-title">
-          <h1>{title}<span>本卷词汇{data ? ` ${items.length} 词` : ''}</span></h1>
+          <h1>{title}<span>本卷词汇{data && tab === 'words' ? ` ${items.length} 词` : ''}</span></h1>
+          <SegmentedField className="paper-vocabulary-tab" label="看什么" hideLabel size="sm" value={tab}
+            options={[{ value: 'words', label: '词表' }, { value: 'report', label: '词汇报告' }]} onChange={openTab} />
         </header>
+        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} />}
+        {tab === 'words' && <>
         {pending && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
           <Skeleton height={28} width="60%" /><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} />
         </>} />}
@@ -289,6 +304,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
               </RowList>
             </section>
           ))}
+        </>}
         </>}
       </main>
     </div>
