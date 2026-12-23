@@ -2470,19 +2470,18 @@ const missedText = missed => missed.map(({ number, first, second }) =>
   `第 ${number} 题（他们选了 ${[...new Set([first.answer, second.answer])].join('、')}）`).join('；')
 
 // Questions of signals/blind-solve.json (BUB-624) by group; null when the paper has no such record.
-function blindSolvedGroups(paperDir, keep) {
-  const file = path.join(paperDir, 'signals/blind-solve.json')
-  if (!existsSync(file)) return null
-  return Map.groupBy((readJson(file).questions ?? []).filter(keep), ({ groupId }) => groupId)
+function blindSolvedGroups(document, keep) {
+  if (!document) return null
+  return Map.groupBy((document.questions ?? []).filter(keep), ({ groupId }) => groupId)
 }
 
 // Groups whose question waits for the Owner's answer decision: a lecture written on an answer that
 // may change would have to be written twice.
-export const groupsWaitingOwner = paperDir => blindSolvedGroups(paperDir, ({ status }) => status === 'waiting_owner')
+export const groupsWaitingOwner = document => blindSolvedGroups(document, ({ status }) => status === 'waiting_owner')
 
 // Questions both solvers got wrong although the official answer holds: the lecture has to say why
 // their choice fails.
-export const groupsSolversMissed = paperDir => blindSolvedGroups(paperDir, ({ verdict }) => verdict === 'solver_wrong')
+export const groupsSolversMissed = document => blindSolvedGroups(document, ({ verdict }) => verdict === 'solver_wrong')
 
 // Each run does the next missing piece: prepare the requests and queue the writers, merge the drafts,
 // queue the independent review, settle its findings, queue the analysis PDF check, upload to the local
@@ -2525,13 +2524,17 @@ async function lecture(ctx) {
     save(ctx)
     say(`题面和答案没变、沿用旧讲评的题组：${carried.join('、') || '无'}`)
   }
-  // The Owner's or the Agent's latest decision counts, not the one of the last preview.
+  // The Owner's or the Agent's latest decision counts, not the one of the last preview. Judged beside
+  // the paper directory: the local report has sealed signals/blind-solve.json, and `reopen` checks it.
+  let solved = null
   if (ctx.state.data.blindSolve) {
-    const stop = blindSolveStop(runBlindSolve(ctx), { resume, localPreview: true })
+    const judged = runBlindSolve(ctx, { resultFile: path.join(ctx.fast, 'blind-solve/lecture.json') })
+    const stop = blindSolveStop(judged, { resume, localPreview: true })
     if (stop) throw new Stop(stop.message, stop.details)
+    solved = judged.document
   }
-  const waitingOwner = groupsWaitingOwner(ctx.paperDir)
-  const solversMissed = groupsSolversMissed(ctx.paperDir)
+  const waitingOwner = groupsWaitingOwner(solved)
+  const solversMissed = groupsSolversMissed(solved)
   if (!waitingOwner) say('⚠ 没有独立做题记录（signals/blind-solve.json），答案没有经过独立核对')
   const groups = readdirSync(requests).filter(file => file.endsWith('.request.json')).sort()
     .map(file => ({ key: file.slice(0, -'.request.json'.length), request: path.join(requests, file) }))
@@ -2865,9 +2868,19 @@ async function walkRevision(ctx, name, revisionId) {
 // Where a walk starts (BUB-626): the revision this flow published, or the one a separate repair put
 // online after it. An older online version is left to the walk itself, which refuses to pass it.
 export function walkStart({ published, steps, online }) {
-  const repaired = Object.entries(steps).filter(([name]) => name.startsWith('walk-repair-')).map(([, step]) => step.result?.revisionId)
-  if (!online?.revisionId || online.revisionId !== online.latestRevisionId || [published, ...repaired].includes(online.revisionId)) return published
-  return online.revisionId
+  const repairs = Object.entries(steps).filter(([name]) => name.startsWith('walk-repair-')).map(([, step]) => step.result)
+  const leadsToOnline = start => {
+    const seen = new Set()
+    for (let at = start; at && !seen.has(at); at = repairs.find(repair => repair?.softPublished && repair.fromRevisionId === at)?.revisionId) {
+      if (at === online.revisionId) return true
+      seen.add(at)
+    }
+    return false
+  }
+  // The finished rounds of the last walk are reused from where it started.
+  const known = [published, steps.walk?.result?.revisionId].find(leadsToOnline)
+  if (known) return known
+  return online.revisionId === online.latestRevisionId ? online.revisionId : published
 }
 
 // The walk → repair → walk-again loop, with its side effects passed in (tested in walk-repair-loop.test.mjs).
@@ -2911,6 +2924,7 @@ async function walkSoftPublished(ctx) {
   }
   const rel = (file) => path.relative(root, file)
   const online = await readOnlineRevision(ctx.paperId, await onlineSession(target.local ? {} : { origin: target.origin }))
+  if (!online.revisionId) fail('读不到线上是哪一版，没有走查。站点恢复后重跑')
   if (published.result?.status === 'owner_promotes' && online.revisionId !== submitted) fail(`${submitted} 要等 Owner 转正才上线，转正后再走查`)
   const firstRevision = walkStart({ published: submitted, steps: ctx.state.steps, online })
   if (firstRevision !== submitted) say(`线上已是另外返修出的 ${firstRevision}，从这一版走查。`)
@@ -3722,7 +3736,7 @@ if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try 
   const run = () => runCommand(command, paperId, args)
   const writesState = ['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'reopen',
     'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'walk', 'done-check', 'lecture', 'asr-extra'].includes(command)
-  if (!writesState && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
+  if ((!writesState || ['walk', 'done-check'].includes(command)) && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
     fail(`${command} 不接受 --redo-from`)
   }
   if (writesState) {

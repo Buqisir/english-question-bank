@@ -202,11 +202,14 @@ test('local facts come from the paper directory; another machine cannot vouch fo
     mkdirSync(path.join(dir, 'paper/signals'), { recursive: true })
     mkdirSync(path.join(dir, 'fast/walk/rev-1'), { recursive: true })
     writeFileSync(path.join(dir, 'fast/walk/rev-1/walk-findings.json'), JSON.stringify(walk('rev-1')))
+    // A walk meant for rev-0 that found rev-1 open: rev-1's own walk still stands.
+    mkdirSync(path.join(dir, 'fast/walk/rev-0'))
+    writeFileSync(path.join(dir, 'fast/walk/rev-0/walk-findings.json'), JSON.stringify(walk('rev-1', { parts: [] })))
     writeFileSync(path.join(dir, 'proofread-input.json'), JSON.stringify({ correctionNotes: [{ itemId: 'p1-3', kind: 'uncertain', sourceText: 'recieve' }, { itemId: 'p1-4', kind: 'ocr_repair' }] }))
     writeFileSync(path.join(dir, 'paper/spelling-review-v1.json'), JSON.stringify({ targets: [{ jsonPointer: '/a', before: 'x', decision: 'uncertain', note: 'n' }, { jsonPointer: '/b', decision: 'unchanged' }] }))
     const here = readLocal(paths)
     assert.deepEqual(here.doubts.map(({ id }) => id), ['校对 p1-3', '文字复核 /a'])
-    assert.deepEqual([here.blindSolve.state, here.walks[0].revisionId, here.figures], ['missing', 'rev-1', null])
+    assert.deepEqual([here.blindSolve.state, here.walks.length, here.walks[0].parts.length > 0, here.figures], ['missing', 1, true, null])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -268,4 +271,11 @@ test('the online revision is read alone for the walk', async () => {
   const { routes } = server()
   assert.deepEqual(await readOnlineRevision(paperId, async target => ({ status: 200, body: routes[target] })), { revisionId: 'rev-1', latestRevisionId: 'rev-1' })
   assert.deepEqual(await readOnlineRevision(paperId, async () => ({ status: 503, body: null })), {})
+})
+
+test('signing in waits out a deploy', async () => {
+  const waits = []
+  const answers = [502, 503, 200]
+  await onlineSession({ origin: 'http://x', password: 'p', wait: async ms => waits.push(ms), request: async () => new Response('{}', { status: answers.shift() }) })
+  assert.deepEqual(waits, [30_000, 60_000])
 })
