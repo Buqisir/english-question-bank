@@ -29,6 +29,14 @@
         "coming",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "education",
+          "school"
+        ]
+      }
     ]
   },
   "ipa": {

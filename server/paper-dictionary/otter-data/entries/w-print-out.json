@@ -32,6 +32,29 @@
           "slot": "sb/sth"
         },
         "out"
+      ],
+      [
+        "print",
+        "off"
+      ],
+      [
+        "prints",
+        "off"
+      ],
+      [
+        "printed",
+        "off"
+      ],
+      [
+        "printing",
+        "off"
+      ],
+      [
+        "print",
+        {
+          "slot": "sb/sth"
+        },
+        "off"
       ]
     ]
   },

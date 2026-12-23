@@ -24,6 +24,18 @@
         "the",
         "park"
       ]
+    ],
+    "contexts": [
+      {
+        "notSentence": [
+          "shall",
+          "go",
+          "took",
+          "take",
+          "went",
+          "evening"
+        ]
+      }
     ]
   },
   "ipa": {

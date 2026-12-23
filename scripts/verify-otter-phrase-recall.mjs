@@ -17,8 +17,9 @@ import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 // cut a section out of），和 push it down 接替 down to，共 7 处；同时找回 4 处（on time、by myself、in order）。
 // 逐行看完再收紧后 beaten 53 → 42；落在更长短语里的 64 → 67，多的 3 处是 each other 让给 cancel each other out。
 // BUB-596 立固定复合词后 67 → 69：real estate 两处让给 real estate agent（w:estate-agent 的写法）。
-const MAX_INSIDE = 69
-const MAX = { nomatch: 10, beaten: 42 }
+// BUB-611 69 → 70：as far as 让给 as far as I was concerned。
+const MAX_INSIDE = 70
+const MAX = { nomatch: 10, beaten: 40 }
 // BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
 // 要加先看清是哪一类误配换来的，写在这里。前四条 be to（计划、命令）和 the goal is to do 分不开；后三条在句子里本来就是字面意思。

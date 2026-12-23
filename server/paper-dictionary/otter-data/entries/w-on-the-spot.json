@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "on the spot",
   "senses": [
     {
@@ -249,6 +249,18 @@
         "gaokao": 0,
         "mock": 5
       }
+    },
+    {
+      "senseId": "w:on-the-spot#s-new-e54504df3beae888",
+      "pos": "短语",
+      "glossZh": "（put sb on the spot）使某人为难；让人下不来台",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

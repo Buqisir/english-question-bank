@@ -30,8 +30,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "on the back of",
   "senses": [
     {
@@ -59,6 +59,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:on-the-back-of#s-new-0e1851644d6630b3",
+      "pos": "短语",
+      "glossZh": "在……的背面；在……的背部",
+      "note": "和「凭借」不同，这里是字面意思。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

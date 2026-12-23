@@ -14,6 +14,47 @@
         "small",
         "change"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "every",
+          "one",
+          "each",
+          "no",
+          "this",
+          "first",
+          "next",
+          "another"
+        ]
+      },
+      {
+        "before": [
+          "some",
+          "any",
+          "the",
+          "his",
+          "her",
+          "my"
+        ],
+        "sentence": [
+          "pocket",
+          "coin",
+          "coins",
+          "jar",
+          "purse",
+          "wallet",
+          "cash",
+          "money",
+          "pay",
+          "paid",
+          "gave",
+          "beggar",
+          "machine",
+          "kept"
+        ]
+      }
     ]
   },
   "ipa": {

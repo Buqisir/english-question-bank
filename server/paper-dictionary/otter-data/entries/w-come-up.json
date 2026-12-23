@@ -42,8 +42,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "come up",
   "senses": [
     {
@@ -364,6 +364,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:come-up#s-new-9de2a03b180a15c2",
+      "pos": "短语",
+      "glossZh": "（在某环境、行业里）成长；一步步出道",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

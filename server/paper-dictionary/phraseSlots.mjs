@@ -32,7 +32,8 @@ export const isObjectSlot = token => /^(?:sth|sb|sb\/sth|sth\/sb)$/u.test(token?
 // keep {…} in check、think of {…} as：省略号在中间时也是宾语。只有首词是动词的才会被展开，so {…} as to 这类不受影响。
 export const hasMiddleSlot = pattern => pattern.slice(1, -1).some(token => isObjectSlot(token) || token?.slot === '…')
 export const hasMiddleObject = pattern => pattern.slice(1, -1).some(isObjectSlot)
-export const endsInParticle = pattern => typeof pattern.at(-1) === 'string' && PARTICLES.has(pattern.at(-1))
+const PREPOSITIONS = words('at to for with into onto from of as through across over')
+export const endsInParticle = (pattern, orPreposition = false) => typeof pattern.at(-1) === 'string' && (PARTICLES.has(pattern.at(-1)) || (orPreposition && PREPOSITIONS.has(pattern.at(-1))))
 
 // items：这一句的词（fold 过）；fixed：固定词的下标。首词不是动词、或中间那段不像宾语时返回 false。
 // forms：{ plurals 首词能当名词复数的, sForms 以 s 结尾的词形, participles 动词 -ing }，由 phraseSlotForms 从词条表取。
@@ -63,6 +64,68 @@ export function verbHere(items, fixed, forms, base) {
   const near = isAdverb(before?.word) ? items[fixed[0] - 2] : before
   return [before, near].some(item => CONTEXT_CLASSES[':edge'](item?.word) || VERB_AFTER.has(item?.word))
     || (plain ? forms.sForms.has(before.word) && !NOT_PLURAL.has(before.word) && !/['’]s$/u.test(before.word) : Boolean(before.capital) && fixed[0] > 1)
+}
+
+// ——连着写的「动词＋小品词 / 介词」，只是碰巧挨着的（BUB-611）——
+// 首词其实是名词：the first step in、a tiny spot on、a major step forward。只看原形：单数名词短语后面不会直接跟原形动词，除非前面有
+// 助动词、使役动词（did the man step in、make the kid sit up）。过去式和原形同形的（cut、set、burst、read）分不出来，不管。
+// -ing 只认最高级、序数词后面的（the greenest building in town）；their living with humans 是动名词，还是短语。
+// 名词用法也算这个短语的（a focus on、the call for）标 pattern.plain: ["noun"]。
+const RAISES_BARE = words('do does did will would can could shall should may might must let lets letting make makes made making help helps helped helping '
+  + 'notice noticed see sees saw seen seeing hear hears heard hearing watch watches watched watching have had having feel felt if than')
+const RANKS = words('first second third last next only best worst biggest greatest')
+// 过去式、过去分词和原形一样的：a small company run by、a sharp wind cut through。
+const SAME_PAST = words('beat bet bid broadcast burst cast come cost cut hit hurt let overcome put quit read rid run set shut split spread')
+const NEGATION = /n['’]t$|['’](?:ll|re|ve|d|m)$|^(?:longer|never|not|cannot|each|every|all|both|one|two|three|people)$/u
+// 单数形式却带复数谓语的主语（the police look for、the young look for、the couple work out），后面的原形是动词。
+const PLURAL_SENSE = words('police couple family team crew staff company government committee young old rich poor elderly blind deaf disabled sick homeless chinese japanese british french english')
+// that 从句里用原形的（demanded that her brother step in）。
+const MANDATIVE = /^(?:demand|suggest|recommend|insist|request|require|propose|order|ask|urge|advise|command|desire|prefer)(?:s|ed|ing|d|red)?$|^(?:suggestion|recommendation|proposal|requirement|essential|important|necessary|vital|crucial)s?$/u
+export const hasPlural = (word, plurals) => plurals.has(`${word}s`) || plurals.has(`${word}es`)
+export function nounHere(items, fixed, forms) {
+  const { word } = items[fixed[0]]
+  if (!hasPlural(word, forms.plurals)) return false
+  const ing = forms.participles.has(word)
+  if (SAME_PAST.has(word) || (!ing && forms.inflected.has(word))) return false
+  const previous = items[fixed[0] - 1]?.word ?? ''
+  if (previous === 'the' || previous === 'a' || previous === 'an') return true // let you know the result in three days
+  if (!ing && PLURAL_SENSE.has(previous)) return false
+  if (ing && !RANKS.has(previous) && !/[a-z]{2}est$/u.test(previous) && items[fixed[0] - 2]?.word !== 'most') return false
+  for (let at = fixed[0] - 1, gone = 0; at >= 0 && gone <= 2; at--, gone++) {
+    const before = items[at].word
+    if (ARTICLE_OR_OWNER.has(before) || (/['’]s$/u.test(before) && !CONTRACTED_BE.has(before)) || (gone === 0 && (before === 'each' || before === 'every' || before === 'last')) || (gone > 0 && (before === 'this' || before === 'another'))) {
+      // How much will a family … on a budget pay for the tickets：疑问句里助动词可以离得远。
+      const asked = /^(?:how|what|when|where|why|who|which|do|does|did|will|would|can|could|should)$/u.test(items[0].word)
+      // The problem our team deal with：限定词前面紧挨着一个不兼动词的名词，是省了 that 的定语从句。
+      const outer = items[at - 1]?.word
+      if (!ing && gone > 0 && outer && hasPlural(outer, forms.plurals) && !forms.verbs.has(outer) && !NOT_IN_OBJECT.has(outer)) return false
+      if (!ing && outer === 'that' && items.slice(0, at - 1).some(item => MANDATIVE.test(item.word))) return false
+      return !(asked && items.slice(0, at).some(item => RAISES_BARE.has(item.word))) && items[at - 1]?.word !== 'of' && !items.slice(Math.max(0, at - 3), at).some(item => RAISES_BARE.has(item.word) || /n['’]t$/u.test(item.word))
+    }
+    if (!/^\p{L}/u.test(before) || before === 'that' || isAdverb(before) || NEGATION.test(before) || NOT_IN_OBJECT.has(before) || PRONOUNS.has(before) || forms.sForms.has(before) || IRREGULAR_PLURALS.has(before)) return false
+  }
+  return false
+}
+// 介词归后面的时间：came in 2021、start on Tuesday、the result in three days。只认年份、星期、月份、钟点、「in 几天」这些不会当宾语的；
+// go on that day、moved in two months ago 的小品词还是动词的。日期本来就是宾语的（falls on Sunday、set in 1944）标 pattern.plain: ["time"]。
+const DATE_WORD = words('monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays weekends weekdays '
+  + 'january february april june july august september october november december')
+const SPAN_WORD = words('minutes hours days weeks months years minute hour day week month year')
+const COUNT = /^(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|just|about|only)$/u
+// 「跑、走、掉、躺」这类动词后面的介词带着一个具体地点，是字面意思：ran down the hallway、fell in the water、lying in bed（BUB-611）。
+// 库里判过的行里，别的动词（go through、move into、get in）后面跟地点时多半还是这个短语，所以只管这几个动词。
+// 释义本来就是字面意思的（fall into「掉进」）标 pattern.plain: ["place"]。
+const MOVES = words('run walk ride fly rest sleep lie jump fall drop swim climb')
+const PLACE_PREPOSITIONS = words('in on at into to through down up over across')
+export const isMoveVerb = word => MOVES.has(word)
+export const placeOnly = (verb, items, fixed, forms) => MOVES.has(verb) && PLACE_PREPOSITIONS.has(items[fixed.at(-1)].word) && placeAfter(items, fixed.at(-1) + 1, forms)
+export function timeAfter(items, fixed) {
+  const particle = items[fixed.at(-1)].word
+  const [one, two, three] = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
+  if (particle === 'in') return /^(?:1[5-9]|20)\d\d$/u.test(one ?? '') || (one !== 'may' && DATE_WORD.has(one) && !/day/u.test(one))
+    || (COUNT.test(one ?? '') && SPAN_WORD.has(two) && !/^(?:ago|earlier|later|before|after|early|late)$/u.test(three ?? ''))
+  if (particle === 'on') return DATE_WORD.has(one)
+  return particle === 'at' && /^\d{1,2}$/u.test(one ?? '') && (two === ':' || two === 'a.m.' || two === 'p.m.')
 }
 
 // 「A and B」「A, B and C」整个是一个宾语（taking Saturday and Sunday off，BUB-568）。每一项都要像名词短语；and 后面接动词的
@@ -147,7 +210,8 @@ export function objectFits(items, fixed, forms) {
     && !/['’]s$/u.test(start) && !forms.sForms.has(object.at(-1))) return false
   // call you in the afternoon、in a week 的 in 是介词；put it on this morning 不是。
   const timeNext = DETERMINERS.has(next) && !ARTICLE_OR_OWNER.has(next) && TIME_WORD.has(items[fixed.at(-1) + 2]?.word) // put it on this morning
-  if (PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
+  // let me in on the secret：小品词后面还跟着介词的，介词本来就归这个短语。
+  if (fixed[at] === fixed.at(-1) && PREPOSITION_TOO.has(last) && next && !timeNext && /^[\p{L}\p{N}_]/u.test(next) && !NOT_IN_OBJECT.has(next) && !AFTER_PARTICLE.has(next)) return false
   // take a boat trip down the river、take cable cars up the mountain：up、down 后面接 the、my 这类，是介词。
   // 宾语是代词（wake me up this Friday）、the 后面是时间或 way（the next morning、the way you heard it）的不算。
   // that 后面是主格代词的是定语从句（write the number down that he gave you）。
@@ -225,7 +289,7 @@ export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':
 const PLACE_NOUN = words('ground floor beach sand street streets road river lake sea ocean mountain mountains hill hills forest woods park garden yard field fields '
   + 'farm house room kitchen bathroom bed sofa couch chair table desk bench window door wall walls roof stage island islands city town village countryside '
   + 'track pipe campus classroom school library museum hospital hotel restaurant shop store office building train bus plane car boat ship station airport platform '
-  + 'stairs steps corner sidewalk pavement path trail tree branch branches ice snow face head shoulder shoulders knees surface')
+  + 'hallway corridor lobby shelter studio pool cage wheel water basket stairs steps corner sidewalk pavement path trail tree branch branches ice snow face head shoulder shoulders knees surface')
 const placeAfter = (items, at, forms) => {
   if (!DETERMINERS.has(items[at]?.word)) return false
   const noun = word => !NOT_IN_OBJECT.has(word) && (forms.plurals.has(word) || forms.plurals.has(`${word}s`))

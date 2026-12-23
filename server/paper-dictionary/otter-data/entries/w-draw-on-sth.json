@@ -42,6 +42,41 @@
       [
         "drew",
         "on"
+      ],
+      [
+        "draw",
+        {
+          "slot": "adverb"
+        },
+        "on"
+      ],
+      [
+        "draws",
+        {
+          "slot": "adverb"
+        },
+        "on"
+      ],
+      [
+        "drawing",
+        {
+          "slot": "adverb"
+        },
+        "on"
+      ],
+      [
+        "drew",
+        {
+          "slot": "adverb"
+        },
+        "on"
+      ],
+      [
+        "drawn",
+        {
+          "slot": "adverb"
+        },
+        "on"
       ]
     ]
   },

@@ -34,6 +34,13 @@
         "gone",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "let"
+        ]
+      }
     ]
   },
   "ipa": {

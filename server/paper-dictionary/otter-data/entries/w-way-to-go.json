@@ -21,6 +21,18 @@
         "to",
         "go"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "long",
+          "far",
+          "longer",
+          "some",
+          "little",
+          "ways"
+        ]
+      }
     ]
   },
   "ipa": {

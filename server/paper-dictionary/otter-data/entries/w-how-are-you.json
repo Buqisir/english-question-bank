@@ -16,6 +16,20 @@
         "are",
         "you"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "feeling",
+          "doing",
+          "today",
+          "this",
+          "now",
+          "these",
+          "tonight"
+        ]
+      }
     ]
   },
   "ipa": {

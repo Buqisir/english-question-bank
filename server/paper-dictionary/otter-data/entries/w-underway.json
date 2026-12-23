@@ -63,10 +63,14 @@
         "mock": 0
       },
       "folded": true,
-      "examples": []
+      "examples": [],
+      "note": "也写作 under way。"
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-23",
+  "relatedPhrases": [
+    "w:under-way"
+  ]
 }

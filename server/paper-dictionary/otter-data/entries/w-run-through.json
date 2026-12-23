@@ -30,6 +30,43 @@
         "runs",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "house",
+          "station",
+          "streets",
+          "room",
+          "door",
+          "woods",
+          "forest"
+        ]
+      },
+      {
+        "before": [
+          "chill",
+          "shiver",
+          "shivers",
+          "thrill",
+          "wave",
+          "current",
+          "murmur",
+          "ripple",
+          "whisper",
+          "cheer",
+          "excitement",
+          "fear",
+          "pain",
+          "shudder",
+          "buzz",
+          "laughter",
+          "gasp"
+        ]
+      }
+    ],
+    "plain": [
+      "place"
     ]
   },
   "ipa": {

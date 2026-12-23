@@ -26,6 +26,22 @@
         "spot",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "when",
+          "about",
+          "with",
+          "for",
+          "in"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:lay-bare",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "lay",
+      "bare"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "lay",
+        "bare"
+      ],
+      [
+        "lay",
+        {
+          "slot": "sth"
+        },
+        "bare"
+      ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "lay"
+        ]
+      },
+      {
+        "is": [
+          "lay"
+        ],
+        "notAfter": [
+          ":edge",
+          "in",
+          "on",
+          "under",
+          "against",
+          "before",
+          "after",
+          "for",
+          "and",
+          "all",
+          "during",
+          "at",
+          "by"
+        ]
+      }
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "lay bare",
+  "senses": [
+    {
+      "senseId": "w:lay-bare#s1",
+      "pos": "短语",
+      "glossZh": "使暴露；揭示",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

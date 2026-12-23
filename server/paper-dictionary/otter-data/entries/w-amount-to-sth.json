@@ -20,6 +20,23 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "huge",
+          "right",
+          "large",
+          "small",
+          "certain",
+          "tiny",
+          "crazy",
+          "the",
+          "same",
+          "total"
+        ]
+      }
     ]
   },
   "ipa": {

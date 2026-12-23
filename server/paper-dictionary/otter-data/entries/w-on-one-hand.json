@@ -1,0 +1,88 @@
+{
+  "entryId": "w:on-one-hand",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "one",
+      "hand"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "one",
+        "hand"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "but",
+          "and",
+          "while"
+        ]
+      },
+      {
+        "sentence": [
+          "other"
+        ],
+        "before": [
+          ":be",
+          "you",
+          "we",
+          "they",
+          "it",
+          "that",
+          "can",
+          "may",
+          "has",
+          "have"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "on one hand",
+  "senses": [
+    {
+      "senseId": "w:on-one-hand#s1",
+      "pos": "短语",
+      "glossZh": "一方面",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "后面常接 on the other (hand)。也说 on the one hand。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

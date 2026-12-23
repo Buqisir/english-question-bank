@@ -29,6 +29,36 @@
         "looked",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "after": [
+          "experts",
+          "others",
+          "them",
+          "him",
+          "her",
+          "you",
+          "people",
+          "nature",
+          "science",
+          "history",
+          "parents",
+          "teachers",
+          "leaders",
+          "us",
+          "me",
+          "doctors",
+          "scientists",
+          "technology"
+        ]
+      }
     ]
   },
   "ipa": {

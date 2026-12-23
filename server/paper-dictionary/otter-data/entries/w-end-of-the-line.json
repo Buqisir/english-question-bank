@@ -30,6 +30,13 @@
         "the",
         "lines"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "other"
+        ]
+      }
     ]
   },
   "ipa": {

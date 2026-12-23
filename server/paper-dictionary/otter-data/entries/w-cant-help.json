@@ -20,6 +20,13 @@
         "couldn't",
         "help"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {

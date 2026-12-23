@@ -33,14 +33,21 @@
     ],
     "contexts": [
       {
-        "notAfter": [
-          "last",
-          "first",
-          "least",
-          "a",
-          "an",
-          "the",
-          "time"
+        "after": [
+          "him",
+          "her",
+          "me",
+          "them",
+          "us",
+          "you",
+          "it"
+        ]
+      },
+      {
+        "near": [
+          "truth",
+          "answer",
+          "problem"
         ]
       }
     ]

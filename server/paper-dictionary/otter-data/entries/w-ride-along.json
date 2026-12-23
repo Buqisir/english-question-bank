@@ -30,6 +30,21 @@
         "rode",
         "along"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "train",
+          "bus"
+        ],
+        "after": [
+          ":edge",
+          "with",
+          "and",
+          "as"
+        ]
+      }
     ]
   },
   "ipa": {

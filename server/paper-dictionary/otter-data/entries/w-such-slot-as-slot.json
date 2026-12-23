@@ -26,6 +26,18 @@
           "slot": "…"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "could",
+          "can",
+          "serve",
+          "pity",
+          "claims",
+          "photographs"
+        ]
+      }
     ]
   },
   "ipa": {

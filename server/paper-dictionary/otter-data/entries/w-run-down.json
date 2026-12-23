@@ -30,7 +30,29 @@
         "down"
       ]
     ],
-    "registeredOnly": "变形后多半不是这个短语（old hats、done things、run down from the lack of light）"
+    "registeredOnly": "变形后多半不是这个短语（old hats、done things、run down from the lack of light）",
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      },
+      {
+        "near": [
+          "face",
+          "cheek",
+          "cheeks",
+          "neck",
+          "nose",
+          "chin",
+          "forehead",
+          "spine"
+        ]
+      }
+    ],
+    "plain": [
+      "place"
+    ]
   },
   "ipa": {
     "uk": null,
@@ -42,8 +64,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "run (sb/sth) down",
   "senses": [
     {
@@ -155,6 +177,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:run-down#s-new-f86e5b2a9e863a0e",
+      "pos": "短语",
+      "glossZh": "（泪水、汗水等）顺着……流下",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

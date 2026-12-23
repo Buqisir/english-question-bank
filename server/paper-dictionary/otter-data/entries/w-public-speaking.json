@@ -1,0 +1,82 @@
+{
+  "entryId": "w:public-speaking",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "public",
+      "speaking"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "public",
+        "speaking"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "the"
+        ]
+      },
+      {
+        "before": [
+          "the"
+        ],
+        "notAfter": [
+          "about",
+          "to",
+          "out",
+          "up",
+          "with",
+          "in",
+          "on",
+          "english",
+          "chinese",
+          ":ly"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "public speaking",
+  "senses": [
+    {
+      "senseId": "w:public-speaking#s1",
+      "pos": "短语",
+      "glossZh": "当众演讲；公开演说",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

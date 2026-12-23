@@ -30,7 +30,58 @@
         "for"
       ]
     ],
-    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配"
+    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配",
+    "contexts": [
+      {
+        "is": [
+          "makes"
+        ]
+      },
+      {
+        "is": [
+          "make",
+          "made",
+          "making"
+        ],
+        "notSentence": [
+          "what",
+          "how"
+        ],
+        "notAfter": [
+          "my",
+          "me",
+          "him",
+          "her",
+          "his",
+          "them",
+          "us",
+          "you",
+          "your",
+          "their",
+          "our",
+          "months",
+          "weeks",
+          "years",
+          "days",
+          "hours"
+        ]
+      },
+      {
+        "is": [
+          "make"
+        ],
+        "before": [
+          "didn't",
+          "doesn't",
+          "don't",
+          "which",
+          "would",
+          "will",
+          "can",
+          "could"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,

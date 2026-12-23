@@ -20,6 +20,19 @@
           "slot": "sb"
         }
       ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "after": [
+          "us",
+          "them",
+          "him",
+          "you",
+          "me",
+          "her"
+        ]
+      }
     ]
   },
   "ipa": {

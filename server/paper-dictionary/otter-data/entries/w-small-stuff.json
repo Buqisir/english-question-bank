@@ -26,14 +26,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "small stuff",
   "senses": [
     {
-      "senseId": "w:small-stuff#s1",
+      "senseId": "w:small-stuff#s2",
       "pos": "短语",
-      "glossZh": "航海用细绳",
+      "glossZh": "小事；琐事",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
@@ -41,10 +41,16 @@
       "counts": {
         "gaokao": 0,
         "mock": 0
-      }
+      },
+      "note": "don’t sweat the small stuff：别为小事操心。"
     }
   ],
-  "droppedSenses": [],
+  "droppedSenses": [
+    {
+      "glossZh": "航海用细绳",
+      "reason": "航海专门用法"
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

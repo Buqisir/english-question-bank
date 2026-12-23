@@ -1,0 +1,84 @@
+{
+  "entryId": "w:a-long-way-to-go",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "a",
+      "long",
+      "way",
+      "to",
+      "go"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "a",
+        "long",
+        "way",
+        "to",
+        "go"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "it's",
+          "is",
+          "was",
+          "that's",
+          "seems"
+        ]
+      },
+      {
+        "sentence": [
+          "there",
+          "there's",
+          "have",
+          "has"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "a long way to go",
+  "senses": [
+    {
+      "senseId": "w:a-long-way-to-go#s1",
+      "pos": "短语",
+      "glossZh": "还有很长的路要走；还差得远",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "have a long way to go、There is still a long way to go.",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

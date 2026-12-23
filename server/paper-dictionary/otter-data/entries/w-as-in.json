@@ -14,6 +14,24 @@
         "as",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "serve",
+          "serves",
+          "presented",
+          "described",
+          "employed",
+          "used",
+          "known",
+          "regarded",
+          "seen",
+          "act",
+          "work",
+          "considered"
+        ]
+      }
     ]
   },
   "ipa": {

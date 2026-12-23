@@ -33,6 +33,9 @@
         "falls",
         "down"
       ]
+    ],
+    "plain": [
+      "place"
     ]
   },
   "ipa": {
@@ -50,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "fall down",
   "senses": [
     {
@@ -124,6 +127,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:fall-down#s-new-7898124c47653de0",
+      "pos": "短语",
+      "glossZh": "落下；掉下；滑落",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

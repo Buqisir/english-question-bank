@@ -26,8 +26,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "out of",
   "senses": [
     {
@@ -476,6 +476,19 @@
       "pos": "短语",
       "glossZh": "（表示比例或评分）……之中的",
       "note": "如 3 stars out of 4、nine out of ten。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out-of#s-new-528a7b015764701c",
+      "pos": "短语",
+      "glossZh": "用完；缺货",
+      "note": "be out of milk、run out of time。",
       "counts": {
         "gaokao": 0,
         "mock": 0

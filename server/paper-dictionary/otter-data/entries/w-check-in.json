@@ -51,14 +51,14 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "check in",
   "senses": [
     {
       "senseId": "w:check-in#s1",
       "pos": "短语",
-      "glossZh": "登记报到；办理入住或登机手续",
+      "glossZh": "登记报到；办理入住或登机手续；托运（行李）",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [

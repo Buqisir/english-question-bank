@@ -26,6 +26,32 @@
         "on",
         "time"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "management",
+          "and"
+        ]
+      },
+      {
+        "after": [
+          "and"
+        ],
+        "notNear": [
+          "space",
+          "energy",
+          "money",
+          "effort",
+          "budget",
+          "cost",
+          "costs",
+          "resources",
+          "labor",
+          "labour",
+          "patience"
+        ]
+      }
     ]
   },
   "ipa": {

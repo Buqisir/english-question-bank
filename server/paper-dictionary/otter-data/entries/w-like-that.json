@@ -14,6 +14,23 @@
         "like",
         "that"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "would",
+          "i'd",
+          "you'd",
+          "he'd",
+          "she'd",
+          "we'd",
+          "they'd"
+        ],
+        "notAfter": [
+          "seed",
+          "guesthouse"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -209,6 +209,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Oh, I see.', 'w:i-see=I see'],
       ['She came to love the city.', 'w:come-to-do-sth=came to'],
       ['When you turn to a friend for help, listen.', 'w:turn-to-sb-sth=turn to'],
+      ['He can’t manage on his own anymore.', 'w:on-ones-own=on his own'],
       ['I used to live here.', 'w:used-to=used to'],
       ['I will make it to the top.', 'w:make-it=make it'],
       ['It is mostly to do with safety.', 'w:have-to-do-with-sth=to do with'],
@@ -306,6 +307,51 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
+      // BUB-611：三条「碰巧挨着」的规则不能伤到的真短语，和补的写法、新词条
+      ['Did the manager step in?', 'w:step-in=step in'],
+      ['The people look after each other.', 'w:look-after=look after'],
+      ['The final results came in late last night.', 'w:come-in=came in'],
+      ['How does the plan result in success?', 'w:result-in=result in'],
+      ['Her birthday falls on Sunday.', 'w:fall-on=falls on'],
+      ['He fell into the river.', 'w:fall-into=fell into'],
+      ['She went into the store.', 'w:go-into=went into'],
+      ['The rock fell down the hill.', 'w:fall-down=fell down'],
+      ['He can’t manage on his own anymore.', 'w:on-ones-own=on his own'],
+      ['The village used to be quiet.', 'w:used-to=used to'],
+      ['Tears were running down his face.', 'w:run-down=running down'],
+      ['I could barely get my message across.', 'w:get-across=get my message across'],
+      ['Little attention has been paid to the idea.', 'w:pay-attention=attention has been paid'],
+      ['They looked down upon him.', 'w:look-down-on=looked down upon'],
+      ['She got wind of it and I caught wind of the plan.', 'w:get-wind-of-sth=caught wind of'],
+      ['Please get to the point.', 'w:to-the-point=to the point'],
+      ['Some people love mornings, others not so much.', 'w:not-so-much=not so much'],
+      ['The police look for clues.', 'w:look-for=look for'],
+      ['The young look for jobs in big cities.', 'w:look-for=look for'],
+      ['The couple work out every morning.', 'w:work-out=work out'],
+      ['The problem our team deal with is huge.', 'w:deal-with=deal with'],
+      ['The book your readers look for is here.', 'w:look-for=look for'],
+      ['She demanded that her brother step in.', 'w:step-in=step in'],
+      ['The accident resulted in three days off work.', 'w:result-in=resulted in'],
+      ['The results came in two days early.', 'w:come-in=came in'],
+      ['Let me in on the secret.', 'w:let-in=Let me in'],
+      ['The bus that came in may be late.', 'w:come-in=came in'],
+      ['My boss used to shout at us.', 'w:used-to=used to'],
+      ['It used to rain here every day.', 'w:used-to=used to'],
+      ['Companies have to offer better pay.', 'w:have-to=have to'],
+      ['I wish you hadn’t gone.', 'w:i-wish=I wish'],
+      ['They barely get by each month.', 'w:get-by=get by'],
+      ['The roof fell in last night.', 'w:fall-in=fell in'],
+      ['I ran into Tom in the hospital.', 'w:run-into-sth=ran into'],
+      ['The difference lies in how hospital staff treat patients.', 'w:lie-in=lies in'],
+      ['The company laid off the workers.', 'w:lay-off=laid off'],
+      ['The report laid bare the problems.', 'w:lay-bare=laid bare'],
+      ['There is still a long way to go.', 'w:a-long-way-to-go=a long way to go'],
+      ['We have a long way to go.', 'w:a-long-way-to-go=a long way to go'],
+      ['The plastic found its way into the sea.', 'w:find-ones-way=found its way'],
+      ['I am finding my own way.', 'w:find-ones-way=finding my own way'],
+      ['The two go hand in hand.', 'w:hand-in-hand=go hand in hand'],
+      ['A good deal of research is done.', 'w:a-good-deal=A good deal'],
+      ['He is a good deal older than me.', 'w:a-good-deal=a good deal'],
     ]) assert(phrasesIn(raw).includes(row), `${raw} → ${row}, got ${phrasesIn(raw).join('; ')}`)
     for (const [raw, id] of [
       ['They play a key role in science.', 'w:key-sth-in'],
@@ -514,6 +560,43 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Why are plants good for you?', 'w:good-for-you'],
       ['I will not let it go to my head.', 'w:let-go'],
       ['These are the colors that make it up.', 'w:make-it-up-to-sb'],
+      // BUB-611：首词是名词、介词归后面的时间、跑走掉躺＋地点
+      ['The first step in making a decision is asking why.', 'w:step-in'],
+      ['The stain left a tiny spot on the shirt.', 'w:spot-on'],
+      ['It is the greenest building in town.', 'w:build-in'],
+      ['They published the result in Nature.', 'w:result-in'],
+      ['The only exception came in 2021.', 'w:come-in'],
+      ['The final straw came on Thursday.', 'w:come-on'],
+      ['We will let you know the result in three days.', 'w:result-in'],
+      ['He ran down the hallway.', 'w:run-down'],
+      ['The bear ran to the lake.', 'w:run-to'],
+      // 前后文条件，每类一条
+      ['The salty liquid used to make cheese is cheap.', 'w:used-to'], // 词分属两个成分
+      ['The event is run by the students.', 'w:run-by'],
+      ['The park has much to see and all that it has to offer.', 'w:have-to'],
+      ['Isn’t it boring to wait?', 'w:isnt-it'], // 整句口语后面还接着别的
+      ['What gives you the right to say so?', 'w:what-gives'],
+      ['We got in the habit of reading.', 'w:get-in'], // 属于更长的说法
+      ['They live on their own terms.', 'w:on-ones-own'],
+      ['Vintage Cash Cow is here to help.', 'w:cash-cow'], // 专名
+      ['The team walked to the point where the road ends.', 'w:to-the-point'],
+      ['Any question can be referred to the front desk.', 'w:refer-to'],
+      ['This is the most amazing building in town.', 'w:build-in'],
+      ['The second building in the street is new.', 'w:build-in'],
+      ['Each step in the plan matters.', 'w:step-in'],
+      ['This small step in the plan matters.', 'w:step-in'],
+      ['The birds will fly at 7:00.', 'w:fly-at'],
+      ['Kelly ran into Anne’s room.', 'w:run-into-sth'],
+      ['The trees lay bare in the winter.', 'w:lay-bare'],
+      ['He bathed in the sea every morning.', 'w:bathed-in'],
+      ['She keeps the secret garden locked.', 'w:keep-a-secret'],
+      ['She took the part of the engine that was broken.', 'w:take-the-part-of'],
+      ['It’s a long way to go for a coffee.', 'w:a-long-way-to-go'],
+      ['She wore a ring on one hand and a glove on the other.', 'w:on-one-hand'],
+      ['He left the shed light on.', 'w:shed-light-on'],
+      ['It’s a good deal.', 'w:a-good-deal'],
+      ['I find his way of speaking odd.', 'w:find-ones-way'],
+      ['She got a good deal on the car.', 'w:a-good-deal'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
@@ -525,6 +608,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           assert(entry.pattern.tokens.includes(token) && entry.pattern.modifiers, `${entry.entryId} swaps ${token} is one of its tokens, with modifiers`)
           assert(Array.isArray(others) && others.every(word => word === fold(word) && !/\s/u.test(word)), `${entry.entryId} swaps ${token} lists folded words`)
         }
+        if (entry.pattern?.plain !== undefined) assert(entry.pattern.plain.length > 0 && entry.pattern.plain.every(kind => ['noun', 'time', 'place'].includes(kind)), `${entry.entryId} plain lists noun, time or place`)
         // 不放开的词条要写明原因（BUB-600）。
         if (entry.pattern?.registeredOnly !== undefined) assert(typeof entry.pattern.registeredOnly === 'string' && entry.pattern.registeredOnly.length > 10, `${entry.entryId} registeredOnly gives the reason`)
         if (entry.pattern?.contexts === undefined) continue
@@ -2125,6 +2209,7 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.pattern.swaps': () => changes('w:fill-the-gap', entry => ({ ...entry, pattern: { ...entry.pattern, swaps: { fill: ['plug'] } } })),
     'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
     'entry.pattern.contexts': () => changes('w:kind-of', entry => ({ ...entry, pattern: { ...entry.pattern, contexts: undefined } })),
+    'entry.pattern.plain': () => changes('w:focus-on', entry => ({ ...entry, pattern: { ...entry.pattern, plain: undefined } })),
     'entry.pattern.separable': () => changes('w:switch-off', entry => ({ ...entry, pattern: { ...entry.pattern, separable: false } })),
     'entry.pattern.registeredOnly': () => changes('w:hold-in', entry => ({ ...entry, pattern: { ...entry.pattern, registeredOnly: undefined } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
@@ -2134,6 +2219,16 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.curriculumRoot': () => changes('w:look', entry => ({ ...entry, lists: [], curriculumRoot: true })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.indexTier': () => changes('w:look', entry => ({ ...entry, lists: [], indexTier: 'derived' })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.redirectTo': () => changes('w:look', entry => ({ ...entry, redirectTo: 'w:see' })),
+  }
+  {
+    // BUB-611：「动词＋小品词 / 介词」的首词兼不兼名词、复数是不是也算变形、同词条有没有动词变形、是不是跑走掉躺，变了都要重配。
+    const retag = (id, keep) => { const entry = structuredClone(real.get(id)); entry.forms = entry.forms.map(form => ({ ...form, tags: form.tags.filter(keep) })); return entry }
+    const pairKey = (word, phrase) => keyOf(new Map([[word.entryId, word], [phrase.entryId, phrase]]), phrase.entryId)
+    const phrase = real.get('w:result-in')
+    assert.notEqual(pairKey(real.get('w:result'), phrase), pairKey(retag('w:result', tag => tag !== 'plural'), phrase), 'the noun plural of the head word reaches the phrase fingerprint')
+    assert.notEqual(pairKey(real.get('w:result'), phrase), pairKey(retag('w:result', tag => !['past', 'participle', 'third-person'].includes(tag)), phrase), 'the verb forms of the head word reach the phrase fingerprint')
+    const walk = real.get('w:run-down')
+    assert.notEqual(pairKey(real.get('w:run'), walk), pairKey(real.get('w:run'), { ...walk, pattern: { ...walk.pattern, tokens: ['cut', 'down'] } }), 'a move verb reaches the phrase fingerprint')
   }
   {
     // hands 的复数标签决定 hand {sth} in 的护栏（her hands got covered in …），标签变了这个短语的指纹也要变。

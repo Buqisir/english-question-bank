@@ -18,6 +18,19 @@
         "the",
         "day"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "the"
+        ],
+        "after": [
+          ","
+        ],
+        "notSentence": [
+          "by"
+        ]
+      }
     ]
   },
   "ipa": {

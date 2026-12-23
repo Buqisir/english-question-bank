@@ -25,6 +25,21 @@
       [
         "kills",
         "time"
+      ],
+      [
+        "kill",
+        {
+          "slot": "one's"
+        },
+        "time"
+      ],
+      [
+        "kill",
+        {
+          "slot": "one's"
+        },
+        "spare",
+        "time"
       ]
     ]
   },

@@ -16,6 +16,47 @@
         "i",
         "wish"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "you",
+          "to",
+          "him",
+          "them",
+          "everyone"
+        ]
+      },
+      {
+        "near": [
+          "were",
+          "was",
+          "had",
+          "could",
+          "would",
+          "knew",
+          "didn't",
+          "did",
+          "lived",
+          "came",
+          "can",
+          "hadn't",
+          "weren't",
+          "wasn't",
+          "wouldn't",
+          "couldn't",
+          "haven't",
+          "you'd",
+          "i'd",
+          "he'd",
+          "she'd",
+          "they'd",
+          "we'd",
+          "it'd",
+          "might",
+          "went"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -29,6 +29,35 @@
         "stood",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "gain",
+          "lose",
+          "benefit",
+          "win",
+          "profit",
+          "earn",
+          "make",
+          "inherit",
+          "suffer",
+          "attention",
+          "save",
+          "receive",
+          "get",
+          "see",
+          "enjoy",
+          "collect",
+          "miss"
+        ]
+      },
+      {
+        "near": [
+          "orders",
+          "arms"
+        ]
+      }
     ]
   },
   "ipa": {

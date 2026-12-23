@@ -21,6 +21,54 @@
           "slot": "one's"
         },
         "mind"
+      ],
+      [
+        "have",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
+      ],
+      [
+        "has",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
+      ],
+      [
+        "had",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
+      ],
+      [
+        "having",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
+      ],
+      [
+        "get",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
+      ],
+      [
+        "got",
+        {
+          "slot": "one's"
+        },
+        "mind",
+        "blown"
       ]
     ]
   },

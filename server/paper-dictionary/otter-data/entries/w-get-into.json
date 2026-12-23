@@ -53,8 +53,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "get into",
   "senses": [
     {
@@ -417,6 +417,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:get-into#s-new-02c256a81dc358e9",
+      "pos": "短语",
+      "glossZh": "投入（角色、状态）；进入（气氛）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

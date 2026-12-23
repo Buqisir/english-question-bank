@@ -30,7 +30,54 @@
         "at"
       ]
     ],
-    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配"
+    "registeredOnly": "末词多半是普通介词（held in April、sat with my daughter），放开后大半误配",
+    "contexts": [
+      {
+        "after": [
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "you",
+          "people",
+          "someone",
+          "each"
+        ],
+        "notIs": [
+          "talks"
+        ]
+      },
+      {
+        "is": [
+          "talks"
+        ],
+        "before": [
+          "he",
+          "she",
+          "who",
+          "that",
+          "it",
+          "never",
+          "always"
+        ]
+      },
+      {
+        "near": [
+          "students",
+          "kids",
+          "children",
+          "people",
+          "audience",
+          "staff",
+          "employees",
+          "patients",
+          "parents",
+          "customers",
+          "listeners"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,

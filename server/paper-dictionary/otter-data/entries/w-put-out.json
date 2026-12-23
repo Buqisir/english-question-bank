@@ -48,8 +48,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "put (sb/sth) out",
   "senses": [
     {
@@ -165,7 +165,7 @@
     {
       "senseId": "w:put-out#s2",
       "pos": "短语",
-      "glossZh": "摆出来供人取用",
+      "glossZh": "摆出来供人取用；拿到外面放好",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [],
