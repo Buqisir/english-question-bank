@@ -1,0 +1,72 @@
+{
+  "entryId": "w:relocation",
+  "headword": "relocation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:location",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "location",
+        "kind": "base",
+        "entryId": "w:location"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːləʊˈkeɪʃən/",
+    "us": "/ˌriːloʊˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:relocation#p-main",
+      "ipa": {
+        "uk": "/ˌriːləʊˈkeɪʃən/",
+        "us": "/ˌriːloʊˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:relocation#s1",
+      "pos": "n.",
+      "glossZh": "搬迁；迁移",
+      "pronunciationId": "w:relocation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

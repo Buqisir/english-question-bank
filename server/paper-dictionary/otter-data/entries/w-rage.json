@@ -1,0 +1,93 @@
+{
+  "entryId": "w:rage",
+  "headword": "rage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/reɪdʒ/",
+    "us": "/reɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rage#p-main",
+      "ipa": {
+        "uk": "/reɪdʒ/",
+        "us": "/reɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rages",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "raging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "raged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rage#s1",
+      "pos": "n.",
+      "glossZh": "暴怒；狂怒",
+      "pronunciationId": "w:rage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rage#s2",
+      "pos": "v.",
+      "glossZh": "发怒；（风、火等）肆虐",
+      "pronunciationId": "w:rage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

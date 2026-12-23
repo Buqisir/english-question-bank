@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overstate",
+  "headword": "overstate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:state",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "state",
+        "kind": "base",
+        "entryId": "w:state"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈsteɪt/",
+    "us": "/ˌoʊvərˈsteɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overstate#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈsteɪt/",
+        "us": "/ˌoʊvərˈsteɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overstated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overstates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overstating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overstate#s1",
+      "pos": "v.",
+      "glossZh": "夸大",
+      "pronunciationId": "w:overstate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

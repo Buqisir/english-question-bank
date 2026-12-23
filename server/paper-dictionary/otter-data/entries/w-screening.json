@@ -1,0 +1,92 @@
+{
+  "entryId": "w:screening",
+  "headword": "screening",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:screen",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "screen",
+        "kind": "base",
+        "entryId": "w:screen"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskriːnɪŋ/",
+    "us": "/ˈskriːnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:screening#p-main",
+      "ipa": {
+        "uk": "/ˈskriːnɪŋ/",
+        "us": "/ˈskriːnɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "screenings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:screening#s1",
+      "pos": "n.",
+      "glossZh": "筛查；检查",
+      "pronunciationId": "w:screening#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:screening#s2",
+      "pos": "n.",
+      "glossZh": "（电影）放映",
+      "pronunciationId": "w:screening#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

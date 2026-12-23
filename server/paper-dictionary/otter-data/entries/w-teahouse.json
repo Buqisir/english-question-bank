@@ -1,0 +1,79 @@
+{
+  "entryId": "w:teahouse",
+  "headword": "teahouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "tea",
+        "kind": "part",
+        "entryId": "w:tea"
+      },
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtiːhaʊs/",
+    "us": "/ˈtiːhaʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:teahouse#p-main",
+      "ipa": {
+        "uk": "/ˈtiːhaʊs/",
+        "us": "/ˈtiːhaʊs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "teahouses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:teahouse#s1",
+      "pos": "n.",
+      "glossZh": "茶馆；茶室",
+      "pronunciationId": "w:teahouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

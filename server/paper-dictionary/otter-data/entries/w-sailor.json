@@ -1,0 +1,79 @@
+{
+  "entryId": "w:sailor",
+  "headword": "sailor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sail",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sail",
+        "kind": "base",
+        "entryId": "w:sail"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈseɪlə/",
+    "us": "/ˈseɪlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sailor#p-main",
+      "ipa": {
+        "uk": "/ˈseɪlə/",
+        "us": "/ˈseɪlər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sailors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sailor#s1",
+      "pos": "n.",
+      "glossZh": "水手；海员",
+      "pronunciationId": "w:sailor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

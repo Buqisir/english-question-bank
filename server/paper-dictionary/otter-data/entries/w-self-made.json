@@ -1,0 +1,57 @@
+{
+  "entryId": "w:self-made",
+  "headword": "self-made",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ˈmeɪd/",
+    "us": "/ˌself ˈmeɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-made#p-main",
+      "ipa": {
+        "uk": "/ˌself ˈmeɪd/",
+        "us": "/ˌself ˈmeɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-made#s1",
+      "pos": "adj.",
+      "glossZh": "白手起家的；靠自己奋斗成功的",
+      "pronunciationId": "w:self-made#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

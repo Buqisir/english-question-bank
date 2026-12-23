@@ -1,0 +1,79 @@
+{
+  "entryId": "w:unresponsive",
+  "headword": "unresponsive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:response",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "response",
+        "kind": "base",
+        "entryId": "w:response"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnrɪˈspɒnsɪv/",
+    "us": "/ˌʌnrɪˈspɑːnsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unresponsive#p-main",
+      "ipa": {
+        "uk": "/ˌʌnrɪˈspɒnsɪv/",
+        "us": "/ˌʌnrɪˈspɑːnsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unresponsive#s1",
+      "pos": "adj.",
+      "glossZh": "没有反应的",
+      "pronunciationId": "w:unresponsive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

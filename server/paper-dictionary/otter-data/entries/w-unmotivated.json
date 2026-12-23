@@ -1,0 +1,79 @@
+{
+  "entryId": "w:unmotivated",
+  "headword": "unmotivated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:motivate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "motivate",
+        "kind": "base",
+        "entryId": "w:motivate"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈməʊtɪveɪtɪd/",
+    "us": "/ʌnˈmoʊtɪveɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unmotivated#p-main",
+      "ipa": {
+        "uk": "/ʌnˈməʊtɪveɪtɪd/",
+        "us": "/ʌnˈmoʊtɪveɪtɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unmotivated#s1",
+      "pos": "adj.",
+      "glossZh": "缺乏动力的",
+      "pronunciationId": "w:unmotivated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:stony",
+  "headword": "stony",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:stone",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "stone",
+        "kind": "base",
+        "entryId": "w:stone"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstəʊni/",
+    "us": "/ˈstoʊni/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stony#p-main",
+      "ipa": {
+        "uk": "/ˈstəʊni/",
+        "us": "/ˈstoʊni/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stonier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "stoniest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stony#s1",
+      "pos": "adj.",
+      "glossZh": "多石的",
+      "pronunciationId": "w:stony#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

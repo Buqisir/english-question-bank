@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overspend",
+  "headword": "overspend",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:spend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "spend",
+        "kind": "base",
+        "entryId": "w:spend"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈspend/",
+    "us": "/ˌoʊvərˈspend/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overspend#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈspend/",
+        "us": "/ˌoʊvərˈspend/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overspending",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overspends",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overspent",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overspend#s1",
+      "pos": "v.",
+      "glossZh": "花钱过多；超支",
+      "pronunciationId": "w:overspend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

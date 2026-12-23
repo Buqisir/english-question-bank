@@ -1,0 +1,83 @@
+{
+  "entryId": "w:unfailingly",
+  "headword": "unfailingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fail",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "fail",
+        "kind": "base",
+        "entryId": "w:fail"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌnˈfeɪlɪŋli/",
+    "us": "/ʌnˈfeɪlɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfailingly#p-main",
+      "ipa": {
+        "uk": "/ʌnˈfeɪlɪŋli/",
+        "us": "/ʌnˈfeɪlɪŋli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfailingly#s1",
+      "pos": "adv.",
+      "glossZh": "始终如一地；一贯地",
+      "pronunciationId": "w:unfailingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:requester",
+  "headword": "requester",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:request",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "request",
+        "kind": "base",
+        "entryId": "w:request"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈkwestə/",
+    "us": "/rɪˈkwestər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:requester#p-main",
+      "ipa": {
+        "uk": "/rɪˈkwestə/",
+        "us": "/rɪˈkwestər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "requesters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:requester#s1",
+      "pos": "n.",
+      "glossZh": "请求者；申请人",
+      "pronunciationId": "w:requester#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

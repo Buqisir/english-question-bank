@@ -1,0 +1,79 @@
+{
+  "entryId": "w:skylight",
+  "headword": "skylight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sky",
+        "kind": "part",
+        "entryId": "w:sky"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskaɪˌlaɪt/",
+    "us": "/ˈskaɪˌlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skylight#p-main",
+      "ipa": {
+        "uk": "/ˈskaɪˌlaɪt/",
+        "us": "/ˈskaɪˌlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "skylights",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skylight#s1",
+      "pos": "n.",
+      "glossZh": "天窗",
+      "pronunciationId": "w:skylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

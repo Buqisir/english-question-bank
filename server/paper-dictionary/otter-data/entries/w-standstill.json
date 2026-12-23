@@ -1,0 +1,79 @@
+{
+  "entryId": "w:standstill",
+  "headword": "standstill",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "stand",
+        "kind": "part",
+        "entryId": "w:stand"
+      },
+      {
+        "text": "still",
+        "kind": "part",
+        "entryId": "w:still"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstændˌstɪl/",
+    "us": "/ˈstændˌstɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:standstill#p-main",
+      "ipa": {
+        "uk": "/ˈstændˌstɪl/",
+        "us": "/ˈstændˌstɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "standstills",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:standstill#s1",
+      "pos": "n.",
+      "glossZh": "停滞；停顿",
+      "pronunciationId": "w:standstill#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

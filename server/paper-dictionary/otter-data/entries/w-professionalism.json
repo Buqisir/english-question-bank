@@ -1,0 +1,72 @@
+{
+  "entryId": "w:professionalism",
+  "headword": "professionalism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:professional",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "professional",
+        "kind": "base",
+        "entryId": "w:professional"
+      },
+      {
+        "text": "ism",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈfeʃənəˌlɪzəm/",
+    "us": "/prəˈfeʃənəˌlɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:professionalism#p-main",
+      "ipa": {
+        "uk": "/prəˈfeʃənəˌlɪzəm/",
+        "us": "/prəˈfeʃənəˌlɪzəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:professionalism#s1",
+      "pos": "n.",
+      "glossZh": "专业水准；职业精神",
+      "pronunciationId": "w:professionalism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

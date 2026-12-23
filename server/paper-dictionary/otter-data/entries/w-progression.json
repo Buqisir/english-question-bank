@@ -1,0 +1,72 @@
+{
+  "entryId": "w:progression",
+  "headword": "progression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:progress",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "progress",
+        "kind": "base",
+        "entryId": "w:progress"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈɡreʃən/",
+    "us": "/prəˈɡreʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:progression#p-main",
+      "ipa": {
+        "uk": "/prəˈɡreʃən/",
+        "us": "/prəˈɡreʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:progression#s1",
+      "pos": "n.",
+      "glossZh": "进展；发展",
+      "pronunciationId": "w:progression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:worldview",
+  "headword": "worldview",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "world-view"
+  ],
+  "ipa": {
+    "uk": "/ˈwɜːldvjuː/",
+    "us": "/ˈwɜːrldvjuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worldview#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːldvjuː/",
+        "us": "/ˈwɜːrldvjuː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "worldviews",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "world-views",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worldview#s1",
+      "pos": "n.",
+      "glossZh": "世界观",
+      "pronunciationId": "w:worldview#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:cement",
+  "headword": "cement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈment/",
+    "us": "/səˈment/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cement#p-main",
+      "ipa": {
+        "uk": "/səˈment/",
+        "us": "/səˈment/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cements",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cementing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cemented",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cement#s1",
+      "pos": "n.",
+      "glossZh": "水泥",
+      "pronunciationId": "w:cement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cement#s2",
+      "pos": "v.",
+      "glossZh": "巩固；加强",
+      "pronunciationId": "w:cement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

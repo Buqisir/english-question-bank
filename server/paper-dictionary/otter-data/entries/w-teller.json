@@ -1,0 +1,92 @@
+{
+  "entryId": "w:teller",
+  "headword": "teller",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tell",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tell",
+        "kind": "base",
+        "entryId": "w:tell"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtelə/",
+    "us": "/ˈtelər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:teller#p-main",
+      "ipa": {
+        "uk": "/ˈtelə/",
+        "us": "/ˈtelər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tellers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:teller#s1",
+      "pos": "n.",
+      "glossZh": "银行出纳员",
+      "pronunciationId": "w:teller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:teller#s2",
+      "pos": "n.",
+      "glossZh": "讲述者",
+      "pronunciationId": "w:teller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

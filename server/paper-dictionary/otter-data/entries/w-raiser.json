@@ -1,0 +1,79 @@
+{
+  "entryId": "w:raiser",
+  "headword": "raiser",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:raise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "raise",
+        "kind": "base",
+        "entryId": "w:raise"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreɪzə/",
+    "us": "/ˈreɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:raiser#p-main",
+      "ipa": {
+        "uk": "/ˈreɪzə/",
+        "us": "/ˈreɪzər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "raisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:raiser#s1",
+      "pos": "n.",
+      "glossZh": "饲养者；筹集者",
+      "pronunciationId": "w:raiser#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

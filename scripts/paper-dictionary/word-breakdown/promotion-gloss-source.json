@@ -17302,6 +17302,3222 @@
     "pos": "n.",
     "zh": "第十九"
    }
+  ],
+  "noise-canceling": [
+   {
+    "pos": "adj.",
+    "zh": "降噪的"
+   }
+  ],
+  "non-invasive": [
+   {
+    "pos": "adj.",
+    "zh": "无创的；非侵入性的"
+   }
+  ],
+  "non-transferable": [
+   {
+    "pos": "adj.",
+    "zh": "不可转让的"
+   }
+  ],
+  "noteworthy": [
+   {
+    "pos": "adj.",
+    "zh": "值得注意的"
+   }
+  ],
+  "objectivity": [
+   {
+    "pos": "n.",
+    "zh": "客观；客观性"
+   }
+  ],
+  "observant": [
+   {
+    "pos": "adj.",
+    "zh": "善于观察的；观察力强的"
+   }
+  ],
+  "one-of-a-kind": [
+   {
+    "pos": "adj.",
+    "zh": "独一无二的"
+   }
+  ],
+  "one-on-one": [
+   {
+    "pos": "adj.",
+    "zh": "一对一的"
+   },
+   {
+    "pos": "adv.",
+    "zh": "一对一地"
+   }
+  ],
+  "one-size-fits-all": [
+   {
+    "pos": "adj.",
+    "zh": "一刀切的；通用的"
+   }
+  ],
+  "one-stop": [
+   {
+    "pos": "adj.",
+    "zh": "一站式的"
+   }
+  ],
+  "one-tenth": [
+   {
+    "pos": "n.",
+    "zh": "十分之一"
+   }
+  ],
+  "one-third": [
+   {
+    "pos": "n.",
+    "zh": "三分之一"
+   }
+  ],
+  "one-time": [
+   {
+    "pos": "adj.",
+    "zh": "一次性的"
+   }
+  ],
+  "one-to-one": [
+   {
+    "pos": "adj.",
+    "zh": "一对一的"
+   }
+  ],
+  "one-way": [
+   {
+    "pos": "adj.",
+    "zh": "单向的；单程的"
+   }
+  ],
+  "open-source": [
+   {
+    "pos": "adj.",
+    "zh": "开源的"
+   }
+  ],
+  "out-of-this-world": [
+   {
+    "pos": "adj.",
+    "zh": "非凡的；好得不得了的"
+   }
+  ],
+  "outpouring": [
+   {
+    "pos": "n.",
+    "zh": "（感情的）迸发；大量涌现"
+   }
+  ],
+  "outskirts": [
+   {
+    "pos": "n.",
+    "zh": "郊区；市郊"
+   }
+  ],
+  "overactive": [
+   {
+    "pos": "adj.",
+    "zh": "过度活跃的"
+   }
+  ],
+  "overbite": [
+   {
+    "pos": "n.",
+    "zh": "覆咬合（上牙盖住下牙）"
+   }
+  ],
+  "overboard": [
+   {
+    "pos": "adv.",
+    "zh": "从船上落水；到船外"
+   }
+  ],
+  "overconfident": [
+   {
+    "pos": "adj.",
+    "zh": "过于自信的"
+   }
+  ],
+  "overcooked": [
+   {
+    "pos": "adj.",
+    "zh": "煮过头的"
+   }
+  ],
+  "overcrowded": [
+   {
+    "pos": "adj.",
+    "zh": "过度拥挤的"
+   }
+  ],
+  "overexposure": [
+   {
+    "pos": "n.",
+    "zh": "过度曝光；过度暴露"
+   }
+  ],
+  "overheat": [
+   {
+    "pos": "v.",
+    "zh": "（使）过热"
+   }
+  ],
+  "overland": [
+   {
+    "pos": "adv.",
+    "zh": "经由陆路"
+   },
+   {
+    "pos": "adj.",
+    "zh": "陆路的"
+   }
+  ],
+  "overpriced": [
+   {
+    "pos": "adj.",
+    "zh": "定价过高的"
+   }
+  ],
+  "overprotection": [
+   {
+    "pos": "n.",
+    "zh": "过度保护"
+   }
+  ],
+  "oversampled": [
+   {
+    "pos": "adj.",
+    "zh": "过度采样的"
+   }
+  ],
+  "oversight": [
+   {
+    "pos": "n.",
+    "zh": "监督；监管"
+   },
+   {
+    "pos": "n.",
+    "zh": "疏忽；失察"
+   }
+  ],
+  "oversimplified": [
+   {
+    "pos": "adj.",
+    "zh": "过于简单化的"
+   }
+  ],
+  "overspend": [
+   {
+    "pos": "v.",
+    "zh": "花钱过多；超支"
+   }
+  ],
+  "overstate": [
+   {
+    "pos": "v.",
+    "zh": "夸大"
+   }
+  ],
+  "overstuff": [
+   {
+    "pos": "v.",
+    "zh": "塞得过满"
+   }
+  ],
+  "overthink": [
+   {
+    "pos": "v.",
+    "zh": "想得太多；过度思考"
+   }
+  ],
+  "overtourism": [
+   {
+    "pos": "n.",
+    "zh": "过度旅游"
+   }
+  ],
+  "paintbrush": [
+   {
+    "pos": "n.",
+    "zh": "画笔；漆刷"
+   }
+  ],
+  "payable": [
+   {
+    "pos": "adj.",
+    "zh": "应付的；可支付的"
+   }
+  ],
+  "perfectionism": [
+   {
+    "pos": "n.",
+    "zh": "完美主义"
+   }
+  ],
+  "persuasion": [
+   {
+    "pos": "n.",
+    "zh": "说服；劝说"
+   }
+  ],
+  "photocopy": [
+   {
+    "pos": "v.",
+    "zh": "复印；影印"
+   },
+   {
+    "pos": "n.",
+    "zh": "复印件"
+   }
+  ],
+  "picker": [
+   {
+    "pos": "n.",
+    "zh": "采摘者；拾取者"
+   }
+  ],
+  "pigment": [
+   {
+    "pos": "n.",
+    "zh": "色素；颜料"
+   }
+  ],
+  "planetary": [
+   {
+    "pos": "adj.",
+    "zh": "行星的；全球的"
+   }
+  ],
+  "planting": [
+   {
+    "pos": "n.",
+    "zh": "种植；栽种"
+   }
+  ],
+  "playable": [
+   {
+    "pos": "adj.",
+    "zh": "可以玩的；可演奏的"
+   }
+  ],
+  "playbook": [
+   {
+    "pos": "n.",
+    "zh": "（常用的）策略；做法"
+   }
+  ],
+  "pleasurable": [
+   {
+    "pos": "adj.",
+    "zh": "令人愉快的"
+   }
+  ],
+  "plentiful": [
+   {
+    "pos": "adj.",
+    "zh": "充足的；丰富的"
+   }
+  ],
+  "pointy": [
+   {
+    "pos": "adj.",
+    "zh": "尖的"
+   }
+  ],
+  "polarization": [
+   {
+    "pos": "n.",
+    "zh": "两极分化"
+   },
+   {
+    "pos": "n.",
+    "zh": "（光的）偏振"
+   }
+  ],
+  "polarized": [
+   {
+    "pos": "adj.",
+    "zh": "（观点）两极分化的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "（光）偏振的"
+   }
+  ],
+  "politically": [
+   {
+    "pos": "adv.",
+    "zh": "在政治上"
+   }
+  ],
+  "polluter": [
+   {
+    "pos": "n.",
+    "zh": "污染者；造成污染的企业"
+   }
+  ],
+  "popularly": [
+   {
+    "pos": "adv.",
+    "zh": "普遍地；一般地"
+   }
+  ],
+  "populate": [
+   {
+    "pos": "v.",
+    "zh": "居住于；使（某处）有（人或物）"
+   }
+  ],
+  "portal": [
+   {
+    "pos": "n.",
+    "zh": "门户网站；入口"
+   }
+  ],
+  "porter": [
+   {
+    "pos": "n.",
+    "zh": "行李员；搬运工"
+   }
+  ],
+  "postage": [
+   {
+    "pos": "n.",
+    "zh": "邮资；邮费"
+   }
+  ],
+  "postcrossing": [
+   {
+    "pos": "n.",
+    "zh": "全球明信片互寄"
+   }
+  ],
+  "postdoctoral": [
+   {
+    "pos": "adj.",
+    "zh": "博士后的"
+   }
+  ],
+  "poverty-stricken": [
+   {
+    "pos": "adj.",
+    "zh": "贫困不堪的"
+   }
+  ],
+  "powerhouse": [
+   {
+    "pos": "n.",
+    "zh": "强大的国家（或组织、人）"
+   }
+  ],
+  "practicality": [
+   {
+    "pos": "n.",
+    "zh": "实用性；可行性"
+   }
+  ],
+  "pre-existing": [
+   {
+    "pos": "adj.",
+    "zh": "早已存在的"
+   }
+  ],
+  "pre-made": [
+   {
+    "pos": "adj.",
+    "zh": "预先做好的；预制的"
+   }
+  ],
+  "predictability": [
+   {
+    "pos": "n.",
+    "zh": "可预测性"
+   }
+  ],
+  "preferably": [
+   {
+    "pos": "adv.",
+    "zh": "最好；更可取地"
+   }
+  ],
+  "premature": [
+   {
+    "pos": "adj.",
+    "zh": "早产的；过早的"
+   }
+  ],
+  "present-day": [
+   {
+    "pos": "adj.",
+    "zh": "当今的"
+   }
+  ],
+  "presenter": [
+   {
+    "pos": "n.",
+    "zh": "主持人；报告人"
+   }
+  ],
+  "preservative": [
+   {
+    "pos": "n.",
+    "zh": "防腐剂"
+   }
+  ],
+  "preset": [
+   {
+    "pos": "adj.",
+    "zh": "预先设定的"
+   }
+  ],
+  "presidential": [
+   {
+    "pos": "adj.",
+    "zh": "总统的"
+   }
+  ],
+  "preventable": [
+   {
+    "pos": "adj.",
+    "zh": "可预防的"
+   }
+  ],
+  "preview": [
+   {
+    "pos": "n.",
+    "zh": "预览；预展；预告"
+   },
+   {
+    "pos": "v.",
+    "zh": "预览"
+   }
+  ],
+  "price-point": [
+   {
+    "pos": "n.",
+    "zh": "价位"
+   }
+  ],
+  "prize-winning": [
+   {
+    "pos": "adj.",
+    "zh": "获奖的"
+   }
+  ],
+  "probable": [
+   {
+    "pos": "adj.",
+    "zh": "很可能的"
+   }
+  ],
+  "professionalism": [
+   {
+    "pos": "n.",
+    "zh": "专业水准；职业精神"
+   }
+  ],
+  "programmer": [
+   {
+    "pos": "n.",
+    "zh": "程序员"
+   }
+  ],
+  "progression": [
+   {
+    "pos": "n.",
+    "zh": "进展；发展"
+   }
+  ],
+  "projection": [
+   {
+    "pos": "n.",
+    "zh": "投影；投射"
+   },
+   {
+    "pos": "n.",
+    "zh": "预测；推算"
+   }
+  ],
+  "projector": [
+   {
+    "pos": "n.",
+    "zh": "投影仪"
+   }
+  ],
+  "provision": [
+   {
+    "pos": "n.",
+    "zh": "提供；供应"
+   },
+   {
+    "pos": "n.",
+    "zh": "（合同、法律的）条款"
+   }
+  ],
+  "psychologically": [
+   {
+    "pos": "adv.",
+    "zh": "在心理上"
+   }
+  ],
+  "purifier": [
+   {
+    "pos": "n.",
+    "zh": "净化器"
+   }
+  ],
+  "purity": [
+   {
+    "pos": "n.",
+    "zh": "纯净；纯度；纯洁"
+   }
+  ],
+  "quickness": [
+   {
+    "pos": "n.",
+    "zh": "迅速；敏捷"
+   }
+  ],
+  "quotation": [
+   {
+    "pos": "n.",
+    "zh": "引语；引文"
+   }
+  ],
+  "radioactive": [
+   {
+    "pos": "adj.",
+    "zh": "放射性的"
+   }
+  ],
+  "rainbow-colored": [
+   {
+    "pos": "adj.",
+    "zh": "彩虹色的"
+   }
+  ],
+  "raiser": [
+   {
+    "pos": "n.",
+    "zh": "饲养者；筹集者"
+   }
+  ],
+  "randomized": [
+   {
+    "pos": "adj.",
+    "zh": "随机的；随机化的"
+   }
+  ],
+  "randomness": [
+   {
+    "pos": "n.",
+    "zh": "随机性"
+   }
+  ],
+  "rational": [
+   {
+    "pos": "adj.",
+    "zh": "理性的；合理的"
+   }
+  ],
+  "reactor": [
+   {
+    "pos": "n.",
+    "zh": "反应堆；反应器"
+   }
+  ],
+  "readership": [
+   {
+    "pos": "n.",
+    "zh": "读者群；读者人数"
+   }
+  ],
+  "readiness": [
+   {
+    "pos": "n.",
+    "zh": "准备就绪；乐意"
+   }
+  ],
+  "ready-to-eat": [
+   {
+    "pos": "adj.",
+    "zh": "即食的"
+   }
+  ],
+  "realism": [
+   {
+    "pos": "n.",
+    "zh": "现实主义；真实感"
+   }
+  ],
+  "reapply": [
+   {
+    "pos": "v.",
+    "zh": "再次申请"
+   }
+  ],
+  "reassign": [
+   {
+    "pos": "v.",
+    "zh": "重新分派；重新指定"
+   }
+  ],
+  "rebellion": [
+   {
+    "pos": "n.",
+    "zh": "反抗；叛乱"
+   }
+  ],
+  "rebound": [
+   {
+    "pos": "n.",
+    "zh": "反弹；回升；篮板球"
+   },
+   {
+    "pos": "v.",
+    "zh": "反弹；回升"
+   }
+  ],
+  "record-breaking": [
+   {
+    "pos": "adj.",
+    "zh": "破纪录的"
+   }
+  ],
+  "recordkeeper": [
+   {
+    "pos": "n.",
+    "zh": "记录员"
+   }
+  ],
+  "recycler": [
+   {
+    "pos": "n.",
+    "zh": "回收者；回收公司"
+   }
+  ],
+  "red-light": [
+   {
+    "pos": "adj.",
+    "zh": "红灯的"
+   }
+  ],
+  "reddish": [
+   {
+    "pos": "adj.",
+    "zh": "略带红色的"
+   }
+  ],
+  "redecorate": [
+   {
+    "pos": "v.",
+    "zh": "重新装修；重新装饰"
+   }
+  ],
+  "redevelopment": [
+   {
+    "pos": "n.",
+    "zh": "重新开发；改建"
+   }
+  ],
+  "referee": [
+   {
+    "pos": "n.",
+    "zh": "（比赛的）裁判"
+   }
+  ],
+  "refill": [
+   {
+    "pos": "v.",
+    "zh": "再装满"
+   },
+   {
+    "pos": "n.",
+    "zh": "续杯；补充装"
+   }
+  ],
+  "refillable": [
+   {
+    "pos": "adj.",
+    "zh": "可重复灌装的"
+   }
+  ],
+  "refinement": [
+   {
+    "pos": "n.",
+    "zh": "改进；完善"
+   }
+  ],
+  "reflectivity": [
+   {
+    "pos": "n.",
+    "zh": "反射率"
+   }
+  ],
+  "reforestation": [
+   {
+    "pos": "n.",
+    "zh": "重新造林"
+   }
+  ],
+  "regenerate": [
+   {
+    "pos": "v.",
+    "zh": "（使）再生；复兴"
+   }
+  ],
+  "regeneration": [
+   {
+    "pos": "n.",
+    "zh": "再生；复兴"
+   }
+  ],
+  "regionally": [
+   {
+    "pos": "adv.",
+    "zh": "在区域内；地区性地"
+   }
+  ],
+  "reimagine": [
+   {
+    "pos": "v.",
+    "zh": "重新想象；重新构思"
+   }
+  ],
+  "reinforcement": [
+   {
+    "pos": "n.",
+    "zh": "加强；巩固；加固"
+   }
+  ],
+  "reintroduction": [
+   {
+    "pos": "n.",
+    "zh": "重新引入"
+   }
+  ],
+  "reinvest": [
+   {
+    "pos": "v.",
+    "zh": "再投资"
+   }
+  ],
+  "rejuvenation": [
+   {
+    "pos": "n.",
+    "zh": "复兴；恢复活力"
+   }
+  ],
+  "relational": [
+   {
+    "pos": "adj.",
+    "zh": "关系的；相互关联的"
+   }
+  ],
+  "relativity": [
+   {
+    "pos": "n.",
+    "zh": "相对论；相对性"
+   }
+  ],
+  "relocation": [
+   {
+    "pos": "n.",
+    "zh": "搬迁；迁移"
+   }
+  ],
+  "remote-controlled": [
+   {
+    "pos": "adj.",
+    "zh": "遥控的"
+   }
+  ],
+  "renter": [
+   {
+    "pos": "n.",
+    "zh": "租户；承租人"
+   }
+  ],
+  "reportedly": [
+   {
+    "pos": "adv.",
+    "zh": "据说；据报道"
+   }
+  ],
+  "repost": [
+   {
+    "pos": "v.",
+    "zh": "转发；再次发布"
+   },
+   {
+    "pos": "n.",
+    "zh": "转发的内容"
+   }
+  ],
+  "requester": [
+   {
+    "pos": "n.",
+    "zh": "请求者；申请人"
+   }
+  ],
+  "resale": [
+   {
+    "pos": "n.",
+    "zh": "转售；再次出售"
+   }
+  ],
+  "residency": [
+   {
+    "pos": "n.",
+    "zh": "居住；驻留（创作或工作）期；住院医师培训期"
+   }
+  ],
+  "resourceful": [
+   {
+    "pos": "adj.",
+    "zh": "足智多谋的；善于想办法的"
+   }
+  ],
+  "responsibly": [
+   {
+    "pos": "adv.",
+    "zh": "负责任地"
+   }
+  ],
+  "restful": [
+   {
+    "pos": "adj.",
+    "zh": "让人放松的；宁静的"
+   }
+  ],
+  "restlessness": [
+   {
+    "pos": "n.",
+    "zh": "坐立不安；烦躁"
+   }
+  ],
+  "retailer": [
+   {
+    "pos": "n.",
+    "zh": "零售商"
+   }
+  ],
+  "retention": [
+   {
+    "pos": "n.",
+    "zh": "保留；保持；记忆力"
+   }
+  ],
+  "retiree": [
+   {
+    "pos": "n.",
+    "zh": "退休人员"
+   }
+  ],
+  "retrain": [
+   {
+    "pos": "v.",
+    "zh": "重新培训；再训练"
+   }
+  ],
+  "rewilding": [
+   {
+    "pos": "n.",
+    "zh": "野化；恢复自然生态"
+   }
+  ],
+  "rewind": [
+   {
+    "pos": "v.",
+    "zh": "倒带；倒退；（使时间）倒流"
+   }
+  ],
+  "richness": [
+   {
+    "pos": "n.",
+    "zh": "丰富"
+   }
+  ],
+  "rightful": [
+   {
+    "pos": "adj.",
+    "zh": "合法的；应得的"
+   }
+  ],
+  "rigidly": [
+   {
+    "pos": "adv.",
+    "zh": "僵硬地；严格地"
+   }
+  ],
+  "riser": [
+   {
+    "pos": "n.",
+    "zh": "起床（早、晚）的人"
+   }
+  ],
+  "riverbank": [
+   {
+    "pos": "n.",
+    "zh": "河岸"
+   }
+  ],
+  "roadside": [
+   {
+    "pos": "n.",
+    "zh": "路边"
+   },
+   {
+    "pos": "adj.",
+    "zh": "路边的"
+   }
+  ],
+  "rock-climbing": [
+   {
+    "pos": "n.",
+    "zh": "攀岩"
+   }
+  ],
+  "role-playing": [
+   {
+    "pos": "n.",
+    "zh": "角色扮演"
+   }
+  ],
+  "router": [
+   {
+    "pos": "n.",
+    "zh": "路由器"
+   }
+  ],
+  "royalty": [
+   {
+    "pos": "n.",
+    "zh": "王室成员；皇族"
+   }
+  ],
+  "runner-up": [
+   {
+    "pos": "n.",
+    "zh": "亚军；第二名"
+   }
+  ],
+  "runny": [
+   {
+    "pos": "adj.",
+    "zh": "流鼻涕的；稀的"
+   }
+  ],
+  "sailor": [
+   {
+    "pos": "n.",
+    "zh": "水手；海员"
+   }
+  ],
+  "saltwater": [
+   {
+    "pos": "n.",
+    "zh": "咸水；海水"
+   },
+   {
+    "pos": "adj.",
+    "zh": "咸水的；海水的"
+   }
+  ],
+  "sandstorm": [
+   {
+    "pos": "n.",
+    "zh": "沙尘暴"
+   }
+  ],
+  "saver": [
+   {
+    "pos": "n.",
+    "zh": "节省……的东西；储蓄者"
+   }
+  ],
+  "scalability": [
+   {
+    "pos": "n.",
+    "zh": "可扩展性"
+   }
+  ],
+  "school-age": [
+   {
+    "pos": "adj.",
+    "zh": "学龄的"
+   }
+  ],
+  "school-bus": [
+   {
+    "pos": "adj.",
+    "zh": "校车的"
+   }
+  ],
+  "schooler": [
+   {
+    "pos": "n.",
+    "zh": "……学校的学生（high schooler 高中生）"
+   }
+  ],
+  "science-fiction": [
+   {
+    "pos": "adj.",
+    "zh": "科幻的"
+   }
+  ],
+  "scoreboard": [
+   {
+    "pos": "n.",
+    "zh": "记分牌"
+   }
+  ],
+  "screen-free": [
+   {
+    "pos": "adj.",
+    "zh": "不用屏幕的"
+   }
+  ],
+  "screening": [
+   {
+    "pos": "n.",
+    "zh": "筛查；检查"
+   },
+   {
+    "pos": "n.",
+    "zh": "（电影）放映"
+   }
+  ],
+  "screenplay": [
+   {
+    "pos": "n.",
+    "zh": "电影剧本"
+   }
+  ],
+  "sea-level": [
+   {
+    "pos": "adj.",
+    "zh": "海平面的"
+   }
+  ],
+  "sea-view": [
+   {
+    "pos": "n.",
+    "zh": "海景"
+   },
+   {
+    "pos": "adj.",
+    "zh": "海景的"
+   }
+  ],
+  "seawall": [
+   {
+    "pos": "n.",
+    "zh": "海堤；防波堤"
+   }
+  ],
+  "seeker": [
+   {
+    "pos": "n.",
+    "zh": "寻求者；探索者"
+   }
+  ],
+  "selectivity": [
+   {
+    "pos": "n.",
+    "zh": "选择性"
+   }
+  ],
+  "self-acceptance": [
+   {
+    "pos": "n.",
+    "zh": "自我接纳"
+   }
+  ],
+  "self-assessment": [
+   {
+    "pos": "n.",
+    "zh": "自我评估"
+   }
+  ],
+  "self-aware": [
+   {
+    "pos": "adj.",
+    "zh": "有自知之明的；有自我意识的"
+   }
+  ],
+  "self-conscious": [
+   {
+    "pos": "adj.",
+    "zh": "难为情的；不自在的"
+   }
+  ],
+  "self-critical": [
+   {
+    "pos": "adj.",
+    "zh": "自我批评的"
+   }
+  ],
+  "self-criticism": [
+   {
+    "pos": "n.",
+    "zh": "自我批评"
+   }
+  ],
+  "self-directed": [
+   {
+    "pos": "adj.",
+    "zh": "自主的；自我指导的"
+   }
+  ],
+  "self-discovery": [
+   {
+    "pos": "n.",
+    "zh": "自我发现；自我认识"
+   }
+  ],
+  "self-expression": [
+   {
+    "pos": "n.",
+    "zh": "自我表达"
+   }
+  ],
+  "self-focus": [
+   {
+    "pos": "n.",
+    "zh": "自我关注"
+   }
+  ],
+  "self-guided": [
+   {
+    "pos": "adj.",
+    "zh": "自助的；自行安排的"
+   }
+  ],
+  "self-identity": [
+   {
+    "pos": "n.",
+    "zh": "自我认同"
+   }
+  ],
+  "self-learning": [
+   {
+    "pos": "n.",
+    "zh": "自学"
+   },
+   {
+    "pos": "adj.",
+    "zh": "自学的"
+   }
+  ],
+  "self-made": [
+   {
+    "pos": "adj.",
+    "zh": "白手起家的；靠自己奋斗成功的"
+   }
+  ],
+  "self-management": [
+   {
+    "pos": "n.",
+    "zh": "自我管理"
+   }
+  ],
+  "self-paced": [
+   {
+    "pos": "adj.",
+    "zh": "自定进度的"
+   }
+  ],
+  "self-perception": [
+   {
+    "pos": "n.",
+    "zh": "自我认知"
+   }
+  ],
+  "self-powered": [
+   {
+    "pos": "adj.",
+    "zh": "靠自身力量的；自供能的"
+   }
+  ],
+  "self-reinforcing": [
+   {
+    "pos": "adj.",
+    "zh": "自我强化的"
+   }
+  ],
+  "self-reported": [
+   {
+    "pos": "adj.",
+    "zh": "自己报告的；自述的"
+   }
+  ],
+  "self-report": [
+   {
+    "pos": "n.",
+    "zh": "自我报告；自述"
+   }
+  ],
+  "self-satisfaction": [
+   {
+    "pos": "n.",
+    "zh": "自我满足"
+   }
+  ],
+  "self-service": [
+   {
+    "pos": "n.",
+    "zh": "自助服务"
+   },
+   {
+    "pos": "adj.",
+    "zh": "自助的"
+   }
+  ],
+  "self-study": [
+   {
+    "pos": "n.",
+    "zh": "自学；自习"
+   }
+  ],
+  "self-sufficient": [
+   {
+    "pos": "adj.",
+    "zh": "自给自足的"
+   }
+  ],
+  "self-sustaining": [
+   {
+    "pos": "adj.",
+    "zh": "能自我维持的"
+   }
+  ],
+  "self-talk": [
+   {
+    "pos": "n.",
+    "zh": "自我对话"
+   }
+  ],
+  "selfishness": [
+   {
+    "pos": "n.",
+    "zh": "自私"
+   }
+  ],
+  "semiconductor": [
+   {
+    "pos": "n.",
+    "zh": "半导体"
+   }
+  ],
+  "shady": [
+   {
+    "pos": "adj.",
+    "zh": "阴凉的；背阴的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "不正当的；可疑的"
+   }
+  ],
+  "shameful": [
+   {
+    "pos": "adj.",
+    "zh": "可耻的；丢脸的"
+   }
+  ],
+  "sharpness": [
+   {
+    "pos": "n.",
+    "zh": "敏锐；锋利；清晰"
+   }
+  ],
+  "sheer": [
+   {
+    "pos": "adj.",
+    "zh": "纯粹的；完全的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "陡峭的"
+   }
+  ],
+  "shipbuilding": [
+   {
+    "pos": "n.",
+    "zh": "造船；造船业"
+   }
+  ],
+  "shoebox": [
+   {
+    "pos": "n.",
+    "zh": "鞋盒"
+   }
+  ],
+  "short-form": [
+   {
+    "pos": "adj.",
+    "zh": "（视频、文章等）短的；短篇的"
+   }
+  ],
+  "shortlist": [
+   {
+    "pos": "n.",
+    "zh": "入围名单；候选名单"
+   },
+   {
+    "pos": "v.",
+    "zh": "把……列入候选名单"
+   }
+  ],
+  "shutdown": [
+   {
+    "pos": "n.",
+    "zh": "关闭；停工；停止运行"
+   }
+  ],
+  "sign-up": [
+   {
+    "pos": "n.",
+    "zh": "报名；注册"
+   }
+  ],
+  "signify": [
+   {
+    "pos": "v.",
+    "zh": "表示；意味着"
+   }
+  ],
+  "signing": [
+   {
+    "pos": "n.",
+    "zh": "签名会；签署"
+   }
+  ],
+  "silky": [
+   {
+    "pos": "adj.",
+    "zh": "丝绸般柔滑的"
+   }
+  ],
+  "skier": [
+   {
+    "pos": "n.",
+    "zh": "滑雪者"
+   }
+  ],
+  "skin-deep": [
+   {
+    "pos": "adj.",
+    "zh": "肤浅的；表面的"
+   }
+  ],
+  "skincare": [
+   {
+    "pos": "n.",
+    "zh": "护肤"
+   }
+  ],
+  "skylight": [
+   {
+    "pos": "n.",
+    "zh": "天窗"
+   }
+  ],
+  "skyline": [
+   {
+    "pos": "n.",
+    "zh": "（建筑物等的）天际线"
+   }
+  ],
+  "sleeper": [
+   {
+    "pos": "n.",
+    "zh": "睡觉（长、短）的人"
+   }
+  ],
+  "sleepless": [
+   {
+    "pos": "adj.",
+    "zh": "不眠的；失眠的"
+   }
+  ],
+  "slowdown": [
+   {
+    "pos": "n.",
+    "zh": "减速；放缓"
+   }
+  ],
+  "small-sized": [
+   {
+    "pos": "adj.",
+    "zh": "小型的"
+   }
+  ],
+  "small-town": [
+   {
+    "pos": "adj.",
+    "zh": "小城镇的"
+   }
+  ],
+  "smallness": [
+   {
+    "pos": "n.",
+    "zh": "小；渺小"
+   }
+  ],
+  "smartly": [
+   {
+    "pos": "adv.",
+    "zh": "聪明地；明智地"
+   }
+  ],
+  "smelly": [
+   {
+    "pos": "adj.",
+    "zh": "难闻的；有臭味的"
+   }
+  ],
+  "smoker": [
+   {
+    "pos": "n.",
+    "zh": "吸烟者"
+   }
+  ],
+  "smokescreen": [
+   {
+    "pos": "n.",
+    "zh": "烟幕；掩盖真相的手段"
+   }
+  ],
+  "snow-capped": [
+   {
+    "pos": "adj.",
+    "zh": "山顶积雪的"
+   }
+  ],
+  "snowboard": [
+   {
+    "pos": "v.",
+    "zh": "单板滑雪"
+   },
+   {
+    "pos": "n.",
+    "zh": "单板滑雪板"
+   }
+  ],
+  "snowfall": [
+   {
+    "pos": "n.",
+    "zh": "降雪；降雪量"
+   }
+  ],
+  "social-media": [
+   {
+    "pos": "adj.",
+    "zh": "社交媒体的"
+   }
+  ],
+  "socialization": [
+   {
+    "pos": "n.",
+    "zh": "社交；社会化"
+   }
+  ],
+  "solar-powered": [
+   {
+    "pos": "adj.",
+    "zh": "太阳能的"
+   }
+  ],
+  "solid-state": [
+   {
+    "pos": "adj.",
+    "zh": "固态的"
+   }
+  ],
+  "solidly": [
+   {
+    "pos": "adv.",
+    "zh": "稳固地；持续不断地"
+   }
+  ],
+  "solver": [
+   {
+    "pos": "n.",
+    "zh": "解决者；解题者"
+   }
+  ],
+  "southeastern": [
+   {
+    "pos": "adj.",
+    "zh": "东南部的"
+   }
+  ],
+  "space-saving": [
+   {
+    "pos": "adj.",
+    "zh": "节省空间的"
+   }
+  ],
+  "spaceflight": [
+   {
+    "pos": "n.",
+    "zh": "太空飞行"
+   }
+  ],
+  "spacewalk": [
+   {
+    "pos": "n.",
+    "zh": "太空行走"
+   }
+  ],
+  "speedily": [
+   {
+    "pos": "adv.",
+    "zh": "迅速地"
+   }
+  ],
+  "speedy": [
+   {
+    "pos": "adj.",
+    "zh": "迅速的；快的"
+   }
+  ],
+  "spender": [
+   {
+    "pos": "n.",
+    "zh": "花钱的人"
+   }
+  ],
+  "springtime": [
+   {
+    "pos": "n.",
+    "zh": "春季"
+   }
+  ],
+  "staircase": [
+   {
+    "pos": "n.",
+    "zh": "楼梯"
+   }
+  ],
+  "standout": [
+   {
+    "pos": "n.",
+    "zh": "突出的人（或物）"
+   },
+   {
+    "pos": "adj.",
+    "zh": "突出的"
+   }
+  ],
+  "standstill": [
+   {
+    "pos": "n.",
+    "zh": "停滞；停顿"
+   }
+  ],
+  "state-of-the-art": [
+   {
+    "pos": "adj.",
+    "zh": "最先进的"
+   }
+  ],
+  "stay-at-home": [
+   {
+    "pos": "adj.",
+    "zh": "（为照顾孩子）不上班在家的"
+   }
+  ],
+  "steadiness": [
+   {
+    "pos": "n.",
+    "zh": "稳定；沉稳"
+   }
+  ],
+  "steamy": [
+   {
+    "pos": "adj.",
+    "zh": "充满水汽的；湿热的"
+   }
+  ],
+  "sticker": [
+   {
+    "pos": "n.",
+    "zh": "贴纸"
+   }
+  ],
+  "stony": [
+   {
+    "pos": "adj.",
+    "zh": "多石的"
+   }
+  ],
+  "stopover": [
+   {
+    "pos": "n.",
+    "zh": "中途停留"
+   }
+  ],
+  "store-bought": [
+   {
+    "pos": "adj.",
+    "zh": "商店里买的"
+   }
+  ],
+  "storehouse": [
+   {
+    "pos": "n.",
+    "zh": "仓库；（知识等的）宝库"
+   }
+  ],
+  "storey": [
+   {
+    "pos": "n.",
+    "zh": "（建筑物的）层；楼层"
+   }
+  ],
+  "storyline": [
+   {
+    "pos": "n.",
+    "zh": "故事情节"
+   }
+  ],
+  "strategist": [
+   {
+    "pos": "n.",
+    "zh": "策略师；战略家"
+   }
+  ],
+  "streamlined": [
+   {
+    "pos": "adj.",
+    "zh": "精简高效的；流线型的"
+   }
+  ],
+  "streetlight": [
+   {
+    "pos": "n.",
+    "zh": "路灯"
+   }
+  ],
+  "stress-free": [
+   {
+    "pos": "adj.",
+    "zh": "无压力的"
+   }
+  ],
+  "stretchy": [
+   {
+    "pos": "adj.",
+    "zh": "有弹性的"
+   }
+  ],
+  "striker": [
+   {
+    "pos": "n.",
+    "zh": "（足球）前锋"
+   }
+  ],
+  "structurally": [
+   {
+    "pos": "adv.",
+    "zh": "在结构上"
+   }
+  ],
+  "stuffy": [
+   {
+    "pos": "adj.",
+    "zh": "闷热的；不通风的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "古板的；一本正经的"
+   }
+  ],
+  "stylist": [
+   {
+    "pos": "n.",
+    "zh": "造型师；设计师"
+   }
+  ],
+  "subconscious": [
+   {
+    "pos": "adj.",
+    "zh": "潜意识的"
+   },
+   {
+    "pos": "n.",
+    "zh": "潜意识"
+   }
+  ],
+  "submarine": [
+   {
+    "pos": "n.",
+    "zh": "潜艇"
+   },
+   {
+    "pos": "adj.",
+    "zh": "海底的"
+   }
+  ],
+  "subscriber": [
+   {
+    "pos": "n.",
+    "zh": "订阅者；用户"
+   }
+  ],
+  "subsidy": [
+   {
+    "pos": "n.",
+    "zh": "补贴；补助金"
+   }
+  ],
+  "subtitle": [
+   {
+    "pos": "n.",
+    "zh": "（常复数）字幕；副标题"
+   }
+  ],
+  "subtopic": [
+   {
+    "pos": "n.",
+    "zh": "分主题；小标题"
+   }
+  ],
+  "suburban": [
+   {
+    "pos": "adj.",
+    "zh": "郊区的"
+   }
+  ],
+  "sufferer": [
+   {
+    "pos": "n.",
+    "zh": "患者；受苦的人"
+   }
+  ],
+  "sufficiently": [
+   {
+    "pos": "adv.",
+    "zh": "充分地；足够地"
+   }
+  ],
+  "sugar-free": [
+   {
+    "pos": "adj.",
+    "zh": "无糖的"
+   }
+  ],
+  "sun-dried": [
+   {
+    "pos": "adj.",
+    "zh": "晒干的"
+   }
+  ],
+  "supercharge": [
+   {
+    "pos": "v.",
+    "zh": "大大增强；使动力十足"
+   }
+  ],
+  "supernatural": [
+   {
+    "pos": "adj.",
+    "zh": "超自然的"
+   }
+  ],
+  "superpower": [
+   {
+    "pos": "n.",
+    "zh": "超能力"
+   },
+   {
+    "pos": "n.",
+    "zh": "超级大国"
+   }
+  ],
+  "supplier": [
+   {
+    "pos": "n.",
+    "zh": "供应商"
+   }
+  ],
+  "suppress": [
+   {
+    "pos": "v.",
+    "zh": "抑制；压制；忍住"
+   }
+  ],
+  "suspension": [
+   {
+    "pos": "n.",
+    "zh": "悬浮；悬挂；（车辆的）减震系统"
+   },
+   {
+    "pos": "n.",
+    "zh": "暂停；中止"
+   }
+  ],
+  "sustainably": [
+   {
+    "pos": "adv.",
+    "zh": "可持续地"
+   }
+  ],
+  "swimsuit": [
+   {
+    "pos": "n.",
+    "zh": "泳衣"
+   }
+  ],
+  "symbolism": [
+   {
+    "pos": "n.",
+    "zh": "象征意义；象征手法"
+   }
+  ],
+  "tablecloth": [
+   {
+    "pos": "n.",
+    "zh": "桌布"
+   }
+  ],
+  "takeover": [
+   {
+    "pos": "n.",
+    "zh": "接管；收购"
+   }
+  ],
+  "taker": [
+   {
+    "pos": "n.",
+    "zh": "接受者；参加者（risk taker 敢冒险的人）"
+   }
+  ],
+  "tasteless": [
+   {
+    "pos": "adj.",
+    "zh": "没有味道的；庸俗的"
+   }
+  ],
+  "tasting": [
+   {
+    "pos": "n.",
+    "zh": "品尝；品尝会"
+   }
+  ],
+  "teacup": [
+   {
+    "pos": "n.",
+    "zh": "茶杯"
+   }
+  ],
+  "teahouse": [
+   {
+    "pos": "n.",
+    "zh": "茶馆；茶室"
+   }
+  ],
+  "technologically": [
+   {
+    "pos": "adv.",
+    "zh": "在技术上"
+   }
+  ],
+  "teller": [
+   {
+    "pos": "n.",
+    "zh": "银行出纳员"
+   },
+   {
+    "pos": "n.",
+    "zh": "讲述者"
+   }
+  ],
+  "tender": [
+   {
+    "pos": "adj.",
+    "zh": "嫩的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "温柔的"
+   }
+  ],
+  "territorial": [
+   {
+    "pos": "adj.",
+    "zh": "领土的；有领地意识的"
+   }
+  ],
+  "tester": [
+   {
+    "pos": "n.",
+    "zh": "测试者；测试仪"
+   }
+  ],
+  "thankless": [
+   {
+    "pos": "adj.",
+    "zh": "吃力不讨好的"
+   }
+  ],
+  "theatrical": [
+   {
+    "pos": "adj.",
+    "zh": "戏剧的；剧场的；夸张做作的"
+   }
+  ],
+  "thereafter": [
+   {
+    "pos": "adv.",
+    "zh": "此后"
+   }
+  ],
+  "thicken": [
+   {
+    "pos": "v.",
+    "zh": "（使）变稠；（使）变厚；变密集"
+   }
+  ],
+  "third-party": [
+   {
+    "pos": "adj.",
+    "zh": "第三方的"
+   }
+  ],
+  "thirteenth": [
+   {
+    "pos": "adj.",
+    "zh": "第十三的"
+   },
+   {
+    "pos": "n.",
+    "zh": "第十三"
+   }
+  ],
+  "three-dimensional": [
+   {
+    "pos": "adj.",
+    "zh": "三维的；立体的"
+   }
+  ],
+  "three-pointer": [
+   {
+    "pos": "n.",
+    "zh": "三分球"
+   }
+  ],
+  "three-quarters": [
+   {
+    "pos": "n.",
+    "zh": "四分之三"
+   }
+  ],
+  "thunderous": [
+   {
+    "pos": "adj.",
+    "zh": "雷鸣般的"
+   }
+  ],
+  "tightness": [
+   {
+    "pos": "n.",
+    "zh": "紧；紧绷感"
+   }
+  ],
+  "top-quality": [
+   {
+    "pos": "adj.",
+    "zh": "优质的；顶级的"
+   }
+  ],
+  "touchscreen": [
+   {
+    "pos": "n.",
+    "zh": "触摸屏"
+   }
+  ],
+  "tracker": [
+   {
+    "pos": "n.",
+    "zh": "追踪器；追踪者"
+   }
+  ],
+  "trade-off": [
+   {
+    "pos": "n.",
+    "zh": "权衡；取舍"
+   }
+  ],
+  "trademark": [
+   {
+    "pos": "n.",
+    "zh": "商标；（个人的）标志"
+   }
+  ],
+  "trader": [
+   {
+    "pos": "n.",
+    "zh": "商人；交易者"
+   }
+  ],
+  "trainable": [
+   {
+    "pos": "adj.",
+    "zh": "可训练的"
+   }
+  ],
+  "treehouse": [
+   {
+    "pos": "n.",
+    "zh": "树屋"
+   }
+  ],
+  "troublemaker": [
+   {
+    "pos": "n.",
+    "zh": "惹麻烦的人"
+   }
+  ],
+  "trustworthy": [
+   {
+    "pos": "adj.",
+    "zh": "值得信赖的"
+   }
+  ],
+  "truthful": [
+   {
+    "pos": "adj.",
+    "zh": "诚实的；真实的"
+   }
+  ],
+  "truthfulness": [
+   {
+    "pos": "n.",
+    "zh": "真实；诚实"
+   }
+  ],
+  "tryout": [
+   {
+    "pos": "n.",
+    "zh": "选拔赛；试演"
+   }
+  ],
+  "turntable": [
+   {
+    "pos": "n.",
+    "zh": "转盘；唱机"
+   }
+  ],
+  "twofold": [
+   {
+    "pos": "adj.",
+    "zh": "两方面的；两倍的"
+   }
+  ],
+  "two-thirds": [
+   {
+    "pos": "n.",
+    "zh": "三分之二"
+   }
+  ],
+  "two-way": [
+   {
+    "pos": "adj.",
+    "zh": "双向的"
+   }
+  ],
+  "unachievable": [
+   {
+    "pos": "adj.",
+    "zh": "无法实现的"
+   }
+  ],
+  "unaided": [
+   {
+    "pos": "adv.",
+    "zh": "独立地；无人帮助地"
+   },
+   {
+    "pos": "adj.",
+    "zh": "无人帮助的"
+   }
+  ],
+  "unashamedly": [
+   {
+    "pos": "adv.",
+    "zh": "毫不害羞地；坦然地"
+   }
+  ],
+  "unattainable": [
+   {
+    "pos": "adj.",
+    "zh": "无法达到的"
+   }
+  ],
+  "unbelievably": [
+   {
+    "pos": "adv.",
+    "zh": "难以置信地"
+   }
+  ],
+  "unbroken": [
+   {
+    "pos": "adj.",
+    "zh": "完整的；连续不断的；（纪录）未被打破的"
+   }
+  ],
+  "unchangeable": [
+   {
+    "pos": "adj.",
+    "zh": "不能改变的"
+   }
+  ],
+  "unconfirmed": [
+   {
+    "pos": "adj.",
+    "zh": "未经证实的"
+   }
+  ],
+  "unconnected": [
+   {
+    "pos": "adj.",
+    "zh": "不相关的；无联系的"
+   }
+  ],
+  "uncontrollably": [
+   {
+    "pos": "adv.",
+    "zh": "控制不住地"
+   }
+  ],
+  "uncontrolled": [
+   {
+    "pos": "adj.",
+    "zh": "不受控制的"
+   }
+  ],
+  "undeniably": [
+   {
+    "pos": "adv.",
+    "zh": "不可否认地"
+   }
+  ],
+  "undercut": [
+   {
+    "pos": "v.",
+    "zh": "削弱；以低价抢生意"
+   }
+  ],
+  "underestimation": [
+   {
+    "pos": "n.",
+    "zh": "低估"
+   }
+  ],
+  "underlie": [
+   {
+    "pos": "v.",
+    "zh": "构成……的基础；是……的原因"
+   }
+  ],
+  "underscore": [
+   {
+    "pos": "v.",
+    "zh": "强调；突出"
+   }
+  ],
+  "understaffed": [
+   {
+    "pos": "adj.",
+    "zh": "人手不足的"
+   }
+  ],
+  "undervalue": [
+   {
+    "pos": "v.",
+    "zh": "低估；轻视"
+   }
+  ],
+  "underway": [
+   {
+    "pos": "adj.",
+    "zh": "正在进行的"
+   }
+  ],
+  "underweight": [
+   {
+    "pos": "adj.",
+    "zh": "体重不足的"
+   }
+  ],
+  "undesirable": [
+   {
+    "pos": "adj.",
+    "zh": "不受欢迎的；不良的"
+   }
+  ],
+  "undetected": [
+   {
+    "pos": "adj.",
+    "zh": "未被发现的"
+   }
+  ],
+  "unending": [
+   {
+    "pos": "adj.",
+    "zh": "没完没了的；无尽的"
+   }
+  ],
+  "unenthusiastic": [
+   {
+    "pos": "adj.",
+    "zh": "不热情的"
+   }
+  ],
+  "unequal": [
+   {
+    "pos": "adj.",
+    "zh": "不平等的；不相等的"
+   }
+  ],
+  "unexamined": [
+   {
+    "pos": "adj.",
+    "zh": "未经审视的"
+   }
+  ],
+  "unexplored": [
+   {
+    "pos": "adj.",
+    "zh": "未被探索的"
+   }
+  ],
+  "unfailingly": [
+   {
+    "pos": "adv.",
+    "zh": "始终如一地；一贯地"
+   }
+  ],
+  "unfounded": [
+   {
+    "pos": "adj.",
+    "zh": "没有根据的"
+   }
+  ],
+  "unhurried": [
+   {
+    "pos": "adj.",
+    "zh": "从容不迫的"
+   }
+  ],
+  "unintended": [
+   {
+    "pos": "adj.",
+    "zh": "非故意的；意外的"
+   }
+  ],
+  "unintentional": [
+   {
+    "pos": "adj.",
+    "zh": "无意的"
+   }
+  ],
+  "unkind": [
+   {
+    "pos": "adj.",
+    "zh": "不友善的；刻薄的"
+   }
+  ],
+  "unknowing": [
+   {
+    "pos": "adj.",
+    "zh": "不知情的"
+   }
+  ],
+  "unlucky": [
+   {
+    "pos": "adj.",
+    "zh": "不幸的；不吉利的"
+   }
+  ],
+  "unmanageable": [
+   {
+    "pos": "adj.",
+    "zh": "难以应付的；难以控制的"
+   }
+  ],
+  "unmanned": [
+   {
+    "pos": "adj.",
+    "zh": "无人驾驶的；无人操作的"
+   }
+  ],
+  "unmatched": [
+   {
+    "pos": "adj.",
+    "zh": "无与伦比的；不匹配的"
+   }
+  ],
+  "unmotivated": [
+   {
+    "pos": "adj.",
+    "zh": "缺乏动力的"
+   }
+  ],
+  "unnamed": [
+   {
+    "pos": "adj.",
+    "zh": "未命名的；未公开姓名的"
+   }
+  ],
+  "unoccupied": [
+   {
+    "pos": "adj.",
+    "zh": "空着的；无人占用的"
+   }
+  ],
+  "unopened": [
+   {
+    "pos": "adj.",
+    "zh": "未打开的；未拆封的"
+   }
+  ],
+  "unoriginal": [
+   {
+    "pos": "adj.",
+    "zh": "缺乏新意的；非独创的"
+   }
+  ],
+  "unpolished": [
+   {
+    "pos": "adj.",
+    "zh": "未经修饰的；不完美的"
+   }
+  ],
+  "unpredictably": [
+   {
+    "pos": "adv.",
+    "zh": "无法预测地"
+   }
+  ],
+  "unprocessed": [
+   {
+    "pos": "adj.",
+    "zh": "未加工的；未处理的"
+   }
+  ],
+  "unpublished": [
+   {
+    "pos": "adj.",
+    "zh": "未发表的"
+   }
+  ],
+  "unquestioned": [
+   {
+    "pos": "adj.",
+    "zh": "毋庸置疑的；未受质疑的"
+   }
+  ],
+  "unquestioningly": [
+   {
+    "pos": "adv.",
+    "zh": "不加怀疑地"
+   }
+  ],
+  "unresolved": [
+   {
+    "pos": "adj.",
+    "zh": "未解决的"
+   }
+  ],
+  "unresponsive": [
+   {
+    "pos": "adj.",
+    "zh": "没有反应的"
+   }
+  ],
+  "unrest": [
+   {
+    "pos": "n.",
+    "zh": "动荡；不安"
+   }
+  ],
+  "unrestricted": [
+   {
+    "pos": "adj.",
+    "zh": "不受限制的"
+   }
+  ],
+  "unscientific": [
+   {
+    "pos": "adj.",
+    "zh": "不科学的"
+   }
+  ],
+  "unsettling": [
+   {
+    "pos": "adj.",
+    "zh": "令人不安的"
+   }
+  ],
+  "unskilled": [
+   {
+    "pos": "adj.",
+    "zh": "不熟练的；无特殊技能的"
+   }
+  ],
+  "unsold": [
+   {
+    "pos": "adj.",
+    "zh": "未售出的"
+   }
+  ],
+  "unsolved": [
+   {
+    "pos": "adj.",
+    "zh": "未解决的"
+   }
+  ],
+  "unsuccessful": [
+   {
+    "pos": "adj.",
+    "zh": "不成功的"
+   }
+  ],
+  "unsustainable": [
+   {
+    "pos": "adj.",
+    "zh": "不可持续的"
+   }
+  ],
+  "untapped": [
+   {
+    "pos": "adj.",
+    "zh": "未开发的；未利用的"
+   }
+  ],
+  "untreated": [
+   {
+    "pos": "adj.",
+    "zh": "未经处理的；未经治疗的"
+   }
+  ],
+  "untrusted": [
+   {
+    "pos": "adj.",
+    "zh": "不可信的"
+   }
+  ],
+  "unwell": [
+   {
+    "pos": "adj.",
+    "zh": "不舒服的；生病的"
+   }
+  ],
+  "unwillingness": [
+   {
+    "pos": "n.",
+    "zh": "不愿意"
+   }
+  ],
+  "unwind": [
+   {
+    "pos": "v.",
+    "zh": "放松；解开"
+   }
+  ],
+  "unworthy": [
+   {
+    "pos": "adj.",
+    "zh": "不值得的；不配的"
+   }
+  ],
+  "upcycle": [
+   {
+    "pos": "v.",
+    "zh": "升级改造（旧物）；变废为宝"
+   }
+  ],
+  "upbringing": [
+   {
+    "pos": "n.",
+    "zh": "教养；养育"
+   }
+  ],
+  "upfront": [
+   {
+    "pos": "adj.",
+    "zh": "预付的；坦率的"
+   },
+   {
+    "pos": "adv.",
+    "zh": "预先；提前"
+   }
+  ],
+  "upper-class": [
+   {
+    "pos": "adj.",
+    "zh": "上流社会的"
+   }
+  ],
+  "upturned": [
+   {
+    "pos": "adj.",
+    "zh": "倒扣的；朝上的"
+   }
+  ],
+  "urbanization": [
+   {
+    "pos": "n.",
+    "zh": "城市化"
+   }
+  ],
+  "user-friendly": [
+   {
+    "pos": "adj.",
+    "zh": "易使用的；用户友好的"
+   }
+  ],
+  "validation": [
+   {
+    "pos": "n.",
+    "zh": "认可；验证"
+   }
+  ],
+  "vastness": [
+   {
+    "pos": "n.",
+    "zh": "辽阔；巨大"
+   }
+  ],
+  "visualization": [
+   {
+    "pos": "n.",
+    "zh": "可视化；形象化；效果图"
+   }
+  ],
+  "voice-over": [
+   {
+    "pos": "n.",
+    "zh": "画外音；旁白"
+   }
+  ],
+  "voicemail": [
+   {
+    "pos": "n.",
+    "zh": "语音留言；语音信箱"
+   }
+  ],
+  "waitlist": [
+   {
+    "pos": "n.",
+    "zh": "等候名单"
+   },
+   {
+    "pos": "v.",
+    "zh": "把……列入等候名单"
+   }
+  ],
+  "waitstaff": [
+   {
+    "pos": "n.",
+    "zh": "（餐馆的）全体服务员"
+   }
+  ],
+  "walk-in": [
+   {
+    "pos": "n.",
+    "zh": "未预约而来的人"
+   },
+   {
+    "pos": "adj.",
+    "zh": "无须预约的"
+   }
+  ],
+  "walkable": [
+   {
+    "pos": "adj.",
+    "zh": "适合步行的"
+   }
+  ],
+  "walkway": [
+   {
+    "pos": "n.",
+    "zh": "人行道；走道"
+   }
+  ],
+  "wallpaper": [
+   {
+    "pos": "n.",
+    "zh": "墙纸；壁纸"
+   },
+   {
+    "pos": "v.",
+    "zh": "贴墙纸"
+   }
+  ],
+  "wartime": [
+   {
+    "pos": "n.",
+    "zh": "战时"
+   },
+   {
+    "pos": "adj.",
+    "zh": "战时的"
+   }
+  ],
+  "wastewater": [
+   {
+    "pos": "n.",
+    "zh": "废水"
+   }
+  ],
+  "watchtower": [
+   {
+    "pos": "n.",
+    "zh": "瞭望塔"
+   }
+  ],
+  "watercolor": [
+   {
+    "pos": "n.",
+    "zh": "水彩画；水彩颜料"
+   }
+  ],
+  "waterway": [
+   {
+    "pos": "n.",
+    "zh": "水路；航道"
+   }
+  ],
+  "wavy": [
+   {
+    "pos": "adj.",
+    "zh": "波浪形的"
+   }
+  ],
+  "weight-loss": [
+   {
+    "pos": "adj.",
+    "zh": "减肥的；减重的"
+   }
+  ],
+  "weightless": [
+   {
+    "pos": "adj.",
+    "zh": "失重的；轻飘飘的"
+   }
+  ],
+  "well-earned": [
+   {
+    "pos": "adj.",
+    "zh": "应得的"
+   }
+  ],
+  "well-equipped": [
+   {
+    "pos": "adj.",
+    "zh": "设备齐全的；装备精良的"
+   }
+  ],
+  "well-liked": [
+   {
+    "pos": "adj.",
+    "zh": "受人喜爱的"
+   }
+  ],
+  "well-made": [
+   {
+    "pos": "adj.",
+    "zh": "制作精良的"
+   }
+  ],
+  "well-preserved": [
+   {
+    "pos": "adj.",
+    "zh": "保存完好的"
+   }
+  ],
+  "well-respected": [
+   {
+    "pos": "adj.",
+    "zh": "备受尊敬的"
+   }
+  ],
+  "well-written": [
+   {
+    "pos": "adj.",
+    "zh": "写得好的"
+   }
+  ],
+  "whiteout": [
+   {
+    "pos": "n.",
+    "zh": "雪盲（暴风雪中白茫茫看不清的天气）"
+   }
+  ],
+  "wholemeal": [
+   {
+    "pos": "adj.",
+    "zh": "全麦的"
+   }
+  ],
+  "winery": [
+   {
+    "pos": "n.",
+    "zh": "酿酒厂；酒庄"
+   }
+  ],
+  "winged": [
+   {
+    "pos": "adj.",
+    "zh": "有翅膀的"
+   }
+  ],
+  "wirelessly": [
+   {
+    "pos": "adv.",
+    "zh": "无线地"
+   }
+  ],
+  "wishful": [
+   {
+    "pos": "adj.",
+    "zh": "渴望的；一厢情愿的"
+   }
+  ],
+  "wither": [
+   {
+    "pos": "v.",
+    "zh": "枯萎；凋谢"
+   }
+  ],
+  "wooded": [
+   {
+    "pos": "adj.",
+    "zh": "长满树木的"
+   }
+  ],
+  "woodworking": [
+   {
+    "pos": "n.",
+    "zh": "木工"
+   }
+  ],
+  "woody": [
+   {
+    "pos": "adj.",
+    "zh": "木质的；多树木的"
+   }
+  ],
+  "woolly": [
+   {
+    "pos": "adj.",
+    "zh": "羊毛的；毛茸茸的"
+   }
+  ],
+  "word-for-word": [
+   {
+    "pos": "adj.",
+    "zh": "逐字的"
+   },
+   {
+    "pos": "adv.",
+    "zh": "逐字地"
+   }
+  ],
+  "wordlessly": [
+   {
+    "pos": "adv.",
+    "zh": "默默地；无言地"
+   }
+  ],
+  "work-study": [
+   {
+    "pos": "adj.",
+    "zh": "勤工俭学的"
+   }
+  ],
+  "workforce": [
+   {
+    "pos": "n.",
+    "zh": "劳动力；全体员工"
+   }
+  ],
+  "worksheet": [
+   {
+    "pos": "n.",
+    "zh": "练习题纸；作业单"
+   }
+  ],
+  "world-famous": [
+   {
+    "pos": "adj.",
+    "zh": "世界闻名的"
+   }
+  ],
+  "worldly": [
+   {
+    "pos": "adj.",
+    "zh": "世俗的；物质的"
+   }
+  ],
+  "worldview": [
+   {
+    "pos": "n.",
+    "zh": "世界观"
+   }
+  ],
+  "worriedly": [
+   {
+    "pos": "adv.",
+    "zh": "担心地"
+   }
+  ],
+  "would-be": [
+   {
+    "pos": "adj.",
+    "zh": "想要成为……的；未遂的"
+   }
+  ],
+  "year-on-year": [
+   {
+    "pos": "adv.",
+    "zh": "同比；与上年同期相比"
+   },
+   {
+    "pos": "adj.",
+    "zh": "同比的"
+   }
+  ],
+  "asteroid": [
+   {
+    "pos": "n.",
+    "zh": "小行星"
+   }
+  ],
+  "pi": [
+   {
+    "pos": "n.",
+    "zh": "圆周率"
+   }
+  ],
+  "oyster": [
+   {
+    "pos": "n.",
+    "zh": "牡蛎；生蚝"
+   }
+  ],
+  "methane": [
+   {
+    "pos": "n.",
+    "zh": "甲烷；沼气"
+   }
+  ],
+  "nostalgia": [
+   {
+    "pos": "n.",
+    "zh": "怀旧；怀旧之情"
+   }
+  ],
+  "hare": [
+   {
+    "pos": "n.",
+    "zh": "野兔"
+   }
+  ],
+  "hedgehog": [
+   {
+    "pos": "n.",
+    "zh": "刺猬"
+   }
+  ],
+  "buck": [
+   {
+    "pos": "n.",
+    "zh": "（口语）一美元"
+   },
+   {
+    "pos": "n.",
+    "zh": "雄鹿；公兔"
+   }
+  ],
+  "phobia": [
+   {
+    "pos": "n.",
+    "zh": "恐惧症"
+   }
+  ],
+  "sibling": [
+   {
+    "pos": "n.",
+    "zh": "兄弟姐妹"
+   }
+  ],
+  "humility": [
+   {
+    "pos": "n.",
+    "zh": "谦逊；谦虚"
+   }
+  ],
+  "mold": [
+   {
+    "pos": "n.",
+    "zh": "霉菌"
+   },
+   {
+    "pos": "n.",
+    "zh": "模具；模子"
+   },
+   {
+    "pos": "v.",
+    "zh": "塑造；影响"
+   }
+  ],
+  "probe": [
+   {
+    "pos": "n.",
+    "zh": "探测器；探针"
+   },
+   {
+    "pos": "v.",
+    "zh": "探究；探查"
+   }
+  ],
+  "meteor": [
+   {
+    "pos": "n.",
+    "zh": "流星"
+   }
+  ],
+  "ivy": [
+   {
+    "pos": "n.",
+    "zh": "常春藤"
+   }
+  ],
+  "radar": [
+   {
+    "pos": "n.",
+    "zh": "雷达"
+   }
+  ],
+  "plaque": [
+   {
+    "pos": "n.",
+    "zh": "匾牌"
+   },
+   {
+    "pos": "n.",
+    "zh": "（体内的）斑块；牙菌斑"
+   }
+  ],
+  "salon": [
+   {
+    "pos": "n.",
+    "zh": "（文化人士的）沙龙聚会"
+   },
+   {
+    "pos": "n.",
+    "zh": "美发店；美容院"
+   }
+  ],
+  "kale": [
+   {
+    "pos": "n.",
+    "zh": "羽衣甘蓝"
+   }
+  ],
+  "crab": [
+   {
+    "pos": "n.",
+    "zh": "螃蟹"
+   }
+  ],
+  "rage": [
+   {
+    "pos": "n.",
+    "zh": "暴怒；狂怒"
+   },
+   {
+    "pos": "v.",
+    "zh": "发怒；（风、火等）肆虐"
+   }
+  ],
+  "beekeeping": [
+   {
+    "pos": "n.",
+    "zh": "养蜂；养蜂业"
+   }
+  ],
+  "expo": [
+   {
+    "pos": "n.",
+    "zh": "博览会；世博会"
+   }
+  ],
+  "petal": [
+   {
+    "pos": "n.",
+    "zh": "花瓣"
+   }
+  ],
+  "algorithmic": [
+   {
+    "pos": "adj.",
+    "zh": "算法的"
+   }
+  ],
+  "electrolyte": [
+   {
+    "pos": "n.",
+    "zh": "电解质"
+   }
+  ],
+  "finch": [
+   {
+    "pos": "n.",
+    "zh": "雀；雀科小鸟"
+   }
+  ],
+  "detox": [
+   {
+    "pos": "n.",
+    "zh": "戒断；排毒"
+   }
+  ],
+  "bait": [
+   {
+    "pos": "n.",
+    "zh": "诱饵"
+   },
+   {
+    "pos": "v.",
+    "zh": "引诱；激怒"
+   }
+  ],
+  "spiral": [
+   {
+    "pos": "adj.",
+    "zh": "螺旋形的"
+   },
+   {
+    "pos": "n.",
+    "zh": "螺旋"
+   },
+   {
+    "pos": "v.",
+    "zh": "盘旋；急剧恶化（或上升）"
+   }
+  ],
+  "bull": [
+   {
+    "pos": "n.",
+    "zh": "公牛"
+   }
+  ],
+  "comet": [
+   {
+    "pos": "n.",
+    "zh": "彗星"
+   }
+  ],
+  "primate": [
+   {
+    "pos": "n.",
+    "zh": "灵长类动物"
+   }
+  ],
+  "bead": [
+   {
+    "pos": "n.",
+    "zh": "珠子；水珠"
+   }
+  ],
+  "photosynthesis": [
+   {
+    "pos": "n.",
+    "zh": "光合作用"
+   }
+  ],
+  "grotto": [
+   {
+    "pos": "n.",
+    "zh": "石窟；洞穴"
+   }
+  ],
+  "peck": [
+   {
+    "pos": "v.",
+    "zh": "啄"
+   },
+   {
+    "pos": "n.",
+    "zh": "啄；轻吻"
+   }
+  ],
+  "neuron": [
+   {
+    "pos": "n.",
+    "zh": "神经元"
+   }
+  ],
+  "eclipse": [
+   {
+    "pos": "n.",
+    "zh": "（日、月）食"
+   },
+   {
+    "pos": "v.",
+    "zh": "使失色；使相形见绌"
+   }
+  ],
+  "canoe": [
+   {
+    "pos": "n.",
+    "zh": "独木舟；皮划艇"
+   },
+   {
+    "pos": "v.",
+    "zh": "划独木舟"
+   }
+  ],
+  "compulsive": [
+   {
+    "pos": "adj.",
+    "zh": "强迫性的；难以自制的"
+   },
+   {
+    "pos": "n.",
+    "zh": "强迫症患者；难以自制的人"
+   }
+  ],
+  "cement": [
+   {
+    "pos": "n.",
+    "zh": "水泥"
+   },
+   {
+    "pos": "v.",
+    "zh": "巩固；加强"
+   }
+  ],
+  "audiobook": [
+   {
+    "pos": "n.",
+    "zh": "有声书"
+   }
   ]
  }
 }

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:reinforcement",
+  "headword": "reinforcement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reinforce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reinforce",
+        "kind": "base",
+        "entryId": "w:reinforce"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪnˈfɔːsmənt/",
+    "us": "/ˌriːɪnˈfɔːrsmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reinforcement#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪnˈfɔːsmənt/",
+        "us": "/ˌriːɪnˈfɔːrsmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reinforcement#s1",
+      "pos": "n.",
+      "glossZh": "加强；巩固；加固",
+      "pronunciationId": "w:reinforcement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

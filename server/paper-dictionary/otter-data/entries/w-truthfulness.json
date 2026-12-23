@@ -1,0 +1,76 @@
+{
+  "entryId": "w:truthfulness",
+  "headword": "truthfulness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:truth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "truth",
+        "kind": "base",
+        "entryId": "w:truth"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtruːθflnəs/",
+    "us": "/ˈtruːθflnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:truthfulness#p-main",
+      "ipa": {
+        "uk": "/ˈtruːθflnəs/",
+        "us": "/ˈtruːθflnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:truthfulness#s1",
+      "pos": "n.",
+      "glossZh": "真实；诚实",
+      "pronunciationId": "w:truthfulness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

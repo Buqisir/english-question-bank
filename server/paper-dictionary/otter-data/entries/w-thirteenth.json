@@ -1,0 +1,92 @@
+{
+  "entryId": "w:thirteenth",
+  "headword": "thirteenth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thirteen",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thirteen",
+        "kind": "base",
+        "entryId": "w:thirteen"
+      },
+      {
+        "text": "th",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌθɜːˈtiːnθ/",
+    "us": "/ˌθɜːrˈtiːnθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thirteenth#p-main",
+      "ipa": {
+        "uk": "/ˌθɜːˈtiːnθ/",
+        "us": "/ˌθɜːrˈtiːnθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thirteenths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thirteenth#s1",
+      "pos": "adj.",
+      "glossZh": "第十三的",
+      "pronunciationId": "w:thirteenth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:thirteenth#s2",
+      "pos": "n.",
+      "glossZh": "第十三",
+      "pronunciationId": "w:thirteenth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,83 @@
+{
+  "entryId": "w:takeover",
+  "headword": "takeover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "take",
+        "kind": "part",
+        "entryId": "w:take"
+      },
+      {
+        "text": "over",
+        "kind": "part",
+        "entryId": "w:over"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:take-over",
+      "headword": "take (sth) over"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈteɪkəʊvə/",
+    "us": "/ˈteɪkoʊvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:takeover#p-main",
+      "ipa": {
+        "uk": "/ˈteɪkəʊvə/",
+        "us": "/ˈteɪkoʊvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "takeovers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:takeover#s1",
+      "pos": "n.",
+      "glossZh": "接管；收购",
+      "pronunciationId": "w:takeover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

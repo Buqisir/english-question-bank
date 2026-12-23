@@ -1,0 +1,97 @@
+{
+  "entryId": "w:reassign",
+  "headword": "reassign",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:assign",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "assign",
+        "kind": "base",
+        "entryId": "w:assign"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːəˈsaɪn/",
+    "us": "/ˌriːəˈsaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reassign#p-main",
+      "ipa": {
+        "uk": "/ˌriːəˈsaɪn/",
+        "us": "/ˌriːəˈsaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "reassigned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "reassigning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reassigns",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reassign#s1",
+      "pos": "v.",
+      "glossZh": "重新分派；重新指定",
+      "pronunciationId": "w:reassign#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

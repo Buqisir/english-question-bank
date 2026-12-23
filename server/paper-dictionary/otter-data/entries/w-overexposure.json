@@ -1,0 +1,72 @@
+{
+  "entryId": "w:overexposure",
+  "headword": "overexposure",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:exposure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "exposure",
+        "kind": "base",
+        "entryId": "w:exposure"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvərɪkˈspəʊʒə/",
+    "us": "/ˌoʊvərɪkˈspoʊʒər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overexposure#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvərɪkˈspəʊʒə/",
+        "us": "/ˌoʊvərɪkˈspoʊʒər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overexposure#s1",
+      "pos": "n.",
+      "glossZh": "过度曝光；过度暴露",
+      "pronunciationId": "w:overexposure#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

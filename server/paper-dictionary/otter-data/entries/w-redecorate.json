@@ -1,0 +1,94 @@
+{
+  "entryId": "w:redecorate",
+  "headword": "redecorate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:decorate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "decorate",
+        "kind": "base",
+        "entryId": "w:decorate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈdekəreɪt/",
+    "us": "/ˌriːˈdekəreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:redecorate#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈdekəreɪt/",
+        "us": "/ˌriːˈdekəreɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "redecorating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "redecorated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "redecorates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:redecorate#s1",
+      "pos": "v.",
+      "glossZh": "重新装修；重新装饰",
+      "pronunciationId": "w:redecorate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

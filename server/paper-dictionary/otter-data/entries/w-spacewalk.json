@@ -1,0 +1,79 @@
+{
+  "entryId": "w:spacewalk",
+  "headword": "spacewalk",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "space",
+        "kind": "part",
+        "entryId": "w:space"
+      },
+      {
+        "text": "walk",
+        "kind": "part",
+        "entryId": "w:walk"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspeɪswɔːk/",
+    "us": "/ˈspeɪswɔːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spacewalk#p-main",
+      "ipa": {
+        "uk": "/ˈspeɪswɔːk/",
+        "us": "/ˈspeɪswɔːk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spacewalks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spacewalk#s1",
+      "pos": "n.",
+      "glossZh": "太空行走",
+      "pronunciationId": "w:spacewalk#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

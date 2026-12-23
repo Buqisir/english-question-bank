@@ -1,0 +1,108 @@
+{
+  "entryId": "w:photocopy",
+  "headword": "photocopy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "photo",
+        "kind": "part",
+        "entryId": "w:photo"
+      },
+      {
+        "text": "copy",
+        "kind": "part",
+        "entryId": "w:copy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfəʊtəʊkɒpi/",
+    "us": "/ˈfoʊtoʊkɑːpi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:photocopy#p-main",
+      "ipa": {
+        "uk": "/ˈfəʊtəʊkɒpi/",
+        "us": "/ˈfoʊtoʊkɑːpi/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "photocopies",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "photocopied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "photocopying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:photocopy#s1",
+      "pos": "v.",
+      "glossZh": "复印；影印",
+      "pronunciationId": "w:photocopy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:photocopy#s2",
+      "pos": "n.",
+      "glossZh": "复印件",
+      "pronunciationId": "w:photocopy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:well-earned",
+  "headword": "well-earned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "earned",
+        "kind": "part",
+        "entryId": "w:earn"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwel ˈɜːnd/",
+    "us": "/ˌwel ˈɜːrnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-earned#p-main",
+      "ipa": {
+        "uk": "/ˌwel ˈɜːnd/",
+        "us": "/ˌwel ˈɜːrnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-earned#s1",
+      "pos": "adj.",
+      "glossZh": "应得的",
+      "pronunciationId": "w:well-earned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

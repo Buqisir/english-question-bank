@@ -1,0 +1,124 @@
+{
+  "entryId": "w:spiral",
+  "headword": "spiral",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspaɪrəl/",
+    "us": "/ˈspaɪrəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spiral#p-main",
+      "ipa": {
+        "uk": "/ˈspaɪrəl/",
+        "us": "/ˈspaɪrəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spirals",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "spiraling",
+      "tags": [
+        "US",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spiralling",
+      "tags": [
+        "UK",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spiraled",
+      "tags": [
+        "US",
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "spiralled",
+      "tags": [
+        "UK",
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spiral#s1",
+      "pos": "adj.",
+      "glossZh": "螺旋形的",
+      "pronunciationId": "w:spiral#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spiral#s2",
+      "pos": "n.",
+      "glossZh": "螺旋",
+      "pronunciationId": "w:spiral#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spiral#s3",
+      "pos": "v.",
+      "glossZh": "盘旋；急剧恶化（或上升）",
+      "pronunciationId": "w:spiral#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

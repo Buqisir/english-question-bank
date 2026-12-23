@@ -1,0 +1,70 @@
+{
+  "entryId": "w:suspension",
+  "headword": "suspension",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈspenʃən/",
+    "us": "/səˈspenʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:suspension#p-main",
+      "ipa": {
+        "uk": "/səˈspenʃən/",
+        "us": "/səˈspenʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:suspension#s1",
+      "pos": "n.",
+      "glossZh": "悬浮；悬挂；（车辆的）减震系统",
+      "pronunciationId": "w:suspension#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:suspension#s2",
+      "pos": "n.",
+      "glossZh": "暂停；中止",
+      "pronunciationId": "w:suspension#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:wallpaper",
+  "headword": "wallpaper",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wall",
+        "kind": "part",
+        "entryId": "w:wall"
+      },
+      {
+        "text": "paper",
+        "kind": "part",
+        "entryId": "w:paper"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɔːlpeɪpə/",
+    "us": "/ˈwɔːlpeɪpər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wallpaper#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːlpeɪpə/",
+        "us": "/ˈwɔːlpeɪpər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wallpapers",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "wallpapering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "wallpapered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wallpaper#s1",
+      "pos": "n.",
+      "glossZh": "墙纸；壁纸",
+      "pronunciationId": "w:wallpaper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:wallpaper#s2",
+      "pos": "v.",
+      "glossZh": "贴墙纸",
+      "pronunciationId": "w:wallpaper#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

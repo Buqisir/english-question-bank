@@ -1,0 +1,90 @@
+{
+  "entryId": "w:year-on-year",
+  "headword": "year-on-year",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "year",
+        "kind": "part",
+        "entryId": "w:year"
+      },
+      {
+        "text": "on",
+        "kind": "part",
+        "entryId": "w:on"
+      },
+      {
+        "text": "year",
+        "kind": "part",
+        "entryId": "w:year"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌjɪə ˈɒn jɪə/",
+    "us": "/ˌjɪr ˈɑːn jɪr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:year-on-year#p-main",
+      "ipa": {
+        "uk": "/ˌjɪə ˈɒn jɪə/",
+        "us": "/ˌjɪr ˈɑːn jɪr/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:year-on-year#s1",
+      "pos": "adv.",
+      "glossZh": "同比；与上年同期相比",
+      "pronunciationId": "w:year-on-year#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:year-on-year#s2",
+      "pos": "adj.",
+      "glossZh": "同比的",
+      "pronunciationId": "w:year-on-year#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

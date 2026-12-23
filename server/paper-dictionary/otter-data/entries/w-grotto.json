@@ -1,0 +1,70 @@
+{
+  "entryId": "w:grotto",
+  "headword": "grotto",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡrɑːtəʊ/",
+    "us": "/ˈɡrɑːtoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grotto#p-main",
+      "ipa": {
+        "uk": "/ˈɡrɑːtəʊ/",
+        "us": "/ˈɡrɑːtoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "grottos",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "grottoes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grotto#s1",
+      "pos": "n.",
+      "glossZh": "石窟；洞穴",
+      "pronunciationId": "w:grotto#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

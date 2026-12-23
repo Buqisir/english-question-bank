@@ -1,0 +1,79 @@
+{
+  "entryId": "w:solver",
+  "headword": "solver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:solve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "solve",
+        "kind": "base",
+        "entryId": "w:solve"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒlvə/",
+    "us": "/ˈsɑːlvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:solver#p-main",
+      "ipa": {
+        "uk": "/ˈsɒlvə/",
+        "us": "/ˈsɑːlvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "solvers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:solver#s1",
+      "pos": "n.",
+      "glossZh": "解决者；解题者",
+      "pronunciationId": "w:solver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

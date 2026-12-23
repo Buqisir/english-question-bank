@@ -1,0 +1,72 @@
+{
+  "entryId": "w:prize-winning",
+  "headword": "prize-winning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "prize",
+        "kind": "part",
+        "entryId": "w:prize"
+      },
+      {
+        "text": "winning",
+        "kind": "part",
+        "entryId": "w:win"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpraɪz wɪnɪŋ/",
+    "us": "/ˈpraɪz wɪnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prize-winning#p-main",
+      "ipa": {
+        "uk": "/ˈpraɪz wɪnɪŋ/",
+        "us": "/ˈpraɪz wɪnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prize-winning#s1",
+      "pos": "adj.",
+      "glossZh": "获奖的",
+      "pronunciationId": "w:prize-winning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

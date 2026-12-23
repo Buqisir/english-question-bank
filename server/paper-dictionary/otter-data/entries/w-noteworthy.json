@@ -1,0 +1,85 @@
+{
+  "entryId": "w:noteworthy",
+  "headword": "noteworthy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "note",
+        "kind": "part",
+        "entryId": "w:note"
+      },
+      {
+        "text": "worthy",
+        "kind": "part",
+        "entryId": "w:worthy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnəʊtˌwɜːði/",
+    "us": "/ˈnoʊtˌwɜːrði/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:noteworthy#p-main",
+      "ipa": {
+        "uk": "/ˈnəʊtˌwɜːði/",
+        "us": "/ˈnoʊtˌwɜːrði/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "noteworthier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "noteworthiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:noteworthy#s1",
+      "pos": "adj.",
+      "glossZh": "值得注意的",
+      "pronunciationId": "w:noteworthy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

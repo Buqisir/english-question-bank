@@ -1,0 +1,76 @@
+{
+  "entryId": "w:outpouring",
+  "headword": "outpouring",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pour",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "pour",
+        "kind": "base",
+        "entryId": "w:pour"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaʊtpɔːrɪŋ/",
+    "us": "/ˈaʊtpɔːrɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outpouring#p-main",
+      "ipa": {
+        "uk": "/ˈaʊtpɔːrɪŋ/",
+        "us": "/ˈaʊtpɔːrɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outpouring#s1",
+      "pos": "n.",
+      "glossZh": "（感情的）迸发；大量涌现",
+      "pronunciationId": "w:outpouring#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

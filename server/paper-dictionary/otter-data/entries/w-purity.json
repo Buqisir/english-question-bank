@@ -1,0 +1,72 @@
+{
+  "entryId": "w:purity",
+  "headword": "purity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pure",
+        "kind": "base",
+        "entryId": "w:pure"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpjʊərɪti/",
+    "us": "/ˈpjʊrɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:purity#p-main",
+      "ipa": {
+        "uk": "/ˈpjʊərɪti/",
+        "us": "/ˈpjʊrɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:purity#s1",
+      "pos": "n.",
+      "glossZh": "纯净；纯度；纯洁",
+      "pronunciationId": "w:purity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

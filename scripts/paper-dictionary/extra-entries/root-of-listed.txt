@@ -10,7 +10,6 @@ elevate w:elevator
 emote w:emotion
 insure w:insurance
 opine w:opinion
-populate w:population
 profess w:profession
 radiate w:radiation
 refrigerate w:fridge

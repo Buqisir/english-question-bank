@@ -1,0 +1,72 @@
+{
+  "entryId": "w:smallness",
+  "headword": "smallness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:small",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "small",
+        "kind": "base",
+        "entryId": "w:small"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɔːlnəs/",
+    "us": "/ˈsmɔːlnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smallness#p-main",
+      "ipa": {
+        "uk": "/ˈsmɔːlnəs/",
+        "us": "/ˈsmɔːlnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smallness#s1",
+      "pos": "n.",
+      "glossZh": "小；渺小",
+      "pronunciationId": "w:smallness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

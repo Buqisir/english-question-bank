@@ -1,0 +1,79 @@
+{
+  "entryId": "w:picker",
+  "headword": "picker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pick",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pick",
+        "kind": "base",
+        "entryId": "w:pick"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɪkə/",
+    "us": "/ˈpɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:picker#p-main",
+      "ipa": {
+        "uk": "/ˈpɪkə/",
+        "us": "/ˈpɪkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pickers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:picker#s1",
+      "pos": "n.",
+      "glossZh": "采摘者；拾取者",
+      "pronunciationId": "w:picker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

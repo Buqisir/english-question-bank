@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overheat",
+  "headword": "overheat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:heat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "heat",
+        "kind": "base",
+        "entryId": "w:heat"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈhiːt/",
+    "us": "/ˌoʊvərˈhiːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overheat#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈhiːt/",
+        "us": "/ˌoʊvərˈhiːt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overheating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overheated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overheats",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overheat#s1",
+      "pos": "v.",
+      "glossZh": "（使）过热",
+      "pronunciationId": "w:overheat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

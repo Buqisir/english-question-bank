@@ -1,0 +1,57 @@
+{
+  "entryId": "w:premature",
+  "headword": "premature",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpreməˈtjʊə/",
+    "us": "/ˌpriːməˈtʊr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:premature#p-main",
+      "ipa": {
+        "uk": "/ˌpreməˈtjʊə/",
+        "us": "/ˌpriːməˈtʊr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:premature#s1",
+      "pos": "adj.",
+      "glossZh": "早产的；过早的",
+      "pronunciationId": "w:premature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

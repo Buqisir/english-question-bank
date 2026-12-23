@@ -1,0 +1,78 @@
+{
+  "entryId": "w:urbanization",
+  "headword": "urbanization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:urban",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "urban",
+        "kind": "base",
+        "entryId": "w:urban"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "urbanisation"
+  ],
+  "ipa": {
+    "uk": "/ˌɜːbənaɪˈzeɪʃn/",
+    "us": "/ˌɜːrbənəˈzeɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:urbanization#p-main",
+      "ipa": {
+        "uk": "/ˌɜːbənaɪˈzeɪʃn/",
+        "us": "/ˌɜːrbənəˈzeɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:urbanization#s1",
+      "pos": "n.",
+      "glossZh": "城市化",
+      "pronunciationId": "w:urbanization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

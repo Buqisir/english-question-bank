@@ -1,0 +1,79 @@
+{
+  "entryId": "w:stopover",
+  "headword": "stopover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "stop",
+        "kind": "part",
+        "entryId": "w:stop"
+      },
+      {
+        "text": "over",
+        "kind": "part",
+        "entryId": "w:over"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɒpəʊvə/",
+    "us": "/ˈstɑːpoʊvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stopover#p-main",
+      "ipa": {
+        "uk": "/ˈstɒpəʊvə/",
+        "us": "/ˈstɑːpoʊvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stopovers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stopover#s1",
+      "pos": "n.",
+      "glossZh": "中途停留",
+      "pronunciationId": "w:stopover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

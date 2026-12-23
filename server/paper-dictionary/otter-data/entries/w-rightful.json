@@ -1,0 +1,72 @@
+{
+  "entryId": "w:rightful",
+  "headword": "rightful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:right",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "right",
+        "kind": "base",
+        "entryId": "w:right"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈraɪtfl/",
+    "us": "/ˈraɪtfl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rightful#p-main",
+      "ipa": {
+        "uk": "/ˈraɪtfl/",
+        "us": "/ˈraɪtfl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rightful#s1",
+      "pos": "adj.",
+      "glossZh": "合法的；应得的",
+      "pronunciationId": "w:rightful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

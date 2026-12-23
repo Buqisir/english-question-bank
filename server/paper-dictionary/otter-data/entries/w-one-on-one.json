@@ -1,0 +1,90 @@
+{
+  "entryId": "w:one-on-one",
+  "headword": "one-on-one",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "on",
+        "kind": "part",
+        "entryId": "w:on"
+      },
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn ɒn ˈwʌn/",
+    "us": "/ˌwʌn ɑːn ˈwʌn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-on-one#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn ɒn ˈwʌn/",
+        "us": "/ˌwʌn ɑːn ˈwʌn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-on-one#s1",
+      "pos": "adj.",
+      "glossZh": "一对一的",
+      "pronunciationId": "w:one-on-one#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:one-on-one#s2",
+      "pos": "adv.",
+      "glossZh": "一对一地",
+      "pronunciationId": "w:one-on-one#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

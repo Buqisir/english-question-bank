@@ -1,0 +1,76 @@
+{
+  "entryId": "w:postcrossing",
+  "headword": "postcrossing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cross",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "post",
+        "kind": "prefix"
+      },
+      {
+        "text": "cross",
+        "kind": "base",
+        "entryId": "w:cross"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpəʊstkrɒsɪŋ/",
+    "us": "/ˈpoʊstkrɔːsɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:postcrossing#p-main",
+      "ipa": {
+        "uk": "/ˈpəʊstkrɒsɪŋ/",
+        "us": "/ˈpoʊstkrɔːsɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:postcrossing#s1",
+      "pos": "n.",
+      "glossZh": "全球明信片互寄",
+      "pronunciationId": "w:postcrossing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

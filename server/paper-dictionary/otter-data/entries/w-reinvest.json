@@ -1,0 +1,97 @@
+{
+  "entryId": "w:reinvest",
+  "headword": "reinvest",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:invest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "invest",
+        "kind": "base",
+        "entryId": "w:invest"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪnˈvest/",
+    "us": "/ˌriːɪnˈvest/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reinvest#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪnˈvest/",
+        "us": "/ˌriːɪnˈvest/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "reinvested",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "reinvesting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reinvests",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reinvest#s1",
+      "pos": "v.",
+      "glossZh": "再投资",
+      "pronunciationId": "w:reinvest#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

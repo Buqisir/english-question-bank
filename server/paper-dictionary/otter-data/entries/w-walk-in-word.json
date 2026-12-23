@@ -1,0 +1,83 @@
+{
+  "entryId": "w:walk-in-word",
+  "headword": "walk-in",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɔːk/",
+    "us": "/ˈwɔːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:walk-in-word#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːk/",
+        "us": "/ˈwɔːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "walk-ins",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:walk-in"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:walk-in-word#s1",
+      "pos": "n.",
+      "glossZh": "未预约而来的人",
+      "pronunciationId": "w:walk-in-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:walk-in-word#s2",
+      "pos": "adj.",
+      "glossZh": "无须预约的",
+      "pronunciationId": "w:walk-in-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

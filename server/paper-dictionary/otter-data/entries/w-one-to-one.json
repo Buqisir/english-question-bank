@@ -1,0 +1,77 @@
+{
+  "entryId": "w:one-to-one",
+  "headword": "one-to-one",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn ˈtuː wʌn/",
+    "us": "/ˌwʌn ˈtuː wʌn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-to-one#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn ˈtuː wʌn/",
+        "us": "/ˌwʌn ˈtuː wʌn/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-to-one#s1",
+      "pos": "adj.",
+      "glossZh": "一对一的",
+      "pronunciationId": "w:one-to-one#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

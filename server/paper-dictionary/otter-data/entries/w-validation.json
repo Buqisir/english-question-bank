@@ -1,0 +1,72 @@
+{
+  "entryId": "w:validation",
+  "headword": "validation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:valid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "valid",
+        "kind": "base",
+        "entryId": "w:valid"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌvæləˈdeɪʃən/",
+    "us": "/ˌvæləˈdeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:validation#p-main",
+      "ipa": {
+        "uk": "/ˌvæləˈdeɪʃən/",
+        "us": "/ˌvæləˈdeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:validation#s1",
+      "pos": "n.",
+      "glossZh": "认可；验证",
+      "pronunciationId": "w:validation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

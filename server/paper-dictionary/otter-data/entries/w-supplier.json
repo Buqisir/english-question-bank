@@ -1,0 +1,79 @@
+{
+  "entryId": "w:supplier",
+  "headword": "supplier",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:supply",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "supply",
+        "kind": "base",
+        "entryId": "w:supply"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈplaɪə/",
+    "us": "/səˈplaɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:supplier#p-main",
+      "ipa": {
+        "uk": "/səˈplaɪə/",
+        "us": "/səˈplaɪər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "suppliers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:supplier#s1",
+      "pos": "n.",
+      "glossZh": "供应商",
+      "pronunciationId": "w:supplier#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

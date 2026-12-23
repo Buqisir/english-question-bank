@@ -1,0 +1,85 @@
+{
+  "entryId": "w:unworthy",
+  "headword": "unworthy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:worthy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "worthy",
+        "kind": "base",
+        "entryId": "w:worthy"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈwɜːði/",
+    "us": "/ˌʌnˈwɜːrði/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unworthy#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈwɜːði/",
+        "us": "/ˌʌnˈwɜːrði/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unworthier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "unworthiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unworthy#s1",
+      "pos": "adj.",
+      "glossZh": "不值得的；不配的",
+      "pronunciationId": "w:unworthy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

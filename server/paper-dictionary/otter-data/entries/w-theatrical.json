@@ -1,0 +1,72 @@
+{
+  "entryId": "w:theatrical",
+  "headword": "theatrical",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:theatre",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "theatre",
+        "kind": "base",
+        "entryId": "w:theatre"
+      },
+      {
+        "text": "ical",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/θiːˈætrɪkəl/",
+    "us": "/θiˈætrɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:theatrical#p-main",
+      "ipa": {
+        "uk": "/θiːˈætrɪkəl/",
+        "us": "/θiˈætrɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:theatrical#s1",
+      "pos": "adj.",
+      "glossZh": "戏剧的；剧场的；夸张做作的",
+      "pronunciationId": "w:theatrical#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

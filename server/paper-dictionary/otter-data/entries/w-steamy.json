@@ -1,0 +1,85 @@
+{
+  "entryId": "w:steamy",
+  "headword": "steamy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:steam",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "steam",
+        "kind": "base",
+        "entryId": "w:steam"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstiːmi/",
+    "us": "/ˈstiːmi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:steamy#p-main",
+      "ipa": {
+        "uk": "/ˈstiːmi/",
+        "us": "/ˈstiːmi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "steamier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "steamiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:steamy#s1",
+      "pos": "adj.",
+      "glossZh": "充满水汽的；湿热的",
+      "pronunciationId": "w:steamy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

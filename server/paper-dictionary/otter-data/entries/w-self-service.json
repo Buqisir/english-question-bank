@@ -1,0 +1,85 @@
+{
+  "entryId": "w:self-service",
+  "headword": "self-service",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:service",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "service",
+        "kind": "base",
+        "entryId": "w:service"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/selfˈsɜːvɪs/",
+    "us": "/selfˈsɜːrvɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-service#p-main",
+      "ipa": {
+        "uk": "/selfˈsɜːvɪs/",
+        "us": "/selfˈsɜːrvɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-service#s1",
+      "pos": "n.",
+      "glossZh": "自助服务",
+      "pronunciationId": "w:self-service#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:self-service#s2",
+      "pos": "adj.",
+      "glossZh": "自助的",
+      "pronunciationId": "w:self-service#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

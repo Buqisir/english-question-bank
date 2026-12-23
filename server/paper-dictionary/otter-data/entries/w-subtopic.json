@@ -1,0 +1,79 @@
+{
+  "entryId": "w:subtopic",
+  "headword": "subtopic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:topic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sub",
+        "kind": "prefix"
+      },
+      {
+        "text": "topic",
+        "kind": "base",
+        "entryId": "w:topic"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌbtɒpɪk/",
+    "us": "/ˈsʌbtɑːpɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:subtopic#p-main",
+      "ipa": {
+        "uk": "/ˈsʌbtɒpɪk/",
+        "us": "/ˈsʌbtɑːpɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "subtopics",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:subtopic#s1",
+      "pos": "n.",
+      "glossZh": "分主题；小标题",
+      "pronunciationId": "w:subtopic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

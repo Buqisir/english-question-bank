@@ -330,6 +330,10 @@
       "w:nourishing",
       "w:nourish"
     ],
+    "overstated": [
+      "w:overstated",
+      "w:overstate"
+    ],
     "painting": [
       "w:painting",
       "w:paint"
@@ -341,6 +345,10 @@
     "personalized": [
       "w:personalized",
       "w:personalize"
+    ],
+    "planting": [
+      "w:planting",
+      "w:plant"
     ],
     "prescribed": [
       "w:prescribed",
@@ -382,6 +390,10 @@
       "w:scolding",
       "w:scold"
     ],
+    "screening": [
+      "w:screening",
+      "w:screen"
+    ],
     "scrolling": [
       "w:scrolling",
       "w:scroll"
@@ -393,6 +405,10 @@
     "shot": [
       "w:shot",
       "w:shoot"
+    ],
+    "signing": [
+      "w:signing",
+      "w:sign"
     ],
     "smelt": [
       "w:smelt",
@@ -458,6 +474,10 @@
       "w:tangled",
       "w:tangle"
     ],
+    "tasting": [
+      "w:tasting",
+      "w:taste"
+    ],
     "thinking": [
       "w:thinking",
       "w:think"
@@ -470,9 +490,17 @@
       "w:training",
       "w:train"
     ],
+    "underlying": [
+      "w:underlying",
+      "w:underlie"
+    ],
     "undertaking": [
       "w:undertaking",
       "w:undertake"
+    ],
+    "undervalued": [
+      "w:undervalued",
+      "w:undervalue"
     ],
     "unfolding": [
       "w:unfolding",

@@ -1,0 +1,98 @@
+{
+  "entryId": "w:polarization",
+  "headword": "polarization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:polar",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "polar",
+        "kind": "base",
+        "entryId": "w:polar"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "polarisation"
+  ],
+  "ipa": {
+    "uk": "/ˌpəʊlərɪˈzeɪʃən/",
+    "us": "/ˌpoʊlərɪˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:polarization#p-main",
+      "ipa": {
+        "uk": "/ˌpəʊlərɪˈzeɪʃən/",
+        "us": "/ˌpoʊlərɪˈzeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "polarisations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:polarization#s1",
+      "pos": "n.",
+      "glossZh": "两极分化",
+      "pronunciationId": "w:polarization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:polarization#s2",
+      "pos": "n.",
+      "glossZh": "（光的）偏振",
+      "pronunciationId": "w:polarization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

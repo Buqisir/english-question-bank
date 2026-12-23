@@ -1,0 +1,81 @@
+{
+  "entryId": "w:pre-existing",
+  "headword": "pre-existing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:exist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pre",
+        "kind": "prefix"
+      },
+      {
+        "text": "exist",
+        "kind": "base",
+        "entryId": "w:exist"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "preexisting"
+  ],
+  "ipa": {
+    "uk": "/ˌpriːɪɡˈzɪstɪŋ/",
+    "us": "/ˌpriːɪɡˈzɪstɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pre-existing#p-main",
+      "ipa": {
+        "uk": "/ˌpriːɪɡˈzɪstɪŋ/",
+        "us": "/ˌpriːɪɡˈzɪstɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pre-existing#s1",
+      "pos": "adj.",
+      "glossZh": "早已存在的",
+      "pronunciationId": "w:pre-existing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

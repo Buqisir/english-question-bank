@@ -1,0 +1,57 @@
+{
+  "entryId": "w:regeneration",
+  "headword": "regeneration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˌdʒenəˈreɪʃn/",
+    "us": "/rɪˌdʒenəˈreɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regeneration#p-main",
+      "ipa": {
+        "uk": "/rɪˌdʒenəˈreɪʃn/",
+        "us": "/rɪˌdʒenəˈreɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regeneration#s1",
+      "pos": "n.",
+      "glossZh": "再生；复兴",
+      "pronunciationId": "w:regeneration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

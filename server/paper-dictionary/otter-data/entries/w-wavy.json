@@ -1,0 +1,85 @@
+{
+  "entryId": "w:wavy",
+  "headword": "wavy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wave",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wave",
+        "kind": "base",
+        "entryId": "w:wave"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweɪvi/",
+    "us": "/ˈweɪvi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wavy#p-main",
+      "ipa": {
+        "uk": "/ˈweɪvi/",
+        "us": "/ˈweɪvi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "wavier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "waviest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wavy#s1",
+      "pos": "adj.",
+      "glossZh": "波浪形的",
+      "pronunciationId": "w:wavy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

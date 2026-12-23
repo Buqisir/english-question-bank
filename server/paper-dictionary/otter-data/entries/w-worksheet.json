@@ -1,0 +1,79 @@
+{
+  "entryId": "w:worksheet",
+  "headword": "worksheet",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      },
+      {
+        "text": "sheet",
+        "kind": "part",
+        "entryId": "w:sheet"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːkʃiːt/",
+    "us": "/ˈwɜːrkʃiːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worksheet#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːkʃiːt/",
+        "us": "/ˈwɜːrkʃiːt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "worksheets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worksheet#s1",
+      "pos": "n.",
+      "glossZh": "练习题纸；作业单",
+      "pronunciationId": "w:worksheet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:scoreboard",
+  "headword": "scoreboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "score",
+        "kind": "part",
+        "entryId": "w:score"
+      },
+      {
+        "text": "board",
+        "kind": "part",
+        "entryId": "w:board"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskɔːbɔːd/",
+    "us": "/ˈskɔːrbɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scoreboard#p-main",
+      "ipa": {
+        "uk": "/ˈskɔːbɔːd/",
+        "us": "/ˈskɔːrbɔːrd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "scoreboards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scoreboard#s1",
+      "pos": "n.",
+      "glossZh": "记分牌",
+      "pronunciationId": "w:scoreboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

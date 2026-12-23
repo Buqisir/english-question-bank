@@ -1,0 +1,57 @@
+{
+  "entryId": "w:skin-deep",
+  "headword": "skin-deep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌskɪn ˈdiːp/",
+    "us": "/ˌskɪn ˈdiːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skin-deep#p-main",
+      "ipa": {
+        "uk": "/ˌskɪn ˈdiːp/",
+        "us": "/ˌskɪn ˈdiːp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skin-deep#s1",
+      "pos": "adj.",
+      "glossZh": "肤浅的；表面的",
+      "pronunciationId": "w:skin-deep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:objectivity",
+  "headword": "objectivity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:objective",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "objective",
+        "kind": "base",
+        "entryId": "w:objective"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒbdʒekˈtɪvɪti/",
+    "us": "/ˌɑːbdʒekˈtɪvɪti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:objectivity#p-main",
+      "ipa": {
+        "uk": "/ˌɒbdʒekˈtɪvɪti/",
+        "us": "/ˌɑːbdʒekˈtɪvɪti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:objectivity#s1",
+      "pos": "n.",
+      "glossZh": "客观；客观性",
+      "pronunciationId": "w:objectivity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

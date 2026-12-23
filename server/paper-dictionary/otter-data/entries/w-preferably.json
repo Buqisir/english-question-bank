@@ -1,0 +1,76 @@
+{
+  "entryId": "w:preferably",
+  "headword": "preferably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:prefer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "prefer",
+        "kind": "base",
+        "entryId": "w:prefer"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprefrəˌbli/",
+    "us": "/ˈprefrəˌbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preferably#p-main",
+      "ipa": {
+        "uk": "/ˈprefrəˌbli/",
+        "us": "/ˈprefrəˌbli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preferably#s1",
+      "pos": "adv.",
+      "glossZh": "最好；更可取地",
+      "pronunciationId": "w:preferably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

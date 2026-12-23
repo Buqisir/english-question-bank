@@ -1,0 +1,72 @@
+{
+  "entryId": "w:rejuvenation",
+  "headword": "rejuvenation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rejuvenate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rejuvenate",
+        "kind": "base",
+        "entryId": "w:rejuvenate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˌdʒuːvəˈneɪʃn/",
+    "us": "/rɪˌdʒuːvəˈneɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rejuvenation#p-main",
+      "ipa": {
+        "uk": "/rɪˌdʒuːvəˈneɪʃn/",
+        "us": "/rɪˌdʒuːvəˈneɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rejuvenation#s1",
+      "pos": "n.",
+      "glossZh": "复兴；恢复活力",
+      "pronunciationId": "w:rejuvenation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,81 @@
+{
+  "entryId": "w:watercolor",
+  "headword": "watercolor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "water",
+        "kind": "part",
+        "entryId": "w:water"
+      },
+      {
+        "text": "color",
+        "kind": "part",
+        "entryId": "w:colour"
+      }
+    ]
+  },
+  "variants": [
+    "watercolour"
+  ],
+  "ipa": {
+    "uk": "/ˈwɔːtəkʌlə/",
+    "us": "/ˈwɔːtərkʌlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:watercolor#p-main",
+      "ipa": {
+        "uk": "/ˈwɔːtəkʌlə/",
+        "us": "/ˈwɔːtərkʌlər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "watercolours",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:watercolor#s1",
+      "pos": "n.",
+      "glossZh": "水彩（颜料）",
+      "pronunciationId": "w:watercolor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}
