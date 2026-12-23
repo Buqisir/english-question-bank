@@ -24,6 +24,28 @@
         {
           "slot": "sth"
         }
+      ],
+      [
+        "cast",
+        {
+          "slot": "one's"
+        },
+        "eye",
+        "over",
+        {
+          "slot": "sth"
+        }
+      ],
+      [
+        "cast",
+        {
+          "slot": "one's"
+        },
+        "eyes",
+        "over",
+        {
+          "slot": "sth"
+        }
       ]
     ]
   },
@@ -37,8 +59,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-22",
   "headword": "cast an eye over sth",
   "senses": [
     {

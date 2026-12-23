@@ -43,8 +43,27 @@
         "back",
         "in",
         "time"
+      ],
+      [
+        "travel",
+        "back",
+        "in",
+        "time"
+      ],
+      [
+        "step",
+        "back",
+        "in",
+        "time"
+      ],
+      [
+        "journey",
+        "back",
+        "in",
+        "time"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,
@@ -56,8 +75,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-22",
   "headword": "go back in time",
   "senses": [
     {

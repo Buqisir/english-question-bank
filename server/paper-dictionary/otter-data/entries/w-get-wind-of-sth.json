@@ -22,6 +22,14 @@
         {
           "slot": "sth"
         }
+      ],
+      [
+        "catch",
+        "wind",
+        "of",
+        {
+          "slot": "sth"
+        }
       ]
     ]
   },
@@ -35,8 +43,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-22",
   "headword": "get wind of sth",
   "senses": [
     {

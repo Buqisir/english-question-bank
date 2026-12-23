@@ -1,0 +1,89 @@
+{
+  "entryId": "w:arrive-at",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "arrive",
+      "at"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "arrive",
+        "at"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "near": [
+          "conclusion",
+          "conclusions",
+          "decision",
+          "decisions",
+          "answer",
+          "answers",
+          "agreement",
+          "agreements",
+          "finding",
+          "findings",
+          "solution",
+          "solutions",
+          "judgment",
+          "judgement",
+          "judgments",
+          "truth",
+          "verdict",
+          "consensus",
+          "understanding",
+          "figure",
+          "estimate",
+          "compromise",
+          "belief"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "arrive at",
+  "senses": [
+    {
+      "senseId": "w:arrive-at#s1",
+      "pos": "短语",
+      "glossZh": "得出（结论、决定、答案等）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "只收「得出」；到达某地不算这个短语。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

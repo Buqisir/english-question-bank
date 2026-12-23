@@ -260,6 +260,17 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It brings us closer together.', 'w:bring-together=brings us closer together'],
       ['It turned out that he was right.', 'w:it-turns-out-that=It turned out that'],
       ['That competition opened many doors.', 'w:open-the-door=opened many doors'],
+      // BUB-600 新词条
+      ['The map goes far beyond that.', 'w:go-beyond=goes far beyond'],
+      ['They arrived at a decision.', 'w:arrive-at=arrived at'],
+      ['Your bag is in the way.', 'w:be-in-the-way=is in the way'],
+      ['It dawned on me that she was right.', 'w:dawn-on=dawned on'],
+      ['You said you’re on a diet.', 'w:go-on-a-diet=on a diet'],
+      ['We got off to a very slow start.', 'w:get-off-to-a-start=got off to a very slow start'],
+      ['You’ve got this!', 'w:you-got-this=You’ve got this'],
+      ['I couldn’t let it go.', 'w:let-go=let it go'],
+      ['We have been through a lot.', 'w:go-through=been through'],
+      ['More than 300 people came.', 'w:more-than=More than'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -400,6 +411,13 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Pick up the kids on time.', 'w:kid-on'],
       ['He gets to work on time.', 'w:get-to-work-on-sth'],
       ['That’s all right.', 'w:thats-all'],
+      ['We arrived at the schoolhouse.', 'w:arrive-at'],
+      ['It is in the way you hope.', 'w:be-in-the-way'],
+      ['He came at dawn on Monday.', 'w:dawn-on'],
+      ['She put him on a diet of rice.', 'w:go-on-a-diet'],
+      ['Why are plants good for you?', 'w:good-for-you'],
+      ['I will not let it go to my head.', 'w:let-go'],
+      ['These are the colors that make it up.', 'w:make-it-up-to-sb'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
     {
       // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。

@@ -1,0 +1,67 @@
+{
+  "entryId": "w:on-track",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "track"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "track"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "and",
+          "field",
+          "records"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "on track",
+  "senses": [
+    {
+      "senseId": "w:on-track#s1",
+      "pos": "短语",
+      "glossZh": "按计划进行；步入正轨",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
