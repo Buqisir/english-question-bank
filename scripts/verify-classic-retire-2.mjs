@@ -212,9 +212,9 @@ assert(
 // ------------------------------------------------------------------ 2. detailHelpers + App.tsx extraction
 
 const detailHelpers = read('app/src/features/question-detail/detailHelpers.ts')
-for (const fn of ['compactGroupMeta', 'formatSavedAt']) {
-  assert(`detailHelpers.ts defines ${fn} (single definition)`, new RegExp(`export function ${fn}\\(`).test(detailHelpers))
-}
+assert('detailHelpers.ts defines compactGroupMeta (single definition)', /export function compactGroupMeta\(/.test(detailHelpers))
+// 日期只在 domain/dateLabel.ts 里写成字（BUB-523，2026-12-23）。
+assert('detailHelpers.ts no longer writes its own dates (domain/dateLabel.ts does)', !/formatSavedAt|toLocale(?:Date|Time)?String\(/.test(detailHelpers))
 assert(
   'detailHelpers.ts no longer defines getParseSavedAt (detail-slim: lost its last caller when the per-question compare box was deleted)',
   !/export function getParseSavedAt\(/.test(detailHelpers),

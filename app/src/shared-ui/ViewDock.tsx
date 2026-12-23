@@ -5,7 +5,7 @@
  * 位置由调用处放（草稿卷 sticky 在纸栏右下角，滚动时停在视口底上）。
  *
  * - 样子：白底 e2，圆角 12，高 36；键 28 高、圆角 8，悬停垫悬停灰；当前档位垫选中灰、字重 600、aria-pressed。
- * - 动效：键只变底色（--motion-state）。点档位直接到，不演缩放动画（有用才动）。
+ * - 动效：键只变底色（--motion-state）。缩放的走位由调用处演（草稿卷 BUB-508）；每一档的字宽按加粗留好，换档时整条不变宽。
  * - 键盘：整条 role=toolbar；−、+ 写 aria-keyshortcuts，快捷键本身由页面挂（草稿卷 + −）。
  * - status：页码后面的小字（例如等久了才出的「正在重排」），只有字，role=status。
  *
@@ -60,7 +60,8 @@ export function ViewDock(props: ViewDockProps): ReactNode {
           aria-pressed={entry.value === preset}
           onClick={() => onPreset(entry.value)}
         >
-          {entry.label}
+          {/* 字宽按加粗留好：换档时选中的那一档加粗，整条不变宽、不挪（BUB-508）。 */}
+          <span className="eqb-view-dock-label" data-label={entry.label}>{entry.label}</span>
         </button>
       ))}
       <button

@@ -4,6 +4,7 @@ import { SidePanel } from '../../shared-ui/SidePanel.tsx'
 import { useSidePanelDocked, useWide } from '../../shared-ui/useSidePanelDocked.ts'
 import { DockedSheet } from '../../shared-ui/DockedSheet.tsx'
 import { ViewDock } from '../../shared-ui/ViewDock.tsx'
+import { easingCurve, lerpRect, placeTransform, playRigidTravel, prefersReducedMotion, readMotionRole, rigidTravelDistance, runFrameTravel, travelTiming, type FrameTravel, type MotionTiming, type Rect } from '../../shared-ui/flip.ts'
 import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -862,31 +863,6 @@ function framePageRects(iframeEl: HTMLIFrameElement): ScreenRect[] {
     return { left: frame.left + rect.left * scale, top: frame.top + rect.top * scale, width: rect.width * scale, height: rect.height * scale }
   })
 }
-function motionMs(token: string): number {
-  const match = /([\d.]+)(ms|s)\b/.exec(token)
-  return match ? Number(match[1]) * (match[2] === 's' ? 1000 : 1) : 0
-}
-// 过渡曲线：时间比 → 走过的比例（cubic-bezier(...) 或常用关键字），用来算各页什么时候不再和走位页叠在一起。
-const EASE_KEYWORDS: Record<string, [number, number, number, number]> = {
-  linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1], 'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1],
-}
-function easingOf(token: string): (time: number) => number {
-  const match = /cubic-bezier\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/.exec(token)
-  const keyword = Object.keys(EASE_KEYWORDS).sort((a, b) => b.length - a.length).find((name) => new RegExp(`(^|\\s)${name}(\\s|$)`).test(token))
-  const [x1, y1, x2, y2] = match ? match.slice(1).map(Number) : EASE_KEYWORDS[keyword ?? 'ease']
-  const at = (a: number, b: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3
-  return (time) => {
-    if (time <= 0) return 0
-    if (time >= 1) return 1
-    let low = 0
-    let high = 1
-    for (let step = 0; step < 30; step += 1) { const mid = (low + high) / 2; if (at(x1, x2, mid) < time) low = mid; else high = mid }
-    return at(y1, y2, (low + high) / 2)
-  }
-}
-function lerpRect(a: ScreenRect, b: ScreenRect, progress: number): ScreenRect {
-  return { left: a.left + (b.left - a.left) * progress, top: a.top + (b.top - a.top) * progress, width: a.width + (b.width - a.width) * progress, height: a.height + (b.height - a.height) * progress }
-}
 function rectsOverlap(a: ScreenRect, b: ScreenRect): boolean {
   return Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left) > 1 && Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top) > 1
 }
@@ -897,12 +873,9 @@ function rectsOverlap(a: ScreenRect, b: ScreenRect): boolean {
 function prepaintPages(doc: Document) {
   for (const page of doc.querySelectorAll<HTMLElement>('.preview-page')) page.style.willChange = 'transform'
 }
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
-}
 const FORM_FLIP_CHROME = '.a3-face-paper, .a3-foldtag, .a3-face-label, .a3-seam, .a3-half-blank'
 // 返回「立刻跳到终态」。动画中再点、滚动、按键都立刻到终态，不排队、不挡操作。
-function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex: number | null, motion: { travel: string; state: string; toA3: boolean }, onLand: () => void, onTidy: () => void): (() => void) | null {
+function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex: number | null, motion: { travel: MotionTiming; state: string; toA3: boolean }, onLand: () => void, onTidy: () => void): (() => void) | null {
   const doc = iframeEl.contentDocument
   const win = doc?.defaultView
   if (!doc?.body || !win) return null
@@ -922,8 +895,7 @@ function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex
     return seen > 0 && kept >= seen * 0.9
   }
   // 把版面里在 target 的页先摆到 start，再（加上过渡后）摆到 end；end 是它自己的版面位置时写空（落定时没有变换）。
-  const transformFor = (rect: ScreenRect, target: ScreenRect) =>
-    `translate(${(rect.left - target.left) / scale}px, ${(rect.top - target.top) / scale}px) scale(${rect.width / target.width})`
+  const transformFor = (rect: ScreenRect, target: ScreenRect) => placeTransform(rect, target, scale)
   type Plan = { page: HTMLElement; target: ScreenRect; start: ScreenRect; end: ScreenRect | null; role: 'move' | 'in' | 'out' }
   const plans: Plan[] = []
   // Owner 12-11 几轮上手后的口径（Fable 12-12）：
@@ -985,7 +957,7 @@ function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex
     } else element.style.opacity = '0'
   }
   void doc.body.offsetHeight
-  const travelMs = motionMs(motion.travel)
+  const travelMs = motion.travel.duration
   // A3 版面里不属于页的东西（每张纸的白底和投影、对折线、「第 n 张 · 正面」、翻面/换张、空白半版）走位全程不显，
   // 从换框那一帧起就藏着（Owner 12-12 真机录屏：白底跟着半路淡入，看着像纸左边一下扩到终点）。落定后纸底、投影和标记
   // 一起按 --motion-state 淡入（两半版之间的缝不一下变白）。
@@ -1014,7 +986,7 @@ function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex
   }
   // 淡入淡出跟着走位分段：淡出占前 40%，淡入占后 60%；再按走位页的轨迹收紧，任何一帧看得见的两页不叠在一起：
   // 要淡出的页在走位页碰到它之前淡完。
-  const ease = easingOf(motion.travel)
+  const ease = easingCurve(motion.travel.easing)
   const STEPS = 100
   const moverAt = (time: number) => plans.filter((plan) => plan.role === 'move').map((plan) => lerpRect(plan.start, plan.target, ease(time)))
   // 淡出：前 40% 淡完，走位页碰到它之前就淡完。淡入：10% 起、70% 到齐，等走位页和还没淡完的淡出页都离开它才开始
@@ -1158,41 +1130,13 @@ function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex
   const travelling = plans.filter((plan) => plan.start !== (plan.end ?? plan.target))
   for (const page of faded) { page.style.transition = `opacity ${fadeOf.get(page)}`; page.style.opacity = '' }
   for (const page of leaving) { page.style.transition = `opacity ${fadeOf.get(page)}`; page.style.opacity = '0' }
-  let raf = 0
-  if (travelling.length || seams.length || shadowed.length) {
-    // 主线程逐帧摆（见 prepaintPages：不让合成层进入「动画中」）。半缝和它那一页用同一个变换。
-    const startedAt = performance.now()
-    const transformAt = (plan: Plan, progress: number) => {
-      const end = plan.end ?? plan.target
-      return progress >= 1 && end === plan.target ? '' : plan.start === end && end === plan.target ? '' : transformFor(lerpRect(plan.start, end, progress), plan.target)
-    }
-    const step = (now: number) => {
-      const time = travelMs > 0 ? Math.min(1, (now - startedAt) / travelMs) : 1
-      const progress = ease(time)
-      for (const plan of travelling) plan.page.style.transform = transformAt(plan, progress)
-      for (const seam of seams) seam.box.style.transform = transformAt(seam.plan, progress)
-      drawSeams(progress)
-      drawShadows(progress)
-      raf = time < 1 ? window.requestAnimationFrame(step) : 0
-    }
-    raf = window.requestAnimationFrame(step)
+  // 主线程逐帧摆（见 prepaintPages：不让合成层进入「动画中」），共享引擎 runFrameTravel 驱动。半缝和它那一页用同一个变换。
+  const transformAt = (plan: Plan, progress: number) => {
+    const end = plan.end ?? plan.target
+    return progress >= 1 && end === plan.target ? '' : plan.start === end && end === plan.target ? '' : transformFor(lerpRect(plan.start, end, progress), plan.target)
   }
   const fadeEnd = (transition: string) => { const [duration = 0, delay = 0] = Array.from(transition.matchAll(/([\d.]+)(ms|s)\b/g), (m) => Number(m[1]) * (m[2] === 's' ? 1000 : 1)); return duration + delay }
   const total = Math.max(travelMs, ...Array.from(fadeOf.values(), fadeEnd))
-  // 落地什么都不发生（Fable 12-12）：走到终点只算「落地」，预览框里的收尾（撤 transform/transition/z-index/opacity、
-  // will-change）留到下一次滚动、点击、按键或触摸开始的那一刻；撤的时候可见结果不变：走位页已在原位、
-  // 离开的页透明度 0 且原位在屏幕外。动画中途被打断就当场收尾到终态。
-  let phase: 'playing' | 'landed' | 'tidy' = 'playing'
-  const interruptTypes = ['pointerdown', 'wheel', 'keydown'] as const
-  const tidyTypes = ['wheel', 'scroll', 'pointerdown', 'keydown', 'touchstart'] as const
-  const listen = (types: readonly string[], handler: () => void, on: boolean) => {
-    for (const target of [window, win] as const) {
-      for (const type of types) {
-        if (on) target.addEventListener(type, handler, { capture: true, passive: true })
-        else target.removeEventListener(type, handler, true)
-      }
-    }
-  }
   const cleanup = () => {
     for (const seam of seams) seam.box.remove()
     const touched = [...moved, ...faded, ...leaving, ...chrome]
@@ -1210,35 +1154,37 @@ function playFormFlip(iframeEl: HTMLIFrameElement, from: ScreenRect[], leadIndex
     void doc.body?.offsetHeight
     for (const element of touched) element.style.transition = ''
   }
-  const finish = () => {
-    if (phase === 'tidy') return
-    const landed = phase === 'landed'
-    phase = 'tidy'
-    window.clearTimeout(timer)
-    if (raf) window.cancelAnimationFrame(raf)
-    listen(interruptTypes, finish, false)
-    listen(tidyTypes, finish, false)
-    cleanup()
-    if (!landed) onLand()
-    onTidy()
-  }
-  const land = () => {
-    if (phase !== 'playing') return
-    phase = 'landed'
-    listen(interruptTypes, finish, false)
-    // 离开的页此刻透明、挂着终点的变换：放回它在新版面里自己的位置（落定后在屏幕外），落定时重新量的几何才对，
-    // 透明的页也不再挡在别处接点击。看得见的结果不变。
-    for (const page of leaving) {
-      page.style.transition = 'none'
-      page.style.transform = ''
-      page.style.zIndex = ''
-    }
-    showChrome()
-    onLand()
-    listen(tidyTypes, finish, true)
-  }
-  const timer = window.setTimeout(land, total + 32)
-  listen(interruptTypes, finish, true)
+  // 落地什么都不发生（Fable 12-12）：走到终点只算「落地」，预览框里的收尾（撤 transform/transition/z-index/opacity、
+  // will-change）留到下一次滚动、点击、按键或触摸开始的那一刻；撤的时候可见结果不变：走位页已在原位、
+  // 离开的页透明度 0 且原位在屏幕外。动画中途被打断就当场收尾到终态。
+  const travel = runFrameTravel({
+    timing: motion.travel,
+    frame: (progress) => {
+      for (const plan of travelling) plan.page.style.transform = transformAt(plan, progress)
+      for (const seam of seams) seam.box.style.transform = transformAt(seam.plan, progress)
+      drawSeams(progress)
+      drawShadows(progress)
+    },
+    landAfter: total + 32,
+    tidyOnNextInteraction: true,
+    windows: [win],
+    land: () => {
+      // 离开的页此刻透明、挂着终点的变换：放回它在新版面里自己的位置（落定后在屏幕外），落定时重新量的几何才对，
+      // 透明的页也不再挡在别处接点击。看得见的结果不变。
+      for (const page of leaving) {
+        page.style.transition = 'none'
+        page.style.transform = ''
+        page.style.zIndex = ''
+      }
+      showChrome()
+      onLand()
+    },
+    tidy: () => {
+      cleanup()
+      onTidy()
+    },
+  })
+  const finish = travel.finish
   return finish
 }
 
@@ -1263,6 +1209,30 @@ function writeStructurePinned(pinned: boolean) {
 // 「适合页宽」A4 是一页正好放下、A3 是两版并排正好放下，都不超过 100%；「整页」再按视口高收到一整页放下。
 // 纸型切换时回到「适合页宽」，和新纸型同一拍换上（scaleFor 按眼前那一页的纸型算，见下）。
 type ZoomSetting = 'fit' | 'page' | number
+// 换缩放档那一刻量到的（见 requestZoom）。focus：屏幕上的定点和它在卷面上的原生坐标（没乘缩放，相对预览框左上）；
+// opacity：走位到一半又换档时，还在淡入的页（A3 是整张对折纸）眼下的透明度，接着从这里淡。
+type ZoomCapture = {
+  from: Rect
+  // 改之前纸栏横着滚着（.is-wide 把纸裁在纸栏里）时纸栏的左右边：缩回不横滚时，走位期间仍按它裁，原来藏在纸栏外的那截纸不一下露出来。
+  clipX: { left: number; right: number } | null
+  focus: { x: number; y: number; nativeX: number; nativeY: number }
+  instant: boolean
+  scrollY: number
+  scrollLeft: number
+  fromZoom: ZoomSetting
+  restore: { y: number; left: number } | null
+  opacity: Map<number, number>
+  // 纸以外那几样（ZOOM_STILL_CHROME）换档前的纵向位置：滚动纠正以后要和它一样。
+  chromeTops: number[]
+  // 换档前离文档底还有多远（页面底部换档时用：滚到底的还滚到底）。
+  fromBottom: number
+}
+// 淡入的单位：A4 是每一页，A3 是每一张对折纸（连同面签）。
+const ZOOM_FADE_UNIT = '.a3-face, .preview-page:not(.a3-face .preview-page)'
+// 新露出来的页淡入的时间段（时间比）：和 A4/A3 新出现的页同一段（10% 起、70% 到齐）。
+// 换档时滚动纠正定点不许带动的东西（纸以外 0 位移）：操作带、页轨、视图条、两边钉住的栏。
+const ZOOM_STILL_CHROME = '.draft-band, .draft-page-rail, .eqb-view-dock, .draft-structure-panel, .draft-side-panel'
+const ZOOM_FADE_IN: [number, number] = [0.1, 0.7]
 const ZOOM_PRESETS = [
   { value: 'fit', label: '适合页宽' },
   { value: 'page', label: '整页' },
@@ -1497,12 +1467,25 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [hoverGroupId, setHoverGroupId] = useState<string | null>(null)
   // 每一组的选中框和工具条的位置，和 groupAnchors 一起量。
   const [groupGeometry, setGroupGeometry] = useState<Record<string, GroupGeometry>>({})
+  // 换缩放档落定、按新版面重量过以后（选中框位置已经是新的）才放开 data-zoom-hold（requestZoom 挂上）。
+  useLayoutEffect(() => {
+    if (zoomTravelRef.current || zoomTravelHandleRef.current) return
+    paperColRef.current?.removeAttribute('data-zoom-hold')
+  }, [groupGeometry])
   // A4 ⇄ A3「原页归位」：换页那一刻记下旧框里每页的屏幕位置和视线定点（视口上三分之一处那一行在哪一页、页内多高），
   // 新框换上的同一帧滚好、演走位。来回切且中间没滚过，回到出发时的滚动位置（formReturnRef）。
   const formFlipRef = useRef<{ toA3: boolean; rects: ScreenRect[]; focal: { page: number; frac: number; y: number } | null; scrollY: number; restoreScrollY: number | null } | null>(null)
   const formReturnRef = useRef<{ a3: boolean; scrollY: number; landed: number } | null>(null)
   const finishFormFlipRef = useRef<(() => void) | null>(null)
   const [formFlipping, setFormFlipping] = useState(false)
+  // 换缩放档（BUB-508）：点下那一刻记下纸在屏幕上看得见的位置和定点（视口上三分之一处、纸栏看得见部分的中线下面那一点），
+  // 新档排好的同一帧把定点滚回原处，再让整张纸从旧位置刚性缩放走到新位置。来回一次且中间没滚过，回到出发时的滚动位置。
+  const zoomTravelRef = useRef<ZoomCapture | null>(null)
+  const zoomWidthHoldRef = useRef<HTMLDivElement | null>(null)
+  const zoomReturnRef = useRef<{ back: ZoomSetting; scrollY: number; scrollLeft: number; landedY: number; landedLeft: number } | null>(null)
+  const zoomTravelHandleRef = useRef<{ travel: FrameTravel } | null>(null)
+  const [zoomTravelling, setZoomTravelling] = useState(false)
+  useEffect(() => () => zoomTravelHandleRef.current?.travel.finish(), [])
   // 走位当中离开工作台：当场收尾，撤掉计时器、rAF 和挂在 window 上的监听。
   useEffect(() => () => finishFormFlipRef.current?.(), [])
   // 换完纸型后先不备下一张备用框：走位落定后、页面一空闲就备（垫在纸下面不碍眼），别在走位当中插一个整卷框进来。
@@ -1635,6 +1618,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     finishFormFlipRef.current?.()
     formFlipRef.current = null
     formReturnRef.current = null
+    zoomTravelHandleRef.current?.travel.finish()
+    zoomTravelRef.current = null
+    zoomReturnRef.current = null
     confirmedDraftRef.current = null
     pendingOrderRef.current = null
     optimisticOrderRef.current = null
@@ -2009,11 +1995,63 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }, [structureDocked, structureOpen, settingsOpen, addPanelOpen, swapSeedItemId, swapRequest, previewScale, shownA3])
   // 放大到比纸栏宽：纸栏横着滚（.draft-paper-col.is-wide），纸从左边起排。
   const paperOverflows = previewBoxWidth > 0 && (shownA3 ? A3_FACE_NATIVE_WIDTH_PX : 794) * previewScale > previewBoxWidth + 1
+  // 操作带里那条工具挪到纸的中线上。换缩放档那一次提交里档已经换了、框宽还没同步重排（zoomTravelRef 还挂着），
+  // paperOverflows 按旧框宽算是错的：沿用上一次的偏移，不然那一帧没有过渡地跳过去、再带着过渡走回来（Fable 12-13）。
+  const bandShiftRef = useRef(0)
+  const bandShift = zoomTravelRef.current ? bandShiftRef.current : (paperCenterShift && !paperOverflows ? paperCenterShift : 0)
+  bandShiftRef.current = bandShift
 
   // 视图条的 −、+：从现在的比例起，每次 10%，落在 40%–200%。
-  function stepZoom(dir: -1 | 1) {
+  function stepZoom(dir: -1 | 1, instant = false) {
     const next = Math.round((previewScale + dir * 0.1) * 10) / 10
-    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next)))
+    requestZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next)), { instant })
+  }
+
+  // 换缩放档（BUB-508）：视图条、+ −、手机双击都走这里。点下那一刻量好纸在屏幕上看得见的位置和定点；
+  // 走位还没走完又换档：从眼前看得见的位置接着走（不先跳到上一次的终点）。instant：键盘，直接到位（滚动照样同一帧补好）。
+  function requestZoom(next: ZoomSetting, options: { instant?: boolean; focus?: { clientX: number; clientY: number } } = {}) {
+    if (next === zoom) return
+    // 换纸型的走位还在演：先到终态再量。
+    finishFormFlipRef.current?.()
+    const iframeEl = iframeRef.current
+    const col = paperColRef.current
+    let capture: ZoomCapture | null = null
+    if (iframeEl?.offsetWidth && col) {
+      const box = iframeEl.getBoundingClientRect()
+      const unit = box.width / iframeEl.offsetWidth
+      const colBox = col.getBoundingClientRect()
+      const x = options.focus?.clientX ?? (Math.max(colBox.left, 0) + Math.min(colBox.right, window.innerWidth)) / 2
+      const y = options.focus?.clientY ?? Math.max(DESK_STICKY_TOP + 44 + 24, Math.round(window.innerHeight / 3))
+      const back = zoomReturnRef.current
+      const restore = back && back.back === next && Math.abs(window.scrollY - back.landedY) <= 1 && Math.abs(col.scrollLeft - back.landedLeft) <= 1
+        ? { y: back.scrollY, left: back.scrollLeft } : null
+      const opacity = new Map<number, number>()
+      iframeEl.contentDocument?.querySelectorAll<HTMLElement>(ZOOM_FADE_UNIT).forEach((element, index) => {
+        if (element.style.opacity !== '') opacity.set(index, Number(element.style.opacity))
+      })
+      capture = {
+        from: { left: box.left, top: box.top, width: box.width, height: box.height },
+        clipX: col.classList.contains('is-wide') ? { left: colBox.left, right: colBox.right } : null,
+        focus: { x, y, nativeX: (x - box.left) / unit, nativeY: (y - box.top) / unit },
+        instant: Boolean(options.instant) || formFlipping,
+        scrollY: window.scrollY,
+        scrollLeft: col.scrollLeft,
+        fromZoom: zoom,
+        restore,
+        opacity,
+        chromeTops: Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME), (element) => element.getBoundingClientRect().top),
+        fromBottom: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+      }
+    }
+    // 正在走的停在眼前这一帧（上面已经量好），接下来从这里走向新终点。
+    zoomTravelHandleRef.current?.travel.cancel()
+    if (col) col.style.clipPath = ''
+    if (zoomWidthHoldRef.current) zoomWidthHoldRef.current.style.width = ''
+    if (a4SheetRef.current) a4SheetRef.current.style.overflowY = ''
+    zoomTravelRef.current = capture
+    // 选中框按旧比例量的位置一直挂到落定重量：走位期间（含这次排版、滚动纠正）收成 0 高（CSS），不把文档撑高。
+    col?.setAttribute('data-zoom-hold', '')
+    setZoom(next)
   }
   // 手机卷面：双指缩放、双击放大（useMobilePaperZoom.ts），落在「适合页宽」到 200% 之间。
   const getShownFrame = useCallback(() => iframeRef.current, [])
@@ -2026,7 +2064,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     fitScale: fitScaleFor(shownA3),
     minScale: ZOOM_MIN,
     maxScale: ZOOM_MAX,
-    onZoom: (next) => setZoom(next ?? 'fit'),
+    // 双击（带着点的位置）按换档走位；双指捏是跟手，不演（松手时 useMobilePaperZoom 自己把捏的中点放回手指下）。
+    onZoom: (next, focus) => {
+      if (focus) { requestZoom(next ?? 'fit', { focus }); return }
+      zoomTravelHandleRef.current?.travel.finish()
+      setZoom(next ?? 'fit')
+    },
   })
 
   // 结构栏开关：宽屏是钉住（记在本机），窄屏是抽屉（不记）。instant：键盘（/）开的，不带动效。
@@ -2641,10 +2684,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       setFilterFocusTick((tick) => tick + 1)
       return
     }
-    // + − 缩放（视图条）：键盘不带动效，本来也没有缩放动画。
+    // + − 缩放（视图条）：键盘不带动效（直接到位，定点照样同一帧滚回原处）。
     if (!mod && !event.altKey && (event.key === '+' || event.key === '=' || event.key === '-')) {
       event.preventDefault()
-      stepZoom(event.key === '-' ? -1 : 1)
+      stepZoom(event.key === '-' ? -1 : 1, true)
       return
     }
     // 撤销重做（BUB-467）：⌘Z / Ctrl+Z 撤销，⇧⌘Z / Ctrl+Shift+Z 重做，Windows 另认 Ctrl+Y。每按一下算一步，键盘不带动效。
@@ -2764,6 +2807,25 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     else measure()
   }
 
+  // 视口上方那条线（TRIGGER_Y）过了哪一组，就是页轨上的当前位置。换缩放档时在布局效果里按落定版面量一次（点下那帧就换）。
+  function measureActiveRailGroup(): string {
+    const TRIGGER_Y = 160
+    let candidate: string | null = null
+    let candidateTop = -Infinity
+    for (const item of nonMissingItems) {
+      const clientTop = groupClientTop(item.groupId)
+      if (clientTop == null) continue
+      if (clientTop <= TRIGGER_Y && clientTop > candidateTop) {
+        candidate = item.groupId
+        candidateTop = clientTop
+      }
+    }
+    // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
+    return candidate
+      || nonMissingItems.find((item) => groupClientTop(item.groupId) != null)?.groupId
+      || nonMissingItems[0].groupId
+  }
+
   // scrollspy: highlight the rail item whose group has scrolled past a fixed
   // trigger line near the top of the viewport. Recomputed on every scroll
   // tick (rAF-throttled) rather than cached, since the desk (not the iframe)
@@ -2774,21 +2836,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     let ticking = false
     function updateActive() {
       ticking = false
-      const TRIGGER_Y = 160
-      let candidate: string | null = null
-      let candidateTop = -Infinity
-      for (const item of nonMissingItems) {
-        const clientTop = groupClientTop(item.groupId)
-        if (clientTop == null) continue
-        if (clientTop <= TRIGGER_Y && clientTop > candidateTop) {
-          candidate = item.groupId
-          candidateTop = clientTop
-        }
-      }
-      // 还没滚到任何一组时落第一组「卷面上有的」：缺题的项排在最前面时，不把它标成当前位置（2026-12-02）。
-      setActiveRailGroupId(candidate
-        || nonMissingItems.find((item) => groupClientTop(item.groupId) != null)?.groupId
-        || nonMissingItems[0].groupId)
+      // 换缩放档走位时纸在半路上（预览框挂着临时的缩放），量出来的位置不对：等落定（measureVersion 加一时这里重跑）。
+      if (zoomTravelHandleRef.current || zoomTravelRef.current) return
+      setActiveRailGroupId(measureActiveRailGroup())
     }
     function handleScroll() {
       if (ticking) return
@@ -2842,7 +2892,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // Named inner function (matches the scrollspy effect's updateActive shape
     // above) rather than a bare top-level setState call.
     // 「原页归位」走着的时候页在半路上，量出来不对；落定后 measureVersion 会加一再量（startFormFlip）。
-    if (formFlipping) return
+    // 换缩放档：档已经换了、框宽还没同步重排的那一次提交（zoomTravelRef 还在），纸按旧框宽摆着，量了是错的；
+    // 走位在布局效果里刚开始时，这次提交的被动效果还拿着 zoomTravelling=false：两个都看 ref。
+    if (formFlipping || zoomTravelling || zoomTravelRef.current || zoomTravelHandleRef.current) return
     function updateAnchors() {
       if (!surfaceReady || nonMissingItems.length === 0) {
         geometryMeasuredAtRef.current = performance.now()
@@ -2869,7 +2921,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
     updateAnchors()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surfaceReady, nonMissingItems, previewScale, measureVersion, formFlipping])
+  }, [surfaceReady, nonMissingItems, previewScale, measureVersion, formFlipping, zoomTravelling])
 
   // 结构栏是抽屉时（放不下钉住），点外面就收（规划文档「建议的规则」）；点「结构」键本身由它自己开关。
   // 卷面在 iframe 里，点卷面不会冒泡到这里，所以另听 iframe 的文档。
@@ -3319,6 +3371,149 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownFrame?.id, previewBoxWidth])
 
+  // 换缩放档落在这里（BUB-508，规矩 R6：换版面和纠正滚动同一帧）。「适合页宽」⇄ 别的档会换纸栏宽（.is-zoomed），
+  // 纸框宽原来靠 ResizeObserver 下一帧才量到，第一帧按旧框宽居中、按旧框宽算「适合页宽」，错一帧（main 上实测 121–201px）。
+  // 这里先同步量一次：框宽变了就同步重排一次（布局效果里设状态，在绘制之前排完），排对了再滚、再演。
+  useLayoutEffect(() => {
+    const capture = zoomTravelRef.current
+    if (!capture) return
+    const sheet = a4SheetRef.current
+    const iframeEl = iframeRef.current
+    const col = paperColRef.current
+    if (!sheet || !iframeEl?.offsetWidth || !col) {
+      zoomTravelRef.current = null
+      return
+    }
+    if (sheet.clientWidth && sheet.clientWidth !== previewBoxWidth) {
+      setPreviewBoxWidth(sheet.clientWidth)
+      return
+    }
+    zoomTravelRef.current = null
+    // 同一帧滚好：定点落回原处（横着先滚纸栏，竖着滚整页）；来回一次且没滚过，回到出发时的位置。滚到头补不齐的，下面的走位连续走完。
+    if (capture.restore) {
+      col.scrollLeft = capture.restore.left
+      window.scrollTo({ top: capture.restore.y, behavior: 'instant' })
+    } else {
+      const box = iframeEl.getBoundingClientRect()
+      const unit = box.width / iframeEl.offsetWidth
+      const dx = box.left + capture.focus.nativeX * unit - capture.focus.x
+      if (Math.abs(dx) >= 0.5 && col.scrollWidth > col.clientWidth) col.scrollLeft += dx
+      const dy = box.top + capture.focus.nativeY * unit - capture.focus.y
+      if (Math.abs(dy) >= 0.5) {
+        // 纸以外 0 位移优先于定点（Fable 12-13）：定点滚动会让操作带、页轨、视图条、两边栏和换档前不在一处时（页面顶上还没吸顶、
+        // 页面底下纸变矮），依次试「纸下边不动」「离文档底一样远」「纸上边不动」，取第一个让它们都不挪的；都不行才照定点滚（单列）。
+        // 比的是换档前的位置：纸变矮时吸底的视图条要靠滚动才回得到原处，所以不能比滚之前。滚动目标都按落定的范围夹（这时纸还没挂变换，
+        // 文档就是落定的高度）。
+        const chrome = Array.from(document.querySelectorAll<HTMLElement>(ZOOM_STILL_CHROME))
+        const moved = () => chrome.length === capture.chromeTops.length
+          && chrome.some((element, index) => Math.abs(element.getBoundingClientRect().top - capture.chromeTops[index]) >= 0.5)
+        const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+        const now = window.scrollY
+        const targets = [
+          now + dy,
+          now + (box.top + box.height) - (capture.from.top + capture.from.height),
+          maxY - capture.fromBottom,
+          now + box.top - capture.from.top,
+        ].map((y) => Math.round(Math.min(maxY, Math.max(0, y)) * window.devicePixelRatio) / window.devicePixelRatio)
+        const pick = targets.find((y) => {
+          window.scrollTo({ top: y, behavior: 'instant' })
+          return !moved()
+        })
+        window.scrollTo({ top: pick ?? targets[0], behavior: 'instant' })
+        // 纸高带小数，吸底的视图条可能还差零点几 px：按它差的再补一下滚动（补完更差就退回）。
+        if (pick !== undefined) {
+          const offBy = () => chrome.map((element, index) => element.getBoundingClientRect().top - capture.chromeTops[index])
+          const worst = (list: number[]) => Math.max(0, ...list.map(Math.abs))
+          const before = offBy()
+          const shift = before.find((value) => Math.abs(value) >= 0.05)
+          if (shift !== undefined) {
+            const dpr = window.devicePixelRatio || 1
+            window.scrollTo({ top: Math.round((pick + shift) * dpr) / dpr, behavior: 'instant' })
+            if (worst(offBy()) >= worst(before)) window.scrollTo({ top: pick, behavior: 'instant' })
+          }
+        }
+      }
+    }
+    zoomReturnRef.current = { back: capture.fromZoom, scrollY: capture.scrollY, scrollLeft: capture.scrollLeft, landedY: window.scrollY, landedLeft: col.scrollLeft }
+    setStructureFits(measureStructureFits())
+    // 页轨的一面一面、视图条的「第 n 页」按落定的版面量：趁纸还没摆回旧位置先量（走位时不量，否则滚动已经变了、面还是旧比例的，页码会跳一下）。
+    if (surfaceReady && nonMissingItems.length) {
+      setRailFaces(measureRailFaces())
+      setPaperCenterShift(measurePaperCenterShift())
+      // 页轨的当前面也按落定版面、点下那帧就换（Fable 12-13 第二轮：原来落定那帧才换）。
+      setActiveRailGroupId(measureActiveRailGroup())
+    }
+
+    const box = iframeEl.getBoundingClientRect()
+    const to: Rect = { left: box.left, top: box.top, width: box.width, height: box.height }
+    const from = capture.from
+    // 选档：换缩放档一律走大位移档（Fable 12-13 第二轮：同一个键不该一会儿 550 一会儿 220）；看得见的内容几乎没挪（<0.5px）不演，
+    // 超过一屏不走位（共享引擎的规矩，travelTiming 管）。
+    zoomTravelHandleRef.current = null
+    const distance = rigidTravelDistance(from, to)
+    const timing = capture.instant || (Math.abs(from.left - to.left) < 0.5 && Math.abs(from.top - to.top) < 0.5 && Math.abs(from.width - to.width) < 0.5)
+      ? null
+      : travelTiming(distance, { atLeastLarge: true })
+    if (!timing) {
+      setZoomTravelling(false)
+      setMeasureVersion((version) => version + 1)
+      return
+    }
+    // 新露出来的页：改之前不在屏幕上、改之后在的，随纸一起走、同时淡入；改之前就在的一直不透明。走到一半又换档时还没淡完的，接着从眼下的透明度淡。
+    const doc = iframeEl.contentDocument
+    const fromUnit = from.width / iframeEl.offsetWidth
+    const toUnit = to.width / iframeEl.offsetWidth
+    const onScreen = (left: number, top: number, width: number, height: number) => left + width > 0 && left < window.innerWidth && top + height > 0 && top < window.innerHeight
+    const fading: Array<{ element: HTMLElement; from: number }> = []
+    doc?.querySelectorAll<HTMLElement>(ZOOM_FADE_UNIT).forEach((element, index) => {
+      const r = element.getBoundingClientRect()
+      const before = onScreen(from.left + r.left * fromUnit, from.top + r.top * fromUnit, r.width * fromUnit, r.height * fromUnit)
+      const after = onScreen(to.left + r.left * toUnit, to.top + r.top * toUnit, r.width * toUnit, r.height * toUnit)
+      const current = capture.opacity.get(index)
+      if (!after) return
+      if (current !== undefined && current < 1) fading.push({ element, from: current })
+      else if (!before) fading.push({ element, from: 0 })
+    })
+    // 原来横着滚、现在不滚了：走位期间纸栏按原来的左右边裁（纸栏外原来就看不见的那截纸不一下冒出来），落定时撤。
+    const clipX = capture.clipX && !col.classList.contains('is-wide') ? capture.clipX : null
+    if (clipX) {
+      const colBox = col.getBoundingClientRect()
+      col.style.clipPath = `inset(-100000px ${colBox.right - Math.max(clipX.right, colBox.right)}px -100000px ${Math.min(clipX.left, colBox.left) - colBox.left}px)`
+    }
+    // 纸栏横着滚时，可滚宽度来自纸（变换会改它）：走位一开始纸按旧比例画，比落定窄，浏览器会把 scrollLeft 夹回去，
+    // 第一帧纸就横跳（Fable 12-13 第二轮：A3 顶上 整页→100% 跳 102px）。走位期间让纸框撑住落定时的可滚宽度。
+    // 撑的是纸栏里一个不占位的绝对定位空块（不是纸框：纸框变宽会改「纸比纸栏宽」的判断）。
+    const widthHold = zoomWidthHoldRef.current
+    const holdWidth = Boolean(widthHold) && col.classList.contains('is-wide') && col.scrollWidth > col.clientWidth
+    if (holdWidth && widthHold) widthHold.style.width = `${col.scrollWidth}px`
+    // 竖着同理：纸从大缩小时，按旧比例画的纸比落定高，会把文档撑高（滚动条滑块落定时再变一次、页面底部滚动越界）。
+    // 走位期间纸框竖着按落定的高裁（横着不裁）：纸框外那截纸在页面最上、最下，走位时本来就不在屏幕上（页面底部换档以纸下边为定点）。
+    sheet.style.overflowY = 'clip'
+    setZoomTravelling(true)
+    const travel = playRigidTravel({
+      element: iframeEl,
+      from,
+      to,
+      timing,
+      fadeIn: fading.length ? { items: fading, start: ZOOM_FADE_IN[0], end: ZOOM_FADE_IN[1] } : undefined,
+      windows: iframeEl.contentWindow ? [iframeEl.contentWindow] : [],
+      // 又点了视图条上的档或 + −：不算打断，requestZoom 从眼前的位置接着走。
+      ignore: (event) => (event.type === 'pointerdown' && event.target instanceof Element && Boolean(event.target.closest('.eqb-view-dock')))
+        || (event.type === 'keydown' && ['+', '=', '-'].includes((event as KeyboardEvent).key)),
+      land: () => {
+        if (clipX) col.style.clipPath = ''
+        if (holdWidth && widthHold) widthHold.style.width = ''
+        sheet.style.overflowY = ''
+        if (zoomTravelHandleRef.current?.travel === travel) zoomTravelHandleRef.current = null
+        setZoomTravelling(false)
+        // 走位时量到的是半路上的位置：落定以后重新量选中框和页轨。
+        setMeasureVersion((version) => version + 1)
+      },
+    })
+    zoomTravelHandleRef.current = { travel }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom, previewBoxWidth])
+
   function showOrderFailure(problem: OrderFailure, message: string) {
     orderFailureRef.current = problem
     setOrderFailToast(problem.uncertain ? null : { at: Date.now(), text: message, problem })
@@ -3487,7 +3682,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 上一次切换的走位还没演完：先到终态（连点只演最后一次）。
     finishFormFlipRef.current?.()
     clearReplaceUndo()
-    // 换纸型回到「适合页宽」：缩放按眼前那一页的纸型算，新纸型的页换上那一拍就是适合页宽。
+    // 换纸型回到「适合页宽」：缩放按眼前那一页的纸型算，新纸型的页换上那一拍就是适合页宽。只演换纸型的走位：
+    // 缩放档的走位还在演就先到终态，这一次换档不另演。
+    zoomTravelHandleRef.current?.travel.finish()
+    zoomTravelRef.current = null
+    zoomReturnRef.current = null
     setZoom('fit')
     // 备用框已经按新纸型载好：这一次渲染就换上它（下面渲染时调整 previewFrames 那段认出来），走位同一帧开演。
     const frames = previewFramesRef.current
@@ -3570,9 +3769,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return false
     }
     if (prefersReducedMotion()) return skip()
-    const root = getComputedStyle(document.documentElement)
-    const travel = root.getPropertyValue('--motion-travel-large').trim() || '550ms cubic-bezier(0.25, 0, 0.5, 1)'
-    const state = root.getPropertyValue('--motion-state').trim() || '120ms ease'
+    const travel = readMotionRole('--motion-travel-large')
+    const stateRole = readMotionRole('--motion-state')
+    if (!travel || !stateRole) return skip()
+    const state = `${stateRole.duration}ms ${stateRole.easing}`
     const finish = playFormFlip(iframeEl, from, leadIndex, { travel, state, toA3 }, () => {
       setFormFlipping(false)
       // 走位时量到的是半路上的位置：落定以后重新量选中框和页轨。
@@ -4775,7 +4975,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const range = groupPageRange(railFaces, item.groupId)
     return (
       <DraftPhoneGroupSheet
-        key={item.id}
+        key="phone-group-sheet"
         groupId={item.groupId}
         title={draftItemLabel(draftPaper.items, item)}
         meta={[draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', range ? `第 ${range} 页` : ''].filter(Boolean).join(' · ')}
@@ -4980,7 +5180,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           role={phone ? 'tabpanel' : undefined}
           aria-hidden={phone && phoneTab !== 'paper' ? true : undefined}
           inert={phone && phoneTab !== 'paper' ? true : undefined}
-          className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}${formFlipping ? ' is-form-flipping' : ''}`} aria-label="A4 预览">
+          className={`draft-preview-desk${structureDocked && structureOpen ? ' has-structure' : ''}${structureDocked && sidePanelOpen ? ' has-side' : ''}${formFlipping ? ' is-form-flipping' : ''}${zoomTravelling ? ' is-zoom-travelling' : ''}`}
+          aria-label="A4 预览">
           {/* 左栏（2026-12-10）：平时 72 宽页轨；点「结构」展开成 248 宽的结构栏并钉住（记在本机），再点收回。
               窄屏（<1100）页轨照旧，结构栏是盖在纸上的抽屉。和整卷页一样在纸的左边。 */}
           {!phone && !(structureDocked && structureOpen) && (
@@ -5037,7 +5238,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           <div className="draft-desk-center" ref={deskCenterRef}>
             {/* 操作带在纸栏外面（纸栏放大时会横着滚，带子不跟着滚）。手机上没有：操作走底部面板，概况写在结构标签顶上。 */}
             {!phone && (
-            <div className="draft-band" style={paperCenterShift && !paperOverflows ? { '--draft-band-shift': `${paperCenterShift}px` } as CSSProperties : undefined}>
+            <div className="draft-band" style={bandShift ? { '--draft-band-shift': `${bandShift}px` } as CSSProperties : undefined}>
               {/* 操作带（2026-12-10，方案「操作带」）：纸外面固定的一条（高 44、吸顶、和纸同一条中线），位置和高度永远不变。
                   没选中时写整卷概况；选中一组时换成这一组的名字和换篇 / 上移 / 下移 / 前置分页 / 移除，最右一个叉取消选中。
                   12-06 那条是压在卷面上方、滚动时停在窗口顶上 12px 的浮条，会压住一行正文（方案 D3）。
@@ -5129,10 +5330,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             className={`draft-paper-col${shownA3 ? ' is-a3' : ''}${zoom !== 'fit' ? ' is-zoomed' : ''}${paperOverflows ? ' is-wide' : ''}`}
             ref={paperColRef}
           >
+            {/* 换缩放档走位期间撑住纸栏的可滚宽度（见换档的布局效果）；平时 0 宽。 */}
+            <div className="draft-zoom-width-hold" ref={zoomWidthHoldRef} aria-hidden="true" />
             <div
               className={`draft-a4-sheet${shownA3 ? ' is-a3' : ''}${previewKeyFocus ? ' is-key-focus' : ''}`}
               ref={a4SheetRef}
-              style={{ height: `${nativeContentHeight * previewScale}px` }}
+              // 取整：纸高带小数时文档高也带小数，页面底部换档时吸底的视图条会差零点几 px（滚动只能滚到整数的底）。
+              style={{ height: `${Math.round(nativeContentHeight * previewScale)}px` }}
             >
               <PaperTitleTip register={registerTitleHint} sheetRef={a4SheetRef} />
               {draftPaper.items.length === 0 ? (
@@ -5276,7 +5480,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 <ViewDock
                   presets={ZOOM_PRESETS}
                   preset={zoom === 'fit' || zoom === 'page' ? zoom : zoom === 1 ? '1' : null}
-                  onPreset={(value) => setZoom(value === '1' ? 1 : value as ZoomSetting)}
+                  onPreset={(value) => requestZoom(value === '1' ? 1 : value as ZoomSetting)}
                   onStep={stepZoom}
                   canZoomOut={previewScale > ZOOM_MIN + 0.001}
                   canZoomIn={previewScale < ZOOM_MAX - 0.001}

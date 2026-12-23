@@ -30,6 +30,16 @@
 // 15b. 讲评栏换题（只电脑）：点卷面另一道题 100ms 内有回应；讲解区旧的淡出、新的淡入（共享 ContentSwap），落定后替身卸掉。
 // 18. 常显滚动条（不藏滚动条的 Chromium 1470×801）：先留好槽；首页展开收起卷行、首页 → 浏览全部时顶栏/正文/右下浮件横向不动；讲评栏同步。
 // 19. 共享 Dialog 锁滚动（常显滚动条）：短页/长页开关对话框，背后每帧不动、滚轮翻页键滚不动背后、对话框正文能滚、关后位置不变。
+// 三期（BUB-505「让手机上的面板开合不跳」，iPhone 13 尺寸，Chromium 和 WebKit 各一遍）：
+// 20. 整卷页开讲评（底部停靠面板）：面板从底边连续升起（最快一帧 ≤ 全程 15%，第一帧不在屏上整块冒出）；题组条和面板同一帧起步淡出；
+//     卷子中段打开，正在读的那段纵向不动、窗口不滚；合上后题组条淡回来。
+// 21. 草稿卷手机（真 DraftPhoneTabs / DraftPhoneGroupSheet，合成页）：点结构行升起操作面板，同上连续；
+//     底部标签换内容：高亮当场换，新面板淡入（不硬切、不横移），标签栏一帧不动；连点只认最后一次。
+// 22. 升到一半按住把手往下拖：面板从当前位置跟手，不跳回、不先蹦到定好的位置。
+// 23. 减少动态效果：面板不升起（位置一帧到），只淡入。
+// 30. 草稿卷换缩放档（BUB-508，常显滚动条 1470×801，A4/A3；减少动态效果；手机 390 双击）：第一帧起步、最快一帧 ≤ 全程 15%、单调；
+//     定点每帧 ≤ 1px；落定后不动、落定画面和 300ms 后逐像素相同；视图条/页轨/操作带/两边面板/底部标签每帧不动；来回滚动回原处；
+//     连点 + 落最后一档；半路滚轮马上落定；键盘一帧到；新露出的页随纸淡入。只跑这组：SITE_TRANSITIONS_ONLY=draft-zoom。
 // 帧间隔只打印不判（CI 机器忙闲不定）；4× 降速下的帧长在交付记录里手测。所以「最快一帧」的上限随帧长放宽（steepestStep），
 // 「100ms 内有回应」最多量 3 次取达标的一次（quickest），
 // 讲评栏打开空闲时就贴着 100ms，三次都过时再看帧数和 CPU 开销分清是机器忙还是页面变慢（mainThreadCpu）；「出来了」只等结果、不限时长。
@@ -48,6 +58,8 @@ import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/p
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium, webkit, devices } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
 const CHUNK_DELAY = 700
+// 本地只跑三期手机面板这一组：SITE_TRANSITIONS_ONLY=phone-sheets（CI 不设，全跑）。
+const ONLY_PHONE_SHEETS = process.env.SITE_TRANSITIONS_ONLY === 'phone-sheets'
 const USERNAME = 'transitions'
 const PASSWORD = 'Only-for-local-transitions-499'
 
@@ -332,6 +344,45 @@ async function checkDraftRail(browser) {
             createRoot(document.getElementById('root')).render(h(Page));
           </script>`))
         })
+        // 21–23. 草稿卷手机：真 DraftPhoneTabs（共享 BottomTabs）和真 DraftPhoneGroupSheet（共享 DockedSheet），三个面板照草稿卷的挂法。
+        server.middlewares.use('/site-transitions-phone-sheet', async (req, res, next) => {
+          if (req.url.includes('?')) return next()
+          res.setHeader('content-type', 'text/html')
+          res.end(await server.transformIndexHtml('/site-transitions-phone-sheet', `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><div id="root"></div><script type="module">
+            import React, { useState } from 'react';
+            import { createRoot } from 'react-dom/client';
+            import '/src/index.css';
+            import '/src/shared-ui/motion.css';
+            import { DraftPhoneTabs, DraftPhoneGroupSheet, DRAFT_PHONE_PANEL_ID } from '/src/features/draft-paper/DraftPaperMobile.tsx';
+            import { DockedSheet } from '/src/shared-ui/DockedSheet.tsx';
+            const h = React.createElement;
+            function Page() {
+              const [tab, setTab] = useState('structure');
+              const [selected, setSelected] = useState(false);
+              const [item, setItem] = useState('阅读 A');
+              const [swap, setSwap] = useState(false);
+              const [snap, setSnap] = useState('full');
+              window.__select = setSelected;
+              window.__item = setItem;
+              window.__snap = setSnap;
+              // 照草稿卷「换篇」：同一次提交里卸掉操作面板、挂上换篇面板（全屏档）。
+              window.__swap = (on) => { setSwap(on); if (on) { setSelected(false); setSnap('full') } };
+              // 照草稿卷关换篇：同一次提交里卸掉换篇面板、挂回操作面板。
+              window.__unswap = () => { setSwap(false); setSelected(true) };
+              const rows = Array.from({ length: 12 }, (_, i) => h('div', { key: i, style: { height: 56, borderBottom: '1px solid #ddd' } }, '第 ' + (i + 1) + ' 组'));
+              return h('div', null,
+                tab === 'structure' && h('section', { id: DRAFT_PHONE_PANEL_ID.structure, role: 'tabpanel' }, rows),
+                h('section', { id: DRAFT_PHONE_PANEL_ID.paper, role: 'tabpanel', style: { display: tab === 'paper' ? 'block' : 'none', height: 600, background: '#f4f1ea' } }, '卷面'),
+                tab === 'settings' && h('section', { id: DRAFT_PHONE_PANEL_ID.settings, role: 'tabpanel', style: { height: 300 } }, '设置'),
+                selected && h(DraftPhoneGroupSheet, { key: 'phone-group-sheet', title: item, meta: '第 2 页', groupId: 'g', onDismiss: () => setSelected(false),
+                  actions: [{ key: 'up', label: '上移', onClick() {} }, { key: 'down', label: '下移', onClick() {} }, { key: 'remove', label: '移除', onClick() {}, tone: 'danger' }] }),
+                swap && h(DockedSheet, { label: '换篇', snap, onSnapChange: setSnap, onDismiss: () => setSwap(false), peek: h('p', null, '换篇 · 阅读 A') },
+                  h('div', { style: { height: 900, background: '#eef' } }, '候选')),
+                h(DraftPhoneTabs, { value: tab, onChange: setTab }));
+            }
+            createRoot(document.getElementById('root')).render(h(Page));
+          </script>`))
+        })
         server.middlewares.use('/site-transitions-rail', async (req, res, next) => {
           if (req.url.includes('?')) return next()
           res.setHeader('content-type', 'text/html')
@@ -360,6 +411,10 @@ async function checkDraftRail(browser) {
   })
   await vite.listen()
   try {
+    if (ONLY_PHONE_SHEETS) {
+      for (const engine of ['chromium', 'webkit']) await checkPhoneDraftSheet(`http://127.0.0.1:${vite.httpServer.address().port}`, engine)
+      return
+    }
     const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
     await page.goto(`http://127.0.0.1:${vite.httpServer.address().port}/site-transitions-rail`)
     await page.locator('[data-flip-key="f"]').waitFor()
@@ -417,6 +472,8 @@ async function checkDraftRail(browser) {
     const reclosed = await foldPage.evaluate(() => document.querySelector('.eqb-fold').getAttribute('hidden'))
     check('折叠块页内查找：再收起又回到 until-found', reclosed === 'until-found', String(reclosed))
     await foldPage.close()
+
+    for (const engine of ['chromium', 'webkit']) await checkPhoneDraftSheet(`http://127.0.0.1:${vite.httpServer.address().port}`, engine)
 
     // 19. 共享 Dialog 锁滚动（常显滚动条的浏览器）：开、关时背后的顶栏、正文、浮件每帧 0 位移，滚动条不出现也不消失；
     // 开着时滚轮、翻页键滚不动背后，对话框里自己的长正文照样能滚；关掉后滚动位置不变。
@@ -575,7 +632,882 @@ async function checkClassicScrollbars(origin) {
   }
 }
 
+
+// ---- 三期：手机底部面板（BUB-505）----
+// 一列数（每帧一个值）的最快一帧占全程的比例。from 给了就把它当第 0 帧（面板还没挂上时 = 屏幕底边）。
+function steepness(values, from) {
+  const s = from === undefined ? values : [from, ...values]
+  const total = Math.abs(s.at(-1) - s[0])
+  let step = 0
+  for (let i = 1; i < s.length; i += 1) step = Math.max(step, Math.abs(s[i] - s[i - 1]))
+  return { total, step, share: total < 8 ? 0 : step / total }
+}
+
+// 每帧记：面板上沿和透明度、要看的其他元素的上沿和透明度、窗口滚动。按下（pointerdown / click）那一刻起算。
+async function watchSheet(page, tracks, ms, act) {
+  return page.evaluate(async ({ tracks, ms, act }) => {
+    const frames = []
+    let t0 = null
+    const read = () => {
+      const o = {}
+      for (const [name, selector] of Object.entries(tracks)) {
+        const el = document.querySelector(selector)
+        if (!el) { o[name] = null; continue }
+        const r = el.getBoundingClientRect()
+        o[name] = { y: Math.round(r.top * 10) / 10, h: Math.round(r.height), op: Math.round(Number(getComputedStyle(el).opacity) * 1000) / 1000,
+          selected: el.getAttribute('aria-selected') }
+      }
+      return o
+    }
+    const base = read()
+    await new Promise((done) => {
+      const snap = () => {
+        frames.push({ t: performance.now() - t0, sy: scrollY, o: read() })
+        if (performance.now() - t0 < ms) requestAnimationFrame(snap)
+        else done()
+      }
+      t0 = performance.now()
+      // eslint-disable-next-line no-new-func
+      new Function(act)()
+      // 点下去的同一拍先记一帧（React 在 click 里同步提交，layout effect 已经跑过）。
+      frames.push({ t: 0, sy: scrollY, o: read() })
+      requestAnimationFrame(snap)
+    })
+    return { base, frames, vh: innerHeight }
+  }, { tracks, ms, act })
+}
+
+// 拨时间取样（两家引擎都可靠，不看机器忙闲）：触发动作，等那段动画挂上，暂停，按 16.7ms 一格把时间拨过去，每格量一次。
+// prop 'y' = 元素上沿，'op' = 透明度。others 里的动画 id 只看它们是不是和主动画同一拍挂上。
+async function seekSample(page, act, selector, animId, prop, others = [], extra = null) {
+  return page.evaluate(async ({ act, selector, animId, prop, others, extra }) => {
+    // eslint-disable-next-line no-new-func
+    new Function(act)()
+    const find = (id) => document.getAnimations().find(a => a.id === id && a.playState !== 'finished')
+    let anim = null
+    for (let i = 0; i < 40 && !anim; i += 1) { anim = find(animId); if (!anim) await new Promise(r => setTimeout(r, 5)) }
+    if (!anim) return null
+    const together = Object.fromEntries(others.map(id => [id, Boolean(find(id))]))
+    anim.pause()
+    const duration = anim.effect.getTiming().duration
+    const el = document.querySelector(selector)
+    const series = []
+    const extras = []
+    const h0 = Math.round(el.getBoundingClientRect().height)
+    const times = []
+    for (let t = 0; t < duration; t += 1000 / 60) times.push(t)
+    times.push(duration)
+    for (const t of times) {
+      anim.currentTime = t
+      series.push(prop === 'op' ? Number(getComputedStyle(el).opacity) : Math.round(el.getBoundingClientRect().top * 10) / 10)
+      // 另一层（比如垫在下面的替身）同一格在哪儿；不在页面上记 null。
+      if (extra) { const x = document.querySelector(extra); extras.push(x ? Math.round(x.getBoundingClientRect().top * 10) / 10 : null) }
+    }
+    anim.finish()
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const extraAfter = extra ? Boolean(document.querySelector(extra)) : null
+    return { duration, series, extras, extraAfter, together, h0, vh: innerHeight }
+  }, { act, selector, animId, prop, others, extra })
+}
+// 卸掉的面板留下的替身也带 .eqb-docked-sheet，量「现在这块面板」时要排除。
+const SHEET = '.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)'
+const GHOST = '.eqb-docked-sheet--ghost'
+const waitNoGhost = (page) => page.waitForFunction(() => !document.querySelector('.eqb-docked-sheet--ghost'), null, { timeout: 3000 })
+// 沉下去（退场）：只往下、步长递减、至少 8 个位置，最后整块到屏幕外。s 是每格上沿。
+function sinkVerdict(s, h) {
+  const steps = s.slice(1).map((v, i) => v - s[i])
+  const moving = steps.slice(Math.max(0, steps.findIndex(d => d > 0.01)))
+  return {
+    monotonic: steps.every(d => d >= -0.01),
+    decreasing: moving.every((d, i) => i === 0 || d <= moving[i - 1] + 0.5),
+    distinct: new Set(s.map(v => Math.round(v))).size,
+    // 至少沉下自己整块的高：手机草稿卷的面板坐在底部标签上面，沉到标签后面就算看不见了。
+    offscreen: s.at(-1) - s[0] >= h - 1,
+  }
+}
+function checkSink(label, sample, what) {
+  if (!sample) { check(label(`${what}：有沉下去的动画（不一帧消失）`), false); return }
+  const v = sinkVerdict(sample.series, sample.h0)
+  const trace = sample.series.map(Math.round).join(',')
+  check(label(`${what}：每格只往下、不回弹`), v.monotonic, trace)
+  check(label(`${what}：步长递减（一开始快、慢慢停）`), v.decreasing, trace)
+  check(label(`${what}：至少 8 个不同位置`), v.distinct >= 8, `${v.distinct}`)
+  check(label(`${what}：走完整块在屏幕外才拿掉`), v.offscreen && sample.extraAfter === false, `${sample.series[0]} → ${sample.series.at(-1)}（高 ${sample.h0}）after ${sample.extraAfter}`)
+}
+const monotonic = (s, dir) => s.every((v, i) => i === 0 || (dir < 0 ? v <= s[i - 1] + 0.01 : v >= s[i - 1] - 0.01))
+// 面板升起（出现类，Fable 12-12 09:45 PT 口径，替换「最快一帧 ≤ 全程 15%」——那条只管走位类）：
+// ① 第一帧露出不超过全程 40%；② 每帧单调，不回弹不倒退；③ 步长递减，最大一步是第一步；
+// ④ 最后 3 帧每帧 ≤ 2px，落定后不再动；⑤ 全程至少 8 个不同位置。s 是每帧上沿，start 是升起前的位置（落脚处 + 自己的高 + 多压的一截）。
+function riseVerdict(s, start) {
+  const all = [start, ...s]
+  const total = Math.abs(all.at(-1) - start)
+  const steps = all.slice(1).map((v, i) => all[i] - v)
+  const firstShare = total ? (start - s[0]) / total : 1
+  // 从第一步真动起算（真帧里动画在点下后的第一帧才定起点，那一帧还停在起点）。
+  const moving = steps.slice(Math.max(0, steps.findIndex(d => d > 0.01)))
+  const decreasing = moving.every((d, i) => i === 0 || d <= moving[i - 1] + 0.5)
+  const maxFirst = steps.findIndex(d => d > 0.01) === steps.indexOf(Math.max(...steps))
+  const tail = steps.filter(d => d > 0.01).slice(-3)
+  const distinct = new Set(all.map(v => Math.round(v))).size
+  return { total, firstShare, monotonic: steps.every(d => d >= -0.01), decreasing, maxFirst, tailOk: tail.every(d => d <= 2), distinct }
+}
+function checkRise(label, sample, mode = '拨时间') {
+  if (!sample) { check(label(`${mode}：面板有升起的动画`), false); return }
+  const v = riseVerdict(sample.series, sample.start)
+  const trace = sample.series.map(Math.round).join(',')
+  check(label(`${mode}：第一帧露出不超过全程 40%`), v.firstShare <= 0.4, `${Math.round(v.firstShare * 100)}% · ${trace}`)
+  check(label(`${mode}：每帧只往上、不回弹不倒退`), v.monotonic && v.total > 20, trace)
+  check(label(`${mode}：步长递减，最大一步是第一步`), v.decreasing && v.maxFirst, trace)
+  check(label(`${mode}：最后 3 帧每帧 ≤ 2px`), v.tailOk, trace)
+  check(label(`${mode}：全程至少 8 个不同位置`), v.distinct >= 8, `${v.distinct} · ${trace}`)
+}
+// 拨时间的结果补上起点：第 0 格就是起点（动画 currentTime 0）。
+const seekRise = (sample) => sample && { ...sample, start: sample.series[0], series: sample.series.slice(1) }
+// 真帧（rAF）的结果：从按下起，面板第一次出现到落定；起点按 落脚处 + 高 + 多压的 16px（--eqb-docked-sheet-rise-overshoot）。
+function frameRise(run, settleMs = 300) {
+  const seen = run.frames.filter(f => f.o.sheet)
+  if (!seen.length) return null
+  const final = seen.at(-1).o.sheet
+  const settledAt = seen.find((f, i) => seen.slice(i).every(g => g.o.sheet.y === final.y))?.t ?? Infinity
+  const after = seen.filter(f => f.t > settledAt && f.t <= settledAt + settleMs)
+  const moving = seen.filter(f => f.t <= settledAt)
+  return { series: moving.map(f => f.o.sheet.y), start: final.y + final.h + 16, still: after.every(f => f.o.sheet.y === final.y), appearedAt: Math.round(seen[0].t) }
+}
+
+// 20. 整卷页（真构建），iPhone 13 尺寸。
+async function checkPhonePaperSheet(origin, engine) {
+  if (engine === 'webkit' && !existsSync(webkit.executablePath())) { console.log('SKIP 手机整卷 webkit：这台机器没装 WebKit'); return }
+  const browser = engine === 'chromium' ? await chromium.launch({ headless: true, channel: 'chromium' }) : await webkit.launch({ headless: true })
+  try {
+    for (const reduced of [false, true]) {
+      const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
+      const login = await ctx.request.post(`${origin}/api/auth/login`, { data: { username: USERNAME, password: PASSWORD } })
+      if (!login.ok()) throw new Error(`login failed: ${login.status()}`)
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', e => errors.push(e.message))
+      await page.goto(`${origin}/`, { waitUntil: 'networkidle' })
+      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
+      await page.locator('.paper-browse-content').waitFor()
+      await page.waitForTimeout(1500)
+      const label = (name) => `手机整卷 ${engine}${reduced ? '（减少动态效果）' : ''}：${name}`
+      // 滚到卷子中段（手机上有题组条时滚的是卷面容器，没有时滚窗口）。
+      await page.evaluate(() => {
+        const scroller = document.querySelector('.paper-browse-page--group-dock > .paper-browse-shell')
+        if (scroller && scroller.scrollHeight > scroller.clientHeight + 10) scroller.scrollTop = 900
+        else scrollTo(0, 900)
+      })
+      await page.waitForTimeout(700)
+      const found = await page.evaluate(() => {
+        const anchor = [...document.querySelectorAll('.paper-browse-content :is(p, li, td, h2, h3)')].find(e => e.getBoundingClientRect().top > 160)
+        if (anchor) anchor.setAttribute('data-reading-probe', '')
+        return Boolean(anchor)
+      })
+      check(label('卷子中段找得到正在读的那一行'), found)
+      const hadDock = await page.locator('.paper-browse-group-dock:not([hidden])').count() > 0
+      // 直接触发按钮（顶栏跟着卷面滚走，Playwright 的 click 会先把按钮滚回来）。
+      const toggle = "document.querySelector('.paper-browse-lecture-toggle').click()"
+      const tracks = { sheet: SHEET, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
+      if (engine === 'chromium') {
+        // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内开始动；题组条淡出有中间帧。
+        const run = await watchSheet(page, tracks, 900, toggle)
+        const readingYs = run.frames.map(f => f.o.reading?.y).filter(v => v !== undefined)
+        const drift = readingYs.length ? Math.max(...readingYs) - Math.min(...readingYs) : null
+        check(label('开讲评：正在读的那行纵向不动、窗口不滚'), drift !== null && drift <= 1 && run.frames.every(f => f.sy === run.frames[0].sy), `drift ${drift}`)
+        const seen = run.frames.filter(f => f.o.sheet)
+        check(label('开讲评：面板 100ms 内出现'), seen.length > 0 && seen[0].t < 100, `at ${seen[0]?.t}`)
+        if (!reduced) {
+          const real = frameRise(run)
+          checkRise(label, real, '真帧')
+          check(label('真帧：落定后 300ms 内 0 位移'), Boolean(real?.still))
+        }
+        if (reduced) check(label('开讲评：面板位置一帧到（不升起），只淡入'), new Set(seen.map(f => f.o.sheet.y)).size === 1 && seen.some(f => f.o.sheet.op > 0 && f.o.sheet.op < 1),
+          seen.slice(0, 5).map(f => `${f.o.sheet.y}/${f.o.sheet.op}`).join(' '))
+        if (hadDock) check(label('开讲评：题组条淡出有中间帧（不一帧消失）'), run.frames.filter(f => f.o.dock && f.o.dock.op > 0 && f.o.dock.op < 1).length >= 2)
+        await page.waitForTimeout(300)
+        const back = await watchSheet(page, tracks, 600, toggle)
+        if (hadDock) check(label('合上讲评：题组条淡回来有中间帧'), back.frames.filter(f => f.o.dock && f.o.dock.op > 0 && f.o.dock.op < 1).length >= 2 && back.frames.at(-1).o.dock?.op === 1)
+        await page.waitForTimeout(300)
+      }
+      if (!reduced) {
+        // 拨时间：面板升起的每一格、题组条和面板同一拍起步。
+        const rise = await seekSample(page, toggle, SHEET, 'eqb-docked-sheet-enter', 'y', ['pb-lecture-dock'])
+        checkRise(label, seekRise(rise))
+        if (hadDock) check(label('开讲评：题组条和面板同一拍起步淡出'), rise?.together['pb-lecture-dock'] === true, JSON.stringify(rise?.together))
+        await page.waitForTimeout(400)
+        await page.evaluate(toggle)
+        await page.waitForTimeout(400)
+        await waitNoGhost(page)
+        // 28. 讲评开着（收起档）点一道题：面板拉到半屏、卷面跟着顶栏收起上移，两样同一拍起步、连续走，不一帧跳。
+        const stem = "(() => { const b = [...document.querySelectorAll('.paper-browse-content .ps-question')].find(e => { const r = e.getBoundingClientRect(); return !e.classList.contains('ps-question--active') && r.top > 140 && r.top < innerHeight - 200 }); if (b) b.click(); else window.__noStem = true })()"
+        const openAndSettle = async () => {
+          // 先把一道题滚到屏幕中间，再往回划一点让顶栏露出来（顶栏往下读时会收走，Fable 要求在顶栏看得见时量）。
+          await page.evaluate(() => document.querySelector('.paper-browse-content .ps-question')?.scrollIntoView({ block: 'center' }))
+          await page.waitForTimeout(300)
+          await page.evaluate(() => { const shell = document.querySelector('.paper-browse-page--group-dock > .paper-browse-shell'); (shell && shell.scrollHeight > shell.clientHeight + 10 ? shell : window).scrollBy(0, -80) })
+          await page.waitForTimeout(500)
+          await page.evaluate(toggle)
+          await page.waitForTimeout(500)
+          // 上一次在半屏合上的，再开还是半屏：先收回一行，点题才会换档。
+          if (await page.evaluate(() => document.querySelector('.eqb-docked-sheet')?.dataset.snap !== 'peek')) {
+            await page.evaluate(() => document.querySelector('.eqb-docked-sheet-close')?.click())
+            await page.waitForTimeout(500)
+          }
+        }
+        if (engine === 'chromium') {
+          await openAndSettle()
+          // 顶栏第二行的淡出副本要盖在卷面前面（卷面的字同一帧已铺到那一条里，盖反了就等于一帧消失）。
+          const front = await page.evaluate(async (act) => {
+            const row = document.querySelector('.paper-browse-page > .topbar .topbar-actions').getBoundingClientRect()
+            // eslint-disable-next-line no-new-func
+            new Function(act)()
+            await new Promise(requestAnimationFrame)
+            const ghosts = [...document.querySelectorAll('.pb-chrome-ghost')]
+            for (const g of ghosts) { g.inert = false; g.style.pointerEvents = 'auto' }
+            const y = Math.max(4, row.bottom - 6)
+            const hit = document.elementFromPoint(innerWidth / 2, y)
+            return { y, bottom: row.bottom, ghosts: ghosts.length, ok: Boolean(hit?.closest('.pb-chrome-ghost')) }
+          }, stem)
+          check(label('点题：顶栏第二行淡出时在卷面前面（不被卷面的字一帧盖掉）'), front.bottom > 10 && front.ok, JSON.stringify(front))
+          await page.waitForTimeout(500)
+          await page.evaluate(toggle)
+          await page.waitForTimeout(500)
+          await openAndSettle()
+          const run = await watchSheet(page, { sheet: SHEET, shell: '.paper-browse-content', chrome: '.pb-chrome-ghost', row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 600, stem)
+          const shellYs = run.frames.map(f => f.o.shell?.y).filter(v => v !== undefined)
+          const sheetYs = run.frames.map(f => f.o.sheet?.y).filter(v => v !== undefined)
+          const jump = (ys) => { const total = Math.abs(ys.at(-1) - ys[0]); const step = Math.max(0, ...ys.slice(1).map((v, i) => Math.abs(v - ys[i]))); return { total, step } }
+          const sj = jump(shellYs)
+          const pj = jump(sheetYs)
+          check(label('点题真帧：面板拉高连续走（最大一帧 ≤ 全程 40%）'), pj.total > 20 && pj.step <= pj.total * 0.4 && monotonic(sheetYs, -1), sheetYs.map(Math.round).join(','))
+          check(label('点题真帧：卷面跟着顶栏收起连续上移（最大一帧 ≤ 全程 40%，不一帧跳）'), sj.total > 20 && sj.step <= sj.total * 0.4 && monotonic(shellYs, -1), shellYs.map(Math.round).join(','))
+          // 顶栏第二行：收起时原处的副本淡出（有中间帧），真的那行已经不占位；走完副本拿掉。
+          const chromeOps = run.frames.map(f => f.o.chrome?.op).filter(v => v !== undefined)
+          check(label('点题真帧：顶栏第二行淡出（不一帧消失）'), chromeOps.filter(v => v > 0.02 && v < 0.98).length >= 2 && monotonic(chromeOps, -1) && !run.frames.at(-1).o.chrome
+            && run.frames.slice(1).every(f => !f.o.row || f.o.row.h === 0), chromeOps.join(','))
+          await page.waitForTimeout(300)
+          // 点的那道题露在面板上面：题干底边不低于面板顶边上方 12px（题干太高时顶边贴顶栏下方 12px）。
+          const shown = await page.evaluate(() => {
+            const q = document.querySelector('.paper-browse-content .ps-question--active')
+            const stemEl = q?.querySelector('.ps-question-stem-button, .ps-question-stem') ?? q
+            const r = stemEl?.getBoundingClientRect()
+            const sheetTop = document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)').getBoundingClientRect().top
+            const barBottom = document.querySelector('.paper-browse-page > .topbar').getBoundingClientRect().bottom
+            return r && { top: Math.round(r.top), bottom: Math.round(r.bottom), sheetTop: Math.round(sheetTop), barBottom: Math.round(barBottom) }
+          })
+          check(label('点题：点的那道题题干露在面板上方 12px'), Boolean(shown) && (shown.bottom <= shown.sheetTop - 11 || Math.abs(shown.top - (shown.barBottom + 12)) <= 1), JSON.stringify(shown))
+          // 合上讲评（半屏）：题组条淡回来那段垫在沉下去的面板下面；顶栏第二行淡入。
+          const layers = await page.evaluate(async (act) => {
+            new Function(act)()
+            await Promise.resolve()
+            await new Promise(r => setTimeout(r, 0))
+            const z = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).zIndex : null }
+            const out = { dock: z('.paper-browse-group-dock:not([hidden])'), ghost: z('.eqb-docked-sheet--ghost') }
+            document.getAnimations().forEach(a => a.finish())
+            return out
+          }, toggle)
+          check(label('合上讲评：题组条淡回来时垫在沉下去的面板下面'), layers.dock === null || (Number(layers.dock) < Number(layers.ghost)), JSON.stringify(layers))
+          await page.waitForTimeout(500)
+          await waitNoGhost(page)
+          await openAndSettle()
+          await page.evaluate(stem)
+          await page.waitForTimeout(500)
+          const back = await watchSheet(page, { row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 400, "document.querySelector('.eqb-docked-sheet-close').click()")
+          // 第 0 格是点下去同一拍读的（还没画），从第一帧算。
+          const rowOps = back.frames.slice(1).map(f => f.o.row?.op).filter(v => v !== undefined)
+          check(label('收回一行：顶栏第二行淡入（不一帧出现）'), rowOps.filter(v => v > 0.02 && v < 0.98).length >= 2 && monotonic(rowOps, 1) && rowOps.at(-1) === 1, rowOps.join(','))
+          await page.waitForTimeout(300)
+          await page.evaluate(toggle)
+          await page.waitForTimeout(500)
+          await waitNoGhost(page)
+        }
+        await openAndSettle()
+        const raise = await seekSample(page, stem, SHEET, 'eqb-docked-sheet-snap', 'y', ['pb-lecture-sheet-raise'])
+        check(label('点题：找得到看得见的题'), await page.evaluate(() => !window.__noStem), await page.evaluate(() => JSON.stringify({ q: document.querySelectorAll('.ps-question').length,
+          qid: [...new Set([...document.querySelectorAll('[data-question-id]')].slice(0, 5).map(e => e.tagName + '.' + e.className))],
+          vis: [...document.querySelectorAll('.ps-question')].slice(0, 4).map(e => Math.round(e.getBoundingClientRect().top)), snap: document.querySelector('.eqb-docked-sheet')?.dataset.snap,
+          btn: [...document.querySelectorAll('.paper-browse-content button')].slice(0, 6).map(e => e.className) })))
+        checkRise(label, seekRise(raise), '点题拨时间')
+        check(label('点题：卷面和面板同一拍起步'), raise?.together['pb-lecture-sheet-raise'] === true, JSON.stringify(raise?.together))
+        await page.waitForTimeout(400)
+        // 29. 半屏时合上讲评：面板沉下去，卷面跟着顶栏回来同一拍往下走。
+        const sink = await seekSample(page, toggle, GHOST, 'eqb-docked-sheet-leave', 'y', ['pb-lecture-sheet-raise'], GHOST)
+        checkSink(label, sink, '半屏合上讲评拨时间')
+        check(label('半屏合上：卷面和面板同一拍起步'), sink?.together['pb-lecture-sheet-raise'] === true, JSON.stringify(sink?.together))
+        await page.waitForTimeout(400)
+      }
+      check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+// 21–23. 草稿卷手机（真 DraftPhoneTabs / DraftPhoneGroupSheet 挂在合成页上）。
+async function checkPhoneDraftSheet(base, engine) {
+  if (engine === 'webkit' && !existsSync(webkit.executablePath())) { console.log('SKIP 手机草稿卷 webkit：这台机器没装 WebKit'); return }
+  const browser = engine === 'chromium' ? await chromium.launch({ headless: true, channel: 'chromium' }) : await webkit.launch({ headless: true })
+  try {
+    for (const reduced of [false, true]) {
+      const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' })
+      const page = await ctx.newPage()
+      const errors = []
+      page.on('pageerror', e => errors.push(e.message))
+      await page.goto(`${base}/site-transitions-phone-sheet`)
+      await page.locator('.eqb-bottom-tabs').waitFor()
+      await page.waitForTimeout(300)
+      const label = (name) => `手机草稿卷 ${engine}${reduced ? '（减少动态效果）' : ''}：${name}`
+      const tab = (id) => `document.querySelector('.eqb-bottom-tab[aria-controls="draft-phone-panel-${id}"]').click()`
+      if (reduced) {
+        const fade = await seekSample(page, 'window.__select(true)', SHEET, 'eqb-docked-sheet-enter', 'op')
+        const ys = await page.evaluate(() => document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)').getAnimations().length)
+        check(label('点结构行：面板只淡入、不升起'), Boolean(fade) && monotonic(fade.series, 1) && fade.series[0] === 0 && fade.series.at(-1) === 1 && ys === 0,
+          fade ? fade.series.map(v => v.toFixed(2)).join(',') : 'no animation')
+      } else {
+        checkRise(label, seekRise(await seekSample(page, 'window.__select(true)', SHEET, 'eqb-docked-sheet-enter', 'y')))
+        if (engine === 'chromium') {
+          await page.evaluate(() => window.__select(false))
+          await waitNoGhost(page)
+          const real = frameRise(await watchSheet(page, { sheet: SHEET }, 800, 'window.__select(true)'))
+          checkRise(label, real, '真帧')
+          check(label('真帧：落定后 300ms 内 0 位移'), Boolean(real?.still))
+          // 操作面板升起时在底部标签后面：底部那条每帧都是标签。
+          await page.evaluate(() => window.__select(false))
+          await waitNoGhost(page)
+          const layers = await layerFrames(page, 'window.__select(true)', 400)
+          check(label('操作面板升起：底部标签一直在它前面'), layers.every(f => f.bottom === 'tabs'), [...new Set(layers.map(f => f.bottom))].join(','))
+          const down = await layerFrames(page, 'window.__select(false)', 400)
+          check(label('操作面板沉下：底部标签一直在它前面'), down.every(f => f.bottom === 'tabs'), [...new Set(down.map(f => f.bottom))].join(','))
+          await waitNoGhost(page)
+          await page.evaluate(() => window.__select(true))
+        }
+      }
+      await page.waitForTimeout(400)
+      // 底部标签：结构 → 卷面。真帧看高亮和标签栏；拨时间看淡入。
+      const tracks = { tabs: '.eqb-bottom-tabs', paper: '#draft-phone-panel-paper', tabPaper: '.eqb-bottom-tab[aria-controls="draft-phone-panel-paper"]' }
+      const run = await watchSheet(page, tracks, 400, tab('paper'))
+      const firstFrame = run.frames[1]
+      check(label('标签：下一帧高亮就换了'), firstFrame?.o.tabPaper?.selected === 'true', JSON.stringify(firstFrame?.o.tabPaper))
+      check(label('标签：标签栏一帧不动'), run.frames.every(f => f.o.tabs && f.o.tabs.y === run.base.tabs.y && f.o.tabs.h === run.base.tabs.h), JSON.stringify(run.base.tabs))
+      check(label('标签：新面板不横移不竖移'), new Set(run.frames.map(f => f.o.paper?.y).filter(v => v !== undefined)).size <= 1)
+      await page.evaluate(tab('structure'))
+      await page.waitForTimeout(300)
+      const fade = await seekSample(page, tab('paper'), '#draft-phone-panel-paper', 'eqb-bottom-tabs-panel', 'op')
+      check(label('标签：新面板淡入（0 → 1，不硬切），200ms 内走完'), Boolean(fade) && fade.series[0] === 0 && fade.series.at(-1) === 1 && monotonic(fade.series, 1)
+        && fade.series.filter(v => v > 0.05 && v < 0.95).length >= 2 && fade.duration <= 200, fade ? `${fade.duration}ms ${fade.series.map(v => v.toFixed(2)).join(',')}` : 'no animation')
+      await page.waitForTimeout(300)
+      // 连点：卷面 → 设置 → 结构，只认最后一次。
+      await page.evaluate(() => {
+        for (const id of ['settings', 'structure']) document.querySelector(`.eqb-bottom-tab[aria-controls="draft-phone-panel-${id}"]`).click()
+      })
+      await page.waitForTimeout(400)
+      const last = await page.evaluate(() => ({ selected: document.querySelector('.eqb-bottom-tab[aria-selected="true"]').getAttribute('aria-controls'),
+        op: getComputedStyle(document.querySelector('#draft-phone-panel-structure')).opacity, settings: Boolean(document.querySelector('#draft-phone-panel-settings')) }))
+      check(label('标签：连点只认最后一次'), last.selected === 'draft-phone-panel-structure' && last.op === '1' && !last.settings, JSON.stringify(last))
+
+      if (!reduced) {
+        // 22. 升到一半按住把手往下拖：先收掉，把升起放慢到 1.2 秒线性，升到一半时按下。
+        await page.evaluate(() => window.__select(false))
+        await waitNoGhost(page)
+        await page.evaluate(() => { document.documentElement.style.setProperty('--eqb-docked-sheet-rise', '1200ms linear'); window.__select(true) })
+        await page.waitForTimeout(450)
+        const grab = await page.evaluate(() => {
+          const r = document.querySelector('.eqb-docked-sheet-handle').getBoundingClientRect()
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)').getBoundingClientRect().top, vh: innerHeight }
+        })
+        await page.mouse.move(grab.x, grab.y)
+        await page.mouse.down()
+        await page.waitForTimeout(150)
+        const held = await page.evaluate(() => document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)').getBoundingClientRect().top)
+        await page.mouse.move(grab.x, grab.y + 12, { steps: 3 })
+        const dragged = await page.evaluate(() => document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)').getBoundingClientRect().top)
+        check(label('升到一半按住：还没升到位、按住就停（不再往上走）'), grab.top < grab.vh && Math.abs(held - grab.top) <= 40 && held > 0, `grab ${grab.top} held ${held}`)
+        check(label('升到一半往下拖：从按住的位置跟手（不跳回、不先蹦到位）'), Math.abs(dragged - (held + 12)) <= 2, `held ${held} dragged ${dragged}`)
+        await page.mouse.up()
+        await page.waitForTimeout(600)
+        await page.evaluate(() => document.documentElement.style.removeProperty('--eqb-docked-sheet-rise'))
+      }
+      // 22b. 松手以后：拖一点弹回原处，不先掉下去再升一遍；往下拖走，滑出去就没了，不弹回来再沉一遍。
+      for (const [what, dy] of [['拖一点松手', 14], ['拖走', 150]]) {
+        await page.evaluate(() => window.__select(true))
+        await page.waitForTimeout(500)
+        const at = await page.evaluate(() => { const r = document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost) .eqb-docked-sheet-handle').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
+        const rest = await page.evaluate(() => document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top)
+        await page.mouse.move(at.x, at.y)
+        await page.mouse.down()
+        for (let i = 1; i <= 6; i += 1) { await page.mouse.move(at.x, at.y + dy * i / 6); await page.waitForTimeout(30) }
+        await page.waitForTimeout(180)
+        await page.evaluate(() => {
+          window.__release = []
+          const t0 = performance.now()
+          const f = () => {
+            window.__release.push([...document.querySelectorAll('.eqb-docked-sheet')].map(e => ({ y: Math.round(e.getBoundingClientRect().top), ghost: e.classList.contains('eqb-docked-sheet--ghost') })))
+            if (performance.now() - t0 < 900) requestAnimationFrame(f)
+          }
+          requestAnimationFrame(f)
+        })
+        await page.mouse.up()
+        await page.waitForTimeout(1000)
+        const frames = await page.evaluate(() => window.__release)
+        const ys = frames.filter(f => f.length).map(f => f[0].y)
+        const trace = ys.join(',')
+        if (what === '拖走') check(label('往下拖走：一路滑出去就没了，不弹回来再沉一遍'), monotonic(ys, 1) && frames.every(f => f.every(e => !e.ghost)) && frames.at(-1).length === 0, trace)
+        else check(label('拖一点松手：回到原处，不先掉下去再升一遍'), monotonic(ys, -1) && Math.abs(ys.at(-1) - rest) <= 1, `rest ${rest} · ${trace}`)
+      }
+      await page.evaluate(() => window.__select(true))
+      await page.waitForTimeout(400)
+      await checkDraftSheetLifecycle(page, engine, reduced, label)
+      check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+// 看层级（位置数字查不出谁盖着谁）：每帧在几个点上 elementFromPoint，记下最上面那层是哪块。
+// 替身点不到（pointer-events none + inert），量的那一下临时放开再还原。
+async function layerFrames(page, act, ms) {
+  return page.evaluate(async ({ act, ms }) => {
+    const name = (el) => !el ? null : el.closest('.eqb-docked-sheet--ghost') ? 'ghost' : el.closest('.eqb-docked-sheet') ? (el.closest('.draft-phone-sheet') ? 'action' : 'sheet')
+      : el.closest('.eqb-bottom-tabs') ? 'tabs' : 'page'
+    const read = () => {
+      const ghost = document.querySelector('.eqb-docked-sheet--ghost')
+      if (ghost) { ghost.style.pointerEvents = 'auto'; ghost.inert = false }
+      const sheet = document.querySelector('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)')
+      const x = innerWidth / 2
+      const at = (y) => (y >= 0 && y < innerHeight ? name(document.elementFromPoint(x, y)) : null)
+      const g = ghost?.getBoundingClientRect().top
+      const sh = sheet?.getBoundingClientRect().top
+      const out = { g, sh, belowGhost: g !== undefined ? at(g + 6) : null, belowSheet: sh !== undefined ? at(sh + 6) : null, bottom: at(innerHeight - 20) }
+      if (ghost) { ghost.style.pointerEvents = ''; ghost.inert = true }
+      return out
+    }
+    const frames = []
+    const t0 = performance.now()
+    new Function(act)()
+    await new Promise((done) => { const f = () => { frames.push({ t: Math.round(performance.now() - t0), ...read() }); if (performance.now() - t0 < ms) requestAnimationFrame(f); else done() }; requestAnimationFrame(f) })
+    return frames
+  }, { act, ms })
+}
+
+const innerHeightOf = () => 664
+// 24–27. 面板的换内容、换篇、退场、换档（Fable 12-12 10:40 PT 第一轮验收）。
+async function checkDraftSheetLifecycle(page, engine, reduced, label) {
+  const settle = async () => { await page.waitForTimeout(450); await waitNoGhost(page) }
+  await page.evaluate(() => { window.__swap(false); window.__select(false) })
+  await settle()
+  await page.evaluate(() => window.__select(true))
+  await settle()
+  // 24. 操作面板开着点另一行：面板不动，只换字（不卸不挂、不留替身）。
+  const swapRow = await watchSheet(page, { sheet: SHEET, ghost: GHOST }, 300, "window.__item('完形 B')")
+  const ys = new Set(swapRow.frames.map(f => f.o.sheet?.y))
+  check(label('点另一行：面板 0 位移，只换字'), ys.size === 1 && !ys.has(undefined) && swapRow.frames.every(f => !f.o.ghost)
+    && await page.evaluate(() => document.querySelector('.eqb-docked-sheet').textContent.includes('完形 B')), [...ys].join(','))
+  // 25. 换篇：旧的操作面板原地垫着，等换篇面板盖住再拿掉，中间不露出后面的列表。
+  const oldTop = await page.evaluate(() => document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top)
+  if (reduced) {
+    const fade = await seekSample(page, 'window.__swap(true)', SHEET, 'eqb-docked-sheet-enter', 'op', [], GHOST)
+    check(label('换篇：旧面板垫在下面不动，新面板淡入盖上后才拿掉'), Boolean(fade) && fade.extras.every(y => y === oldTop) && fade.extraAfter === false,
+      fade ? `${fade.extras.join(',')} after ${fade.extraAfter}` : 'no animation')
+  } else {
+    if (engine === 'chromium') {
+      const run = await watchSheet(page, { sheet: SHEET, ghost: GHOST }, 700, 'window.__swap(true)')
+      const bare = run.frames.filter(f => !(f.o.ghost && f.o.ghost.y === oldTop) && !(f.o.sheet && f.o.sheet.y <= oldTop + 0.5))
+      check(label('换篇真帧：每一帧旧面板那块不是旧面板就是新面板（不露出后面）'), bare.length === 0,
+        bare.slice(0, 3).map(f => `${Math.round(f.t)}ms g${f.o.ghost?.y} s${f.o.sheet?.y}`).join(' ') || `${run.frames.length} 帧`)
+      check(label('换篇真帧：新面板升完后旧面板拿掉'), !run.frames.at(-1).o.ghost)
+      // 画面层级：换篇面板升起的每一帧都在旧操作面板和底部标签前面；落定前后底部那条一直是它（不从标签一帧变成面板）。
+      await page.evaluate(() => window.__swap(false))
+      await settle()
+      await page.evaluate(() => window.__select(true))
+      await settle()
+      const layers = await layerFrames(page, 'window.__swap(true)', 600)
+      const covering = layers.filter(f => f.sh !== undefined && f.sh < innerHeightOf(layers) - 30)
+      check(label('换篇层级：升起每一帧新面板在旧面板和底部标签前面'), layers.filter(f => f.belowSheet).every(f => f.belowSheet === 'sheet'),
+        layers.filter(f => f.belowSheet && f.belowSheet !== 'sheet').slice(0, 3).map(f => `${f.t}ms ${f.belowSheet}`).join(' '))
+      check(label('换篇层级：新面板盖到底部后，底部那条每帧都是新面板（落定不跳层）'), covering.length > 3 && covering.every(f => f.bottom === 'sheet'),
+        covering.map(f => f.bottom).join(','))
+      await page.evaluate(() => window.__swap(false))
+      await settle()
+      await page.evaluate(() => window.__select(true))
+      await settle()
+    }
+    const seek = await seekSample(page, 'window.__swap(true)', SHEET, 'eqb-docked-sheet-enter', 'y', [], GHOST)
+    const holes = seek ? seek.series.filter((y, i) => !(seek.extras[i] === oldTop) && !(y <= oldTop + 0.5)).length : -1
+    check(label('换篇拨时间：旧面板原地不动、每格都被盖着，升完才拿掉'), Boolean(seek) && holes === 0 && seek.extraAfter === false,
+      seek ? `holes ${holes} ghost ${[...new Set(seek.extras)].join('/')} after ${seek.extraAfter}` : 'no animation')
+  }
+  await page.waitForTimeout(300)
+  // 25b. 关换篇回到操作面板：操作面板原地不升，垫在下沉的换篇面板下面（一次只一个主动作）。
+  if (!reduced) {
+    const restTop = oldTop
+    const run = engine === 'chromium' ? await watchSheet(page, { sheet: SHEET, ghost: GHOST }, 500, 'window.__unswap()') : null
+    if (run) {
+      // 画面层级：换篇面板沉下去时，它还盖着的地方看不到操作面板和标签（它在最上面）；它让开的地方操作面板已在原位。
+      await settle()
+      await page.evaluate(() => window.__swap(true))
+      await settle()
+      const layers = await layerFrames(page, 'window.__unswap()', 500)
+      const sinking = layers.filter(f => f.g !== undefined)
+      check(label('关换篇层级：下沉每一帧换篇面板在操作面板和标签前面'), sinking.length >= 3 && sinking.every(f => f.belowGhost === 'ghost' || f.g >= 658),
+        sinking.map(f => `${Math.round(f.g)}:${f.belowGhost}`).join(' '))
+      check(label('关换篇层级：让开的地方操作面板已在原位（没有升起）'), sinking.filter(f => f.g > restTop + 10).every(f => f.belowSheet === 'action' && Math.round(f.sh) === Math.round(restTop)),
+        sinking.map(f => `${Math.round(f.sh)}:${f.belowSheet}`).join(' '))
+      const sheetYs = run.frames.slice(1).map(f => f.o.sheet?.y).filter(v => v !== undefined)
+      const ghostYs = run.frames.slice(1).map(f => f.o.ghost?.y).filter(v => v !== undefined)
+      check(label('关换篇真帧：操作面板全程原位不动，换篇面板单调下沉'), sheetYs.length > 3 && sheetYs.every(y => y === restTop) && ghostYs.length >= 3 && monotonic(ghostYs, 1) && !run.frames.at(-1).o.ghost,
+        `sheet ${[...new Set(sheetYs)].join('/')} ghost ${ghostYs.map(Math.round).join(',')}`)
+    } else {
+      const seek = await seekSample(page, 'window.__unswap()', GHOST, 'eqb-docked-sheet-leave', 'y', ['eqb-docked-sheet-enter'], SHEET)
+      check(label('关换篇拨时间：操作面板不升（没有升起动画）、原位不动，换篇面板单调下沉'), Boolean(seek) && seek.together['eqb-docked-sheet-enter'] === false
+        && seek.extras.every(y => y === restTop) && monotonic(seek.series, 1), seek ? `${[...new Set(seek.extras)].join('/')} · ${seek.series.map(Math.round).join(',')}` : 'no animation')
+    }
+    await settle()
+    await page.evaluate(() => window.__swap(true))
+    await settle()
+  }
+  // 27. 换档：全屏 → 收起 → 半屏，用 translate 走过去（收起档是 auto 高），往下收时正文一直画着。
+  if (!reduced) {
+    const down = await seekSample(page, "window.__snap('peek')", SHEET, 'eqb-docked-sheet-snap', 'y')
+    const v = down && sinkVerdict(down.series, 0)
+    check(label('换档 全屏→收起：连续往下、步长递减、至少 8 个位置'), Boolean(v) && v.monotonic && v.decreasing && v.distinct >= 8,
+      down ? down.series.map(Math.round).join(',') : 'no animation')
+    await page.waitForTimeout(200)
+    const up = await seekSample(page, "window.__snap('half')", SHEET, 'eqb-docked-sheet-snap', 'y')
+    checkRise(label, seekRise(up), '换档 收起→半屏')
+    await page.waitForTimeout(200)
+  } else {
+    await page.evaluate(() => window.__snap('peek'))
+    await page.waitForTimeout(100)
+    const h = await page.evaluate(() => document.querySelector('.eqb-docked-sheet').getAnimations().length)
+    check(label('换档（减少动态效果）：直接到位、不演'), h === 0)
+    await page.evaluate(() => window.__snap('half'))
+    await page.waitForTimeout(100)
+  }
+  // 26. 退场：关掉换篇（半屏）沉到底边下面再拿掉；减少动态效果时 120ms 淡出。
+  if (reduced) {
+    const fade = await seekSample(page, 'window.__swap(false)', GHOST, 'eqb-docked-sheet-leave', 'op', [], GHOST)
+    check(label('关面板：原地淡出、走完才拿掉'), Boolean(fade) && fade.series[0] === 1 && fade.series.at(-1) === 0 && monotonic(fade.series, -1) && fade.extraAfter === false,
+      fade ? fade.series.map(v => v.toFixed(2)).join(',') : 'no animation')
+  } else {
+    checkSink(label, await seekSample(page, 'window.__swap(false)', GHOST, 'eqb-docked-sheet-leave', 'y', [], GHOST), '关半屏面板拨时间')
+    await settle()
+    await page.evaluate(() => window.__select(true))
+    await settle()
+    checkSink(label, await seekSample(page, 'window.__select(false)', GHOST, 'eqb-docked-sheet-leave', 'y', [], GHOST), '取消选中拨时间')
+    await settle()
+    if (engine === 'chromium') {
+      await page.evaluate(() => window.__select(true))
+      await settle()
+      const run = await watchSheet(page, { ghost: GHOST }, 500, 'window.__select(false)')
+      const seen = run.frames.filter(f => f.o.ghost)
+      check(label('取消选中真帧：整块沉下去才拿掉'), seen.length >= 3 && seen.at(-1).o.ghost.y - seen[0].o.ghost.y >= seen[0].o.ghost.h - 12, seen.map(f => Math.round(f.o.ghost.y)).join(','))
+      await settle()
+      // 沉到一半又选中：新面板从替身现在的位置接着升，不回到底边重来。
+      await page.evaluate(() => window.__select(true))
+      await settle()
+      const rest = await page.evaluate(() => document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top)
+      const again = await watchSheet(page, { sheet: SHEET, ghost: GHOST }, 600, 'window.__select(false); setTimeout(() => window.__select(true), 70)')
+      // React 在脚本里改状态是攒到微任务里一起提交的，第 0 帧还是旧面板：找「没有面板之后第一次又有」的那帧。
+      const firstNew = again.frames.findIndex((f, i) => i > 0 && f.o.sheet && !again.frames[i - 1].o.sheet)
+      const lastGhost = again.frames.slice(0, firstNew).filter(f => f.o.ghost).at(-1)?.o.ghost.y
+      const ys = again.frames.slice(firstNew).map(f => f.o.sheet?.y).filter(v => v !== undefined)
+      check(label('沉到一半又选中：从当时的位置接着升（不跳回底边）'), firstNew > 0 && lastGhost !== undefined && ys[0] <= lastGhost + 1 && ys[0] > rest + 2
+        && monotonic(ys, -1) && ys.at(-1) === rest && !again.frames.at(-1).o.ghost, `ghost ${lastGhost} → ${ys.map(Math.round).join(',')} rest ${rest}`)
+      await settle()
+    }
+  }
+  await page.evaluate(() => { window.__swap(false); window.__select(false) })
+  await settle()
+}
+
+// 30. 草稿卷换缩放档（BUB-508「让草稿卷换缩放档不跳」）：真 React 草稿卷 + 合成接口（和 verify-draft-form-flip 一样的搭法），
+// 6 页卷面。不藏滚动条的 Chromium 1470×801（Owner 的窗口）、A4 和 A3 各一遍，再加手机 390 双击和减少动态效果。
+// 每一帧（rAF）记纸（预览 iframe）的框、定点（屏幕上纵 1/3、纸栏横中间那一点下面的卷面内容）、视图条/页轨/操作带/两边面板。
+async function checkDraftZoom() {
+  const { createServer: createVite } = await import('../app/node_modules/vite/dist/node/index.js')
+  const vite = await createVite({
+    root: path.join(rootDir, 'app'), logLevel: 'error', server: { port: 0, host: '127.0.0.1' },
+    plugins: [{
+      name: 'site-transitions-draft-zoom', enforce: 'pre',
+      configureServer(server) {
+        server.middlewares.use('/site-transitions-draft-zoom', async (req, res, next) => {
+          if (req.url.includes('?')) return next()
+          res.setHeader('content-type', 'text/html')
+          res.end(await server.transformIndexHtml('/site-transitions-draft-zoom', `<meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div><script type="module">
+            import React from 'react';
+            import { createRoot } from 'react-dom/client';
+            import '/src/index.css';
+            import '/src/App.css';
+            import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
+            history.replaceState(null, '', location.pathname + '?surface=print');
+            createRoot(document.getElementById('root')).render(React.createElement(DraftPaperWorkbench, {
+              draftPaperId: 'Z', onBackToWorkbench() {}, shellNav: { user: null, onLogout() {} }, questionGroupById: new Map() }));
+          </script>`))
+        })
+      },
+    }],
+  })
+  await vite.listen()
+  const url = `http://127.0.0.1:${vite.httpServer.address().port}/site-transitions-draft-zoom`
+  const browser = await chromium.launch({ headless: true, channel: 'chromium', ignoreDefaultArgs: ['--hide-scrollbars'] })
+  const shown = 'iframe[title="草稿卷 A4 预览"]'
+  const open = async ({ form = 'a4', phone = false, reduced = false }) => {
+    const ctx = await browser.newContext(phone
+      ? { viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' }
+      : { viewport: { width: 1470, height: 801 }, reducedMotion: reduced ? 'reduce' : 'no-preference' })
+    const page = await ctx.newPage()
+    page.setDefaultTimeout(15_000)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    const item = (i) => ({ id: `Z-${i}`, draftPaperId: 'Z', groupId: `group-Z-${i}`, orderIndex: i, pageBreakBefore: false, printReady: true, groupMissing: false,
+      questionGroup: { id: `group-Z-${i}`, title: `Group Z ${i}`, groupType: 'reading', questionCount: 1 } })
+    const draft = { id: 'Z', title: 'Draft Z', items: Array.from({ length: 12 }, (_, i) => item(i + 1)), itemCount: 12, totalQuestions: 12, printForm: form, printHtml: '', studentLabel: null }
+    const html = () => {
+      const ids = draft.items.map((i) => i.groupId)
+      const pages = []
+      for (let i = 0; i < ids.length; i += 2) pages.push(ids.slice(i, i + 2))
+      return `<!DOCTYPE html><html><head><style>.question-group{font:16px/1.5 serif;color:#222}</style></head><body><div class="pages">${pages.map((g, p) => `
+        <div class="preview-page" style="width:794px;height:1123px;padding-top:60px;box-sizing:border-box">
+          ${g.map((id) => `<section class="question-group" data-group-id="${id}" style="height:420px;margin:0 72px 40px"><b>${id} · p${p + 1}</b> ${'The quick brown fox jumps over the lazy dog. '.repeat(22)}</section>`).join('')}
+        </div>`).join('')}</div></body></html>`
+    }
+    await page.route('**/api/**', async (route) => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      const method = request.method()
+      const json = (value) => route.fulfill({ json: value })
+      if (method === 'PATCH' && pathname === '/api/draft-papers/Z') {
+        const body = request.postDataJSON()
+        if (body.printForm) draft.printForm = body.printForm
+        return json({ draftPaper: structuredClone(draft) })
+      }
+      if (method !== 'GET') return route.fulfill({ status: 500, json: { error: `unexpected ${method} ${pathname}` } })
+      if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
+      if (pathname.endsWith('/pagination')) return json({ paginatedHtml: html(), pageCount: 6, pageBreakSuggestions: [] })
+      return json({ draftPaper: structuredClone(draft) })
+    })
+    await page.goto(url)
+    await page.frameLocator(shown).locator('[data-group-id="group-Z-2"]').waitFor()
+    await page.waitForTimeout(1200)
+    if (phone) {
+      await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.includes('卷面'))?.click())
+      await page.waitForTimeout(800)
+    }
+    return { page, ctx, errors }
+  }
+  // 量一次换档：动作前装 rAF 采样器，定点记成卷面里的坐标（iframe 自己的 px），每帧换回屏幕坐标看偏了多少。
+  const measure = async (page, action, ms = 1000, focus = null) => {
+    await page.evaluate(({ sel, focus }) => {
+      const frame = () => document.querySelector(sel)
+      const f = frame()
+      const box = f.getBoundingClientRect()
+      const unit = box.width / f.offsetWidth
+      const col = document.querySelector('.draft-paper-col').getBoundingClientRect()
+      const fx = focus?.x ?? (Math.max(col.left, 0) + Math.min(col.right, innerWidth)) / 2
+      const fy = focus?.y ?? Math.max(12 + 44 + 24, Math.round(innerHeight / 3))
+      const z = (window.__zoomProbe = { frames: [], stop: false, fx, fy, nx: (fx - box.left) / unit, ny: (fy - box.top) / unit, t0: performance.now() })
+      const r = (q) => { const el = document.querySelector(q); if (!el) return null; const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }
+      const snap = () => {
+        if (z.stop) return
+        const g = frame()
+        const b = g.getBoundingClientRect()
+        const u = b.width / g.offsetWidth
+        z.frames.push({ t: performance.now() - z.t0, sy: scrollY, sh: document.documentElement.scrollHeight,
+          current: document.querySelector('.draft-page-rail-face.is-current')?.textContent ?? null,
+          pageText: document.querySelector('.eqb-view-dock-page')?.textContent ?? null, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
+          travelling: Boolean(document.querySelector('.draft-preview-desk.is-zoom-travelling')),
+          opacity: [...g.contentDocument.querySelectorAll('.a3-face, .preview-page:not(.a3-face .preview-page)')].map((e) => e.style.opacity),
+          chrome: { dock: r('.eqb-view-dock'), rail: r('.draft-page-rail'), band: r('.draft-band'), tools: r('.draft-object-toolbar'), side: r('.draft-side-panel'), structure: r('.draft-structure-panel'), tabs: r('.eqb-bottom-tabs') } })
+        requestAnimationFrame(snap)
+      }
+      requestAnimationFrame(snap)
+    }, { sel: shown, focus })
+    await page.waitForTimeout(60)
+    const t = await page.evaluate(() => performance.now() - window.__zoomProbe.t0)
+    await action()
+    await page.waitForTimeout(ms)
+    const probe = await page.evaluate(() => { window.__zoomProbe.stop = true; return window.__zoomProbe })
+    const before = probe.frames.filter((f) => f.t <= t).at(-1)
+    // 动作从脚本发到页面要一点时间：开头和动作前一模一样的帧是还没点下的，不算。
+    const same = (f) => f.sy === before.sy && f.sh === before.sh && JSON.stringify(f.frame) === JSON.stringify(before.frame) && f.current === before.current && f.pageText === before.pageText
+    const firstChange = probe.frames.findIndex((f) => f.t > t && !same(f))
+    const after = probe.frames.filter((f, i) => f.t > t && (firstChange < 0 || i >= firstChange))
+    const end = after.at(-1)
+    const widths = [before.frame[2], ...after.map((f) => f.frame[2])]
+    const total = Math.abs(end.frame[2] - before.frame[2])
+    let step = 0
+    let monotonic = true
+    for (let i = 1; i < widths.length; i += 1) {
+      const d = widths[i] - widths[i - 1]
+      step = Math.max(step, Math.abs(d))
+      if (Math.abs(d) > 0.05 && Math.sign(d) !== Math.sign(end.frame[2] - before.frame[2])) monotonic = false
+    }
+    const moved = after.find((f) => JSON.stringify(f.frame) !== JSON.stringify(before.frame))
+    // 起步：动作后第一帧画的是起点（走位进度 0），之后每帧都在走；看第一次挪动离动作多久。
+    const firstMs = moved ? Math.round(moved.t - t) : Infinity
+    const lastMove = after.findLastIndex((f, i) => i > 0 && JSON.stringify(f.frame) !== JSON.stringify(after[i - 1].frame))
+    const landed = after.slice(Math.max(lastMove, 0))
+    const still = landed.every((f) => f.frame.every((v, i) => Math.abs(v - end.frame[i]) < 0.01) && f.sy === end.sy)
+    const deviation = Math.max(...after.map((f) => Math.hypot(f.fp[0] - probe.fx, f.fp[1] - probe.fy)))
+    const chrome = {}
+    for (const key of Object.keys(before.chrome)) {
+      let m = 0
+      for (const f of after) if (before.chrome[key] && f.chrome[key]) m = Math.max(m, ...f.chrome[key].map((v, i) => Math.abs(v - before.chrome[key][i])))
+      chrome[key] = Math.round(m * 100) / 100
+    }
+    // 工具条横着挪的最快一帧占它全程的比例（A3 纸中线要挪时用）；没挪是 null。
+    const toolsX = [before, ...after].map((f) => f.chrome.tools?.[0]).filter((v) => v !== undefined)
+    const toolsTotal = toolsX.length ? Math.abs(toolsX.at(-1) - toolsX[0]) : 0
+    let toolsMax = 0
+    for (let i = 1; i < toolsX.length; i += 1) toolsMax = Math.max(toolsMax, Math.abs(toolsX[i] - toolsX[i - 1]))
+    const toolsStep = toolsTotal > 0.5 ? toolsMax / toolsTotal : null
+    return { toolsStep, before, after, end, total, stepShare: total ? step / total : 0, monotonic, firstMs, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
+      still, landedMs: lastMove >= 0 ? Math.round(after[lastMove].t - t) : 0, deviation, chrome, ms: Math.round(after.at(-1).t - landed[0].t) }
+  }
+  const button = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.eqb-view-dock button')]
+    .find((b) => b.textContent.trim() === name || b.getAttribute('aria-label')?.startsWith(name)).click(), name)
+  // 落定以后才知道的东西从点下那帧就是终值：文档可滚高度（滚动条滑块只变一次）、页轨的当前面、视图条「第 n 页」。
+  const finalFromStart = (m) => m.after.every((f) => f.sh === m.end.sh && f.current === m.end.current && f.pageText === m.end.pageText)
+  const finalBrief = (m) => JSON.stringify([...new Set(m.after.map((f) => `${f.sh}|${f.current}|${f.pageText}`))].slice(0, 4))
+  const chromeStill = (m, except = []) => Object.entries(m.chrome).every(([key, v]) => except.includes(key) || v <= 0.5)
+  const brief = (m) => JSON.stringify({ first: m.firstMs, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
+  try {
+    for (const form of ['a4', 'a3']) {
+      const { page, ctx, errors } = await open({ form })
+      const label = (name) => `草稿卷换缩放档 ${form.toUpperCase()}（常显滚动条 1470×801）：${name}`
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      // 选中一组：操作带里那条工具（看得见的那条，不是外层带子）也要每帧不动（Fable 12-13 第一轮：A4 第一帧横跳 120–200px）。
+      await page.evaluate((sel) => document.querySelector(sel).contentDocument.querySelector('[data-group-id="group-Z-4"]').click(), shown)
+      await page.waitForTimeout(600)
+      check(label('选中一组，操作带出现工具条'), await page.locator('.draft-object-toolbar').count() === 1)
+      for (const [from, to] of [['适合页宽', '整页'], ['整页', '适合页宽'], ['适合页宽', '放大'], ['放大', '适合页宽']]) {
+        const m = await measure(page, () => button(page, to))
+        const name = `${from} → ${to === '放大' ? '+' : to}`
+        check(label(`${name} 100ms 内起步、连续走（最快一帧 ≤ 全程 15%）、单调`), m.firstMs <= 100 && m.moves >= 8 && m.stepShare <= 0.15 && m.monotonic, brief(m))
+        check(label(`${name} 定点每一帧偏差 ≤ 1px`), m.deviation <= 1, brief(m))
+        check(label(`${name} 落定后不再动（≥ 300ms）`), m.still && m.ms >= 300, brief(m))
+        check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), chromeStill(m), brief(m))
+        check(label(`${name} 文档高度、页轨当前面、视图条页码从点下那帧就是落定值`), finalFromStart(m), finalBrief(m))
+        check(label(`${name} 走大位移档（≥ 450ms 才落定）`), m.landedMs >= 450, brief(m))
+        // A4 六页：适合页宽时屏幕上一两页，整页时多露出来的页随纸淡入（A3 三面这里本来就都看得见，不量）。
+        if (to === '整页' && from === '适合页宽' && form === 'a4') {
+          const faded = m.after.some((f) => f.opacity.some((o) => o !== '' && Number(o) < 1)) && m.end.opacity.every((o) => o === '')
+          check(label(`${name} 新露出来的页随纸淡入，落定后不留透明度`), faded, JSON.stringify(m.after.slice(0, 3).map((f) => f.opacity)))
+        }
+      }
+      // 来回一次（适合页宽 → 整页 → 适合页宽），没滚过：滚动回到出发处 ≤ 1px。
+      const start = await page.evaluate(() => scrollY)
+      await button(page, '整页')
+      await page.waitForTimeout(900)
+      await button(page, '适合页宽')
+      await page.waitForTimeout(900)
+      check(label('来回一次滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - start) <= 1, `${start} → ${await page.evaluate(() => scrollY)}`)
+      // 连点三下 +：落在最后一档，落定后不动、定点不丢。
+      const zoomOf = () => page.evaluate(() => document.querySelector('.eqb-view-dock button[aria-label^="放大"]').getAttribute('aria-label'))
+      const labels = []
+      const triple = await measure(page, async () => {
+        for (let i = 0; i < 3; i += 1) {
+          if (i) await page.waitForTimeout(120)
+          await button(page, '放大')
+          labels.push(await zoomOf())
+        }
+      }, 1400)
+      const zoomLabel = await zoomOf()
+      check(label('连点三下 + 落在最后一档、连续走、落定不动'), new Set(labels).size === 3 && zoomLabel === labels[2] && triple.monotonic && triple.still && triple.deviation <= 1 && chromeStill(triple), `${labels.join(' / ')} → ${zoomLabel} ${brief(triple)}`)
+      // 走到一半滚轮：走位马上收尾（落到终点），滚动交还给人。
+      const wheel = await measure(page, async () => {
+        await button(page, '适合页宽')
+        await page.waitForTimeout(150)
+        await page.mouse.move(700, 400)
+        await page.mouse.wheel(0, 40)
+      }, 900)
+      const stopAt = wheel.after.findIndex((f) => f.t > wheel.after[0].t + 150 && !f.travelling)
+      check(label('走到一半滚轮：马上落到终点、不再走'), stopAt >= 0 && wheel.after[stopAt].t - wheel.after[0].t < 300 && wheel.end.sy !== wheel.before.sy, brief(wheel))
+      // 键盘 + −：直接到，一帧。
+      const key = await measure(page, () => page.keyboard.press('Equal'), 700)
+      check(label('键盘 + 直接到（一帧）、定点不丢'), key.moves === 1 && key.deviation <= 1, brief(key))
+      await page.keyboard.press('Minus')
+      await page.waitForTimeout(400)
+      if (form === 'a3') {
+        // 纸比纸栏宽（横着能滚）→ 适合页宽：纸栏外原来看不见的那截纸不冒出来盖住页轨，操作带不跳。
+        await button(page, '放大')
+        await page.waitForTimeout(900)
+        const wide = await measure(page, () => button(page, '适合页宽'))
+        check(label('纸比纸栏宽 → 适合页宽：页轨、操作带每一帧不动，定点不丢'), chromeStill(wide) && wide.deviation <= 1 && wide.still, brief(wide))
+      }
+      // 页面顶上（刚打开草稿卷就换档，最常见的起点）：操作带、页轨还没吸顶，滚动纠正会带着它们挪 → 不滚，以纸的上边为定点。
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.waitForTimeout(400)
+      // A3 这里每一对都跨「纸比纸栏宽」⇄「不宽」（is-wide）：纸栏横滚和走位起点要对上，第一帧不横跳。
+      for (const to of ['整页', '100%', '整页', '放大', '适合页宽', '100%', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        const topStill = m.after.every((f) => Math.abs(f.frame[1] - m.before.frame[1]) < 0.5 && f.sy === m.before.sy)
+        // A3 纸中线真要挪时（纸比纸栏宽 ⇄ 不宽），工具条横着跟纸同一段走位过去（Fable 12-13 允许），只要求连续。
+        const shifts = (form === 'a3' && m.toolsStep !== null) ? m.toolsStep <= 0.15 : m.chrome.tools <= 0.5
+        check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} toolsStep ${m.toolsStep} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
+      }
+      // 页面底部（滚到底）：缩小、放大、来回。纸变矮时滚动落在落定范围里，视图条、页轨不挪；走位期间文档高度就是落定的高度。
+      await page.evaluate(() => scrollTo(0, 1e6))
+      await page.waitForTimeout(400)
+      const bottomStart = await page.evaluate(() => scrollY)
+      for (const to of ['整页', '适合页宽', '放大', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        check(label(`页面底部换到「${to}」：纸以外每帧不动、文档高度和页码从点下那帧就是落定值、连续走完、落定不动`),
+          chromeStill(m, ['tools']) && finalFromStart(m) && m.monotonic && m.still && m.stepShare <= 0.15, `${brief(m)} ${finalBrief(m)}`)
+      }
+      check(label('页面底部来回（整页、放大各一次）滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - bottomStart) <= 1, `${bottomStart} → ${await page.evaluate(() => scrollY)}`)
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      // 落定以后 80ms 和 500ms 的整屏画面一样（纸是终态，不是半路换上来的）。选中框落定后按 --motion-state 淡回（Fable 允许），遮掉。
+      await page.evaluate(() => document.activeElement?.blur())
+      await button(page, '整页')
+      await page.waitForFunction(() => !document.querySelector('.draft-preview-desk.is-zoom-travelling'), null, { polling: 'raf' })
+      const mask = [page.locator('.draft-selection-ring')]
+      await page.waitForTimeout(80)
+      const a = await page.screenshot({ mask })
+      await page.waitForTimeout(420)
+      const b = await page.screenshot({ mask })
+      check(label('落定后 80ms 和 500ms 的整屏画面逐像素相同'), a.equals(b))
+      await button(page, '适合页宽')
+      await page.waitForTimeout(900)
+      check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+    {
+      // 减少动态效果：一帧到，定点不丢。
+      const { page, ctx } = await open({ reduced: true })
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      const m = await measure(page, () => button(page, '整页'), 600)
+      check('草稿卷换缩放档（减少动态效果）：一帧到、定点不丢、视图条不动', m.moves === 1 && m.deviation <= 1 && chromeStill(m), brief(m))
+      await ctx.close()
+    }
+    {
+      // 手机 390：双击放大、再双击回来都走位，以双击处为定点；底部标签不动。双指缩放是跟手，不演（这里不量）。
+      const { page, ctx, errors } = await open({ phone: true })
+      await page.evaluate(() => scrollTo(0, 600))
+      await page.waitForTimeout(400)
+      const tap = async () => { await page.touchscreen.tap(195, 300); await page.waitForTimeout(80); await page.touchscreen.tap(195, 300) }
+      for (const step of ['放大', '回来']) {
+        const m = await measure(page, tap, 1100, { x: 195, y: 300 })
+        check(`草稿卷换缩放档（手机 390）：双击${step}连续走、定点 ≤ 1px、底部标签不动`, m.moves >= 8 && m.monotonic && m.stepShare <= 0.15 && m.deviation <= 1 && m.still && chromeStill(m), brief(m))
+      }
+      check('草稿卷换缩放档（手机 390）：没有页面错误', errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+  } finally {
+    await browser.close()
+    await vite.close()
+  }
+}
+
 async function main() {
+  // 只跑草稿卷换缩放档这一组（本地改缩放时用）：SITE_TRANSITIONS_ONLY=draft-zoom。
+  if (process.env.SITE_TRANSITIONS_ONLY === 'draft-zoom') return checkDraftZoom()
   const { dbPath, assets } = seed()
   const distDir = path.join(tempRoot, 'dist')
   const build = spawnSync('node', ['node_modules/vite/bin/vite.js', 'build', '--outDir', distDir, '--emptyOutDir', '--logLevel', 'error'], { cwd: path.join(rootDir, 'app'), stdio: 'inherit' })
@@ -602,7 +1534,7 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true, channel: 'chromium' })
   try {
-    for (const mode of ['desk', 'phone']) {
+    for (const mode of ONLY_PHONE_SHEETS ? [] : ['desk', 'phone']) {
       const ctx = await browser.newContext(mode === 'phone' ? { ...devices['iPhone 13'], deviceScaleFactor: 1 } : { viewport: { width: 1440, height: 900 } })
       // 第一个 JS 是入口；之后的页面块都慢 700ms，让「新页还没能画」这段时间看得见。
       let entry = null
@@ -724,7 +1656,7 @@ async function main() {
       await page.waitForTimeout(300)
       const target = await page.evaluate(() => { const max = document.documentElement.scrollHeight - innerHeight; scrollTo(0, Math.min(200, max)); return Math.round(scrollY) })
       await page.waitForTimeout(200)
-      await page.locator('.concierge-open-paper').first().click()
+      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
       await page.locator('.paper-browse-content').first().waitFor()
       await page.goBack()
       await page.waitForTimeout(1500)
@@ -766,7 +1698,7 @@ async function main() {
         }
         requestAnimationFrame(tick)
       })
-      await page.locator('.concierge-open-paper').first().click()
+      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
       await page.locator('.paper-browse-content').first().waitFor()
       await page.waitForTimeout(200)
       const { paperFrames, paperTimes } = await page.evaluate(() => ({ paperFrames: window.__paperFrames, paperTimes: window.__paperTimes }))
@@ -1009,7 +1941,9 @@ async function main() {
       await ctx.close()
     }
     await checkDraftRail(browser)
-    await checkClassicScrollbars(origin)
+    if (!ONLY_PHONE_SHEETS) await checkClassicScrollbars(origin)
+    for (const engine of ['chromium', 'webkit']) await checkPhonePaperSheet(origin, engine)
+    if (!ONLY_PHONE_SHEETS) await checkDraftZoom()
   } finally {
     await browser.close()
   }

@@ -29,7 +29,8 @@ export function usePhoneChromeAutoHide(
     if (!enabled || !page || !scroller || typeof window.matchMedia !== 'function') return
     const phone = window.matchMedia(PHONE_CHROME_QUERY)
     const chrome = () => [...page.children].filter((node): node is HTMLElement =>
-      node instanceof HTMLElement && (node.classList.contains('topbar') || node.classList.contains('paper-review-controls')))
+      node instanceof HTMLElement && !node.classList.contains('pb-chrome-ghost')
+      && (node.classList.contains('topbar') || node.classList.contains('paper-review-controls')))
 
     let chromeHeight = 0
     // 只有手机宽用得到这个高度。写根上的变量会让整页重算样式（电脑上开讲评栏时顶栏多一个键、高度一变，就白算约 20ms，
@@ -70,6 +71,12 @@ export function usePhoneChromeAutoHide(
     }
     const onScroll = () => {
       const top = position()
+      // 页面自己为了让点的题露出来滚的那一下（整卷页讲评面板换档，data-chrome-settle-until），不算人在滑。
+      if (Number(page.dataset.chromeSettleUntil ?? 0) > performance.now()) {
+        anchor = top
+        last = top
+        return
+      }
       if (!phone.matches || top <= chromeHeight) {
         setHidden(false)
         anchor = top

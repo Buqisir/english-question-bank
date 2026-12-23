@@ -4,7 +4,8 @@
  * 浏览器自带的双指缩放会把整个页面（顶栏、底部标签一起）放大，PDF.js 因此在触屏上关掉了它（mozilla/pdf.js PR 12212）。
  * 这里在卷面上自己接：纸栏和卷面 iframe 里设 touch-action: pan-x pan-y（只许一指滚动，浏览器不再缩整页、不再双击放大），
  * 两指按下时记下两指中点和距离，移动时只给纸栏一个 CSS 变换跟手（不重排卷面），松手才把比例交给工作台的缩放（setZoom），
- * 重排后把两指中点下的那一点挪回手指下面。双击在「适合页宽」和「看得清正文」（适合页宽的 2 倍）之间切，以双击处为中心。
+ * 重排后把两指中点下的那一点挪回手指下面。双击在「适合页宽」和「看得清正文」（适合页宽的 2 倍）之间切，以双击处为中心；
+ * 双击交给工作台走一段换档走位（BUB-508，onZoom 带上双击处），双指松手不演（手指已经把纸带到位了）。
  *
  * 卷面是同源的 srcDoc iframe：手指落在纸上时触摸事件发在 iframe 的文档里，坐标是 iframe 自己的（没乘缩放），
  * 换算成外面的坐标：iframe 框左上 + 坐标 × 现在的缩放。纸外的桌面（纸栏两边、纸下）由纸栏自己接。
@@ -36,8 +37,8 @@ type Options = {
   fitScale: number
   minScale: number
   maxScale: number
-  /** 交给工作台：null = 回到适合页宽。 */
-  onZoom: (scale: number | null) => void
+  /** 交给工作台：null = 回到适合页宽。focus：双击的位置（屏幕坐标），工作台按换档走位、把这一点留在原处；双指捏不给（跟手，松手时这里自己把中点放回手指下）。 */
+  onZoom: (scale: number | null, focus?: { clientX: number; clientY: number }) => void
 }
 
 const DOUBLE_TAP_MS = 300
@@ -133,12 +134,14 @@ export function useMobilePaperZoom({ enabled, colRef, getFrame, frameKey, scale,
       return { clientX: x, clientY: y, nativeX: (x - rect.left) / s, nativeY: (y - rect.top) / s }
     }
     const clamp = (value: number) => Math.min(live.current.maxScale, Math.max(live.current.fitScale, value))
-    const commit = (target: number, anchor: PaperZoomAnchor | null) => {
+    const commit = (target: number, anchor: PaperZoomAnchor | null, animate = false) => {
       const { fitScale: fit, scale: now } = live.current
       const next = clamp(target)
       if (Math.abs(next - now) < 0.005) return
+      const value = Math.abs(next - fit) < 0.02 ? null : Math.round(next * 100) / 100
+      if (animate && anchor) { live.current.onZoom(value, { clientX: anchor.clientX, clientY: anchor.clientY }); return }
       pendingAnchor.current = anchor
-      live.current.onZoom(Math.abs(next - fit) < 0.02 ? null : Math.round(next * 100) / 100)
+      live.current.onZoom(value)
     }
     const clearPreview = () => {
       col.style.transform = ''
@@ -214,7 +217,7 @@ export function useMobilePaperZoom({ enabled, colRef, getFrame, frameKey, scale,
         mark('double')
         const { scale: now, fitScale: fit } = live.current
         const readable = Math.min(live.current.maxScale, fit * 2)
-        commit(now > fit * 1.05 ? fit : readable, anchorAt(tap.x, tap.y))
+        commit(now > fit * 1.05 ? fit : readable, anchorAt(tap.x, tap.y), true)
         if (event.cancelable) event.preventDefault()
         return
       }
