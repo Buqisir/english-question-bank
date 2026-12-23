@@ -335,6 +335,7 @@ const registry = {
   'scripts/verify-draft-paper-numbering.mjs',
   'scripts/verify-draft-paper-copy-new.mjs',
   'scripts/verify-draft-history.mjs',
+  'scripts/verify-draft-session.mjs',
   'scripts/verify-draft-preview-history.mjs',
   'scripts/verify-draft-pagination-cache-trigger.mjs',
   'scripts/verify-draft-chromium-pool-lifecycle.mjs',
