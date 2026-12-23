@@ -69,6 +69,9 @@ function figureParts({ online, local }) {
     // figures on 2026-12-23 had a frame drawn too tight, BUB-619).
     if (figure.edgesChecked !== true) return at([MISSING, '没查过框边有没有裁掉画面'])
     if (figure.method === 'redraw' && !figure.ownerRef) return at([MISSING, '模型重出的图没有 Owner 同意的出处'])
+    if (figure.method === 'redraw' && figure.textChecked !== true) return at([MISSING, '模型重出的图没逐字核对过图里的字'])
+    // Covering somebody's mark is allowed only picture by picture, by the Owner (2026-12-23, BUB-616).
+    if (figure.markErased && !figure.ownerRef) return at([MISSING, '盖过标记的图没有 Owner 同意的出处'])
     if (figure.method === 'figure-block' && !figure.figureBlockDigest) return at([MISSING, '写了用图形块，没有图形块'])
     // The original picture stays the same under a figure block, so the block itself has to be online.
     if ((figure.figureBlockDigest ?? null) !== figureBlockDigest) return at([STALE, figureBlockDigest ? '线上的图形块和做结论时的不同' : '线上还没有这个图形块'])
