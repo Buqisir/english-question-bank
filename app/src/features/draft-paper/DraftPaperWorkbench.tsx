@@ -40,7 +40,6 @@ import {
   copyDraftPaper,
   createBlankDraftPaper,
   replaceDraftPaperItem,
-  type DraftReplacement,
   updateDraftPaper,
 } from '../../services/draftPapers'
 import {
@@ -191,7 +190,12 @@ function reorderItems(items: DraftPaperItem[], itemId: string, direction: -1 | 1
 }
 
 // 没存上的排序：最后想要的先后，和当时服务器上卷子的指纹（对得上才能「重试」）。
-type OrderFailure = { keys: readonly string[]; baseline: string }
+type OrderFailure = { keys: readonly string[]; base: RetryBase }
+// 「重试」照着哪一份卷子来的（draftEditFingerprint）。
+type RetryBase = { fingerprint: string }
+type HistoryReplay = { direction: 'undo' | 'redo'; step: DraftHistoryStep }
+type SaveAction = { label: string; run: () => void }
+type SayFailure = (line: string | null, action?: SaveAction | null) => void
 
 function layoutShape(items: readonly DraftPaperItem[]): LayoutShape {
   return items.map((item) => ({ groupId: item.groupId, pageBreakBefore: Boolean(item.pageBreakBefore) }))
@@ -1225,6 +1229,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     patchItem: patchDraftPaperItem,
     removeItem: async (id, itemId) => (await deleteDraftPaperItem(id, itemId)).draftPaper,
     restoreItem: restoreDraftPaperItem,
+    addItem: addGroupToDraftPaper,
+    replaceItem: replaceDraftPaperItem,
   }))
   const [{ draft: draftPaper, generation: draftGeneration, layoutSaves: layoutSavesPending, pending: pendingEdits, uncertain: writeUncertain }, setSessionState] = useState(session.getState)
   useLayoutEffect(() => {
@@ -1238,7 +1244,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const workbenchShellRef = useRef<HTMLDivElement>(null)
   // 排序没存上时底部那条「没排成，已恢复 · 重试」（BUB-467）：不自己消失；这次失败一被别的动作接过去就收掉。
   const [orderFailToast, setOrderFailToast] = useState<{ at: number; text: string; problem: OrderFailure } | null>(null)
-  const [saveAction, setSaveAction] = useState<{ label: string; run: () => void } | null>(null)
+  const [saveAction, setSaveAction] = useState<SaveAction | null>(null)
+  // 老师上一次按下以来没存上的（顶栏那几句和「重试」），下一次按下才清。
+  const saveFailureRef = useRef<{ lines: string[]; action: SaveAction | null } | null>(null)
+  const retryBasesRef = useRef<RetryBase[]>([])
+  const revertingRef = useRef(false)
   // Each successful load owns a generation, including A → B → A. A switch
   // invalidates handlers immediately, before the destination fetch settles.
   const isCurrentDraft = saving.isCurrent
@@ -1303,9 +1313,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const history = historyRef.current
   const historyState = useSyncExternalStore(history.subscribe, history.getState)
   const replayingHistoryRef = useRef(false)
+  // 正在撤销 / 重做的那一步：没存上就放回原来的栈。
+  const replayRef = useRef<HistoryReplay | null>(null)
   // 撤销 / 重做之后底部一句「已撤销：下移 阅读 B」（共用 Toast，读屏也念）。
-  const [historyNote, setHistoryNote] = useState<{ text: string; at: number } | null>(null)
-  const [stepToast, setStepToast] = useState<{ text: string; at: number } | null>(null)
+  // step：说的是哪一步。那一步没存上就收起，不和「没成功」对着说。
+  const [historyNote, setHistoryNote] = useState<{ text: string; at: number; step?: DraftHistoryStep } | null>(null)
+  const [stepToast, setStepToast] = useState<{ text: string; at: number; step: DraftHistoryStep } | null>(null)
   // 构件厂第 4 步（2026-11-13）：「导出」菜单和题组「⋯」菜单换成 shared-ui/Menu，
   // 开关、点外面关、Esc 关并还焦点都由构件自己管，这里不再存它们的开关状态。
   // 左栏目录的行在老师改顺序时走过去（Owner 2026-11-20）：改之前 railFlip.arm()，新顺序画出来以后演 FLIP。
@@ -1313,6 +1326,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 当前格的白底板跟着它那一行一起走。
   // 左栏显示的顺序：眼前的卷子（没落定的移动、移除、放回都已经套上）。
   const railItems = shownDraft?.items
+  // 换篇还没存完：眼前已经是新的一篇，卷面上还是原来那篇，找它要用原来的 groupId。
+  const pageKeyOf = (groupId: string) => pendingEdits.reduceRight((key, edit) => (edit.kind === 'replace' && edit.to === key ? edit.key : key), groupId)
   const railFlip = useFlipRows<HTMLElement>(railItems, {
     itemSelector: '.draft-paper-rail-item',
     keyAttribute: 'data-flip-key',
@@ -1538,6 +1553,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // 换草稿卷：撤销栈清空（栈里的步只对原来那份卷有意义）。
     historyRef.current?.clear()
     studentInputEditedRef.current = false
+    saveFailureRef.current = null
+    retryBasesRef.current = []
     setSaveStatus('idle')
     setSaveError('')
     setSaveAction(null)
@@ -1646,7 +1663,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // — the same filtered, ordered list server/draft-paper/
   // paginationDomContract.mjs positionally tags `data-group-id` with.
   const nonMissingItems = useMemo(() => draftPaper?.items.filter((item) => !item.groupMissing) ?? [], [draftPaper])
-  const selectedItem = selectedGroupIdState ? nonMissingItems.find((item) => item.groupId === selectedGroupIdState) ?? null : null
+  const selectedItem = selectedGroupIdState
+    ? nonMissingItems.find((item) => item.groupId === selectedGroupIdState)
+      ?? (pageKeyOf(selectedGroupIdState) === selectedGroupIdState ? null : railItems?.find((item) => item.groupId === selectedGroupIdState) ?? null)
+    : null
   const selectedGroupId = selectedItem?.groupId ?? null
   useEffect(() => { if (!selectedGroupId) setPhoneSheetHeld(false) }, [selectedGroupId])
 
@@ -1685,7 +1705,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // imposed client-side) and the response carries both forms' suggestions.
   const paginationKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, paginationRetry])
   // 一次挪动只发一次分页请求（fix-waiting/README.md「为什么要等一两分钟」第 3 条）：题组表的保存
-  // （persistItems、withLayoutSave 包着的那几处）还没回来时不发分页请求，等服务器回了题组表再按它发一次。
+  // （保存模块里改题组表的那几种，见 draftSession.ts 的 layout）还没回来时不发分页请求，等服务器回了题组表再按它发一次。
   const layoutSaveInFlight = layoutSavesPending > 0
   // 卷面和导出的学生卷是同一次排版（服务器按内容缓存）：同一份内容只发一次请求，导出前等它排完。
   const contentKey = JSON.stringify([draftGeneration, draftPaper?.id, draftPaper?.title, itemsLayoutKey, draftPaper?.printForm])
@@ -2115,7 +2135,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!previewReady) return
     const doc = iframeRef.current?.contentDocument
     if (!doc?.head) return
-    const kept = new Set((railItems ?? []).map(item => item.groupId))
+    // 换篇还没存完的，原来那篇先留在卷面上。
+    const kept = new Set((railItems ?? []).flatMap(item => [item.groupId, pageKeyOf(item.groupId)]))
     const removed = new Set<string>()
     for (const section of doc.querySelectorAll<HTMLElement>('section.question-group[data-group-id]')) {
       const id = section.dataset.groupId
@@ -2152,22 +2173,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       && !(renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError))
   const sheetPhase = useDelayedBusy(sheetPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
 
-  function withLayoutSave(run: () => Promise<void>): Promise<void> {
-    if (!draftPaper) return Promise.resolve()
-    return saving.saveLayout(draftPaper.id, run)
-  }
-
   // 确认稿换了一份：老师没在改的卷名、学生姓名跟着换。
   function followNames(previous: DraftPaper | null, next: DraftPaper) {
     setTitleDraft(value => value === previous?.title ? next.title : value)
     setStudentLabelDraft(value => value === (previous?.studentLabel || '') ? next.studentLabel || '' : value)
-  }
-
-  function acceptDraft(next: DraftPaper) {
-    const previous = session.confirmed
-    if (!saving.accept(next)) return false
-    followNames(previous, next)
-    return true
   }
 
   // The iframe re-navigates (srcDoc changes → full document reload) whenever
@@ -2830,7 +2839,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       pendingFocusRef.current = null
       return
     }
-    // 左栏删除：服务器回话、那一项从左栏里没了才算删完（删之前 withLayoutSave 先改一次计数，那时不能动焦点；
+    // 左栏删除：服务器回话、那一项从左栏里没了才算删完（还没落定时计数不是 0，那时不能动焦点；
     // 删失败时 deleteItemNow 的 catch 会清掉这次安排）。
     if (pending.railOnly && pending.from?.isConnected) return
     const active = document.activeElement
@@ -2927,7 +2936,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         const snapshot = replaceUndoSnapshot
         return snapshot && snapshot.addedItemId === item.id && snapshot.originalGroupId === targetIds[at] ? () => undoSwapReplace() : null
       }
-      return () => withLayoutSave(() => replaceItem(item.id, targetIds[at], undefined, { quiet: true }))
+      return () => replaceGroup(item.groupId, targetIds[at], { quiet: true })
     }
     return null
   }
@@ -2945,9 +2954,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setRollbackToast({ at: Date.now(), attempted: layoutShape(confirmed.items), goal: JSON.stringify(rendered.shape), reverted: false })
     // 退回不算老师的一步；退回以后栈里的步和卷面对不上了，清空（BUB-467）。
     history.clear()
-    void withoutHistory(revert)
+    // 也不算老师按下：前面没存上的提示留着。
+    revertingRef.current = true
+    try { void withoutHistory(revert) } finally { revertingRef.current = false }
     // 闸门没让它发出去（不会有保存回来）：不留提示，照旧写「卷面没刷新」。
-    if (!session.layoutOwner) setRollbackToast(null)
+    if (!session.layoutBusy) setRollbackToast(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paginationStatus, paginationError, renderedPaginationKey])
 
@@ -3369,41 +3380,42 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }, [zoom, previewBoxWidth])
 
   // 排序没存上：眼前已经退回确认的顺序，底部那条常驻提示给「重试」，顶栏下只留原因。
-  function showOrderFailure(keys: readonly string[], { previous, draft, error }: Extract<DraftEditResult, { status: 'failed' }>) {
+  function showOrderFailure(keys: readonly string[], { previous, draft, error }: Extract<DraftEditResult, { status: 'failed' }>, say: SayFailure) {
     railFlip.arm()
-    setSaveStatus('error')
-    const baseline = draftEditFingerprint(draft)
     // 卷子在别处改过：按服务器现状显示，不拿旧的先后去硬套，也不给「重试」。
-    if (baseline !== draftEditFingerprint(previous) || (error instanceof ApiError && error.status === 409)) {
-      setSaveError('草稿卷已变动，未提交这次排序。')
+    if (draftEditFingerprint(draft) !== draftEditFingerprint(previous) || (error instanceof ApiError && error.status === 409)) {
+      say('草稿卷已变动，未提交这次排序。')
       return
     }
     const line = rolledBackLine(error)
-    setSaveError(line)
-    setOrderFailToast({ at: Date.now(), text: line, problem: { keys, baseline } })
+    say(line)
+    setOrderFailToast({ at: Date.now(), text: line, problem: { keys, base: retryBase(draft) } })
   }
 
-  function retryOrder({ keys, baseline }: OrderFailure) {
-    const confirmed = session.confirmed
-    if (!confirmed || !isCurrentDraft() || session.layoutOwner || draftEditFingerprint(confirmed) !== baseline) return
-    queueOrder(orderItems(confirmed.items, keys))
+  function retryOrder({ keys, base }: OrderFailure) {
+    const items = liveOrder()
+    // 没排成的那几步已经从撤销栈里收回：重试算新的一步，照样能撤销。
+    if (items && canRetry(base)) commitOrder(items, orderItems(items, keys), '重新排序', null, true, false)
   }
 
   // flip=false：键盘挪的，目录里的行直接到位（有用才动）。
   // 手感（BUB-467）：别的改动在路上时也收下，记成想要的顺序排着；连按的合成一次请求。
-  function queueOrder(items: DraftPaperItem[], flip = true) {
+  function queueOrder(items: DraftPaperItem[], flip = true, step?: DraftHistoryStep) {
     if (!canEditLayout()) return false
-    beginDraftEdit()
     if (flip) railFlip.arm()
     const keys = items.map((item) => item.groupId)
     return submitEdit({ kind: 'order', keys }, '排序', '保存排序', {
+      step,
       // 后面又挪过的，「重试」排成最后想要的那样。
-      failed: (_line, result) => showOrderFailure(result.dropped.flatMap((edit) => (edit.kind === 'order' ? [edit.keys] : [])).at(-1) ?? keys, result),
+      failed: (_line, result, say) => showOrderFailure(result.dropped.flatMap((edit) => (edit.kind === 'order' ? [edit.keys] : [])).at(-1) ?? keys, result, say),
     })
   }
 
+  // 老师按下一笔新的：上一笔没存上的话到这里为止。
   function beginDraftEdit() {
     clearReplaceUndo()
+    saveFailureRef.current = null
+    retryBasesRef.current = []
     setOrderFailToast(null)
     setSaveAction(null)
     setSaveStatus('saving')
@@ -3412,10 +3424,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   function updateTitle(nextTitle: string) {
     if (!draftPaper || !isCurrentDraft() || session.uncertain) return
-    clearReplaceUndo()
     setTitleDraft(nextTitle)
     if (titleSaveTimerRef.current) window.clearTimeout(titleSaveTimerRef.current)
-    setSaveStatus('saving')
+    beginDraftEdit()
     typedTitleRef.current = nextTitle
     titleSaveTimerRef.current = window.setTimeout(flushTitle, 450)
   }
@@ -3451,23 +3462,37 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function saveTitle(title: string) {
+    // 按下是打字那一刻（updateTitle），这里只是停下来以后发。
     submitEdit({ kind: 'title', value: title }, '卷名', '保存标题', {
+      pressed: false,
       saved: (next) => setTitleDraft((value) => value === title ? next.title : value),
     })
   }
 
   // 交给草稿保存模块的改动都走这里：保存状态怎么写、没存上怎么说、说不准时给「核实保存结果」。
   // name 是改了什么，task 是没成功那句话里的动作。
+  // 没存上的话一直留到老师下一次按：排在后面的发出去、存上了都不盖掉它。
+  // step 是给撤销栈记的那一步，replay 是正在撤销 / 重做的那一步：没存上就收回（withdrawStep）。
+  // say 换掉默认那句（null：别处已经说了，顶栏不说），action 是顶栏下的「重试」。
   function submitEdit(edit: DraftEdit, name: string, task: string, after: {
-    saved?: (next: DraftPaper, error?: unknown) => void
-    failed?: (line: string, result: Extract<DraftEditResult, { status: 'failed' }>) => void
+    saved?: (next: DraftPaper, result: Extract<DraftEditResult, { status: 'saved' }>, say: SayFailure) => void
+    failed?: (line: string, result: Extract<DraftEditResult, { status: 'failed' }>, say: SayFailure) => void
+    withdrawn?: () => void
+    step?: DraftHistoryStep
+    replay?: HistoryReplay | null
     chain?: object
+    pressed?: boolean
   } = {}) {
     // 又改了别的：「撤销替换」对不上了，当场收起。
     clearReplaceUndo()
-    return saving.submit(edit, {
-      started: beginDraftEdit,
+    const replay = after.replay ?? replayRef.current
+    const taken = saving.submit(edit, {
+      started: () => { if (!saveFailureRef.current) setSaveStatus('saving') },
       chain: after.chain,
+      withdrawn: () => {
+        withdrawStep(after.step, replay)
+        after.withdrawn?.()
+      },
       finished: (result) => {
         if (result.status === 'unknown') {
           setSaveStatus('error')
@@ -3476,20 +3501,50 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           return
         }
         followNames(result.previous, result.draft)
-        setSaveAction(null)
+        const earlier = saveFailureRef.current
+        const say: SayFailure = (line, action = null) => {
+          saveFailureRef.current = line === null ? earlier : {
+            lines: [...(earlier?.lines ?? []).filter((one) => one !== line), line],
+            action: action ?? earlier?.action ?? null,
+          }
+          showSaveState()
+        }
         if (result.status === 'saved') {
-          setSaveError('')
-          // 后面还有排着的就接着写「保存中」。
-          setSaveStatus(session.getState().pending.length ? 'saving' : 'saved')
-          after.saved?.(result.draft, result.error)
+          // 自己后来存上的不算「别处改过」：前面没存上的那一笔还能重试。
+          if (!result.error) {
+            const before = draftEditFingerprint(result.previous)
+            for (const base of retryBasesRef.current) if (base.fingerprint === before) base.fingerprint = draftEditFingerprint(result.draft)
+          }
+          showSaveState()
+          after.saved?.(result.draft, result, say)
           return
         }
         const line = saveFailureLine(task, result.error)
-        setSaveStatus('error')
-        setSaveError(line)
-        after.failed?.(line, result)
+        say(line)
+        after.failed?.(line, result, say)
       },
     })
+    // 待核实时压着的，「核实保存结果」留着。
+    if (taken && after.pressed !== false && !revertingRef.current && !session.uncertain) beginDraftEdit()
+    return taken
+  }
+
+  // 顶栏的保存状态：有没存上的就说它，没有就看后面还有没有排着的。
+  function showSaveState() {
+    const failure = saveFailureRef.current
+    setSaveStatus(failure ? 'error' : session.getState().pending.length || typedTitleRef.current !== null ? 'saving' : 'saved')
+    setSaveError(failure?.lines.join('；') ?? '')
+    setSaveAction(failure?.action ?? null)
+  }
+
+  // 「重试」照着哪一份卷子来的。后面自己又存上别的，跟着往前挪；别处改过就对不上，不重试。
+  function retryBase(draft: DraftPaper) {
+    const base = { fingerprint: draftEditFingerprint(draft) }
+    retryBasesRef.current.push(base)
+    return base
+  }
+  function canRetry(base: RetryBase) {
+    return Boolean(session.confirmed) && isCurrentDraft() && draftEditFingerprint(session.confirmed!) === base.fingerprint
   }
 
   function setPrintForm(nextForm: DraftPrintForm) {
@@ -3588,13 +3643,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   // ——撤销重做（BUB-467）——
+  // 同一步交给 submitEdit 的 step：没存上就从栈里拿掉，提示也收回。
   function recordHistory(step: DraftHistoryStep) {
     if (replayingHistoryRef.current) return
     history.record(step)
     // 手机上顶栏没有撤销键、「卷面」标签里看不到结构栏：每记一步底部出一条「已下移 阅读 B · 撤销」
     // （Fable 给手机端定的条件，12-10）。移除有自己那条「题组已移出 · 撤销」，不重复。
     if (step.kind !== 'remove' && window.matchMedia('(max-width: 640px)').matches) {
-      setStepToast({ text: `已${step.label}`, at: Date.now() })
+      setStepToast({ text: `已${step.label}`, at: Date.now(), step })
     }
   }
   // 撤销 / 重做、排版失败退回时调的那些函数照常改卷子，但不再记步。
@@ -3607,19 +3663,36 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       replayingHistoryRef.current = was
     }
   }
+  function replayStep<T>(replay: HistoryReplay, run: () => T): T {
+    replayRef.current = replay
+    try {
+      return withoutHistory(run)
+    } finally {
+      replayRef.current = null
+    }
+  }
+  // 这一步没存上，卷面已经退回：亲手做的从栈里拿掉，撤销 / 重做的放回原来的栈，说「已……」的提示收起。
+  // 不然栈顶留着一步做不了的，后面的都撤不到。
+  function withdrawStep(step: DraftHistoryStep | undefined, replay: HistoryReplay | null) {
+    if (step) history.drop(step)
+    if (replay) history.restore(replay.direction, replay.step)
+    const gone = [step, replay?.step]
+    setStepToast((toast) => (toast && gone.includes(toast.step) ? null : toast))
+    setHistoryNote((note) => (note?.step && gone.includes(note.step) ? null : note))
+  }
   // 撤销 / 重做一步：拿出这一步，按反向（或正向）意图走现有的排序、移除、恢复、换篇。
   // 这一下没能发出去（比如另一次移除还在路上、那一组已经不在了），这一步放回原来的栈，栈和卷面仍然对得上。
   function runHistory(direction: 'undo' | 'redo') {
     if (!draftPaper || !isCurrentDraft() || session.uncertain) return
     const step = direction === 'undo' ? history.undo() : history.redo()
     if (!step) return
-    const started = withoutHistory(() => applyIntent(direction === 'undo' ? inverse(step) : forward(step), step, direction))
+    const started = replayStep({ direction, step }, () => applyIntent(direction === 'undo' ? inverse(step) : forward(step), step, direction))
     if (!started) {
       history.restore(direction, step)
       setHistoryNote({ text: `${direction === 'undo' ? '撤销' : '重做'}这一步现在做不了，稍后再试`, at: Date.now() })
       return
     }
-    setHistoryNote({ text: announce(direction, step), at: Date.now() })
+    setHistoryNote({ text: announce(direction, step), at: Date.now(), step })
   }
 
   function applyIntent(intent: DraftIntent, step: DraftHistoryStep, direction: 'undo' | 'redo'): boolean {
@@ -3644,15 +3717,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
     // 换篇：撤销刚换的那一篇、「撤销替换」提示还在时，走它那条路（带编辑指纹，卷子被别处改过就不撤）。
     const item = byKey(intent.fromKey)
-    if (!item || byKey(intent.toKey) || !canStartLayoutEdit()) return false
+    if (!item || byKey(intent.toKey) || !canEditLayout()) return false
     const snapshot = replaceUndoSnapshot
-    if (direction === 'undo' && snapshot && snapshot.addedItemId === item.id && snapshot.originalGroupId === intent.toKey) {
-      void withLayoutSave(() => replaceItem(snapshot.addedItemId, snapshot.originalGroupId, snapshot.fingerprint))
-      return true
-    }
-    setSelectedGroupId((current) => (current === intent.fromKey ? intent.toKey : current))
-    void withLayoutSave(() => replaceItem(item.id, intent.toKey, undefined, { quiet: true }))
-    return true
+    const undoing = direction === 'undo' && snapshot?.addedItemId === item.id && snapshot.originalGroupId === intent.toKey
+    return replaceGroup(intent.fromKey, intent.toKey, undoing ? { undoFingerprint: snapshot.fingerprint } : { quiet: true })
   }
 
   // 套一个整卷的键序和分页：顺序变了走排序队列（连按也合并成一次请求）；只差前置分页时开关那一组。
@@ -3678,10 +3746,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSelectedGroupId(groupId)
     submitEdit({
       kind: 'restore', key: groupId, orderIndex, pageBreakBefore,
-      item: takenOutRef.current.get(groupId) ?? (card && {
-        id: `restoring-${groupId}`, draftPaperId: draftPaper.id, groupId, sourcePaperId: '', orderIndex, pageBreakBefore,
-        printReady: true, printUnavailableReason: null, questionGroup: card, groupMissing: false, createdAt: '', updatedAt: '',
-      }),
+      item: takenOutRef.current.get(groupId) ?? (card && newDraftItem(draftPaper.id, card)),
     }, '放回题组', '放回题组', { failed: () => railFlip.arm() })
   }
 
@@ -3689,26 +3754,20 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   async function addFromPanel(groupId: string): Promise<DraftAddReceipt> {
     const id = draftPaper?.id
     if (!id) throw new Error('Draft paper not found')
-    let receipt: DraftAddReceipt | null = null
-    let failed: unknown = null
-    await withLayoutSave(async () => {
-      if (!isCurrentDraft()) return
-      beginDraftEdit()
-      try {
-        const next = await addGroupToDraftPaper(id, groupId)
-        if (!acceptDraft(next)) return
-        recordAdded(next, groupId)
-        setSaveStatus('saved')
-        receipt = { groupId, draftPaperId: next.id, itemId: next.items.find((entry) => entry.groupId === groupId)?.id ?? null }
-      } catch (error) {
-        // 加入键自己说哪里没成功；顶栏不再报一遍。
-        failed = error
-        if (isCurrentDraft()) setSaveStatus('idle')
-      }
+    return new Promise((resolve, reject) => {
+      const taken = addGroup(groupId, null, {
+        saved: (next) => resolve({ groupId, draftPaperId: next.id, itemId: next.items.find((entry) => entry.groupId === groupId)?.id ?? null }),
+        failed: (_line, { error }, say) => {
+          // 加入键自己说哪里没成功；顶栏不再报一遍。
+          say(null)
+          reject(error)
+        },
+      })
+      // 没接（正待核实），或者没等到结果就换了草稿。待核实的接着等，核实完再说加没加进去。
+      const notTaken = () => reject(new Error('加入草稿卷没成功'))
+      if (!taken) notTaken()
+      else void session.settled(id).then(() => { if (!isCurrentDraft()) notTaken() })
     })
-    if (failed) throw failed
-    if (!receipt) throw new Error('加入草稿卷没成功')
-    return receipt
   }
   async function undoPanelAdd(receipt: DraftAddReceipt) {
     const top = history.peekUndo()
@@ -3729,11 +3788,43 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     draftHref: () => window.location.href,
   }
 
-  // 加进来一组（换篇抽屉的「加入」、加题面板）：记一步「加入」，撤销就是移出它。
-  function recordAdded(next: DraftPaper, groupId: string) {
-    const at = next.items.findIndex((entry) => entry.groupId === groupId)
-    if (at < 0) return
-    history.record({ kind: 'add', label: `加入 ${historyName(next.items, next.items[at])}`, key: groupId, orderIndex: at + 1, pageBreakBefore: next.items[at].pageBreakBefore })
+  // 加进来一组（换篇抽屉的「加入」、加题面板）。orderIndex 从 1 数，null 是加在最后。
+  // 记一步「加入」，撤销就是移出它；没加成就把这一步拿掉。
+  function addGroup(groupId: string, orderIndex: number | null, after: Pick<NonNullable<Parameters<typeof submitEdit>[3]>, 'saved' | 'failed'>): boolean {
+    const shown = liveOrder()
+    if (!canEditLayout() || !draftPaper || !shown) return false
+    const card = cardOf(groupId)
+    const item = card && newDraftItem(draftPaper.id, card)
+    const at = orderIndex ?? shown.length + 1
+    let step: DraftHistoryStep | undefined
+    const record = (items: readonly DraftPaperItem[]) => {
+      const added = items.find((entry) => entry.groupId === groupId)
+      if (added) history.record(step = { kind: 'add', label: `加入 ${historyName(items, added)}`, key: groupId, orderIndex: items.indexOf(added) + 1, pageBreakBefore: added.pageBreakBefore })
+    }
+    if (item) {
+      railFlip.arm()
+      record(applyEdits(draftPaper, [...pendingEdits, { kind: 'add', key: groupId, orderIndex: at, item }]).items)
+    }
+    return submitEdit({ kind: 'add', key: groupId, orderIndex, item }, '加入草稿卷', '加入草稿卷', {
+      step,
+      saved: (next, result, say) => {
+        // 按下时还不知道是哪种题型、叫什么：存上了再记。
+        if (!step) record(next.items)
+        after.saved?.(next, result, say)
+      },
+      failed: (line, result, say) => {
+        railFlip.arm()
+        after.failed?.(line, result, say)
+      },
+    })
+  }
+
+  // 眼前先画上的一条；服务器回话后换成它给的。
+  function newDraftItem(draftPaperId: string, card: QuestionGroupCard): DraftPaperItem {
+    return {
+      id: `placing-${card.id}`, draftPaperId, groupId: card.id, sourcePaperId: '', orderIndex: 0, pageBreakBefore: false,
+      printReady: true, printUnavailableReason: null, questionGroup: card, groupMissing: false, createdAt: '', updatedAt: '',
+    }
   }
 
   // 老师眼前的顺序（结构栏、操作带都按它）：没落定的移动、移除、放回都已经套上。
@@ -3750,8 +3841,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 排一个新顺序并记一步撤销。scroll=false：从结构栏里挪的，卷面不跟着滚（方案「结构栏里移动卷面不自动滚」）；
   // animate=false：键盘挪的，没有动画（DESIGN §5「有用才动」）。
   function commitOrder(items: DraftPaperItem[], next: DraftPaperItem[], label: string, focusGroupId: string | null, animate: boolean, scroll: boolean) {
-    if (!queueOrder(next, animate)) return false
-    recordHistory({ kind: 'layout', label, before: layoutOf(items), after: layoutOf(next) })
+    const step: DraftHistoryStep = { kind: 'layout', label, before: layoutOf(items), after: layoutOf(next) }
+    if (!queueOrder(next, animate, step)) return false
+    recordHistory(step)
     if (focusGroupId && scroll) planLanding(focusGroupId, animate)
     return true
   }
@@ -3790,15 +3882,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return commitOrder(items, renumberItems(sorted), '按题型排', null, true, false)
   }
 
-  // 走查卡点 2：换篇、撤销换篇、加入套一层 withLayoutSave，移动、移除、放回、前置分页由保存模块自己算进去，等服务器回话期间卷面先盖上「正在重排」。
+  // 改题组表的每一种（移动、移除、放回、前置分页、换篇、加入）等服务器回话期间，卷面先盖上「正在重排」（layoutSaves）。
   function togglePageBreak(item: DraftPaperItem, nextValue: boolean) {
     if (!isCurrentDraft() || session.uncertain) return
     const items = liveOrder()
+    let step: DraftHistoryStep | undefined
     if (items && !replayingHistoryRef.current) {
       const after = items.map((entry) => (entry.groupId === item.groupId ? { ...entry, pageBreakBefore: nextValue } : entry))
-      recordHistory({ kind: 'layout', label: `${nextValue ? '前置分页' : '取消前置分页'} ${historyName(items, item)}`, before: layoutOf(items), after: layoutOf(after) })
+      step = { kind: 'layout', label: `${nextValue ? '前置分页' : '取消前置分页'} ${historyName(items, item)}`, before: layoutOf(items), after: layoutOf(after) }
+      recordHistory(step)
     }
-    submitEdit({ kind: 'pageBreak', key: item.groupId, value: nextValue }, '前置分页', '更新分页设置')
+    submitEdit({ kind: 'pageBreak', key: item.groupId, value: nextValue }, '前置分页', '更新分页设置', { step })
   }
 
   // 这一组眼前是不是前置分页：点下就变，不等保存回来。
@@ -3806,14 +3900,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     return Boolean((shownDraft?.items.find((entry) => entry.groupId === item.groupId) ?? item).pageBreakBefore)
   }
 
-  // 移动、移除、放回：别的改动在路上时照样收下，排在后面；只有待核实时不接。
+  // 移动、移除、放回、换篇、加入：别的改动在路上时照样收下，排在后面；只有待核实时不接。
   function canEditLayout() {
     return Boolean(draftPaper) && isCurrentDraft() && !session.uncertain
-  }
-
-  // 换篇、加题还走旧通道，和 withLayoutSave 的闸门一致：移除、放回、换篇在路上时不接；排序在路上时可以接。
-  function canStartLayoutEdit() {
-    return Boolean(draftPaper) && isCurrentDraft() && !session.uncertain && session.layoutOwner !== 'edit'
   }
 
   // toast=false：撤销「加题」、重做「移除」时走这里，不出「已移除 · 撤销」提示（那是撤销栈自己在走，提示条和栈是同一件事）。
@@ -3824,24 +3913,25 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!canEditLayout() || !shown || at < 0) return
     const key = item.groupId
     const pageBreakBefore = Boolean(shown[at].pageBreakBefore)
-    recordHistory({ kind: 'remove', label: `移除 ${historyName(shown, item)}`, key, orderIndex: at + 1, pageBreakBefore })
+    const step: DraftHistoryStep = { kind: 'remove', label: `移除 ${historyName(shown, item)}`, key, orderIndex: at + 1, pageBreakBefore }
+    recordHistory(step)
     takenOutRef.current.set(key, shown[at])
     railFlip.arm()
     // 上一次移出的提示还开着：和这一次并在一起，「撤销」一起放回。
     if (toast) offerUndo({ generation: draftGeneration, at: (removedCountRef.current += 1), groupId: key, orderIndex: at + 1, pageBreakBefore, item: shown[at] })
     const withdrawUndo = () => setRemovedItems((list) => list.filter((entry) => entry.groupId !== key))
     submitEdit({ kind: 'remove', key }, '移除题组', '移除题组', {
-      // 那一组本来就不在卷里了（在别处移出过）：等于已经移出，也没有可撤销的。
-      saved: (_next, error) => { if (isDraftItemAlreadyGone(error)) withdrawUndo() },
-      failed: () => {
+      step,
+      withdrawn: () => {
         if (pendingFocusRef.current?.kind === 'remove') pendingFocusRef.current = null
         railFlip.arm()
         withdrawUndo()
+      },
+      // 那一组本来就不在卷里了（在别处移出过）：等于已经移出，也没有可撤销的。
+      saved: (_next, { error }) => { if (isDraftItemAlreadyGone(error)) withdrawUndo() },
+      failed: (_line, _result, say) => {
         // 老师已经点了撤销：没删成正是要的结果，不报错。
-        if (session.getState().pending.some((edit) => edit.kind === 'restore' && edit.key === key)) {
-          setSaveStatus('saving')
-          setSaveError('')
-        }
+        if (session.getState().pending.some((edit) => edit.kind === 'restore' && edit.key === key)) say(null)
       },
     })
   }
@@ -3872,7 +3962,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     const offered = removedItems.filter((entry) => entry.generation === draftGeneration)
     const latest = offered.at(-1)
     if (!latest || !canEditLayout()) return false
-    if (!replayingHistoryRef.current) history.takeRemovals(offered.map((entry) => entry.groupId))
+    const steps = replayingHistoryRef.current ? [] : history.takeRemovals(offered.map((entry) => entry.groupId))
     // 撤销后选中被撤回的那一组（它回到卷上才算选中，见 selectedGroupId）。
     setSelectedGroupId(latest.groupId)
     // 被撤回的那一组回到卷上：位置变了，第二拍滚过去、闪一下。
@@ -3887,11 +3977,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     for (const entry of batch) {
       submitEdit({ kind: 'restore', key: entry.groupId, orderIndex: entry.orderIndex, pageBreakBefore: entry.pageBreakBefore, item: entry.item }, '撤销移除', '撤销移除', {
         chain: batch,
-        failed: (_line, { dropped }) => {
+        replay: steps.flatMap((step) => (step.kind === 'remove' && step.key === entry.groupId ? [{ direction: 'undo' as const, step }] : [])).at(0),
+        withdrawn: () => {
           // 没放回去：这一组从左栏再拿掉，「撤销」提示回来，可以再点一次。
           if (pendingFocusRef.current?.kind === 'undo') pendingFocusRef.current = null
           railFlip.arm()
-          for (const left of batch) if (left === entry || dropped.some((edit) => edit.kind === 'restore' && edit.key === left.groupId)) offerUndo(left)
+          offerUndo(entry)
         },
       })
     }
@@ -3938,143 +4029,94 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     loadSwapCandidates(swapSeedItem.groupId)
   }
 
-  const pendingReplaceFeedbackRef = useRef<(ReturnType<typeof similarFeedbackFields> & { seedGroupId: string }) | null>(null)
+  // 题卡：题库里的，或换篇抽屉这次推荐带回来的。都没有就等服务器回话再画。
+  function cardOf(groupId: string) {
+    return questionGroupById.get(groupId)
+      ?? (swapRequest?.status === 'ready' ? swapRequest.data.groupCards?.find((card) => card.id === groupId) : undefined)
+  }
+
+  // 换篇抽屉对着的那一组，眼前是哪一篇（刚换过、还没存完时是换上来的那篇）。
+  function swapSeedKey() {
+    return swapSeedItem && pendingEdits.reduce((key, edit) => (edit.kind === 'replace' && edit.key === key ? edit.to : key), swapSeedItem.groupId)
+  }
+
   function applySwapReplace(candidateGroupId: string) {
-    if (!swapSeedItem) return
-    // 换篇成功后才记 replaced（和加入、撤回一致）；在 showResult 的成功分支里发出。
-    pendingReplaceFeedbackRef.current = swapRequest?.status === 'ready'
+    const key = swapSeedKey()
+    if (!key || !swapSeedItem) return
+    // 换篇成功后才记 replaced（和加入、撤回一致）。
+    const feedback = swapRequest?.status === 'ready'
       ? { seedGroupId: swapSeedItem.groupId, ...similarFeedbackFields(swapRequest.data, candidateGroupId) }
       : null
-    return withLayoutSave(() => replaceItem(swapSeedItem.id, candidateGroupId))
+    replaceGroup(key, candidateGroupId, { saved: () => { if (feedback) sendSimilarPassageFeedback({ event: 'replaced', ...feedback }) } })
   }
 
   function undoSwapReplace() {
     const snapshot = replaceUndoSnapshot
-    if (!snapshot) return
+    const added = snapshot && liveOrder()?.find((item) => item.id === snapshot.addedItemId)
+    if (!added) return
     // 点的是「撤销替换」提示：撤销栈顶那一步换篇挪到重做栈（提示条和栈是同一件事）。
     const top = history.peekUndo()
-    if (!replayingHistoryRef.current && top?.kind === 'replace' && top.fromKey === snapshot.originalGroupId) history.undo()
-    return withLayoutSave(() => replaceItem(snapshot.addedItemId, snapshot.originalGroupId, snapshot.fingerprint))
+    const undo = () => replaceGroup(added.groupId, snapshot.originalGroupId, { undoFingerprint: snapshot.fingerprint })
+    if (!replayingHistoryRef.current && top?.kind === 'replace' && top.fromKey === snapshot.originalGroupId) {
+      history.undo()
+      replayStep({ direction: 'undo', step: top }, undo)
+    } else undo()
   }
 
-  // quiet：撤销栈在换（撤销 / 重做换篇），不记步、不留「撤销替换」提示、不发相似推荐反馈。
-  async function replaceItem(itemId: string, targetGroupId: string, undoFingerprint?: string, { quiet = false }: { quiet?: boolean } = {}) {
-    const confirmed = session.confirmed
-    if (!confirmed || !isCurrentDraft()) return
-    const original = confirmed.items.find(item => item.id === itemId)
-    if (!original) return
-    const originalGroupId: string = original.groupId
-    const { id: confirmedId } = confirmed
-    const baseline = draftEditFingerprint(confirmed)
+  // 同一个位置换一篇：结构栏和操作带按下就换，卷面等新的排好再换。
+  // undoFingerprint：撤销刚才那次替换，卷子没再变过才撤。quiet：撤销栈在换，不记步、不留「撤销替换」提示。
+  function replaceGroup(key: string, to: string, { undoFingerprint, quiet = false, saved, itemId = createReplacementItemId() }: {
+    undoFingerprint?: string; quiet?: boolean; saved?: () => void; itemId?: string
+  } = {}): boolean {
+    const items = liveOrder()
+    const original = items?.find((item) => item.groupId === key)
+    if (!canEditLayout() || !items || !original || items.some((item) => item.groupId === to)) return false
+    const fresh = !undoFingerprint && !quiet
     const operation = undoFingerprint ? '撤销替换' : '替换题组'
-    beginDraftEdit()
-    if (undoFingerprint && undoFingerprint !== baseline) {
-      setSaveStatus('error')
-      setSaveError('草稿卷已变动，无法撤销这次替换。')
-      return
-    }
-
-    const request: DraftReplacement = {
-      targetGroupId,
-      replacementItemId: createReplacementItemId(),
-      expectedFingerprint: undoFingerprint ?? baseline,
-    }
-    const expected = draftEditFingerprint({
-      ...confirmed,
-      items: confirmed.items.map(item => item.id === itemId
-        ? { ...item, id: request.replacementItemId, groupId: targetGroupId } : item),
-    })
-
-    function showResult(next: DraftPaper, error?: unknown) {
-      session.setUncertain(false)
-      setSaveAction(null)
-      const observed = draftEditFingerprint(next)
-      acceptDraft(next)
-      if (observed === expected) {
-        // 选中跟着换上来的那一篇走（原来选的是被换走的那一篇时）。
-        setSelectedGroupId((current) => (current === originalGroupId ? targetGroupId : current))
-        if (!undoFingerprint && !quiet) {
-          // 撤销栈记一步「换篇」（BUB-467）。
-          const shown = liveOrder() ?? next.items
-          const replaced = next.items.find((entry) => entry.groupId === targetGroupId)
-          history.record({ kind: 'replace', label: `换篇 ${replaced ? historyName(shown, replaced) : ''}`.trim(), fromKey: originalGroupId, toKey: targetGroupId })
-          const feedback = pendingReplaceFeedbackRef.current
-          pendingReplaceFeedbackRef.current = null
-          if (feedback?.candidateGroupId === targetGroupId) sendSimilarPassageFeedback({ event: 'replaced', ...feedback })
-          setReplaceUndoSnapshot({
-            addedItemId: request.replacementItemId,
-            originalGroupId,
-            fingerprint: observed,
-          })
-        }
-        setSaveError('')
-        setSaveStatus('saved')
+    const edit: DraftEdit = { kind: 'replace', key, to, itemId, questionGroup: cardOf(to), fingerprint: undoFingerprint }
+    // 撤销栈记一步「换篇」（BUB-467）；没换成就拿掉。名字按位置起，换上来的和原来的叫法一样。
+    const step: DraftHistoryStep = { kind: 'replace', label: `换篇 ${historyName(items, original)}`, fromKey: key, toKey: to }
+    if (fresh) history.record(step)
+    // 选中跟着换上来的那一篇走（原来选的是被换走的那一篇时）。
+    setSelectedGroupId((current) => (current === key ? to : current))
+    const replay = replayRef.current
+    return submitEdit(edit, operation, operation, {
+      step: fresh ? step : undefined,
+      withdrawn: () => setSelectedGroupId((current) => (current === to ? key : current)),
+      saved: (next, { previous, error }, say) => {
         handleSwapCollapse()
-        return
-      }
-      setSaveStatus('error')
-      if (error && observed === baseline) {
-        setSaveError(saveFailureLine(operation, error))
-        if (isUncertainDraftWrite(error)) {
-          setSaveAction({ label: '重试', run: () => void withLayoutSave(sendReplacement) })
-        }
-      } else {
-        setSaveError('草稿卷已变动，已显示当前内容。')
-        handleSwapCollapse()
-      }
-    }
-
-    async function sendReplacement() {
-      if (!isCurrentDraft() || !session.confirmed
-        || draftEditFingerprint(session.confirmed) !== baseline) return
-      setSaveStatus('saving')
-      setSaveError('')
-      setSaveAction(null)
-      try {
-        const next = await replaceDraftPaperItem(confirmedId, itemId, request)
-        if (isCurrentDraft()) showResult(next)
-        else onDraftChanged?.(next)
-      } catch (error) {
-        const uncertain = isUncertainDraftWrite(error)
-        if (!isCurrentDraft()) {
-          if (uncertain) {
-            const latest = await fetchDraftPaper(confirmedId).catch(() => null)
-            if (latest) onDraftChanged?.(latest)
-          }
+        const observed = draftEditFingerprint(next)
+        // 没收到回信、重新读回来的：别处也改过，撤销对不上了，只显示现在的样子。
+        if (error && observed !== draftEditFingerprint(applyEdits(previous, [edit]))) {
+          say('草稿卷已变动，已显示当前内容。')
           return
         }
+        saved?.()
+        const added = next.items.find((item) => item.groupId === to)
+        // 后面又按了别的，「撤销替换」对不上，不出。
+        if (fresh && added && !session.getState().pending.length) setReplaceUndoSnapshot({ addedItemId: added.id, originalGroupId: key, fingerprint: observed })
+      },
+      failed: (line, { previous, draft, error }, say) => {
         const conflict = error instanceof ApiError && (error.status === 409 || isDraftItemAlreadyGone(error))
-        if (!uncertain && !conflict) {
-          setSaveStatus('error')
-          setSaveError(saveFailureLine(operation, error))
+        if (conflict || draftEditFingerprint(previous) !== draftEditFingerprint(draft)) {
+          say(undoFingerprint ? '草稿卷已变动，无法撤销这次替换。' : '草稿卷已变动，已显示当前内容。')
+          handleSwapCollapse()
           return
         }
-        let reconciling = false
-        let reconciled = false
-        async function reconcile(inWriteQueue: boolean) {
-          if (!isCurrentDraft() || reconciling || reconciled) return
-          reconciling = true
-          const next = await fetchDraftPaper(confirmedId).catch(() => null)
-          reconciling = false
-          if (!isCurrentDraft()) {
-            if (inWriteQueue && next) onDraftChanged?.(next)
-            return
-          }
-          if (next) {
-            reconciled = true
-            showResult(next, error)
-            return
-          }
-          session.setUncertain(true)
-          setSaveStatus('error')
-          setSaveError(uncertain ? `${operation}结果待核实，暂时显示上次确认的内容。` : '草稿卷已变动，暂时无法读取当前内容。')
-          setSaveAction({ label: '核实保存结果', run: () => void reconcile(false) })
-        }
-        await reconcile(true)
-      }
-    }
-
-    await sendReplacement()
+        if (!isUncertainDraftWrite(error)) return
+        const base = retryBase(draft)
+        say(line, { label: '重试', run: () => {
+          if (!canRetry(base)) return
+          const again = () => replaceGroup(key, to, { undoFingerprint: undoFingerprint && base.fingerprint, quiet, saved, itemId })
+          if (!replay) again()
+          // 撤销没存上，那一步已经放回撤销栈：还在栈顶就再撤一次；重做的，或后面又做了别的，算新的一步。
+          else if (replay.direction === 'undo' && history.peekUndo() === replay.step) {
+            history.undo()
+            replayStep(replay, again)
+          } else replaceGroup(key, to)
+        } })
+      },
+    })
   }
 
   // similar-workbench-swap (E7, plan.md 施工要点 4 "加入"): inserted right
@@ -4083,25 +4125,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // drawer stays open afterward (unlike 替换 above, the seed item itself is
   // untouched — nothing invalidates the drawer's own anchor).
   function applySwapAdd(candidateGroupId: string) {
-    return withLayoutSave(() => applySwapAddNow(candidateGroupId))
-  }
-
-  async function applySwapAddNow(candidateGroupId: string) {
-    if (!draftPaper || !isCurrentDraft() || !swapSeedItem) return
-    const seedIndex = session.confirmed?.items.findIndex((entry) => entry.id === swapSeedItem.id) ?? -1
-    if (seedIndex < 0) return
-    beginDraftEdit()
-    try {
-      const next = await addGroupToDraftPaper(draftPaper.id, candidateGroupId, { insertIndex: seedIndex + 1 })
-      if (!acceptDraft(next)) return
-      recordAdded(next, candidateGroupId)
-      setSaveStatus('saved')
-      setSwapAddToast({ text: '已加入草稿卷', at: Date.now() })
-    } catch (error) {
-      if (!isCurrentDraft()) return
-      setSaveStatus('error')
-      setSaveError(saveFailureLine('加入草稿卷', error))
-    }
+    const key = swapSeedKey()
+    const items = liveOrder()
+    const seedIndex = items?.findIndex((item) => item.groupId === key) ?? -1
+    if (!items || seedIndex < 0 || items.some((item) => item.groupId === candidateGroupId)) return
+    addGroup(candidateGroupId, seedIndex + 2, { saved: () => setSwapAddToast({ text: '已加入草稿卷', at: Date.now() }) })
   }
 
   // 草稿卷只导出两样（draft-paper-v2 spec 第 2 节）：学生卷（和卷面同一次排版）和答案。
@@ -4122,7 +4150,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         mimeType: 'application/pdf',
       })
       if (!target || stale()) return
-      if (session.layoutOwner || session.uncertain || !session.confirmed
+      if (session.layoutBusy || session.uncertain || !session.confirmed
         || draftEditFingerprint(session.confirmed) !== fingerprint) {
         throw new Error('草稿卷已变动，请确认卷面后重新导出。')
       }
@@ -4235,7 +4263,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   async function saveToMySpace() {
-    if (!draftPaper || !isCurrentDraft() || session.layoutOwner || session.uncertain || printFormPending) return
+    if (!draftPaper || !isCurrentDraft() || session.layoutBusy || session.uncertain || printFormPending) return
     const generation = session.generation
     setSpaceStatus('saving')
     setSpaceMessage('')
@@ -4757,7 +4785,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 const shownItems = railItems ?? draftPaper.items
                 const fullIndex = shownItems.findIndex((entry) => entry.id === item.id)
                 const title = draftItemLabel(shownItems, item)
-                const groupMeta = [draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', (() => { const range = groupPageRange(railFaces, item.groupId); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
+                const groupMeta = [draftItemQuestionCount(item) ? `${draftItemQuestionCount(item)} 题` : '', (() => { const range = groupPageRange(railFaces, pageKeyOf(item.groupId)); return range ? `第 ${range} 页` : '' })()].filter(Boolean).join(' · ')
                 return (
                   <div
                     className="draft-object-toolbar-anchor"
@@ -4954,7 +4982,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             {nonMissingItems.map((item) => {
               const geometry = groupGeometry[item.groupId]
               if (!geometry) return null
-              const state = item.groupId === selectedGroupId ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
+              const state = selectedGroupId !== null && item.groupId === pageKeyOf(selectedGroupId) ? 'selected' : item.groupId === hoverGroupId ? 'hover' : 'none'
               const others = [...nonMissingItems.flatMap((other) => (other.groupId === item.groupId ? [] : groupGeometry[other.groupId]?.blocks ?? [])), ...(geometry.obstacles ?? [])]
               return geometry.blocks.map((block, index) => {
                 const box = selectionRingBox(block, others)
@@ -5034,8 +5062,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 ])}
                 onCollapse={closeSidePanel}
                 onRetry={handleSwapRetry}
-                onReplace={(groupId) => void applySwapReplace(groupId)}
-                onAdd={(groupId) => void applySwapAdd(groupId)}
+                onReplace={applySwapReplace}
+                onAdd={applySwapAdd}
               />
             ) : sidePanelMode === 'add' ? (
               <DraftAddPanel
@@ -5086,8 +5114,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 ])}
                 onCollapse={handleSwapCollapse}
                 onRetry={handleSwapRetry}
-                onReplace={(groupId) => void applySwapReplace(groupId)}
-                onAdd={(groupId) => void applySwapAdd(groupId)}
+                onReplace={applySwapReplace}
+                onAdd={applySwapAdd}
               />
             </DockedSheet>
           )}
@@ -5170,7 +5198,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         kind="undo"
         duration={8000}
         className="draft-undo-toast"
-        action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => void undoSwapReplace() }}
+        action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: undoSwapReplace }}
         onClose={() => setReplaceUndoSnapshot(null)}
       />
       {/* similar-workbench-swap (E7, plan.md "加入...沿用「已加入」语言，无撤销"). */}

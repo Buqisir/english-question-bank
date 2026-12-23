@@ -4,12 +4,9 @@
 // 做了以后什么样（apply）、怎么发（send）、怎么从服务器的卷子上认出已存上（landed）。
 // 没收到「成了」的回信时，先重新读卷对一遍再说成没成；读也读不到才进「待核实」。
 //
-// 分五次搬，到第 3 次为止搬进来的是卷名、学生姓名、纸张、前置分页、移动、移除、放回；换篇和加题的旧写法仍在工作台，
-// 经 at().saveLayout / at().accept 从这里过。
-//
 // generation（第几次打开）：每打开一次草稿就换一个号，A → B → A 算三次。要换草稿时号先变，新的一份读回来才显示；
 // 旧号发起的写照常落库、照常通知 App，但不再动界面。
-import type { DraftPaper, DraftPaperItem, DraftPrintForm } from '../../domain/questionBank'
+import type { DraftPaper, DraftPaperItem, DraftPrintForm, QuestionGroupCard } from '../../domain/questionBank'
 import { draftEditFingerprint } from '../../../../shared/draftEditFingerprint.mjs'
 import { writeOutcome } from '../shared/writeOutcome.ts'
 
@@ -24,6 +21,11 @@ export type DraftEdit =
   | { kind: 'remove'; key: string }
   // orderIndex 从 1 数。item 只给眼前用：服务器回话前先画它，没有就等回话再出现。
   | { kind: 'restore'; key: string; orderIndex: number; pageBreakBefore: boolean; item?: DraftPaperItem }
+  // 加进一组：orderIndex 从 1 数，null 是加在最后。
+  | { kind: 'add'; key: string; orderIndex: number | null; item?: DraftPaperItem }
+  // 同一个位置 key 换成 to。itemId 是换上来那一条的新 id，由这边定：没收到回信时重发也不会换两次。
+  // fingerprint：撤销换篇时带那次换完的编辑指纹，卷子被改过就不撤；没给就用发的那一刻的。
+  | { kind: 'replace'; key: string; to: string; itemId: string; questionGroup?: QuestionGroupCard | null; fingerprint?: string }
 
 export type DraftTransport = {
   read: (id: string) => Promise<DraftPaper>
@@ -34,12 +36,14 @@ export type DraftTransport = {
   patchItem: (id: string, itemId: string, input: { pageBreakBefore: boolean }) => Promise<DraftPaper>
   removeItem: (id: string, itemId: string) => Promise<DraftPaper>
   restoreItem: (id: string, input: { groupId: string; orderIndex: number; pageBreakBefore: boolean }) => Promise<DraftPaper>
+  addItem: (id: string, groupId: string, input: { insertIndex?: number }) => Promise<DraftPaper>
+  replaceItem: (id: string, itemId: string, input: { targetGroupId: string; replacementItemId: string; expectedFingerprint: string }) => Promise<DraftPaper>
 }
 
 type EditOf<K extends DraftEdit['kind']> = Extract<DraftEdit, { kind: K }>
 type EditRules<E> = {
   // 改的是题组表：落定前不发分页请求、不放开导出。
-  layout: LayoutOwner | null
+  layout: boolean
   apply: (draft: DraftPaper, edit: E) => DraftPaper
   // 返回 null：没东西可发（那一组已经不在卷里了），当作已经落定。
   send: (transport: DraftTransport, draft: DraftPaper, edit: E) => Promise<DraftPaper> | null
@@ -65,30 +69,37 @@ export function orderItems(items: readonly DraftPaperItem[], keys: readonly stri
 const inOrder = (items: readonly DraftPaperItem[], keys: readonly string[]) =>
   orderItems(items, keys).every((item, index) => item.groupId === items[index].groupId)
 
+// 第 orderIndex 个位置（从 1 数）放进一组。已经在卷里就不动。
+function insertItem(draft: DraftPaper, orderIndex: number, item: DraftPaperItem): DraftPaper {
+  if (itemOf(draft, item.groupId)) return draft
+  const at = Math.min(Math.max(orderIndex - 1, 0), draft.items.length)
+  return { ...draft, items: renumberItems([...draft.items.slice(0, at), item, ...draft.items.slice(at)]) }
+}
+
 const itemOf = (draft: DraftPaper, key: string) => draft.items.find((item) => item.groupId === key)
 
 const KINDS: { [K in DraftEdit['kind']]: EditRules<EditOf<K>> } = {
   title: {
-    layout: null,
+    layout: false,
     apply: (draft, { value }) => ({ ...draft, title: value }),
     send: (transport, draft, { value }) => transport.update(draft.id, { title: value }),
     // 服务器会去掉首尾空格。
     landed: (draft, { value }) => draft.title === value.trim(),
   },
   studentLabel: {
-    layout: null,
+    layout: false,
     apply: (draft, { value }) => ({ ...draft, studentLabel: value || null }),
     send: (transport, draft, { value }) => transport.update(draft.id, { studentLabel: value }),
     landed: (draft, { value }) => (draft.studentLabel || '') === value.trim(),
   },
   printForm: {
-    layout: null,
+    layout: false,
     apply: (draft, { value }) => ({ ...draft, printForm: value }),
     send: (transport, draft, { value }) => transport.update(draft.id, { printForm: value }),
     landed: (draft, { value }) => draft.printForm === value,
   },
   pageBreak: {
-    layout: 'edit',
+    layout: true,
     apply: (draft, { key, value }) => ({
       ...draft, items: draft.items.map((item) => (item.groupId === key ? { ...item, pageBreakBefore: value } : item)),
     }),
@@ -102,7 +113,7 @@ const KINDS: { [K in DraftEdit['kind']]: EditRules<EditOf<K>> } = {
     },
   },
   order: {
-    layout: 'order',
+    layout: true,
     apply: (draft, { keys }) => ({ ...draft, items: orderItems(draft.items, keys) }),
     // 带上编辑指纹：卷子在别处改过，服务器回 409，不硬套。
     send: (transport, draft, { keys }) => (inOrder(draft.items, keys) ? null : transport.update(draft.id, {
@@ -112,7 +123,7 @@ const KINDS: { [K in DraftEdit['kind']]: EditRules<EditOf<K>> } = {
     landed: (draft, { keys }) => inOrder(draft.items, keys),
   },
   remove: {
-    layout: 'edit',
+    layout: true,
     apply: (draft, { key }) => ({ ...draft, items: renumberItems(draft.items.filter((item) => item.groupId !== key)) }),
     send: (transport, draft, { key }) => {
       const item = itemOf(draft, key)
@@ -121,15 +132,32 @@ const KINDS: { [K in DraftEdit['kind']]: EditRules<EditOf<K>> } = {
     landed: (draft, { key }) => !itemOf(draft, key),
   },
   restore: {
-    layout: 'edit',
-    apply: (draft, { key, orderIndex, pageBreakBefore, item }) => {
-      if (!item || itemOf(draft, key)) return draft
-      const at = Math.min(Math.max(orderIndex - 1, 0), draft.items.length)
-      return { ...draft, items: renumberItems([...draft.items.slice(0, at), { ...item, pageBreakBefore }, ...draft.items.slice(at)]) }
-    },
+    layout: true,
+    apply: (draft, { orderIndex, pageBreakBefore, item }) => (item ? insertItem(draft, orderIndex, { ...item, pageBreakBefore }) : draft),
     send: (transport, draft, { key, orderIndex, pageBreakBefore }) => (itemOf(draft, key) ? null
       : transport.restoreItem(draft.id, { groupId: key, orderIndex, pageBreakBefore })),
     landed: (draft, { key }) => Boolean(itemOf(draft, key)),
+  },
+  add: {
+    layout: true,
+    apply: (draft, { orderIndex, item }) => (item ? insertItem(draft, orderIndex ?? draft.items.length + 1, item) : draft),
+    send: (transport, draft, { key, orderIndex }) => (itemOf(draft, key) ? null
+      : transport.addItem(draft.id, key, orderIndex === null ? {} : { insertIndex: Math.min(orderIndex - 1, draft.items.length) })),
+    landed: (draft, { key }) => Boolean(itemOf(draft, key)),
+  },
+  replace: {
+    layout: true,
+    apply: (draft, { key, to, itemId, questionGroup }) => (itemOf(draft, to) ? draft : {
+      ...draft,
+      // 没给卡片就先留着原来那篇的：换上来的一定是同一种题型，名字照样对。
+      items: draft.items.map((item) => (item.groupId === key ? { ...item, id: itemId, groupId: to, questionGroup: questionGroup ?? item.questionGroup } : item)),
+    }),
+    // 要换的那一组已经不在了（别处移出过）：照样发，让服务器回 404，不当作换成了。
+    send: (transport, draft, edit) => (KINDS.replace.landed(draft, edit) ? null
+      : transport.replaceItem(draft.id, itemOf(draft, edit.key)?.id ?? edit.key, {
+        targetGroupId: edit.to, replacementItemId: edit.itemId, expectedFingerprint: edit.fingerprint ?? draftEditFingerprint(draft),
+      })),
+    landed: (draft, { key, to }) => Boolean(itemOf(draft, to)) && !itemOf(draft, key),
   },
 }
 const rulesOf = (edit: DraftEdit) => KINDS[edit.kind] as EditRules<DraftEdit>
@@ -155,9 +183,10 @@ export type DraftEditHooks = {
   chain?: object
   // 有结果了，和状态变化在同一刻同步调。「待核实」的核实以后还会再调一次。换了草稿就不调了。
   finished: (result: DraftEditResult) => void
+  // 这一下按的没存上，已经从眼前退回：自己没成、跟着前一笔作废、或并进了没成的那一笔（后两种不会再有 finished）。
+  // 一起退回的几下，后按的先叫，都在 finished 前面。
+  withdrawn?: () => void
 }
-
-export type LayoutOwner = 'order' | 'edit'
 
 export type DraftSessionState = {
   // 画面上这一份（换草稿时，新的读回来之前仍是旧的）和它是第几次打开。
@@ -177,11 +206,6 @@ export type DraftSessionView = {
   // 做一笔改动：眼前立刻生效，写入排队；正待核实时先压着，核实完再发。换走以后照样在后台存完并通知 App。
   // 已经换了草稿就不接，返回 false。
   submit: (edit: DraftEdit, hooks: DraftEditHooks) => boolean
-  // 还没搬进来的改动（换篇、加题）：除了排序没有别的改题组表的写在路上时才接，没接就直接返回。
-  // 轮到它时已经换了草稿就不发；正待核实就等核实完再发；会话结束（AbortError）不算出错。
-  saveLayout: (id: string, run: () => Promise<void>) => Promise<void>
-  // 收下服务器回的卷子。先通知 App；已经换了草稿就到此为止，返回 false。
-  accept: (next: DraftPaper) => boolean
 }
 
 export type DraftSessionHost = {
@@ -211,6 +235,8 @@ export type SwitchHooks = {
 type PendingEdit = {
   edit: DraftEdit
   hooks: DraftEditHooks
+  // 合成一次发的前几下（连按移动），按先后。
+  merged: DraftEditHooks[]
   host: DraftSessionHost
   // queued 排着或正在发；held 轮到它时正待核实，等核实完再发；unknown 就是要核实的那一笔。
   phase: 'queued' | 'held' | 'unknown'
@@ -226,17 +252,33 @@ type OpenDraft = { id: string; generation: number; confirmed: DraftPaper; edits:
 
 const isSessionEnded = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
 
+// 换上来、加进来、放回来的那一组没存上：后面针对它的改动没有对象了，一起作废。
+// 不作废的话，移除会当成移出了，再撤销就把老师没要到的那一组真加进卷里。
+function orphansOf({ edit }: PendingEdit, later: readonly PendingEdit[], confirmed: DraftPaper): Set<PendingEdit> {
+  const orphans = new Set<PendingEdit>()
+  const missing = new Set<string>()
+  const lose = (key: string) => { if (!itemOf(confirmed, key)) missing.add(key) }
+  if (edit.kind === 'replace') lose(edit.to)
+  else if (edit.kind === 'add' || edit.kind === 'restore') lose(edit.key)
+  for (const one of later) {
+    const next = one.edit
+    // 另外加进来、换进来的同一组不靠前面那一笔。
+    if (next.kind === 'add') missing.delete(next.key)
+    else if ('key' in next && missing.has(next.key)) {
+      orphans.add(one)
+      if (next.kind === 'replace') lose(next.to)
+    } else if (next.kind === 'replace') missing.delete(next.to)
+  }
+  return orphans
+}
+
 export class DraftSession {
   private transport: DraftTransport
   private state: DraftSessionState = { draft: null, generation: 0, layoutSaves: 0, pending: [], uncertain: false }
   private listeners = new Set<() => void>()
   private live = 0
   private open: OpenDraft | null = null
-  // 改题组表的写在路上几笔：排序占一笔，其余都算 edit。
-  private layoutOrders = 0
-  private layoutEdits = 0
   private verifying = false
-  private releaseWaiters: Array<() => void> = []
   private queue: Promise<unknown> = Promise.resolve()
   private writes = new Map<string, Promise<unknown>>()
   private openedOnce = false
@@ -258,17 +300,13 @@ export class DraftSession {
   get generation(): number { return this.live }
   // 服务器确认过的卷子；换草稿期间是 null。
   get confirmed(): DraftPaper | null { return this.open?.confirmed ?? null }
-  get layoutOwner(): LayoutOwner | null { return this.layoutEdits ? 'edit' : this.layoutOrders ? 'order' : null }
+  // 还有改题组表的写没落定。
+  get layoutBusy(): boolean { return this.state.layoutSaves > 0 }
   get uncertain(): boolean { return this.state.uncertain }
 
   // 老师眼前的卷子；换草稿期间是 null。
   get shown(): DraftPaper | null {
     return this.open && applyEdits(this.open.confirmed, this.open.edits.map(({ edit }) => edit))
-  }
-
-  setUncertain(uncertain: boolean): void {
-    this.update({ uncertain })
-    if (!uncertain) this.release()
   }
 
   // 再核实一次待核实的那一笔。读到了就有结果（finished 再调一次），后面压着的接着发；读不到就还是待核实。
@@ -311,43 +349,14 @@ export class DraftSession {
         if (!isCurrent() || !open) return false
         const tail = open.edits.at(-1)
         if (edit.kind === 'order' && tail?.edit.kind === 'order' && !tail.sent) {
-          Object.assign(tail, { edit, hooks, host })
+          Object.assign(tail, { edit, hooks, host, merged: [...tail.merged, tail.hooks] })
           this.update({})
           return true
         }
-        const entry: PendingEdit = { edit, hooks, host, phase: 'held', turn: 0, sent: false }
+        const entry: PendingEdit = { edit, hooks, merged: [], host, phase: 'held', turn: 0, sent: false }
         open.edits.push(entry)
         if (this.uncertain) this.update({})
         else this.dispatch(open, entry)
-        return true
-      },
-      saveLayout: async (id, run) => {
-        if (!isCurrent() || this.uncertain || this.layoutEdits) return
-        this.beginLayout('edit')
-        try {
-          let sent = false
-          while (!sent && isCurrent()) {
-            await this.enqueue(id, async () => {
-              if (isCurrent() && this.uncertain) return
-              sent = true
-              if (isCurrent()) await run()
-            }, host)
-            // 没发出去：正待核实就等核实完再排一次；会话结束就算了。
-            if (!sent && !(isCurrent() && this.uncertain)) break
-            if (!sent) await new Promise<void>((resolve) => { this.releaseWaiters.push(resolve) })
-          }
-        } finally {
-          if (isCurrent()) {
-            this.endLayout('edit')
-            this.update({})
-          }
-        }
-      },
-      accept: (next) => {
-        host.onDraftChanged?.(next)
-        if (!isCurrent()) return false
-        if (this.open) this.open.confirmed = next
-        this.update({ draft: next })
         return true
       },
     }
@@ -420,8 +429,6 @@ export class DraftSession {
     this.live += 1
     this.finishInBackground()
     this.open = null
-    this.layoutOrders = 0
-    this.layoutEdits = 0
     this.verifying = false
     this.update({ uncertain: false })
     return this.live
@@ -439,7 +446,6 @@ export class DraftSession {
 
   // 换走或关掉工作台：压着没发的改动不等核实了，接着在后台发完。
   private finishInBackground(): void {
-    for (const resolve of this.releaseWaiters.splice(0)) resolve()
     const open = this.open
     if (!open) return
     for (const entry of [...open.edits]) if (entry.phase === 'held') this.dispatch(open, entry)
@@ -448,28 +454,12 @@ export class DraftSession {
   // 核实完了：压着的按原来的先后接着发。
   private release(): void {
     for (const entry of [...this.open?.edits ?? []]) if (entry.phase === 'held') this.dispatch(this.open!, entry)
-    for (const resolve of this.releaseWaiters.splice(0)) resolve()
-  }
-
-  private beginLayout(owner: LayoutOwner): void {
-    if (owner === 'order') this.layoutOrders += 1
-    else this.layoutEdits += 1
-    this.update({})
-  }
-
-  private endLayout(owner: LayoutOwner): void {
-    if (owner === 'order') this.layoutOrders -= 1
-    else this.layoutEdits -= 1
   }
 
   private dispatch(open: OpenDraft, entry: PendingEdit): void {
     entry.phase = 'queued'
     const turn = (entry.turn += 1)
-    if (this.isLive(open)) {
-      const { layout } = rulesOf(entry.edit)
-      if (layout) this.beginLayout(layout)
-      else this.update({})
-    }
+    if (this.isLive(open)) this.update({})
     void this.enqueue(open.id, () => this.send(open, entry), entry.host).then(() => {
       // 会话结束，没轮到它或发到一半停了：不算出错，从眼前拿掉。
       if (entry.phase === 'queued' && entry.turn === turn && open.edits.includes(entry)) this.remove(open, entry)
@@ -516,26 +506,24 @@ export class DraftSession {
 
   private hold(open: OpenDraft, entry: PendingEdit, phase: 'held' | 'unknown'): void {
     entry.phase = phase
-    const { layout } = rulesOf(entry.edit)
-    if (layout) this.endLayout(layout)
     this.update({ draft: open.confirmed, uncertain: this.uncertain || phase === 'unknown' })
   }
 
   private remove(open: OpenDraft, entry: PendingEdit): void {
     open.edits.splice(open.edits.indexOf(entry), 1)
-    if (!this.isLive(open)) return
-    const { layout } = rulesOf(entry.edit)
-    if (entry.phase === 'queued' && layout) this.endLayout(layout)
-    this.update({ draft: open.confirmed })
+    if (this.isLive(open)) this.update({ draft: open.confirmed })
   }
 
   private finish(open: OpenDraft, entry: PendingEdit, previous: DraftPaper, ok: boolean, error?: unknown): void {
     // 没存上：同一串里排在后面的一起作废。排序尤其不能拿旧的先后去硬套重新读到的卷子。
     const chainOf = ({ edit, hooks }: PendingEdit) => (edit.kind === 'order' ? 'order' : hooks.chain)
     const chain = chainOf(entry)
-    const dropped = ok || !chain ? [] : open.edits.slice(open.edits.indexOf(entry) + 1).filter((later) => chainOf(later) === chain)
-    for (const later of [...dropped, entry]) this.remove(open, later)
+    const later = open.edits.slice(open.edits.indexOf(entry) + 1)
+    const orphans = ok ? new Set() : orphansOf(entry, later, open.confirmed)
+    const dropped = ok ? [] : later.filter((one) => (chain && chainOf(one) === chain) || orphans.has(one))
+    for (const one of [...dropped, entry]) this.remove(open, one)
     if (!this.isLive(open)) return
+    if (!ok) for (const one of [entry, ...dropped].reverse()) for (const hooks of [...one.merged, one.hooks].reverse()) hooks.withdrawn?.()
     entry.hooks.finished(ok
       ? { status: 'saved', previous, draft: open.confirmed, error }
       : { status: 'failed', previous, draft: open.confirmed, error, dropped: dropped.map(({ edit }) => edit) })
@@ -561,7 +549,7 @@ export class DraftSession {
     const same = pending.length === edits.length && pending.every((edit, index) => edit === edits[index].edit)
     this.state = {
       ...this.state, ...patch,
-      layoutSaves: this.layoutOrders + this.layoutEdits,
+      layoutSaves: edits.filter(({ edit, phase }) => phase === 'queued' && rulesOf(edit).layout).length,
       pending: same ? pending : edits.map(({ edit }) => edit),
     }
     for (const listener of this.listeners) listener()
