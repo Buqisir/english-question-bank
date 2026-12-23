@@ -172,12 +172,14 @@ function sourceRangeToTextMapRanges(
   let displayText = source.text
   // Canonical blank labels are not source bytes: __36__ becomes 36, and
   // __56__ (hint) becomes 56(hint). Bind transformations to real semantic blanks,
-  // never to an evidence quote or an arbitrary occurrence of the same answer.
+  // never to an evidence quote or an arbitrary occurrence of the same answer. Brackets after a blank
+  // without a hint are the passage's own words (a gloss, 南开 2026 二模 39), not a hint.
   const blanks = semanticParagraphs?.find((item) => item.id === paragraphId)
     ?.sentences.flatMap((sentence) => sentence.nodes.filter((node) => node.type === 'blank')) ?? []
   const replacements = blanks.map((blank) => {
     const escapedNo = blank.questionNo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(`(?<!_)_{5}${escapedNo}_{5}(?!_)|(?<!_)__${escapedNo}__(?!_)(?: \\([^()\\r\\n]*\\))?|(?<![\\p{L}\\p{N}.])${escapedNo}\\._____(?:\\([^()\\r\\n]*\\))?`, 'gu')
+    const brackets = '\\([^()\\r\\n]*\\)'
+    const pattern = new RegExp(`(?<!_)_{5}${escapedNo}_{5}(?!_)|(?<!_)__${escapedNo}__(?!_)${blank.hint ? `(?: ${brackets})?` : ''}|(?<![\\p{L}\\p{N}.])${escapedNo}\\._____${blank.hint ? `(?:${brackets})?` : ''}`, 'gu')
     const matches = [...source.text.matchAll(pattern)]
     if (matches.length !== 1) throw new Error(`teachingContent blank ${blank.blankId} does not match source paragraph ${paragraphId}`)
     const match = matches[0]
