@@ -13,16 +13,26 @@ export const WRITING_ROOM_LINES = 3
 
 const TOP = new Set(['title', 'salutation', 'opening'])
 const GREETING = /^(?:Dear|Hello|Hi)\b.*[,，]$/iu
-const CLOSING = [
+// The end of a letter, wherever it stands: a box may print only 「Yours,」 「Li Hua」.
+const LETTER_END = [
   /^(?:Yours|Yours,? (?:sincerely|faithfully|truly|ever)|(?:Sincerely|Faithfully|Truly)(?: yours)?|(?:Best|Warm|Kind|All the best)(?: (?:wishes|regards))?)\s*[,，]?$/iu,
   /^(?:Wishes|Regards|Love|Cheers)\s*[,，]$/iu,
   /^Yours(?: sincerely| faithfully| truly)?[,，]\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,3}$/u,
+]
+// Thanks end a speech, but only after something: alone they may be the title.
+const THANKS = [
   /^(?:That[’']s all[.!]?\s*)?(?:(?:Many )?thanks|Thank you)(?: (?:very|so) much| a lot| all| everyone)?(?: for (?:your )?(?:listening|reading|watching|attention|time|support))?\s*[.!。！]*$/iu,
   /^That[’']s all\s*[.!。！]*$/iu,
 ]
 
-/** A whole line that can only end the answer: 「Yours,」 「Thank you for listening!」. */
-export const isClosingLine = text => CLOSING.some(pattern => pattern.test(String(text ?? '').trim()))
+const matches = (patterns, text) => patterns.some(pattern => pattern.test(String(text ?? '').trim()))
+const isLetterEnd = text => matches(LETTER_END, text)
+
+/** A whole line that ends the answer: 「Yours,」 「Thank you for listening!」. */
+export const isClosingLine = text => isLetterEnd(text) || matches(THANKS, text)
+
+// 「Thank you for your support.」 right under the salutation may also open the letter.
+const MAY_OPEN = /\bfor (?:your )?(?:time|support)\b/iu
 
 const region = given => (given?.source?.kind === 'page_region' && given.source.region ? given.source : null)
 
@@ -65,7 +75,8 @@ export function classifyWritingGivens(givens) {
     const bottom = (below > 0 && index >= below) || (previous && !TOP.has(previous.assumed))
     let role = null
     if (/^Dear\b.*[,，]$/iu.test(text) && !bottom) role = 'salutation'
-    else if (isClosingLine(text) && (index > 0 || givens.length === 1) && previous?.assumed !== 'signature') role = 'closing'
+    else if (isLetterEnd(text) && previous?.assumed !== 'signature') role = 'closing'
+    else if (index > 0 && isClosingLine(text) && previous.assumed !== 'signature' && (bottom || !MAY_OPEN.test(text))) role = 'closing'
     else if (previous?.role === 'closing') role = 'signature'
     else if (index === 1 && !bottom && GREETING.test(String(givens[0].text).trim()) && /[.!?。！？]$/u.test(text)) role = 'opening'
     else if (givens.length === 1 && isOpenSentence({ ...given, text })) role = 'opening'
@@ -87,12 +98,16 @@ export function checkGivenPlaces(givens) {
   const wrong = new Set()
   const moved = new Set()
   const below = writingRoomIndex(givens)
+  let ended = false
   givens.forEach((given, index) => {
+    const afterEnd = ended
+    ended ||= isLetterEnd(given.text)
     if (/\n/u.test(given.text.trim())) wrong.add('几行粘成了一项')
     if (!TOP.has(given.role)) return
     // A second title below the room is the other topic of a choice (青岛 2026-02 高二), not an ending.
     if (below > 0 && index >= below && given.role !== 'title') wrong.add(`「${given.text}」原卷印在横线下面，却放在上面`)
-    else if (index > 0 && isClosingLine(given.text)) wrong.add(`「${given.text}」是结束语，却放在上面`)
+    else if (isLetterEnd(given.text) || (index > 0 && isClosingLine(given.text) && !MAY_OPEN.test(given.text))) wrong.add(`「${given.text}」是结束语，却放在上面`)
+    else if (afterEnd) wrong.add(`「${given.text}」印在结束语后面，却放在上面`)
     else if (given.role === 'title' && givens.length === 1 && isOpenSentence(given)) wrong.add(`「${given.text}」是没写完的首句，不是题目`)
     else return
     moved.add(index)
