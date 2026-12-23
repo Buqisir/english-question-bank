@@ -10,6 +10,7 @@ import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
 import { RetainedModelAnswer, writingReferenceLabels } from '../paper-browse/RetainedWritingLecture.tsx'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { sourceMarksAttr } from '../../../../shared/papersurface/sourceMarks.mjs'
+import { applicationClosingAlign } from '../../../../shared/papersurface/applicationGivenLayout.mjs'
 import { applicationWritingRhythm } from '../../../../shared/paper-canonical/applicationWritingRhythm.mjs'
 import { continuationStarterDisplayInlines, continuationStarterDisplayText } from '../../../../shared/paper-canonical/applicationWritingDisplay'
 import { continuationWritingRhythm } from '../../../../shared/paper-canonical/continuationWritingRhythm.mjs'
@@ -549,7 +550,7 @@ function WritingPaperPageContent({
                     </div>
                   )}
                   {block.givenBottom.length > 0 && (
-                    <div className="pi-writing-answer-bottom">
+                    <div className="pi-writing-answer-bottom" data-given-align={applicationClosingAlign(block.givenBottom) === 'left' ? 'left' : undefined}>
                       {block.givenBottom.map((part, lineIndex) => (
                         <p
                           key={

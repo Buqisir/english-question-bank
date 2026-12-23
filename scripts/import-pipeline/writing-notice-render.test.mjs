@@ -80,13 +80,15 @@ for (const family of ['application', 'continuation']) {
 // Re-frozen again for BUB-372: the embedded paper font block gained the four
 // superscript/subscript faces. With the six-face block in its place the Print
 // HTML hashes to the BUB-524 values (cf149c1d…, a24dd9b8…).
+// Re-frozen for BUB-615: the only byte change is the lone-closing-line rule in the inlined
+// paperLayout.css. Without that rule the Print HTML hashes to efb207f3…, d174e083….
 const historicalBytes = {
   application: [
-    'sha256:efb207f3ac301e95571643509ff3060e57bcce75afdef1803e2e134031f1cfbe',
+    'sha256:47b9f46e73791c6d3c2e655ebcb1bb575ec41e4a985803cf1e8192de079a835a',
     'sha256:c827915df351bb080345067928ff441c15026820bcd6fce45fe6731936adbaf2',
   ],
   continuation: [
-    'sha256:d174e083b9ba61aa5b7bc5615d55cd84cd9af0d875fb689448391540e88e1266',
+    'sha256:1ee5ee29ab5b04f85e7d9fdd2b620958a89e6088703ed31520c564a971a60707',
     'sha256:c43d753fc6ea66db129ff714b35cc33c27fc6c63d3ac9381c09ef3df68c2f79a',
   ],
 }
