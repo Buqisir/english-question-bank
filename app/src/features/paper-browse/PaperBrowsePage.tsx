@@ -412,7 +412,8 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
 }
 
 /** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
-function vocabMarksDescription(report: PaperVocabReport | null | undefined): string {
+function vocabMarksDescription(report: PaperVocabReport | null | undefined, failed: boolean): string {
+  if (failed) return '没读到这份卷的词汇报告，再点一次重试'
   if (report === null || report?.paper.status === 'none') return '这份卷还没核过词汇'
   const waiting = report?.passages.filter(passage => passage.status === 'partial').length ?? 0
   return `红色实线：超纲；黄色点线：只在 3100${waiting ? `。有 ${waiting} 篇没核完，先不标` : ''}`
@@ -1659,20 +1660,31 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const groupDockRef = useRef<HTMLDivElement | null>(null)
   // openReport 在下面卷子读好以后才有；查词浮条先拿这个引用。
   const reportOpenerRef = useRef<((groupId: string, trigger: HTMLElement | null, quote?: string) => void) | null>(null)
-  // 词汇报告（BUB-634）：第一次出词卡或打开「标出超纲词」时才取；取不到（没登录、还没核）就当没有，不报错。
+  // 词汇报告（BUB-634）：第一次出词卡或打开「标出超纲词」时才取；没登录、还没核就当没有；
+  // 断网、服务器忙要说出来，并把开关退回去，免得打着勾却没有颜色。
   const [vocabReport, setVocabReport] = useState<{ key: string; data: PaperVocabReport | null } | null>(null)
+  const [vocabReportFailed, setVocabReportFailed] = useState('')
   const [vocabMarksOn, setVocabMarksOn] = useState(false)
   const vocabReportKey = `${paperId}|${version ?? ''}`
   const vocabReportAskedRef = useRef('')
   const askVocabReport = useCallback(() => {
     if (reviewRevision || vocabReportAskedRef.current === vocabReportKey) return
     vocabReportAskedRef.current = vocabReportKey
-    fetchPaperVocabReport(paperId, version ?? null).then(data => setVocabReport({ key: vocabReportKey, data })).catch(() => {
-      // 断网、服务器忙：下次再点词或再开时重取。
-      if (vocabReportAskedRef.current === vocabReportKey) vocabReportAskedRef.current = ''
+    setVocabReportFailed('')
+    // 换了卷以后才到的旧回包不要，不然会盖掉现在这份。
+    const current = () => vocabReportAskedRef.current === vocabReportKey
+    fetchPaperVocabReport(paperId, version ?? null).then(data => {
+      if (current()) setVocabReport({ key: vocabReportKey, data })
+    }).catch(() => {
+      if (!current()) return
+      vocabReportAskedRef.current = ''
+      setVocabReportFailed(vocabReportKey)
+      setVocabMarksOn(false)
     })
   }, [paperId, reviewRevision, version, vocabReportKey])
   const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
+  // 开着开关换到另一份卷：接着取那一份。
+  useEffect(() => { if (vocabMarksOn) askVocabReport() }, [askVocabReport, vocabMarksOn])
   const paperSelection = usePaperSelectionTranslation({
     vocabReport: currentVocabReport,
     vocabMarksOn,
@@ -5519,8 +5531,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           { key: 'report', label: '词汇报告', href: `${vocabularyHref}&tab=report`, description: '每篇的超纲、派生词占比和句长' },
           { key: 'marks', label: '标出超纲词', checked: vocabMarksOn,
             disabled: currentVocabReport === null || currentVocabReport?.paper.status === 'none',
-            description: vocabMarksDescription(currentVocabReport),
-            onSelect: () => { askVocabReport(); setVocabMarksOn(on => !on) } },
+            description: vocabMarksDescription(currentVocabReport, vocabReportFailed === vocabReportKey),
+            onSelect: () => setVocabMarksOn(on => !on) },
         ]}
       />
       {phonePdfMenuItems.length > 0 && <Menu
