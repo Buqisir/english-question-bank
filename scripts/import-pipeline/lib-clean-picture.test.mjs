@@ -56,8 +56,7 @@ test('a cut takes the resolution of the scan on its page, and never replaces a r
   match(run({ region: box(0.2, 0.2, 0.4, 0.4) }, redrawn).reason, /重画版/u)
   const twice = paper()
   twice.materialization.media[0].displayVariant = { generator: 'page-crop' }
-  equal(run({ region: box(0.2, 0.2, 0.4, 0.4) }, twice).reason, undefined)
-  match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, twice).reason, /已经重截过/u)
+  for (const again of [{ region: box(0.2, 0.2, 0.4, 0.4) }, { region: box(0.15, 0.2, 0.5, 0.4) }, { eraseMark: true, ownerRef: 'card' }]) match(run(again, twice).reason, /已经重截过/u)
 })
 
 test('a wider cut keeps the printed size, and names what it brings in or leaves out', () => {
@@ -87,6 +86,16 @@ test('a new range may leave out plain white paper of any width, never ink', () =
     }).map(({ text }) => text)
     match(run({ region, dropped: lost }, roomy).reason, /有墨迹/u)
   }
+  // The right half of a page an odd number of pixels wide: start and width both round up.
+  const half = drawing => {
+    const bytes = execFileSync('magick', ['-size', '401x401', 'xc:white', '-fill', 'black', '-draw', drawing, '-density', '288', 'pdf:-'])
+    const next = paper()
+    Object.assign(next.materialization.media[0].extraction, { region: box(0.5, 0.2, 0.5, 0.4) })
+    next.materialization.documents[0].sha256 = sha256(bytes)
+    return run({ region: box(0.6, 0.2, 0.4, 0.4) }, { ...next, sourceBytes: () => bytes }).reason
+  }
+  match(half('rectangle 215,180 225,190'), /有墨迹/u)
+  equal(half('rectangle 300,100 380,220'), undefined)
   // A tint is part of the picture, however pale.
   for (const tint of ['#ffff99', '#eaf6ea', '#f5f5f5']) {
     const bytes = draw(['-fill', tint, '-draw', 'rectangle 44,84 70,236'])

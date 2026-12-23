@@ -123,7 +123,9 @@ const pointsInside = media => Boolean(media.textRegions || media.figureBlock)
 function notCut(media) {
   if (media?.usage !== 'content' || media.kind !== 'figure' || media.extraction?.kind !== 'pdf_crop') return '这张图不是从原卷 PDF 截的'
   // A redrawn picture was checked against the page by hand; nothing here quietly replaces it.
-  return media.displayVariant && media.displayVariant.generator !== 'page-crop' ? '这张图已经有核对过的重画版，不再替换' : null
+  if (media.displayVariant && media.displayVariant.generator !== 'page-crop') return '这张图已经有核对过的重画版，不再替换'
+  // An earlier cut may have changed the shape and the printed width with it, and its range is not on record.
+  return media.displayVariant ? '这张图已经重截过，形状和印出的宽度可能变了，交人工' : null
 }
 
 function sealedPage(materialization, documentId, sourceBytes) {
@@ -136,11 +138,16 @@ function sealedPage(materialization, documentId, sourceBytes) {
 // whole page, rounded as `rasterPdfRegion` rounds a cut, so the two ranges share one grid.
 function leavesOnlyWhite({ pdfBytes, page, old, crop, sideways, upright, density }) {
   const { bytes, pixelWidth, pixelHeight } = rasterPdfRegion({ pdfBytes, page, region: { x: 0, y: 0, width: 1, height: 1 }, density })
-  const onPage = ({ x, y, width, height }) => ({ x: Math.round(x * pixelWidth), y: Math.round(y * pixelHeight), width: Math.round(width * pixelWidth), height: Math.round(height * pixelHeight) })
+  // Start and size may both round up, one pixel past the page; the cut ends at the page.
+  const onPage = ({ x, y, width, height }) => {
+    const [left, top] = [Math.round(x * pixelWidth), Math.round(y * pixelHeight)]
+    return { x: left, y: top, width: Math.min(Math.round(width * pixelWidth), pixelWidth - left), height: Math.min(Math.round(height * pixelHeight), pixelHeight - top) }
+  }
   const [from, kept] = [old, crop].map(onPage)
   // The darkest of the three colours: pale yellow is as light as paper in grey.
   const darkest = execFileSync('magick', ['png:-', '-crop', `${from.width}x${from.height}+${from.x}+${from.y}`, '+repage', '-background', 'white', '-alpha', 'remove', '-alpha', 'off',
     '-colorspace', 'sRGB', '-type', 'TrueColor', '-separate', '-evaluate-sequence', 'Min', '-depth', '8', 'gray:-'], { input: bytes, maxBuffer: 200 * 1024 * 1024 })
+  if (darkest.length !== from.width * from.height) throw new Error('原图范围的像素数和算出来的不同')
   return darkest.every((value, at) => {
     const x = from.x + at % from.width, y = from.y + Math.floor(at / from.width)
     return value >= BLANK || ((!sideways || (x >= kept.x && x < kept.x + kept.width)) && (!upright || (y >= kept.y && y < kept.y + kept.height)))
@@ -191,8 +198,6 @@ function planRedrawnPicture({ materialization, evidence, sourceBytes, redrawnByt
   const refused = notCut(media)
   if (refused) return { reason: refused }
   if (pointsInside(media)) return { reason: '讲评按位置指着图里的字，换重画图可能错位，交人工' }
-  // An earlier cut may have changed the shape and the printed width with it.
-  if (media.displayVariant) return { reason: '这张图已经重截过，形状和印出的宽度可能变了，交人工' }
   let bytes
   try { bytes = redrawnBytes(redrawn.file) } catch { return { reason: `重画图读不到：${redrawn.file}` } }
   if (sha256(bytes) !== redrawn.sha256) return { reason: '重画图和 Owner 看过的那份不是同一个文件' }
@@ -230,8 +235,6 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   const refused = notCut(media)
   if (refused) return { reason: refused }
   if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
-  // The printed width already follows the earlier range, which the figure does not record.
-  if (media.displayVariant && region && !same(region, media.extraction.region)) return { reason: '这张图已经重截过，再换范围算不准印出的宽度，交人工' }
   const { documentId, page, density: before = 0 } = media.extraction
   const range = newRange({ materialization, sourceBytes, media, evidence, region, added, dropped })
   if (range.reason) return range
