@@ -472,6 +472,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:visit#s-new-0c0891fb71d7dda5",
+      "pos": "adj.",
+      "form": "visiting",
+      "glossZh": "来访的；（球队）客队的",
+      "pronunciationId": "w:visit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -480,8 +494,8 @@
       "reason": "较少见的宗教或文学用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:pay-a-visit"
   ]

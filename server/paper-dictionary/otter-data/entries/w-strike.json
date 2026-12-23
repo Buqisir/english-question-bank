@@ -488,6 +488,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:strike#s-new-1e4ce065cb1d320c",
+      "pos": "adj.",
+      "form": "stricken",
+      "glossZh": "受（疾病、贫困、灾难）折磨的",
+      "pronunciationId": "w:strike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -496,8 +510,8 @@
       "reason": "误配或专业义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

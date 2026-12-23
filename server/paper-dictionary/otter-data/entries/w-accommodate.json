@@ -91,9 +91,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:accommodate#s3",
+      "pos": "adj.",
+      "form": "accommodating",
+      "glossZh": "乐于通融的；肯迁就人的",
+      "pronunciationId": "w:accommodate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

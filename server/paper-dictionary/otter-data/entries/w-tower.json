@@ -276,6 +276,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:tower#s-new-f76946bcd0cf1b4b",
+      "pos": "adj.",
+      "form": "towering",
+      "glossZh": "（人物、成就）杰出的",
+      "pronunciationId": "w:tower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -284,6 +298,6 @@
       "reason": "专称或专名"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

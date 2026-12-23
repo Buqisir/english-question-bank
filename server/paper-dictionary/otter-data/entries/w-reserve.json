@@ -412,6 +412,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:reserve#s-new-e84e19f1c162dd57",
+      "pos": "adj.",
+      "form": "reserved",
+      "glossZh": "（对看法、计划）持保留态度的",
+      "pronunciationId": "w:reserve#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -420,6 +434,6 @@
       "reason": "印花专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

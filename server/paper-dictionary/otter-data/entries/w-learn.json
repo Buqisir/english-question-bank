@@ -218,6 +218,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:learn#s-new-3a55d43c16250039",
+      "pos": "adj.",
+      "form": "learned",
+      "glossZh": "博学的",
+      "pronunciationId": "w:learn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -226,8 +240,8 @@
       "reason": "现代标准用语用 teach"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

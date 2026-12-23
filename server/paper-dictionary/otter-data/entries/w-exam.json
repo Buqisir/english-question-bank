@@ -182,6 +182,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:exam#s-new-cac99fc332c2ae7b",
+      "pos": "n.",
+      "form": "examination",
+      "glossZh": "仔细检查；审视",
+      "pronunciationId": "w:exam#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -190,6 +204,6 @@
       "reason": "该意义通常不用 exam"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

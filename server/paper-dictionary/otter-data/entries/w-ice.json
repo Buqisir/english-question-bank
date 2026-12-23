@@ -219,6 +219,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:ice#s-new-480ebc5ac1b71d19",
+      "pos": "adj.",
+      "form": "iced",
+      "glossZh": "冰镇的；加冰的",
+      "pronunciationId": "w:ice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -235,8 +249,8 @@
       "reason": "俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
