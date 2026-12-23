@@ -1,9 +1,12 @@
 // 有的卷把答案依据的题号印在听力原文里（「[6] Sorry about that…」「[8]② It’s…」，BUB-638），
 // 页面和解析 PDF 又按依据原句自己标一次题号，同一个号就出现两遍。存着的原文不动，读出来给人看时去掉印着的那个。
 // 只去本段题目的题号，而且这道题的依据原句在原文里找得到（页面一定会标出它的号）；别的方括号内容原样留着。
+// 题本只收了一段里的部分题时，没收的题的号也去掉：读的人手上没有那道题。
 import { mergeLineWrappedAnalysis } from './lineWraps.mjs'
 
 const MARK = /\[(\d{1,3})\][\u2460-\u2473]?[ \t]*/gu
+// 标记紧跟在词或标点后面（「out[6] and」）时，后面的空格留着，免得两个词粘在一起；开引号、开括号后面不用留。
+const GLUED = /[^\s“‘"'(（]$/u
 // 标记后面直接是换行、结尾或标点时，前面的空格也一起去掉。
 const NOTHING_AFTER = /^(?:$|[\n.,;:!?])/u
 
@@ -19,6 +22,7 @@ function markCuts(text, numbers) {
     else cuts.push({ start: match.index, end })
   }
   for (const cut of cuts) {
+    if (GLUED.test(text.slice(0, cut.start))) cut.end -= /[ \t]*$/u.exec(text.slice(cut.start, cut.end))[0].length
     if (!NOTHING_AFTER.test(text.slice(cut.end, cut.end + 1))) continue
     while (cut.start > 0 && /[ \t]/u.test(text[cut.start - 1])) cut.start -= 1
   }
@@ -39,19 +43,39 @@ const cutText = (text, cuts) => {
 const moved = (cuts, offset) => offset
   - cuts.reduce((sum, cut) => sum + Math.max(0, Math.min(offset, cut.end) - cut.start), 0)
 
-function materialCuts(material, questions) {
-  if (typeof material?.transcript !== 'string' || !material.transcript.includes('[')) return []
-  const numbers = new Set((material.questionIds ?? []).filter(id => {
-    const quote = questions?.[id]?.evidence?.quote
-    return quote && material.transcript.includes(quote)
-  }).map(numberOf))
-  return markCuts(material.transcript, numbers)
+/** 原文里的一段（一句、一条引文）去掉标记后的位置；标记去掉后露在两头的空白不算在内。 */
+function placed(cuts, transcript, start, end) {
+  let from = moved(cuts, start)
+  let to = moved(cuts, end)
+  if (to - from !== end - start) {
+    while (from < to && /\s/u.test(transcript[from])) from += 1
+    while (to > from && /\s/u.test(transcript[to - 1])) to -= 1
+  }
+  return [from, to]
 }
 
-function stripSentence(sentence, transcript, cuts) {
-  const utf16Start = moved(cuts, sentence.utf16Start)
-  const utf16End = moved(cuts, sentence.utf16End)
-  return { ...sentence, en: transcript.slice(utf16Start, utf16End), utf16Start, utf16End }
+/** 一段材料要去掉的标记、去掉后的原文和各题的依据原句；没有要去的返回 null。 */
+function stripMaterial(material, questions) {
+  if (typeof material?.transcript !== 'string' || !material.transcript.includes('[')) return null
+  const quotes = (material.questionIds ?? []).flatMap(id => {
+    const quote = questions?.[id]?.evidence?.quote
+    const start = quote ? material.transcript.indexOf(quote) : -1
+    return start < 0 ? [] : [{ id, start, end: start + quote.length }]
+  })
+  const numbers = new Set(quotes.map(({ id }) => numberOf(id)))
+  for (;;) {
+    const cuts = markCuts(material.transcript, numbers)
+    if (!cuts.length) return null
+    const transcript = cutText(material.transcript, cuts)
+    const shown = quotes.map(({ id, start, end }) => {
+      const [from, to] = placed(cuts, transcript, start, end)
+      return { id, from, quote: transcript.slice(from, to) }
+    })
+    // 引文按第一次出现的地方标高亮：去掉题号后和前面某句同文的，这道题的题号留着，不让高亮跳过去。
+    const lost = shown.filter(({ id, from, quote }) => numbers.has(numberOf(id)) && (!quote || transcript.indexOf(quote) !== from))
+    if (!lost.length) return { cuts, transcript, shown }
+    for (const { id } of lost) numbers.delete(numberOf(id))
+  }
 }
 
 /** 去掉印在听力原文里的题号：整段原文、逐句的文字和偏移、依据原句一起改。没有这种标记时返回原对象。 */
@@ -61,20 +85,19 @@ export function stripPrintedQuestionMarks(analysis) {
   const questions = { ...analysis.questions }
   let changed = false
   for (const [key, material] of Object.entries(analysis.materials)) {
-    const cuts = materialCuts(material, analysis.questions)
-    if (!cuts.length) continue
+    const stripped = stripMaterial(material, analysis.questions)
+    if (!stripped) continue
     changed = true
-    const transcript = cutText(material.transcript, cuts)
+    const { cuts, transcript, shown } = stripped
     materials[key] = { ...material, transcript }
     if (Array.isArray(material.sentences)) {
-      materials[key].sentences = material.sentences.map(sentence => stripSentence(sentence, transcript, cuts))
-        .filter(sentence => sentence.utf16Start < sentence.utf16End)
+      materials[key].sentences = material.sentences.map(sentence => {
+        const [utf16Start, utf16End] = placed(cuts, transcript, sentence.utf16Start, sentence.utf16End)
+        return { ...sentence, en: transcript.slice(utf16Start, utf16End), utf16Start, utf16End }
+      }).filter(sentence => sentence.utf16Start < sentence.utf16End)
     }
-    for (const id of material.questionIds) {
-      const question = analysis.questions?.[id]
-      const start = question?.evidence?.quote ? material.transcript.indexOf(question.evidence.quote) : -1
-      if (start < 0) continue
-      const quote = transcript.slice(moved(cuts, start), moved(cuts, start + question.evidence.quote.length))
+    for (const { id, quote } of shown) {
+      const question = analysis.questions[id]
       if (quote !== question.evidence.quote) questions[id] = { ...question, evidence: { ...question.evidence, quote } }
     }
   }
@@ -91,14 +114,15 @@ export function listeningAnalysisForReading(analysis) {
  * questions 是讲评里的 questions。整个落在标记里的标注丢掉。
  */
 export function stripPrintedMarkOffsets(material, questions, marks) {
-  const cuts = materialCuts(material, questions)
-  if (!cuts.length) return marks
+  const stripped = stripMaterial(material, questions)
+  if (!stripped) return marks
+  const { cuts, transcript } = stripped
   const out = { ...marks }
   for (const sentence of material.sentences ?? []) {
     if (!Array.isArray(out[sentence.id])) continue
-    const head = moved(cuts, sentence.utf16Start)
-    out[sentence.id] = out[sentence.id].map(mark => ({ ...mark,
-      from: moved(cuts, sentence.utf16Start + mark.from) - head, to: moved(cuts, sentence.utf16Start + mark.to) - head }))
+    const [head] = placed(cuts, transcript, sentence.utf16Start, sentence.utf16End)
+    const at = offset => Math.max(0, moved(cuts, sentence.utf16Start + offset) - head)
+    out[sentence.id] = out[sentence.id].map(mark => ({ ...mark, from: at(mark.from), to: at(mark.to) }))
       .filter(mark => mark.from < mark.to)
   }
   return out

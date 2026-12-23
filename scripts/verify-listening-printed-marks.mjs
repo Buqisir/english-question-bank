@@ -88,6 +88,37 @@ test('connected-speech marks move with the text; the dictionary index keeps the 
   assert.equal(marksOf(document(read, read.indexOf('was out')))[0].from, read.indexOf('was out'))
 })
 
+// 一段原文、一句一条，第 6 题的引文是 quote。
+const single = (text, quote, pieces = []) => ({ materials: { s: { segmentId: 's', transcript: text, questionIds: ['question:listening:6'],
+  sentences: pieces.map((piece, index) => ({ id: `s:${index + 1}`, en: piece, utf16Start: text.lastIndexOf(piece),
+    utf16End: text.lastIndexOf(piece) + piece.length, passes: [{ start: index, end: index + 0.9 }] })) } },
+questions: { 'question:listening:6': question(6, quote) } })
+
+test('keeps the number when the quote would otherwise match an earlier line', () => {
+  const stored = single('M: Yes, I do.\nW: Really?\nM: [6] Yes, I do.', '[6] Yes, I do.')
+  assert.equal(stripPrintedQuestionMarks(stored), stored)
+})
+
+test('words around a removed number stay apart, and a sentence has no space at its ends', () => {
+  const read = (...args) => stripPrintedQuestionMarks(single(...args)).materials.s
+  assert.equal(read('I was out[6] and left.', 'I was out').transcript, 'I was out and left.')
+  assert.equal(read('He said “[6] Sorry.”', 'He said').transcript, 'He said “Sorry.”')
+  const glued = read('M:[6] Sorry. Fine. [6]\nW: Bye.', 'Sorry.', ['[6] Sorry.', 'Fine. [6]'])
+  assert.equal(glued.transcript, 'M: Sorry. Fine.\nW: Bye.')
+  assert.deepEqual(glued.sentences.map(item => item.en), ['Sorry.', 'Fine.'])
+  for (const item of glued.sentences) assert.equal(glued.transcript.slice(item.utf16Start, item.utf16End), item.en)
+})
+
+test('marks labelled on the stored halves of a wrapped sentence land on the merged, unnumbered one', () => {
+  const stored = analysis()
+  const [, , head, tail] = stored.materials.s.sentences
+  const mark = (item, word) => ({ segmentId: 's', binding: { textSha256: sentenceTextSha(item.en), ...item.passes[0] },
+    marks: [{ type: 'link', from: item.en.indexOf(word), to: item.en.indexOf(word) + word.length, heard: 'x' }] })
+  const bound = bindToAnalysis({ segments: { s: { accent: 'us' } }, sentences: { 's:3': mark(head, 'in'), 's:4': mark(tail, 'the paper') } }, stored)
+  const { en } = listeningAnalysisForReading(stored).materials.s.sentences[2]
+  assert.deepEqual(bound.segments.s.sentences['s:3'].map(item => en.slice(item.from, item.to)), ['in', 'the paper'])
+})
+
 test('the page route and the companion PDF both use the rule', async () => {
   const { sendPaperAssetStatic } = await import('../server/paper-import/paperAssetStatic.mjs')
   const root = mkdtempSync(path.join(tmpdir(), 'printed-marks-'))
