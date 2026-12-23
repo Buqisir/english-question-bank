@@ -1573,5 +1573,50 @@
     "seq": 318,
     "outputFile": "otter-corn--s2--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 311,
+    "outputFile": "otter-contest--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 319,
+    "outputFile": "otter-corner--s7--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 300,
+    "outputFile": "otter-compose--s3--b040--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 321,
+    "outputFile": "otter-all-right--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 322,
+    "outputFile": "otter-barrier--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 316,
+    "outputFile": "otter-cool--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 320,
+    "outputFile": "otter-acid--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 323,
+    "outputFile": "otter-body--s4--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 325,
+    "outputFile": "otter-broadcast--s3--b040--v3.svg",
+    "note": ""
   }
 ]
