@@ -26,7 +26,7 @@ test('emails, phone numbers and runs of 7 or more digits are masked; years and p
   assert.equal(maskPersonalText('李老师 13812345678 环保'), '李老师 [数字] 环保')
   assert.equal(maskPersonalText('138 1234 5678 和 138-1234-5678'), '[数字] 和 [数字]')
   assert.equal(maskPersonalText('１３８１２３４５６７８'), '[数字]')
-  for (const phone of ['138.1234.5678', '138－1234－5678', '138–1234–5678', '138  1234  5678', '138 123 45678', '86138 1234 5678', '+86 138-1234-5678', '1 3 8 1 2 3 4 5 6 7 8', '138\u200b1234\u200b5678']) {
+  for (const phone of ['138.1234.5678', '138－1234－5678', '138–1234–5678', '138  1234  5678', '138 123 45678', '86138 1234 5678', '+86 138-1234-5678', '138～1234～5678', '138|1234|5678', '1 3 8 1 2 3 4 5 6 7 8', '138\u200b1234\u200b5678']) {
     assert.ok(!/\p{Nd}/u.test(maskPersonalText(`家长 ${phone} 环保`)), phone)
   }
   assert.equal(maskPersonalText('13-14题 2024-2025 学年 第1、2、3题'), '13-14题 2024-2025 学年 第1、2、3题')

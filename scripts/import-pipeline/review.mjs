@@ -2232,7 +2232,8 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     reportVectors(fill(paperId))
     // BUB-631: batches publish through this command, so a paper whose summaries changed kept no search
     // phrases (4 Guangzhou papers, 32 groups). Warn only, and last, so that it stays in a tailed log.
-    phrases(paperId, path.join(tmpdir(), 'eqb-soft-publish', paperId, revisionId))
+    // A fresh directory each run: rerunning must not clear what the workers already wrote.
+    phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
   }
 }
 
