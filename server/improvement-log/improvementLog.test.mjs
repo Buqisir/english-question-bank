@@ -60,12 +60,15 @@ test('a client batch keeps only the listed fields; bad events are skipped, a bad
     { event: 'network', path: '/api/public/listening-dictations/K7M2QX', view: 'listening-dictation' },
     { event: 'slow', kind: 'api', ms: 9000, path: '/api/x/1', view: 'home' }, { event: 'slow', kind: 'lcp', ms: 4500, path: '/api/x/1', view: 'home' },
     { event: 'slow', kind: 'api', ms: -1 }, { event: 'slow', kind: 'fps', ms: 5 }, { event: 'typed', text: PASSAGE }, null, 'x',
+    { event: 'audio', kind: 'failed', view: 'listening-dictation', src: '/rec/K7M2QX.mp3' }, { event: 'audio', kind: 'buffering', ms: 7000, view: 'listening-today' },
+    { event: 'audio', kind: 'buffering' }, { event: 'audio', kind: 'K7M2QX', ms: 9 },
   ]), [
     { event: 'error', view: 'paper-browse', paperId: 'paper-2026-i', name: 'TypeError', message: 'boom is not defined', at: 'assets/App-x.js:1:20' },
     { event: 'error', view: 'other', name: 'Error' },
     { event: 'chunk', view: 'deck', file: 'DeckPage-Ab1.js' }, { event: 'chunk', view: 'deck', file: 'unknown' },
     { event: 'network', view: 'listening-dictation', path: '/api/x/:p' },
     { event: 'slow', view: 'home', kind: 'api', ms: 9000, path: '/api/x/:p' }, { event: 'slow', view: 'home', kind: 'lcp', ms: 4500 },
+    { event: 'audio', view: 'listening-dictation', kind: 'failed' }, { event: 'audio', view: 'listening-today', kind: 'buffering', ms: 7000 },
   ].map(entry => ({ visit: VISIT, device: 'phone', ...entry })))
   for (const body of [null, [], {}, { visit: 'li-na', events: [{}] }, { visit: VISIT, events: [] }, { visit: VISIT, events: Array(21).fill({}) }]) {
     assert.throws(() => parseClientLogBatch(body), error => error.status === 400)
