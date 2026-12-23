@@ -34,6 +34,7 @@ import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { CreateRequestError, createRequestId } from '../user-data/createRequests.mjs'
+import { viewerFromContext } from '../vocabulary-notebook/runtime.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -164,7 +165,7 @@ export function createMySpaceRoutes() {
       let reviewToday = 0
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
-          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced }).today)
+          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }).today)
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }

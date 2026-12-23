@@ -12,6 +12,7 @@ import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-
 import { runRoutes } from '../server/router/index.mjs'
 import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
+import { createWordReviewRuntime } from '../server/word-review/runtime.mjs'
 import { createSourceNames, groupName } from '../server/paper-title/sourceNames.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { matcher } from './paper-dictionary/dict-update/match.mjs'
@@ -661,7 +662,7 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   const beingId = contextOf(judgedRead, 'being').contextId ?? contextOf(judgedRead, 'being').occurrenceId
   await movedRuntime.enrich('local', beingId, { context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human', userId: 'local' } }, requestId: 'r' })
   const enriched = database('moved.sqlite')()
-  check('filling it in stores the sense judged at that place', enriched.prepare("SELECT gloss_zh FROM vocabulary_notebook_occurrences WHERE surface = 'being'").get().gloss_zh === placed.glossZh)
+  check('filling it in stores no gloss of a dictionary word, only the ids', enriched.prepare("SELECT gloss_zh FROM vocabulary_notebook_occurrences WHERE surface = 'being'").get().gloss_zh === null)
   enriched.close()
   index = null
   check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
@@ -772,6 +773,57 @@ await enrichRuntime.enrich('local', toEnrich.contextId, { context: {}, requestId
 const enrichedContext = (await enrichRuntime.listPaper('local', 'paper-a', { viewer })).revisions[0].groups[0].entries[0].contexts[0]
 check('an otter word needs no model sense pick; the translation is still stored', senseCalls === senseBefore
   && enrichedContext.translationZh && enrichedContext.glossZh === otter.entryById('w:approach').senses[0].glossZh)
+
+// ---- review cards read the gloss from the dictionary, whatever way the word was saved --------------------
+
+{
+  // BUB-657: only a word saved alone was filled in afterwards; a card of a batch-saved word had an empty back.
+  const file = 'review-gloss.sqlite'
+  let shownOtter = otter
+  const source = 'The researchers adopted a different approach. They look forward to it.'
+  papers.set('paper-gloss', paperFixture({ paperId: 'paper-gloss', body: source }))
+  const saving = makeRuntime(file, { getOtterDictionary: () => shownOtter,
+    lookupWord: surface => ({ lexicalKey: `lemma:${surface}`, headword: surface, lexicalStrategy: 'dictionary', pronunciations: [], candidates: [], choices: [] }) })
+  const review = createWordReviewRuntime({ openUserDatabase: database(file), sourceNames, glossOf: saving.glossFor })
+  const at = word => ({ groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: source.indexOf(word) > 44 ? 2 : 1,
+    start: source.indexOf(word) % 45, end: source.indexOf(word) % 45 + word.length })
+  const where = source.indexOf('approach')
+  await saving.add('local', v1Body('reading-a/body', where, where + 8, 'approach', 'gloss-selection', 'paper-gloss'))
+  await saving.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'gloss-single',
+    item: { paperId: 'paper-gloss', anchor: at('different'), entryId: 'w:different', senseId: 'w:different#s1' } })
+  const batched = await saving.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'gloss-batch', items: [
+    { paperId: 'paper-gloss', anchor: at('adopted') },
+    { paperId: 'paper-gloss', anchor: at('look forward to'), entryId: 'w:look-forward-to' },
+    { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+      sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
+    { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's4',
+      sentenceText: 'A thistle stood there.', start: 2, end: 2 + 7, audio: { startMs: 5200, endMs: 6100 } } },
+  ] })
+  const cards = () => Object.fromEntries(review.queue('local', { viewer }).cards.map(card => [card.headword, card]))
+  const first = cards()
+  const senseOf = id => shownOtter.entryById(id).senses[0]
+  const wanted = { approach: 'w:approach', different: 'w:different', adopt: 'w:adopt', 'look forward to': 'w:look-forward-to', key: 'w:key', thistle: 'x:thistle' }
+  check('every way of saving gives the back of the card its part of speech and gloss', batched.results.every(item => item.created)
+    && Object.keys(first).length === 6 && Object.entries(wanted).every(([word, id]) => first[word]?.pos && first[word].pos === senseOf(id).pos
+      && first[word].glosses['zh-Hans'] === senseOf(id).glossZh), JSON.stringify({ batched, cards: Object.values(first).map(card => [card.headword, card.pos, card.glosses]) }))
+  const listed = saving.listWords('local', {}, { viewer }).items
+  check('the notebook shows the same gloss as the card', listed.length === 6 && listed.every(item => first[item.headword]?.glosses['zh-Hans'] === item.gloss.text))
+  const db = database(file)()
+  check('no gloss is stored with the word or the card', db.prepare('SELECT COUNT(*) AS n FROM vocabulary_notebook_occurrences WHERE gloss_zh IS NOT NULL').get().n === 0
+    && db.prepare('SELECT COUNT(*) AS n FROM word_review_cards WHERE gloss_zh IS NOT NULL').get().n === 0)
+  db.close()
+  shownOtter = { ...otter, entryById: id => { const entry = otter.entryById(id); return id === 'w:adopt' ? { ...entry, senses: entry.senses.map((sense, n) => n ? sense : { ...sense, glossZh: '改过的释义' }) } : entry } }
+  check('a gloss changed in the dictionary reaches a card saved before', cards().adopt.glosses['zh-Hans'] === '改过的释义')
+  // A word neither dictionary explains stays in the notebook and out of review until it has an entry.
+  const today = () => review.summary('local', { viewer }).today
+  shownOtter = { ...otter, entryById: id => id === 'x:thistle' || id === 'w:adopt' ? null : otter.entryById(id), findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null }
+  const without = cards()
+  check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.thistle && !without.adopt
+    && Object.values(without).every(card => card.glosses['zh-Hans']) && today() === Object.keys(without).length && Object.keys(without).length === 4
+    && saving.listWords('local', {}, { viewer }).total === 6, JSON.stringify([Object.keys(without), today()]))
+  shownOtter = otter
+  check('once the word has an entry it comes back into review', cards().thistle?.glosses['zh-Hans'] && cards().adopt && today() === 6)
+}
 
 // ---- read-time write-back must not fail the read --------------------------------------------------
 

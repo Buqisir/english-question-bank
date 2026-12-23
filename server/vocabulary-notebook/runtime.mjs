@@ -435,6 +435,8 @@ export function createVocabularyNotebookRuntime({
   }
 
   // gloss: this occurrence's judged sense; else the entry's first sense, pending; else the old model gloss.
+  // One reader for the notebook, the review cards and what is printed from them: only ids are saved, so a gloss
+  // changed in the dictionary reaches words already saved.
   // The saved sense id is never rewritten: a sense that moved (merged entry, or a homograph's sense that went back to
   // its base entry: found "找到" → find) is read where it is now, and the word stays the one the learner saved.
   function glossFor(word, row, viewer = null) {
@@ -451,18 +453,22 @@ export function createVocabularyNotebookRuntime({
         // Moved without a target: the entry's first sense would be a wrong gloss (found: 创立), so the sense judged at
         // this place since, or none yet.
         const placed = senseAtPlace(row, viewer)
-        return placed ? { text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
-          : { text: null, senseId: null, pending: true }
+        return placed ? { pos: placed.sense.pos || null, text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
+          : { pos: null, text: null, senseId: null, pending: true }
       }
       const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
       const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
-      if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
+      if (sense) return { pos: sense.pos || null, text: sense.glossZh || null, senseId: sense.senseId, pending: false }
       // 超纲词条没有判义：早先存过释义的词改挂到它以后，仍显示存的那条，不换成 ECDICT 的第一义。
-      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
-      return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
+      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { pos: null, text: row.gloss_zh, senseId: null, pending: false }
+      return { pos: entry.senses[0].pos || null, text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
-    const text = row?.gloss_zh || plainSenses(row?.surface)?.map(sense => sense.zh).join('；')
-    return text ? { text, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
+    if (row?.gloss_zh) return { pos: null, text: row.gloss_zh, senseId: null, pending: false }
+    const plain = plainSenses(row?.surface)
+    if (plain) return { pos: plain[0].pos || null, text: plain.map(sense => sense.zh).join('；'), senseId: null, pending: false }
+    // 獭獭没有词条的词：旧词典的第一义，等以后判准。
+    const first = row?.surface ? lookupLexical(row.surface).candidates?.[0] : null
+    return first?.gloss ? { pos: first.pos || null, text: first.gloss, senseId: null, pending: true } : { pos: null, text: null, senseId: null, pending: true }
   }
 
   // ---- adding ----------------------------------------------------------------------------------
@@ -1262,6 +1268,7 @@ export function createVocabularyNotebookRuntime({
       retryable: false,
     }))
     let gloss = row.gloss_zh
+    let storedGloss
     let glossStatus = gloss ? 'ready' : 'empty'
     let translation = row.translation_zh
     let translationStatus = translation ? 'ready' : 'empty'
@@ -1269,8 +1276,9 @@ export function createVocabularyNotebookRuntime({
     let retryable = false
     const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
     if (word?.entry_id || plainSenses(row.surface)) {
-      // The otter dictionary gives the gloss; no model call for the sense.
+      // The otter dictionary gives the gloss when it is shown (glossFor), so it is not stored; no model call for the sense.
       gloss = dictionaryGloss.text
+      storedGloss = row.gloss_zh
       glossStatus = gloss ? 'ready' : 'unavailable'
     } else if (!gloss) {
       const lexical = await resolveLexical(row.surface, row.sentence_text, signal)
@@ -1331,7 +1339,7 @@ export function createVocabularyNotebookRuntime({
       const latest = store.getOccurrence(userId, contextId)
       if (!latest) return { schemaVersion: NOTEBOOK_SCHEMA, discarded: true }
       store.updateEnrichment(userId, contextId, latest.record_version, {
-        glossZh: gloss,
+        glossZh: storedGloss === undefined ? gloss : storedGloss,
         translationZh: translation,
         targetRanges: aligned.ranges,
         glossStatus,
@@ -1364,6 +1372,7 @@ export function createVocabularyNotebookRuntime({
     enrich,
     listWords,
     getWordDetail,
+    glossFor,
     listPapers,
     listPaper,
     marks,

@@ -12,6 +12,8 @@ export type WordReviewCard = {
   sentence: string
   target: { start: number; end: number }
   source: { label: string; kind: string; anchor: { paperId?: string; groupId?: string } & Record<string, unknown> }
+  /** 词性，写法和词条页一样（n.、v.、短语）；早先存的释义没有。 */
+  pos: string | null
   glosses: Record<string, string>
   isNew: boolean
   next: { again: IntervalLabel; good: IntervalLabel }

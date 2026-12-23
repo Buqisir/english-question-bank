@@ -13,6 +13,7 @@ import { timeServerPhase } from '../serverTiming.mjs'
 import { materialKey } from '../listening-rec/rank.mjs'
 import { localDay, planToday } from './plan.mjs'
 import { paperName } from '../../shared/paper-title/shortPaperTitle.mjs'
+import { viewerFromContext } from '../vocabulary-notebook/runtime.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const QUESTION_ID_PATTERN = /^question:listening:\d{1,3}$/
@@ -100,9 +101,10 @@ export function readableFor(snapshot, reader = requestPublicationReader()) {
 function dictationStep(context, userId, timeZone) {
   const review = context.wordReview
   if (!review) return null
-  const { reviewedToday = 0 } = review.summary(userId, { learner: 'self', timeZone, sources: 'listening' })
+  const viewer = viewerFromContext(context)
+  const { reviewedToday = 0 } = review.summary(userId, { learner: 'self', timeZone, sources: 'listening', viewer })
   const left = Math.max(0, TODAY_DICTATIONS - reviewedToday)
-  const cards = left ? review.queue(userId, { learner: 'self', timeZone, sources: 'listening' }).cards.slice(0, left) : []
+  const cards = left ? review.queue(userId, { learner: 'self', timeZone, sources: 'listening', viewer }).cards.slice(0, left) : []
   // 今天一句都没到期、也没做过：这一项不出现（不凑数）。
   if (!cards.length && !reviewedToday) return null
   return {

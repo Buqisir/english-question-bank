@@ -51,6 +51,8 @@ export function createWordReviewStore(db) {
           AND (lexical_key IS NOT ? OR entry_id IS NOT ? OR sense_id IS NOT ? OR headword IS NOT ? OR sentence_text IS NOT ? OR target_start IS NOT ? OR target_end IS NOT ?
             OR anchor_json IS NOT ? OR source_label IS NOT ? OR gloss_zh IS NOT ? OR ipa IS NOT ?)
       `)
+  const suspend = db.prepare(`UPDATE word_review_cards SET suspended = ?, updated_at = ?
+    WHERE user_id = ? AND learner = ? AND source_kind = ? AND source_id = ? AND suspended <> ?`)
   return {
     insertCard(card, nowIso) {
       return insertCard.run(
@@ -69,6 +71,10 @@ export function createWordReviewStore(db) {
         card.lexicalKey, card.entryId ?? null, card.senseId ?? null, card.headword, card.sentenceText, card.targetStart, card.targetEnd,
         JSON.stringify(card.anchor), card.sourceLabel, card.glossZh ?? null, card.ipa ?? null,
       ).changes
+    },
+    /** 收起或放回一张卡（不进队列、不计数），排程字段不动。 */
+    setSuspended(userId, learner, sourceKind, sourceId, suspended, nowIso) {
+      return suspend.run(Number(suspended), nowIso, userId, learner, sourceKind, sourceId, Number(suspended)).changes
     },
     cardSourceIds(userId, learner, sourceKind) {
       return new Set(db.prepare(`
