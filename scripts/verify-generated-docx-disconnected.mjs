@@ -182,8 +182,12 @@ function exportDirectoryEntries() {
   return existsSync(exportDir) ? readdirSync(exportDir).sort() : []
 }
 
+// The server's own logs (api-data/logs) are not conversion leftovers: an export writes one line there
+// after it has answered (BUB-639), so counting them failed whenever that line landed first.
 function temporaryArtifactEntries() {
-  return existsSync(tempRoot) ? readdirSync(tempRoot, { recursive: true }).sort() : []
+  return existsSync(tempRoot)
+    ? readdirSync(tempRoot, { recursive: true }).filter(entry => !entry.startsWith(path.join('api-data', 'logs'))).sort()
+    : []
 }
 
 function artifactRows() {
