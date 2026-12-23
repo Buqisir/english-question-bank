@@ -544,5 +544,21 @@ export function createListeningRecLabelStore({
     return { paperId, questions: Object.keys(normalized.questions).length, sourceAssetVersion: normalized.sourceAssetVersion }
   }
 
-  return { buildInBackground, getSnapshot, invalidate, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
+  // One paper, for the import done sheet (BUB-626): which of its current questions carry a label.
+  function readPaperLabels(paperId) {
+    if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new RecLabelsError('paperId 格式不对')
+    const paths = publishedAssetPaths(paperAssetsDir, paperId)
+    const groups = paths && path.join(paths.baseDir, 'canonical', 'canonical-question-groups-v1.json')
+    if (!groups || !existsSync(groups)) throw new RecLabelsError('这卷还没发布', 404)
+    const stored = existsSync(v2File(paperId)) ? validateRecLabelsV2(readJson(v2File(paperId)), paperId).questions : {}
+    const has = ({ fingerprint }) => {
+      const label = stored[fingerprint]
+      return Boolean(label && (Object.keys(label.traps).length || label.evidence.length))
+    }
+    const index = [...listeningQuestionIndex(readJson(groups), paperId)]
+    return { paperId, questions: index.length, stored: Object.keys(stored).length,
+      missing: index.filter(([, entry]) => !has(entry)).map(([questionId]) => questionId) }
+  }
+
+  return { readPaperLabels, buildInBackground, getSnapshot, invalidate, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
 }

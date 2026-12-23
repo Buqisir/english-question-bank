@@ -4632,7 +4632,7 @@ function importAgentAccountRouteAllowed(method, pathname) {
     // Listening Opus renditions transcoded on the import machine (省流量音轨).
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
-    || (method === 'PUT' && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
+    || ((method === 'PUT' || method === 'GET') && /^\/api\/listening-rec-labels\/[^/]+$/.test(pathname))
     // Grammar single-blank bank: blind-QC queue and verdict write-back (语法单空题库预制质检).
     || (method === 'GET' && pathname === '/api/grammar-single-blank/qc-queue')
     || (method === 'PUT' && pathname === '/api/grammar-single-blank/qc')
