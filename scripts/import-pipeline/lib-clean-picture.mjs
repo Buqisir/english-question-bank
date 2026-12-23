@@ -62,6 +62,15 @@ export function pageDensity(pdfBytes, page) {
   return Number.isFinite(own) && own >= 72 ? Math.min(MAX_DENSITY, own) : DRAWN_DENSITY
 }
 
+// One word's box can reach down to the rule below the line, so the walk starts from the middle height of
+// the words and moves out to white from there.
+function lineBox(run) {
+  const { x, width } = unionRegion(run)
+  const middle = values => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]
+  const y = middle(run.map(({ region }) => region.y))
+  return { x, width, y, height: middle(run.map(({ region }) => region.y + region.height)) - y }
+}
+
 const inPixels = ([x1, y1, x2, y2]) => ({ x: x1, y: y1, width: x2 - x1, height: y2 - y1 })
 
 // Moves each side of the words' box out to the first stretch of white; null when none is near.
@@ -126,7 +135,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
       // Something OCR did not read may stand in a wide gap between two words of the mark.
       const words = run.map(entry => pixels(entry.region))
       if (words.some(([x1], index) => index && x1 - words[index - 1][2] > words[index - 1][3] - words[index - 1][1])) return { reason: `标记「${texts(run).join(' ')}」中间隔得太开，可能夹着别的东西，交人工` }
-      const box = whiteEdges(pixels(unionRegion(run)), { gray, width: raster.pixelWidth, height: raster.pixelHeight, reach, density })
+      const box = whiteEdges(pixels(lineBox(run)), { gray, width: raster.pixelWidth, height: raster.pixelHeight, reach, density })
       if (!box) return { reason: `标记「${texts(run).join(' ')}」连着图上别的东西，盖不准，交人工` }
       const hit = observations.filter(entry => !run.includes(entry) && holds(box, { region: inPixels(pixels(entry.region)) }))
       if (hit.length) return { reason: `标记贴着别的字，盖掉会伤到：${texts(hit).join(' ')}` }
