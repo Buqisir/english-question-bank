@@ -181,7 +181,8 @@ def cmd_judge(args):
         if item.get('singleSense'):
             picks.append({**anchor, 'entryId': item['candidates'][0], 'senseId': item['singleSense'], 'source': 'single-sense'})
             continue
-        if held.intersection(item['candidates']):
+        # 要重判的处（BUB-604）：新义项没有样本，近邻只会选回旧义项，只交 Agent。服务端也会拒收。
+        if item.get('agentOnly') or held.intersection(item['candidates']):
             rest.append(i)
             continue
         if library is not None and spans[i][0] and vectors[i].any():

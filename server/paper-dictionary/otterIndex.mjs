@@ -237,7 +237,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
       // the entry lists answer `pending` until that and the full stats recompute are done.
       if (!db.prepare('SELECT 1 FROM occurrence LIMIT 1').get()) {
-        for (const sql of [...LIST_INDEXES, ...LIST_TABLE_INDEXES]) db.exec(sql)
+        for (const sql of [...LIST_INDEXES, ...LIST_TABLE_INDEXES, SINGLE_SENSE_INDEX]) db.exec(sql)
         db.prepare("INSERT INTO meta (key, value) VALUES ('stats_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_STATS_VERSION)
         const generation = db.prepare("SELECT value FROM meta WHERE key = 'generation'").get()?.value ?? '0'
         for (const [key, value] of [['list_tables_version', OTTER_LIST_TABLES_VERSION], ['list_keys_done', '1'], ['list_tables_generation', generation]]) {
@@ -895,6 +895,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
     return LIST_INDEXES.filter(sql => !have.has(sql.match(/INDEX IF NOT EXISTS (\w+)/)[1]))
   }
+  // The sense queue's own index (BUB-604); no entry list waits for it, so it is not part of listsReady.
+  function pendingQueueIndexes() {
+    return q("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'occurrence_single_sense'").get() ? [] : [SINGLE_SENSE_INDEX]
+  }
   // Entry lists read the stored representative flags, so they wait for the list indexes and for a full
   // recompute under the current rules (stats_version).
   let listsReadyCache = null
@@ -1513,6 +1517,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // A place whose row already has a sense: another sense is refused ('alreadyJudged') when allowRejudge is false, the
   // same sense is accepted and left as it is. With allowRejudge the row is written either way (source and rule too).
   // accepted = added + rejudged + same. The HTTP route passes allowRejudge: false unless the caller asks (BUB-604).
+  // A row with staleSense (a single-sense row asked again) may replace only that very judgement: the row must still come
+  // from single-sense and hold that sense, else it goes as without allowRejudge. keepJudged: the caller already ruled it out.
   // candidatesOnly (the HTTP route) refuses an entry with no row at the place: its ambiguous group was settled on another
   // entry since the caller looked. An annotation written there would show nothing now and win at the next re-index.
   function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true, allowRejudge = true, candidatesOnly = false } = {}) {
@@ -1554,17 +1560,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           continue
         }
         // Read inside the transaction, so a row judged since the caller's dry run (or earlier in this batch) counts.
-        const hit = block && q(`SELECT id, candidate_group, sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+        const hit = block && q(`SELECT id, candidate_group, sense_id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
           AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
           .get(input.paperId, block.block_key, input.sentence, input.start, input.end, input.entryId)
         if (candidatesOnly && !hit) { rejected.push({ row: input, reason: 'notACandidate' }); continue }
         const judged = hit?.sense_id ?? null
-        if (!allowRejudge && judged !== null && judged !== input.senseId) {
+        const mayReplace = allowRejudge && !input.keepJudged
+          && (input.staleSense === undefined || (hit?.sense_source === 'single-sense' && judged === input.staleSense))
+        if (!mayReplace && judged !== null && judged !== input.senseId) {
           rejected.push({ row: input, reason: 'alreadyJudged', senseId: judged })
           continue
         }
         counts[judged === null ? 'added' : judged === input.senseId ? 'same' : 'rejudged']++
-        if (!allowRejudge && judged !== null) { accepted.push(input); continue }
+        if (!mayReplace && judged !== null) { accepted.push(input); continue }
         written++
         q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
             sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -2455,7 +2463,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
-    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
+    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, pendingQueueIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
@@ -2505,6 +2513,10 @@ const LIST_TABLE_INDEXES = [
   `CREATE INDEX IF NOT EXISTS occurrence_list_all ON occurrence (entry_id, rep_all, tier_rank, year_key, paper_id, ordinal,
     sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`,
 ]
+// Rows written by the single-sense shortcut (BUB-604): the queue list counts, per paper, those whose entry has gained a
+// sense since. Partial and covering (~50,000 of 1.17 million rows), so other writes do not touch it.
+const SINGLE_SENSE_INDEX = `CREATE INDEX IF NOT EXISTS occurrence_single_sense ON occurrence (entry_id, surface, paper_id)
+  WHERE sense_source = 'single-sense'`
 // Indexes the list table indexes replaced (12-13, planning thread): (entry_id, rep_x, paper_id) only served the old
 // entry readers, which the list indexes (same prefix) serve too; no write or audit statement uses them (EXPLAIN over
 // every statement the otter checks run). Each row write kept them up to date for nothing, so the writer drops them
@@ -2719,7 +2731,7 @@ export function emptyOtterIndex(reason) {
     entrySummaries: () => ({ pending: true, entries: {} }),
     boardRowsSteps: function* () { return { rows: [], dirty: 0, generation: 0 } },
     entryPassageGroups: () => ({ pending: true, groups: [], facets: null, total: 0 }),
-    listsReady: () => false, pendingIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
+    listsReady: () => false, pendingIndexes: () => [], pendingQueueIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
     close() {},
   }
 }

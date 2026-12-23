@@ -7,7 +7,8 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
-import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority } from './senseQueue.mjs'
+import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority, staleCountsSteps } from './senseQueue.mjs'
+import { readSenseSkipList } from './senseSkipList.mjs'
 import { createOtterReads } from './otterReads.mjs'
 import { runSteps } from './steps.mjs'
 
@@ -84,6 +85,7 @@ let senses = null
 let sensePriority = null
 let gaokaoSingle = null
 let queueIndex = null
+let senseSkip = null
 async function senseQueuePaper(args) {
   if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
   sensePriority ??= readSensePriority(rootDir)
@@ -109,6 +111,16 @@ async function senseQueuePaper(args) {
     try { opened.db.exec('ROLLBACK') } catch { /* already rolled back */ }
   }
   return bytes ? { status: 200, body: bytes.buffer, timing } : { status: 404, body: null, timing }
+}
+
+// 总表的重判处数（BUB-604）：扫一个小索引，和单卷清单共用那条连接，所以也不在它让出时开始。
+async function senseQueueStale() {
+  if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
+  if (!queueIndex?.db) queueIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  // 名单没有或读坏（写入线程会告警）：不数，免得把虚词算进去。
+  senseSkip ??= readSenseSkipList(rootDir)
+  if (!senseSkip.ids) return { counts: null }
+  return { counts: await runSteps(staleCountsSteps(queueIndex, senses, new Set(senseSkip.ids)), { pause: drainQuick }) }
 }
 
 const queue = []
@@ -144,6 +156,7 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
     else if (op === 'senseQueuePaper') value = await senseQueuePaper(args)
+    else if (op === 'senseQueueStale') value = await senseQueueStale()
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
     else if (op === 'otterAt') value = reads.at(indexNow(), args)
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
@@ -173,7 +186,7 @@ async function drainNoMeta() {
 // 判义清单让出时：先收消息，再答点词这类不要元数据的小请求。别的判义清单不在这里开始（一次只算一份，共用那条连接）。
 async function drainQuick() {
   await new Promise(resolve => setImmediate(resolve))
-  const quick = item => NO_META_OPS.has(item.op) && item.op !== 'senseQueuePaper'
+  const quick = item => NO_META_OPS.has(item.op) && !item.op.startsWith('senseQueue')
   for (let at = queue.findIndex(quick); at >= 0; at = queue.findIndex(quick)) await answer(queue.splice(at, 1)[0])
 }
 

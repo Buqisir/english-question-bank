@@ -8,7 +8,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -1387,6 +1387,23 @@ async function verifyWriterWorker() {
     assert(conditions.some(([key, value]) => key === 'otter-wal-stop' && /越过停止线/.test(value?.text)), JSON.stringify(conditions))
     assert(lines.some(line => /wal peak this reconcile [\d.]+ MB/.test(line)), lines.join(' | '))
     assert(!lines.some(line => /checkpoint failed/.test(line)), lines.join(' | '))
+  }
+  // The sense queue's index is optional: failing to build it (here its name is taken) must not stop the reconcile,
+  // and it is not tried again in the same run.
+  {
+    const lines = []
+    const capture = { info: line => lines.push(line), warn: line => lines.push(line) }
+    const file = path.join(root, 'no-queue-index.sqlite')
+    copyFileSync(referenceFile, file) // rows in it: on an empty file the index comes with the schema
+    const taken = openOtterIndex({ filePath: file })
+    taken.db.exec('DROP INDEX IF EXISTS occurrence_single_sense; CREATE TABLE occurrence_single_sense (x)')
+    taken.close()
+    const writer = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: capture, pauseMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: file }, loadPaper: (await import(loadPaperModule)).loadPaper })
+    assert(await writer.reconcile(), 'the reconcile finishes')
+    await writer.reconcile()
+    await writer.stop()
+    assert.equal(lines.filter(line => /single-sense index not built/.test(line)).length, 1, lines.join(' | '))
   }
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)

@@ -4,9 +4,9 @@
 // 不需要词条元数据的方法（不调 metaOf）。worker 在元数据加载期间只先答这些；要元数据的方法放进来会在加载的让出点里
 // 等同一次加载，转圈。给方法加上元数据依赖时，记得从这里拿掉。
 // 搭配、完形同组只查预算结果（内存里，启动时读文件），也不要元数据。
-// senseQueuePaper（判义队列单卷清单）用的是另送的义项投影（'senses' 消息），也不要元数据。
+// senseQueuePaper（判义队列单卷清单）、senseQueueStale（总表的重判处数）用的是另送的义项投影（'senses' 消息），也不要元数据。
 // 读路径切换的三处（otterSummary、otterBoard、otterPassages）和卷面点词的 otterAt 只读底座，也不要元数据。
-export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus', 'senseQueuePaper',
+export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus', 'senseQueuePaper', 'senseQueueStale',
   'otterSummary', 'otterBoard', 'otterPassages', 'otterAt', 'bandsCached'])
 // 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
 export const LONG_OPS = new Set(['bands', 'precompute'])

@@ -86,14 +86,25 @@ async function writeBack(source, rows, { dryRun }) {
     JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: rows.length }) + '\n')
   let accepted = 0
   const rejected = []
-  for (let at = 0; at < rows.length; at += 1000) {
-    const result = await api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
-      rows: rows.slice(at, at + 1000).map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+  for (const { chunk, allowRejudge } of writeChunks(rows)) {
+    const result = await api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source], allowRejudge,
+      rows: chunk.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId,
+        ...(row.staleSense ? { staleSense: row.staleSense } : {}) })) })
     accepted += result.accepted
     rejected.push(...result.rejected)
   }
   // 出问题也先返回：调用方记完账本、样本库（已被接受的行确实进了生产）再调 failWriteBack 抛错。
   return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
+}
+
+// 服务端默认不改已有判断（alreadyJudged），义项相同也不更新来源。要重判的处（staleSense，BUB-604）本来就有旧判，
+// 只有它们单独成批、带 allowRejudge，行里带 staleSense，服务端只替换那一条旧判；不带的话改判会被拒收，维持原义项的也会一直留在清单里。
+export function writeChunks(rows, size = 1000) {
+  const chunks = []
+  for (const [allowRejudge, part] of [[false, rows.filter(row => !row.staleSense)], [true, rows.filter(row => row.staleSense)]]) {
+    for (let at = 0; at < part.length; at += size) chunks.push({ allowRejudge, chunk: part.slice(at, at + size) })
+  }
+  return chunks
 }
 
 const failWriteBack = result => {
@@ -119,6 +130,8 @@ export function packetItem(item, queue, idx) {
   const hit = formHit(item, queue.entries)
   return {
     idx, ...anchorOf(item), sentenceText: item.sentenceText, marked: markSentence(item), tier: queue.paper.tier,
+    // 要重判的处（BUB-604）：现挂的旧义项，和这个词条现在的全部义项编号（答 NONE 时记账用）。
+    ...(item.staleSense ? { staleSense: item.staleSense, senseIds: senseIdsOf(queue.entries[item.candidates[0]]) } : {}),
     entries: item.candidates.map(entryId => ({ entryId, headword: queue.entries[entryId]?.headword ?? null,
       senses: judgeSenses(queue.entries[entryId]?.senses) })),
     // 题面标出词形（规划 12-20）：这处就是某个 form，带「仅 form」的义项是它专用的（常作形容词）。
@@ -246,6 +259,41 @@ export function dropSkippedPhrases(queue, skipped, unsure = new Set()) {
     heldPhrases: items.filter(item => drop(item) && unsure.has(skipKey(item))) }
 }
 
+// 要重判的处（BUB-604：单义词条后来补了义项）Agent 答 NONE 的：旧义项也不对，但没有别的可挂。apply 记进 stale-none.ndjson，
+// 之后不再出题，直到词条的义项编号集合变了（撤一个补一个时个数不变，所以比集合不比个数）。
+// 撤旧判由存储线程按这份名单走清理接口（判义只交名单，12-22 定）。
+export const STALE_NONE_FILE = 'stale-none.ndjson'
+export const senseIdsOf = entry => (entry?.senses ?? []).map(sense => sense.senseId).sort()
+export function dropStaleNone(queue, lines) {
+  const answered = new Map(lines.map(line => [skipKey(line), line]))
+  // 不看 staleSense：旧判清掉以后这处变回普通待判，不拦的话近邻会按旧样本把旧义项写回来。
+  return { ...queue, items: (queue.items ?? []).filter(item => {
+    const line = answered.get(skipKey(item))
+    const candidates = item.candidates ?? [item.entryId]
+    return !line || candidates.length !== 1 || candidates[0] !== line.entryId
+      || JSON.stringify(line.senseIds) !== JSON.stringify(senseIdsOf(queue.entries?.[line.entryId]))
+  }) }
+}
+export const dropStale = queue => ({ ...queue, items: (queue.items ?? []).filter(item => !item.staleSense) })
+export const staleNoneLine = (item, at) => ({ at, ...anchorOf(item), entryId: item.entries[0].entryId, was: item.staleSense,
+  senseIds: item.senseIds, sentenceText: item.sentenceText })
+// 只和每处最后一次记的比（dropStaleNone 也只认最后一次）：义项集合 A→B→A 时要再记一行 A，否则反复出题。
+export function newStaleNoneLines(known, lines) {
+  const last = new Map(known.map(line => [skipKey(line), JSON.stringify(line.senseIds)]))
+  return lines.filter(line => last.get(skipKey(line)) !== JSON.stringify(line.senseIds))
+}
+
+// daily --stale 读哪些卷：总表 stale > 0 就算，待判已清零（pending 0）的卷也读，先后同 queueOrder。
+// 读过、但剩下的重判处一处都进不了 Agent 题包的卷（答过 NONE、7 天内 UNSURE、句子太短、挂在待判短语里）记进
+// stale-swept.ndjson { at, paperId, stale }，7 天内不再读；stale 比记的多、或卷重建过就提前放回。
+export const STALE_SWEPT_FILE = 'stale-swept.ndjson'
+export function stalePapers(papers, sweptLines, now = Date.now()) {
+  const swept = autoSweptPapers(sweptLines, papers, now)
+  const left = new Map(sweptLines.map(line => [line.paperId, line.stale]))
+  return queueOrder(papers.filter(paper => paper.stale > 0), paper => paper.stale)
+    .filter(paper => !swept.has(paper.paperId) || paper.stale > left.get(paper.paperId))
+}
+
 // 挂起只挂短语的固定词（存储线程 75a492c5e，规划 12-17）：短语处带 parts（有空位时每段固定词的 [start, end]，
 // 句内偏移；连写短语为 null）就按 parts 挂，空位里的词照常判；没有 parts（旧接口）按整个范围。同块同句才比。
 export function phraseHold(queue, isPhrase) {
@@ -259,7 +307,7 @@ export function phraseHold(queue, isPhrase) {
     .some(([start, end]) => start <= item.start && item.end <= end)
 }
 
-async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {}) {
+async function run(paperId, { work, dryRun = false, rowBudget = Infinity, stale = false } = {}) {
   requireLedgers()
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `otter-sense-${paperId}-`))
   mkdirSync(dir, { recursive: true })
@@ -268,8 +316,10 @@ async function run(paperId, { work, dryRun = false, rowBudget = Infinity } = {})
   const skipped = new Set(skipLines.map(skipKey))
   const unsure = new Set(skipLines.filter(line => line.pick === 'UNSURE').map(skipKey))
   const fetched = await api('GET', `/api/paper-dictionary/sense-queue/${encodeURIComponent(paperId)}?include=strays`)
-  const queue = dropSkippedPhrases(dropFoldedSingleSense(fetched), skipped, unsure)
-  const skippedPhrases = (fetched.items ?? []).length - queue.items.length
+  const asked = dropStaleNone(dropFoldedSingleSense(fetched), readLines(path.join(LIBRARY, STALE_NONE_FILE)))
+  // 重判会改已有判断：只有 --stale 才出这些处，平常的 run / daily / phrases 不出（指导验收 12-23，要先报 Owner）。
+  const queue = dropSkippedPhrases(stale ? asked : dropStale(asked), skipped, unsure)
+  const skippedPhrases = asked.items.length - queue.items.length
   if (skippedPhrases) say(`${paperId}：跳过 ${skippedPhrases} 处已判误配/拿不准的短语（phrase-skip）`)
   writeFileSync(path.join(dir, 'queue.json'), JSON.stringify(queue))
   const picksFile = path.join(dir, 'picks.json')
@@ -362,13 +412,27 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (answer.pick === 'UNSURE') { unsure.push(item); continue }
     const entry = item.entries.find(candidate => candidate.senses.some(sense => sense.senseId === answer.pick))
     if (!entry) throw new Error(`答案 idx ${answer.idx} 的 ${answer.pick} 不是这一处候选词条的义项`)
-    rows.push(agentRow(item, entry.entryId, answer.pick))
+    rows.push({ ...agentRow(item, entry.entryId, answer.pick), ...(item.staleSense ? { staleSense: item.staleSense } : {}) })
   }
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
   const deferred = rows.splice(maxRows)
   writeLines(path.join(dir, 'deferred.ndjson'), deferred)
   if (deferred.length) say(`只写回前 ${maxRows} 处，其余 ${deferred.length} 处存进 ${path.join(dir, 'deferred.ndjson')}，留待以后`)
   writeLines(path.join(dir, 'new-senses.ndjson'), newSenses)
+  const staleNone = newSenses.filter(({ item }) => item.staleSense)
+  if (!dryRun && staleNone.length && existsSync(LIBRARY)) {
+    // 同一目录重跑 apply 不重复记。
+    const file = path.join(LIBRARY, STALE_NONE_FILE)
+    const lines = newStaleNoneLines(readLines(file), staleNone.map(({ item }) => staleNoneLine(item, new Date().toISOString())))
+    if (lines.length) appendFileSync(file, lines.map(line => JSON.stringify(line)).join('\n') + '\n')
+    say(`要重判的处里 ${staleNone.length} 处没有合适的义项，记进 ${file}，旧判等存储线程清理`)
+  }
+  // 待判短语答了 NONE：挂在它里面的重判处放回可判，stale 数却没变，所以把这些卷从 stale-swept 放回。
+  const freed = new Set(newSenses.filter(({ item }) => item.entries.some(entry => /\s/.test(entry.headword ?? ''))).map(({ item }) => item.paperId))
+  if (!dryRun && freed.size && existsSync(LIBRARY)) {
+    const at = new Date().toISOString()
+    appendFileSync(path.join(LIBRARY, STALE_SWEPT_FILE), [...freed].map(paperId => JSON.stringify({ at, paperId, release: true }) + '\n').join(''))
+  }
   // Agent 题包（agent-pack 出的目录）里判不出的处记账，7 天内不再出题包；同一目录重跑 apply 不重复记。
   const summaryFile = path.join(dir, 'summary.json')
   if (!dryRun && unsure.length && existsSync(LIBRARY) && existsSync(summaryFile) && readJson(summaryFile).agentPack) {
@@ -407,12 +471,12 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
 
 // 判义先后（规划线程 12-13 定）：真题卷优先（词条页、词频看板、教学功能用的是它），真题清完再轮到模拟卷；
 // 模拟卷里已公开的在前，再按最近建索引的在前。同档内待判多的在前。
-export function queueOrder(papers) {
+export function queueOrder(papers, countOf = paper => paper.pending) {
   const rank = paper => [paper.tier === 'gaokao' ? 0 : 1, paper.visibility === 'public' ? 0 : 1]
-  return papers.filter(paper => paper.pending > 0).sort((a, b) => {
+  return papers.filter(paper => countOf(paper) > 0).sort((a, b) => {
     const [ra, rb] = [rank(a), rank(b)]
     return ra[0] - rb[0] || ra[1] - rb[1] || String(b.indexedAt ?? '').localeCompare(String(a.indexedAt ?? ''))
-      || b.pending - a.pending || a.paperId.localeCompare(b.paperId)
+      || countOf(b) - countOf(a) || a.paperId.localeCompare(b.paperId)
   })
 }
 
@@ -468,7 +532,7 @@ const queueReadsExhausted = () => Object.assign(new Error(`今天已读 ${QUEUE_
 
 // Owner 2026-12-10 07:40 PT 定的上限：每轮 ≤20 卷、≤5000 处，串行，5xx 或变慢即停。
 // --max-auto：近邻和单义项合计的上限，其余额度留给当天 Agent（短语积压期间 3000，给 Agent 留 2000）。
-async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false, dryRun = false } = {}) {
+async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false, stale = false, dryRun = false } = {}) {
   if (!Number.isInteger(max) || max < 1 || max > 20) throw new Error('--max 要是 1 到 20 的整数')
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5000) throw new Error('--max-rows 要是 1 到 5000 的整数')
   requireLedgers()
@@ -486,24 +550,33 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   maxAuto = Math.min(maxAuto, maxRows)
   if (maxRows < 1) { say(`今天已发出 ${before.total} 处，额度用完`); return }
   if (!Number.isInteger(maxAuto) || maxAuto < 0 || maxAuto > maxRows) throw new Error('--max-auto 要是 0 到 --max-rows 的整数')
-  const { papers } = await api('GET', '/api/paper-dictionary/sense-queue')
+  const { papers } = await api('GET', `/api/paper-dictionary/sense-queue${stale ? '?include=stale' : ''}`)
   const sentBefore = rowsSent
   const autoLeft = () => maxAuto - (rowsSent - sentBefore)
   const left = () => maxRows - (rowsSent - sentBefore)
   const autoSweptFile = path.join(LIBRARY, 'auto-swept.ndjson')
   const swept = autoSweptPapers(readLines(autoSweptFile), papers)
+  // --stale：只读还有要重判的处的卷（BUB-604），重判只走 Agent，所以不看 auto-swept，看自己的 stale-swept。
+  if (stale && papers.some(paper => paper.stale == null)) throw new Error('总表还没给 stale 数（索引在建或服务忙），过一会儿再跑 --stale；一直这样就看服务日志里 single-sense index 和 agent-skip-entries 的告警')
   const ordered = queueOrder(papers)
-  const todo = ordered.filter(paper => !swept.has(paper.paperId)).slice(0, max)
-  if (swept.size) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
+  const staleSweptFile = path.join(LIBRARY, STALE_SWEPT_FILE)
+  const todo = (stale ? stalePapers(papers, readLines(staleSweptFile)) : ordered.filter(paper => !swept.has(paper.paperId))).slice(0, max)
+  if (swept.size && !stale) say(`跳过 ${ordered.length - ordered.filter(paper => !swept.has(paper.paperId)).length} 份近 7 天自动两路已判光的卷（auto-swept）`)
   const results = []
   let failed = null
   for (const paper of todo) {
-    if (autoLeft() <= 0) { say(`近邻和单义项已发出 ${maxAuto} 处写回，今天到此为止`); break }
+    if (!stale && autoLeft() <= 0) { say(`近邻和单义项已发出 ${maxAuto} 处写回，今天到此为止`); break }
     try {
-      const result = await run(paper.paperId, { dryRun, rowBudget: autoLeft() })
+      const result = await run(paper.paperId, { dryRun, rowBudget: autoLeft(), stale })
       results.push(result)
       if (!dryRun && result.neighborOn && result.autoCandidates === 0) {
         appendFileSync(autoSweptFile, JSON.stringify({ at: new Date().toISOString(), paperId: paper.paperId, pending: result.pending }) + '\n')
+      }
+      if (stale && !dryRun) {
+        const unsure = recentAgentUnsure(readLines(path.join(LIBRARY, AGENT_UNSURE_FILE)))
+        const askable = agentPackItems([readLines(path.join(result.work, 'packet.ndjson')).filter(item => item.staleSense)], agentSkipEntries(), Infinity, new Set(), unsure,
+          { phraseSpans: loadJudgedPhraseSpans(new Set([paper.paperId])) })
+        if (!askable.length) appendFileSync(staleSweptFile, JSON.stringify({ at: new Date().toISOString(), paperId: paper.paperId, stale: paper.stale }) + '\n')
       }
     } catch (error) {
       say(`${paper.paperId} 失败：${error.message}`)
@@ -585,6 +658,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
   // 已扫过短语的卷（短语行都答过：判义、误配或拿不准）7 天内不再读，免得每天读的 12 份都花在同一批剩下的误配行上。
   const swept = recentlySwept(readLines(path.join(LIBRARY, 'phrase-swept.ndjson')))
   const skipped = new Set(readLines(path.join(LIBRARY, 'phrase-skip.ndjson')).map(skipKey))
+  const staleNone = readLines(path.join(LIBRARY, STALE_NONE_FILE))
   for (const paper of queueOrder(papers).filter(paper => !swept.has(paper.paperId)).slice(0, max)) {
     if (packet.length >= maxRows) break
     if (!inWindow()) { say('过了 PT 6:00，今天停止读取'); break }
@@ -600,6 +674,7 @@ async function phrases({ max = PHRASE_DEFAULT_PAPERS, maxRows = 1500, work, anyH
       await sleep(PHRASE_GAP_MS)
       continue
     }
+    queue = dropStale(dropStaleNone(queue, staleNone))
     writeFileSync(path.join(dir, 'queues', `${paper.paperId}.json`), JSON.stringify(queue))
     const { rows: all, bare } = phrasePacketRows(queue, skipped)
     skippedBare += bare
@@ -688,7 +763,8 @@ export function agentPackItems(packets, skip, maxRows = AGENT_PACK_DEFAULT_ROWS,
   const all = packets.flat()
   for (const item of [...all.filter(item => urgent(item) && !isStemItem(item)), ...all.filter(early),
     ...all.filter(item => !urgent(item) && !early(item))]) {
-    if (item.tier !== 'gaokao' && !urgent(item)) continue
+    // 要重判的处（BUB-604）只有 Agent 能判，模拟卷的也收。
+    if (item.tier !== 'gaokao' && !urgent(item) && !item.staleSense) continue
     if (item.entries.every(entry => skip.has(entry.entryId))) continue
     if (!urgent(item) && isBareItem(item)) continue
     if (insideJudgedPhrase(item, phraseSpans)) continue
@@ -802,7 +878,8 @@ export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomple
   if (!Array.isArray(papers)) return
   // 误配（NONE）、拿不准（UNSURE）的处记进跳过清单（规划线程 12-13 定：误配标记上线前每天跳过，清单落文件）。
   const byIdx = new Map(packet.map(item => [item.idx, item]))
-  const skip = answers.filter(answer => answer.pick === 'NONE' || answer.pick === 'UNSURE').map(answer => {
+  // 要重判的短语（BUB-604）答 NONE 只记 stale-none：phrase-skip 是永久跳过，义项集合变了也放不回来。
+  const skip = answers.filter(answer => (answer.pick === 'NONE' && !byIdx.get(answer.idx).staleSense) || answer.pick === 'UNSURE').map(answer => {
     const item = byIdx.get(answer.idx)
     return JSON.stringify({ at: new Date().toISOString(), pick: answer.pick, entryIds: item.entries.map(entry => entry.entryId),
       ...anchorOf(item) })
@@ -1095,11 +1172,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const args = [target, ...rest]
   const dryRun = args.includes('--dry-run')
   const main = {
-    run: () => run(target, { work: option(args, '--work'), dryRun }),
+    run: () => run(target, { work: option(args, '--work'), stale: args.includes('--stale'), dryRun }),
     apply: () => apply(target, { dryRun, maxRows: Number(option(args, '--max-rows', 5000)) }),
     daily: () => daily({ max: Number(option(args, '--max', 20)), maxRows: Number(option(args, '--max-rows', 5000)),
       maxAuto: Number(option(args, '--max-auto', option(args, '--max-rows', 5000))),
-      fill: args.includes('--fill'), dryRun }),
+      fill: args.includes('--fill'), stale: args.includes('--stale'), dryRun }),
     phrases: () => phrases({ max: Number(option(args, '--max', PHRASE_DEFAULT_PAPERS)), maxRows: Number(option(args, '--max-rows', 1500)),
       work: option(args, '--work'), anyHour: args.includes('--any-hour') }),
     // --source single-sense：抽单义项直判写回的处（规划 12-19：真题放行名单前三天每天 ≥10 处，单独记账 single-sense-review-1，不进 review-2、日报单列）。
@@ -1115,7 +1192,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     'agent-review': () => review({ count: Number(option(args, '--count', 30)), since: option(args, '--since', null), source: 'agent' }),
   }[command]
   if (!main) {
-    say('用法：sense-judge.mjs run <paperId> | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
+    say('用法：sense-judge.mjs run <paperId> [--stale] | apply <work> [--max-rows M] | daily [--max N] [--max-rows M] [--fill] [--stale] | phrases [--max N] [--max-rows M] [--work DIR] | review [--count 50] [--minority N] [--since ISO] [--source neighbor|single-sense] | review-apply <work> | review-settle <work> | review-decide [--reenable] | form-status | agent-pack <work...> [--max-rows 1500] [--priority FILE] [--gaokao-first FILE] | agent-review [--count 30] [--since ISO]（可加 --dry-run 不写回，但读卷仍占当天 12 份额度；daily 不加 --fill 时自动两路用满剩余额度、不走 review-2 封顶）')
     process.exit(2)
   }
   Promise.resolve().then(main).catch(error => { say(error.message); process.exit(1) })
