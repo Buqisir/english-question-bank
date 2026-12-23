@@ -204,6 +204,10 @@ function keepPrintedSize(media, crop) {
   return ratio > 1 ? `放宽后超过栏宽，画面印出来是原来的 ${Math.round(100 / ratio)}%` : null
 }
 
+// No dates in the file, so the same picture gives the same bytes.
+const shrinkPicture = (bytes, width) => execFileSync('magick', ['png:-', '-filter', 'Lanczos', '-resize', `${width}x`, '-strip', '-define', 'png:exclude-chunks=date,time',
+  '-define', 'png:compression-level=9', 'png:-'], { input: bytes, maxBuffer: 50 * 1024 * 1024 })
+
 // A picture redrawn outside the pipeline: the exact file the Owner saw, in the shape of the figure, or of the wider range it names.
 function planRedrawnPicture({ materialization, evidence, sourceBytes, redrawnBytes }, { mediaId, reason, redrawn, region, added = [], dropped = [], eraseMark, ownerRef }) {
   if (eraseMark) return { reason: '换重画图时不盖标记，分开写' }
@@ -230,10 +234,17 @@ function planRedrawnPicture({ materialization, evidence, sourceBytes, redrawnByt
   if (width < wide) return { reason: '重画图比原图还小' }
   const range = newRange({ materialization, sourceBytes, media, evidence, region, added, dropped })
   if (range.reason) return range
+  // Every picture travels inside the review of the paper, at most 8 MB in all; past MAX_DENSITY print shows nothing more.
+  const pdfBytes = sealedPage(materialization, media.extraction.documentId, sourceBytes)
+  if (!pdfBytes) return { reason: '原卷 PDF 和材料里登记的不同' }
+  const most = Math.round(range.crop.width * pagePictures(pdfBytes, media.extraction.page).width * MAX_DENSITY)
+  const shrunk = width > most * (1 + SHAPE_SLACK) && `按印出的尺寸从 ${width} 像素宽缩到 ${most}（${MAX_DENSITY} ppi），画面不变；原文件 ${redrawn.sha256}`
+  if (shrunk) bytes = shrinkPicture(bytes, most)
+  const shown = sha256(bytes)
   const capped = keepPrintedSize(media, range.crop)
-  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${redrawn.sha256.slice(7, 15)}.png`
-  media.displayVariant = { path, sha256: redrawn.sha256, byteLength: bytes.byteLength, generator: 'codex-cli', textCheck: 'verified' }
-  return { materialization: next, path, bytes, basis: [`原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）`, ...rangeNotes({ added, dropped }), capped].filter(Boolean).join('；') }
+  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--redrawn-${shown.slice(7, 15)}.png`
+  media.displayVariant = { path, sha256: shown, byteLength: bytes.byteLength, generator: 'codex-cli', textCheck: 'verified' }
+  return { materialization: next, path, bytes, basis: [`原卷第 ${media.extraction.page} 页：${reason}（重画图，Owner 批准：${ownerRef}）`, ...rangeNotes({ added, dropped }), capped, shrunk].filter(Boolean).join('；') }
 }
 
 /**

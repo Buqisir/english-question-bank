@@ -148,7 +148,7 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
 
 test('a redrawn picture goes in as the very file the Owner approved, and the source crop stays', () => {
   const png = size => execFileSync('magick', ['-size', size, 'xc:gray', 'png:-'])
-  const file = png('800x804')
+  const file = png('320x321')
   const sources = (bytes = file) => {
     const next = { ...paper(), redrawnBytes: name => { if (name !== '/x.png') throw new Error('ENOENT'); return bytes } }
     Object.assign(next.materialization.media[0], { pixelWidth: 200, pixelHeight: 200 })
@@ -161,6 +161,13 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   deepStrictEqual([bytes, media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, name, sha256(file), 'codex-cli'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
   match(basis, /Owner 批准：card/u)
+  // Finer than 600 ppi in print, 0.56 inches wide: made smaller in the same shape, the same way every time, and said so.
+  const fine = png('800x804')
+  const [small, again] = [swap({}, fine), swap({}, fine)]
+  const shown = small.materialization.media[0].displayVariant
+  deepStrictEqual([Buffer.from(small.bytes).readUInt32BE(16), Buffer.from(small.bytes).readUInt32BE(20), shown.sha256, shown.path, shown.byteLength], [333, 335, sha256(small.bytes), small.path, small.bytes.byteLength])
+  equal(sha256(again.bytes), shown.sha256)
+  match(small.basis, new RegExp(`从 800 像素宽缩到 333（600 ppi），画面不变；原文件 ${sha256(fine)}$`, 'u'))
   match(swap({ ownerRef: ' ' }).reason, /detail\.ownerRef/u)
   match(swap({ redrawn: { file: '/x.png', sha256: sha256(png('800x800')) } }).reason, /不是同一个文件/u)
   match(swap({ redrawn: { file: '/y.png', sha256: sha256(file) } }).reason, /读不到/u)
@@ -209,7 +216,7 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     deepStrictEqual([fixed, skipped, existsSync(at(entry.added[0]))], [['k'], [], true])
     equal(JSON.parse(readFileSync(at('spelling-review-v1.json'), 'utf8')).materializationSha256, sha256(readFileSync(at(materializationFile))))
     // A redrawn picture is read from the disk of the machine that runs the repair.
-    const redrawn = execFileSync('magick', ['-size', '800x800', 'xc:gray', 'png:-'])
+    const redrawn = execFileSync('magick', ['-size', '320x320', 'xc:gray', 'png:-'])
     writeFileSync(at('redrawn.png'), redrawn)
     const fresh = structuredClone(sources.materialization)
     // The import had cut this figure again; its picture leaves the paper with the swap.
