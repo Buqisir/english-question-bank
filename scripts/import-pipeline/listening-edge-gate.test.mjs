@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { openPaperQaFailures, withListeningQa } from './lib-paper-qa.mjs'
 
 const word = (text, start, end) => ({ text, start, end })
@@ -82,4 +82,21 @@ test('a moved cut, a changed transcript or a failed engine run blocks until fini
   assert.equal(openPaperQaFailures(withListeningQa({ rules: [], issues: [] }, changed, failed), bypass, []).length, 1)
   // No reviewed listening: nothing to check.
   assert.equal(withListeningQa({ rules: [], issues: [] }, null, null).issues.length, 0)
+})
+
+test('the online walk takes the result over only for the same recording, cuts and transcript (BUB-627)', (t) => {
+  const { dir, materialization } = workspace(t)
+  const subject = listeningEdgeSubject(dir, materialization)
+  const checked = runListeningEdgeCheck(subject, { outDir: path.join(dir, 'edges'), python: 'unused', transcribe: fakeTranscribe })
+  const playback = readFileSync(subject.playback)
+  const segments = [{ segmentId: 'listening-text-1', startSeconds: 2, endSeconds: 12 }, { segmentId: 'listening-text-2', startSeconds: 14, endSeconds: 26 }]
+  const materials = Object.fromEntries(subject.segments.map(({ segmentId, sentences }) => [segmentId, { sentences: sentences.map((en) => ({ en })) }]))
+  const online = { checked, playback, segments, materials }
+  assert.deepEqual(listeningCheckedBefore(online), checked.findings)
+  assert.ok(checked.findings.length > 0, 'findings are carried over, not dropped')
+  assert.equal(listeningCheckedBefore({ ...online, playback: Buffer.concat([playback, Buffer.from('x')]) }), null)
+  assert.equal(listeningCheckedBefore({ ...online, segments: [segments[0], { ...segments[1], endSeconds: 26.2 }] }), null)
+  assert.equal(listeningCheckedBefore({ ...online, segments: segments.slice(0, 1) }), null)
+  assert.equal(listeningCheckedBefore({ ...online, materials: { ...materials, 'listening-text-2': { sentences: [{ en: 'Other words.' }] } } }), null)
+  assert.equal(listeningCheckedBefore({ ...online, checked: { key: checked.key, findings: [] } }), null, 'a result from before this was recorded')
 })

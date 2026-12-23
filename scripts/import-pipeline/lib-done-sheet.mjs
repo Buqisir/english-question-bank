@@ -113,7 +113,7 @@ function analysisParts({ online }) {
 const segmentsOf = (online, group) => (online.audio?.segments ?? [])
   .filter(segment => segment.questionNumbers.some(number => group.questionNumbers.includes(number))).map(({ segmentId }) => segmentId)
 
-function pdfParts({ online, paperId }) {
+function pdfParts({ online, paperId, local }) {
   const { pdfs, pack } = online
   const listening = hasListening(online)
   const frozen = (listening ? PAPER_PDF_EDITIONS : NO_LISTENING_EDITIONS).map(edition => {
@@ -132,7 +132,22 @@ function pdfParts({ online, paperId }) {
     if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack' })
     return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
   })
-  return [...frozen, ...blocks]
+  return [...frozen, ...blocks, ...packCheckParts({ online, local })]
+}
+
+// Built is not checked: the pack mostly comes the night after the walk (BUB-627). A pack built again has
+// another sha256 and is checked again.
+function packCheckParts({ online: { pack, publicationDigest }, local: { packChecks, decisions } }) {
+  const name = '新三款核查'
+  if (pack.unread || pack.publicationDigest !== publicationDigest || pack.status !== 'active') return []
+  const checked = packChecks.find(({ packSha256 }) => packSha256 === pack.sha256)
+  if (!checked) return [part(name, MISSING, '出了还没核查', { fix: 'packCheck' })]
+  // Checked again each time: the pack stays the same when it was the rule that was wrong.
+  if (checked.problems.length) return [part(name, MISSING, `有问题：${list(checked.problems)}`, { fix: 'packCheck' })]
+  if (!checked.warnings.length) return [part(name, OK)]
+  // A warning is for someone to look at the pages, so it stays open until they wrote what they saw.
+  const seen = decisions.packWarnings?.find(({ packSha256, reason }) => packSha256 === pack.sha256 && reason)
+  return [seen ? part(name, OK, `要看过：${list(checked.warnings)}。结论：${seen.reason}`, { show: true }) : part(name, MISSING, `要看：${list(checked.warnings)}。看完把结论写进 done-decisions.json 的 packWarnings，packSha256 是 ${pack.sha256}`)]
 }
 
 function listeningParts({ online, local }) {
@@ -314,7 +329,9 @@ function itemNote({ parts, status }) {
   // What a paper does without is always shown with its reason, so nobody takes it for forgotten.
   const without = parts.filter(entry => entry.status === NOT_NEEDED).map(entry => `${entry.name}（${NOT_NEEDED}：${entry.reason}）`)
   const fine = !open.length && status === OK ? parts.filter(entry => entry.status === OK) : []
-  return [...notes, ...(fine.length === 1 && fine[0].reason ? [fine[0].reason] : fine.length > 1 ? [`${fine.length} 样都在`] : []), ...without].join('；')
+  // A warning someone looked at stays readable once it is settled: the owner still has to hear of it.
+  const settled = parts.filter(entry => entry.show && entry.status === OK && fine.length !== 1).map(entry => `${entry.name}：${entry.reason}`)
+  return [...notes, ...settled, ...(fine.length === 1 && fine[0].reason ? [fine[0].reason] : fine.length > 1 ? [`${fine.length} 样都在`] : []), ...without].join('；')
 }
 
 const cell = text => String(text).replace(/\|/gu, '/').replace(/\s*\n\s*/gu, ' ')
