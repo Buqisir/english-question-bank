@@ -1223,5 +1223,85 @@
     "seq": 245,
     "outputFile": "otter-listen--s4--b038--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 248,
+    "outputFile": "otter-lock-sth-in--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 249,
+    "outputFile": "otter-look-ahead-to--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 252,
+    "outputFile": "otter-look-on--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 253,
+    "outputFile": "otter-lose-sight-of--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 254,
+    "outputFile": "otter-lose-touch--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "otter-lock-on--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 250,
+    "outputFile": "otter-look-around--s3--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 255,
+    "outputFile": "otter-lose-track--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 258,
+    "outputFile": "otter-lost-on--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 259,
+    "outputFile": "otter-lost-to-time--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 260,
+    "outputFile": "otter-lost--s10--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 261,
+    "outputFile": "otter-low--s6--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 263,
+    "outputFile": "otter-make-it-back--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 257,
+    "outputFile": "otter-lost-in-thought--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 262,
+    "outputFile": "otter-make-headlines--s1--b038--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 265,
+    "outputFile": "otter-make-ones-way--s2--b038--v3.svg",
+    "note": ""
   }
 ]

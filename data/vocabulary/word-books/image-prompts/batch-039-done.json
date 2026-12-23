@@ -1158,5 +1158,75 @@
     "seq": 235,
     "outputFile": "otter-take-up--s5--b039--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 218,
+    "outputFile": "otter-sweep--s8--b039--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 227,
+    "outputFile": "otter-take-back--s5--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 228,
+    "outputFile": "otter-take-in--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 238,
+    "outputFile": "otter-tear-up--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 240,
+    "outputFile": "otter-temperature--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 232,
+    "outputFile": "otter-take-the-lead--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 239,
+    "outputFile": "otter-tell--s8--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 241,
+    "outputFile": "otter-terms-and-conditions--s1--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 242,
+    "outputFile": "otter-territory--s2--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 243,
+    "outputFile": "otter-territory--s4--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 244,
+    "outputFile": "otter-test--s8--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 236,
+    "outputFile": "otter-talk--s9--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 237,
+    "outputFile": "otter-tank--s3--b039--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 247,
+    "outputFile": "otter-thin--s4--b039--v3.svg",
+    "note": ""
   }
 ]
