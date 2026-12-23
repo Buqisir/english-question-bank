@@ -216,6 +216,8 @@ test('independent answers, doubtful words, series and the walk', async () => {
   assert.deepEqual([await doubt([]), await doubt([entry]), await doubt([{ ...entry, text: 'other' }]), await doubt([{ ...entry, conclusion: 'waiting_owner' }]), await doubt([{ ...entry, reason: '' }])],
     ['缺', '齐了', '过期', '等 Owner', '缺'])
   assert.equal(await status('series', { series: null }), '缺')
+  assert.equal(await status('series', { series: JSON.parse(readFileSync(new URL('../../shared/paper-series/paper-series-v1.json', import.meta.url), 'utf8')) }), '缺', 'the real table')
+  assert.equal(await status('series', { series: { series: [{ label: '康德', paperIds: [paperId] }] } }), '齐了')
   assert.equal(await status('series', { series: null, decisions: { series: { none: true, reason: '单独命题' }, uncertain: [entry] } }), '本卷不需要')
   assert.equal(await status('walk', { walks: [walk('rev-0')] }), '过期')
   assert.equal(await status('walk', { walks: [] }), '缺')
