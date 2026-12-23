@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
   ACCOUNT_TYPE_KEYS, CAPABILITY_KEYS, CAPABILITY_PACKS, LOCKED_CAPABILITY_KEYS, PACK_KEYS, computeAccountAccess,
 } from '../shared/capabilities/capabilities.mjs'
@@ -204,7 +205,7 @@ try {
   mkdirSync(paperAssetsDir, { recursive: true })
   { const db = new DatabaseSync(dbPath); db.exec('CREATE TABLE IF NOT EXISTS question_groups (id TEXT PRIMARY KEY)'); db.close() }
   const apiPort = await freePort()
-  const env = { ...process.env, QUESTION_BANK_DB: dbPath, USER_DATA_DB: userDataDbPath, QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir, QUESTION_BANK_API_PORT: String(apiPort) }
+  const env = { ...process.env, ...checkDataRoots(tempRoot), QUESTION_BANK_DB: dbPath, USER_DATA_DB: userDataDbPath, QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir, QUESTION_BANK_API_PORT: String(apiPort) }
   const cli = args => run('node', ['scripts/create-user.mjs', ...args], env)
   await cli(['--username', 'v-owner', '--password', 'Verify-Pass-123', '--role', 'owner'])
   await cli(['--username', 'v-student', '--password', 'Verify-Pass-123', '--account-type', 'student'])

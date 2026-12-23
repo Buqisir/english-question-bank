@@ -307,8 +307,13 @@ try {
   const archived = { entryId: makeIt.entryId, senseId: 'arrive', sentence: 1, sentenceStart: 0,
     sentenceText: dialogue, start, end: start + 7, surface: 'made it', blockHash: dialogueBlock.hash }
   const phraseHits = matcher(phraseEntries)(paperId, dialogueBlock)
-  assert.equal(phraseHits.length, 0)
-  const [restored] = reanchorLegacy(paperId, dialogueBlock, [archived], phraseHits, phraseEntries).assigned.keys()
+  // The matcher follows the splitter's sentences, so it has a row in the second one: the judgment moves there, no second row.
+  assert.deepEqual(phraseHits.map(hit => [hit.sentence, hit.sentenceText]), [[2, 'We made it,” he said.']])
+  const onHit = reanchorLegacy(paperId, dialogueBlock, [archived], phraseHits, phraseEntries)
+  assert.deepEqual(onHit.rows, phraseHits)
+  assert.deepEqual([...onHit.assigned], [[phraseHits[0], [archived]]])
+  // Without a matcher row the archived one stays.
+  const [restored] = reanchorLegacy(paperId, dialogueBlock, [archived], [], phraseEntries).assigned.keys()
   assert.equal(restored?.start, start)
   assert.equal(recordRows(makeRecord(sentencesOf(dialogue), [restored]))[0].sentenceText, dialogue)
 

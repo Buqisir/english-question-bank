@@ -81,6 +81,11 @@ export type PaperDictionaryResponse = {
   attribution: string
   otter?: OtterEntry | null
   otterSenseId?: string | null
+  /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
+  optionClass?: 'cloze-option'
+  leadSenseId?: string | null
+  /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
+  alternatives?: OtterEntryLink[]
   phrases?: OtterPhraseHit[]
 }
 
@@ -88,6 +93,8 @@ export type OtterEntryLink = { entryId: string; headword: string }
 export type OtterPhraseHit = OtterEntryLink & {
   senseId: string
   glossZh: string
+  /** false：这一处没判义，或在选项里；打开词条时不标「本文」。 */
+  inText?: boolean
   source: { groupId: string | null; paragraphId?: string; questionId?: string }
 }
 
@@ -140,6 +147,8 @@ export type OtterEntry = {
   curriculumRoot?: boolean
   /** 由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant）：算已知，不挂标签。 */
   indexTier?: 'derived' | 'compound' | 'opaque'
+  /** 国名、地名、语言名：不算超纲词，不标「超纲」（BUB-596）。 */
+  properName?: true
   /** 构词行（BUB-518）：派生/合成的拆法，或课标词根的相关词。 */
   morphology?: {
     kind: 'derivation' | 'compound' | 'rootOf'
@@ -160,6 +169,8 @@ export type OtterEntry = {
   frequencySource?: 'index'
   /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
   redirectedFrom?: string
+  /** 词头又是别的词的变形（found 是 find 的过去式，BUB-561）：原形的几个常用义；first = 卷子里判给原形的更多，排在前面。 */
+  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses' | 'frequency'> & { form: string; label: string; first: boolean }
   /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
   mergedHeadwords?: string[]
 }
@@ -180,8 +191,13 @@ export async function retryOnceWhenWarming(send: () => Promise<Response>, signal
   return send()
 }
 
+/** 是词条编号（w: 正式词条、x: 超纲词条），不是单词本身。 */
+export const isEntryId = (word: string) => /^[wx]:/u.test(word)
+/** 超纲词条（BUB-595）：只有音标和释义，没有例句、出处、频次。 */
+export const isExtraEntry = (entry: Pick<OtterEntry, 'entryId'>) => entry.entryId.startsWith('x:')
+
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
-  const params = new URLSearchParams({ [word.startsWith('w:') ? 'id' : 'w']: word })
+  const params = new URLSearchParams({ [isEntryId(word) ? 'id' : 'w']: word })
   const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/entry?${params}`, { signal }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
@@ -199,14 +215,17 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
 export type WordBreakdown = {
   word: string
-  /** rootOf：课标只收了派生词的词根（contribute ← contribution），只给释义和相关词；gloss：只有侧表原文义。 */
-  kind: 'derivation' | 'compound' | 'rootOf' | 'gloss'
+  /** rootOf：课标只收了派生词的词根（contribute ← contribution），只给释义和相关词；gloss：只有侧表原文义；
+   * contraction：缩写（don't → do + not）；possessive：代词所有格（everyone's）。 */
+  kind: 'derivation' | 'compound' | 'rootOf' | 'gloss' | 'contraction' | 'possessive'
   /** 表里没有、按构词现场拆的（superteams）：没有整词释义，部件各带常用义。 */
   guessed?: boolean
   base: OtterEntryLink | null
   /** 合成词对应的短语词条（breakthrough → break through）。 */
   phrase: OtterEntryLink | null
-  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  parts: { text: string; kind: 'prefix' | 'base' | 'suffix' | 'part' | 'ending'; entryId?: string; zh?: string; examples?: string[] }[] | null
+  /** 缩写的其他读法（it's = it + has）。 */
+  alsoParts?: NonNullable<WordBreakdown['parts']>[]
   /** rootOf 的相关词（contribution）。 */
   related?: OtterEntryLink | null
   /** inContext：侧表原文义里锚点原句就是点词这一段的那条（排在最前）。 */

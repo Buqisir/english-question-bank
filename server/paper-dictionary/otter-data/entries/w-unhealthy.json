@@ -68,7 +68,7 @@
     {
       "senseId": "w:unhealthy#s1",
       "pos": "adj.",
-      "glossZh": "对健康不利的",
+      "glossZh": "不健康的；对健康不利的",
       "pronunciationId": "w:unhealthy#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

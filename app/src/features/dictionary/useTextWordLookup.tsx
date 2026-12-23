@@ -9,12 +9,12 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { classifyCompleteEnglishWord } from '../../../../shared/paper-dictionary/wordToken.mjs'
+import { wordAtSelection } from '../../../../shared/paper-dictionary/wordToken.mjs'
 import { fetchOtterEntry, searchOtterEntry, type OtterEntry, type OtterEntryLink } from '../../services/paperDictionary'
 import { ApiError } from '../../services/httpClient'
 import { SelectionOverlay } from '../paper-browse/selection/SelectionOverlay'
 import { DictionaryEntry } from './DictionaryEntry'
-import { breakdownContextOf, precedingWordOf } from './breakdownContext'
+import { breakdownContextOf, notFoundText, precedingWordOf, textAround } from './breakdownContext'
 import { WordBreakdown } from './WordBreakdown'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { DockedSheet, type DockedSheetSnap } from '../../shared-ui/DockedSheet'
@@ -99,8 +99,8 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
         if (last && last.startContainer === range.startContainer && last.startOffset === range.startOffset
           && last.endContainer === range.endContainer && last.endOffset === range.endOffset) return
         handledRef.current = range.cloneRange()
-        const text = range.toString()
-        const word = classifyCompleteEnglishWord(text, 0, text.length)
+        const around = textAround(range)
+        const word = wordAtSelection(around.text, around.start, around.end)
         if (!word) return
         const anchor = 'clientX' in event ? { x: event.clientX, y: event.clientY } : null
         void run(word.surface, range.cloneRange(), anchor)
@@ -155,9 +155,10 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true }: { hostRef
       density="quick" entry={entry} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
+      alternatives={lookup.alternatives}
       pending={lookup.status === 'loading'}
       notice={<>
-        {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">该词暂未加入</Notice>} />}
+        {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">{notFoundText(lookup.range)}</Notice>} />}
         {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.word, lookup.range, lookup.anchor) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}
       </>}
       actions={entry ? (narrow

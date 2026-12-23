@@ -7,7 +7,8 @@
 // - PDFs with the same pages, words and word boxes (pdftotext -bbox);
 // - standalone HTML (withEmbeddedPaperFonts) that lays out the same with the
 //   embedded subset as with the embedded full faces, and is far smaller;
-// - characters no paper face has (CO₂'s U+2082) fall back the same way, and
+// - characters no paper face has (Devanagari) fall back the same way, CO₂'s
+//   U+2082 subsets from the Termes supplement face (BUB-372), and
 //   text the collector cannot see (inserted by script) makes the render use
 //   the full faces instead of a fallback font.
 // Usage: node scripts/verify-paper-font-subset.mjs [--full | --all] [--report file.json]
@@ -137,8 +138,8 @@ try {
       }
     }
   }
-  // CO₂ (no paper face has U+2082) and Devanagari, plus text inserted by
-  // script that the collector cannot see in the source.
+  // CO₂ (U+2082, in the BUB-372 Termes supplement face) and Devanagari (no
+  // paper face), plus text inserted by script that the collector cannot see.
   const base = cases[0].html
   cases.push({ name: 'missing-glyph-fallback', html: base.replace('</body>',
     '<p class="paper-print" style="font-family:\'EQB Termes\',\'EQB Source Han Serif\',serif">CO₂ emissions नमस्ते 二氧化碳</p></body>') })

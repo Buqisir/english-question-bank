@@ -9,6 +9,7 @@
       "on"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "drag",

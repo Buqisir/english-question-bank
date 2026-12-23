@@ -10,6 +10,7 @@
       "oneself"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "keep",

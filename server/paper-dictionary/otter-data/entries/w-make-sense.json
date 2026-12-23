@@ -12,6 +12,7 @@
       "sense"
     ],
     "separable": false,
+    "modifiers": "sense",
     "alternatives": [
       [
         "make",

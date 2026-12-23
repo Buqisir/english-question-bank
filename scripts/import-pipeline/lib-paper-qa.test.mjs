@@ -105,3 +105,58 @@ test('W1/W2 on the effective materialization text (太原 2025 二模 「struc k
   const issues = dataQaIssues({ groups: [{ family: 'reading', blocks: [], questions: [], writingTask: { material: [text, text] } }], answers: [] })
   assert.deepEqual(issues.map((issue) => issue.ruleId), ['W1.split-word', 'W2.period-before-lowercase'])
 })
+
+test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
+  const { writingGivensStop } = await import('./lib-paper-qa.mjs')
+  const paper = (notice, skeleton = []) => ({ groups: [{ groupId: 'group:x:writing-application', family: 'application-writing',
+    writingTask: { prompt: '你校将举办英语演讲比赛。请以 Be smart online learners 为题写一篇发言稿。', givenSkeleton: skeleton },
+    blocks: [{ kind: 'paragraph', content: [{ kind: 'text', text: notice }] }] }] })
+  const options = { paperDir: 'papers/x', decisionsFile: 'fast/paper-qa-decisions.json', resume: { blocks: 'BLOCKS', givens: 'GIVENS', decision: 'DECISION' } }
+  const promised = paper('注意：1. 词数100左右；2. 题目和首句已为你写好。')
+  const stop = writingGivensStop(promised, options)
+  assert.match(stop, /BLOCKS；[^]*运行：GIVENS\n[^]*运行：DECISION$/)
+  const key = /key: (\S+)/.exec(stop)[1]
+  assert.equal(writingGivensStop(promised, { ...options, decisions: new Map([[key, { decision: 'source-as-is' }]]) }), null)
+  const titled = [{ groupId: 'group:x:writing-application', givens: [{ role: 'title', text: 'Be smart online learners' }] }]
+  const partial = writingGivensStop(promised, { ...options, writingGivens: titled })
+  assert.match(partial, /却缺：开头/, 'the first sentence is still missing')
+  const firstSentence = new Map([[/key: (\S+)/.exec(partial)[1], { decision: 'source-as-is' }]])
+  assert.equal(writingGivensStop(promised, { ...options, writingGivens: titled, decisions: firstSentence }), null)
+  assert.match(writingGivensStop(promised, { ...options, decisions: firstSentence }), /却缺：题目、开头/, 'the decision does not cover a title that went away')
+  assert.equal(writingGivensStop(paper('注意：1. 词数100左右；2. 可以适当增加细节。'), options), null, 'an empty box nobody promised anything about')
+})
+
+test('G1 on the materialization: the notice promises givens, the writing box is empty (BUB-558, 2023 全国乙)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const paragraph = (text) => ({ kind: 'paragraph', content: [{ kind: 'text', text }] })
+  const group = (givenSkeleton) => ({ groupId: 'group:p:writing-application', family: 'application-writing', questions: [],
+    blocks: [paragraph('请以向学校英文报投稿的方式，用英语描述学习一项新技能的经历。'), paragraph('注意：'), paragraph('1. 词数100左右；'),
+      paragraph('2. 开头和结尾已给出，不计入总词数。'), ...givenSkeleton.map((given) => paragraph(given.text))],
+    writingTask: { taskType: 'application', prompt: '请以向学校英文报投稿的方式，用英语描述学习一项新技能的经历。', material: [], starters: [], givenSkeleton } })
+  const empty = dataQaIssues({ groups: [group([])], answers: [] }, { words: new Set() })
+  assert.deepEqual(empty.map((issue) => [issue.ruleId, issue.level, issue.products[0].product]),
+    [['G1.application-givens-promised-missing', 'fail', 'data']])
+  assert.equal(empty[0].excerpt, '2. 开头和结尾已给出，不计入总词数。')
+  const titled = dataQaIssues({ groups: [group([])], answers: [] }, { words: new Set(),
+    writingGivens: [{ groupId: 'group:p:writing-application', givens: [{ role: 'title', text: 'Learning' }] }] })
+  assert.deepEqual(titled.map((issue) => [issue.ruleId, issue.level]), [['G1.application-givens-promised-missing', 'info'], ['G1.application-givens-promised-missing', 'fail']], 'a title is not an opening or an ending')
+  const filled = dataQaIssues({ groups: [group([{ text: 'Learning a new skill', role: 'opening' }, { text: 'Learning a skill', role: 'closing' }])], answers: [] },
+    { words: new Set(['learning', 'a', 'new', 'skill']) })
+  assert.deepEqual(filled.filter((issue) => issue.ruleId.startsWith('G1')), [])
+})
+
+test('S1/S2: a paragraph the OCR cut in two is listed as a candidate until it is joined (BUB-605)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const block = (blockId, text) => ({ blockId, kind: 'paragraph', content: [{ kind: 'text', text }] })
+  const materialization = { answers: [], groups: [{ family: 'reading', questions: [], blocks: [
+    block('b1', 'She was able to pursue her four-year'), block('b2', 'degree close to home.'),
+    block('b3', 'It was one of those times.'), block('b4', 'Then he left.'),
+  ] }] }
+  const lineWraps = [{ ruleId: 'S2.line-wrap-split', excerpt: 'of those times.⏎Then he left.', detail: { blockIds: ['b3', 'b4'] } }]
+  const run = options => dataQaIssues(materialization, { words: new Set(['four', 'year']), ...options })
+    .filter((issue) => /^S[12]\./u.test(issue.ruleId)).map((issue) => [issue.ruleId, issue.level])
+  assert.deepEqual(run({}), [['S1.paragraph-split', 'candidate']])
+  assert.deepEqual(run({ lineWraps }), [['S2.line-wrap-split', 'candidate'], ['S1.paragraph-split', 'candidate']])
+  assert.deepEqual(run({ lineWraps: [{ ...lineWraps[0], detail: { blockIds: ['b1', 'b2'] } }] }), [['S2.line-wrap-split', 'candidate']], 'one break, one line')
+  assert.deepEqual(run({ paragraphJoins: [{ fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }] }), [])
+})

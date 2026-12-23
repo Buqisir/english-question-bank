@@ -9,6 +9,7 @@
       "upon"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "reflect",

@@ -62,7 +62,7 @@
   },
   "unassignedCounts": {
     "gaokao": 54,
-    "mock": 347
+    "mock": 497
   },
   "senses": [
     {
@@ -209,77 +209,6 @@
       ]
     },
     {
-      "senseId": "w:used#s4",
-      "pos": "v.",
-      "glossZh": "使用；利用",
-      "pronunciationId": "w:used#p-secondhand",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 150
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:used#e-f4f97dcaa6499c0f",
-          "text": "Palantir’s products have recently been used in airstrikes on Gaza.",
-          "source": {
-            "paperId": "paper-hz-2026-apr-gaosan-quality",
-            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
-            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-d:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 43
-          }
-        },
-        {
-          "exampleId": "w:used#e-fe3943573f605aa2",
-          "text": "They also carry mechanical energy that can be used for free.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:used#e-e4bc1aacd9285a76",
-          "text": "These insects, usually found in dry foods like grains and spices, are also drawn to the glue used in old books.",
-          "source": {
-            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
-            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
-            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-d:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 93,
-            "end": 97
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:used#s5",
       "pos": "adj.",
       "glossZh": "已经用过的",
@@ -320,8 +249,8 @@
       "reason": "屈折形式归 use"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -16,6 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
   publishCanonicalPaperPublication,
 } from '../server/paper-canonical/publication.mjs'
@@ -165,7 +166,7 @@ function startApi() {
     cwd: rootDir,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(tempRoot),
       QUESTION_BANK_DB: dbPath,
       USER_DATA_DB: userDataDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

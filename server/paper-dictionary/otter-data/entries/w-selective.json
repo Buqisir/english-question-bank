@@ -55,7 +55,7 @@
     {
       "senseId": "w:selective#s1",
       "pos": "adj.",
-      "glossZh": "挑剔的；慎重挑选的",
+      "glossZh": "选择性的；慎重挑选的；挑剔的",
       "pronunciationId": "w:selective#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

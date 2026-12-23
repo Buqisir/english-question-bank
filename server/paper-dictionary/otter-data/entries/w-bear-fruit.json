@@ -9,6 +9,7 @@
       "fruit"
     ],
     "separable": false,
+    "modifiers": "fruit",
     "alternatives": [
       [
         "bear",

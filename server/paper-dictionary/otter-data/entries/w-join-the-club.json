@@ -10,6 +10,7 @@
       "club"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "join",

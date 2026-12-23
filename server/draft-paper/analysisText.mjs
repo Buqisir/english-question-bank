@@ -11,9 +11,9 @@
  * per-question objective analysis file in this shape and are skipped.
  */
 
-import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
+import { findOwningPaper } from '../figures/owningPaper.mjs'
 import { boundPublicationPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
 const MAX_ANALYSIS_TEXT_LENGTH = 600
@@ -37,15 +37,12 @@ function truncateAnalysisText(text) {
 }
 
 function findOwningPublication(root, groupId, reader) {
-  if (!reader || !existsSync(root)) return null
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const row = reader.assetPublication(entry.name)
-    if (!row) continue
-    const asset = readCommittedAssetJson(root, entry.name, row, 'paper-asset.json')
-    if (asset?.content?.groups?.[groupId]) return { paperId: entry.name, row }
-  }
-  return null
+  if (!reader) return null
+  return findOwningPaper(root, groupId, paperId => {
+    const row = reader.assetPublication(paperId)
+    const asset = row && readCommittedAssetJson(root, paperId, row, 'paper-asset.json')
+    return asset?.content?.groups?.[groupId] ? { paperId, row } : null
+  }, { reader })
 }
 
 function readGroupAnalysis({ paperAssetsDir, canonicalConsumption, reader = requestPublicationReader() }, groupId, fileName, cache) {

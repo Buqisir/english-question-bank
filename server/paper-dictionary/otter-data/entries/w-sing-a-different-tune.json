@@ -11,6 +11,7 @@
       "tune"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "sing",

@@ -17,7 +17,7 @@ import {
   heardSentences, logDice, passageDifficulty, phraseSpans, scanEntryInsights,
 } from '../server/paper-dictionary/otterInsights.mjs'
 import { otterViewerFromRequest } from '../server/paper-dictionary/otterViewer.mjs'
-import { createOtterInsightRoutes, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+import { createOtterInsightRoutes, matchStampOf, withConnectedSpeech } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { createInsightsEngine, readPrecomputed } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-')))
@@ -343,8 +343,11 @@ precompute: { checkMs: 0 },
   const raced = await groupDifficulties(index, { lexicon, minTokens: 5, cache: raceCache, pause: flipOnce })
   assert(flipped)
   assert(!raced.groups['group:paper-gaokao-2025-a:reading-a'], 'a paper turned staff mid-run is not served to the public')
-  assert.notEqual(raceCache.get('paper-gaokao-2025-a')?.key?.split('|')[0], 'v1', 'a result computed for the old version is not kept')
-  assert(!(await groupDifficulties(index, { lexicon, minTokens: 5, cache: raceCache })).groups['group:paper-gaokao-2025-a:reading-a'])
+  assert(raced.computed > 0 && raceCache.get('paper-gaokao-2025-a').key.startsWith('v1|'), 'the old version\'s result stands in until the next run')
+  const settled = await groupDifficulties(index, { lexicon, minTokens: 5, cache: raceCache })
+  assert.equal(settled.computed, 1, 'the next run computes only the paper that moved')
+  assert(!settled.groups['group:paper-gaokao-2025-a:reading-a'])
+  assert(raceCache.get('paper-gaokao-2025-a').key.startsWith('v2|'))
   assert((await groupDifficulties(index, { viewer: { staff: true }, lexicon, minTokens: 5, cache: raceCache })).groups['group:paper-gaokao-2025-a:reading-a'])
   indexPaper(index, paper('paper-gaokao-2025-a'), options)
   indexPaper(index, paper('paper-gaokao-2025-d'), options)
@@ -354,6 +357,59 @@ precompute: { checkMs: 0 },
   index.removePaper('paper-gaokao-2025-d')
   assert(!(await groupDifficulties(index, { lexicon, minTokens: 5, cache: paperCache })).groups['group:paper-gaokao-2025-d:reading-a'])
   assert(!paperCache.has('paper-gaokao-2025-d'), 'withdrawn papers leave the cache')
+  // BUB-563：难度只看命中哪个词条。普通判义写回后一份不重算、匹配戳也不变；歧义组定下只重算那一份；算到一半有卷被判，
+  // 那份卷照样有难度标签。防住的错误：集中判义时整批卷每分钟重算，还没算完的几十秒里接口回「还在计算」。
+  {
+    const own = new Map([...entries, ...[['leaf', ['leaves']], ['leave', ['leaves']]].map(([headword, forms]) => [`w:${headword}`, { ...entries.get('w:study'),
+      entryId: `w:${headword}`, headword, forms: forms.map(form => ({ form, tags: [] })) }])])
+    const ownLexicon = difficultyLexicon(own)
+    const judged = openOtterIndex({ filePath: path.join(directory, 'judged.sqlite') })
+    judged.syncEntries(own)
+    const ownOptions = { match: createIndexMatcher(own), matcherVersion: 'test-1' }
+    for (const id of ['paper-gaokao-2025-a', 'paper-gaokao-2025-b']) indexPaper(judged, paper(id, { passage: `${shared} The leaves can study.` }), ownOptions)
+    judged.setMeta('index_enabled', '1')
+    const rowOf = (paperId, surface) => judged.db.prepare(`SELECT o.*, b.block_hash FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND o.surface = ? ORDER BY o.id LIMIT 1`).get(paperId, surface)
+    const judge = (paperId, surface) => {
+      const row = rowOf(paperId, surface)
+      const { accepted } = judged.writeSenseAnnotations([{ paperId, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp, end: row.end_cp,
+        entryId: row.entry_id, senseId: `${row.entry_id}#s1`, blockHash: row.block_hash }], { source: 'agent', ruleVersion: 'test-1' })
+      assert.equal(accepted.length ?? accepted, 1)
+      return row
+    }
+    const cache = new Map()
+    const run = extra => groupDifficulties(judged, { lexicon: ownLexicon, minTokens: 5, cache, ...extra })
+    assert.equal((await run()).computed, 2)
+    const stamp = matchStampOf(judged)
+    const generation = judged.generation
+    assert.equal(judge('paper-gaokao-2025-a', 'study').ambiguous, 0)
+    assert(judged.generation > generation, 'a write-back moves the generation')
+    assert.equal(matchStampOf(judged), stamp, 'an ordinary judgement leaves the match stamp alone')
+    assert.equal((await run()).computed, 0, 'an ordinary judgement recomputes nothing')
+    assert.equal(judge('paper-gaokao-2025-a', 'leaves').ambiguous, 1)
+    assert.notEqual(matchStampOf(judged), stamp, 'settling an ambiguous place changes what is matched')
+    const settledRun = await run()
+    assert.equal(settledRun.computed, 1, 'only the paper whose ambiguous place settled')
+    assert.deepEqual(settledRun.groups, (await groupDifficulties(judged, { lexicon: ownLexicon, minTokens: 5 })).groups, 'the cached map equals a fresh one')
+    cache.clear()
+    let settledMidway = false
+    const midway = await run({ pause: async () => {
+      if (!settledMidway) judge('paper-gaokao-2025-b', 'leaves')
+      settledMidway = true
+    } })
+    assert(settledMidway && midway.groups['group:paper-gaokao-2025-b:reading-a'] && midway.groups['group:paper-gaokao-2025-a:reading-a'],
+      'papers judged during the run keep their label')
+    // 行数还在补的那一刻算出的戳不记住：补完（generation 不变）后换成补好的。
+    const { occurrence_count: count } = judged.db.prepare("SELECT occurrence_count FROM paper_index WHERE paper_id = 'paper-gaokao-2025-a'").get()
+    const settledStamp = matchStampOf(judged)
+    judged.setMeta('generation', String(judged.generation + 1))
+    judged.db.exec("UPDATE paper_index SET occurrence_count = NULL WHERE paper_id = 'paper-gaokao-2025-a'")
+    assert.notEqual(matchStampOf(judged), settledStamp)
+    judged.db.prepare("UPDATE paper_index SET occurrence_count = ? WHERE paper_id = 'paper-gaokao-2025-a'").run(count)
+    assert.equal(matchStampOf(judged), settledStamp, 'a stamp taken while row counts are being filled is not kept')
+    judged.close()
+    console.log('ok difficulty and judging: an ordinary judgement recomputes nothing, a settled place only its paper, labels stay during a run')
+  }
   console.log('ok insight routes: 503 before the index is enabled, group difficulty in the background, 400 on bad input, viewer from context')
 
   // ---- 搭配、完形同组的全库预算 ----
@@ -471,6 +527,10 @@ precompute: { checkMs: 0 },
     }
     return null
   } } })
+  const publish = version => {
+    indexPaper(index, { ...paper('paper-mock-reuse', { tier: 'mock' }), versionName: `v${version}`, publicationDigest: `sha256:v${version}` }, options)
+    stampIndex.generation = version
+  }
   const visit = async () => { await callWith(scheduled, '/api/paper-dictionary/entries/w:effect/collocations', { rootDir, otterIndex: stampIndex }); await tick() }
   writerReconciling = true
   await visit()
@@ -488,12 +548,19 @@ precompute: { checkMs: 0 },
   assert.equal(scans, 2)
   await visit()
   assert.equal(scans, 2, 'same generation: no scan')
-  stampIndex.generation = 2
+  // 只写了判义（generation 变、命中没变）：过多久都不重扫，这遍扫描不看义项（BUB-563）。
+  stampIndex.generation = 101
+  now += 20 * 60 * 60_000
+  await visit()
+  now += 11 * 60_000
+  await visit()
+  assert.equal(scans, 2, 'judging alone never starts another scan')
+  publish(2)
   now += 361 * 60_000
   await visit()
-  assert.equal(scans, 2, 'generation changed: wait until it is quiet for 10 minutes')
+  assert.equal(scans, 2, 'a paper changed: wait until it is quiet for 10 minutes')
   now += 5 * 60_000
-  stampIndex.generation = 3
+  publish(3)
   await visit()
   now += 9 * 60_000
   await visit()
@@ -501,8 +568,8 @@ precompute: { checkMs: 0 },
   now += 60_000
   await visit()
   assert.equal(scans, 3, 'quiet for 10 minutes and over 6 hours since the last scan')
-  assert.equal(status.generation, 'g3')
-  stampIndex.generation = 4
+  assert.equal(status.generation, matchStampOf(stampIndex))
+  publish(4)
   await visit()
   now += 15 * 60_000
   await visit()

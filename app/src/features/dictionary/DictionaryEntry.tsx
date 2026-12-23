@@ -8,7 +8,7 @@ import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, fetchOtterSenseExamples, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
+import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
@@ -30,6 +30,8 @@ function borrowedNote({ root, affixes }: { root: string; affixes: string[] }) {
 
 type EntryProps = {
   senseId?: string | null
+  /** 选项里判过的义项（BUB-594）：只排第一，不标「本文」、不滚过去，行数和没判过的一样。 */
+  leadSenseId?: string | null
   onClose?: () => void
 } & (
   | {
@@ -38,6 +40,8 @@ type EntryProps = {
     surface: string
     /** 选区前一个词（precedingWordOf）：词形等于 form 义项时按它排形容词义、动词义谁在前。 */
     before?: string
+    /** 词形也是别的词条的变形（lives：life、live）。 */
+    alternatives?: OtterEntryLink[]
     pending: boolean
     fallback?: ReactNode
     notice?: ReactNode
@@ -72,6 +76,7 @@ export function DictionaryEntry(props: EntryProps) {
   const entry = props.entry ?? loaded
   const isPhrase = entry?.kind === 'phrase'
   const context = entry?.senses.find(sense => sense.senseId === props.senseId)
+  const lead = context ? undefined : entry?.senses.find(sense => sense.senseId === props.leadSenseId)
   const full = props.density === 'full'
   const headless = props.density === 'full' && Boolean(props.headless)
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
@@ -79,7 +84,7 @@ export function DictionaryEntry(props: EntryProps) {
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
   const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
   const Title = word ? 'h1' : 'h2'
-  const title = entry?.headword ?? (word?.startsWith('w:') ? null : word) ?? quick?.surface
+  const title = entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface
   const returnInHistory = Boolean(returnHref && window.history.state?.otterFromSelection)
 
   useEffect(() => {
@@ -102,7 +107,7 @@ export function DictionaryEntry(props: EntryProps) {
   }, [redirectedFrom, word])
 
   // 没例句的义项：词条先出来，再去生产词典索引里补一句（失败或没就绪就保持只列义项）。
-  const missingSenseIds = full && entry ? [
+  const missingSenseIds = full && entry && !isExtraEntry(entry) ? [
     ...entry.senses.filter(s => !s.folded && s.origin !== 'dictionary'),
     ...entry.senses.filter(s => s.folded),
   ].filter(s => !s.examples.length).slice(0, FILL_SENSE_LIMIT).map(s => s.senseId).join(',') : ''
@@ -146,21 +151,35 @@ export function DictionaryEntry(props: EntryProps) {
   }
 
   const frequency = entry?.frequency
+  const frequencyBadge = ({ counts, realPapers, years }: NonNullable<OtterEntry['frequency']>) =>
+    <FrequencyBadge gaokao={counts.real} mock={counts.mock} papers={counts.papers} realPapers={realPapers} byYear={counts.byYear} years={years} />
   const badge = entry && !isPhrase ? (frequency
-    ? <FrequencyBadge gaokao={frequency.counts.real} mock={frequency.counts.mock} papers={frequency.counts.papers}
-      realPapers={frequency.realPapers} byYear={frequency.counts.byYear} years={frequency.years} />
+    ? frequencyBadge(frequency)
     // 没走底座时读词条自带计数；全 0（新升的派生词条要等判义才有数）整行不显示（规划线程 12-18）。
     : entry.counts && entry.frequencySource !== 'index' && entry.counts.gaokao + entry.counts.mock > 0 ? <FrequencyBadge gaokao={entry.counts.gaokao} mock={entry.counts.mock} /> : null) : null
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
   // 选中的词形正好是某个义项的 form（experienced →「有经验的」）：先给它，再给第一个动词或名词义（多数分词是动词用法）。
   const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
-  const quickSense = context ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
+  const quickSense = context ?? lead ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
+  // 选项判过的义项排第一时，行数仍和没判过的一样：本来只有一行的（educated）不补第二行。
+  const formSecond = lead && formPick?.second ? [formPick.first, formPick.second].find(sense => sense !== lead) : formPick?.second
+  // found 又是 find 的过去式：原形的几个常用义单列一节，卷子里判给原形的更多就排在本词条的义项前面（BUB-561）。
+  const formBase = entry?.formBase
+  const baseTitle = formBase ? <><span lang="en">{formBase.headword}</span> 的{/^[a-z-]/iu.test(formBase.label) ? ' ' : ''}{formBase.label}</> : null
+  // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。
+  const baseFirst = quick && !context && !formPick && formBase?.first ? formBase.senses[0] : null
+  const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
     ?? entry?.pronunciations[0]
-  const forms = entry ? [entry.headword, ...entry.variants, ...entry.forms.map(item => item.form)] : []
+  const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
+  const forms = entry ? formsOf(entry) : []
+  const alternatives = headless ? [] : props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? []
   const verbFirst = props.density === 'full' && !context && verbFormOnly(entry, props.surface)
-  const order = (senses: OtterSense[]) => verbFirst ? verbSensesFirst(senses) : senses
+  const order = (senses: OtterSense[]) => {
+    const sorted = verbFirst ? verbSensesFirst(senses) : senses
+    return lead && sorted.includes(lead) ? [lead, ...sorted.filter(sense => sense !== lead)] : sorted
+  }
   const sections: { title: string; senses: OtterSense[]; folded?: boolean }[] = entry && full ? [
     { title: '真题里的意思', senses: order(entry.senses.filter(s => s.origin === 'gaokao').sort((a, b) => b.counts.gaokao - a.counts.gaokao)) },
     { title: '模拟题里还出现', senses: order(entry.senses.filter(s => s.origin === 'mock').sort((a, b) => b.counts.mock - a.counts.mock)) },
@@ -171,6 +190,45 @@ export function DictionaryEntry(props: EntryProps) {
   if (sections.length && sections.every(section => section.folded || !section.senses.length)) {
     sections[2] = { title: '意思', senses: sections[2].senses }
   }
+
+  /** 一条义项：词性、释义、例句、配图。 */
+  function renderSense(sense: OtterSense, examples: OtterExample[], forms: string[]) {
+    const body = <>
+      <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
+      {examples.length > 0 && <SourceLineList label="例句">
+        {examples.slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
+          <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
+            ranges={example.highlightRanges} layout="sentence" label={example.source.label}
+            href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
+      </SourceLineList>}
+      {examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
+        icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
+        onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
+        {expanded[sense.senseId] ? '收起例句' : `更多例句 ${examples.length - 1}`}
+      </Button>}
+    </>
+    return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
+      {sense.asset ? <div className="otter-sense--figure">
+        <div className="otter-sense-text">{body}</div>
+        <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
+          width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption}
+          sourceNote={sense.asset.borrowed ? borrowedNote(sense.asset.borrowed) : null} />
+      </div> : body}
+    </li>
+  }
+
+  // 原形在前时，词头下不写本词条的卷数（found「创立」几次会被读成 found 一共几次）：各自的卷数跟着各自的义项。
+  const ownBadgeInBody = full && Boolean(formBase?.first)
+
+  const baseSection = full && formBase ? (
+    <section key="form-base" aria-label={`${formBase.headword} 的${formBase.label}`} className="otter-senses">
+      <h3>{baseTitle}</h3>
+      {formBase.frequency && frequencyBadge(formBase.frequency)}
+      <ol>{formBase.senses.map(sense => renderSense(sense, sense.examples, formsOf(formBase)))}</ol>
+      <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
+        看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
+    </section>
+  ) : null
 
   return (
     <div className={`otter-entry otter-entry--${props.density}${full ? '' : ' paper-selection-card paper-dictionary-card'}`}
@@ -187,11 +245,11 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
-        {entry && !isPhrase && !entry.curriculumRoot && !entry.indexTier && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
+        {entry && !isPhrase && !entry.curriculumRoot && !entry.indexTier && !entry.properName && <Chip>{entry.lists.some(list => list === '3000' || list === '3100') ? '高考词汇' : '超纲'}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
-        {badge}
+        {!ownBadgeInBody && !baseFirst && badge}
       </header>}
       {/* 升了词条的派生词、合成词（BUB-518）：标题下留构词行；拆了看不出意思的（opaque）没有。 */}
       {full && entry?.morphology && <div className="otter-breakdown otter-breakdown--full">
@@ -203,61 +261,43 @@ export function DictionaryEntry(props: EntryProps) {
       {full && Boolean(entry?.mergedHeadwords?.length) && (
         <p className="otter-alternatives">也写作：<span lang="en">{entry?.mergedHeadwords?.join('、')}</span></p>
       )}
-      {props.density === 'full' && Boolean(props.alternatives?.length) && (
-        <p className="otter-alternatives">也可能是：{props.alternatives?.map(({ entryId, headword }, index) => (
+      {alternatives.length > 0 && (
+        <p className="otter-alternatives">也可能是：{alternatives.map(({ entryId, headword }, index) => (
           <span key={entryId}>{index > 0 && '、'}<a lang="en"
-            href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
+            {...(quick ? { target: '_blank', rel: 'noopener' } : {})} href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
         ))}</p>
       )}
       {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}
       {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
       {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
-      {!quick && entry === null && (word && !word.startsWith('w:')
+      {!quick && entry === null && (word && !isEntryId(word)
         ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
         : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
       {entry && !headless && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {quick && <>
+        {!lead && baseLine}
         {quickSense && <p className="otter-gloss">{context && <Chip>本文</Chip>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
-        {formPick?.second && <p className="otter-gloss" data-form-second=""><i lang="en">{formPick.second.pos}</i> {formPick.second.glossZh}</p>}
+        {formSecond && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
+        {lead && baseLine}
         {quick.fallback}
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}
       </>}
-      {sections.filter(section => section.senses.length).map(({ title, senses, folded }) => (
+      {formBase?.first && baseSection}
+      {sections.filter(section => section.senses.length).map(({ title, senses, folded }, index) => (
         <section key={title} aria-label={title} className="otter-senses">
           {folded ? <Button size="sm" aria-expanded={otherOpen} onClick={() => setOtherOpen(!otherOpen)}
             icon={<DisclosureIcon size={12} expanded={otherOpen} />}>{title}</Button> : <h3>{title}</h3>}
+          {index === 0 && ownBadgeInBody && badge}
           {(!folded || otherOpen) && <ol>
-            {senses.map(sense => {
-              const body = <>
-                <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
-                {fillFor(sense).length > 0 && <SourceLineList label="例句">
-                  {fillFor(sense).slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
-                    <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
-                      ranges={example.highlightRanges} layout="sentence" label={example.source.label}
-                      href={example.source.linkable === false ? null : exampleSourceHref(example, forms)} />)}
-                </SourceLineList>}
-                {sense.examples.length > 1 && <Button size="sm" aria-expanded={Boolean(expanded[sense.senseId])}
-                  icon={<DisclosureIcon size={12} expanded={Boolean(expanded[sense.senseId])} />}
-                  onClick={() => setExpanded({ ...expanded, [sense.senseId]: !expanded[sense.senseId] })}>
-                  {expanded[sense.senseId] ? '收起例句' : `更多例句 ${sense.examples.length - 1}`}
-                </Button>}
-              </>
-              return <li key={sense.senseId} ref={sense === context ? contextRef : undefined}>
-                {sense.asset ? <div className="otter-sense--figure">
-                  <div className="otter-sense-text">{body}</div>
-                  <SenseFigure className="otter-sense-figure" src={sense.asset.image.src} alt={sense.asset.image.alt}
-                    width={sense.asset.image.width} height={sense.asset.image.height} caption={sense.asset.caption}
-                    sourceNote={sense.asset.borrowed ? borrowedNote(sense.asset.borrowed) : null} />
-                </div> : body}
-              </li>
-            })}
+            {senses.map(sense => renderSense(sense, fillFor(sense), forms))}
           </ol>}
         </section>
       ))}
-      {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      {!formBase?.first && baseSection}
+      {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>
@@ -274,7 +314,7 @@ export function DictionaryEntry(props: EntryProps) {
           </Button>}
         </section>
       )}
-      {full && entry && !isPhrase && <WordInsights entryId={entry.entryId} />}
+      {full && entry && !isPhrase && !isExtraEntry(entry) && <WordInsights entryId={entry.entryId} />}
     </div>
   )
 }

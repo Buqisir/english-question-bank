@@ -66,15 +66,21 @@ try {
     { documentId: 'question-source-1', role: 'question_source', path: 'source.pdf' },
   ] })
   const key = 'question-source-1-p02'
+  // compile reads each page image's size from its PNG header.
+  const imagePath = path.join(work, 'page.png')
+  const png = Buffer.alloc(24)
+  png.writeUInt32BE(600, 16)
+  png.writeUInt32BE(800, 20)
+  writeFileSync(imagePath, png)
   const draft = { documentId: 'question-source-1', page: 2,
     items: [{ words: 'w1', text: '见下图' }], furniture: ['w2'] }
   json(path.join(work, 'drafts', `${key}.json`), draft)
   json(path.join(work, 'trace.json'), { schemaVersion: 'ocr-proofread-trace-v2', pages: [
-    { documentId: draft.documentId, page: 2, key, words: [
+    { documentId: draft.documentId, page: 2, key, imagePath, words: [
       { number: 1, text: '见下图', line: '1:1:1', box: { left: 0, top: 0, width: 20, height: 10 } },
       { number: 2, text: 'Figure 9', line: '1:1:2', box: { left: 0, top: 20, width: 20, height: 10 } },
     ] },
-    { documentId: draft.documentId, page: 3, key: 'question-source-1-p03', words: [] },
+    { documentId: draft.documentId, page: 3, key: 'question-source-1-p03', imagePath, words: [] },
   ] })
   const run = (selected = true) => spawnSync(process.execPath, [
     path.join(root, 'scripts/import-pipeline/ocr-proofread.mjs'), 'compile', path.basename(paperDir),

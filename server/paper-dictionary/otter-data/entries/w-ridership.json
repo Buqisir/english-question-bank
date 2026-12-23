@@ -55,7 +55,7 @@
     {
       "senseId": "w:ridership#s1",
       "pos": "n.",
-      "glossZh": "乘客量",
+      "glossZh": "乘坐人数；骑行人数",
       "pronunciationId": "w:ridership#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

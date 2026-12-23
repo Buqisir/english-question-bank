@@ -356,7 +356,8 @@ try {
   assert('Step 2: panel file exists', existsSync(path.join(rootDir, PANEL_PATH)))
   const panelSrc = existsSync(path.join(rootDir, PANEL_PATH)) ? readSrc(PANEL_PATH) : ''
   assert('Step 2: panel exports GrammarFillAnalysisPanel', panelSrc.includes('export function GrammarFillAnalysisPanel'))
-  assert('Step 2: panel renders blankType tag', panelSrc.includes('有提示词') && panelSrc.includes('无提示词'))
+  // 2026-12-21 BUB-556：有提示词时写「提示词 X」，没有时写「无提示词」（不再另挂「有提示词」胶囊）。
+  assert('Step 2: panel renders hint / no-hint line', panelSrc.includes('提示词 ') && panelSrc.includes('无提示词') && panelSrc.includes("analysis.blankType === 'given'"))
   assert('Step 2: panel renders hint', panelSrc.includes('analysis.hint'))
   assert('Step 2: panel renders 考点 labelZh', panelSrc.includes('analysis.labelZh'))
   assert('Step 2: panel renders answer', panelSrc.includes('analysis.answer'))
@@ -367,10 +368,13 @@ try {
     panelSrc.includes('ROLE_LABELS') && !panelSrc.includes('PATH_LABELS') && !panelSrc.includes('analysis.path'))
   assert('Step 2: panel does NOT render teachingNote (owner cut, data kept)',
     !panelSrc.includes('{analysis.teachingNote}'))
-  assert('Step 2: panel renders group overview', panelSrc.includes('groupView') && panelSrc.includes('overview'))
-  assert('Step 2: evidence buttons carry data-pi-evidence-id', panelSrc.includes('data-pi-evidence-id={row.evidenceId}'))
+  // 2026-12-21 BUB-556：文章简介挪到讲评栏「整篇」视图；依据引文走共用 LectureEvidenceQuote。
+  const pageSrcI14 = readFileSync(path.join(rootDir, 'app/src/features/paper-browse/PaperBrowsePage.tsx'), 'utf8')
+  const quoteSrcI14 = readFileSync(path.join(rootDir, 'app/src/features/paper-intelligence/LectureOptionCards.tsx'), 'utf8')
+  assert('Step 2: 整篇 renders group overview', pageSrcI14.includes("group.groupType === 'grammarFill' && lectureEntry?.kind === 'grammarFill'") && pageSrcI14.includes('wholeMaterial?.overview'))
+  assert('Step 2: evidence buttons carry data-pi-evidence-id', panelSrc.includes('<LectureEvidenceQuote') && quoteSrcI14.includes('data-pi-evidence-id={evidenceId}'))
   assert('Step 2: evidence buttons carry data-pi-question-id', panelSrc.includes('data-pi-question-id={analysis.questionId}'))
-  assert('Step 2: evidence buttons carry data-pi-evidence-kind support', panelSrc.includes('data-pi-evidence-kind="support"'))
+  assert('Step 2: evidence buttons carry data-pi-evidence-kind support', quoteSrcI14.includes('data-pi-evidence-kind="support"'))
 
   // ============================================================
   // Step 3 — Harness source checks (RETIRED)

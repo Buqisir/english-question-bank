@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import Ajv from 'ajv/dist/2020.js'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { mergeLineWrappedSentences } from '../../shared/listening-sentences/lineWraps.mjs'
 import { readTeachingAnalysisPrompt } from './analyzerProviderShell.mjs'
 import { listeningWrongOptions, mustExplainLabels } from './listeningHeardOptions.mjs'
 
@@ -156,6 +157,32 @@ export function buildListeningAnalysisAgentRequest({
   }
 }
 
+// Sentences sealed before BUB-478 still split at printed line wraps, and every reader folds them back
+// (lineWraps.mjs), keeping the ids that saved words, dictations and connected-speech marks point at.
+// Such sentences pass as they are when folding them gives the program alignment; re-splitting them
+// would renumber the ids. So the ids must still be the ones the split gave: segment:1, :2, :3, none
+// missing, repeated or moved, and a segment with nothing to fold must equal the alignment. Text, speaker, translation, ranges and starts must be equal. A folded
+// sentence alone may differ in two ways that aligning it in two halves causes: each pass may end a
+// moment apart, and a question whose quote crosses the wrap has no number on it.
+const FOLDED_END_TOLERANCE_SECONDS = 0.15
+export function sentencesFollowAlignment({ segmentId, transcript, sentences }, generated) {
+  if (digestJson(sentences) === digestJson(generated)) return true
+  const folded = mergeLineWrappedSentences(transcript, sentences)
+  if (!folded.some(sentence => sentence.mergedIds)) return false
+  if (!sentences.every((sentence, index) => sentence.id === `${segmentId}:${index + 1}`)) return false
+  if (folded.length !== generated.length) return false
+  return folded.every(({ id: _id, mergedIds, ...stored }, index) => {
+    const { id: _generatedId, ...current } = generated[index]
+    if (!mergedIds) return digestJson(stored) === digestJson(current)
+    const { passes, questionNumbers = [], ...rest } = stored
+    const { passes: currentPasses, questionNumbers: currentNumbers = [], ...currentRest } = current
+    return digestJson(rest) === digestJson(currentRest) && passes.length === currentPasses.length
+      && passes.every((pass, n) => pass.start === currentPasses[n].start
+        && Math.abs(pass.end - currentPasses[n].end) <= FOLDED_END_TOLERANCE_SECONDS)
+      && questionNumbers.every(number => currentNumbers.includes(number))
+  })
+}
+
 export function mergeListeningSentenceAnalysis(draft, segments = [], authored = null) {
   const analysis = structuredClone(draft)
   const byId = new Map(segments.filter(({ degraded }) => !degraded).map(segment => [segment.segment, segment.sentences]))
@@ -304,7 +331,7 @@ export function validateListeningAnalysisInput(analysis, input, {
     const expected = mergeListeningSentenceAnalysis(analysis, getSentenceAlignment())
     for (const [segmentId, { sentences }] of Object.entries(analysis.materials)) {
       const generated = expected.materials[segmentId].sentences
-      if (sentences && (!generated || digestJson(sentences) !== digestJson(generated))) {
+      if (sentences && (!generated || !sentencesFollowAlignment(analysis.materials[segmentId], generated))) {
         fail(`${segmentId} sentences must match the program alignment`)
       }
     }

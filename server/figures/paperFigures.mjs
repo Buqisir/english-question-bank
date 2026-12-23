@@ -6,15 +6,12 @@
 // the on-disk baseDir the figure PNGs live under (`<baseDir>/figures/`).
 //
 // Read-only (paper-asset.json / figures/** are data-side read-only per
-// plan.md Forbidden — this module only reads, never writes). Deliberately
-// re-implements the small directory-scan `server/api.mjs`'s
-// `findPaperAssetGroup` already does, rather than exporting/importing that
-// function, to keep this cut's footprint on server/api.mjs to the single
-// `paperAssetsDir` plumbing line documented in the completion report — see
-// that report's "beyond the plan's literal Allowed list" note.
+// plan.md Forbidden — this module only reads, never writes). The paper is
+// found with owningPaper.mjs.
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { findOwningPaper } from './owningPaper.mjs'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 
 function readJsonFile(filePath) {
@@ -32,32 +29,15 @@ function readJsonFile(filePath) {
  *   "no figures" result without re-scanning).
  */
 export function resolveGroupFigures(paperAssetsDir, groupId) {
-  if (!groupId || !paperAssetsDir || !existsSync(paperAssetsDir)) return null
-
-  let entries
-  try {
-    entries = readdirSync(paperAssetsDir, { withFileTypes: true })
-  } catch {
-    return null
-  }
-
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
+  return findOwningPaper(paperAssetsDir, groupId, paperId => {
     let paths
-    try {
-      paths = publishedAssetPaths(paperAssetsDir, entry.name)
-    } catch {
-      continue
-    }
-    if (!paths || !existsSync(paths.assetPath)) continue
-
     let asset
     try {
+      paths = publishedAssetPaths(paperAssetsDir, paperId)
+      if (!paths || !existsSync(paths.assetPath)) return null
       asset = readJsonFile(paths.assetPath)
-    } catch {
-      continue
-    }
-    if (!asset?.content?.groups?.[groupId]) continue
+    } catch { return null }
+    if (!asset?.content?.groups?.[groupId]) return null
 
     const manifestPath = path.join(paths.baseDir, 'figures', 'manifest.json')
     let figures = []
@@ -65,12 +45,8 @@ export function resolveGroupFigures(paperAssetsDir, groupId) {
       try {
         const manifest = readJsonFile(manifestPath)
         figures = Array.isArray(manifest?.figures) ? manifest.figures : []
-      } catch {
-        figures = []
-      }
+      } catch { figures = [] }
     }
-    return { paperId: entry.name, baseDir: paths.baseDir, figures }
-  }
-
-  return null
+    return { paperId, baseDir: paths.baseDir, figures }
+  })
 }

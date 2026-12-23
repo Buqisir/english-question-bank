@@ -55,7 +55,7 @@
     {
       "senseId": "w:non-native#s1",
       "pos": "adj.",
-      "glossZh": "非本地的；外来的",
+      "glossZh": "非本地的；外来的；非母语的",
       "pronunciationId": "w:non-native#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

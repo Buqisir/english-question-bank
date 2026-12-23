@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
   captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, routeTemplate, setRequestRoute, startEventLoopMonitor,
 } from '../server/observability.mjs'
@@ -408,7 +409,7 @@ const apiPort = await new Promise((resolve) => {
 const child = spawn(process.execPath, ['server/api.mjs'], {
   cwd: rootDir,
   env: {
-    ...process.env,
+    ...process.env, ...checkDataRoots(tempRoot),
     QUESTION_BANK_DB: path.join(tempRoot, 'question-bank.sqlite'),
     USER_DATA_DB: path.join(tempRoot, 'user-data.sqlite'),
     QUESTION_BANK_API_PORT: String(apiPort),

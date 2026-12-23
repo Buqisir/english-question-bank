@@ -269,6 +269,9 @@ test('a line-end hyphen joins with no space and keeps the hyphen', () => {
   equal(joinSeparator('the tree was __41__', 'when'), ' ')
   equal(joinSeparator('the birds were', '__47__. I saw'), ' ')
   equal(joinSeparator('ends here ', 'next'), '')
+  equal(joinSeparator('restock（补', '给）. Then'), '', 'a Chinese gloss cut in two (BUB-605)')
+  equal(joinSeparator('art lovers—', 'just like you'), '')
+  equal(joinSeparator('art lovers —', 'just like you'), ' ')
 })
 
 test('walk rows list proved wraps the overlay has not joined yet (BUB-537)', async () => {
@@ -298,4 +301,108 @@ test('walk rows list proved wraps the overlay has not joined yet (BUB-537)', asy
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a break after a full stop joins only where the page shows no new paragraph (BUB-605)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const full = (x, tail) => [x, ...Array.from({ length: x > 0.1 ? 8 : 9 }, (_, n) => `word${'abcdefghi'[n]}`), tail]
+  // Every other paragraph of the page opens indented, so a flush line cannot open one.
+  const page = (lowerX, upperTail = 'times.') => [
+    item(1, 'p1', 0.10, [full(0.17, 'and'), full(0.09, 'end.')]),
+    item(1, 'p2', 0.16, [full(0.17, 'but'), full(0.09, upperTail)]),
+    item(1, 'p3', 0.20, [full(lowerX, 'so'), [0.09, 'then', 'he', 'left.']]),
+    item(1, 'p4', 0.26, [full(0.17, 'yet'), full(0.09, 'done.')]),
+  ]
+  const run = items => detect(sources(items)).found.filter(entry => entry.afterStop).map(entry => entry.blockIds)
+  deepStrictEqual(run(page(0.09)), [['block:p2', 'block:p3']])
+  deepStrictEqual(run(page(0.17)), [], 'an indented line opens a paragraph')
+  const short = page(0.09)
+  short[1] = item(1, 'p2', 0.16, [full(0.17, 'but'), [0.09, 'it', 'was', 'time.']])
+  deepStrictEqual(run(short), [], 'a short last line ends one')
+  const label = page(0.09)
+  label[2].block.content = [{ kind: 'text', text: 'Open: Mon to Sat' }]
+  deepStrictEqual(run(label), [], 'a label line')
+  const shifted = page(0.09)
+  shifted[1].block.content = [{ kind: 'text', text: 'The block says something else and ends with another popularity.' }]
+  deepStrictEqual(run(shifted), [], 'the block is tied to other lines of the page')
+  const plain = page(0.09).map((entry, index) => index === 2 ? entry : item(1, `p${index + 1}`, [0.10, 0.16, 0, 0.26][index], [full(0.09, 'and'), full(0.09, 'end.')]))
+  deepStrictEqual(run(plain), [], 'a page that never indents proves nothing')
+})
+
+test('a capital, a quote or a lowercase line after a colon continues where the page says so (BUB-605)', async () => {
+  const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
+  const block = text => ({ content: [{ kind: 'text', text }] })
+  equal(exclusion(block('Its mind was limited to associative memories:'), block('recollections of the past')), null)
+  equal(exclusion(block('Bring the things on this list with you:'), block('Water and food')), '上段以冒号结尾')
+  equal(exclusion(block('van Beethoven, often referred to as the'), block('“Viennese Classical School”.')), null)
+  const words = 'the red carpet together is a moment waiting still'.split(' ')
+  const upper = item(1, 'u', 0.16, [[0.17, ...words]])
+  const lower = item(1, 'l', 0.18, [[0.09, 'Eleanor', 'the', 'Great']])
+  const other = item(1, 'o', 0.10, [[0.17, ...words], [0.09, ...words, 'and'], [0.09, ...words, 'end.']])
+  deepStrictEqual(detect(sources([other, upper, lower])).found.map(entry => entry.blockIds), [['block:u', 'block:l']])
+  const clue = item(1, 'l', 0.18, [[0.09, '13', 'Can', 'swim']])
+  deepStrictEqual(detect(sources([upper, clue])).found, [], 'a numbered clue')
+})
+
+test('the full-stop rule keeps letters, lists, headings and labels apart (BUB-605)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const words = n => Array.from({ length: n }, (_, at) => `word${'abcdefghi'[at]}`)
+  const run = lower => detect(sources([
+    item(1, 'p1', 0.10, [[0.17, ...words(8), 'and'], [0.09, ...words(9), 'end.']]),
+    item(1, 'p2', 0.16, [[0.17, ...words(8), 'but'], [0.09, ...words(9), 'times.']]),
+    item(1, 'p3', 0.20, [[0.09, ...lower]]),
+    item(1, 'p4', 0.26, [[0.17, ...words(8), 'yet'], [0.09, ...words(9), 'done.']]),
+  ])).found.map(entry => entry.blockIds)
+  for (const lower of [['Yours', 'sincerely,'], ['Dear', 'Tom,'], ['1.', 'Wash', 'your', 'hands.'], ['•', 'Wash', 'your', 'hands.'],
+    ['B.', 'Wash', 'your', 'hands.'], ['Practical', 'Tips'], ['What', 'to', 'bring']]) deepStrictEqual(run(lower), [], lower.join(' '))
+  deepStrictEqual(run(['“Sorry,”', 'I', 'said.']), [['block:p2', 'block:p3']])
+})
+
+test('a colon or a bullet is measured against the page, not against its own short lines (BUB-605)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const words = n => Array.from({ length: n }, (_, at) => `word${'abcdefghi'[at]}`)
+  const long = item(1, 'p1', 0.10, [[0.17, ...words(8), 'and'], [0.09, ...words(9), 'end.']])
+  const run = (...items) => detect(sources(items)).found.map(entry => entry.blockIds)
+  const lead = item(1, 'a', 0.2, [[0.09, 'You', 'should', 'bring:']])
+  const pencil = item(1, 'b', 0.22, [[0.09, 'a', 'pencil']])
+  deepStrictEqual(run(lead, pencil), [])
+  deepStrictEqual(run(long, lead, pencil), [])
+  const bullet = item(1, 'a', 0.2, [[0.09, '•', 'sleeping', 'bag', 'and', 'tent']])
+  deepStrictEqual(run(long, bullet, item(1, 'b', 0.22, [[0.11, 'warm', 'clothes']])), [])
+})
+
+test('an OCR of one item per printed line shows breaks after a full stop, and a line cut in two (BUB-605)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const words = n => Array.from({ length: n }, (_, at) => `word${'abcdefghi'[at]}`)
+  const line = (id, row, x, tail) => item(1, id, 0.1 + row * 0.02, [[x, ...words(x > 0.1 ? 8 : 9), tail]])
+  const lines = [line('l1', 0, 0.17, 'and'), line('l2', 1, 0.09, 'times.'), line('l3', 2, 0.09, 'times.'), line('l4', 3, 0.17, 'or'),
+    line('l5', 4, 0.09, 'times.'), line('l6', 5, 0.17, 'or'), item(1, 'l7', 0.22, [[0.09, 'a', 'list', 'I', 'miss:']]), item(1, 'l8', 0.22, [[0.41, 'the', 'salt', 'scent.']])]
+  deepStrictEqual(detect(sources(lines)).found.map(entry => entry.blockIds.map(id => id.slice(-2)).join('+')), ['l1+l2', 'l2+l3', 'l4+l5', 'l6+l7', 'l7+l8'])
+})
+
+test('a filled blank after a tight dash keeps the space the server prints (BUB-605)', () => {
+  const documents = { a: { completedSourceTexts: [{ textId: 'done-k', paragraphId: 'k', text: 'art lovers—' }, { textId: 'done-d', paragraphId: 'd', text: 'just like you' }] },
+    b: { completedSourceTexts: [{ textId: 'done-k', paragraphId: 'k', text: 'to restock（补' }, { textId: 'done-d', paragraphId: 'd', text: '给）. Then __' }] } }
+  const { documents: next } = remapLecturesForJoin({ a: documents.a }, { keptId: 'k', droppedId: 'd', keptText: 'art lovers—', droppedText: '__2__ like you' })
+  equal(next.a.completedSourceTexts[0].text, 'art lovers— just like you')
+  const gloss = remapLecturesForJoin({ b: documents.b }, { keptId: 'k', droppedId: 'd', keptText: 'to restock（补', droppedText: '给）. Then __3__' })
+  equal(gloss.documents.b.completedSourceTexts[0].text, 'to restock（补给）. Then __')
+})
+
+test('a flush passage under blank lines, tips and table columns stay apart (BUB-605 review)', async () => {
+  const { detect } = await import('./detect-line-wrap-splits.mjs')
+  const words = n => Array.from({ length: n }, (_, at) => `word${'abcdefghi'[at]}`)
+  const para = (id, top, x, tail) => item(1, id, top, [[x, ...words(x > 0.1 ? 8 : 9), 'and'], [0.09, ...words(9), tail]])
+  const run = (...items) => detect(sources(items)).found.map(entry => entry.blockIds)
+  const indented = [para('a1', 0.1, 0.17, 'end.'), para('a2', 0.14, 0.17, 'end.')]
+  // Passage B opens flush and leaves a blank line between paragraphs.
+  deepStrictEqual(run(...indented, para('b1', 0.24, 0.09, 'times.'), para('b2', 0.32, 0.09, 'times.')), [])
+  const other = sources([...indented, para('b1', 0.24, 0.09, 'times.'), para('b2', 0.28, 0.09, 'times.')])
+  const [a1, a2, ...b] = other.materialization.groups[0].blocks
+  other.materialization.groups = [{ groupId: 'group:a', blocks: [a1, a2] }, { groupId: 'group:b', blocks: b }]
+  deepStrictEqual(detect(other).found, [], 'indents of another passage prove nothing')
+  for (const [tail, lower] of [['times.', ['Listen', 'carefully.']], ['follow:', ['Never', 'leave', 'the', 'group.']]]) {
+    deepStrictEqual(run(...indented, para('b1', 0.18, 0.17, tail), item(1, 'b2', 0.22, [[0.09, ...lower]])), [], lower.join(' '))
+  }
+  deepStrictEqual(run(...indented, item(1, 'l', 0.24, [[0.09, 'Adults', 'ten', 'pounds', 'each']]), item(1, 'r', 0.24, [[0.415, 'Children', 'five', 'pounds']])), [])
 })

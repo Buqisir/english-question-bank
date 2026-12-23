@@ -62,7 +62,7 @@
     {
       "senseId": "w:assessment#s1",
       "pos": "n.",
-      "glossZh": "评价；评估结果",
+      "glossZh": "评价；评估；考核",
       "pronunciationId": "w:assessment#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

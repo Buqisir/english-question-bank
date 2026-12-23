@@ -9,6 +9,7 @@
       "miracles"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "work",

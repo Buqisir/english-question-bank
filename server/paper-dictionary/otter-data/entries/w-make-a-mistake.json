@@ -10,6 +10,7 @@
       "mistake"
     ],
     "separable": false,
+    "modifiers": "mistake",
     "alternatives": [
       [
         "make",

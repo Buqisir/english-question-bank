@@ -1,0 +1,15 @@
+{
+  "note": "Checks that assert elapsed time, animation frames or CPU cost, so a busy machine can fail them. ship-main reruns a failed one once, alone, after everything else has finished and the CPU is idle; a pass then counts but is reported as 重跑后通过. Local pre-push check only: main's own Verify does not read this list (its list is retryOnceChecks.json, Owner approval needed). List a check only for what it measures, never because it is flaky.",
+  "checks": {
+    "scripts/verify-site-transitions.mjs": "Per-frame positions and response within 100 ms of a click",
+    "scripts/verify-draft-workbench-motion.mjs": "Animation frames of the selection ring and layout moves",
+    "scripts/verify-draft-form-flip.mjs": "Per-frame positions while A4 and A3 switch",
+    "scripts/verify-heavy-routes-main-thread.mjs": "Main-thread stall over 200 ms per route",
+    "scripts/verify-otter-insights.mjs": "One paper blocks the event loop for under 50 ms",
+    "scripts/verify-otter-insights-worker.mjs": "Handler hand-off time on the main thread",
+    "scripts/verify-review-compatibility-store.mjs": "Commit CPU per probe window under 50 ms and event-loop delay",
+    "scripts/verify-import-review-list-worker.mjs": "Main-thread CPU under 100 ms while the worker lists",
+    "scripts/verify-import-review-finalize-worker.mjs": "Event-loop delay under 1 s during finalize",
+    "scripts/verify-import-review-ocr-worker.mjs": "Event-loop delay under 1 s during OCR confirmation"
+  }
+}

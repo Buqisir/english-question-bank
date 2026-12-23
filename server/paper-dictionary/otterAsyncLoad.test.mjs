@@ -9,6 +9,8 @@ import { readCurriculumLevels } from './frequency.mjs'
 import { readSenseEntries } from './senseQueue.mjs'
 import { createPaperDictionaryRuntime } from './runtime.mjs'
 import { otterGateAnswer, otterGated } from './otterGate.mjs'
+import { createBackgroundTurns } from '../search/backgroundTurns.mjs'
+import { runSliced } from '../search/libraryScan.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { loadEntryMetaAsync, metaFromProjection } from './otterInsightsEngine.mjs'
 
@@ -85,6 +87,25 @@ test('opening never holds the event loop for long', async () => {
   // Slices are ~5 ms; the bound leaves room for a slow CI runner.
   assert.ok(stats.maxSliceMs < 60, `longest slice ${stats.maxSliceMs.toFixed(1)} ms`)
   assert.ok(maxGap < 100, `event loop held ${maxGap.toFixed(1)} ms`)
+})
+
+test('through the turn queue it rests while it reads, other builds go on, and the result is the same', async () => {
+  const turns = createBackgroundTurns({ tasks: ['otter-dictionary', 'other'] })
+  let steps = 0
+  let loaded = false
+  let stepsWhileLoading = 0
+  const other = runSliced((function* () {
+    while (!loaded) { steps += 1; yield }
+  })(), { task: 'other', sliceMs: 0, turns })
+  const ticket = turns.enter('otter-dictionary')
+  let dictionary
+  try {
+    dictionary = await openOtterDictionaryAsync(rootDir, { pause: ticket.turn, rest: ticket.rest })
+    stepsWhileLoading = steps
+  } finally { ticket.leave(); loaded = true }
+  await other
+  assert.ok(stepsWhileLoading > 0, 'another build runs while the files are read')
+  assert.deepEqual(dictionary.listEntries(), openOtterDictionary(rootDir).listEntries())
 })
 
 test('the runtime waits for the load, reports it and retries a failed one', async () => {

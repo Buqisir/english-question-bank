@@ -86,6 +86,7 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   const blocks = db.prepare(`SELECT block_key, group_id, group_type, text FROM block
     WHERE paper_id = ? AND block_kind = 'paragraph' AND group_type IN (${PASSAGE_TYPES.map(() => '?').join(', ')})
     ORDER BY ordinal`).all(paperId, ...PASSAGE_TYPES)
+  yield
   const groups = new Map()
   for (const block of blocks) {
     if (!groups.has(block.group_id)) {
@@ -99,10 +100,14 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
   // 每篇正文里命中的单词词条：已知词条（lexicon.knownEntries）算认识；其余（只有教材词表标记的 w:、超纲 x:、
   // 判成超纲的词条）算超纲，进分母不算覆盖，不能因为有了词条就从分母里消失。
   // 歧义候选组只数一次（组里 id 最小的那条）。原来用相关子查询，生产大库上单卷要上百毫秒，改成取出后在这里去重。
-  const rows = db.prepare(`SELECT o.id, o.block_key, o.entry_id, o.ambiguous, o.candidate_group, e.headword, e.out_of_syllabus
+  // 一行一行读、每行可让出：冷盘上整卷一口气读完曾占住 worker 很久。
+  const rows = []
+  for (const row of db.prepare(`SELECT o.id, o.block_key, o.entry_id, o.ambiguous, o.candidate_group, e.headword, e.out_of_syllabus
     FROM occurrence o JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'`).all(paperId)
-  yield
+    WHERE o.paper_id = ? AND o.role = 'passage' AND e.kind = 'word'`).iterate(paperId)) {
+    rows.push(row)
+    yield
+  }
   const firstOfGroup = new Map()
   for (const row of rows) {
     if (!row.ambiguous || row.candidate_group === null) continue
@@ -168,26 +173,53 @@ function* passageDifficultySteps(index, paperId, { viewer, lexicon, minTokens = 
 /**
  * 全部可见卷的每篇难度，按 groupId 取（找题「词汇难度」筛选、题组详情标签用）。
  * 只给有档位的题型；篇幅不够 minTokens 的篇不出。
- * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本、摘要、匹配版本、最近一次判义时间 + 已知词口径和分档版本
- * （判义会把歧义候选定成另一个词，覆盖率可能跟着变）。平时只重算新发布、换版本或刚判过义的卷；
- * 服务里只在词典 insights worker 里跑（otterInsightsWorker.mjs），按卷结果落盘，重启不全量。单卷分步算，超过 SLICE_MS 让出一次
- * （worker 借此先答排队的小请求）。
- * 卷按 staff 口径算，组装时按 viewer 过滤可见性。中途让出时卷可能被重建或改可见性，所以最后同步再核一遍
- * 每卷的当前键和可见性，对不上的这一轮不出、不缓存。
+ * cache（Map，调用方长期持有）按卷存结果，键 = 卷的发布版本、摘要、建索引时间、出现行数 + 已知词口径和分档版本。
+ * 难度只看每处命中哪个词条，不看义项，所以普通判义不动键（BUB-563）。命中的词条变了只有两条路：重新匹配（建索引时间变），
+ * 或删掉几行（歧义组定下、标误配：出现行数变小，同一次建索引之后只减不增）。
+ * 平时只重算新发布、换版本或命中变了的卷；服务里只在词典 insights worker 里跑（otterInsightsWorker.mjs），按卷结果落盘，
+ * 重启不全量。单卷分步算，超过 SLICE_MS 让出一次（worker 借此先答排队的小请求）。
+ * 卷按 staff 口径算，组装时按 viewer 过滤可见性。中途让出时卷可能被重建或改可见性，所以最后同步再核一遍：
+ * 可见性按当前的算，撤下的卷清掉；键对不上的卷先用手上的旧结果，下一轮再算，难度标签不会中途消失。
  */
-const SLICE_MS = 15
-const paperStateSql = `SELECT p.paper_id, p.version_name, p.publication_digest, p.indexed_at, p.visibility,
-  (SELECT MAX(s.annotated_at) FROM sense_annotation s WHERE s.paper_id = p.paper_id) AS judged_at
-  FROM paper_index p WHERE p.status = 'indexed'`
+// 环境变量只给测试用：设 0 就每行让一次。
+const SLICE_MS = Number(process.env.QUESTION_BANK_OTTER_BANDS_SLICE_MS ?? 15)
+// 旧结果能不能先用：分档版本和篇幅门槛没变就行（卷换了版本、命中变了，难度只差一点；已知词口径换了也先用着）。
+const reusableSuffix = minTokens => `|${DIFFICULTY_BANDS.version}|${minTokens}`
+const difficultyKey = (paper, lexicon, minTokens) => [paper.version_name, paper.publication_digest, paper.indexed_at, paper.occurrence_count,
+  lexicon?.version].join('|') + reusableSuffix(minTokens)
+const indexedPapers = db => db.prepare(`SELECT paper_id, version_name, publication_digest, indexed_at, occurrence_count, visibility
+  FROM paper_index WHERE status = 'indexed'`).all()
+
+// 按此刻的卷表把缓存拼成 { groups, publicGroups }，撤下的、分档版本对不上的清出缓存。
+function assembleBands(db, cache, { viewer, minTokens }) {
+  const current = new Map(indexedPapers(db).map(paper => [paper.paper_id, paper]))
+  const groups = {}
+  // 公开那份一并给出（worker 一次算完两种读者）。
+  const publicGroups = {}
+  for (const [paperId, entry] of cache) {
+    const paper = current.get(paperId)
+    if (!paper || !entry.key.endsWith(reusableSuffix(minTokens))) { cache.delete(paperId); continue }
+    const open = paper.visibility === 'public'
+    for (const { groupId, coverage, band } of entry.groups) {
+      if (viewer?.staff || open) groups[groupId] = { coverage, band }
+      if (open) publicGroups[groupId] = { coverage, band }
+    }
+  }
+  return { groups, publicGroups }
+}
+
+/** 手上已有的结果（重启后读回的缓存文件），不算任何一卷；一份都没有时 null。全量补算期间先给它。 */
+export function cachedGroupDifficulties(index, { viewer, minTokens = 60, cache } = {}) {
+  if (!index?.db || !index.ready || !cache?.size) return null
+  const assembled = assembleBands(index.db, cache, { viewer, minTokens })
+  if (!cache.size) return null
+  return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: null, computed: 0, ...assembled }
+}
 
 export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60, cache = new Map(),
   pause = () => new Promise(resolve => setImmediate(resolve)) } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  // indexed_at: a rebuild of this paper alone (an entry change reaches only some papers) still renews its key.
-  const keyOf = paper => [paper.version_name, paper.publication_digest, paper.indexed_at, paper.judged_at,
-    lexicon?.version, DIFFICULTY_BANDS.version, minTokens].join('|')
-  const statement = db.prepare(paperStateSql)
   let computed = 0
   // 量单次阻塞（两次让出之间的同步时间），写进结果供服务日志看。
   const startedAt = performance.now()
@@ -198,14 +230,14 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
     await pause()
     lastYield = performance.now()
   }
-  for (const paper of statement.all()) {
-    const key = keyOf(paper)
+  for (const paper of indexedPapers(db)) {
+    const key = difficultyKey(paper, lexicon, minTokens)
     if (cache.get(paper.paper_id)?.key === key) continue
     const steps = passageDifficultySteps(index, paper.paper_id, { viewer: { staff: true }, lexicon, minTokens })
     let sliceStart = performance.now()
     let step = steps.next()
     while (!step.done) {
-      if (performance.now() - sliceStart > SLICE_MS) { await yieldNow(); sliceStart = performance.now() }
+      if (performance.now() - sliceStart >= SLICE_MS) { await yieldNow(); sliceStart = performance.now() }
       step = steps.next()
     }
     const passages = step.value?.passages ?? []
@@ -213,23 +245,11 @@ export async function groupDifficulties(index, { viewer, lexicon, minTokens = 60
     computed++
     await yieldNow()
   }
-  // 同步收尾：按此刻的卷表核对键和可见性，再拼结果；撤掉的卷清出缓存。
-  const current = new Map(statement.all().map(paper => [paper.paper_id, paper]))
-  const groups = {}
-  // 公开那份一并给出（worker 一次算完两种读者）。
-  const publicGroups = {}
-  for (const [paperId, entry] of cache) {
-    const paper = current.get(paperId)
-    if (!paper || entry.key !== keyOf(paper)) { cache.delete(paperId); continue }
-    const open = paper.visibility === 'public'
-    for (const { groupId, coverage, band } of entry.groups) {
-      if (viewer?.staff || open) groups[groupId] = { coverage, band }
-      if (open) publicGroups[groupId] = { coverage, band }
-    }
-  }
+  // 同步收尾：按此刻的卷表核对可见性，再拼结果。
+  const assembled = assembleBands(db, cache, { viewer, minTokens })
   worstSliceMs = Math.max(worstSliceMs, performance.now() - lastYield)
   return { version: INSIGHTS_VERSION, bandVersion: DIFFICULTY_BANDS.version, lexiconVersion: lexicon?.version ?? null, computed,
-    timing: { ms: Math.round(performance.now() - startedAt), worstSliceMs: Math.round(worstSliceMs) }, groups, publicGroups }
+    timing: { ms: Math.round(performance.now() - startedAt), worstSliceMs: Math.round(worstSliceMs) }, ...assembled }
 }
 
 /** 用真题重新算四分位分界线（补录后跑一次，结果写回 DIFFICULTY_BANDS 并换版本号）。 */

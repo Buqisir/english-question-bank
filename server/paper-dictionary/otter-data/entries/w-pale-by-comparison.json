@@ -10,6 +10,7 @@
       "comparison"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "pale",

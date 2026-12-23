@@ -55,7 +55,7 @@
     {
       "senseId": "w:openly#s1",
       "pos": "adv.",
-      "glossZh": "公开地；显而易见地",
+      "glossZh": "公开地；坦率地；毫不掩饰地",
       "pronunciationId": "w:openly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

@@ -17,7 +17,7 @@ export { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // - inProcess runs the writer on this thread: tests and nothing else (the server forbids main-thread writes,
 //   forbidMainThreadOtterWrites, so in the server it fails at its first write).
 // Rollback switch: QUESTION_BANK_OTTER_INDEX_ENABLED=0 stops every write (reads keep the file as it is).
-const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperStrays', 'getSentence', 'entryStats',
+const READ_FUNCTIONS = ['status', 'listPaperOccurrences', 'listPaperBlocks', 'listBlockOccurrences', 'listPaperStrays', 'getSentence', 'entryStats',
   'pageSenseOccurrences', 'senseOccurrencesById', 'frequencyBoard', 'listsReady']
 const RESTART_DELAYS_MS = [1000, 5000, 30_000, 30_000, 30_000]
 // A worker that stays up this long has recovered: its crash count starts over.
@@ -168,6 +168,7 @@ export function createOtterIndexService({
       // half the reply timeout: a batch that starts by then (5,000 rows: ten chunks of about 0.35 s, each perhaps after
       // one paper write) still answers before the caller gives up.
       if ((op === 'writeSenseAnnotations' || op === 'writeSenseMisfits') && Number.isFinite(timeoutMs)) args = [args[0], args[1], { deadline: Date.now() + timeoutMs / 2 }]
+      if (op === 'senseMoves' && Number.isFinite(timeoutMs)) args = [args[0], { deadline: Date.now() + timeoutMs / 2 }]
       const timer = Number.isFinite(timeoutMs) ? setTimeout(() => {
         pending.delete(id)
         holdWhilePending()
@@ -226,6 +227,11 @@ export function createOtterIndexService({
   facade.writeSenseMisfits = async (rows, options) => {
     if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
     return request('writeSenseMisfits', [rows, options])
+  }
+  // Longer than a sense write: the first one after a start builds the matcher, a dry run classifies every paper.
+  facade.senseMoves = async options => {
+    if (!readTarget()) throw writerError('otter index is not ready', 'OTTER_INDEX_NOT_READY')
+    return request('senseMoves', [options], { timeoutMs: Math.max(requestTimeoutMs, 120_000) })
   }
 
   // reconciling: the writer is indexing or recomputing right now (since: when that started or ended); other

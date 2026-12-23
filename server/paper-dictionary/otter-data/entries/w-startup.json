@@ -56,9 +56,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:startup#s2",
+      "pos": "n.",
+      "glossZh": "启动；开办",
+      "pronunciationId": "w:startup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

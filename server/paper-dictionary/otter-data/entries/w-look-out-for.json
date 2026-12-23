@@ -10,6 +10,7 @@
       "for"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "look",

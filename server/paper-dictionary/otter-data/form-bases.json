@@ -1,0 +1,698 @@
+{
+ "version": 1,
+ "note": "由 scripts/paper-dictionary/otter-index/build-form-bases.mjs 生成，不手改。judged：form-judgments.json 里这个词形判给同形词头（own）和原形（base）的次数。",
+ "forms": {
+  "being": {
+   "ownId": "w:being",
+   "entryId": "w:be",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 5,
+    "base": 168
+   },
+   "senses": [
+    "w:be#s6",
+    "w:be#s2",
+    "w:be#s4"
+   ]
+  },
+  "bit": {
+   "ownId": "w:bit",
+   "entryId": "w:bite",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 12,
+    "base": 3
+   },
+   "senses": [
+    "w:bite#s6",
+    "w:bite#s1"
+   ]
+  },
+  "building": {
+   "ownId": "w:building",
+   "entryId": "w:build",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 122,
+    "base": 49
+   },
+   "senses": [
+    "w:build#s2",
+    "w:build#s1"
+   ]
+  },
+  "classified": {
+   "ownId": "w:classified",
+   "entryId": "w:classify",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 1
+   },
+   "senses": [
+    "w:classify#s1"
+   ]
+  },
+  "crowded": {
+   "ownId": "w:crowded",
+   "entryId": "w:crowd",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 61,
+    "base": 2
+   },
+   "senses": [
+    "w:crowd#s2"
+   ]
+  },
+  "deepening": {
+   "ownId": "w:deepening",
+   "entryId": "w:deepen",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 1
+   },
+   "senses": [
+    "w:deepen#s1"
+   ]
+  },
+  "disabled": {
+   "ownId": "w:disabled",
+   "entryId": "w:disable",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 22,
+    "base": 0
+   },
+   "senses": [
+    "w:disable#s1",
+    "w:disable#s2"
+   ]
+  },
+  "disadvantaged": {
+   "ownId": "w:disadvantaged",
+   "entryId": "w:disadvantage",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 4,
+    "base": 0
+   },
+   "senses": [
+    "w:disadvantage#s3"
+   ]
+  },
+  "disappointed": {
+   "ownId": "w:disappointed",
+   "entryId": "w:disappoint",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 30,
+    "base": 1
+   },
+   "senses": [
+    "w:disappoint#s1"
+   ]
+  },
+  "discouraging": {
+   "ownId": "w:discouraging",
+   "entryId": "w:discourage",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 2,
+    "base": 0
+   },
+   "senses": [
+    "w:discourage#s1",
+    "w:discourage#s2"
+   ]
+  },
+  "endangered": {
+   "ownId": "w:endangered",
+   "entryId": "w:endanger",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 36,
+    "base": 0
+   },
+   "senses": [
+    "w:endanger#s1"
+   ]
+  },
+  "feeling": {
+   "ownId": "w:feeling",
+   "entryId": "w:feel",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 66,
+    "base": 130
+   },
+   "senses": [
+    "w:feel#s1",
+    "w:feel#s4",
+    "w:feel#s2"
+   ]
+  },
+  "finding": {
+   "ownId": "w:finding",
+   "entryId": "w:find",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 45,
+    "base": 99
+   },
+   "senses": [
+    "w:find#s1",
+    "w:find#s2",
+    "w:find#s3"
+   ]
+  },
+  "found": {
+   "ownId": "w:found",
+   "entryId": "w:find",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 431
+   },
+   "senses": [
+    "w:find#s2",
+    "w:find#s1",
+    "w:find#s3"
+   ]
+  },
+  "gifted": {
+   "ownId": "w:gifted",
+   "entryId": "w:gift",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 9,
+    "base": 1
+   },
+   "senses": [
+    "w:gift#s4"
+   ]
+  },
+  "housing": {
+   "ownId": "w:housing",
+   "entryId": "w:house",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 49,
+    "base": 2
+   },
+   "senses": [
+    "w:house#s7",
+    "w:house#s6"
+   ]
+  },
+  "lay": {
+   "ownId": "w:lay",
+   "entryId": "w:lie",
+   "label": "过去式",
+   "judged": {
+    "own": 8,
+    "base": 40
+   },
+   "senses": [
+    "w:lie#s3",
+    "w:lie#s2",
+    "w:lie#s4"
+   ]
+  },
+  "left": {
+   "ownId": "w:left",
+   "entryId": "w:leave",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 43,
+    "base": 220
+   },
+   "senses": [
+    "w:leave#s1",
+    "w:leave#s2",
+    "w:leave#s3"
+   ]
+  },
+  "limited": {
+   "ownId": "w:limited",
+   "entryId": "w:limit",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 153,
+    "base": 9
+   },
+   "senses": [
+    "w:limit#s1"
+   ]
+  },
+  "living": {
+   "ownId": "w:living",
+   "entryId": "w:live",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 120,
+    "base": 34
+   },
+   "senses": [
+    "w:live#s1",
+    "w:live#s3",
+    "w:live#s2"
+   ]
+  },
+  "lost": {
+   "ownId": "w:lost",
+   "entryId": "w:lose",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 67,
+    "base": 63
+   },
+   "senses": [
+    "w:lose#s1",
+    "w:lose#s2",
+    "w:lose#s3"
+   ]
+  },
+  "means": {
+   "ownId": "w:means",
+   "entryId": "w:mean",
+   "label": "第三人称单数",
+   "judged": {
+    "own": 29,
+    "base": 110
+   },
+   "senses": [
+    "w:mean#s1",
+    "w:mean#s2",
+    "w:mean#s-new-7c0fd3f4539dc40f"
+   ]
+  },
+  "meeting": {
+   "ownId": "w:meeting",
+   "entryId": "w:meet",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 186,
+    "base": 45
+   },
+   "senses": [
+    "w:meet#s1",
+    "w:meet#s2",
+    "w:meet#s3"
+   ]
+  },
+  "misleading": {
+   "ownId": "w:misleading",
+   "entryId": "w:mislead",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 5,
+    "base": 0
+   },
+   "senses": [
+    "w:mislead#s1",
+    "w:mislead#s2"
+   ]
+  },
+  "missing": {
+   "ownId": "w:missing",
+   "entryId": "w:miss",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 37,
+    "base": 23
+   },
+   "senses": [
+    "w:miss#s4",
+    "w:miss#s5",
+    "w:miss#s8"
+   ]
+  },
+  "misunderstanding": {
+   "ownId": "w:misunderstanding",
+   "entryId": "w:misunderstand",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 6,
+    "base": 0
+   },
+   "senses": [
+    "w:misunderstand#s1"
+   ]
+  },
+  "multitasking": {
+   "ownId": "w:multitasking",
+   "entryId": "w:multitask",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 3,
+    "base": 0
+   },
+   "senses": [
+    "w:multitask#s1"
+   ]
+  },
+  "parking": {
+   "ownId": "w:parking",
+   "entryId": "w:park",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 87,
+    "base": 0
+   },
+   "senses": [
+    "w:park#s2",
+    "w:park#s4"
+   ]
+  },
+  "personalized": {
+   "ownId": "w:personalized",
+   "entryId": "w:personalize",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 15,
+    "base": 0
+   },
+   "senses": [
+    "w:personalize#s1"
+   ]
+  },
+  "rating": {
+   "ownId": "w:rating",
+   "entryId": "w:rate",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 6,
+    "base": 2
+   },
+   "senses": [
+    "w:rate#s4"
+   ]
+  },
+  "recording": {
+   "ownId": "w:recording",
+   "entryId": "w:record",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 10,
+    "base": 28
+   },
+   "senses": [
+    "w:record#s3",
+    "w:record#s4"
+   ]
+  },
+  "refined": {
+   "ownId": "w:refined",
+   "entryId": "w:refine",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:refine#s1",
+    "w:refine#s2",
+    "w:refine#s3"
+   ]
+  },
+  "rose": {
+   "ownId": "w:rose",
+   "entryId": "w:rise",
+   "label": "过去式",
+   "judged": {
+    "own": 18,
+    "base": 14
+   },
+   "senses": [
+    "w:rise#s1",
+    "w:rise#s2",
+    "w:rise#s13"
+   ]
+  },
+  "saving": {
+   "ownId": "w:saving",
+   "entryId": "w:save",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 7,
+    "base": 30
+   },
+   "senses": [
+    "w:save#s3",
+    "w:save#s7",
+    "w:save#s1"
+   ]
+  },
+  "saying": {
+   "ownId": "w:saying",
+   "entryId": "w:say",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 25,
+    "base": 113
+   },
+   "senses": [
+    "w:say#s1",
+    "w:say#s3",
+    "w:say#s2"
+   ]
+  },
+  "setting": {
+   "ownId": "w:setting",
+   "entryId": "w:set",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 34,
+    "base": 50
+   },
+   "senses": [
+    "w:set#s8",
+    "w:set#s12",
+    "w:set#s7"
+   ]
+  },
+  "softened": {
+   "ownId": "w:softened",
+   "entryId": "w:soften",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 0,
+    "base": 4
+   },
+   "senses": [
+    "w:soften#s2"
+   ]
+  },
+  "softening": {
+   "ownId": "w:softening",
+   "entryId": "w:soften",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 3
+   },
+   "senses": [
+    "w:soften#s2",
+    "w:soften#s1"
+   ]
+  },
+  "specialized": {
+   "ownId": "w:specialized",
+   "entryId": "w:specialize",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 7,
+    "base": 1
+   },
+   "senses": [
+    "w:specialize#s2"
+   ]
+  },
+  "surrounding": {
+   "ownId": "w:surrounding",
+   "entryId": "w:surround",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 21,
+    "base": 4
+   },
+   "senses": [
+    "w:surround#s1"
+   ]
+  },
+  "swimming": {
+   "ownId": "w:swimming",
+   "entryId": "w:swim",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 74,
+    "base": 21
+   },
+   "senses": [
+    "w:swim#s1",
+    "w:swim#s3"
+   ]
+  },
+  "thinking": {
+   "ownId": "w:thinking",
+   "entryId": "w:think",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 153,
+    "base": 76
+   },
+   "senses": [
+    "w:think#s2",
+    "w:think#s1",
+    "w:think#s3"
+   ]
+  },
+  "thought": {
+   "ownId": "w:thought",
+   "entryId": "w:think",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 57,
+    "base": 268
+   },
+   "senses": [
+    "w:think#s1",
+    "w:think#s2",
+    "w:think#s3"
+   ]
+  },
+  "training": {
+   "ownId": "w:training",
+   "entryId": "w:train",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 218,
+    "base": 36
+   },
+   "senses": [
+    "w:train#s2",
+    "w:train#s4",
+    "w:train#s3"
+   ]
+  },
+  "unfolding": {
+   "ownId": "w:unfolding",
+   "entryId": "w:unfold",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 3
+   },
+   "senses": [
+    "w:unfold#s1",
+    "w:unfold#s2"
+   ]
+  },
+  "upgrading": {
+   "ownId": "w:upgrading",
+   "entryId": "w:upgrade",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 2
+   },
+   "senses": [
+    "w:upgrade#s2"
+   ]
+  },
+  "used": {
+   "ownId": "w:used",
+   "entryId": "w:use",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 28,
+    "base": 279
+   },
+   "senses": [
+    "w:use#s1",
+    "w:use#s10"
+   ]
+  },
+  "warning": {
+   "ownId": "w:warning",
+   "entryId": "w:warn",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 51,
+    "base": 0
+   },
+   "senses": [
+    "w:warn#s1",
+    "w:warn#s2",
+    "w:warn#s3"
+   ]
+  },
+  "weakened": {
+   "ownId": "w:weakened",
+   "entryId": "w:weaken",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 1,
+    "base": 3
+   },
+   "senses": [
+    "w:weaken#s1"
+   ]
+  },
+  "weakening": {
+   "ownId": "w:weakening",
+   "entryId": "w:weaken",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 2,
+    "base": 5
+   },
+   "senses": [
+    "w:weaken#s1",
+    "w:weaken#s2"
+   ]
+  },
+  "widening": {
+   "ownId": "w:widening",
+   "entryId": "w:widen",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 0,
+    "base": 0
+   },
+   "senses": [
+    "w:widen#s1",
+    "w:widen#s2"
+   ]
+  },
+  "worsening": {
+   "ownId": "w:worsening",
+   "entryId": "w:worsen",
+   "label": "-ing 形式",
+   "judged": {
+    "own": 1,
+    "base": 4
+   },
+   "senses": [
+    "w:worsen#s2",
+    "w:worsen#s1"
+   ]
+  },
+  "wound": {
+   "ownId": "w:wound",
+   "entryId": "w:wind",
+   "label": "过去式和过去分词",
+   "judged": {
+    "own": 14,
+    "base": 0
+   },
+   "senses": [
+    "w:wind#s5",
+    "w:wind#s6"
+   ]
+  }
+ }
+}

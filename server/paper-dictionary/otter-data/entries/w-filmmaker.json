@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɪlm/",
-    "us": "/ˈfɪlm/"
+    "uk": "/ˈfɪlmmeɪkə/",
+    "us": "/ˈfɪlmmeɪkər/"
   },
   "audio": {
     "uk": null,
@@ -17,17 +17,14 @@
     {
       "pronunciationId": "w:filmmaker#p-main",
       "ipa": {
-        "uk": "/ˈfɪlm/",
-        "us": "/ˈfɪlm/"
+        "uk": "/ˈfɪlmmeɪkə/",
+        "us": "/ˈfɪlmmeɪkər/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [
@@ -62,6 +59,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

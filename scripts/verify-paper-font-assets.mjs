@@ -10,7 +10,7 @@ import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
 import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withEmbeddedPaperFonts, withRendererPaperFonts } from '../server/paper-fonts.mjs'
-import { paperFontFaces, paperFontStack } from '../shared/papersurface/paperFonts.mjs'
+import { paperFontFaces, paperFontStack, paperSubSupUnicodeRange } from '../shared/papersurface/paperFonts.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = new URL('../app/public/fonts/paper/', import.meta.url)
@@ -24,9 +24,25 @@ for (const line of readFileSync(new URL('SHA256SUMS', root), 'utf8').trim().spli
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, name)
   files.set(`/${name}`, bytes)
 }
-assert.equal([...files.keys()].filter(name => name.endsWith('.otf')).length, 6)
+assert.equal([...files.keys()].filter(name => name.endsWith('.otf')).length, paperFontFaces.length)
+// BUB-372: the supplement faces' ranges, hashes and paths agree across the
+// generated manifest, paperFontFaces and fonts.css.
+{
+  const subSupManifest = JSON.parse(readFileSync(new URL('../app/src/shared-ui/papersurface/paperTermesSubSupFonts.json', import.meta.url)))
+  const range = ranges => ranges.map(([from, to]) => `U+${from.toString(16).toUpperCase()}${to === from ? '' : `-${to.toString(16).toUpperCase()}`}`).join(',')
+  const subSupFaces = paperFontFaces.filter(face => face.unicodeRange)
+  assert.equal(subSupFaces.length, subSupManifest.length)
+  for (const face of subSupManifest) {
+    assert.equal(range(face.ranges), paperSubSupUnicodeRange, `${face.otfPath} range`)
+    const declared = subSupFaces.find(candidate => candidate.path === face.otfPath)
+    assert.ok(declared && declared.sha256 === face.otfSha256 && declared.style === face.style && declared.weight === face.weight, face.otfPath)
+    assert.ok(files.has(`/${face.otfPath}`), `${face.otfPath} in SHA256SUMS`)
+  }
+  assert.equal(files.get('/fonts.css').toString().split(`unicode-range: ${paperSubSupUnicodeRange.replaceAll(',', ', ')};`).length - 1,
+    subSupManifest.length, 'fonts.css declares each supplement face with the same unicode-range')
+}
 assert.doesNotMatch(files.get('/fonts.css').toString().replace(/\/\*[\s\S]*?\*\//g, ''), /local\s*\(/)
-console.log('PASS: six original font files and license/CSS checksums match')
+console.log('PASS: the paper font files (six original, four BUB-372 superscript/subscript) and license/CSS checksums match')
 
 const specimens = [
   ['en', 'normal', 400, 'Reading a garden: Il1 O0 0123456789.', 'TeXGyreTermes-Regular'],
@@ -35,6 +51,11 @@ const specimens = [
   ['en', 'italic', 700, 'Reading a garden: Il1 O0 0123456789.', 'TeXGyreTermes-BoldItalic'],
   ['zh', 'normal', 400, '阅读下列短文，选出最佳选项。（共两节）', 'SourceHanSerifCN-Regular'],
   ['zh', 'normal', 700, '阅读下列短文，选出最佳选项。（共两节）', 'SourceHanSerifCN-Bold'],
+  // BUB-372: superscripts/subscripts come from the Termes supplement faces.
+  ['en', 'normal', 400, '₀₁₂₃₄⁴⁵⁻ₙ', 'EQBTermesSubSup-Regular'],
+  ['en', 'normal', 700, '₀₁₂₃₄⁴⁵⁻ₙ', 'EQBTermesSubSup-Bold'],
+  ['en', 'italic', 400, '₀₁₂₃₄⁴⁵⁻ₙ', 'EQBTermesSubSup-Italic'],
+  ['en', 'italic', 700, '₀₁₂₃₄⁴⁵⁻ₙ', 'EQBTermesSubSup-BoldItalic'],
 ]
 const server = createServer((req, res) => {
   const bytes = files.get(req.url)
@@ -63,7 +84,7 @@ ${specimens.map(([lang, style, weight, text], i) => `<p id="sample-${i}" class="
 async function inspectFonts(page, prefix = '') {
   await page.evaluate(() => document.fonts.ready)
   const faces = await page.evaluate(() => [...document.fonts].map(f => f.status))
-  assert.equal(faces.length, 6)
+  assert.equal(faces.length, paperFontFaces.length)
   assert.ok(faces.every(status => status === 'loaded'), JSON.stringify(faces))
   const cdp = await page.context().newCDPSession(page)
   try {
@@ -84,10 +105,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 900, height: 650 }, deviceScaleFactor: 2 })
   await page.setContent(html, { waitUntil: 'load' })
   await inspectFonts(page)
-  console.log('PASS: Screen uses all six pinned faces without OS fallback')
+  console.log('PASS: Screen uses every pinned face without OS fallback')
   await page.emulateMedia({ media: 'print' })
   await inspectFonts(page)
-  console.log('PASS: Print HTML uses the same six faces')
+  console.log('PASS: Print HTML uses the same faces')
   const artifacts = process.argv.includes('--actual-artifacts')
   const out = new URL('../.amp/in/artifacts/', import.meta.url)
   if (artifacts) {
@@ -99,7 +120,7 @@ try {
   assert.equal(result.pageCount, 1)
   assert.ok(result.pdfBytes.length > 1000)
   if (artifacts) writeFileSync(new URL('selected-paper-fonts.pdf', out), result.pdfBytes)
-  console.log('PASS: production Paged.js/PDF pipeline preserves all six faces on one A4 page')
+  console.log('PASS: production Paged.js/PDF pipeline preserves every paper face on one A4 page')
   let inspectedBrokenDocument = false
   await assert.rejects(renderPaginatedPaper(`${html}<style>@font-face {
     font-family: 'Broken Face'; src: url("data:font/otf;base64,AA==");
@@ -118,13 +139,13 @@ try {
     sources: [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
       .filter(rule => rule instanceof CSSFontFaceRule).map(rule => rule.style.getPropertyValue('src')),
   })) })
-  assert.deepEqual(rendered.inspection.fonts, Array(6).fill('loaded'))
+  assert.deepEqual(rendered.inspection.fonts, Array(paperFontFaces.length).fill('loaded'))
   // BUB-375: a one-off render page loads per-paper subsets (?subset=<id>).
   assert.deepEqual(rendered.inspection.sources.map(source => source.replace(/\?subset=[0-9a-f]{16}"/, '"')),
     paperFontFaces.map(face => `url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/${face.path}") format("opentype")`))
   assert.ok(rendered.inspection.sources.every(source => /\?subset=[0-9a-f]{16}"/.test(source)), 'one-off render loads subsets')
   const embeddedFaces = [...rendered.paginatedHtml.matchAll(/src: url\("data:font\/otf;base64,([A-Za-z0-9+/=]+)"\) format\('opentype'\)/g)]
-  assert.equal(embeddedFaces.length, 6, 'returned HTML embeds the six faces')
+  assert.equal(embeddedFaces.length, paperFontFaces.length, 'returned HTML embeds every paper face')
   assert.ok(Buffer.byteLength(rendered.paginatedHtml) < 2e6, 'returned HTML embeds per-paper subsets, not the ~32 MB full faces')
   assert.ok(!rendered.paginatedHtml.includes(PAPER_FONT_RENDER_ORIGIN), 'returned HTML never names the render origin')
   const fullRender = await renderPaginatedPaper(printHtml, { fontSubset: false, embedFonts: false, inspect: page => page.evaluate(() =>
@@ -133,7 +154,7 @@ try {
   assert.deepEqual(fullRender.inspection,
     paperFontFaces.map(face => `url("${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/${face.path}") format("opentype")`))
   assert.ok(withEmbeddedPaperFonts(fullRender.paginatedHtml, { full: true }).includes(embeddedPaperFontCss()), 'full: true embeds the full faces')
-  console.log('PASS: headless render loads the six paper faces by URL and returns standalone embedded HTML')
+  console.log('PASS: headless render loads the paper faces by URL and returns standalone embedded HTML')
 
   // The render origin can never leak into returned HTML, inside url() or not.
   assert.throws(() => withEmbeddedPaperFonts(`<p>${PAPER_FONT_RENDER_ORIGIN}/fonts/paper/termes/texgyretermes-bold.otf</p>`),
@@ -163,6 +184,10 @@ try {
   await failsClosed(`<!doctype html><html><head><meta charset="utf-8"></head>${paperBody}</html>`, /not declared/, false)
   await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 5).join('\n')),
     /not declared: EQB Source Han Serif normal 700/, false)
+  // BUB-372: CSS that declares only the six full faces lacks the supplement
+  // faces; matching on family/style/weight alone would let ₂ fall back silently.
+  await failsClosed(printHtml.replace(embeddedPaperFontCss(), embeddedPaperFontCss().split('\n').slice(0, 6).join('\n')),
+    /not declared: EQB Termes normal 400 U\+2070/, false)
   console.log('PASS: an undeclared or missing paper face fails the render instead of using a system font')
 
   // Paper faces that disappear after pagination must not reach page.pdf().
@@ -177,7 +202,7 @@ try {
   assert.notEqual(keywordCss, embeddedPaperFontCss())
   const keywordRender = await renderPaginatedPaper(printHtml.replace(embeddedPaperFontCss(), keywordCss), {
     inspect: page => page.evaluate(() => [...document.fonts].map(face => `${face.weight}:${face.status}`)) })
-  assert.deepEqual(keywordRender.inspection, ['normal', 'bold', 'normal', 'bold', 'normal', 'bold'].map(weight => `${weight}:loaded`))
+  assert.deepEqual(keywordRender.inspection, paperFontFaces.map(face => `${face.weight === '700' ? 'bold' : 'normal'}:loaded`))
   console.log('PASS: faces declared with normal/bold weights satisfy the paper font check')
 
   // A font request that never answers must not hold the serial render queue.
@@ -231,6 +256,25 @@ for (const face of webFaces) {
   }
   assert.equal(seen.size, 30930, 'complete original Chinese font character coverage')
 }
+// BUB-577: the sheet waits for every shard its characters need, and one character outside
+// core+supplement costs a whole fallback shard (~90 KB). Characters the published papers share
+// stay out of the fallback shards, and the files every paper downloads stay bounded.
+{
+  const { library } = JSON.parse(readFileSync(new URL('paper-font-corpus.json', import.meta.url)))
+  const everyPaperBudget = { 400: 520_000, 700: 170_000 }
+  for (const face of webFaces) {
+    const eager = face.shards.filter(shard => !/fallback/u.test(shard.path))
+    const covers = (shards, code) => shards.some(shard => shard.ranges.some(([from, to]) => from <= code && code <= to))
+    const late = Object.entries(library[face.weight])
+      .filter(([count]) => Number(count.slice(1)) >= library.minPapers[face.weight])
+      .flatMap(([, characters]) => [...characters])
+      .filter(character => !covers(eager, character.codePointAt(0)) && covers(face.shards, character.codePointAt(0)))
+    assert.deepEqual(late, [], `weight ${face.weight}: shared characters still in fallback shards; run generate-paper-web-fonts.py`)
+    const bytes = eager.reduce((sum, shard) => sum + shard.byteLength, 0)
+    assert.ok(bytes <= everyPaperBudget[face.weight], `weight ${face.weight}: core+supplement is ${bytes} bytes`)
+  }
+  console.log(`PASS: characters shared by the ${library.papers} published papers need no fallback font file`)
+}
 
 const cacheAsset = screenCore.find(asset => asset.weight === '400' && asset.family === 'EQB Source Han Serif')
 let cacheProbe
@@ -268,7 +312,7 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     import React from '/node_modules/.vite/deps/react.js';
     import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
     import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
-    import {ensurePaperFontRuns, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
+    import {ensurePaperFontRuns, paperFontRunReady, paperFontsReady, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
     import {useLecturePaperFonts} from '/src/features/paper-browse/useLecturePaperFonts.ts';
     import '/src/features/paper-browse/paperBrowsePage.css';
     import {PaperSurface} from '/src/shared-ui/papersurface/PaperSurface.tsx';
@@ -328,9 +372,23 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
               textMap:{paperId:'qa',paragraphs:[{id:'legacy-table',section:'s',figure:{kind:'table'},sentences:[]}]},
               annotations:[],evidence:[],questions:[],mode:'lecture',lectureFocus:null,readingFocusBySection:{},onFocusIntent:()=>{},
             }))));
-        let rejected=false;
-        try { requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]); } catch { rejected=true; }
-        return {assets: assets.map(asset=>asset.path), rejected};
+        // BUB-372: a glyph no paper face has falls back instead of throwing;
+        // a subscript picks the Termes supplement face.
+        const missing=requiredPaperFontRuns([{text:String.fromCodePoint(0x10FFFF)}]);
+        const subscript=requiredPaperFontRuns([{text:'CO₂'}]).map(asset=>asset.path);
+        // The lecture scan asks paperFontRunReady for every text of the paper; it must
+        // answer exactly like the full asset lookup, before and after a face loads.
+        const probe=['English 123','CO₂','选出最佳选项','龘','\u2003 \uFE0F','混排 mixed 龘'];
+        const faces=[0,1].flatMap(bold=>[0,1].map(italic=>({bold:Boolean(bold),italic:Boolean(italic)})));
+        const answers=()=>probe.flatMap(text=>faces.map(face=>{
+          const run={text,...face};
+          return [paperFontRunReady(run), paperFontsReady(requiredPaperFontRuns([run]))];
+        }));
+        const before=answers();
+        await ensurePaperFontRuns([{text:'龘',bold:false,italic:false}]);
+        const ready={before,after:answers(),unfacedReady:paperFontRunReady({text:String.fromCodePoint(0x10FFFF),bold:false,italic:false})};
+        return {assets: assets.map(asset=>asset.path), missing: missing.length, subscript, ready,
+          fallbacks: window.__paperFontFallbacks ?? []};
       };
     } else {
       window.renderText('阅读下列短文，选出最佳选项。 English Il1 O0 0123456789.');
@@ -384,7 +442,7 @@ try {
   assert(!(await page.evaluate(() => window.mounts)).some(mount => mount.text.includes('罕见字')),
     'cancelled content must never mount after its delayed font request')
   delay = false
-  const specimen = `阅读下列短文。龘 ${rare} English Il1 O0 0123456789.`
+  const specimen = `阅读下列短文。龘 ${rare} English Il1 O0 0123456789. CO₂ 10⁴ x⁻¹`
   await page.evaluate(text => window.renderText(text), specimen)
   await page.waitForFunction(text => document.querySelector('#sample p')?.textContent === text, specimen)
   const subsetImage = await page.locator('#sample').screenshot()
@@ -393,7 +451,8 @@ try {
     for (const face of faces) {
       const response = await fetch(`/fonts/paper/${face.path}`)
       const family = face.family === 'EQB Termes' ? 'Original Termes' : 'Original Han'
-      document.fonts.add(await new FontFace(family, await response.arrayBuffer(), {style:face.style,weight:face.weight}).load())
+      document.fonts.add(await new FontFace(family, await response.arrayBuffer(), {style:face.style,weight:face.weight,
+        ...(face.unicodeRange ? {unicodeRange:face.unicodeRange} : {})}).load())
     }
     document.querySelector('#sample').style.fontFamily = '"Original Termes", "Original Han"'
   }, (await import('../shared/papersurface/paperFonts.mjs')).paperFontFaces)
@@ -427,7 +486,15 @@ try {
   await page.goto(`${gateOrigin}/__font-gate?runs`)
   const mainPath = await page.evaluate(() => window.runMainFontPath())
   await page.locator('#sample').waitFor()
-  assert(mainPath.rejected, 'main-text run selector rejects a missing glyph')
+  assert.equal(mainPath.missing, 0, 'a missing glyph selects no face and does not throw')
+  assert.deepEqual(mainPath.fallbacks, ['U+10FFFF 400:normal'], 'a missing glyph is reported once')
+  for (const [when, answers] of [['before', mainPath.ready.before], ['after', mainPath.ready.after]]) {
+    assert(answers.every(([quick, full]) => quick === full), `paperFontRunReady matches the full lookup ${when} a face loads: ${JSON.stringify(answers)}`)
+  }
+  const readyCount = answers => answers.filter(([quick]) => quick).length
+  assert(readyCount(mainPath.ready.after) > readyCount(mainPath.ready.before), 'a run turns ready once its face loads')
+  assert.equal(mainPath.ready.unfacedReady, false, 'a glyph no face has is left to requiredPaperFontRuns, which reports it')
+  assert(mainPath.subscript.some(asset => /termes-subsup-regular/.test(asset)), 'CO₂ selects the Termes supplement face')
   assert(mainPath.assets.some(asset => /termes-bolditalic/.test(asset)))
   assert.match(await page.locator('#sample').textContent(), /〔表格：见原卷〕/)
   assert.equal(await page.locator('#sample table').innerText(), 'English')

@@ -70,7 +70,7 @@
   },
   "unassignedCounts": {
     "gaokao": 0,
-    "mock": 37
+    "mock": 36
   },
   "senses": [
     {
@@ -237,10 +237,30 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 4
+        "mock": 5
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:gift#e-aa487923bb38441a",
+          "text": "As Wineburg once wrote, “Investing critical thinking in sources that should have been ignored in the first place means that ill-intentioned people have been gifted what they wanted – our attention.”",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-05",
+            "paperTitle": "武汉市武昌区2026届高三年级5月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-05:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-05:reading-d:2",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 157,
+            "end": 163
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [
@@ -249,6 +269,6 @@
       "reason": "医学缩写 GIFT"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

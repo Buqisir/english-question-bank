@@ -25,6 +25,7 @@ import { createBlobStore } from '../server/paper-import/blobStore.mjs'
 import { makeReviewRelease } from '../test-fixtures/review-compatibility/release.mjs'
 import { startReviewCompatibilityWorker } from '../server/import-review/runReviewCompatibilityWorker.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './import-pipeline/ocr-source-references-version.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const previous = process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY = '1'
@@ -479,7 +480,7 @@ try {
   await new Promise(resolve => reservation.close(resolve))
   const agentToken = 'synthetic-legacy-api-token'
   const api = spawn(process.execPath, ['server/api.mjs'], { cwd: path.resolve(import.meta.dirname, '..'),
-    env: { ...process.env, NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
+    env: { ...process.env, ...checkDataRoots(path.join(root, 'legacy-api')), NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
       QUESTION_BANK_DB: bankPath, USER_DATA_DB: path.join(root, 'legacy-api-users.sqlite'),
       QUESTION_BANK_IMPORT_OPS_DB: migration, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,
       QUESTION_BANK_IMPORT_OPS_AGENT_TOKEN: agentToken,
@@ -496,9 +497,12 @@ try {
     for (let attempt = 0; attempt < 150; attempt++) {
       assert.equal(api.exitCode, null, apiLog)
       if (apiLog.includes('API listening')) {
+        // The dictionary loads right after start-up and holds the event loop (1.5 s locally, 2.6 s with
+        // busy CPUs, over 3 s on CI 2026-12-22): a request that times out here means "not ready yet".
         const response = await fetch(`http://127.0.0.1:${port}/api/import-agent-reviews/papers/${revision.paperId}`, {
           headers: { authorization: `Bearer ${agentToken}` }, signal: AbortSignal.timeout(3000),
-        })
+        }).catch(error => { if (error.name !== 'TimeoutError') throw error; return null })
+        if (!response) continue
         assert.equal(response.status, 200, apiLog)
         status = await response.json()
         if (status.subjectBackfill?.schema?.legacyPresent) break
@@ -548,7 +552,7 @@ try {
       dbRun(isolatedPath, db => db.exec('DELETE FROM review_compatibility'))
       const startedFile = path.join(root, `api-rss-${enabled}.started`)
       const api = spawn(process.execPath, ['server/api.mjs'], { cwd: release,
-        env: { ...process.env, NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
+        env: { ...process.env, ...checkDataRoots(path.join(root, `api-rss-${enabled}`)), NODE_ENV: 'production', QUESTION_BANK_API_PORT: String(port),
           QUESTION_BANK_BUILD_ID: revision.rendererBuildId, QUESTION_BANK_DB: bankPath,
           USER_DATA_DB: path.join(root, `api-rss-${enabled}-users.sqlite`),
           QUESTION_BANK_IMPORT_OPS_DB: isolatedPath, QUESTION_BANK_IMPORT_OPS_ROOT: filesRoot,

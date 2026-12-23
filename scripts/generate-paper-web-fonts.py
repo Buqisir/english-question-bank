@@ -3,8 +3,11 @@
 
 Run with Python fonttools[woff]==4.59.2 from a clean checkout.
 The corpus file is a sorted, weight-specific character census of rendered
-papers. The static sets below cover the fixed paper chrome. Every original
-codepoint outside those sets remains in an on-demand shard.
+papers. The static sets below cover the fixed paper chrome. Its "library"
+part (BUB-577) counts how many published papers use each character
+(scripts/census-paper-font-corpus.mjs); characters at or above minPapers join
+the supplement. Every original codepoint outside those sets remains in an
+on-demand shard.
 """
 import hashlib
 import json
@@ -25,6 +28,14 @@ MANIFEST = ROOT / "app/src/shared-ui/papersurface/paperWebFonts.json"
 CORE = MANIFEST.with_name("paperFontCore.json")
 TERMES = MANIFEST.with_name("paperTermesFonts.json")
 CORPUS = json.loads(Path(__file__).with_name("paper-font-corpus.json").read_text())
+LIBRARY = CORPUS["library"]
+
+
+def library_characters(weight):
+    least = LIBRARY["minPapers"][weight]
+    return {char for count, chars in LIBRARY[weight].items() if int(count[1:]) >= least for char in chars}
+
+
 FALLBACKS = json.loads(Path(__file__).with_name("paper-font-fallback-partition.json").read_text())
 
 # Paper text only: opening, question/section chrome, writing labels and the
@@ -171,7 +182,7 @@ for weight, suffix in [("400", "Regular"), ("700", "Bold")]:
     cmap = original.getBestCmap()
     glyphs = original.getGlyphSet()
     core = set(cmap) & (set(map(ord, COMMON[weight])) | set(range(32, 127)))
-    supplement = (set(cmap) & set(map(ord, CORPUS[weight]))) - core
+    supplement = (set(cmap) & (set(map(ord, CORPUS[weight])) | set(map(ord, library_characters(weight))))) - core
     chunks = [("core", core, core, None), ("supplement", supplement, supplement, None)]
     for index, pinned in enumerate(partition["shards"]):
         binary_codes = codepoints(pinned["ranges"])

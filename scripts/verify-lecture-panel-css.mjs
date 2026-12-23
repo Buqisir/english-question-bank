@@ -23,17 +23,8 @@ const srcDir = path.join(rootDir, 'app/src')
 // 有意无样式的类 (2026-07-17 逐个经 git 全史核实「生前也从未有过 CSS」)：
 const HOOK_ONLY = new Set([
   // 变体类：基类有样式，变体作语义钩子 (aria/QA 选择器面)，无独立规则。
-  'pi-cloze-tag--pos',
-  'pi-gf-tag--type',
-  // 胶囊第二轮（2026-11-14）：完形、语法填空的题头小签、句法成分小签换成 shared-ui/Chip，样子在 chip.css，
-  // 这几个类名留在元素上只当钩子，原来的样式删了。
-  'pi-cloze-tag',
-  'pi-cloze-tag--sig',
-  'pi-gf-tag',
-  'pi-gf-tag--facet',
-  'pi-gf-blank-hint',
-  'pi-gf-badge',
-  'pi-gf-badge--role',
+  // 胶囊第二轮的完形、语法填空题头小签（pi-cloze-tag* / pi-gf-tag* / pi-gf-badge*）2026-12-21 随
+  // BUB-556 改成阅读同款选项卡一起退役，已从白名单移除。
   'pi-ps-analysis-empty--unpublished',
   // 'pi-ps-analysis-option-content' 于 2026-09-15 讲评「色留量减」获得样式
   // (正确项正文加粗)，已从白名单移除。
@@ -86,7 +77,8 @@ for (const file of walk(srcDir, '.tsx')) {
     }
   }
 }
-assert('live TSX uses a non-trivial number of family classes (sweep not broken)', usedClasses.size >= 100, `found ${usedClasses.size}`)
+// 2026-12-21 BUB-556：完形、七选五、语法填空改用阅读同款 pi-ps-analysis-option-* 卡，族类名从约 110 降到 89，门槛跟着降到 80。
+assert('live TSX uses a non-trivial number of family classes (sweep not broken)', usedClasses.size >= 80, `found ${usedClasses.size}`)
 
 // 2. every used class is styled somewhere or explicitly hook-only
 // Follow actual relative imports, including shared paper rules outside app/src.

@@ -6,7 +6,7 @@ import { logError } from './observability.mjs'
 
 // Headless Chromium fetches the paper faces from this fixed origin. Nothing
 // resolves it: paper-font routes answer every request to it from the verified
-// bytes below, and a path outside the six faces gets a 404.
+// bytes below, and a path outside the paper faces gets a 404.
 export const PAPER_FONT_RENDER_ORIGIN = 'https://paper-fonts.eqb.invalid'
 const FONT_PATH_PREFIX = '/fonts/paper/'
 
@@ -23,8 +23,12 @@ function paperFontBytes() {
   return fontBytes
 }
 
-const fontFaceRule = ({ family, style, weight }, source) =>
-  `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("${source}") format('opentype'); }`
+// A face with unicodeRange (the BUB-372 superscript/subscript supplement)
+// shares its family with a full face and draws only the characters in its
+// range that the full face lacks.
+const fontFaceRule = ({ family, style, weight, unicodeRange }, source) =>
+  `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; src: url("${source}") format('opentype');${
+    unicodeRange ? ` unicode-range: ${unicodeRange};` : ''} }`
 const paperFontFaceCss = source => paperFontFaces.map(face => fontFaceRule(face, source(face.path))).join('\n')
 
 let embedded
@@ -54,7 +58,7 @@ export function embeddedPaperFontCss() {
   return embeddedFonts().css
 }
 
-// The six paper rules with any embedded OpenType data, in declaration order:
+// The paper rules with any embedded OpenType data, in declaration order:
 // the form withEmbeddedPaperFonts writes when it embeds a per-paper subset
 // (BUB-375). Built from fontFaceRule so the two cannot drift apart.
 const embeddedSubsetBlock = new RegExp(paperFontFaces.map(face => fontFaceRule(face, '\0')
@@ -129,8 +133,18 @@ function paperFaceSources() {
   return paperFontFaces.map(({ path }) => ({ path, bytes: bytes.get(path) }))
 }
 
+// Per-paper subsets of the large faces. The BUB-372 superscript/subscript
+// faces (unicodeRange, ~5 KB) stay whole: cut to a paper without such
+// characters they would hold no glyph, and Chromium rejects that face.
+function paperFaceSubsets(codepoints) {
+  const whole = new Set(paperFontFaces.filter(face => face.unicodeRange).map(face => face.path))
+  const sources = paperFaceSources()
+  const subsets = subsetPaperFaces(sources.filter(face => !whole.has(face.path)), codepoints)
+  return new Map(sources.map(({ path, bytes }) => [path, whole.has(path) ? bytes : subsets.get(path)]))
+}
+
 function subsetDataUris(codepoints) {
-  return new Map([...subsetPaperFaces(paperFaceSources(), codepoints)]
+  return new Map([...paperFaceSubsets(codepoints)]
     .map(([path, bytes]) => [path, `data:font/otf;base64,${bytes.toString('base64')}`]))
 }
 
@@ -139,7 +153,7 @@ function subsetDataUris(codepoints) {
 const SERVED_SUBSETS_MAX = 8
 const servedSubsets = new Map()
 function serveSubset(codepoints) {
-  const faces = subsetPaperFaces(paperFaceSources(), codepoints)
+  const faces = paperFaceSubsets(codepoints)
   const id = createHash('sha256').update([...codepoints].sort((a, b) => a - b).join(',')).digest('hex').slice(0, 16)
   servedSubsets.delete(id)
   servedSubsets.set(id, faces)
@@ -171,6 +185,8 @@ function paperWebFontCss() {
     webFontCss = [
       ...paperFontFaces.filter(face => face.family !== 'EQB Termes').map(otf),
       ...termes.map(face => rule(face, `url("${face.path}") format('woff2')`)),
+      ...read('paperTermesSubSupFonts.json').map(face =>
+        rule(face, `url("${face.path}") format('woff2')`, range(face.ranges))),
       ...read('paperWebFonts.json').flatMap(face => face.shards.map(shard =>
         rule(face, `url("${shard.path}") format('woff2')`, range(shard.ranges)))),
     ].join('\n')
@@ -256,7 +272,7 @@ export function paperFontUnavailableResponse(error) {
 
 // Fail closed before measuring, paginating or printing. With `load`, every
 // declared face is loaded and none may fail. When the document uses a paper
-// family, all six paper faces must be declared and loaded: Chromium would
+// family, every paper face must be declared and loaded: Chromium would
 // otherwise fall back to a system font without any error. FontFaceSet.ready
 // alone resolves even when a face failed. Renders are serialized, so a font
 // request that never answers must not hold the queue: after `timeoutMs` the
@@ -266,6 +282,7 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
     const unquote = value => value.replace(/^["']|["']$/g, '')
     // FontFace reports descriptors as written: weight may be "bold", style "normal".
     const weightOf = value => ({ normal: '400', bold: '700' })[value] ?? value
+    const rangeOf = value => String(value).replace(/\s+/g, '').toUpperCase()
     const describe = face => `${unquote(face.family)} ${face.style} ${face.weight}`
     if (load) {
       const results = await Promise.allSettled([...document.fonts].map(face => face.load()))
@@ -281,15 +298,19 @@ export async function assertPaperFontsLoaded(page, { load = true, timeoutMs = PA
       getComputedStyle(element).fontFamily.split(',').some(name => families.has(unquote(name.trim()))))
     if (!usesPaperFamily) return null
     for (const face of faces) {
+      // unicode-range tells a BUB-372 supplement face from the full face of
+      // the same family, style and weight (a full face reports U+0-10FFFF).
       const matches = declared.filter(candidate => unquote(candidate.family) === face.family
-        && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight))
-      if (!matches.length) return { retryable: false, message: `Paper font face is not declared: ${face.family} ${face.style} ${face.weight}` }
+        && candidate.style === face.style && weightOf(candidate.weight) === weightOf(face.weight)
+        && rangeOf(candidate.unicodeRange) === rangeOf(face.unicodeRange ?? 'U+0-10FFFF'))
+      const name = `${face.family} ${face.style} ${face.weight}${face.unicodeRange ? ` ${face.unicodeRange}` : ''}`
+      if (!matches.length) return { retryable: false, message: `Paper font face is not declared: ${name}` }
       if (!matches.some(candidate => candidate.status === 'loaded')) {
-        return { retryable: true, message: `Paper font face is not loaded: ${face.family} ${face.style} ${face.weight} (${matches.map(match => match.status).join(', ')})` }
+        return { retryable: true, message: `Paper font face is not loaded: ${name} (${matches.map(match => match.status).join(', ')})` }
       }
     }
     return null
-  }, { faces: paperFontFaces.map(({ family, style, weight }) => ({ family, style, weight })), load })
+  }, { faces: paperFontFaces.map(({ family, style, weight, unicodeRange }) => ({ family, style, weight, unicodeRange })), load })
   let timer
   const timeout = new Promise((resolve, reject) => {
     timer = setTimeout(() => reject(Object.assign(

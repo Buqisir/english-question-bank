@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
   CAPABILITIES,
   CAPABILITY_KEYS,
@@ -281,7 +282,7 @@ try {
   }
   const apiPort = await freePort()
   const env = {
-    ...process.env,
+    ...process.env, ...checkDataRoots(tempRoot),
     QUESTION_BANK_DB: dbPath,
     USER_DATA_DB: userDataDbPath,
     QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

@@ -121,6 +121,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:week#s-new-3ce927d6df2402b4",
+      "pos": "n.",
+      "glossZh": "工作日（周一至周五）；工作周",
+      "pronunciationId": "w:week#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -129,8 +142,8 @@
       "reason": "拟声词同形"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:all-week",
     "w:any-day-of-the-week"

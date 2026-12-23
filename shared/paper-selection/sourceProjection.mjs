@@ -1,8 +1,11 @@
+import { CLOZE_OPTION } from './clozeOption.mjs'
 import {
   projectCanonicalConsumerGroup,
+  resolveCanonicalConsumerOccurrence,
   selectedFamilyContractIdForGroup,
 } from '../paper-canonical/consumerProjection.mjs'
 import { digestJson } from '../paper-canonical/stable.mjs'
+import { grammarFillPromptPrefix } from '../paper-canonical/grammarFillPromptContract.mjs'
 import {
   MAX_CONTEXT_UTF16,
   MAX_SEGMENTS,
@@ -59,6 +62,54 @@ function paragraphVisibleText(paragraph) {
   }).join('')
 }
 
+// 完形、七选五、语法填空的一段：空在叶内的区间（底座里写成「__60__」，换算见 indexText.mjs），和印刷折行合段时的原块。
+// 投影的 node 和原文 inline 一一对应，但不带 nodeId，所以原块要回原文 inlines 里认。
+// blanks 的 start/end 只盖题号；提示词「(reveal)」紧跟其后，hintGap 是底座原文里空和提示词之间的空白。
+const INLINE_ORDINAL = /:(\d+)(?::run-\d+)?$/u
+function blankLeafSource(nodes, inlines) {
+  const blanks = []
+  const parts = []
+  let offset = 0
+  let open = null // 空本身没有原块 id：先记着，看后面的文字属于哪块、是不是那块的第一个 inline。
+  const known = Array.isArray(inlines) && inlines.length === nodes.length
+  let traced = known
+  const extend = (id, start, end) => {
+    const last = parts.at(-1)
+    if (last?.id === id) last.end = end
+    else parts.push({ id, start, end })
+  }
+  nodes.forEach((node, index) => {
+    const start = offset
+    if (node?.type === 'blank') {
+      const no = String(node.questionNo)
+      offset += formatCanonicalBlankVisibleText(node.questionNo, node.hint).length
+      const prefix = node.hint && known ? grammarFillPromptPrefix(inlines[index + 1], node.hint) : null
+      blanks.push({ start, end: start + no.length, no: node.questionNo,
+        ...(node.hint ? { hint: node.hint, hintGap: /^\s*/u.exec(prefix ?? ' (')[0] } : {}) })
+      open ??= start
+      return
+    }
+    offset += (node?.type === 'text' && node.text || '').length
+    if (!traced) return
+    const nodeId = inlines[index]?.nodeId ?? ''
+    if (JOIN_SEPARATOR.test(nodeId)) {
+      if (open !== null && parts.length) extend(parts.at(-1).id, open, start)
+      open = null
+      return
+    }
+    const id = INLINE_SOURCE_BLOCK.exec(nodeId)?.[1]
+    if (!id) { traced = false; return }
+    if (open !== null && parts.length && parts.at(-1).id !== id && INLINE_ORDINAL.exec(nodeId)?.[1] === '1') {
+      extend(parts.at(-1).id, open, start)
+      open = null
+    }
+    extend(id, open ?? start, offset)
+    open = null
+  })
+  if (open !== null && parts.length) extend(parts.at(-1).id, open, offset)
+  return { ...(blanks.length ? { blanks } : {}), ...(traced && parts.length > 1 ? { sourceParts: parts } : {}) }
+}
+
 function pushStream(streams, stream) {
   if (!stream.text) return
   streams.push({
@@ -81,6 +132,7 @@ function flushBody(streams, buffer) {
       start,
       end,
       ...(leaf.sourceParts ? { sourceParts: leaf.sourceParts } : {}),
+      ...(leaf.blanks ? { blanks: leaf.blanks } : {}),
     }
   })
   const firstId = buffer.leaves[0].id
@@ -105,14 +157,15 @@ function startBodyBuffer(groupId, streamId, role) {
   return { groupId, streamId, role, leaves: [] }
 }
 
-function appendBodyParagraph(buffer, paragraph, streams) {
+function appendBodyParagraph(buffer, paragraph, streams, blankSource = null) {
   const text = paragraphVisibleText(paragraph)
   if (!text) return
   const id = paragraph.paragraphId || paragraph.nodeId
   if (buffer.leaves.length > 0 && buffer.leaves[0].kind !== 'paragraph') {
     flushBody(streams, buffer)
   }
-  buffer.leaves.push({ kind: 'paragraph', id, text, ...sourcePartsLeaf(paragraph.inlines, text) })
+  buffer.leaves.push({ kind: 'paragraph', id, text,
+    ...(blankSource ?? sourcePartsLeaf(paragraph.inlines, text)) })
 }
 
 function addInstructionStreams(streams, consumption) {
@@ -222,9 +275,11 @@ function addReadingBlocks(streams, groupId, blocks) {
   flushBody(streams, body)
 }
 
-function addBlankPassage(streams, groupId, paragraphs) {
+function addBlankPassage(streams, groupId, paragraphs, inlinesById) {
   let body = startBodyBuffer(groupId, `${groupId}/passage/body`, 'passage-body')
   for (const paragraph of paragraphs || []) {
+    const source = Array.isArray(paragraph.nodes)
+      ? blankLeafSource(paragraph.nodes, inlinesById?.get(paragraph.paragraphId)) : {}
     const role = paragraph.role && paragraph.role !== 'body' ? paragraph.role : 'passage-body'
     if (role !== 'passage-body') {
       flushBody(streams, body)
@@ -241,17 +296,18 @@ function addBlankPassage(streams, groupId, paragraphs) {
             id: paragraph.paragraphId,
             start: 0,
             end: text.length,
+            ...source,
           }],
         })
       }
       continue
     }
-    appendBodyParagraph(body, paragraph, streams)
+    appendBodyParagraph(body, paragraph, streams, source)
   }
   flushBody(streams, body)
 }
 
-function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true } = {}) {
+function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true, optionClass = null } = {}) {
   for (const question of questions || []) {
     if (question.stem && (!skipEmptyStem || question.stem.trim())) {
       pushStream(streams, {
@@ -276,6 +332,7 @@ function addQuestionStreams(streams, groupId, questions, { skipEmptyStem = true 
         role: 'option',
         groupId,
         flow: false,
+        ...(optionClass ? { optionClass } : {}),
         leaves: [{
           kind: 'option',
           id: `${question.questionId}:${option.label}`,
@@ -297,12 +354,12 @@ function addWritingBlocks(streams, groupId, blocks, role) {
     const text = typeof block.text === 'string' ? block.text : textOfInlines(block.inlines)
     const id = block.nodeId || block.paragraphId
     if (!text || !id) continue
-    body.leaves.push({ kind: 'paragraph', id, text })
+    body.leaves.push({ kind: 'paragraph', id, text, ...sourcePartsLeaf(block.inlines, text) })
   }
   flushBody(streams, body)
 }
 
-function streamsFromProjectedGroup(group) {
+function streamsFromProjectedGroup(group, inlinesById = null) {
   const streams = []
   const groupId = group.groupId
   if (group.groupType === 'reading' || group.familyContractId === 'reading') {
@@ -340,8 +397,8 @@ function streamsFromProjectedGroup(group) {
     }
     return streams
   }
-  addBlankPassage(streams, groupId, group.paragraphs || group.passage?.paragraphs || [])
-  addQuestionStreams(streams, groupId, group.questions)
+  addBlankPassage(streams, groupId, group.paragraphs || group.passage?.paragraphs || [], inlinesById)
+  addQuestionStreams(streams, groupId, group.questions, { optionClass: CLOZE_OPTION })
   if (group.optionBank?.options) {
     for (const option of group.optionBank.options) {
       if (!option.text) continue
@@ -351,6 +408,7 @@ function streamsFromProjectedGroup(group) {
         role: 'option-bank',
         groupId,
         flow: false,
+        optionClass: CLOZE_OPTION,
         leaves: [{
           kind: 'option-bank',
           id: option.label,
@@ -372,6 +430,8 @@ export function computeSourceRevision(consumption) {
     sourceProjectionVersion: SOURCE_PROJECTION_VERSION,
   })
 }
+
+const BLANK_FAMILIES = new Set(['cloze', 'grammar-fill', 'seven-choices'])
 
 export function buildSelectionSourceFromConsumption(consumption) {
   if (!consumption || consumption.disposition !== 'ready' || typeof consumption.paperId !== 'string') {
@@ -401,7 +461,10 @@ export function buildSelectionSourceFromConsumption(consumption) {
         familyContractId,
         groupId,
       })
-      streams.push(...streamsFromProjectedGroup({ ...projected, groupId }))
+      streams.push(...streamsFromProjectedGroup({ ...projected, groupId },
+        BLANK_FAMILIES.has(familyContractId)
+          ? new Map(resolveCanonicalConsumerOccurrence({ consumption, familyContractId, groupId }).content.blocks
+            .map(block => [block.nodeId, block.inlines])) : null))
     } catch {
       // A group that cannot be projected is omitted; it cannot be translated.
     }

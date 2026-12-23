@@ -24,6 +24,7 @@ import { spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { once } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -76,6 +77,7 @@ function startServer() {
     cwd: rootDir,
     env: {
       ...process.env,
+      ...checkDataRoots(userDataDb),
       QUESTION_BANK_API_PORT: String(apiPort),
       QUESTION_BANK_DB: dbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

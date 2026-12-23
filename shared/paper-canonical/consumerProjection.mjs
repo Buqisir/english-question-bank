@@ -6,8 +6,9 @@ import {
   layoutFixedFourColumnClozeOptionSet,
   layoutListeningOptionSet,
 } from './abcdLayout.mjs'
+import { settledGivenText } from './applicationPromptGivens.mjs'
 import { closureAdmitsInImageOptionLabelMeasurements, authorityAdmitsApplicationDrawingArea, authorityAdmitsMultipleWritingNotices, closureAdmitsReadingStemFigures, authorityAdmitsApplicationPromptFigures, resolveCanonicalAuthority } from './authority.mjs'
-import { isBase64String } from './base64.mjs'
+import { base64Bytes } from './base64.mjs'
 import { consumerRendersApplicationDrawingArea, consumerRendersReadingStemFigures, consumerRendersApplicationPromptFigures } from './consumers.mjs'
 import { grammarFillPromptPrefix } from './grammarFillPromptContract.mjs'
 import { validateMediaPresentation } from './mediaPresentation.mjs'
@@ -156,16 +157,6 @@ function projectListeningConsumerGroup(input, occurrence) {
   })
 }
 
-function decodeBase64Bytes(value) {
-  if (!isBase64String(value)) return null
-  try {
-    const decoded = atob(value)
-    return Uint8Array.from(decoded, (character) => character.charCodeAt(0))
-  } catch {
-    return null
-  }
-}
-
 function projectReadingConsumerGroup(input, occurrence) {
   const { groupId } = input
   const authorityRef = input.consumption.authorityRef
@@ -241,7 +232,7 @@ function projectReadingConsumerGroup(input, occurrence) {
   const resolveReadingMedia = (mediaId, context) => {
     const media = mediaById.get(mediaId)
     const artifact = mediaArtifactsById.get(mediaId)
-    const mediaBytes = decodeBase64Bytes(artifact?.encodedBytes)
+    const mediaBytes = base64Bytes(artifact?.encodedBytes)
     if (
       !media
       || seenMediaIds.has(mediaId)
@@ -839,7 +830,7 @@ function applicationPromptFigureResolver(input, occurrence) {
   const resolve = (block) => {
     const media = mediaById.get(block.mediaId)
     const artifact = artifactsById.get(block.mediaId)
-    const bytes = decodeBase64Bytes(artifact?.encodedBytes)
+    const bytes = base64Bytes(artifact?.encodedBytes)
     if (
       !media
       || seen.has(block.mediaId)
@@ -990,6 +981,20 @@ function projectApplicationWritingConsumerGroup(input, occurrence) {
   const projectGivenParts = (parts, placement) => parts.map((part) => {
     const block = contentById.get(part?.blockRef)
     const currentRole = roleOrder.get(part?.role)
+    if (part?.source !== undefined) {
+      const text = settledGivenText(part, contentById)
+      if (text === null || (part.promptRef && !promptBlockIds.has(part.promptRef.blockRef)) || part.placement !== placement
+        || typeof part.givenPartId !== 'string' || seenGivenPartIds.has(part.givenPartId) || currentRole <= previousRole) {
+        throw rejected(`Canonical Application Writing occurrence ${groupId} has an invalid settled given part`)
+      }
+      previousRole = currentRole
+      seenGivenPartIds.add(part.givenPartId)
+      return {
+        givenPartId: part.givenPartId, role: part.role, placement: part.placement,
+        source: part.source, ...(part.promptRef ? { promptRef: structuredClone(part.promptRef) } : {}), text,
+        inlines: [{ kind: 'text', nodeId: `text:${part.givenPartId}`, text }],
+      }
+    }
     if (
       typeof part?.givenPartId !== 'string'
       || currentRole === undefined
@@ -1453,7 +1458,6 @@ function selectOccurrence(input) {
       && ['47', '48', '49', '50', '51', '52', '54', '55', '57', '58', '59', '61', '62', '64', '66', '67', '68', '69', '71', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85'].includes(authorityRef?.manifestVersion)
     )
   if (requiresOccurrenceIntegrity && !occurrenceIntegrityVerified(consumption, selection)) {
-    const consumptionDigest = sha256(`${stableStringify(consumption)}\n`)
     const verifiedHistoricalDigests = familyContractId === 'cloze'
       ? VERIFIED_PRE_V18_CLOZE_CONSUMPTION_DIGESTS
       : familyContractId === 'grammar-fill'
@@ -1462,7 +1466,8 @@ function selectOccurrence(input) {
     const verifiedHistoricalPlan =
       authorityRef === undefined
       && selection.projectedOccurrenceDigests === undefined
-      && verifiedHistoricalDigests.has(consumptionDigest)
+      // Hashing the whole paper (images included) is only needed for these pre-authority plans.
+      && verifiedHistoricalDigests.has(sha256(`${stableStringify(consumption)}\n`))
     if (!verifiedHistoricalPlan) {
       if (!resolveCanonicalAuthority(authorityRef).ok) {
         throw rejected(

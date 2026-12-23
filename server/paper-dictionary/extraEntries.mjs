@@ -115,7 +115,7 @@ export function* syncExtraEntriesSteps(index, doc) {
     written += inTransaction(db, () => {
       let count = 0
       for (const [entryId, data] of entries.slice(at, at + STEP_ROWS)) {
-        count += Number(upsert.run(entryId, data.headword, EXTRA_ENTRY_SOURCE, JSON.stringify(data), doc.version, now).changes)
+        count += Number(upsert.run(entryId, data.headword.toLowerCase(), EXTRA_ENTRY_SOURCE, JSON.stringify(data), doc.version, now).changes)
       }
       return count
     })

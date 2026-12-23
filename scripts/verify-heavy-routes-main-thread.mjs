@@ -15,7 +15,9 @@
 //     thread, not a disk wait or the machine being busy);
 //   - `canonical-sync-cold`: FAIL (a route opened a cold paper synchronously:
 //     declare its papers with defineRoute canonicalTargets, see
-//     server/paper-canonical/routeCanonicalTargets.mjs).
+//     server/paper-canonical/routeCanonicalTargets.mjs);
+//   - `library-scan-sync`: FAIL (a request read every paper in one go: await the
+//     sliced build, see server/search/libraryScan.mjs, BUB-559).
 // A probe that does not answer 2xx also fails.
 //
 // Usage: node scripts/verify-heavy-routes-main-thread.mjs [--only answer-sheet,consumption] [--json OUT]
@@ -30,6 +32,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -104,7 +107,7 @@ function startApi(label) {
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(work),
       QUESTION_BANK_DB: db,
       USER_DATA_DB: udb,
       QUESTION_BANK_PAPER_ASSET_ROOT: assets,
@@ -228,6 +231,7 @@ for (const probe of PROBES) {
   const problems = []
   if (response.status < 200 || response.status >= 300) problems.push(`status ${response.status} ${JSON.stringify(response.json)?.slice(0, 200)}`)
   for (const entry of syncCold) problems.push(`canonical-sync-cold ${entry.paperId}/${entry.consumerId} ${entry.ms} ms on the main thread`)
+  for (const entry of events.filter(event => event.ev === 'library-scan-sync')) problems.push(`library-scan-sync ${entry.index} ${entry.ms} ms on the main thread`)
   for (const stall of stalls) {
     const cpuBound = stall.cpuMs != null && stall.cpuMs >= STALL_FAIL_CPU_MS
     const label = `loop-stall ${stall.ms} ms (main-thread cpu ${stall.cpuMs ?? '?'} ms, read ${stall.readKb ?? '?'} KB)`

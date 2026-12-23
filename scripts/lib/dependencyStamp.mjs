@@ -12,6 +12,11 @@ import path from 'node:path'
 
 export const STAMP_NAME = '.eqb-deps.sha256'
 
+// Same pnpm as CI (verify.yml). A bare `pnpm` from corepack means "latest": pnpm 12 ignores
+// package.json's pnpm.overrides and refuses our lock file (2026-12-22).
+export const PNPM_VERSION = '10.34.9'
+const appInstall = Object.freeze(['-C', 'app', 'install', '--frozen-lockfile'])
+
 export const DEPENDENCY_TREES = Object.freeze([
   Object.freeze({
     name: 'server',
@@ -23,7 +28,9 @@ export const DEPENDENCY_TREES = Object.freeze([
     name: 'app',
     dir: 'app',
     inputs: Object.freeze(['app/package.json', 'app/pnpm-lock.yaml']),
-    install: Object.freeze(['pnpm', ['-C', 'app', 'install', '--frozen-lockfile']]),
+    install: Object.freeze(['corepack', [`pnpm@${PNPM_VERSION}`, ...appInstall]]),
+    // A Node without corepack (Homebrew): whatever pnpm is installed.
+    fallback: Object.freeze(['pnpm', appInstall]),
   }),
 ])
 

@@ -79,86 +79,14 @@
   },
   "senses": [
     {
-      "senseId": "w:separate#s1",
+      "senseId": "w:separate#s2",
       "pos": "adj.",
-      "glossZh": "各自的",
+      "glossZh": "单独的；分开的；各自的",
       "pronunciationId": "w:separate#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:separate#e-4ea4a5d21cf89e5e",
-          "text": "After our third run Andrew shut down the engine, and we went our separate ways – he for a lunch break, I to explore the city.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 65,
-            "end": 73
-          }
-        },
-        {
-          "exampleId": "w:separate#e-887ae208d97f6dee",
-          "text": "How much should a student pay to enter six separate photos in Lens Culture?",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-a",
-            "locator": {
-              "question": 22,
-              "questionId": "question:paper-mock-chongqing-bashu-2026-04-eighth:22",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 43,
-            "end": 51
-          }
-        },
-        {
-          "exampleId": "w:separate#e-7c712c0fcbac25d9",
-          "text": "They must study in separate classrooms.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-third",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（三）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-third:listening.long-form",
-            "locator": {
-              "question": 13,
-              "questionId": "question:listening:13",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 27
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:separate#s2",
-      "pos": "adj.",
-      "glossZh": "单独的",
-      "pronunciationId": "w:separate#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 34
+        "mock": 39
       },
       "folded": false,
       "examples": [
@@ -345,8 +273,8 @@
       "reason": "出版专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:go-ones-separate-ways",
     "w:separate-out"

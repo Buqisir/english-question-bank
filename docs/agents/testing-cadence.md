@@ -13,6 +13,16 @@
   不加 `--push` 只检查不推，`--plan` 只看会跑哪些。（Owner 2026-12-06 定：改哪里先小检，常红的重点关注。
   Owner 2026-12-15 定：不再每次跑「CI 中位 ≤5 秒的全部检查」，那一项约 190 个，连同页面检查和复跑让
   预检涨到 13–55 分钟；代价是 main 偶尔红一次再修。）
+- 量时间、动画帧、CPU 的检查（名单 `scripts/lib/timingChecks.json`）在并发里失败时，ship-main 等别的检查跑完、
+  CPU 空下来，自动单独重跑一次再决定拦不拦；过了会写明「重跑后通过」。其他检查不重跑，`--fix-red` 要修的那盏灯
+  也不重跑。名单只收断言里真有时间、帧或 CPU 的检查，不因为「常偶发」就加；CI 不读这份名单。（BUB-581，2026-12-22）
+- 检查自己启动 `server/api.mjs` 时，环境变量里在 `...process.env` 后面展开 `checkDataRoots(临时目录)`
+  （`scripts/lib/checkDataRoots.mjs`），否则数据会落进仓库的 `data/`，影响同时或之后跑的检查；
+  `verify-architecture-housekeeping.mjs` 会拦。（BUB-582，2026-12-22）
+- 预检没过、又不用改代码时，加 `--resume` 只重跑还没通过的。提交、main、依赖、环境变量或被 git 忽略的本地文件
+  （数据库、`app/dist`、`.env`）有一样变了、有未跟踪文件、或超过 6 小时，就全部重跑，会打印变的是哪样。检查自己在运行中写的不算变：`data/`、`output/`、`reports/` 里的，和别处新出现的文件（会打印文件名；`app/`、`.env*`、`rclone*`、`*.local*` 除外）；两次之间单独跑别的检查写的仍算。`--fix-red` 要修的那盏灯每次都重跑。上次「重跑后通过」的，沿用时照样写明。
+- ship-main 一开始就核对 Node 版本（`.nvmrc`）、`app/` 和 `server/` 的 `node_modules` 与锁文件是否一致、`ops-mcp/` 的装没装，
+  不对就报错退出并给出要跑的命令（`--plan` 不核对）：这样跑出来的结果不能信，也记不下来。（BUB-590，2026-12-22）
 - 改动碰到的页面浏览器检查（启动浏览器、打开应用页面的检查，含 verify.yml 里 e2e-seams 直接跑的脚本）
   不论多慢都本地跑，不留给 CI。ship-main 按导入图自动判断：改了应用外壳（main.tsx、App.tsx、AuthGate
   及其静态导入、index.html、Vite 配置）就跑全部页面检查；改了按需加载的页面只跑打开那个 view 的检查；
@@ -40,7 +50,7 @@
 - 从找题结果行的「更多操作」打开题组详情，点「加入草稿卷」后进入 `?view=draft-paper`，核对目录里的 `groupId`。
 - 在该草稿选一个可用的目标 PDF 版本，点「导出 → 下载 PDF」，捕获浏览器下载并打开文件，核对题组和所选版本的[内容边界](../product/paper-pdf-products-v1.md)。
 - `smoke-golden-path.mjs` 只检查菜单可见，并直接 POST `largeNoListening` 验证 200 和 `%PDF`。下载交互和卷内内容需要实看。
-- `smoke-c8-draft-paper-composer.mjs` 等待下载，却用旧选择器 `.draft-export-menu summary`。当前入口是共享 Menu。`verify-paper-export-flow.mjs` 检查模块结构。
+- `smoke-c8-draft-paper-composer.mjs` 已过时（造数据和界面都是旧的），要整段重写。`verify-paper-export-flow.mjs` 只检查模块结构。
 - 未打开下载文件时将内容核对报为未验证。共享渲染器变更还需核对该行为的三面输出。
 
 ## 自然 CI
@@ -56,6 +66,10 @@ main 和 PR 上新的推送都会取消正在跑的旧 Verify，旧提交由包�
 
 增改检查时，在脚本开头或提交说明说明它独立防住的错误，已有事故则附 SHA 或 issue。
 遇到重复覆盖可以随手合并或删减，在提交说明记明理由。
+
+新检查必须登记进 `scripts/verify-ci.mjs`（或由工作流直接跑），并在 `scripts/README.md` 写一行防住的错误。
+只能手动跑的写进 `scripts/lib/manualChecks.json`，说明原因。`verify-architecture-housekeeping.mjs` 会查。
+（BUB-589：2026-12-22 发现 155 项没登记，能跑的 112 项里 27 项早就不过，没人知道。）
 
 ## 不稳定测试登记表
 

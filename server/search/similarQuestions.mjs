@@ -11,7 +11,8 @@ import { SIMILAR_VECTORS_SCHEMA_VERSION } from '../../shared/similar/profile.mjs
 import { LISTENING_VECTORS_SCHEMA_VERSION } from '../../shared/similar/listeningProfile.mjs'
 import { LISTENING_VECTOR_KIND, listPendingListeningVectors } from '../listening-rec/listeningVectors.mjs'
 import { parseClientFeedback } from './similarFeedbackLog.mjs'
-import { timeServerPhase, withServerTiming } from '../serverTiming.mjs'
+import { libraryIndexesReady, syncLibraryScan } from './libraryScan.mjs'
+import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 
 /**
  * similar-engine v2 (E5, docs/cuts/similar-v2-engine/plan.md).
@@ -104,84 +105,90 @@ function readJsonFile(filePath) {
 
 // ─── Raw per-question facet index + paper metadata (lazy, cached) ─────────
 
-function buildRawFacetIndex(paperAssetsDir) {
+/** One paper's rows of the raw index. An unreadable paper contributes nothing. */
+export function paperRawFacets({ entryName, assetPath, baseDir, readJson = readJsonFile }) {
   const questionFacetById = new Map()
   const paperMetaByGroupId = new Map()
+  try {
+    const asset = readJson(assetPath)
+    const paperId = String(asset?.paper?.paperId || entryName)
+    const paperTitle = String(asset?.paper?.title || '').trim()
 
-  if (!existsSync(paperAssetsDir)) return { questionFacetById, paperMetaByGroupId }
+    const questionToGroup = new Map()
+    const paperQuestionFacets = new Map()
+    const paperGroupMeta = new Map()
+    const groups = asset?.content?.groups
+    if (groups && typeof groups === 'object') {
+      for (const [groupId, group] of Object.entries(groups)) {
+        const gid = String(groupId)
+        const questionIds = Array.isArray(group?.questionIds) ? group.questionIds.map(String) : []
+        paperGroupMeta.set(gid, {
+          paperId,
+          paperTitle,
+          groupTitle: String(group?.title || '').trim(),
+          questionIds,
+        })
+        for (const qid of questionIds) {
+          questionToGroup.set(qid, { groupId: gid, groupType: group.groupType })
+        }
+      }
+    }
 
+
+    // Compact public metadata is the primary retrieval source. Legacy
+    // teaching analyses below only fill questions not supplied by it.
+    const publicFacets = readPublicFacetEntries({ baseDir, paperId, questionToGroup, readJson })
+    if (publicFacets) {
+      for (const [questionId, facet] of publicFacets.entries) paperQuestionFacets.set(questionId, facet)
+    }
+
+    for (const config of analysisConfigs) {
+      const analysisPath = path.join(baseDir, 'analyses', config.fileName)
+      if (!existsSync(analysisPath)) continue
+      const analysis = readJson(analysisPath)
+      if (analysis?.paperId !== paperId) continue
+      if (analysis?.schemaVersion !== config.schemaVersion) continue
+
+      const entryMap = analysis?.[config.entryMapKey]
+      if (!entryMap || typeof entryMap !== 'object') continue
+
+      for (const [questionId, entry] of Object.entries(entryMap)) {
+        const qidStr = String(questionId)
+        if (paperQuestionFacets.has(qidStr)) continue
+        const groupEntry = questionToGroup.get(qidStr)
+        if (!groupEntry) continue
+        if (groupEntry.groupType !== config.groupType) continue
+
+        // Data-contract lock (PA MF-2): whatever fields D1 adds to the
+        // blank entry (tense/voice/agreementSensitive/role/form/facetKey/
+        // ...) flow through untouched via this spread. No sidecar merge.
+        paperQuestionFacets.set(qidStr, { groupId: groupEntry.groupId, groupType: config.groupType, ...entry })
+      }
+    }
+    for (const [groupId, meta] of paperGroupMeta) paperMetaByGroupId.set(groupId, meta)
+    for (const [questionId, facet] of paperQuestionFacets) questionFacetById.set(questionId, facet)
+  } catch {
+    // Ignore invalid paper-asset dirs — import validation owns that error,
+    // this engine just skips what it cannot read (mirrors teachingFacets.mjs).
+  }
+  return { questionFacetById, paperMetaByGroupId }
+}
+
+function buildRawFacetIndex(paperAssetsDir) {
+  const index = { questionFacetById: new Map(), paperMetaByGroupId: new Map() }
+  if (!existsSync(paperAssetsDir)) return index
   for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
     const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
-    if (!paths) continue
-    const { assetPath, baseDir } = paths
-    if (!existsSync(assetPath)) continue
-
-    try {
-      const asset = readJsonFile(assetPath)
-      const paperId = String(asset?.paper?.paperId || entry.name)
-      const paperTitle = String(asset?.paper?.title || '').trim()
-
-      const questionToGroup = new Map()
-      const paperQuestionFacets = new Map()
-      const paperGroupMeta = new Map()
-      const groups = asset?.content?.groups
-      if (groups && typeof groups === 'object') {
-        for (const [groupId, group] of Object.entries(groups)) {
-          const gid = String(groupId)
-          const questionIds = Array.isArray(group?.questionIds) ? group.questionIds.map(String) : []
-          paperGroupMeta.set(gid, {
-            paperId,
-            paperTitle,
-            groupTitle: String(group?.title || '').trim(),
-            questionIds,
-          })
-          for (const qid of questionIds) {
-            questionToGroup.set(qid, { groupId: gid, groupType: group.groupType })
-          }
-        }
-      }
-
-
-      // Compact public metadata is the primary retrieval source. Legacy
-      // teaching analyses below only fill questions not supplied by it.
-      const publicFacets = readPublicFacetEntries({ baseDir, paperId, questionToGroup })
-      if (publicFacets) {
-        for (const [questionId, facet] of publicFacets.entries) paperQuestionFacets.set(questionId, facet)
-      }
-
-      for (const config of analysisConfigs) {
-        const analysisPath = path.join(baseDir, 'analyses', config.fileName)
-        if (!existsSync(analysisPath)) continue
-        const analysis = readJsonFile(analysisPath)
-        if (analysis?.paperId !== paperId) continue
-        if (analysis?.schemaVersion !== config.schemaVersion) continue
-
-        const entryMap = analysis?.[config.entryMapKey]
-        if (!entryMap || typeof entryMap !== 'object') continue
-
-        for (const [questionId, entry] of Object.entries(entryMap)) {
-          const qidStr = String(questionId)
-          if (paperQuestionFacets.has(qidStr)) continue
-          const groupEntry = questionToGroup.get(qidStr)
-          if (!groupEntry) continue
-          if (groupEntry.groupType !== config.groupType) continue
-
-          // Data-contract lock (PA MF-2): whatever fields D1 adds to the
-          // blank entry (tense/voice/agreementSensitive/role/form/facetKey/
-          // ...) flow through untouched via this spread. No sidecar merge.
-          paperQuestionFacets.set(qidStr, { groupId: groupEntry.groupId, groupType: config.groupType, ...entry })
-        }
-      }
-      for (const [groupId, meta] of paperGroupMeta) paperMetaByGroupId.set(groupId, meta)
-      for (const [questionId, facet] of paperQuestionFacets) questionFacetById.set(questionId, facet)
-    } catch {
-      // Ignore invalid paper-asset dirs — import validation owns that error,
-      // this engine just skips what it cannot read (mirrors teachingFacets.mjs).
-    }
+    if (!paths || !existsSync(paths.assetPath)) continue
+    addRawFacets(index, paperRawFacets({ entryName: entry.name, ...paths }))
   }
+  return index
+}
 
-  return { questionFacetById, paperMetaByGroupId }
+export function addRawFacets(index, paper) {
+  for (const [groupId, meta] of paper.paperMetaByGroupId) index.paperMetaByGroupId.set(groupId, meta)
+  for (const [questionId, facet] of paper.questionFacetById) index.questionFacetById.set(questionId, facet)
 }
 
 // ─── DB metadata (batched per request; small pools, cheap) ────────────────
@@ -1005,19 +1012,24 @@ function findSimilar(db, input, { getTeachingFacetIndex, getRawIndex }) {
 // ─── store factory ──────────────────────────────────────────────────────────
 
 export function createSimilarQuestionsStore({
-  getTeachingFacetIndex, paperAssetsDir, vectorStore = null, engineMode = 'shadow', warn = console.warn,
+  getTeachingFacetIndex, paperAssetsDir, facetIndexes = null, vectorStore = null, engineMode = 'shadow', warn = console.warn,
 }) {
   if (!SIMILAR_PASSAGE_ENGINE_MODES.has(engineMode)) {
     throw new Error(`Unknown similar-passages engine mode: ${engineMode}`)
   }
   let rawIndexCache = null
 
+  // The API passes facetIndexes (paperFacetIndexes.mjs), built off the request path; scripts
+  // and tests without it build the raw index here.
   function getRawIndex() {
-    if (rawIndexCache === null) {
-      rawIndexCache = buildRawFacetIndex(paperAssetsDir)
-    }
+    if (facetIndexes) return facetIndexes.getRawIndex()
+    rawIndexCache ??= syncLibraryScan('similar-raw', () => buildRawFacetIndex(paperAssetsDir))
     return rawIndexCache
   }
+
+  // What a search reads; the route awaits these so no index is built inside the request.
+  const vectors = vectorStore && backgroundVectors(vectorStore)
+  const passageIndexes = [facetIndexes, engineMode === 'rules' ? null : vectors].filter(Boolean)
 
   function invalidate() {
     rawIndexCache = null
@@ -1030,7 +1042,7 @@ export function createSimilarQuestionsStore({
   const timedRawIndex = () => timeServerPhase('similar-raw-index', getRawIndex)
   const passageDeps = {
     getTeachingFacetIndex: timedFacetIndex, getRawIndex: timedRawIndex, engineMode, warn,
-    getVectorSnapshot: vectorStore ? () => timeServerPhase('similar-vector-snapshot', () => vectorStore.getSnapshot()) : null,
+    getVectorSnapshot: vectors ? () => timeServerPhase('similar-vector-snapshot', () => vectors.getSnapshot()) : null,
   }
 
   return {
@@ -1040,6 +1052,32 @@ export function createSimilarQuestionsStore({
     findSimilarPassages: (db, input) => findSimilarPassages(db, input, passageDeps).result,
     engineMode,
     invalidate,
+    searchIndexes: search => search === 'findSimilar' ? passageIndexes.filter(index => index === facetIndexes) : passageIndexes,
+  }
+}
+
+const VECTOR_RETRY_MS = 30_000
+
+/** The vector store as an awaitable index. A store without its own reader builds in the request, as before. */
+function backgroundVectors(store) {
+  let unbuildable = false
+  let failedAt = null
+  // Vectors are optional: while they cannot be built, searches go on with the rules result.
+  const failed = () => failedAt !== null && performance.now() - failedAt < VECTOR_RETRY_MS
+  return {
+    task: 'similar-vectors',
+    isWarm: () => unbuildable || !store.isWarm || store.isWarm() || failed(),
+    build: async () => {
+      try {
+        if (await store.buildInBackground() === null) unbuildable = true
+        failedAt = null
+      } catch { failedAt = performance.now() }
+    },
+    // Not tried again inside the request: it would read the whole library there to fail again.
+    getSnapshot: () => {
+      if (failed() && !store.isWarm()) throw new Error('vector index unavailable, retrying soon')
+      return store.getSnapshot()
+    },
   }
 }
 
@@ -1079,6 +1117,13 @@ async function runSimilarSearch({ request, response, context }, search) {
     context.sendJson(response, 400, { error: routeErrorMessage(error) })
     return
   }
+
+  // BUB-559: right after a start or a publish the indexes are built in the background; wait for them there.
+  const indexes = context.similarQuestionsStore.searchIndexes?.(search) ?? []
+  const waitStarted = performance.now()
+  const ready = await libraryIndexesReady(indexes, { response, context })
+  recordServerPhase('similar-index-wait', performance.now() - waitStarted)
+  if (!ready) return
 
   try {
     const refs = timeServerPhase('similar-draft-refs', () => context.draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context)))
@@ -1222,7 +1267,7 @@ async function handleSimilarVectorsPending({ response, url, context }) {
     try {
       const cursor = url?.searchParams?.get('cursor') || null
       const limit = url?.searchParams?.get('limit') || undefined
-      context.sendJson(response, 200, listPendingSearchPhrases(context.searchPhraseStore.getSnapshot(), { paperId, cursor, limit }))
+      context.sendJson(response, 200, listPendingSearchPhrases(await context.searchPhraseStore.readSnapshot({ urgent: true }), { paperId, cursor, limit }))
     } catch (error) {
       context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
     }
@@ -1236,8 +1281,13 @@ async function handleSimilarVectorsPending({ response, url, context }) {
       return
     }
     try {
-      context.listeningRecLabelStore.invalidate?.()
-      context.sendJson(response, 200, listPendingListeningVectors(context.listeningRecLabelStore.getSnapshot(), { paperId }))
+      // BUB-559: 分片重建再答，不在这个请求里一口气扫全库（每次约 0.2 秒）。
+      let snapshot = await context.listeningRecLabelStore.refresh?.()
+      if (!snapshot) { // no background build, or it failed: never answer from the old snapshot
+        context.listeningRecLabelStore.invalidate?.()
+        snapshot = context.listeningRecLabelStore.getSnapshot()
+      }
+      context.sendJson(response, 200, listPendingListeningVectors(snapshot, { paperId }))
     } catch (error) {
       context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })
     }
@@ -1248,7 +1298,8 @@ async function handleSimilarVectorsPending({ response, url, context }) {
     return
   }
   try {
-    const result = listPendingVectors(context.similarVectorStore.getSnapshot(), { kind, paperId })
+    const snapshot = await context.similarVectorStore.buildInBackground?.() ?? context.similarVectorStore.getSnapshot()
+    const result = listPendingVectors(snapshot, { kind, paperId })
     context.sendJson(response, 200, result)
   } catch (error) {
     context.sendJson(response, error.status || 500, { error: routeErrorMessage(error) })

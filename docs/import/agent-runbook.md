@@ -183,14 +183,15 @@ The exact executable boundaries are:
    Analysis may enrich lecture/teacher output only; it is never source evidence
    for paper semantics or official answers.
 
-Ticket 20 keeps one executable local proof of those boundaries:
+Ticket 20's current rules run in CI:
 
 ```bash
 node scripts/verify-paper-canonical-import-pilot-fixes.mjs
-node scripts/verify-paper-canonical-import-pilot.mjs
 ```
 
-It uses the checked-in `paper-2026-i-canonical-pilot` backend package, whose
+`scripts/verify-paper-canonical-import-pilot.mjs` was its one-off visual pilot. It is tied to
+Screen v37 and macOS fonts and fails against today's contracts
+(`scripts/lib/manualChecks.json`). It used the checked-in `paper-2026-i-canonical-pilot` backend package, whose
 canonical evidence is bound to the real local exam PDF and answer PDF, plus a
 temporary SQLite/assets root. It proves zero-write dry run, publish, exact
 reload, restart/retry, rollback, real PaperSurface plain/lecture,

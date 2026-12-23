@@ -13,7 +13,7 @@ import { buildAnswerSheetModel } from '../../shared/answer-sheet/answerSheetMode
 import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
 import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { rendererPaperFontCss, setPaperContent } from '../paper-fonts.mjs'
-import { glyphBoxSvg } from './centeredGlyphs.mjs'
+import { glyphBoxSvg, textWidthMm } from './centeredGlyphs.mjs'
 
 const esc = value => String(value ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -24,6 +24,10 @@ const SECTION_TITLE = 7
 const NUMBER_WIDTH = 6.5
 const MIN_SPLIT_LINES = 3
 const MIN_ZONE = 18
+
+const BOX_SIDE = 4 // .box side padding
+const CORRECTION_INDENT = 8
+const CORRECTION_TOP = 1.5
 
 const NOTICES = [
   '答题前，在上方写好姓名、班级和考生号。',
@@ -103,6 +107,35 @@ function renderChoices(geometry, layout) {
 
 function blankRows(numbers, layout) {
   return chunk(numbers, layout.grammarFillPerRow)
+}
+
+// The 短文改错 passage, broken into printed lines here (not by the browser), so
+// the block's height is known when the pages are packed.
+export function correctionLines(paragraphs, layout) {
+  const { fontPt, wordSpacing } = layout.correction
+  // 2 mm kept free: kerning and frame strokes never push a line out.
+  const width = layout.contentWidth - 2 * BOX_SIDE - 2
+  const space = textWidthMm(' ', fontPt) + wordSpacing
+  const lines = []
+  for (const paragraph of paragraphs) {
+    let line = []
+    let used = CORRECTION_INDENT
+    let first = true
+    const flush = () => {
+      lines.push({ text: line.join(' '), first })
+      line = []
+      used = 0
+      first = false
+    }
+    for (const word of paragraph.split(/\s+/u).filter(Boolean)) {
+      const size = textWidthMm(word, fontPt)
+      if (line.length && used + space + size > width) flush()
+      used += (line.length ? space : 0) + size
+      line.push(word)
+    }
+    if (line.length) flush()
+  }
+  return lines
 }
 
 function writingRows(section, layout) {
@@ -186,8 +219,16 @@ function packPages(model, layout) {
     place({ kind: 'blanks', title, rows, height: SECTION_TITLE + rows.length * layout.grammarFillRowPitch + 2 * layout.boxPad })
   }
 
+  // Old national papers: 写作 第一节 短文改错, then 第二节 书面表达.
+  const sections = model.corrections.length + model.writing.length
+  model.corrections.forEach((section, index) => {
+    const lines = correctionLines(section.paragraphs, layout)
+    place({ kind: 'correction', label: `${sectionLabel(index, sections)}　${section.title}`, lines,
+      height: SECTION_TITLE + CORRECTION_TOP + lines.length * layout.correction.linePitch + 2 * layout.boxPad })
+  })
+
   model.writing.forEach((section, index) => {
-    const label = sectionLabel(index, model.writing.length)
+    const label = sectionLabel(model.corrections.length + index, sections)
     let rows = writingRows(section, layout)
     let continued = false
     while (rows.length) {
@@ -265,6 +306,13 @@ function renderBlanks(block, layout) {
   return `<section class="box blanks" style="height:${block.height}mm">${block.title ? `<div class="section-title">${esc(block.title)}</div>` : ''}${rows}</section>`
 }
 
+function renderCorrection(block, layout) {
+  const { linePitch } = layout.correction
+  const rows = block.lines.map(line =>
+    `<div class="correction-line${line.first ? ' first' : ''}" style="height:${linePitch}mm">${esc(line.text)}</div>`).join('')
+  return `<section class="box correction" style="height:${block.height}mm"><div class="section-title">${esc(block.label)}</div>${rows}</section>`
+}
+
 function renderWriting(block, layout) {
   const continuation = block.section.kind === 'continuation'
   const rows = block.rows.map((row) => {
@@ -285,6 +333,7 @@ function renderBlock(block, layout) {
     case 'choices': return renderChoices(block.geometry, layout)
     case 'banner': return `<div class="banner" style="height:${BANNER_HEIGHT}mm">以下为非选择题答题区，请用黑色签字笔在各题框内作答，超出框外的答案无效。</div>`
     case 'blanks': return renderBlanks(block, layout)
+    case 'correction': return renderCorrection(block, layout)
     case 'writing': return renderWriting(block, layout)
     case 'zone': return `<div class="zone" style="height:${block.height}mm">请勿在此处作任何标记或作答</div>`
     default: return ''
@@ -328,7 +377,7 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .grid { display: inline-flex; } .grid i { width: 5mm; height: 5.6mm; border: 0.25mm solid var(--soft); margin-left: -0.25mm; }
 .class-box { flex: 0 0 40mm; color: var(--label); border: 0.25mm dashed var(--soft); padding: 3mm 2.5mm; display: flex; flex-direction: column; justify-content: space-around; font-size: 9pt; }
 .class-box div { display: flex; align-items: flex-end; gap: 2mm; height: 7mm; }
-.box { position: relative; border: 0.3mm solid var(--frame); padding: ${layout.boxPad}mm 4mm; flex: 0 0 auto; }
+.box { position: relative; border: 0.3mm solid var(--frame); padding: ${layout.boxPad}mm ${BOX_SIDE}mm; flex: 0 0 auto; }
 .choices { display: flex; padding-left: 2mm; border-left: 0; border-right: 0; }
 .choice-label { writing-mode: vertical-rl; letter-spacing: 0.5em; font-size: 8pt; color: var(--quiet); width: 5mm; align-self: center; }
 .choice-body { flex: 1; padding-left: 2mm; }
@@ -352,6 +401,9 @@ body.color-red { --title: #d6303a; --frame: #e03a3e; --label: #c0262f; --quiet: 
 .blank { flex: 1; display: flex; align-items: flex-end; font-size: 10pt; }
 .blank-no { width: 8mm; }
 .blank-line { border-bottom: 0.25mm solid #1f1d1a; height: 5mm; }
+.correction .section-title { margin-bottom: ${CORRECTION_TOP}mm; }
+.correction-line { font-size: ${layout.correction.fontPt}pt; line-height: 6mm; word-spacing: ${layout.correction.wordSpacing}mm; white-space: nowrap; }
+.correction-line.first { padding-left: ${CORRECTION_INDENT}mm; }
 .w-row { display: flex; align-items: flex-end; font-size: 11pt; padding-bottom: 0.8mm; }
 .w-row.line { border-bottom: 0.25mm solid #77736b; }
 .w-row.plain, .w-row.heading { padding-left: 1mm; }
@@ -388,7 +440,7 @@ export function answerSheetFileName(model) {
 
 export async function renderAnswerSheetPdf(asset, options = {}) {
   const model = buildAnswerSheetModel(asset, options)
-  if (!model.choices.length && !model.blanks.length && !model.fallbacks.length && !model.writing.length) {
+  if (!model.choices.length && !model.blanks.length && !model.fallbacks.length && !model.corrections.length && !model.writing.length) {
     throw Object.assign(new Error('这份卷子没有可作答的题目'), { code: 'ANSWER_SHEET_EMPTY' })
   }
   const html = buildAnswerSheetHtml(model)

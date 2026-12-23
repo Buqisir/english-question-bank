@@ -13,6 +13,7 @@
       "look"
     ],
     "separable": false,
+    "modifiers": "look",
     "alternatives": [
       [
         "take",

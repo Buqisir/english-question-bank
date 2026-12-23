@@ -880,5 +880,152 @@
     "senseId": "w:grand#s-new-d892ff9839d648e8",
     "pos": "adj.",
     "glossZh": "（奖项等）最高的；首要的"
+  },
+  "w:take-sth-out-of-sth#s-new-5acb3ecf8f36eecc": {
+    "entryId": "w:take-sth-out-of-sth",
+    "senseId": "w:take-sth-out-of-sth#s-new-5acb3ecf8f36eecc",
+    "pos": "短语",
+    "glossZh": "把……从……里拿出来；从……中抽出（时间）",
+    "note": "take sth out of one’s bag；take time out of one’s schedule。"
+  },
+  "w:take-a-chance#s-new-448f3f585ea7d748": {
+    "entryId": "w:take-a-chance",
+    "senseId": "w:take-a-chance#s-new-448f3f585ea7d748",
+    "pos": "短语",
+    "glossZh": "（take the / every chance）抓住机会",
+    "note": "take every chance to do sth。"
+  },
+  "w:draw-sth-from-sth#s-new-2c58f125c26bb3f2": {
+    "entryId": "w:draw-sth-from-sth",
+    "senseId": "w:draw-sth-from-sth#s-new-2c58f125c26bb3f2",
+    "pos": "短语",
+    "glossZh": "（从某地、某群体）吸引来（人）；招来",
+    "note": "draw visitors from around the world。"
+  },
+  "w:put-on#s-new-2839b89a19d9dc66": {
+    "entryId": "w:put-on",
+    "senseId": "w:put-on#s-new-2839b89a19d9dc66",
+    "pos": "短语",
+    "glossZh": "装上；安上（部件）",
+    "note": "put the wheels on。"
+  },
+  "w:always#s-new-a059eb660863d81d": {
+    "entryId": "w:always",
+    "senseId": "w:always#s-new-a059eb660863d81d",
+    "pos": "adv.",
+    "glossZh": "（用于提建议，常和 can 连用）总还可以"
+  },
+  "w:give#s-new-16508f072de33999": {
+    "entryId": "w:give",
+    "senseId": "w:give#s-new-16508f072de33999",
+    "pos": "v.",
+    "glossZh": "做出、给予（某个动作，与动作名词连用）",
+    "note": "give a smile、give sb a hug、give it a try。"
+  },
+  "w:pay#s-new-c7a6b40b790ea493": {
+    "entryId": "w:pay",
+    "senseId": "w:pay#s-new-c7a6b40b790ea493",
+    "pos": "v.",
+    "glossZh": "给予（注意、尊重等）；进行（拜访）",
+    "note": "pay attention、pay a visit、pay respect。"
+  },
+  "w:recycle#s-new-84eb03e08130d29d": {
+    "entryId": "w:recycle",
+    "senseId": "w:recycle#s-new-84eb03e08130d29d",
+    "pos": "v.",
+    "glossZh": "（照搬）重复使用（旧内容）"
+  },
+  "w:take#s-new-c525d669b3747c77": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-c525d669b3747c77",
+    "pos": "v.",
+    "glossZh": "做一次（某事，与动作名词连用）",
+    "note": "take a walk、take a look。"
+  },
+  "w:wealth#s-new-769c10362cef1e2c": {
+    "entryId": "w:wealth",
+    "senseId": "w:wealth#s-new-769c10362cef1e2c",
+    "pos": "n.",
+    "glossZh": "大量；丰富",
+    "note": "a wealth of sth。"
+  },
+  "w:week#s-new-3ce927d6df2402b4": {
+    "entryId": "w:week",
+    "senseId": "w:week#s-new-3ce927d6df2402b4",
+    "pos": "n.",
+    "glossZh": "工作日（周一至周五）；工作周"
+  },
+  "w:attend#s-new-8c8776a31908e8b3": {
+    "entryId": "w:attend",
+    "senseId": "w:attend#s-new-8c8776a31908e8b3",
+    "pos": "v.",
+    "glossZh": "照料；护理"
+  },
+  "w:bear#s-new-b9311f4189d67a7c": {
+    "entryId": "w:bear",
+    "senseId": "w:bear#s-new-b9311f4189d67a7c",
+    "pos": "v.",
+    "glossZh": "怀有（感情等）",
+    "note": "bear a deep love for sb。"
+  },
+  "w:blind#s-new-702f6f413afc69bb": {
+    "entryId": "w:blind",
+    "senseId": "w:blind#s-new-702f6f413afc69bb",
+    "pos": "adj.",
+    "glossZh": "意识不到的；视而不见的",
+    "note": "blind to sth。"
+  },
+  "w:depress#s-new-38571c7d44d0715d": {
+    "entryId": "w:depress",
+    "senseId": "w:depress#s-new-38571c7d44d0715d",
+    "pos": "v.",
+    "glossZh": "使（经济、市场等）萧条"
+  },
+  "w:junior#s-new-dae00d23854c8d7e": {
+    "entryId": "w:junior",
+    "senseId": "w:junior#s-new-dae00d23854c8d7e",
+    "pos": "n.",
+    "glossZh": "下级；资历较浅的人"
+  },
+  "w:lunar#s-new-fcd56b088042a504": {
+    "entryId": "w:lunar",
+    "senseId": "w:lunar#s-new-fcd56b088042a504",
+    "pos": "adj.",
+    "glossZh": "农历的；阴历的",
+    "note": "the lunar calendar、Lunar New Year。"
+  },
+  "w:rank#s-new-d2c992a535e69e54": {
+    "entryId": "w:rank",
+    "senseId": "w:rank#s-new-d2c992a535e69e54",
+    "pos": "n.",
+    "glossZh": "职级；等级",
+    "note": "the rank of manager。"
+  },
+  "w:remote#s-new-afc7cba0c7c95c2d": {
+    "entryId": "w:remote",
+    "senseId": "w:remote#s-new-afc7cba0c7c95c2d",
+    "pos": "adj.",
+    "glossZh": "（时间）遥远的；久远的"
+  },
+  "w:round#s-new-7a5909f974c37536": {
+    "entryId": "w:round",
+    "senseId": "w:round#s-new-7a5909f974c37536",
+    "pos": "prep.",
+    "glossZh": "围绕；在……周围",
+    "note": "sit round the table。"
+  },
+  "w:turn#s-new-fd6bc420d9cd12c2": {
+    "entryId": "w:turn",
+    "senseId": "w:turn#s-new-fd6bc420d9cd12c2",
+    "pos": "n.",
+    "glossZh": "转动；旋转",
+    "note": "a turn of the key。"
+  },
+  "w:vision#s-new-60ac3237d31e544a": {
+    "entryId": "w:vision",
+    "senseId": "w:vision#s-new-60ac3237d31e544a",
+    "pos": "n.",
+    "glossZh": "视野；视线",
+    "note": "the field of vision。"
   }
 }

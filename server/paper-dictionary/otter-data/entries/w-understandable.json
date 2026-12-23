@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˌʌndəˈstændəbl/",
-    "us": "/ˌʌndəˈstændəbl/"
+    "us": "/ˌʌndərˈstændəbl/"
   },
   "audio": {
     "uk": null,
@@ -33,16 +33,13 @@
       "pronunciationId": "w:understandable#p-main",
       "ipa": {
         "uk": "/ˌʌndəˈstændəbl/",
-        "us": "/ˌʌndəˈstændəbl/"
+        "us": "/ˌʌndərˈstændəbl/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [],
@@ -67,9 +64,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:understandable#s2",
+      "pos": "adj.",
+      "glossZh": "可以理解的；情有可原的",
+      "pronunciationId": "w:understandable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

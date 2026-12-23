@@ -9,6 +9,7 @@
       "away"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "slip",

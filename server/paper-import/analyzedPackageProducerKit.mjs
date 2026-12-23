@@ -248,6 +248,13 @@ export function writeAnalyzedPackageProducerKit(destination) {
   const buildMetadata = JSON.parse(readFileSync(metafilePath, 'utf8'))
   rmSync(metafilePath)
   const runtimeBytes = new Uint8Array(readFileSync(path.join(destination, runtimeEntry)))
+  // Every schema and prompt the bundled modules name in a literal path ships with them,
+  // so a newly added schema cannot be missing from the kit.
+  for (const [, relativePath] of Buffer.from(runtimeBytes).toString('utf8')
+    .matchAll(/"(?:\.\.\/\.\.\/)?((?:schemas|prompts)\/[^"\s]+\.(?:json|md))"/gu)) {
+    if (inventory.some(({ path: filePath }) => filePath === `runtime/${relativePath}`)) continue
+    addInventoryFile(destination, inventory, `runtime/${relativePath}`, readFileSync(path.join(repositoryRoot, relativePath)))
+  }
   inventory.push({ path: runtimeEntry, sha256: sha256(runtimeBytes), byteLength: runtimeBytes.byteLength })
   const closure = {
     schemaVersion: 'eqb-analyzed-package-validator-bundle-closure-v1',

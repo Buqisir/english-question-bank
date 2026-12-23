@@ -86,9 +86,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:disable#s2",
+      "pos": "v.",
+      "glossZh": "使丧失能力；使伤残",
+      "pronunciationId": "w:disable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

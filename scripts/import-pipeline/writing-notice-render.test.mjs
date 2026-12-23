@@ -77,13 +77,16 @@ for (const family of ['application', 'continuation']) {
 // block, compiled into the same structured fixture used by the real consumers.
 // Print hashes re-frozen for BUB-524: the only byte change is the cover-name rules
 // appended to the inlined paperLayout.css; the notice markup is identical.
+// Re-frozen again for BUB-372: the embedded paper font block gained the four
+// superscript/subscript faces. With the six-face block in its place the Print
+// HTML hashes to the BUB-524 values (cf149c1d…, a24dd9b8…).
 const historicalBytes = {
   application: [
-    'sha256:cf149c1d65db66768f08fb8cde75a6f05de6eddaeed35a33869a95a480d7ecf0',
+    'sha256:efb207f3ac301e95571643509ff3060e57bcce75afdef1803e2e134031f1cfbe',
     'sha256:c827915df351bb080345067928ff441c15026820bcd6fce45fe6731936adbaf2',
   ],
   continuation: [
-    'sha256:a24dd9b84cbe55166dc2250f74b7ccf681d626dcfb59da2940c738fe23d41ac5',
+    'sha256:d174e083b9ba61aa5b7bc5615d55cd84cd9af0d875fb689448391540e88e1266',
     'sha256:c43d753fc6ea66db129ff714b35cc33c27fc6c63d3ac9381c09ef3df68c2f79a',
   ],
 }

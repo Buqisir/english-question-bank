@@ -756,6 +756,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:turn#s-new-fd6bc420d9cd12c2",
+      "pos": "n.",
+      "glossZh": "转动；旋转",
+      "pronunciationId": "w:turn#p-main",
+      "note": "a turn of the key。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -764,8 +778,8 @@
       "reason": "行业或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

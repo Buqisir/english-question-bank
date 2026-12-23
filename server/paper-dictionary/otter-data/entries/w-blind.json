@@ -405,6 +405,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:blind#s-new-702f6f413afc69bb",
+      "pos": "adj.",
+      "glossZh": "意识不到的；视而不见的",
+      "pronunciationId": "w:blind#p-main",
+      "note": "blind to sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -413,8 +427,8 @@
       "reason": "行业用法或专名。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

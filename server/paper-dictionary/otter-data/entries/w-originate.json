@@ -61,6 +61,19 @@
   },
   "senses": [
     {
+      "senseId": "w:originate#s2",
+      "pos": "v.",
+      "glossZh": "起源于；发端于",
+      "pronunciationId": "w:originate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
       "senseId": "w:originate#s1",
       "pos": "v.",
       "glossZh": "创立；发起",
@@ -72,22 +85,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:originate#s2",
-      "pos": "v.",
-      "glossZh": "起源于；来自",
-      "pronunciationId": "w:originate#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

@@ -194,12 +194,12 @@
     {
       "senseId": "w:role#s3",
       "pos": "n.",
-      "glossZh": "职责",
+      "glossZh": "职责；职务；岗位",
       "pronunciationId": "w:role#p-main",
       "origin": "gaokao",
       "counts": {
         "gaokao": 14,
-        "mock": 19
+        "mock": 28
       },
       "folded": false,
       "examples": [
@@ -263,58 +263,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:role#s5",
-      "pos": "n.",
-      "glossZh": "职位",
-      "pronunciationId": "w:role#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:role#e-ca33bb2ff448a63b",
-          "text": "When I returned to a senior full-time role, the confidence I once had had __46__.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:cloze:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 38,
-            "end": 42
-          }
-        },
-        {
-          "exampleId": "w:role#e-9a613ea63891b708",
-          "text": "— competitive roles requiring strong academics and mentor-backed reference letters.",
-          "source": {
-            "paperId": "paper-mock-chongqing-nankai-2026-m2",
-            "paperTitle": "重庆市高2026届高三第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:seven-choices",
-            "locator": {
-              "paragraph": 14,
-              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:seven-choices:14",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 26
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -323,8 +271,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

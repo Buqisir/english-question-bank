@@ -45,8 +45,8 @@
     "mock": 270
   },
   "unassignedCounts": {
-    "gaokao": 5,
-    "mock": 94
+    "gaokao": 6,
+    "mock": 124
   },
   "senses": [
     {
@@ -191,78 +191,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:training#s3",
-      "pos": "v.",
-      "glossZh": "训练",
-      "pronunciationId": "w:training#p-main",
-      "note": "train 的现在分词或动名词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 30
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:training#e-43ebd9efcb1800fc",
-          "text": "SLEAP uses computer vision (the ability for computers to understand images) and deep learning (an AI approach for training a computer to learn and work like the human brain) to help researchers process images much more quickly.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-d:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 114,
-            "end": 122
-          }
-        },
-        {
-          "exampleId": "w:training#e-15606d1aa9bc107d",
-          "text": "Sage Conway-Keogh, a hard-of-hearing staff member, is now training to be a dog caregiver.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-b:4",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 58,
-            "end": 66
-          }
-        },
-        {
-          "exampleId": "w:training#e-cb83b912944c7a4a",
-          "text": "More importantly, people can gradually build up a tolerance, essentially training their bodies and brains to handle higher levels of spiciness.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
-            "paperTitle": "重庆市高2026届高三第五次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 73,
-            "end": 81
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -271,6 +199,6 @@
       "reason": "技术义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

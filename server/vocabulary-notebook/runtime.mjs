@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { readSelection, buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
+import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
 import {
-  anchorFromLegacy, anchorFromSelection, blockKeyOf, indexSourceBlocks, realign, sentenceDigest, sentenceRange, verifyAnchor,
+  anchorFromLegacy, anchorFromSelection, blockKeyOf, indexSourceBlocks, pagePlace, realign, sentenceDigest, sentenceRange, verifyAnchor,
 } from '../../shared/vocabulary-notebook/anchor.mjs'
 import { alignGloss } from '../../shared/vocabulary-notebook/highlight.mjs'
 import {
@@ -15,6 +17,8 @@ import {
 } from '../../shared/vocabulary-notebook/constants.mjs'
 import { buildSenseCandidates } from '../paper-dictionary/sensePick.mjs'
 import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
+import { isExtraEntryId } from '../paper-dictionary/extraEntryCards.mjs'
+import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
@@ -300,7 +304,7 @@ export function createVocabularyNotebookRuntime({
 
   const otterIndex = () => {
     const index = getOtterIndex()
-    return index && index.ready !== false && typeof index.listPaperOccurrences === 'function' ? index : null
+    return index && index.ready !== false && typeof index.listPaperBlocks === 'function' ? index : null
   }
   const unmovedSenses = new Set()
   const otterDictionary = () => {
@@ -308,40 +312,63 @@ export function createVocabularyNotebookRuntime({
     return otter?.available ? otter : null
   }
   const indexCache = new Map()
+  // The paper's blocks, and a block's rows once a place in it is asked for: never the whole paper's rows, which
+  // hold the event loop 200–300 ms on the first read and time out the word lookup sent beside it (BUB-587).
   function indexedPaper(paperId, viewer) {
     const index = otterIndex()
     if (!index) return null
     const key = JSON.stringify([paperId, Boolean(viewer?.staff), index.generation ?? null])
     if (!indexCache.has(key)) {
       if (indexCache.size > 20) indexCache.clear()
-      let paper = null
-      try { paper = index.listPaperOccurrences(paperId, { viewer: { staff: Boolean(viewer?.staff), answers: false } }) } catch { paper = null }
-      indexCache.set(key, paper)
+      const as = { viewer: { staff: Boolean(viewer?.staff), answers: false } }
+      let blocks = null
+      try { blocks = index.listPaperBlocks(paperId, as) } catch { blocks = null }
+      const read = new Map()
+      const rowsOf = blockKey => {
+        if (!read.has(blockKey)) {
+          // A failed read is not kept: the next look at this block tries again.
+          try { read.set(blockKey, index.listBlockOccurrences(paperId, blockKey, as) ?? []) } catch { return [] }
+        }
+        return read.get(blockKey)
+      }
+      indexCache.set(key, blocks && { blocks, rowsOf })
     }
     return indexCache.get(key)
   }
 
   // Index rows at an anchor: the block is matched by group + paragraph/question/option, as the index stores it.
-  function indexRowsAt(paperId, anchor, viewer) {
+  // surface: the selected word; a row of a possessive (author's) covers the noun only, so its end may be before the anchor's.
+  // stream: the page stream the anchor sits on. A paragraph with blanks or joined from print lines is written
+  // differently in the index (indexText.mjs), so the anchor's page range is converted before looking for rows.
+  function indexRowsAt(paperId, anchor, viewer, surface = null, stream = null) {
     const paper = indexedPaper(paperId, viewer)
     if (!paper) return null
+    const tail = surface === null ? 0 : nounPossessiveTail(surface)
+    const place = anchor.source !== 'listening' && stream ? pagePlace(stream, anchor) : null
+    const paragraphId = place && anchor.blockKind === 'paragraph' ? place.piece.id : anchor.paragraphId
     const block = paper.blocks.find(item => item.groupId === anchor.groupId && (
       anchor.source === 'listening'
         ? item.blockKind === 'transcript' && item.paragraphId === anchor.segmentId && String(item.locator ?? '').endsWith(`:${anchor.sentenceId}`)
-        : (anchor.blockKind === 'paragraph' && item.blockKind === 'paragraph' && item.paragraphId === anchor.paragraphId)
+        : (anchor.blockKind === 'paragraph' && item.blockKind === 'paragraph' && item.paragraphId === paragraphId)
           || (anchor.blockKind === 'stem' && item.blockKind === 'stem' && item.questionId === anchor.questionId)
           || (anchor.blockKind === 'option' && item.blockKind === 'option' && item.questionId === anchor.questionId && item.optionLabel === anchor.optionLabel)
           || (anchor.blockKind === 'bank' && item.blockKind === 'bank' && item.optionLabel === anchor.optionLabel)))
+    if (block && place) {
+      const at = indexRangeOf(place.piece, block.text, place.from, place.to)
+      if (!at) return { block: null, rows: [] }
+      return { block, rows: paper.rowsOf(block.blockKey).filter(row => row.sentenceStart + row.start === at[0]
+        && (row.sentenceStart + row.end === at[1] || row.sentenceStart + row.end === at[1] - tail)) }
+    }
     if (!block) return { block: null, rows: [] }
-    const rows = paper.rows.filter(row => row.blockKey === block.blockKey && row.sentence === anchor.sentence
-      && row.start === anchor.start && row.end === anchor.end)
+    const rows = paper.rowsOf(block.blockKey).filter(row => row.sentence === anchor.sentence
+      && row.start === anchor.start && (row.end === anchor.end || row.end === anchor.end - tail))
     return { block, rows }
   }
 
   // Decide the word of one occurrence: otter index row → git otter occurrence → otter form → old dictionary.
   async function resolveWord({ paperId, anchor, surface, sentenceText, stream, streamRange, entryIdHint, senseIdHint, viewer, refineHeadword = false }) {
     const otter = otterDictionary()
-    const indexed = indexRowsAt(paperId, anchor, viewer)
+    const indexed = indexRowsAt(paperId, anchor, viewer, surface, stream)
     if (entryIdHint !== undefined && entryIdHint !== null) {
       const entry = typeof entryIdHint === 'string' ? otter?.entryById(entryIdHint) : null
       if (!entry) throw fail('NOTEBOOK_ENTRY_MISMATCH', '这个词条在词典里找不到', 400)
@@ -366,7 +393,9 @@ export function createVocabularyNotebookRuntime({
       if (match?.entry) return { word: wordFromOtterEntry(match.entry), senseId: match.senseId ?? null, senseSource: 'legacy' }
     }
     if (otter) {
-      const id = otter.findId(surface)
+      // 两个词条共用的词形（lives）按前后的词定，没有词条的词退到超纲词条（x:）：和词卡同一条（BUB-595）。
+      const around = stream && streamRange ? neighbourWords(stream.text, streamRange.start, streamRange.end) : {}
+      const id = otter.findId(surface) ?? otter.sharedForm?.(surface, around)?.entryId ?? otter.findFallbackId?.(surface)
       const entry = id ? otter.entryById(id) : null
       if (entry) return { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
     }
@@ -400,20 +429,45 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
+  // The sense now judged at a saved occurrence's place on the page ({ entry, sense } or null): what a saved sense
+  // that was withdrawn without a target is read from.
+  function senseAtPlace(row, viewer) {
+    const otter = otterDictionary()
+    const anchor = viewer ? storedAnchor(row) : null
+    if (!anchor || !otter) return null
+    const found = indexRowsAt(row.paper_id, anchor, viewer, row.surface)
+    if (!found?.block || (row.block_hash && found.block.blockHash !== row.block_hash)) return null
+    const judged = found.rows.filter(item => item.senseId && !item.ambiguous)
+    if (judged.length !== 1) return null
+    const { entry, sense } = otter.judgedSense(judged[0].entryId, judged[0].senseId)
+    return sense ? { entry, sense } : null
+  }
+
   // gloss: this occurrence's judged sense; else the entry's first sense, pending; else the old model gloss.
-  function glossFor(word, row) {
+  // The saved sense id is never rewritten: a sense that moved (merged entry, or a homograph's sense that went back to
+  // its base entry: found "找到" → find) is read where it is now, and the word stays the one the learner saved.
+  function glossFor(word, row, viewer = null) {
     const otter = otterDictionary()
     const entry = word?.entry_id && otter ? otter.entryById(word.entry_id) : null
     if (entry?.senses?.length) {
-      // An occurrence judged on a merged entry's sense keeps that id; read it through the rehome table.
       const resolved = row?.sense_id ? redirects.sense(row.sense_id) : null
       const senseId = resolved?.senseId ?? null
-      if (resolved?.moved && !senseId && !unmovedSenses.has(row.sense_id)) {
-        unmovedSenses.add(row.sense_id) // rehome null: the kept entry has no such sense, show it by entry
-        console.info(`[vocabulary-notebook] entry-redirect sense without target ${JSON.stringify({ senseId: row.sense_id })}`)
+      if (resolved?.moved && !senseId) {
+        if (!unmovedSenses.has(row.sense_id)) {
+          unmovedSenses.add(row.sense_id)
+          console.info(`[vocabulary-notebook] entry-redirect sense without target ${JSON.stringify({ senseId: row.sense_id })}`)
+        }
+        // Moved without a target: the entry's first sense would be a wrong gloss (found: 创立), so the sense judged at
+        // this place since, or none yet.
+        const placed = senseAtPlace(row, viewer)
+        return placed ? { text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
+          : { text: null, senseId: null, pending: true }
       }
-      const sense = senseId ? entry.senses.find(item => item.senseId === senseId) : null
+      const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
+      const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
       if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
+      // 超纲词条没有判义：早先存过释义的词改挂到它以后，仍显示存的那条，不换成 ECDICT 的第一义。
+      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
     return row?.gloss_zh ? { text: row.gloss_zh, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
@@ -620,8 +674,9 @@ export function createVocabularyNotebookRuntime({
       entryIds() {
         const paper = indexedPaper(prepared.paperId, viewer)
         if (!paper) return new Set()
-        const blocks = new Set(paper.blocks.filter(block => block.groupId === groupId).map(block => block.blockKey))
-        return new Set(paper.rows.filter(row => !row.ambiguous && blocks.has(row.blockKey)).map(row => row.entryId))
+        // 只读这一篇的几段，不读整份卷（BUB-587）。
+        return new Set(paper.blocks.filter(block => block.groupId === groupId)
+          .flatMap(block => paper.rowsOf(block.blockKey)).filter(row => !row.ambiguous).map(row => row.entryId))
       },
       inSyllabus(entryId) {
         const entry = otterDictionary()?.entryById(entryId)
@@ -681,6 +736,7 @@ export function createVocabularyNotebookRuntime({
     const key = {
       sourceKind: 'paper', paperId: prepared.paperId, blockId: prepared.anchor.blockId,
       sentenceDigest: sentenceDigest(prepared.sentenceText), start: prepared.anchor.start, end: prepared.anchor.end,
+      surface: prepared.surface,
     }
     const found = withStore(false, store => store.findOccurrence(userId, key))
     if (found) return { schemaVersion: NOTEBOOK_SCHEMA, state: 'occurrence-exists', contextId: found.contextId, entryId: found.entryId }
@@ -792,11 +848,13 @@ export function createVocabularyNotebookRuntime({
     const targets = []
     for (const row of rows) {
       if (isEntryKey(row.word_key)) {
-        const entry = row.entry_id && redirects.isRedirected(row.entry_id) ? otter.entryById(row.entry_id) : null
+        // 超纲词条升成了正式词条（x:foo → w:foo）和被并的词条一样，改挂到现在的词条。
+        const entry = row.entry_id && (redirects.isRedirected(row.entry_id) || isExtraEntryId(row.entry_id)) ? otter.entryById(row.entry_id) : null
         if (entry?.redirectedFrom) targets.push({ row, word: wordFromOtterEntry(entry), redirect: true })
         continue
       }
       const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
+        ?? otter.findFallbackId?.(row.headword)
       const entry = id ? otter.entryById(id) : null
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
     }
@@ -847,8 +905,8 @@ export function createVocabularyNotebookRuntime({
     return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
   }
 
-  function contextDto(row, word, aligned = {}, groupTitle = null) {
-    const gloss = glossFor(word, row)
+  function contextDto(row, word, aligned = {}, groupTitle = null, viewer = null) {
+    const gloss = glossFor(word, row, viewer)
     const translation = row.translation_zh
     const targetRanges = translation && gloss.text
       ? (row.gloss_zh === gloss.text ? parseRanges(row) : alignGloss(translation, gloss.text).ranges)
@@ -974,7 +1032,7 @@ export function createVocabularyNotebookRuntime({
     let items = words.map(word => {
       const rows = byWord.get(word.id) ?? []
       const latest = rows[0]
-      const gloss = glossFor(word, latest)
+      const gloss = glossFor(word, latest, viewer)
       return { word, rows, latest, gloss, frequency: word.entry_id ? frequency.get(word.entry_id) ?? null : null,
         mastery: masteryValue(mastery, masteryKey(word)) }
     })
@@ -1054,7 +1112,7 @@ export function createVocabularyNotebookRuntime({
         paperId,
         paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
         available: Boolean(synced.paper),
-        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null)),
+        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null, viewer)),
       }
     }).filter(group => group.contexts.length)
     return {
@@ -1130,7 +1188,7 @@ export function createVocabularyNotebookRuntime({
         })
       }
       const entry = group.entries.get(word.id)
-      const context = contextDto(item.row, word, item, group.groupLabel)
+      const context = contextDto(item.row, word, item, group.groupLabel, viewer)
       entry.contexts.push(context)
       if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
     }
@@ -1168,7 +1226,7 @@ export function createVocabularyNotebookRuntime({
       if (!word || !item.anchor) continue
       const groupTitle = paper.groups.get(item.row.group_id)?.label ?? item.row.group_label
       groupTitles[item.row.group_id] = groupTitle
-      const gloss = glossFor(word, item.row)
+      const gloss = glossFor(word, item.row, viewer)
       const mark = {
         occurrenceId: item.row.id,
         wordId: word.id,
@@ -1231,7 +1289,7 @@ export function createVocabularyNotebookRuntime({
     let translationStatus = translation ? 'ready' : 'empty'
     let errorCode = null
     let retryable = false
-    const dictionaryGloss = glossFor(word, row)
+    const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
     if (word?.entry_id) {
       // The otter dictionary gives the gloss; no model call for the sense.
       gloss = dictionaryGloss.text

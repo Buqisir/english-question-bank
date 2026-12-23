@@ -31,6 +31,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { migrateGroupOwnershipFixture, rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -184,7 +185,7 @@ function makeTempFixture(prefix) {
 
 function envFor(fixture, port) {
   return {
-    ...process.env,
+    ...process.env, ...checkDataRoots(fixture.tempRoot),
     QUESTION_BANK_DB: fixture.dbPath,
     USER_DATA_DB: fixture.userDataDbPath,
     QUESTION_BANK_PAPER_ASSET_ROOT: fixture.paperAssetsDir,
@@ -194,6 +195,7 @@ function envFor(fixture, port) {
     EQB_REVIEW_COMPATIBILITY_TEST_LOCK_ROOT: path.join(fixture.tempRoot, 'review-locks'),
     QUESTION_BANK_API_PORT: String(port),
     QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS: '0',
+    QUESTION_BANK_OTTER_INSIGHTS_WARM_MS: '0',
     // BUB-487: the full list builds in slices; yield at every step so requests interleave.
     QUESTION_BANK_QUESTION_GROUPS_SLICE_MS: '0',
     QUESTION_BANK_SQLITE_JOURNAL: 'wal', // slices only run on a WAL bank, as in production
@@ -241,8 +243,11 @@ async function verifyOpenModeRegression() {
 
     const listResult = await req('/api/question-groups')
     assert('1. open mode: list question groups succeeds (getDraftSearchContext w/ local userId)', listResult.status === 200)
-    // BUB-477: the server built the list at startup; the first visitor reads it from the cache.
-    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_hit/.test(listResult.serverTiming), listResult.serverTiming)
+    // BUB-477: the server builds the list at startup, so the first visitor never builds it. Startup
+    // work takes turns (BUB-559): a visitor this early may join that build instead of finding it done.
+    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_(hit|wait)/.test(listResult.serverTiming), listResult.serverTiming)
+    const secondList = await req('/api/question-groups')
+    assert('1. open mode: the next list request is a cache hit', /qg_cache_hit/.test(secondList.serverTiming), secondList.serverTiming)
     const card = listResult.json?.questionGroups?.find((g) => g.id === groupId)
     assert('1. open mode: rejected raw group is never marked in the current draft', card?.draftPaperButtonState !== 'in_current_draft', JSON.stringify(card))
 
@@ -1088,7 +1093,7 @@ function verifyShapeOncePerFile() {
       console.log(JSON.stringify(out)); process.exit(0)`
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs')], {
       cwd: rootDir, encoding: 'utf8', timeout: 60_000,
-      env: { ...process.env, USER_DATA_DB: dbPath, QUESTION_BANK_DB: path.join(tempRoot, 'missing-bank.sqlite'), NODE_ENV: 'development' },
+      env: { ...process.env, ...checkDataRoots(tempRoot), USER_DATA_DB: dbPath, QUESTION_BANK_DB: path.join(tempRoot, 'missing-bank.sqlite'), NODE_ENV: 'development' },
     })
     const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
     assert('D2. user database shape is repaired after delete-and-recreate and below its version',
@@ -1122,7 +1127,7 @@ function verifyJournalModeSwitch() {
       console.log(JSON.stringify(out)); process.exit(0)`
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', probe, path.join(rootDir, 'server/api.mjs'), JSON.stringify(files)], {
       cwd: rootDir, encoding: 'utf8', timeout: 60_000,
-      env: { ...process.env, QUESTION_BANK_DB: files[0], USER_DATA_DB: files[1], QUESTION_BANK_IMPORT_OPS_DB: files[2], NODE_ENV: 'development' },
+      env: { ...process.env, ...checkDataRoots(tempRoot), QUESTION_BANK_DB: files[0], USER_DATA_DB: files[1], QUESTION_BANK_IMPORT_OPS_DB: files[2], NODE_ENV: 'development' },
     })
     const line = result.stdout.trim().split('\n').filter(row => row.startsWith('[')).pop()
     const row = mode => [mode, mode, mode].map(m => `${m}:kept`)

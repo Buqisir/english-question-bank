@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-21",
   "headword": "put (sth) on",
   "senses": [
     {
@@ -370,6 +370,19 @@
       "senseId": "w:put-on#s-new-473f821e12fa7cd1",
       "pos": "短语",
       "glossZh": "涂；抹；搽（化妆品、染发剂等）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:put-on#s-new-2839b89a19d9dc66",
+      "pos": "短语",
+      "glossZh": "装上；安上（部件）",
+      "note": "put the wheels on。",
       "counts": {
         "gaokao": 0,
         "mock": 0

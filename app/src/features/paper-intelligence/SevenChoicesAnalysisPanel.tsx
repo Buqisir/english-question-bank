@@ -1,252 +1,119 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+/** 七选五单题讲评面板（整卷页讲评栏）。版式说明见下面 SevenChoicesAnalysisPanel 的注释。 */
+
+import type { ReactNode } from 'react'
+import { ArrowRight } from '../../icons'
 import type {
   SevenChoicesChainView,
   SevenChoicesMechanismSignal,
   SevenChoicesOptionView,
 } from './sevenChoicesSurfaceAdapter.ts'
-import { ObjectiveTeachingContent } from './ObjectiveTeachingContent.tsx'
-import type { ObjectiveTeachingView } from './objectiveTeachingContentAdapter.ts'
-import { DisclosureIcon } from '../../icons/MotionIcons'
-import { Button } from '../../shared-ui/Button.tsx'
-import { FoldSection } from '../../shared-ui/FoldSection.tsx'
+import { LectureOptionCards } from './LectureOptionCards.tsx'
 
 type Props = {
-  overview: string
-  teachingContent?: ObjectiveTeachingView | null
   options: SevenChoicesOptionView[]
-  chains: SevenChoicesChainView[]
-  openQuestionIds: string[]
-  onToggleChain: (questionId: string) => void
-  onShowAll: () => void
-  onHideAll: () => void
+  /** 当前这道题的衔接链；没选题或没解析时 null。 */
+  chain: SevenChoicesChainView | null
+  hasActiveQuestion: boolean
+  /** 展开的选项；没给时展开正确项。 */
+  activeOptionLabel: string | null
+  onSelectOption: (optionLabel: string) => void
+  /** 投屏先藏后显：这道空的答案还藏着时为 true。别的空的选项卡不能标「第 N 题」，否则一次漏出别的答案。 */
+  answerHidden?: (questionId: string) => boolean
 }
 
+/**
+ * 七选五单题讲评（2026-12-21 跟阅读统一，取代原来「A–G 选项池 + 全部显示/隐藏」）：
+ * 考点一行（位置 · 作用 · 衔接手段）→ A–G 七张选项卡，对的打勾、被别的空用掉的标「第 N 题」→
+ * 点开对的看「为什么选 / 怎么定位（匹配线索）/ 衔接信号」，点开别的空的答案看它为什么属于那个空。
+ * 整篇材料在讲评栏「整篇」里。讲题提示仍不显示（Owner 2026-07-09）。
+ */
 export function SevenChoicesAnalysisPanel({
-  overview,
-  teachingContent,
   options,
-  chains,
-  openQuestionIds,
-  onToggleChain,
-  onShowAll,
-  onHideAll,
+  chain,
+  hasActiveQuestion,
+  activeOptionLabel,
+  onSelectOption,
+  answerHidden,
 }: Props): ReactNode {
-  const [expandedDetails, setExpandedDetails] = useState<Set<string>>(() => new Set())
-  const optionCardRefs = useRef<Record<string, HTMLElement | null>>({})
-  const openSet = useMemo(() => new Set(openQuestionIds), [openQuestionIds])
-  const openCount = openQuestionIds.length
-
-  const chainByOptionLabel = useMemo(() => {
-    return new Map(chains.map((chain) => [chain.correctOptionLabel, chain]))
-  }, [chains])
-
-  const scrollToOption = (label: string): void => {
-    const target = optionCardRefs.current[label]
-    target?.scrollIntoView({
-      block: 'center',
-      behavior: 'auto',
-    })
+  if (!hasActiveQuestion) {
+    return <div className="pi-ps-analysis-empty"><p>选一道题看讲评</p></div>
   }
-
-  const jumpToOption = (label: string, chain: SevenChoicesChainView | undefined): void => {
-    if (chain) {
-      // Expand-driven scrolling now lives in the open-transition effect below
-      // (fires for chip clicks, card-header clicks, and page-driven selection
-      // alike — 点谁看谁). Collapsing via chip no longer scrolls.
-      onToggleChain(chain.questionId)
-      return
-    }
-    scrollToOption(label)
+  if (!chain) {
+    return <div className="pi-ps-analysis-empty pi-ps-analysis-empty--unpublished"><p>解析未发布</p></div>
   }
-
-  // 点谁看谁 (owner 2026-07-09): whenever exactly ONE chain transitions
-  // closed→open — chip click, card-header click, paper click / deep-link
-  // seeding openQuestionIds from the page — scroll that card into view. The
-  // open card's existing border/background are the target indication; no
-  // replayed attention animation. Bulk opens
-  // (全部显示) don't scroll: there is no single card the teacher asked for.
-  const prevOpenRef = useRef<Set<string> | null>(null)
-  useEffect(() => {
-    const prev = prevOpenRef.current
-    prevOpenRef.current = openSet
-    if (!prev) {
-      // First render: scroll only when the panel mounts with a single
-      // pre-seeded open chain (deep-link 预选), not on a plain cold mount.
-      if (openSet.size !== 1) return
-    }
-    const newlyOpened = [...openSet].filter((id) => !prev?.has(id))
-    if (newlyOpened.length !== 1) return
-    const chain = chains.find((c) => c.questionId === newlyOpened[0])
-    if (!chain) return
-    scrollToOption(chain.correctOptionLabel)
-    // scrollToOption only reads the mounted option ref and performs an
-    // immediate high-frequency navigation jump.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openSet, chains])
-
-  const toggleDetails = (questionId: string): void => {
-    setExpandedDetails((prev) => {
-      const next = new Set(prev)
-      if (next.has(questionId)) {
-        next.delete(questionId)
-      } else {
-        next.add(questionId)
-      }
-      return next
-    })
-  }
-
-  return (
-    <section className="pi-seven-panel" aria-label="七选五解析">
-      <div className="pi-seven-panel-header">
-        <div>
-          <p className="pi-seven-eyebrow">七选五解析</p>
-          <h2>A-G 选项池</h2>
-        </div>
-        <span className="pi-seven-open-count">{openCount} / {chains.length}</span>
-      </div>
-      <div className="pi-seven-panel-actions" aria-label="七选五显示控制">
-        <Button tone="quiet" size="sm" onClick={onShowAll} disabled={openCount === chains.length}>
-          全部显示
-        </Button>
-        <Button tone="quiet" size="sm" onClick={onHideAll} disabled={openCount === 0}>
-          全部隐藏
-        </Button>
-      </div>
-      {overview && (
-        <FoldSection className="pi-seven-group-overview" defaultOpen summaryClassName="pi-seven-group-overview-summary"
-          summary={(open) => <><DisclosureIcon kind="branch" size={12} expanded={open} />文章简介</>}>
-          <p className="pi-seven-group-overview-text">{overview}</p>
-        </FoldSection>
+  const correctLabel = chain.correctOptionLabel
+  const activeLabel = activeOptionLabel && options.some((option) => option.label === activeOptionLabel)
+    ? activeOptionLabel
+    : correctLabel
+  const typeLine = [chain.positionLabel, chain.roleLabel, chain.primaryMechanismLabel].filter(Boolean).join(' · ')
+  const correctDetail = (
+    <>
+      {chain.fitSummary && (
+        <>
+          <h4>为什么选 {correctLabel}</h4>
+          <p className="pi-ps-analysis-explanation">{chain.fitSummary}</p>
+        </>
       )}
-      <ObjectiveTeachingContent content={teachingContent ?? null} />
-      <div className="pi-seven-option-jump" aria-label="A-G 选项跳转">
-        {options.map((option) => {
-          const chain = chainByOptionLabel.get(option.label)
-          const isOpen = !!chain && openSet.has(chain.questionId)
-          return (
-            <button
-              key={`jump-${option.label}`}
-              type="button"
-              className="pi-seven-option-jump-chip"
-              data-seven-color={isOpen ? chain.colorIndex : undefined}
-              data-active={isOpen ? 'true' : undefined}
-              onClick={() => jumpToOption(option.label, chain)}
-              aria-pressed={isOpen}
-              aria-label={`${isOpen ? '收起' : '展开'}选项 ${option.label}`}
-            >
-              {option.label}
-            </button>
-          )
-        })}
-      </div>
-      <div className="pi-seven-option-list">
-        {options.map((option) => {
-          const chain = option.chain
-          const isCorrect = !!chain
-          const isOpen = !!chain && openSet.has(chain.questionId)
-          const detailsOpen = !!chain && expandedDetails.has(chain.questionId)
-          return (
-            <article
-              key={option.label}
-              ref={(node) => {
-                optionCardRefs.current[option.label] = node
-              }}
-              className={[
-                'pi-seven-option-card',
-                isCorrect ? 'pi-seven-option-card--correct' : '',
-                isOpen ? 'pi-seven-option-card--open' : '',
-              ].filter(Boolean).join(' ')}
-              data-seven-color={isOpen ? chain.colorIndex : undefined}
-            >
-              <button
-                type="button"
-                className="pi-seven-option-main"
-                onClick={chain ? () => onToggleChain(chain.questionId) : undefined}
-                aria-pressed={isOpen}
-                disabled={!chain}
-              >
-                <span className="pi-seven-option-label">{option.label}</span>
-                <span className="pi-seven-option-text">
-                  {chain && isOpen
-                    ? renderOptionTextWithSignals(option.text, chain.optionSignals)
-                    : option.text}
+      {chain.matchedClues.length > 0 && (
+        <div className="pi-ps-analysis-synonym">
+          <h4>怎么定位</h4>
+          <ul className="pi-ps-analysis-paraphrases">
+            {chain.matchedClues.map((clue, index) => (
+              <li key={`${chain.questionId}-match-${index}`}>
+                <span className="pi-ps-analysis-locate-line">
+                  <span className="pi-ps-analysis-locate-role">原文</span>
+                  <span className="pi-ps-analysis-pair-source">{clue.contextSide}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                  <span className="pi-ps-analysis-locate-role">选项</span>
+                  <span className="pi-ps-analysis-pair-source">{clue.optionSide}</span>
                 </span>
-                {isOpen && chain && (
-                  <span className="pi-seven-blank-tag">{chain.questionNo}</span>
-                )}
-              </button>
-              {isOpen && chain && (
-                <div className="pi-seven-chain-body">
-                  <p className="pi-seven-fit-line">{chain.fitSummary}</p>
-                  <div className="pi-seven-chain-meta" aria-label="解题分类">
-                    <span>{chain.positionLabel}</span>
-                    <span>{chain.roleLabel}</span>
-                    {chain.primaryMechanismLabel && <span>{chain.primaryMechanismLabel}</span>}
-                  </div>
-                  {/* Owner 2026-11-14 第 19 条：和「全部显示 / 全部隐藏」一样换成淡墨小号，类名留着当挂钩。 */}
-                  <Button
-                    tone="quiet"
-                    size="sm"
-                    className="pi-seven-details-toggle"
-                    onClick={() => toggleDetails(chain.questionId)}
-                    aria-expanded={detailsOpen}
-                  >
-                    {detailsOpen ? '收起细节' : '展开细节'}
-                  </Button>
-                  {detailsOpen && (
-                    <div className="pi-seven-details">
-                      <DetailBlock title="匹配线索">
-                        <ul>
-                          {chain.matchedClues.map((clue, index) => (
-                            <li key={`${chain.questionId}-match-${index}`}>
-                              <span>{clue.contextSide}</span>
-                              <span aria-hidden="true">→</span>
-                              <span>{clue.optionSide}</span>
-                              <small>{clue.relation}</small>
-                            </li>
-                          ))}
-                        </ul>
-                      </DetailBlock>
-                      {chain.allSignals.length > 0 && (
-                        <DetailBlock title="衔接信号">
-                          <ul>
-                            {chain.allSignals.map((signal, index) => (
-                              <li key={`${chain.questionId}-signal-${index}`}>
-                                <span>{signal.signalText}</span>
-                                <small>{signal.relation}</small>
-                              </li>
-                            ))}
-                          </ul>
-                        </DetailBlock>
-                      )}
-                      {/* 「讲题提示」display retired (owner 2026-07-09: 衔接链
-                          讲解已足够，提示属重复噪音)。旧源文件可保留 teachingNote，
-                          新生产和活跃 adapter 不再使用它。 */}
-                    </div>
-                  )}
-                </div>
-              )}
-            </article>
-          )
-        })}
-      </div>
-    </section>
+                {clue.relation && <p>{clue.relation}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {chain.allSignals.length > 0 && (
+        <div className="pi-ps-analysis-synonym">
+          <h4>衔接信号</h4>
+          <ul className="pi-ps-analysis-paraphrases">
+            {chain.allSignals.map((signal, index) => (
+              <li key={`${chain.questionId}-signal-${index}`}>
+                <span className="pi-ps-analysis-pair-source">{signal.signalText}</span>
+                {signal.relation && <p>{signal.relation}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   )
-}
-
-function DetailBlock({
-  title,
-  children,
-}: {
-  title: string
-  children: ReactNode
-}): ReactNode {
   return (
-    <section className="pi-seven-detail-block">
-      <h3>{title}</h3>
-      {children}
-    </section>
+    <div className="pi-ps-analysis pi-seven-lecture" data-pi-question-id={chain.questionId}>
+      <div className="pi-ps-analysis-header">
+        <span className="pi-ps-analysis-type">{typeLine}</span>
+      </div>
+      <LectureOptionCards
+        activeLabel={activeLabel}
+        onSelect={onSelectOption}
+        cards={options.map((option) => {
+          const correct = option.label === correctLabel
+          const other = !correct && option.chain && !answerHidden?.(option.chain.questionId) ? option.chain : null
+          return {
+            label: option.label,
+            text: correct ? renderOptionTextWithSignals(option.text, chain.optionSignals) : option.text,
+            correct,
+            badge: other ? `第 ${other.questionNo} 题` : null,
+            detail: correct
+              ? correctDetail
+              : other?.fitSummary
+                ? <><h4>第 {other.questionNo} 题的答案</h4><p className="pi-ps-analysis-explanation">{other.fitSummary}</p></>
+                : null,
+            attrs: correct ? { 'data-seven-color': String(chain.colorIndex) } : undefined,
+          }
+        })}
+      />
+    </div>
   )
 }
 

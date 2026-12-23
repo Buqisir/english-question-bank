@@ -10,6 +10,7 @@
       "wheel"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "reinvent",

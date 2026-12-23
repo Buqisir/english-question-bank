@@ -62,7 +62,7 @@ export const NO_LISTENING_TIERS = Object.freeze([
   Object.freeze({ tier: 'comfort12flex', budget: 12, min: 15, good: 15, maxGroups: 12, maxSpan: 12, spread: 3, fewestPages: false, startRule: START_RULE.flex, clozeFirst: true }),
 ])
 const LARGE = Object.freeze({ fontSizePt: 12, max: 20, comfort: 19.5, measure: [16, 22] })
-const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, measure: [14, 18], budget: 8 })
+const SMALL = Object.freeze({ fontSizePt: 10.5, max: 17.5, min: 14, comfort: 16, enough: 17, boxPerStep: 50, measure: [14, 18], budget: 8 })
 // Over 8 pages the paper already uses a third A3 sheet: leading may open up to 18pt.
 const SMALL_OVER = Object.freeze({ ...SMALL, max: 18, comfort: 18 })
 const LISTENING_COMFORT = Object.freeze({ max: 19.5, min: 16 })
@@ -839,8 +839,116 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
   throw planError('有听力大字：听力在 16pt 也排不进计划页数，或后面的块未按计划落页', { log })
 }
 
+// The search behind 有听力小字's continuous tier, over render(lh, box, cuts) →
+// { result, leastPages, cuts, used } or { overflow }; boxes largest first.
+// Guidance 12-22 (R1; Owner 12-17「框先让、行距后让」). Up to 8 pages is one
+// class (two A3 sheets), so the page count does not compare. Candidates
+// compare by leading up to 17pt, then box, then leading beyond 17pt: 17pt at
+// 10.5pt is the 12pt/19.5pt ratio, and past it a box is worth more than leading.
+// One step (0.25pt) of leading may cost at most 50mm of box.
+// A smaller box does not always allow a larger leading: it can leave the
+// continuation across pages 7 and 8 or a title at a page foot. So a leading is
+// given up only when even the smallest box is too long for 8 pages; otherwise
+// larger boxes, and the continuation alone on its own last page (Fable 12-18),
+// are tried at that same leading.
+export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, render }) {
+  // Given text grows with the leading, so a box it overflows is out at that
+  // leading and above, and stays a candidate below.
+  const overflows = []
+  const blocked = (box, lh) => overflows.some(entry => lh >= entry.lh
+    && (entry.family === 'layout' ? box === entry.box : box[entry.family] <= entry.box[entry.family]))
+  // Smallest first.
+  const allowed = lh => boxes.filter(box => box.application >= floor.application
+    && box.continuation >= floor.continuation && !blocked(box, lh)).reverse()
+  const larger = (box, than) => box.application > than.application || box.continuation > than.continuation
+  const tried = new Map()
+  async function attempt(lh, box, cuts) {
+    const key = JSON.stringify([lh, box, cuts])
+    if (!tried.has(key)) tried.set(key, await render(lh, box, cuts))
+    const outcome = tried.get(key)
+    if (outcome.overflow) overflows.push({ lh, box, family: outcome.overflow })
+    const { result, leastPages, cuts: kept, used } = outcome
+    return { tooLong: leastPages > SMALL.budget,
+      pick: result && fits(result) ? { box, lh, pages: result.pageCount, cuts: kept, used } : null }
+  }
+  // The smallest box the given text allows at this leading (an overflow raises the floor).
+  async function smallest(lh, cuts) {
+    for (let box = allowed(lh)[0]; box; box = allowed(lh)[0]) {
+      const outcome = await attempt(lh, box, cuts)
+      if (allowed(lh)[0] === box) return { ...outcome, box }
+    }
+    return null
+  }
+  // The largest box that fits at this leading, above `than` when given.
+  async function largestBox(lh, cuts, than = null) {
+    const least = await smallest(lh, cuts)
+    if (!least || least.tooLong) return null
+    const sizes = allowed(lh).filter(box => larger(box, than ?? least.box))
+    // Bisect to the largest box that is not too long (the full size first), then walk down to one that fits.
+    let low = -1
+    for (let high = sizes.length, probe = high - 1; low + 1 < high; probe = Math.floor((low + high) / 2)) {
+      if ((await attempt(lh, sizes[probe], cuts)).tooLong) high = probe
+      else low = probe
+    }
+    for (; low >= 0; low -= 1) {
+      const { pick } = await attempt(lh, sizes[low], cuts)
+      if (pick) return pick
+    }
+    return than ? null : least.pick
+  }
+  // The largest leading (≤17pt) at which the smallest box is not too long.
+  async function longestLeading() {
+    const bias = 0.75 // the model ignores atomic-question gaps in natural flow
+    const guess = estimate(allowed(SMALL.min)[0] ?? boxes.at(-1))
+    let lh = Math.max(SMALL.min, Math.min(SMALL.enough, guess === null ? SMALL.min : roundStep(guess - bias + 0.5)))
+    const room = async value => { const least = await smallest(value, []); return Boolean(least) && !least.tooLong }
+    while (lh > SMALL.min + 1e-9 && !await room(lh)) lh -= STEP
+    if (!await room(lh)) return null
+    // An orphan break can cost a page at one leading and not at the next, so look one step past a miss.
+    for (let next = lh + STEP; next <= SMALL.enough + 1e-9 && next <= lh + 2 * STEP + 1e-9; next += STEP) if (await room(next)) lh = next
+    return lh
+  }
+  const ways = [[], ...(ownPage ? [ownPage] : [])]
+  const top = await longestLeading()
+  if (top === null) return null
+  let pick = null
+  for (let lh = top; !pick && lh >= SMALL.min - 1e-9; lh -= STEP) {
+    for (const cuts of ways) {
+      if (pick && !allowed(lh).some(box => larger(box, pick.box))) break
+      pick = await largestBox(lh, cuts, pick?.box) ?? pick
+    }
+  }
+  // One leading step is worth at most 50mm of box (both boxes together): the
+  // last 0.25pt can cost far more when a writing prompt just misses a page
+  // (武汉 2025-09: 68mm). One step only; nothing bigger fits when the first try is too long.
+  const total = box => box.application + box.continuation
+  const lower = pick && roundStep(pick.lh - STEP)
+  const target = pick && lower >= SMALL.min && allowed(lower).find(box => total(box) >= total(pick.box) + SMALL.boxPerStep)
+  for (const cuts of target ? ways : []) {
+    const { tooLong, pick: roomier } = await attempt(lower, target, cuts)
+    if (roomier) { pick = await largestBox(lower, cuts, target) ?? roomier; break }
+    if (tooLong) break
+  }
+  // Room left at 17pt opens the leading, never at the cost of the box: up to
+  // 17.5pt, or 18pt for a paper that ends before page 8 (Fable 12-18, 2022
+  // 浙江 6 月) or has its continuation on its own page. Largest first: a
+  // leading in between may fail where a larger one fits.
+  if (pick?.lh === SMALL.enough) {
+    for (let lh = SMALL_OVER.max; lh > SMALL.enough + 1e-9; lh -= STEP) {
+      let opened = null
+      for (const cuts of ways) {
+        if (!cuts.length && lh > SMALL.max && pick.pages >= SMALL.budget) continue
+        opened ??= (await attempt(lh, pick.box, cuts)).pick
+      }
+      if (opened) { pick = opened; break }
+    }
+  }
+  return pick
+}
+
 // One leading for the whole paper, listening first, natural flow. Candidates
-// compare by pages, then leading, then box (R1, see searchContinuous).
+// within 8 pages compare by leading up to 17pt, then box, then leading beyond
+// 17pt (R1, see searchSmallPrint).
 async function planListening8(html, render) {
   const parts = splitUnits(styledBase(html, 'listening8', STANDARD_BOX))
   assertListening(parts, true)
@@ -876,10 +984,14 @@ async function planListening8(html, render) {
   // the next page may shrink (down to 70%, figureScales) to come up under
   // its title; when even 70% does not fit, the break is used.
   let fixOrphans = true
-  async function renderFlow(lh, box, cuts, entry = {}, seed = {}) {
+  const firstBox = units.findIndex(unit => unit.application || unit.continuation)
+  async function renderFlow(lh, box, cuts, entry = {}) {
     let current = new Set(cuts)
-    const scales = { ...seed }
+    const scales = {}
     const failed = new Set()
+    // Pages at this leading with the breaks no box can avoid (orphans before the
+    // writing boxes): past 8 here, a larger box at this leading cannot fit either.
+    let leastPages = null
     for (let round = 0, breaks = 0; round < 16 && breaks < 4; round += 1) {
       const plan = flow(lh, box, current)
       let result
@@ -888,130 +1000,35 @@ async function planListening8(html, render) {
         log.push({ ...entry, box, lh, overflow: error.answerBoxFamily || 'layout' })
         return { overflow: error.answerBoxFamily || 'layout' }
       }
+      if (leastPages === null || [...current].every(index => cuts.includes(index) || index < firstBox)) leastPages = result.pageCount
       const low = fixOrphans ? lowStarts(plan, result, model.areaPt, START_RULE.flex).filter(index => !current.has(index)) : []
       log.push({ ...entry, box, lh, pages: result.pageCount, ...(low.length ? { lowStart: low.map(index => units[index].id) } : {}),
         ...(Object.keys(scales).length ? { scales: { ...scales } } : {}) })
-      // scales: the orphan shrinks only (seed for other candidates); used: every
-      // scale of this render, fixed in the final render so it matches this one.
-      if (!low.length) return { result, cuts: current, scales: { ...scales }, used: { ...result.figureScales } }
+      // used: every figure scale of this render, fixed in the final render so it matches this one.
+      if (!low.length) return { result, leastPages, cuts: current, used: { ...result.figureScales } }
       const cut = []
+      let shrunk = false
       for (const index of low) {
         const figure = result.orphanFigures?.find(entry => entry.unit === String(index) && !failed.has(entry.id))
         if (figure) {
           const next = figure.id in scales ? Math.round((scales[figure.id] - 0.03) * 100) / 100
             : Math.min(0.99, Math.floor(((figure.freePx - figure.leadPx - 24) / figure.figurePx) * 100) / 100)
-          if (next >= FIGURE_MIN_SCALE) { scales[figure.id] = next; continue }
+          if (next >= FIGURE_MIN_SCALE) { scales[figure.id] = next; shrunk = true; continue }
           failed.add(figure.id)
           delete scales[figure.id]
         }
         cut.push(index)
       }
+      if (cut.length && !shrunk && result.pageCount > SMALL.budget) break // a break never saves a page
       if (cut.length) { breaks += 1; current = new Set([...current, ...cut]) }
     }
-    return {}
+    return { leastPages }
   }
-  async function searchContinuous() {
-    // Guidance 12-21 (R1, Owner 12-17「框先让、行距后让」): candidates compare by
-    // pages, then leading (larger first), then box (larger first). So the
-    // largest leading is found at the smallest box the floors allow, and then
-    // the largest box that still fits at that leading is taken. (Before, a
-    // smaller box had to buy ≥0.5pt and the search stopped at 16pt, which kept
-    // big boxes at smaller leading.)
-    let pick = null
-    let raisedFloor = { ...floor }
-    const unusable = new Set()
-    const allowed = () => boxes.filter(box => box.application >= raisedFloor.application
-      && box.continuation >= raisedFloor.continuation && !unusable.has(box))
-    const bias = 0.75 // the model ignores atomic-question gaps in natural flow
-    for (let box = allowed().at(-1); box && !pick; box = allowed().at(-1)) {
-      const estimate = largestLeading(model, units, 0, units.length - 1, SMALL.budget, box, { min: SMALL.min - 4, max: SMALL.max + 4 })
-      const start = Math.max(SMALL.min, Math.min(SMALL.max, estimate === null ? SMALL.min : roundStep(estimate - bias + 0.5)))
-      let found = null
-      let failedBox = false
-      for (let lh = start; lh >= SMALL.min - 1e-9; lh -= STEP) {
-        const { result, cuts, scales, used, overflow } = await renderFlow(lh, box, [])
-        if (overflow) {
-          if (overflow !== 'layout') raisedFloor = { ...raisedFloor, [overflow]: box[overflow] + 1 }
-          else unusable.add(box)
-          failedBox = true
-          break
-        }
-        if (result && fits(result)) { found = { lh, pages: result.pageCount, cuts, scales, used }; break }
-      }
-      if (failedBox) continue
-      if (!found) break
-      // The estimate may sit low: step the leading up while it still fits.
-      for (let lh = found.lh + STEP; lh <= SMALL.max + 1e-9; lh += STEP) {
-        const { result, cuts, scales, used } = await renderFlow(lh, box, [])
-        if (!(result && fits(result))) break
-        found = { lh, pages: result.pageCount, cuts, scales, used }
-      }
-      pick = { box, ...found }
-    }
-    // Then the largest box that fits at that leading.
-    for (const box of pick ? allowed().filter(entry => entry.application > pick.box.application || entry.continuation > pick.box.continuation) : []) {
-      const { result, cuts, scales, used } = await renderFlow(pick.lh, box, [])
-      if (result && fits(result)) { pick = { box, lh: pick.lh, pages: result.pageCount, cuts, scales, used }; break }
-    }
-    // Fable 12-18 (2022 浙江 6 月): a paper that ends before page 8 opens its
-    // leading up to 18pt to fill the eighth page, top-aligned. Two ways, the
-    // larger leading wins: the same natural flow, or the flow with the
-    // continuation moved onto page 8 by itself (when natural flow at a larger
-    // leading would split its material from its box). If 18pt still ends early,
-    // the real page count stands.
-    // Fable 12-18: 8 pages are two A3 sheets, 9 need a third; so a paper that
-    // natural flow cannot fit in 8 pages also tries the continuation alone on
-    // page 8 (14–18pt) before the over tier.
-    const tryFlow = async (lh, box, cuts, entry, seed = {}) => {
-      const { result, cuts: kept, scales, used } = await renderFlow(lh, box, cuts, entry, seed)
-      return result && fits(result) ? { result, cuts: kept, scales, used } : null
-    }
-    const at = units.findIndex(unit => unit.continuation)
-    // The largest leading above `above` that fits 8 pages with the continuation
-    // alone on page 8; then the boxes grow back toward standard at that leading.
-    async function continuationPage(box, above, cuts, seed = {}) {
-      if (!(at > 0 && at === units.length - 1)) return null
-      const base = new Set([...cuts, at])
-      let split = null
-      if (above < SMALL.min) {
-        const lowest = await tryFlow(SMALL.min, box, base, { fill: 'continuationPage' }, seed)
-        if (!lowest || lowest.result.pageCount !== SMALL.budget) return null
-      }
-      for (let lh = SMALL_OVER.max; lh > above + 1e-9; lh -= STEP) {
-        const fit = await tryFlow(lh, box, base, { fill: 'continuationPage' }, seed)
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { box, lh, pages: SMALL.budget, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
-      }
-      for (const bigger of split ? boxes.filter(entry => entry.application > split.box.application || entry.continuation > split.box.continuation) : []) {
-        const fit = await tryFlow(split.lh, bigger, split.cuts, { fill: 'restoreBox' }, split.scales)
-        if (fit && fit.result.pageCount === SMALL.budget) { split = { ...split, box: bigger, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
-      }
-      return split
-    }
-    if (pick && pick.pages < SMALL.budget) {
-      // R1: leading opens first (at the smallest box), then the box grows back.
-      const small = allowed().at(-1) ?? pick.box
-      let grown = pick
-      for (let lh = pick.lh + STEP; lh <= SMALL_OVER.max + 1e-9; lh += STEP) {
-        const fit = await tryFlow(lh, small, pick.cuts, { fill: 'flow' }, pick.scales)
-        if (!fit) break
-        grown = { ...pick, box: small, lh, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }
-      }
-      if (grown !== pick) {
-        for (const box of allowed().filter(entry => entry.application > grown.box.application || entry.continuation > grown.box.continuation)) {
-          const fit = await tryFlow(grown.lh, box, grown.cuts, { fill: 'restoreBox' }, grown.scales)
-          if (fit) { grown = { ...grown, box, pages: fit.result.pageCount, cuts: fit.cuts, scales: fit.scales, used: fit.used }; break }
-        }
-      }
-      const split = grown.pages < SMALL.budget ? await continuationPage(small, grown.lh, pick.cuts, pick.scales) : null
-      pick = split ?? grown
-    }
-    if (!pick) {
-      // Boxes yield before leading: the smallest box the floors allow first.
-      const smallest = boxes.filter(box => box.application >= raisedFloor.application && box.continuation >= raisedFloor.continuation).at(-1)
-      if (smallest) pick = await continuationPage(smallest, SMALL.min - STEP, [])
-    }
-    return pick
-  }
+  const at = units.findIndex(unit => unit.continuation)
+  const ownPage = at > 0 && at === units.length - 1 ? [at] : null
+  const estimate = box => largestLeading(model, units, 0, units.length - 1, SMALL.budget, box, { min: SMALL.min - 4, max: SMALL.max + 4 })
+  const searchContinuous = () => searchSmallPrint({ boxes, floor, estimate, ownPage, fits,
+    render: (lh, box, cuts) => renderFlow(lh, box, cuts, cuts.length ? { fill: 'continuationPage' } : {}) })
   let pick = await searchContinuous()
   let orphanAccepted = false
   if (!pick) {

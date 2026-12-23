@@ -3,11 +3,12 @@
 // stamp; any change to its package.json, lock file or the Node ABI makes it stale again; a tree
 // without inputs is never installed; and local Review records the installed stamps it started on.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  DEPENDENCY_TREES, dependencyStatus, expectedStamp, installedStamps, stampPath, writeStamp,
+  DEPENDENCY_TREES, PNPM_VERSION, dependencyStatus, expectedStamp, installedStamps, stampPath, writeStamp,
 } from './lib/dependencyStamp.mjs'
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-ensure-deps-'))
@@ -24,6 +25,17 @@ const check = (name, fn) => {
 }
 
 try {
+  check('app installs with the pnpm version CI and the cloud setup scripts pin', () => {
+    const app = DEPENDENCY_TREES.find((tree) => tree.name === 'app')
+    assert.deepEqual(app.install[1].slice(0, 1), [`pnpm@${PNPM_VERSION}`])
+    for (const file of ['.github/workflows/verify.yml', '.agents/setup', '.agents/cloud-import-setup.sh']) {
+      const text = readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8')
+      const pins = [...text.matchAll(/corepack prepare pnpm@(\S+) --activate/gu)].map((match) => match[1])
+      assert.ok(pins.length > 0, file)
+      assert.deepEqual([...new Set(pins)], [PNPM_VERSION], file)
+    }
+  })
+
   check('no inputs: nothing to install', () => {
     assert.deepEqual(reasons(), { server: 'no-inputs', app: 'no-inputs' })
     assert.equal(dependencyStatus(root).some((entry) => entry.stale), false)
@@ -84,6 +96,26 @@ try {
     assert.match(source, /ensure-deps\.mjs'\), '--no-restart'/u)
     assert.match(source, /previous && previous\.depsStamp !== depsStamp/u)
     assert.match(source, /apiPid, appPid, depsStamp/u)
+  })
+
+  check('a linked node_modules is replaced here; the checkout it points at keeps its dependencies', () => {
+    const tree = path.join(root, 'linked')
+    for (const file of ['ensure-deps.mjs', 'lib/dependencyStamp.mjs']) {
+      cpSync(path.join(import.meta.dirname, file), path.join(tree, 'scripts', file), { recursive: true })
+    }
+    // One dependency from the same directory: npm needs no network for it.
+    const own = { name: 's', version: '1.0.0', dependencies: { d: 'file:d' } }
+    write('linked/server/package.json', JSON.stringify(own))
+    write('linked/server/d/package.json', '{"name":"d","version":"1.0.0"}')
+    write('linked/server/package-lock.json', JSON.stringify({ ...own, lockfileVersion: 3,
+      packages: { '': own, d: { version: '1.0.0' }, 'node_modules/d': { resolved: 'd', link: true } } }))
+    write('other/server/node_modules/kept/index.js', 'kept\n')
+    symlinkSync(path.join(root, 'other/server/node_modules'), path.join(tree, 'server/node_modules'), 'dir')
+    const result = spawnSync(process.execPath, [path.join(tree, 'scripts/ensure-deps.mjs'), '--no-restart'], { cwd: tree, encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(existsSync(path.join(root, 'other/server/node_modules/kept/index.js')), true)
+    assert.equal(lstatSync(path.join(tree, 'server/node_modules')).isSymbolicLink(), false)
+    assert.match(result.stderr, /link to another checkout/u)
   })
 } finally {
   rmSync(root, { recursive: true, force: true })

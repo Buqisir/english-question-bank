@@ -11,6 +11,7 @@
       "challenge"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "take",

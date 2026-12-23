@@ -109,6 +109,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:lunar#s-new-fcd56b088042a504",
+      "pos": "adj.",
+      "glossZh": "农历的；阴历的",
+      "pronunciationId": "w:lunar#p-main",
+      "note": "the lunar calendar、Lunar New Year。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -117,6 +131,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

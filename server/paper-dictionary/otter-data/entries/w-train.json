@@ -63,8 +63,8 @@
     "mock": 263
   },
   "unassignedCounts": {
-    "gaokao": 3,
-    "mock": 74
+    "gaokao": 2,
+    "mock": 44
   },
   "senses": [
     {
@@ -145,8 +145,8 @@
       "pronunciationId": "w:train#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 12,
-        "mock": 59
+        "gaokao": 13,
+        "mock": 89
       },
       "folded": false,
       "examples": [
@@ -206,6 +206,25 @@
           "target": {
             "start": 7,
             "end": 14
+          }
+        },
+        {
+          "exampleId": "w:training#e-43ebd9efcb1800fc",
+          "text": "SLEAP uses computer vision (the ability for computers to understand images) and deep learning (an AI approach for training a computer to learn and work like the human brain) to help researchers process images much more quickly.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 114,
+            "end": 122
           }
         }
       ]
@@ -355,8 +374,8 @@
       "reason": "罕用或专业"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -11,6 +11,7 @@
       "out"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "eat",

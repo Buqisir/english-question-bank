@@ -46,6 +46,12 @@
 - 观测：`observability.mjs` 的 `inflight`、请求计时。日志带进程号即可汇总。
 - 单飞合并：`paper-translation/singleFlight.mjs`、生词本 `inflight`、听力分享
   `pending`：跨进程最多重复算一次。
+- 后台建索引的排队（`server/search/backgroundTurns.mjs`，BUB-559）：重启或发布后要在主线程上
+  分片建的东西（`BACKGROUND_TASKS`：獭獭词典、相似篇章、找题、题组列表等）一次只跑一个，每片
+  （约 8 ms）让一次；有请求在等的那个下一片就插到最前。新加的后台构建走 `runSliced`，不自己写
+  `setImmediate` 循环，`verify-library-scans.mjs` 会拦。排队只管主线程：下面这些在 worker 或子进程里跑，
+  不进队列，但会占另一个核——渲染版本号（启动即跑，生产 14–24 秒）、开卷校验（一次一个）、审卷列表、
+  审卷详情、收稿、送审版本身份、词典写入、词典第二档，以及发布、旧卷兼容、升级包和每日清理的子进程。
 
 ## 升级路径
 

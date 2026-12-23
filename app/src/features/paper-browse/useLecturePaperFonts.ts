@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import { ensurePaperFontRuns, paperFontsReady, requiredPaperFontRuns, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns, paperFontRunReady, paperFontsReady, requiredPaperFontRuns, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
 import type { PaperFontAsset } from '../../shared-ui/papersurface/paperFontBytes'
 import type { PaperFontRun } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 
@@ -30,28 +30,29 @@ export function useLecturePaperFonts(
       blocked.clear()
       const runs = new Map<string, PaperFontRun>()
       const missing = new Map<string, PaperFontAsset>()
-      let invalid = false
       let visiblePaperText = false
       const range = document.createRange()
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const element = node.parentElement
         const text = node.textContent
-        if (!element || !text?.trim() || element.closest('style, script, [hidden], .visually-hidden, [data-paper-ui]')) continue
-        range.selectNodeContents(node)
-        if (!range.getClientRects().length) continue
+        if (!element || !text?.trim()) continue
         const style = getComputedStyle(element)
         if (style.visibility !== 'visible' || !/EQB (Termes|Source Han Serif)/.test(style.fontFamily)) continue
-        visiblePaperText = true
         const run = { text, bold: Number(style.fontWeight) >= 600, italic: /^(italic|oblique)/.test(style.fontStyle) }
+        // Opening the lecture scans the whole paper in one click, and nearly all
+        // of it is ready. Only text still missing a face, or text that can clear
+        // an earlier failure, needs the costlier look at whether it is painted.
+        const ready = paperFontRunReady(run)
+        if (ready && (visiblePaperText || !failure.current)) continue
+        if (element.closest('style, script, [hidden], .visually-hidden, [data-paper-ui]')) continue
+        range.selectNodeContents(node)
+        if (!range.getClientRects().length) continue
+        visiblePaperText = true
+        if (ready) continue
         const key = JSON.stringify(run)
-        let assets: PaperFontAsset[]
-        try { assets = requiredPaperFontRuns([run]) }
-        catch {
-          invalid = true
-          blocked.add(element)
-          continue
-        }
+        // A character no paper face has draws in the fallback font (BUB-372).
+        const assets = requiredPaperFontRuns([run])
         if (paperFontsReady(assets)) continue
         blocked.add(element)
         runs.set(key, run)
@@ -61,18 +62,14 @@ export function useLecturePaperFonts(
       }
       for (const element of blocked) element.setAttribute(blockedFont, '')
       const previous = failure.current
-      if (visiblePaperText && !invalid && previous && !previous.assets.some(asset => missing.has(asset.sha256))) {
+      if (visiblePaperText && previous && !previous.assets.some(asset => missing.has(asset.sha256))) {
         failure.current = null
         reportError('')
       }
-      const signature = JSON.stringify([[...missing.keys()].sort(), invalid])
+      const signature = JSON.stringify([...missing.keys()].sort())
       if (signature === attempted) return
       attempted = signature
       const current = ++revision
-      if (invalid) {
-        failure.current = { paperId, assets: [] }
-        reportError(new PaperFontError(new Error('Lecture has an unavailable glyph')).message)
-      }
       if (!runs.size) return
       // Each run subscribes to the shared byte/Face promises. A failed face
       // does not prevent another independent run from becoming visible.
@@ -84,8 +81,8 @@ export function useLecturePaperFonts(
           reportError(rejected.reason instanceof PaperFontError ? rejected.reason.message : new PaperFontError(rejected.reason).message)
           // Reconcile successfully registered faces without relaunching the
           // failed ones during the same visit.
-          attempted = JSON.stringify([failure.current.assets.map(asset => asset.sha256).sort(), invalid])
-        } else if (!invalid) {
+          attempted = JSON.stringify(failure.current.assets.map(asset => asset.sha256).sort())
+        } else {
           failure.current = null
           reportError('')
         }

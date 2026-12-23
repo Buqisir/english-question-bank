@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { libraryIndexesReady } from './libraryScan.mjs'
 import path from 'node:path'
 import { defineRoute } from '../router/index.mjs'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
@@ -93,10 +94,10 @@ function readJsonFile(filePath) {
  * foreign, stale, or ownership-inconsistent sidecar throws so callers skip
  * the whole paper rather than silently exposing conflicting legacy analysis.
  */
-export function readPublicFacetEntries({ baseDir, paperId, questionToGroup }) {
+export function readPublicFacetEntries({ baseDir, paperId, questionToGroup, readJson = readJsonFile }) {
   const filePath = path.join(baseDir, PUBLIC_METADATA_FILE)
   if (!existsSync(filePath)) return null
-  const sidecar = readJsonFile(filePath)
+  const sidecar = readJson(filePath)
   const invalid = (reason) => { throw new Error(`Invalid published public search metadata: ${reason}`) }
   if (sidecar?.schemaVersion !== 'public-search-metadata-v1' || sidecar.paperId !== paperId
     || !DIGEST.test(sidecar.sourceDigest || '') || !DIGEST.test(sidecar.candidateDigest || '')
@@ -104,7 +105,7 @@ export function readPublicFacetEntries({ baseDir, paperId, questionToGroup }) {
 
   const importMetaPath = path.join(baseDir, 'import-meta.json')
   if (!existsSync(importMetaPath)) invalid('import-meta.json binding is missing')
-  const binding = readJsonFile(importMetaPath)?.paginationPlanBinding
+  const binding = readJson(importMetaPath)?.paginationPlanBinding
   if (!binding || binding.sourceDigest !== sidecar.sourceDigest
     || binding.candidateDigest !== sidecar.candidateDigest) invalid('pagination plan binding does not match')
 
@@ -309,87 +310,98 @@ function extractReadingFacets(bucket, entry) {
  * Only analyzed groups appear in the index (MF-2). Groups in content.groups
  * with no analysis file on disk are absent.
  */
+/**
+ * One paper's rows of the teaching facet index: Map<groupId, facets>. A paper that
+ * cannot be read is warned about and keeps what was read before the error.
+ * `readJson` lets a caller that builds several indexes parse each file once.
+ */
+export function paperTeachingFacets({ entryName, assetPath, baseDir, readJson = readJsonFile, warn = console.warn }) {
+  const index = new Map()
+  try {
+    const asset = readJson(assetPath)
+    // Use asset.paper.paperId, not the dir name (SW-5)
+    const paperId = String(asset?.paper?.paperId || entryName)
+
+    // Build questionId → { groupId, groupType } from this paper's groups
+    const questionToGroup = new Map()
+    const groups = asset?.content?.groups
+    if (groups && typeof groups === 'object') {
+      for (const [groupId, group] of Object.entries(groups)) {
+        const gid = String(groupId)
+        const questionIds = Array.isArray(group?.questionIds) ? group.questionIds : []
+        for (const qid of questionIds) {
+          questionToGroup.set(String(qid), { groupId: gid, groupType: group.groupType })
+        }
+      }
+    }
+
+    // Public retrieval metadata is authoritative when present. Aggregate
+    // it through the same extractors without manufacturing an analysis.
+    const publicFacets = readPublicFacetEntries({ baseDir, paperId, questionToGroup, readJson })
+    if (publicFacets) {
+      for (const raw of publicFacets.entries.values()) {
+        if (!index.has(raw.groupId)) index.set(raw.groupId, { ...createEmptyFacetBucket(), paperId, groupType: raw.groupType })
+        const bucket = index.get(raw.groupId)
+        if (raw.groupType === 'grammarFill') extractGrammarFillFacets(bucket, raw)
+        else if (raw.groupType === 'sevenChoices') extractSevenChoicesFacets(bucket, raw)
+        else if (raw.groupType === 'cloze') extractClozeFacets(bucket, raw)
+        else if (raw.groupType === 'reading') extractReadingFacets(bucket, raw)
+      }
+    }
+
+    // Walk each analysis config
+    for (const config of analysisConfigs) {
+      const analysisPath = path.join(baseDir, 'analyses', config.fileName)
+      if (!existsSync(analysisPath)) continue
+
+      const analysis = readJson(analysisPath)
+
+      // Match analysis to this paper by paperId (SW-5), not dir name
+      if (analysis?.paperId !== paperId) continue
+      if (analysis?.schemaVersion !== config.schemaVersion) continue
+
+      const groupFacets = extractGroupFacets(config.groupType, analysis, questionToGroup)
+
+      for (const [groupId, facets] of groupFacets) {
+        if (publicFacets?.groupIds.has(groupId)) continue
+        // Tag with groupType for query filtering
+        index.set(groupId, { ...facets, paperId, groupType: config.groupType })
+      }
+    }
+  } catch (error) {
+    warn(`[teaching-facets] ignored invalid paper asset in ${entryName}:`, error)
+  }
+  for (const facets of index.values()) shareEmptySets(facets)
+  return index
+}
+
+// A group fills two or three of its 13 sets; one shared empty set stands for the others.
+const NO_VALUES = new Set()
+function shareEmptySets(facets) {
+  for (const [key, value] of Object.entries(facets)) if (value instanceof Set && value.size === 0) facets[key] = NO_VALUES
+}
+
+/**
+ * The index built in one go. The API uses createPaperFacetIndexes (paperFacetIndexes.mjs),
+ * which builds the same rows in slices off the request path (BUB-559).
+ */
 export function createTeachingFacetIndex({ paperAssetsDir, warn = console.warn }) {
   let cache = null
 
   function buildIndex() {
     const index = new Map()
-
-    if (!existsSync(paperAssetsDir)) {
-      return index
-    }
-
+    if (!existsSync(paperAssetsDir)) return index
     for (const entry of readdirSync(paperAssetsDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
-
       const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
-      if (!paths) continue
-      const { assetPath, baseDir } = paths
-      if (!existsSync(assetPath)) continue
-
-      try {
-        const asset = readJsonFile(assetPath)
-        // Use asset.paper.paperId, not the dir name (SW-5)
-        const paperId = String(asset?.paper?.paperId || entry.name)
-
-        // Build questionId → { groupId, groupType } from this paper's groups
-        const questionToGroup = new Map()
-        const groups = asset?.content?.groups
-        if (groups && typeof groups === 'object') {
-          for (const [groupId, group] of Object.entries(groups)) {
-            const gid = String(groupId)
-            const questionIds = Array.isArray(group?.questionIds) ? group.questionIds : []
-            for (const qid of questionIds) {
-              questionToGroup.set(String(qid), { groupId: gid, groupType: group.groupType })
-            }
-          }
-        }
-
-        // Public retrieval metadata is authoritative when present. Aggregate
-        // it through the same extractors without manufacturing an analysis.
-        const publicFacets = readPublicFacetEntries({ baseDir, paperId, questionToGroup })
-        if (publicFacets) {
-          for (const raw of publicFacets.entries.values()) {
-            if (!index.has(raw.groupId)) index.set(raw.groupId, { ...createEmptyFacetBucket(), paperId, groupType: raw.groupType })
-            const bucket = index.get(raw.groupId)
-            if (raw.groupType === 'grammarFill') extractGrammarFillFacets(bucket, raw)
-            else if (raw.groupType === 'sevenChoices') extractSevenChoicesFacets(bucket, raw)
-            else if (raw.groupType === 'cloze') extractClozeFacets(bucket, raw)
-            else if (raw.groupType === 'reading') extractReadingFacets(bucket, raw)
-          }
-        }
-
-        // Walk each analysis config
-        for (const config of analysisConfigs) {
-          const analysisPath = path.join(baseDir, 'analyses', config.fileName)
-          if (!existsSync(analysisPath)) continue
-
-          const analysis = readJsonFile(analysisPath)
-
-          // Match analysis to this paper by paperId (SW-5), not dir name
-          if (analysis?.paperId !== paperId) continue
-          if (analysis?.schemaVersion !== config.schemaVersion) continue
-
-          const groupFacets = extractGroupFacets(config.groupType, analysis, questionToGroup)
-
-          for (const [groupId, facets] of groupFacets) {
-            if (publicFacets?.groupIds.has(groupId)) continue
-            // Tag with groupType for query filtering
-            index.set(groupId, { ...facets, paperId, groupType: config.groupType })
-          }
-        }
-      } catch (error) {
-        warn(`[teaching-facets] ignored invalid paper asset in ${entry.name}:`, error)
-      }
+      if (!paths || !existsSync(paths.assetPath)) continue
+      for (const [groupId, facets] of paperTeachingFacets({ entryName: entry.name, ...paths, warn })) index.set(groupId, facets)
     }
-
     return index
   }
 
   function getIndex() {
-    if (cache === null) {
-      cache = buildIndex()
-    }
+    cache ??= buildIndex()
     return cache
   }
 
@@ -506,7 +518,8 @@ function parseTeachingFacetFilters(searchParams) {
 
 export function createTeachingFacetRoutes() {
   return [
-    defineRoute('GET', /^\/api\/teaching-facets$/, ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/teaching-facets$/, async ({ response, url, context }) => {
+      if (!await libraryIndexesReady(context.paperFacetIndexes ? [context.paperFacetIndexes] : [], { response, context })) return
       const indexMap = context.getTeachingFacetIndex()
       const filters = parseTeachingFacetFilters(url?.searchParams)
       const matched = queryGroupsByTeaching(indexMap, filters)

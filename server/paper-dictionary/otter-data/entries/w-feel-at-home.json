@@ -10,6 +10,7 @@
       "home"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "feel",

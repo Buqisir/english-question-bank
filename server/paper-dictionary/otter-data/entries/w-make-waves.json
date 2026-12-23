@@ -9,6 +9,7 @@
       "waves"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "make",

@@ -11,6 +11,7 @@
       "ears"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "be",

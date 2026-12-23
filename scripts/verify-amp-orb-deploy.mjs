@@ -3874,6 +3874,23 @@ for (const [name, mode, paths, diff, expected] of [
   ['virtual table', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'CREATE VIRTUAL TABLE fts USING fts5(body)'\n`, 'migration'],
   ['removed DDL line', 'auto', ['server/api.mjs'], `${header}@@ -1 +0,0 @@\n-  'DROP INDEX idx_old'\n`, 'migration'],
   ['edit inside CREATE TABLE body', 'auto', ['server/api.mjs'], `${header}@@ -4,3 +4,3 @@\n   CREATE TABLE IF NOT EXISTS drafts (\n     id TEXT PRIMARY KEY,\n-    title TEXT\n+    title TEXT NOT NULL DEFAULT ''\n`, 'migration'],
+  // BUB-609: a hunk header or context that only shows runtime SQL is not a schema change.
+  ['edit beside an old read-only PRAGMA', 'auto', ['server/api.mjs'], `${header}@@ -4,3 +4,3 @@ async function buildList() {\n-  await pause()\n+  await ticket.turn()\n   if (db.prepare('PRAGMA journal_mode').get()?.journal_mode !== 'wal') {\n`, 'code-only'],
+  ['regular expression exec', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  const id = /^\\/papers\\/(\\d+)$/u.exec(url)?.[1]\n`, 'code-only'],
+  ['edit beside a runtime UPDATE in a store', 'auto', ['server/auth/auth.mjs'], `${header.replaceAll('api.mjs', 'auth/auth.mjs')}@@ -4,3 +4,3 @@ export function renewSession(db) {\n-  const now = a\n+  const now = b\n   db.prepare('UPDATE sessions SET expires_at = ?').run(now)\n`, 'code-only'],
+  ['edit beside data SQL in the startup file', 'auto', ['server/api.mjs'], `${header}@@ -4,3 +4,3 @@ function boot() {\n-  const rows = a\n+  const rows = b\n   db.prepare('UPDATE users SET kind = ?').run(rows)\n`, 'migration'],
+  ['edit deep inside a shape function', 'auto', ['server/auth/auth.mjs'], `${header.replaceAll('api.mjs', 'auth/auth.mjs')}@@ -40,3 +40,3 @@ export function ensureAuthDatabaseShape(db) {\n-    note TEXT\n+    note TEXT NOT NULL\n`, 'migration'],
+  ['edit beside the start of a backfill', 'auto', ['server/auth/auth.mjs'], `${header.replaceAll('api.mjs', 'auth/auth.mjs')}@@ -4,3 +4,3 @@ const other = 1\n export function backfillAccounts(db) {\n-  const limit = 1\n+  const limit = 2\n`, 'migration'],
+  ['shape version constant', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n-const USER_DATABASE_SHAPE_VERSION = 4\n+const USER_DATABASE_SHAPE_VERSION = 5\n`, 'migration'],
+  ['any .sql edit', 'auto', ['data/sql/schema.sql'], `${header.replaceAll('server/api.mjs', 'data/sql/schema.sql')}@@ -40 +40 @@\n-  note TEXT\n+  note TEXT NOT NULL\n`, 'migration'],
+  ['journal-mode switch condition', 'auto', ['server/api.mjs'], `${header}@@ -4505,3 +4505,3 @@ export function applyConfiguredJournalMode(env = process.env) {\n-      if (before !== wanted) {\n+      if (before !== wanted && name !== 'userDb') {\n         const after = 1\n`, 'migration'],
+  ['journal-mode default beside the function start', 'auto', ['server/api.mjs'], `${header}@@ -4498,3 +4498,3 @@ const other = 1\n export function applyConfiguredJournalMode(env = process.env) {\n-  const wanted = ''\n+  const wanted = 'wal'\n`, 'migration'],
+  ['UPDATE with SET on the next line', 'auto', ['server/vocabulary-notebook/store.mjs'], `${header.replaceAll('api.mjs', 'vocabulary-notebook/store.mjs')}@@ -9,0 +9,6 @@ function runTransaction(db, run) {\n+export function trimHeadwords(db) {\n+  db.prepare(\`\n+    UPDATE vocabulary_notebook_words\n+    SET headword = trim(headword)\n+  \`).run()\n+}\n`, 'migration'],
+  ['UPDATE with an alias before the line break', 'auto', ['server/vocabulary-notebook/store.mjs'], `${header.replaceAll('api.mjs', 'vocabulary-notebook/store.mjs')}@@ -9,0 +9,3 @@ function runTransaction(db, run) {\n+  db.prepare(\`\n+    UPDATE vocabulary_notebook_words AS w\n+    SET headword = trim(headword)\`).run()\n`, 'migration'],
+  ['WHERE of a two-line UPDATE in the startup file', 'auto', ['server/api.mjs'], `${header}@@ -4,4 +4,4 @@ function boot() {\n     UPDATE users\n     SET kind = 'a'\n-    WHERE kind = 'b'\n+    WHERE kind = 'c'\n`, 'migration'],
+  ['database path constant', 'auto', ['server/api.mjs'], `${header}@@ -1 +1 @@\n-const dbPath = process.env.QUESTION_BANK_DB || a\n+const dbPath = process.env.QUESTION_BANK_DB || b\n`, 'migration'],
+  ['schema module logic', 'auto', ['server/import-review/reviewCompatibilitySchema.mjs'], `${header.replaceAll('server/api.mjs', 'server/import-review/reviewCompatibilitySchema.mjs')}@@ -1 +1 @@ function signature(db) {\n-  return a\n+  return b\n`, 'migration'],
+  ['test file only', 'auto', ['server/user-data/x.test.mjs'], `${header.replaceAll('api.mjs', 'user-data/x.test.mjs')}@@ -1 +1 @@\n+  db.exec('CREATE TABLE x (id TEXT)')\n`, 'code-only'],
   ['manual code-only cannot downgrade', 'code-only', ['server/api.mjs'], `${header}@@ -1 +1 @@\n+  'ALTER TABLE drafts ADD COLUMN x TEXT'\n`, 'migration'],
   ['manual migration may upgrade', 'migration', ['server/api.mjs'], `${header}@@ -10 +10 @@\n-  return a\n+  return b\n`, 'migration'],
   ['manual code-only without protected paths', 'code-only', [], '', 'auto'],
@@ -3899,6 +3916,21 @@ for (const [name, mode, paths, diff, expected] of [
   } catch (caught) { error = caught }
   assert(expected === 'error' ? Boolean(error) && output.length === 0 : !error && output.includes(`mode=${expected}\n`),
     `plan classification: ${name} -> ${expected}`)
+}
+// BUB-609: the 34 protected-path deploys of 2026-12-09..12-22 that ran as migrations, with
+// their real diffs (production receipts; git diff --no-renames --unified=8). The 18 that
+// changed a table, a shape version, the journal mode or stored rows at startup must stay
+// migrations; 11 runtime-only ones deploy as code-only; the other 5 stay strict on purpose.
+const classifierSource = deploymentCliSource.slice(deploymentCliSource.indexOf('const SCHEMA_SQL ='),
+  deploymentCliSource.indexOf('// Owner 2026-12-05: main Verify cancels a superseded run'))
+const looksLikeMigration = runInNewContext(`${classifierSource}\nprotectedDiffLooksLikeMigration`)
+const deployReplay = JSON.parse(gunzipSync(readFileSync(path.join(ROOT, 'scripts/fixtures/deploy-mode-replay.json.gz'))))
+assert(deployReplay.length === 34 && deployReplay.filter(item => item.changesDatabase).length === 18
+  && deployReplay.filter(item => item.expected === 'code-only').length === 11
+  && deployReplay.every(item => !item.changesDatabase || item.expected === 'migration'), 'deploy replay fixture is complete')
+for (const item of deployReplay) {
+  const actual = looksLikeMigration(item.diff) ? 'migration' : 'code-only'
+  assert(actual === item.expected, `deploy replay ${item.target.slice(0, 9)} -> ${item.expected} (got ${actual})`)
 }
 // Owner 2026-12-05: main Verify cancels superseded runs and Deploy only queues. A
 // workflow_run Deploy whose trigger is no longer main must neither deploy an unverified
@@ -5476,6 +5508,28 @@ const uncoveredSchemaModules = schemaModules.filter(file => !OWN_DATABASE_FILE_M
   && !EQB_PERSISTENCE_AUTHORITY_PATHS.some(entry => file === entry || file.startsWith(`${entry}/`)))
 assert(uncoveredSchemaModules.length === 0,
   `every server module with schema DDL is a persistence-authority path (uncovered: ${uncoveredSchemaModules.join(', ') || 'none'})`)
+// BUB-609: the deploy plan recognises an edit far inside a schema function by the name git
+// prints in the hunk header, so every top-level owner of schema DDL needs such a name. The
+// exceptions hold a lazy ALTER or a version read, never a CREATE; an edit within 8 lines of
+// one still counts. Startup data changes under a neutral name are outside this check.
+const NAMELESS_SCHEMA_OWNERS = new Set([
+  'server/api.mjs openUserDatabase', 'server/draft-paper/draftPaperStore.mjs createDraftPaperStore',
+  'server/paper-canonical/groupOwnershipAssets.mjs withPublicationJournalLock',
+])
+const unnamedSchemaOwners = new Set()
+for (const file of schemaModules.filter(name => !OWN_DATABASE_FILE_MODULES.has(name))) {
+  let owner = ''
+  for (const line of readText(ROOT, file).split('\n')) {
+    if (/^[A-Za-z_$]/u.test(line)) owner = line
+    if (/^\s*(?:\/\/|\*)/u.test(line) || !/\b(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)\b|user_version|journal_mode\s*=/iu.test(line)) continue
+    const name = /(?:function|const|let)\s+(\w+)/u.exec(owner)?.[1] ?? owner
+    const hunk = `diff --git a/${file} b/${file}\n@@ -1 +1 @@ ${owner.slice(0, 80)}\n-  a\n+  b\n`
+    if (!looksLikeMigration(hunk)
+      && (/\bCREATE\b/iu.test(line) || !NAMELESS_SCHEMA_OWNERS.has(`${file} ${name}`))) unnamedSchemaOwners.add(`${file} ${name}`)
+  }
+}
+assert(unnamedSchemaOwners.size === 0,
+  `every schema function has a name the deploy plan recognises, such as ensure…Shape (unrecognised: ${[...unnamedSchemaOwners].join(', ') || 'none'})`)
 assert(
   JSON.stringify(HOST_CONFIGURATION_PATHS) === JSON.stringify(EQB_HOST_CONFIGURATION_PATHS)
     && JSON.stringify(STABLE_LAUNCHER_PATHS) === JSON.stringify(EQB_STABLE_LAUNCHER_PATHS),

@@ -10,7 +10,7 @@
 // Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { isHyphenBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { isTightBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { clozeTextUnits } from '../../server/paper-import-ai/clozeMainLine.mjs'
 
 export const STRUCTURE_RULES = new Set(['S1.paragraph-split', 'S2.line-wrap-split', 'W8.paragraph-not-split'])
@@ -56,7 +56,7 @@ export function lineStarts(observations) {
 
 // Is this item the last (or first) confirmed item on its page with paper content? Headers,
 // footers and page numbers are in no source node, so they do not count; stems and options do.
-function pageEdgeItem({ materialization, confirmation }, block, itemId, edge) {
+export function pageEdgeItem({ materialization, confirmation }, block, itemId, edge) {
   const { documentId, page } = block.source
   const page_ = confirmation.documents.find(document => document.documentId === documentId)
     ?.pages.find(entry => entry.page === page)
@@ -110,6 +110,45 @@ export function indentedLines(lines) {
     .filter(entry => entry.indent > INDENT)
 }
 
+const median = values => values.sort((a, b) => a - b)[values.length >> 1]
+
+/**
+ * The text column of one page, read from its full-width lines: `left` where continuation lines
+ * start, `right` where full lines end, `indented` how many items open with an indented line, `step` the distance between lines.
+ * An OCR that gives one item per printed line is measured the same way. Lets a half of a single
+ * line be measured against the page (BUB-605).
+ */
+export function pageFrame({ evidence, confirmation }, { documentId, page }) {
+  const pageOf = side => side.documents.find(document => document.documentId === documentId)?.pages.find(entry => entry.page === page)
+  const byId = new Map((pageOf(evidence)?.observations ?? []).map(observation => [observation.observationId, observation]))
+  const items = (pageOf(confirmation)?.orderedItems ?? []).map(item => lineStarts((item.observationIds ?? []).map(id => byId.get(id)))).filter(lines => lines.length)
+  // Full lines set the column. Options, titles and answer lines are narrower and say nothing.
+  const wide = items.flat().filter(line => line.right - line.x > 0.5)
+  let left
+  let right
+  if (wide.length >= 3) {
+    // Last lines end anywhere, so the right margin is the common high end.
+    right = wide.map(line => line.right).sort((a, b) => b - a)[wide.length >> 2]
+    // First lines open indented, so the margin is the leftmost start two lines share.
+    const lefts = wide.filter(line => line.right >= right - 0.03).map(line => line.x).sort((a, b) => a - b)
+    left = lefts.find((x, at) => lefts[at + 1] - x < 0.008) ?? lefts[0]
+  } else {
+    // A narrow column (two pages on one sheet): lines another line of the same paragraph follows are full.
+    const multi = items.filter(lines => lines.length > 1)
+    if (!multi.length) return null
+    right = median(multi.flatMap(lines => lines.slice(0, -1).map(line => line.right)))
+    left = median(multi.flatMap(lines => lines.slice(1).map(line => line.x)))
+  }
+  const indented = items.filter(lines => lines[0].x - left > INDENT && lines[0].x - left < 0.1
+    && (lines.length > 1 ? lines[1].x < lines[0].x - INDENT : lines[0].right >= right - 0.03)).length
+  // The usual step from one full line to the next; a blank line between paragraphs is wider.
+  const tops = wide.map(line => line.y).sort((a, b) => a - b)
+  const steps = tops.slice(1).map((y, at) => y - tops[at]).filter(step => step > 0.008)
+  return { left, right, indented, step: steps.length ? median(steps) : null }
+}
+
+export const startsWithBlank = block => (block.content ?? []).find(part => part.kind !== 'text' || part.text?.trim())?.kind === 'blank_ref'
+
 /**
  * S1: «left ⏎ right» names the two halves the page shows. Returns the join request for
  * planMaterializationParagraphJoin, or { reason } when the sources do not prove one paragraph.
@@ -142,18 +181,27 @@ export function verifyParagraphJoin(sources, finding) {
   // A lowercase start continues the sentence; so does any start after a comma or a function word,
   // and a number (「before VAR, ⏎ 82% of」, 「in ⏎ AI's」: Fable 2026-12-18).
   const lower = /^[a-z\d]/u.test(textB) || OPEN_END.test(textA)
+  const upperLast = lineStarts(itemA.observations).at(-1)
+  const frameA = pageFrame(sources, sa)
+  const frameB = pageFrame(sources, sb)
+  // Runs to the page's own right margin: also measurable when the upper half is a single line.
+  const fullLine = Boolean(frameA && upperLast && upperLast.right >= frameA.right - 0.03)
   if (!lower) {
     // A capital start needs the upper half to run to the right margin with no sentence end,
     // so a title or a short last line is never taken for a broken paragraph.
     const upperLines = lineStarts(itemA.observations)
     const full = upperLines.length >= 2 && upperLines.at(-1).right >= Math.max(...upperLines.map(line => line.right)) - 0.03
-    if (SENTENCE_END.test(textA) || !full) return { reason: '下段大写开头，上段末行没写满或以句末标点结束，像原卷真分段' }
+    if (SENTENCE_END.test(textA) || !(full || (fullLine && textA.length > 40))) return { reason: '下段大写开头，上段末行没写满或以句末标点结束，像原卷真分段' }
   }
   const lines = lineStarts(itemB.observations)
   const indents = indentedLines(lines)
   if (indents === null) {
     // One line only: no margin to compare with, so the text has to carry it alone.
-    if (SENTENCE_END.test(textA) || !lower) return { reason: '下段只有一行，量不出是否缩进' }
+    // unless the page's other paragraphs indent their first line and this one starts at the margin.
+    const flush = fullLine && frameB?.indented && lines.length === 1 && Math.abs(lines[0].x - frameB.left) <= INDENT
+    if (SENTENCE_END.test(textA) || !(lower || flush)) return { reason: '下段只有一行，量不出是否缩进' }
+  } else if (fullLine && !SENTENCE_END.test(textA) && startsWithBlank(b.block) && lines[0].x - Math.min(...lines.slice(1).map(line => line.x)) < 0.1) {
+    // The OCR leaves the blank's underline out of the line box, so the line only looks indented.
   } else if (lines[0].x - Math.min(...lines.slice(1).map(line => line.x)) > INDENT) {
     return { reason: '下段首行在原卷里缩进，是新段落' }
   }
@@ -209,7 +257,7 @@ export function effectiveText(text, corrections = []) {
 // lowercase word.
 export function joinSeparator(left, right) {
   // The repair tool marks every line-end hyphen break it joins (noSpaceBefore), so none gets a space.
-  return needsJoinSpace(left, right, { hyphen: isHyphenBreak(left, right) }) ? ' ' : ''
+  return needsJoinSpace(left, right, { hyphen: isTightBreak(left, right) }) ? ' ' : ''
 }
 
 // A located sentence completed by the join may now hold the answer that its bridge pointed to
@@ -263,8 +311,8 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   const BLANK_TOKEN = /__\d+__/u
   const keptDone = doneByParagraph.get(keptId)?.text ?? (BLANK_TOKEN.test(keptText) ? undefined : keptText)
   const droppedDone = doneByParagraph.get(droppedId)?.text ?? (BLANK_TOKEN.test(droppedText) ? undefined : droppedText)
-  const doneSeparator = keptDone !== undefined && droppedDone !== undefined ? joinSeparator(keptDone, droppedDone) : ' '
-  const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${doneSeparator}${droppedDone}` : null
+  // The server puts the separator between the printed halves, before any blank is filled.
+  const doneJoined = keptDone !== undefined && droppedDone !== undefined ? `${keptDone}${separator}${droppedDone}` : null
   let reason = null
   const visit = (value, file, where) => {
     if (reason || !value || typeof value !== 'object') return
@@ -289,7 +337,7 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
       if (kept && dropped && perParagraphEntry(kept, dropped)) {
         for (const [key, text] of Object.entries(dropped)) {
           if (key === 'paragraphId' || key === 'textId') continue
-          kept[key] = key === 'text' && !CJK.test(text) ? `${kept[key]}${joinSeparator(kept[key], text)}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
+          kept[key] = key === 'text' && (dropped.textId !== undefined || !CJK.test(text)) ? `${kept[key]}${separator}${text}` : kept[key].includes(text) ? kept[key] : `${kept[key].replace(/[。.]$/u, '')}；${text}`
         }
         value.splice(value.indexOf(dropped), 1)
       }
@@ -321,8 +369,8 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
         const done = droppedDoneId !== undefined && value.textId === droppedDoneId
         if (done && doneJoined === null) { reason = `${file} ${where} 的引用在填好答案的全文里，但找不到这两段的全文`; return }
         if (done) value.textId = keptDoneId ?? droppedDoneId
-        value.start += done ? keptDone.length + doneSeparator.length : shift
-        value.end += done ? keptDone.length + doneSeparator.length : shift
+        value.start += done ? keptDone.length + separator.length : shift
+        value.end += done ? keptDone.length + separator.length : shift
         if (typeof value.quote === 'string' && (done ? doneJoined : joined).slice(value.start, value.end) !== value.quote) {
           reason = `${file} ${where} 的引用移到合并段后对不上原文`
           return

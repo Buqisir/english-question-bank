@@ -1,3 +1,4 @@
+import { settledGivenText, settledPartKeys } from './applicationPromptGivens.mjs'
 import { exactKeys, isRecordValue } from './stable.mjs'
 
 function issue(code, disposition, path, message) {
@@ -45,6 +46,29 @@ function contentRefText(ref, index) {
   const block = index.blocks.get(ref?.blockId)
   const selected = new Set(ref?.inlineNodeIds || [])
   return (block?.inlines || []).filter((inline) => selected.has(inline.nodeId)).map((inline) => inline.text || '').join('')
+}
+
+// Text that is not source text (ADR-0032): settled by the prompt, or provided by the Owner.
+function settledGivenIssues({ part, path, groupId, promptBlockIds, index, sourceCapture, givenPartIds }) {
+  const text = settledGivenText(part, index.blocks)
+  const observation = observationById(sourceCapture, part.authorityAssertionRef)
+  if (!exactKeys(part, settledPartKeys(part))
+    || typeof part.givenPartId !== 'string' || givenPartIds.has(part.givenPartId)
+    || (part.source !== 'owner_provided' && !promptBlockIds.has(part.promptRef?.blockRef))
+    || text === null) {
+    return [issue('APPLICATION_GIVEN_PART_INVALID', 'needs_review', path, 'A given part that is not source text must follow the fixed rule for its role on one prompt range, or carry one line the Owner provided')]
+  }
+  if (observation?.kind !== 'application_given_part'
+    || observation.value?.groupId !== groupId
+    || observation.value?.givenPartId !== part.givenPartId
+    || observation.value?.role !== part.role
+    || observation.value?.placement !== part.placement
+    || observation.value?.source !== part.source
+    || observation.value?.text !== text
+    || JSON.stringify(observation.value?.promptRef) !== JSON.stringify(part.promptRef)) {
+    return [issue('APPLICATION_GIVEN_PART_UNPROVEN', 'incomplete_source', path, 'Every fixed-text part needs affirmative source authority')]
+  }
+  return []
 }
 
 function validateOpaqueApplicationWritingContract({ content, variant }) {
@@ -271,6 +295,13 @@ export function validateApplicationWritingContract({
       const path = `$.variant.givenSkeleton.parts[${position}]`
       if (isRecordValue(part) && typeof part.role === 'string' && !roleOrder.has(part.role)) {
         issues.push(issue('APPLICATION_GIVEN_ROLE_UNSUPPORTED', 'unsupported', path, 'The source Given Skeleton role is not representable in v1'))
+        continue
+      }
+      if (isRecordValue(part) && Object.hasOwn(part, 'source')) {
+        issues.push(...settledGivenIssues({ part, path, groupId, promptBlockIds, index, sourceCapture, givenPartIds }))
+        if (roleOrder.get(part.role) <= previousRole) issues.push(issue('APPLICATION_GIVEN_PART_ORDER_AMBIGUOUS', 'needs_review', path, 'Given parts must retain title-to-signature source order'))
+        previousRole = roleOrder.get(part.role)
+        givenPartIds.add(part.givenPartId)
         continue
       }
       const expectedPlacement = ['title', 'salutation', 'opening'].includes(part?.role) ? 'answer_region_top' : 'answer_region_bottom'

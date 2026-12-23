@@ -29,7 +29,7 @@ export type WritingGivenPart =
       givenPartId: string
       role: 'title' | 'salutation' | 'opening' | 'closing' | 'signature'
       placement: 'answer_region_top' | 'answer_region_bottom'
-      blockRef: string
+      blockRef?: string
       text: string
       inlines: ReadonlyArray<{
         kind: 'text'

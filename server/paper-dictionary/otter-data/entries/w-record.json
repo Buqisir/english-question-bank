@@ -84,8 +84,8 @@
     "mock": 225
   },
   "unassignedCounts": {
-    "gaokao": 4,
-    "mock": 25
+    "gaokao": 2,
+    "mock": 1
   },
   "senses": [
     {
@@ -155,8 +155,8 @@
       "pronunciationId": "w:record#p-verb",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 5,
-        "mock": 61
+        "gaokao": 7,
+        "mock": 85
       },
       "folded": false,
       "examples": [
@@ -204,6 +204,25 @@
             }
           },
           "tier": "gaokao"
+        },
+        {
+          "exampleId": "w:recording#e-e9373ee27b1ab84c",
+          "text": "By September 2016, more than 130,000 acacia trees had been planted on 20 pilot farms, with farmers recording a 60 per cent survival rate.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-b",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-b:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 99,
+            "end": 108
+          }
         }
       ]
     },
@@ -453,6 +472,6 @@
       "reason": "专业和古旧用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

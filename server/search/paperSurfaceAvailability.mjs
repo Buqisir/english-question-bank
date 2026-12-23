@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
+import { drainSteps, syncLibraryScan } from './libraryScan.mjs'
 
 const analysisConfigs = [
   {
@@ -94,11 +95,7 @@ export function createPaperSurfaceAnalysisAvailability({ paperAssetsDir, warn = 
   let generation = 0
 
   function getByGroupId() {
-    const steps = getByGroupIdSteps()
-    for (;;) {
-      const { done, value } = steps.next()
-      if (done) return value
-    }
+    return availabilityByGroupIdCache ?? syncLibraryScan('paper-surface-analysis', () => drainSteps(getByGroupIdSteps()))
   }
 
   // The same scan, yielding after each paper directory (BUB-487: the full question-group

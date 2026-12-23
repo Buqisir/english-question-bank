@@ -64,7 +64,7 @@ function archiveLayouts(raw, current, confirmed, originalQuote) {
   return layouts.filter((_, index) => scores[index] === best)
 }
 
-export function reanchorLegacy(paperId, block, confirmed, matches, entries, exampleQuotes = new Map()) {
+export function reanchorLegacy(paperId, block, confirmed, matches, entries, exampleQuotes = new Map(), checkEntry = entry => entry) {
   const reasons = new Map()
   const assigned = new Map()
   const review = new Set()
@@ -151,12 +151,14 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
       const inQuote = atOffset(ranges)
       const exact = quote && !inQuote.length ? atOffset(indexed) : inQuote
       const candidate = exact.length === 1 ? exact[0] : quote && local.length === 1 ? local[0] : undefined
-      // Keep a runtime-valid archived phrase if the current splitter divided its quote.
+      // Keep a runtime-valid archived phrase if the current splitter divided its quote and the matcher has no row there;
+      // when it has one, the judgment moves to that row (keeping both would list the same words twice).
       if (phrase && first.blockHash === block.hash && first.sentenceText &&
+          !(candidate && hits.has(position(candidate.row))) &&
           (!candidate || normalizeSearch(candidate.row.sentenceText) !== quote)) {
         const { senseId, ...legacy } = first
         const archived = { ...legacy, ...source }
-        if (locatePhraseOccurrence(normalized, archived, archived.sentenceText, entry)) {
+        if (locatePhraseOccurrence(normalized, archived, archived.sentenceText, checkEntry(entry))) {
           proposed.push({ saved, row: archived, exact: true })
           continue
         }
@@ -203,7 +205,7 @@ export function reanchorLegacy(paperId, block, confirmed, matches, entries, exam
         for (const hit of other) review.add(hit)
         continue
       }
-      if (phrase && !locatePhraseOccurrence(normalized, target, target.sentenceText, entry)) {
+      if (phrase && !locatePhraseOccurrence(normalized, target, target.sentenceText, checkEntry(entry))) {
         for (const item of saved) reasons.set(item, 'invalidPhrase')
         continue
       }

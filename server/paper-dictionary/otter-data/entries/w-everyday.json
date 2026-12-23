@@ -45,7 +45,7 @@
     {
       "senseId": "w:everyday#s1",
       "pos": "adj.",
-      "glossZh": "日常的",
+      "glossZh": "日常的；普通的",
       "pronunciationId": "w:everyday#p-main",
       "note": "形容词写作一个词。表示「每天」时用 every day。",
       "origin": "gaokao",
@@ -121,6 +121,6 @@
       "reason": "every day 的非标准合写"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

@@ -42,8 +42,8 @@
     "mock": 384
   },
   "unassignedCounts": {
-    "gaokao": 2,
-    "mock": 183
+    "gaokao": 18,
+    "mock": 282
   },
   "senses": [
     {
@@ -190,153 +190,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:thinking#s3",
-      "pos": "v.",
-      "glossZh": "思考",
-      "pronunciationId": "w:thinking#p-main",
-      "note": "think 的现在分词或动名词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 11,
-        "mock": 78
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:thinking#e-b81ec59f773271aa",
-          "text": "After their mother left the room, the children sat thinking about Bernard.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 51,
-            "end": 59
-          }
-        },
-        {
-          "exampleId": "w:thinking#e-bd70d8fc622a8504",
-          "text": "She stopped thinking about the word “mile.” Instead, she focused on reaching the shadow cast on the track by an oak tree up ahead.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:7",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 20
-          }
-        },
-        {
-          "exampleId": "w:thinking#e-b9b8b5fcaba1c2ed",
-          "text": "I missed that paragraph because I was thinking of something else, but I’m going to keep on going and start paying close attention.”",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:seven-choices:3",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 46
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:thinking#s4",
-      "pos": "v.",
-      "glossZh": "认为",
-      "pronunciationId": "w:thinking#p-main",
-      "note": "think 的现在分词或动名词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 21
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:thinking#e-24a365e007f95e4c",
-          "text": "Those viewing the quality of Abbot Hall’s temporary exhibitions may be forgiven for thinking they are in a city gallery.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-a",
-            "locator": {
-              "paragraph": 9,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-a:9",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 84,
-            "end": 92
-          }
-        },
-        {
-          "exampleId": "w:thinking#e-78f976047296187c",
-          "text": "Don was given a special __55__ that night – I didn’t want him thinking I was angry with him.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:cloze",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:cloze:6",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 62,
-            "end": 70
-          }
-        },
-        {
-          "exampleId": "w:thinking#e-f7fb3e1ede73a963",
-          "text": "Thinking that the man might get away with whatever he wanted before the police arrived, Kevin decided to do something.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:writing-continuation:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

@@ -459,6 +459,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:rank#s-new-d2c992a535e69e54",
+      "pos": "n.",
+      "glossZh": "职级；等级",
+      "pronunciationId": "w:rank#p-main",
+      "note": "the rank of manager。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -471,6 +485,6 @@
       "reason": "乐器术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

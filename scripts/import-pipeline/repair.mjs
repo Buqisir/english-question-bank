@@ -13,7 +13,7 @@ import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
-import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
+import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 
@@ -346,19 +346,24 @@ function apply(work) {
   }
 }
 
-export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish, phrasesAfterPublish = prepareSearchPhrasesAfterPublish } = {}) {
+export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish, phrasesAfterPublish = prepareSearchPhrasesAfterPublish,
+  requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
   if (!revisionId) stop('还没有上传回执，请先运行 push')
   const done = path.join(work, 'soft-publish.json')
-  if (existsSync(done)) stop('已经软发布过；结果不明时只读对账，不要重发')
+  if (existsSync(done)) {
+    const unfinished = readUploadReceipt(done)?.unfinished ?? []
+    stop(`已经软发布过；结果不明时只读对账，不要重发${unfinished.length ? `。相似篇章向量还没补完，运行：${unfinished.join(' 和 ')}` : ''}`)
+  }
+  requireDependency()
   const startedAt = new Date().toISOString()
   writeUploadReceipt(done, { revisionId, startedAt })
   let output
   try {
-    output = execFileSync(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
-      '--revision', revisionId], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+    output = exec(process.execPath, [path.join(import.meta.dirname, 'review.mjs'), 'soft-publish', request.paperId,
+      '--revision', revisionId, '--fill-by-caller'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
   } catch (error) {
     // Keep the operationId of an unfinished publication for read-only reconciliation (AGENTS.md UNKNOWN rule).
     writeUploadReceipt(done, { revisionId, startedAt, outcome: 'unknown', stdout: error.stdout ?? null, finishedAt: new Date().toISOString() })
@@ -368,15 +373,24 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
   let result = null
   try { result = JSON.parse(output) } catch { /* keep the raw output below */ }
   const outcome = result?.status === 'owner_promotes' ? 'skipped_owner_promotes' : result ? 'done' : 'unknown'
-  writeUploadReceipt(done, { revisionId, startedAt, outcome, result, stdout: result ? null : output, finishedAt: new Date().toISOString() })
+  const receipt = { revisionId, startedAt, outcome, result, stdout: result ? null : output, finishedAt: new Date().toISOString() }
+  const recordVectors = similarVectors => writeUploadReceipt(done, { ...receipt, similarVectors, unfinished: unfinishedVectorFill(similarVectors) })
+  const fills = outcome === 'done' && ['published', 'idempotent'].includes(result?.status)
+  if (fills) recordVectors(vectorFillStarted(request.paperId))
+  else writeUploadReceipt(done, receipt)
   console.log(output)
-  // BUB-384: after the receipt is written, fill this paper's pending vectors (warn only, stderr).
+  // BUB-384: after the receipt is written, fill this paper's pending vectors. It never fails the
+  // publish; the receipt keeps the result and the commands that are still to run.
   // BUB-382: then fetch this paper's pending search phrases and print the worker steps (warn only).
-  if (outcome === 'done' && ['published', 'idempotent'].includes(result?.status)) {
-    fillAfterPublish(request.paperId)
+  if (fills) {
+    recordVectors(fillAfterPublish(request.paperId) ?? null)
     phrasesAfterPublish(request.paperId, work)
+  } else if (outcome === 'skipped_owner_promotes') {
+    recordVectors(vectorFillAfterOwnerPublish(request.paperId))
   }
-  return readUploadReceipt(done)
+  const recorded = readUploadReceipt(done)
+  if (recorded.unfinished?.length) console.error(`⚠ 未完成：相似篇章向量${outcome === 'done' ? '还没补完' : '要等 Owner 发布后再补'}，运行：\n  ${recorded.unfinished.join('\n  ')}`)
+  return recorded
 }
 
 const usage = '用法：repair.mjs run|prepare --request R.json --work DIR | apply|push|soft-publish --work DIR'
@@ -387,6 +401,7 @@ async function main() {
   if (!['run', 'prepare', 'apply', 'push', 'soft-publish'].includes(command) || !values.work
     || ['run', 'prepare'].includes(command) !== Boolean(values.request)) throw new Error(usage)
   const work = path.resolve(values.work)
+  if (['run', 'soft-publish'].includes(command)) requireSimilarDependency()
   if (command === 'run' || command === 'prepare') await prepare(work, path.resolve(values.request))
   if (command === 'run' || command === 'apply') apply(work)
   if (command === 'run' || command === 'push') await pushPreparedCandidate(work)

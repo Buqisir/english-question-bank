@@ -152,7 +152,7 @@ export async function runReadinessChecks({ openDatabase, openUserDatabase, impor
 
 export function createHealthRoutes({
   openDatabase, openUserDatabase, chromiumStatus = chromiumPoolStatus, authReadiness = () => ({ ok: true }),
-  importOpsDbPath = null, blobStore = null, paperAssetsDir = null, now = () => Date.now(),
+  importOpsDbPath = null, blobStore = null, paperAssetsDir = null, now = () => Date.now(), onReady = () => {},
 }) {
   let cached = null
   let pending = null
@@ -169,6 +169,7 @@ export function createHealthRoutes({
       })
       .then(result => {
         cached = { at: now(), result }
+        if (result.ok) onReady()
         return result
       })
       .finally(() => { pending = null })

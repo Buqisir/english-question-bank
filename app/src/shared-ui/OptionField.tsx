@@ -56,6 +56,8 @@ export type SegmentedFieldProps<V extends string> = FieldFrameProps & {
   size?: Exclude<FieldSize, 'lg'>
   /** 挂在单选组上的类名，只当选择器钩子用。 */
   controlClassName?: string
+  /** 项多时折成几行（滑块按二维找最近的项）；默认一行。 */
+  wrap?: boolean
 }
 
 export function SegmentedField<V extends string>({
@@ -71,6 +73,7 @@ export function SegmentedField<V extends string>({
   onChange,
   size = 'md',
   controlClassName,
+  wrap = false,
 }: SegmentedFieldProps<V>) {
   const reasonBase = useId()
   const reasonId = (index: number) => `${reasonBase}-reason-${index}`
@@ -117,7 +120,7 @@ export function SegmentedField<V extends string>({
       {(binding) => (
         <FluidHoverList
           as="div"
-          axis="x"
+          axis={wrap ? 'xy' : 'x'}
           className={controlClassName ? `eqb-segmented ${controlClassName}` : 'eqb-segmented'}
           itemSelector=".eqb-segmented-option:not([aria-disabled='true'])"
           gapClick={false}
@@ -126,6 +129,7 @@ export function SegmentedField<V extends string>({
           aria-describedby={binding.describedBy}
           aria-invalid={binding.invalid || undefined}
           data-size={size}
+          data-wrap={wrap || undefined}
         >
           {options.map((option, index) => {
             const checked = option.value === value

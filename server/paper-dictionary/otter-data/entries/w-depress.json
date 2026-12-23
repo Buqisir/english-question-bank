@@ -254,6 +254,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:depress#s-new-38571c7d44d0715d",
+      "pos": "v.",
+      "glossZh": "使（经济、市场等）萧条",
+      "pronunciationId": "w:depress#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -262,6 +275,6 @@
       "reason": "数学专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

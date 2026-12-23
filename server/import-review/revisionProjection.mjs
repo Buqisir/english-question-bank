@@ -48,6 +48,7 @@ import { validatePublicSearchMetadata } from '../paper-import-ai/publicSearchMet
 import { applySpellingReview, loadSpellingReview, summarizeSpellingReview, verifyListeningInsertionOccurrences, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
 import { effectiveParagraphJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE } from '../paper-import/paragraphJoinReview.mjs'
+import { verifyWritingGivensReview, WRITING_GIVENS_REVIEW_FILE } from '../paper-import/writingGivensReview.mjs'
 import { ANSWER_CORRECTIONS_FILE, answerCorrectionsByQuestion, effectiveAnswer, officialAnswerEntries, projectEffectiveAnswers, validateAnswerCorrections } from '../paper-import/answerCorrections.mjs'
 import { PRACTICE_QUESTION_CORRECTIONS_FILE, projectPracticeMaterialization, projectPracticeQuestionNodes, validatePracticeQuestionCorrections } from '../paper-import/practiceQuestionCorrections.mjs'
 import {
@@ -470,10 +471,18 @@ export function loadNck1ReviewSource(rootDir, { preparingSpelling = false, prepa
     reviewedJoins = verifyParagraphJoinReview({ reviewBytes: sourceInput.paragraphJoinReviewBytes,
       materializationBytes, materialization, ocrSourceBytes: sourceInput.ocrSourceBytes })
   }
+  // ADR-0032: the same, for writing-box text the prompt settles.
+  const givensReviewPath = resolveReviewFile(rootDir, WRITING_GIVENS_REVIEW_FILE)
+  let writingGivens
+  if (existsSync(givensReviewPath)) {
+    sourceInput.writingGivensReviewBytes = readReviewBytes(givensReviewPath)
+    writingGivens = verifyWritingGivensReview({ reviewBytes: sourceInput.writingGivensReviewBytes, materializationBytes, materialization })
+  }
   return {
     config,
     manifest,
     paragraphJoins: effectiveParagraphJoins(materialization, reviewedJoins),
+    ...(writingGivens ? { writingGivens } : {}),
     // Spelling reports bind the original bytes and UTF-16 coordinates. Keep
     // the validated count overlay in sourceInput for later Candidate replay,
     // but do not mix its corrected projection into a raw spelling request.
@@ -853,6 +862,9 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
     }] : []),
     ...(loaded.sourceInput.paragraphJoinReviewBytes ? [{
       path: PARAGRAPH_JOIN_REVIEW_FILE, mediaType: 'application/json', role: 'paragraph_join_review',
+    }] : []),
+    ...(loaded.sourceInput.writingGivensReviewBytes ? [{
+      path: WRITING_GIVENS_REVIEW_FILE, mediaType: 'application/json', role: 'writing_givens_review',
     }] : []),
     ...(loaded.answerCorrections ? [{
       path: ANSWER_CORRECTIONS_FILE, mediaType: 'application/json', role: 'answer_corrections',

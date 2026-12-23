@@ -65,7 +65,7 @@
     {
       "senseId": "w:reshape#s1",
       "pos": "v.",
-      "glossZh": "重新组织；重新安排",
+      "glossZh": "重塑；彻底改变（格局、看法等）；重新组织",
       "pronunciationId": "w:reshape#p-main",
       "origin": "dictionary",
       "counts": {
@@ -77,6 +77,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

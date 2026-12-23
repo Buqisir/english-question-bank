@@ -24,6 +24,7 @@ import {
   SENSE_PICK_RESERVED_INPUT_TOKENS,
   SENSE_PICK_RESPONSE_SCHEMA,
 } from '../../shared/paper-dictionary/constants.mjs'
+import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { MAX_SEGMENTS } from '../../shared/paper-selection/constants.mjs'
 import {
@@ -41,9 +42,11 @@ import { createUsageLedger, unavailableLedger } from '../paper-translation/usage
 import { lookupSurface, openPaperDictionary } from './store.mjs'
 import { createSenseAssets, dedupeEntryAssets } from './senseAssets.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, readOtterOccurrence } from './otter.mjs'
+import { CLOZE_OPTION, isClozeOption, optionPhraseGloss } from '../../shared/paper-selection/clozeOption.mjs'
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
+import { isExtraEntryId } from './extraEntryCards.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
@@ -416,7 +419,8 @@ export function createPaperDictionaryRuntime({
     // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
     const side = await sideOccurrences({ body, slices, word, context })
     const hits = side ? side.hits
-      : slices.flatMap(({ stream, segment }) => otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
+      : slices.flatMap(({ stream, segment }) => (otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
+        .map(hit => ({ ...hit, option: isClozeOption(stream) })))
     const exact = slices.length === 1 ? hits.filter(hit => hit.exact) : []
     const primary = exact.length === 1 ? exact[0] : null
     const occurrence = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
@@ -430,18 +434,31 @@ export function createPaperDictionaryRuntime({
       ? slice.selectedText.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : ''
     const literalId = literalText && literalText.length <= MAX_WORD_UTF16
       ? otter?.searchId?.(literalText, dictionary().db) ?? null : null
-    const entry = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
+    const settled = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
       ?? (literalId ? otter.entryById(literalId) : null)
-    // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形。
+    // lives、leaves 这类两个词条共用的词形：按前后的词先给一个，另一个放「也可能是」（BUB-595）。
+    const shared = word && !settled
+      ? otter?.sharedForm?.(word.surface, neighbourWords(slice.stream.text, word.start, word.end)) ?? null : null
+    const listed = settled ?? (shared ? otter.entryById(shared.entryId) : null)
+    // 没有词条的词退到超纲词条（cognitive，BUB-595）：只给释义，没有本文义。
+    const fallbackId = word && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
+    const entry = listed ?? (fallbackId ? otter.entryById(fallbackId) : null)
+    // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形、extra 超纲词条。
     const lookupSource = !entry ? null
+      : isExtraEntryId(entry.entryId) ? 'extra'
       : primary || match?.entry === entry ? (side ? 'side-rows' : 'git-rows')
         : literalId && entry.entryId === literalId && !word ? 'literal' : 'surface'
     // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
-    const nearby = word && entry && !hits.length ? otter?.nearbyPhrases?.(slice.stream, word, entry) ?? [] : []
-    const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh }) => [
+    const nearby = word && entry && !hits.length ? (otter?.nearbyPhrases?.(slice.stream, word, entry) ?? []).map(hit => ({ ...hit, judged: false })) : []
+    const phrases = [...new Map([...hits, ...nearby].filter(hit => hit !== primary).map(({ entry, sense, source, glossZh, judged, option }) => [
       JSON.stringify([entry.entryId, sense.senseId, source]),
-      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId, glossZh: glossZh ?? sense.glossZh, source },
+      { entryId: entry.entryId, headword: entry.headword, senseId: sense.senseId,
+        glossZh: glossZh ?? (option ? optionPhraseGloss(entry, sense) : sense.glossZh), source,
+        // false：没判义或在选项里，链接打开词条时不把这一条标成「本文」。
+        inText: judged !== false && !option },
     ])).values()]
+    const judgedSenseId = (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null
+    const option = slices.length === 1 && isClozeOption(slice.stream)
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
     const legacy = dictionary()
@@ -462,8 +479,11 @@ export function createPaperDictionaryRuntime({
       truncated: false,
       attribution: lexical.attribution,
       otter: await withRelatedPhrases(entry, { context }),
-      otterSenseId: (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null,
+      // 完形、七选五、语法选择的选项（cloze-option）：判过的义项只作排序（leadSenseId），本文义恒为空，前端就不会标「本文」。
+      otterSenseId: option ? null : judgedSenseId,
+      ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId } : {}),
       ...(phrases.length ? { phrases } : {}),
+      ...(shared ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     })
@@ -502,7 +522,7 @@ export function createPaperDictionaryRuntime({
     }
     if (tookMs >= LOOKUP_SLOW_MS) console.info(`[paper-dictionary] lookup side-rows slow ${JSON.stringify({ paperId: body.paperId, tookMs })}`)
     if (answer.state !== 'ok') return empty(answer.state)
-    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter, senseOf: otter.keptSenseId })
+    const { match, hits } = matchSideRows({ spans, answers: answer.spans, word, otter })
     const state = states.every(item => item === 'ok') ? 'ok' : states.find(item => item !== 'ok')
     return { state, match, hits }
   }
@@ -518,12 +538,23 @@ export function createPaperDictionaryRuntime({
     return asset ? { asset } : {}
   }
 
+  // found、left、means 这类词头又是别的词的变形（BUB-561）：带上原形的几个常用义，每义一句例句，先挑用到这个词形的句子。
+  function formBaseView(base, viewSenses, frequency) {
+    const usesForm = new RegExp(`\\b${base.form}\\b`, 'iu')
+    const senses = dedupeEntryAssets(viewSenses(base.senses)).map(sense => ({ ...sense,
+      examples: [sense.examples.find(example => usesForm.test(example.text)) ?? sense.examples[0]].filter(Boolean) }))
+    return { entryId: base.entry.entryId, headword: base.entry.headword, variants: base.entry.variants, forms: base.entry.forms,
+      form: base.form, label: base.label, first: base.first, senses, ...(frequency && { frequency }) }
+  }
+
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
   async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
     if (!entry) return null
+    // 超纲词条（x:）没有例句、出现行和频次，直接给。
+    if (isExtraEntryId(entry.entryId)) return entry
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
-    const senses = entry.senses.map(sense => ({
+    const viewSenses = list => list.map(sense => ({
       ...sense,
       // 义项资产表（BUB-519）：能给学生看的图和它的图注，词典和背词共用。
       ...withAsset(sense.senseId),
@@ -535,28 +566,38 @@ export function createPaperDictionaryRuntime({
           : { ...example, source: { label: example.source.label, linkable: false } }]
       }),
     }))
+    const senses = viewSenses(entry.senses)
     // 频次徽章（真题卷数 n/37 + 逐年竖条）用：词条卡、词条页不再为它多打一次 /passages。
+    // 同形词（found）的原形那节也要原形自己的卷数，同一次请求里一起算。
     let frequency = null
+    let baseFrequency = null
+    const base = forPassages ? null : otter.formBase(entry.entryId)
     const side = forPassages ? null : sideReads(context)
     if (side) {
       // 读路径切换后（契约 §8.3）：词典底座的计数，在 insights worker 里查。底座没就绪、这个词在更新中或 worker 出错时
       // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
       try {
         // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
-        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId] }, { timeoutMs: BADGE_WAIT_MS })
-        const counts = summary.entries?.[entry.entryId]?.counts
-        if (counts) frequency = { counts, years: summary.years, realPapers: summary.realPapers }
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry, base?.entry].filter(Boolean).map(item => item.entryId) }, { timeoutMs: BADGE_WAIT_MS })
+        const frequencyOf = ({ entryId }) => {
+          const counts = summary.entries?.[entryId]?.counts
+          return counts ? { counts, years: summary.years, realPapers: summary.realPapers } : null
+        }
+        frequency = frequencyOf(entry)
+        baseFrequency = base && frequencyOf(base.entry)
       } catch {
         frequency = null
       }
     } else if (!forPassages) {
       try {
-        frequency = frequencyData().summary(entry, { isHidden: id => Boolean(paperHidden(id)) })
+        const frequencyOf = item => frequencyData().summary(item, { isHidden: id => Boolean(paperHidden(id)) })
+        frequency = frequencyOf(entry)
+        baseFrequency = base && frequencyOf(base.entry)
       } catch {
         frequency = null
       }
     }
-    return { ...entry, senses: dedupeEntryAssets(senses), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    return { ...entry, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, baseFrequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }) }
   }
 
@@ -564,7 +605,8 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId
       ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
-      : surface && surface.length <= MAX_WORD_UTF16 && requireOtter().find(surface)
+      : surface && surface.length <= MAX_WORD_UTF16
+        && (requireOtter().find(surface) ?? otter.entryById(otter.sharedForm?.(surface)?.entryId ?? otter.findFallbackId?.(surface, dictionary().db) ?? ''))
     return withRelatedPhrases(found, { context })
   }
 
@@ -680,6 +722,11 @@ export function createPaperDictionaryRuntime({
   const wordBreakdowns = createWordBreakdowns({
     entryById: id => (otter?.available ? otter.entryById(id) : null),
     find: form => (otter?.available ? otter.find(form) : null),
+    findPart: form => {
+      if (!otter?.available) return null
+      const id = otter.findId(form) ?? otter.sharedForm?.(form)?.entryId ?? otter.findFallbackId?.(form, dictionary().db)
+      return id ? otter.entryById(id) : null
+    },
   })
   async function breakdown({ surface, sentence = '', context, userId }) {
     admitEntry(context, userId)
@@ -689,7 +736,7 @@ export function createPaperDictionaryRuntime({
 
   function search({ surface, context, userId }) {
     admitEntry(context, userId)
-    return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().search(surface, dictionary().db) : null
+    return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().searchAll(surface, dictionary().db) : null
   }
 
   function senseRecordFromReply(reply) {
@@ -736,8 +783,10 @@ export function createPaperDictionaryRuntime({
       selectedText: word.surface,
       ...record,
     })
+    // 选项里的词不判本文义（clozeOption.mjs）：前端本来就不问，这里再挡一道，也不花模型的钱。
+    if (isClozeOption(slice.stream)) return respond({ status: 'none', match: null, phrase: null, otterSenseId: null })
     const match = senseFitsForm(otter?.findOccurrence(body.paperId, slice.stream, word), word.surface)
-    if (match) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
+    if (match?.senseId) return respond({ status: 'ok', match: null, phrase: null, otterSenseId: match.senseId })
     const entry = otter?.find(word.surface)
     if (entry && entry.kind !== 'phrase') {
       const noMatch = { status: 'none', match: null, phrase: null, otterSenseId: null }

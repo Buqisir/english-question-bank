@@ -11,7 +11,7 @@
 // to the rules engine, never show a wrong neighbour.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
+import { runSliced, syncLibraryScan } from './libraryScan.mjs'
 import { hasPublicationRequest, publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   EMBEDDING_DIMENSIONS, EMBEDDING_VERSION, SIMILAR_PROFILE_FAMILIES, SIMILAR_VECTORS_FILE_NAME,
@@ -295,30 +295,18 @@ export function createSimilarVectorStore({
     }
   }
 
-  // Runs the same steps, yielding to the event loop whenever a slice passes BUILD_SLICE_MS.
-  // Stops early (null) once `isStale()` says a change landed, so an outdated build does not
-  // keep reading the whole library.
-  async function buildSliced(isStale) {
-    const steps = buildSteps()
-    let sliceStart = performance.now()
-    for (;;) {
-      if (isStale()) {
-        steps.return()
-        return null
-      }
-      const step = steps.next()
-      if (step.done) return step.value
-      if (performance.now() - sliceStart >= buildSliceMs) {
-        await yieldToEventLoop()
-        sliceStart = performance.now()
-      }
-    }
-  }
+  // Runs the same steps in slices, taking turns with the other background builds. Stops early
+  // (null) once `isStale()` says a change landed, so an outdated build does not keep reading
+  // the whole library.
+  let lastBuild = null
+  const buildSliced = isStale => runSliced(buildSteps(), {
+    task: 'similar-vectors', sliceMs: buildSliceMs, isStale, report: stats => { lastBuild = stats },
+  })
 
   let warnedNoReader = false
   function getSnapshot() {
     if (cache !== null) return cache
-    return adopt(build())
+    return adopt(syncLibraryScan('similar-vectors', build))
   }
 
   function adopt(snapshot) {
@@ -351,18 +339,22 @@ export function createSimilarVectorStore({
   function buildInBackground() {
     if (cache !== null) return Promise.resolve(cache)
     if (!runWithReader) return Promise.resolve(null)
-    inflight ??= runWithReader(async () => {
+    inflight ??= (async () => {
       for (let attempt = 0; ; attempt++) {
-        const started = epoch
-        const snapshot = await buildSliced(() => attempt < 2 && started !== epoch)
-        if (cache !== null) return cache
-        if (snapshot === null) continue
-        // Changed during the last attempt: hand the result back but leave the cache empty;
-        // the pending rewarm (or the next request) builds again.
-        if (started !== epoch) return snapshot
-        return adopt(snapshot)
+        // A new reader per attempt: a reader remembers the publications it has looked up, so
+        // the old one would build the versions the publish just replaced.
+        const built = await runWithReader(async () => {
+          const started = epoch
+          const snapshot = await buildSliced(() => attempt < 2 && started !== epoch)
+          if (cache !== null) return cache
+          // Changed during the last attempt: hand the result back but leave the cache empty;
+          // the pending rewarm (or the next request) builds again.
+          if (snapshot === null || started !== epoch) return snapshot
+          return adopt(snapshot)
+        })
+        if (built !== null) return built
       }
-    }).finally(() => { inflight = null })
+    })().finally(() => { inflight = null })
     return inflight
   }
 
@@ -442,7 +434,7 @@ export function createSimilarVectorStore({
     if (autoWarm) warm({ delayMs: rewarmQuietMs })
   }
 
-  return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, rewarm, warm, writePaperVectors }
+  return { buildInBackground, getSnapshot, invalidate, isWarm: () => cache !== null, lastBuild: () => lastBuild, rewarm, warm, writePaperVectors }
 }
 
 /**
@@ -525,10 +517,12 @@ export function rankByVector(snapshot, seedGroupId, { limit, exclude = new Set()
   for (let index = 0; index < snapshot.rows.length; index += 1) {
     const row = snapshot.rows[index]
     if (index === seedIndex || row.family !== seed.family || row.paperId === seed.paperId) continue
-    if (exclude.has(row.groupId) || !isEligible(row.groupId)) continue
+    if (exclude.has(row.groupId)) continue
     if (seed.textHash && row.textHash === seed.textHash) continue
     const similarity = dot(snapshot.matrix, seedIndex, index)
     if (similarity < calibration.floor) continue
+    // Last: a visibility check costs more than the score (BUB-559).
+    if (!isEligible(row.groupId)) continue
     scored.push({ index, row, similarity })
   }
   scored.sort((a, b) => b.similarity - a.similarity || (a.row.groupId < b.row.groupId ? -1 : 1))

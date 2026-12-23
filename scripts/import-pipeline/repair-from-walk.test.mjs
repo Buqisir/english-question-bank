@@ -6,7 +6,7 @@ import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
   rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
-import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, textFindingFixed } from './repair-from-walk.mjs'
+import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -289,4 +289,20 @@ test('a freeze that found no fitting layout names its edition; other failures na
   equal(unplannableEdition('largeNoListening: (node:1) ExperimentalWarning: SQLite\n未在有界搜索内找到合格的大字版；未删改正文或裁切答题框'), 'largeNoListening')
   equal(unplannableEdition('economy8: 未在有界搜索内找到合格的经济版'), 'economy8')
   equal(unplannableEdition('largeComplete: Error: 字体缺字'), null)
+})
+
+test('a file named by its first hash keeps its name when its content is rebound', () => {
+  const [before, after] = ['a'.repeat(64), 'b'.repeat(64)]
+  const file = `listening-review-evidence/rule-${before}.json`
+  equal(rebindDigests(`{"path":"${file}","sha256":"sha256:${before}"}`, reboundHashPairs([{ file, before, after }])),
+    `{"path":"${file}","sha256":"sha256:${after}"}`)
+})
+
+test('extending an earlier join keeps its no-space breaks and adds its own (BUB-605)', async () => {
+  const { tightBreakIndexes } = await import('./repair-from-walk.mjs')
+  const { deepStrictEqual: same } = await import('node:assert/strict')
+  const texts = { a: 'to restock（补', b: '给）. Then the', c: 'art lovers—', d: 'just like you（制', e: '造商）' }
+  const earlier = [{ fragments: ['a', 'b'].map(blockId => ({ blockId })), noSpaceBefore: [1] }, { fragments: ['d', 'e'].map(blockId => ({ blockId })) }]
+  same(tightBreakIndexes(['a', 'b', 'c', 'd', 'e'], { earlier, textOf: id => texts[id], provedBreaks: new Set(['b\u0000c', 'c\u0000d']) }), [1, 3],
+    'an earlier break printed with a space keeps it')
 })

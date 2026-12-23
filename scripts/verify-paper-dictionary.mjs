@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { DatabaseSync } from 'node:sqlite'
-import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
+import { classifyCompleteEnglishWord, wordAtSelection } from '../shared/paper-dictionary/wordToken.mjs'
 import {
   MIRROR_PUBLIC_PATH,
   acceptedLicense,
@@ -31,8 +31,10 @@ import { enrichWithGaokao } from '../server/paper-dictionary/gaokao.mjs'
 import { MAX_DICTIONARY_RESPONSE_BYTES } from '../shared/paper-dictionary/constants.mjs'
 import { installOtterPhraseFixture, laterText, officeText, takeOffText, source as phraseSource, text as phraseText } from './fixtures/otter-phrases.mjs'
 import { sourcePartsOfInlines, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
+import { isClozeOption } from '../shared/paper-selection/clozeOption.mjs'
 import { selectionSpans } from '../server/paper-dictionary/sideLookup.mjs'
-import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
+import { extraIpa } from '../server/paper-dictionary/extraEntryCards.mjs'
+import { isStemExample, openOtterDictionary, openOtterDictionaryAsync, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
@@ -69,6 +71,38 @@ check('outer punctuation shrinks onto the word', (() => {
 })())
 check('two words stay out of the dictionary', classifyCompleteEnglishWord(SENTENCE, SENTENCE.indexOf('new policy'), SENTENCE.indexOf('new policy') + 'new policy'.length) == null)
 check("teachers' keeps the possessive", classifyCompleteEnglishWord("the teachers' room", 4, 13)?.surface === "teachers'")
+// An apostrophe is part of the word only when a letter stands on its other side: browsers select `players` without the
+// mark of players’, and a closing or opening quote is no part of the word inside.
+for (const [text, word, whole] of [
+  ['the players’ room', 'players', true], ["the players' room", 'players', true], ['the players’ room', 'players’', true],
+  ['a ‘hidden’ door', 'hidden', true], ["a 'hidden' door", 'hidden', true],
+  ['rock ’n’ roll', 'n', true], ['rock ’n’ roll', 'rock', true], ['rock ’n’ roll', 'roll', true],
+  ['the author’s view', 'author', false], ["the author's view", 'author', false], ['the author’s view', 's', false], ['it doesn’t', 'doesn', false], ['raison d’être', 'd', false], ['看word词', 'word', true],
+]) {
+  const at = text.indexOf(word, word === 's' ? text.indexOf('’') : 0)
+  const found = classifyCompleteEnglishWord(text, at, at + word.length)
+  check(`“${word}” in “${text}” is ${whole ? 'a whole word' : 'half a word'}`, whole ? found?.surface === word && found.start === at : found == null, JSON.stringify(found))
+}
+check('quotes selected along with the word are dropped, half a word is still refused', ['‘hidden’', 'hidden’'].every(word =>
+  classifyCompleteEnglishWord('a ‘hidden’ door', 'a ‘hidden’ door'.indexOf(word), 'a ‘hidden’ door'.indexOf(word) + word.length)?.surface === 'hidden')
+  && classifyCompleteEnglishWord('it’s', 0, 3) == null)
+// Browsers select one piece of a hyphenated word on double-click (two-week → two): the page looks up the whole word.
+for (const [text, picked, whole] of [
+  ['a two-week trip', 'two', 'two-week'], ['a two-week trip', 'week', 'two-week'], ['a two-week trip', 'two-', 'two-week'],
+  ['state-of-the-art tools', 'of-the', 'state-of-the-art'], ['a 10-minute walk', 'minute', '10-minute'], ['a 10-minute walk', '10', '10-minute'],
+  ['a 19th-century house', 'century', '19th-century'], ['a 19th-century house', 'th-century', null], ['3D-printed parts', '3D-printed', '3D-printed'],
+  ['during COVID-19, we', 'COVID', 'COVID-19'], ['her mother-in-law’s car', 'law’s', 'mother-in-law’s'], ['her mother-in-law’s car', 'law', null],
+  ['her mother-in-law’s car', 'mother', 'mother-in-law’s'], ['the passers-by’ view', 'by', 'passers-by'],
+  ['a two-week trip', 'wo', null], ['a two-week trip', 'two-we', null], ['the author’s view', 'author', null], ['a two-week trip', 'a two', null],
+  ['short- and long-term', 'short', 'short'], ['he said--then left', 'said', 'said'], ['he said--then left', 'then', 'then'],
+  ['pages 10-12 only', '10', null], ['adopted it', 'dopt', null], ['adopted it', 'adopted', 'adopted'],
+]) {
+  const at = text.indexOf(picked)
+  const found = wordAtSelection(text, at, at + picked.length)
+  check(`picking “${picked}” in “${text}” is ${whole ?? 'not a word'}`, whole ? found?.surface === whole && text.slice(found.start, found.end) === whole : found == null, JSON.stringify(found))
+}
+check('the server still refuses a piece of a hyphenated word', ['two', 'week', 'two-'].every(piece =>
+  classifyCompleteEnglishWord('a two-week trip', 'a two-week trip'.indexOf(piece), 'a two-week trip'.indexOf(piece) + piece.length) == null))
 check('a 129-letter token is rejected', classifyCompleteEnglishWord(` ${'a'.repeat(129)} `, 0, 131) == null)
 {
   const rows = [
@@ -740,6 +774,11 @@ check('the model sees the word, the sentence, and core senses first', senseA.cal
 const senseHitAgain = await senseRequest(adoptedSenseBody, senseContextA)
 check('a repeated 本文义 is served from cache', senseHitAgain.statusCode === 200
   && senseHitAgain.parsed.match?.senseId === 's1' && senseA.calls.length === 1)
+const optionSense = makeSenseRuntime(() => { throw new Error('asked the model about an option') },
+  () => ({ ...source, streams: source.streams.map(item => ({ ...item, optionClass: 'cloze-option' })) }))
+const optionSenseHit = await senseRequest(adoptedSenseBody, { ...context, paperDictionary: optionSense.runtime })
+check('an option word (cloze-option) gets no 本文义 and no upstream call', optionSenseHit.statusCode === 200
+  && optionSenseHit.parsed.status === 'none' && optionSenseHit.parsed.otterSenseId === null && optionSense.calls.length === 0)
 const senseStatus = createResponse()
 routeBy('GET', '/api/paper-dictionary/status').handle({ response: senseStatus, context: senseContextA })
 check('status advertises 本文义 availability', senseStatus.parsed.sensePick?.enabled === true)
@@ -986,8 +1025,8 @@ evilRuntime.close()
     const paperMeta = (paperId, visibility = 'public') => ({ paperId, versionName: 'v1', publicationDigest: 'd', visibility, tier: 'gaokao',
       year: 2025, title: paperId, shortTitle: paperId, matcherVersion: 'm' })
     const sideBlocks = (hash = null) => [
-      { blockKey: 'k-p1', ordinal: 0, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p1', text: phraseText,
-        blockHash: hash ?? hashPhraseBlock(phraseText) },
+      { blockKey: 'k-p1', ordinal: 0, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p1',
+        text: hash ? `${phraseText} More.` : phraseText, blockHash: hash ?? hashPhraseBlock(phraseText) },
       { blockKey: 'k-p2', ordinal: 1, groupId: 'g', groupType: 'reading', blockKind: 'paragraph', locator: 'p2', text: laterText,
         blockHash: hashPhraseBlock(laterText) },
     ]
@@ -1047,8 +1086,9 @@ evilRuntime.close()
         judged.otter?.entryId === 'w:give' && judged.otterSenseId === 'w:give#s1' && judged.lookupSource === 'side-rows'
         && judged.phrases?.[0]?.entryId === 'w:give-up' && lastAt()?.timeoutMs === 300,
         JSON.stringify(judged))
-      check('side rows: the worker gets the block locator, hash and code point range, not text',
-        JSON.stringify(lastAt()?.args.spans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(phraseText), from: 4, to: 8 }]))
+      check('side rows: the worker gets the block locator, hash, code point range and the text as shown on the page',
+        JSON.stringify(lastAt()?.args.spans) === JSON.stringify([{ groupId: 'g', locator: 'p1', blockHash: hashPhraseBlock(phraseText), from: 4, to: 8,
+          page: { text: phraseText, blanks: [] } }]))
       const unjudged = await onPaper(phraseSource.paperId, 'made')
       check('side rows: an unjudged word still gives its entry, without an in-text sense',
         unjudged.otter?.entryId === 'w:make' && unjudged.otterSenseId === null && unjudged.lookupSource === 'side-rows', JSON.stringify(unjudged))
@@ -1118,7 +1158,95 @@ evilRuntime.close()
         check('side rows: a phrase in a later half is looked up in its own source block, offsets from that block',
           due.otter?.entryId === 'w:due-to' && due.lookupSource === 'side-rows'
           && JSON.stringify(dueSpans) === JSON.stringify([{ groupId: 'g', locator: 'p2', blockHash: hashPhraseBlock(laterText),
-            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6 }]), JSON.stringify({ due, dueSpans }))
+            from: laterText.indexOf('Due to'), to: laterText.indexOf('Due to') + 6, page: { text: laterText, blanks: [] } }]), JSON.stringify({ due, dueSpans }))
+      }
+      {
+        // 点 give's（名词所有格）：前端给的选区带 's，底座的行只盖 give，要对得上；没有行时按去尾后的词查词条。
+        const ownText = "The give's price. It's give. The run’s end. Both gives’ cost is ‘given’ here."
+        const plural = ownText.indexOf('Both')
+        sideIndex.replacePaper(paperMeta('paper-side-possessive'), [{ blockKey: 'k-o', ordinal: 0, groupId: 'g', groupType: 'reading',
+          blockKind: 'paragraph', locator: 'p1', text: ownText, blockHash: hashPhraseBlock(ownText) }],
+        [{ blockKey: 'k-o', sentence: 1, sentenceStart: 0, start: 4, end: 8, surface: 'give', entryId: 'w:give' },
+        { blockKey: 'k-o', sentence: 4, sentenceStart: plural, start: 5, end: 10, surface: 'gives', entryId: 'w:give' },
+        { blockKey: 'k-o', sentence: 4, sentenceStart: plural, start: 21, end: 26, surface: 'given', entryId: 'w:give' }])
+        sideIndex.writeSenseAnnotations([[1, 4, 8], [4, 5, 10], [4, 21, 26]].map(([sentence, start, end]) => ({ paperId: 'paper-side-possessive',
+          blockKey: 'k-o', sentence, start, end, entryId: 'w:give', senseId: 'w:give#s1', blockHash: hashPhraseBlock(ownText) })), { source: 'editor' })
+        activeSource = { ...phraseSource, paperId: 'paper-side-possessive', streams: [{ streamId: 'own', text: ownText, role: 'passage-body',
+          groupId: 'g', flow: true, length: ownText.length, leaves: [{ kind: 'paragraph', id: 'p1', start: 0, end: ownText.length }] }] }
+        const onOwn = async selectedText => {
+          const start = ownText.indexOf(selectedText)
+          return (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId: 'paper-side-possessive', sourceRevision: phraseSource.sourceRevision,
+            segments: [{ streamId: 'own', start, end: start + selectedText.length, selectedText }] }, sideContext)).parsed
+        }
+        const own = await onOwn("give's")
+        const noRow = await onOwn('run’s')
+        const contraction = await onOwn("It's")
+        const beside = []
+        for (const text of ['gives', 'gives’', 'given']) beside.push([text, await onOwn(text)])
+        activeSource = phraseSource
+        check('side rows: a possessive selection finds the row of its noun, with the in-text sense',
+          own.otter?.entryId === 'w:give' && own.otterSenseId === 'w:give#s1' && own.lookupSource === 'side-rows', JSON.stringify(own))
+        check('side rows: a word beside an apostrophe (gives’, ‘given’) takes the row and its in-text sense, with or without the mark',
+          beside.every(([, item]) => item.otter?.entryId === 'w:give' && item.otterSenseId === 'w:give#s1' && item.lookupSource === 'side-rows'),
+          JSON.stringify(beside.map(([text, item]) => [text, item.otter?.entryId, item.otterSenseId, item.lookupSource, item.reason])))
+        check('a possessive without a row falls back to the noun by its word form; a contraction does not',
+          noRow.otter?.entryId === 'w:run' && noRow.lookupSource === 'surface' && !contraction.otter, JSON.stringify({ noRow, contraction }))
+      }
+      {
+        // 完形、七选五、语法选择的选项（cloze-option，BUB-594）：判过的和没判过的，词卡要看不出区别。
+        const questions = [{ questionId: 'q1', stem: 'Stem', options: [{ label: 'A', text: 'gave it up' }, { label: 'B', text: 'made up her mind' }] }]
+        const optionBank = { options: [{ label: 'A', text: 'gave it up' }] }
+        const optionStreams = group => streamsFromProjectedGroup({ groupId: 'g', paragraphs: [], questions, ...group })
+          .filter(item => item.role === 'option' || item.role === 'option-bank')
+        const families = { cloze: { groupType: 'cloze' }, 'seven-choices': { groupType: 'sevenChoices', questions: [], optionBank },
+          'grammar choice': { groupType: 'grammarChoice' } }
+        check('options of cloze, seven-choices and grammar choice are cloze-option; reading and listening options and any passage text are not',
+          Object.values(families).every(group => optionStreams(group).length && optionStreams(group).every(isClozeOption))
+          && ['reading', 'listening'].every(groupType => optionStreams({ groupType }).length === 2 && !optionStreams({ groupType }).some(isClozeOption))
+          && streamsFromProjectedGroup({ groupId: 'g', groupType: 'cloze', questions,
+            paragraphs: [{ paragraphId: 'p', nodes: [{ type: 'text', text: 'Passage.' }] }] })
+            .filter(item => item.role !== 'option').every(item => !isClozeOption(item)))
+        const optionRows = (blockKey) => [
+          { blockKey, sentence: 1, sentenceStart: 0, start: 0, end: 4, surface: 'gave', entryId: 'w:give' },
+          { blockKey, sentence: 1, sentenceStart: 0, start: 0, end: 10, surface: 'gave it up', entryId: 'w:give-up', parts: [[0, 4], [8, 10]] }]
+        // 单独一个 runtime：不占外面那个每分钟 60 次的查词额度。
+        const optionRuntime = createPaperDictionaryRuntime({ rootDir: temp, loadSource: () => activeSource,
+          env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' } })
+        const clean = item => { const { requestId: _request, ...rest } = item; return JSON.stringify(rest) }
+        for (const [name, group] of Object.entries(families)) {
+          const [stream] = optionStreams(group)
+          const [span] = selectionSpans([{ stream, segment: { start: 0, end: stream.text.length } }])
+          const ask = async (paperId, selectedText, text = stream) => {
+            activeSource = { ...phraseSource, paperId, streams: [text] }
+            const result = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId, sourceRevision: phraseSource.sourceRevision,
+              segments: [{ streamId: text.streamId, start: text.text.indexOf(selectedText), end: text.text.indexOf(selectedText) + selectedText.length, selectedText }] }, { ...sideContext, paperDictionary: optionRuntime })).parsed
+            activeSource = phraseSource
+            return result
+          }
+          const slug = name.replace(' ', '-')
+          for (const kind of ['judged', 'open']) {
+            const paperId = `paper-option-${slug}-${kind}`
+            sideIndex.replacePaper(paperMeta(paperId), [{ blockKey: 'k-x', ordinal: 0, groupId: 'g', groupType: slug, blockKind: 'option',
+              locator: span.locator, text: stream.text, blockHash: span.blockHash }], optionRows('k-x'))
+            if (kind === 'judged') sideIndex.writeSenseAnnotations([[4, 'w:give'], [10, 'w:give-up']].map(([end, entryId]) => ({ paperId, blockKey: 'k-x',
+              sentence: 1, start: 0, end, entryId, senseId: `${entryId}#s1`, blockHash: span.blockHash })), { source: 'editor' })
+          }
+          const judgedWord = await ask(`paper-option-${slug}-judged`, 'gave')
+          const openWord = await ask(`paper-option-${slug}-open`, 'gave')
+          const judgedPhrase = await ask(`paper-option-${slug}-judged`, 'gave it up')
+          check(`${name} option: a judged sense only leads (leadSenseId) and is never the in-text sense, for a word and for a phrase`,
+            judgedWord.lookupSource === 'side-rows' && judgedWord.otterSenseId === null && judgedWord.leadSenseId === 'w:give#s1'
+            && judgedPhrase.otter?.entryId === 'w:give-up' && judgedPhrase.otterSenseId === null && judgedPhrase.leadSenseId === 'w:give-up#s1'
+            && judgedWord.optionClass === 'cloze-option' && judgedWord.phrases?.[0]?.inText === false, JSON.stringify(judgedWord))
+          check(`${name} option: apart from leadSenseId, a judged and an unjudged option answer the same`,
+            openWord.leadSenseId === null && clean({ ...judgedWord, leadSenseId: null }) === clean(openWord), JSON.stringify({ judgedWord, openWord }))
+          const git = await ask(phraseSource.paperId, 'gave', { ...phraseSource.streams[0], optionClass: 'cloze-option' })
+          check(`${name} option: no in-text sense whichever index answers`, git.otterSenseId === null && git.optionClass === 'cloze-option')
+        }
+        optionRuntime.close()
+        const inPassage = await onPaper(phraseSource.paperId, 'gave')
+        check('the same word in a passage still carries its in-text sense and a phrase link marked in text',
+          inPassage.otterSenseId === 'w:give#s1' && !('optionClass' in inPassage) && !('leadSenseId' in inPassage) && inPassage.phrases?.[0]?.inText === true)
       }
       const staffOnly = await onPaper('paper-side-staff', 'made up her mind')
       check('side rows: a staff-only paper gives a student no rows (literal fallback, says hidden)',
@@ -1397,6 +1525,95 @@ evilRuntime.close()
   ]) {
     check(`Otter search without the offline lexicon: ${query}`, dict.searchId(query) === expected)
   }
+  {
+    // 没有词条的词退到超纲词条（BUB-595）：词形还原、写法、让着谁、接口都在这里。
+    const extraDoc = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json'), 'utf8'))
+    const extraIds = Object.keys(extraDoc.entries)
+    const cards = extraIds.map(id => dict.entryById(id))
+    const usedPos = new Set(['n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'pron.', 'num.', 'interj.', 'aux.', '前缀', ''])
+    check(`all ${extraIds.length} extra entries make a card: own headword, a gloss, the dictionary's part-of-speech names, no example or count`,
+      extraIds.length > 9000 && cards.every((card, at) => card?.entryId === extraIds[at] && card.headword && card.senses.length
+        && card.senses.every(sense => usedPos.has(sense.pos) && sense.glossZh && !/^\[[计医化]\]/u.test(sense.glossZh) && !sense.examples.length)
+        && card.lists.length === 0 && card.counts.gaokao + card.counts.mock === 0),
+      JSON.stringify(cards.find(card => !card?.senses.every(sense => usedPos.has(sense.pos)))))
+    const shown = cards.map(card => card.pronunciations[0].ipa.uk).filter(Boolean)
+    check('extra entry IPA is written like the dictionary (no ECDICT look-alike letters or marks)',
+      shown.length > 9300 && shown.every(ipa => /^\/[^әєε:'.,;^@?\\]+\/$/u.test(ipa)) && extraIpa("ә'nælәsis") === '/əˈnæləsɪs/'
+      && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
+    for (const [surface, expected] of [
+      ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['colleagues', 'x:colleague'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
+      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['stock', 'x:stock'],
+      ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
+      ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
+    ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))
+    check('a leading part of speech or subject tag inside an ECDICT gloss is dropped', cards.every(card => card.senses.every(sense =>
+      !/^(?:vt|vi|v|n|a|ad|adv|adj)\.\s*\S/u.test(sense.glossZh) && !/^\[(?:农|微|乐|汽车)\]/u.test(sense.glossZh))))
+    check('the word forms two entries share are the known ones, each answers with one entry and names the other',
+      dict.sharedFormKeys().join(' ') === 'ad ads bases lain leaves lives', dict.sharedFormKeys().join(' '))
+    check('been and skies belong to be and sky only', dict.findId('been') === 'w:be' && dict.findId('skies') === 'w:sky')
+    check('country and place names are flagged so the card does not call them 超纲', dict.entryById('x:beijing')?.properName === true
+      && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:cognitive').properName === undefined)
+    const accented = 'a café in the Galápagos'
+    check('letters with accents belong to the word', classifyCompleteEnglishWord(accented, 2, 6)?.surface === 'café' && classifyCompleteEnglishWord(accented, 2, 5) === null
+      && classifyCompleteEnglishWord(accented, 14, 23)?.surface === 'Galápagos' && classifyCompleteEnglishWord('读word书', 1, 5)?.surface === 'word')
+    const searched = query => { const hit = dict.searchAll(query, null); return hit && [hit.entryId, ...hit.alternatives.map(item => item.entryId)].join(' ') }
+    check('the search box finds extra entries, a phrase starting with the word goes to the alternatives, listed words are untouched',
+      searched('cognitive') === 'x:cognitive' && searched('colleagues') === 'x:colleague' && searched('agony') === 'x:agony w:agony-aunt'
+      && searched('anymore') === 'w:any-more' && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
+      && dict.search('cognitive', null) === null, JSON.stringify(['cognitive', 'agony', 'value'].map(searched)))
+    check('a stored extra id whose word got its own entry answers with that entry; an unknown one with nothing',
+      dict.entryById('x:value')?.entryId === 'w:value' && dict.entryById('x:value').redirectedFrom === 'x:value' && dict.entryById('x:zzxqy') === null)
+    const loaded = await openOtterDictionaryAsync(rootDir)
+    check('the asynchronous open carries the same extra entries',
+      JSON.stringify(loaded.entryById('x:cognitive')) === JSON.stringify(dict.entryById('x:cognitive')) && loaded.findFallbackId('colleagues') === 'x:colleague')
+
+    const extraText = 'Cognitive skills matter, and she gave colleagues advice. My brother lives in Rome and it changed our lives. It’s been said.'
+    const extraSource = { paperId: 'paper-extra', sourceRevision: 'rev-extra', streams: [
+      { streamId: 'g/body', text: extraText, role: 'passage-body', groupId: 'g', flow: true, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: extraText.length }] },
+      { streamId: 'g/option', text: 'cognitive', role: 'option', groupId: 'g', optionClass: 'cloze-option', leaves: [{ kind: 'option', id: 'q1:A', start: 0, end: 9 }] }] }
+    const extraRuntime = createPaperDictionaryRuntime({ rootDir, loadSource: () => extraSource,
+      env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: path.join(temp, 'missing-legacy.sqlite'), QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' } })
+    const extraContext = { ...context, paperDictionary: extraRuntime }
+    const pick = async (selectedText, stream = extraSource.streams[0]) => (await lookup({ schemaVersion: 'paper-dictionary-request-v1',
+      paperId: extraSource.paperId, sourceRevision: extraSource.sourceRevision, segments: [{ streamId: stream.streamId,
+        start: stream.text.indexOf(selectedText), end: stream.text.indexOf(selectedText) + selectedText.length, selectedText }] }, extraContext)).parsed
+    const [cognitive, colleagues, gave, option] = [await pick('Cognitive'), await pick('colleagues'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
+    check('a word on the paper without an entry answers with the extra entry and no in-text sense; a listed word is untouched',
+      cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh.startsWith('认知的') && cognitive.otterSenseId === null
+      && colleagues.otter?.entryId === 'x:colleague' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
+    const shareds = [await pick('lives'), await pick('been')]
+    check('a form shared by two entries answers by the words around it and lists the other entry; been answers with be',
+      shareds[0].otter?.entryId === 'w:live' && shareds[0].alternatives?.[0]?.entryId === 'w:life' && shareds[0].status === 'found'
+      && shareds[1].otter?.entryId === 'w:be' && !shareds[1].alternatives, JSON.stringify([shareds[0].otter?.entryId, shareds[0].alternatives, shareds[1].otter?.entryId]))
+    check('an option word answers with the same extra entry and no lead sense', option.optionClass === 'cloze-option' && option.leadSenseId === null
+      && JSON.stringify(option.otter) === JSON.stringify(cognitive.otter))
+    const get = async (route, query) => {
+      const response = createResponse()
+      await routeBy('GET', `/api/paper-dictionary/${route}`).handle({ response, url: new URL(`http://x/api/paper-dictionary/${route}?${new URLSearchParams(query)}`), context: extraContext })
+      return response
+    }
+    const byId = await get('entry', { id: 'x:cognitive' })
+    const byWord = await get('entry', { w: 'colleagues' })
+    const found = await get('search', { w: 'cognitive' })
+    check('the entry and search endpoints serve extra entries by id and by word',
+      byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:colleague' && found.parsed.entryId === 'x:cognitive'
+      && (await get('entry', { id: 'x:zzxqy' })).statusCode === 404 && (await get('entry', { w: 'zzxqy' })).statusCode === 404)
+    // 缩写逐词给链接，读法都列（BUB-595）。
+    const read = parts => parts.map(part => `${part.text}${part.entryId ? '*' : ''}`).join('+')
+    for (const [word, expected] of [['don’t', 'contraction do*+not*'], ["It's", 'contraction it*+is* / it*+has*'], ['people’re', 'contraction people*+are*'],
+      ['everyone’s', "possessive everyone*+'s"], ['gonna', 'contraction going*+to*'], ['zzxqy’s', null]]) {
+      const card = (await get('breakdown', { w: word })).parsed
+      const got = card?.parts ? `${card.kind} ${[card.parts, ...(card.alsoParts ?? [])].map(read).join(' / ')}` : null
+      check(`“${word}” is taken apart as ${expected}`, got === expected, got)
+    }
+    // 连字符词逐段给（BUB-595）：* 有链接，~ 前缀，其余照原样写。
+    const pieces = async word => (await get('breakdown', { w: word })).parsed?.parts?.map(part => `${part.text}${part.entryId ? '*' : part.kind === 'prefix' ? '~' : ''}`).join('+') ?? null
+    for (const [word, expected] of [
+      ['visa-free', 'visa*+free*'], ['self-esteem', 'self~+esteem*'], ['10-gram', '10+gram*'], ['hunter-gatherer', 'hunter*+gatherer'],
+      ['Stratford-upon-Avon', 'stratford*+upon*+avon'], ['bird’s-eye', "bird's*+eye*"], ['hunter-gatherer’s', 'hunter*+gatherer'], ['Hanley-Dafoe', null], ['COVID-19', null],
+    ]) check(`the pieces of “${word}” are ${expected}`, await pieces(word) === expected, await pieces(word))
+    extraRuntime.close()
+  }
   const lookupDueTo = (example, text = example.text) => {
     const { paperId, groupId, locator } = example.source
     const start = text.indexOf('due to')
@@ -1457,6 +1674,8 @@ async function verifyBrowser() {
               attribution: 'Open Dictionary / Wiktionary 衍生数据，含模型生成释义',
               otter: payload.otter,
               phrases: payload.phrases,
+              ...(payload.optionClass ? { optionClass: payload.optionClass, leadSenseId: payload.leadSenseId } : {}),
+              otterSenseId: payload.otterSenseId,
               entries: payload.otter || payload.phrases ? [] : [{
                 entryId: 'adopt', headword: payload.headword, posGroups: [{
                   posGroupIndex: 1, pos: 'verb', posLabel: 'v.', etymologyId: 'et1',
@@ -1745,6 +1964,55 @@ async function verifyBrowser() {
       check(`unjudged "${text}" puts ${firstPos} first and ${secondPos} second, without 本文`,
         first.trim().startsWith(firstPos) && second.trim().startsWith(secondPos) && !first.includes('本文'))
     }
+
+    // 选项里的词（BUB-594）：判过的义项排第一；和没判过的卡片同样的行、同样的标签，都没有「本文」，也不去问本文义。
+    const optionCard = async (word, otter, leadSenseId, answer = { optionClass: 'cloze-option', leadSenseId }) => {
+      await page.goto(`http://127.0.0.1:${port}/dict?text=${encodeURIComponent(`${word} here.`)}`)
+      await page.waitForSelector('#passage')
+      await page.evaluate(surface => window.__select(surface), word)
+      await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
+      await page.evaluate(payload => window.__dictCalls.dictionary[0].complete(payload), { otter, ...answer })
+      await page.locator('.paper-dictionary-card .otter-gloss').first().waitFor()
+      await page.waitForTimeout(500)
+      return page.evaluate(() => {
+        const card = document.querySelector('.paper-dictionary-card')
+        const shape = node => [node.tagName, node.className, ...[...node.children].map(shape)]
+        return { shape: JSON.stringify(shape(card)), text: card.innerText, senseCalls: window.__dictCalls.sense.length,
+          glosses: [...card.querySelectorAll('.otter-gloss')].map(item => item.innerText.trim()) }
+      })
+    }
+    for (const [word, otter, lead, first] of [
+      ['policy', { ...experience, entryId: 'w:policy', headword: 'policy', senses: [
+        { senseId: 'w:policy#s1', pos: 'n.', glossZh: '保单' }, { senseId: 'w:policy#s2', pos: 'n.', glossZh: '政策' }] }, 'w:policy#s2', '政策'],
+      ['experienced', experience, 'w:experience#s4', '有经验的'],
+      ['experienced', experience, 'w:experience#s1', '亲身经历'],
+      // 只有 form 义没折叠：没判过的卡片只有一行，判给折叠的动词义时也只能一行。
+      ['educated', { ...experience, entryId: 'w:educate', headword: 'educate', senses: [
+        { senseId: 'w:educate#s1', pos: 'adj.', glossZh: '受过教育的', form: 'educated' },
+        { senseId: 'w:educate#s2', pos: 'v.', glossZh: '教育', folded: true }] }, 'w:educate#s2', '教育'],
+    ]) {
+      const judged = await optionCard(word, otter, lead)
+      const open = await optionCard(word, otter, null)
+      check(`option "${word}": the judged sense (${first}) comes first, and the card is built like an unjudged one, without 本文 or a sense call`,
+        judged.glosses[0].includes(first) && judged.glosses.length === new Set(judged.glosses).size && judged.shape === open.shape
+        && !judged.text.includes('本文') && !open.text.includes('本文') && judged.senseCalls === 0 && open.senseCalls === 0,
+        JSON.stringify({ judged, open }))
+    }
+    const phraseHref = async (word, inText, answer) => {
+      await optionCard(word, experience, null, { ...answer, phrases: [{ entryId: 'w:give-up', headword: 'give up', senseId: 'w:give-up#s1',
+        glossZh: '放弃', inText, source: { groupId: 'g' } }] })
+      return page.locator('.paper-dictionary-card a[href*="w%3Agive-up"]').first().getAttribute('href')
+    }
+    check('a phrase link from an option opens the entry without an in-text sense; from a passage with it',
+      !(await phraseHref('experienced', false, { optionClass: 'cloze-option', leadSenseId: null })).includes('wordSense')
+      && (await phraseHref('experienced', true, {})).includes('wordSense='))
+    // 超纲词条（BUB-595）：同一张卡，标「超纲」，没有「本文」，不去问本文义。
+    const cognitiveCard = await optionCard('cognitive', openOtterDictionary(rootDir).entryById('x:cognitive'), null, { otterSenseId: null })
+    check('an extra entry uses the usual card: 超纲, IPA, part of speech and gloss, no 本文 and no sense call',
+      ['超纲', '/ˈkɒɡnɪtɪv/', 'adj.', '认知的', '完整词条'].every(text => cognitiveCard.text.includes(text))
+      && !cognitiveCard.text.includes('本文') && cognitiveCard.senseCalls === 0, JSON.stringify(cognitiveCard))
+    check('the same sense outside an option is still marked 本文',
+      (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))
 
     await page.goto(`http://127.0.0.1:${port}/dict?translation=off`)
     await page.waitForSelector('#passage')

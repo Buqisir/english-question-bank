@@ -55,7 +55,7 @@
     {
       "senseId": "w:distinctly#s1",
       "pos": "adv.",
-      "glossZh": "清楚地；明确地",
+      "glossZh": "清楚地；明显地",
       "pronunciationId": "w:distinctly#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

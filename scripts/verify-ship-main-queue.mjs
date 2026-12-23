@@ -5,13 +5,14 @@
 // Also proves the rule the queue relies on instead of a lock: of two pushes racing to the same
 // main, the remote accepts exactly one fast-forward and rejects the other as non-fast-forward.
 import assert from 'node:assert/strict'
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
   isNonFastForward, pipelineInFlight, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
+import { CHECK_TOOLS, ensureCheckTools, missingTools, needsCloudRun } from './lib/cloudCheckRuntime.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 
 let passed = 0
@@ -221,6 +222,78 @@ try {
     assert.equal(read([failedJob('e2e-seams-1', 'Install browser system dependencies')]), null)
     assert.equal(read([red, { ...red, name: 'verify-4', conclusion: 'cancelled' }], { log }), null)
     assert.equal(read([{ ...red, conclusion: 'timed_out' }], { log }), null)
+  })
+}
+await check('a cloud session installs the check tools it lacks and names what is still missing; elsewhere nothing runs', () => {
+  assert.deepEqual(missingTools(['node', 'eqb-no-such-tool'], path.dirname(process.execPath)), ['eqb-no-such-tool'])
+  assert.deepEqual(missingTools(['node'], ''), ['node'])
+  const run = (cloud, answers) => {
+    const lines = []
+    const installed = []
+    const still = ensureCheckTools({ cloud, missing: () => answers.shift(), install: (packages) => installed.push(...packages), log: (line) => lines.push(line) })
+    return { still, installed, text: lines.join('\n') }
+  }
+  const fixed = run(true, [['ssh-keygen', 'ffmpeg', 'ffprobe'], []])
+  assert.deepEqual([fixed.still, fixed.installed], [[], ['openssh-client', 'ffmpeg']])
+  const stuck = run(true, [['ssh-keygen'], ['ssh-keygen']])
+  assert.deepEqual(stuck.still, ['ssh-keygen'])
+  assert.match(stuck.text, /没装上：ssh-keygen/u)
+  assert.deepEqual(run(true, [[]]), { still: [], installed: [], text: '' })
+  assert.deepEqual(run(false, [Object.keys(CHECK_TOOLS)]), { still: [], installed: [], text: '' })
+})
+await check('only a cloud session outside the wrapper enters cloud-run', () => {
+  const cloud = { CLAUDE_CODE_REMOTE: 'true' }
+  assert.equal(needsCloudRun({ env: cloud, platform: 'linux' }), true)
+  assert.equal(needsCloudRun({ env: { ...cloud, EQB_CLOUD_RUN: '1' }, platform: 'linux' }), false)
+  assert.equal(needsCloudRun({ env: {}, platform: 'linux' }), false)
+  assert.equal(needsCloudRun({ env: cloud, platform: 'darwin' }), false)
+})
+if (process.platform === 'linux') {
+  const wrapper = path.resolve(import.meta.dirname, 'cloud-run.py')
+  const run = (script, env = {}) => spawnSync('python3', [wrapper, process.execPath, '-e', script],
+    { encoding: 'utf8', env: { PATH: process.env.PATH, ...env } })
+  await check('cloud-run keeps the exit code and supplies a UTF-8 locale', () => {
+    const show = "process.stdout.write(`${process.env.LC_ALL || process.env.LC_CTYPE || process.env.LANG}`); process.exit(7)"
+    const bare = run(show)
+    assert.equal(bare.status, 7, bare.stderr)
+    assert.equal(bare.stdout, 'C.UTF-8')
+    assert.equal(run(show, { LC_ALL: 'C' }).stdout, 'C.UTF-8')
+    assert.equal(run("process.kill(process.pid, 'SIGKILL')").status, 137)
+    assert.equal(spawnSync('python3', [wrapper, 'no-such-command-eqb']).status, 127)
+  })
+  await check('cloud-run collects an orphan at once instead of leaving it to PID 1', () => {
+    // The shell exits first, so the sleeper is an orphan; its parent must be the wrapper.
+    const result = run(`
+      const { execFileSync } = require('node:child_process'), fs = require('node:fs')
+      const pid = execFileSync('sh', ['-c', 'sleep 30 >/dev/null 2>&1 & echo $!'], { encoding: 'utf8' }).trim()
+      const parent = /^PPid:\\s*(\\d+)/m.exec(fs.readFileSync('/proc/' + pid + '/status', 'utf8'))[1]
+      process.kill(Number(pid), 'SIGKILL')
+      const end = Date.now() + 20_000
+      while (fs.existsSync('/proc/' + pid) && Date.now() < end);
+      console.log(JSON.stringify({ adopted: parent === String(process.ppid), gone: !fs.existsSync('/proc/' + pid) }))`)
+    assert.equal(result.stdout.trim(), '{"adopted":true,"gone":true}', result.stderr)
+  })
+  await check('cloud-run passes SIGTERM on and waits for the command to finish', async () => {
+    const child = spawn('python3', [wrapper, process.execPath, '-e',
+      "process.on('SIGTERM', () => setTimeout(() => { console.log('cleaned'); process.exit(3) }, 200)); setInterval(() => {}, 1000); console.log('ready')"],
+    { stdio: ['ignore', 'pipe', 'inherit'] })
+    let out = ''
+    child.stdout.on('data', chunk => { if (!out) child.kill('SIGTERM'); out += chunk })
+    const code = await new Promise(resolve => child.once('close', resolve))
+    assert.deepEqual([out, code], ['ready\ncleaned\n', 3])
+  })
+  await check('kill -9 on cloud-run stops the command too', async () => {
+    const child = spawn('python3', [wrapper, process.execPath, '-e',
+      'setInterval(() => {}, 1000); console.log(process.pid)'], { stdio: ['ignore', 'pipe', 'inherit'] })
+    let pid = 0
+    child.stdout.once('data', chunk => { pid = Number(String(chunk)); child.kill('SIGKILL') })
+    // stdout closes only once the command itself is gone.
+    const closed = await Promise.race([
+      new Promise(resolve => child.once('close', () => resolve(true))),
+      new Promise(resolve => setTimeout(resolve, 20_000, false).unref()),
+    ])
+    if (!closed) process.kill(pid, 'SIGKILL')
+    assert.equal(closed, true)
   })
 }
 console.log(`ship-main queue: ${passed} passed`)

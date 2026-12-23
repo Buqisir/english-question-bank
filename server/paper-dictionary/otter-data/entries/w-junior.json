@@ -334,6 +334,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:junior#s-new-dae00d23854c8d7e",
+      "pos": "n.",
+      "glossZh": "下级；资历较浅的人",
+      "pronunciationId": "w:junior#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -342,8 +355,8 @@
       "reason": "专名或行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false
 }

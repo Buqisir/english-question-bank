@@ -50,6 +50,30 @@ export function answerAlternatives(answerKey) {
   return [...new Set(branches.map(value => value.trim()).filter(Boolean))]
 }
 
+// 词里括号标出的可省字母（fuel(l)ed、description(s)，也有印成 fuel(l) ed 的），以及词间可省的词（are (being) told）：两种写法都算对。
+// 只认下面这几个；were(are)、is (are) made 是另一种答案，仍按 answerAlternatives 拆。
+const OPTIONAL_LETTERS = /(?<=\p{L})\((?:(s|es|d|ed)\)|([lptrmnue])\)(?:(?=\p{L})| (?=(?:ed|ing|er)\b)))/iu
+const OPTIONAL_WORD = /(?<=\p{L} )\((being|been|to|that|should)\) (?=\p{L})/iu
+const TRAILING_ANSWER = /^(.*\S)\s+\(([^()]+)\)\s*$/u
+
+function optionalForms(text) {
+  for (const [pattern, kept] of [[OPTIONAL_LETTERS, '$1$2'], [OPTIONAL_WORD, '$1 ']]) {
+    if (pattern.test(text)) return [text.replace(pattern, ''), text.replace(pattern, kept)].flatMap(form => optionalForms(form) ?? [form])
+  }
+  return null
+}
+
+/** 判对用的可接受写法。题目指纹仍用 answerAlternatives 的原值，补写法不换题目 id。 */
+export function acceptedAnswerForms(answerKey) {
+  const forms = String(answerKey ?? '').split(/[,，;；/]/).flatMap(part => {
+    // 「fuel(l)ed (has fueled)」：末尾那个括号是另一种答案，先拆下来再展开前面的。
+    const [, head, other] = TRAILING_ANSWER.exec(part) ?? []
+    const headForms = head && optionalForms(head)
+    return headForms ? [...headForms, other] : optionalForms(part) ?? answerAlternatives(part)
+  })
+  return [...new Set(forms.map(form => form.trim()).filter(Boolean))]
+}
+
 function codePointToUnit(text, codePoint) {
   let units = 0
   let points = 0
@@ -412,7 +436,7 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
       fingerprint: singleBlankFingerprint({ ...baseStem, hint, answers }),
       cutRule: CUT_RULE_VERSION,
       stem,
-      answers,
+      answers: acceptedAnswerForms(blank.answerKey),
       facetKey: analysis.facetKey ?? null,
       route,
       features: Array.isArray(analysis.similarityProfile?.features) ? analysis.similarityProfile.features : [],

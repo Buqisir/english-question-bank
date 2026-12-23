@@ -1,9 +1,14 @@
-import { equal, ok, throws, deepStrictEqual } from 'node:assert/strict'
+import { match, equal, ok, throws, deepStrictEqual, strictEqual } from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { reviewedTextEdits } from './lib-text-repair.mjs'
-import { storageAuditIssues } from './review.mjs'
-import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE } from './search-metadata-redo.mjs'
+import { listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { textSplice } from './repair-from-walk.mjs'
+import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
+import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
+import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
 
 const legacy = Buffer.from(JSON.stringify({ figure: 'A'.repeat(70 * 1024) }))
 const file = { path: 'source-references-v1.json', mediaType: 'application/json', role: 'source_references' }
@@ -29,6 +34,32 @@ test('a lecture fix may change only the fixed file, the analysis PDF and the pro
   assertOnlyReplacedFilesChanged([...next, { path: SEARCH_METADATA_FILE, sha256: 's', byteLength: 1, mediaType: 'application/json', role: 'x' }], base, ['analysis-reading-b.json'])
   throws(() => assertOnlyReplacedFilesChanged(next.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, ['analysis-reading-b.json']))
   throws(() => assertOnlyReplacedFilesChanged(next, base, []), 'without a fix the analysis PDF stays byte-equal')
+  const rebound = base.map(f => f.path === 'products/manifest-v1.json' ? { ...f, sha256: 'rebound' } : f)
+  assertOnlyReplacedFilesChanged(rebound, base, [], 'rebound')
+  throws(() => assertOnlyReplacedFilesChanged(rebound, base, []), 'an unexplained manifest change')
+  throws(() => assertOnlyReplacedFilesChanged(rebound, base, [], 'other'), 'a manifest that is not the computed rebind')
+  throws(() => assertOnlyReplacedFilesChanged(rebound.map(f => f.path === 'products/economy8.pdf' ? { ...f, sha256: 'b2' } : f), base, [], 'rebound'))
+})
+
+test('the expected rebind comes from the sealed manifest and only replaces a stale inputDigest', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rebound-'))
+  try {
+    strictEqual(sealedReboundManifestSha(dir, []), null, 'no manifest')
+    mkdirSync(path.join(dir, 'products'))
+    writeFileSync(path.join(dir, 'config.json'), '{"a":1}')
+    const config = { path: 'config.json', role: 'config', mediaType: 'application/json' }
+    const seal = inputDigest => {
+      const bytes = `${JSON.stringify({ paperName: 'x', inputDigest, files: [] }, null, 2)}\n`
+      writeFileSync(path.join(dir, 'products/manifest-v1.json'), bytes)
+      return [config, { path: 'products/manifest-v1.json', role: 'pdf_products_manifest', mediaType: 'application/json', sha256: sha256(Buffer.from(bytes)) }]
+    }
+    const current = productInputDigest(dir, [config])
+    const stale = seal('sha256:old')
+    strictEqual(sealedReboundManifestSha(dir, stale), sha256(reboundProductManifestBytes({ paperName: 'x', inputDigest: 'sha256:old', files: [] }, current)))
+    writeFileSync(path.join(dir, 'products/manifest-v1.json'), '{"paperName":"y","inputDigest":"sha256:old"}')
+    throws(() => sealedReboundManifestSha(dir, stale), 'a sealed manifest edited on disk')
+    strictEqual(sealedReboundManifestSha(dir, seal(current)), null, 'already current')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
 const review = text => ({ targets: [{ jsonPointer: '/groups/0/blocks/0/content/0/text', before: text, corrections: [] }] })
@@ -44,4 +75,84 @@ test('X1 accepts a one-word spelling fix and refuses larger rewrites', () => {
 test('X1 matches whole words, never inside another word', () => {
   const result = reviewedTextEdits(review('I saw that a owl.'), finding('I saw that a owl.', [{ before: 'a', after: 'an' }]))
   equal(result.edits?.[0].start, 'I saw that '.length)
+})
+
+test('X1 edits hyphens in listening text and model essays only when named exactly', () => {
+  const at = (jsonPointer, text) => ({ targets: [{ jsonPointer, before: text, corrections: [] }] })
+  const hyphen = (jsonPointer, more = {}) => ({ detail: { context: 'in a fast- changing world', reason: '复合词连写',
+    edits: [{ before: 'fast- changing', after: 'fast-changing' }], ...(jsonPointer ? { jsonPointer } : {}), ...more } })
+  const option = '/listening/questions/3/options/1/text'
+  const essay = '/groups/7/writingTask/officialModelAnswer'
+  const text = 'We live in a fast- changing world.'
+  equal(reviewedTextEdits(at(option, text), hyphen(option)).edits?.[0].category, 'source_mark')
+  ok(reviewedTextEdits(at(option, text), hyphen()).reason, 'an option needs its pointer')
+  ok(reviewedTextEdits(at(essay, text), hyphen(essay)).reason, 'an essay needs the Owner')
+  match(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x' })).edits?.[0].reason, /cmsg_x/u)
+  for (const [before, after] of [['were', 'we’re'], ['may be', 'maybe'], ['fast-food every day', 'fast-food everyday'], ['a part-time', 'apart-time']]) {
+    ok(reviewedTextEdits(at(option, `They ${before} late.`), { detail: { context: `They ${before} late.`, jsonPointer: option, reason: '原卷错字', edits: [{ before, after }] } }).reason, before)
+  }
+  ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')
+  const transcript = '/listening/transcript/0/text'
+  equal(reviewedTextEdits(at(transcript, text), hyphen(transcript)).edits?.length, 1)
+  ok(reviewedTextEdits(at(transcript, text), hyphen()).reason, 'a transcript needs its pointer')
+  ok(reviewedTextEdits(at('/answers/3/value', text), hyphen('/answers/3/value')).reason)
+})
+
+test('a mark edit in a transcript moves sentence ranges and quotes with it', () => {
+  const oldText = 'Come this weekend-I’ll cook. See you.'
+  const newText = 'Come this weekend – I’ll cook. See you.'
+  const lecture = () => ({
+    materials: { t2: { transcript: oldText, questionIds: ['q2', 'q3'], sentences: [
+      { id: 't2:1', en: 'Come this weekend-I’ll cook.', zh: '来吧。', utf16Start: 0, utf16End: 28 },
+      { id: 't2:2', en: 'See you.', zh: '再见。', utf16Start: 29, utf16End: 37 }] } },
+    questions: { q2: { evidence: { quote: 'this weekend-I’ll cook' } }, q3: { evidence: { quote: 'See you.' } } },
+  })
+  const splice = { start: oldText.indexOf('-'), before: '-', after: ' – ', oldText, newText }
+  const moved = lecture()
+  deepStrictEqual(syncListeningText(moved, 't2', splice), [])
+  equal(moved.materials.t2.transcript, newText)
+  for (const sentence of moved.materials.t2.sentences) equal(newText.slice(sentence.utf16Start, sentence.utf16End), sentence.en)
+  deepStrictEqual(moved.materials.t2.sentences.map(sentence => sentence.zh), ['来吧。', '再见。'])
+  equal(moved.questions.q2.evidence.quote, 'this weekend – I’ll cook')
+  const stale = lecture()
+  stale.materials.t2.transcript = 'Another text.'
+  equal(syncListeningText(stale, 't2', splice).length, 1, 'another transcript stops the repair')
+  deepStrictEqual(syncListeningText({ materials: {} }, 't9', splice), [])
+  const cut = lecture()
+  cut.questions.q2.evidence.quote = 'this weekend-I’ll stay'
+  deepStrictEqual(syncListeningText(cut, 't2', splice), ['q2'], 'a quote that is not in the text stops the repair')
+  const twice = lecture()
+  twice.materials.t2.transcript += ' Oh, this weekend-I’ll cook'
+  deepStrictEqual(syncListeningText(twice, 't2', splice), ['q2'], 'an edited quote that occurs twice stops the repair')
+  // The lecture text already carries a listening edit before the mark.
+  const edited = lecture()
+  edited.materials.t2.transcript = oldText.replace('Come', 'Comes')
+  edited.materials.t2.sentences = []
+  deepStrictEqual(syncListeningText(edited, 't2', splice), [])
+  equal(edited.materials.t2.transcript, newText.replace('Come', 'Comes'))
+})
+
+test('two marks in one transcript follow step by step', () => {
+  const steps = ['We came-the rain stopped-it was late.', 'We came – the rain stopped-it was late.', 'We came – the rain stopped – it was late.']
+  const lecture = { materials: { t1: { transcript: steps[0], questionIds: [], sentences: [{ id: 't1:1', en: steps[0], utf16Start: 0, utf16End: steps[0].length }] } }, questions: {} }
+  for (let step = 1; step < steps.length; step++) deepStrictEqual(syncListeningText(lecture, 't1', textSplice(steps[step - 1], steps[step])), [])
+  equal(lecture.materials.t1.transcript, steps[2])
+  deepStrictEqual(lecture.materials.t1.sentences[0], { id: 't1:1', en: steps[2], utf16Start: 0, utf16End: steps[2].length })
+})
+
+test('page-wide mark rules leave listening transcripts alone', () => {
+  const target = jsonPointer => ({ jsonPointer, before: 'I don\'t know,he said', corrections: [], decision: 'unchanged' })
+  const review = { schemaVersion: 'spelling-review-v5', targets: [target('/listening/transcript/0/text'), target('/groups/0/blocks/0/content/0/text')] }
+  const { changes } = planReviewTextEdits(review, new Set(['T1.straight-apostrophe', 'T3.no-space-after-punctuation']))
+  deepStrictEqual(changes.map(change => change.jsonPointer), ['/groups/0/blocks/0/content/0/text'])
+})
+
+test('a mark edit before a listening edit in the same segment stops the repair', () => {
+  const splice = textSplice('It is a fast- moving world and I like it.', 'It is a fast-moving world and I like it.')
+  const inserted = start => [{ segmentId: 't1', start, before: '', after: ' really' }]
+  equal(listeningEditMoved(inserted(32), 't1', splice), true)
+  equal(listeningEditMoved(inserted(splice.start), 't1', splice), true)
+  equal(listeningEditMoved(inserted(5), 't1', splice), false)
+  equal(listeningEditMoved(inserted(32), 't2', splice), false)
+  equal(listeningEditMoved(undefined, 't1', splice), false)
 })

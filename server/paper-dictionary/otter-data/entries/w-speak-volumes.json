@@ -9,6 +9,7 @@
       "volumes"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "speak",

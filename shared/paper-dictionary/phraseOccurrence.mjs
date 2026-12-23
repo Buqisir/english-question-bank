@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { splitSentences } from '../paper-selection/segmentation.mjs'
+import { nounPossessiveBase } from './nounPossessive.mjs'
 
 export const codePointOffset = (text, utf16Offset) => [...text.slice(0, utf16Offset)].length
 
@@ -32,7 +34,7 @@ export function normalizePhraseText(text) {
     }
     offset += length
   }
-  return { text: normalized.trimEnd(), starts, ends }
+  return { text: normalized.trimEnd(), starts, ends, raw: text }
 }
 
 const hashNormalizedBlock = text => createHash('sha256').update(text, 'utf8').digest('hex')
@@ -47,11 +49,34 @@ export function hashPhraseBlock(text) {
 // Ordinary dictionary fallback uses the original lookup spelling.
 const phraseForm = text => text.replace(/[‘’]/g, "'").trim().replace(/\s+/g, ' ').toLowerCase()
 const possessives = /\b(?:my|your|his|her|its|our|their)\b/g
+// 名词所有格（Adam's、child's、parents'）；it's、that's 这类是缩写，不算。
+// one's 空位里能填的所有格：名词的（nounPossessive.mjs），加上 someone's、everybody's 这类不定代词（按单词查时它们不去尾）。
+const indefinitePossessive = /^(?:(?:some|any|every|no)(?:one|body)|another)['’]s$/iu
+export const isNounPossessive = word => nounPossessiveBase(word) !== null || indefinitePossessive.test(word)
 const wordCharacter = '[\\p{L}\\p{M}\\p{N}_]'
 const wordEnd = new RegExp(`${wordCharacter}$`, 'u')
 const wordStart = new RegExp(`^${wordCharacter}`, 'u')
 const joinedWordStart = new RegExp(`^(?:['-])?${wordCharacter}`, 'u')
 const sentenceEnding = /(?:(?<!\.)\.|[!?。！？])[\p{Pe}\p{Pf}"']*$/u
+
+// 句子边界按切句函数自己的结果认（Unicode code point，去掉首尾空白）。以前只靠 sentenceEnding 正则，省略号、引号后没有空格的地方
+// 切句会断开、正则不认，那一句的短语全丢（BUB-509）。正则留着给旧数据用（它们的句子不一定是这个函数切的）。
+const boundaries = new WeakMap()
+function sentenceBoundaries(block) {
+  if (!boundaries.has(block)) {
+    const starts = new Set()
+    const ends = new Set()
+    let offset = 0
+    for (const { text } of splitSentences(block.raw ?? '')) {
+      const length = [...text].length
+      starts.add(offset + length - [...text.trimStart()].length)
+      ends.add(offset + [...text.trimEnd()].length)
+      offset += length
+    }
+    boundaries.set(block, { starts, ends })
+  }
+  return boundaries.get(block)
+}
 
 function wordBoundary(text, offset) {
   const before = text.slice(0, offset)
@@ -85,8 +110,10 @@ export function locatePhraseOccurrence(block, row, sentenceText, entry) {
 
   // A saved fragment must not inherit the sense of a longer or different sentence.
   const after = at + quote.text.length
-  if (at > 0 && (block.text[at - 1] !== ' ' || !sentenceEnding.test(block.text.slice(0, at - 1)))) return null
-  if (after < block.text.length && (block.text[after] !== ' ' || !sentenceEnding.test(quote.text))) return null
+  if (at > 0 && (block.text[at - 1] !== ' ' || !sentenceEnding.test(block.text.slice(0, at - 1)))
+    && !sentenceBoundaries(block).starts.has(block.starts[at])) return null
+  if (after < block.text.length && (block.text[after] !== ' ' || !sentenceEnding.test(quote.text))
+    && !sentenceBoundaries(block).ends.has(block.ends[after])) return null
 
   // Check boundaries in the containing block, including the envelope of separable phrases.
   const hasBoundaries = (left, right) => wordBoundary(block.text, at + left) && wordBoundary(block.text, at + right)
@@ -110,7 +137,8 @@ export function locatePhraseOccurrence(block, row, sentenceText, entry) {
   const last = block.ends[at + to]
   if (parts[0]?.[0] !== first || parts.at(-1)?.[1] !== last) return null
   const actual = phraseForm(fixed.join(' '))
-  const withPossessive = actual.replace(possessives, "one's")
+  const withPossessive = actual.split(' ').map(word => isNounPossessive(word) ? "one's" : word).join(' ')
+    .replace(possessives, "one's")
   const forms = [entry.headword, ...entry.variants, ...entry.forms.map(item => item.form)]
   if (!forms.map(phraseForm).some(form => form === actual || form === withPossessive)) return null
   return { from: first, to: last, parts }

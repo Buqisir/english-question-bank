@@ -61,7 +61,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCand
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
-import { fillSimilarVectorsAfterPublish } from '../similar/after-publish.mjs'
+import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { SEARCH_PHRASES_FILE_NAME, SEARCH_PHRASES_PROMPT_FILE, SEARCH_PHRASES_RUNS, authoredSearchPhraseNotes, buildPhraseProfiles,
   buildSearchPhrasesDocumentFromProfiles, buildSearchPhrasesRequest } from '../../shared/search-phrases/searchPhrases.mjs'
 import { CONNECTED_SPEECH_FILE } from '../../shared/listening-connected-speech/format.mjs'
@@ -73,8 +73,10 @@ import { alignReviewedListeningSentences, listeningSentenceTargets } from './lis
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
-import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa } from './lib-paper-qa.mjs'
+import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -849,6 +851,8 @@ async function afterProofread(ctx, args) {
   await step(ctx, 'spelling', async () => {
     const request = path.join(ctx.fast, 'spelling-request.json')
     const current = sha256(readFileSync(materializationPath(ctx)))
+    // Added writing givens point into the text as it reads after spelling; the check below asks again.
+    archive(ctx, path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE))
     if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
     if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
     const review = path.join(ctx.fast, 'spelling-review.json')
@@ -859,6 +863,7 @@ async function afterProofread(ctx, args) {
     await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
     return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
   })
+  checkWritingGivens(ctx, args)
   // A completed submission keeps its original verification evidence.
   const push = ctx.state.steps.push
   const reuseSubmittedAnswers = push?.finishedAt && push.result?.revisionId && ctx.state.steps['answer-check']?.finishedAt
@@ -943,6 +948,22 @@ async function afterProofread(ctx, args) {
     enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+}
+
+// G1 before the Candidate digest exists: an added title or salutation changes it, and every later
+// file binds it (BUB-558).
+function checkWritingGivens(ctx, args) {
+  // A finished paper is no longer edited here; finish keeps the same rule on its data.
+  if (ctx.state.data.status === 'local_ready' || ['push', 'local-preview'].some(name => ctx.state.steps[name])) return
+  const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
+  const rerun = `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}${args.includes('--issues-resolved') ? ' --issues-resolved' : ''}`
+  const resume = { blocks: `${rerun} --redo-from spelling`, givens: `${rerun}${ctx.state.steps.verify ? ' --redo-from verify' : ''}`, decision: rerun }
+  const options = { decisions: readPaperQaDecisions(decisionsFile), paperDir: path.relative(root, ctx.paperDir),
+    decisionsFile: path.relative(root, decisionsFile), resume }
+  if (!writingGivensStop(readJson(materializationPath(ctx)), options)) return
+  const source = loadNck1ReviewSource(ctx.paperDir)
+  const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
+  if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
 }
 
 // ---------- finish ----------
@@ -2241,6 +2262,14 @@ function listeningEdgeCheck(ctx) {
   if (result.error) say(`⚠ 听力开头结尾核对没跑成：${result.error}`)
 }
 
+// A hint only: sources the detector cannot read must not stop finish or submit.
+function lineWraps(ctx) {
+  try { return lineWrapWalkRows(ctx.paperDir) } catch (error) {
+    say(`⚠ 源稿断行检测没跑成：${error.message}`)
+    return []
+  }
+}
+
 // Paper QA shared with the online walk-through (lib-paper-qa.mjs). Not cached: it reads the
 // current frozen products every time, so it can never report on stale PDFs.
 function paperQaCheck(ctx) {
@@ -2251,7 +2280,8 @@ function paperQaCheck(ctx) {
   const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
-  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections))
+  if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
+    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [] })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
@@ -2561,6 +2591,11 @@ export function restoreSoftPublishAfterMemoryBusy(state, started, previousRevisi
   else state.data.softPublishRevisionId = previousRevisionId
 }
 
+function reportUnfinishedVectors(ctx) {
+  const unfinished = unfinishedVectorFill(ctx.state.data.similarVectorsFill)
+  if (unfinished.length) say(`⚠ 未完成：相似篇章向量待补（${ctx.state.data.similarVectorsFill.status}），运行：${unfinished.join(' 和 ')}`)
+}
+
 // Spec docs/cuts/agent-soft-publish S6 (Owner 2026-12-07): after the production report,
 // the import account publishes the submitted Candidate to staff only. Public stays
 // with the Owner. A result other than published is reported once and never replayed.
@@ -2576,6 +2611,7 @@ async function softPublish(ctx) {
     fail(`上次软发布 ${pushed.revisionId} 没有完成，不重发。日志 ${path.relative(root, path.join(ctx.logs, 'soft-publish.log'))}；`
       + '把 operationId 报给 Owner，等发布服务对账')
   }
+  try { requireSimilarDependency() } catch (error) { fail(error.message) } // before the step is recorded
   const previousSoftPublishRevisionId = ctx.state.data.softPublishRevisionId
   ctx.state.data.softPublishRevisionId = pushed.revisionId
   save(ctx)
@@ -2584,7 +2620,7 @@ async function softPublish(ctx) {
   let result
   try {
     result = await step(ctx, 'soft-publish', () => run(ctx, 'soft-publish',
-      cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId), { review: true }),
+      cli('review.mjs', 'soft-publish', ctx.paperId, '--revision', pushed.revisionId, '--fill-by-caller'), { review: true }),
     Boolean(previous) && previous.revisionId !== pushed.revisionId)
   } catch (error) {
     // BUB-532: a MEMORY_BUSY refusal admitted nothing, so the unfinished step must not block a rerun.
@@ -2597,13 +2633,19 @@ async function softPublish(ctx) {
   say(result.status === 'owner_promotes' ? `${result.reason}。`
     : `已软发布 ${pushed.revisionId}（仅 Owner 可见，${result.versionName ?? '版本待对账'}）。公开发布由 Owner 在卷详情页转正。`)
   if (result.status === 'owner_promotes') {
+    ctx.state.data.similarVectorsFill = { ...vectorFillAfterOwnerPublish(ctx.paperId), at: new Date().toISOString() }
+    save(ctx)
+    reportUnfinishedVectors(ctx)
     paperDone = true
     return
   }
+  ctx.state.data.similarVectorsFill = { ...vectorFillStarted(ctx.paperId), at: new Date().toISOString() }
+  save(ctx)
   await uploadListeningOpus(ctx)
   // BUB-384: the step above is recorded; now fill this paper's pending vectors (warn only).
   ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() }
   save(ctx)
+  reportUnfinishedVectors(ctx)
   say(`走查（线上只读）：fast-import.mjs walk ${ctx.paperId}`)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }
@@ -2642,11 +2684,13 @@ const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-wa
 export const MASS_JOIN_BREAKS = 50
 const MAX_WALK_REPAIR_ROUNDS = 2
 
+const hasOcrEvidence = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+
 async function walkRevision(ctx, name, revisionId) {
   const out = path.join(ctx.fast, 'walk', revisionId)
   // The first walk also lists every hard line wrap the detector proves in the local sealed source,
   // so a paper OCR split line by line is joined in the first repair round (Fable 2026-12-19, BUB-537).
-  const lineWrap = name === 'walk' && existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+  const lineWrap = name === 'walk' && hasOcrEvidence(ctx)
     ? ['--line-wrap-source', ctx.paperDir] : []
   const result = await step(ctx, name, () => run(ctx, name,
     [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),

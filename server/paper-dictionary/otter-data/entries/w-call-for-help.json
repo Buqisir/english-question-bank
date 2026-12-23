@@ -10,6 +10,7 @@
       "help"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "call",

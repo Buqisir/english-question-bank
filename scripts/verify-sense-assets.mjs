@@ -40,6 +40,25 @@ await assets.load()
 assert.equal(assets.of('w:a#s1').image.src, '/v/s/a.svg')
 assert.equal(assets.of('w:b#s1'), null)
 
+{
+  // BUB-559: the sliced parse equals JSON.parse on the shipped file, takes its line-by-line path, and never does it all in one step.
+  const { senseTableSteps } = await import('../server/paper-dictionary/senseAssets.mjs')
+  const text = readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8')
+  const steps = senseTableSteps(text)
+  let count = 0
+  for (;;) {
+    const { done, value } = steps.next()
+    if (done) { assert.deepEqual(value, JSON.parse(text)); break }
+    count += 1
+  }
+  assert.ok(count > 50, `sense table parsed in ${count} steps`)
+  const plain = senseTableSteps(JSON.stringify({ rows: [{ senseId: 'a' }] })).next()
+  const spread = senseTableSteps(JSON.stringify({ rows: [{ senseId: 'a' }] }, null, 1))
+  let whole = spread.next()
+  while (!whole.done) whole = spread.next()
+  assert.deepEqual(whole.value, { rows: [{ senseId: 'a' }] }, 'rows over several lines are parsed in one go, not dropped')
+  assert.deepEqual([plain.done, plain.value], [true, { rows: [{ senseId: 'a' }] }])
+}
 const missing = createSenseAssets({ file: 'x', read: async () => { throw Object.assign(new Error('gone'), { code: 'ENOENT' }) }, logger: { warn() { throw new Error('ENOENT 不该告警') } } })
 await missing.load()
 assert.equal(missing.of('w:a#s1'), null)
@@ -54,6 +73,16 @@ const own = { image: { src: '/v/s/e.svg' }, caption: null }
 const lent = { image: { src: '/v/s/e.svg', conceptFrom: 'w:e#s1' }, caption: null }
 assert.deepEqual(dedupeEntryAssets([{ senseId: 'w:e#s2', asset: lent }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }]),
   [{ senseId: 'w:e#s2' }, { senseId: 'w:e#s1', asset: own }, { senseId: 'w:e#s3' }], '同词条借来的那份去掉')
+
+// 同义共用图（圈三，12-22 PT）：带自己的图注；同词条里和被借的义项各出一次。
+const shared = compactSenseAssets({ imageBasePath: '/v', rows: [
+  { senseId: 'w:h#s2', image: { display: true, set: 's', file: 'h.svg', mode: 'sentence-scene', sharedFrom: 'w:h#s1' },
+    caption: { english: 'It h-ed.', chinese: '它己了。', source: 'owner-approved-new' } },
+] }).get('w:h#s2')
+assert.equal(shared.caption.english, 'It h-ed.', '共用的图带自己的图注')
+assert.equal(shared.image.sharedFrom, 'w:h#s1')
+const ownH = { image: { src: '/v/s/h.svg' }, caption: null }
+assert.deepEqual(dedupeEntryAssets([{ senseId: 'w:h#s2', asset: shared }, { senseId: 'w:h#s1', asset: ownH }]).map(x => Boolean(x.asset)), [true, true], '共用的图两边都留')
 
 // 第二版（BUB-545）：词典只出主图，轮换图不进词条接口；派生词借词根的图标明是词根的，
 // sentence-scene 连词根那句例句出，direct-sense 只出图（规划线程 12-19 验收）。
@@ -92,6 +121,14 @@ for (const row of real.rows) {
   const group = groups.get(image.conceptId)
   assert.ok(group?.borrowable?.some(b => b.image === image.conceptFrom && b.members.includes(row.senseId) && b.reason),
     `${row.senseId} 借图要在 ${image.conceptId} 里逐张写 borrowable（带理由）`)
+}
+// 同义共用图：被借的义项有能显示的、自己的图，借的是它的主图或轮换图里的那张；例句是自己的。
+for (const row of real.rows) {
+  if (!row.image?.sharedFrom) continue
+  const from = rowById.get(row.image.sharedFrom)
+  assert.ok(from?.image?.display && !from.image.sharedFrom && !from.image.conceptFrom && !from.image.derivedFrom, `${row.senseId} 共用的 ${row.image.sharedFrom} 要有自己的图`)
+  assert.ok([from.image, ...(from.rotation ?? [])].some(image => image.file === row.image.file), `${row.senseId} 和被借的图是同一张`)
+  assert.ok(row.caption?.english && row.caption.highlight, `${row.senseId} 共用的图要有自己的图注`)
 }
 // 第二版字段：每张主图、轮换图都有画风、有没有人、场景类别（推不出来的记 null），轮换图的标签必须是批次写的。
 assert.equal(real.schemaVersion, 'sense-assets-v2')

@@ -7,19 +7,20 @@
 # 成一条命令，幂等，可重复跑。
 #
 # 做三件事：
-#   1. app/    → pnpm install --frozen-lockfile
-#   2. server/ → npm ci（server 用的是 package-lock.json，不是 pnpm）
+#   1. app/、server/ → node scripts/ensure-deps.mjs（按锁文件装并留安装标记，ship-main 要核对）
+#   2. ops-mcp/ → npm ci
 #   3. data/*.sqlite → 从主 checkout 复制（gitignored，本地只读用途；
 #      主树找不到就跳过并提示，不视为失败——纯前端刀用不上库）
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-echo "[setup-worktree] app deps (pnpm, frozen lockfile)…"
-pnpm -C app install --frozen-lockfile
+echo "[setup-worktree] app + server deps…"
+node scripts/ensure-deps.mjs --no-restart
 
-echo "[setup-worktree] server deps (npm ci)…"
-npm ci --prefix server
+echo "[setup-worktree] ops-mcp deps (npm ci)…"
+if [ -L ops-mcp/node_modules ]; then rm ops-mcp/node_modules; fi
+npm ci --prefix ops-mcp --no-audit --no-fund
 
 # 主 checkout 根 = git 公共目录（<main>/.git）的上一级。worktree 里
 # --git-common-dir 指回主树，这比猜相对路径可靠。

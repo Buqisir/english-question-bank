@@ -61,6 +61,29 @@ export function glyphOutline(character) {
   return glyphs.get(character)
 }
 
+// Printed width of one line of text in mm, set in the same faces.
+const advances = new Map()
+export function textWidthMm(value, fontSizePt) {
+  let ems = 0
+  for (const character of value) {
+    if (!advances.has(character)) {
+      let advance = null
+      for (let index = 0; index < FACES.length && advance === null; index += 1) {
+        const { font, upem } = fontAt(index)
+        const buffer = new hb.Buffer()
+        buffer.addText(character)
+        buffer.guessSegmentProperties()
+        hb.shape(font, buffer)
+        const infos = buffer.getGlyphInfos()
+        if (infos.length === 1 && infos[0].codepoint !== 0) advance = buffer.getGlyphPositions()[0].xAdvance / upem
+      }
+      advances.set(character, advance ?? 1)
+    }
+    ems += advances.get(character)
+  }
+  return ems * fontSizePt * PT_TO_MM
+}
+
 // One framed box, outer size width × height mm, with `label` (one character,
 // or empty) centred on its ink. A glyph taller or wider than the inside of the
 // frame less `pad` (√ in the 填涂样例) is scaled down to fit. Colours come from

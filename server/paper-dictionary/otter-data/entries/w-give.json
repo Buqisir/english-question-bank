@@ -666,6 +666,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:give#s-new-16508f072de33999",
+      "pos": "v.",
+      "glossZh": "做出、给予（某个动作，与动作名词连用）",
+      "pronunciationId": "w:give#p-main",
+      "note": "give a smile、give sb a hug、give it a try。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -674,8 +688,8 @@
       "reason": "未见相关语料且通常属 give sth some time 等结构"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -66,7 +66,7 @@
     {
       "senseId": "w:release#s1",
       "pos": "v.",
-      "glossZh": "放生",
+      "glossZh": "释放（被关押的人或动物）；放生",
       "pronunciationId": "w:release#p-main",
       "origin": "gaokao",
       "counts": {
@@ -714,6 +714,6 @@
       "reason": "音乐专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

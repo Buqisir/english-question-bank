@@ -13,6 +13,7 @@
       "of"
     ],
     "separable": false,
+    "modifiers": "use",
     "alternatives": [
       [
         "make",

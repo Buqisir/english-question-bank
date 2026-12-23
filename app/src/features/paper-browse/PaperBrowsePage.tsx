@@ -69,6 +69,7 @@ import { SelectField } from '../../shared-ui/Field.tsx'
 import { SegmentedField } from '../../shared-ui/OptionField.tsx'
 import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
+import type { ObjectiveTeachingView } from '../paper-intelligence/objectiveTeachingContentAdapter.ts'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
@@ -80,9 +81,10 @@ import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
-import { ensurePaperFontRuns, PaperFontError, requiredPaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
+import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceFontRuns } from '../../shared-ui/papersurface/paperSurfaceFontRuns'
 import { useLecturePaperFonts } from './useLecturePaperFonts'
+import { nextPaint } from './nextPaint.ts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
 import { pickListeningAudioSrc } from './listeningAudioSource'
@@ -247,7 +249,7 @@ import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
 import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
-import { composePaperSheet, missingGlyphText, numberPaperSheet, paperPageHref, projectPaperSliceAsset, type PaperSheetItem,
+import { composePaperSheet, numberPaperSheet, projectPaperSliceAsset, type PaperSheetItem,
   type PaperSheetSource } from './paperSheetComposite'
 
 export type GroupModel =
@@ -1069,6 +1071,8 @@ function renderSectionHeadingText(text: string): ReactNode {
 
 // 讲评栏里按需补拉解析的三种题组（完形、语法填空、写作）：只有它们在「解析加载中」时画灰块。
 const LECTURE_FETCHED_GROUP_TYPES: readonly PaperContentGroup['groupType'][] = ['cloze', 'grammarFill', 'writing']
+/** 讲评栏走「整篇 | 题号 答案」+ 单题讲解这一套的题型（Owner 2026-12-21：完形、七选五、语法填空跟阅读统一）。 */
+const OBJECTIVE_LECTURE_GROUP_TYPES: ReadonlySet<PaperContentGroup['groupType']> = new Set(['reading', 'sevenChoices', 'cloze', 'grammarFill'])
 
 // 讲解区的灰块（2026-11-15 第二轮，DESIGN.md §5 Waiting）：照解析面板的样子——上面一行折叠标题（「文章简介」那种，
 // 12px 小字），下面一段 14px 正文（--pb-lecture-font-body）三行。行距和卷面灰块一样按 24 一行画。排法在 paperBrowsePage.css。
@@ -2001,22 +2005,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           })
           const composed = composePaperSheet({ title: sheet.title, items: sheet.items, sources, unavailable,
             numberById: numbering.numberById })
-          // Fonts are checked group by group: a group whose text the paper
-          // fonts cannot draw becomes a placeholder; the rest of the draft
-          // still shows.
-          for (const [groupId, entry] of Object.entries(composed.models)) {
-            if (entry.kind === 'error') continue
-            const groupAsset = { ...composed.asset, content: { ...composed.asset.content, blocks: [{ type: 'group' as const, groupId }] } }
-            try {
-              requiredPaperFontRuns(paperBrowseFontRuns(groupAsset, composed.consumption, { [groupId]: entry }, sevenChoicesBankHeading))
-            } catch (error) {
-              if (!(error instanceof PaperFontError)) throw error
-              const item = sheet.items.find(candidate => candidate.groupId === groupId)!
-              const reason = missingGlyphText(error)
-              composed.missing.push({ ...item, reason })
-              composed.models[groupId] = { kind: 'error', message: reason, openHref: paperPageHref(item.sourcePaperId, groupId) }
-            }
-          }
           if (numbering.numbersUncertainAfter) {
             const entry = composed.models[numbering.numbersUncertainAfter]
             if (entry?.kind === 'error') composed.models[numbering.numbersUncertainAfter] = { ...entry,
@@ -2238,6 +2226,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               ? [[group.groupId, group.essays.entries.filter(isReferenceEssay)]] : [],
           ))
         : {}
+      // 每一类题的讲评要连着算十几到二十几毫秒。一口气算完会占住刚点开那几帧，讲评栏晚一拍才动，
+      // 所以每一类之前先让出一帧。
+      if (readingAnalysis) await nextPaint()
+      if (cancelled) return
       const additions: Record<string, GroupModel> = {}
       for (const groupId of groupIdsByType('reading')) {
         const entry = groupModels[groupId]
@@ -2261,6 +2253,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           // Keep the validated reading surface if the optional sidecar is unusable.
         }
       }
+      if (sevenChoicesAnalysis) await nextPaint()
+      if (cancelled) return
       for (const groupId of groupIdsByType('sevenChoices')) {
         if (!sevenChoicesAnalysis) continue
         try {
@@ -2282,6 +2276,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         try {
           const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/cloze-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedClozeAnalysisV1) : null
+          await nextPaint()
+          if (cancelled) return
           for (const groupId of clozeGroupIds) {
             if (!raw) {
               entries[groupId] = { kind: 'unavailable' }
@@ -2315,6 +2311,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         try {
           const res = await apiFetchKeepingNetworkErrors(`${base}/analyses/grammar-fill-analysis-v1.json`)
           const raw = res.ok ? ((await res.json()) as ReviewedGrammarFillAnalysisV1) : null
+          await nextPaint()
+          if (cancelled) return
           for (const groupId of grammarFillGroupIds) {
             if (!raw) {
               entries[groupId] = { kind: 'unavailable' }
@@ -3333,10 +3331,14 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     setSimilarView('analysis')
     const lectureEntry = lectureAnalysisByGroupId[groupId]
     const plainEntry = groupModels[groupId]
-    // 选中七选五题时自动展开该题的衔接链手风琴（openQuestionIds 是本页
-    // 外控 state，面板零改动）。只追加不收起：手动开合与「全部收起」照旧。
+    // 七选五讲评栏一次只讲一题（2026-12-21 跟阅读统一），卷面线索高亮也只留这一题的。
     if (asset?.content.groups[groupId]?.groupType === 'sevenChoices') {
-      setOpenSevenChoiceQuestionIds((prev) => (prev.includes(questionId) ? prev : [...prev, questionId]))
+      setOpenSevenChoiceQuestionIds([questionId])
+      const chain = plainEntry?.kind === 'sevenChoices'
+        ? plainEntry.model.chains.find((item) => item.questionId === questionId) ?? null
+        : null
+      setLectureSelection({ groupId, questionId, evidenceId: null, optionLabel: chain?.correctOptionLabel ?? null })
+      return
     }
     if (lectureEntry?.kind === 'cloze') {
       const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
@@ -3345,7 +3347,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         groupId,
         questionId,
         evidenceId: firstPassageEvidence?.evidenceId ?? null,
-        optionLabel: null,
+        // 和阅读一样，一换题就展开正确项。
+        optionLabel: blankView?.correctFit.optionLabel ?? null,
       })
       return
     }
@@ -4357,22 +4360,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       }
       return (
         <SevenChoicesAnalysisPanel
-          overview={entry.model.overview}
-          teachingContent={entry.model.teachingContent}
           options={entry.model.options}
-          chains={chains}
-          openQuestionIds={openSevenChoiceQuestionIds}
-          onToggleChain={(questionId) => {
-            setOpenSevenChoiceQuestionIds((prev) =>
-              prev.includes(questionId) ? prev.filter((id) => id !== questionId) : [...prev, questionId],
-            )
-          }}
-          onShowAll={() => {
-            setOpenSevenChoiceQuestionIds(chains.map((chain) => chain.questionId))
-          }}
-          onHideAll={() => {
-            setOpenSevenChoiceQuestionIds([])
-          }}
+          chain={activeQuestionId ? chains.find((chain) => chain.questionId === activeQuestionId) ?? null : null}
+          hasActiveQuestion={hasActiveQuestion}
+          activeOptionLabel={activeOptionLabel}
+          onSelectOption={(label) => handleLectureSelectOption(label, null)}
+          answerHidden={answerHidden}
         />
       )
     }
@@ -4402,8 +4395,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           <ClozeAnalysisPanel
             analysis={analysis}
             hasActiveQuestion={hasActiveQuestion}
+            activeOptionLabel={activeOptionLabel}
             activeEvidenceId={activeEvidenceId}
-            groupView={lectureEntry.model.groupView}
+            onSelectOption={handleLectureSelectOption}
             onSelectEvidence={handleLectureSelectEvidence}
           />
         )
@@ -4424,7 +4418,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             analysis={analysis}
             hasActiveQuestion={hasActiveQuestion}
             activeEvidenceId={activeEvidenceId}
-            groupView={lectureEntry.model.groupView}
             onSelectEvidence={handleLectureSelectEvidence}
           />
         )
@@ -4481,6 +4474,31 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return <p className="paper-browse-lecture-empty">解析未发布</p>
   }
 
+  /** 「整篇」视图的材料：简介、（完形）情感线、篇章结构 / 全文译文 / 长难句。完形和语法填空的解析按需补拉，没到时为空。 */
+  function objectiveWholeMaterial(groupId: string, group: PaperContentGroup): {
+    overview: string
+    arc: string
+    teachingContent: ObjectiveTeachingView | null
+  } | null {
+    const entry = groupModels[groupId]
+    if (group.groupType === 'reading' && entry?.kind === 'reading') {
+      return { overview: entry.model.overview ?? '', arc: '', teachingContent: entry.model.teachingContent ?? null }
+    }
+    if (group.groupType === 'sevenChoices' && entry?.kind === 'sevenChoices') {
+      return { overview: entry.model.overview ?? '', arc: '', teachingContent: entry.model.teachingContent ?? null }
+    }
+    const lectureEntry = lectureAnalysisByGroupId[groupId]
+    if (group.groupType === 'cloze' && lectureEntry?.kind === 'cloze') {
+      const view = lectureEntry.model.groupView
+      return view ? { overview: view.overview, arc: view.affectiveArc, teachingContent: view.teachingContent } : null
+    }
+    if (group.groupType === 'grammarFill' && lectureEntry?.kind === 'grammarFill') {
+      const view = lectureEntry.model.groupView
+      return view ? { overview: view.overview, arc: '', teachingContent: view.teachingContent } : null
+    }
+    return null
+  }
+
   // 讲评栏内容只跟左边的显式点选；没有点选时走空态。
   function renderLecturePanel(): ReactNode {
     if (!asset) return null
@@ -4518,11 +4536,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }
     const range = buildGroupRangeLabel(asset, group)
     const answerRow = buildAnswerRowText(asset, group, answerHidden)
-    const readingEntry = group.groupType === 'reading' && groupModels[groupId]?.kind === 'reading'
-      ? groupModels[groupId]
-      : null
-    const readingOverview = readingEntry?.model.overview ?? ''
-    const readingQuestions = group.groupType === 'reading'
+    // 阅读、七选五、完形、语法填空同一套讲评栏（Owner 2026-12-21「跟阅读统一」）：栏顶「整篇 | 题号 答案 …」，
+    // 「整篇」= 简介 + 篇章结构 / 全文译文 / 长难句卡片，单题只讲这一题。
+    const objectiveGroup = OBJECTIVE_LECTURE_GROUP_TYPES.has(group.groupType)
+    const wholeMaterial = objectiveGroup ? objectiveWholeMaterial(groupId, group) : null
+    const readingQuestions = objectiveGroup
       ? group.questionIds
           .map((questionId) => ({
             questionId,
@@ -4582,19 +4600,20 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     const activeEvidenceId = hasActiveQuestion ? lectureSelection?.evidenceId ?? null : null
     const activeOptionLabel = hasActiveQuestion ? lectureSelection?.optionLabel ?? null : null
     // 阅读「整篇」：没选题，或在分段条上点了「整篇」。这时下面是简介 + 篇章结构 / 全文译文 / 长难句卡片，不出单题讲解。
-    const readingWhole = group.groupType === 'reading' && (readingWholeGroupId === groupId || !activeQuestionId)
+    const readingWhole = objectiveGroup && (readingWholeGroupId === groupId || !activeQuestionId)
     return (
       <div className="paper-browse-lecture-body">
-        {group.groupType === 'reading' ? (
+        {objectiveGroup ? (
           <>
             <div className="paper-browse-reading-header">
               {lectureTitle && <h4 className="paper-browse-lecture-title">{lectureTitle}</h4>}
             </div>
             {readingQuestions.length > 0 && (
               <SegmentedField
-                className="paper-browse-reading-switch"
+                className={readingQuestions.length > 5 ? 'paper-browse-reading-switch paper-browse-reading-switch--wrap' : 'paper-browse-reading-switch'}
                 label={`${lectureTitle ?? group.title}：整篇或题目`}
                 hideLabel
+                wrap={readingQuestions.length > 5}
                 value={readingWhole ? 'whole' : activeQuestionId ?? 'whole'}
                 options={[
                   { value: 'whole', label: '整篇' },
@@ -4605,8 +4624,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                   }),
                 ]}
                 onChange={(value) => {
-                  if (value === 'whole') setReadingWholeGroupId(groupId)
-                  else selectLectureQuestion(groupId, value)
+                  if (value === 'whole') {
+                    setReadingWholeGroupId(groupId)
+                    // 和阅读「整篇」收掉跨栏连线一样，七选五「整篇」收掉卷面那一题的线索高亮。
+                    if (group.groupType === 'sevenChoices') setOpenSevenChoiceQuestionIds([])
+                  } else selectLectureQuestion(groupId, value)
                 }}
               />
             )}
@@ -4653,10 +4675,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 )}
                 {readingWhole ? (
                   <div className="paper-browse-reading-whole">
-                    {readingOverview && <p className="paper-browse-reading-overview">{readingOverview}</p>}
-                    {readingEntry?.model.teachingContent
-                      ? <ObjectiveTeachingContent content={readingEntry.model.teachingContent} discourseOpen />
-                      : !readingOverview && <p className="paper-browse-lecture-empty">选一道题看讲评</p>}
+                    {wholeMaterial?.overview && <p className="paper-browse-reading-overview">{wholeMaterial.overview}</p>}
+                    {wholeMaterial?.arc && <p className="paper-browse-reading-overview paper-browse-reading-arc">{wholeMaterial.arc}</p>}
+                    {wholeMaterial?.teachingContent
+                      ? <ObjectiveTeachingContent content={wholeMaterial.teachingContent} discourseOpen />
+                      : !wholeMaterial?.overview && (analysisLoadError && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
+                        ? <p className="paper-browse-lecture-empty" role="alert">{analysisLoadError}</p>
+                        : <p className="paper-browse-lecture-empty">选一道题看讲评</p>)}
                   </div>
                 ) : renderLectureAnalysisPanel({
                   groupId,

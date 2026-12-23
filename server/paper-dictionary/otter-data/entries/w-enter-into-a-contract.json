@@ -11,6 +11,7 @@
       "contract"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "enter",

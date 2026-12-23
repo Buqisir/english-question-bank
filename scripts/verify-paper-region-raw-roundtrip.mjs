@@ -18,6 +18,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { migrateGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { regionForSave } = await import(path.join(rootDir, 'app/src/workbench/entryRegion.ts'))
@@ -79,7 +80,7 @@ const startupFiles = [
 
 // api.mjs reads its paths at import, so point every one at the temp root
 // before importing it here and before starting the server from it.
-Object.assign(process.env, {
+Object.assign(process.env, checkDataRoots(tempRoot), {
   QUESTION_BANK_DB: bankPath,
   USER_DATA_DB: userPath,
   QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

@@ -458,6 +458,20 @@
       "folded": true,
       "examples": [],
       "note": "born 用于 be born，borne 用于其他被动或完成用法。"
+    },
+    {
+      "senseId": "w:bear#s-new-b9311f4189d67a7c",
+      "pos": "v.",
+      "glossZh": "怀有（感情等）",
+      "pronunciationId": "w:bear#p-main",
+      "note": "bear a deep love for sb。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -466,8 +480,8 @@
       "reason": "牌戏和地区俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:bear-down",
     "w:bear-fruit",

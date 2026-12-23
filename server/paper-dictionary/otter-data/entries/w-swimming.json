@@ -41,8 +41,8 @@
     "mock": 65
   },
   "unassignedCounts": {
-    "gaokao": 0,
-    "mock": 1
+    "gaokao": 3,
+    "mock": 14
   },
   "senses": [
     {
@@ -117,78 +117,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:swimming#s2",
-      "pos": "v.",
-      "glossZh": "正在游",
-      "pronunciationId": "w:swimming#p-main",
-      "note": "swim 的现在分词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 13
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:swimming#e-be9556d98c905386",
-          "text": ", teaching Jacky to swim means he has to __48__ that, when he’s swimming in the big pool, I’ll come to his rescue if his doggy paddle lets him down.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:cloze:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 70,
-            "end": 78
-          }
-        },
-        {
-          "exampleId": "w:swimming#e-e700ff9ced45395c",
-          "text": "These are species that have been swimming in our oceans for hundreds of millions of years.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 33,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:swimming#e-d3f4abc9c1c483cd",
-          "text": "During the tank sweeps, Maya had been swimming playfully, but now the dolphin stopped suddenly and swam to the back part of the tank where the filter（过滤）box was located.",
-          "source": {
-            "paperId": "paper-gaokao-2024-nine-provinces-jan",
-            "paperTitle": "2024年1月九省联考英语",
-            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:writing-continuation:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 46
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -197,6 +125,6 @@
       "reason": "少见名词义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

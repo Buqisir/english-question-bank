@@ -826,12 +826,14 @@ try {
     reasons: [], matchedQuestionIds: [] })
   const resultCards = [groupCard(otherGroup.groupId, otherPaperId, 'Live candidate'), groupCard(secondId, otherPaperId, 'Missing candidate')]
   const resultItems = resultCards.map(({ id }, index) => ({ id: 'similar-item-' + index, groupId: id }))
+  // 详情页侧栏的相似卡片用题组名当标题（多篇会同名），按题组 id 找；打开详情就列出来，「相似篇章」键只管收起、展开。
+  const similarCard = (page, id) => page.locator('.similar-passages-panel .similar-rcard[data-group-id="' + id + '"]')
   const fulfilledDraft = groups => ({ draftPaper: draft(firstItem, ...groups) })
 
   await scenario('BUB-356 lazy route preserves in-flight batch', async page => {
     const firstStarted = deferred(), writeRelease = deferred(), chunkStarted = deferred(), chunkRelease = deferred(), secondWritten = deferred()
     const writes = []
-    await page.route('**/src/features/my-space/MySpacePage.tsx*', async route => {
+    await page.route('**/src/features/my-space/MySpaceHome.tsx*', async route => {
       chunkStarted.resolve()
       await chunkRelease.promise
       await route.continue()
@@ -866,9 +868,12 @@ try {
       await within(setup.firstStarted.promise, 'first batch POST')
       await page.getByRole('button', { name: '个人空间', exact: true }).press('Enter')
       await within(setup.chunkStarted.promise, 'first lazy chunk')
-      await page.locator('.auth-gate-loading[aria-busy=true]').waitFor()
+      // 全站过渡（BUB-499）：新页的代码没到之前旧页留着，不再露出整页的等待画面。
+      await tick(page)
+      // Suspense 退回 fallback 时旧页还在 DOM 里、只是藏起来，所以数看得见的。
+      assert.equal(await cards(page).filter({ visible: true }).count(), 9, '新页的代码没到，旧页就不见了')
       setup.writeRelease.resolve()
-      await within(setup.secondWritten.promise, 'second batch POST during lazy fallback')
+      await within(setup.secondWritten.promise, 'second batch POST while the page chunk loads')
       assert.deepEqual(setup.writes, resultCards.map(card => card.id))
     } finally {
       setup.writeRelease.resolve()
@@ -918,18 +923,21 @@ try {
     }
   }, async (page, calls, setup) => {
     const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
-    await toggle.click()
+    await similarCard(page, resultCards[0].id).waitFor()
+    // 开发模式（StrictMode）打开详情会读两次、头一次随即取消；这里管的是收起再展开不重读。
+    const similarReads = setup.reads.length
     for (const candidate of resultCards) {
-      const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: candidate.title })
+      const card = similarCard(page, candidate.id)
       await card.getByRole('button', { name: '加入草稿卷', exact: true }).click()
       await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
       await card.getByRole('button', { name: '撤回', exact: true }).click()
       await card.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
-      await page.getByRole('button', { name: '收起', exact: true }).click()
+      await toggle.click()
+      await card.waitFor({ state: 'detached' })
       await toggle.click()
       await card.getByRole('button', { name: '加入草稿卷', exact: true }).waitFor()
     }
-    assert.equal(setup.reads.length, 1)
+    assert.equal(setup.reads.length, similarReads, '收起再展开又读了一次相似篇章')
     assert.deepEqual(setup.writes, resultCards.flatMap(card => [['add', card.id], ['undo', card.id]]))
   }, '?view=detail&groupId=' + groupId)
 
@@ -1083,12 +1091,11 @@ try {
     }
   }, async (page, calls, setup) => {
     const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
-    const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: 'Missing candidate' })
+    const card = similarCard(page, resultCards[1].id)
     let offeredAdd = false
     let corpusReads = 0
     try {
       await within(setup.summaryStarted.promise, 'draft summary first request')
-      await toggle.click()
       await card.waitFor()
       corpusReads = setup.reads.filter(item => item === 'corpus').length
       offeredAdd = await card.getByRole('button', { name: '加入草稿卷', exact: true }).count() > 0
@@ -1101,10 +1108,12 @@ try {
     await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
     assert.equal(offeredAdd, false, 'unconfirmed detail result offered to add an existing member')
     await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
-    await page.getByRole('button', { name: '收起', exact: true }).click()
+    const similarReads = setup.reads.filter(item => item === 'similar').length
+    await toggle.click()
+    await card.waitFor({ state: 'detached' })
     await toggle.click()
     await card.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
-    assert.equal(setup.reads.filter(item => item === 'similar').length, 1)
+    assert.equal(setup.reads.filter(item => item === 'similar').length, similarReads)
     assert.equal(setup.reads.filter(item => item === 'current').length, 1)
     assert.ok(corpusReads > 0)
     assert.equal(setup.reads.filter(item => item === 'corpus').length, corpusReads)
@@ -1235,7 +1244,7 @@ try {
       }
     }, async (page, calls, setup) => {
       const toggle = page.getByRole('button', { name: '相似篇章', exact: true })
-      const card = page.locator('.similar-passages-panel .similar-rcard').filter({ hasText: 'Missing candidate' })
+      const card = similarCard(page, resultCards[1].id)
       const disabled = card.getByRole('button', { name: '暂不可组卷', exact: true })
       const opened = card.getByRole('link', { name: '已加入，打开草稿卷' })
       const add = card.getByRole('button', { name: '加入草稿卷', exact: true })
@@ -1256,7 +1265,6 @@ try {
           setup.releaseSummary.resolve()
           await page.getByRole('button', { name: '草稿卷（1 组）：打开草稿卷' }).waitFor()
         }
-        await toggle.click()
         if (order === 'rejection-first' || order === 'removed-elsewhere') {
           await within(setup.similarStarted.promise, 'old similar read is in flight')
           if (order === 'rejection-first') await rejectAdd()
@@ -1298,7 +1306,9 @@ try {
       }
       const expectedAction = order === 'temporary-read' ? disabled : order === 'removed-elsewhere' ? add : opened
       await expectedAction.waitFor()
-      await page.getByRole('button', { name: '收起', exact: true }).click()
+      const similarReads = setup.reads.filter(read => read === 'similar').length
+      await toggle.click()
+      await card.waitFor({ state: 'detached' })
       await toggle.click()
       await expectedAction.waitFor()
       if (temporaryRead) {
@@ -1306,7 +1316,7 @@ try {
         assert.equal(await opened.count(), 0)
       }
       assert.equal(setup.reads.filter(read => read === 'corpus').length, corpusCount)
-      assert.equal(setup.reads.filter(read => read === 'similar').length, 1)
+      assert.equal(setup.reads.filter(read => read === 'similar').length, similarReads)
       const currentCount = order === 'similar-first' ? 2 : order === 'confirmed-first' ? 0 : 1
       assert.equal(setup.reads.filter(read => read === 'current').length, currentCount)
     }, '?view=detail&groupId=' + groupId)

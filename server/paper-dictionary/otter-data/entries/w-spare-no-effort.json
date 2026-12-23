@@ -10,6 +10,7 @@
       "effort"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "spare",

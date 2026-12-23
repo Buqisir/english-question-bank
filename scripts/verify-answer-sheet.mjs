@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
+import { answerSheetTitle, buildAnswerSheetModel, applicationFrame, continuationStarter, isGuangdongPaper } from '../shared/answer-sheet/answerSheetModel.mjs'
 import { ANSWER_SHEET_LAYOUTS, GUANGDONG_LINE_PITCH, NATIONAL_LINE_PITCH_9_0, NATIONAL_LINE_PITCH_LAST } from '../shared/answer-sheet/answerSheetLayout.mjs'
 import { buildAnswerSheetHtml, packAnswerSheet, renderAnswerSheetPdf } from '../server/exports/answerSheetRenderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
@@ -48,6 +48,38 @@ assert.deepEqual(numbers(standard), range(1, 55))
 assert.equal(optionsOf(standard, 20), 'ABC')
 assert.equal(isGuangdongPaper({ title: '2025年普通高等学校招生全国统一考试（广东卷）' }), true)
 assert.equal(isGuangdongPaper({ title: '2025 浙江一模' }), false)
+// 「<name> 英语答题卡」: no subject or paper word is left at the end to read twice.
+for (const [title, expected] of [
+  ['26.3 某市高三一模英语试卷', '26.3 某市高三一模'],
+  ['莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷', '莆田市2026届高中毕业班第二次质量调研测试'],
+  ['重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷', '重庆市九龙坡区2026届高三第一学期期中考试'],
+  ['台州市2026届高三第一次教学质量评估试题 英语学科试题卷', '台州市2026届高三第一次教学质量评估'],
+  ['2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷', '2026年普通高等学校招生全国统一考试11月调研测试'],
+  ['诸暨市2026年5月高三适应性考试试题（英语）', '诸暨市2026年5月高三适应性考试'],
+  ['2022年普通高等学校招生全国统一考试英语（全国甲卷）', '2022年普通高等学校招生全国统一考试（全国甲卷）'],
+  ['浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）', '浙江省镇海中学2026年5月高三高考模拟测试（5月卷）'],
+  // A grade said before is not repeated at the end; one said only there stays.
+  ['2026年湖北省新八校协作体高三4月联考 高三英语试题卷', '2026年湖北省新八校协作体高三4月联考'],
+  ['2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷', '2026届T8高三部分重点中学12月联合测评'],
+  ['南宁市2026届高中毕业班第一次摸底测试高三英语试题卷', '南宁市2026届高中毕业班第一次摸底测试高三'],
+  // 考 and 测: the exam's own name stays whole.
+  ['某市2026届高三联考试题', '某市2026届高三联考'], ['某校高三月考试卷', '某校高三月考'], ['某市高三期中考试卷', '某市高三期中考试'],
+  ['某市高三质量检测试题', '某市高三质量检测'], ['某市高三模拟测试卷', '某市高三模拟测试'], ['某市高三一模英语试题与答案', '某市高三一模'],
+  ['浙江省2026年1月首考试题', '浙江省2026年1月首考'], ['某校选考试卷', '某校选考'], ['2026年浙江省学考试题', '2026年浙江省学考'],
+  ['某市高三统测试题', '某市高三统测'], ['某校高三周测试卷', '某校高三周测'], ['某校高三月测试题', '某校高三月测'],
+  // …but 入学考试, 开学考试 and 阶段考试 are not 学考 or 段考.
+  ['某校高一入学考试卷', '某校高一入学考试'], ['某校高三开学考试题', '某校高三开学考试'], ['某市高三阶段考试卷', '某市高三阶段考试'],
+  // An answer note goes with the word that joins it on.
+  ['某市高三联考英语试题含答案', '某市高三联考'], ['某市高三联考英语试题+答案', '某市高三联考'], ['某市高三联考英语试题、参考答案', '某市高三联考'],
+  // Kept as they are.
+  ['长郡中学2026届高三月考试卷（二）英语学科试题卷', '长郡中学2026届高三月考试卷（二）'],
+  ['郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题', '郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题'],
+  ['青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题', '青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题'],
+  ['绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题', '绍兴市柯桥区2026年1月浙江省高考科目考试 高三英语 适应性试题'],
+  ['2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习', '2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习'],
+  // Nothing but a year or grade would be left: the whole name is printed.
+  ['2026届高三英语试题', '2026届高三英语试题'], ['2025年12月试题', '2025年12月试题'], ['英语试卷', '英语试卷'], ['英语（全国甲卷）', '英语（全国甲卷）'], ['某市适应性英语试题', '某市适应性英语试题'], ['', '英语'],
+]) assert.equal(answerSheetTitle(title), expected)
 // A sources region decides over the title.
 assert.equal(isGuangdongPaper({ title: '26.3广东深圳高三一模' }, '浙江'), false)
 assert.equal(buildAnswerSheetModel(renamed, { region: '广东' }).listening, 'none')
@@ -106,15 +138,70 @@ assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You No
   ['A Thank-You Note to ________', 'An Apology to ________'])
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
 
-// Unknown blank questions fall back to number + line, with their group title.
-const unknown = structuredClone(withListening)
-const grammar = Object.values(unknown.content.groups).find(group => group.groupType === 'grammarFill')
-grammar.groupType = 'errorCorrection'
-grammar.title = '短文改错'
-const fallback = buildAnswerSheetModel(unknown)
-assert.deepEqual(fallback.blanks, [])
-assert.deepEqual(fallback.fallbacks.map(item => item.number), range(56, 65))
+// 短文改错 (old national papers) is corrected on the passage: the sheet prints
+// it, without the Chinese instructions, not ten numbered lines (BUB-592).
+const correctionPaper = structuredClone(withListening)
+const correctionGroup = Object.values(correctionPaper.content.groups).find(group => group.groupType === 'grammarFill')
+correctionGroup.groupType = 'errorCorrection'
+correctionGroup.title = 'writing.short-error-correction'
+const passage = [
+  'My mom is really concerning with the health of everyone in our families. In order to make surely all of us are in good health, and she makes specific plans for us. For example, every morning, my dad has to have the bowl of egg soup while I had to eat an apple.',
+  'But he insists on us eating healthy food. Understanding her good intentions, I eat all the food what is provided by Mom with appreciation.',
+]
+correctionGroup.passage = { paragraphs: ['71. 假定英语课上老师要求同桌之间交换修改作文。', '删除：把多余的词用斜线（\\）划掉。', ...passage].map(text => ({ text })) }
+for (const id of correctionGroup.questionIds) correctionPaper.content.questions[id].questionNo = null
+for (const listening of ['auto', 'without']) {
+  const model = buildAnswerSheetModel(correctionPaper, { listening })
+  assert.deepEqual(model.corrections, [{ title: '短文改错', paragraphs: passage }])
+  assert.deepEqual([model.blanks, model.fallbacks], [[], []])
+  const { pages } = packAnswerSheet(model)
+  assert.ok(pages.length <= 2)
+  const block = pages.flatMap(page => page.blocks).find(entry => entry.kind === 'correction')
+  assert.equal(block.label, '写作 第一节　短文改错')
+  assert.equal(block.lines.map(line => line.text).join(' '), passage.join(' '))
+  assert.equal(block.lines.filter(line => line.first).length, 2)
+  const sheet = buildAnswerSheetHtml(model)
+  assert.equal(sheet.includes('short-error-correction'), false)
+  assert.equal(sheet.includes('假定英语课上'), false)
+}
+// The nine papers online with 短文改错 (paragraphs as published): only the
+// Chinese instructions go, and every sheet keeps two faces at full pitch.
+const published = read('test-fixtures/answer-sheet/error-correction-paragraphs.json')
+assert.equal(Object.keys(published).length, 9)
+for (const [paperId, paragraphs] of Object.entries(published)) {
+  correctionGroup.passage = { paragraphs: paragraphs.map(text => ({ text })) }
+  const english = paragraphs.filter(text => !/\p{Script=Han}/u.test(text))
+  assert.equal(english.length, paperId === 'paper-gaokao-2020-national-iii' ? 2 : 1, paperId)
+  for (const listening of ['auto', 'without']) {
+    const model = buildAnswerSheetModel(correctionPaper, { listening })
+    assert.deepEqual(model.corrections[0].paragraphs, english, paperId)
+    // The rest of these papers: choices up to 60, 语法填空 61–70, one 书面表达.
+    const choices = [...model.choices, ...range(56, 60).map(number => ({ number, options: ['A', 'B', 'C', 'D'], kind: 'cloze' }))]
+    const { pages, fit } = packAnswerSheet({ ...model, choices, blanks: range(61, 70), writing: model.writing.slice(0, 1) })
+    assert.equal(pages.length, 2, `${paperId} ${listening}`)
+    assert.equal(fit.compact, false, `${paperId} ${listening}`)
+    assert.equal(pages[0].blocks.at(-1).kind, 'correction', `${paperId} ${listening}`)
+    if (paperId.endsWith('iii')) console.log(`PASS ${paperId} ${listening}: face 1 ${pages[0].used.toFixed(1)} mm of 258`)
+  }
+}
+// An English paragraph with a Chinese gloss is passage, not instruction.
+const glossed = 'We went to a famous restaurant and ordered hotpot（火锅）, which tasted greatly, and then we visited the Hongya Cave（洪崖洞） in the evening with a friend of me before we take the train home.'
+correctionGroup.passage = { paragraphs: ['修改：在错的词下划一横线，并在该词下面写出修改后的词。', passage[0], glossed].map(text => ({ text })) }
+assert.deepEqual(buildAnswerSheetModel(correctionPaper).corrections[0].paragraphs, [passage[0], glossed])
+// Without a passage: numbered lines under the Chinese name, never 0 or a code.
+delete correctionGroup.passage
+const fallback = buildAnswerSheetModel(correctionPaper)
+assert.deepEqual(fallback.fallbacks, range(1, 10).map(number => ({ number, title: '短文改错' })))
 assert.ok(packAnswerSheet(fallback).pages.flatMap(page => page.blocks).some(block => block.title === '短文改错'))
+// Any other unknown type: its own Chinese title, or a neutral one for a code.
+correctionGroup.groupType = 'somethingNew'
+assert.deepEqual(buildAnswerSheetModel(correctionPaper).fallbacks, [])
+correctionGroup.questionIds.forEach((id, index) => { correctionPaper.content.questions[id].questionNo = 56 + index })
+assert.deepEqual(new Set(buildAnswerSheetModel(correctionPaper).fallbacks.map(item => item.title)), new Set(['其他题']))
+correctionGroup.title = '单词拼写'
+assert.deepEqual(new Set(buildAnswerSheetModel(correctionPaper).fallbacks.map(item => item.title)), new Set(['单词拼写']))
+correctionGroup.groupType = 'errorCorrection'
+correctionGroup.passage = { paragraphs: [...passage, glossed].map(text => ({ text })) }
 
 // Packing: every sample fits two A4 faces, no page overflows, the sheet
 // order is choices → 语法填空 → 写作一 → 写作二, and 续写 breaks only between paragraphs.
@@ -170,6 +257,23 @@ try {
   assert.equal(fileName, '26.3广东深圳高三一模-英语答题卡.pdf')
   console.log(`PASS answer sheet PDF: ${pdfBytes.length} bytes, two A4 pages`)
 
+  // Each 短文改错 line prints on one line inside its box: the line breaks are
+  // worked out from font advances, so check them against the real page text.
+  {
+    const model = buildAnswerSheetModel(correctionPaper)
+    const { pdfBytes: bytes } = await renderAnswerSheetPdf(correctionPaper)
+    const rows = pdfTextRows(bytes)
+    const { layout, pages } = packAnswerSheet(model)
+    const lines = pages.flatMap(page => page.blocks).find(block => block.kind === 'correction').lines
+    const right = (layout.contentLeft + layout.contentWidth - 4) / 25.4 * 72
+    for (const line of lines) {
+      const row = rows.find(entry => entry.text === line.text.replaceAll(' ', ''))
+      assert.ok(row, `printed whole on one line: ${line.text}`)
+      assert.ok(row.right <= right, `inside the box: ${line.text}`)
+    }
+    console.log(`PASS answer sheet 短文改错: ${lines.length} passage lines inside the box`)
+  }
+
   // Every option letter sits at the centre of its box on the printed page, in
   // both colours (Owner 12-10 and 12-21: some letters were off-centre). Read
   // from pixels: the PDF rasterised at 600 dpi, each box frame found by size,
@@ -188,6 +292,26 @@ try {
   }
 } finally {
   await closeChromiumPool()
+}
+
+// Text rows of page 1 (spaces left out) with their right end in points. The
+// words are put in rows by height here: pdftotext's own order breaks where a
+// line mixes two fonts. Passage rows are 31 pt apart, two fonts on one row a few.
+function pdfTextRows(pdfBytes) {
+  const out = execFileSync('pdftotext', ['-f', '1', '-l', '1', '-bbox', '-', '-'], { input: pdfBytes, encoding: 'utf8' })
+  const unescape = value => value.replaceAll('&apos;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+  const rows = []
+  const words = [...out.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)<\/word>/gu)]
+    .map(match => ({ left: Number(match[1]), right: Number(match[3]), y: (Number(match[2]) + Number(match[4])) / 2, text: unescape(match[5]) }))
+    .sort((one, other) => one.y - other.y)
+  for (const word of words) {
+    if (rows.length && word.y - rows.at(-1)[0].y < 6) rows.at(-1).push(word)
+    else rows.push([word])
+  }
+  return rows.map((row) => {
+    row.sort((one, other) => one.left - other.left)
+    return { text: row.map(word => word.text).join(''), right: Math.max(...row.map(word => word.right)) }
+  })
 }
 
 // Rasterise page 1 at 600 dpi (grey) and, for each component the size of an

@@ -60,19 +60,6 @@
   },
   "senses": [
     {
-      "senseId": "w:perception#s1",
-      "pos": "n.",
-      "glossZh": "感知；知觉",
-      "pronunciationId": "w:perception#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:perception#s2",
       "pos": "n.",
       "glossZh": "看法；认识",
@@ -84,9 +71,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:perception#s1",
+      "pos": "n.",
+      "glossZh": "感知；知觉",
+      "pronunciationId": "w:perception#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

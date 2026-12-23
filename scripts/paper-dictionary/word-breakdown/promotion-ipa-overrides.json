@@ -1,5 +1,5 @@
 {
- "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。",
+ "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。12-21 全库扫（Owner 12-20「共性修补」）：已上线的 1,446 批里 60 个同类问题（美音缺卷舌、ECDICT 截断/乱码 ɒː/əj/(r)）一并手补，verify-word-breakdown 有防回归断言。",
  "words": {
   "additionally": {
    "uk": "/əˈdɪʃənəli/",
@@ -484,6 +484,250 @@
   "undiscovered": {
    "uk": "/ˌʌndɪˈskʌvəd/",
    "us": "/ˌʌndɪˈskʌvərd/"
+  },
+  "burnout": {
+   "uk": "/ˈbɜːnaʊt/",
+   "us": "/ˈbɜːrnaʊt/"
+  },
+  "caregiver": {
+   "uk": "/ˈkeəɡɪvə/",
+   "us": "/ˈkerɡɪvər/"
+  },
+  "cartoonist": {
+   "uk": "/kɑːˈtuːnɪst/",
+   "us": "/kɑːrˈtuːnɪst/"
+  },
+  "cater": {
+   "uk": "/ˈkeɪtə/",
+   "us": "/ˈkeɪtər/"
+  },
+  "comfortably": {
+   "uk": "/ˈkʌmftəbli/",
+   "us": "/ˈkʌmftərbli/"
+  },
+  "conversational": {
+   "uk": "/ˌkɒnvəˈseɪʃənl/",
+   "us": "/ˌkɑːnvərˈseɪʃənl/"
+  },
+  "cornerstone": {
+   "uk": "/ˈkɔːnəstəʊn/",
+   "us": "/ˈkɔːrnərstoʊn/"
+  },
+  "determination": {
+   "uk": "/dɪˌtɜːmɪˈneɪʃn/",
+   "us": "/dɪˌtɜːrmɪˈneɪʃn/"
+  },
+  "discharge": {
+   "uk": "/dɪsˈtʃɑːdʒ/",
+   "us": "/dɪsˈtʃɑːrdʒ/"
+  },
+  "diversity": {
+   "uk": "/daɪˈvɜːsəti/",
+   "us": "/daɪˈvɜːrsəti/"
+  },
+  "doorstep": {
+   "uk": "/ˈdɔːstep/",
+   "us": "/ˈdɔːrstep/"
+  },
+  "farmhouse": {
+   "uk": "/ˈfɑːmhaʊs/",
+   "us": "/ˈfɑːrmhaʊs/"
+  },
+  "filmmaker": {
+   "uk": "/ˈfɪlmmeɪkə/",
+   "us": "/ˈfɪlmmeɪkər/"
+  },
+  "homeowner": {
+   "uk": "/ˈhəʊməʊnə/",
+   "us": "/ˈhoʊmoʊnər/"
+  },
+  "imperfect": {
+   "uk": "/ɪmˈpɜːfɪkt/",
+   "us": "/ɪmˈpɜːrfɪkt/"
+  },
+  "indicator": {
+   "uk": "/ˈɪndɪkeɪtə/",
+   "us": "/ˈɪndɪkeɪtər/"
+  },
+  "interpersonal": {
+   "uk": "/ˌɪntəˈpɜːsənl/",
+   "us": "/ˌɪntərˈpɜːrsənl/"
+  },
+  "interplay": {
+   "uk": "/ˈɪntəpleɪ/",
+   "us": "/ˈɪntərpleɪ/"
+  },
+  "leftover": {
+   "uk": "/ˈleftəʊvə/",
+   "us": "/ˈleftoʊvər/"
+  },
+  "marketplace": {
+   "uk": "/ˈmɑːkɪtpleɪs/",
+   "us": "/ˈmɑːrkɪtpleɪs/"
+  },
+  "misunderstand": {
+   "uk": "/ˌmɪsʌndəˈstænd/",
+   "us": "/ˌmɪsʌndərˈstænd/"
+  },
+  "motorway": {
+   "uk": "/ˈməʊtəweɪ/",
+   "us": "/ˈmoʊtərweɪ/"
+  },
+  "newborn": {
+   "uk": "/ˈnjuːbɔːn/",
+   "us": "/ˈnuːbɔːrn/"
+  },
+  "northeast": {
+   "uk": "/ˌnɔːθˈiːst/",
+   "us": "/ˌnɔːrθˈiːst/"
+  },
+  "northwestern": {
+   "uk": "/ˌnɔːθˈwestən/",
+   "us": "/ˌnɔːrθˈwestərn/"
+  },
+  "notably": {
+   "uk": "/ˈnəʊtəbli/",
+   "us": "/ˈnoʊtəbli/"
+  },
+  "organism": {
+   "uk": "/ˈɔːɡənɪzəm/",
+   "us": "/ˈɔːrɡənɪzəm/"
+  },
+  "organizational": {
+   "uk": "/ˌɔːɡənaɪˈzeɪʃənl/",
+   "us": "/ˌɔːrɡənəˈzeɪʃənl/"
+  },
+  "outdoor": {
+   "uk": "/ˈaʊtdɔː/",
+   "us": "/ˈaʊtdɔːr/"
+  },
+  "outnumber": {
+   "uk": "/ˌaʊtˈnʌmbə/",
+   "us": "/ˌaʊtˈnʌmbər/"
+  },
+  "overflow": {
+   "uk": "/ˌəʊvəˈfləʊ/",
+   "us": "/ˌoʊvərˈfloʊ/"
+  },
+  "overhead": {
+   "uk": "/ˌəʊvəˈhed/",
+   "us": "/ˌoʊvərˈhed/"
+  },
+  "oversized": {
+   "uk": "/ˌəʊvəˈsaɪzd/",
+   "us": "/ˌoʊvərˈsaɪzd/"
+  },
+  "overturn": {
+   "uk": "/ˌəʊvəˈtɜːn/",
+   "us": "/ˌoʊvərˈtɜːrn/"
+  },
+  "parkland": {
+   "uk": "/ˈpɑːklænd/",
+   "us": "/ˈpɑːrklænd/"
+  },
+  "quarterback": {
+   "uk": "/ˈkwɔːtəbæk/",
+   "us": "/ˈkwɔːrtərbæk/"
+  },
+  "rainfall": {
+   "uk": "/ˈreɪnfɔːl/",
+   "us": "/ˈreɪnfɔːl/"
+  },
+  "rainwater": {
+   "uk": "/ˈreɪnwɔːtə/",
+   "us": "/ˈreɪnwɔːtər/"
+  },
+  "renewable": {
+   "uk": "/rɪˈnjuːəbl/",
+   "us": "/rɪˈnuːəbl/"
+  },
+  "safeguard": {
+   "uk": "/ˈseɪfɡɑːd/",
+   "us": "/ˈseɪfɡɑːrd/"
+  },
+  "shoreline": {
+   "uk": "/ˈʃɔːlaɪn/",
+   "us": "/ˈʃɔːrlaɪn/"
+  },
+  "snowstorm": {
+   "uk": "/ˈsnəʊstɔːm/",
+   "us": "/ˈsnoʊstɔːrm/"
+  },
+  "southwestern": {
+   "uk": "/ˌsaʊθˈwestən/",
+   "us": "/ˌsaʊθˈwestərn/"
+  },
+  "sponsorship": {
+   "uk": "/ˈspɒnsəʃɪp/",
+   "us": "/ˈspɑːnsərʃɪp/"
+  },
+  "springboard": {
+   "uk": "/ˈsprɪŋbɔːd/",
+   "us": "/ˈsprɪŋbɔːrd/"
+  },
+  "standardized": {
+   "uk": "/ˈstændədaɪzd/",
+   "us": "/ˈstændərdaɪzd/"
+  },
+  "storybook": {
+   "uk": "/ˈstɔːribʊk/",
+   "us": "/ˈstɔːribʊk/"
+  },
+  "storyteller": {
+   "uk": "/ˈstɔːritelə/",
+   "us": "/ˈstɔːritelər/"
+  },
+  "storytelling": {
+   "uk": "/ˈstɔːritelɪŋ/",
+   "us": "/ˈstɔːritelɪŋ/"
+  },
+  "uncomfortable": {
+   "uk": "/ʌnˈkʌmftəbl/",
+   "us": "/ʌnˈkʌmftərbl/"
+  },
+  "uncomfortably": {
+   "uk": "/ʌnˈkʌmftəbli/",
+   "us": "/ʌnˈkʌmftərbli/"
+  },
+  "underdeveloped": {
+   "uk": "/ˌʌndədɪˈveləpt/",
+   "us": "/ˌʌndərdɪˈveləpt/"
+  },
+  "underlying": {
+   "uk": "/ˌʌndəˈlaɪɪŋ/",
+   "us": "/ˌʌndərˈlaɪɪŋ/"
+  },
+  "understandable": {
+   "uk": "/ˌʌndəˈstændəbl/",
+   "us": "/ˌʌndərˈstændəbl/"
+  },
+  "underwood": {
+   "uk": "/ˈʌndəwʊd/",
+   "us": "/ˈʌndərwʊd/"
+  },
+  "undisturbed": {
+   "uk": "/ˌʌndɪˈstɜːbd/",
+   "us": "/ˌʌndɪˈstɜːrbd/"
+  },
+  "unforgettable": {
+   "uk": "/ˌʌnfəˈɡetəbl/",
+   "us": "/ˌʌnfərˈɡetəbl/"
+  },
+  "workload": {
+   "uk": "/ˈwɜːkləʊd/",
+   "us": "/ˈwɜːrkloʊd/"
+  },
+  "worsening": {
+   "uk": "/ˈwɜːsənɪŋ/",
+   "us": "/ˈwɜːrsənɪŋ/"
+  },
+  "yearbook": {
+   "uk": "/ˈjɪəbʊk/",
+   "us": "/ˈjɪrbʊk/"
+  },
+  "environmentalist": {
+   "uk": "/ɪnˌvaɪrənˈmentəlɪst/",
+   "us": "/ɪnˌvaɪrənˈmentəlɪst/"
   }
  }
 }

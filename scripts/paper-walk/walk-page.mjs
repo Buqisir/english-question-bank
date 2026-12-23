@@ -151,11 +151,18 @@ function layoutProbe(isMobile) {
   return { questions: qs.length, findings: F, paraGroups }
 }
 
+// Papers with figures answer as multipart (JSON in `meta`, images as parts); the rest as plain JSON.
+async function readOpen(res) {
+  const type = res.headers()['content-type'] ?? ''
+  if (!type.startsWith('multipart/form-data')) return res.json()
+  return JSON.parse((await new Response(await res.body(), { headers: { 'content-type': type } }).formData()).get('meta'))
+}
+
 async function run(name, opts, step) {
   const c = await ctxFor(opts)
   const p = await c.newPage(); const bad = [], cerr = []
   let open = null
-  p.on('response', async res => { if (res.status() >= 400) bad.push(res.status() + ' ' + res.url()); if (res.url().includes('/api/paper-browse/open')) { try { open = await res.json() } catch {} } })
+  p.on('response', async res => { if (res.status() >= 400) bad.push(res.status() + ' ' + res.url()); if (res.url().includes('/api/paper-browse/open')) { try { open = await readOpen(res) } catch (e) { cerr.push('walk could not read the open response: ' + e.message) } } })
   p.on('console', m => { if (m.type() === 'error') cerr.push(m.text()) }); p.on('pageerror', e => cerr.push('pageerror ' + e.message))
   await p.goto(`${BASE}/?view=paper-browse&paperId=${paperId}`, { waitUntil: 'networkidle', timeout: 120000 }); await sleep(4000)
   if (open && name === 'desktop') fs.writeFileSync(outDir + '/open.json', JSON.stringify(open))

@@ -9,6 +9,7 @@
       "ground"
     ],
     "separable": false,
+    "modifiers": "ground",
     "alternatives": [
       [
         "gain",

@@ -72,9 +72,24 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:embody#s2",
+      "pos": "adj.",
+      "form": "embodied",
+      "glossZh": "具身的；以身体为载体的",
+      "pronunciationId": "w:embody#p-main",
+      "note": "用 embodied：embodied cognition、embodied memory。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

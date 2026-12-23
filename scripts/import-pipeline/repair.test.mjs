@@ -1,6 +1,10 @@
 import { deepStrictEqual, equal, throws } from 'node:assert/strict'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
-import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
+import { recordPublication } from './repair-from-walk.mjs'
+import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
 
 const paperId = 'paper-fixture'
 const q60 = `question:${paperId}:60`
@@ -95,4 +99,37 @@ test('planLectureSync applies requested rewrites and refuses non-case or non-gra
   const cloze = { 'analysis-cloze.json': { questions: [{ questionId: q60 }] } }
   throws(() => planLectureSync(cloze, [item], new Set()), /analysis-cloze\.json/u)
   deepStrictEqual(planLectureSync({ 'analysis-cloze.json': {} }, [item], new Set()), [])
+})
+
+test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {
+  const work = mkdtempSync(path.join(tmpdir(), 'eqb-repair-soft-'))
+  const receipt = path.join(work, 'soft-publish.json')
+  try {
+    writeFileSync(path.join(work, 'request.json'), JSON.stringify({ paperId }))
+    writeFileSync(path.join(work, 'upload-receipt.json'), JSON.stringify({ revision: { id: 'rev-1' } }))
+    const run = (status, extra) => softPublish(work, { requireDependency: () => {}, phrasesAfterPublish: () => {},
+      exec: (_node, args) => { equal(args.at(-1), '--fill-by-caller'); return JSON.stringify({ paperId, status }) }, ...extra })
+    throws(() => run('published', { requireDependency: () => { throw new Error('没装向量依赖') }, exec: () => { throw new Error('published') } }), /没装向量依赖/u)
+    equal(existsSync(receipt), false, 'nothing started, so the command can run again')
+
+    // Killed during the fill (up to 30 minutes): the receipt already says so, and so does a rerun.
+    throws(() => run('published', { fillAfterPublish: () => { throw new Error('killed') } }), /killed/u)
+    const killed = JSON.parse(readFileSync(receipt, 'utf8'))
+    deepStrictEqual([killed.outcome, killed.similarVectors.status, killed.unfinished.length], ['done', 'started', 2])
+    throws(() => run('published'), /不要重发.*fill-pending\.mjs paper-fixture/u)
+    deepStrictEqual(recordPublication({}, killed), { softPublished: true, unfinished: killed.unfinished })
+
+    rmSync(receipt)
+    const skipped = run('published', { fillAfterPublish: () => ({ status: 'skipped', later: ['fill a', 'fill b'] }) })
+    deepStrictEqual([skipped.outcome, skipped.similarVectors.status, skipped.unfinished], ['done', 'skipped', ['fill a', 'fill b']])
+    deepStrictEqual(JSON.parse(readFileSync(receipt, 'utf8')), skipped)
+
+    rmSync(receipt)
+    const filled = run('published', { fillAfterPublish: () => ({ status: 'filled', groups: 3, remaining: 0, listening: { status: 'filled', groups: 0, remaining: 0 } }) })
+    deepStrictEqual([filled.outcome, filled.unfinished], ['done', []])
+
+    rmSync(receipt)
+    const waiting = run('owner_promotes', { fillAfterPublish: () => { throw new Error('the public version is unchanged: nothing to fill yet') } })
+    deepStrictEqual([waiting.outcome, waiting.unfinished.length], ['skipped_owner_promotes', 2])
+  } finally { rmSync(work, { recursive: true, force: true }) }
 })

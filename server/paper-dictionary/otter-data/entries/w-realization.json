@@ -56,9 +56,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:realization#s2",
+      "pos": "n.",
+      "glossZh": "（梦想、目标的）实现",
+      "pronunciationId": "w:realization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

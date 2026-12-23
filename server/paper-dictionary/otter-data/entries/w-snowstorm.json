@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈsnəʊstɔːm/",
-    "us": "/ˈsnoʊstɔːm/"
+    "us": "/ˈsnoʊstɔːrm/"
   },
   "audio": {
     "uk": null,
@@ -33,9 +33,9 @@
       "pronunciationId": "w:snowstorm#p-main",
       "ipa": {
         "uk": "/ˈsnəʊstɔːm/",
-        "us": "/ˈsnoʊstɔːm/"
+        "us": "/ˈsnoʊstɔːrm/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

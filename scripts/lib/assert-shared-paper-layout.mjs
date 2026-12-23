@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
 
+// A zoomed Screen paper rounds px tracks (37px → 36.9973px); compare those within 0.05px.
+function sameTracks(actual, expected) {
+  if (actual === expected) return true
+  const px = value => value.split(' ').map(part => /^-?[\d.]+px$/u.test(part) ? parseFloat(part) : NaN)
+  const [a, b] = [px(actual), px(expected)]
+  return a.length === b.length && a.every((value, i) => Math.abs(value - b[i]) < 0.05)
+}
+
 // Mutate the loaded shared rule itself, never a new high-specificity override.
 // This catches a consumer that imports the file but shadows its declarations.
 export async function assertSharedPaperLayout(page, rootSelector, required = [], listeningLineHeight = 24) {
@@ -136,7 +144,9 @@ export async function assertSharedPaperLayout(page, rootSelector, required = [],
     ['grammar', 'data-canonical-grammar-fill-rhythm-role="passage_body_line"', 'line-height', '41px'],
     ['bank', '.ps-option-bank,', 'flex-direction', 'row-reverse'],
     // Cloze intentionally wraps inside label/text cells; Reading owns nowrap.
-    ['options', '.ps-option-list--four_columns', 'white-space', 'pre', '[data-canonical-group-type="reading"] *'],
+    // Screen deliberately wraps long options inside their columns (paperBrowsePage.css).
+    ...(rootSelector.startsWith('.paper-browse') ? []
+      : [['options', '.ps-option-list--four_columns', 'white-space', 'pre', '[data-canonical-group-type="reading"] *']]),
     ['cloze-cell', '.ps-question-options-inline--four_columns .ps-question-options-inline-item', 'align-items', 'center'],
     ['listening', 'three_columns', 'display', 'block'],
     ['part', '.paper-browse-part-heading', 'font-weight', '500'],
@@ -187,7 +197,7 @@ export async function assertSharedPaperLayout(page, rootSelector, required = [],
     if (required.includes(result.name)) assert.ok(result.count, `${rootSelector}: missing ${result.name} coverage`)
     if (!result.count) continue
     assert.ok(result.before.some(value => value !== result.expected), `${result.name}: mutation must change layout`)
-    assert.ok(result.actual.every(value => value === result.expected), `${rootSelector} ${result.name}: shared mutation shadowed: ${JSON.stringify(result)}`)
+    assert.ok(result.actual.every(value => sameTracks(value, result.expected)), `${rootSelector} ${result.name}: shared mutation shadowed: ${JSON.stringify(result)}`)
   }
   return results.map(({ name, count }) => ({ name, count }))
 }

@@ -74,7 +74,7 @@
   },
   "unassignedCounts": {
     "gaokao": 274,
-    "mock": 1775
+    "mock": 1655
   },
   "senses": [
     {
@@ -85,7 +85,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 32,
-        "mock": 0
+        "mock": 120
       },
       "folded": false,
       "examples": [
@@ -144,6 +144,25 @@
           "target": {
             "start": 15,
             "end": 18
+          }
+        },
+        {
+          "exampleId": "w:saying#e-23a300ffe0139329",
+          "text": "Saying street names are markers of history attracts two types of criticism.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 6
           }
         }
       ]
@@ -389,8 +408,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

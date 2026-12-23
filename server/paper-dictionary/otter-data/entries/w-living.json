@@ -42,116 +42,10 @@
     "mock": 343
   },
   "unassignedCounts": {
-    "gaokao": 10,
-    "mock": 168
+    "gaokao": 41,
+    "mock": 265
   },
   "senses": [
-    {
-      "senseId": "w:living#s1",
-      "pos": "v.",
-      "glossZh": "居住；生活",
-      "pronunciationId": "w:living#p-main",
-      "note": "live 的 -ing 形式。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 29,
-        "mock": 95
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:living#e-7bfbf02aae325e04",
-          "text": "Four years ago they all moved into a three-storey Victorian house in Bristol - one of a growing number of multigenerational families in the UK living together under the same roof.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 143,
-            "end": 149
-          }
-        },
-        {
-          "exampleId": "w:living#e-971746aabfcb933b",
-          "text": "It’s also thought that these places could help reduce the risk of flooding, remove carbon from the atmosphere and fight climate change, as well as improving the mental health of those living locally.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-b:5",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 184,
-            "end": 190
-          }
-        },
-        {
-          "exampleId": "w:living#e-dbf47dccb340801e",
-          "text": "They enjoy living abroad.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:listening.long-form",
-            "locator": {
-              "question": 13,
-              "questionId": "question:listening:13",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 11,
-            "end": 17
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:living#s2",
-      "pos": "v.",
-      "glossZh": "活着",
-      "pronunciationId": "w:living#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:living#e-5db8b10db7a9de6b",
-          "text": "The second reason is that people are living longer.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:grammar-fill",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:grammar-fill:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 37,
-            "end": 43
-          }
-        }
-      ]
-    },
     {
       "senseId": "w:living#s3",
       "pos": "n.",
@@ -374,8 +268,8 @@
       "reason": "历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -108,3 +108,37 @@ test('a freshly authored draft ({ id, zh } only) still matches by id', async () 
   const out = mergeListeningSentenceAnalysis(draft, [{ segment: 'a', sentences: aligned }]).materials.a.sentences
   assert.deepEqual(out.map(sentence => sentence.zh ?? null), [null, '节日期间可以比赛。', '真的吗？', null])
 })
+
+test('sentences sealed with a line-wrap split pass as they are; any other difference from the alignment does not', async () => {
+  const { mergeListeningSentenceAnalysis, sentencesFollowAlignment } = await import('../server/paper-import-ai/analyzeListening.mjs')
+  const follows = (material, generated) => sentencesFollowAlignment({ segmentId: 's', ...material }, generated)
+  const aligned = mergeLineWrappedSentences(transcript, raw).map(({ mergedIds, zh, questionNumbers, ...sentence }, index) => ({ ...sentence, id: `s:${index + 1}` }))
+  const generatedFor = sentences => mergeListeningSentenceAnalysis({ questions: {}, materials: { s: { segmentId: 's', transcript, questionIds: [], sentences } } },
+    [{ segment: 's', sentences: aligned }]).materials.s.sentences
+  const sealed = raw.map(({ questionNumbers, ...sentence }) => sentence)
+  assert.ok(follows({ transcript, sentences: sealed }, generatedFor(sealed)))
+  const moved = sealed.map((sentence, index) => index ? sentence : { ...sentence, passes: sentence.passes.map(pass => ({ ...pass, start: pass.start + 0.2 })) })
+  assert.ok(!follows({ transcript, sentences: moved }, generatedFor(moved)))
+  assert.ok(!follows({ transcript, sentences: sealed.slice(0, -1) }, generatedFor(sealed)))
+
+  // Aligned in two halves, a folded sentence may end a moment apart; an unfolded one may not.
+  const endMoved = (id, by) => sealed.map(sentence => sentence.id === id
+    ? { ...sentence, passes: sentence.passes.map(pass => ({ ...pass, end: pass.end + by })) } : sentence)
+  assert.ok(follows({ transcript, sentences: endMoved('s:3', 0.1) }, generatedFor(sealed)))
+  assert.ok(!follows({ transcript, sentences: endMoved('s:3', 0.2) }, generatedFor(sealed)))
+  assert.ok(!follows({ transcript, sentences: endMoved('s:5', 0.1) }, generatedFor(sealed)))
+
+  // A quote across the wrap left its number off; a number the alignment does not give is an error.
+  const numbered = generatedFor(sealed).map((sentence, index) => index === 1 ? { ...sentence, questionNumbers: [19] } : sentence)
+  assert.ok(follows({ transcript, sentences: sealed }, numbered))
+  assert.ok(!follows({ transcript, sentences: raw }, generatedFor(sealed)))
+
+  // Saved words and marks point at the ids: swapped, repeated or skipped ones never pass.
+  const ids = (...numbers) => sealed.map((sentence, index) => ({ ...sentence, id: `s:${numbers[index]}` }))
+  for (const numbers of [[1, 2, 3, 5, 4], [1, 2, 3, 4, 4], [1, 2, 3, 4, 6]]) {
+    assert.ok(!follows({ transcript, sentences: ids(...numbers) }, generatedFor(sealed)), numbers.join())
+  }
+  const unwrapped = generatedFor(sealed)
+  assert.ok(follows({ transcript, sentences: unwrapped }, unwrapped))
+  assert.ok(!follows({ transcript, sentences: unwrapped.map((sentence, index) => ({ ...sentence, id: `s:${[1, 2, 4, 3][index]}` })) }, unwrapped))
+})

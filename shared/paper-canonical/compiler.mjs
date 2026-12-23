@@ -4225,6 +4225,8 @@ function isConfirmedNck1MaterializationRequest(request) {
   if (listeningInstructionDocument) sourceInput.listeningInstructionCorrectionBytes = listeningInstructionDocument.bytes
   const paragraphJoinReviewDocument = byInputKey.get('paragraph_join_review')
   if (paragraphJoinReviewDocument) sourceInput.paragraphJoinReviewBytes = paragraphJoinReviewDocument.bytes
+  const writingGivensReviewDocument = byInputKey.get('writing_givens_review')
+  if (writingGivensReviewDocument) sourceInput.writingGivensReviewBytes = writingGivensReviewDocument.bytes
   if (byInputKey.has('ocr_source_evidence') || byInputKey.has('ocr_source_confirmation')) {
     sourceInput.ocrSourceBytes = {
       evidenceBytes: byInputKey.get('ocr_source_evidence')?.bytes,

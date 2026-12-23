@@ -64,7 +64,7 @@
   },
   "unassignedCounts": {
     "gaokao": 9,
-    "mock": 166
+    "mock": 135
   },
   "senses": [
     {
@@ -75,7 +75,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 24,
-        "mock": 56
+        "mock": 66
       },
       "folded": false,
       "examples": [
@@ -135,6 +135,25 @@
             "start": 2,
             "end": 5
           }
+        },
+        {
+          "exampleId": "w:meeting#e-95704eaa68a06da1",
+          "text": "The MBTI personality test may show something you don’t know about yourself and can even be a fun ice-breaker question when meeting new friends.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:seven-choices",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 123,
+            "end": 130
+          }
         }
       ]
     },
@@ -146,7 +165,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 20,
-        "mock": 51
+        "mock": 56
       },
       "folded": false,
       "examples": [
@@ -206,6 +225,25 @@
             "start": 28,
             "end": 32
           }
+        },
+        {
+          "exampleId": "w:meeting#e-b21a55291714513c",
+          "text": "When the package finally arrives, opening it feels like meeting an old friend.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 63
+          }
         }
       ]
     },
@@ -217,7 +255,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 9,
-        "mock": 52
+        "mock": 61
       },
       "folded": false,
       "examples": [
@@ -277,6 +315,25 @@
             "start": 23,
             "end": 28
           }
+        },
+        {
+          "exampleId": "w:meeting#e-17ad0f837e69054b",
+          "text": "Given the energy consumption, AI adoption won’t slow as firms view it as essential, so a smart strategy is needed to employ AI’s benefits while meeting sustainable goals.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a",
+            "locator": {
+              "paragraph": 11,
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 144,
+            "end": 151
+          }
         }
       ]
     },
@@ -288,7 +345,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 3,
-        "mock": 5
+        "mock": 7
       },
       "folded": false,
       "examples": [
@@ -330,6 +387,25 @@
             "start": 0,
             "end": 4
           }
+        },
+        {
+          "exampleId": "w:meeting#e-972c1706bbbb9158",
+          "text": "The secret to meeting this challenge?",
+          "source": {
+            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
+            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
+            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:grammar-fill",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-jiangsu-2026-03-senior-three-march-survey:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 21
+          }
         }
       ]
     },
@@ -341,10 +417,30 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 6
+        "mock": 7
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:meet#e-88c2279e137b8f26",
+          "text": "No resorts or chain stores spoiled its wild beauty – just dramatic cliffs meeting rough seas.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 81
+          }
+        }
+      ]
     },
     {
       "senseId": "w:meet#s8",
@@ -421,10 +517,49 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 2
+        "mock": 4
       },
       "folded": false,
-      "examples": []
+      "examples": [
+        {
+          "exampleId": "w:meet#e-3a388f7a490477ef",
+          "text": "“I promise, Lily,” I insisted, leaning forward, meeting her worried gaze (凝视).",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:meet#e-a518f7bd711e1759",
+          "text": "Vivian gave a sigh of relief, meeting the woman’s beautiful eyes.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis",
+            "paperTitle": "烟台市2025-2026学年度第一学期期中学业水平诊断 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-shandong-yantai-2025-11-senior-three-midterm-academic-proficiency-diagnosis:writing-continuation:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 37
+          }
+        }
+      ]
     },
     {
       "senseId": "w:meet#s11",
@@ -467,7 +602,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 1
+        "mock": 3
       },
       "folded": false,
       "examples": [
@@ -489,6 +624,25 @@
             "start": 132,
             "end": 136
           }
+        },
+        {
+          "exampleId": "w:meeting#e-901b1ebf8f495c67",
+          "text": "Moving quickly and meeting audiences “where they’re at,” Shah says, enables Meet Cute to be “part of the conversation.”",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 26
+          }
         }
       ]
     }
@@ -499,8 +653,8 @@
       "reason": "旧义或专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

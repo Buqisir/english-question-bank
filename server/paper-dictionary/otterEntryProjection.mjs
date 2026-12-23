@@ -7,7 +7,7 @@
 // senseQueuePaper（判义队列单卷清单）用的是另送的义项投影（'senses' 消息），也不要元数据。
 // 读路径切换的三处（otterSummary、otterBoard、otterPassages）和卷面点词的 otterAt 只读底座，也不要元数据。
 export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions', 'precomputeStatus', 'senseQueuePaper',
-  'otterSummary', 'otterBoard', 'otterPassages', 'otterAt'])
+  'otterSummary', 'otterBoard', 'otterPassages', 'otterAt', 'bandsCached'])
 // 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
 export const LONG_OPS = new Set(['bands', 'precompute'])
 

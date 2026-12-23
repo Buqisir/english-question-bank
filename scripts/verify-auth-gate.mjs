@@ -31,6 +31,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
   ensureSharedVocabularyShape,
   ensureUserVocabularyShape,
@@ -94,7 +95,7 @@ async function freePort() {
 const apiPort = await freePort()
 
 const env = {
-  ...process.env,
+  ...process.env, ...checkDataRoots(tempRoot),
   QUESTION_BANK_DB: dbPath,
   USER_DATA_DB: userDataDbPath,
   QUESTION_BANK_API_PORT: String(apiPort),

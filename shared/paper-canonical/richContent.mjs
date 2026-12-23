@@ -1,5 +1,5 @@
 import { exactKeys, isRecordValue, sha256 } from './stable.mjs'
-import { isBase64String } from './base64.mjs'
+import { base64Bytes } from './base64.mjs'
 
 // Optional source-backed table presentation; absence preserves historical output.
 export function validTableColumnWidths(block) {
@@ -238,8 +238,7 @@ export function displayVariantArtifact(media, documents) {
     || !Number.isInteger(pixelWidth) || pixelWidth < 1 || !Number.isInteger(pixelHeight) || pixelHeight < 1
     || !exactKeys(sourceArtifactRef, ['artifactId'])) throw new Error('Invalid display variant declaration')
   const document = documents.get(variant.sourceArtifactRef?.artifactId)
-  const bytes = isBase64String(document?.encodedBytes)
-    ? Uint8Array.from(atob(document.encodedBytes), character => character.charCodeAt(0)) : null
+  const bytes = base64Bytes(document?.encodedBytes)
   if (!document || !bytes || document.sha256 !== variant.sha256
     || (document.mediaType ?? document.mimeType) !== variant.mimeType || bytes.byteLength !== variant.byteLength
     || sha256(bytes) !== variant.sha256) throw new Error('Display variant does not close immutable bytes')

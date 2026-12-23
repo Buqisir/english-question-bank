@@ -7,6 +7,7 @@
 // 五个都在 worker 线程里算（otterInsightsWorker.mjs），主线程只转发（heard 另缓存结果）：12-11 生产事故里，元数据在主线程同步读
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
 // 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
+import { createHash } from 'node:crypto'
 import { defineRoute } from '../router/index.mjs'
 import { paperHidden } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
@@ -58,27 +59,36 @@ export function withConnectedSpeech(result, connectedSpeechStore) {
   }) }
 }
 
-// 缓存戳：优先用索引的 generation（建卷、撤卷、失败、写判义、重算都加 1）；没有该字段的旧索引退回内容指纹。
-// 内容指纹：卷数、卷编号总长、最新建索引时间、判义行数和最新判义时间。撤卷（removePaper 不更新
-// last_indexed_at）、换可见范围、写判义都会改变它，缓存随之失效。
-function indexStamp(index) {
-  if (Number.isInteger(index?.generation)) return `g${index.generation}`
-  return indexFingerprint(index?.db)
-}
-
-function indexFingerprint(db) {
+// 匹配戳：分档、搭配和完形同组、听里怎么读，看的都是「哪处命中哪个词条」，不看义项。generation 每写一批判义就加 1，
+// 拿它当戳会白算（BUB-563：集中判义时难度每分钟整批重算、听里怎么读的缓存每 20 秒全丢）。所以用卷表逐份的内容当戳：
+// 发布版本、建索引时间、可见范围、出现行数；歧义组定下、标误配会删行，行数跟着变，普通判义不变。
+// 卷表三百来行，一个 generation 只算一次。
+const matchStamps = new WeakMap()
+export function matchStampOf(index) {
+  const db = index?.db
   if (!db) return ''
-  const papers = db.prepare('SELECT COUNT(*) AS n, TOTAL(LENGTH(paper_id)) AS len, MAX(indexed_at) AS at FROM paper_index').get()
-  const senses = db.prepare('SELECT COUNT(*) AS n, MAX(annotated_at) AS at FROM sense_annotation').get()
-  return [papers.n, papers.len, papers.at, senses.n, senses.at].join('|')
+  const generation = Number.isInteger(index.generation) ? index.generation : null
+  const kept = matchStamps.get(db)
+  if (generation !== null && kept?.generation === generation) return kept.stamp
+  const hash = createHash('sha256')
+  // 行数还在补（写入线程启动时逐卷补，不加 generation）：这个戳不记住，补完后下一次重新算。
+  let counting = false
+  for (const row of db.prepare(`SELECT paper_id, version_name, publication_digest, visibility, tier, year, indexed_at, status, occurrence_count
+      FROM paper_index ORDER BY paper_id`).iterate()) {
+    counting ||= row.status === 'indexed' && row.occurrence_count === null
+    hash.update(`${JSON.stringify(Object.values(row))}\n`)
+  }
+  const stamp = `m${hash.digest('hex').slice(0, 16)}`
+  if (!counting) matchStamps.set(db, { generation, stamp })
+  return stamp
 }
 
-// 分档按卷缓存（worker 里，落盘），索引戳变了也只重算换了版本的卷。索引戳每批判义都会变，
+// 分档按卷缓存（worker 里，落盘），匹配戳变了也只重算命中变了的卷。发布、定歧义组都会变，
 // 有旧结果时至少隔这么久才再走一遍（只是兜底，一遍通常只读卷表）。
 export const GROUP_BANDS_MIN_INTERVAL_MS = 60 * 1000
 
-// 搭配和完形同组的全库预算（worker 里一遍顺序扫，规划线程 12-12 定）：索引戳变了以后等这么久没有新变化再扫
-// （批量发布、判义时一会儿变一次），两次全量扫至少隔 PRECOMPUTE_MIN_INTERVAL_MS；还没有结果文件时不等，马上扫。
+// 搭配和完形同组的全库预算（worker 里一遍顺序扫，规划线程 12-12 定）：匹配戳变了以后等这么久没有新变化再扫
+// （批量发布时一会儿变一次），两次全量扫至少隔 PRECOMPUTE_MIN_INTERVAL_MS；还没有结果文件时不等，马上扫。
 // 写入线程对账时不扫。失败了至少隔 PRECOMPUTE_RETRY_MS 再试。
 export const PRECOMPUTE_QUIET_MS = 10 * 60 * 1000
 // 一次全扫冷读约 1 GB，相当于把页缓存换一遍（生产 12-12）；搭配不需要小时级新鲜度，规划线程定至少隔 6 小时。
@@ -90,6 +100,20 @@ const PRECOMPUTE_CHECK_MS = 60 * 1000
 const MAIN_THREAD_WARN_MS = 50
 // 投影前等词典载好最多这么久（接口已经在 api.mjs 等过 OTTER_WAIT_MS；这里主要是定时补扫在启动后不久就要它）。
 const OTTER_META_WAIT_MS = 30_000
+
+// 服务启动后调一次：每 retryMs 看一眼，条件够了就起第一轮，之后不再看。返回停止函数。
+let warmInsights = null
+export function scheduleInsightsWarm(context, { delayMs = 20_000, retryMs = 15_000, logger = console } = {}) {
+  let timer = null
+  const attempt = () => {
+    let done = true
+    try { done = warmInsights ? warmInsights(context) : true } catch (error) { logger.warn?.(`[otter-insights] warm: ${error.message}`) }
+    if (!done) { timer = setTimeout(attempt, retryMs); timer.unref?.() }
+  }
+  timer = setTimeout(attempt, delayMs)
+  timer.unref?.()
+  return () => clearTimeout(timer)
+}
 
 // insights：{ call(index, op, args, options) → Promise }，默认是 worker 客户端（第一次用时起 worker）。测试可传本线程实现。
 // metaRoutes：false 时这四个接口回 503 不带 Retry-After（应急开关，环境变量 QUESTION_BANK_OTTER_INSIGHTS=off）。
@@ -128,10 +152,10 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     send(response, 503, { error: '词典索引还没启用' })
     return false
   }
-  // 词条级结果按「词条 + 可见范围 + 索引戳」缓存，索引一变就失效。存的是 Promise，同一词条并发只算一次；失败不留。
+  // 词条级结果按「词条 + 可见范围 + 匹配戳」缓存，命中一变就失效。存的是 Promise，同一词条并发只算一次；失败不留。
   const cache = new Map()
   const cached = (context, key, compute) => {
-    const stamp = indexStamp(context.otterIndex)
+    const stamp = matchStampOf(context.otterIndex)
     const full = `${key}\u0000${stamp}`
     if (cache.has(full)) return cache.get(full)
     const value = compute()
@@ -141,10 +165,20 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     return value
   }
   // 全库每篇难度：worker 里按卷算（结果落盘，重启只补算变了的卷），算完整体换上。员工、公开两份一次算出。
-  // 索引戳变了照旧先给旧值；从没算完过时回 503 带 Retry-After，前端过几秒再取。
-  const bands = { stamp: null, value: null, running: null, startedAt: -Infinity }
+  // 匹配戳变了照旧先给旧值。重启后还没算过时，先要 worker 手上的旧结果（缓存文件），同时补算；连旧结果也没有才回
+  // 503 带 Retry-After，前端过几秒再取。
+  const bands = { stamp: null, value: null, running: null, startedAt: -Infinity, askedCached: false }
+  const keepBands = (stamp, { groups, publicGroups, timing, computed, cacheError, heap, ...rest }) => {
+    Object.assign(bands, { stamp, value: { ...rest, staff: groups, public: publicGroups } })
+  }
   const groupBands = (context, viewer) => {
-    const stamp = indexStamp(context.otterIndex)
+    if (!bands.value && !bands.askedCached) {
+      bands.askedCached = true
+      insightsFor(context).call(context.otterIndex, 'bandsCached')
+        .then(value => { if (value?.groups && !bands.value) keepBands(null, value) })
+        .catch(() => { bands.askedCached = false })
+    }
+    const stamp = matchStampOf(context.otterIndex)
     const due = bands.value === null || now() - bands.startedAt >= bandsMinIntervalMs
     if (bands.stamp !== stamp && !bands.running && due && !writerBusy(context)) {
       bands.startedAt = now()
@@ -154,8 +188,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
           // 只记真算了卷的那几次：首次补算和新发布的卷（计时在 worker 里，不占主线程）。
           if (value.cacheError) logger.warn?.(`[otter-bands] cache not written: ${value.cacheError}`)
           if (value.computed) logger.info?.(`[otter-bands] worker computed ${value.computed} papers in ${value.timing.ms} ms, worst slice ${value.timing.worstSliceMs} ms, worker heap ${value.heap?.heapUsedMb ?? '?'}/${value.heap?.heapTotalMb ?? '?'} MB (peak ${value.heap?.peakUsedMb ?? '?'}/${value.heap?.peakTotalMb ?? '?'} MB incl. garbage; after major GC: last ${value.heap?.afterMajorGcMb ?? 'none yet'} MB, peak ${value.heap?.peakAfterMajorGcMb ?? '?'} MB), process rss ${value.heap?.processRssMb ?? '?'} MB`)
-          const { groups, publicGroups, timing, computed, cacheError, heap, ...rest } = value
-          Object.assign(bands, { stamp, value: { ...rest, staff: groups, public: publicGroups } })
+          keepBands(stamp, value)
         })
         .catch(error => logger.warn?.(`[otter-bands] ${error.message}`))
         .finally(() => { bands.running = null })
@@ -167,11 +200,11 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
   // ---- 搭配、完形同组的预算调度 ----
   const timing = { quietMs: PRECOMPUTE_QUIET_MS, minIntervalMs: PRECOMPUTE_MIN_INTERVAL_MS, retryMs: PRECOMPUTE_RETRY_MS,
     checkMs: PRECOMPUTE_CHECK_MS, ...precomputeTiming }
-  // status：worker 里现有结果的 { generation, scannedAt }（undefined = 还没问过）；seen / changedAt：最近看到的索引戳和它变的时间；
+  // status：worker 里现有结果的 { generation, scannedAt }（undefined = 还没问过）；seen / changedAt：最近看到的匹配戳和它变的时间；
   // startedAt / failedAt：上次开扫、上次失败的时间。
   const pre = { status: undefined, asking: null, seen: null, changedAt: now(), startedAt: -Infinity, failedAt: -Infinity, running: null, timer: null }
   const precomputeDue = context => {
-    const stamp = indexStamp(context.otterIndex)
+    const stamp = matchStampOf(context.otterIndex)
     if (stamp !== pre.seen) { pre.seen = stamp; pre.changedAt = now() }
     if (pre.running || !metaRoutes || writerBusy(context)) return false
     if (now() - pre.failedAt < timing.retryMs) return false
@@ -215,9 +248,23 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       // 定时器只留这四项（不留第一个请求的 session）。
       const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex, paperDictionary: context.paperDictionary }
       pre.timer = setInterval(() => {
-        try { precomputeCheck(kept) } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
+        try {
+          // 分档也跟着看：新发布的卷不用等有人打开页面才算。
+          if (kept.otterIndex?.ready && metaRoutes && !insightsFor(kept).halted?.()) groupBands(kept, { staff: true })
+          precomputeCheck(kept)
+        } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
       }, timing.checkMs)
       pre.timer.unref?.()
+    }
+  }
+  // 服务启动后不等第一个人打开页面：索引就绪、写入线程没在对账，就先算一轮分档，并起上面的定时器。
+  if (!insights) {
+    warmInsights = context => {
+      if (!metaRoutes || context.paperDictionary?.otterStatus?.() === 'disabled') return true
+      if (!context.otterIndex?.ready || writerBusy(context)) return false
+      groupBands(context, { staff: true })
+      schedulePrecompute(context)
+      return true
     }
   }
   // 预算结果的例句可能来自后来撤下或换了可见范围的卷（下次扫之前）：主线程按当前读者再滤一遍，没有可显示例句的搭配不出。

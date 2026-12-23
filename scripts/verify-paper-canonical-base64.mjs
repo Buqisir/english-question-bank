@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { isBase64String } from '../shared/paper-canonical/base64.mjs'
+import fs from 'node:fs'
+import path from 'node:path'
+import { base64Bytes, isBase64String } from '../shared/paper-canonical/base64.mjs'
 
 const previous = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/
 let comparisons = 0
@@ -49,4 +51,26 @@ for (const size of [4, 12, 20]) {
     encoded.slice(0, 4) + '=' + encoded.slice(5),
   ]) assert.equal(isBase64String(invalid), false, `${size} MiB malformed input`)
 }
-console.log(`verify-paper-canonical-base64: PASS (${comparisons} old/new comparisons; 4/12/20 MiB and malformed tails)`)
+// Decoding: the native path and the browser path give the bytes atob() gave. The browser path runs from a copy of the
+// module that sees no process: changing the global would reach modules still loading beside this one.
+const root = path.join(import.meta.dirname, '..')
+const source = fs.readFileSync(path.join(root, 'shared/paper-canonical/base64.mjs'), 'utf8')
+const fallback = await import(`data:text/javascript;base64,${Buffer.from(`const process = undefined\n${source}`).toString('base64')}`)
+const oldDecode = value => Uint8Array.from(atob(value), character => character.charCodeAt(0))
+for (const decode of [base64Bytes, fallback.base64Bytes]) {
+  for (const value of ['', 'AB==', 'ABC=', 'AAAA']) assert.deepEqual(decode(value), oldDecode(value), value)
+  for (const value of [undefined, null, 'A', 'AA-_', 'AAAA\n', 'AA=A', 'A===']) assert.equal(decode(value), null, String(value))
+  for (let sample = 0; sample < 2000; sample++) {
+    const encoded = Buffer.from(Array.from({ length: random() % 96 }, () => random() & 255)).toString('base64')
+    assert.deepEqual(decode(encoded), oldDecode(encoded))
+  }
+}
+// BUB-587: a per-character callback over atob() took hundreds of milliseconds per paper on the serving thread.
+const slow = ['shared', 'server'].flatMap(dir => fs.readdirSync(path.join(root, dir), { recursive: true })
+  .filter(file => file.endsWith('.mjs') && !file.includes('node_modules'))
+  .map(file => path.join(dir, file)))
+  .filter(file => file !== path.join('shared', 'paper-canonical', 'base64.mjs')
+    && /\batob\(/.test(fs.readFileSync(path.join(root, file), 'utf8')))
+assert.deepEqual(slow, [], 'decode base64 with base64Bytes()')
+
+console.log(`verify-paper-canonical-base64: PASS (${comparisons} old/new comparisons; 4/12/20 MiB and malformed tails; decoding)`)

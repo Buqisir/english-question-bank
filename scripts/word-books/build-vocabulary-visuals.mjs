@@ -19,7 +19,7 @@
 // 原来 sentence-scene 图绑的是 b/c 句，生词集按集随机挑 a/b/c，挑不中就被单词纸略掉；现在一律跟着绑定句走。
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { ROOT, readJson } from './sources.mjs'
+import { ROOT, readJson, loadOtterEntries } from './sources.mjs'
 import { REGISTERED_BATCHES } from '../sense-assets/registered-batches.mjs'
 
 const OUT_REL = 'server/vocabulary/visual-overrides-v1.json'
@@ -42,7 +42,7 @@ const items = [
 
 const problems = []
 const entries = {}
-const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0, vocabOnlyKept: 0, captionReviewKept: 0 }
+const stats = { words: 0, withOwnExample: 0, withBoundExample: 0, unchanged: 0, sceneSkipped: 0, missing: 0, vocabOnlyKept: 0, captionReviewKept: 0, otherSense: 0, firstMeaning: 0, offMeaning: 0 }
 const missing = []
 const publicFile = (path) => existsSync(new URL(`app/public${path}`, ROOT))
 const learning = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
@@ -89,12 +89,65 @@ for (const n of REGISTERED_BATCHES) {
 // 过生词单词纸照旧显示复核前的那张和那句（图和它自己的句子本来就配，指导线程 12-21 PT）。visual 为 null = 复核前就没换图。
 const captionKeep = new Map((readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json').vocabKeep ?? []).map((row) => [row.entryId, row.visual]))
 
+// ---------- 单词纸上印的是教学义：图要对得上，先对第一个中文意思（指导线程 12-22 PT，BUB-544） ----------
+// 单字教学义只有动词才认双字释义（缝 → 缝纫；银 → 银牌 不是一回事）。
+// 一个教学义对上的义项 = 对照表 sense-alignment 给的 + 同词条里中文释义说的是一回事的 + 图注复核把教学图挪过去的（bow 鞠躬 s2 → s1）。
+const otter = loadOtterEntries()
+const glossParts = (text) => String(text ?? '').replace(/[（(].*?[）)]|…+/gu, '').split(/[；，、;,/\s]+/u).map((x) => x.replace(/[的地]+$/u, '') || x).filter(Boolean)
+const sameGloss = (a, b, verb) => glossParts(a).some((x) => glossParts(b).some((y) => x === y || (x.length > 1 && y.includes(x)) || (y.length > 1 && x.includes(y))
+  || (verb && x.length === 1 && y.length === 2 && y.startsWith(x))))
+const teachingFile = new Map(readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries.map((e) => [`${e.entryId}|${e.teachingSense}`, e.asset?.path?.split('/').pop()]))
+const captionMoves = new Map(readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json').rows.filter((r) => r.action === 'move').map((r) => [`${r.senseId}|${r.file}`, r.to]))
+const taughtGroups = new Map()
+for (const row of readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows) {
+  const group = new Set(row.senseId ? [row.senseId] : [])
+  const moved = captionMoves.get(`${row.senseId}|${teachingFile.get(`${row.gaokaoEntryId}|${row.teachingSense}`)}`)
+  if (moved) group.add(moved)
+  for (const sense of otter.get(row.entryId)?.senses ?? []) if (sameGloss(row.teachingSense, sense.glossZh, sense.pos?.startsWith('v'))) group.add(sense.senseId)
+  if (!taughtGroups.has(row.gaokaoEntryId)) taughtGroups.set(row.gaokaoEntryId, [])
+  taughtGroups.get(row.gaokaoEntryId).push(Object.assign(group, { teachingSense: row.teachingSense }))
+}
+// 字面对不上、但逐条看过说的是一回事的（win 赢 / 获胜），算进 teachingSense 写的那个中文意思。
+for (const row of readJson('data/vocabulary/word-books/vocab-same-meaning-v1.json').rows) {
+  const group = taughtGroups.get(row.entryId)?.find((x) => x.teachingSense === row.teachingSense)
+  if (!group) throw new Error(`vocab-same-meaning-v1.json：${row.entryId} 没有教学义「${row.teachingSense}」`)
+  // replaces：对照表指错的那个义项，从这个意思里去掉（great 伟大的 不是「程度大的」）。
+  if (row.replaces) group.delete(row.replaces)
+  group.add(row.senseId)
+}
+const assetRows = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row]))
+const shows = (image) => image?.display && image.wordBooks !== false && !image.conceptFrom && !image.derivedFrom && !image.sharedFrom
+/** 这组义项自己的图：主图在前、轮换图在后；动词先挑有人在做动作的那张；句子里词前面有 don't、never、not 的，画的常是反面（forget ← 记得锁门），排最后。v3Only=false 时也收第一批图和图标。 */
+function groupVisual(id, group, v3Only, current) {
+  const list = [...group].flatMap((senseId) => {
+    const row = assetRows.get(senseId)
+    const verb = /v/u.test(otter.get(senseId.split('#')[0])?.senses.find((x) => x.senseId === senseId)?.pos ?? '')
+    return row ? [{ image: row.image, caption: row.caption, verb, late: 0 }, ...(row.rotation ?? []).map((image) => ({ image, caption: image.caption, verb, late: 1 }))] : []
+  }).filter(({ image, caption }) => shows(image) && (!v3Only || image.style === 'eqb-v3')
+    && (image.mode !== 'sentence-scene' || (caption?.english && highlightFound(caption) && APPROVED.has(sentenceType(image)))))
+  const still = ({ verb, image }) => (verb && image.people === 'none' ? 1 : 0)
+  // 只看否定词在这个词前面的：so dark that I couldn't see 说的还是「暗」。
+  const negative = ({ image, caption }) => (image.mode === 'sentence-scene' && /\b(?:not|never|cannot)\b|n['’]t\b/iu.test(String(caption?.english ?? '').split(caption?.highlight || '\0')[0]) ? 1 : 0)
+  const best = list.sort((a, b) => negative(a) - negative(b) || a.late - b.late || still(a) - still(b))[0]
+  if (!best) return null
+  const { image, caption } = best
+  const base = { path: `${VISUAL_BASE}/${image.set}/${image.file}`, alt: image.alt || current.alt, version: `word-books-${image.set}` }
+  return image.mode === 'sentence-scene' ? { ...base, example: sceneExample(id, caption) } : { ...base, binding: DIRECT }
+}
+const sensesOfFile = new Map()
+for (const row of assetRows.values()) for (const image of [row.image, ...(row.rotation ?? [])]) if (image) sensesOfFile.set(image.file, (sensesOfFile.get(image.file) ?? new Set()).add(row.senseId))
+
 for (const item of items) {
   const id = item.gaokaoEntryId
   const current = manifest.get(id)
   if (!current) { problems.push({ kind: 'not-in-manifest', id }); continue }
   stats.words += 1
-  if (captionKeep.has(id)) {
+  const taught = taughtGroups.get(id) ?? []
+  const drawnSenses = (path) => [...(sensesOfFile.get(path?.split('/').pop()) ?? [])]
+  // 复核前那张画的是别的意思（cartoon 漫画 ← 动画片）就不保，按下面的规则重选。
+  const keptSenses = captionKeep.has(id) ? drawnSenses((captionKeep.get(id) ?? current).path) : []
+  const keepOff = keptSenses.length > 0 && !taught.some((group) => keptSenses.some((senseId) => group.has(senseId)))
+  if (captionKeep.has(id) && !(keepOff && groupVisual(id, taught[0] ?? new Set(), true, current))) {
     stats.captionReviewKept += 1
     const visual = captionKeep.get(id)
     if (visual && !publicFile(visual.path)) problems.push({ kind: 'file-missing', id, path: visual.path })
@@ -105,17 +158,23 @@ for (const item of items) {
     continue
   }
   let chosen = vocabKeep.get(id) ?? null
+  const kept = Boolean(chosen)
   if (chosen) stats.vocabOnlyKept += 1
-  for (const key of chosen ? [] : item.cards) {
-    const image = cards.get(key)?.image
-    if (!image?.display) continue
-    const base = { path: `${VISUAL_BASE}/${image.set}/${image.file}`, alt: image.alt || current.alt, version: `word-books-${image.set}` }
-    if (image.mode !== 'sentence-scene') { chosen = { ...base, binding: DIRECT }; break }
-    const bound = image.boundExample
-    if (!bound?.english || !APPROVED.has(sentenceType(image)) || !highlightFound(bound)) { stats.sceneSkipped += 1; continue }
-    chosen = { ...base, example: sceneExample(id, bound) }
-    break
+  const fromCards = (keys) => {
+    for (const key of keys) {
+      const image = cards.get(key)?.image
+      if (!image?.display) continue
+      const base = { path: `${VISUAL_BASE}/${image.set}/${image.file}`, alt: image.alt || current.alt, version: `word-books-${image.set}` }
+      if (image.mode !== 'sentence-scene') return { ...base, binding: DIRECT }
+      const bound = image.boundExample
+      if (!bound?.english || !APPROVED.has(sentenceType(image)) || !highlightFound(bound)) { stats.sceneSkipped += 1; continue }
+      return { ...base, example: sceneExample(id, bound) }
+    }
+    return null
   }
+  // 教学义之外、高考没考过的义项（圈三起才有图：oil 油 ← 石油、silver 银 ← 银牌），图排到最后，前面都没有才顶上。
+  const spare = (key) => taught.length > 0 && !taught.some((group) => group.has(cards.get(key)?.senseId)) && !(cards.get(key)?.counts?.gaokao > 0)
+  chosen ??= fromCards(item.cards.filter((key) => !spare(key)))
   // 第 004 批：图挂在这个词自己例句的义项上，而这个义项在书里没有卡（初中书卡挂的是别的义项），
   // 就按这个词自己的已审例句（exampleId）直接从义项资产表取图，图和那句一起出。
   if (!chosen) {
@@ -132,6 +191,22 @@ for (const item of items) {
     else {
       const own = learning.get(id)?.examples.find((x) => `candidate-${x.candidateId}` === binding.sentenceId)
       if (own && highlightFound(own)) chosen = { path: current.path, alt: current.alt, version: current.version, example: { candidateId: own.candidateId, english: own.english, chinese: own.chinese, highlight: own.highlight } }
+    }
+  }
+  if (!chosen) {
+    chosen = fromCards(item.cards.filter(spare))
+    if (chosen) stats.otherSense += 1
+  }
+  // 选出来的图画的不是第一个中文意思：那个意思自己有 v3 图就换过去（主图、轮换图都行）；
+  // 连别的教学义也对不上的，依次退到其余教学义的 v3 图、第一个意思的第一批图或图标、其余教学义的图标。
+  if (!kept) {
+    const drawn = drawnSenses(chosen?.path)
+    const matches = (group) => drawn.some((senseId) => group.has(senseId))
+    if (taught.length && !matches(taught[0])) {
+      const others = (v3Only) => taught.slice(1).map((group) => groupVisual(id, group, v3Only, current)).find(Boolean)
+      const better = groupVisual(id, taught[0], true, current)
+        ?? (taught.some(matches) ? null : others(true) ?? groupVisual(id, taught[0], false, current) ?? others(false))
+      if (better) { chosen = better; stats.firstMeaning += 1 } else if (!taught.some(matches)) stats.offMeaning += 1
     }
   }
   if (!chosen) {

@@ -9,6 +9,7 @@
       "with"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "square",

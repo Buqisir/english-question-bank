@@ -12,14 +12,17 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION } from '../server/paper-dictionary/otterIndex.mjs'
+import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
 import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
-import { blocksOf, fold, matcher, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
-import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
+import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
+import { blocksOf, fold, matcher, phraseChecker, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
+import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
+import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
+import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
@@ -68,8 +71,32 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     [['w:contribute', 'contributed']])
   assert.equal(real.get('w:contribute')?.curriculumRoot, true, 'readMatchEntries carries curriculumRoot')
   {
-    // A phrase with a one's slot also matches its first word's inflected forms (from the verb entry's own forms);
-    // phrases without that slot are not expanded (all sorts of is not sort of, seen you is not see you).
+    // 名词所有格归到去尾后的词，位置只盖名词；缩写和代词不去尾；词典里有的整词（o'clock）先认。
+    const match = createIndexMatcher(real)
+    const run = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
+    const wordsIn = raw => run(raw).filter(row => !match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
+    for (const [raw, expected] of [
+      ["the author's view", 'w:author=author'], ['the author’s view', 'w:author=author'], ["both students' books", 'w:student=students'],
+      ['the STUDENTS’ books', 'w:student=STUDENTS'], ["the children's room", 'w:child=children'], ["others' needs", 'w:other=others'],
+      ["It is the man's.", 'w:man=man'], ["He said 'teachers'.", 'w:teacher=teachers'], ["at six o'clock", "w:o'clock=o'clock"],
+    ]) assert(wordsIn(raw).includes(expected), `${raw} -> ${expected}, got ${wordsIn(raw)}`)
+    for (const [raw, id] of [["It's late.", 'w:it'], ["Let's go.", 'w:let'], ['That’s all.', 'w:that'], ["Who's there?", 'w:who'], ["There's one.", 'w:there'],
+      ["one's way", 'w:one'], ["Here's Tom.", 'w:here'], ["She's here.", 'w:she'], ["Everyone's here.", 'w:everyone']]) {
+      assert(!wordsIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} is a contraction or a pronoun, got ${wordsIn(raw)}`)
+    }
+    const author = run("I like the author's view.").find(row => row.entryId === 'w:author')
+    assert.deepEqual([author.sentence, author.sentenceStart, author.start, author.end], [1, 0, 11, 17], 'the span covers the noun only')
+    assert(run("the author's view").strays.every(row => row.fold !== "author's"), 'a possessive that has an entry is no stray')
+    assert(run("Skimmyzz's view").strays.some(row => row.fold === "skimmyzz's"), 'one without an entry stays a stray as written')
+    const skipList = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'paper-dictionary/sense-judge/agent-skip-entries.json'), 'utf8'))
+    assert.deepEqual(skipList.groups.flatMap(group => group.entryIds).map(id => id.slice(2)).filter(word => !NOT_POSSESSIVE.has(word)), [],
+      'every function word of the skip list is kept out of possessives')
+    assert.deepEqual(["author's", 'authors’', "it's", "James'", "o'clock", "don't", "mother-in-law's", '', null].map(nounPossessiveBase),
+      ['author', 'authors', null, 'James', null, null, 'mother-in-law', null, null])
+  }
+  {
+    // A phrase with a one's slot or an object in the middle also matches its first word's inflected forms (from the
+    // verb entry's own forms); phrases without a slot are not expanded (all sorts of is not sort of, seen you is not see you).
     const match = createIndexMatcher(real)
     const phrasesIn = raw => match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) })
       .filter(row => match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
@@ -78,6 +105,97 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     assert(phrasesIn('She has made up her mind.').includes('w:make-up-ones-mind=made up her mind'))
     assert(!phrasesIn('We read all sorts of books.').includes('w:sort-of=sorts of'))
     assert(!phrasesIn("I haven't seen you for ages.").includes('w:see-you=seen you'))
+    // BUB-509：夹宾语的动词变形、护栏、名词所有格、省略号旁断句。每条是一类，不是一个词。
+    for (const [raw, row] of [
+      // 夹宾语时首词变形
+      ['Their sons woke their mother up.', 'w:wake-sb-up=woke their mother up'],
+      ['They boiled the data down to a shape.', 'w:boil-sth-down-to-sth=boiled the data down to'],
+      ['He got things wrong.', 'w:get-sth-wrong=got things wrong'],
+      ['They kept the animals in check.', 'w:keep-sth-in-check=kept the animals in check'],
+      ['It instantly takes me back to my childhood.', 'w:take-back=takes me back'],
+      ['I am putting them back together.', 'w:put-together=putting them back together'],
+      // 护栏要留住的原形
+      ['Please hand it in.', 'w:hand-in=hand it in'],
+      ['He handed it in yesterday.', 'w:hand-in=handed it in'],
+      ['Key the number in and wait.', 'w:key-sth-in=Key the number in'],
+      ['When I picked Adam up, she sank down.', 'w:pick-up=picked Adam up'],
+      ['It took drivers’ eyes off the road.', 'w:take-off=took drivers’ eyes off'],
+      ['He put his coat on.', 'w:put-on=put his coat on'],
+      ['It was fine until I put it on this morning.', 'w:put-on=put it on'],
+      ['They are putting it down to the weather.', 'w:put-down=putting it down'],
+      ['We set the tent back up.', 'w:set-up=set the tent back up'],
+      ['Please wake her back up.', 'w:wake-sb-up=wake her back up'],
+      ['Write the number down that he gave you.', 'w:write-down=Write the number down'],
+      ['Turn the volume down to a whisper.', 'w:turn-sth-down=Turn the volume down'],
+      ['Break the task down to its basic steps.', 'w:break-down=Break the task down'],
+      ['Please write it down the way you heard it.', 'w:write-down=write it down'],
+      ['Please wake me up this Friday.', 'w:wake-sb-up=wake me up'],
+      ['You can pick him up that Sunday.', 'w:pick-up=pick him up'],
+      ['He made his decision out of fear.', 'w:make-a-decision=made his decision'],
+      ['She picked him up the next morning.', 'w:pick-up=picked him up'],
+      ['He often takes days off.', 'w:take-off=takes days off'],
+      ['I wanted to take some of that back.', 'w:take-back=take some of that back'],
+      ['You put words and pictures together.', 'w:put-together=put words and pictures together'],
+      ['I had let myself and Nick down.', 'w:let-sb-down=let myself and Nick down'],
+      // 名词所有格，前面可以还有限定词
+      ['He shook Adam’s hand last.', 'w:shake-ones-hand=shook Adam’s hand'],
+      ['Few things strike fear into a child’s heart like failing.', 'w:strike-fear-into-ones-heart=strike fear into a child’s heart'],
+      ['Now they put their stamp on it.', 'w:put-ones-stamp-on-sth=put their stamp on'],
+      // 固定短语的动词变形（pattern.inflects），oneself 换成各人称
+      ['Maya shook off the umbrella.', 'w:shake-off=shook off'],
+      ['I got along with them.', 'w:get-along-with=got along with'],
+      ['We were really enjoying ourselves.', 'w:enjoy-oneself=enjoying ourselves'],
+      ['The king falls in love with her.', 'w:fall-in-love-with-sb=falls in love with'],
+      // 动词和固定名词之间夹修饰词（pattern.modifiers）
+      ['It plays an increasingly important role in communication.', 'w:play-a-role=plays an increasingly important role'],
+      ['What Skimmy had said made a lot of sense.', 'w:make-sense=made a lot of sense'],
+      ['Take a 5-minute break.', 'w:take-a-break=Take a 5-minute break'],
+      ['They make better decisions.', 'w:make-a-decision=make better decisions'],
+      ['It made no difference to her.', 'w:make-a-difference=made no difference'],
+      ['Such facts make the difference.', 'w:make-the-difference=make the difference'],
+      ['The sites are taken good care of.', 'w:take-care-of=taken good care of'],
+      ['I want to take an active part in it.', 'w:take-part-in=take an active part in'],
+      ['We took a long walk down the river.', 'w:take-a-walk=took a long walk'],
+      ['He was going on to do a course.', 'w:go-on-to-do=going on to'],
+      // 省略号、引号旁边断句
+      ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
+      ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
+    ]) assert(phrasesIn(raw).includes(row), `${raw} → ${row}, got ${phrasesIn(raw).join('; ')}`)
+    for (const [raw, id] of [
+      ['They play a key role in science.', 'w:key-sth-in'],
+      ['Her hand was in mine.', 'w:hand-in'],
+      ['Her hands got covered in brown rust.', 'w:hand-in'],
+      ['This water is pumped down there.', 'w:water-sth-down'],
+      ['It happened a while ago and she then flew away.', 'w:while-sth-away'],
+      ['It puts stress on their bones.', 'w:put-on'],
+      ['Tears streamed down his face.', 'w:tear-down'],
+      ['She saw him and rushed off.', 'w:see-sb-off'],
+      ['He found a way out.', 'w:find-out'],
+      ['It is just steps away from our house.', 'w:step-away-from'],
+      ['By then I had taken a good look at it.', 'w:have-a-look'],
+      ['They carry the weight of the world.', 'w:carry-weight'],
+      ['It made them the most money.', 'w:make-money'],
+      ['It took my breath away.', 'w:take-a-breath'],
+      ['It made no difference to her.', 'w:make-the-difference'],
+      ['She had to deal with it.', 'w:have-to-do-with-sth'],
+      ['It was taking a back seat.', 'w:take-back'],
+      ['She took the picture off the wall.', 'w:take-a-picture'],
+      ['We took this picture down from the wall.', 'w:take-a-picture'],
+      ['Taking responsibility breaks down defensiveness.', 'w:take-a-break'],
+      ['Take cable cars up the mountain first.', 'w:take-up'],
+      ['He turned his back on what he had.', 'w:turn-sth-on'],
+      ['We are taking a boat trip down the river.', 'w:take-down'],
+      ['I took notes before going on to the next book.', 'w:go-on-to-do'],
+      ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
+    ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
+    {
+      // dict-update 核对匹配器给的行：要用 phraseChecker 取的词条，原词条不认展开的写法。
+      const checkEntry = phraseChecker(real)
+      for (const [raw, id] of [['It plays a key role in this.', 'w:play-a-role'], ['He shook his head.', 'w:shake-ones-head']]) {
+        const row = match('paper-x', { raw, groupId: 'group:x:reading-a', kind: 'paragraph', id: 'p1', hash: hashPhraseBlock(raw) }).find(row => row.entryId === id)
+        assert(locatePhraseOccurrence(normalizePhraseText(raw), row, row.sentenceText, checkEntry(real.get(id))), `${raw} is located with phraseChecker`)
+      }
+    }
     {
       const run = (groupId, raw) => match('p', { raw, groupId, kind: 'paragraph', id: 'x', hash: hashPhraseBlock(raw) })
         .map(row => `${row.entryId}:${row.surface}`)
@@ -177,7 +295,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   // somewhere (the rehome table of sense-moves.json; null = not moved) or is listed as notMoved; no chains, no loops.
   const dataDir = path.resolve(import.meta.dirname, '../server/paper-dictionary/otter-data')
   const { redirects } = JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8'))
-  const { rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
+  const { moves = {}, rehome = {} } = JSON.parse(readFileSync(path.join(dataDir, 'sense-moves.json'), 'utf8'))
   const sensesOf = id => JSON.parse(readFileSync(path.join(dataDir, 'entries', `${id.replace(':', '-')}.json`), 'utf8')).senses
   for (const [from, { to, notMoved = [] }] of Object.entries(redirects)) {
     assert(real.has(from) && real.has(to), `redirect ${from} -> ${to}: both entries exist`)
@@ -195,6 +313,35 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     const { senses } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
     for (const sense of senses) assert(sense.origin !== 'dictionary' || sense.folded, `${sense.senseId}: origin dictionary must be folded`)
   }
+  // form-bases.json (BUB-561): found, left, means… carry their base verb's senses. A stale file would list withdrawn
+  // senses or drop a new shared form, so it must equal what build-form-bases.mjs builds now.
+  const formBases = readFormBases(dataDir)
+  const rootDir = path.resolve(import.meta.dirname, '..')
+  assert.deepEqual(formBases, buildFormBases(rootDir), 'form-bases.json is stale: run scripts/paper-dictionary/otter-index/build-form-bases.mjs')
+  const formDictionary = openOtterDictionary(rootDir)
+  for (const [form, base] of Object.entries(formBases)) {
+    const got = formDictionary.formBase(base.ownId)
+    assert(got && got.senses.length === base.senses.length && got.entry.entryId === base.entryId, `${form} opens its base entry`)
+  }
+  assert.equal(formDictionary.formBase('w:found').first, true, 'found is mostly the past of find, so find comes first')
+  assert.equal(formDictionary.formBase('w:rose').first, formBases.rose.judged.base > formBases.rose.judged.own, 'the judged counts decide the order')
+  assert.equal(formDictionary.formBase('w:find'), null, 'a plain headword has no base section')
+
+  // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
+  // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.
+  const liveSenses = new Set(readdirSync(path.join(dataDir, 'entries'))
+    .flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses.map(sense => sense.senseId)))
+  const movesProblems = (table, live) => Object.entries(table).flatMap(([senseId, target]) => [
+    live.has(senseId) ? `${senseId} is listed in moves but still in the entry file` : null,
+    target !== null && !live.has(target) ? `${senseId} -> ${target}: the target is not a live sense` : null,
+  ].filter(Boolean))
+  assert.deepEqual(movesProblems(moves, liveSenses), [], 'sense-moves.json moves agrees with the entry files')
+  assert.equal(movesProblems({ 'w:find#s1': 'w:find#s2', 'w:x#s1': 'w:x#s2' }, liveSenses).length, 2, 'both kinds are reported')
+  for (const [file, field] of [['editorial-senses.json', null], ['sense-familiarity.json', 'senses']]) {
+    const data = JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'))
+    assert.deepEqual(Object.keys(field ? data[field] : data).filter(id => Object.hasOwn(moves, id)), [], `${file} keeps no withdrawn sense`)
+  }
+  for (const senseId of REHOMED_BEFORE_RECORD) assert(Object.hasOwn(rehome, senseId), `${senseId} was copied before the record of done keys`)
   for (const [senseId, target] of Object.entries(rehome)) {
     const from = senseId.split('#')[0]
     assert(redirects[from], `rehome ${senseId}: only senses of a redirected entry are re-homed`)
@@ -227,9 +374,18 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const resolver = createEntryRedirects()
   assert.equal(resolver.entry('w:used-to-do'), 'w:used-to')
   assert.equal(resolver.entry('w:used-to'), 'w:used-to')
-  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', moved: true })
-  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', moved: false })
-  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, moved: true }, 'no rehome target: shown by entry')
+  assert.deepEqual(resolver.sense('w:used-to-do#s1'), { senseId: 'w:used-to#s1', entryId: 'w:used-to', moved: true })
+  assert.deepEqual(resolver.sense('w:used-to#s1'), { senseId: 'w:used-to#s1', entryId: 'w:used-to', moved: false })
+  assert.deepEqual(resolver.sense('w:used-to-do#s-unknown'), { senseId: null, entryId: 'w:used-to', moved: true }, 'no rehome target: shown by entry')
+  // Withdrawn senses (moves, BUB-561): the target may be in another entry; null = shown by the entry, no sense.
+  for (const [from, to] of Object.entries(moves)) {
+    const own = from.split('#')[0]
+    assert.deepEqual(resolver.sense(from), { senseId: to, entryId: to === null ? own : to.split('#')[0], moved: true }, from)
+    const judged = otter.judgedSense(own, from)
+    assert.equal(judged.moved, true)
+    assert.equal(judged.entry.entryId, to === null ? own : to.split('#')[0], from)
+    assert.equal(judged.sense?.senseId ?? null, to, `${from}: the judged sense a reader shows`)
+  }
   // A git shard row of a merged entry whose sense has no rehome target would vanish from lookups (findPhrases
   // drops it): none may exist; send such a sense to the sense judge before listing it as notMoved.
   const occurrenceDir = path.join(dataDir, 'occurrences')
@@ -391,6 +547,17 @@ try {
   assert(withAnswers.rows.some(row => row.isCorrect === true && row.optionLabel === 'B'))
   assert.equal(index.listPaperOccurrences('paper-mock-otter-staff', {}), null, 'staff paper hidden from public')
   assert(index.listPaperOccurrences('paper-mock-otter-staff', { viewer: { staff: true } }))
+  // One place at a time (BUB-587): the same blocks and rows as the whole read, hidden from the same readers.
+  for (const viewer of [undefined, { answers: true }]) {
+    const whole = index.listPaperOccurrences('paper-gaokao-2025-otter', { viewer })
+    assert.deepEqual(index.listPaperBlocks('paper-gaokao-2025-otter', { viewer }), whole.blocks)
+    for (const { blockKey } of withAnswers.blocks) {
+      assert.deepEqual(index.listBlockOccurrences('paper-gaokao-2025-otter', blockKey, { viewer }),
+        whole.rows.filter(row => row.blockKey === blockKey), `rows of ${blockKey}`)
+    }
+  }
+  assert.equal(index.listPaperBlocks('paper-mock-otter-staff', {}), null)
+  assert.equal(index.listBlockOccurrences('paper-mock-otter-staff', settled.blockKey, {}), null)
   assert.equal(index.getSentence('paper-gaokao-2025-otter', settled.blockKey, settled.sentence), 'The “café” addressed the problem — then left.')
   assert.equal(index.getSentence('paper-mock-otter-staff', settled.blockKey.replace('gaokao-2025', 'mock'), 1), null)
 
@@ -668,6 +835,40 @@ try {
   assert.equal(slicedOk.paperId, 'paper-gaokao-2025-moved')
   assert(migrated.listPaperOccurrences('paper-gaokao-2025-moved').rows.length > 0)
 
+  // The reads before a paper's transaction (BUB-591) leave a gap other writes can use. A write still open there is
+  // waited for, the paper is not marked failed; a sense written there is in the new rows; a paper that changed there is
+  // not written.
+  const gapId = 'paper-gaokao-2025-gap'
+  const gapPaper = paperFor(gapId)
+  assert(await indexPaperSliced(migrated, gapPaper, { ...options, recompute: true, pause: () => Promise.resolve(), sliceMs: 0 }))
+  const gapState = () => migrated.db.prepare('SELECT version_name, status FROM paper_index WHERE paper_id = ?').get(gapId)
+  const revisedGap = { ...gapPaper, versionName: 'v-gap', publicationDigest: 'sha256:gap' }
+  let asked = 0
+  const late = await indexPaperSliced(migrated, revisedGap, { ...options, recompute: true, pause: () => Promise.resolve(), sliceMs: 0,
+    stillCurrent: () => ++asked < 2 })
+  assert.deepEqual([late, asked, migrated.writeOpen()], [null, 2, false], 'asked again right before the transaction')
+  assert.equal(gapState().version_name, gapPaper.versionName, 'the old version stays')
+  const open = migrated.removePaperSteps('paper-gaokao-2025-moved', { recompute: true })
+  open.next()
+  assert.equal(migrated.writeOpen(), true)
+  assert.throws(() => migrated.replacePaper(paperIndexMeta(revisedGap, options.matcherVersion), [], []), error => error.code === 'OTTER_WRITE_OPEN')
+  let waits = 0
+  let pauses = 0
+  const waited = await indexPaperSliced(migrated, revisedGap, { ...options, recompute: true, sliceMs: Infinity, pause: async () => {
+    pauses++
+    if (!migrated.writeOpen()) return
+    if (++waits < 3) return
+    while (!open.next().done);
+    const row = migrated.db.prepare(`SELECT o.*, b.block_hash FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND o.sense_id IS NULL AND o.ambiguous = 0 LIMIT 1`).get(gapId)
+    const result = migrated.writeSenseAnnotations([{ paperId: gapId, blockKey: row.block_key, sentence: row.sentence, start: row.start_cp,
+      end: row.end_cp, entryId: row.entry_id, senseId: `${row.entry_id}#gap`, blockHash: row.block_hash }], { source: 'agent', ruleVersion: 'test' })
+    assert.equal(result.accepted, 1)
+  } })
+  assert.deepEqual([waits, pauses, waited.paperId], [3, 3, gapId], 'waits for the open write, then goes on')
+  assert.deepEqual({ ...gapState() }, { version_name: 'v-gap', status: 'indexed' })
+  assert.equal(migrated.db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE paper_id = ? AND sense_id LIKE '%#gap'").get(gapId).n, 1)
+
   // A paper's write yields inside one transaction (replacePaperSteps): another connection sees none of it until the
   // last step, an abandoned write rolls back, and the connection refuses other writes while it is open.
   const stepPaper = paperFor('paper-gaokao-2025-steps')
@@ -680,7 +881,8 @@ try {
   abandoned.next()
   assert.equal(migrated.writeOpen(), true)
   assert.throws(() => migrated.recomputeStats(['w:leaf']), error => error.code === 'OTTER_WRITE_OPEN')
-  assert.throws(() => migrated.replacePaperSteps(stepMeta, [], [], []).next(), error => error.code === 'OTTER_WRITE_OPEN')
+  assert.equal(migrated.replacePaperSteps(stepMeta, [], [], [], { recompute: false }).next().value, 'write-open', 'a second paper waits')
+  assert.throws(() => migrated.replacePaper(stepMeta, [], []), error => error.code === 'OTTER_WRITE_OPEN')
   assert.equal(reader.listPaperOccurrences('paper-gaokao-2025-steps'), null, 'a read-only connection sees no half-written paper')
   abandoned.return()
   assert.equal(migrated.writeOpen(), false)
@@ -1017,10 +1219,50 @@ async function verifyWriterWorker() {
   const wrote = await service.index.writeSenseAnnotations([{ paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence,
     start: spot.start_cp, end: spot.end_cp, entryId: 'w:address', senseId: 'w:address#s1' }], { source: 'agent', ruleVersion: 'agent-v1' })
   assert.equal(wrote.accepted, 1)
+  assert.deepEqual([wrote.added, wrote.rejudged, wrote.same], [1, 0, 0], 'the worker passes the counts on')
+  const refusedRow = { paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence, start: spot.start_cp, end: spot.end_cp,
+    entryId: 'w:address', senseId: 'w:address#s2' }
+  const refusedByWorker = await service.index.writeSenseAnnotations([refusedRow], { source: 'agent', ruleVersion: 'agent-v1', allowRejudge: false })
+  assert.deepEqual([refusedByWorker.accepted, refusedByWorker.rejected.map(item => item.reason)], [0, ['alreadyJudged']])
   assert(wrote.generation > generationBefore, 'the reply carries the generation after the commit')
   assert(service.index.generation >= wrote.generation, 'the read side knows it before the write resolves')
   assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
     AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s1')
+  // BUB-557: a clear that lists legacy, through the worker, deletes the legacy annotation and leaves the Agent one.
+  const legacySpot = service.index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash
+    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.paper_id = ? AND o.sense_id IS NULL AND NOT (o.block_key = ? AND o.sentence = ? AND o.start_cp = ?) ORDER BY o.id LIMIT 1`)
+    .get(papers[0], spot.block_key, spot.sentence, spot.start_cp)
+  const legacyAnchor = { paperId: legacySpot.paper_id, blockKey: legacySpot.block_key, sentence: legacySpot.sentence, start: legacySpot.start_cp,
+    end: legacySpot.end_cp, entryId: legacySpot.entry_id, blockHash: legacySpot.block_hash }
+  const agentAnchor = { paperId: spot.paper_id, blockKey: spot.block_key, sentence: spot.sentence, start: spot.start_cp, end: spot.end_cp,
+    entryId: 'w:address', blockHash: service.index.db.prepare('SELECT block_hash FROM block WHERE paper_id = ? AND block_key = ?')
+      .get(spot.paper_id, spot.block_key).block_hash }
+  const legacySense = `${legacySpot.entry_id}#s1`
+  assert.equal((await service.index.writeSenseAnnotations([{ ...legacyAnchor, senseId: legacySense }], { source: 'legacy', ruleVersion: 'legacy-import' })).accepted, 1)
+  const legacyPlan = planSenseMisfits(service.index.db, [legacyAnchor, agentAnchor], 'clear', { sources: ['legacy'] })
+  assert.deepEqual([legacyPlan.rows, legacyPlan.rejected.map(item => item.reason)], [1, ['protectedSource']])
+  const legacyClear = await service.index.writeSenseMisfits([legacyAnchor, agentAnchor], { action: 'clear', actor: 'owner:t', reason: 'BUB-557 worker',
+    ruleVersion: 'form-class-1', sources: ['legacy'], expect: { rows: legacyPlan.rows, digest: legacyPlan.digest } })
+  assert.equal(legacyClear.accepted, 1, 'the legacy row is cleared through the worker')
+  const annotationSources = service.index.db.prepare('SELECT source FROM sense_annotation WHERE paper_id = ? ORDER BY source').all(papers[0])
+    .map(row => row.source)
+  assert.deepEqual(annotationSources, ['agent'], 'the Agent annotation stays, the legacy one is gone')
+  // BUB-561: a sense move through the worker: planned there from the moves file, executed with the dry run's digest.
+  const movesFile = path.join(root, 'server', 'paper-dictionary', 'otter-data', 'sense-moves.json')
+  mkdirSync(path.dirname(movesFile), { recursive: true })
+  writeFileSync(movesFile, JSON.stringify({ moves: { 'w:address#s1': 'w:address#s2' }, rehome: {} }))
+  const move = { action: 'move', actor: 'owner:t', reason: 'BUB-561 worker', ruleVersion: 'sense-moves-t1', maxPapers: 15 }
+  const movePlan = await service.index.senseMoves({ ...move, dryRun: true })
+  assert.deepEqual([movePlan.rows, movePlan.counts.outcomes], [1, { merged: 1 }])
+  await assert.rejects(service.index.senseMoves({ ...move, expect: { rows: 2, digest: movePlan.digest } }),
+    error => error.status === 409 && error.code === 'OTTER_SENSE_MOVE_PLAN_CHANGED', 'the refusal keeps its status through the worker')
+  const moveDone = await service.index.senseMoves({ ...move, expect: { rows: movePlan.rows, digest: movePlan.digest } })
+  assert.deepEqual([moveDone.accepted, moveDone.rematch], [1, []])
+  assert.equal(service.index.db.prepare(`SELECT sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+    AND start_cp = ? AND entry_id = 'w:address'`).get(spot.paper_id, spot.block_key, spot.sentence, spot.start_cp).sense_id, 'w:address#s2')
+  rmSync(movesFile)
+  await service.reconcile()
   writePaper('paper-gaokao-2024-w5')
   publishTo('paper-gaokao-2024-w5', 'v1')
   // Sense writes sent while the worker writes the new paper wait in its queue: none answers 503.
@@ -1240,10 +1482,12 @@ function verifyMatcherFieldsFingerprinted(real) {
       { paragraphId: 'block:fp:reading-a:1', text: 'That is, we look forward to it. A system that is gaining looks after the leaves and left.' }] },
     questions: [] }] }, { match })
   const keyOf = (map, id) => matchKeysFor(map).get(id)?.fp
-  const changes = (id, edit) => {
+  // withId：一起给指纹看的单词词条（展开变形要有动词词条）。
+  const changes = (id, edit, withId) => {
     const entry = real.get(id)
     assert(entry, id)
-    return keyOf(new Map([[id, entry]]), id) !== keyOf(new Map([[id, edit(structuredClone(entry))]]), id)
+    const others = withId ? [[withId, real.get(withId)]] : []
+    return keyOf(new Map([[id, entry], ...others]), id) !== keyOf(new Map([[id, edit(structuredClone(entry))], ...others]), id)
   }
   const FINGERPRINTED = {
     'entry.kind': () => changes('w:look', entry => ({ ...entry, kind: 'phrase' })),
@@ -1253,6 +1497,9 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.forms[].tags': () => changes('w:so-that', entry => ({ ...entry, forms: entry.forms.map(form => ({ ...form, tags: [] })) })),
     'entry.pattern.alternatives': () => changes('w:look-forward-to', entry => ({ ...entry,
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
+    'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),
+    'entry.pattern.modifiers': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, modifiers: undefined } })),
+    'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),
@@ -1260,6 +1507,20 @@ function verifyMatcherFieldsFingerprinted(real) {
     'entry.curriculumRoot': () => changes('w:look', entry => ({ ...entry, lists: [], curriculumRoot: true })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.indexTier': () => changes('w:look', entry => ({ ...entry, lists: [], indexTier: 'derived' })) !== changes('w:look', entry => ({ ...entry, lists: [] })),
     'entry.redirectTo': () => changes('w:look', entry => ({ ...entry, redirectTo: 'w:see' })),
+  }
+  {
+    // hands 的复数标签决定 hand {sth} in 的护栏（her hands got covered in …），标签变了这个短语的指纹也要变。
+    const untagged = structuredClone(real.get('w:hand'))
+    untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') }))
+    const pair = hand => new Map([['w:hand', hand], ['w:hand-in', real.get('w:hand-in')]])
+    assert.notEqual(keyOf(pair(real.get('w:hand')), 'w:hand-in'), keyOf(pair(untagged), 'w:hand-in'), 'a plural tag of the first word reaches the phrase fingerprint')
+  }
+  {
+    // have a look 的护栏看全部动词变形（had seen a funny look）：别的动词的 participle 标签变了，它的指纹也要变。
+    const untagged = structuredClone(real.get('w:see'))
+    untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => !['past', 'participle'].includes(tag)) }))
+    const pair = see => new Map([['w:see', see], ['w:have', real.get('w:have')], ['w:have-a-look', real.get('w:have-a-look')]])
+    assert.notEqual(keyOf(pair(real.get('w:see')), 'w:have-a-look'), keyOf(pair(untagged), 'w:have-a-look'), 'verb form tags reach the fingerprint of have + modifiers')
   }
   const NOT_MATCHING = new Set(['entry.entryId', 'entry.version', 'entry.yiwuLists', 'entry.yiwuLists[]'])
   const covered = at => NOT_MATCHING.has(at) || Object.keys(FINGERPRINTED).some(path => path === at || at.startsWith(`${path}.`)

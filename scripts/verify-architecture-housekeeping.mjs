@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
+import { repositoryUnregisteredChecks, unregisteredChecks } from './lib/unregisteredChecks.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 let passed = 0
@@ -309,6 +311,37 @@ assert(
   'shared tokens no longer define the retired --eqb-color-primary (same value as identity, BRAND.md #125)',
   !/--eqb-color-primary\s*:/.test(tokensCss),
 )
+
+// A check that starts the API must not let it fall back to this checkout's data/ (BUB-582):
+// every check shares it, so one check's files change another's result.
+const API_DATA_SETTINGS = ['QUESTION_BANK_IMPORT_OPS_DB', 'QUESTION_BANK_IMPORT_OPS_ROOT', 'QUESTION_BANK_USER_SPACE_ROOT', 'QUESTION_BANK_SIMILAR_FEEDBACK_ROOT']
+const registered = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
+  { cwd: rootDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })).scripts
+const allChecks = [...new Set([...registered, ...workflowSeamScripts(read('.github/workflows/verify.yml'))])]
+const sharingData = allChecks.filter((script) => {
+  const source = read(script)
+  return /\bUSER_DATA_DB\b/.test(source) && /(?:spawn|start|import)\w*\([^;]{0,160}server\/api\.mjs/.test(source)
+    && !source.includes('checkDataRoots(') && !API_DATA_SETTINGS.every((name) => source.includes(name))
+})
+assert('every check that starts the API keeps its data in its own temp directory (scripts/lib/checkDataRoots.mjs)',
+  sharingData.length === 0, sharingData.join(', '))
+
+// Every check either runs in CI or says why it cannot (BUB-589).
+const manualChecks = JSON.parse(read('scripts/lib/manualChecks.json'))
+const unregistered = repositoryUnregisteredChecks(rootDir, registered)
+const unexplained = unregistered.filter((file) => !manualChecks[file]?.trim())
+assert('every check is registered in verify-ci.mjs, run by a workflow, or listed with a reason in scripts/lib/manualChecks.json',
+  unexplained.length === 0, unexplained.join('\n'))
+const outdatedManual = Object.keys(manualChecks).filter((file) => !unregistered.includes(file))
+assert('scripts/lib/manualChecks.json lists only existing checks that nothing runs',
+  outdatedManual.length === 0, outdatedManual.join('\n'))
+const orphan = unregisteredChecks({
+  files: ['scripts/verify-a.mjs', 'scripts/b.test.mjs', 'scripts/verify-c.mjs', 'scripts/verify-d.mjs', 'ops/verify.mjs', 'scripts/x/verify.mjs'],
+  registered: ['scripts/verify-a.mjs'], workflowText: 'run: node scripts/verify-d.mjs',
+  read: () => "run('scripts/b.test.mjs'); import '../ops/verify.mjs'\n// see scripts/verify-c.mjs",
+})
+assert('a check named only in a comment, or sharing only its file name with one that runs, counts as run by nothing',
+  orphan.join() === 'scripts/verify-c.mjs,scripts/x/verify.mjs', orphan.join())
 
 if (failed > 0) {
   console.error(`\nArchitecture housekeeping verify FAILED: ${passed} passed, ${failed} failed`)

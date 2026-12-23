@@ -6,10 +6,11 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
 import {
-  blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
+  acceptedAnswerForms, answerAlternatives, blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
-import { createGrammarSingleBlankRoutes } from './routes.mjs'
+import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
 
 const display = stem => `${stem.before}____${stem.hint ? ` (${stem.hint})` : ''}${stem.after}`
 
@@ -541,4 +542,102 @@ test('routes: items filter by predicate voice and tense', async () => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('right after a repair is published, items asked for by id and draft blocks are complete; a withdrawn paper stays gone', async () => {
+  const { root, store: seed } = fixture()
+  try {
+    const assets = path.join(root, 'assets')
+    let gate = Promise.resolve() // holds the background rebuild where a real library would still be read
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.join(root, 'data'), warn: () => {},
+      runWithReader: async action => { await gate; return action() } })
+    seed.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA,
+      entries: Object.fromEntries(seed.qcQueue().items.map(entry => [entry.fingerprint, { status: 'ready', checkedBy: 'test-model' }])) })
+    const versions = { 'paper-2024-i': 1, 'paper-mock-x': 1, 'paper-2023-ii': 1 }
+    const reader = { assetPublication: paperId => versions[paperId] ? { source_asset_version: versions[paperId] } : null }
+    const before = (await call(store, 'GET', '/api/grammar-single-blank/items', { reader })).payload.items
+    const { itemId } = before.find(item => item.sources[0].paperId === 'paper-2023-ii')
+    const other = before.find(item => item.sources[0].paperId === 'paper-2024-i').itemId
+    const draftBlock = () => createDraftBlockKinds({
+      resolveGrammarItems: ids => resolveGrammarItemsForRequest({ grammarSingleBlankStore: store, grammarSingleBlankPublicationReader: () => reader }, ids, { enabled: true }),
+    }).kinds.get('grammar-single-blank').resolve({ itemIds: [itemId, other] })
+
+    // Publishes a repair of another part of the paper (same sentence, new version) and holds the rebuild.
+    const repair = version => {
+      for (const file of ['paper-asset.json', 'analyses/grammar-fill-analysis-v1.json']) {
+        const full = path.join(assets, 'paper-2023-ii/latest', file)
+        const document = JSON.parse(readFileSync(full, 'utf8'))
+        if (document.paper) document.paper.assetVersion = version
+        else document.sourceAssetVersion = version
+        writeFileSync(full, JSON.stringify(document, null, version))
+      }
+      versions['paper-2023-ii'] = version
+      let release
+      gate = new Promise(resolve => { release = resolve })
+      const rebuilt = store.refresh()
+      setTimeout(release, 40)
+      return rebuilt
+    }
+    const byId = [
+      ['GET', '/api/grammar-single-blank/by-question?paperId=paper-2023-ii&questionId=q-paper-2023-ii-61', null],
+      ['POST', '/api/grammar-single-blank/check', { itemId, response: 'on' }],
+      ['GET', `/api/grammar-single-blank/similar?itemId=${itemId}`, null],
+      ['POST', '/api/grammar-single-blank/answers', { itemIds: [itemId, other] }],
+    ]
+    let version = 1
+    for (const [method, pathname, body] of byId) {
+      const rebuilt = repair(++version)
+      assert.equal(store.isRefreshing(), true)
+      const { status, payload } = await call(store, method, pathname, { body, reader })
+      assert.equal(status, 200, pathname)
+      if (payload.missing) assert.deepEqual([payload.missing, payload.items.length], [[], 2])
+      await rebuilt
+    }
+
+    let rebuilt = repair(++version)
+    assert.equal(draftBlock().offlineCount, 1, 'without the wait the printed block would miss an item')
+    const started = performance.now()
+    await waitForGrammarRefresh(store, '/api/my-space/overview') // prints no block: does not wait
+    assert.ok(performance.now() - started < 20 && store.isRefreshing())
+    await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf')
+    assert.deepEqual([draftBlock().offlineCount, draftBlock().onlineCount], [0, 2])
+    await rebuilt
+
+    // Withdrawn: waiting does not bring it back.
+    rebuilt = repair(++version)
+    delete versions['paper-2023-ii']
+    for (const [method, pathname, body] of byId.slice(0, 3)) assert.equal((await call(store, method, pathname, { body, reader })).status, 404, pathname)
+    const batch = await call(store, 'POST', '/api/grammar-single-blank/answers', { body: { itemIds: [itemId, other] }, reader })
+    assert.deepEqual(batch.payload.missing, [itemId])
+    assert.equal(draftBlock().offlineCount, 1)
+    await rebuilt
+
+    // A rebuild that hangs: the wait is capped.
+    gate = new Promise(() => {})
+    void store.refresh()
+    const capped = performance.now()
+    await store.settled(30)
+    assert.ok(performance.now() - capped < 1000 && store.isRefreshing())
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('答案表括号里的可省字母和可省词：两种写法都判对，题目指纹不变', () => {
+  const accepts = (key, ...responses) => responses.map(response => matchesGrammarFillAnswer(response, acceptedAnswerForms(key)))
+  assert.deepEqual(accepts('has fuel(l) ed', 'has fueled', 'has fuelled', 'has fuel'), [true, true, false])
+  assert.deepEqual(accepts('signal(l)ing', 'signaling', 'signalling'), [true, true])
+  assert.deepEqual(accepts('description(s)', 'description', 'descriptions', 's'), [true, true, false])
+  assert.deepEqual(accepts('are (being) told', 'are told', 'are being told'), [true, true])
+  assert.deepEqual(accepts('were(are)', 'were', 'are', 'wereare'), [true, true, false])
+  assert.deepEqual(accepts('were added (was added)', 'were added', 'was added'), [true, true])
+  assert.deepEqual(accepts('in(on)', 'in', 'on'), [true, true])
+  assert.deepEqual(accepts('fuel(l)ed (has fueled)', 'fueled', 'fuelled', 'has fueled'), [true, true, true])
+  assert.deepEqual(accepts('travel(l)er(s)', 'traveler', 'travellers'), [true, true])
+  assert.deepEqual(acceptedAnswerForms('is (are) made'), answerAlternatives('is (are) made'))
+  assert.deepEqual(acceptedAnswerForms('learned(t)'), answerAlternatives('learned(t)'))
+  assert.deepEqual(acceptedAnswerForms('which / that'), answerAlternatives('which / that'))
+  const [item] = cut(['She gave a __56__ (describe) of the town.'], [blank(56, 'description(s)')]).items
+  assert.deepEqual(item.answers, ['description', 'descriptions'])
+  assert.equal(item.fingerprint, singleBlankFingerprint({ ...item.stem, answers: answerAlternatives('description(s)') }))
 })

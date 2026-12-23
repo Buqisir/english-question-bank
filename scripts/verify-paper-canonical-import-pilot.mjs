@@ -107,6 +107,8 @@ import {
   sealCanonicalImportPilotEvidenceStaging,
 } from './lib/canonicalImportPilotEvidenceRoot.mjs'
 
+// 讲评栏的官方答案：听力、写作是栏顶一行答案；阅读、七选五、完形、语法填空在「整篇 | 题号 答案」切换条里（BUB-556）。
+const LECTURE_ANSWER_SELECTOR = '.paper-browse-answer-row, .paper-browse-reading-switch'
 const repositoryRoot = path.resolve(import.meta.dirname, '..')
 const sourcePackageDir = path.join(
   repositoryRoot,
@@ -2902,7 +2904,7 @@ async function assertScreenInstructionWeightAuthorityMutation({
     lectureUrl.searchParams.set('focusGroupId', focusGroupId)
     lectureUrl.searchParams.set('questionId', questionId)
     await page.goto(lectureUrl.href)
-    await page.locator('.paper-browse-answer-row').waitFor()
+    await page.locator(LECTURE_ANSWER_SELECTOR).waitFor()
     const lecture = assertPublicInstructionWeights(
       await observePublicInstructionWeights(page, {
         label: 'Paper Typography mutation Screen lecture',
@@ -15296,7 +15298,7 @@ async function renderSupportedArtifacts({
       lectureUrl.searchParams.set('focusGroupId', draft.firstGroup.groupId)
       lectureUrl.searchParams.set('questionId', firstQuestionId)
       await page.goto(lectureUrl.href)
-      await page.locator('.paper-browse-answer-row').waitFor()
+      await page.locator(LECTURE_ANSWER_SELECTOR).waitFor()
       for (const group of draft.activeGroups) {
         assert.equal(
           await page.locator(
@@ -15307,7 +15309,7 @@ async function renderSupportedArtifacts({
         )
       }
       assert.equal(
-        await page.locator('.paper-browse-answer-row').count(),
+        await page.locator(LECTURE_ANSWER_SELECTOR).count(),
         1,
         'lecture PaperSurface exposes the selected official answer',
       )
@@ -15744,7 +15746,7 @@ async function renderSupportedArtifacts({
         'Student Print instruction variant comes from the real canonical renderer',
       )
       await page.goto(lectureUrl.href)
-      await page.locator('.paper-browse-answer-row').waitFor()
+      await page.locator(LECTURE_ANSWER_SELECTOR).waitFor()
 
       const printHtml = {}
       const pdfPaths = {}

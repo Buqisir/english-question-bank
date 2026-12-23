@@ -9,7 +9,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -177,6 +177,28 @@ try {
   // ---- write back ----
   const anchor = item => ({ paperId: item.paperId, blockKey: item.blockKey, sentence: item.sentence, start: item.start,
     end: item.end, blockHash: item.blockHash })
+  // Two candidates of one ambiguous group in one batch: the first settles it, the second is refused and leaves no annotation.
+  {
+    const backup = path.join(directory, 'ambiguous-batch.sqlite')
+    index.db.exec(`VACUUM INTO '${backup}'`)
+    for (const order of [['w:leaf#s1', 'w:leave#s2'], ['w:leave#s2', 'w:leaf#s1']]) {
+      for (const allowRejudge of [false, true]) {
+        const file = `${backup}-${order[0].replace(/\W/gu, '-')}-${allowRejudge}`
+        copyFileSync(backup, file)
+        const copy = openOtterIndex({ filePath: file })
+        try {
+          const rows = order.map(senseId => ({ ...anchor(leaves), entryId: senseId.split('#')[0], senseId }))
+          for (const dryRun of [true, false]) {
+            const value = await writeSenseRows(copy, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows, allowRejudge, dryRun })
+            assert.deepEqual([value.accepted, value.added, value.rejected.map(item => item.reason)], [1, 1, ['notACandidate']])
+          }
+          assert.deepEqual(copy.db.prepare(`SELECT sense_id FROM sense_annotation WHERE paper_id = ? AND sentence = ? AND start_cp = ?
+            AND entry_id IN ('w:leaf', 'w:leave')`).all(leaves.paperId, leaves.sentence, leaves.start).map(row => row.sense_id), [order[0]],
+          'one annotation, so a re-index cannot switch the sense')
+        } finally { copy.close() }
+      }
+    }
+  }
   await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'legacy', ruleVersion: 'x', rows: [{}] }), /source/)
   await assert.rejects(() => writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'Bad Version', rows: [{}] }), /ruleVersion/)
   const result = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'agent-v1', rows: [
@@ -202,6 +224,42 @@ try {
   assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address']), 'sense writes keep content pending current')
   assert(mockPaper().pendingContent < contentBefore, 'settled content words leave the count')
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
+
+  // ---- a judged place is not overwritten by default (BUB-604) ----
+  {
+    const spot = { ...anchor(addresses[2]), entryId: 'w:address' }
+    const storedAt = () => index.db.prepare(`SELECT a.sense_id, a.source, a.rule_version, a.annotated_at, o.sense_id AS shown FROM sense_annotation a
+      JOIN block b ON b.paper_id = a.paper_id AND b.group_id = a.group_id AND b.locator = a.locator
+      JOIN occurrence o ON o.paper_id = a.paper_id AND o.block_key = b.block_key AND o.sentence = a.sentence AND o.start_cp = a.start_cp AND o.entry_id = a.entry_id
+      WHERE a.paper_id = ? AND b.block_key = ? AND a.sentence = ? AND a.start_cp = ? AND a.entry_id = 'w:address'`)
+      .get(spot.paperId, spot.blockKey, spot.sentence, spot.start)
+    const send = (rows, extra = {}) => writeSenseRows(index, senseEntries, { source: 'neighbor', ruleVersion: 'neighbor-t-v1', rows, ...extra })
+    const tally = value => [value.accepted, value.added, value.rejudged, value.same, value.rejected.map(item => item.reason)]
+    const before = storedAt()
+    const generation = index.generation
+    assert.equal(before.shown, 'w:address#s2')
+    const other = { ...spot, senseId: 'w:address#s1' }
+    const same = { ...spot, senseId: 'w:address#s2' }
+    for (const dryRun of [true, false]) {
+      const refused = await send([other], { dryRun })
+      assert.deepEqual(tally(refused), [0, 0, 0, 0, ['alreadyJudged']])
+      assert.equal(refused.rejected[0].senseId, 'w:address#s2', 'the refusal names the sense already there')
+      assert.deepEqual(tally(await send([same], { dryRun })), [1, 0, 0, 1, []], 'the same sense again is a success')
+    }
+    assert.deepEqual(storedAt(), before, 'refused and repeated rows leave the stored judgment alone')
+    assert.equal(index.generation, generation, 'and commit nothing')
+    assert.deepEqual(tally(await send([other], { dryRun: true, allowRejudge: true })), [1, 0, 1, 0, []])
+    assert.deepEqual(storedAt(), before, 'a dry run writes nothing')
+    // An unjudged place sent twice in one batch with two senses: the first wins, the second is refused.
+    const open = { ...anchor(addresses[0]), entryId: 'w:address' }
+    const pair = ['w:address#s1', 'w:address#s2'].map(senseId => ({ ...open, senseId }))
+    assert.deepEqual(tally(await send(pair, { dryRun: true })), [1, 1, 0, 0, ['alreadyJudged']])
+    assert.deepEqual(tally(await send([other], { allowRejudge: true })), [1, 0, 1, 0, []])
+    assert.deepEqual([storedAt().sense_id, storedAt().shown, storedAt().source], ['w:address#s1', 'w:address#s1', 'neighbor'])
+    assert.deepEqual(tally(await send([same], { allowRejudge: true, ruleVersion: 'agent-v1', source: 'agent' })), [1, 0, 1, 0, []], 'put back')
+    await assert.rejects(() => send([same], { allowRejudge: 'yes' }), error => error.status === 400)
+    console.log('ok sense queue: a judged place keeps its sense unless allowRejudge; added, rejudged and same are counted apart')
+  }
 
   // ---- routes: only Owner (human) and import accounts ----
   const routes = createSenseQueueRoutes({ rootDir: root })
@@ -330,6 +388,57 @@ try {
     assert(Object.values(body.entries).every(entry => entry.headword.endsWith('-new')), 'a later call with the new projection is answered with it')
     await client.stop()
   }
+  // BUB-567：一份大卷的清单分步算。算到一半来的点词先答（100 ms 内，早于清单），中途有判义写进来，清单仍是开始那一刻的
+  // 样子，和不让出时逐字节相同。防住的错误：清单一口气占住 worker 0.7 s，点词等到超时，卡片没有本文义。
+  {
+    const paperId = 'paper-mock-large'
+    const large = paperFor(paperId, 'mock')
+    const sentences = 'We look forward to the leaves. Address it 😀 now. The sky left “the address” with a zorbling problem. '
+    large.groups[0].passage.paragraphs = Array.from({ length: 24 }, (_, at) => ({ paragraphId: `block:${paperId}:reading-a:${at + 1}`,
+      text: sentences.repeat(40).trim() }))
+    indexPaper(index, large, { match, matcherVersion: 'test-1' })
+    const client = createInsightsWorkerClient({ rootDir: root, logger: { info() {}, warn: console.warn } })
+    const senses = senseProjectionOf(senseEntries)
+    const options = { priority: readSensePriority(root) }
+    const sync = args => JSON.stringify(queuePage(pendingForPaper(index, senseEntries, paperId, { ...options, strays: args.strays === true }), args))
+    const textOf = value => Buffer.from(value.body).toString('utf8')
+    const block = index.db.prepare('SELECT group_id, locator, block_key, block_hash FROM block WHERE paper_id = ? LIMIT 1').get(paperId)
+    const point = { paperId, staff: true, spans: [{ groupId: block.group_id, locator: block.locator, from: 0, to: 40 }] }
+    // 先热身：worker 起来、义项送到。
+    await client.call(index, 'senseQueuePaper', { paperId: 'paper-mock-queue' }, { senses })
+    const half = JSON.parse(sync({})).items[3000]
+    const cursor = JSON.parse(Buffer.from(JSON.parse(sync({ limit: 700 })).nextCursor, 'base64url').toString('utf8'))
+    for (const args of [{}, { strays: true }, { kind: 'word' }, { kind: 'phrase', limit: 50 }, { kind: 'word', limit: 700, cursor }]) {
+      const expected = sync(args)
+      const done = []
+      const list = client.call(index, 'senseQueuePaper', { paperId, ...args }, { senses }).then(value => { done.push('list'); return value })
+      await new Promise(resolve => setTimeout(resolve, 30))
+      const asked = performance.now()
+      const at = await client.call(index, 'otterAt', point)
+      const waited = performance.now() - asked
+      done.push('point')
+      assert.equal(at.state, 'ok')
+      assert(at.spans[0].rows.length > 0)
+      const value = await list
+      assert.deepEqual(done, ['point', 'list'], 'a word lookup sent halfway is answered before the list')
+      assert(waited < 100, `the lookup waited ${waited.toFixed(0)} ms`)
+      assert(value.timing.pauses > 1 && value.timing.ms > 0 && value.timing.worstSliceMs > 0, 'the answer carries the server time')
+      assert(textOf(value) === expected, `stepped list = unstepped list, byte for byte (${JSON.stringify(args)})`)
+    }
+    // 中途写回一处判义：正在算的清单不变，下一次才少这一处。
+    const before = sync({})
+    const running = client.call(index, 'senseQueuePaper', { paperId }, { senses })
+    await new Promise(resolve => setTimeout(resolve, 30))
+    const written = await writeSenseRows(index, senseEntries, { source: 'agent', ruleVersion: 'step-test', rows: [{ paperId, blockKey: half.blockKey,
+      sentence: half.sentence, start: half.start, end: half.end, entryId: half.candidates[0], senseId: `${half.candidates[0]}#s1`, blockHash: half.blockHash }] })
+    assert.equal(written.accepted, 1)
+    assert(textOf(await running) === before, 'a write-back halfway does not mix into the running list')
+    assert(sync({}) !== before && textOf(await client.call(index, 'senseQueuePaper', { paperId }, { senses })) === sync({}), 'the next list has it')
+    await client.stop()
+    const routed = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
+    assert.match(routed.headers['server-timing'], /^total;dur=\d+, worker;dur=\d+, slice;dur=\d+$/)
+    console.log('ok sense queue in steps: a lookup sent halfway is answered first, the list is byte-identical to the unstepped one, write-backs halfway stay out')
+  }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
     assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)
   }
@@ -396,6 +505,30 @@ try {
   assert(sharedFormProblems(extra, shared).some(problem => problem.includes('zz-test')),
     'a new homograph in entry data is reported')
   assert(findHomographs(real).has('found'))
+  // BUB-561: withdrawing the base-verb senses leaves some homographs (swimming, disappointed) with one sense. A shared
+  // form still has a rival entry, so it is never judged as single-sense, and the packet offers no withdrawn sense.
+  {
+    const fileEntries = new Map([...new Set([...shared.forms.values()].flat())].map(id =>
+      [id, JSON.parse(readFileSync(path.join(root, 'server/paper-dictionary/otter-data/entries', `${id.replace(':', '-')}.json`), 'utf8'))]))
+    const { moves } = JSON.parse(readFileSync(path.join(root, 'server/paper-dictionary/otter-data/sense-moves.json'), 'utf8'))
+    const sharedForms = [...shared.forms].filter(([, ids]) => ids.some(id => fileEntries.get(id).senses.length === 1))
+    assert(sharedForms.some(([form]) => form === 'swimming') && sharedForms.some(([form]) => form === 'disappointed'))
+    const probe = openOtterIndex({ filePath: path.join(directory, 'otter-shared.sqlite'), now: () => Date.UTC(2026, 11, 21) })
+    const sharedEntries = new Map([...real].filter(([id]) => fileEntries.has(id)))
+    sharedEntries.sharedForms = real.sharedForms
+    probe.syncEntries(sharedEntries)
+    indexPaper(probe, paperFor('paper-mock-shared', 'mock', sharedForms.map(([form]) => `They saw ${form} there.`).join(' ')),
+      { match: createIndexMatcher(sharedEntries), matcherVersion: 'test-1' })
+    const { items } = pendingForPaper(probe, fileEntries, 'paper-mock-shared')
+    for (const [form, ids] of sharedForms) {
+      const item = items.find(row => row.surface === form)
+      assert.deepEqual([...(item?.candidates ?? [])].sort(), [...ids].sort(), `${form}: every shared entry is a candidate`)
+      assert.equal(item.singleSense, null, `${form} has rival entries, so it is not judged as single-sense`)
+      for (const id of item.candidates) assert(!fileEntries.get(id).senses.some(sense => Object.hasOwn(moves, sense.senseId)), `${form}: no withdrawn sense offered`)
+    }
+    probe.close()
+    console.log(`ok shared forms with a one-sense entry stay out of single-sense: ${sharedForms.length} forms`)
+  }
   console.log('ok shared homograph forms cover the entry data')
   index.close()
 } finally {
@@ -704,6 +837,18 @@ try {
       `import json, sys; sys.path.insert(0, ${JSON.stringify(pyDir)}); from senseform import fold_form; print(json.dumps([fold_form(w) for w in json.loads(sys.argv[1])]))`,
       JSON.stringify(words)], { encoding: 'utf8' }))
     assert.deepEqual(pyFold, words.map(foldForm), 'neighbor.py fold_form and the shared foldForm agree')
+    // BUB-561: a library row of a withdrawn sense never votes under its old id.
+    const moved = JSON.parse(runPy(process.env.SENSE_PYTHON ?? 'python3', ['-I', '-c',
+      `import json, sys; sys.path.insert(0, ${JSON.stringify(pyDir)}); from senseform import live_row, read_moves
+M = read_moves()
+rows = [live_row({'e': k.split('#')[0], 's': k, 'src': src}, M) for k in M for src in ('agent', 'legacy')]
+T = {'w:a#s1': 'w:b#s2', 'w:a#s2': None, 'w:a#s3': 'w:a#s4'}
+print(json.dumps({'left': [r['s'] for r in rows if r and r['s'] in M], 'size': len(M),
+  'cases': [live_row({'e': 'w:a', 's': s, 'src': src}, T) for s, src in [('w:a#s1', 'agent'), ('w:a#s1', 'legacy'), ('w:a#s2', 'agent'), ('w:a#s3', 'legacy'), ('w:a#s9', 'legacy')]]}))`],
+    { encoding: 'utf8' }))
+    assert(moved.size > 0)
+    assert.deepEqual(moved.left, [], 'the neighbour library offers no withdrawn sense')
+    assert.deepEqual(moved.cases.map(row => row && `${row.e} ${row.s}`), ['w:b w:b#s2', null, null, 'w:a w:a#s4', 'w:a w:a#s9'])
     for (const [uk, us] of [['organised', 'organized'], ['neighbouring', 'neighboring'], ['laboured', 'labored'], ['coloured', 'colored'], ['travelled', 'traveled']]) {
       assert.equal(foldForm(uk), foldForm(us), `${uk} = ${us}`)
     }

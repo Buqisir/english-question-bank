@@ -7,8 +7,9 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
-import { pendingForPaper, queuePage, readGaokaoSingleSenseAllow, readSensePriority } from './senseQueue.mjs'
+import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority } from './senseQueue.mjs'
 import { createOtterReads } from './otterReads.mjs'
+import { runSteps } from './steps.mjs'
 
 const { rootDir, indexPath, cachePath, precomputedPath = null, paperAssetsDir = null, metaFromMain = false } = workerData
 // metaFromMain：服务里词条元数据由主线程从已载好的词典投影过来（'meta' 消息，transfer 的 JSON 字节），worker 不读词条目录。
@@ -77,21 +78,37 @@ async function profiled(work) {
 }
 // 判义队列（规划线程 12-13，合用本 worker）：义项投影由主线程送一次（'senses' 消息），单卷清单在这里查库、拼装、编成
 // JSON 字节，transfer 回主线程，主线程只转发。每次送来的投影都换上（词典重载时主线程会再送一份）。
+// 分步算（BUB-567）：一份大卷冷盘上要 0.7 s，每占满 15 ms 就让出，先答排队的点词。中途写入线程可能提交，所以用一条
+// 自己的只读连接，整份清单在同一个读事务里读完；这期间答的别的请求走 indexNow 那条连接，照样读到最新的。
 let senses = null
 let sensePriority = null
 let gaokaoSingle = null
-function senseQueuePaper(args) {
+let queueIndex = null
+async function senseQueuePaper(args) {
   if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
   sensePriority ??= readSensePriority(rootDir)
   gaokaoSingle ??= readGaokaoSingleSenseAllow(rootDir)
-  const opened = indexNow()
+  if (!queueIndex?.db) queueIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  const opened = queueIndex
   if (!opened.ready || !opened.db) throw Object.assign(new Error('獭獭词典出现索引还没启用'), { code: 'OTTER_INDEX_NOT_READY' })
-  const result = queuePage(pendingForPaper(opened, senses, args.paperId, { priority: sensePriority, strays: args.strays === true, gaokaoSingle }), args)
-  if (!result) return { status: 404, body: null }
-  const bytes = Buffer.from(JSON.stringify(result), 'utf8')
-  // 独占一块 ArrayBuffer 才能 transfer（小 Buffer 可能在共享池里）。
-  const body = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes.buffer : new Uint8Array(bytes).buffer
-  return { status: 200, body }
+  const entries = senses
+  const timing = {}
+  function* steps() {
+    const pending = yield* pendingSteps(opened, entries, args.paperId, { priority: sensePriority, strays: args.strays === true, gaokaoSingle })
+    yield
+    const result = queuePage(pending, args)
+    yield
+    return result && (yield* encodeSteps(result))
+  }
+  opened.db.exec('BEGIN')
+  let bytes
+  try {
+    bytes = await runSteps(steps(), { timing, pause: drainQuick })
+  } finally {
+    // 有的错误（读盘失败）SQLite 自己已经回滚；这里再报一次「没有事务」会盖住原来的错误。
+    try { opened.db.exec('ROLLBACK') } catch { /* already rolled back */ }
+  }
+  return bytes ? { status: 200, body: bytes.buffer, timing } : { status: 404, body: null, timing }
 }
 
 const queue = []
@@ -105,19 +122,28 @@ const indexNow = () => {
   return index
 }
 
+// 分档和全库预算用自己的一条连接：它们让出时手上还开着没读完的查询，SQLite 会让这条连接一直停在旧快照上；
+// 和小请求合用的话，这期间答的点词、听里怎么读都是旧数据。
+let longIndex = null
+const longIndexNow = () => {
+  if (!longIndex?.db) longIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  return longIndex
+}
+
 async function answer({ id, op, args = {} }) {
   try {
     let value
     if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
-    else if (op === 'bands') value = await profiled(() => engine.bands(indexNow()))
-    else if (op === 'precompute') value = await profiled(() => engine.precompute(indexNow(), args))
+    else if (op === 'bands') value = await profiled(() => engine.bands(longIndexNow()))
+    else if (op === 'bandsCached') value = engine.bandsCached(indexNow())
+    else if (op === 'precompute') value = await profiled(() => engine.precompute(longIndexNow(), args))
     else if (op === 'heard') value = engine.heard(indexNow(), args)
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
     else if (op === 'collocations') value = engine.collocations(null, args)
     else if (op === 'coOptions') value = engine.coOptions(null, args)
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
-    else if (op === 'senseQueuePaper') value = senseQueuePaper(args)
+    else if (op === 'senseQueuePaper') value = await senseQueuePaper(args)
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
     else if (op === 'otterAt') value = reads.at(indexNow(), args)
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
@@ -142,6 +168,13 @@ async function drainNoMeta() {
   for (let at = queue.findIndex(item => NO_META_OPS.has(item.op)); at >= 0; at = queue.findIndex(item => NO_META_OPS.has(item.op))) {
     await answer(queue.splice(at, 1)[0])
   }
+}
+
+// 判义清单让出时：先收消息，再答点词这类不要元数据的小请求。别的判义清单不在这里开始（一次只算一份，共用那条连接）。
+async function drainQuick() {
+  await new Promise(resolve => setImmediate(resolve))
+  const quick = item => NO_META_OPS.has(item.op) && item.op !== 'senseQueuePaper'
+  for (let at = queue.findIndex(quick); at >= 0; at = queue.findIndex(quick)) await answer(queue.splice(at, 1)[0])
 }
 
 const engine = createInsightsEngine({ rootDir, cachePath, precomputedPath, paperAssetsDir,
@@ -181,7 +214,7 @@ parentPort.on('message', message => {
     return
   }
   if (message?.op === 'stop') {
-    try { index?.close?.() } catch { /* closing anyway */ }
+    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.() } catch { /* closing anyway */ }
     process.exit(0)
   }
   // 看板：有整表时立刻答；第一次要建整表（冷盘一两秒），在旁边分片建，不占着队列。

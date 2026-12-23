@@ -157,6 +157,10 @@ test('a line-end hyphen joins with no space only where the review marks it (BUB-
   assert.equal(run('include AI-', 'generated images', [1]), 'include AI-generated images')
   // Without the mark the join is as before: earlier overlays compile to the same text.
   assert.equal(run('include AI-', 'generated images'), 'include AI- generated images')
+  // A Chinese gloss cut in two and a dash set tight against its word take no space either (BUB-605).
+  assert.equal(run('manufacturers（制', '造商) so they', [1]), 'manufacturers（制造商) so they')
+  assert.equal(run('art lovers—', 'just like you', [1]), 'art lovers—just like you')
+  assert.throws(() => run('art lovers —', 'just like you', [1]), error => error.rule === 'C7.hyphen')
   assert.throws(() => run('include AI', 'generated images', [1]), error => error.rule === 'C7.hyphen')
   const { verify } = fixture()
   rejects(() => verify([{ ...join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page'), noSpaceBefore: [0] }]), 'J4.hyphen')

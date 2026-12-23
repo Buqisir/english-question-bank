@@ -136,7 +136,7 @@ async function installApi(page, state) {
   await page.route('**/paper-assets/**', (route) => route.fulfill({ status: 404, body: '' }))
 }
 
-const browser = await chromium.launch()
+const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } })
 

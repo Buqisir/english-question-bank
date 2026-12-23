@@ -13,6 +13,7 @@
       "difference"
     ],
     "separable": false,
+    "modifiers": "difference",
     "alternatives": [
       [
         "make",

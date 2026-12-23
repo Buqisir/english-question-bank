@@ -8,16 +8,18 @@
 // <fast>/paper-qa-decisions.json as { key, decision: 'source-as-is' | 'code-issue', reason }.
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
-// run on the effective materialization and report under product "data".
+// run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
+import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
+import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
+import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -58,7 +60,8 @@ function issueKey(finding, text) {
 }
 
 function textFindings(text) {
-  const findings = [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text)]
+  // F1 (BUB-372): a character the paper fonts cannot draw.
+  const findings = [...unbalancedQuotes(text), ...checkStrayQuestionNumbers(text), ...checkPaperGlyphs(text)]
   let offset = 0
   for (const paragraph of text.split(/(\n\s*\n)/u)) {
     if (/\S/u.test(paragraph)) {
@@ -103,7 +106,7 @@ export function runPaperQa({ paperDir, products }) {
     const key = issueKey(finding)
     issues.set(key, { key, ...finding, products: same.map((product) => ({ product })) })
   }
-  return { schemaVersion: PAPER_QA_VERSION, rules: [GOLDEN_TEXT_RULES_VERSION, PDF_LAYOUT_RULES_VERSION],
+  return { schemaVersion: PAPER_QA_VERSION, rules: [GOLDEN_TEXT_RULES_VERSION, PDF_LAYOUT_RULES_VERSION, PAPER_GLYPH_RULES_VERSION],
     products: checked.filter((product) => !skipped.includes(product)), skipped, issues: [...issues.values()].sort((a, b) => (a.level === b.level ? a.ruleId.localeCompare(b.ruleId) : a.level === 'fail' ? -1 : 1)) }
 }
 
@@ -133,7 +136,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [] } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -158,12 +161,87 @@ export function dataQaIssues(materialization, { words = dictionaryWords() } = {}
         excerpt, products: [{ product: 'data' }] })
     }
   }
-  return [...issues, ...wordSplitIssues(materialization, words)]
+  return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
+    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps })]
 }
 
-export function withDataQa(report, materialization) {
-  const issues = dataQaIssues(materialization)
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
+// S1/S2 (BUB-605): one paragraph the OCR cut in two. `lineWraps` are the breaks the page itself proves
+// (detect-line-wrap-splits.mjs lineWrapWalkRows); the text rule adds a half that stops without a full
+// stop before a lowercase one. Candidates: the Agent compares each with the source page. Breaks the
+// paper already joins are left out.
+function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
+  const pair = (upper, lower) => `${upper}\u0000${lower}`
+  const settled = new Set(paragraphJoins.flatMap((join) => join.fragments.slice(1)
+    .map((fragment, index) => pair(join.fragments[index].blockId, fragment.blockId))))
+  const issues = []
+  const add = (blockIds, ruleId, excerpt, message) => {
+    if (settled.has(pair(...blockIds))) return
+    settled.add(pair(...blockIds))
+    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate',
+      message: `${message}；对原卷核过，是同一段就用 repair-from-walk 合段，不重打原文`, excerpt, products: [{ product: 'data' }] })
+  }
+  for (const row of lineWraps) add(row.detail.blockIds, row.ruleId, row.excerpt, '原卷版面上是同一段，被拆成了两段')
+  for (const group of materialization?.groups || []) {
+    const blocks = group.blocks || []
+    for (let index = 0; index + 1 < blocks.length; index += 1) {
+      const halves = blocks.slice(index, index + 2)
+      if (halves.some((block) => block.kind !== 'paragraph' || !Array.isArray(block.content))) continue
+      const texts = halves.map((block) => block.content.map((item) => item.kind === 'blank_ref' ? ' ____ ' : item.text ?? '').join(''))
+      for (const finding of checkParagraphSplits(texts)) add(halves.map((block) => block.blockId), finding.ruleId, finding.excerpt, finding.message)
+    }
+  }
+  return issues
+}
+
+// G1 (BUB-558): the notice promises printed givens the writing box lacks. Repair by adding the
+// original paper's givens, never by guessing them; `writingGivens` is the overlay of parts the prompt settles (ADR-0032).
+function writingGivensIssues(materialization, writingGivens) {
+  const issues = []
+  for (const group of materialization?.groups || []) {
+    if (group.family !== 'application-writing' || !group.writingTask) continue
+    const texts = [group.writingTask.prompt, ...(group.blocks || []).filter((block) => Array.isArray(block.content))
+      .map((block) => block.content.map((item) => item.text ?? '').join(''))]
+    const review = writingGivens.find((entry) => entry.groupId === group.groupId)
+    const givenRoles = [...(group.writingTask.givenSkeleton || []).map((part) => part.role), ...(review?.givens ?? []).map((part) => part.role)]
+    if (review) {
+      const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
+      issues.push({ key: issueKey({ ruleId: G1_RULE_ID, excerpt: `${group.groupId}:补上:${text}` }), ruleId: G1_RULE_ID, level: 'info',
+        message: '写作框里的这几项是补上的，导入的原稿里没有', excerpt: text, products: [{ product: 'data' }] })
+    }
+    for (const finding of checkApplicationGivens({ texts, givenRoles })) {
+      // The key names what is missing: a decision on the first sentence alone never covers a lost title.
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:缺${finding.missing}:${finding.excerpt}` }),
+        ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+  }
+  return issues
+}
+
+// The import asks at the first point where the answer can still go in cheaply: once the text is final
+// and before anything binds the Candidate digest (fast-import after-proofread). `resume`: the command for
+// each way out, { blocks, givens, decision }. Returns the Stop text, or null when every promised part is in the box or decided.
+export function writingGivensStop(materialization, { writingGivens = [], decisions = new Map(), paperDir, decisionsFile, resume }) {
+  const open = writingGivensIssues(materialization, writingGivens).filter((issue) => issue.level === 'fail' && !decided(issue, decisions))
+  if (!open.length) return null
+  const command = `node scripts/import-pipeline/writing-prompt-givens.mjs ${paperDir}`
+  // A block named in the Materialization changes its bytes, so spelling is bound again; the overlay only
+  // changes what verify seals; a decision changes neither.
+  return `${open.map((issue) => `应用文：${issue.message}\n  ${issue.excerpt}\n  key: ${issue.key}`).join('\n')}
+「注意」说框里印了内容，写作框却没有。这不是原卷本来就空，按顺序处理：
+1. 找原文：先看试题页、答案、答题卡，再找同一份卷的其他版本（手上这份 PDF 可能漏了这块）。文字在本卷 block 里的，
+   用 ocr-proofread.mjs writing-givens 指定，然后运行 ${resume.blocks}；在别的版本里找到的，列给 Owner 看过，用
+   ${command} --owner-part "role=<英文>" --owner-ref "<出处>" --reason "<依据>" --write
+2. 找不到原文：书信、邮件按题干拟称呼和落款 ${command} --letter-to "<收信人>" --reason "<依据>" --write；
+   题干写明题目的 ${command} --title "<题干里的题目>" --reason "<依据>" --write
+3. 题干也定不下来的，不自己编，框留空，列给 Owner 定。Owner 给了文字就用第 1 步的 --owner-part（已补的项会保留，只加还缺的）。
+仍缺的项（例如首句）在 ${decisionsFile} 用上面的 key 写 source-as-is，写明缺什么、查过哪些材料。卷面、PDF、答题卡都不印「未收录」之类的说明。
+写过补字文件的，处理完运行：${resume.givens}
+只记了 source-as-is 的，处理完运行：${resume.decision}`
+}
+
+export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps })
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 // What to do about one listening edge finding, written into the Stop message.
@@ -249,6 +327,7 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
   const open = openPaperQaFailures(report, decisions, codeIssues)
   const site = report.issues.filter((issue) => issue.level === 'fail' && codeIssueOf(issue, codeIssues))
   const candidates = report.issues.filter((issue) => issue.level === 'candidate')
+  const recorded = report.issues.filter((issue) => issue.level === 'info')
   const where = (issue) => issue.products.map((entry) => entry.product === 'data' ? '题目数据' : entry.product === 'listening' ? '听力' : entry.page ? `${entry.product} 第${entry.page}页` : entry.product).join('、')
   // Grouped by rule: the same kind of problem is one batch of repairs (合格标准「同类问题一次批量返修」).
   const grouped = (issues) => {
@@ -265,6 +344,7 @@ export function summarizePaperQa(report, decisions, codeIssues = readCodeIssues(
     `排版自检：须处理 ${open.length} 处，已表态 ${decidedCount} 处，全站代码问题 ${site.length} 处（已登记，不拦），候选 ${candidates.length} 处`
       + (report.skipped?.length ? `；跳过（缺文件或不是 PDF）：${report.skipped.join('、')}` : ''),
     ...grouped(open), ...(candidates.length ? ['候选（不拦送审，请逐条看）：', ...grouped(candidates)] : []),
+    ...(recorded.length ? ['已记录（不拦送审、不用表态）：', ...grouped(recorded)] : []),
     ...(site.length ? [`全站代码问题（渲染代码统一修，不拦送审、不用表态）：${[...new Set(site.map((issue) => issue.ruleId))].join('、')}`] : []),
   ].join('\n') }
 }

@@ -11,6 +11,7 @@
       "tooth"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "have",

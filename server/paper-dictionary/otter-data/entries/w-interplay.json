@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈɪntəˌpleɪ/",
-    "us": "/ˈɪntəˌpleɪ/"
+    "uk": "/ˈɪntəpleɪ/",
+    "us": "/ˈɪntərpleɪ/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:interplay#p-main",
       "ipa": {
-        "uk": "/ˈɪntəˌpleɪ/",
-        "us": "/ˈɪntəˌpleɪ/"
+        "uk": "/ˈɪntəpleɪ/",
+        "us": "/ˈɪntərpleɪ/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（《牛津高阶》记音）",
       "audio": {
         "uk": null,
         "us": null
@@ -74,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-21"
 }

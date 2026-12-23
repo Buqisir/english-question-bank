@@ -258,7 +258,8 @@ export type CanonicalApplicationWritingGivenPart = {
   readonly givenPartId: string
   readonly role: 'title' | 'salutation' | 'opening' | 'closing' | 'signature'
   readonly placement: 'answer_region_top' | 'answer_region_bottom'
-  readonly blockRef: string
+  /** Absent on a part that is not source text (ADR-0032). */
+  readonly blockRef?: string
   readonly text: string
   readonly inlines: ReadonlyArray<{
     readonly kind: 'text'

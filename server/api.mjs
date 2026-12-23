@@ -27,7 +27,6 @@ import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, mainThreadUsage, observeRequest,
   routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
-import { setImmediate as setImmediatePromise } from 'node:timers/promises'
 import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
 import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTargets.mjs'
@@ -51,9 +50,14 @@ import { forbidMainThreadOtterWrites } from './paper-dictionary/otterIndex.mjs'
 import { createOtterIndexService } from './paper-dictionary/otterService.mjs'
 import { createPassageLocateService } from './search/passageLocateService.mjs'
 import { createPassageLocateRoutes } from './search/passageLocateRoutes.mjs'
+import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
+import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
-import { otterGateAnswer } from './paper-dictionary/otterGate.mjs'
+import { runSliced } from './search/libraryScan.mjs'
+import { createSenseAssets } from './paper-dictionary/senseAssets.mjs'
+import { openOtterDictionaryAsync } from './paper-dictionary/otter.mjs'
+import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
@@ -96,7 +100,7 @@ import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mj
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
-import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest } from './grammar-single-blank/routes.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
 import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
@@ -111,7 +115,9 @@ import { createPaperSurfaceAnalysisAvailability } from './search/paperSurfaceAva
 import { canonicalPaperCatalogSteps } from './search/canonicalPaperCatalog.mjs'
 import { questionGroupOrderSql } from './question-bank/questionGroupOrder.mjs'
 import { createSearchSidecarStore, ensureSearchSidecarDatabaseShape } from './search/searchSidecars.mjs'
-import { createTeachingFacetIndex, createTeachingFacetRoutes } from './search/teachingFacets.mjs'
+import { backgroundTurns } from './search/backgroundTurns.mjs'
+import { createPaperFacetIndexes, visibleFacetIndex } from './search/paperFacetIndexes.mjs'
+import { createTeachingFacetRoutes } from './search/teachingFacets.mjs'
 import { createSimilarQuestionsStore, createSimilarQuestionsRoutes } from './search/similarQuestions.mjs'
 import { createSearchPhraseRoutes, createSearchPhraseStore, searchPhraseHealthCounts } from './search/searchPhrases.mjs'
 import { createGroupSearchIndexStore, createGroupSearchRateLimiter, createGroupSearchRoutes } from './search/groupSearchIndex.mjs'
@@ -262,9 +268,9 @@ const singlePaperPromotionService = createPromotionWorkerService({
       // Search phrases are re-checked against the newly published profiles (BUB-382).
       step('phrases', () => searchPhraseStore.invalidate())
       step('groupSearch', () => groupSearchIndexStore.rewarm())
-      step('facets', () => teachingFacetIndex.invalidate())
+      step('facets', () => teachingFacetIndex.rewarm())
       step('analysis', () => paperSurfaceAnalysisAvailability.invalidate())
-      step('grammarSingleBlank', () => grammarSingleBlankStore.invalidate())
+      step('grammarSingleBlank', () => void grammarSingleBlankStore.refresh())
       step('groups', () => { // bank token covers it; also drops paper-asset-only changes
         questionGroupListCache.clear()
         scheduleQuestionGroupListPrewarm()
@@ -273,12 +279,13 @@ const singlePaperPromotionService = createPromotionWorkerService({
   },
 })
 const paperSurfaceAnalysisAvailability = createPaperSurfaceAnalysisAvailability({ paperAssetsDir })
-const teachingFacetIndex = createTeachingFacetIndex({ paperAssetsDir })
 // Same staff actor the dictionary index uses for its background reads (otterService.mjs).
 const SIMILAR_VECTOR_BUILD_ACTOR = Object.freeze({ session: Object.freeze({ role: 'owner', accountKind: 'human' }) })
 // Reads outside a request (background builds, health check, find-questions index) open their own
 // staff reader on a read-only DB: production paper dirs hold only versions/<v>/.
 const runWithStaffReader = action => withPublicationReader(SIMILAR_VECTOR_BUILD_ACTOR, () => openDatabase({ readOnly: true }), { setHeader() {} }, action)
+// Teaching facets and the raw index of similar search, one read per paper, built in the background (BUB-559).
+const teachingFacetIndex = createPaperFacetIndexes({ paperAssetsDir, runWithReader: runWithStaffReader })
 const similarVectorStore = createSimilarVectorStore({
   paperAssetsDir, vectorsDir: similarVectorsDir, autoWarm: similarPassagesEngine !== 'rules',
   runWithReader: runWithStaffReader,
@@ -299,10 +306,10 @@ const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
-const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir })
+const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
-  getTeachingFacetIndex, paperAssetsDir, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
+  getTeachingFacetIndex, paperAssetsDir, facetIndexes: teachingFacetIndex, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
 })
 const exportImplementation = createExportImplementation({
   rootDir,
@@ -341,6 +348,7 @@ const serverContext = {
   getQuestionGroupDetail,
   getPaperSurfaceAnalysisAvailabilityByGroupId,
   getTeachingFacetIndex,
+  paperFacetIndexes: teachingFacetIndex,
   invalidatePaperSurfaceAnalysisAvailability,
   invalidateTeachingFacetIndex,
   similarQuestionsStore,
@@ -394,7 +402,15 @@ function invalidatePaperSurfaceAnalysisAvailability() {
 
 function getTeachingFacetIndex() {
   const index = teachingFacetIndex.getIndex()
-  return new Map([...index].filter(([id, facets]) => !groupHidden(id) && !paperHidden(facets.paperId)))
+  return visibleFacetIndex(index, (id, facets) => !groupHidden(id) && !paperHidden(facets.paperId))
+}
+
+let libraryIndexesWarmed = false
+function warmLibraryIndexes() {
+  if (libraryIndexesWarmed) return
+  libraryIndexesWarmed = true
+  teachingFacetIndex.warm()
+  if (grammarSingleBlankEnabled()) setTimeout(() => void grammarSingleBlankStore.warm(), 2_000).unref()
 }
 
 function invalidateTeachingFacetIndex() {
@@ -631,9 +647,17 @@ const paperDictionaryRuntime = createPaperDictionaryRuntime({
   sharedState: runtimeState(),
   // BUB-491: load the otter dictionary in the background; dictionary routes wait for it (see OTTER_WAIT_MS).
   otterLoad: 'async',
+  senseAssets: createSenseAssets({ build: steps => runSliced(steps, { task: 'sense-assets' }) }),
+  // BUB-559: the load takes turns with the index builds, first in line; a lookup that waits hurries it.
+  loadOtterAsync: async (dictionaryRoot, options) => {
+    const ticket = backgroundTurns.enter('otter-dictionary')
+    try {
+      return await openOtterDictionaryAsync(dictionaryRoot, { ...options, pause: ticket.turn, rest: ticket.rest })
+    } finally { ticket.leave() }
+  },
   onOtterLoad: ({ status, error, ...stats }) => {
     if (status === 'ready') {
-      logEvent('otter-dictionary-load', stats)
+      logEvent('otter-dictionary-load', { ...stats, upS: Number(process.uptime().toFixed(1)) })
       setHealthCondition('otter-dictionary', null)
     } else {
       logError('otter-dictionary-load-failed', error)
@@ -687,6 +711,7 @@ const serverRoutes = [
   ...createHealthRoutes({
     openDatabase, openUserDatabase, authReadiness: () => authReadiness(),
     importOpsDbPath: importReviewDbPath, blobStore: configuredBlobStore, paperAssetsDir,
+    onReady: warmLibraryIndexes, // BUB-559: after the deploy's readiness probe, not during the start
   }),
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
@@ -740,6 +765,7 @@ const serverRoutes = [
   ...createPassageLocateRoutes({ getService: () => passageLocateService, sharedState: runtimeState() }),
   ...createSenseQueueRoutes({ rootDir }),
   ...createSenseMisfitRoutes(),
+  ...createSenseMoveRoutes(),
   ...createPaperSentenceAnalysisRoutes(),
   ...createVocabularyNotebookRoutes(),
   ...createWordReviewRoutes(),
@@ -2071,7 +2097,7 @@ const questionGroupListCache = createQuestionGroupListCache({ files: [dbPath, `$
 
 // Needs a publication-request context: the actor picks the class, the response gets the staff mark.
 // A miss builds in slices (BUB-487); a request that arrives during that build waits for it.
-async function readCachedQuestionGroupList(stats = {}) {
+async function readCachedQuestionGroupList(stats = {}, { urgent = false } = {}) {
   const staff = requestPublicationActorIsStaff()
   const result = await questionGroupListCache.readAsync(staff ? 'staff' : 'reader', async () => {
     let cards
@@ -2079,7 +2105,7 @@ async function readCachedQuestionGroupList(stats = {}) {
     // A busy event loop is the usual cause, so try slicing once more before the one-piece build.
     for (let attempt = 1; !cards; attempt++) {
       try {
-        cards = attempt <= 2 ? await buildFullQuestionGroupListSliced(stats) : buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
+        cards = attempt <= 2 ? await buildFullQuestionGroupListSliced(stats, { urgent }) : buildQuestionGroupList(EMPTY_DRAFT_CONTEXT, {})
       } catch (error) {
         if (error?.code !== 'QUESTION_GROUP_BUILD_TIMEOUT') throw error
         logEvent('question-groups-sliced-timeout', { attempt, slices: stats.slices, maxSliceMs: Math.round(stats.maxSliceMs) })
@@ -2096,7 +2122,9 @@ async function listQuestionGroups(userId, { year, month } = {}) {
   // Filtered lists are a different, smaller product: bank rows of that date only, no
   // paper-asset-only cards. No app page asks for them; they stay uncached.
   if (year !== undefined || month !== undefined) return buildQuestionGroupList(draftContext, { year, month })
-  const { value, hit, built } = await readCachedQuestionGroupList()
+  const reading = readCachedQuestionGroupList({}, { urgent: true })
+  backgroundTurns.hurry('question-groups', { onlyRunning: true }) // or it waits for a build already under way
+  const { value, hit, built } = await reading
   recordServerPhase(hit ? 'qg_cache_hit' : built ? 'qg_cache_miss' : 'qg_cache_wait', 0)
   return personalizeQuestionGroupCards(value, draftContext)
 }
@@ -2180,11 +2208,15 @@ function buildQuestionGroupList(draftContext, date) {
 
 // Same steps under one read transaction that stays open across the yields, so every
 // slice sees the same bank state.
-async function buildFullQuestionGroupListSliced(stats = {}) {
-  const db = openDatabase()
+async function buildFullQuestionGroupListSliced(stats = {}, { urgent = false } = {}) {
   stats.slices = 0
   stats.maxSliceMs = 0
+  // Wait for the turn before the read transaction opens (BUB-559).
+  const ticket = backgroundTurns.enter('question-groups', { urgent })
+  let db = null
   try {
+    await ticket.turn()
+    db = openDatabase()
     // The read transaction stays open across yields. Under a rollback journal that
     // shared lock would make this process's own bank writes fail (busy_timeout=0), so
     // only a WAL bank builds in slices.
@@ -2221,13 +2253,14 @@ async function buildFullQuestionGroupListSliced(stats = {}) {
           if (performance.now() - buildStarted > QUESTION_GROUP_BUILD_LIMIT_MS) {
             throw Object.assign(new Error('question-group list build took too long'), { code: 'QUESTION_GROUP_BUILD_TIMEOUT' })
           }
-          await setImmediatePromise()
+          await ticket.turn()
           sliceStarted = performance.now()
         }
       }
     })
   } finally {
-    db.close()
+    db?.close()
+    ticket.leave()
   }
 }
 
@@ -4819,12 +4852,16 @@ async function handleRequest(request, response) {
 
       // BUB-491: right after a start the otter dictionary is still loading; its routes wait up to OTTER_WAIT_MS
       // for it rather than answer without it, then ask the client to retry (a failed load answers at once).
+      if (paperDictionaryRuntime.otterStatus() === 'loading' && otterGated(request.method, url.pathname)) {
+        backgroundTurns.hurry('otter-dictionary', { onlyRunning: true })
+      }
       const otterBusy = await otterGateAnswer(paperDictionaryRuntime, request.method, url.pathname, OTTER_WAIT_MS)
       if (otterBusy) {
         response.setHeader('retry-after', '1')
         sendJson(response, 503, otterBusy)
         return true
       }
+      await waitForGrammarRefresh(grammarSingleBlankStore, url.pathname)
       if (await runRoutes(serverRoutes, {
         request,
         response,
@@ -4899,7 +4936,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   // disk (derived data, outside backups; deleting it only means full validation).
   configureCanonicalValidatedCache({ dir: validatedCacheDirFromEnv(rootDir) })
   // The validator identity (~0.5 s of file hashing) is computed in the worker after startup settles.
-  setTimeout(() => { void prewarmCanonicalValidatorIdentity().catch(() => {}) }, 20_000).unref()
+  // It takes a whole core: on the two-core host it waits for the renderer build id (another worker)
+  // and for the index builds, which it used to slow down. 20 s at most for both together: until the
+  // identity is known, a cold paper open can neither read nor fill the disk cache.
+  setTimeout(() => {
+    const othersDone = Promise.resolve(rendererBuildIdStart).catch(() => {}).then(() => backgroundTurns.idle({ maxWaitMs: 20_000 }))
+    const waitedEnough = new Promise(resolve => { setTimeout(resolve, 20_000).unref() })
+    void Promise.race([othersDone, waitedEnough]).then(() => prewarmCanonicalValidatorIdentity()).catch(() => {})
+  }, 20_000).unref()
   const validatedCachePass = startValidatedCacheSchedule({
     rootDir,
     onMismatch(audit) {
@@ -5035,6 +5079,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (similarPassagesEngine !== 'rules') similarVectorStore.warm({ delayMs: 2000 })
     // 找题检索的词面索引，排在向量之后（BUB-502）。
     groupSearchIndexStore.warm({ delayMs: 4000 })
+    // BUB-559: normally started by the first green /api/health/ready; this covers a server nobody probes.
+    setTimeout(warmLibraryIndexes, 60_000).unref()
     // BUB-506: build the listening-rec label snapshot in the background (sliced) so the first
     // my-space/overview after a restart does not build it on the main thread (3.6 s stall).
     setTimeout(() => {
@@ -5042,6 +5088,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         if (snapshot) logEvent('listening-rec-labels-prewarm', { ...listeningRecLabelStore.lastBuild(), papers: snapshot.stats.indexed })
       })
     }, 8000).unref()
+    // BUB-563: word difficulty of every passage in the dictionary insights worker, once the index is ready,
+    // instead of when the first reader opens a page (they got "still computing" for over a minute). Tests set 0.
+    const insightsWarmMs = Number(process.env.QUESTION_BANK_OTTER_INSIGHTS_WARM_MS ?? 20_000)
+    if (insightsWarmMs > 0) scheduleInsightsWarm(serverContext, { delayMs: insightsWarmMs })
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))

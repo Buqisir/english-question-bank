@@ -105,6 +105,7 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         // 服务里用词条接口建好的那个 worker；没有登记时（测试、只开判义接口）自己起一个同样的。
         const client = insights ?? sharedInsightsClient(context) ?? (ownClient ??= createInsightsWorkerClient({ rootDir, logger }))
         let value
+        const started = performance.now()
         try {
           value = await client.call(index, 'senseQueuePaper', { paperId, ...page }, { senses: projectionOf(loaded) })
         } catch (error) {
@@ -113,6 +114,9 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
           if (error.code === 'OTTER_INSIGHTS_HALTED') throw Object.assign(new Error(error.message), { status: 503, code: error.code, noRetry: true })
           throw error
         }
+        // 服务端用时（毫秒）：total 含在 worker 里排队，worker 是算这份清单用的，slice 是最长一次没让出。判义客户端按它分清是服务慢还是网络慢。
+        const { ms = 0, worstSliceMs = 0 } = value.timing ?? {}
+        response.setHeader('server-timing', `total;dur=${Math.round(performance.now() - started)}, worker;dur=${Math.round(ms)}, slice;dur=${Math.round(worstSliceMs)}`)
         if (value.status === 404) context.sendJson(response, 404, { error: '这份卷还没建索引' })
         else sendBody(response, 200, value.body)
         return

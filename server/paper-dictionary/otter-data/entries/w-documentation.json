@@ -55,7 +55,7 @@
     {
       "senseId": "w:documentation#s1",
       "pos": "n.",
-      "glossZh": "文件；（说明）文档",
+      "glossZh": "文件；文档；记录",
       "pronunciationId": "w:documentation#p-main",
       "origin": "dictionary",
       "counts": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

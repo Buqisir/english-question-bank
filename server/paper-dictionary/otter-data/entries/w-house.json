@@ -89,7 +89,7 @@
   },
   "unassignedCounts": {
     "gaokao": 11,
-    "mock": 187
+    "mock": 185
   },
   "senses": [
     {
@@ -308,7 +308,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 7
+        "mock": 9
       },
       "folded": false,
       "examples": [
@@ -329,6 +329,25 @@
           "target": {
             "start": 0,
             "end": 6
+          }
+        },
+        {
+          "exampleId": "w:housing#e-c3bb475dafdda3fe",
+          "text": "The Dafo Temple is well-known for housing Asia’s largest reclining（侧卧）Buddha statue.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 41
           }
         }
       ]
@@ -433,8 +452,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

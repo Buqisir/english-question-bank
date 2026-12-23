@@ -70,10 +70,11 @@ function firstIpa(pronunciationJson) {
  * 有獭獭义项编号时按 entryId+senseId 认；还没回填的按「词头键 + 中文义」认。
  */
 export function siblingKey(row) {
-  // 并掉的旧词条（BUB-512）：旧卡和保留词条的新卡按改挂后的义项认作同一个义项。
+  // 并掉的旧词条（BUB-512）和搬走的义项（BUB-561，found#s4 → find#s1）：旧卡和去处词条的新卡按现在的义项认作同一个。
+  // 卡上存的编号不改写，每张卡各自的进度不动；两张旧卡认作同一个时一次出一张，另一张留到下次。
   const redirects = entryRedirects()
-  const senseId = row.sense_id ? redirects.sense(row.sense_id).senseId : null
-  if (row.entry_id && senseId) return `sense:${redirects.entry(row.entry_id)}#${senseId}`
+  const sense = row.sense_id ? redirects.sense(row.sense_id) : null
+  if (row.entry_id && sense?.senseId) return `sense:${sense.moved ? sense.entryId : redirects.entry(row.entry_id)}#${sense.senseId}`
   return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
 }
 

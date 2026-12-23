@@ -80,7 +80,7 @@
   },
   "unassignedCounts": {
     "gaokao": 16,
-    "mock": 1255
+    "mock": 1105
   },
   "senses": [
     {
@@ -91,7 +91,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 162,
-        "mock": 158
+        "mock": 308
       },
       "folded": false,
       "examples": [
@@ -150,6 +150,25 @@
           "target": {
             "start": 22,
             "end": 25
+          }
+        },
+        {
+          "exampleId": "w:used#e-fe3943573f605aa2",
+          "text": "They also carry mechanical energy that can be used for free.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 50
           }
         }
       ]
@@ -359,8 +378,8 @@
       "reason": "罕见旧义或行业用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts,
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts,
 } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
@@ -178,4 +178,70 @@ test('a k-page block fills k − 0.5 pages, unless it cannot fit one page fewer 
   // A block that fits one page fewer is still never stretched over a mostly empty page.
   const short = solveBlockPlan(model(1), units(1), { ...tier, halfRelaxed: true })
   assert.equal(short.plan[0].span, 1)
+})
+
+// 有听力小字 (R1, 12-22): a fake paper, `pagesAt(lh, box)` its page count and
+// `broken(lh, box, cuts)` a page break in the wrong place.
+const smallBoxes = [[65, 57], [55, 47], [45, 37], [35, 27], [24, 24]].map(([application, continuation]) => ({ application, continuation }))
+async function searchSmall({ pagesAt, broken = () => false, overflow = () => false, ownPage = null, start = 15 }) {
+  const seen = []
+  const pick = await searchSmallPrint({ boxes: smallBoxes, floor: { application: 24, continuation: 24 }, estimate: () => start, ownPage,
+    fits: result => result.pageCount <= 8 && !result.broken,
+    render: async (lh, box, cuts) => {
+      seen.push([lh, box.application])
+      if (overflow(lh, box)) return { overflow: 'application' }
+      const pageCount = pagesAt(lh, box)
+      return { result: { pageCount, broken: broken(lh, box, cuts) }, leastPages: pageCount, cuts: new Set(cuts), used: {} }
+    } })
+  return { pick, seen }
+}
+
+test('有听力小字: a leading whose smallest box breaks badly is kept with a larger box, never traded for a tighter page', async () => {
+  // 2021 新高考 II: small boxes leave the continuation across pages 7 and 8 at every leading but 14pt (7 pages there).
+  const { pick } = await searchSmall({ pagesAt: (lh, box) => lh > 15.5 || (lh === 15.5 && box.application > 45) ? 9 : lh === 14 ? 7 : 8,
+    broken: (lh, box) => lh > 14 && box.application < 45 })
+  assert.equal(pick.lh, 15.5)
+  assert.deepEqual(pick.box, { application: 45, continuation: 37 })
+  // The continuation on its own last page repairs the same break with the largest box.
+  const own = await searchSmall({ pagesAt: lh => lh > 15.5 ? 9 : 8, broken: (lh, box, cuts) => !cuts.length, ownPage: [7] })
+  assert.equal(own.pick.lh, 15.5)
+  assert.deepEqual([own.pick.box.application, [...own.pick.cuts]], [65, [7]])
+})
+
+test('有听力小字: the box yields up to 17pt and not beyond', async () => {
+  // Below 17pt the smallest box buys leading (Owner: 框先让、行距后让).
+  const tight = await searchSmall({ pagesAt: (lh, box) => lh <= 15 || (lh <= 16 && box.application === 24) ? 8 : 9 })
+  assert.deepEqual([tight.pick.lh, tight.pick.box.application], [16, 24])
+  // 2022 浙江 1 月: 17.5pt fits only with a small box, so 17.25pt keeps the standard one.
+  const roomy = await searchSmall({ pagesAt: (lh, box) => lh <= 17.25 || box.application <= 35 ? 8 : 9, start: 17.5 })
+  assert.deepEqual([roomy.pick.lh, roomy.pick.box.application], [17.25, 65])
+  // Only a paper that ends before page 8 opens past 17.5pt.
+  assert.equal((await searchSmall({ pagesAt: () => 8, start: 18 })).pick.lh, 17.5)
+  assert.equal((await searchSmall({ pagesAt: () => 7, start: 18 })).pick.lh, 18)
+  // Nothing fits: no pick, and larger boxes are not tried once the smallest is too long.
+  const none = await searchSmall({ pagesAt: () => 9 })
+  assert.equal(none.pick, null)
+  assert.ok(none.seen.every(([, application]) => application === 24))
+})
+
+test('有听力小字: given text that overflows a box at one leading does not rule the box out at smaller leadings', async () => {
+  // 江南十校 with a shorter text: 35/27 overflows from 15.75pt, and larger boxes make 9 pages at 15.5pt.
+  const { pick } = await searchSmall({ pagesAt: (lh, box) => lh <= 15 || (lh <= 15.5 && box.application <= 35) ? 8 : 9,
+    overflow: (lh, box) => box.application <= (lh >= 15.75 ? 35 : 24) })
+  assert.deepEqual([pick.lh, pick.box.application], [15.5, 35])
+})
+
+test('有听力小字: a leading lost to an orphan break does not hide the next one that fits', async () => {
+  const { pick } = await searchSmall({ pagesAt: lh => lh === 15.25 || lh > 15.5 ? 9 : 8 })
+  assert.equal(pick.lh, 15.5)
+})
+
+test('有听力小字: one step of leading costs at most 50mm of box', async () => {
+  // 武汉 2025-09: one step more needs a box 68mm smaller.
+  const at = big => searchSmall({ pagesAt: (lh, box) => lh <= 15.25 && box.application <= big || (lh === 15.5 && box.application <= 35) ? 8 : 9 })
+  const dear = await at(65)
+  assert.deepEqual([dear.pick.lh, dear.pick.box.application], [15.25, 65])
+  // 55/47 gives back only 40mm: the leading stays.
+  const fair = await at(55)
+  assert.deepEqual([fair.pick.lh, fair.pick.box.application], [15.5, 35])
 })

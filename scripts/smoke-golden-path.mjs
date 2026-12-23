@@ -27,6 +27,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { cleanupDraftBrowserFixture } from './lib/cleanupDraftBrowserFixture.mjs'
+import { checkDataRoots } from './lib/checkDataRoots.mjs'
 
 // 看得见的那个草稿卷入口：平时是右下角浮着的 .basket-chip；整卷页挑题组时是题组操作条里的键；
 // ≥1440 开着讲评时换成讲评栏底固定条里的「草稿卷」（BUB-522）。
@@ -1768,7 +1769,7 @@ async function main() {
     cwd: rootDir,
     name: 'api',
     env: {
-      ...process.env,
+      ...process.env, ...checkDataRoots(tempRoot),
       QUESTION_BANK_DB: dbPath,
       USER_DATA_DB: userDataDbPath,
       QUESTION_BANK_PAPER_ASSET_ROOT: paperAssetsDir,

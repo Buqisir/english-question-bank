@@ -70,7 +70,7 @@
     {
       "senseId": "w:hardly#s1",
       "pos": "adv.",
-      "glossZh": "几乎不",
+      "glossZh": "几乎不；根本不，算不上",
       "pronunciationId": "w:hardly#p-main",
       "origin": "gaokao",
       "counts": {
@@ -145,8 +145,8 @@
       "reason": "旧义，现代英语用 hard 表示"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

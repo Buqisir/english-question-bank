@@ -61,7 +61,7 @@
   },
   "unassignedCounts": {
     "gaokao": 2,
-    "mock": 3
+    "mock": 2
   },
   "senses": [
     {
@@ -72,7 +72,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 4
+        "mock": 5
       },
       "folded": false,
       "examples": [
@@ -192,6 +192,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

@@ -220,6 +220,11 @@ export function needsJoinSpace(leftText, rightText, { hyphen = false } = {}) {
 
 /** A line-end hyphen break: a letter and a hyphen, then a lowercase word. */
 export const isHyphenBreak = (leftText, rightText) => /\p{L}-$/u.test(leftText) && /^\p{Ll}/u.test(rightText)
+// The breaks noSpaceBefore may mark: a line-end hyphen, a Chinese gloss cut between two characters
+// (「(制 ⏎ 造商)」) and a dash set tight against its word (「lovers— ⏎ just」) (BUB-605).
+export const isTightBreak = (leftText, rightText) => isHyphenBreak(leftText, rightText)
+  || (/\p{Script=Han}$/u.test(leftText) && /^\p{Script=Han}/u.test(rightText))
+  || (/\p{L}—$/u.test(leftText) && /^\p{L}/u.test(rightText))
 
 const blankIdsOf = inlines => inlines.filter(inline => inline.kind === 'blank_ref').map(inline => inline.blankId)
 // The text at a join boundary, as the analysis text reads it: empty text runs are skipped, and a
@@ -272,7 +277,7 @@ export function applyReviewedParagraphJoins(source, joins) {
       const leftText = boundaryText(kept.inlines, 'end')
       const rightText = boundaryText(block.inlines, 'start')
       const hyphen = join.noSpaceBefore?.includes(offset + 1) ?? false
-      if (hyphen && !isHyphenBreak(leftText, rightText)) fail('C7.hyphen', 'a no-space break is not a line-end hyphen before a lowercase word', offset + 1)
+      if (hyphen && !isTightBreak(leftText, rightText)) fail('C7.hyphen', 'a no-space break is not a line-end hyphen, a cut Chinese word or a tight dash', offset + 1)
       if (needsJoinSpace(leftText, rightText, { hyphen })) {
         const separator = { kind: 'text', nodeId: `text:paragraph-join:${join.joinId}:separator:${offset + 1}`, text: ' ' }
         const neighbourRefs = [...new Set([

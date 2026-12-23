@@ -87,8 +87,11 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
   const changes = []
   for (const target of next.targets) {
     if (/^\/answers\//u.test(target.jsonPointer)) continue
-    const proposed = [...goldenFixes(target.before, rules), ...markFixes(target.before, rules),
-      ...(extraEdits.get(target.jsonPointer) ?? [])]
+    const extra = extraEdits.get(target.jsonPointer) ?? []
+    // A transcript takes only edits a person pointed at (X1): no page-wide rule rewrites what was heard.
+    const proposed = (/^\/listening\/transcript\//u.test(target.jsonPointer)
+      ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE)
+      : [...goldenFixes(target.before, rules), ...markFixes(target.before, rules), ...extra])
       .sort((a, b) => a.start - b.start)
     const kept = []
     for (const edit of proposed) {
@@ -209,7 +212,22 @@ export function spellingEdit(review, finding) {
 // the source; detail.edits are [{ before, after }] inside it, in order. Each edit must be a mark-only
 // change (letters and digits kept) or one-word spelling fix; anything else stays with a person.
 // detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
+// Listening text and model essays are closed by default. A hyphen or dash edit (BUB-597) may enter there
+// when jsonPointer names the exact run; a model essay is an answer, so it also needs detail.ownerRef.
+// Any wording change in a transcript goes through repair-listening-transcript.mjs with ASR evidence.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
+
+// Only the hyphen or dash itself and the spaces around it change: 「were」→「we’re」 or 「may be」→「maybe」 does not.
+function hyphenOnly(before, after) {
+  const words = before.split(/ *[-–—]+ */u)
+  let at = 0
+  return words.length > 1 && words.every((word, index) => {
+    if (index) while (/[-–— ]/u.test(after[at] ?? '')) at += 1
+    const same = after.startsWith(word, at)
+    at += word.length
+    return same
+  }) && at === after.length
+}
 
 // A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
 function indexOfWhole(text, needle, from) {
@@ -224,11 +242,13 @@ function indexOfWhole(text, needle, from) {
 }
 
 export function reviewedTextEdits(review, finding) {
-  const { context, edits, reason, jsonPointer } = finding.detail ?? {}
+  const { context, edits, reason, jsonPointer, ownerRef } = finding.detail ?? {}
   if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
-  const hits = review.targets.filter(target => !/^\/(?:answers|listening)\//u.test(target.jsonPointer)
-    && !/ModelAnswer/u.test(target.jsonPointer) && (jsonPointer === undefined || target.jsonPointer === jsonPointer))
+  const markOnly = pointer => /^\/listening\//u.test(pointer) || /ModelAnswer/u.test(pointer)
+  if (/ModelAnswer/u.test(jsonPointer ?? '') && !(typeof ownerRef === 'string' && ownerRef.trim())) return { reason: '范文算答案，改标点也要写明 Owner 批准（detail.ownerRef）' }
+  const hits = review.targets.filter(target => !/^\/answers\//u.test(target.jsonPointer)
+    && (jsonPointer === undefined ? !markOnly(target.jsonPointer) : target.jsonPointer === jsonPointer))
     .flatMap(target => {
       const found = []
       for (let at = target.before.indexOf(context); at >= 0; at = target.before.indexOf(context, at + 1)) found.push({ target, at })
@@ -243,8 +263,11 @@ export function reviewedTextEdits(review, finding) {
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) ? 'source_mark'
       : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null
+    if (markOnly(target.jsonPointer) && !hyphenOnly(before, after)) return { reason: '听力和范文只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
-    planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous', reason })
+    planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',
+      // The approval travels with the correction, so the sealed review shows who allowed it.
+      reason: ownerRef ? `${reason}（Owner 批准：${ownerRef}）` : reason })
     cursor = offset + before.length
   }
   if (planned.some(edit => target.corrections.some(existing => overlaps(edit, existing)))) return { reason: '这一处已有更正' }
@@ -390,4 +413,53 @@ export function rebindDigests(text, replacements) {
     if (before && after && before !== after) out = out.split(before).join(after)
   }
   return out
+}
+
+// Listening edits (sport → sports) are anchored by offset in the reviewed transcript. A mark edit before one
+// moves its place, and an insertion there would land wrong without any other check noticing.
+export function listeningEditMoved(listeningEdits, segmentId, { start, before, after }) {
+  return before.length !== after.length && (listeningEdits ?? []).some(edit =>
+    edit.segmentId === segmentId && !edit.scope && edit.start >= start)
+}
+
+// One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
+// text and UTF-16 range, and the quoted evidence. All of them follow the same splice, translations stay.
+// The lecture text also carries the listening edits (sport → sports), so offsets may differ from the
+// reviewed run: the splice is found by the words around it, which must occur once.
+export function syncListeningText(analysis, segmentId, { start, before, after, oldText }) {
+  const material = analysis?.materials?.[segmentId]
+  if (!material) return []
+  const text = material.transcript
+  const contextStart = Math.max(0, start - 12)
+  const context = oldText.slice(contextStart, start + before.length + 12)
+  const found = text.indexOf(context)
+  if (found < 0 || text.indexOf(context, found + 1) >= 0) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
+  const at = found + start - contextStart
+  const end = at + before.length
+  const next = text.slice(0, at) + after + text.slice(end)
+  const shift = after.length - before.length
+  const unresolved = []
+  // A quote or sentence that starts or ends inside the edited words has no exact new range.
+  const move = (from, to) => to <= at ? [from, to] : from >= end ? [from + shift, to + shift]
+    : from <= at && to >= end ? [from, to + shift] : null
+  for (const sentence of material.sentences ?? []) {
+    const moved = text.slice(sentence.utf16Start, sentence.utf16End) === sentence.en
+      ? move(sentence.utf16Start, sentence.utf16End) : null
+    if (!moved) { unresolved.push(sentence.id); continue }
+    Object.assign(sentence, { en: next.slice(...moved), utf16Start: moved[0], utf16End: moved[1] })
+  }
+  for (const id of material.questionIds ?? []) {
+    const evidence = analysis.questions?.[id]?.evidence
+    const quote = evidence?.quote
+    if (!quote) continue
+    const places = []
+    for (let from = text.indexOf(quote); from >= 0; from = text.indexOf(quote, from + 1)) places.push(from)
+    if (places.length && places.every(from => from + quote.length <= at || from >= end)) continue
+    // Which of two equal quotes was meant is unknown once the edit touches one of them.
+    const moved = places.length === 1 ? move(places[0], places[0] + quote.length) : null
+    if (!moved) { unresolved.push(id); continue }
+    evidence.quote = next.slice(...moved)
+  }
+  material.transcript = next
+  return unresolved
 }

@@ -96,7 +96,7 @@ export function classifyActionsChanges(changes, readPlan = readExistingPlan) {
     // Even prose-only changes run the UI baseline; summarize the actual executed pack.
     if (selected.risk === 'no-changes') selected.scripts = readPlan(null, 'ui').scripts
     if (!Array.isArray(selected.scripts) || selected.scripts.some(script =>
-      typeof script !== 'string' || !/^scripts\/[A-Za-z0-9_./-]+\.mjs$/u.test(script))) {
+      typeof script !== 'string' || !/^(?:scripts|server|shared)\/[A-Za-z0-9_./-]+\.mjs$/u.test(script))) {
       return full('invalid-classifier-plan')
     }
     return { ...selected, files, reason: 'base-classifier' }

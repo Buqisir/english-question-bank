@@ -32,7 +32,13 @@ export function usePhoneChromeAutoHide(
       node instanceof HTMLElement && (node.classList.contains('topbar') || node.classList.contains('paper-review-controls')))
 
     let chromeHeight = 0
+    // 只有手机宽用得到这个高度。写根上的变量会让整页重算样式（电脑上开讲评栏时顶栏多一个键、高度一变，就白算约 20ms，
+    // BUB-588），所以电脑上不量也不写；变宽时 onWidth 会再走一次这里，把它摘掉。
     const measure = () => {
+      if (!phone.matches) {
+        page.style.removeProperty('--paper-chrome-h')
+        return
+      }
       chromeHeight = chrome().reduce((sum, node) => sum + node.getBoundingClientRect().height, 0)
       page.style.setProperty('--paper-chrome-h', `${Math.ceil(chromeHeight)}px`)
     }

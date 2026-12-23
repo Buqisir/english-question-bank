@@ -45,8 +45,8 @@
     "mock": 305
   },
   "unassignedCounts": {
-    "gaokao": 3,
-    "mock": 108
+    "gaokao": 13,
+    "mock": 195
   },
   "senses": [
     {
@@ -172,77 +172,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:building#s3",
-      "pos": "v.",
-      "glossZh": "正在建造；逐步建立（build 的 -ing 形式）",
-      "pronunciationId": "w:building#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 10,
-        "mock": 87
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:building#e-4cc6cc190122b543",
-          "text": "He is building a four-wheeled robot that will run on solar and electric power.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-ii:reading-d:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 6,
-            "end": 14
-          }
-        },
-        {
-          "exampleId": "w:building#e-26c46dbc7b7909e9",
-          "text": "Building upon past research that found exercise releases biochemicals that improve mental function, scientists at Radboud University and the University of Edinburgh conducted a study to determine when exercise was most beneficial to learning.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        },
-        {
-          "exampleId": "w:building#e-d075e2a8103a42eb",
-          "text": "Building effective communication skills takes time, but the effects are worth the effort.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 11,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:11",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 8
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -251,8 +180,8 @@
       "reason": "专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:building-block"
   ]

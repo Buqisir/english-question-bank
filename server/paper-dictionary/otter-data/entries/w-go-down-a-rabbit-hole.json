@@ -12,6 +12,7 @@
       "hole"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "go",

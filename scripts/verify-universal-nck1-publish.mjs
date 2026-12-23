@@ -4385,7 +4385,7 @@ try {
     const wiring = apiSource.match(/createPromotionWorkerService\(\{[\s\S]*?\}\)/)?.[0] || ''
     assert.match(wiring, /afterPublish/, 'api.mjs promotion service wires afterPublish')
     assert.match(wiring, /similarQuestionsStore\.invalidate\(\)/, 'publish clears the similar-questions raw index cache')
-    assert.match(wiring, /teachingFacetIndex\.invalidate\(\)/, 'publish clears the teaching facet index')
+    assert.match(wiring, /teachingFacetIndex\.rewarm\(\)/, 'publish drops and rebuilds the teaching facet index')
     assert.match(wiring, /paperSurfaceAnalysisAvailability\.invalidate\(\)/, 'publish clears the analysis-availability cache')
   }
   await reviewPage.reload()

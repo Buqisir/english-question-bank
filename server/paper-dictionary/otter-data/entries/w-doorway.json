@@ -71,9 +71,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:doorway#s2",
+      "pos": "n.",
+      "glossZh": "（通向某事的）途径；入门",
+      "pronunciationId": "w:doorway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

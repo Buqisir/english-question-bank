@@ -77,12 +77,12 @@
     }
   ],
   "counts": {
-    "gaokao": 6,
-    "mock": 187
+    "gaokao": 7,
+    "mock": 225
   },
   "unassignedCounts": {
-    "gaokao": 1,
-    "mock": 4
+    "gaokao": 0,
+    "mock": 0
   },
   "senses": [
     {
@@ -128,7 +128,7 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 23
+        "mock": 39
       },
       "folded": false,
       "examples": [
@@ -169,6 +169,25 @@
             "start": 36,
             "end": 41
           }
+        },
+        {
+          "exampleId": "w:lay#e-ee5d32365453252c",
+          "text": "That night, I lay awake, thinking.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
+            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
+            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:writing-continuation:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 17
+          }
         }
       ]
     },
@@ -178,10 +197,10 @@
       "glossZh": "位于",
       "pronunciationId": "w:lie#p-main",
       "note": "过去式 lay。",
-      "origin": "mock",
+      "origin": "gaokao",
       "counts": {
-        "gaokao": 0,
-        "mock": 22
+        "gaokao": 2,
+        "mock": 40
       },
       "folded": false,
       "examples": [
@@ -204,6 +223,25 @@
             "start": 3,
             "end": 7
           }
+        },
+        {
+          "exampleId": "w:lay#e-55b6f3e44894bae2",
+          "text": "The village lay near some wetlands which became his second __41__.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-i:cloze:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 15
+          }
         }
       ]
     },
@@ -216,7 +254,7 @@
       "origin": "gaokao",
       "counts": {
         "gaokao": 2,
-        "mock": 100
+        "mock": 108
       },
       "folded": false,
       "examples": [
@@ -275,6 +313,25 @@
           "target": {
             "start": 51,
             "end": 55
+          }
+        },
+        {
+          "exampleId": "w:lay#e-13630b309b8f235e",
+          "text": "The answer to that question lay in the days before that morning.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:cloze:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 31
           }
         }
       ]
@@ -424,8 +481,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-21",
   "relatedPhrases": [
     "w:lie-ahead",
     "w:lie-around",

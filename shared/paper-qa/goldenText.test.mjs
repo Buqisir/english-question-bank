@@ -23,6 +23,32 @@ test('hyphen, double hyphen and em dash used as a dash fail; compounds and range
   assert.deepEqual(checkGoldenText('中文注释——破折号不查'), [])
 })
 
+test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; real compounds pass', () => {
+  for (const text of ['This is real rain-your umbrella may protect you', 'fur-unless you understand', 'The town-the capital',
+    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'moved to London-a city he loved', 'He moved to New York-a city he loved', 'nano-and microplastic', '10-to 12-year-olds',
+    'for one-to three-year-olds', 'a stall (摊位)-- and hit a tree']) {
+    assert.deepEqual(ids(checkGoldenText(text)), ['T2.hyphen-joined-dash'], text)
+  }
+  for (const text of ['The little boy -his name', 'the “bear capital”-the town', 'Figure It Out!-Playing with Math', 'you help?- Emma',
+    'their wild ancestors-wolves', 'critical functions-like turn signals', 'links the-sea and health', 'Change an-Attitude', 'purposeful-or at least',
+    'I will call this weekend -I’ll bring it', 'one thing -a friend', 'it was late-I was tired', 'in 2020 -the year', 'home, -he said', 'he left -“Go home” she said', 'Walk 1- The Natural World']) {
+    const found = checkGoldenText(text)
+    assert.deepEqual(found.map(({ ruleId, level }) => [ruleId, level]), [['T2.hyphen-joined-dash-suspect', 'candidate']], text)
+  }
+  for (const text of ['a self- fulfilling prophecy', 'tug-of- war', 'a win- win deal', 'a T- shirt', 'use words- not fists', 'a 5- year-old boy', 'a 30- minute walk']) {
+    assert.deepEqual(ids(checkGoldenText(text)), ['T3.space-after-hyphen'], text)
+  }
+  for (const text of ['high- and low-skill users', '16- to 21-year-olds', 'one- or two-word answers', 'wind- and storm-resistant',
+    'state-of-the-art hands-on work', 'decades-long, values-driven, points-based', 'passers-by and runners-up', 'an either-or choice', 'a what-if story',
+    'a human-like, sought-after must-have', 'a straight-A student', 'words ending -o are nouns', 'D.C.-area writers', 'a jack-o’-lantern',
+    'a rent-a-car desk', 'a “win-win”-style deal', 'Barcelona-Real Madrid', 'the Myers-Briggs test', 'a glow-in-the-dark toy',
+    'visit www.a.org/the-sea', 'thank-you notes', 'a know-it-all', 'the self-\nfulfilling prophecy',
+    'We-we should go', 'I- I don’t know', 'first- then second-year pupils', 'long- rather than short-term', 'two- by four-inch boards',
+    'a B- average', 'nouns, an -a ending', 'all words ending -ing', 'why-not', 'a forget-\nme-not']) {
+    assert.deepEqual(ids(checkGoldenText(text)).filter((id) => /hyphen/u.test(id)), [], text)
+  }
+})
+
 test('missing space after English punctuation fails; abbreviations and decimals pass', () => {
   assert.deepEqual(ids(checkGoldenText('visualize,sketch and plan')), ['T3.no-space-after-punctuation'])
   assert.deepEqual(ids(checkGoldenText('thesaurus (同义词词典).I use it')), ['T3.no-space-after-punctuation'])
@@ -130,4 +156,12 @@ test('2023 four provinces: a doubled place name and a quote split with its parag
   assert.equal(check('I saw the the dog.').filter((f) => f.ruleId === 'T7.doubled-word').length, 1)
   const paragraphs = ['He said, “Within 10 years, the towns where', 'they are will change.” Others agreed.', 'A “lonely quote.']
   assert.deepEqual(unbalancedQuotesByParagraph(paragraphs).map((f) => f.paragraphIndex), [2])
+})
+
+test('a hyphen before a may be a name after one short capitalized syllable, and a dash after any other word', () => {
+  const rules = (text) => checkGoldenText(text).map((f) => f.ruleId)
+  assert.deepEqual(rules('and Ji-a Kim said so'), ['T2.hyphen-joined-dash-suspect'])
+  for (const text of ['In London-a city he loved', 'He met Tom Smith-a teacher', 'He lived in New York-a city he loved']) {
+    assert.deepEqual(rules(text), ['T2.hyphen-joined-dash'], text)
+  }
 })

@@ -23,7 +23,7 @@ const writer = createOtterWriter({
   onCondition: (key, condition) => parentPort.postMessage({ event: 'condition', key, condition }),
   onActivity: activity => parentPort.postMessage({ event: 'activity', activity }),
 })
-const OPS = new Set(['reconcile', 'schedule', 'start', 'writeSenseAnnotations', 'writeSenseMisfits', 'generation', 'memory', 'stop'])
+const OPS = new Set(['reconcile', 'schedule', 'start', 'writeSenseAnnotations', 'writeSenseMisfits', 'senseMoves', 'generation', 'memory', 'stop'])
 
 parentPort.on('message', async ({ id = null, op, args = [] }) => {
   try {

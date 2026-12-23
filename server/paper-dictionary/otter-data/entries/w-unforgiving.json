@@ -49,9 +49,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:unforgiving#s2",
+      "pos": "adj.",
+      "glossZh": "（环境、要求）严苛的；恶劣的",
+      "pronunciationId": "w:unforgiving#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

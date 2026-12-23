@@ -3,6 +3,8 @@ import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
+import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
@@ -58,7 +60,9 @@ CREATE TABLE IF NOT EXISTS sense_annotation (
   PRIMARY KEY (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id));
 -- Misfits (「不是这个词条」, contract §7.5): a matched row that is not this entry. Kept by anchor like sense_annotation,
 -- so a re-index drops the row again; status 'revoked' keeps the record. sense_misfit_log keeps every mark and revoke,
--- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON).
+-- and every clear of an automatic sense annotation (action 'clear', detail = the cleared sense as JSON). Senses moved
+-- to another sense or back to pending (senseMoves.mjs, BUB-561) are there too: 'move', 'move-requeue', 'move-undo',
+-- detail = every annotation row deleted, written or changed, which is what an undo restores from.
 CREATE TABLE IF NOT EXISTS sense_misfit (
   paper_id TEXT NOT NULL, group_id TEXT NOT NULL, locator TEXT NOT NULL, sentence INTEGER NOT NULL,
   start_cp INTEGER NOT NULL, end_cp INTEGER NOT NULL, entry_id TEXT NOT NULL, surface TEXT, block_hash TEXT,
@@ -390,10 +394,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
   const insertFacet = () => q(`INSERT INTO entry_facet (entry_id, audience, tier, year, group_type, sense_id, role, ambiguous, n)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  const groupValues = group => [group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank,
+    group.year_key, group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id, group.stem_hits]
   const insertGroup = group => q(`INSERT OR REPLACE INTO entry_group (entry_id, audience, paper_id, group_id, group_type, tier_rank,
       year_key, ordinal, ordinal_any, hits, answer_hits, first_id, first_any_id, stem_hits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(group.entry_id, group.audience, group.paper_id, group.group_id, group.group_type, group.tier_rank, group.year_key,
-      group.ordinal, group.ordinal_any, group.hits, group.answer_hits, group.first?.id ?? null, group.firstAny.id, group.stem_hits)
+    .run(...groupValues(group))
 
   // Which entries' list rows a delta may move: all once the backfill is done, else those it has passed (by entry
   // id, the backfill's order). The others are written whole when the backfill reaches them.
@@ -536,6 +541,23 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     WHERE o.entry_id = ? AND o.paper_id = ? AND o.ambiguous = 0 AND o.role <> 'answer'`)
   const slotKey = row => `${row.entry_id}\u001f${row.dedupe_key}\u001f${row.sentence}\u001f${row.start_cp}\u001f${row.end_cp}`
   const counted = row => !row.ambiguous && row.role !== 'answer'
+  // The slots with a row that is not the same on both sides (ids are kept for unchanged rows and never reused within a
+  // write, see writePaperDiffSteps). Everything a count, a facet or the choice of a representative reads is compared.
+  const scopeSignature = row => JSON.stringify([slotKey(row), row.block_key, row.sense_id, row.group_type, row.ambiguous,
+    row.role, row.tier, row.year, row.visibility])
+  function changedSlots(beforeRows, afterRows) {
+    const slots = new Set()
+    const held = new Map(beforeRows.map(row => [row.id, row]))
+    for (const row of afterRows) {
+      const old = held.get(row.id)
+      held.delete(row.id)
+      if (old && scopeSignature(old) === scopeSignature(row)) continue
+      slots.add(slotKey(row))
+      if (old) slots.add(slotKey(old))
+    }
+    for (const row of held.values()) slots.add(slotKey(row))
+    return slots
+  }
   const audiencesOf = row => row.visibility === 'public' ? ['public', 'all'] : ['all']
 
   // Membership of one paper per entry: { public, all } booleans, from that paper's rows (whole-paper scope) or
@@ -574,12 +596,23 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const slots = new Set()
     const hashes = new Set()
     const entries = new Set()
+    // A whole paper: most of its rows are the same before and after (replacePaperSteps keeps them). Only the slots with
+    // a row that came, went or changed can move a count or a flag; the rest are left out here.
+    const beforeAll = before.rows
+    const afterAll = after.rows
+    const inScope = new Set([...beforeAll, ...afterAll].map(row => row.id))
+    let moved = null
+    if (!positions) {
+      moved = changedSlots(beforeAll, afterAll)
+      before = { ...before, rows: beforeAll.filter(row => moved.has(slotKey(row))) }
+      after = { ...after, rows: afterAll.filter(row => moved.has(slotKey(row))) }
+      yield
+    }
     for (const row of [...before.rows, ...after.rows]) {
       slots.add(slotKey(row))
       entries.add(row.entry_id)
       if (row.shared) hashes.add(row.block_hash)
     }
-    const inScope = new Set([...before.rows, ...after.rows].map(row => row.id))
     const others = []
     let read = 0
     for (const hash of hashes) {
@@ -642,6 +675,15 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (rep[0]) addToStat(deltaOf(row.entry_id).public, row, fromYear, 1)
       if (rep[1]) addToStat(deltaOf(row.entry_id).all, row, fromYear, 1)
     }
+    // The rows left out above keep their stored flags, and their groups are rebuilt with the changed rows' ones.
+    if (!positions) {
+      for (const row of afterAll) {
+        if (page()) yield
+        if (moved.has(slotKey(row))) continue
+        if (row.rep_public && row.visibility === 'public') addGroupRow(ownGroups, 'public', row)
+        if (row.rep_all) addGroupRow(ownGroups, 'all', row)
+      }
+    }
     yield
     // Paper counts: this paper counted for an entry before, after, or both.
     // An entry seen on one side only (a candidate that went, a row that came): its membership on the other side
@@ -673,14 +715,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     yield* applyFacetDeltaSteps(facetDeltas)
     yield
     if (!positions) {
-      // The paper's old group rows, by key from its old rows (each entry's groups of this paper).
+      // The paper's old group rows, from its old rows and their stored flags: only the ones that differ are written.
       const old = new Map()
-      for (const row of before.rows) old.set(`${row.entry_id}\u001f${row.group_id}`, row)
-      for (const row of old.values()) {
-        q('DELETE FROM entry_group WHERE entry_id = ? AND paper_id = ? AND group_id = ?').run(row.entry_id, paperId, row.group_id)
+      for (const row of beforeAll) {
+        if (page()) yield
+        if (row.rep_public && row.visibility === 'public') addGroupRow(old, 'public', row)
+        if (row.rep_all) addGroupRow(old, 'all', row)
+      }
+      const same = (a, b) => a && b && JSON.stringify(groupValues(a)) === JSON.stringify(groupValues(b))
+      for (const [key, group] of old) {
+        if (ownGroups.has(key)) continue
+        q('DELETE FROM entry_group WHERE entry_id = ? AND audience = ? AND paper_id = ? AND group_id = ?')
+          .run(group.entry_id, group.audience, paperId, group.group_id)
         if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
-      for (const group of ownGroups.values()) {
+      for (const [key, group] of ownGroups) {
+        if (same(old.get(key), group)) continue
         insertGroup(group)
         if (++written % WRITE_STEP_ROWS === 0 || heavy()) yield
       }
@@ -900,23 +950,209 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     for (;;) {
       const step = steps.next()
       if (step.done) return step.value
+      // Nobody else can finish the open write while this loop runs.
+      if (step.value === WRITE_OPEN_WAIT) { steps.return(); throw writeOpenError() }
     }
+  }
+
+  // ---- One paper's rows: the wanted ones, and how they differ from the stored ones ----
+  const blockValues = (paper, block) => [paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
+    block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
+    block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
+    block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null]
+  const strayValues = (paper, stray) => [paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
+    stray.surface, stray.fold, stray.lemma ?? null]
+  const insertRow = (table, values) => q(`INSERT INTO ${table} (${PAPER_COLUMNS[table].join(', ')})
+    VALUES (${PAPER_COLUMNS[table].map(() => '?').join(', ')})`).run(...values)
+
+  // The occurrence rows a paper gets, as column values, with the saved senses and misfits applied by anchor. One list
+  // per position, so candidates of one place stay together.
+  function* wantedOccurrenceSteps(paper, blocks, rows) {
+    const byKey = new Map(blocks.map(block => [block.blockKey, block]))
+    // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
+    const positions = Map.groupBy(rows, row => positionKey(row.blockKey, row.sentence, row.start, row.end))
+    const keys = [tierRank(paper.tier), yearKey(paper.year)]
+    const wanted = new Map()
+    let group = 0
+    let done = 0
+    for (const [position, matched] of positions) {
+      if (++done % WRITE_STEP_ROWS === 0 || heavy()) yield
+      const block = byKey.get(matched[0].blockKey)
+      // Rows marked 「不是这个词条」 leave the index; a group left with one candidate is no longer ambiguous.
+      const candidates = matched.filter(row => !blockMisfit({ ...row, paperId: paper.paperId }, block))
+      if (!candidates.length) continue
+      const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
+      const ambiguous = candidates.length > 1 && candidates.some(row => row.ambiguous)
+      const settled = ambiguous ? annotated.findIndex(Boolean) : -1
+      const keep = settled >= 0 ? [candidates[settled]] : candidates
+      const candidateGroup = ambiguous && settled < 0 ? ++group : null
+      wanted.set(position, keep.map(row => {
+        const annotation = annotated[candidates.indexOf(row)]
+        return [paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
+          row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
+          annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
+          row.parts ? JSON.stringify(row.parts) : null, ...keys]
+      }))
+    }
+    return wanted
+  }
+
+  // How the stored rows of a paper differ from the wanted ones, reading only: { table: { insert, update, remove } } with
+  // the values of the rows to insert, [rowid, column numbers, values] to update and [rowid, values] to remove. A stored
+  // row is the wanted one when it sits at the same key (block key; position with the same candidate entries).
+  function* planPaperDiffSteps(paper, blocks, rows, strays) {
+    const plan = {}
+    const stored = table => q(`SELECT rowid AS stored_rowid, ${PAPER_COLUMNS[table].join(', ')} FROM ${table} WHERE paper_id = ? ORDER BY rowid`)
+      .all(paper.paperId).map(row => ({ id: row.stored_rowid, values: PAPER_COLUMNS[table].map(column => row[column]) }))
+    const wantedRows = yield* wantedOccurrenceSteps(paper, blocks, rows)
+    yield
+    const diff = function* (table, heldBy, wantedBy, identity) {
+      const change = plan[table] = { insert: [], update: [], remove: [] }
+      let done = 0
+      for (const [key, wanted] of wantedBy) {
+        if (++done % DELTA_PAGE_ROWS === 0) yield
+        const held = heldBy.get(key) ?? []
+        heldBy.delete(key)
+        // Another set of candidates at one position: the whole position is written again, in the wanted order.
+        if (held.length !== wanted.length || held.some((row, at) => identity(row.values) !== identity(wanted[at]))) {
+          change.remove.push(...held.map(row => [row.id, row.values]))
+          change.insert.push(...wanted)
+          continue
+        }
+        held.forEach((row, at) => {
+          const columns = row.values.flatMap((value, column) => value === wanted[at][column] ? [] : [column])
+          if (columns.length) change.update.push([row.id, columns, wanted[at], row.values])
+        })
+      }
+      for (const held of heldBy.values()) change.remove.push(...held.map(row => [row.id, row.values]))
+      yield
+    }
+    const heldBlocks = Map.groupBy(stored('block'), row => row.values[1])
+    yield* diff('block', heldBlocks, Map.groupBy(blocks.map(block => blockValues(paper, block)), values => values[1]), values => values[1])
+    const heldRows = Map.groupBy(stored('occurrence'), row => positionKey(row.values[1], row.values[5], row.values[7], row.values[8]))
+    plan.entries = new Set([...heldRows.values()].flatMap(list => list.map(row => row.values[10])))
+    plan.stored = [...heldRows.values()].reduce((sum, list) => sum + list.length, 0)
+    yield
+    yield* diff('occurrence', heldRows, wantedRows, values => values[10])
+    // Strays are compared whole: any other value is another row.
+    const strayKey = values => JSON.stringify(values)
+    yield* diff('stray_word', Map.groupBy(stored('stray_word'), row => strayKey(row.values)),
+      Map.groupBy(strays.map(stray => strayValues(paper, stray)), strayKey), strayKey)
+    return plan
+  }
+
+  // Reads the pages the write of this plan will touch, before its transaction: on a cold file those reads were most of
+  // the time a paper held the writer (BUB-591: 235 MB and 8 of 10 s). Reads only, and only a hint: the plan is made again
+  // inside the transaction, so a write that lands in between is seen there.
+  function* warmPaperDiffSteps(paper, plan) {
+    let done = 0
+    const page = () => ++done % DELTA_WRITE_OPS === 0 || heavy()
+    const held = q("SELECT tier, year, visibility FROM paper_index WHERE paper_id = ? AND status = 'indexed'").get(paper.paperId)
+    // Another tier, year or visibility moves every count of the paper, not only the changed rows' ones.
+    const whole = held && (held.tier !== paper.tier || held.year !== (paper.year ?? null) || held.visibility !== paper.visibility)
+    const { occurrence, block, stray_word: stray } = plan
+    const changed = [...occurrence.insert, ...occurrence.remove.map(row => row[1]), ...occurrence.update.flatMap(row => [row[2], row[3]])]
+    const entryIds = new Set(whole ? plan.entries : [])
+    const groups = new Map()
+    const senses = new Map()
+    for (const values of changed) {
+      entryIds.add(values[10])
+      groups.set(`${values[10]}\u001f${values[2]}`, [values[10], values[2]])
+      senses.set(`${values[10]}\u001f${values[11]}`, [values[11], values[10]])
+    }
+    if (whole) {
+      for (const row of q('SELECT DISTINCT entry_id, group_id FROM occurrence WHERE paper_id = ?').all(paper.paperId)) {
+        groups.set(`${row.entry_id}\u001f${row.group_id}`, [row.entry_id, row.group_id])
+      }
+    }
+    for (const entryId of entryIds) {
+      if (page()) yield
+      q('SELECT COUNT(*) FROM occurrence INDEXED BY occurrence_entry WHERE entry_id = ? AND paper_id = ?').get(entryId, paper.paperId)
+      q('SELECT SUM(gaokao) FROM entry_stat WHERE entry_id = ?').get(entryId)
+      q('SELECT SUM(gaokao) FROM sense_stat WHERE entry_id = ?').get(entryId)
+      q('SELECT SUM(n) FROM entry_facet WHERE entry_id = ?').get(entryId)
+      const keys = [tierRank(paper.tier), yearKey(paper.year), paper.paperId]
+      for (const flag of [0, 1]) {
+        for (const column of ['rep_public', 'rep_all']) {
+          q(`SELECT COUNT(*) FROM occurrence WHERE entry_id = ? AND ${column} = ? AND tier_rank = ? AND year_key = ? AND paper_id = ?`).get(entryId, flag, ...keys)
+        }
+      }
+    }
+    for (const [entryId, groupId] of groups.values()) {
+      if (page()) yield
+      for (const audience of ['public', 'all']) {
+        q('SELECT hits FROM entry_group WHERE entry_id = ? AND audience = ? AND paper_id = ? AND group_id = ?').get(entryId, audience, paper.paperId, groupId)
+      }
+    }
+    for (const [senseId, entryId] of senses.values()) {
+      if (page()) yield
+      q('SELECT MAX(id) FROM occurrence INDEXED BY occurrence_pending WHERE sense_id IS ? AND entry_id = ?').get(senseId, entryId)
+    }
+    const hashes = new Set([...block.insert, ...block.remove.map(row => row[1]), ...block.update.flatMap(row => [row[2], row[3]])].map(values => values[12]))
+    if (whole) for (const row of q('SELECT block_hash FROM block WHERE paper_id = ?').all(paper.paperId)) hashes.add(row.block_hash)
+    else {
+      const keys = new Set(changed.map(values => values[1]))
+      for (const row of q('SELECT block_key, block_hash FROM block WHERE paper_id = ?').all(paper.paperId)) if (keys.has(row.block_key)) hashes.add(row.block_hash)
+    }
+    for (const hash of hashes) {
+      if (page()) yield
+      sharedTextRows().all(hash)
+    }
+    for (const fold of new Set([...stray.insert, ...stray.remove.map(row => row[1])].map(values => values[7]))) {
+      if (page()) yield
+      q('SELECT MAX(rowid) FROM stray_word INDEXED BY stray_word_fold WHERE fold = ?').get(fold)
+    }
+  }
+
+  // Writes a plan in the caller's transaction. Rows are inserted before the old ones are deleted, so a new row never
+  // takes the id of one that goes (changedSlots compares by id). Blocks first go, then come: their key is unique.
+  function* writePaperDiffSteps(plan) {
+    let done = 0
+    const page = () => ++done % WRITE_STEP_ROWS === 0 || heavy()
+    const removeRows = function* (table) {
+      for (const [id] of plan[table].remove) {
+        q(`DELETE FROM ${table} WHERE rowid = ?`).run(id)
+        if (page()) yield
+      }
+    }
+    yield* removeRows('block')
+    for (const table of ['block', 'occurrence', 'stray_word']) {
+      for (const [id, columns, values] of plan[table].update) {
+        q(`UPDATE ${table} SET ${columns.map(column => `${PAPER_COLUMNS[table][column]} = ?`).join(', ')} WHERE rowid = ?`)
+          .run(...columns.map(column => values[column]), id)
+        if (page()) yield
+      }
+      for (const values of plan[table].insert) {
+        insertRow(table, values)
+        if (page()) yield
+      }
+    }
+    yield* removeRows('occurrence')
+    yield* removeRows('stray_word')
   }
 
   // The same write, yielding every WRITE_STEP_ROWS rows inside one transaction, so the caller can give the event
   // loop back between steps (indexPaperSliced). The transaction commits after the last step; a generator that is
   // abandoned (return/throw) or fails rolls it back, so readers only ever see the whole paper or none of it.
-  function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true } = {}) {
-    if (stepsOpen) throw writeOpenError()
+  // With recompute (one paper at a time) only the rows that differ are written, and the pages they sit on are read
+  // before the transaction opens. Other writes may run between those first steps: one that is still open is waited for
+  // (WRITE_OPEN_WAIT steps), and stillCurrent() is asked again right before the transaction; false returns null and
+  // writes nothing. Without recompute (bulk) the paper is deleted and written whole, and its entries are left dirty.
+  function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true, stillCurrent = () => true } = {}) {
+    if (recompute) yield* warmPaperDiffSteps(paper, yield* planPaperDiffSteps(paper, blocks, rows, strays))
+    while (stepsOpen) yield WRITE_OPEN_WAIT
+    if (!stillCurrent()) return null
     db.exec('BEGIN IMMEDIATE')
     stepsOpen = true
     let committed = false
+    const heldFrom = performance.now()
     let since = 0
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
-      const before = q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
-      yield* deletePaperRowsSteps(paper.paperId)
+      const plan = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
+      const before = plan?.entries ?? q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
+      if (!plan) yield* deletePaperRowsSteps(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
           matcher_version, indexed_at, status, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'indexed', NULL)
         ON CONFLICT(paper_id) DO UPDATE SET version_name = excluded.version_name,
@@ -925,50 +1161,22 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           matcher_version = excluded.matcher_version, indexed_at = excluded.indexed_at, status = 'indexed', error = NULL`)
         .run(paper.paperId, paper.versionName, paper.publicationDigest, paper.visibility, paper.tier, paper.year ?? null,
           paper.title, paper.shortTitle, paper.matcherVersion, new Date(now()).toISOString())
-      const byKey = new Map()
-      const insertBlock = q(`INSERT INTO block (paper_id, block_key, ordinal, group_id, group_type, block_kind, locator,
-        paragraph_id, question_id, option_label, is_correct, text, block_hash, source_sentence_id, source_text_sha, aliases_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      for (const block of blocks) {
-        byKey.set(block.blockKey, block)
-        insertBlock.run(paper.paperId, block.blockKey, block.ordinal, block.groupId, block.groupType, block.blockKind,
-          block.locator, block.paragraphId ?? null, block.questionId ?? null, block.optionLabel ?? null,
-          block.isCorrect === null || block.isCorrect === undefined ? null : Number(block.isCorrect), block.text, block.blockHash,
-          block.sourceSentenceId ?? null, block.sourceTextSha ?? null, block.aliases?.length ? JSON.stringify(block.aliases) : null)
-        if (tick()) yield
-      }
-      // Ambiguous candidates of one position share a group; a saved annotation for one of them settles it.
-      const positions = Map.groupBy(rows, row => JSON.stringify([row.blockKey, row.sentence, row.start, row.end]))
-      const insert = q(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start,
-        start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous, candidate_group, parts_json, tier_rank, year_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      const keys = [tierRank(paper.tier), yearKey(paper.year)]
-      let group = 0
-      for (const matched of positions.values()) {
-        const block = byKey.get(matched[0].blockKey)
-        // Rows marked 「不是这个词条」 leave the index; a group left with one candidate is no longer ambiguous.
-        const candidates = matched.filter(row => !blockMisfit({ ...row, paperId: paper.paperId }, block))
-        if (!candidates.length) continue
-        const annotated = candidates.map(row => blockAnnotation({ ...row, paperId: paper.paperId }, block))
-        const ambiguous = candidates.length > 1 && candidates.some(row => row.ambiguous)
-        const settled = ambiguous ? annotated.findIndex(Boolean) : -1
-        const keep = settled >= 0 ? [candidates[settled]] : candidates
-        const candidateGroup = ambiguous && settled < 0 ? ++group : null
-        for (const row of keep) {
-          const annotation = annotated[candidates.indexOf(row)]
-          insert.run(paper.paperId, row.blockKey, block.groupId, block.groupType, block.ordinal, row.sentence,
-            row.sentenceStart, row.start, row.end, row.surface, row.entryId, annotation?.sense_id ?? null,
-            annotation?.source ?? null, roleOf(block.blockKind), Number(ambiguous && settled < 0), candidateGroup,
-            row.parts ? JSON.stringify(row.parts) : null, ...keys)
+      if (plan) yield* writePaperDiffSteps(plan)
+      else {
+        for (const block of blocks) {
+          insertRow('block', blockValues(paper, block))
           if (tick()) yield
         }
-      }
-      const insertStray = q(`INSERT INTO stray_word (paper_id, block_key, sentence, sentence_start, start_cp, end_cp, surface,
-        fold, lemma) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      for (const stray of strays) {
-        insertStray.run(paper.paperId, stray.blockKey, stray.sentence, stray.sentenceStart, stray.start, stray.end,
-          stray.surface, stray.fold, stray.lemma ?? null)
-        if (tick()) yield
+        for (const list of (yield* wantedOccurrenceSteps(paper, blocks, rows)).values()) {
+          for (const values of list) {
+            insertRow('occurrence', values)
+            if (tick()) yield
+          }
+        }
+        for (const stray of strays) {
+          insertRow('stray_word', strayValues(paper, stray))
+          if (tick()) yield
+        }
       }
       // fillStrayLemmas looks for strays without a lemma only while this is set.
       if (strays.some(stray => !stray.lemma)) setMeta('stray_lemmas_missing', '1')
@@ -981,9 +1189,14 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       bump()
       const result = { touched: touched.length,
         occurrences: q('SELECT occurrence_count AS n FROM paper_index WHERE paper_id = ?').get(paper.paperId).n }
+      if (plan) {
+        const { insert, update, remove } = plan.occurrence
+        result.changed = { inserted: insert.length, updated: update.length, removed: remove.length, stored: plan.stored }
+      }
       db.exec('COMMIT')
       committed = true
       writeSeq++
+      result.heldMs = Math.round(performance.now() - heldFrom)
       return result
     } finally {
       stepsOpen = false
@@ -1297,11 +1510,18 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   // rows: [{ paperId, blockKey | (groupId + locator), sentence, start, end, entryId, senseId, blockHash? }]
-  function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true } = {}) {
+  // A place whose row already has a sense: another sense is refused ('alreadyJudged') when allowRejudge is false, the
+  // same sense is accepted and left as it is. With allowRejudge the row is written either way (source and rule too).
+  // accepted = added + rejudged + same. The HTTP route passes allowRejudge: false unless the caller asks (BUB-604).
+  // candidatesOnly (the HTTP route) refuses an entry with no row at the place: its ambiguous group was settled on another
+  // entry since the caller looked. An annotation written there would show nothing now and win at the next re-index.
+  function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true, allowRejudge = true, candidatesOnly = false } = {}) {
     if (!['agent', 'neighbor', 'single-sense', 'editor', 'legacy', 'legacy-moved'].includes(source)) throw new TypeError(`unknown annotation source ${source}`)
     const accepted = []
     const rejected = []
     const touched = new Set()
+    const counts = { added: 0, rejudged: 0, same: 0 }
+    let written = 0
     const at = new Date(now()).toISOString()
     const blockOf = input => input.blockKey ? q('SELECT * FROM block WHERE paper_id = ? AND block_key = ?').get(input.paperId, input.blockKey)
       : q('SELECT * FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?').get(input.paperId, input.groupId, input.locator)
@@ -1333,6 +1553,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           rejected.push({ row: input, reason: 'blockHashMismatch' })
           continue
         }
+        // Read inside the transaction, so a row judged since the caller's dry run (or earlier in this batch) counts.
+        const hit = block && q(`SELECT id, candidate_group, sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+          AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
+          .get(input.paperId, block.block_key, input.sentence, input.start, input.end, input.entryId)
+        if (candidatesOnly && !hit) { rejected.push({ row: input, reason: 'notACandidate' }); continue }
+        const judged = hit?.sense_id ?? null
+        if (!allowRejudge && judged !== null && judged !== input.senseId) {
+          rejected.push({ row: input, reason: 'alreadyJudged', senseId: judged })
+          continue
+        }
+        counts[judged === null ? 'added' : judged === input.senseId ? 'same' : 'rejudged']++
+        if (!allowRejudge && judged !== null) { accepted.push(input); continue }
+        written++
         q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
             sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id) DO UPDATE SET
@@ -1342,10 +1575,6 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           .run(input.paperId, groupId, locator, input.sentence, input.start, input.end, input.entryId, input.surface ?? null,
             input.blockHash ?? block?.block_hash ?? null, input.senseId, source, ruleVersion, at)
         accepted.push(input)
-        if (!block) continue
-        const position = [input.paperId, block.block_key, input.sentence, input.start, input.end]
-        const hit = q(`SELECT id, candidate_group FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
-          AND start_cp = ? AND end_cp = ? AND entry_id = ?`).get(...position, input.entryId)
         if (!hit) continue
         if (hit.candidate_group !== null) {
           for (const other of q(`SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ? AND candidate_group = ?`)
@@ -1365,37 +1594,112 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const write = () => {
       for (const paperRows of Map.groupBy(rows, input => input.paperId).values()) writePaper(paperRows)
       if (!recompute) markDirty([...touched])
-      if (accepted.length) bump()
+      if (written) bump()
     }
     transaction(write)
-    return { accepted: accepted.length, rejected, touched: touched.size }
+    return { accepted: accepted.length, ...counts, rejected, touched: touched.size }
   }
 
-  // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注，按同一位置复制一份挂到保留词条的义项上，
-  // source = legacy-moved。只复制保留词条在该位置还没有标注的；值为 null（作废）的不动。可以重复跑。
-  // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor）。
-  function senseMoveRows(moves) {
+  // sense-moves.json 的 rehome 表（词条合并）：被并义项的标注按同一位置换到保留词条的义项上，来源、规则版本、判义时间
+  // 照抄，旧行删掉；保留词条在该位置已有标注的只删旧行。值为 null（作废）的不动。返回 writeSenseMoves 收的格式。
+  // 标注按位置 + 词条存，行还没出现也能先写：之后的增量重建把保留词条的新行直接读成已判（annotationFor），
+  // 所以这里不碰出现行、不排重新匹配。
+  function rehomePlans(moves) {
     const pairs = Object.entries(moves ?? {}).filter(([from, to]) => typeof to === 'string' && to.includes('#') && from !== to)
     if (!pairs.length) return []
-    return q(`SELECT a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.surface, a.block_hash, m.value AS target
-      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key
-      WHERE NOT EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id AND b.group_id = a.group_id
-        AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp AND b.end_cp = a.end_cp
-        AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1))`)
-      .all(JSON.stringify(Object.fromEntries(pairs)))
-      .map(row => ({ paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
-        end: row.end_cp, surface: row.surface, blockHash: row.block_hash, entryId: row.target.split('#')[0], senseId: row.target }))
+    const claimed = new Set()
+    const items = q(`SELECT a.*, m.value AS target, EXISTS (SELECT 1 FROM sense_annotation b WHERE b.paper_id = a.paper_id
+        AND b.group_id = a.group_id AND b.locator = a.locator AND b.sentence = a.sentence AND b.start_cp = a.start_cp
+        AND b.end_cp = a.end_cp AND b.entry_id = substr(m.value, 1, instr(m.value, '#') - 1)) AS judged
+      FROM sense_annotation a JOIN json_each(?) m ON a.sense_id = m.key ORDER BY a.paper_id, a.rowid`)
+      .all(JSON.stringify(Object.fromEntries(pairs))).map(row => {
+        const old = { paperId: row.paper_id, groupId: row.group_id, locator: row.locator, sentence: row.sentence, start: row.start_cp,
+          end: row.end_cp, entryId: row.entry_id, surface: row.surface, blockHash: row.block_hash, senseId: row.sense_id,
+          source: row.source, ruleVersion: row.rule_version, annotatedAt: row.annotated_at }
+        const entryId = row.target.split('#')[0]
+        const key = JSON.stringify([row.paper_id, row.group_id, row.locator, row.sentence, row.start_cp, row.end_cp, entryId])
+        const kept = Boolean(row.judged) || claimed.has(key)
+        claimed.add(key)
+        return { paperId: row.paper_id, blockKey: null, groupId: row.group_id, locator: row.locator, sentence: row.sentence,
+          start: row.start_cp, end: row.end_cp, blockHash: row.block_hash, entryId: row.entry_id,
+          outcome: kept ? 'targetKept' : 'moved', to: row.target, oldRows: 1,
+          ops: [{ op: 'delete', row: old }, ...(kept ? [] : [{ op: 'insert', row: { ...old, entryId, senseId: row.target } }])],
+          occurrence: null, rematch: false, undoRematch: true }
+      })
+    return [...Map.groupBy(items, item => item.paperId)].map(([paperId, own]) => ({ paperId, items: own }))
+  }
+
+  // 义项改挂（senseMoves.mjs 归类好的 plans，每份卷一项）：一次调用一个事务。标注表按 ops 逐行改，日志每处一行；
+  // 出现行：同词条原地换义项，换词条和退回的先清掉义项（差额更新统计），再把卷的 matcher_version 置空，
+  // 下次对账重新匹配：去处词条的行、判义当时删掉的歧义候选这样才回来。
+  function writeSenseMoves(plans, { actor, reason = null, ruleVersion, undo = false } = {}) {
+    if (typeof actor !== 'string' || !actor) throw new TypeError('sense move actor is required')
+    if (typeof ruleVersion !== 'string' || !ruleVersion) throw new TypeError('sense move ruleVersion is required')
+    const at = new Date(now()).toISOString()
+    const rematch = []
+    let accepted = 0
+    transaction(() => {
+      const remove = q(`DELETE FROM sense_annotation WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ?
+        AND end_cp = ? AND entry_id = ? AND sense_id = ?`)
+      const insert = q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
+        sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const change = q(`UPDATE sense_annotation SET sense_id = ? WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ?
+        AND start_cp = ? AND end_cp = ? AND entry_id = ? AND sense_id = ?`)
+      const log = q(`INSERT INTO sense_misfit_log (at, action, paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id,
+        block_hash, actor, reason, rule_version, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      const one = (result, row) => {
+        if (result.changes !== 1) throw new Error(`sense move: ${row.paperId} ${row.locator} ${row.senseId} changed under the plan`)
+      }
+      for (const { paperId, items } of plans) {
+        const positions = [...new Map(items.filter(item => item.blockKey && item.occurrence)
+          .map(item => [JSON.stringify([item.blockKey, item.sentence, item.start, item.end]), [item.blockKey, item.sentence, item.start, item.end]])).values()]
+        const scope = positions.length ? captureScope(paperId, positions) : null
+        for (const item of items) {
+          for (const { op, row, to } of item.ops) {
+            const place = [row.paperId, row.groupId, row.locator, row.sentence, row.start, row.end, row.entryId]
+            if (op === 'delete') one(remove.run(...place, row.senseId), row)
+            else if (op === 'sense') one(change.run(to, ...place, row.senseId), row)
+            else insert.run(...place, row.surface, row.blockHash, row.senseId, row.source, row.ruleVersion, row.annotatedAt)
+          }
+          const position = [paperId, item.blockKey, item.sentence, item.start, item.end]
+          if (item.occurrence?.op === 'sense') {
+            q(`UPDATE occurrence SET sense_id = ? WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ? AND end_cp = ?
+              AND entry_id = ? AND sense_id = ?`).run(item.occurrence.to, ...position, item.entryId, item.occurrence.from)
+          } else if (item.occurrence?.op === 'clear') {
+            for (const entryId of item.occurrence.entries ?? [item.entryId]) {
+              q(`UPDATE occurrence SET sense_id = NULL, sense_source = NULL WHERE paper_id = ? AND block_key = ? AND sentence = ?
+                AND start_cp = ? AND end_cp = ? AND entry_id = ?`).run(...position, entryId)
+            }
+          }
+          log.run(at, undo ? 'move-undo' : item.outcome === 'requeued' ? 'move-requeue' : 'move', paperId, item.groupId,
+            item.locator ?? item.ops[0].row.locator, item.sentence, item.start, item.end, item.entryId, item.blockHash, actor, reason, ruleVersion,
+            JSON.stringify(undo ? { undoes: item.undoes } : { outcome: item.outcome, reason: item.reason ?? null, to: item.to ?? null,
+              blockKey: item.blockKey, ops: item.ops, occurrence: item.occurrence, rematch: item.undoRematch ?? item.rematch }))
+          accepted++
+        }
+        if (scope) {
+          drain(applyScopeDeltaSteps(paperId, positions, scope, captureScope(paperId, positions)))
+          refreshPaperCounts(paperId)
+        }
+        if (items.some(item => item.rematch)) {
+          q("UPDATE paper_index SET matcher_version = '' WHERE paper_id = ?").run(paperId)
+          rematch.push(paperId)
+        }
+      }
+      if (accepted) bump()
+    })
+    return { accepted, rematch }
   }
 
   // 误配标记 / 撤销（契约 §7.5）。expect: 预演返回的 { rows, digest }，重算对不上就整批拒绝、什么也不写。
   // 标记：每份卷 captureScope → 记 sense_misfit + 日志 → 删这一处这个词条的出现行（歧义组只剩一个候选就不再歧义）
   // → 差额更新统计和小表 → 卷计数。撤销：改 revoked + 日志，把卷的 matcher_version 置空，下次对账重新匹配放回。
-  function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null } = {}) {
+  function writeSenseMisfits(rows, { action, actor, reason = null, ruleVersion = null, expect = null, sources = null } = {}) {
     if (typeof actor !== 'string' || !actor) throw new TypeError('misfit actor is required')
     const at = new Date(now()).toISOString()
     let result = null
     const write = () => {
-      const plan = planSenseMisfits(db, rows, action)
+      const plan = planSenseMisfits(db, rows, action, { sources })
       if (expect && (plan.rows !== expect.rows || plan.digest !== expect.digest)) {
         throw Object.assign(new Error(`误配预演对不上：现在 ${plan.rows} 行（${plan.digest}），预演 ${expect.rows} 行（${expect.digest}），请重新预演`),
           { status: 409, code: 'OTTER_MISFIT_PLAN_CHANGED' })
@@ -1498,15 +1802,32 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   function listPaperOccurrences(paperId, { viewer } = {}) {
     const paper = paperRow(paperId, viewer)
     if (!paper) return null
-    const blocks = q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
-      .filter(block => viewer?.answers || block.block_kind !== 'answer')
-      .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+    const blocks = paperBlocks(paperId, viewer)
     const rows = q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
       b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
       WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId)
       .filter(row => viewer?.answers || row.role !== 'answer')
       .map(row => occurrenceRow(row, viewer))
     return { paper: paperSummary(paper), blocks, rows }
+  }
+
+  const paperBlocks = (paperId, viewer) => q('SELECT * FROM block WHERE paper_id = ? ORDER BY ordinal').all(paperId)
+    .filter(block => viewer?.answers || block.block_kind !== 'answer')
+    .map(block => ({ ...blockLocation(block), locator: block.locator, text: block.text, blockHash: block.block_hash }))
+
+  // 只看一处的调用方（生词本）用这两个：整份卷的出现行有三四千条，第一次读要占主线程两三百毫秒，
+  // 同时发出的点词因此等不到底座的回包（BUB-587，生产 12-22 实测）。
+  function listPaperBlocks(paperId, { viewer } = {}) {
+    return paperRow(paperId, viewer) ? paperBlocks(paperId, viewer) : null
+  }
+
+  function listBlockOccurrences(paperId, blockKey, { viewer } = {}) {
+    if (!paperRow(paperId, viewer)) return null
+    return q(`SELECT o.*, b.block_kind, b.locator, b.paragraph_id, b.question_id, b.option_label, b.is_correct, b.block_hash,
+      b.source_sentence_id, b.source_text_sha FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.paper_id = ? AND o.block_key = ? ORDER BY o.sentence, o.start_cp, o.end_cp, o.entry_id`).all(paperId, blockKey)
+      .filter(row => viewer?.answers || row.role !== 'answer')
+      .map(row => occurrenceRow(row, viewer))
   }
 
   function listPaperStrays(paperId, { viewer } = {}) {
@@ -1523,25 +1844,32 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
 
   // 卷面点词、划选（规划线程 12-19）：一份卷里几块各取一段的出现行。块按（题组, 定位）找，块哈希对不上（卷返修后还没重建）
   // 回 stale；卷没索引好回 notIndexed，读者看不到的卷回 hidden，都不给行。答案块只给看得到答案的读者。
-  // spans: [{ groupId, locator, blockHash, from, to }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
+  // spans: [{ groupId, locator, blockHash, from, to, page? }]，from/to 是块内 code point；行的偏移照表里存的（句内，另给 sentenceStart）。
+  // page（卷面文字 + 空的区间）：带空、带中文注释的块两边写法不同，对着这一块的原文换算，at 是换好的区间；还有别的字不同就仍是 stale。
   function occurrencesAt(paperId, spans, { viewer } = {}) {
     const paper = q('SELECT visibility, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed') return { state: 'notIndexed', spans: [] }
     if (!viewer?.staff && paper.visibility !== 'public') return { state: 'hidden', spans: [] }
     return { state: 'ok', spans: spans.map(span => {
-      const block = q('SELECT block_key, block_hash, block_kind FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?')
+      const block = q('SELECT block_key, block_hash, block_kind, text FROM block WHERE paper_id = ? AND group_id = ? AND locator = ?')
         .get(paperId, String(span.groupId), String(span.locator))
       if (!block || (block.block_kind === 'answer' && !viewer?.answers)) return { state: 'noBlock', rows: [] }
-      if (span.blockHash && span.blockHash !== block.block_hash) return { state: 'stale', rows: [] }
+      let { from, to } = span
+      const stale = span.blockHash && span.blockHash !== block.block_hash
+      if (stale) {
+        const at = span.page ? indexRangeOf(span.page, block.text, from, to) : null
+        if (!at) return { state: 'stale', rows: [] }
+        ;[from, to] = at
+      }
       const rows = q(`SELECT sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, sense_source, ambiguous,
           candidate_group, parts_json FROM occurrence WHERE paper_id = ? AND block_key = ? ORDER BY sentence, start_cp, end_cp`)
         .all(paperId, block.block_key)
-        .filter(row => row.sentence_start + row.start_cp < span.to && row.sentence_start + row.end_cp > span.from)
+        .filter(row => row.sentence_start + row.start_cp < to && row.sentence_start + row.end_cp > from)
         .map(row => ({ sentence: row.sentence, sentenceStart: row.sentence_start, start: row.start_cp, end: row.end_cp,
           surface: row.surface, entryId: row.entry_id, senseId: row.sense_id ?? null, senseSource: row.sense_source ?? null,
           ambiguous: Boolean(row.ambiguous), candidateGroup: row.candidate_group ?? null,
           parts: row.parts_json ? JSON.parse(row.parts_json) : null }))
-      return { state: 'ok', rows }
+      return { state: 'ok', ...(stale ? { at: [from, to] } : {}), rows }
     }) }
   }
 
@@ -2080,9 +2408,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const row of rows) {
         for (const [token] of tokens(row.text)) {
           const word = fold(token)
-          if (!wanted.has(word)) continue
-          if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
-          seen.get(row.paper_id).add(word)
+          // author's 也归到 author（otterMatch）：author 的写法变了，只有 author's 的卷也要重配。
+          for (const form of [word, nounPossessiveBase(word)]) {
+            if (form === null || !wanted.has(form)) continue
+            if (!seen.has(row.paper_id)) seen.set(row.paper_id, new Set())
+            seen.get(row.paper_id).add(form)
+          }
         }
       }
       yield
@@ -2117,13 +2448,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     },
     get generation() { return Number(meta('generation') ?? 0) },
-    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, senseMoveRows, writeSenseMisfits,
+    replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
     papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2180,15 +2511,30 @@ const WARM_INDEX_ROWS = 2000
 // rows: [{ paperId, blockKey, sentence, start, end, entryId, blockHash }]；action 'mark' 去掉这一处的这个词条，
 // 'revoke' 撤销已有标记（这份卷要重新匹配才放回）。返回接受的行、拒收原因、会去掉的出现行数和预演指纹
 // （执行时重算，必须一致：执行量不会超过预演量）。
-// 'clear'：清掉自动判义（只认 neighbor / single-sense）的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。
+// 'clear'：清掉自动判义的结果，这一处退回待判；整卷排重新匹配，歧义组恢复。默认只认 neighbor / single-sense；
+// 旧数据 legacy 要调用方显式写进 sources 才清（按类清理，12-21 指导验收定）；agent、editor 任何时候都不清。
 export const MISFIT_ACTIONS = Object.freeze(['mark', 'revoke', 'clear'])
 export const CLEARABLE_SOURCES = Object.freeze(['neighbor', 'single-sense'])
+export const OPT_IN_CLEARABLE_SOURCES = Object.freeze(['legacy'])
+export const NEVER_CLEARABLE_SOURCES = Object.freeze(['agent', 'editor'])
+// clear 的 sources：省略 = 默认两种；只能从默认两种加 legacy 里挑，去重排序（指纹按这个算）。不合法就抛 400。
+export function clearSourcesOf(sources) {
+  if (sources === undefined || sources === null) return [...CLEARABLE_SOURCES]
+  const allowed = [...CLEARABLE_SOURCES, ...OPT_IN_CLEARABLE_SOURCES]
+  if (!Array.isArray(sources) || sources.length === 0 || !sources.every(source => allowed.includes(source))) {
+    throw Object.assign(new Error(`sources 只能从 ${allowed.join('、')} 里选（${NEVER_CLEARABLE_SOURCES.join('、')} 不能清）`), { status: 400 })
+  }
+  return [...new Set(sources)].sort()
+}
+const isDefaultClearSources = sources => sources.length === CLEARABLE_SOURCES.length && CLEARABLE_SOURCES.every(source => sources.includes(source))
 // revoke / clear 让整卷排重新匹配。对账一次超过 20 份卷（otterWriter BULK_THRESHOLD）就走整库重算（生产十几分钟、
 // 快读全返回 updating），所以等重新匹配的卷（含之前批次还没跑完的）最多 15 份，留 5 份余量给同时发卷；
 // 超出的行预演时就拒收为 tooManyPapers，分批再来。
 export const MISFIT_REMATCH_MAX_PAPERS = 15
-export function planSenseMisfits(db, rows, action) {
+export function planSenseMisfits(db, rows, action, { sources } = {}) {
   if (!MISFIT_ACTIONS.includes(action)) throw new TypeError(`unknown misfit action ${action}`)
+  if (action !== 'clear' && sources !== undefined && sources !== null) throw Object.assign(new Error('sources 只用于 clear'), { status: 400 })
+  const clearable = action === 'clear' ? clearSourcesOf(sources) : []
   const blockAt = db.prepare('SELECT group_id, locator, block_hash FROM block WHERE paper_id = ? AND block_key = ?')
   const hitAt = db.prepare(`SELECT id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ? AND start_cp = ?
     AND end_cp = ? AND entry_id = ?`)
@@ -2215,7 +2561,9 @@ export function planSenseMisfits(db, rows, action) {
     if (action === 'clear') {
       const annotation = annotationAt.get(row.paperId, block.group_id, block.locator, row.sentence, row.start, row.end, row.entryId)
       if (!annotation) { rejected.push({ row, reason: 'notAnnotated' }); continue }
-      if (!CLEARABLE_SOURCES.includes(annotation.source)) { rejected.push({ row, reason: 'protectedSource' }); continue }
+      if (NEVER_CLEARABLE_SOURCES.includes(annotation.source) || !clearable.includes(annotation.source)) {
+        rejected.push({ row, reason: 'protectedSource' }); continue
+      }
       accepted.push({ ...anchor, cleared: { senseId: annotation.sense_id, source: annotation.source, ruleVersion: annotation.rule_version } })
     } else if (action === 'mark') {
       if (mark?.status === 'active') { rejected.push({ row, reason: 'alreadyMarked' }); continue }
@@ -2246,8 +2594,11 @@ export function planSenseMisfits(db, rows, action) {
     }
   }
   const keys = accepted.map(row => JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId, row.blockHash])).sort()
-  const digest = `sha256:${createHash('sha256').update(`${action}\n${keys.join('\n')}`).digest('hex')}`
-  return { action, accepted, rejected, rows: accepted.length, papers: [...new Set(accepted.map(row => row.paperId))].length, digest }
+  // 默认 sources 的指纹和改动前一样；显式加了 legacy 的预演指纹不同，拿默认预演的 expect 去执行会 409。
+  const header = action === 'clear' && !isDefaultClearSources(clearable) ? `${action} sources=${clearable.join(',')}` : action
+  const digest = `sha256:${createHash('sha256').update(`${header}\n${keys.join('\n')}`).digest('hex')}`
+  return { action, accepted, rejected, rows: accepted.length, papers: [...new Set(accepted.map(row => row.paperId))].length, digest,
+    ...(action === 'clear' ? { sources: clearable } : {}) }
 }
 
 // Bumped when the list rows' meaning changes: the backfill writes every entry again.
@@ -2261,6 +2612,17 @@ const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 100
+// The step replacePaperSteps yields while another paper's write is open: drive that one, or pause, then go on.
+const WRITE_OPEN_WAIT = 'write-open'
+// The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
+const PAPER_COLUMNS = {
+  block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',
+    'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json'],
+  occurrence: ['paper_id', 'block_key', 'group_id', 'group_type', 'ordinal', 'sentence', 'sentence_start', 'start_cp', 'end_cp',
+    'surface', 'entry_id', 'sense_id', 'sense_source', 'role', 'ambiguous', 'candidate_group', 'parts_json', 'tier_rank', 'year_key'],
+  stray_word: ['paper_id', 'block_key', 'sentence', 'sentence_start', 'start_cp', 'end_cp', 'surface', 'fold', 'lemma'],
+}
+const positionKey = (blockKey, sentence, start, end) => JSON.stringify([blockKey, sentence, start, end])
 const RECOMPUTE_PAGE_ROWS = 500
 // Rows a position delta handles in memory before it yields.
 const DELTA_PAGE_ROWS = 400
@@ -2341,7 +2703,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),

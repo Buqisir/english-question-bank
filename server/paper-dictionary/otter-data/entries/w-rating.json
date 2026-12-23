@@ -43,7 +43,7 @@
   },
   "unassignedCounts": {
     "gaokao": 0,
-    "mock": 1
+    "mock": 3
   },
   "senses": [
     {
@@ -151,61 +151,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:rating#s3",
-      "pos": "v.",
-      "glossZh": "给……评级",
-      "pronunciationId": "w:rating#p-main",
-      "note": "rate 的 -ing 形式。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:rating#e-02e387e44473776f",
-          "text": "Rating a film.",
-          "source": {
-            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
-            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
-            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:listening.long-form",
-            "locator": {
-              "question": 6,
-              "questionId": "question:listening:6",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 6
-          }
-        },
-        {
-          "exampleId": "w:rating#e-ca35dedf76b10726",
-          "text": "By rating sensory similarities to construct geometric maps.",
-          "source": {
-            "paperId": "paper-mock-shandong-zibo-2026-05-stage-quality-test",
-            "paperTitle": "淄博市2025—2026学年度高三教学质量阶段性检测英语试题",
-            "groupId": "group:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-mock-shandong-zibo-2026-05-stage-quality-test:32",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 9
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -214,6 +159,6 @@
       "reason": "英军专门称谓"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-21"
 }

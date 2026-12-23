@@ -10,6 +10,7 @@
       "roots"
     ],
     "separable": false,
+    "inflects": true,
     "alternatives": [
       [
         "put",

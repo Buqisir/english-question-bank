@@ -67,9 +67,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:high-impact#s2",
+      "pos": "adj.",
+      "glossZh": "影响大的；成效显著的",
+      "pronunciationId": "w:high-impact#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

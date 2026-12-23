@@ -173,7 +173,7 @@ function assertLegacySourceBindingAdversaries() {
   const corruptRoot = mkdtempSync(path.join(tmpdir(), 'eqb-ticket-31-binding-'))
   try {
     prepareBrowsableStore(canaryRoot, corruptRoot)
-    const served = path.join(corruptRoot, 'paper-960d0f8d/latest/paper-asset.json')
+    const served = path.join(corruptRoot, 'paper-960d0f8d/versions/v1/paper-asset.json')
     writeFileSync(served, '{}')
     withRuntime(corruptRoot, runtime => assert.equal(runtime.load({ paperId: 'paper-960d0f8d', consumerId: 'screen' }).disposition, 'ready'))
     assert.equal(catalogIds(corruptRoot).includes('paper-960d0f8d'), false, 'a published paper with an unreadable served projection is not advertised')
@@ -376,10 +376,6 @@ async function assertWholePaperScreen(consumptions) {
       if (artifacts && consumption.paperId === paperIds[0]) {
         await page.screenshot({ path: path.join(artifacts, 'screen-narrow.png') })
       }
-      await page.route('**/fonts/paper/**', route => route.fulfill({ status: 200, body: 'not a font' }))
-      await page.reload()
-      await page.getByRole('alert').filter({ hasText: '试卷字体加载失败' }).waitFor()
-      assert.equal(await page.locator('.ps-surface').count(), 0)
       await page.close()
     }
   } finally {

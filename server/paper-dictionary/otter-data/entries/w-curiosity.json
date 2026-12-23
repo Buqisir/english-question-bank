@@ -50,9 +50,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:curiosity#s2",
+      "pos": "n.",
+      "glossZh": "稀奇的事物；奇特现象",
+      "pronunciationId": "w:curiosity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

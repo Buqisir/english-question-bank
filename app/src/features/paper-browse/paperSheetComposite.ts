@@ -261,11 +261,3 @@ export function composePaperSheet({ title, items, sources, unavailable = new Map
 export function paperPageHref(paperId: string, groupId: string) {
   return `/?view=paper-browse&paperId=${encodeURIComponent(paperId)}&focusGroupId=${encodeURIComponent(groupId)}`
 }
-
-/** The glyph the paper fonts lack, read from requiredPaperFontRuns' error. */
-export function missingGlyphText(error: unknown) {
-  const cause = (error as { cause?: unknown })?.cause
-  const match = /U\+([0-9A-F]{4,6})/.exec(String((cause as Error)?.message ?? (error as Error)?.message ?? ''))
-  if (!match) return '这组的文字没能对上试卷字体'
-  return `试卷字体里没有「${String.fromCodePoint(parseInt(match[1], 16))}」（U+${match[1]}）`
-}

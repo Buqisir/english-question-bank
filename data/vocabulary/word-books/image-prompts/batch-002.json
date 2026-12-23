@@ -15608,21 +15608,33 @@
    "headword": "occasion",
    "sense": "机会",
    "sentence": {
-    "english": "I have had few occasions to visit the museum.",
-    "chinese": "我很少有去博物馆的机会。",
-    "highlight": "occasions",
-    "type": "approved",
-    "exampleId": "gaokao-frequency-2313-occasion:b"
+    "english": "The picnic was a good occasion to meet the new neighbours.",
+    "chinese": "那次野餐是认识新邻居的好机会。",
+    "highlight": "occasion",
+    "type": "new-owner-approved"
    },
    "drawStatus": "draw",
    "draw": {
-    "scene": "A museum's wide stone steps with only a few visitors on a quiet weekday.",
+    "scene": "In a front garden a family with a picnic basket shakes hands across a blanket with a couple whose moving van is still half unloaded.",
     "avoid": "No text.",
-    "altZh": "配图：我很少有去博物馆的机会。",
-    "outputFile": "gaokao-frequency-2313-occasion--few-occasions-museum--v3.svg",
-    "replacedFile": "gaokao-frequency-2313-occasion--few-occasions-museum.svg"
+    "altZh": "配图：那次野餐是认识新邻居的好机会。",
+    "outputFile": "gaokao-frequency-2313-occasion--few-occasions-museum-r--v3.svg",
+    "replacedFile": "gaokao-frequency-2313-occasion--few-occasions-museum.svg",
+    "people": "people",
+    "sceneCategory": "home",
+    "clue": "shakes hands across a blanket with a couple whose moving van is still half unloaded",
+    "redraw": true,
+    "redrawReason": "12-22 PT 指导线程预审 033：few / little 否定句画反（F 类），图里看不出「机会」",
+    "replaces": "gaokao-frequency-2313-occasion--few-occasions-museum--v3.svg",
+    "replacesSentence": {
+     "english": "I have had few occasions to visit the museum.",
+     "chinese": "我很少有去博物馆的机会。",
+     "highlight": "occasions",
+     "type": "approved",
+     "exampleId": "gaokao-frequency-2313-occasion:b"
+    }
    },
-   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. Natural proportions, modern East Asian students and adults in everyday clothes, simple faces (dot eyes, short brows, one-line mouth) whose expressions are easy to read. One scene that shows exactly one meaning: the key action or object is large and near the center, and other people look at or point to it. Include 2-4 simple context props that tell where we are (a doorway, desks, shelves, a horizon line), drawn lighter and smaller, and leave the rest white. Absolutely no text, letters, numbers, logos or words in speech bubbles. Landscape, about 4:3. People must match the reference set (eqb-original-svg-v1: romantic, slice, key, however, later, local, dream, expect): few figures (1-3 main people, at most 4), drawn large and often half-body; when a group is needed, people in the back are simple outlines without facial detail. Slightly large round heads, often three-quarter or side view; nose is one small hook line; eyes are small solid ovals with no highlights; short arc brows; small arc mouth, at most slightly open (no wide grins, no teeth, no tongue). Hair is one smooth solid-black mass with at most one thin white highlight, no strand lines, no spikes. Plain clothes with very few folds, no badges, emblems, patterns or button rows. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; background props fewer and lighter. Keep it minimal: show the meaning with as few people and props as possible; if a person or object does not help the meaning, leave it out.  Scene: A busy young worker looks at a museum poster through a window while rushing past with a briefcase. Avoid: No text on poster.",
+   "prompt": "Black-and-white line illustration for a high-school English vocabulary app. Clean, even black outlines of medium weight with rounded ends on a pure white background; no color, no gray, no shading, no hatching; solid black only for hair, shoes and small dark objects. The picture must look like an ordinary moment from real life that happens to show the meaning, as if it were picked from a stock illustration library, not a diagram staged to explain a word. Vary the framing from picture to picture: a wide view of a place, a close-up of objects, hands only, people seen from the back or side, a place with nobody in it. Do not default to people in the center. Draw people only when the sentence is about what people do or feel. When people appear they are busy with their own activity, seen from the side, the back or three-quarter view; they do not look at the viewer, pose, or present anything to the viewer, and nobody points at or holds up the key thing to explain it. Do not add explaining devices: no signs, cards, charts, screens with symbols, thought bubbles, arrows, sound lines, motion symbols, icons or before/after panels. Absolutely no text, letters, numbers or logos. Landscape, about 4:3. When people appear, draw them like the reference set (eqb-original-svg-v1): natural proportions, modern East Asian students and adults in everyday clothes; slightly large round heads; nose one small hook line; eyes small solid ovals; short arc brows; small arc mouth, never a wide grin; hair one smooth solid-black mass with no strand lines; plain clothes with very few folds, no badges or patterns. Background figures are simple outlines without facial detail. Hand-inked lines with slight natural thickness variation, not mechanically perfect. Keep at least one third of the canvas white; leave out anything that is not part of the moment. Example sentence: The picnic was a good occasion to meet the new neighbours. Scene: In a front garden a family with a picnic basket shakes hands across a blanket with a couple whose moving van is still half unloaded. Avoid: No text.",
    "styleVersion": 3
   },
   {
