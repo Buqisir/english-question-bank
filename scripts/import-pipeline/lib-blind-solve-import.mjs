@@ -38,7 +38,8 @@ export function blindSolveWorker(need) {
     outputs: [relative(need.answers)], prompt: solvePrompt(relative(need.request), relative(need.answers)) }
 }
 
-const line = row => `- 第 ${row.number} 题（${row.section}）官方 ${row.effectiveAnswer}，两次作答 ${row.first.answer}、${row.second.answer}${row.reason ? `：${row.reason}` : ''}`
+const describe = row => `第 ${row.number} 题（${row.section}）官方 ${row.effectiveAnswer}，两次作答 ${row.first.answer}、${row.second.answer}${row.reason ? `：${row.reason}` : ''}`
+const line = row => `- ${describe(row)}`
 
 // What stops the submission, as { message, details } for fast-import's Stop, or null.
 export function blindSolveStop({ need }, { resume, localPreview }) {
@@ -65,13 +66,17 @@ export function blindSolveStop({ need }, { resume, localPreview }) {
   details: { resume } }
 }
 
-// One sentence for the handoff report.
-export function blindSolveSummary(ctx) {
-  const { state, document } = readBlindSolve(ctx.paperDir, sources(ctx.paperDir))
+// What the handoff report says: the counts, then every question put down to the solver, so a person
+// can disagree with that call.
+export const blindSolveSummary = ctx => blindSolveSentence(readBlindSolve(ctx.paperDir, sources(ctx.paperDir)))
+
+export function blindSolveSentence({ state, document }) {
   if (state === 'missing') return '本卷没有独立做题。'
   if (state === 'stale') return '独立做题的结果已过期（题面或答案后来改过），需重做。'
   const { questions, agreedFirst, agreedSecond, solverWrong, waitingOwner } = document.counts
   const kept = document.questions.filter(row => row.owner).length
   return `独立做题 ${questions} 题（写作和改错不做）：第一遍与答案一致 ${agreedFirst} 题，第二遍一致 ${agreedSecond} 题，`
     + `归为做题人错 ${solverWrong} 题，Owner 定不改 ${kept} 题，等 Owner 定 ${waitingOwner} 题。`
+    + (solverWrong ? `归为做题人错的题（供参考，不拦）：${document.questions.filter(row => row.verdict === 'solver_wrong')
+      .map(describe).join('；')}。` : '')
 }

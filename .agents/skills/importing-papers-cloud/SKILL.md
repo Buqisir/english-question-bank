@@ -60,7 +60,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 - `transcription_error`：我们录错了题面或答案，回校对改正，改过的题组会重做。
 - `official_suspect`、`multiple_answers`：汇总给 Owner 定。本机预览照走，送生产要等他定完。
-- `solver_wrong`：官方答案说得通，做题人漏看或选了次优项。
+- `solver_wrong`：官方答案说得通，做题人漏看或选了次优项。不拦送审，但 report 会逐题列出，写解析时要讲清为什么不选那个答案（`commonMistakes`）。
 
 不自动改答案。Owner 定改的走答案更正；定不改的把他的原话写进该题的 `owner`。结果在 `signals/blind-solve.json`，report 会写实际数字。
 
