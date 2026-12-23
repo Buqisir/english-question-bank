@@ -129,6 +129,16 @@ const isNameOrUnlisted = ({ extra, entries }, fold, lemma) => {
   return !entry || entry.name === true
 }
 
+const partsKnown = (word, known) => word.split('-').every(part => [part, part.replace(/s$/u, '')].some(p => known.headwords.has(p) || known.forms.has(p)))
+function knownByHeadword(data, known, entryId, fold) {
+  const head = data.entries.get(entryId)?.headword?.toLowerCase()
+  if (!head) return false
+  const others = data.matchEntries.sharedForms?.[head] ?? []
+  if (others.some(id => id !== entryId && known.entries.has(id))) return true
+  // 拆开看不出意思的（hands-on、down-to-earth，indexTier opaque）仍算没学过。
+  return data.entries.get(entryId).indexTier === 'compound' && [head, fold].some(word => word.includes('-') && partsKnown(word, known))
+}
+
 // 一句话里每个词是否已学。只分析一句（传进来的就是句子文本）；返回超进度、可推断、原卷自带中文注、专名。
 export function analyzeSentence(text, data, known, { target = null } = {}) {
   const rows = data.match('unit-pack', { raw: text, groupId: 'unit-pack', kind: 'paragraph', id: 'p', hash: hashPhraseBlock(text) })
@@ -174,6 +184,11 @@ export function analyzeSentence(text, data, known, { target = null } = {}) {
     else if (inCapitalRun(span.start)) status = 'proper'
     else if (glossedAt(span.end)) status = 'glossed'
     else if ((info = inferable(fold, known, data.affixes, data.entries))) status = 'inferable'
+    // 升词条不该把会的词变成没学过：按词头再看一遍（paintings → painting，painting 又是已学的 paint 的词形），
+    // 各段都学过的连字符词也算（year-old），和没有词条时一个口径。
+    else if (span.entryIds.some(id => knownByHeadword(data, known, id, span.surface.toLowerCase()))) status = 'known'
+    else if ((info = span.entryIds.map(id => data.entries.get(id)?.headword?.toLowerCase()).filter(head => head && head !== fold)
+      .map(head => inferable(head, known, data.affixes, data.entries)).find(Boolean))) status = 'inferable'
     else status = 'beyond'
     tokens.push({ ...span, fold, kind: 'word', status, ...(info ? { base: info.base, affix: info.affix } : {}),
       ...(status === 'beyond' ? { lemma: data.entries.get(span.entryIds[0])?.headword ?? fold } : {}) })
@@ -194,7 +209,7 @@ export function analyzeSentence(text, data, known, { target = null } = {}) {
     else if (known.forms.has(fold) || known.headwords.has(fold)) status = 'known'
     else if (glossedAt(end)) status = 'glossed'
     else if (['contraction', 'inflection'].includes(result.kind) && result.base && known.entries.has(result.base)) status = 'known'
-    else if (result.kind === 'compound' && fold.includes('-') && fold.split('-').every(part => [part, part.replace(/s$/u, '')].some(p => known.headwords.has(p) || known.forms.has(p)))) status = 'known'
+    else if (result.kind === 'compound' && fold.includes('-') && partsKnown(fold, known)) status = 'known'
     else if ((info = inferable(fold, known, data.affixes, data.entries))) status = 'inferable'
     else if (result.kind === 'offList' && result.lemma && (known.forms.has(result.lemma) || known.headwords.has(result.lemma))) status = 'known'
     else {
