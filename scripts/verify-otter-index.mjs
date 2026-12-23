@@ -24,6 +24,7 @@ import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
 import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
+import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
 import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
@@ -519,6 +520,13 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(formDictionary.formBase('w:found').first, true, 'found is mostly the past of find, so find comes first')
   assert.equal(formDictionary.formBase('w:rose').first, formBases.rose.judged.base > formBases.rose.judged.own, 'the judged counts decide the order')
   assert.equal(formDictionary.formBase('w:find'), null, 'a plain headword has no base section')
+  // Every paper's source label carries its year once; a title without the volume name takes it from the paper id.
+  assert.equal(shortPaperTitle('paper-gaokao-2021-i', '2021年普通高等学校招生全国统一考试英语'), '2021 新高考 I 卷')
+  assert.equal(shortPaperTitle('paper-gaokao-2024-national-a', '2024年普通高等学校招生全国统一考试英语'), '2024 全国甲卷')
+  assert.equal(shortPaperTitle('paper-mock-x-2026-03', '2026年高三英语试题'), '2026年高三英语试题')
+  const labels = new Set(readdirSync(path.join(dataDir, 'entries')).flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses)
+    .flatMap(sense => (sense.examples ?? []).map(({ source }) => shortPaperTitle(source.paperId, source.paperTitle ?? ''))))
+  assert.deepEqual([...labels].filter(label => (label.match(/20\d\d/g) ?? []).length > 1), [], 'a source label repeats the year')
   // The base section bolds the page's own form, not another form of the base verb in the same sentence
   // (being: "the traffic demand that is there is being addressed").
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })

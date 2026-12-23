@@ -30,6 +30,11 @@ export function shortPaperTitle(paperId, paperTitle) {
     }
     const volume = /(新高考|新课标|全国)\s*(?:全国)?\s*(I{1,3}|甲|乙|丙)\s*卷?(?=[)\s]|$)/.exec(title)
     if (volume) return `${year} ${volume[1]}${/[A-Z]/.test(volume[2]) ? ` ${volume[2]} ` : volume[2]}卷`
+    // 卷面只写了考试全称、没写卷别（2021-i）：按卷号和年份补，2020–2022 叫新高考，2023–2025 叫新课标，2026 起叫全国。
+    const numbered = /^(i{1,3})$/.exec(series)?.[1].toUpperCase()
+    if (numbered) return `${year} ${year < 2023 ? '新高考' : year < 2026 ? '新课标' : '全国'} ${numbered} 卷`
+    const national = /^national-(i{1,3}|a|b|c)$/.exec(series)?.[1]
+    if (national) return `${year} 全国${{ a: '甲', b: '乙', c: '丙' }[national] ?? ` ${national.toUpperCase()} `}卷`
   }
 
   const date = /-(20\d\d)(?:-(0[1-9]|1[0-2]|mar|apr))?(?=-|$)/.exec(paperId)
@@ -50,5 +55,6 @@ export function shortPaperTitle(paperId, paperTitle) {
   }
   const kind = /模拟|适应性|期中|期末|联考|月考|调研|检测|诊断|摸底|训练/.exec(compact)?.[0]
   if (year && place && kind) return `${year} ${place[1]}${month ? ` ${month} 月` : ''}${kind}`
-  return [year, compact || title].filter(Boolean).join(' ')
+  // 标题删完什么都不剩时用原标题；原标题自己带年份，不再加一遍。
+  return compact ? [year, compact].filter(Boolean).join(' ') : title.trim()
 }
