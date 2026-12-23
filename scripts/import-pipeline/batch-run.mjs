@@ -565,16 +565,21 @@ async function compareWithSource(ctx, paper, products, binding) {
   const logs = path.join(ctx.dir, 'logs', paper.paperId)
   const sheets = sourceCompareSheets({ paperDir, products, outDir: path.join(logs, 'source-compare') })
   if (!sheets) return { blocking: [], notes: ['原卷不是扫描 PDF，没有和原卷并排看'], checkedImages: [] }
+  const say = (list) => list.map((item) => `和原卷对照：${typeof item === 'string' ? item : JSON.stringify(item)}`)
+  const missing = say(sheets.missing.map((name) => `${name}，没法对照`))
+  if (!sheets.files.length) return { blocking: missing, notes: [], checkedImages: [] }
   const contract = `格式 {"sha256":"${binding}","blocking":["确证的问题"],"needsContext":[{"reason":"看不准什么","pages":[并排图序号]}],"notes":["改过原卷的字；原卷自己也没印的框"],"checkedImages":[全部实际打开的图片绝对路径]}，没有的写 []`
   const parts = await Promise.all(visualBatches(sheets.files).map(async (batch, index) => {
     const output = path.join(logs, `source-compare-${binding.slice(7, 23)}-part-${index + 1}.json`)
-    await agent(ctx, paper, `和原卷并排看 ${binding.slice(7, 23)} 分批 ${index + 1}`, 'sol', [
+    const label = `和原卷并排看 ${binding.slice(7, 23)} 分批 ${index + 1}`
+    await agent(ctx, paper, label, 'sol', [
       `逐张打开 ${JSON.stringify(batch)}，并排图序号依次是 ${JSON.stringify(batch.map((file) => sheets.files.indexOf(file) + 1))}。${SOURCE_COMPARE_ASK}`,
       '同一页会和几张产品页各拼一张：一段文字在这张右边没有，先看相邻几张，都没有才算漏。只有左边一页的图，是没找到我们对应的页，写进 needsContext。',
       `只写 ${output}，${contract}。`,
     ].join('\n'), [output], { timeout: VISUAL_AGENT_TIMEOUT })
     const part = json(output)
-    validateVisualPart(part, batch, binding)
+    // A kept receipt would hand --retry the same bad answer.
+    try { validateVisualPart(part, batch, binding) } catch (error) { delete paper.completed[label]; ctx.save(); throw error }
     return part
   }))
   // A doubt is settled by looking again or stays blocking, as in the product check above.
@@ -588,8 +593,7 @@ async function compareWithSource(ctx, paper, products, binding) {
     ].join('\n'), [output], { timeout: VISUAL_AGENT_TIMEOUT })
     return json(output)
   } })
-  const say = (list) => list.map((item) => `和原卷对照：${typeof item === 'string' ? item : JSON.stringify(item)}`)
-  return { blocking: say([...review.blocking, ...sheets.missing.map((name) => `${name}，没法对照`)]), notes: say(review.notes), checkedImages: sheets.files }
+  return { blocking: [...say(review.blocking), ...missing], notes: say(review.notes), checkedImages: sheets.files }
 }
 
 async function pdfQa(ctx, paper) {

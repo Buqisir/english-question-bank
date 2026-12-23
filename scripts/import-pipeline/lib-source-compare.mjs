@@ -47,7 +47,8 @@ export function sourceCompareSheets({ paperDir, products, outDir }) {
   const missing = documents.filter((document) => !hasSource(document)).map(({ documentId }) => `${documentId} 整份（没有源 PDF）`)
   const pages = documents.filter(hasSource)
     .flatMap(({ documentId, pages: list }) => list.map((page) => ({ documentId, page: page.page, text: pageText(page) })))
-  if (!pages.length) return null
+  // Every scan gone is not 「no scan」: the caller still has to stop on it.
+  if (!pages.length) return missing.length ? { product, files: [], unmatched: [], missing } : null
   const pdf = path.join(paperDir, 'products', `${product}.pdf`)
   const texts = execFileSync('pdftotext', ['-layout', pdf, '-'], { maxBuffer: 256 << 20 }).toString('utf8').split('\f').slice(0, -1)
   const pairs = pairPages(pages.map(({ text }) => text), texts)
