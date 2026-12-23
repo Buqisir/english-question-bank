@@ -47,8 +47,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "call (sb/sth) up",
   "senses": [
     {
@@ -115,6 +115,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:call-up#s-new-f41ffc7e507535a4",
+      "pos": "短语",
+      "glossZh": "叫（某人）上前、上台",
+      "note": "call students up to the stage。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -1084,8 +1084,8 @@
     "entryId": "w:take-in",
     "senseId": "w:take-in#s-new-2f5a5ade97ba2f23",
     "pos": "短语",
-    "glossZh": "送去（修理、检查等）",
-    "note": "take the car in for a service。"
+    "glossZh": "把……带进去；送去（检修等）",
+    "note": "take the car in for a service；She took me in to meet the team。"
   },
   "w:leaf#s-new-4042be5892b8c1c6": {
     "entryId": "w:leaf",
@@ -1781,5 +1781,31 @@
     "senseId": "w:point#s-new-97a863acca111afa",
     "pos": "v.",
     "glossZh": "绷直（脚尖）"
+  },
+  "w:call-up#s-new-f41ffc7e507535a4": {
+    "entryId": "w:call-up",
+    "senseId": "w:call-up#s-new-f41ffc7e507535a4",
+    "pos": "短语",
+    "glossZh": "叫（某人）上前、上台",
+    "note": "call students up to the stage。"
+  },
+  "w:turn-back#s-new-bc6b3abfc884e4a2": {
+    "entryId": "w:turn-back",
+    "senseId": "w:turn-back#s-new-bc6b3abfc884e4a2",
+    "pos": "短语",
+    "glossZh": "转回去；使恢复原样"
+  },
+  "w:build-into#s-new-7f2a24c7e6cb953b": {
+    "entryId": "w:build-into",
+    "senseId": "w:build-into#s-new-7f2a24c7e6cb953b",
+    "pos": "短语",
+    "glossZh": "把……建成；把……发展成",
+    "note": "build the town into a tourist centre。"
+  },
+  "w:put-up#s-new-9fdc5bd2d001728c": {
+    "entryId": "w:put-up",
+    "senseId": "w:put-up#s-new-9fdc5bd2d001728c",
+    "pos": "短语",
+    "glossZh": "放上去；送到高处"
   }
 }

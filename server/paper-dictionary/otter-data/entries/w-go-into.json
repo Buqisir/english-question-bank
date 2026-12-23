@@ -55,8 +55,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "go into sth",
   "senses": [
     {
@@ -269,6 +269,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:go-into#s-new-5e62ccf1fdc7594c",
+      "pos": "短语",
+      "glossZh": "进入（某处）；进入（某种状态）",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -60,8 +60,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "turn (sb/sth) back",
   "senses": [
     {
@@ -243,6 +243,18 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:turn-back#s-new-bc6b3abfc884e4a2",
+      "pos": "短语",
+      "glossZh": "转回去；使恢复原样",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

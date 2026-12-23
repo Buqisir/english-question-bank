@@ -18,6 +18,28 @@
         "normal",
         "schools"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "day",
+          "days",
+          "life",
+          "week",
+          "weeks",
+          "year",
+          "years",
+          "hours",
+          "lesson",
+          "lessons",
+          "work",
+          "routine",
+          "routines",
+          "schedule",
+          "bus",
+          "activities"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -37,7 +59,7 @@
       ]
     }
   ],
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-12-23",
   "headword": "normal school",
   "senses": [

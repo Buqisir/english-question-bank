@@ -26,6 +26,17 @@
         "stays",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "stage",
+          "campus",
+          "earth",
+          "land",
+          "board"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -43,8 +54,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-13",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "stay on",
   "senses": [
     {

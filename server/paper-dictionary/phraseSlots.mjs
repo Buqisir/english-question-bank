@@ -95,6 +95,7 @@ const TAKES_BARE_VERB = words('do does did let lets letting make makes made maki
 const BARE_OWNER = words('my your his our their its')
 const WHOLE_OBJECT = words('me him it them us')
 const PERIOD = words('time years year months month weeks week days day decades decade centuries century summer winter weekend holidays course past last next')
+const ALONG_PLACE = words('up down over along across through around round')
 const NOT_VERB_LAST = words('close closer back together right straight all both')
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
@@ -152,6 +153,8 @@ export function objectFits(items, fixed, forms) {
   // that 后面是主格代词的是定语从句（write the number down that he gave you）。
   const [, second, third] = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
   const notPlace = WHEN.has(second) || TIME_WORD.has(second) || TIME_WORD.has(third) || third === 'day' || (next === 'that' && SUBJECT_PRONOUN.has(second))
+  // take it up the river、bring it down the stairs：后面是「限定词＋地点」，不管宾语是什么，都是普通介词。
+  if (ALONG_PLACE.has(last) && placeAfter(items, fixed.at(-1) + 1, forms)) return false
   if ((last === 'up' || last === 'down') && !PRONOUNS.has(object[0]) && !['her', 'this', 'that'].includes(object.join(' ')) && DEFINITE.has(next) && !notPlace) return false
   return true
 }

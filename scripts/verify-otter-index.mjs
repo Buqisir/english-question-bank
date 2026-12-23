@@ -331,6 +331,17 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We took this picture down from the wall.', 'w:take-a-picture'],
       ['Taking responsibility breaks down defensiveness.', 'w:take-a-break'],
       ['Take cable cars up the mountain first.', 'w:take-up'],
+      // BUB-568 第二次重建前按类收紧：代词宾语后面是地点短语；名词后面还有名词；空格；字面的「出来」「往上走」「会喜欢」
+      ['They wanted to take it up the river.', 'w:take-up'],
+      ['He had to bring it up the stairs.', 'w:bring-up'],
+      ['Friday was a normal school day.', 'w:normal-school'],
+      ['It is about making good __54__.', 'w:make-good'],
+      ['The firefighter climbed in and helped her and her cat out.', 'w:help-out'],
+      ['We reached the hill and started up.', 'w:start-up'],
+      ['Come and try it. You’d like it.', 'w:would-like'],
+      ['That is something I’d like.', 'w:would-like'],
+      ['She trains and runs with some of the best young athletes.', 'w:run-with'],
+      ['The singer stayed on stage until midnight.', 'w:stay-on'],
       ['He turned his back on what he had.', 'w:turn-sth-on'],
       ['We are taking a boat trip down the river.', 'w:take-down'],
       ['I took notes before going on to the next book.', 'w:go-on-to-do'],
@@ -815,6 +826,9 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   ].filter(Boolean))
   assert.deepEqual(movesProblems(moves, liveSenses), [], 'sense-moves.json moves agrees with the entry files')
   assert.equal(movesProblems({ 'w:find#s1': 'w:find#s2', 'w:x#s1': 'w:x#s2' }, liveSenses).length, 2, 'both kinds are reported')
+  // Registering a sense is not enough: BUB-600 listed 7 phrase senses here and never wrote them into the entries.
+  const registered = Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'editorial-senses.json'), 'utf8')))
+  assert.deepEqual(registered.filter(id => !liveSenses.has(id)), [], 'every sense in editorial-senses.json is in its entry file')
   for (const [file, field] of [['editorial-senses.json', null], ['sense-familiarity.json', 'senses']]) {
     const data = JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'))
     assert.deepEqual(Object.keys(field ? data[field] : data).filter(id => Object.hasOwn(moves, id)), [], `${file} keeps no withdrawn sense`)

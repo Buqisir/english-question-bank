@@ -70,8 +70,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "fall to",
   "senses": [
     {
@@ -132,6 +132,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:fall-to#s-new-daf9190e32c26532",
+      "pos": "短语",
+      "glossZh": "死于（疾病等）；败给；毁于",
+      "note": "fall to a disease / the enemy。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

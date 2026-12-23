@@ -54,8 +54,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "feel sorry for sb/sth",
   "senses": [
     {
@@ -167,6 +167,18 @@
         "gaokao": 0,
         "mock": 3
       }
+    },
+    {
+      "senseId": "w:feel-sorry-for#s-new-18f270b8a742e753",
+      "pos": "短语",
+      "glossZh": "为（某事）感到抱歉、惋惜",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
