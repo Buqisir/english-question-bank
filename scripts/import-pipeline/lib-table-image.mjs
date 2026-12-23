@@ -69,7 +69,7 @@ function rewriteRegion(next, { evidence, documents }, finding) {
     if (listed) {
       if (!Array.isArray(gists) || gists.length !== items.length || gists.some(gist => typeof gist !== 'string' || !/\p{Script=Han}/u.test(gist))) return { reason: '这一篇有逐段大意，要在 detail.summaries 里给每一段写一句中文大意' }
       const above = group.blocks.slice(0, blockIndex).map(entry => entry.blockId)
-      listed.splice(listed.filter(entry => above.includes(entry.paragraphId)).length, 0,
+      listed.splice(listed.filter(entry => above.some(id => entry.paragraphId === id || entry.paragraphId.startsWith(`${id}:line-`))).length, 0,
         ...gists.map((summary, index) => ({ paragraphId: `${block.blockId}:line-${index + 1}`, summary })))
     }
     page.visualClassifications[page.visualClassifications.indexOf(region)] = { regionId: region.regionId, classification: 'furniture' }

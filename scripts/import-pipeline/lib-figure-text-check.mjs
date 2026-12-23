@@ -6,6 +6,9 @@ const MARK = /公众号|微信|IAI\s*English/u
 const MIN_WORDS = 9
 const MIN_WIDTH = 0.5
 
+/** The one problem no written reason excuses. */
+export const hasFooter = problem => problem.startsWith('图里带进了原卷页脚')
+
 /** Reasons to look again at one figure; [] when nothing stands out. `words`: every OCR word on the page. */
 export function figureTextProblems({ words, pixels, pageWidth }) {
   const inside = words.filter(({ box }) => {
