@@ -1,0 +1,58 @@
+{
+  "entryId": "w:stay-tuned",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "stay",
+      "tuned"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "stay",
+        "tuned"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "stay tuned",
+  "senses": [
+    {
+      "senseId": "w:stay-tuned#s1",
+      "pos": "短语",
+      "glossZh": "（节目用语）别走开；请继续关注",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

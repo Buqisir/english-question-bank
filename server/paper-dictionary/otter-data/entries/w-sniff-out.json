@@ -1,0 +1,66 @@
+{
+  "entryId": "w:sniff-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sniff",
+      "out"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "sniff",
+        "out"
+      ],
+      [
+        "sniff",
+        {
+          "slot": "sth"
+        },
+        "out"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "sniff (sth) out",
+  "senses": [
+    {
+      "senseId": "w:sniff-out#s1",
+      "pos": "短语",
+      "glossZh": "嗅出；找出",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

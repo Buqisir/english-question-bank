@@ -1,0 +1,79 @@
+{
+  "entryId": "w:get-off-to-a-start",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "get",
+      "off",
+      "to",
+      "a",
+      {
+        "slot": "sth"
+      },
+      "start"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "get",
+        "off",
+        "to",
+        "a",
+        {
+          "slot": "sth"
+        },
+        "start"
+      ],
+      [
+        "get",
+        "off",
+        "to",
+        "a",
+        "start"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "get off to a … start",
+  "senses": [
+    {
+      "senseId": "w:get-off-to-a-start#s1",
+      "pos": "短语",
+      "glossZh": "开局（顺利、不利等）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "get off to a good / slow / flying start。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,61 @@
+{
+  "entryId": "w:try-out-for",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "try",
+      "out",
+      "for"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "try",
+        "out",
+        "for"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "try out for",
+  "senses": [
+    {
+      "senseId": "w:try-out-for#s1",
+      "pos": "短语",
+      "glossZh": "参加……的选拔；竞争……的名额",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

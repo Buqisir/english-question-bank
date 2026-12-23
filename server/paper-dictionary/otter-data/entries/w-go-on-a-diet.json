@@ -1,0 +1,107 @@
+{
+  "entryId": "w:go-on-a-diet",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "go",
+      "on",
+      "a",
+      "diet"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "go",
+        "on",
+        "a",
+        "diet"
+      ],
+      [
+        "on",
+        "a",
+        "diet"
+      ],
+      [
+        "on",
+        "a",
+        "strict",
+        "diet"
+      ],
+      [
+        "on",
+        "a",
+        "special",
+        "diet"
+      ],
+      [
+        "go",
+        "on",
+        "a",
+        "strict",
+        "diet"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "or",
+          "but",
+          "to",
+          "because",
+          "when",
+          "so",
+          "for",
+          "if",
+          "these",
+          "now",
+          "again"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "go on a diet",
+  "senses": [
+    {
+      "senseId": "w:go-on-a-diet#s1",
+      "pos": "短语",
+      "glossZh": "节食；（开始）控制饮食",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也说 be on a diet、put sb on a diet。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

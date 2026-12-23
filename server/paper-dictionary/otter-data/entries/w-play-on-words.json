@@ -1,0 +1,78 @@
+{
+  "entryId": "w:play-on-words",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "play",
+      "on",
+      "words"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "play",
+        "on",
+        "words"
+      ],
+      [
+        "plays",
+        "on",
+        "words"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "a",
+          "an",
+          "the",
+          "clever",
+          "this",
+          "of",
+          ":edge"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "play on words",
+  "senses": [
+    {
+      "senseId": "w:play-on-words#s1",
+      "pos": "短语",
+      "glossZh": "双关语；文字游戏",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

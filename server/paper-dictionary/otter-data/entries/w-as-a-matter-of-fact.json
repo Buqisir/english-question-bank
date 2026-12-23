@@ -1,0 +1,64 @@
+{
+  "entryId": "w:as-a-matter-of-fact",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "as",
+      "a",
+      "matter",
+      "of",
+      "fact"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "as",
+        "a",
+        "matter",
+        "of",
+        "fact"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "as a matter of fact",
+  "senses": [
+    {
+      "senseId": "w:as-a-matter-of-fact#s1",
+      "pos": "短语",
+      "glossZh": "事实上；其实",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

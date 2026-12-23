@@ -1,0 +1,250 @@
+{
+  "entryId": "w:hope-this-email-finds-you-well",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "hope",
+      "this",
+      "email",
+      "finds",
+      "you",
+      "well"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "hope",
+        "this",
+        "email",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "this",
+        "e-mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "this",
+        "letter",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "this",
+        "message",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "this",
+        "note",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "this",
+        "mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "email",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "e-mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "letter",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "message",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "note",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hope",
+        "my",
+        "mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "email",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "e-mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "letter",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "message",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "note",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "this",
+        "mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "email",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "e-mail",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "letter",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "message",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "note",
+        "finds",
+        "you",
+        "well"
+      ],
+      [
+        "hoping",
+        "my",
+        "mail",
+        "finds",
+        "you",
+        "well"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "hope this email finds you well",
+  "senses": [
+    {
+      "senseId": "w:hope-this-email-finds-you-well#s1",
+      "pos": "短语",
+      "glossZh": "（书信开头的问候）见信好；愿你一切都好",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

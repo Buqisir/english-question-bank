@@ -1040,5 +1040,25 @@
     "senseId": "w:play-a-part#s-new-b80d1695b956d8b7",
     "pos": "短语",
     "glossZh": "（在戏剧、影视等作品中）扮演角色"
+  },
+  "w:put-on#s-new-018f47c775c6dee2": {
+    "entryId": "w:put-on",
+    "senseId": "w:put-on#s-new-018f47c775c6dee2",
+    "pos": "短语",
+    "glossZh": "踩（刹车）；拉上（手刹）",
+    "note": "put on the brakes。"
+  },
+  "w:compared-with#s-new-3d1ade1bf142fa99": {
+    "entryId": "w:compared-with",
+    "senseId": "w:compared-with#s-new-3d1ade1bf142fa99",
+    "pos": "短语",
+    "glossZh": "把……比作",
+    "note": "常用 compare A to B 的被动或分词：Life is often compared to a journey。"
+  },
+  "w:depending-on#s-new-24479d38afeaff60": {
+    "entryId": "w:depending-on",
+    "senseId": "w:depending-on#s-new-24479d38afeaff60",
+    "pos": "短语",
+    "glossZh": "依靠；依赖"
   }
 }

@@ -1,0 +1,87 @@
+{
+  "entryId": "w:set-back",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "set",
+      "back"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "set",
+        "back"
+      ],
+      [
+        "set",
+        {
+          "slot": "sth"
+        },
+        "back"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "notAfter": [
+          "from",
+          "to",
+          "in",
+          "up",
+          "down",
+          "on",
+          "into",
+          "at",
+          "and"
+        ],
+        "notBefore": [
+          ":be",
+          "a",
+          "the",
+          "and"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "set (sth) back",
+  "senses": [
+    {
+      "senseId": "w:set-back#s1",
+      "pos": "短语",
+      "glossZh": "使推迟；使受阻",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}
