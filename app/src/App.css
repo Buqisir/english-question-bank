@@ -3956,6 +3956,7 @@ p.concierge-empty {
   .concierge-paper-row[data-recent] .concierge-paper-row-head {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 6px;
     padding: 16px 14px;
   }
@@ -3963,6 +3964,7 @@ p.concierge-empty {
     width: 100%;
     justify-content: space-between;
   }
+  .concierge-recent-date { margin-right: auto; }
 }
 
 .concierge-row-chevron {
