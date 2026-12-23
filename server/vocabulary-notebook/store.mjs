@@ -239,9 +239,10 @@ function occurrenceValues(input) {
     version_name: input.versionName ?? null,
     source_revision: input.sourceRevision ?? null,
     publication_digest: input.publicationDigest ?? null,
-    paper_title: input.paperTitle,
+    // 卷名、题型名显示时现算（BUB-646），这两列留空。
+    paper_title: '',
     group_id: anchor.groupId,
-    group_label: input.groupLabel,
+    group_label: '',
     group_order: input.groupOrder ?? 0,
     block_kind: anchor.blockKind,
     block_id: anchor.blockId,
@@ -341,9 +342,6 @@ export function createVocabularyNotebookStore(db) {
   function listPapers(userId) {
     return db.prepare(`
       SELECT o.paper_id AS paperId,
-             (SELECT paper_title FROM vocabulary_notebook_occurrences t
-              WHERE t.user_id = o.user_id AND t.paper_id = o.paper_id AND t.deleted_at IS NULL
-              ORDER BY t.created_at DESC LIMIT 1) AS storedTitle,
              COUNT(DISTINCT o.word_id) AS entryCount,
              COUNT(*) AS occurrenceCount,
              MAX(o.created_at) AS lastAddedAt
@@ -469,8 +467,6 @@ export function createVocabularyNotebookStore(db) {
       const values = occurrenceValues({
         ...input,
         paperId: row.paper_id,
-        paperTitle: input.paperTitle ?? row.paper_title,
-        groupLabel: input.groupLabel ?? row.group_label,
         groupOrder: input.groupOrder ?? row.group_order,
         role: input.role ?? row.role,
         streamOrder: input.streamOrder ?? row.stream_order,

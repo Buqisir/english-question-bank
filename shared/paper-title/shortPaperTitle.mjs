@@ -58,3 +58,13 @@ export function shortPaperTitle(paperId, paperTitle) {
   // 标题删完什么都不剩时用原标题；原标题自己带年份，不再加一遍。
   return compact ? [year, compact].filter(Boolean).join(' ') : title.trim()
 }
+
+/** 总能给学生看的卷名：没有卷名原文时按卷号写年份和类别（「2026 模拟卷」），不给卷号。 */
+export function paperName(paperId, paperTitle) {
+  const id = String(paperId ?? '')
+  const short = shortPaperTitle(id, String(paperTitle ?? ''))
+  if (short && short !== id) return short
+  const year = /(?:^|-)(20\d\d)(?=-|$)/.exec(id)?.[1]
+  const kind = id.startsWith('paper-gaokao-') ? '高考真题' : id.startsWith('paper-mock-') ? '模拟卷' : '试卷'
+  return [year, kind].filter(Boolean).join(' ')
+}

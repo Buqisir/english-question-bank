@@ -183,6 +183,7 @@ export function createMySpaceRoutes() {
           labelSnapshot,
           reviewToday,
           bankDb: bank,
+          sourceNames: context.sourceNames,
         }))
         let cove = null
         try { cove = timeServerPhase('overview_cove', () => coveOverview(db, learnerId, { timeZone })) } catch (error) {

@@ -29,6 +29,7 @@ import {
   fetchUnitCatalog, fetchUnitPack,
   type PackSentence, type PackTopicPick, type PackWord, type UnitCatalogEntry, type UnitPack,
 } from './api'
+import { paperName } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { groupHref, groupLabel, matchesAnswer, notedText, sentenceHref, sentencePieces, sourceLabel, wordGloss as gloss } from './sentence'
 import { resolvePracticeEntry, selectPracticeEntries, type PracticeType, type ResolvedPracticeEntry } from '../../../../shared/unit-pack/practice.mjs'
 import { listeningItemKey, useSentencePlayer } from './useSentencePlayer'
@@ -484,8 +485,8 @@ function TopicsPart({ pack }: { pack: UnitPack }) {
           <RowList>
             {kind.pick!.items.map(item => (
               <Row key={`${item.paperId}|${item.groupId}`} padding="home" className="textbook-topic-row"
-                action={{ kind: 'link', label: `${item.shortTitle ?? item.paperId} ${groupLabel(item.groupType, item.groupId)}`, href: groupHref(item) }}>
-                <span>{item.shortTitle ?? item.paperId} · {groupLabel(item.groupType, item.groupId)}</span>
+                action={{ kind: 'link', label: `${item.shortTitle ?? paperName(item.paperId)} ${groupLabel(item.groupType, item.groupId)}`, href: groupHref(item) }}>
+                <span>{item.shortTitle ?? paperName(item.paperId)} · {groupLabel(item.groupType, item.groupId)}</span>
                 <span className="textbook-topic-meta">
                   {typeof item.beyondWords === 'number' && <span className="textbook-muted">超出进度 {item.beyondWords} 词</span>}
                   {item.role === 'main' && <Chip>主推</Chip>}
