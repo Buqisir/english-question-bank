@@ -6,7 +6,8 @@ import { mergeLineWrappedAnalysis } from './lineWraps.mjs'
 
 const MARK = /\[(\d{1,3})\][\u2460-\u2473]?[ \t]*/gu
 // 标记紧跟在词或标点后面（「out[6] and」）时，后面的空格留着，免得两个词粘在一起；开引号、开括号后面不用留。
-const GLUED = /[^\s“‘"'(（]$/u
+// 直引号看前面：紧跟在词或标点后面的是收尾的引号。
+const GLUED = /[^\s“‘"'(（]["']?$/u
 // 标记后面直接是换行、结尾或标点时，前面的空格也一起去掉。
 const NOTHING_AFTER = /^(?:$|[\n.,;:!?])/u
 
@@ -71,10 +72,16 @@ function stripMaterial(material, questions) {
       const [from, to] = placed(cuts, transcript, start, end)
       return { id, from, quote: transcript.slice(from, to) }
     })
-    // 引文按第一次出现的地方标高亮：去掉题号后和前面某句同文的，这道题的题号留着，不让高亮跳过去。
-    const lost = shown.filter(({ id, from, quote }) => numbers.has(numberOf(id)) && (!quote || transcript.indexOf(quote) !== from))
+    // 引文按第一次出现的地方标高亮：去掉题号后和前面某句同文的，这道题的题号和引文里印着的题号
+    // 都留着，不让高亮跳过去；还留不住就整段不动。
+    const lost = quotes.filter((_, index) => !shown[index].quote || transcript.indexOf(shown[index].quote) !== shown[index].from)
     if (!lost.length) return { cuts, transcript, shown }
-    for (const { id } of lost) numbers.delete(numberOf(id))
+    const before = numbers.size
+    for (const { id, start, end } of lost) {
+      numbers.delete(numberOf(id))
+      for (const match of material.transcript.slice(start, end).matchAll(MARK)) numbers.delete(String(Number(match[1])))
+    }
+    if (numbers.size === before) return null
   }
 }
 

@@ -97,12 +97,29 @@ questions: { 'question:listening:6': question(6, quote) } })
 test('keeps the number when the quote would otherwise match an earlier line', () => {
   const stored = single('M: Yes, I do.\nW: Really?\nM: [6] Yes, I do.', '[6] Yes, I do.')
   assert.equal(stripPrintedQuestionMarks(stored), stored)
+  // 引文里印的是别的题的题号，或者题号印在前面那句里，也一样不能跳。
+  const withSeven = (text, six, seven) => {
+    const item = single(text, six)
+    item.materials.s.questionIds.push('question:listening:7')
+    item.questions['question:listening:7'] = question(7, seven)
+    return item
+  }
+  for (const item of [
+    withSeven('M: Yes, I do.\nW: Really?\nM: [6] Yes, I do. It is late.', '[6] Yes, I do. It is late.', '[6] Yes, I do.'),
+    withSeven('M: Yes, [6] I do. It is late.\nW: Really?\nM: Yes, I do.', 'It is late.', 'Yes, I do.'),
+  ]) {
+    const read = stripPrintedQuestionMarks(item)
+    const { quote } = read.questions['question:listening:7'].evidence
+    assert.equal(read.materials.s.transcript.indexOf(quote), item.materials.s.transcript.lastIndexOf(quote))
+  }
 })
 
 test('words around a removed number stay apart, and a sentence has no space at its ends', () => {
   const read = (...args) => stripPrintedQuestionMarks(single(...args)).materials.s
   assert.equal(read('I was out[6] and left.', 'I was out').transcript, 'I was out and left.')
   assert.equal(read('He said “[6] Sorry.”', 'He said').transcript, 'He said “Sorry.”')
+  assert.equal(read('"Go."[6] Then he left.', 'Then he left.').transcript, '"Go." Then he left.')
+  assert.equal(read('He said "[6] Sorry."', 'He said').transcript, 'He said "Sorry."')
   const glued = read('M:[6] Sorry. Fine. [6]\nW: Bye.', 'Sorry.', ['[6] Sorry.', 'Fine. [6]'])
   assert.equal(glued.transcript, 'M: Sorry. Fine.\nW: Bye.')
   assert.deepEqual(glued.sentences.map(item => item.en), ['Sorry.', 'Fine.'])
