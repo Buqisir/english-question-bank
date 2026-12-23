@@ -352,6 +352,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:seize#s-new-e3499a3551a83e20",
+      "pos": "v.",
+      "glossZh": "捕捉；领会（瞬间、要点）",
+      "pronunciationId": "w:seize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -360,6 +373,6 @@
       "reason": "烹饪专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

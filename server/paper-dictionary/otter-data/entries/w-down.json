@@ -459,6 +459,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:down#s-new-f742bbda76e18de3",
+      "pos": "adj.",
+      "glossZh": "（机器、系统）停止运转的",
+      "pronunciationId": "w:down#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -467,8 +480,8 @@
       "reason": "专门术语、俚语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

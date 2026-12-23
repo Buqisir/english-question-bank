@@ -368,6 +368,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:watch#s-new-35264cb5846545aa",
+      "pos": "v.",
+      "glossZh": "留意；控制（饮食、体重）",
+      "pronunciationId": "w:watch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -376,8 +389,8 @@
       "reason": "航海或历史用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -567,6 +567,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:station#s-new-a9bbaf980479d23c",
+      "pos": "n.",
+      "glossZh": "空间站（space station）",
+      "pronunciationId": "w:station#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -575,8 +588,8 @@
       "reason": "专名或专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false
 }

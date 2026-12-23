@@ -551,6 +551,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:programme#s-new-8785cfdba53b15a8",
+      "pos": "n.",
+      "glossZh": "（滑冰等的）整套表演动作",
+      "pronunciationId": "w:programme#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -559,6 +572,6 @@
       "reason": "较少见的比喻义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

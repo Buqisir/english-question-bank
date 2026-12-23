@@ -344,6 +344,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:reference#s-new-6d35cba6387d54d1",
+      "pos": "n.",
+      "glossZh": "（预订等的）编号；查询号",
+      "pronunciationId": "w:reference#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -352,8 +365,8 @@
       "reason": "计算机术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

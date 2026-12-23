@@ -236,6 +236,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:juice#s-new-d2fc1b24f203b1fc",
+      "pos": "n.",
+      "glossZh": "（肉等的）汁",
+      "pronunciationId": "w:juice#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -244,6 +257,6 @@
       "reason": "同形缩写或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

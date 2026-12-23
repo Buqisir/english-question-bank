@@ -792,6 +792,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:play#s-new-43376d861da7faa7",
+      "pos": "n.",
+      "glossZh": "（比赛中的）一次进攻；战术配合",
+      "pronunciationId": "w:play#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -800,8 +813,8 @@
       "reason": "馆方活动名称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -721,6 +721,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:sharp#s-new-b06b206dc625f2b8",
+      "pos": "adj.",
+      "glossZh": "（动作）干脆利落的",
+      "pronunciationId": "w:sharp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -729,6 +742,6 @@
       "reason": "工艺专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

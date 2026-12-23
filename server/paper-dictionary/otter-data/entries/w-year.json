@@ -263,6 +263,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:year#s-new-a99d8d424888e00e",
+      "pos": "n.",
+      "glossZh": "年级；同一届学生",
+      "pronunciationId": "w:year#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -271,8 +284,8 @@
       "reason": "同形拼写，并非本词义项"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:every-other-year"
   ]

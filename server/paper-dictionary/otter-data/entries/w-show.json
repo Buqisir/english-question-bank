@@ -617,6 +617,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:show#s-new-797c6607f47c00ef",
+      "pos": "v.",
+      "glossZh": "显露出来；看得出来",
+      "pronunciationId": "w:show#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -629,8 +642,8 @@
       "reason": "赛事和牌戏用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

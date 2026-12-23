@@ -94,9 +94,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:distribute#s3",
+      "pos": "v.",
+      "glossZh": "使分散；使分布",
+      "pronunciationId": "w:distribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

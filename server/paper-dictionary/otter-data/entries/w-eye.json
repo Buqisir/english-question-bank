@@ -380,6 +380,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:eye#s-new-0c805580abfc79c6",
+      "pos": "v.",
+      "glossZh": "盯上；想得到",
+      "pronunciationId": "w:eye#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -388,8 +401,8 @@
       "reason": "棋类术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

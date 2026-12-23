@@ -87,6 +87,19 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:refer#s-new-7b4af4ee6afe3878",
+      "pos": "v.",
+      "glossZh": "提到；指的是",
+      "pronunciationId": "w:refer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -95,8 +108,8 @@
       "reason": "计算机术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

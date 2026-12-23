@@ -332,6 +332,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:shake#s-new-acfcca2c5963661b",
+      "pos": "v.",
+      "glossZh": "摆脱（情绪、念头）",
+      "pronunciationId": "w:shake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -340,8 +353,8 @@
       "reason": "物理学专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

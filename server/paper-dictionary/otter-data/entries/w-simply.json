@@ -77,9 +77,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:simply#s3",
+      "pos": "adv.",
+      "glossZh": "实在；简直（加强语气）",
+      "pronunciationId": "w:simply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }
