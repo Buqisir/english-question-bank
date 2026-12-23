@@ -1017,7 +1017,11 @@ async function recutFigures(ctx, args) {
   if (!figures.length) return
   const materialization = readJson(materializationPath(ctx))
   const digest = figureBatchDigest(materialization)
-  if (digest !== cut.digest) throw new Stop(`题图在重截后又变了，要重截再看一遍：${redo}`, { resume: redo })
+  if (digest !== cut.digest) {
+    // Another frame also changes the printed width.
+    const resize = afterProofreadCommand(ctx, args, '--redo-from figure-sizes')
+    throw new Stop(`题图在重截后又变了，要重截再看一遍：${resize}`, { resume: resize })
+  }
   if (ctx.state.data.figuresChecked?.digest === digest) return
   // Only pictures an earlier run has shown can be confirmed.
   if (args.includes('--figures-checked') && ctx.state.data.figuresShown === digest) {

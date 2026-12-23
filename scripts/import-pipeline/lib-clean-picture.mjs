@@ -136,7 +136,8 @@ function notCut(media) {
   // A redrawn picture was checked against the page by hand; nothing here quietly replaces it.
   if (media.displayVariant && media.displayVariant.generator !== 'page-crop') return '这张图已经有核对过的重画版，不再替换'
   // An earlier cut may have changed the shape and the printed width with it, and its range is not on record.
-  return media.displayVariant ? '这张图已经重截过，形状和印出的宽度可能变了，交人工' : null
+  // The import's own cut has the frame of the figure and no mark painted over, so nothing is lost with it.
+  return media.displayVariant && media.displayVariant.path !== cleanPicturePath(media.mediaId, media.extraction.region) ? '这张图已经重截过，形状和印出的宽度可能变了，交人工' : null
 }
 
 function sealedPage(materialization, documentId, sourceBytes) {

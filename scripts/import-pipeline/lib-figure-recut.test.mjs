@@ -8,6 +8,7 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
+import { planCleanPicture } from './lib-clean-picture.mjs'
 import { FIGURES_LOOK, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 
 const box = (x, y, width, height) => ({ x, y, width, height })
@@ -49,6 +50,15 @@ test('a figure is cut again in its own frame at the resolution of the scan; the 
     ['recut', 'content', 344, 344, 'sha256:old', sha256(files[0].bytes)])
   // Cut again: the earlier cut of the same frame is replaced by the same bytes.
   deepStrictEqual(planFigureRecut({ ...paper(WHOLE), materialization, readFile: () => files[0].bytes }).materialization, materialization)
+})
+
+test('a figure the import cut again can still be repaired: a wider range, or a redrawn picture', () => {
+  const { materialization, evidence, sourceBytes } = { ...paper(WHOLE), materialization: planFigureRecut(paper(WHOLE)).materialization }
+  const wider = planCleanPicture({ materialization, evidence, sourceBytes }, { detail: { mediaId: 'media:p:1', reason: '放宽', region: box(0.1, 0.1, 0.6, 0.6) } })
+  equal(wider.reason, undefined)
+  equal(wider.materialization.media[0].presentation.widthRatio, 0.6)
+  // That cut has a range of its own, so a third one is refused.
+  match(planCleanPicture({ materialization: wider.materialization, evidence, sourceBytes }, { detail: { mediaId: 'media:p:1', reason: '再放宽', region: box(0.05, 0.05, 0.7, 0.7) } }).reason, /已经重截过/u)
 })
 
 test('a frame changed by hand gets a new cut in place of the one made here', () => {

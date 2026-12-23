@@ -65,7 +65,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 用 `eraseMark` 必须在 `ownerRef` 写明 Owner 点头的依据，没有就拒收。
 Owner 看过前后对照、同意用的重画图，也走这条规则：`detail` 写 `mediaId`、中文 `reason`、`ownerRef` 和
 `redrawn: { file, sha256 }`（本机 PNG 的绝对路径，和 Owner 看过的那份的哈希，写成 `sha256:` 加 64 位十六进制）。命令原样放进 `displayVariant`（`generator: "codex-cli"`，
-指由工具重画），原截图留作证据；文件对不上、长宽比差 2% 以上、比原图小或超过 5 MB 就拒收；图已经重截过（再截也一样），或讲评按位置指着图里的字，也交人工。
+指由工具重画），原截图留作证据；文件对不上、长宽比差 2% 以上、比原图小或超过 5 MB 就拒收；图已经重截过（再截也一样；导题照原框自动重截的不算），或讲评按位置指着图里的字，也交人工。
 重画图照放宽后的范围画的，加 `region`，多带进来、去掉的 OCR 字同样写进 `added`、`dropped`，形状按新范围比。图里的字要先逐个对过原页。
 
 原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写

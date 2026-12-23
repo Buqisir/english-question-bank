@@ -29,8 +29,9 @@ function sourcePpi(pdfBytes, { page, region }) {
   const placed = pagePictures(pdfBytes, page)
   const scan = scanDensity(placed)
   if (scan) return scan
-  const frame = region.width * placed.width * region.height * placed.height
-  const large = placed.pictures.filter(picture => picture.width * picture.height >= frame * PICTURE_SHARE)
+  const width = region.width * placed.width, area = width * region.height * placed.height
+  // A page may also be scanned in thin strips, each wider than the figure.
+  const large = placed.pictures.filter(picture => picture.width * picture.height >= area * PICTURE_SHARE || picture.width >= width)
   return large.length ? Math.round(Math.min(...large.map(({ x, y }) => Math.max(x, y)))) : null
 }
 
@@ -67,7 +68,7 @@ export function planFigureRecut({ materialization, evidence, sourceBytes, readFi
     // A redrawn picture, or a cut whose range or mark somebody approved, is not replaced.
     const approved = variant && variant.path !== cleanPicturePath(mediaId, region) && !ownCuts.includes(variant.sha256)
     const cut = approved ? null : cutSides(edgeShares(pages.get(key), region))
-    figure.edgesChecked = true
+    figure.edgesChecked = !approved
     if (cut) {
       figure.edgeReason = edgeReason(media)
       if (!figure.edgeReason) narrow.push({ page, mediaId, extraction, cut })
