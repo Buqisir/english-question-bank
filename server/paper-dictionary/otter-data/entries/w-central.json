@@ -34,24 +34,6 @@
   ],
   "forms": [
     {
-      "form": "centermost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
-      "form": "centralmost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
-      "form": "centremost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "more central",
       "tags": [
         "comparative"
@@ -274,6 +256,6 @@
       "reason": "专名或行业用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

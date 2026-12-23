@@ -55,13 +55,6 @@
         "participle",
         "present"
       ]
-    },
-    {
-      "form": "het",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -452,8 +445,8 @@
       "reason": "俚语或体育术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

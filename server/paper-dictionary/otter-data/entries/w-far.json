@@ -41,12 +41,6 @@
       ]
     },
     {
-      "form": "farthermost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "farthest",
       "tags": [
         "superlative"
@@ -56,12 +50,6 @@
       "form": "further",
       "tags": [
         "comparative"
-      ]
-    },
-    {
-      "form": "furthermost",
-      "tags": [
-        "superlative"
       ]
     },
     {
@@ -297,8 +285,8 @@
       "reason": "古旧同形名词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -35,15 +35,6 @@
   ],
   "forms": [
     {
-      "form": "brang",
-      "tags": [
-        "past",
-        "singular",
-        "third-person",
-        "plural"
-      ]
-    },
-    {
       "form": "bringing",
       "tags": [
         "participle",
@@ -66,20 +57,6 @@
         "singular",
         "third-person",
         "plural"
-      ]
-    },
-    {
-      "form": "broughten",
-      "tags": [
-        "participle",
-        "past"
-      ]
-    },
-    {
-      "form": "brung",
-      "tags": [
-        "participle",
-        "past"
       ]
     }
   ],
@@ -254,8 +231,8 @@
       "reason": "拟声词或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

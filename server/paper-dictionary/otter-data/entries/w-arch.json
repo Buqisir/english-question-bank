@@ -31,18 +31,6 @@
   ],
   "forms": [
     {
-      "form": "archer",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "archest",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "arches",
       "tags": [
         "plural",
@@ -174,6 +162,6 @@
       "reason": "罕见义或专名。表示「首要」常用前缀 arch-。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

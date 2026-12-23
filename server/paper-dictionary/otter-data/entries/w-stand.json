@@ -59,13 +59,6 @@
         "third-person",
         "plural"
       ]
-    },
-    {
-      "form": "stooden",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -703,8 +696,8 @@
       "reason": "行业与运动术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

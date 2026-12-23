@@ -35,12 +35,6 @@
   ],
   "forms": [
     {
-      "form": "middlemost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "middlest",
       "tags": [
         "superlative"
@@ -207,8 +201,8 @@
       "reason": "语法、建筑或体育专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

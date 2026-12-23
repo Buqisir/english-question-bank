@@ -40,12 +40,6 @@
       ]
     },
     {
-      "form": "sumy",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "summed",
       "tags": [
         "participle",
@@ -280,8 +274,8 @@
       "reason": "复合词或专有计量单位"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

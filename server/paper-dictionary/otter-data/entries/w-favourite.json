@@ -72,12 +72,6 @@
       ]
     },
     {
-      "form": "favouritemost",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "more favourite",
       "tags": [
         "comparative"
@@ -298,6 +292,6 @@
       "reason": "历史用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

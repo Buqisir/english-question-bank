@@ -34,12 +34,6 @@
   ],
   "forms": [
     {
-      "form": "been",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "bees",
       "tags": [
         "plural"
@@ -206,6 +200,6 @@
       "reason": "专名、技术或过时用法。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

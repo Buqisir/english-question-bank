@@ -43,13 +43,6 @@
       ]
     },
     {
-      "form": "getten",
-      "tags": [
-        "participle",
-        "past"
-      ]
-    },
-    {
       "form": "getting",
       "tags": [
         "participle",
@@ -1098,8 +1091,8 @@
       "reason": "专门借词"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -42,12 +42,6 @@
       ]
     },
     {
-      "form": "gymnasia",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "gymnasiums",
       "tags": [
         "plural"
@@ -226,6 +220,6 @@
       "reason": "对 Gymnasium 的少见简称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

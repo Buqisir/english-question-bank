@@ -52,12 +52,6 @@
       ]
     },
     {
-      "form": "pen",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "panned",
       "tags": [
         "participle",
@@ -237,8 +231,8 @@
       "reason": "同形专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -64,14 +64,6 @@
       ]
     },
     {
-      "form": "buss",
-      "tags": [
-        "present",
-        "singular",
-        "third-person"
-      ]
-    },
-    {
       "form": "bussed",
       "tags": [
         "participle",
@@ -219,8 +211,8 @@
       "reason": "行业专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:catch-the-bus",
     "w:miss-the-bus"

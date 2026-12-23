@@ -45,16 +45,6 @@
       ]
     },
     {
-      "form": "sate",
-      "tags": [
-        "past",
-        "participle",
-        "singular",
-        "third-person",
-        "plural"
-      ]
-    },
-    {
       "form": "sits",
       "tags": [
         "present",
@@ -324,8 +314,8 @@
       "reason": "词形碰撞、行业术语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

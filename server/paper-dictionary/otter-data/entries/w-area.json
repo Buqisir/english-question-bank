@@ -38,12 +38,6 @@
       "tags": [
         "plural"
       ]
-    },
-    {
-      "form": "areæ",
-      "tags": [
-        "plural"
-      ]
     }
   ],
   "counts": {
@@ -275,8 +269,8 @@
       "reason": "特定建筑用法或委婉说法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:grey-area"
   ]

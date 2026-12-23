@@ -44,39 +44,6 @@
       ]
     },
     {
-      "form": "aks",
-      "tags": [
-        "present",
-        "singular",
-        "third-person"
-      ]
-    },
-    {
-      "form": "aksed",
-      "tags": [
-        "past",
-        "singular",
-        "third-person",
-        "plural",
-        "participle"
-      ]
-    },
-    {
-      "form": "akses",
-      "tags": [
-        "present",
-        "singular",
-        "third-person"
-      ]
-    },
-    {
-      "form": "aksing",
-      "tags": [
-        "participle",
-        "present"
-      ]
-    },
-    {
       "form": "asked",
       "tags": [
         "participle",
@@ -294,8 +261,8 @@
       "reason": "方言、专名或专业缩写。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:ask-after",
     "w:ask-back",
