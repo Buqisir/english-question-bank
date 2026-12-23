@@ -1363,5 +1363,30 @@
     "seq": 263,
     "outputFile": "otter-input--s1--b050r2--v3.svg",
     "note": "换构图"
+  },
+  {
+    "seq": 30,
+    "outputFile": "otter-rather--s1-r--b050r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 68,
+    "outputFile": "otter-relevant--s1-r--b050r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 170,
+    "outputFile": "otter-precisely--s1-r--b050r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 108,
+    "outputFile": "otter-shade--s1--b050r2--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 171,
+    "outputFile": "otter-precisely--s1--b050r2--v3.svg",
+    "note": "换构图"
   }
 ]

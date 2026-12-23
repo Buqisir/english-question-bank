@@ -1363,5 +1363,25 @@
     "seq": 275,
     "outputFile": "otter-radium--s1--b051r1--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-madam--s1--b051r2--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 180,
+    "outputFile": "otter-rhyme--s3--b051r1--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 181,
+    "outputFile": "otter-rhyme--s3--b051r2--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 111,
+    "outputFile": "otter-chain--s5-r--b051r2--v3.svg",
+    "note": ""
   }
 ]
