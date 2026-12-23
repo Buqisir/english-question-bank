@@ -65,6 +65,7 @@ import { buildRailFaces, groupFaceIndex, groupPageRange, type MeasuredBlock, typ
 import type { SortableVia } from '../../shared-ui/Sortable.tsx'
 import { draftItemLabel, draftItemQuestionCount } from './draftItemLabel.ts'
 import { DraftHistory, announce, forward, inverse, layoutOf, sortByTypeOrder, typeRank, type DraftHistoryStep, type DraftIntent, type LayoutEntry } from './draftHistory.ts'
+import { DraftSession, type LayoutOwner } from './draftSession.ts'
 import { useFlipRows } from './useFlipRows.ts'
 import { DRAFT_PHONE_MAX_WIDTH, DRAFT_PHONE_PANEL_ID, DraftPhoneGroupSheet, DraftPhonePageBadge, DraftPhoneTabs, useDraftPhoneTab, type DraftPhoneTab } from './DraftPaperMobile.tsx'
 import { useMobilePaperZoom } from './useMobilePaperZoom.ts'
@@ -1291,11 +1292,16 @@ function leadWords(text: string): string {
 
 export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode {
   const { draftPaperId, focusGroupId, onBackToWorkbench, onDraftChanged, runDraftWrite, waitForDraftWrites, shellNav, questionGroupById } = props
-  const [draftPaper, setDraftPaper] = useState<DraftPaper | null>(null)
-  const confirmedDraftRef = useRef<DraftPaper | null>(null)
-  const draftWritesRef = useRef<Promise<unknown>>(Promise.resolve())
-  const pendingWriteByDraftRef = useRef(new Map<string, Promise<unknown>>())
-  const layoutOwnerRef = useRef<'order' | 'edit' | null>(null)
+  // 确认稿、写入排队、换草稿都在草稿保存模块里（draftSession.ts，BUB-628），这里只跟着它重画。
+  // 用 useState 接而不是 useSyncExternalStore：后者会让服务器回话后的重画抢在同一串收尾的 setState 前面，多画一帧半截的样子。
+  const [session] = useState(() => new DraftSession())
+  const [{ draft: draftPaper, generation: draftGeneration, layoutSaves: layoutSavesPending, uncertain: writeUncertain }, setSessionState] = useState(session.getState)
+  useLayoutEffect(() => {
+    const follow = () => setSessionState(session.getState())
+    follow()
+    return session.subscribe(follow)
+  }, [session])
+  const saving = session.at(draftGeneration, { runWrite: runDraftWrite, onDraftChanged })
   const pendingOrderRef = useRef<string[] | null>(null)
   const optimisticOrderRef = useRef<DraftPaperItem[] | null>(null)
   const [optimisticOrder, setOptimisticOrder] = useState<DraftPaperItem[] | null>(null)
@@ -1308,15 +1314,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 排序没存上时底部那条「没排成，已恢复 · 重试」（BUB-467）：不自己消失；这次失败一被别的动作接过去就收掉。
   const [orderFailToast, setOrderFailToast] = useState<{ at: number; text: string; problem: OrderFailure } | null>(null)
   const [saveAction, setSaveAction] = useState<{ label: string; run: () => void } | null>(null)
-  const [writeUncertain, setWriteUncertain] = useState(false)
-  const writeUncertainRef = useRef(false)
-  const verifyOnFailedSwitchRef = useRef<string | null>(null)
-  const draftGenerationRef = useRef(0)
-  const hasLoadedDraftRef = useRef(false)
-  const [draftGeneration, setDraftGeneration] = useState(0)
   // Each successful load owns a generation, including A → B → A. A switch
   // invalidates handlers immediately, before the destination fetch settles.
-  const isCurrentDraft = () => draftGeneration === draftGenerationRef.current
+  const isCurrentDraft = saving.isCurrent
   const [recentDrafts, setRecentDrafts] = useState<DraftPaperSummary[]>([])
   const [titleDraft, setTitleDraft] = useState('')
   // 卷名清空后提交：名字不变，顶栏标题旁写一行「卷名不能空」，几秒后自己消失（顶栏、卷面两个改名入口共用）。
@@ -1476,7 +1476,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [paginationRetry, setPaginationRetry] = useState(0)
   // 删、加、换篇、分页这几种改动要等服务器回话才知道新的题组表；等的这一下
   // 也算「正在重排」，卷面先盖上遮罩，不让老师点完看不到任何变化。
-  const [layoutSavesPending, setLayoutSavesPending] = useState(0)
   const [paginationStatus, setPaginationStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [paginationError, setPaginationError] = useState<Failure | null>(null)
   const previewAbortRef = useRef<AbortController | null>(null)
@@ -1619,7 +1618,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // snapshot (and its dismiss timer) whenever the on-screen draft changes.
   // Stable (only refs + setState setters) so the [] deps are exact.
   const resetTransientStateForDraftSwitch = useCallback(() => {
-    draftGenerationRef.current += 1
     // 换草稿卷：撤销栈清空（栈里的步只对原来那份卷有意义）。
     historyRef.current?.clear()
     queuedEditsRef.current = []
@@ -1635,16 +1633,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     finishFormFlipRef.current?.()
     formFlipRef.current = null
     formReturnRef.current = null
-    confirmedDraftRef.current = null
     pendingOrderRef.current = null
     optimisticOrderRef.current = null
     setOptimisticOrder(null)
-    layoutOwnerRef.current = null
-    setLayoutSavesPending(0)
     orderFailureRef.current = null
     setOrderFailToast(null)
-    writeUncertainRef.current = false
-    setWriteUncertain(false)
     swapCandidateRequestRef.current += 1
     setRemovedItem(null)
     setRemovedEarlier([])
@@ -1679,59 +1672,44 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // STATE — clear it before the await so a stale snapshot can't fire
     // against the new draft even when the fetch fails.
     resetTransientStateForDraftSwitch()
-    const generation = draftGenerationRef.current
-    try {
-      if (!hasLoadedDraftRef.current) {
-        await waitForDraftWrites?.()
-        if (generation !== draftGenerationRef.current) return
-      }
-      let next: DraftPaper
-      if (draftPaperId) {
-        await pendingWriteByDraftRef.current.get(draftPaperId)
-        if (generation !== draftGenerationRef.current) return
-        next = await fetchDraftPaper(draftPaperId)
-      } else {
+    await session.load(draftPaperId, {
+      waitFirst: waitForDraftWrites,
+      read: async (isLive) => {
+        if (draftPaperId) return fetchDraftPaper(draftPaperId)
         try {
-          next = await fetchCurrentDraftPaper(false)
+          return await fetchCurrentDraftPaper(false)
         } catch {
-          if (generation !== draftGenerationRef.current) return
+          if (!isLive()) return null
           const groupIds = getLegacyBasketGroupIds()
-          if (groupIds.length > 0) {
-            const migration = await migrateAssemblyBasketToDraftPaper(groupIds)
-            clearLegacyBasket()
-            next = migration.draftPaper
-            if (migration.skippedCount > 0) {
-              setMigrationNotice(`已迁移 ${migration.migratedCount} 个题组到草稿卷；${migration.skippedCount} 个题组因不可打印被跳过。`)
-            }
-          } else {
-            next = await fetchCurrentDraftPaper(true)
+          if (groupIds.length === 0) return fetchCurrentDraftPaper(true)
+          const migration = await migrateAssemblyBasketToDraftPaper(groupIds)
+          clearLegacyBasket()
+          if (migration.skippedCount > 0) {
+            setMigrationNotice(`已迁移 ${migration.migratedCount} 个题组到草稿卷；${migration.skippedCount} 个题组因不可打印被跳过。`)
           }
+          return migration.draftPaper
         }
-      }
-      if (generation !== draftGenerationRef.current) return
-      hasLoadedDraftRef.current = true
-      verifyOnFailedSwitchRef.current = null
-      setDraftGeneration(generation)
-      confirmedDraftRef.current = next
-      setDraftPaper(next)
-      setTitleDraft(next.title)
-      setStudentLabelDraft(next.studentLabel || '')
-      setLoadStatus('loaded')
-      loadRecentDrafts()
-    } catch (error) {
-      if (generation !== draftGenerationRef.current) return
-      setLoadStatus('error')
-      setLoadError(failure('打开草稿卷', error, '卷里的题组没动'))
-    }
-  }, [draftPaperId, loadRecentDrafts, resetTransientStateForDraftSwitch, waitForDraftWrites])
+      },
+      opened: (next) => {
+        setTitleDraft(next.title)
+        setStudentLabelDraft(next.studentLabel || '')
+        setLoadStatus('loaded')
+        loadRecentDrafts()
+      },
+      failed: (error) => {
+        setLoadStatus('error')
+        setLoadError(failure('打开草稿卷', error, '卷里的题组没动'))
+      },
+    })
+  }, [draftPaperId, loadRecentDrafts, resetTransientStateForDraftSwitch, session, waitForDraftWrites])
 
   useLayoutEffect(() => {
     void loadDraft()
     return () => {
-      draftGenerationRef.current += 1
+      session.invalidate()
       if (titleSaveTimerRef.current) window.clearTimeout(titleSaveTimerRef.current)
     }
-  }, [loadDraft])
+  }, [loadDraft, session])
 
   useEffect(() => {
     focusedOnceRef.current = false
@@ -1818,7 +1796,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   useEffect(() => {
     if (paginationDebounceRef.current) window.clearTimeout(paginationDebounceRef.current)
     const requestId = (paginationRequestIdRef.current += 1)
-    const generation = draftGenerationRef.current
+    const generation = session.generation
     if (draftGeneration !== generation) return
     // Named inner function (not a bare top-level setState call) so this reset
     // reads as the same "callback reacting to an external condition" shape
@@ -1841,7 +1819,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // for it) and recovering from a failed render (重试) start at once.
     const delay = renderedSurfaceKey !== surfaceKey || paginationStatus === 'error' ? 0 : PAGINATION_DEBOUNCE_MS
     paginationDebounceRef.current = window.setTimeout(() => {
-      if (generation !== draftGenerationRef.current) return
+      if (generation !== session.generation) return
       setPaginationStatus('loading')
       previewAbortRef.current?.abort()
       const controller = new AbortController()
@@ -1853,7 +1831,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       }, PAGINATION_TIMEOUT_MS)
       fetchDraftPaperPagination(draftPaper.id, controller.signal)
         .then((result) => {
-          if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
+          if (paginationRequestIdRef.current !== requestId || generation !== session.generation) return
           setPaginatedHtml(result.paginatedHtml)
           setPaginatedLayoutKey(previewLayoutKey)
           setRenderedPaginationKey(paginationKey)
@@ -1865,7 +1843,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         .catch((caught) => {
           const error = timedOut ? new Error(`排版超过 ${PAGINATION_TIMEOUT_MS / 1000} 秒没回来`) : caught
           if (!timedOut && (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError'))) return
-          if (paginationRequestIdRef.current !== requestId || generation !== draftGenerationRef.current) return
+          if (paginationRequestIdRef.current !== requestId || generation !== session.generation) return
           // 不清 paginatedHtml：同一份草稿的旧卷面留着，上面写一行没成功
           // （见下面 previewHtml 和卷面状态行）。
           setRenderedPaginationKey(paginationKey)
@@ -2207,50 +2185,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       && !(renderedPaginationKey === paginationKey && paginationStatus === 'error' && paginationError))
   const sheetPhase = useDelayedBusy(sheetPending, { pendingSince: pageNavigationStartedAt(), minVisibleFromMount: true })
 
-  function enqueueDraftWrite(id: string, run: () => Promise<void>) {
-    const previous = draftWritesRef.current
-    const write = async () => {
-      if (isCurrentDraft()) await run()
-    }
-    const next = runDraftWrite ? runDraftWrite(write) : previous.then(write)
-    // Keep the queue usable after a failure, while returning the original
-    // promise to the caller for its own error handling.
-    const settled = next.catch(() => {})
-    draftWritesRef.current = settled
-    pendingWriteByDraftRef.current.set(id, settled)
-    void settled.then(() => {
-      if (pendingWriteByDraftRef.current.get(id) === settled) pendingWriteByDraftRef.current.delete(id)
+  function withLayoutSave(run: () => Promise<void>, owner: LayoutOwner = 'edit'): Promise<void> {
+    if (!draftPaper) return Promise.resolve()
+    return saving.saveLayout(draftPaper.id, run, owner, () => {
+      // 改动在路上时排进来的顺序：它落库了，接着发（BUB-467「按下的不丢」）。
+      if (pendingOrderRef.current) void withLayoutSave(drainOrder, 'order')
     })
-    return next.catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
-    })
-  }
-
-  async function withLayoutSave(run: () => Promise<void>, owner: 'order' | 'edit' = 'edit') {
-    if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current) return
-    if (layoutOwnerRef.current === 'edit' || (owner === 'order' && layoutOwnerRef.current)) return
-    layoutOwnerRef.current = owner
-    setLayoutSavesPending((count) => count + 1)
-    try {
-      await enqueueDraftWrite(draftPaper.id, async () => {
-        if (!writeUncertainRef.current) await run()
-      })
-    } finally {
-      if (isCurrentDraft()) {
-        if (layoutOwnerRef.current === owner) layoutOwnerRef.current = null
-        setLayoutSavesPending((count) => count - 1)
-        // 改动在路上时排进来的顺序：它落库了，接着发（BUB-467「按下的不丢」）。
-        if (!layoutOwnerRef.current && pendingOrderRef.current) void withLayoutSave(drainOrder, 'order')
-      }
-    }
   }
 
   function acceptDraft(next: DraftPaper, notify = true) {
-    if (notify) onDraftChanged?.(next)
-    if (!isCurrentDraft()) return false
-    const previous = confirmedDraftRef.current
-    confirmedDraftRef.current = next
-    setDraftPaper(next)
+    const previous = session.confirmed
+    if (!saving.accept(next, notify)) return false
     setTitleDraft(value => value === previous?.title ? next.title : value)
     setStudentLabelDraft(value => value === (previous?.studentLabel || '') ? next.studentLabel || '' : value)
     return true
@@ -2259,11 +2204,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function updateOptimisticOrder(items: DraftPaperItem[] | null) {
     optimisticOrderRef.current = items
     setOptimisticOrder(items)
-  }
-
-  function setUnknownWrite(uncertain: boolean) {
-    writeUncertainRef.current = uncertain
-    setWriteUncertain(uncertain)
   }
 
   // The iframe re-navigates (srcDoc changes → full document reload) whenever
@@ -3024,8 +2964,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (rollbackSeenRef.current === renderedPaginationKey) return
     rollbackSeenRef.current = renderedPaginationKey
     const rendered = renderedShapeRef.current
-    const confirmed = confirmedDraftRef.current
-    if (!rendered || rendered.surface !== surfaceKey || !confirmed || layoutSavesPending > 0 || writeUncertainRef.current) return
+    const confirmed = session.confirmed
+    if (!rendered || rendered.surface !== surfaceKey || !confirmed || layoutSavesPending > 0 || session.uncertain) return
     const revert = planLayoutChange(confirmed.items, rendered.shape, 'revert')
     if (!revert) return
     rollbackSawSaveRef.current = false
@@ -3034,7 +2974,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     history.clear()
     void withoutHistory(revert)
     // 闸门没让它发出去（不会有保存回来）：不留提示，照旧写「卷面没刷新」。
-    if (!layoutOwnerRef.current) setRollbackToast(null)
+    if (!session.layoutOwner) setRollbackToast(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paginationStatus, paginationError, renderedPaginationKey])
 
@@ -3059,7 +2999,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function retryRolledBack() {
     const toast = rollbackToast
     setRollbackToast(null)
-    const confirmed = confirmedDraftRef.current
+    const confirmed = session.confirmed
     if (!toast?.reverted || !confirmed || JSON.stringify(layoutShape(confirmed.items)) !== toast.goal) return
     const redo = planLayoutChange(confirmed.items, toast.attempted, 'redo')
     if (redo) void withoutHistory(redo)
@@ -3183,7 +3123,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 认项用 <li> 上的 data-draft-group-id，左栏重画以后也找得回来。
   // 第 4 步起这几个键在「目录」浮层里：落下一行的主按钮 → 上一行的 → 目录的筛选框；浮层关着时兜底同上面那个 effect。
   function removeFromRail(item: DraftPaperItem, trigger: HTMLElement) {
-    if (layoutOwnerRef.current === 'edit' || writeUncertainRef.current) return
+    if (session.layoutOwner === 'edit' || session.uncertain) return
     const next = planFocusAfterRemoval(trigger, {
       item: '.draft-paper-rail-item',
       key: 'data-draft-group-id',
@@ -3322,7 +3262,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function showOrderFailure(problem: OrderFailure, message: string) {
     orderFailureRef.current = problem
     setOrderFailToast(problem.uncertain ? null : { at: Date.now(), text: message, problem })
-    setUnknownWrite(problem.uncertain)
+    session.setUncertain(problem.uncertain)
     setSaveStatus('error')
     setSaveError(message)
     // 「重试」只放在底部那条常驻提示上（顶栏下只留原因），一处一个键；结果待核实时才在顶栏下挂「核实保存结果」。
@@ -3330,13 +3270,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   async function retryOrder(problem: OrderFailure) {
-    const confirmed = confirmedDraftRef.current
+    const confirmed = session.confirmed
     if (!confirmed || !isCurrentDraft() || orderFailureRef.current !== problem) return
     if (problem.uncertain) {
       const latest = await fetchDraftPaper(confirmed.id).catch(() => null)
       if (!latest || !isCurrentDraft() || orderFailureRef.current !== problem) return
       acceptDraft(latest)
-      setUnknownWrite(false)
+      session.setUncertain(false)
       const fingerprint = draftEditFingerprint(latest)
       if (fingerprint !== problem.baseline && fingerprint !== problem.attempted) {
         orderFailureRef.current = null
@@ -3357,14 +3297,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       showOrderFailure({ ...problem, baseline: fingerprint, uncertain: false }, '排序尚未保存，可以重试。')
       return
     }
-    if (layoutOwnerRef.current || draftEditFingerprint(confirmed) !== problem.baseline) return
+    if (session.layoutOwner || draftEditFingerprint(confirmed) !== problem.baseline) return
     queueOrder(mergeOrder(confirmed.items, problem.desiredIds))
   }
 
   // flip=false：键盘挪的，目录里的行直接到位（有用才动）。
   // 手感（BUB-467）：别的改动（移除、换篇……）在路上时也收下，记成想要的顺序，等它落库再按 mergeOrder 套上去发。
   function queueOrder(items: DraftPaperItem[], flip = true) {
-    if (!isCurrentDraft() || writeUncertainRef.current) return false
+    if (!isCurrentDraft() || session.uncertain) return false
     clearReplaceUndo()
     orderFailureRef.current = null
     setOrderFailToast(null)
@@ -3374,7 +3314,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (flip) railFlip.arm()
     updateOptimisticOrder(items)
     pendingOrderRef.current = items.map(item => item.id)
-    if (!layoutOwnerRef.current) void withLayoutSave(drainOrder, 'order')
+    if (!session.layoutOwner) void withLayoutSave(drainOrder, 'order')
     return true
   }
 
@@ -3382,7 +3322,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     while (isCurrentDraft() && pendingOrderRef.current) {
       const desiredIds = pendingOrderRef.current
       pendingOrderRef.current = null
-      const confirmed = confirmedDraftRef.current
+      const confirmed = session.confirmed
       if (!confirmed) return
       const desired = mergeOrder(confirmed.items, desiredIds)
       const baseline = draftEditFingerprint(confirmed)
@@ -3437,7 +3377,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function updateTitle(nextTitle: string) {
-    if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || session.uncertain) return
     const id = draftPaper.id
     clearReplaceUndo()
     setTitleDraft(nextTitle)
@@ -3449,16 +3389,16 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function saveStudentLabel(nextValue: string) {
-    if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || session.uncertain) return
     const trimmed = nextValue.trim()
-    if ((confirmedDraftRef.current?.studentLabel || '') === trimmed) return
+    if ((session.confirmed?.studentLabel || '') === trimmed) return
     clearReplaceUndo()
     return saveDraftFields(draftPaper.id, { studentLabel: trimmed })
   }
 
   function saveDraftFields(id: string, input: Parameters<typeof updateDraftPaper>[1]) {
-    return enqueueDraftWrite(id, async () => {
-      if (writeUncertainRef.current) return
+    return saving.write(id, async () => {
+      if (session.uncertain) return
       beginDraftEdit()
       try {
         const next = await updateDraftPaper(id, input)
@@ -3483,7 +3423,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   function setPrintForm(nextForm: DraftPrintForm) {
-    if (!draftPaper || !isCurrentDraft() || shownPrintForm === nextForm || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || shownPrintForm === nextForm || session.uncertain) return
     // 上一次切换的走位还没演完：先到终态（连点只演最后一次）。
     finishFormFlipRef.current?.()
     clearReplaceUndo()
@@ -3503,8 +3443,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSpareRest(true)
     setPendingPrintForm(nextForm)
     const id = draftPaper.id
-    return enqueueDraftWrite(id, async () => {
-      if (writeUncertainRef.current) {
+    return saving.write(id, async () => {
+      if (session.uncertain) {
         if (pendingPrintFormRef.current === nextForm) setPendingPrintForm(null)
         return
       }
@@ -3615,7 +3555,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 撤销 / 重做一步：拿出这一步，按反向（或正向）意图走现有的排序、移除、恢复、换篇。
   // 这一下没能发出去（比如另一次移除还在路上、那一组已经不在了），这一步放回原来的栈，栈和卷面仍然对得上。
   function runHistory(direction: 'undo' | 'redo') {
-    if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current) return
+    if (!draftPaper || !isCurrentDraft() || session.uncertain) return
     const step = direction === 'undo' ? history.undo() : history.redo()
     if (!step) return
     const started = withoutHistory(() => applyIntent(direction === 'undo' ? inverse(step) : forward(step), step, direction))
@@ -3757,7 +3697,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 老师眼前的顺序（结构栏、操作带都按它）：确认的题组表套上排队中的顺序，去掉正在删的、加上正在撤销回来的。
   // 连按时每一下都接在这一份上，不接在服务器还没回话的旧顺序上（BUB-467「按下的不丢」）。
   function liveOrder(): DraftPaperItem[] | null {
-    const confirmed = confirmedDraftRef.current?.items
+    const confirmed = session.confirmed?.items
     if (!confirmed) return null
     const queued = optimisticOrderRef.current
     const base = queued ? mergeOrder(confirmed, queued.map((item) => item.id)) : confirmed
@@ -3843,12 +3783,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   // 和 withLayoutSave 的闸门一致：另一次删、撤销、换篇在路上时不接；排序在路上时可以接。
   function canStartLayoutEdit() {
-    return Boolean(draftPaper) && isCurrentDraft() && !writeUncertainRef.current && layoutOwnerRef.current !== 'edit'
+    return Boolean(draftPaper) && isCurrentDraft() && !session.uncertain && session.layoutOwner !== 'edit'
   }
 
   // 只是因为上一笔改动还在路上才做不了：排进队，返回 true（调用方就此返回）。
   function queueEditIfBusy(edit: (typeof queuedEditsRef.current)[number]) {
-    if (!draftPaper || !isCurrentDraft() || writeUncertainRef.current || layoutOwnerRef.current !== 'edit') return false
+    if (!draftPaper || !isCurrentDraft() || session.uncertain || session.layoutOwner !== 'edit') return false
     queuedEditsRef.current.push(edit)
     setQueuedEdits([...queuedEditsRef.current])
     return true
@@ -3875,7 +3815,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
     setPendingRemoval({ generation: draftGeneration, item, undoRequested: false, intent })
     // 排序还在保存时，这次删要排在它后面才发出去：左栏照样马上拿掉，「撤销」等删真落库了再出。
-    if (toast && layoutOwnerRef.current !== 'order') setRemovedItem({
+    if (toast && session.layoutOwner !== 'order') setRemovedItem({
       generation: draftGeneration,
       groupId: item.groupId,
       orderIndex: item.orderIndex,
@@ -4204,7 +4144,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   // quiet：撤销栈在换（撤销 / 重做换篇），不记步、不留「撤销替换」提示、不发相似推荐反馈。
   async function replaceItem(itemId: string, targetGroupId: string, undoFingerprint?: string, { quiet = false }: { quiet?: boolean } = {}) {
-    const confirmed = confirmedDraftRef.current
+    const confirmed = session.confirmed
     if (!confirmed || !isCurrentDraft()) return
     const original = confirmed.items.find(item => item.id === itemId)
     if (!original) return
@@ -4231,7 +4171,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     })
 
     function showResult(next: DraftPaper, error?: unknown) {
-      setUnknownWrite(false)
+      session.setUncertain(false)
       setSaveAction(null)
       const observed = draftEditFingerprint(next)
       acceptDraft(next)
@@ -4270,8 +4210,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     }
 
     async function sendReplacement() {
-      if (!isCurrentDraft() || !confirmedDraftRef.current
-        || draftEditFingerprint(confirmedDraftRef.current) !== baseline) return
+      if (!isCurrentDraft() || !session.confirmed
+        || draftEditFingerprint(session.confirmed) !== baseline) return
       setSaveStatus('saving')
       setSaveError('')
       setSaveAction(null)
@@ -4310,7 +4250,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
             showResult(next, error)
             return
           }
-          setUnknownWrite(true)
+          session.setUncertain(true)
           setSaveStatus('error')
           setSaveError(uncertain ? `${operation}结果待核实，暂时显示上次确认的内容。` : '草稿卷已变动，暂时无法读取当前内容。')
           setSaveAction({ label: '核实保存结果', run: () => void reconcile(false) })
@@ -4333,7 +4273,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   async function applySwapAddNow(candidateGroupId: string) {
     if (!draftPaper || !isCurrentDraft() || !swapSeedItem) return
-    const seedIndex = confirmedDraftRef.current?.items.findIndex((entry) => entry.id === swapSeedItem.id) ?? -1
+    const seedIndex = session.confirmed?.items.findIndex((entry) => entry.id === swapSeedItem.id) ?? -1
     if (seedIndex < 0) return
     beginDraftEdit()
     try {
@@ -4354,8 +4294,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (!draftPaper || draftPaper.items.length === 0 || !isCurrentDraft() || pendingPrintFormRef.current !== null) return
     // 回来时编号或卷子变了（又导出了一次、换了卷子）就不动提示行；同一份卷子改过内容照常显示。
     const requestId = (exportRequestIdRef.current += 1)
-    const generation = draftGenerationRef.current
-    const stale = () => requestId !== exportRequestIdRef.current || generation !== draftGenerationRef.current
+    const generation = session.generation
+    const stale = () => requestId !== exportRequestIdRef.current || generation !== session.generation
     const fingerprint = draftEditFingerprint(draftPaper)
     setExportStatus('idle')
     setExportError(null)
@@ -4367,8 +4307,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         mimeType: 'application/pdf',
       })
       if (!target || stale()) return
-      if (layoutOwnerRef.current || writeUncertainRef.current || !confirmedDraftRef.current
-        || draftEditFingerprint(confirmedDraftRef.current) !== fingerprint) {
+      if (session.layoutOwner || session.uncertain || !session.confirmed
+        || draftEditFingerprint(session.confirmed) !== fingerprint) {
         throw new Error('草稿卷已变动，请确认卷面后重新导出。')
       }
       setExportStatus('exporting')
@@ -4437,7 +4377,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }, [draftPaper?.id])
   // 排着的移除 / 分页（queueEditIfBusy）：上一笔落定、卷面拿到新稿以后，用这一轮的最新状态接着做下一笔。
   useEffect(() => {
-    if (layoutSavesPending > 0 || layoutOwnerRef.current) return
+    if (layoutSavesPending > 0 || session.layoutOwner) return
     if (!queuedEditsRef.current.length) return
     while (queuedEditsRef.current.length) {
       const next = queuedEditsRef.current.shift()!
@@ -4461,7 +4401,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   async function openSpaceDialog(product: DraftPaperProduct) {
     if (!draftPaper || draftPaper.items.length === 0 || !isCurrentDraft()) return
-    const generation = draftGenerationRef.current
+    const generation = session.generation
     setSpaceProduct(product)
     setSpaceDialogOpen(true)
     setSpaceStatus('loading')
@@ -4469,12 +4409,12 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSpaceFileName(`${draftPaper.title || '英语草稿卷'}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`)
     try {
       const snapshot = await fetchMySpace()
-      if (generation !== draftGenerationRef.current) return
+      if (generation !== session.generation) return
       setSpaceFolders(snapshot.folders)
       setSpaceFolderId(snapshot.folders[0]?.id || '')
       setSpaceStatus('idle')
     } catch (error) {
-      if (generation !== draftGenerationRef.current) return
+      if (generation !== session.generation) return
       setSpaceStatus('error')
       setSpaceMessage(failureLine('读取个人空间文件夹', error))
     }
@@ -4498,8 +4438,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   }
 
   async function saveToMySpace() {
-    if (!draftPaper || !isCurrentDraft() || layoutOwnerRef.current || writeUncertainRef.current || pendingPrintFormRef.current !== null) return
-    const generation = draftGenerationRef.current
+    if (!draftPaper || !isCurrentDraft() || session.layoutOwner || session.uncertain || pendingPrintFormRef.current !== null) return
+    const generation = session.generation
     setSpaceStatus('saving')
     setSpaceMessage('')
     try {
@@ -4509,14 +4449,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         fileName: spaceFileName,
         folderId: spaceFolderId || null,
       })
-      if (generation !== draftGenerationRef.current) return
+      if (generation !== session.generation) return
       // #14: collapse the dialog immediately on success — no lingering
       // "saved, but still open with a live 保存 button" state.
       setSpaceDialogOpen(false)
       setSpaceStatus('idle')
       setSavedToast({ text: `已保存到个人空间${saved.pageCount > 0 ? `，共 ${saved.pageCount} 页` : ''}`, at: Date.now() })
     } catch (error) {
-      if (generation !== draftGenerationRef.current) return
+      if (generation !== session.generation) return
       setSpaceStatus('error')
       setSpaceMessage(failureLine(`保存${DRAFT_PAPER_PRODUCTS[spaceProduct]}到个人空间`, error))
     }
@@ -4574,61 +4514,35 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     // In-component switch path (pushState + setDraftPaper,
     // loadDraft never re-runs): clear the previous draft's
     // undo snapshots so undo can't fire against the new one.
-    const previous = confirmedDraftRef.current ?? draftPaper
-    const previousWrite = pendingWriteByDraftRef.current.get(previous.id)
-    const mustVerifyPrevious = writeUncertainRef.current || Boolean(previousWrite)
-      || verifyOnFailedSwitchRef.current === previous.id
-    if (mustVerifyPrevious) verifyOnFailedSwitchRef.current = previous.id
     resetTransientStateForDraftSwitch()
-    const generation = draftGenerationRef.current
     const url = new URL(window.location.href)
     url.searchParams.set('view', 'draft-paper')
     url.searchParams.set('draftPaperId', id)
-    void Promise.resolve(pendingWriteByDraftRef.current.get(id))
-      .then(() => fetchDraftPaper(id)).then((next) => {
-      if (generation !== draftGenerationRef.current) return
-      setDraftGeneration(generation)
-      verifyOnFailedSwitchRef.current = null
-      window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
-      confirmedDraftRef.current = next
-      setDraftPaper(next)
-      setTitleDraft(next.title)
-      setStudentLabelDraft(next.studentLabel || '')
-    }).catch(async (error) => {
-      if (generation !== draftGenerationRef.current) return
-      setDraftGeneration(generation)
-      setSaveStatus('error')
-      setSaveError(saveFailureLine('切换草稿卷', error))
-      if (!mustVerifyPrevious) {
-        confirmedDraftRef.current = previous
-        return
-      }
-      setUnknownWrite(true)
-      let verifying = false
-      async function verifyPrevious() {
-        if (generation !== draftGenerationRef.current || verifying) return
-        verifying = true
-        await previousWrite
-        const latest = generation === draftGenerationRef.current
-          ? await fetchDraftPaper(previous.id).catch(() => null) : null
-        verifying = false
-        if (generation !== draftGenerationRef.current) return
-        if (!latest) {
-          setSaveError('暂时无法核实原草稿卷的保存结果。')
-          setSaveAction({ label: '核实保存结果', run: () => void verifyPrevious() })
-          return
-        }
-        confirmedDraftRef.current = latest
-        setDraftPaper(latest)
-        setTitleDraft(latest.title)
-        setStudentLabelDraft(latest.studentLabel || '')
-        setUnknownWrite(false)
-        verifyOnFailedSwitchRef.current = null
+    const failLine = (error: unknown) => setSaveError(saveFailureLine('切换草稿卷', error))
+    const showNames = (shown: DraftPaper) => {
+      setTitleDraft(shown.title)
+      setStudentLabelDraft(shown.studentLabel || '')
+    }
+    void session.switchTo(id, {
+      read: fetchDraftPaper,
+      opened: (next) => {
+        window.history.pushState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`)
+        showNames(next)
+      },
+      failed: (error) => {
+        setSaveStatus('error')
+        failLine(error)
+      },
+      unverified: (retry) => {
+        setSaveError('暂时无法核实原草稿卷的保存结果。')
+        setSaveAction({ label: '核实保存结果', run: retry })
+      },
+      verified: (latest, error) => {
+        showNames(latest)
         setSaveAction(null)
-        setSaveError(saveFailureLine('切换草稿卷', error))
+        failLine(error)
         if (latest.isCurrent !== false) onDraftChanged?.()
-      }
-      await verifyPrevious()
+      },
     })
   }
 
@@ -4644,7 +4558,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         titleSaveTimerRef.current = null
         void saveDraftFields(sourceId, { title: titleDraft })
       }
-      await pendingWriteByDraftRef.current.get(sourceId)
+      await session.settled(sourceId)
       const next = kind === 'copy' ? await copyDraftPaper(sourceId) : await createBlankDraftPaper()
       onDraftChanged?.(next)
       loadRecentDrafts()

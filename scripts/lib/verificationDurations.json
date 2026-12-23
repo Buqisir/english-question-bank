@@ -127,6 +127,7 @@
   "scripts/verify-draft-chromium-pool-lifecycle.mjs": 0.2,
   "scripts/verify-draft-form-flip.mjs": 40.3,
   "scripts/verify-draft-history.mjs": 1.4,
+  "scripts/verify-draft-session.mjs": 2,
   "scripts/verify-draft-optimistic-remove.mjs": 12.9,
   "scripts/verify-draft-page-rail.mjs": 14.8,
   "scripts/verify-draft-pagination-cache-trigger.mjs": 1.2,
