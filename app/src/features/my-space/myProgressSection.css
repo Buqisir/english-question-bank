@@ -1,36 +1,9 @@
-/* 个人空间「我的进展」（MyProgressSection.tsx）。层的外框和层名用首页的 .my-space-layer / .my-space-layer-label。 */
-.my-progress-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--eqb-space-2);
-  min-height: 28px;
-}
-
-.my-progress-toggle svg {
-  transition: transform var(--motion-turn);
-}
-
-.my-progress-toggle[data-open='true'] svg {
-  transform: rotate(180deg);
-}
-
-.my-progress-board {
-  display: grid;
-  gap: var(--eqb-space-2);
-}
-
-.my-progress-board-head {
-  display: flex;
-  align-items: center;
-  gap: var(--eqb-space-1);
-}
-
-.my-progress-board-title {
-  margin: 0;
+/* 个人空间「我的进展」（MyProgressSection.tsx）。层的外框和层名用首页的 .my-space-layer / .my-space-layer-label，本子在 shared-ui/deskObjects。 */
+.my-progress-title {
+  color: var(--eqb-color-text-secondary);
   font-size: var(--eqb-font-size-sm);
-  font-weight: 600;
-  color: var(--eqb-color-text);
+  font-weight: 500;
+  margin: 0 4px 0 0;
 }
 
 .my-progress-skeleton {
