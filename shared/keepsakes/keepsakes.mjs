@@ -3,8 +3,8 @@
 // 八条底线里和数据有关的几条落在这里：记事不记分（没有总数、等级）、只增不减永不枯（花按日历长，来不来都长）、
 // 花的样子不存（由种下那天和今天算出来）。
 
-/** 一期五种 + 二期两种（学期巨藻、老师的扁石）。只在代码里校验，表上不加 CHECK（SQLite 改 CHECK 要重建表）。 */
-export const KEEPSAKE_KINDS = Object.freeze(['stone', 'flower', 'scallop', 'starfish', 'clam', 'kelp', 'flatstone'])
+/** 一期五种 + 二期两种（学期巨藻、老师的扁石）+ 花田四种（2026-12-22：听力、生词、题本、字帖，只种花、没有物件）。只在代码里校验，表上不加 CHECK（SQLite 改 CHECK 要重建表）。 */
+export const KEEPSAKE_KINDS = Object.freeze(['stone', 'flower', 'scallop', 'starfish', 'clam', 'kelp', 'flatstone', 'listen', 'word', 'notebook', 'copybook'])
 
 /** 发放规则版本：规则（来源、上限、合并口径）变了就加一，旧纪念物保留当时的版本号。 */
 export const KEEPSAKE_RULE_VERSION = 1
