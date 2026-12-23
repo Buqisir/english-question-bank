@@ -20,6 +20,7 @@ export const BACKGROUND_TASKS = Object.freeze([
   'question-groups',
   'sense-assets', // pictures in dictionary entries; entries answer without them meanwhile
   'grammar-single-blank',
+  'grammar-qc-queue', // the QC queue of one request
   'listening-rec',
   'search-phrases', // its own build runs for the daily check and the pending list; group-search builds it inside its steps
 ])

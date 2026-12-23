@@ -57,7 +57,7 @@ import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
-import { runSliced } from './search/libraryScan.mjs'
+import { awaitRouteLibraryIndexes, runSliced } from './search/libraryScan.mjs'
 import { createSenseAssets } from './paper-dictionary/senseAssets.mjs'
 import { openOtterDictionaryAsync } from './paper-dictionary/otter.mjs'
 import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
@@ -103,7 +103,7 @@ import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mj
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
-import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, ownerOrImportAgent as canReadGrammarQcQueue, PRINTS_DRAFT_BLOCKS, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
 import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
@@ -325,6 +325,16 @@ searchQueryLog.startRetention()
 const improvementLog = createImprovementLog({ dir: improvementLogDir, enabled: process.env.QUESTION_BANK_IMPROVEMENT_LOG !== 'off' })
 void improvementLog.startRetention()
 const searchQueryLogRateLimiter = createGroupSearchRateLimiter({ perMinute: 120 })
+// BUB-554: requests that read one of these whole-library stores wait at the door while it is cold.
+// The grammar bank is off by default: then only the QC queue reads it, and nothing warmed it at start.
+const LIBRARY_STORE_ROUTES = [
+  [/^GET$/, /^\/api\/grammar-single-blank\/qc-queue$/, auth => (canReadGrammarQcQueue(auth) ? grammarSingleBlankStore.libraryIndex : null)],
+  [/^(?:GET|POST)$/, /^\/api\/grammar-single-blank\/(?!qc-queue$)/, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
+  [/./, PRINTS_DRAFT_BLOCKS, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
+  // Not the two that read no labels: one mistake's material, and the attempted list.
+  [/^GET$/, /^\/api\/(?:listening-(?:recommendations|mistakes(?!\/material$)|progress|skills|today|replay(?!\/attempted$))|my-space\/overview)(?:\/|$)/, () => listeningRecLabelStore.libraryIndex],
+  [/^POST$/, /^\/api\/listening-(?:attempts|sessions|dictations)$/, () => listeningRecLabelStore.libraryIndex],
+]
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, facetIndexes: teachingFacetIndex, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -2029,7 +2039,9 @@ function readQuestionGroupCards(db, workset, whereClause, params, draftContext) 
 // Yields between bounded pieces of work so the full list can be built in slices (BUB-487).
 // Cards are projected per chunk of rows; the workset caches per id, so the result is the
 // same as projecting all rows at once.
-function* questionGroupCardSteps(db, workset, whereClause, params, draftContext) {
+// `paperAnalysis`: the analysis scan the caller already did in steps. A publish during the build empties its
+// cache, and asking for it again here reads every paper in one go (1.2 s on 12-23, BUB-554).
+function* questionGroupCardSteps(db, workset, whereClause, params, draftContext, paperAnalysis) {
   // BUB-487: the card view aggregates questions and tags per group, so one sorted query
   // over all of it (~3.5k groups) took ~200 ms warm and 2.4 s cold in production before
   // its first row. Order the ids on the plain tables first (~20 ms), then read the view
@@ -2060,12 +2072,12 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
   const cards = []
   for (let start = 0; start < visibleRows.length || start === 0; start += chunk) {
     cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + chunk),
-      draftContext, { scoped: Boolean(whereClause) }))
+      draftContext, { scoped: Boolean(whereClause), paperAnalysis }))
     yield 'project'
   }
   if (!whereClause) {
     cards.push(...yield* paperAssetAnalysisGroupCardSteps(
-      getPaperSurfaceAnalysisAvailabilityByGroupId(),
+      paperAnalysis ?? getPaperSurfaceAnalysisAvailabilityByGroupId(),
       draftContext,
       new Set(cards.map((card) => card.id)),
     ))
@@ -2086,7 +2098,7 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
   return drainSteps(canonicalPaperAvailabilitySteps(db, cards, draftContext, includeAssetOnly, paperId, evidence))
 }
 
-function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null) {
+function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null, paperAnalysis = null) {
   const byId = new Map(cards.map((card) => [card.id, card]))
   const available = new Map()
   const catalog = yield* canonicalPaperCatalogSteps({ db, rootDir: paperAssetsDir, paperId, evidence })
@@ -2096,7 +2108,7 @@ function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
           paper.asset, paper.asset.content.groups[id],
-          getPaperSurfaceAnalysisAvailabilityByGroupId().get(id), draftContext,
+          (paperAnalysis ?? getPaperSurfaceAnalysisAvailabilityByGroupId()).get(id), draftContext,
         )
         cards.push(card)
         byId.set(id, card)
@@ -2213,9 +2225,10 @@ function* questionGroupListSteps(db, workset, draftContext, { where, params }) {
     }
   }
   // Warm the paper-analysis scan in steps first; after a publish it reads every paper.
-  if (!where) yield* timed('qg_select', paperSurfaceAnalysisAvailability.getByGroupIdSteps())
-  const cards = yield* timed('qg_select', questionGroupCardSteps(db, workset, where, params, draftContext))
-  const listed = yield* timed('qg_availability', canonicalPaperAvailabilitySteps(db, cards, draftContext, !where))
+  // This build keeps that one result: a publish meanwhile clears the list cache, so the next list is built anew.
+  const paperAnalysis = where ? undefined : yield* timed('qg_select', paperSurfaceAnalysisAvailability.getByGroupIdSteps())
+  const cards = yield* timed('qg_select', questionGroupCardSteps(db, workset, where, params, draftContext, paperAnalysis))
+  const listed = yield* timed('qg_availability', canonicalPaperAvailabilitySteps(db, cards, draftContext, !where, null, null, paperAnalysis))
   for (const [phase, ms] of Object.entries(spent)) recordServerPhase(phase, ms)
   return listed.sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
 }
@@ -4886,6 +4899,7 @@ async function handleRequest(request, response) {
         sendJson(response, 503, otterBusy)
         return true
       }
+      await awaitRouteLibraryIndexes(LIBRARY_STORE_ROUTES, request.method, url.pathname, { session: authResult.session, authMode: authResult.authMode })
       await waitForGrammarRefresh(grammarSingleBlankStore, url.pathname)
       if (await runRoutes(serverRoutes, {
         request,

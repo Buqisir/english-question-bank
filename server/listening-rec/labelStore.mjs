@@ -573,5 +573,8 @@ export function createListeningRecLabelStore({
       missing: index.filter(([, entry]) => !has(entry)).map(([questionId, { fingerprint }]) => ({ questionId, fingerprint })) }
   }
 
-  return { readPaperLabels, buildInBackground, getSnapshot, invalidate, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
+  // 请求进门前等它建好（libraryScan.mjs awaitLibraryIndexes）。没有后台读者（测试、脚本）时没有这一项。
+  const libraryIndex = runWithReader ? { isWarm: () => cache !== null, build: () => warm().then(snapshot => { if (!snapshot) throw new Error('build failed') }), task: 'listening-rec' } : null
+
+  return { readPaperLabels, buildInBackground, getSnapshot, invalidate, libraryIndex, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
 }

@@ -140,6 +140,8 @@ export function grammarFillGroupsOf(paperId, asset, analysis) {
   return groups
 }
 
+const versionOf = (asset, analysis) => analysis.sourceAssetVersion ?? asset.paper?.assetVersion ?? null
+
 function sourceOf(paperId, asset, meta) {
   const paper = meta?.paper ?? {}
   const year = Number.isSafeInteger(paper.year) ? paper.year : null
@@ -228,7 +230,7 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
           itemId: itemIdOf(fingerprint),
           occurrenceId: item.itemId,
           fingerprint,
-          sourceAssetVersion: analysis.sourceAssetVersion ?? asset.paper?.assetVersion ?? null,
+          sourceAssetVersion: versionOf(asset, analysis),
           source,
           tense: analysisBlank.tense ?? null,
           voice: analysisBlank.voice ?? null,
@@ -378,7 +380,8 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     for (const [fingerprint, entry] of normalized) merged.set(fingerprint, entry)
     writeJsonAtomic(qcFile, { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: Object.fromEntries(merged) })
     qcCache = null
-    invalidate()
+    // 旧快照先照用，后台分片重建再换：下一个请求不用一口气重切全库。
+    void refresh()
     return { written: normalized.length, stored: merged.size }
   }
 
@@ -386,17 +389,29 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
    * 给质检工具的待做清单：每道题的基础片段，以及向前扩 1..MAX_EXPAND 句的片段（扩不动了就停），
    * 外加答案（只给导题账号和 Owner）。onlyPending=false 时连已质检的也给（规则改版后重做）。
    */
-  function qcQueue({ onlyPending = true, limit = 500 } = {}) {
-    const snapshot = getSnapshot()
+  function qcQueue(options) {
+    return drainSteps(qcQueueSteps(options))
+  }
+
+  /** 同一份清单，在请求里分片做：清单要逐卷读文件、逐题重切，冷的时候一口气做完要 2.5 秒（12-23）。 */
+  const buildQcQueue = options => runSliced(qcQueueSteps(options), { task: 'grammar-qc-queue', urgent: true })
+
+  function* qcQueueSteps({ onlyPending = true, limit = 500, snapshot = getSnapshot() } = {}) {
     const out = []
     // 一次清单里每卷只读一遍文件（同一卷的十个空共用）。
     const groupsByPaper = new Map()
+    const versions = new Map()
     const groupsOf = paperId => {
       if (!groupsByPaper.has(paperId)) {
         let groups = null
         try {
           const paths = publishedAssetPaths(paperAssetsDir, paperId, { indexed: true })
-          if (paths) groups = grammarFillGroupsOf(paperId, readJson(path.join(paths.baseDir, 'paper-asset.json')), readJson(path.join(paths.baseDir, ANALYSIS_FILE)))
+          if (paths) {
+            const asset = readJson(path.join(paths.baseDir, 'paper-asset.json'))
+            const analysis = readJson(path.join(paths.baseDir, ANALYSIS_FILE))
+            versions.set(paperId, versionOf(asset, analysis))
+            groups = grammarFillGroupsOf(paperId, asset, analysis)
+          }
         } catch {
           groups = null
         }
@@ -407,8 +422,11 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     for (const [item] of snapshot.items.values()) {
       if (out.length >= limit) break
       if (onlyPending && item.qc) continue
+      yield item.paperId
       // 卷这会儿读不到（撤掉了、文件出错）：这次不进清单，免得质检工具把空宽度当成「需整篇」写死。
       if (!groupsOf(item.paperId)?.some(group => group.groupId === item.groupId)) continue
+      // 分片途中这套卷换了版本：快照里的旧指纹不能配新版切出的题面，留给下一次清单。
+      if (versions.get(item.paperId) !== item.sourceAssetVersion) continue
       out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
         stages: expansionsOf(item, groupsOf) })
     }
@@ -453,5 +471,9 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
       pending: own.filter(([, itemId]) => !items.get(itemId)?.[0]?.qc).map(([key]) => key.slice(paperId.length + 1)) }
   }
 
-  return { paperQc, getSnapshot, invalidate, isWarm: () => cache !== null, isRefreshing, refresh, settled, warm, writeQc, qcQueue }
+  const isWarm = () => cache !== null
+  // 请求进门前等它建好（libraryScan.mjs awaitLibraryIndexes）。没有后台读者（测试、脚本）时没有这一项。
+  const libraryIndex = runWithReader ? { isWarm, build: () => warm().then(snapshot => { if (!snapshot) throw new Error('build failed') }), task: 'grammar-single-blank' } : null
+
+  return { paperQc, getSnapshot, invalidate, isWarm, isRefreshing, libraryIndex, refresh, settled, warm, writeQc, qcQueue, buildQcQueue }
 }

@@ -11,6 +11,7 @@ import {
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
 import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
+import { awaitRouteLibraryIndexes, onLibraryScanSync } from '../search/libraryScan.mjs'
 
 const display = stem => `${stem.before}____${stem.hint ? ` (${stem.hint})` : ''}${stem.after}`
 
@@ -608,9 +609,11 @@ test('right after a repair is published, items asked for by id and draft blocks 
     let rebuilt = repair(++version)
     assert.equal(draftBlock().offlineCount, 1, 'without the wait the printed block would miss an item')
     const started = performance.now()
-    await waitForGrammarRefresh(store, '/api/my-space/overview') // prints no block: does not wait
+    await waitForGrammarRefresh(store, '/api/my-space/overview', { enabled: true }) // prints no block: does not wait
     assert.ok(performance.now() - started < 20 && store.isRefreshing())
-    await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf')
+    await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf', { enabled: false }) // bank off: no block to wait for
+    assert.ok(performance.now() - started < 20 && store.isRefreshing())
+    await waitForGrammarRefresh(store, '/api/draft-papers/d1/print-pdf', { enabled: true })
     assert.deepEqual([draftBlock().offlineCount, draftBlock().onlineCount], [0, 2])
     await rebuilt
 
@@ -651,4 +654,60 @@ test('答案表括号里的可省字母和可省词：两种写法都判对，�
   const [item] = cut(['She gave a __56__ (describe) of the town.'], [blank(56, 'description(s)')]).items
   assert.deepEqual(item.answers, ['description', 'descriptions'])
   assert.equal(item.fingerprint, singleBlankFingerprint({ ...item.stem, answers: answerAlternatives('description(s)') }))
+})
+
+// BUB-554：12-23 冷启动后第一次开质检清单把主线程占了 3.1 秒。
+test('QC queue: the sliced build gives the same list and hands the event loop back between items', async () => {
+  const { root, store } = fixture()
+  try {
+    const expected = store.qcQueue({ onlyPending: false })
+    let turns = 0
+    let running = true
+    const count = () => { if (running) { turns += 1; setImmediate(count) } }
+    setImmediate(count)
+    const sliceEach = await store.buildQcQueue({ onlyPending: false })
+    running = false
+    assert.deepEqual(sliceEach, expected)
+    assert.ok(turns >= 1)
+    assert.equal((await store.buildQcQueue({ limit: 1 })).items.length, 1)
+
+    // A paper that changes version while the list is being made is left for the next list.
+    const snapshot = store.getSnapshot()
+    const file = path.join(root, 'assets/paper-2023-ii/latest/analyses/grammar-fill-analysis-v1.json')
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), sourceAssetVersion: 99 }))
+    const midway = await store.buildQcQueue({ onlyPending: false, snapshot })
+    const inOther = item => snapshot.items.get(item.itemId)[0].paperId !== 'paper-2023-ii'
+    assert.deepEqual(midway.items, expected.items.filter(inOther))
+    assert.ok(midway.items.length < expected.items.length)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('a cold store is built in the background before the request, and a QC upload never leaves it cold', async () => {
+  const { root } = fixture()
+  const scans = []
+  const off = onLibraryScanSync(entry => scans.push(entry))
+  try {
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: path.join(root, 'assets'), rootDir: path.join(root, 'data'), warn: () => {},
+      runWithReader: async action => action() })
+    const routes = [[/^GET$/, /^\/api\/grammar-single-blank\/qc-queue$/, () => store.libraryIndex]]
+    await awaitRouteLibraryIndexes(routes, 'GET', '/api/health')
+    await awaitRouteLibraryIndexes(routes, 'PUT', '/api/grammar-single-blank/qc-queue')
+    assert.equal(store.isWarm(), false, 'other requests do not wait')
+    await awaitRouteLibraryIndexes(routes, 'GET', '/api/grammar-single-blank/qc-queue')
+    assert.equal(store.isWarm(), true)
+
+    await awaitRouteLibraryIndexes([[/^GET$/, /./, auth => { assert.equal(auth.authMode, 'enforced'); return null }]], 'GET', '/x', { authMode: 'enforced' })
+
+    const [entry] = store.qcQueue().items
+    const before = store.getSnapshot()
+    store.writeQc({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: { [entry.fingerprint]: { status: 'ready', checkedBy: 't' } } })
+    assert.equal(store.getSnapshot(), before, 'the old snapshot serves while the new one is built')
+    const queue = await call(store, 'GET', '/api/grammar-single-blank/qc-queue', { session: AGENT })
+    assert.ok(!queue.payload.items.some(item => item.fingerprint === entry.fingerprint), 'the queue after an upload reflects it')
+    assert.deepEqual(scans, [])
+
+    // A build that fails: the wait ends at once and the request goes on.
+    const broken = { isWarm: () => false, build: () => Promise.reject(new Error('no')), task: 'grammar-single-blank' }
+    await awaitRouteLibraryIndexes([[/^GET$/, /./, () => broken]], 'GET', '/x', {}, 5_000)
+  } finally { off(); rmSync(root, { recursive: true, force: true }) }
 })

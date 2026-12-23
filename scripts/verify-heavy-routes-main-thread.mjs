@@ -194,6 +194,8 @@ const PROBES = [
   { id: 'draft-pagination', method: 'GET', path: `/api/draft-papers/${draftId}/pagination?product=student`, render: true },
   { id: 'draft-print-pdf', method: 'POST', path: `/api/draft-papers/${draftId}/print-pdf`, body: { product: 'student' }, render: true },
   { id: 'paper-browse-open', method: 'GET', path: `/api/paper-browse/open?paperId=${PAPERS.open}` },
+  // Nothing warms the grammar bank while it is off (the default): its QC queue is always the first reader.
+  { id: 'grammar-qc-queue', method: 'GET', path: '/api/grammar-single-blank/qc-queue?limit=2000&all=1' },
 ].filter(probe => !ONLY || ONLY.includes(probe.id))
 
 await assertPortFree()
