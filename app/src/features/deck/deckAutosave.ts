@@ -20,9 +20,9 @@ export const hasUnsavedDeck = (storeKey: string) => Boolean(live.get(storeKey)?.
 
 /** 打开这组题时用的那一份：还没写进去的最新，其次才是本机存着的。 */
 export async function readLatestDeck(storeKey: string): Promise<SavedDeck | null> {
-  const saved = await readSavedDeck(storeKey)
+  // 先看内存里的：等读完本机再看，后台可能刚好补存成功，手上拿的却是补存之前读到的旧稿。
   const recipe = live.get(storeKey)?.last()
-  return recipe ? { recipe, savedAt: Date.now() } : saved
+  return recipe ? { recipe, savedAt: Date.now() } : readSavedDeck(storeKey)
 }
 
 let listening = false
