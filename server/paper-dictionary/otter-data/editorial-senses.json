@@ -1334,5 +1334,81 @@
     "senseId": "w:wild#s-new-09abff77cbc71449",
     "pos": "adj.",
     "glossZh": "惊人的；不可思议的"
+  },
+  "w:develop#s-new-9299401cba805476": {
+    "entryId": "w:develop",
+    "senseId": "w:develop#s-new-9299401cba805476",
+    "pos": "v.",
+    "glossZh": "展开（论述、段落）",
+    "note": "How is the text developed?"
+  },
+  "w:drive#s-new-f4073c23398c6288": {
+    "entryId": "w:drive",
+    "senseId": "w:drive#s-new-f4073c23398c6288",
+    "pos": "adj.",
+    "glossZh": "干劲十足的；一心要成功的",
+    "note": "She is highly driven."
+  },
+  "w:extend#s-new-daf80023138d041d": {
+    "entryId": "w:extend",
+    "senseId": "w:extend#s-new-daf80023138d041d",
+    "pos": "v.",
+    "glossZh": "延伸；延续（到某处或某个时间）",
+    "note": "The road extends to the coast."
+  },
+  "w:friction#s-new-ca1b8dc6aa1865a7": {
+    "entryId": "w:friction",
+    "senseId": "w:friction#s-new-ca1b8dc6aa1865a7",
+    "pos": "n.",
+    "glossZh": "（事情推进中的）阻力；阻碍"
+  },
+  "w:inspire#s-new-e22338184aa8dd81": {
+    "entryId": "w:inspire",
+    "senseId": "w:inspire#s-new-e22338184aa8dd81",
+    "pos": "v.",
+    "glossZh": "激起，唤起（感情、兴趣等）",
+    "note": "inspire hope。"
+  },
+  "w:like#s-new-488758846befbe0a": {
+    "entryId": "w:like",
+    "senseId": "w:like#s-new-488758846befbe0a",
+    "pos": "adv.",
+    "glossZh": "（口语）说话停顿时的填充词",
+    "note": "It was, like, really hot."
+  },
+  "w:live#s-new-173b07a97edee238": {
+    "entryId": "w:live",
+    "senseId": "w:live#s-new-173b07a97edee238",
+    "pos": "adj.",
+    "glossZh": "亲身经历的",
+    "note": "lived experience。"
+  },
+  "w:miss#s-new-13d61bd9c44f8d37": {
+    "entryId": "w:miss",
+    "senseId": "w:miss#s-new-13d61bd9c44f8d37",
+    "pos": "v.",
+    "glossZh": "避开；险些遇上（事故等）",
+    "note": "narrowly miss being hit。"
+  },
+  "w:rush#s-new-10bdf8a724eebeb9": {
+    "entryId": "w:rush",
+    "senseId": "w:rush#s-new-10bdf8a724eebeb9",
+    "pos": "v.",
+    "glossZh": "催促；使加快",
+    "note": "Don’t rush me."
+  },
+  "w:stick#s-new-e202bf6d7819d7ed": {
+    "entryId": "w:stick",
+    "senseId": "w:stick#s-new-e202bf6d7819d7ed",
+    "pos": "v.",
+    "glossZh": "伸出；露出（常和 out 连用）",
+    "note": "stick your head out of the window。"
+  },
+  "w:upset#s-new-2500cb9155c527bd": {
+    "entryId": "w:upset",
+    "senseId": "w:upset#s-new-2500cb9155c527bd",
+    "pos": "adj.",
+    "glossZh": "（肠胃）不舒服的",
+    "note": "an upset stomach。"
   }
 }

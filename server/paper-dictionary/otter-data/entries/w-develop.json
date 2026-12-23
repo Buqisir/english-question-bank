@@ -395,6 +395,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:develop#s-new-9299401cba805476",
+      "pos": "v.",
+      "glossZh": "展开（论述、段落）",
+      "pronunciationId": "w:develop#p-main",
+      "note": "How is the text developed?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -403,6 +417,6 @@
       "reason": "棋类或数学专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-23"
 }

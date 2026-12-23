@@ -84,9 +84,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:footprint#s3",
+      "pos": "n.",
+      "glossZh": "占地面积；占用的空间",
+      "pronunciationId": "w:footprint#p-main",
+      "note": "a small footprint。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

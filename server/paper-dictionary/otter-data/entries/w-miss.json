@@ -602,6 +602,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:miss#s-new-13d61bd9c44f8d37",
+      "pos": "v.",
+      "glossZh": "避开；险些遇上（事故等）",
+      "pronunciationId": "w:miss#p-main",
+      "note": "narrowly miss being hit。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -610,8 +624,8 @@
       "reason": "缩写或专业用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

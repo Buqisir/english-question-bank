@@ -65,7 +65,7 @@
     {
       "senseId": "w:emerge#s1",
       "pos": "v.",
-      "glossZh": "从隐蔽处出来",
+      "glossZh": "（从隐蔽处、困境中）出来",
       "pronunciationId": "w:emerge#p-main",
       "origin": "gaokao",
       "counts": {
@@ -290,6 +290,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-23"
 }

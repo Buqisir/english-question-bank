@@ -1692,6 +1692,54 @@
     },
     "swap": "不回答实际上等于承认，和上网无关；学生在家参观靠的是网络。"
    }
+  },
+  "w:conductor": {
+   "s1/s3": {
+    "examples": {
+     "w:conductor#s1": "The conductor raised his baton and the orchestra began.",
+     "w:conductor#s3": "The conductor checked our tickets on the train."
+    },
+    "swap": "查票的是列车员，不是乐队指挥；举指挥棒的也不会是售票员。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:conductor#s2": "Copper is a good conductor of electricity.",
+     "w:conductor#s3": "The conductor checked our tickets on the train."
+    },
+    "swap": "铜能导电，不是列车员；查票的是人，不是导体。"
+   }
+  },
+  "w:footprint": {
+   "s1/s3": {
+    "examples": {
+     "w:footprint#s1": "We followed the animal's footprints in the snow.",
+     "w:footprint#s3": "The new machine has a small footprint and fits in the corner."
+    },
+    "swap": "雪地上跟着走的是脚印，不是占地面积；机器省地方，说「脚印小」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:footprint#s2": "Flying less is one way to cut your carbon footprint.",
+     "w:footprint#s3": "The new machine has a small footprint and fits in the corner."
+    },
+    "swap": "少坐飞机减的是排放影响，不是占地；机器放得进墙角说的是地方，不是影响。"
+   }
+  },
+  "w:critically": {
+   "s1/s3": {
+    "examples": {
+     "w:critically#s1": "He looked critically at his own work before handing it in.",
+     "w:critically#s3": "Sleep is critically important for growing children."
+    },
+    "swap": "看自己作品的是带着批判的眼光，不是「至关重要地看」；睡眠重要到什么程度，和批判无关。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:critically#s2": "Two passengers were critically injured in the crash.",
+     "w:critically#s3": "Sleep is critically important for growing children."
+    },
+    "swap": "伤势是危重，说「至关重要地受伤」不通；睡眠也不是病情危急。"
+   }
   }
  },
  "pending": {

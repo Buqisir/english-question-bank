@@ -149,9 +149,22 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:friction#s-new-ca1b8dc6aa1865a7",
+      "pos": "n.",
+      "glossZh": "（事情推进中的）阻力；阻碍",
+      "pronunciationId": "w:friction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

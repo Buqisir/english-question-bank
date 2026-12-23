@@ -440,6 +440,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:stick#s-new-e202bf6d7819d7ed",
+      "pos": "v.",
+      "glossZh": "伸出；露出（常和 out 连用）",
+      "pronunciationId": "w:stick#p-main",
+      "note": "stick your head out of the window。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -448,8 +462,8 @@
       "reason": "旧行业义或游戏专义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
