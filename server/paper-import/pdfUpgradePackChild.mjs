@@ -41,6 +41,61 @@ export function upgradePackChildConfig(env = process.env) {
   })
 }
 
+// Memory a build needs free under the unit's memory.high before it starts.
+// With a leaf, never less than the leaf's memory.max: the API's anon plus a
+// full leaf must still fit under the unit's limit.
+export function upgradePackReserveMb(env = process.env) {
+  let leafMaxMb = 0
+  try { leafMaxMb = upgradePackCgroupLimits(env)?.maxMb ?? 0 } catch {}
+  return Math.max(budget(env, 'EQB_PDF_PACK_MEMORY_RESERVE_MB', leafMaxMb || 1400, 0, 8192), leafMaxMb)
+}
+
+// BUB-553 C: with the unit's memory delegated (Delegate=memory,
+// DelegateSubgroup=main) the API runs in <unit>/main; a build runs in the
+// sibling leaf <unit>/pdf-pack with its own memory.high/max and no swap, so
+// reclaim and an OOM kill stay inside the build and never reach main. Any
+// failure to set it up leaves the build where it is (the path before C).
+// Defaults (production, 2026-12-22, 3 large papers): one build peaked at 0.80–0.85 GB
+// anon (node 0.65, Chromium 0.22), about 0.95 GB with page cache; high is that x 1.2 and more.
+export function upgradePackCgroupLimits(env = process.env) {
+  if (String(env.EQB_PDF_PACK_CGROUP ?? 'on').trim() === 'off') return null
+  const highMb = budget(env, 'EQB_PDF_PACK_CGROUP_HIGH_MB', 1280, 256, 8192)
+  const maxMb = budget(env, 'EQB_PDF_PACK_CGROUP_MAX_MB', 1536, 256, 8192)
+  if (highMb >= maxMb) throw new Error('Invalid EQB_PDF_PACK_CGROUP_HIGH_MB: must be below EQB_PDF_PACK_CGROUP_MAX_MB')
+  return Object.freeze({ highMb, maxMb })
+}
+
+const LEAF = 'pdf-pack'
+export function prepareUpgradePackCgroup({ limits = upgradePackCgroupLimits(), root = '/sys/fs/cgroup',
+  read = file => readFileSync(file, 'utf8'), write = (file, text) => writeFileSync(file, text), mkdir = dir => mkdirSync(dir, { recursive: true }) } = {}) {
+  if (!limits) return null
+  const line = read('/proc/self/cgroup').split('\n').find(entry => entry.startsWith('0::'))
+  const own = line?.slice(3).trim()
+  if (!own || path.posix.basename(own) !== 'main') return null // not delegated: no leaf
+  const unit = `${root}${path.posix.dirname(own)}`
+  const controllers = read(`${unit}/cgroup.subtree_control`).split(/\s+/)
+  if (!controllers.includes('memory')) write(`${unit}/cgroup.subtree_control`, '+memory')
+  const dir = `${unit}/${LEAF}`
+  mkdir(dir)
+  write(`${dir}/memory.max`, String(limits.maxMb * 2 ** 20))
+  write(`${dir}/memory.high`, String(limits.highMb * 2 ** 20))
+  write(`${dir}/memory.swap.max`, '0')
+  write(`${dir}/memory.oom.group`, '1') // the child and its Chromium go together
+  const oomKills = () => Number(/^oom_kill (\d+)$/mu.exec(read(`${dir}/memory.events`))?.[1] ?? 0)
+  return { dir, limits, oomKills, enter: pid => write(`${dir}/cgroup.procs`, String(pid)) }
+}
+
+function upgradePackCgroup() {
+  try {
+    const leaf = prepareUpgradePackCgroup()
+    if (leaf) logEvent('pdf-upgrade-pack-cgroup', { dir: leaf.dir, ...leaf.limits })
+    return leaf
+  } catch (error) {
+    logEvent('pdf-upgrade-pack-cgroup-unavailable', { error: error.message, code: error.code })
+    return null
+  }
+}
+
 // planProducts for buildUpgradePack: same results as planUpgradeProducts.
 // The configuration is read per build, so a bad value fails that build only.
 export function childUpgradePlanner(config = () => upgradePackChildConfig()) {
@@ -74,7 +129,8 @@ const STOP_GRACE_MS = 10_000
 
 // Returns { results, inputSha256 }. With `job` the child builds the HTMLs;
 // `check` then sees each HTML's projection identity before anything returns.
-export async function runUpgradePackChild({ plain, full, job = null, check = () => {}, heapMb, deadlineMs, root = upgradePackTempRoot() }) {
+export async function runUpgradePackChild({ plain, full, job = null, check = () => {}, heapMb, deadlineMs, root = upgradePackTempRoot(),
+  cgroup = upgradePackCgroup }) {
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const directory = mkdtempSync(path.join(root, UPGRADE_PACK_TEMP_PREFIX))
   try {
@@ -89,6 +145,16 @@ export async function runUpgradePackChild({ plain, full, job = null, check = () 
         execArgv: [`--max-old-space-size=${heapMb}`, '--expose-gc'], detached: true,
         stdio: ['ignore', 'inherit', 'pipe', 'ipc'],
       })
+      // Into the build's own leaf before it can launch Chromium (which inherits it).
+      let leaf = null
+      let oomBefore = 0
+      try {
+        leaf = cgroup?.() ?? null
+        if (leaf) { oomBefore = leaf.oomKills(); leaf.enter(child.pid) }
+      } catch (error) {
+        logEvent('pdf-upgrade-pack-cgroup-unavailable', { error: error.message, code: error.code })
+        leaf = null
+      }
       let stderr = ''
       let reply = null
       let settled = false
@@ -136,7 +202,11 @@ export async function runUpgradePackChild({ plain, full, job = null, check = () 
           finish(null, reply); return
         }
         if (reply && !reply.ok) { finish(null, reply); return }
-        finish(childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
+        let cgroupOom = false
+        try { cgroupOom = Boolean(leaf) && leaf.oomKills() > oomBefore } catch {}
+        finish(cgroupOom
+          ? childError(`内存不够，被系统终止（cgroup oom；PDF 制作上限 ${leaf.limits.maxMb} MB，或整个服务的上限）`, { reason: 'cgroup-oom', stderrTail: stderr.trim().slice(-1_000) })
+          : childError(`退出码 ${code ?? signal}`, { stderrTail: stderr.trim().slice(-1_000) }))
       })
     })
     // The projection's identity (and the Candidate requirement) is checked

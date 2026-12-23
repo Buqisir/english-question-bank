@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
-import { mergeLineWrappedAnalysis } from '../../shared/listening-sentences/lineWraps.mjs'
+import { listeningAnalysisForReading } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import path from 'node:path'
 
 const SMALL_ASSET_BYTES = 1024 * 1024
@@ -87,13 +87,13 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
   return sendListeningAudioFile(request, response, filePath, { cacheControl })
 }
 
-// 听力讲评的逐句：印刷折行拆开的句子读出时合回一句（BUB-478）；其他文件原样。
+// 听力讲评：印刷折行拆开的句子读出时合回一句（BUB-478），原文里印着的题号去掉（BUB-638）；其他文件原样。
 function listeningAnalysisBytes(relativePath, bytes) {
   if (!relativePath.endsWith('/analyses/listening-analysis-v1.json')) return bytes
   let analysis
   try { analysis = JSON.parse(bytes) } catch { return bytes }
-  const merged = mergeLineWrappedAnalysis(analysis)
-  return merged === analysis ? bytes : Buffer.from(JSON.stringify(merged))
+  const read = listeningAnalysisForReading(analysis)
+  return read === analysis ? bytes : Buffer.from(JSON.stringify(read))
 }
 
 // Callers establish authorization and resolve the immutable file first.

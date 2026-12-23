@@ -26,9 +26,29 @@ function boldLocks(value, locks) {
   return html + escapeHtml(value.slice(last))
 }
 
-export function renderContextChain(entry, optionText, group, questionNo) {
+// Passage words with every blank restored, the way the full translation marks a
+// filled answer: the page never prints the stored __39__ (BUB-640).
+function restoredHtml(text, restore, html = escapeHtml) {
+  return text.split(/__(\d+)__/u).map((piece, index) => {
+    if (index % 2 === 0) return html(piece)
+    const restored = restore(Number(piece))
+    return restored
+      ? `<b class="blank-no">[${escapeHtml(piece)}]</b><span class="answer-fill" lang="en">${escapeHtml(restored)}</span>`
+      : `（第 ${escapeHtml(piece)} 空）`
+  }).join('')
+}
+
+function blankAnswers(group, paperAsset) {
+  const optionByLabel = new Map(array(group?.optionBank).map((option) => [option?.label, nonEmptyString(option?.text)]))
+  return (questionNo) => {
+    const questionId = array(group?.questionIds).find((id) => Number(questionData(paperAsset, id)?.questionNo) === questionNo)
+    return questionId ? optionByLabel.get(answerData(paperAsset, questionId)?.answer) || '' : ''
+  }
+}
+
+export function renderContextChain(entry, optionText, group, questionNo, restore = () => '') {
   const { before, after } = contextChainRows(entry, group?.passage?.paragraphs, questionNo)
-  const row = (item, cls = '') => item ? `<div${cls}><span>${escapeHtml(item.label)}</span><p lang="en">${boldLocks(item.text, entry?.lock)}</p></div>` : ''
+  const row = (item, cls = '') => item ? `<div${cls}><span>${escapeHtml(item.label)}</span><p lang="en">${restoredHtml(item.text, restore, (piece) => boldLocks(piece, entry?.lock))}</p></div>` : ''
   return `<div class="context-chain">
     ${row(before)}
     ${row({ label: '答案', text: optionText }, ' class="context-chain-answer"')}
@@ -85,31 +105,49 @@ function renderUnaimedExtras(extraOptions, optionByLabel) {
 }
 
 // Where a part of a seven-choices passage sits, counted the way a teacher
-// counts on the exam paper. The title and the subheads are not paragraphs. A
-// subhead is a line the paper marks as one or a short 「●」 line; when the
-// passage has at least two, also a short one-sentence line before a longer
-// paragraph, or a line that is only a blank (__39__). A passage with subheads
+// counts on the exam paper. The title and the subheads are not paragraphs.
+// A passage whose import marks its subheads has those, plus any line that is
+// only a blank (__39__: workers cannot always tell it is one) and not in a list. With none
+// marked, a subhead is a short 「●」 line or, when the passage has at least two
+// in all, a short one-sentence line before a longer paragraph or a line that is
+// only a blank; not the rest of a sentence (it starts in lower case), nor an
+// item of a list a colon opens (BUB-640). A passage with subheads
 // names each part by its subhead, adding
 // 「第 k 段」 when the part has several paragraphs; the paragraphs before the
 // first subhead are 「开头」. A paragraph cut at a page break (its second half
 // starts in lower case) counts once. passagePlace reads some of these subheads
 // as paragraphs and names others 「•38」, so seven choices counts here.
-// A subhead that is itself a blank is printed restored, the way the full
+// A blank in a subhead is printed restored, the way the full
 // translation marks a filled answer (Owner 2026-12-02): the teacher is reading
 // the answers here, not doing the task. Places come back as HTML.
 const SENTENCE_BREAK = /(?<=[.!?。！？]["”’)]?)\s+(?=\S)/u
 const BULLET = /^[●•\u00b7]\s*/u
+const CONTINUES = /^[“"‘']?[a-z]/u
 
 function sevenPassageParts(group, restore) {
   const paragraphs = array(group?.passage?.paragraphs)
   const texts = paragraphs.map((paragraph) => nonEmptyString(paragraph?.text))
   const blankOnly = (index) => !/\p{L}/u.test(texts[index])
   const shortLine = (index) => texts[index].length < 80 && !SENTENCE_BREAK.test(texts[index].replace(BULLET, ''))
+  const marked = paragraphs.some((paragraph) => paragraph?.role === 'subtitle')
+  // The short lines right after a line that ends in a colon are its list when
+  // there are two or more; one alone is the first subhead (「Here are some tips:」).
+  // A blank-only line right above a longer paragraph is the next subhead, not the last item.
+  const listed = new Set()
+  for (const [index, text] of texts.entries()) {
+    if (!/[:：]$/u.test(text)) continue
+    let end = index + 1
+    while (end < texts.length && shortLine(end)) end += 1
+    if (end - index > 2) for (let item = index + 1; item < end; item += 1) {
+      if (!blankOnly(item) || item + 1 < end) listed.add(item)
+    }
+  }
   const kinds = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
     if (index === 0) {
       return shortLine(index) && !blankOnly(index) && !/[.!?。！？]["”’)]?$/u.test(texts[index]) ? 'title' : 'body'
     }
+    if (listed.has(index) || (marked ? !blankOnly(index) : CONTINUES.test(texts[index]))) return 'body'
     if (BULLET.test(texts[index]) && texts[index].length < 80) return 'subtitle'
     const next = texts[index + 1]
     if (next === undefined) return 'body'
@@ -119,11 +157,8 @@ function sevenPassageParts(group, restore) {
   const headLabel = (index) => {
     const line = texts[index].replace(BULLET, '').trim()
     const blank = blankOnly(index) && line.match(/\d+/u)?.[0]
-    if (!blank) return escapeHtml(line)
-    const restored = restore(Number(blank))
-    return restored
-      ? `<b class="blank-no">[${escapeHtml(blank)}]</b><span class="answer-fill" lang="en">${escapeHtml(restored)}</span>`
-      : escapeHtml(`小标题（第 ${blank} 空）`)
+    if (!blank) return restoredHtml(line, restore)
+    return restore(Number(blank)) ? restoredHtml(`__${blank}__`, restore) : escapeHtml(`小标题（第 ${blank} 空）`)
   }
   const sections = []
   const sectionOf = new Map()
@@ -141,7 +176,7 @@ function sevenPassageParts(group, restore) {
     }
     if (sections.length === 0) sections.push({ heading: '', count: 0 })
     const section = sections.at(-1)
-    if (section.count === 0 || !/^[“"‘']?[a-z]/u.test(texts[index])) section.count += 1
+    if (section.count === 0 || !CONTINUES.test(texts[index])) section.count += 1
     sectionOf.set(id, { section, number: section.count })
   }
   return { headed: sections.some((section) => section.headed), sectionOf }
@@ -176,12 +211,7 @@ function sevenPassagePlace(parts, paragraphIds) {
 // Rows that name a paragraph this paper does not have were written against
 // another split of the passage; only the summary is printed then.
 export function sevenDiscourseRows(discourse, group, paperAsset) {
-  const optionByLabel = new Map(array(group?.optionBank).map((option) => [option?.label, nonEmptyString(option?.text)]))
-  const restore = (questionNo) => {
-    const questionId = array(group?.questionIds).find((id) => Number(questionData(paperAsset, id)?.questionNo) === questionNo)
-    return questionId ? optionByLabel.get(answerData(paperAsset, questionId)?.answer) || '' : ''
-  }
-  const parts = sevenPassageParts(group, restore)
+  const parts = sevenPassageParts(group, blankAnswers(group, paperAsset))
   const paragraphs = array(discourse?.paragraphs)
   const units = array(discourse?.units)
   const ids = paragraphs.length ? paragraphs.map((item) => item?.paragraphId) : units.flatMap((unit) => array(unit?.paragraphIds))
@@ -197,6 +227,7 @@ export function sevenDiscourseRows(discourse, group, paperAsset) {
 export function renderSevenChoicesGroup({ group, title, paperAsset, analysis, answers, figures, openingHeadings }) {
   const groupAnalysis = analysis?.groups?.[group.groupId] || {}
   const optionByLabel = new Map(array(group.optionBank).map((option) => [option?.label, option?.text]))
+  const restore = blankAnswers(group, paperAsset)
   const extraOptions = groupAnalysis.extraOptions && typeof groupAnalysis.extraOptions === 'object' ? groupAnalysis.extraOptions : {}
   const questions = array(group.questionIds).map((questionId) => {
     const question = questionData(paperAsset, questionId)
@@ -204,7 +235,7 @@ export function renderSevenChoicesGroup({ group, title, paperAsset, analysis, an
     const entry = analysis?.questions?.[questionId]
     if (!question || !answer || !entry) return ''
     const optionText = nonEmptyString(optionByLabel.get(answer))
-    const chain = renderContextChain(entry, optionText, group, question.questionNo)
+    const chain = renderContextChain(entry, optionText, group, question.questionNo, restore)
     const lead = renderQuestionLead(renderQuestionHeader(question.questionNo, answer), chain)
     if (hasSevenChoicesTeachingLines(entry)) {
       const extras = Object.entries(extraOptions).filter(([, extra]) => extra?.target === Number(question.questionNo))

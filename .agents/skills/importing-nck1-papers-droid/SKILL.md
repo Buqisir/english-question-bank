@@ -23,6 +23,8 @@ there only for papers inside a current Owner batch authorization.
 2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect
    the source page, fix the Materialization, log it in
    `imports/ocr-proofread/<id>/materialization-edits.json`, rerun with `--issues-resolved`.
+   A paper with figures also stops once for a look at the recut sheets: when every frame holds the
+   whole drawing, rerun with `--figures-checked`; otherwise widen `figureRegion` and redo from compile.
    An application-writing notice that says part of the answer is printed (「已写好」「已给出」
    「按如下格式」) over an empty box stops here too (rule G1, Owner 2026-12-21, BUB-558). It never
    means the box was printed empty. Look for the original first: question pages, answers, answer

@@ -216,6 +216,8 @@ const prose = deckProseResolver([{ id: 'p1', place: '第 1 段', text: 'One. Two
 check('段落记号：[[id]] → 第 N 段，[[id|词]] → 第 N 段 + 首句/末句/第 M 句，认不出写「原文」，残留括号去掉',
   prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]') === '见第 1 段和第 1 段首句、第 1 段第 2 句、第 1 段末句，第 2 段，原文，a b',
   prose('见[[p1]]和[[p1|One]]、[[p1|Two]]、[[p1|Three]]，[[p2|Alone]]，[[px]]，[[a b]]'))
+check('表格格子只写所在小标题，不加首句末句，和讲评册一致',
+  deckProseResolver([{ id: 'cell:p:reading-a:1:1:1', place: 'Prices', text: 'Any day. Any time.' }])('见[[cell:p:reading-a:1:1:1|Any time.]]') === '见Prices')
 const tokenAnalysis = clone(readingAnalysis)
 const firstQuestion = tokenAnalysis.questions['q-zj-2024-jan-024']
 firstQuestion.questionFocus = '回到[[para-zj-2024-jan-reading-b-1|I spread some throws]]找 it 指代的名词。'

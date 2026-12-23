@@ -5,6 +5,7 @@ import type {
 import { applicationWritingNoticeLines, continuationStarterDisplayInlines, continuationStarterDisplayText, writingNoticeDisplayInlines, writingNoticeGroups } from '../../../../shared/paper-canonical/applicationWritingDisplay'
 import { clozeRhythm } from '../../../../shared/paper-canonical/clozeRhythm.mjs'
 import { paperTypographyRuntime } from '../../../../shared/paper-canonical/sectionHeadingContract.mjs'
+import { figureBlockRuns } from '../../../../shared/papersurface/figureBlockTree.mjs'
 import { displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
 import type { PaperQuestion, PaperTextMap } from '../../../../shared/papersurface/types'
 import type { PaperSurfaceData } from '../../features/paper-intelligence/paperIntelligenceTypes'
@@ -113,6 +114,7 @@ export function paperSurfaceFontRuns() {
           break
         case 'figure':
           inline(block.captionInlines)
+          if (block.media.figureBlock) inline(figureBlockRuns(block.media.figureBlock))
           break
         case 'framed_columns':
           for (const column of block.columns) richBlocks(column.blocks, column.columnHeading)

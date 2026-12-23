@@ -13,6 +13,8 @@ import { dictationError } from '../user-data/listeningDictationStore.mjs'
 import { dictationClipIdentity, planDictationAudio } from './audio.mjs'
 
 const playbackPath = 'listening/playback.mp3'
+// 比对时不看原文印的题号和空白。
+const bareText = text => text.replace(/\[\d{1,3}\][\u2460-\u2473]?|\s+/gu, '')
 const maxSegments = 10
 const maxWords = 200
 
@@ -166,8 +168,13 @@ export function resolveDictationPlayback(context, sheet, { publicOnly = false } 
     if (publicOnly && paper?.listing.visibility !== 'public') throw dictationError(404, 'LISTENING_DICTATION_NOT_FOUND', '找不到这份听写单。')
     const material = paper?.segments.get(segmentId)?.presented.material
     const list = material?.sentences ?? []
-    let index = list.findIndex(sentence => sentence.id === sentenceId && sentence.en === item.text)
+    // 以前存的句子可能还带着原文印的题号「[6] …」（BUB-638 起读出时已去掉）。
+    let index = list.findIndex(sentence => sentence.id === sentenceId && bareText(sentence.en) === bareText(item.text))
     if (index < 0) index = list.findIndex(sentence => sentence.en === item.text)
+    if (index < 0) {
+      const same = list.filter(sentence => bareText(sentence.en) === bareText(item.text))
+      if (same.length === 1) index = list.indexOf(same[0])
+    }
     const sentence = list[index]
     const pass = sentence?.passes?.[0]
     if (!pass) {

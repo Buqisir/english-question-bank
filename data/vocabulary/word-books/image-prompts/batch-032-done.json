@@ -1763,5 +1763,20 @@
     "seq": 154,
     "outputFile": "otter-exhaust--s3-r--b032--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 112,
+    "outputFile": "otter-search--s6--b032g--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 215,
+    "outputFile": "otter-model--s10--b032g--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 358,
+    "outputFile": "otter-district--s2--b032g--v3.svg",
+    "note": ""
   }
 ]

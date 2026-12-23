@@ -57,6 +57,8 @@ import {
 } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { planHeadingRepairs } from './ocr-heading-repair.mjs'
 import { missingFigureHints, missingFigureMessage } from './ocr-figure-guard.mjs'
+import { figureTextStops } from './lib-figure-text-check.mjs'
+import { cutSides, edgeExcused, edgeShares, edgeStopMessage, grayPage } from './lib-figure-edges.mjs'
 import { writeFigureCrosscheck } from './ocr-figure-crosscheck.mjs'
 import { computeLineFacts } from './ocr-line-facts.mjs'
 import { matchesLineRole, firstLineRole, watermarkMatches,
@@ -870,7 +872,14 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
         if (!pageTop && !resolvedItems[start - 1]?.itemId) fail(`${label}: figure "${name}" needs a preceding item to anchor it`)
         const figureLabel = `${label} figure ${name}`
         const regionId = `${document.documentId}:page-${tracePage.page}:figure-${figures.length + 1}`
-        figures.push({ key: label, regionId, ...figureRegion(tracePage, resolvedItems, start, end, figureLabel) })
+        const cut = figureRegion(tracePage, resolvedItems, start, end, figureLabel)
+        figures.push({ key: label, regionId, ...cut })
+        if (document.role === 'question_source') {
+          Object.assign(figures.at(-1), { label: figureLabel, edgeReason: resolvedItems[start].figureEdgeReason })
+          const { width: pageWidth, height: pageHeight } = pngSize(tracePage.imagePath)
+          problems.push(...figureTextStops({ words: tracePage.words, pixels: cut.pixels, pageWidth, pageHeight }, resolvedItems[start].figureReason)
+            .map(message => `${figureLabel}: ${message}`))
+        }
         visualClassifications.push({
           regionId,
           classification: 'content_media',
@@ -888,8 +897,22 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
     }
     confirmation.documents.push({ documentId: document.documentId, pages })
   }
-  if (problems.length) fail(`Page drafts do not close every OCR word:\n${problems.slice(0, 60).join('\n')}`)
+  if (problems.length) fail(`Page drafts do not close every OCR word, or a figure needs another look:\n${problems.slice(0, 60).join('\n')}`)
   return { confirmation, figures, correctionNotes, corrected, transcriptJoins }
+}
+
+// A frame that cuts the drawing stops here, before anything is staged (BUB-635).
+export function checkFigureEdges({ documents, trace, figures }) {
+  const problems = []
+  const pages = new Map()
+  for (const { key, label, region, pixels, edgeReason } of figures) {
+    if (!label || edgeExcused(edgeReason, pixels)) continue
+    const { documentId, page } = trace.pages.find((entry) => entry.key === key)
+    if (!pages.has(key)) pages.set(key, grayPage(documents.find((entry) => entry.documentId === documentId).bytes, page))
+    const cut = cutSides(edgeShares(pages.get(key), region))
+    if (cut) problems.push(`${label}: ${edgeStopMessage(cut, pixels)}`)
+  }
+  if (problems.length) fail(problems.join('\n'))
 }
 
 function compile(paperId) {
@@ -928,6 +951,7 @@ function compile(paperId) {
   }))
   const { confirmation, figures, correctionNotes, corrected, transcriptJoins } =
     compileOcrDrafts({ paperId, documents, trace, drafts, noFigures, only })
+  checkFigureEdges({ documents, trace, figures })
   if (only) {
     console.log(JSON.stringify({
       ok: true,

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { lectureMentions, listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -72,6 +72,26 @@ test('X1 accepts a one-word spelling fix and refuses larger rewrites', () => {
   ok(reviewedTextEdits(review('They recieve letters.'), finding('They recieve letters.', [{ before: 'recieve', after: 'receive' }], 'typo')).reason, 'needs a Chinese reason')
 })
 
+test('X1 swaps a wrongly printed word only with the Owner approval, one word for one word', () => {
+  const swap = (edits, extra) => { const f = finding('why experiences overweight belongings', edits, '原卷用错词'); Object.assign(f.detail, extra); return reviewedTextEdits(review('why experiences overweight belongings'), f) }
+  const edits = [{ before: 'overweight', after: 'outweigh' }]
+  ok(swap(edits).reason, 'needs the Owner')
+  ok(swap(edits, { ownerRef: ' ' }).reason, 'a blank approval is none')
+  const done = swap(edits, { ownerRef: 'cmsg_x' })
+  equal(done.edits?.[0].category, 'spelling')
+  match(done.edits[0].reason, /cmsg_x/u)
+  const longer = [{ before: 'overweight', after: 'are heavier than' }]
+  ok(swap(longer).reason, 'more than one word needs the Owner')
+  deepStrictEqual(swap(longer, { ownerRef: 'cmsg_x' }).edits.map(({ category, ownerRef }) => [category, ownerRef]), [['owner_edit', 'cmsg_x']])
+  ok(swap([{ before: 'overweight', after: 'are __41__' }], { ownerRef: 'cmsg_x' }).reason, 'blanks stay')
+})
+
+test('a corrected word still standing in a lecture note is reported, marks and short words are not', () => {
+  const edit = (before, category = 'spelling') => ({ edits: [{ ruleId: 'X1.reviewed-text-edit', before, category }] })
+  const notes = { 'analysis-reading.json': { note: 'talk along：沿着；he is talking', summary: 'the study’ lead' } }
+  deepStrictEqual(lectureMentions(notes, [edit('talk'), edit('the'), edit('study’', 'source_mark'), edit('lead author')]), ['analysis-reading.json/note：talk'])
+})
+
 test('X1 matches whole words, never inside another word', () => {
   const result = reviewedTextEdits(review('I saw that a owl.'), finding('I saw that a owl.', [{ before: 'a', after: 'an' }]))
   equal(result.edits?.[0].start, 'I saw that '.length)
@@ -95,6 +115,9 @@ test('X1 edits hyphens in listening text and model essays only when named exactl
   const transcript = '/listening/transcript/0/text'
   equal(reviewedTextEdits(at(transcript, text), hyphen(transcript)).edits?.length, 1)
   ok(reviewedTextEdits(at(transcript, text), hyphen()).reason, 'a transcript needs its pointer')
+  const wording = [{ before: 'fast-', after: 'quick,' }]
+  ok(reviewedTextEdits(at(transcript, text), hyphen(transcript, { edits: wording })).reason, 'wording in a transcript needs the Owner')
+  equal(reviewedTextEdits(at(transcript, text), hyphen(transcript, { edits: wording, ownerRef: 'cmsg_x' })).edits?.[0].category, 'owner_edit')
   ok(reviewedTextEdits(at('/answers/3/value', text), hyphen('/answers/3/value')).reason)
 })
 

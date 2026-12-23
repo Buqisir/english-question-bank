@@ -1,6 +1,7 @@
 import { resolveFigureTextRegion } from '../../../../shared/paper-canonical/richContent.mjs'
 import type { CanonicalReadingSurfaceFigureBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { assertAnalysisTextRanges, partitionAnalysisText } from '../../../../shared/analysis/analysisTextRanges.mjs'
+import { resolvePassageRange, type PassagePart } from '../../../../shared/analysis/joinedPassage.mjs'
 import { questionMarkRuns } from '../../../../shared/analysis/questionMarks.mjs'
 import { canonicalizeVisibleEnglishTypography } from '../../../../shared/paper-canonical/visibleTypography.mjs'
 import { formatCanonicalBlankVisibleText } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
@@ -28,14 +29,17 @@ export type FigureTeachingRange = ({ figureId: string; mediaId?: never } | { med
 export type FigureTeachingEvidence = {
   id: string
   questionId: string
-  kind: 'support'
+  kind: 'support' | 'trap'
+  /** 干扰依据属于哪个选项；正确依据没有。 */
+  optionLabel?: string
   target: FigureTeachingRange
   quote: string
 }
 
 export type TeachingAnnotation = {
   annotationId: string
-  kind: 'answer-evidence' | 'answer-insertion' | 'sentence-structure'
+  kind: 'answer-evidence' | 'distractor-evidence' | 'answer-insertion' | 'sentence-structure'
+  optionLabel?: string
   questionIds: string[]
   sourceRanges: Array<TeachingRange | FigureTeachingRange>
   translationRanges: TeachingRange[]
@@ -114,7 +118,7 @@ export type ObjectiveTeachingSourceProjection = {
   figureEvidence?: FigureTeachingEvidence[]
 }
 
-type SourceParagraph = { paragraphId?: string; id?: string; text: string }
+type SourceParagraph = { paragraphId?: string; id?: string; text: string; parts?: ReadonlyArray<PassagePart> }
 
 function codePointToUtf16(text: string, offset: number): number {
   return Array.from(text).slice(0, offset).join('').length
@@ -168,12 +172,14 @@ function sourceRangeToTextMapRanges(
   let displayText = source.text
   // Canonical blank labels are not source bytes: __36__ becomes 36, and
   // __56__ (hint) becomes 56(hint). Bind transformations to real semantic blanks,
-  // never to an evidence quote or an arbitrary occurrence of the same answer.
+  // never to an evidence quote or an arbitrary occurrence of the same answer. Brackets after a blank
+  // without a hint are the passage's own words (a gloss, 南开 2026 二模 39), not a hint.
   const blanks = semanticParagraphs?.find((item) => item.id === paragraphId)
     ?.sentences.flatMap((sentence) => sentence.nodes.filter((node) => node.type === 'blank')) ?? []
   const replacements = blanks.map((blank) => {
     const escapedNo = blank.questionNo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(`(?<!_)_{5}${escapedNo}_{5}(?!_)|(?<!_)__${escapedNo}__(?!_)(?: \\([^()\\r\\n]*\\))?|(?<![\\p{L}\\p{N}.])${escapedNo}\\._____(?:\\([^()\\r\\n]*\\))?`, 'gu')
+    const brackets = '\\([^()\\r\\n]*\\)'
+    const pattern = new RegExp(`(?<!_)_{5}${escapedNo}_{5}(?!_)|(?<!_)__${escapedNo}__(?!_)${blank.hint ? `(?: ${brackets})?` : ''}|(?<![\\p{L}\\p{N}.])${escapedNo}\\._____${blank.hint ? `(?:${brackets})?` : ''}`, 'gu')
     const matches = [...source.text.matchAll(pattern)]
     if (matches.length !== 1) throw new Error(`teachingContent blank ${blank.blankId} does not match source paragraph ${paragraphId}`)
     const match = matches[0]
@@ -246,21 +252,19 @@ export function projectObjectiveTeachingSource(
   if (teaching?.schemaVersion !== 'objective-teaching-content-v1') {
     return { annotations: [], evidence: [], figureEvidence: [] }
   }
-  const sourceById = new Map(sourceParagraphs.flatMap((paragraph) => {
-    const paragraphId = paragraph.paragraphId ?? paragraph.id
-    return paragraphId ? [[paragraphId, paragraph] as const] : []
-  }))
   const annotations: PaperAnnotation[] = []
   const evidence: PaperEvidence[] = []
   const figureEvidence: FigureTeachingEvidence[] = []
   for (const relationship of teaching.annotations) {
     relationship.sourceRanges.forEach((sourceRange, sourceRangeIndex) => {
       if ('regionId' in sourceRange) {
-        if (relationship.kind !== 'answer-evidence') throw new Error('Figure regions require answer evidence')
+        const trap = relationship.kind === 'distractor-evidence'
+        if (!trap && relationship.kind !== 'answer-evidence') throw new Error('Figure regions require answer or distractor evidence')
         const region = resolveFigureTextRegion(sourceRange, figures)
         relationship.questionIds.forEach(questionId => figureEvidence.push({
           id: `${relationship.annotationId}:region:${sourceRangeIndex}:${questionId}`,
-          questionId, kind: 'support', target: sourceRange, quote: sourceRange.quote ?? region.text,
+          questionId, kind: trap ? 'trap' : 'support', ...(trap ? { optionLabel: relationship.optionLabel } : {}),
+          target: sourceRange, quote: sourceRange.quote ?? region.text,
         }))
         return
       }
@@ -268,9 +272,10 @@ export function projectObjectiveTeachingSource(
       // original exam TextMap. Their relationship remains visible in the
       // teaching panel and companion output, without rewriting a blank.
       if (sourceRange.textId !== teaching.sourceTextId) return
-      const source = sourceById.get(sourceRange.paragraphId)
-      if (!source) return
-      const { start, end, quote } = sourceRange
+      const resolved = resolvePassageRange(sourceParagraphs, sourceRange)
+      if (!resolved) return
+      const { paragraph: source, start, end } = resolved
+      const { quote } = sourceRange
       const ranges = sourceRangeToTextMapRanges(source, textMap, start, end, semanticParagraphs)
       assertAnalysisTextRanges(source.text, [{ start, end, quote }], 'teachingContent sourceRanges')
       ranges

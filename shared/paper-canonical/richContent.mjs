@@ -1,5 +1,6 @@
 import { exactKeys, isRecordValue, sha256 } from './stable.mjs'
 import { base64Bytes } from './base64.mjs'
+import { figureBlockParts, quoteNamesOnePlace, validFigureBlock, validFigureParts } from './figureBlock.mjs'
 
 // Optional source-backed table presentation; absence preserves historical output.
 export function validTableColumnWidths(block) {
@@ -218,6 +219,9 @@ export function exactFramedColumnsBlock(block) {
     && block.columns.every((column) => exactFramedColumnsColumn(column))
 }
 
+// `codex-cli`: redrawn by a tool. `page-crop`: cut again from the same source page (BUB-616).
+const DISPLAY_GENERATORS = new Set(['codex-cli', 'page-crop'])
+
 /** A display rendition supplements, and never replaces, the captured source. */
 export function validDisplayVariant(value) {
   return isRecordValue(value)
@@ -227,7 +231,7 @@ export function validDisplayVariant(value) {
     && !value.path.includes('..')
     && /^sha256:[a-f0-9]{64}$/.test(value.sha256)
     && Number.isSafeInteger(value.byteLength) && value.byteLength > 0
-    && value.generator === 'codex-cli' && value.textCheck === 'verified'
+    && DISPLAY_GENERATORS.has(value.generator) && value.textCheck === 'verified'
 }
 
 export function displayVariantArtifact(media, documents) {
@@ -236,6 +240,7 @@ export function displayVariantArtifact(media, documents) {
   const { mimeType, pixelWidth, pixelHeight, sourceArtifactRef, ...declaration } = variant
   if (!validDisplayVariant(declaration) || !/^image\/(?:png|jpeg|webp)$/.test(mimeType)
     || !Number.isInteger(pixelWidth) || pixelWidth < 1 || !Number.isInteger(pixelHeight) || pixelHeight < 1
+    || (media.figureBlock && !validFigureBlock(media.figureBlock, { pixelWidth, pixelHeight }))
     || !exactKeys(sourceArtifactRef, ['artifactId'])) throw new Error('Invalid display variant declaration')
   const document = documents.get(variant.sourceArtifactRef?.artifactId)
   const bytes = base64Bytes(document?.encodedBytes)
@@ -243,6 +248,13 @@ export function displayVariantArtifact(media, documents) {
     || (document.mediaType ?? document.mimeType) !== variant.mimeType || bytes.byteLength !== variant.byteLength
     || sha256(bytes) !== variant.sha256) throw new Error('Display variant does not close immutable bytes')
   return { ...structuredClone(variant), encodedBytes: document.encodedBytes }
+}
+
+/** The optional figure tables of one media item: old text boxes or a figure block, never both. */
+export function validFigureTables(media) {
+  const regions = Object.hasOwn(media, 'textRegions'), block = Object.hasOwn(media, 'figureBlock')
+  return !(regions && block) && (!regions || validFigureTextRegions(media.textRegions))
+    && (!block || validFigureBlock(media.figureBlock, media))
 }
 
 export function validFigureTextRegions(regions) {
@@ -268,7 +280,18 @@ export function resolveFigureTextRegion(reference, figures) {
     || typeof reference.regionId !== 'string' || !reference.regionId.trim()) throw new Error('Invalid figure-region reference')
   const matches = figures.filter(figure => reference[key] === (key === 'mediaId'
     ? figure.mediaId : figure.nodeId ?? figure.blockId ?? figure.figureId))
-  const regions = matches.length === 1 ? matches[0].textRegions ?? matches[0].media?.textRegions : undefined
+  const figure = matches.length === 1 ? matches[0] : undefined
+  const block = figure?.figureBlock ?? figure?.media?.figureBlock
+  const parts = block ? (validFigureBlock(block) ? figureBlockParts(block) : undefined) : figure?.figureParts
+  if (block || parts) {
+    if (!validFigureParts(parts)) throw new Error('Unknown figure part table')
+    const part = parts.find(item => item.id === reference.regionId)
+    if (!part || (Object.hasOwn(reference, 'quote') && !quoteNamesOnePlace(part, reference.quote))) {
+      throw new Error('Unknown figure region or quote outside its exact text')
+    }
+    return part
+  }
+  const regions = figure?.textRegions ?? figure?.media?.textRegions
   if (!validFigureTextRegions(regions)) throw new Error('Unknown figure text table')
   const region = regions.find(item => item.id === reference.regionId)
   if (!region || (Object.hasOwn(reference, 'quote')

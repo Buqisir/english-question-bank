@@ -2,7 +2,7 @@ import { deepStrictEqual, equal, ok } from 'node:assert/strict'
 import test from 'node:test'
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import {
-  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
+  blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, joinMainLine, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
@@ -247,6 +247,25 @@ test('a merged cloze main line past 30 units goes to a person; a short one merge
   deepStrictEqual(short.documents['analysis-cloze.json'].groups.g.mainLine.paragraphs, [{ paragraphId: 'p:3', text: '花瓶降为免费；重发后被取走。' }])
 })
 
+test('a reviewed shorter main line replaces the two lines it names, still within 30 units (BUB-551)', () => {
+  const lines = ['花瓶标价十美元少人问津，搬家日临近她改为免费。', '配上自嘲的描述重发，一位女士立刻高兴地取走花瓶。']
+  const doc = { 'analysis-cloze.json': { groups: { g: { mainLine: { paragraphs: lines.map((text, index) => ({ paragraphId: `p:${index + 3}`, text })) } } } } }
+  const halves = { keptId: 'p:3', droppedId: 'p:4', keptText: 'a new price and', droppedText: 'reposted it.' }
+  const text = '花瓶低价少人问津，改为免费并配自嘲描述，立刻有人取走。'
+  const run = (mainLine, documents = doc) => remapLecturesForJoin(documents, { ...halves, mainLine })
+  deepStrictEqual(run({ from: lines, text }).documents['analysis-cloze.json'].groups.g.mainLine.paragraphs, [{ paragraphId: 'p:3', text }])
+  ok(/不一样/u.test(run({ from: [lines[0], '别的一行。'], text }).reason))
+  ok(/超过 30/u.test(run({ from: lines, text: lines.join('') }).reason))
+  ok(/没有各自的主线行/u.test(run({ from: lines, text }, { 'analysis-cloze.json': { groups: { g: {} } } }).reason))
+  ok(/不止一处/u.test(run({ from: lines, text }, { ...doc, 'other.json': structuredClone(doc['analysis-cloze.json']) }).reason))
+  // A main line that finds nothing to replace never counts as written, even when no lecture names the lower half.
+  const pair = { groupId: 'g', blockIds: ['p:3', 'p:4'], itemIds: ['a', 'b'], keys: ['k'], reason: 'r', mainLine: { from: lines, text } }
+  const chained = chainJoinPairs([pair], { position: new Map([['p:3', 0], ['p:4', 1]]), textOf: () => 'words', documents: { 'analysis-cloze.json': { groups: { g: {} } } } })
+  deepStrictEqual([chained.fixed, chained.owner.length], [[], 1])
+  deepStrictEqual(joinMainLine({ detail: {} }), { mainLine: null })
+  ok(/reviewedBy/u.test(joinMainLine({ detail: { mainLine: { from: lines, text } } }).reason))
+})
+
 test('a blank next to the break no longer stops a join; list brackets still do (BUB-537)', async () => {
   const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
   const full = words => [0.09, ...words]
@@ -332,6 +351,18 @@ test('a break after a full stop joins only where the page shows no new paragraph
 test('a capital, a quote or a lowercase line after a colon continues where the page says so (BUB-605)', async () => {
   const { detect, exclusion } = await import('./detect-line-wrap-splits.mjs')
   const block = text => ({ content: [{ kind: 'text', text }] })
+  // An aside between two dashes runs on; a single leading dash is still a bullet or an attribution.
+  equal(exclusion(block('A thousand fibers connect us.” The judge'), block('— her poetry circle regular — pronounced the rent increase unreasonable')), null)
+  for (const head of ['— her poetry circle regular', '— Free fine wines — spirits, champagne', '– open to all']) {
+    equal(exclusion(block('A thousand fibers connect us and the judge'), block(head)), '下段以项目符号、编号、选项字母或引号开头', head)
+  }
+  // Neither a dashed list, a quote's author nor a line of dialogue follows running prose.
+  for (const [above, below] of [['Things you should bring on the trip', '– warm clothes – it gets cold at night'],
+    ['– warm clothes. It gets cold – at night', '– strong boots – the path is often wet'],
+    ['To be or not to be that is the question', '— from Hamlet — a play by Shakespeare'],
+    ['Are you coming to the party with us tonight', '— no — my mother is ill at home']]) {
+    equal(exclusion(block(above), block(below)), '下段以项目符号、编号、选项字母或引号开头', below)
+  }
   equal(exclusion(block('Its mind was limited to associative memories:'), block('recollections of the past')), null)
   equal(exclusion(block('Bring the things on this list with you:'), block('Water and food')), '上段以冒号结尾')
   equal(exclusion(block('van Beethoven, often referred to as the'), block('“Viennese Classical School”.')), null)

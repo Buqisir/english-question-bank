@@ -7,7 +7,7 @@
 // agent judgement is required. Finished steps are skipped on rerun.
 //
 //   prep <paperId> [--audio <file>] [--proofreaders 7] [-- <universal-nck1 init args>]
-//   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--redo-from materialize --profile-version 17]
+//   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
 //   listening-redo <paperId> --feedback-fix <issueId>   hydrated Candidate, listening only
@@ -53,6 +53,8 @@ import { comparePageAnswers } from './lib-answer-key-comparison.mjs'
 import { writePendingDeclarations } from './pending-declarations.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { edgeExcused, edgeStopMessage } from './lib-figure-edges.mjs'
+import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, contentFigures, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
@@ -77,6 +79,7 @@ import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, 
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
+import { overwrittenLines } from './lib-line-restore.mjs'
 import { compareWalkRounds } from '../../shared/paper-qa/walkFindings.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -847,6 +850,8 @@ async function afterProofread(ctx, args) {
     }
     return { changes: changes.length }
   })
+  // The figure block step goes here once figure blocks reach the import (BUB-619).
+  await recutFigures(ctx, args)
   await step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx))
   await step(ctx, 'spelling', async () => {
     const request = path.join(ctx.fast, 'spelling-request.json')
@@ -878,6 +883,7 @@ async function afterProofread(ctx, args) {
       sourceDigest: verified.sourceDigest, candidateDigest: verified.candidateDigest })
     return comparison
   })
+  writeFigureDecisions(ctx, verified)
   await step(ctx, 'build', () => run(ctx, 'build', cli('universal-nck1.mjs', 'build', ctx.paperId)))
   const retainedListening = hasListening(ctx) && await retainFastListening(ctx, verified.candidateDigest)
   await step(ctx, 'round2-requests', async () => {
@@ -950,13 +956,107 @@ async function afterProofread(ctx, args) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
 }
 
+// A finished paper is no longer edited by after-proofread. A push known to have failed finished nothing.
+const finishedPaper = ctx => ctx.state.data.status === 'local_ready' || Boolean(ctx.state.steps['local-preview'])
+  || Boolean(ctx.state.steps.push && !reconciledPush(ctx))
+
+const afterProofreadCommand = (ctx, args, ...more) => ['node scripts/import-pipeline/fast-import.mjs after-proofread', ctx.paperId,
+  ...(args.includes('--issues-resolved') ? ['--issues-resolved'] : []), ...more].join(' ')
+
+// The frame of a figure in pixels of the page image, as compile prints it, and the draft of that page.
+function figureFrame(ctx, { documentId, page, region }) {
+  const traceFile = path.join(ctx.work, 'trace.json')
+  const trace = existsSync(traceFile) && readJson(traceFile).pages.find(entry => entry.documentId === documentId && entry.page === page)
+  if (!trace) throw new Stop(`第 ${page} 页有题图的框切断了画面，但工作目录里没有这一页的校对底稿（trace.json），改不了框；先恢复校对目录`)
+  const png = readFileSync(trace.imagePath)
+  const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)]
+  return { draft: path.join(ctx.work, 'drafts', `${trace.key}.json`), pixels: { x: Math.round(region.x * width), y: Math.round(region.y * height),
+    width: Math.round(region.width * width), height: Math.round(region.height * height) } }
+}
+
+function figureEdgeReason(ctx, { extraction }) {
+  const { draft, pixels } = figureFrame(ctx, extraction)
+  return (readJson(draft).items || []).find(item => edgeExcused(item.figureEdgeReason, pixels))?.figureEdgeReason.reason ?? null
+}
+
+// Every figure is cut again at the resolution of its page, then somebody looks at all of them once. The
+// look counts for exactly those pictures: any other frame or picture asks again.
+async function recutFigures(ctx, args) {
+  // A redo keeps the listening steps, so they say nothing about the figures.
+  const later = STEP_ORDER.slice(STEP_ORDER.indexOf('figure-recut') + 1, STEP_ORDER.indexOf('asr-wait'))
+  const redo = afterProofreadCommand(ctx, args, '--redo-from figure-recut')
+  const figures = contentFigures(readJson(materializationPath(ctx)))
+  if (figures.length && finishedPaper(ctx)) {
+    if (!ctx.state.steps['figure-recut']?.finishedAt) say('题图没有按原卷分辨率重截：这份卷做完时还没有这一步，走返修补')
+    return
+  }
+  if (figures.length && !ctx.state.steps['figure-recut']?.finishedAt && later.some(name => ctx.state.steps[name])) {
+    throw new Stop(`题图还没按原卷分辨率重截，要重建下游：${redo}`, { resume: redo })
+  }
+  const sources = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json')).documents
+  const sourceBytes = ({ documentId }) => readFileSync(path.join(ctx.paperDir, sources.find(entry => entry.documentId === documentId).path))
+  const readFile = file => readFileSync(path.join(ctx.paperDir, file))
+  const cut = await step(ctx, 'figure-recut', () => {
+    const materialization = readJson(materializationPath(ctx))
+    if (!figures.length) return { digest: figureBatchDigest(materialization), figures: [] }
+    const evidence = readJson(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
+    const plan = planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason: media => figureEdgeReason(ctx, media),
+      ownCuts: ctx.state.data.figureCuts })
+    if (plan.refused.length) throw new Stop(`这些题图重截不了：\n${plan.refused.join('\n')}`)
+    if (plan.narrow.length) {
+      throw new Stop(`题图的框要再看，在草稿里改；放宽了框就用 --redo-from compile 重跑，只写理由就直接重跑：\n${
+        plan.narrow.map(({ page, mediaId, extraction, cut }) => `第 ${page} 页 ${mediaId}：${edgeStopMessage(cut, figureFrame(ctx, extraction).pixels)}`).join('\n')}`,
+      { writeTo: path.relative(root, path.join(ctx.work, 'drafts')) })
+    }
+    for (const { path: file, bytes } of plan.files) writeFileSync(path.join(ctx.paperDir, file), bytes)
+    ctx.state.data.figureCuts = [...new Set([...ctx.state.data.figureCuts ?? [], ...plan.files.map(file => sha256(file.bytes))])]
+    save(ctx)
+    writeJson(materializationPath(ctx), plan.materialization)
+    return { digest: figureBatchDigest(plan.materialization), figures: plan.figures }
+  })
+  if (!figures.length) return
+  const materialization = readJson(materializationPath(ctx))
+  const digest = figureBatchDigest(materialization)
+  if (digest !== cut.digest) {
+    // Another frame also changes the printed width.
+    const resize = afterProofreadCommand(ctx, args, '--redo-from figure-sizes')
+    throw new Stop(`题图在重截后又变了，要重截再看一遍：${resize}`, { resume: resize })
+  }
+  if (ctx.state.data.figuresChecked?.digest === digest) return
+  // Only pictures an earlier run has shown can be confirmed.
+  if (args.includes('--figures-checked') && ctx.state.data.figuresShown === digest) {
+    ctx.state.data.figuresChecked = { digest, checkedAt: new Date().toISOString() }
+    save(ctx)
+    return
+  }
+  const directory = path.join(ctx.fast, 'figure-recut')
+  rmSync(directory, { recursive: true, force: true })
+  mkdirSync(directory, { recursive: true })
+  const sheets = writeFigureSheets({ materialization, sourceBytes, readFile, directory }).map(name => path.relative(root, path.join(directory, name)))
+  ctx.state.data.figuresShown = digest
+  save(ctx)
+  const resume = afterProofreadCommand(ctx, args, '--figures-checked')
+  throw new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
+    + `看框有没有漏掉画面、图注或标签，有没有带进别的字。都对就运行 ${resume}；框不对就改草稿的 figureRegion，用 --redo-from compile 重跑。\n${
+      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume })
+}
+
+// Read by the done sheet; bound to the verified Candidate like ai-answer-check.json.
+function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
+  const cut = ctx.state.steps['figure-recut']
+  if (!cut?.finishedAt || finishedPaper(ctx)) return
+  writeJson(path.join(ctx.paperDir, FIGURE_DECISIONS_FILE), figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
+    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
+    media: readJson(materializationPath(ctx)).media }))
+}
+
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later
 // file binds it (BUB-558).
 function checkWritingGivens(ctx, args) {
-  // A finished paper is no longer edited here; finish keeps the same rule on its data.
-  if (ctx.state.data.status === 'local_ready' || ['push', 'local-preview'].some(name => ctx.state.steps[name])) return
+  // finish keeps the same rule on a finished paper's data.
+  if (finishedPaper(ctx)) return
   const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
-  const rerun = `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}${args.includes('--issues-resolved') ? ' --issues-resolved' : ''}`
+  const rerun = afterProofreadCommand(ctx, args)
   const resume = { blocks: `${rerun} --redo-from spelling`, givens: `${rerun}${ctx.state.steps.verify ? ' --redo-from verify' : ''}`, decision: rerun }
   const options = { decisions: readPaperQaDecisions(decisionsFile), paperDir: path.relative(root, ctx.paperDir),
     decisionsFile: path.relative(root, decisionsFile), resume }
@@ -2287,7 +2387,8 @@ function paperQaCheck(ctx) {
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
-    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [] })
+    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [] })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
@@ -2690,6 +2791,9 @@ const REPAIR_FROM_WALK = path.join(root, 'scripts/import-pipeline/repair-from-wa
 export const MASS_JOIN_BREAKS = 50
 const MAX_WALK_REPAIR_ROUNDS = 2
 
+const ocrSources = ctx => Object.fromEntries(['evidence', 'confirmation'].map(kind => [kind,
+  readJson(path.join(ctx.paperDir, `materialization/nck1-ocr-source-${kind}-v1.json`))]))
+const hasOcrConfirmation = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-confirmation-v1.json'))
 const hasOcrEvidence = ctx => existsSync(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
 
 async function walkRevision(ctx, name, revisionId) {
@@ -2789,8 +2893,8 @@ function status(ctx) {
 }
 
 const STEP_ORDER = [
-  'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'subtitles-watermarks',
-  'spelling', 'verify', 'answer-check', 'build', 'round2-requests', 'asr-wait', 'asr-apple-rule-v2',
+  'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'figure-recut',
+  'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests', 'asr-wait', 'asr-apple-rule-v2',
   'summaries', 'search-metadata', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
   'pagination-plan', 'freeze', 'pdf-qa', 'local-preview', 'local-screen', 'push', 'screen',
 ]
@@ -2851,6 +2955,10 @@ function redoFrom(ctx, name, { retain = file => archive(ctx, file), persist = sa
   const receipt = path.join(produced, 'nck1-ocr-materialization-producer-receipt-v1.json')
   if (STEP_ORDER.indexOf('materialize') >= index && existsSync(receipt)) {
     for (const file of readJson(receipt).mediaFiles || []) retain(path.join(ctx.paperDir, file.path))
+    // The new materialization names no display versions until figure-recut runs again.
+    for (const { displayVariant } of existsSync(materializationPath(ctx)) ? contentFigures(readJson(materializationPath(ctx))) : []) {
+      if (displayVariant) retain(path.join(ctx.paperDir, displayVariant.path))
+    }
     for (const name of ['nck1-source-materialization-v1.json', 'nck1-ocr-materialization-review-v1.json']) retain(path.join(produced, name))
     retain(receipt)
   }
@@ -3394,6 +3502,7 @@ async function runCommandBody(ctx, command, args) {
     || !option(args, '--profile-version') || option(args, '--profile-version').startsWith('--'))) {
     fail('--profile-version <16|17> requires after-proofread --redo-from materialize')
   }
+  if (args.includes('--figures-checked') && command !== 'after-proofread') fail('--figures-checked 仅用于 after-proofread')
   if (args.includes('--feedback-fix') && !['finish', 'listening-redo'].includes(command)) fail('--feedback-fix 仅用于 finish/listening-redo')
   if (args.includes('--ocr-generation-plan') && (command !== 'after-proofread' || args.includes('--redo-from'))) {
     fail('--ocr-generation-plan 仅用于 after-proofread，不能与 --redo-from 合用')

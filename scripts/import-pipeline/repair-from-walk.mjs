@@ -6,6 +6,7 @@
 // publication or answers outside the Owner-approved rules. The same input reruns to the same result.
 // The last stdout line is the result JSON the walk loop reads.
 import { spawnSync } from 'node:child_process'
+import { deepStrictEqual } from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -15,37 +16,47 @@ import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '.
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject } from '../../server/paper-import/listeningReview.mjs'
-import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
-import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
+import { SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
+import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
 import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs, syncListeningText, listeningEditMoved,
+  syncLectureParagraphs, syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
+import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
+import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
+import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
-import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { LISTENING_INSTRUCTION_CORRECTION_FILE } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
 
 export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 const REVIEW_FILE = 'spelling-review-v1.json'
 const SUMMARIES_FILE = 'paragraph-summaries-v1.json'
+const EVIDENCE_FILE = `materialization/${NCK1_OCR_EVIDENCE_FILE_NAME}`
+const CONFIRMATION_FILE = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
+const MEDIA_DIRECTORY = 'materialization/media'
+const OCR_REPORT_FILE = 'agent-ocr-correction-report-v2.json'
 // Passage text runs; stems and options are not passage paragraphs.
 const TRANSCRIPT_TARGET = /^\/listening\/transcript\/(\d+)\/text$/u
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
@@ -86,11 +97,17 @@ export function classifyFindings(report) {
   const listening = []
   const spelling = []
   const promptGivens = []
+  const lines = []
+  const images = []
+  const pictures = []
   for (const finding of report.findings.filter(item => item.route === 'repair')) {
     const { ruleId } = finding
     if (TEXT_REPAIR_RULES.has(ruleId)) text.push(finding)
     else if (SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE) spelling.push(finding)
     else if (STRUCTURE_RULES.has(ruleId)) structure.push(finding)
+    else if (ruleId === LINE_RESTORE_RULE) lines.push(finding)
+    else if (ruleId === TABLE_IMAGE_RULE) images.push(finding)
+    else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
@@ -102,7 +119,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, images, pictures, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -163,15 +180,6 @@ export function authoredSearchMetadata(sidecar) {
 }
 
 // --- projection helpers ------------------------------------------------------------------------
-
-// Papers sealed before source references named their producer (v1–v5) replay as v17 through the sealed
-// receipt only. A changed bundle is a new admission, so it must name that version (BUB-597).
-function unversionedReferences(directory) {
-  const file = path.join(directory, SOURCE_REFERENCES_FILE)
-  const sidecar = existsSync(file) ? readJson(file) : null
-  return sidecar && !Object.hasOwn(sidecar, 'producerVersion') && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
-    ? sidecar : null
-}
 
 // Paragraph texts as the sealed canonical paper shows them.
 function passageParagraphs(directory) {
@@ -247,6 +255,11 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them);
   // read it before a join changes the materialization the sealed review is bound to.
   const listeningAudio = loadNck1ReviewSource(bundle).sourceInput?.listeningAudio ?? null
+  // 0a. Lines overwritten while proofreading go back to what OCR read, before any overlay is bound.
+  const restored = restoreLines({ bundle, plan, documents, fixed, skipped })
+  // 0a'. Tables cropped as pictures become tables: same bound files, same reflow.
+  restored.push(...tablesFromImages({ bundle, plan, documents, fixed, skipped }))
+  restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
@@ -328,6 +341,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
   const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
+  if (changes.some(change => [...restoredTargets].some(target => change.jsonPointer === target || change.jsonPointer.startsWith(`${target}/`)))) fail('刚改回的行或表格同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
   for (const { finding, proposal } of spellingProposals) {
     const kept = proposal.edits.every(wanted => changes.some(change => change.jsonPointer === proposal.pointer && change.edits.some(edit =>
@@ -343,7 +358,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   let policyUpgraded = false
   let transcriptChanged = false
   let reboundFiles = new Set()
-  if (changes.length || joins.length) {
+  if (changes.length || joins.length || restored.length) {
     next.reviewedAt = new Date().toISOString()
     // A join adds a relation only; every review target still points at the same text run.
     next.materializationSha256 = sha256(materializationBytes)
@@ -399,10 +414,9 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
   }
-  if (changes.length || joins.length || givensAdded) {
+  if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
-    const legacy = unversionedReferences(bundle)
-    if (legacy) writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...legacy, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
+    const legacy = nameReferencesProducer(bundle)
     const oldIdentity = candidateIdentity(sealed)
     identity = candidateIdentity(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
@@ -429,7 +443,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
   // (a dash that splits "neuroplasticity-the" adds a word). Nothing authored changes.
-  if ((changes.length || joins.length || givensAdded) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
+  if ((changes.length || joins.length || givensAdded || restored.length) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
     const file = path.join(bundle, SEARCH_METADATA_FILE)
     const bytes = readFileSync(file, 'utf8')
     const loaded = loadNck1ReviewSource(bundle)
@@ -462,7 +476,153 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: lectureMentions(documents, changes), identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+}
+
+// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
+  .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
+
+// O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
+// review keeps its joins and is bound to the new bytes (its fragments name blocks, not text).
+const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
+// Files bound to the exact source bytes that a source repair does not rebind (answer corrections, given
+// writing text, …). signals/ records how this copy was hydrated; it is not part of the Candidate.
+// The two listening records judge the recording against listening text, which these repairs never touch
+// (writeSource proves it), so they are rebound: the instruction correction, and the source decision
+// inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
+// and the joins and in-image option labels inside the materialization, whose proof the compiler runs
+// again on the new text.
+// Version 2 of the option labels also binds a measured layout to the whole decision, so it is not rebound here.
+export const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
+  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => (decision.schemaVersion === IN_IMAGE_OPTION_LABELS_VERSION_V2 ? decision : { ...decision, confirmationDigest })) } : {}),
+  ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
+  ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
+// `confirmationKept`: a repair that leaves the confirmed text alone.
+function boundToSource(bundle, { confirmationKept = false } = {}) {
+  const old = [MATERIALIZATION_FILE, CONFIRMATION_FILE].map(file => sha256(readFileSync(path.join(bundle, file))))
+  const confirmation = digestJson(readJson(path.join(bundle, CONFIRMATION_FILE)))
+  const own = new Set([CONFIRMATION_FILE, REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE])
+  const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
+    let text = readFileSync(path.join(bundle, file), 'utf8')
+    if (file === MATERIALIZATION_FILE) {
+      const own = rebindConfirmation(JSON.parse(text), null, null)
+      for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
+      text = JSON.stringify(own)
+    }
+    return (!confirmationKept && (text.includes(old[1]) || text.includes(confirmation))) || (text.includes(old[0]) && NOT_REBOUND.test(file) || BOUND_BY_NAME.has(file))
+  })
+  return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
+}
+
+// `confirmation: null` keeps the confirmed text byte for byte.
+// Writes a changed source with the two overlays that name its bytes.
+function writeSource(bundle, { materialization, confirmation, review }) {
+  const write = (file, value) => {
+    const text = jsonText(value)
+    writeFileSync(path.join(bundle, file), text)
+    return sha256(Buffer.from(text))
+  }
+  const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
+    [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
+  if (confirmation) bindTables(materialization, confirmation)
+  const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
+  const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
+  if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
+    write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE)), materializationSha256 })
+  }
+  write(REVIEW_FILE, { ...review, materializationSha256 })
+  if (existsSync(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE))) {
+    write(PARAGRAPH_JOIN_REVIEW_FILE, { ...readJson(path.join(bundle, PARAGRAPH_JOIN_REVIEW_FILE)), materializationSha256, confirmationSha256 })
+  }
+}
+
+// V2 (BUB-616): a figure stays a figure, shown without another publisher's mark or a cut-off edge.
+export function cleanPictures({ bundle, plan, fixed, skipped }) {
+  const cleaned = []
+  for (const finding of plan.pictures) {
+    const at = file => path.join(bundle, file)
+    const read = file => (existsSync(at(file)) ? readJson(at(file)) : null)
+    const refused = plan.pictures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
+      : ![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file))) ? '这份卷没有封存 OCR 证据，证明不了图里的字' : boundToSource(bundle, { confirmationKept: true })
+    const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
+      sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)), redrawnBytes: file => readFileSync(file) }, finding)
+    if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    // The import cuts every figure again (BUB-635); that cut leaves the paper when another picture takes its place.
+    const old = read(MATERIALIZATION_FILE).media.find(entry => entry.mediaId === finding.detail.mediaId).displayVariant?.path
+    const removed = old && old !== planned.path ? [old] : []
+    for (const file of removed) rmSync(at(file))
+    writeFileSync(at(planned.path), planned.bytes)
+    writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
+    fixed.push(finding.key)
+    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
+  }
+  return cleaned
+}
+
+const hasBlockPointer = value => (typeof value === 'string' ? BLOCK_POINTER.test(value)
+  : value !== null && typeof value === 'object' && Object.values(value).some(hasBlockPointer))
+
+export function tablesFromImages({ bundle, plan, documents, fixed, skipped }) {
+  if (!plan.images.length) return []
+  const at = file => path.join(bundle, file)
+  const refuse = reason => { skipped.push(...plan.images.map(finding => ({ key: finding.key, reason }))); return [] }
+  if (![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file)))) return refuse('这份卷没有封存 OCR 证据，证明不了图里的字')
+  const bound = boundToSource(bundle)
+  if (bound) return refuse(bound)
+  // Paragraphs move the blocks below them; only the review and the correction report follow.
+  if (plan.images.some(finding => finding.detail?.paragraphs)) {
+    if (plan.lines.length) return refuse('图改成段落会移动正文的位置，和改回错行分两轮做')
+    const naming = jsonFiles(bundle).filter(file => ![REVIEW_FILE, OCR_REPORT_FILE].includes(file) && !file.startsWith('signals/') && !file.startsWith('products/')
+      && hasBlockPointer(readJson(at(file))))
+    if (naming.length) return refuse(`${naming.join('、')} 按位置指着正文段落，改成段落后会错位，交人工`)
+  }
+  const materialization = readJson(at(MATERIALIZATION_FILE))
+  const { next, tables, refused } = planTableImages({ materialization, evidence: readJson(at(EVIDENCE_FILE)),
+    confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)), documents,
+    report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null,
+    summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, plan.images)
+  skipped.push(...refused)
+  if (!next) return []
+  writeSource(bundle, next)
+  if (tables.some(table => table.blocks)) {
+    if (next.report) writeFileSync(at(OCR_REPORT_FILE), jsonText(next.report))
+    if (next.summaries) writeFileSync(at(SUMMARIES_FILE), jsonText(next.summaries))
+  }
+  return tables.map(({ key, mediaId, groupIndex, finalIndex, declaration, basis, blocks }) => {
+    const stem = mediaId.replaceAll(':', '__')
+    const removed = readdirSync(at(MEDIA_DIRECTORY)).filter(name => name.startsWith(`${stem}.`) || name.startsWith(`${stem}--`))
+      .map(name => `${MEDIA_DIRECTORY}/${name}`)
+    const variant = materialization.media.find(entry => entry.mediaId === mediaId).displayVariant?.path
+    if (variant && !removed.includes(variant)) removed.push(variant)
+    for (const file of removed) rmSync(at(file))
+    fixed.push(key)
+    return { key, reason: declaration?.basis ?? basis, mediaId, removed, paragraphs: Boolean(blocks), targets: (blocks ?? [null]).map((_, index) => `/groups/${groupIndex}/blocks/${finalIndex + index}`) }
+  })
+}
+
+export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
+  const restored = []
+  for (const finding of plan.lines) {
+    const at = file => path.join(bundle, file)
+    if (![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file)))) {
+      skipped.push({ key: finding.key, reason: '这份卷没有封存 OCR 证据，证明不了这一行原来读到什么' })
+      continue
+    }
+    const bound = boundToSource(bundle)
+    if (bound) { skipped.push({ key: finding.key, reason: bound }); continue }
+    const planned = planLineRestore({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
+      confirmation: readJson(at(CONFIRMATION_FILE)), review: readJson(at(REVIEW_FILE)),
+      report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
+      joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
+    if (!planned.changed) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    writeSource(bundle, planned)
+    writeFileSync(at(OCR_REPORT_FILE), jsonText(planned.report))
+    restored.push({ key: finding.key, reason: finding.detail.reason, lines: finding.detail.lines, targets: planned.changed })
+    fixed.push(finding.key)
+  }
+  return restored
 }
 
 // The hash swaps that follow a rebound file. A rule file may be named by the hash it was first
@@ -665,6 +825,8 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       if (wrap.groupId) pair = wrap
     }
     if (!pair.groupId) { skipped.push({ key: finding.key, reason: pair.reason }); continue }
+    const { mainLine, reason: mainLineReason } = joinMainLine(finding)
+    if (mainLineReason) { skipped.push({ key: finding.key, reason: mainLineReason }); continue }
     pair.itemIds = pair.blockIds.map(itemOf)
     const [upper, lower] = pair.blockIds
     if ((inEarlier.has(upper) && !lastOf.has(upper)) || (inEarlier.has(lower) && !firstOf.has(lower))
@@ -673,7 +835,12 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     }
     // The page and the phone report the same break: one join answers both.
     const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
-    if (twin) { twin.keys.push(finding.key); continue }
+    if (twin) {
+      twin.keys.push(finding.key)
+      if (mainLine && twin.mainLine && digestJson(mainLine) !== digestJson(twin.mainLine)) twin.mainLineConflict = true
+      twin.mainLine ??= mainLine
+      continue
+    }
     // A line-end hyphen keeps its hyphen and joins with no space (「AI-generated」); one that
     // only breaks a word before a suffix goes to a person (Fable 2026-12-19, BUB-537).
     const hyphen = hyphenBreak(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]),
@@ -688,7 +855,14 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       continue
     }
     if (hyphen) pair.reason = `${pair.reason}（行末连字符保留：${hyphen.pair}）`
-    pairs.push({ ...pair, keys: [finding.key] })
+    pairs.push({ ...pair, mainLine, keys: [finding.key] })
+  }
+  for (const pair of pairs.filter(entry => entry.mainLineConflict)) {
+    skipped.push(...pair.keys.map(key => ({ key, reason: '同一处断点给了两份不同的压短主线，不合' })))
+    pairs.splice(pairs.indexOf(pair), 1)
+  }
+  for (const pair of pairs.filter(entry => entry.mainLine)) {
+    pair.reason = `${pair.reason}（完形主线压短：${pair.mainLine.text}；审过：${pair.mainLine.reviewedBy}）`
   }
   // An earlier join reads as one paragraph under its first block: its whole joined text.
   const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)
@@ -774,21 +948,28 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   const moved = expected.filter(name => before[name] !== after[name])
-  // A joined paragraph or an added given line may reflow; a run that also edits text must keep every page.
-  if (moved.length && ((!applied.joins.length && !applied.givensAdded) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
+  // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
+  if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${after[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   if (manifest.visibleStructureDigest !== base.manifest.visibleStructureDigest) fail('题目结构发生变化')
-  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded) {
+  if (!applied.changes.length && !applied.joins.length && !applied.givensAdded && !applied.restored.length) {
     for (const key of ['sourceDigest', 'candidateDigest']) if (manifest[key] !== base.manifest[key]) fail(`${key} 发生变化`)
   }
   const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
   const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
   const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file)
-    && !(analysisRetired && file === 'products/analysis.pdf'))
-  const declared = file => file.startsWith('products/') || applied.lectureFiles.includes(file)
+    && !(analysisRetired && file === 'products/analysis.pdf') && !applied.restored.some(entry => entry.removed?.includes(file)))
+  // An older sidecar holds its answer figures inside the JSON; the push stores the same bytes as files
+  // named by their hash.
+  const sidecar = existsSync(path.join(sealed, SOURCE_REFERENCES_FILE)) ? readJson(path.join(sealed, SOURCE_REFERENCES_FILE)) : null
+  const detached = new Set(sidecar ? sourceReferenceFigures(sidecar).filter(({ figure }) => !isDetachedSourceReferenceRaster(figure.raster))
+    .map(({ figure }) => sourceReferenceFigurePath(figure.raster.sha256)) : [])
+  const declared = file => file.startsWith('products/') || (applied.reboundFiles.includes(SOURCE_REFERENCES_FILE) && detached.has(file)) || applied.lectureFiles.includes(file)
     || (applied.answerItems.length && file === ANSWER_CORRECTIONS_FILE)
     || ((applied.changes.length || applied.joins.length) && file === REVIEW_FILE) || applied.reboundFiles.includes(file)
     || (applied.joins.length && [PARAGRAPH_JOIN_REVIEW_FILE, SUMMARIES_FILE].includes(file))
+    || (applied.restored.length && [MATERIALIZATION_FILE, CONFIRMATION_FILE, REVIEW_FILE, OCR_REPORT_FILE, PARAGRAPH_JOIN_REVIEW_FILE, LISTENING_INSTRUCTION_CORRECTION_FILE].includes(file))
+    || applied.restored.some(entry => entry.added?.includes(file)) || (applied.restored.some(entry => entry.paragraphs) && file === SUMMARIES_FILE)
     || (applied.givensAdded && file === WRITING_GIVENS_REVIEW_FILE)
     || (applied.listeningChanged && file === LISTENING_REVIEW_FILE)
     || (applied.policyUpgraded && file === 'config.json')
@@ -846,7 +1027,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.images.length && !plan.pictures.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result
@@ -872,8 +1053,8 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       cpSync(sealed, bundle, { recursive: true })
       const applied = applyRepairs({ bundle, sealed, paperId, plan })
       Object.assign(result, { fixed: applied.fixed, skipped: [...plan.skipped, ...applied.skipped], owner: [...plan.owner, ...applied.owner],
-        joinedBreaks: joinedBreaksOf(applied.joins) })
-      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged) {
+        joinedBreaks: joinedBreaksOf(applied.joins), ...(applied.lectureMentions.length ? { lectureMentions: applied.lectureMentions } : {}) })
+      if (!applied.changes.length && !applied.answerItems.length && !applied.joins.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length) {
         writeUploadReceipt(resultFile, result)
         return result
       }
@@ -885,7 +1066,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, promptGivens: applied.givensAdded, answers: applied.answerItems, lectureFiles: applied.lectureFiles, identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
@@ -897,7 +1078,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     await pushPreparedCandidate(directory)
   }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins) })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))

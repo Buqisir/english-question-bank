@@ -997,14 +997,14 @@ for (const canonicalMode of [false, true]) {
       underlineRanges: [{ start: 0, end: 1, quote: 'wrong quote' }],
     }],
   }
-  const originalWarn = console.warn
+  const originalError = console.error
   const warnings = []
   let degraded
   try {
-    console.warn = (...args) => warnings.push(args)
+    console.error = (...args) => warnings.push(args)
     degraded = buildSevenChoicesSurfaceModel(input)
   } finally {
-    console.warn = originalWarn
+    console.error = originalError
   }
   const healthy = canonicalMode ? canonicalSevenChoicesModel2026i : sevenChoicesModel2026i
   assert(`sevenChoices bad teaching preserves exam, options and answers (${canonicalMode ? 'canonical' : 'legacy'})`,
@@ -1174,6 +1174,12 @@ assert(
   '讲评栏 shows "解析未发布" when a cloze/grammarFill/writing analysis is missing/unavailable',
   (pageSrc.match(/解析未发布/g) || []).length >= 3,
   'expected the "解析未发布" fallback string on all three lazily-fetched group types',
+)
+assert(
+  '讲评栏 tells "analysis exists but cannot render" apart from "解析未发布" and leaves a tagged console error (BUB-629)',
+  /kind === 'unrenderable'/.test(pageSrc) && /data-lecture-state="unrenderable"/.test(pageSrc)
+    && /console\.error\(`\[lecture-unrenderable\]/.test(readFileSync(path.join(rootDir, 'app/src/features/paper-browse/lectureAvailability.ts'), 'utf8')),
+  'expected the unrenderable state, its DOM marker and its console tag',
 )
 assert(
   '深读解析 deep-link is fully retired — no paperSurfaceHref/深读解析 reference remains',
@@ -2261,15 +2267,15 @@ try {
     }],
   }
   const warnings = []
-  const originalWarn = console.warn
+  const originalError = console.error
   let isolatedModels
   try {
-    console.warn = (...args) => warnings.push(args)
+    console.error = (...args) => warnings.push(args)
     isolatedModels = [badId, goodId].map((groupId) => buildPaperAssetSurfaceModel({
       asset: isolatedAsset, analysis: isolatedAnalysis, groupId,
     }))
   } finally {
-    console.warn = originalWarn
+    console.error = originalError
   }
   const [badModel, goodModel] = isolatedModels
   assert('bad teaching group degrades once while the next group and exam content survive',

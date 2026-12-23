@@ -6,6 +6,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 
+import { stripPrintedQuestionMarks } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
@@ -16,7 +17,7 @@ import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
   setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
-import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs } from '../paper-import/pdfUpgradePackChild.mjs'
+import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs, upgradePackReserveMb } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
@@ -34,6 +35,7 @@ import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } f
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import { logEvent } from '../observability.mjs'
 import { promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
+import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import {
   renderReviewFixedEdition,
   reviewPaginationMetadata,
@@ -1479,7 +1481,8 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 404, { error: 'Review asset not found' })
       return
     }
-    context.sendJson(response, 200, sidecar)
+    // 听力原文里印着的题号和学生看到的一样去掉（BUB-638）；存着的讲评不动。
+    context.sendJson(response, 200, sidecarMatch[1] === 'listening-analysis-v1.json' ? stripPrintedQuestionMarks(sidecar) : sidecar)
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-review-preview\/revisions\/([^/]+)\/products$/, route(({
@@ -1674,15 +1677,23 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 200, { pack }); return
     }
     upgradePackBusy = true
+    let endPack = null
     try {
       // BUB-542 (2026-12-18 23:32 PT OOM during the pagination regression): wait for
       // room before a build like a publication does; a refusal starts nothing.
+      // BUB-553: room for one whole build (~1.3 GB) under the unit's limit. The
+      // gate also takes the heavy-work lock in the tick it passes, so a build and
+      // a publication in this process never overlap; a slot still reserved by a
+      // promotion that outlived its request (or an earlier API) blocks us too.
       const gate = promotionMemoryGateConfig()
-      await (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
-        config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000) },
+      const passed = await (upgradePackMemoryGate ?? waitForPromotionMemoryHeadroom)({
+        config: gate && { ...gate, waitMs: Math.min(gate.waitMs, 60_000), reserveMb: upgradePackReserveMb(), cacheFloorMb: 0 },
+        heavy: 'pdf-upgrade-pack', heavyOnlyWaitMs: 60_000,
+        blocked: () => inspectPromotionReservation().state === 'reserved' ? 'publication' : null,
         code: 'PDF_UPGRADE_PACK_MEMORY_BUSY', message: '服务器内存紧张，这次没有制作 PDF 升级包。请过一会再试。',
         log: ({ ev, ...fields }) => logEvent(ev.replace('promotion-', 'pdf-upgrade-pack-'), { paperId, ...fields }),
       })
+      endPack = passed?.release ?? null
       const source = withBankDatabase(true, db => upgradePackSource(db, paperId))
       const blobStore = getBlobStore?.()
       if (!blobStore) throw reviewError('PDF_UPGRADE_PACK_UNAVAILABLE', 'File storage is not configured', 503)
@@ -1710,7 +1721,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
-    } finally { upgradePackBusy = false }
+    } finally { endPack?.(); upgradePackBusy = false }
   })))
 
   return routes

@@ -206,7 +206,7 @@
 | 199 | appreciate | v. 理解；认识到……的重要性 | You only appreciate clean water when it's gone. | 新写已批 | people | nature | A village well: people line up with buckets at the only working tap, a dry riverbed behind. |
 | 200 | argue | v. 争论；争吵 | They often argue about politics. | 已批 | people | home | A dinner table: two men argue across the table, one jabbing a finger at the air, the family looking uncomfortable. |
 | 201 | association | n. 联系；关联 | Scientists found an association between sleep and memory. | 新写已批 | people | work | A sleep lab: a volunteer sleeps with wires on her head while a researcher watches a monitor in the dim room. |
-| 202 | atmosphere | n. 大气；大气层 | The rocket left the Earth's atmosphere. | 新写已批 | none | nature | A rocket rises above a thin glowing layer of atmosphere curving over the Earth, stars above. |
+| 202 | atmosphere | n. 大气；大气层 | The rocket left the Earth's atmosphere. | 新写已批 | none | nature | A rocket climbs out of a thin band of haze that curves above the Earth, the Earth covered with clouds so that no land shows, stars above. |
 | 203 | attach | v. 附上；随附 | Please fill in the attached form. | 新写已批 | hands | school | A desk: hands unfold a letter and find a blank form clipped behind it. |
 | 204 | award | v. 授予；颁发；拨给 | The school awarded her a scholarship. | 新写已批 | people | school | A school auditorium: the principal shakes hands with a girl and hands her an envelope as people clap. |
 | 205 | balance | n. 平衡；身体上的稳定 | The child lost his balance and fell off the log. | 新写已批 | person | sport | A playground: a small boy tips sideways off a low balance log, arms flailing, his mother reaching to catch him. |
@@ -368,7 +368,7 @@
 | 363 | organisation | n. 组织安排 | The organisation of the school trip took weeks. | 新写已批 | people | school | A teacher's desk covered with lists, maps and bus timetables, two teachers planning together. |
 | 364 | original | n. 原件；原作 | This painting is an original by Van Gogh. | 已批 | person | public | A museum room: a guard stands by a framed painting of sunflowers behind a glass panel, visitors looking. |
 | 365 | outline | n. 轮廓 | She traced the outline of the leaf with a pencil. | 新写已批 | hands | close-up | A hand traces the outline of a leaf with a pencil on paper, the real leaf lying beside it. |
-| 366 | overseas | adv. 在海外；到海外 | They are planning a trip overseas this summer. | 新写已批 | people | home | A living room: a couple spread a world map on the floor beside an open suitcase and passports. |
+| 366 | overseas | adv. 在海外；到海外 | They are planning a trip overseas this summer. | 新写已批 | people | home | A living room: a couple kneel on the rug over photos of a windmill, a stone tower and a palm beach, an open suitcase and two dark booklets with a big white round crest beside them. |
 | 367 | pack | n. 背包 | He carried a heavy pack up the mountain. | 新写已批 | person | nature | A steep mountain trail: a hiker bends forward under a big backpack, walking poles in hand. |
 | 368 | pack | n. 一群（动物） | A pack of wolves ran across the snow. | 新写已批 | none | nature | A snowy plain: a pack of wolves runs in a loose line across the snow. |
 | 369 | particular | adj. 讲究的；挑剔的 | She is particular about what she eats. | 真题 | person | home | A dinner table: a girl pushes vegetables to the side of her plate with a fork, frowning. |
@@ -497,7 +497,7 @@
 | 492 | in case | 短语 以防；以备万一 | Take an umbrella in case it rains. | 新写已批 | people | home | A boy leaving home is handed an umbrella by his mother at the door, the sky slightly cloudy. |
 | 493 | keep track of | 短语 持续留意或记录，以掌握情况 | She keeps track of her seedlings with small markers. | 新写已批 | hands | close-up | A seed tray of tiny seedlings: hands push small wooden markers into each row. |
 | 494 | make a living | 短语 谋生；靠某项工作或活动维持生计 | Millions of people make a living in the fishing industry. | 真题 | people | nature | A small fishing harbour at dawn: fishermen unload baskets of fish from wooden boats. |
-| 495 | on view | 短语 在展出；供人观看 | The old map will be on view until May. | 新写已批 | people | public | A museum: an old map in a glass case under soft light, a few visitors leaning in to look. |
+| 495 | on view | 短语 在展出；供人观看 | The old map will be on view until May. | 新写已批 | people | public | A museum: an old torn map of a river valley with a castle, a bridge and small hills lies in a glass case under soft light, a few visitors lean in to look. |
 | 496 | out of sight | 短语 在视线之外；看不见 | Then she flew quickly out of sight. | 真题 | none | nature | An open sky over fields: a single bird flying away, tiny in the distance. |
 | 497 | plan ahead | 短语 提前规划；事先安排 | Plan ahead. | 真题 | hands | home | A kitchen table from above: hands spread out a paper map, a calendar and a notebook. |
 | 498 | at a loss | 短语 不知所措；不知该怎么办 | With no one else around at that moment, I was at a loss what to do. | 真题 | person | street | A crossroads in a strange town: a boy with a suitcase stands still, looking left and right, unsure where to go. |
@@ -559,7 +559,7 @@
 | 554 | wrinkle | n. 有待解决的小问题 | There are still a few wrinkles in our plan. | 新写已批 | people | work | In an office meeting room, three colleagues stand around a table covered with a large paper floor plan, one frowning and tapping a corner of it with a pencil while the others lean in. |
 | 555 | advocate | n. 倡导者；支持者 | She is a strong advocate of cycling to school. | 新写已批 | people | street | On a city street in the morning, a woman on a bicycle leads a line of children on bikes and helmets along a bike lane, all pedalling together. |
 | 556 | aside | adv. 撇开；置之不理 | Let's put our differences aside and finish the project. | 新写已批 | people | school | In a classroom after school, two students who had turned away from each other now shake hands over a half-built model volcano on the desk. |
-| 558 | broad | adj. 广泛的；宽泛的；整体的 | The library has books on a broad range of subjects. | 新写已批 | none | public | A tall library hall with many shelves of books of all sizes, a globe, a model skeleton and a telescope displayed on top of the shelves. |
+| 558 | broad | adj. 广泛的；宽泛的；整体的 | The library has books on a broad range of subjects. | 新写已批 | none | public | A tall library hall with many shelves of books of all sizes, a model ship, a model skeleton and a telescope displayed on top of the shelves. |
 | 559 | challenge | adj. （在某方面）有困难的 | My grandpa is a little challenged when it comes to smartphones. | 新写已批 | people | home | On a sofa at home, an elderly man holds a smartphone at arm's length and squints at it, while his granddaughter beside him leans over to show him where to tap. |
 | 560 | chat | v. 在网上聊天 | She chats online with her cousin every evening. | 新写已批 | person | home | In her bedroom in the evening, a girl sits cross-legged on her bed typing on a laptop and smiling at the screen, a desk lamp on. |
 | 562 | click | v. 突然明白；一下子豁然开朗 | Suddenly the maths problem clicked. | 新写已批 | person | school | At a desk by a window, a student who has been bent over a worksheet sits up straight with her pencil raised and an excited look, crumpled scrap paper around her. |

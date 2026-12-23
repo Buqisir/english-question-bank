@@ -156,7 +156,7 @@ export function writingLayouts(units) {
   return layouts
 }
 
-function leadingCss(blocks) {
+export function leadingCss(blocks) {
   return blocks.map((block, index) => `[data-pdf-block="${index}"]{--paper-seven-baseline:${block.lh}pt;--paper-cloze-baseline:${block.lh}pt;--paper-grammar-fill-baseline:${block.lh}pt;--paper-heading-line-height:${block.lh}pt;line-height:${block.lh}pt!important}
 [data-pdf-block="${index}"] :is(${LEADING_SELECTORS}){line-height:${block.lh}pt!important}`).join('\n')
 }
@@ -478,7 +478,7 @@ export async function inspectBlockProduct(page) {
         range.selectNodeContents(walker.currentNode)
         for (const rect of range.getClientRects()) if (rect.width && rect.height) bottom = Math.max(bottom, rect.bottom)
       }
-      for (const node of content.querySelectorAll('img,svg,table,.canonical-application-response,.canonical-continuation-response')) {
+      for (const node of content.querySelectorAll('img,svg:not(.figure-block-weave svg),.figure-block,table,.canonical-application-response,.canonical-continuation-response')) {
         const rect = node.getBoundingClientRect()
         if (rect.width && rect.height) bottom = Math.max(bottom, rect.bottom)
       }
@@ -486,8 +486,8 @@ export async function inspectBlockProduct(page) {
     }
     const gaps = []
     for (const figure of document.querySelectorAll('.pagedjs_page figure.canonical-reading-figure[data-canonical-block-id]')) {
-      // Only a figure that is one whole image in the source.
-      if (figure.querySelectorAll('img').length !== 1 || figure.querySelector('figcaption')?.textContent.trim()) continue
+      // Only a figure that is one whole image in the source (drawn as that image or as a figure block).
+      if ((figure.querySelectorAll('img').length !== 1 && !figure.querySelector('.figure-block')) || figure.querySelector('figcaption')?.textContent.trim()) continue
       const index = pages.indexOf(figure.closest('.pagedjs_page'))
       if (index < 1) continue
       const content = pages[index].querySelector('.pagedjs_page_content')
@@ -510,7 +510,7 @@ export async function inspectBlockProduct(page) {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
     const out = []
     for (const figure of document.querySelectorAll('.pagedjs_page figure.canonical-reading-figure[data-canonical-block-id]')) {
-      if (figure.querySelectorAll('img').length !== 1 || figure.querySelector('figcaption')?.textContent.trim()) continue
+      if ((figure.querySelectorAll('img').length !== 1 && !figure.querySelector('.figure-block')) || figure.querySelector('figcaption')?.textContent.trim()) continue
       const index = pages.indexOf(figure.closest('.pagedjs_page'))
       const unit = figure.closest('[data-pdf-unit]')?.getAttribute('data-pdf-unit')
       if (index < 1 || !unit || out.some(entry => entry.unit === unit)) continue

@@ -10,6 +10,11 @@
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
 | `import-pipeline/repair.test.mjs` | 捕获返修命令未经 Owner 同意改答案、讲评答案位置对不上仍硬改、讲评说明仍写旧答案、非大小写或非语法填空的答案更正自动同步讲评、没装向量依赖仍软发布、补向量没做完却没写进回执 |
+| `import-pipeline/lecture-render.test.mjs` | BUB-629：捕获合段跨过空格号的完形解析整组显示不出来、高亮落在别的词上，或「有解析但页面渲染不出来」没在送审前拦下（用太原 2025 二模完形的结构，字母已打码） |
+| `import-pipeline/lib-clean-picture.test.mjs` | BUB-616：捕获题图重截或换重画图时丢掉画面、浅色底或原卷文字，没有 Owner 依据就盖标记或换图，或印出的宽度算错 |
+| `import-pipeline/lib-figure-text-check.test.mjs` | BUB-616：捕获导题时表格、页脚或别人的公众号标记被截进题图却没有停下来问 |
+| `import-pipeline/lib-line-restore.test.mjs` | BUB-607：捕获校对时一行原文被上一行盖掉没有拦下，或返修补回了原卷没有的字 |
+| `import-pipeline/lib-table-image.test.mjs` | BUB-616：捕获截成图片的表格改回原生表格后，格子和原卷 OCR 对不上，或误改了不该改的图 |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
 | `import-pipeline/lib-structure-repair.test.mjs` | 捕获返修把原卷真分段的两段合并（下段首行缩进、上段句号结束且下段大写、不在相邻两页），或把只有首行缩进的长段判成漏分段 |
 | `import-pipeline/lib-listening-repair.test.mjs` | 捕获返修重切听力时改了中间遍的边界、首末词对不上 ASR 证据仍装进去，或原审查被就地改动 |
@@ -43,6 +48,7 @@
 | `questionGroupOrder.test.mjs` (`server/question-bank/`) | BUB-488：捕获题组列表排序（按卷、按卷内位置）又去读篇章正文、试卷和题组的整行（冷启动时一片就要把这几张表读一遍）：查询计划必须走 `idx_passages_id_source`、`idx_question_groups_list_order`、`idx_sources_list_order` 三个覆盖索引，有没有这些索引排出来都和原来的连表排序同一个顺序（含按年份/地区筛选），`schema.sql` 里有这三个索引 |
 | `reviewFileRegistry.test.mjs` (`shared/import-storage/`) | 存储规则 ADR-0028：捕获送审文件未登记仍收、超预算或内嵌长 base64（≥64 KiB）不拦、旧格式 rule.json 被新预算误拦 |
 | `sourceReferenceFigureFiles.test.mjs` (`server/paper-import/`) | BUB-493 存储规则 S1/S2：写作配图分离存（`source-references/figures/<sha>.png`）后读回不逐字节一致、文件缺失/被改/改名仍放行、答案页 dataUrl 变化、登记表不收配图或仍收内嵌 base64、送审前没分离或误改已封存原样的 sidecar、发布目录多写/少写配图 |
+| `verify-figure-block.mjs` | BUB-619 图形块：坏数据或对不上的构件引用没被拒收、编译时丢了构件、卷面或手机上字出框、打印占的地方和原图不一样、打印带出高亮层，以及没有图形块的卷打印被改动 |
 | `verify-review-compatibility.mjs` | Review 兼容性判定错误 |
 | `verify-review-build-identity.mjs` | 构建身份失配仍可复用 |
 | `verify-review-compatibility-store.mjs` | 兼容性状态与持久化不一致 |
@@ -681,6 +687,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-off-syllabus-stable.mjs` | 超纲口径前后对比 (BUB-596)：补词条、改释义后，仓库样卷的本卷超纲词、篇章难度档位和单元包超纲词跟基线（scripts/paper-dictionary/off-syllabus/baseline.json）逐词比；失败说明多了、少了超纲词或难度变了档，会列出卷子和词。确实该变的逐条看过再 `--update` 重写基线 | yes |
 | `verify-listening-precision.mjs` | 看原文听 + 精听播放器 (listening notebook review, Chromium, synthetic notebook + silent WAV): each transcript sentence's text equals the source exactly and mark pieces never nest; tapping a word with connected-speech marks lists every mark on it and plays only that clip; ← → ↑ space R move between sentences and cycle the loop 3/5/always/off, ignored while typing; a 3-time loop and 句末停 stop at the sentence end; rate and layer toggle are remembered; a paper without marks shows no legend | yes |
 | `verify-listening-line-wraps.mjs` | 听力句印刷折行 (shared/listening-sentences, BUB-478): a printed line wrap is not a sentence boundary on import, already split sentences are merged on read (head id + mergedIds, both passes, translations, connected-speech marks shifted), a long pause or speaker change keeps them apart, the paper-asset route serves listening-analysis-v1.json merged, and re-merging a stored analysis carries translations by range while authored ones match by id | yes |
+| `verify-listening-printed-marks.mjs` | question numbers printed in a listening transcript (`[6] Sorry…`, `[8]②`, BUB-638): removed on read only for questions of that segment whose quote the page numbers itself, other brackets kept, sentence offsets, quotes and connected-speech marks move with the text, the stored analysis is untouched, and the paper-asset route and the companion PDF use the same rule | yes |
 | `verify-listening-share-page.mjs` | Public listening notebook share page (iPhone 13 and 1440 desktop Chromium, synthetic fixture): answers, transcript and lecture stay hidden until a whole material is submitted, the review request carries exactly that material's choices, a failed review can be retried, a reload in review re-fetches with stored choices, a revoked share shows no retry, and only `/api/public/` is called (plus connected-speech marks, never before submit) | yes |
 | `verify-material-practice-machine.mjs` | Pure transitions of the listening material practice state machine (`materialPracticeMachine.ts`): opening phase, pick/check/skip/redo and which answers get re-saved, exam-style single play, select/dictation/sheet snaps, share-page unlock flags, question results | yes |
 | `verify-listening-mistakes-route.mjs` | 我的错题 on its own address (1440 desktop Chromium, synthetic fixture): the old `notebookId=mistakes` address is rewritten to `?view=mistakes` keeping the 去听一遍 target, which opens in review with the recorded choices; 回到错题列表 and the topbar back close the item first, then go to the notebook list whose 我的错题 row links to `?view=mistakes`; the 弱点概览 (shared SkillBar, `GET /api/listening-skills`) starts collapsed, lists stem types seen ≥3 weakest first, gives only the weakest 只看这类错题 (filters the list, chip clears it) and remembers being open | yes |
@@ -731,6 +738,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/batch-rework.test.mjs` | 捕获返工复查只答一部分、SHA 不对或交空稿时，原来的疑点被悄悄放行 |
 | `import-pipeline/fast-products.test.mjs` | 捕获无听力卷的产品种类改由音频文件有无决定，或有听力卷少出产品 |
 | `import-pipeline/finish-owner-listening.test.mjs` | 捕获收尾步骤在校验失败或缺切分绑定时覆盖 Owner 已判的听力切分 |
+| `import-pipeline/lib-figure-recut.test.mjs` | 捕获题图框画窄没停下、重截没用原卷分辨率、换了框或图却沿用上次的看图确认，或清晰度不够的图被记成定稿 |
 | `import-pipeline/inline-blank-gloss.test.mjs` | 捕获空格旁的中文注释、引号被误判成缺空格，或英文单词贴着空格被放过 |
 | `import-pipeline/asr-slot.test.mjs` | 捕获语音识别的占位锁提前释放、丢掉退出码，或先建了识别器要求独占的目录 |
 | `import-pipeline/lib-listening-cut-snap.test.mjs` | 捕获听力切点落在提示音里、切掉尾音，或把本来就在静音里的切点挪走 |

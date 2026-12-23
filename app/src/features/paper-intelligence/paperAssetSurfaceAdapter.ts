@@ -13,6 +13,7 @@
  */
 
 import type { CanonicalReadingSurfaceFigureBlock, CanonicalReadingSurfaceParagraphBlock } from '../../../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
+import { joinedParagraphId, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
@@ -215,10 +216,11 @@ export function buildPaperAssetSurfaceModel(
     throw new Error('[C6a-4] reviewed analysis paperId does not match paper asset.')
   }
 
-  const group = asset.content.groups[groupId]
-  if (!group) {
+  const assetGroup = asset.content.groups[groupId]
+  if (!assetGroup) {
     throw new Error(`[C6a-4] paper-asset group not found: ${groupId}`)
   }
+  const group = withJoinedPassage(assetGroup, input.canonicalParagraphs)
   if (group.groupType !== 'reading') {
     throw new Error(`[C6a-4] source=paper-asset currently supports reading groups only: ${groupId}`)
   }
@@ -262,7 +264,8 @@ export function buildPaperAssetSurfaceModel(
     ), { answersInText: false })
     teachingSource = source
   } catch (error) {
-    console.warn(`[paper-asset] teaching unavailable for ${groupId}`, error)
+    // Walk-through and import checks look for this tag (BUB-629).
+    console.error(`[lecture-unrenderable] ${groupId}: whole-passage teaching: ${error instanceof Error ? error.message : String(error)}`)
     teachingContent = {
       unavailable: true,
       discourseSummary: '', discourseItems: [], translationParagraphs: [], longSentences: [],
@@ -402,7 +405,7 @@ function buildEvidence(
     for (let index = 0; index < (correct?.evidence ?? []).length; index++) {
       const item = correct?.evidence?.[index]
       if (!item?.quote) continue
-      const range = resolveQuoteInTextMap(item.paragraphId, item.quote, textMap)
+      const range = resolveQuoteInTextMap(joinedParagraphId(group.passage?.paragraphs, item.paragraphId), item.quote, textMap)
       if (!range) continue
       evidence.push({
         id: `${questionId}-support-${index + 1}`,
@@ -416,7 +419,7 @@ function buildEvidence(
       for (let index = 0; index < (option.trapEvidence ?? []).length; index++) {
         const item = option.trapEvidence?.[index]
         if (!item?.quote) continue
-        const range = resolveQuoteInTextMap(item.paragraphId, item.quote, textMap)
+        const range = resolveQuoteInTextMap(joinedParagraphId(group.passage?.paragraphs, item.paragraphId), item.quote, textMap)
         if (!range) continue
         evidence.push({
           id: `${questionId}-trap-${option.label.toLowerCase()}-${index + 1}`,
@@ -486,7 +489,7 @@ function buildAnalysisViews(
       },
     )
 
-    supportEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId).map(item => ({
+    supportEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId && item.kind === 'support').map(item => ({
       evidenceId: item.id, role: 'supporting' as const, paragraphId: '', quote: item.quote, figureRegion: item.target,
     })))
     out[questionId] = {
@@ -514,6 +517,10 @@ function buildAnalysisViews(
               : []
           },
         )
+        trapEvidenceRows.push(...figureEvidence.filter(item => item.questionId === questionId
+          && item.kind === 'trap' && item.optionLabel === option.label).map(item => ({
+          evidenceId: item.id, role: 'trap' as const, paragraphId: '', quote: item.quote, figureRegion: item.target,
+        })))
         const trap = row?.status === 'wrong' ? row.trap : undefined
         // r2-trap-audit — adapter contract stays a plain field passthrough
         // (plan.md: adapter only does the minimal change the suspension

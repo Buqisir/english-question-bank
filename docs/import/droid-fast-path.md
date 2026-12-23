@@ -42,7 +42,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | --- | --- | --- | --- |
 | 1 | `fast-import.mjs prep <id> --audio <mp3> --proofreaders N -- <init 参数>` | init；并行 OCR evidence、（本地目标时）重启本地 Review、stage 音频；后台 Apple 整文件 ASR；生成 worksheets；按字数分页并打印第一轮提示词 | 旧流程历史实测 34 s |
 | 2 | 第一轮：N 个校对 worker 并行 | 每人 1–3 页 `drafts/`，规则 `ocr-proofread-rules.md`；同时顺带记录 `source-flags/<首页>.json`（原卷语法错、答案、小标题、水印） | 约 3 分 |
-| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 小标题与水印 → 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词 | 新引擎待批量实测 |
+| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词 | 新引擎待批量实测 |
 | 4 | 第二轮：4 个 worker 并行 | 摘要 3 片、metadata 1 份；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
@@ -149,6 +149,11 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
   （开/关 VAD 各一遍），证据写成 `listening-review-evidence/{vad,novad}-<名>-window-NNN.json`。
   仅保留作人工诊断，不替代 v2 判定，也不绕过送审门禁。重做规则用
   `after-proofread <id> --redo-from asr-apple-rule-v2`；旧 attempt 保留。
+- 题图重截（`figure-recut`，BUB-635）：证据截图固定 144 ppi，这一步按该页扫描图自己的分辨率（矢量页 300，上限 600）
+  照原框重截，写成 `displayVariant`，原截图留底；已有重画版或人工批准过的截图不动。随后停一次，`next.json` 给出
+  `fast/figure-recut/sheet-N.png`（左边原页带红框，右边学生看到的图）和续跑命令。逐张看完用
+  `after-proofread <id> --figures-checked`：确认只对看过的这一批框和图有效，任何一张变了会再停。
+  `verify` 之后写 `signals/figure-decisions.json`；原卷本身不到 200 ppi 的图记 `waiting-owner`，不算定稿。
 - `--redo-from <步骤>`：忘掉该步骤及之后所有步骤，并把对应已装 sidecar 和 `products/` 挪进
   `superseded/`。上游改了 Materialization 后从 `figure-sizes` 或更早重做；第二轮作者稿按 ID
   复用，不需要重派 worker。中文编号后处理位于 materialize 之后、拼写和下游 digest 之前，
