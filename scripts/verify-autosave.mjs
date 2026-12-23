@@ -237,6 +237,15 @@ await test('路上就撤销、随即离开：那边最后是撤销后的，不�
     assert.deepEqual([t.server.doc.value.text, status(t), t.conflicts()], ['旧', 'saved', 0], `${fate} ${leaveNow}`)
   }
 })
+await test('路上有一笔时关网页又回来，马上改回已存的那份：那边最后是改回后的，不管另发的那份什么时候到', async () => {
+  for (const fate of ['ok', 'lost', 'down']) for (const delay of [0, 30, 80, 200, 300, 600]) {
+    const t = setup({ initial: old, fate: plan(fate) })
+    t.change('甲'); void t.saver.flush(); await t.time.advance(20)
+    t.change('乙'); void t.close(true, delay); t.revert()
+    await t.time.advance(10_000)
+    assert.deepEqual([t.server.doc.value.text, status(t), t.conflicts()], ['旧', 'saved', 0], `${fate} ${delay}`)
+  }
+})
 await test('flush 等到这一轮落定', async () => {
   const t = setup({ initial: old })
   t.change('甲')
