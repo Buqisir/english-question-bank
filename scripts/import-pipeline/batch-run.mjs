@@ -96,12 +96,13 @@ function parseOptions(args) {
   for (let i = 0; i < args.length; i++) {
     const key = args[i]
     if (['--submit', '--dry-run', '--clear-pause', '--local-only'].includes(key)) opts[key.slice(2)] = true
-    else if (['--batch', '--keys', '--parallel', '--max-agents', '--retry', '--papers', '--reason'].includes(key)) {
+    else if (['--batch', '--keys', '--parallel', '--max-agents', '--retry', '--recheck-done', '--papers', '--reason'].includes(key)) {
       if (!args[i + 1] || args[i + 1].startsWith('--')) fail(`${key} 缺少值`)
       opts[key.slice(2)] = args[++i]
     } else fail(`未知参数：${key}`)
   }
   if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]{0,79}$/u.test(opts.batch || '')) fail('--batch 需要安全的批次名')
+  if (opts['recheck-done'] && !opts.submit) fail('--recheck-done 会查生产并补传缺项，要和 --submit 同用')
   if (opts['local-only'] && opts.submit) fail('--local-only 不能和 --submit 同用')
   for (const [key, fallback] of [['parallel', 3], ['max-agents', 8]]) {
     opts[key] = Number(opts[key] ?? fallback)
@@ -981,8 +982,9 @@ function recordDoneSheet(ctx, paper) {
   ctx.save()
 }
 async function recheckDoneSheet(ctx, paper) {
-  // It may upload what is missing, so one paper at a time.
-  await ctx.serialProduction(() => fast(ctx, paper, 'done-check'))
+  // About twenty reads online, and it uploads what is missing: only for papers named on the command
+  // line, through the production lock and its gap. A plain rerun must not go over the whole batch.
+  await production(ctx, paper, 'done-check', () => fast(ctx, paper, 'done-check'))
   paper.state = 'soft-published'
   recordDoneSheet(ctx, paper)
 }
@@ -1131,13 +1133,16 @@ function compactMetadataIssues(feedback) {
   })
   return JSON.stringify({ ...feedback, issues: list, sharedAllowedValues: shared }, null, 2)
 }
+const idList = value => (value || '').split(',').map(id => id.trim()).filter(Boolean)
+// A plain rerun reads the stored sheets; production is asked only about the papers named.
+export const doneRecheckNamed = (opts, paperId) => Boolean(opts.submit) && idList(opts['recheck-done']).includes(paperId)
 async function processPaper(ctx, paper) {
   // An interrupted production step must surface even after the paper was reported.
   if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.walk?.failed && !paper.done.walk) {
     try { checkPaused(ctx); await walkPaper(ctx, paper) } catch (error) { block(ctx, paper, error) }
     return
   }
-  if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.done.walk && !doneSheetOf(paper.paperId)?.done) {
+  if (paper.state === 'soft-published' && !paper.pendingProduction && paper.done.walk && doneRecheckNamed(ctx.opts, paper.paperId)) {
     try { checkPaused(ctx); await recheckDoneSheet(ctx, paper) } catch (error) { block(ctx, paper, error) }
     return
   }
@@ -1286,7 +1291,9 @@ async function runBatch(ctx) {
   await lock(path.join(batchRoot, 'runner.lock'), async (updateLock) => lock(path.join(ctx.dir, 'batch.lock'), async () => {
     recordChildren = () => updateLock({ children: [...children].map((child) => child.pid).filter(Boolean) })
     if (ctx.opts['clear-pause']) clearPause(ctx)
-    for (const id of (ctx.opts.retry || '').split(',').map((value) => value.trim()).filter(Boolean)) retryPaper(ctx, id)
+    const unknown = idList(ctx.opts['recheck-done']).filter(id => !ctx.state.papers[id]?.done?.walk)
+    if (unknown.length) fail(`--recheck-done 只收本批次已走查过的卷：${unknown.join('、')}`)
+    for (const id of idList(ctx.opts.retry)) retryPaper(ctx, id)
     checkPaused(ctx)
     const origin = reviewOrigin({ allowLocal: ctx.opts['local-only'] })
     if (ctx.state.reviewOrigin && ctx.state.reviewOrigin !== origin) throw new Paused('origin_changed', '不能更换已开始批次的 Review 目标')
@@ -1573,7 +1580,7 @@ export async function main(argv = process.argv.slice(2)) {
   const [command, ...args] = argv
   if (command === 'progress') { progress(); return }
   if (command === 'snapshot') { await refreshProductionSnapshot(); return }
-  if (!['intake', 'run', 'status', 'withdraw'].includes(command)) fail('用法：batch-run.mjs <intake|run|status|withdraw> --batch <名>；withdraw --papers <paperId,…> --reason <原因>；intake --keys <key列表>；run [--submit] [--parallel 3] [--max-agents 8] [--dry-run] [--retry <paperId,…>] [--clear-pause]；progress；snapshot')
+  if (!['intake', 'run', 'status', 'withdraw'].includes(command)) fail('用法：batch-run.mjs <intake|run|status|withdraw> --batch <名>；withdraw --papers <paperId,…> --reason <原因>；intake --keys <key列表>；run [--submit] [--parallel 3] [--max-agents 8] [--dry-run] [--retry <paperId,…>] [--recheck-done <paperId,…>] [--clear-pause]；progress；snapshot')
   const opts = parseOptions(args)
   const ctx = makeContext(opts)
   if (command === 'status') { printStatus(ctx); return }

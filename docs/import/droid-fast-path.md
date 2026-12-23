@@ -301,6 +301,7 @@ Sol 必须看实际 Screen 图，并引用 PDF 检查结果生成如实说明，
 主 Agent 读 `imports/batch/<名>/status.json` 和 `escalations.md`；完整日志、提示词、
 图片与检查 JSON 都在 `logs/`。正常中断重跑同一 run 即续跑，已完成 worker 复用哈希
 收据；blocked 与批次 paused 不自动清除。人工处理后用 `run --retry <paperId,…>` 重排 blocked 卷，
+补完完工单缺项后用 `run --submit --recheck-done <paperId,…>` 重查点名的卷（会查生产并补传；不点名只读已存的完工单），
 只读核对生产结果后用 `run --clear-pause` 解除暂停（释放无活进程的生产锁、清 pending 标记，
 原记录留在 history）。不能删除提交 ledger 来“重试”。本地做完、但要换卷号重导的卷，用
 `withdraw --batch <名> --papers <paperId,…> --reason <原因>` 标成 blocked（`withdrawn`），

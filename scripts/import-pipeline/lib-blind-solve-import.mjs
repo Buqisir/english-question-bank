@@ -22,7 +22,7 @@ function imagePaths(paperDir, materialization) {
   if (!materialization.media?.length || !existsSync(directory)) return () => null
   const files = new Map(readdirSync(directory).map(name => path.join(directory, name))
     .map(file => [`sha256:${createHash('sha256').update(readFileSync(file)).digest('hex')}`, relative(file)]))
-  const digests = new Map(materialization.media.map(item => [item.mediaId, item.sha256]))
+  const digests = new Map(materialization.media.map(item => [item.mediaId, item.displayVariant?.sha256 ?? item.sha256]))
   return mediaId => files.get(digests.get(mediaId)) ?? null
 }
 

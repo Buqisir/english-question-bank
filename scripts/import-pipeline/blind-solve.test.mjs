@@ -63,6 +63,14 @@ test('the request shows the material and never an answer', () => {
   for (const secret of ['are resigned', 'which##that', 'sample letter', 'authority', 'official']) assert.ok(!sent.includes(secret), secret)
 })
 
+test('a re-cropped picture is a new question for the solver', () => {
+  const recut = materialization()
+  recut.media[0].displayVariant = { sha256: 'sha256:bb' }
+  const keys = value => blindSolveGroups(value).map(({ key }) => key)
+  const [before, after] = [keys(materialization()), keys(recut)]
+  assert.deepEqual(before.map((key, index) => key === after[index]), before.map((_, index) => index !== 1))
+})
+
 test('any answer, analysis or model-writing field or wording stops the request', () => {
   const clean = () => solveRequest(blindSolveGroups(materialization()))
   for (const spoil of [
