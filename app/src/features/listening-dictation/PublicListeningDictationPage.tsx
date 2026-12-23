@@ -17,7 +17,7 @@ export function PublicListeningDictationPage({ code }: { code: string }) {
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null)
   const [settings, setSettings] = useState<RunnerSettings>(readRunnerSettings)
   const items = data?.items ?? []
-  const { runner, state } = useDictationRunner(audio, items)
+  const { runner, state } = useDictationRunner(audio, items, data?.audio)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -51,7 +51,7 @@ export function PublicListeningDictationPage({ code }: { code: string }) {
           <div role="status" aria-busy="true" className="listening-dictation-loading"><ListMusic size={24} aria-hidden="true" />正在准备录音</div>
         ) : (
           <>
-            <audio ref={setAudio} src={data.audio.url} preload="auto" />
+            <audio ref={setAudio} preload="auto" />
             <section {...surfaceProps({ variant: 'sheet' }, 'listening-dictation-stage')} aria-labelledby="listening-dictation-title">
               <div className="listening-dictation-title-row">
                 <h1 id="listening-dictation-title">{data.title}</h1>

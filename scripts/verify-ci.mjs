@@ -396,6 +396,7 @@ const registry = {
   'scripts/verify-listening-today.mjs',
   'scripts/verify-connected-speech.mjs',
   'scripts/verify-listening-dictation.mjs',
+  'scripts/verify-clip-player.mjs',
   'scripts/verify-unit-pack-store.mjs',
   'scripts/verify-release-data-paths.mjs',
   'scripts/verify-listening-renditions.mjs',
