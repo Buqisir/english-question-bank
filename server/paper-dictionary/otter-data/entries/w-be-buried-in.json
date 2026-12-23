@@ -20,14 +20,26 @@
     ],
     "contexts": [
       {
-        "notNear": [
-          "ground",
-          "soil",
-          "earth",
-          "sand",
-          "snow",
-          "mud",
-          "grave"
+        "near": [
+          "book",
+          "books",
+          "novel",
+          "novels",
+          "work",
+          "homework",
+          "papers",
+          "paper",
+          "documents",
+          "files",
+          "newspaper",
+          "thought",
+          "thoughts",
+          "study",
+          "studies",
+          "reading",
+          "research",
+          "phone",
+          "phones"
         ]
       }
     ]

@@ -29,11 +29,18 @@
       {
         "notNear": [
           "room",
-          "house",
-          "car",
-          "apartment",
+          "rooms",
+          "bedroom",
           "classroom",
-          "office"
+          "kitchen",
+          "bathroom",
+          "house",
+          "apartment",
+          "flat",
+          "office",
+          "car",
+          "find",
+          "see"
         ]
       }
     ]

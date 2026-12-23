@@ -39,6 +39,22 @@
           "or",
           "and"
         ]
+      },
+      {
+        "before": [
+          "or",
+          "and"
+        ],
+        "sentence": [
+          "with",
+          "alone",
+          "together",
+          "pairs",
+          "group",
+          "groups",
+          "team",
+          "teams"
+        ]
       }
     ]
   },

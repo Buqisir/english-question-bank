@@ -32,16 +32,11 @@
         "notNear": [
           "man",
           "woman",
-          "boy",
-          "girl",
           "partner",
           "partners",
           "trainees",
-          "friend",
           "friends",
-          "classmate",
-          "classmates",
-          "family"
+          "classmates"
         ]
       }
     ]
