@@ -354,3 +354,32 @@ test('a lecture written before the join keeps pointing into the halves', () => {
   deepStrictEqual(carryTextEdit(texts, documents, edit), { unresolved: [], review: [] })
   deepStrictEqual(documents.lecture.groups.g.teachingContent.annotations[0].sourceRanges[0], { textId: 's', paragraphId: 'b:2', start: 7, end: 14, quote: 'mistake' })
 })
+
+// Options and stems by their place in the paper: the walk's full stop (W4), then a misspelt word, then the
+// passage around the blank, all in one repair (BUB-637).
+for (const { name, family, document, group, validate } of lectureFixtures().filter(({ family }) => family !== 'grammarFill')) {
+  test(`${name}: full stops, spelling and passage edits of one repair add up`, () => {
+    const listed = options => Object.entries(options ?? {}).map(([label, text]) => ({ label, text }))
+    const source = { questions: group.questions.map(({ id, options }) => ({ questionId: id, options: listed(options) })), optionBank: group.optionBank ?? [] }
+    const texts = [{ groupId: group.groupId, lectures: ['lecture'], source, questions: { optionBank: [], ...group }, joins: [], paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }]
+    const next = structuredClone(document)
+    const now = structuredClone(group)
+    const edit = (jsonPointer, oldText, newText) => {
+      const { unresolved, review } = carryTextEdit(texts, { lecture: next }, { jsonPointer, oldText, newText })
+      // A stem and its passage are misspelt one at a time, so only their locating word is worth a look.
+      deepStrictEqual([unresolved, review.filter(text => !text.includes('的写法不再相同'))], [[], []], `${jsonPointer} ${newText}`)
+      return newText
+    }
+    const misspell = text => text.replace(/[a-z]{4,}/u, word => `${word.slice(0, 2)}x${word.slice(2)}`)
+    const restop = text => (text.endsWith('.') ? text.slice(0, -1) : `${text}.`)
+    now.optionBank?.forEach((option, index) => { for (const change of [restop, misspell]) option.text = edit(`/groups/0/optionBank/${index}/text`, option.text, change(option.text)) })
+    now.questions.forEach((question, index) => {
+      source.questions[index].options.forEach(({ label }, at) => {
+        for (const change of [restop, misspell]) question.options[label] = edit(`/groups/0/questions/${index}/options/${at}/text`, question.options[label], change(question.options[label]))
+      })
+      if (family === 'reading') question.stem = edit(`/groups/0/questions/${index}/stem`, question.stem, misspell(question.stem))
+    })
+    now.paragraphs.forEach((paragraph, index) => { paragraph.text = edit(`/groups/0/blocks/${index}/content/0/text`, paragraph.text, misspell(paragraph.text)) })
+    validate(next, now)
+  })
+}

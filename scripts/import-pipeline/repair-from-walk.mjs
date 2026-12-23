@@ -34,7 +34,7 @@ import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
-import { carryLectureQuotes } from './lib-lecture-quotes.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, quoteFields, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
@@ -60,6 +60,7 @@ const CONFIRMATION_FILE = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
 const MEDIA_DIRECTORY = 'materialization/media'
 const OCR_REPORT_FILE = 'agent-ocr-correction-report-v2.json'
 // Passage text runs; stems and options are not passage paragraphs.
+const QUESTION_TARGET = /^\/groups\/\d+\/(?:questions\/(\d+)\/(?:stem|options\/(\d+)\/text)|optionBank\/(\d+)\/text)$/u
 const TRANSCRIPT_TARGET = /^\/listening\/transcript\/(\d+)\/text$/u
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
 const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
@@ -186,7 +187,7 @@ function lectureTexts(directory, documents, reviewJoins) {
     const lectures = Object.keys(documents).filter(name => documents[name].groups?.[groupId])
     if (!lectures.length) return { groupId }
     const group = buildNck1AnalysisGroup(projection.paperAsset, source, order, projection.materialization.media)
-    return { groupId, lectures, questions: group, joins: joins.filter(join => join.groupId === groupId), paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
+    return { groupId, lectures, source, questions: group, joins: joins.filter(join => join.groupId === groupId), paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
   })
 }
 
@@ -194,6 +195,14 @@ const optionTextsOf = ({ questions, optionBank }) => (optionBank.length ? option
 // A whole id, bare or inside a [[…]] mark: `block:1` is not `block:11`.
 const mentions = (document, id) => { const text = JSON.stringify(document); return text.includes(JSON.stringify(id)) || text.includes(`[[${id}]]`) || text.includes(`[[${id}|`) }
 const CONTINUATION_TARGET = /^\/groups\/\d+\/writingTask\/(?:(material|starter)s?\/(\d+)|prompt)$/u
+
+// The lectures an edit can reach: those of its group, or of the listening part.
+function lecturesOfEdit(texts, documents, { jsonPointer }) {
+  const group = texts[/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1]]
+  if (group?.lectures) return group.lectures
+  if (jsonPointer.startsWith('/listening/')) return ['analysis-listening.json'].filter(name => documents[name])
+  return Object.keys(documents).filter(name => !group || (group.writing ? documents[name].taskType === 'continuation' : documents[name].applicationAnalysis))
+}
 
 // The passage as a lecture reads it: a joined paragraph is one, under the id of its first half. Lectures
 // written before the join may still point into the halves; the submission check accepts both.
@@ -209,7 +218,29 @@ export function joinedParagraphs(paragraphs, joins = []) {
   return [...joined].map(([paragraphId, text]) => ({ paragraphId, text }))
 }
 
-// Carries one edited run of a passage or a continuation task into the lectures that quote it.
+// A lecture written before a join reads its halves.
+const layoutOf = (document, joins = []) => (joins.some(join => join.fragments.slice(1).some(({ blockId }) => mentions(document, blockId))) ? 'halves' : 'joined')
+
+// An option or a stem is found by its question and letter, never by its words.
+function carryQuestionEdit(group, documents, [, questionIndex, optionIndex, bankIndex], { oldText, newText }) {
+  const found = { unresolved: [], review: [] }
+  const question = questionIndex === undefined ? null : group.source.questions[questionIndex]
+  const stem = question && optionIndex === undefined
+  const label = stem ? null : (question ? question.options[optionIndex] : group.source.optionBank[bankIndex]).label
+  const change = { questionId: question?.questionId ?? null, label, oldText, newText }
+  const layouts = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
+  for (const name of group.lectures) {
+    const lecture = { [name]: documents[name] }
+    const carried = stem ? carryStemText(lecture, change)
+      : carryOptionText(lecture, change, { paragraphs: layouts[layoutOf(documents[name], group.joins)], questions: group.questions })
+    found.unresolved.push(...carried.unresolved)
+    found.review.push(...carried.review)
+  }
+  if (!stem) group.questions = withOptionText(group.questions, change)
+  return found
+}
+
+// Carries one edited run of a passage, a question or a continuation task into the lectures that quote it.
 export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
   const group = texts[Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])]
   const writing = group?.writing && CONTINUATION_TARGET.exec(jsonPointer)
@@ -222,6 +253,8 @@ export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText 
     return carryLectureQuotes(lectures, { paragraphId: `${kind}:${index}`, oldText, newText,
       ...(kind === 'material' ? {} : { source: kind === 'starter' ? `paragraph${index + 1}Starter` : kind }) }, { paragraphs })
   }
+  const asked = group?.paragraphs && QUESTION_TARGET.exec(jsonPointer)
+  if (asked) return carryQuestionEdit(group, documents, asked, { oldText, newText })
   const found = { unresolved: [], review: [] }
   if (!group?.paragraphs || !PASSAGE_TARGET.test(jsonPointer)) return found
   const [change] = paragraphChangesFor(new Map(group.paragraphs.map(({ paragraphId, text }) => [paragraphId, text])), [{ jsonPointer, oldText, newText }])
@@ -229,10 +262,9 @@ export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText 
   const before = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
   group.paragraphs = group.paragraphs.map(entry => (entry.paragraphId === change.paragraphId ? { ...entry, text: change.newText } : entry))
   const after = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
-  const lowers = (group.joins ?? []).flatMap(join => join.fragments.slice(1).map(({ blockId }) => blockId))
   const optionTexts = optionTextsOf(group.questions)
   for (const name of group.lectures) {
-    const layout = lowers.some(id => mentions(documents[name], id)) ? 'halves' : 'joined'
+    const layout = layoutOf(documents[name], group.joins)
     const at = before[layout].findIndex(({ paragraphId, text }) => after[layout].find(entry => entry.paragraphId === paragraphId).text !== text)
     const { paragraphId, text } = before[layout][at]
     const carried = carryLectureQuotes({ [name]: documents[name] }, { paragraphId, oldText: text, newText: after[layout][at].text },
@@ -462,6 +494,13 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       }
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
+    // Notes a person wrote about a corrected word: they are read, not changed.
+    for (const change of changes) {
+      for (const name of lecturesOfEdit(texts, documents, change)) {
+        const carried = quoteFields(documents[name])
+        lectureReview.push(...lectureMentions({ [name]: documents[name] }, [change], at => carried(at.slice(name.length))))
+      }
+    }
   }
   if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
@@ -517,7 +556,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set([...lectureReview, ...lectureMentions(documents, changes)])], identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.

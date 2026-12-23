@@ -289,12 +289,13 @@ export function reviewedTextEdits(review, finding) {
 
 // Notes and translations a person wrote about a corrected word do not follow by themselves; where the old
 // word still stands in a lecture, a person looks. Words under four letters say nothing on their own.
-export function lectureMentions(documents, changes) {
+// `skip(at)`: fields that carry their quotes themselves (quoteFields).
+export function lectureMentions(documents, changes, skip = () => false) {
   const words = [...new Set(changes.flatMap(change => change.edits).filter(({ ruleId, category }) => SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE && category !== 'source_mark')
     .map(({ before }) => before).filter(before => /\p{L}{4}/u.test(before)))]
   const found = []
   const walk = (value, at) => {
-    if (typeof value === 'string') for (const word of words) { if (indexOfWhole(value, word, 0) >= 0) found.push(`${at}：${word}`) }
+    if (typeof value === 'string' && !skip(at)) for (const word of words) { if (indexOfWhole(value, word, 0) >= 0) found.push(`${at}：${word}`) }
     if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) walk(child, `${at}/${key}`)
   }
   for (const [name, document] of Object.entries(documents)) walk(document, name)
