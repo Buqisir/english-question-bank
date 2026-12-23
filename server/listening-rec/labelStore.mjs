@@ -476,19 +476,23 @@ export function createListeningRecLabelStore({
     return cache
   }
 
-  const buildSliced = () => runSliced(buildSteps(), {
-    task: 'listening-rec', sliceMs, report: stats => { lastBuild = stats },
+  const buildSliced = isStale => runSliced(buildSteps(), {
+    task: 'listening-rec', sliceMs, isStale, report: stats => { lastBuild = stats },
   })
 
-  /** 后台建（启动预热、过期重建）：在 runWithReader 自开的读者里分片，建好再换；途中有写入就不换。 */
+  /** 后台建（启动预热、过期重建）：在 runWithReader 自开的读者里分片，建好再换；途中有写入就重建最新的。 */
   function warm() {
     if (!runWithReader) return Promise.resolve(null)
-    inflight ??= runWithReader(async () => {
-      const started = epoch
-      const snapshot = await buildSliced()
-      if (started === epoch) cache = snapshot
-      return snapshot
-    }).catch(error => {
+    inflight ??= (async () => {
+      // 途中又失效就接着重建最新的，同时只有一份在建（没变的卷不重读）。连发几份卷时原来会各起一次整库重建（BUB-632）。
+      for (;;) {
+        const started = epoch
+        const snapshot = await runWithReader(() => buildSliced(() => started !== epoch))
+        if (!snapshot || started !== epoch) continue
+        cache = snapshot
+        return cache
+      }
+    })().catch(error => {
       warn(`[listening-rec] 后台建快照失败：${error?.message || error}`)
       return null
     }).finally(() => { inflight = null })
@@ -510,7 +514,6 @@ export function createListeningRecLabelStore({
   function refresh() {
     if (!runWithReader) { invalidate(); return Promise.resolve(null) }
     epoch += 1
-    inflight = null
     return warm()
   }
 

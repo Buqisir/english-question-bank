@@ -651,3 +651,31 @@ test('BUB-506: the snapshot is built in the background and a stale one keeps ser
     assert.notEqual(store.getSnapshot(), rebuilt)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+test('BUB-632: publishing several papers in a row rebuilds one snapshot at a time and ends on the newest', async () => {
+  const { root, labelsDir } = fixture()
+  try {
+    let live = 0
+    let most = 0
+    const store = createListeningRecLabelStore({
+      paperAssetsDir: path.join(root, 'assets'), labelsDir, warn: () => {}, sliceMs: 0,
+      runWithReader: async action => {
+        live += 1
+        most = Math.max(most, live)
+        try { return await action() } finally { live -= 1 }
+      },
+    })
+    const first = await store.warm()
+    const refreshed = []
+    for (let paper = 0; paper < 5; paper += 1) {
+      refreshed.push(store.refresh())
+      await new Promise(resolve => setImmediate(resolve))
+      assert.equal(store.getSnapshot(), first, 'the old snapshot keeps serving meanwhile')
+    }
+    const results = await Promise.all(refreshed)
+    assert.equal(most, 1, 'never two rebuilds at once')
+    assert.notEqual(results[4], first)
+    assert.ok(results.every(snapshot => snapshot === results[4]), 'every caller gets the snapshot built after the last publish')
+    assert.equal(store.getSnapshot(), results[4])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
