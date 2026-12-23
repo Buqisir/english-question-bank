@@ -211,6 +211,7 @@ export function spellingEdit(review, finding) {
 // (Owner 2026-12-10: 原卷错字走走查→返修→软发布). detail.context is a passage snippet that occurs once in
 // the source; detail.edits are [{ before, after }] inside it, in order. Each edit must be a mark-only
 // change (letters and digits kept) or one-word spelling fix; anything else stays with a person.
+// A wrong word the paper itself printed may be swapped for one other word with detail.ownerRef (BUB-597).
 // detail.jsonPointer pins the source run when the snippet repeats (a name in a heading, the text and an option).
 // Listening text and model essays are closed by default. A hyphen or dash edit (BUB-597) may enter there
 // when jsonPointer names the exact run; a model essay is an answer, so it also needs detail.ownerRef.
@@ -262,7 +263,9 @@ export function reviewedTextEdits(review, finding) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
     const category = isSourceMarkCorrection(before, after) ? 'source_mark'
-      : isSpellingTokenCorrection(before, after) && editDistance(before.toLowerCase(), after.toLowerCase()) <= 2 ? 'spelling' : null
+      // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
+      : isSpellingTokenCorrection(before, after)
+        && (ownerRef?.trim?.() || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling' : null
     if (markOnly(target.jsonPointer) && !hyphenOnly(before, after)) return { reason: '听力和范文只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
     planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',
