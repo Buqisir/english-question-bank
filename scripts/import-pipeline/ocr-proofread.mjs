@@ -57,6 +57,7 @@ import {
 } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { planHeadingRepairs } from './ocr-heading-repair.mjs'
 import { missingFigureHints, missingFigureMessage } from './ocr-figure-guard.mjs'
+import { figureTextProblems } from './lib-figure-text-check.mjs'
 import { writeFigureCrosscheck } from './ocr-figure-crosscheck.mjs'
 import { computeLineFacts } from './ocr-line-facts.mjs'
 import { matchesLineRole, firstLineRole, watermarkMatches,
@@ -870,7 +871,14 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
         if (!pageTop && !resolvedItems[start - 1]?.itemId) fail(`${label}: figure "${name}" needs a preceding item to anchor it`)
         const figureLabel = `${label} figure ${name}`
         const regionId = `${document.documentId}:page-${tracePage.page}:figure-${figures.length + 1}`
-        figures.push({ key: label, regionId, ...figureRegion(tracePage, resolvedItems, start, end, figureLabel) })
+        const cut = figureRegion(tracePage, resolvedItems, start, end, figureLabel)
+        figures.push({ key: label, regionId, ...cut })
+        const reason = resolvedItems[start].figureReason
+        if (document.role === 'question_source' && !(typeof reason === 'string' && /\p{Script=Han}/u.test(reason))) {
+          for (const problem of figureTextProblems({ words: tracePage.words, pixels: cut.pixels, pageWidth: pngSize(tracePage.imagePath).width })) {
+            problems.push(`${figureLabel}: ${problem}；确实该是图的，在首个图形 item 写 figureReason（中文）`)
+          }
+        }
         visualClassifications.push({
           regionId,
           classification: 'content_media',
@@ -888,7 +896,7 @@ export function compileOcrDrafts({ paperId, documents, trace, drafts, noFigures 
     }
     confirmation.documents.push({ documentId: document.documentId, pages })
   }
-  if (problems.length) fail(`Page drafts do not close every OCR word:\n${problems.slice(0, 60).join('\n')}`)
+  if (problems.length) fail(`Page drafts do not close every OCR word, or a figure needs another look:\n${problems.slice(0, 60).join('\n')}`)
   return { confirmation, figures, correctionNotes, corrected, transcriptJoins }
 }
 
