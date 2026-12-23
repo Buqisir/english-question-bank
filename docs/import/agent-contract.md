@@ -46,6 +46,12 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 若已进入该事务，继续 `finish` 即可。完成 Screen/PDF 检查后，使用既有
 `submit --resolves <issueId>` 送新 revision 给 Owner 审阅。
 
+已发布的卷用 `repair-from-walk.mjs` 改，走查项的规则号写 `V1.table-image`，`detail` 写
+`mediaId`、中文 `reason`、`rows`（每格是文字，或 `[{ text, marks }]`），按需写 `merges`、`columnWidths`。
+图里的文字导题时没有逐字校对，所以这条返修会先把该区域的确认稿改成表格的文字（每个 OCR 词仍归在原区域），
+再由命令生成上面的声明。确认稿和 OCR 都没读到的字要写进 `added`，不属于表格的字（水印、误读）写进 `dropped`，
+对不上就拒收；两份清单都留在 `basis` 里。封存的 OCR evidence 和 Agent receipt 不变。带框的文字按单列表格录。
+
 ## Current isolated rehearsal agreement
 
 The Owner's 2026-09-20 agreement is recorded in
