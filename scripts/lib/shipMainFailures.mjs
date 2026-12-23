@@ -89,20 +89,43 @@ export async function rerunTimingFailures(failures, {
 
 // ---- what already passed on this exact candidate ----
 // Where checks leave screenshots and logs; nothing reads them back. -shm is SQLite's rebuildable
-// index of its -wal file. node_modules is covered by dependencyKey.
-const OUTPUT_ONLY = /^(?:\.amp\/in|\.scratch|data\/logs)\/|\.sqlite-shm$|(?:^|\/)node_modules(?:\/|$)/u
+// index of its -wal file, and Python rebuilds __pycache__ from the sources. node_modules is covered
+// by dependencyKey.
+const OUTPUT_ONLY = /^(?:\.amp\/in|\.scratch|data\/logs)\/|\.sqlite-shm$|(?:^|\/)(?:node_modules|__pycache__)(?:\/|$)/u
 // Set by the shell or the agent session and different on every call; no check reads them.
 const SESSION_ENV = /^(?:PWD|OLDPWD|SHLVL|_|TERM|TERM_\w+|COLUMNS|LINES|TRACEPARENT|AI_AGENT|CLAUDE\w*|CCR_\w+|EQB_SHIP_\w+|EQB_CLOUD_RUN)$/u
 const HASH_WHOLE_FILE_UP_TO = 1024 * 1024
 
+// The installer rewrites each of these on every install, by hand or not.
+const INSTALL_MARKERS = ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']
+const STALE = { 'no-inputs': '缺锁文件', 'not-installed': '没装', 'no-stamp': '没有安装标记（手动装的？）', changed: '和锁文件或 Node 版本对不上' }
+
+// Why this Node or these node_modules cannot give a result that means anything for the candidate;
+// each line says what to run. ship-main stops on it before the checks: run anyway, they took up to
+// an hour and none of the passes could be kept (BUB-590, 2026-12-22).
+export function runtimeProblems(rootDir, { node = process.version } = {}) {
+  const wanted = readFileSync(path.join(rootDir, '.nvmrc'), 'utf8').trim()
+  // The stamps include the Node ABI, so under another Node they always look stale: only name the Node.
+  if (node.replace(/^v/u, '').split('.')[0] !== wanted) {
+    return [`要用 Node ${wanted}，现在是 ${node}；先跑 export PATH=$HOME/.local/node-24/bin:$PATH`]
+  }
+  const problems = dependencyStatus(rootDir).filter(({ reason }) => reason !== 'current')
+    .map(({ tree, reason }) => `${tree.dir}/node_modules ${STALE[reason]}；先跑 node scripts/ensure-deps.mjs`)
+  for (const marker of INSTALL_MARKERS) {
+    const dir = marker.split('/')[0]
+    if (existsSync(path.join(rootDir, marker)) || problems.some((line) => line.startsWith(`${dir}/`))) continue
+    problems.push(`${dir}/node_modules 没装或没装完；先跑 ${dir === 'app' ? 'node scripts/ensure-deps.mjs' : `npm ci --prefix ${dir}`}`)
+  }
+  return problems
+}
+
 // What is installed in the three node_modules, or null when server/ or app/ does not match its
 // lock file, or one of them is not installed: a
-// later install would then change results without changing the commit. The installer rewrites
-// `marker` on every install, by hand or not.
+// later install would then change results without changing the commit.
 export function dependencyKey(rootDir) {
   if (dependencyStatus(rootDir).some(({ reason }) => reason !== 'current')) return null
   const installed = []
-  for (const marker of ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']) {
+  for (const marker of INSTALL_MARKERS) {
     const file = path.join(rootDir, marker)
     const stat = statSync(file, { throwIfNoEntry: false })
     if (!stat) return null
@@ -134,6 +157,7 @@ export function candidateInputs({ rootDir, head, base, dependencies, ignored = [
       try { names = readdirSync(full).sort() } catch (error) { if (error.code !== 'ENOENT') throw error }
       for (const name of names) add(`${file.replace(/\/$/u, '')}/${name}`)
     } else if (stat?.isFile()) {
+      if (stat.size === 0 && file.endsWith('.lock')) return // only ever locked, never read
       // A rebuild writes app/dist again with the same bytes, so its times say nothing.
       let content = file.startsWith('app/dist/') ? '' : stat.mtimeMs
       if (stat.size <= HASH_WHOLE_FILE_UP_TO) {
@@ -158,6 +182,10 @@ export function changedInputs(before, after) {
 // (import-ops.sqlite, published-blobs, tmp), so the next run found nothing to reuse and repeated
 // 141 checks for 58 minutes (BUB-590, 2026-12-22).
 const WRITTEN_BY_CHECKS = /^(?:data|output|reports)\//u
+// Elsewhere a check may leave a new file git ignores (imports/, a lock beside the import scripts). One
+// that was not there when the run began is the run's own too, wherever it is, except settings and
+// what the site is built from or serves: somebody else put those there.
+const NEVER_BY_CHECKS = /^app\/|(?:^|\/)(?:\.env|rclone)[^/]*$|\.local(?:\.[^/]*)?$/u
 
 // One line per finished check, after a line with the inputs it ran on. The newest line decides, so a
 // later failure cancels an earlier pass, and passes from before an input changed no longer count.
@@ -201,19 +229,29 @@ export function passRecord({ dir, name, inputs, now = () => Date.now() }) {
     changed,
     add(script, passed, { rerun = false } = {}) { append({ script, passed, rerun, at: now() }) },
     // Call when the checks have ended: what they wrote themselves is not a change of input.
-    // Anything else that changed meanwhile (app/dist, .env) stays a change for the next run.
+    // Anything else that changed meanwhile (app/dist, .env, a file that was already there) stays a
+    // change for the next run. Returns the new files outside the usual places.
     settle(after) {
-      const written = changedInputs(current, after).filter((name) => WRITTEN_BY_CHECKS.test(name))
-      if (written.length === 0) return
+      const created = (name) => !(name in inputs) && !NEVER_BY_CHECKS.test(name)
+      const written = changedInputs(current, after).filter((name) => WRITTEN_BY_CHECKS.test(name) || created(name))
+      if (written.length === 0) return []
       current = { ...current }
       for (const name of written) {
         if (name in after) current[name] = after[name]
         else delete current[name]
       }
       append({ inputs: current })
+      return written.filter((name) => !WRITTEN_BY_CHECKS.test(name))
     },
     read: () => load().scripts,
   }
+}
+
+// Why --resume had nothing to skip, from passRecord's `changed`.
+export function whyNothingReused(changed) {
+  if (changed === null) return '这个工作树没留下上次的记录'
+  if (changed.length === 0) return `上次没有通过的，或已超过 ${PASS_RECORD_HOURS} 小时，或读不出 main 红了哪些`
+  return `和上次跑完时比，这些变了：${changed.slice(0, 10).join('、')}${changed.length > 10 ? ` 等 ${changed.length} 项` : ''}`
 }
 
 // Which selected checks --resume may skip. `red` is what --fix-red has to fix: those always run

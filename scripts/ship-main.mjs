@@ -12,8 +12,8 @@
 //   --jobs N         并发数，默认 CPU 核数
 //   --plan           只打印会跑哪些检查
 //   --resume         上次没跑完或有失败时，只跑还没通过的。只认同一提交、同一 main、同样的依赖和本地数据，
-//                    6 小时内；有一样变了就全部重跑，并说是哪样（BUB-581）。检查自己写进 data/、output/、
-//                    reports/ 的不算变（BUB-590）
+//                    6 小时内；有一样变了就全部重跑，并说是哪样（BUB-581）。检查自己写的不算变：data/、output/、
+//                    reports/ 里的，和别处运行中新出现的文件（app/、.env 除外）（BUB-590）
 //   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
 // 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
@@ -41,13 +41,21 @@ import {
   isNonFastForward, MAX_ROUNDS, pipelineInFlight, QUEUE_LIMIT_MINUTES, rebaseOntoMain, waitForQueue,
 } from './lib/shipMainQueue.mjs'
 import {
-  candidateInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures,
+  candidateInputs, dependencyKey, failureLines, passRecord, planResume, rerunTimingFailures, runtimeProblems,
+  whyNothingReused,
 } from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
 import { runVerificationSchedule, verificationSchedulingPolicy } from './lib/verificationScheduler.mjs'
+
+// Node 版本或依赖不对：结果不能信，通过的也记不下来，所以一开始就停（BUB-590）。
+const problems = process.argv.includes('--plan') ? [] : runtimeProblems(path.resolve(import.meta.dirname, '..'))
+if (problems.length) fail(`本机环境不对，没有开始检查：\n  ${problems.join('\n  ')}`)
+// npm run build 用 PATH 里的 node：和上面核对过的保持同一个。
+const nodeBin = path.dirname(process.execPath)
+if (process.env.PATH?.split(path.delimiter)[0] !== nodeBin) process.env.PATH = `${nodeBin}${path.delimiter}${process.env.PATH ?? ''}`
 
 // 云端容器先补齐回收孤儿进程和 UTF-8（和 CI 一致），否则有两项检查必误红（2026-12-22）。
 enterCloudCheckRuntime()
@@ -301,21 +309,17 @@ const { reused, toRun, recoveredEarlier } = planResume({
 if (flag('--resume')) {
   step('--resume')
   console.log(untracked ? '有未跟踪文件，不沿用上次的结果，全部重跑'
-    : !record ? 'node_modules 和锁文件对不上，不沿用上次的结果，全部重跑；先跑 node scripts/ensure-deps.mjs，ops-mcp 没装时再跑 npm ci --prefix ops-mcp'
-    : reused.length === 0 ? `没有能沿用的结果，全部重跑：${whyNothing()}`
+    : !record ? 'node_modules 在开始后变了，不沿用上次的结果，全部重跑'
+    : reused.length === 0 ? `没有能沿用的结果，全部重跑：${whyNothingReused(record.changed)}`
       : `同一提交、同一 main：沿用上次通过的 ${reused.length} 个，只跑剩下的 ${toRun.length} 个`)
 }
 
 // 记不下来只影响下次能不能沿用，不影响这次的结论。
 function settleRecord() {
-  try { record?.settle(inputsNow()) } catch (error) { console.log(`没记下这次运行后的本地文件（${error.message}），下次 --resume 可能全部重跑`) }
-}
-
-function whyNothing() {
-  if (record.changed === null) return '这个工作树没留下上次的记录'
-  if (record.changed.length === 0) return `上次没有通过的，或已超过 ${PASS_RECORD_HOURS} 小时，或读不出 main 红了哪些`
-  const shown = record.changed.slice(0, 10).join('、')
-  return `和上次跑完时比，这些变了：${shown}${record.changed.length > 10 ? ` 等 ${record.changed.length} 项` : ''}`
+  try {
+    const own = record?.settle(inputsNow()) ?? []
+    if (own.length) console.log(`检查在仓库里新写了 ${own.length} 个文件，不算输入变了：${own.slice(0, 10).join('、')}${own.length > 10 ? ' 等' : ''}`)
+  } catch (error) { console.log(`没记下这次运行后的本地文件（${error.message}），下次 --resume 可能全部重跑`) }
 }
 
 step(`跑 ${toRun.length} 个检查（并发 ${jobs}）`)

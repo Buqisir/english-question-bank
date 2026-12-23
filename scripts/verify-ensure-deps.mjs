@@ -3,7 +3,8 @@
 // stamp; any change to its package.json, lock file or the Node ABI makes it stale again; a tree
 // without inputs is never installed; and local Review records the installed stamps it started on.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
@@ -95,6 +96,26 @@ try {
     assert.match(source, /ensure-deps\.mjs'\), '--no-restart'/u)
     assert.match(source, /previous && previous\.depsStamp !== depsStamp/u)
     assert.match(source, /apiPid, appPid, depsStamp/u)
+  })
+
+  check('a linked node_modules is replaced here; the checkout it points at keeps its dependencies', () => {
+    const tree = path.join(root, 'linked')
+    for (const file of ['ensure-deps.mjs', 'lib/dependencyStamp.mjs']) {
+      cpSync(path.join(import.meta.dirname, file), path.join(tree, 'scripts', file), { recursive: true })
+    }
+    // One dependency from the same directory: npm needs no network for it.
+    const own = { name: 's', version: '1.0.0', dependencies: { d: 'file:d' } }
+    write('linked/server/package.json', JSON.stringify(own))
+    write('linked/server/d/package.json', '{"name":"d","version":"1.0.0"}')
+    write('linked/server/package-lock.json', JSON.stringify({ ...own, lockfileVersion: 3,
+      packages: { '': own, d: { version: '1.0.0' }, 'node_modules/d': { resolved: 'd', link: true } } }))
+    write('other/server/node_modules/kept/index.js', 'kept\n')
+    symlinkSync(path.join(root, 'other/server/node_modules'), path.join(tree, 'server/node_modules'), 'dir')
+    const result = spawnSync(process.execPath, [path.join(tree, 'scripts/ensure-deps.mjs'), '--no-restart'], { cwd: tree, encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(existsSync(path.join(root, 'other/server/node_modules/kept/index.js')), true)
+    assert.equal(lstatSync(path.join(tree, 'server/node_modules')).isSymbolicLink(), false)
+    assert.match(result.stderr, /link to another checkout/u)
   })
 } finally {
   rmSync(root, { recursive: true, force: true })

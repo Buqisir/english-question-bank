@@ -20,7 +20,9 @@
   （`scripts/lib/checkDataRoots.mjs`），否则数据会落进仓库的 `data/`，影响同时或之后跑的检查；
   `verify-architecture-housekeeping.mjs` 会拦。（BUB-582，2026-12-22）
 - 预检没过、又不用改代码时，加 `--resume` 只重跑还没通过的。提交、main、依赖、环境变量或被 git 忽略的本地文件
-  （数据库、`app/dist`、`.env`）有一样变了、有未跟踪文件、或超过 6 小时，就全部重跑；`node_modules` 和锁文件对不上时也是，会打印变的是哪样。检查自己在运行中写进 `data/`、`output/`、`reports/` 的不算变（BUB-590）；两次之间单独跑别的检查写的仍算。`--fix-red` 要修的那盏灯每次都重跑。上次「重跑后通过」的，沿用时照样写明。
+  （数据库、`app/dist`、`.env`）有一样变了、有未跟踪文件、或超过 6 小时，就全部重跑，会打印变的是哪样。检查自己在运行中写的不算变：`data/`、`output/`、`reports/` 里的，和别处新出现的文件（会打印文件名；`app/`、`.env*`、`rclone*`、`*.local*` 除外）；两次之间单独跑别的检查写的仍算。`--fix-red` 要修的那盏灯每次都重跑。上次「重跑后通过」的，沿用时照样写明。
+- ship-main 一开始就核对 Node 版本（`.nvmrc`）、`app/` 和 `server/` 的 `node_modules` 与锁文件是否一致、`ops-mcp/` 的装没装，
+  不对就报错退出并给出要跑的命令（`--plan` 不核对）：这样跑出来的结果不能信，也记不下来。（BUB-590，2026-12-22）
 - 改动碰到的页面浏览器检查（启动浏览器、打开应用页面的检查，含 verify.yml 里 e2e-seams 直接跑的脚本）
   不论多慢都本地跑，不留给 CI。ship-main 按导入图自动判断：改了应用外壳（main.tsx、App.tsx、AuthGate
   及其静态导入、index.html、Vite 配置）就跑全部页面检查；改了按需加载的页面只跑打开那个 view 的检查；

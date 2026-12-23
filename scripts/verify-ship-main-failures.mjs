@@ -4,11 +4,11 @@
 // machine, and --resume carries a pass over only while nothing the result depends on has changed.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
-  candidateInputs, changedInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle,
+  candidateInputs, changedInputs, dependencyKey, failureLines, PASS_RECORD_HOURS, passRecord, planResume, rerunTimingFailures, TIMING_CHECKS, waitForIdle, runtimeProblems, whyNothingReused,
 } from './lib/shipMainFailures.mjs'
 import { DEPENDENCY_TREES, expectedStamp, writeStamp } from './lib/dependencyStamp.mjs'
 
@@ -118,6 +118,12 @@ try {
     put('data/logs/run.log', 'two')
     put('app/dist/index.html', 'one')
     assert.deepEqual(changes(), [], 'check output and an identical rebuild do not count')
+    const more = [...base.ignored, 'scripts/inbox/', 'scripts/judge/__pycache__/']
+    put('scripts/inbox/paper-22366.continue.lock', '')
+    put('scripts/judge/__pycache__/rules.cpython-313.pyc', 'one')
+    assert.deepEqual(changes({ ...base, ignored: more }), [], 'empty lock files and Python bytecode are never read')
+    put('scripts/inbox/paper-22366.continue.lock', 'claimed')
+    assert.deepEqual(changes({ ...base, ignored: more }), ['scripts/inbox/paper-22366.continue.lock'])
     for (const file of ['data/sub/bank.sqlite', 'app/dist/index.html', 'server/.env']) {
       put(file, 'two')
       assert.deepEqual(changes(), [file])
@@ -169,6 +175,31 @@ try {
     const between = open({ ...end, 'data/import-ops.sqlite': 'd', 'app/dist/index.html': 'b' }, 'writes')
     assert.deepEqual([between.changed, [...between.read()]], [['data/import-ops.sqlite'], []], 'written between two runs')
   })
+  await check('a new file is the run\'s own wherever it is; one that was there, a setting or a build is not', () => {
+    const start = { main: '1', '.env': 'a', 'imports/paper/source.json': 'a', 'imports/paper/old.json': 'a' }
+    const timeline = { 'imports/paper-29859/upload-timeline.jsonl': 'a' }
+    const record = open(start, 'created')
+    record.add('a', true)
+    assert.deepEqual(record.settle({ ...start, ...timeline, 'data/x': 'a' }), Object.keys(timeline), 'named, for the log')
+    record.add('t', true, { rerun: true })
+    timeline['imports/paper-29859/upload-timeline.jsonl'] = 'b'
+    record.settle({ ...start, ...timeline, 'data/x': 'a' })
+    const now = { ...start, ...timeline, 'data/x': 'a' }
+    const next = open(now, 'created')
+    assert.deepEqual([next.changed, [...next.read().keys()]], [[], ['a', 't']])
+    for (const [name, value] of [['imports/paper/source.json', 'b'], ['imports/paper/old.json', undefined], ['.env', 'b'],
+      ['server/.env.local', 'a'], ['app/dist/index.html', 'a'], ['app/public/paper-assets/p/latest/ref.json', 'a'], ['rclone.conf', 'a'], ['server/config.local.json', 'a']]) {
+      const changed = { ...now, [name]: value }
+      if (value === undefined) delete changed[name]
+      const during = open(now, `during ${name}`)
+      during.add('a', true)
+      during.settle(changed)
+      const after = open(changed, `during ${name}`)
+      assert.deepEqual([after.changed, [...after.read()]], [[name], []], name)
+    }
+    const between = open({ ...now, 'imports/other.json': 'a' }, 'created')
+    assert.deepEqual([between.changed, [...between.read()]], [['imports/other.json'], []], 'new between two runs')
+  })
   await check('two overlapping runs: the older one adds nothing to what the newer one recorded', () => {
     const older = open({ '.env': '1' }, 'overlap')
     older.add('before', true)
@@ -185,22 +216,53 @@ try {
     assert.match(source, /try \{ failed = await runChecks\(toRun, [^\n]+\} finally \{ settleRecord\(\) \}/u)
     assert.match(source, /settleRecord\(\)\nif \(abort\.signal\.aborted\) fail/u)
   })
+  await check('ship-main itself stops at once under another Node or without dependencies; --plan does not', () => {
+    const copy = path.join(root, 'copy')
+    for (const file of ['ship-main.mjs', 'cloud-run.py', 'lib']) cpSync(path.join(rootDir, 'scripts', file), path.join(copy, 'scripts', file), { recursive: true })
+    const run = (nvmrc, ...args) => {
+      writeFileSync(path.join(copy, '.nvmrc'), nvmrc)
+      const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(copy, 'scripts/ship-main.mjs'), ...args], { cwd: copy, encoding: 'utf8' })
+      return { status, output: stdout + stderr }
+    }
+    const other = run('1\n')
+    assert.equal(other.status, 1)
+    assert.match(other.output, /^\s*SHIP BLOCKED: [^\n]*没有开始检查：\n  要用 Node 1，现在是 v[^\n]+\s*$/u)
+    const bare = run(`${process.versions.node.split('.')[0]}\n`, '--resume')
+    assert.equal(bare.status, 1)
+    assert.match(bare.output, /ops-mcp\/node_modules 没装/u)
+    assert.doesNotMatch(run('1\n', '--plan').output, /要用 Node/u)
+  })
+  await check('what changed is printed by name', () => {
+    assert.match(whyNothingReused(null), /没留下上次的记录/u)
+    assert.match(whyNothingReused([]), /上次没有通过的/u)
+    assert.match(whyNothingReused(['Node', 'server/.env']), /：Node、server\/\.env$/u)
+    assert.match(whyNothingReused(Array.from({ length: 12 }, (_, n) => `f${n}`)), /f9 等 12 项$/u)
+    const source = readFileSync(path.join(rootDir, 'scripts/ship-main.mjs'), 'utf8')
+    assert.match(source, /全部重跑：\$\{whyNothingReused\(record\.changed\)\}/u)
+  })
   await check('installing anything changes the dependency key, and node_modules that do not match give none', () => {
     const deps = path.join(root, 'deps')
     const at = (file, content) => put(`deps/${file}`, content)
     for (const tree of DEPENDENCY_TREES) for (const input of tree.inputs) at(input, input)
     const markers = ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']
+    at('.nvmrc', '24\n')
+    const problems = (node = 'v24.1.0') => runtimeProblems(deps, { node }).join('\n')
+    assert.match(problems(), /^server\/node_modules 没装；[^\n]*\napp\/node_modules 没装；[^\n]*\nops-mcp\/node_modules 没装[^\n]*npm ci --prefix ops-mcp$/u)
     for (const marker of markers) at(marker, 'one')
     assert.equal(dependencyKey(deps), null, 'no stamp')
+    assert.match(problems(), /^server\/node_modules 没有安装标记[^\n]*ensure-deps\.mjs\napp\/node_modules 没有安装标记[^\n]*$/u)
+    assert.match(problems('v22.20.0'), /^要用 Node 24，现在是 v22\.20\.0；[^\n]+$/u, 'another Node is the only thing named')
     for (const tree of DEPENDENCY_TREES) writeStamp(deps, tree, expectedStamp(deps, tree))
     const installed = dependencyKey(deps)
     assert.ok(installed)
+    assert.equal(problems(), '')
     for (const marker of markers) {
       at(marker, 'two')
       assert.notEqual(dependencyKey(deps), installed, marker)
     }
     at('server/package-lock.json', 'newer')
     assert.equal(dependencyKey(deps), null, 'lock file newer than the install')
+    assert.match(problems(), /^server\/node_modules 和锁文件或 Node 版本对不上；[^\n]+$/u)
   })
 } finally {
   rmSync(root, { recursive: true, force: true })
