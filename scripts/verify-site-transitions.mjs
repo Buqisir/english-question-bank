@@ -402,6 +402,7 @@ async function checkDraftRail(browser) {
           res.end(await server.transformIndexHtml('/site-transitions-phone-sheet', `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><div id="root"></div><script type="module">
             import React, { useState } from 'react';
             import { createRoot } from 'react-dom/client';
+            import { flushSync } from 'react-dom';
             import '/src/index.css';
             import '/src/shared-ui/motion.css';
             import { DraftPhoneTabs, DraftPhoneGroupSheet, DRAFT_PHONE_PANEL_ID } from '/src/features/draft-paper/DraftPaperMobile.tsx';
@@ -413,13 +414,15 @@ async function checkDraftRail(browser) {
               const [item, setItem] = useState('阅读 A');
               const [swap, setSwap] = useState(false);
               const [snap, setSnap] = useState('full');
-              window.__select = setSelected;
-              window.__item = setItem;
-              window.__snap = setSnap;
+              // 真点击是当场提交的；脚本里直接改状态要等下一个任务，偶尔晚过第一帧，量到旧面板就误红。所以都用 flushSync。
+              const now = (change) => (value) => flushSync(() => change(value));
+              window.__select = now(setSelected);
+              window.__item = now(setItem);
+              window.__snap = now(setSnap);
               // 照草稿卷「换篇」：同一次提交里卸掉操作面板、挂上换篇面板（全屏档）。
-              window.__swap = (on) => { setSwap(on); if (on) { setSelected(false); setSnap('full') } };
+              window.__swap = now((on) => { setSwap(on); if (on) { setSelected(false); setSnap('full') } });
               // 照草稿卷关换篇：同一次提交里卸掉换篇面板、挂回操作面板。
-              window.__unswap = () => { setSwap(false); setSelected(true) };
+              window.__unswap = now(() => { setSwap(false); setSelected(true) });
               const rows = Array.from({ length: 12 }, (_, i) => h('div', { key: i, style: { height: 56, borderBottom: '1px solid #ddd' } }, '第 ' + (i + 1) + ' 组'));
               return h('div', null,
                 tab === 'structure' && h('section', { id: DRAFT_PHONE_PANEL_ID.structure, role: 'tabpanel' }, rows),
@@ -1268,7 +1271,7 @@ async function checkDraftSheetLifecycle(page, engine, reduced, label) {
       await settle()
       const rest = await page.evaluate(() => document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top)
       const again = await watchSheet(page, { sheet: SHEET, ghost: GHOST }, 600, 'window.__select(false); setTimeout(() => window.__select(true), 70)')
-      // React 在脚本里改状态是攒到微任务里一起提交的，第 0 帧还是旧面板：找「没有面板之后第一次又有」的那帧。
+      // 找「没有面板之后第一次又有」的那帧。
       const firstNew = again.frames.findIndex((f, i) => i > 0 && f.o.sheet && !again.frames[i - 1].o.sheet)
       const lastGhost = again.frames.slice(0, firstNew).filter(f => f.o.ghost).at(-1)?.o.ghost.y
       const ys = again.frames.slice(firstNew).map(f => f.o.sheet?.y).filter(v => v !== undefined)
