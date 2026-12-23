@@ -200,6 +200,24 @@ export function dependencyKey(rootDir) {
   return JSON.stringify(installed)
 }
 
+// A cloud container that slept comes back with another port for its local proxy and another session
+// directory on PATH; comparing them reran 125 passed checks (BUB-614, 2026-12-23). A proxy that
+// appears, goes away or moves to another host still counts. The session directory holds the agent's
+// guards around rm and git. It is dropped whole, although a check that runs rm or git goes through
+// them: some sessions have one guard directory and some two, so keeping them would rerun everything.
+const SESSION_PATH = /\/\.claude\/rm-guard\//u
+function comparableEnv(env) {
+  const ports = new Set(Object.keys(env).filter((name) => /_proxy$/iu.test(name)).map((name) => {
+    const url = URL.parse(env[name])
+    return url && /^(?:127\.0\.0\.1|localhost|\[::1\])$/u.test(url.hostname) ? url.port : ''
+  }).filter(Boolean))
+  const proxyPort = ports.size > 0 ? new RegExp(`(?<!\\d)(?:${[...ports].join('|')})(?!\\d)`, 'gu') : null
+  return Object.keys(env).filter((name) => !SESSION_ENV.test(name)).sort().map((name) => {
+    const value = name === 'PATH' ? env[name].split(path.delimiter).filter((dir) => !SESSION_PATH.test(dir)).join(path.delimiter) : env[name]
+    return [name, proxyPort ? value.replace(proxyPort, '<proxy port>') : value]
+  })
+}
+
 // Everything a check's result can depend on, one entry each: the commit, the main it sits on, Node,
 // the installed dependencies, the environment, and the files git ignores (local databases, app/dist,
 // .env), which the commit does not cover. Values are digests; env values are never stored or printed.
@@ -210,10 +228,10 @@ export function candidateInputs({ rootDir, head, base, dependencies, ignored = [
   set('main', base)
   set('Node', node)
   set('依赖', dependencies)
-  const settings = Object.keys(env).filter((name) => !SESSION_ENV.test(name)).sort()
-  set('环境变量', JSON.stringify(settings.map((name) => [name, env[name]])))
+  const settings = comparableEnv(env)
+  set('环境变量', JSON.stringify(settings))
   // Only to say which one changed, so four digits do; the record file is private (0600).
-  for (const name of settings) { set(`环境变量 ${name}`, env[name]); inputs[`环境变量 ${name}`] = inputs[`环境变量 ${name}`].slice(0, 4) }
+  for (const [name, value] of settings) { set(`环境变量 ${name}`, value); inputs[`环境变量 ${name}`] = inputs[`环境变量 ${name}`].slice(0, 4) }
   const add = (file) => {
     if (OUTPUT_ONLY.test(file)) return
     const full = path.join(rootDir, file)
