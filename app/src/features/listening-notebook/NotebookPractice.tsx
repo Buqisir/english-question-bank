@@ -219,7 +219,7 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
 
 
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnswer, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock, progress, onUnitChecked }: {
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock, progress, onUnitChecked, finish }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
@@ -247,6 +247,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
   unlock?: UnlockAnswers
   /** 自己的题本：每段材料练过几次、上次错几题（服务器进度，换设备不丢）。不给就不显示。 */
   progress?: ReadonlyMap<string, UnitProgress>
+  /** 没有下一段时，核对后的主键去哪（手机）。 */
+  finish?: { label: string; onClick: () => void }
   /** 自己题本里的一段核对了（不含临时的「再练同类」）。 */
   onUnitChecked?: (unit: PracticeUnit, attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) => void
 }) {
@@ -304,6 +306,7 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
       memory={memory} onAnswer={keyFor === answerKeyFor ? onAnswer : undefined} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
       onChecked={similar ? (keyFor === answerKeyFor ? own : recordAs('similar')) : undefined} similar={similarBlock || undefined} unlock={unlock}
       saveDictation={saveDictation} unitList={single ? undefined : <section className="material-console-list" aria-label="题单">{unitRows}</section>}
+      finish={finish}
       onNext={!single && index < units.length - 1 ? () => { choose(units[index + 1].id); window.scrollTo({ top: 0 }) } : undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">

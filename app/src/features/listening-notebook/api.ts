@@ -11,6 +11,8 @@ export type Notebook = {
   itemCount: number
   createdAt: string
   updatedAt: string
+  /** 每段练到哪（列表页的进度格）。要给 GET /api/listening-notebooks 加字段，原型里由试验台给。 */
+  progress?: { units: number; practised: number; wrong: number; marks: ('new' | 'wrong' | 'right')[] }
 }
 
 type Source = { paperId: string; groupId: string; questionId: string }
@@ -141,6 +143,9 @@ export const restoreNotebookItem = (id: string, item: string) =>
   request<{ item: NotebookEntry }>(`${itemPath(id, item)}/restore`, 'POST')
 export const moveNotebookItem = (id: string, item: string, direction: 'up' | 'down') =>
   request<{ positions: Pick<NotebookEntry, 'id' | 'position'>[] }>(`${itemPath(id, item)}/move`, 'POST', { direction })
+/** 按给的顺序重排整本。要加接口，原型里由试验台给。 */
+export const reorderNotebookItems = (id: string, itemIds: string[]) =>
+  request<{ positions: Pick<NotebookEntry, 'id' | 'position'>[] }>(`${notebookPath(id)}/order`, 'PUT', { itemIds })
 export const createNotebookShare = (id: string) => request<{ shareId: string }>(`${notebookPath(id)}/share`, 'POST')
 export const revokeNotebookShare = (id: string) => request<{ shareId: null }>(`${notebookPath(id)}/share`, 'DELETE')
 
@@ -251,10 +256,19 @@ export async function addDictationCard(sentence: { paperId: string; questionId: 
   }))
 }
 
+export type MaterialLength = 'short' | 'long' | 'talk'
+export type FoundMaterial = SimilarCard & { length: MaterialLength }
+
+/** 按问法找没做过的材料。现有推荐接口每次只给 3 段，也不分长短、话题；要加接口，原型里由试验台拼。 */
+export async function findListeningMaterials(stemType: string, signal?: AbortSignal) {
+  return readResponse<{ materials: FoundMaterial[] }>(await apiFetchKeepingNetworkErrors(
+    `/api/listening-materials?${new URLSearchParams({ stemType })}`, { cache: 'no-store', signal }))
+}
+
 export type MistakeGroup = { trap: { id: string; label: string; hint: string } | null; items: MistakeItem[] }
 
 export async function readMistakes(signal?: AbortSignal) {
-  return readResponse<{ total: number; groups: MistakeGroup[] }>(await apiFetchKeepingNetworkErrors('/api/listening-mistakes', { cache: 'no-store', signal }))
+  return readResponse<{ total: number; groups: MistakeGroup[]; mastered?: MistakeItem[] }>(await apiFetchKeepingNetworkErrors('/api/listening-mistakes', { cache: 'no-store', signal }))
 }
 
 /** 一段材料的题和录音（当前发布版本）：推荐卡片和我的错题点开时才取，服务器读一卷约 1 秒。 */

@@ -9,21 +9,36 @@ import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { planFocusAfterRemoval } from '../../shared-ui/focusAfterRemoval'
-import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
+import { createNotebook, deleteNotebook, listNotebooks, notebookErrorCopy, notebookHref, readListeningSkills, readMistakes, renameNotebook, validNotebookName, type Notebook } from './api'
 import { MISTAKES_NOTEBOOK_ID, mistakesHref } from './mistakesRoute'
 import { readAttemptedKeys, readToday, replayHref, todayHref } from '../listening-today/api'
 import { Headphones } from '../../icons'
 import { ButtonLink } from '../../shared-ui/Button'
+import { STEM_TYPES } from '../../../../shared/listening-rec/taxonomy.mjs'
+import { ListeningFinder } from './phone/ListeningFinder'
+import { ListeningHome } from './phone/ListeningHome'
+import { MaterialScreen } from './phone/PracticeScreen'
+import { useHistoryLayer, usePhone } from './phone/historyLayer'
+import type { Today } from '../listening-today/api'
+import type { FoundMaterial, MaterialLength, SkillCell } from './api'
+import './phone/listeningPhone.css'
 import './listeningNotebook.css'
 
 type Edit = { kind: 'create' } | { kind: 'rename' | 'delete'; notebook: Notebook }
 
-export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void }) {
+export function NotebookCollection({ onOpen, userId }: { onOpen: (id: string) => void; userId?: string }) {
+  const phone = usePhone()
+  const find = useHistoryLayer('find')
+  const practice = useHistoryLayer('find-practice')
+  const [skills, setSkills] = useState<SkillCell[]>([])
+  const [stem, setStem] = useState('detail')
+  const [length, setLength] = useState<MaterialLength | null>(null)
+  const [found, setFound] = useState<FoundMaterial | null>(null)
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [mistakes, setMistakes] = useState<number | null>(null)
-  const [today, setToday] = useState<{ remaining: number; total: number } | null>(null)
+  const [today, setToday] = useState<Today | null>(null)
   const [canReplay, setCanReplay] = useState(false)
   const [edit, setEdit] = useState<Edit | null>(null)
   const [name, setName] = useState('')
@@ -50,6 +65,7 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     readToday(controller.signal).then(result => setToday(result.total ? result : null)).catch(() => {})
     // 连着听只放核对过的材料；一题都没核对过就不出这个键。
     readAttemptedKeys(controller.signal).then(keys => setCanReplay(keys.size > 0)).catch(() => {})
+    readListeningSkills(controller.signal).then(result => setSkills(result.stem ?? [])).catch(() => {})
     return () => controller.abort()
   }, [])
 
@@ -87,16 +103,26 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
   }
 
   const deleting = edit?.kind === 'delete'
-  return <main className="notebook-collection" aria-labelledby="notebook-collection-heading">
+  const order = [...skills.map(cell => cell.key).filter(id => Object.hasOwn(STEM_TYPES, id)), ...Object.keys(STEM_TYPES)]
+    .filter((id, index, all) => all.indexOf(id) === index)
+  const notebookMenu = (notebook: Notebook) => <Menu label={`${notebook.name}的更多操作`} triggerClassName="notebook-menu-trigger" gapClick={false} items={[
+    { key: 'rename', label: '重命名', restoreFocus: false, onSelect: (_, trigger) => openEdit({ kind: 'rename', notebook }, trigger) },
+    { key: 'delete', label: '删除题本', tone: 'danger', restoreFocus: false, onSelect: (_, trigger) => openEdit({ kind: 'delete', notebook }, trigger) },
+  ]} />
+  if (phone && practice.open && found) return <MaterialScreen key={`${found.paperId}|${found.segmentId}`} card={found} userId={userId}
+    title={STEM_TYPES[stem as keyof typeof STEM_TYPES]} onExit={practice.leave} />
+  if (phone && find.open) return <ListeningFinder stem={stem} order={order} onStem={setStem} length={length} onLength={setLength}
+    onOpen={material => { setFound(material); practice.enter() }} />
+  return <main className={phone ? 'notebook-collection lphone' : 'notebook-collection'} aria-labelledby="notebook-collection-heading">
     <div className="notebook-heading">
       <h2 id="notebook-collection-heading" ref={heading} tabIndex={-1}>听力题本</h2>
       <span className="notebook-controls">
-        {canReplay && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
-        {!!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
+        {!phone && canReplay && <ButtonLink tone="quiet" icon={<Headphones size={16} />} href={replayHref()}>连着听</ButtonLink>}
+        {!phone && !!notebooks?.length && <Button tone="primary" onClick={event => openEdit({ kind: 'create' }, event.currentTarget)}>新建题本</Button>}
       </span>
     </div>
     {/* 今日听力在上；没有错题就不出「我的错题」（有了第一道再出现）。 */}
-    {(!!mistakes || today) && <RowList aria-label="今日听力和我的错题" className="notebook-mistakes-entry">
+    {!phone && (!!mistakes || today) && <RowList aria-label="今日听力和我的错题" className="notebook-mistakes-entry">
       {today && <Row action={{ kind: 'link', href: todayHref(), label: '今日听力' }}>
         <span className="notebook-row-title">今日听力</span>
         <span className="notebook-muted">{today.remaining ? `还剩 ${today.remaining} 项` : '做完了'}</span>
@@ -116,16 +142,16 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     {notebooks?.length === 0 && <EmptyState scene="listening" action={{
       label: '新建题本', onClick: () => openEdit({ kind: 'create' }, document.activeElement as HTMLElement | null),
     }}>还没有听力题本。</EmptyState>}
-    {!!notebooks?.length && <RowList aria-labelledby="notebook-collection-heading">
+    {phone && !!notebooks?.length && <ListeningHome notebooks={notebooks} today={today} mistakes={mistakes} canReplay={canReplay} skills={skills}
+      renderMenu={notebookMenu} onOpen={onOpen} onOpenMistakes={() => onOpen(MISTAKES_NOTEBOOK_ID)}
+      onCreate={trigger => openEdit({ kind: 'create' }, trigger)} onFind={id => { setStem(id); find.enter() }} />}
+    {!phone && !!notebooks?.length && <RowList aria-labelledby="notebook-collection-heading">
       {notebooks.map(notebook => <Row key={notebook.id} data-notebook-id={notebook.id} action={{
         kind: 'link', href: notebookHref(notebook.id), label: notebook.name, onNavigate: () => onOpen(notebook.id),
       }}>
         <span className="notebook-row-title">{notebook.name}</span>
         <span className="notebook-muted">{notebook.itemCount} 题</span>
-        <Menu label={`${notebook.name}的更多操作`} triggerClassName="notebook-menu-trigger" gapClick={false} items={[
-          { key: 'rename', label: '重命名', restoreFocus: false, onSelect: (_, trigger) => openEdit({ kind: 'rename', notebook }, trigger) },
-          { key: 'delete', label: '删除题本', tone: 'danger', restoreFocus: false, onSelect: (_, trigger) => openEdit({ kind: 'delete', notebook }, trigger) },
-        ]} />
+        {notebookMenu(notebook)}
       </Row>)}
     </RowList>}
     </SkeletonGate>

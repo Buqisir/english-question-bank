@@ -75,7 +75,7 @@ function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation, unitList, onNext }: {
+export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation, unitList, onNext, finish }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
@@ -96,6 +96,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   unitList?: ReactNode
   /** 核对后去下一段；最后一段不给。 */
   onNext?: () => void
+  /** 没有下一段时，核对后的主键去哪（手机）。 */
+  finish?: { label: string; onClick: () => void }
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -280,7 +282,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   return <MaterialReviewView entries={entries} state={shown} player={player} wide={wide} audio={audio} audioBlocked={audioBlocked}
     analyses={analyses} evidence={evidence} sentences={sentences} sentenceMarks={sentenceMarks} connected={connected} transcriptText={first.transcript}
-    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo} onNext={onNext}
+    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo} onNext={onNext} finish={finish}
     onToggleQuestion={id => dispatch(shown.selected === id ? { type: 'deselect' } : selectEvent(id))}
     onQuestionInTranscript={number => {
       const entry = entries.find(item => item.question.questionNo === number)

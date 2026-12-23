@@ -4,13 +4,13 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { TextAreaField, TextField } from '../../shared-ui/Field'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { PlaybackIcon } from '../../icons/MotionIcons'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import {
   DICTATION_MODE_HINTS, DICTATION_WORD_KIND_HINTS, DICTATION_WORD_KINDS, compareDictation, dictationBlanks, dictationWords,
   type DictationMode, type DictationResult, type DictationWordKind,
 } from '../../../../shared/listening-rec/dictation.mjs'
-import { playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
-import { leadInSeconds } from '../paper-browse/sentencePlayback'
+import { playClip } from './playClip'
 import type { DictationCauseInfo, DictationSave } from './api'
 
 /**
@@ -32,42 +32,9 @@ type Saved = { id: string; cause: DictationCauseInfo }
 
 const SLOW_RATE = 0.75
 
-/**
- * 只播这一句：到句尾就停，速度还原成播放条原来的（playbackRate 和 defaultPlaybackRate 一起，
- * 不然还没加载的录音在 loadedmetadata 时会被播放器改回默认速度）。返回提前停的办法。
- * 句尾靠 rAF 看得准；页面在后台时 rAF 停了，timeupdate 兜底。
- */
-function playClip(audio: HTMLAudioElement, { start, end }: { start: number; end: number }, rate: number, onStop: () => void) {
-  let frame = 0
-  let done = false
-  const before = { rate: audio.playbackRate, defaultRate: audio.defaultPlaybackRate }
-  const check = () => { if (audio.currentTime >= end) audio.pause() }
-  const stop = () => {
-    if (done) return
-    done = true
-    cancelAnimationFrame(frame)
-    audio.removeEventListener('pause', stop)
-    audio.removeEventListener('timeupdate', check)
-    audio.defaultPlaybackRate = before.defaultRate
-    audio.playbackRate = before.rate
-    onStop()
-  }
-  const watch = () => {
-    check()
-    if (!done) frame = requestAnimationFrame(watch)
-  }
-  audio.currentTime = leadInSeconds(audio, start)
-  audio.defaultPlaybackRate = rate
-  audio.playbackRate = rate
-  audio.addEventListener('pause', stop)
-  audio.addEventListener('timeupdate', check)
-  void playListeningAudio(audio).then(() => { if (!done) frame = requestAnimationFrame(watch) }).catch(stop)
-  return () => { if (!done) { audio.pause(); stop() } }
-}
-
 const STATUS_WORDS: Partial<Record<string, string>> = { missed: '（漏了）', wrong: '（写错）', spelling: '（拼写小错）' }
 
-export function DictationPanel({ target, audio, activate, defaultMode, save, onClose, onCompared }: {
+export function DictationPanel({ target, audio, activate, defaultMode, save, onClose, onCompared, focus = false, backLabel = '回到讲评' }: {
   target: DictationTarget
   audio: HTMLAudioElement | null
   activate: (audio: HTMLAudioElement) => void
@@ -77,6 +44,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   onClose: () => void
   /** 对照了（true）或重新写（false）：对照后原文可以露出来。 */
   onCompared?: (compared: boolean) => void
+  /** 手机：整屏只做这一件事，大播放键，「对照原句」吸在底边。 */
+  focus?: boolean
+  /** focus 时回去的键怎么写。 */
+  backLabel?: string
 }) {
   const { sentence } = target
   // 挖不出空的句子（很少见）只能整句写。
@@ -159,14 +130,16 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     .filter(([, , count]) => count > 0) : []
   const missedWords = result ? [...new Set(result.missed.map(item => item.word))] : []
 
-  return <section className="dictation" aria-labelledby={headingId}>
+  return <section className="dictation" data-focus={focus || undefined} aria-labelledby={headingId}>
     <div className="dictation-head">
       <h3 id={headingId}>听写第 {target.questionNo} 题的原句</h3>
-      <Button tone="subtle" size="sm" onClick={() => { stopRef.current(); onClose() }}>收起</Button>
+      <Button tone="subtle" size={focus ? 'md' : 'sm'} onClick={() => { stopRef.current(); onClose() }}>{focus ? backLabel : '收起'}</Button>
     </div>
     <div className="dictation-controls">
-      <Button tone="strong" size="sm" disabled={!audio} onClick={() => playing ? stopRef.current() : play()}>
-        {playing ? '停' : result ? '再听' : '播放这句'}</Button>
+      {focus ? <Button tone={typedAnything || result ? 'solid' : 'primary'} size="pill" disabled={!audio} label={playing ? '停' : '播放这句'}
+        icon={<PlaybackIcon playing={playing} size={24} variant="fill" />} onClick={() => playing ? stopRef.current() : play()} />
+        : <Button tone="strong" size="sm" disabled={!audio} onClick={() => playing ? stopRef.current() : play()}>
+        {playing ? '停' : result ? '再听' : '播放这句'}</Button>}
       <ChipToggle pressed={slow} onClick={() => setSlow(value => !value)}>慢速</ChipToggle>
       {!result && <span className="dictation-modes" role="group" aria-label="听写方式">
         <ChipToggle pressed={mode === 'blanks'} onClick={() => setMode('blanks')}>挖空</ChipToggle>
@@ -190,7 +163,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
           : <span key={word.index}>{word.display}{word.trail}</span>)}
       </div>)}
 
-    {!result && <div className="dictation-controls">
+    {!result && focus && <div className="dictation-bar">
+      <Button tone={typedAnything ? 'primary' : 'strong'} size="pill" disabled={!typedAnything} onClick={check}>对照原句</Button>
+    </div>}
+    {!result && !focus && <div className="dictation-controls">
       <Button tone="primary" size="sm" disabled={!typedAnything} onClick={check}>对照原句</Button>
     </div>}
 
@@ -224,8 +200,9 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
         <InfoButton question="这是什么意思？" topic={saved.cause.label}><p>{saved.cause.hint}</p></InfoButton>
       </p>}
       {saveFailed && <Notice kind="error">没记上，结果只在这一页。</Notice>}
-      <div className="dictation-controls">
-        <Button tone="strong" size="sm" onClick={again}>再写一次</Button>
+      <div className={focus ? 'dictation-bar' : 'dictation-controls'}>
+        <Button tone="strong" size={focus ? 'pill' : 'sm'} onClick={again}>再写一次</Button>
+        {focus && backLabel === '回到讲评' && <Button tone="primary" size="pill" onClick={() => { stopRef.current(); onClose() }}>回到讲评</Button>}
       </div>
     </>}
   </section>

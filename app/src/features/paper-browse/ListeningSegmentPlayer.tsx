@@ -486,7 +486,7 @@ function ListeningProgress({ label, startSeconds, endSeconds, marks, position, s
   </>
 }
 
-export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError, precision = false, lead }: {
+export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError, precision = false, lead, stage }: {
   audio: HTMLAudioElement | null | undefined
   onActivate: Props['onActivate']
   sentenceControls?: ReactNode
@@ -496,6 +496,8 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
   precision?: boolean
   /** 播放是这一屏的主角（听力练习作答时）：播放键换成大号按钮。primary 雾薄荷（每页一处），strong 墨字。 */
   lead?: 'primary' | 'strong'
+  /** 手机做题的底部控制台：上面一行进度，下面一行正中是大圆播放键，左右两格由调用处放键。 */
+  stage?: { start?: ReactNode; end?: ReactNode }
 }) {
   const range = audio && audioRanges.get(audio)
   const [time, setTime] = useState(0)
@@ -554,9 +556,9 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
     else void play()
   }
 
-  return <div className="listening-transport" role="group" aria-label="录音播放控制" data-precision={precision || undefined}>
+  return <div className="listening-transport" role="group" aria-label="录音播放控制" data-precision={precision || undefined} data-stage={stage ? '' : undefined}>
     <div className="listening-transport-main">
-      {lead ? <Button tone={lead} size="lg" className="listening-transport-lead" disabled={!range} onClick={toggle}
+      {stage ? null : lead ? <Button tone={lead} size="lg" className="listening-transport-lead" disabled={!range} onClick={toggle}
         icon={<PlaybackIcon playing={Boolean(range && playing)} size={16} variant="fill" />}>{range && playing ? '暂停' : '播放'}</Button>
       : <button type="button" className="listening-quiet-control" disabled={!range} onClick={toggle}>
         <PlaybackIcon playing={Boolean(range && playing)} size={16} variant="fill" />
@@ -576,6 +578,12 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
         {rate}×
       </button>}
     </div>
+    {stage && <div className="listening-transport-stage">
+      <span>{stage.start}</span>
+      <Button tone={lead === 'primary' ? 'primary' : 'solid'} size="pill" disabled={!range} onClick={toggle}
+        label={range && playing ? '暂停' : '播放'} icon={<PlaybackIcon playing={Boolean(range && playing)} size={24} variant="fill" />} />
+      <span>{stage.end}</span>
+    </div>}
     {precision && audio && <SentenceKeys audio={audio} onActivate={onActivate} onError={() => setError(true)} />}
     {sentenceControls && <div className="listening-transport-secondary">{sentenceControls}</div>}
     {audio && error && !onPlaybackError && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}

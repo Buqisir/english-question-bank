@@ -40,7 +40,8 @@ export function MaterialAnswerView({ entries, state, player, audio, audioBlocked
       {entry.question.options.map(option => <label className="notebook-choice" key={option.optionId}>
         <input type="radio" name={`material-answer-${entry.id}`} checked={state.answers[index].choice === option.optionId}
           onChange={() => onPick(index, option.optionId)} />
-        <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+        {wide ? <span className="notebook-paper" lang="en">{option.label}. {option.text}</span>
+          : <><span className="notebook-choice-letter" aria-hidden="true">{option.label}</span><span className="notebook-paper" lang="en">{option.text}</span></>}
       </label>)}
     </fieldset>)}
   </div>
@@ -61,6 +62,15 @@ export function MaterialAnswerView({ entries, state, player, audio, audioBlocked
         {allPicked ? '核对答案' : `核对答案 ${picked}/${entries.length}`}</Button>
     </div>
   </>
+  const phoneControls = <>
+    {state.unlockFailed && <Notice kind="error">没取到答案，可以再核对一次。</Notice>}
+    <ListeningTransport audio={capped || audioBlocked ? null : audio} onActivate={onActivate} onPlaybackError={onPlaybackError}
+      lead={allPicked || capped ? 'strong' : 'primary'} stage={{
+        start: <ChipToggle pressed={state.unlimited} onClick={onToggleUnlimited}>{capped ? '再听一遍' : '不限遍数'}</ChipToggle>,
+        end: <Button tone={allPicked || capped ? 'primary' : 'strong'} size="lg" disabled={!picked} busy={state.unlocking} onClick={onCheck}>
+          {allPicked ? '核对答案' : picked ? `核对 ${picked}/${entries.length}` : '核对答案'}</Button>,
+      }} />
+  </>
   const skip = canSkip && <Button tone="subtle" size="sm" className="material-skip" onClick={onSkip}>不作答，直接看原文和解析</Button>
   return <div className="material-practice" data-phase="answer">
     {player}
@@ -74,7 +84,7 @@ export function MaterialAnswerView({ entries, state, player, audio, audioBlocked
     </div> : <>
       {questions}
       {skip}
-      <StickyActionBar surface="paper" className="material-answer-bar">{controls}</StickyActionBar>
+      <StickyActionBar surface="paper" className="material-answer-bar">{phoneControls}</StickyActionBar>
     </>}
   </div>
 }

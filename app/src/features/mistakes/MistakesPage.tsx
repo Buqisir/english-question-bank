@@ -4,7 +4,9 @@ import { Button } from '../../shared-ui/Button'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { ListeningMistakesSection } from '../listening-notebook/ListeningMistakesSection'
+import { usePhone } from '../listening-notebook/phone/historyLayer'
 import '../listening-notebook/listeningNotebook.css'
+import '../listening-notebook/phone/listeningPhone.css'
 
 /**
  * 我的错题（?view=mistakes）。以后是全题型一页（题本收所有题型，个人空间三期 N6），每种题型一个分区；
@@ -23,11 +25,15 @@ export function MistakesPage({ userId, shellNav, onBack, onReturnContentReady, o
   const [close, setClose] = useState<(() => void) | null>(null)
   const openedChange = useCallback((next: (() => void) | null) => setClose(() => next), [])
 
-  return <div className="notebook-page">
-    <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} backLabel={close ? '返回错题列表' : undefined}
-      onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
-    <main {...pageColumnProps('wide', 'notebook-shell')}>
-      <div className="notebook-title-block">
+  // 手机上点开一道：整屏做题，顶栏只留退出。
+  const phone = usePhone()
+  const task = phone ? close : null
+  return <div className={task ? 'notebook-task' : 'notebook-page'}>
+    {task ? <AppTopbar {...shellNav} task={{ exitLabel: '退出', onExit: task, title: '我的错题' }} />
+      : <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} backLabel={close ? '返回错题列表' : undefined}
+      onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />}
+    <main {...(task ? {} : pageColumnProps('wide', 'notebook-shell'))}>
+      <div className="notebook-title-block" hidden={Boolean(task)}>
         {/* 点开一道时只有「回到错题列表」一个去处。 */}
         {!close && shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={!close && shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
