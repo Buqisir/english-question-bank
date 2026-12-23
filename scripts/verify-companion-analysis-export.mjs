@@ -682,6 +682,8 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   assert.deepEqual(pricedPlaces(priced({ paragraphId: 'h', role: 'subtitle', text: 'Prices' })), ['Prices', 'Prices', 'Prices', 'Prices'],
     'a table cell is named by its section and is not counted as a paragraph')
   assert.deepEqual(pricedPlaces(priced()), ['表格', '表格', '表格', '第 2 段'])
+  assert.equal(passagePlace({ passage: { paragraphs: [{ paragraphId: 'a', text: 'A long first paragraph.' },
+    { paragraphId: 'cell:p:reading-a:1:2:3', text: 'Hand Brake' }] } }, 'cell:p:reading-a:1:2:3'), '表格', 'a Word table cell is a cell too')
   assert.equal(readingProseText(`见[[${cell(2, 1)}|Any time.]]`, priced()), '见表格', 'a cell has no sentence number')
   const packing = { passage: { paragraphs: ['A Trip', 'We leave at dawn from the school gate. Please bring:', 'Warm clothes', 'A strong torch', 'Plenty of water',
     'The bus is back by six in the evening.'].map((text, index) => ({ paragraphId: `k${index}`, text })) } }
@@ -793,6 +795,25 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   }
   const nextSentence = renderInitialLocate(initialQuote, 'went home', 'Everyone went home.', '他们随后回了家。')
   assert.match(nextSentence, /<span class="locate-where">答案不在定位句，在下一句<\/span>/u)
+
+  // BUB-640: a table cell has no sentence place and is no paragraph of its neighbours.
+  const cellLocate = (answerId) => renderReadingGroup({
+    group: { ...group, passage: { paragraphs: [
+      { paragraphId: 'h', role: 'subtitle', text: 'Prices' },
+      { paragraphId: 'cell:p:reading-a:1:1:1', text: 'Any day. They met Félix on Friday.' },
+      { paragraphId: 'cell:p:reading-a:1:2:1', text: 'It costs ten pounds.' },
+      { paragraphId: 'p1', text: 'It costs ten pounds.' }] } },
+    paperAsset: { ...paper, content: { questions: { q1: { ...paper.content.questions.q1, stem: 'What does the passage say about Félix?' } } } },
+    answers: [], openingHeadings: '',
+    analysis: { questions: { q1: { locateBy: 'stem',
+      locationParaphrases: [{ sourceText: 'Félix', sourceRole: 'stem', targetText: 'They met Félix on Friday.', targetParagraphId: 'cell:p:reading-a:1:1:1',
+        relationType: 'locationCue', answerText: 'ten pounds', bridgeZh: '票价是十镑。' }],
+      optionAnalysis: [{ label: 'B', status: 'correct', evidence: [{ paragraphId: answerId, quote: 'It costs ten pounds.' }] }],
+    } } },
+  })
+  assert.match(cellLocate('cell:p:reading-a:1:2:1'), /<span class="locate-note">Prices<\/span>/u)
+  assert.match(cellLocate('cell:p:reading-a:1:2:1'), /答案不在定位句，在表格另一格</u)
+  assert.match(cellLocate('p1'), /答案不在定位句，在表格后文</u)
 
   // BUB-534: a 定位句 inside quoted speech and the answer elsewhere in the same quote.
   const quotedSpeech = '“We met Félix at noon. He brought the maps,” said Ana.'

@@ -113,8 +113,9 @@ function isShortHeading(text) {
 // a passage of headed sections (with 「第 k 段」 when a section has several);
 // 「标题」 and 「小标题」 for the heads themselves. A table cell is named by its
 // section alone (「表格」 without sections): no reader can count cells as paragraphs.
-const TABLE_CELL = /:cell-\d+-\d+$/u
-const isTableCell = paragraphId => typeof paragraphId === 'string' && TABLE_CELL.test(paragraphId)
+// Cells come in as cell:<paper>:<slot>:… (Word import) or <block>:cell-<row>-<column> (OCR tables).
+const TABLE_CELL = /^cell:|:cell-\d+-\d+$/u
+export const isTableCell = paragraphId => typeof paragraphId === 'string' && TABLE_CELL.test(paragraphId)
 
 export function passagePlace(group, paragraphId) {
   const paragraphs = array(group?.passage?.paragraphs)
@@ -122,9 +123,9 @@ export function passagePlace(group, paragraphId) {
   // Short lines in a row that share one shape (Week 1 | July 8 -- 12,
   // Week 2 | July 15 -- 19: the same first two words once digits are set
   // aside) are a list, not section heads; a marked subtitle stays a head.
-  // Neither a table cell nor a line with a blank is guessed to be a head.
+  // Neither a table cell nor a line with a blank is guessed to be a head; a first line with one is still the title.
   const short = texts.map((line, index) => isShortHeading(line)
-    && !isTableCell(paragraphs[index].paragraphId) && !/__\d+__/u.test(line))
+    && !isTableCell(paragraphs[index].paragraphId) && (index === 0 || !/__\d+__/u.test(line)))
   const shape = index => texts[index].replace(/\d+/gu, '#').split(/\s+/u).slice(0, 2).join(' ')
   const listed = index => index > 0 && ((index > 1 && short[index - 1] && shape(index - 1) === shape(index))
     || (short[index + 1] && shape(index + 1) === shape(index)))
@@ -223,8 +224,9 @@ function paragraphTexts(group) {
 }
 
 // 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
-// 末句, 第 M 句. A one-sentence paragraph needs none.
+// 末句, 第 M 句. A one-sentence paragraph needs none, nor does a table cell.
 export function sentencePlace(group, paragraphId, index) {
+  if (isTableCell(paragraphId)) return ''
   const count = passageSentences(paragraphTexts(group).get(paragraphId)).length
   if (!Number.isInteger(index) || count < 2 || index < 0 || index >= count) return ''
   return index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
@@ -240,7 +242,7 @@ export function readingProseParts(value, group) {
   for (const match of source.matchAll(PARAGRAPH_TOKEN)) {
     const place = passagePlace(group, match[1])
     const index = match[2] === undefined ? -1 : sentenceOfWords(texts.get(match[1]), match[2])
-    const sentence = place && index >= 0 && !isTableCell(match[1]) ? sentencePlace(group, match[1], index) : ''
+    const sentence = place && index >= 0 ? sentencePlace(group, match[1], index) : ''
     const label = !place ? '原文' : !sentence ? place : /段$/u.test(place) ? `${place}${sentence}` : `${place} ${sentence}`
     parts.push({ text: source.slice(last, match.index) }, { text: label, label: true })
     last = match.index + match[0].length
