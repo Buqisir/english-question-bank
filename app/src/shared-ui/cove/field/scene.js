@@ -19,6 +19,7 @@ export function light(w, air = CALM) { // w：四个时段各占多少，换时�
   L.air = air
   for (const k of ['sky', 'sea']) L[k] = L[k].map((h, i) => mix(mix(h, dusk(OVERCAST[k][i]), gray), dusk(MIST), air.fog * .62))
   L.sunny = clamp(1 - air.cloud * air.cloud * 1.15 - air.fog * .45)
+  L.disc = L.sunny * (1 - air.bow) // 彩虹总在太阳的对面：看得见虹的时候，太阳在身后，画面里没有它
   const cloudy = 1 - .75 * L.night, mist = mix(dusk(MIST), '#FFFFFF', .001).match(/[\d.]+/g), day = air.cloud * air.cloud
   L.cloud = [mix(mix('#FFFFFF', dusk('#FFFFFF'), 1 - .1 * cloudy), dusk('#A9BAC2'), day * .8), mix(dusk('#DEE8ED'), dusk('#93A7B1'), day * .8)]
   L.mist = a => `rgba(${mist[0]},${mist[1]},${mist[2]},${a.toFixed(3)})`
@@ -84,7 +85,7 @@ export function back(c, V, L) {
   const { W, H, hz, rows, kind, tall, S } = V, land = L.land
   let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, L.sky[0]); g.addColorStop(1, L.sky[1]); c.fillStyle = g; c.fillRect(-W, -H, W * 3, H + hz + 1)
   const sx = W * (tall ? .7 : .7), sy = hz * L.sy, sr = 17 * S * (tall ? .9 : 1)
-  if (L.sunny > .02) { c.globalAlpha = L.sunny; dot(c, sx, sy, sr * 3.1, mix(L.sky[1], L.glow, .4)); dot(c, sx, sy, sr * 1.95, mix(L.sky[1], L.glow, .8)); dot(c, sx, sy, sr, L.sun); c.globalAlpha = 1 }
+  if (L.disc > .02) { c.globalAlpha = L.disc; dot(c, sx, sy, sr * 3.1, mix(L.sky[1], L.glow, .4)); dot(c, sx, sy, sr * 1.95, mix(L.sky[1], L.glow, .8)); dot(c, sx, sy, sr, L.sun); c.globalAlpha = 1 }
   if (L.night > .75 && L.sunny > .4) { const r = rng(5), a = seg(L.night, .75, 1); for (let i = 0; i < 34; i++) { const X = r() * W, Y = r() * hz * .62, q = r(); if (Math.hypot(X - sx, Y - sy) > sr * 3.4) dot(c, X, Y, (.6 + q * .8) * S * a, '#C9D6E0') } }
   const U = l => l.map(([x, y]) => [x * W, hz + y * H])
   if (kind === 'field') {
@@ -107,7 +108,7 @@ export function back(c, V, L) {
 export function glints(c, V, L, T) {
   if (V.kind === 'field') return
   const { W, H, hz, tall, S } = V, sx = W * .7, bottom = V.rows[0].reduce((m, p) => Math.max(m, p[1]), 0)
-  const col = mix(L.sea[0], L.sun, .62 * L.sunny); c.fillStyle = col
+  const col = mix(L.sea[0], L.sun, .62 * L.disc); c.fillStyle = col
   for (let i = 0; i < 9; i++) {
     const y = hz + (i + .7) * (bottom - hz) / 10, w = (9 + 34 * Math.pow(Math.sin((i + 1.6) / 11 * Math.PI), .8)) * S * (1 + .28 * Math.sin(T * .9 + i * 1.7)), x = sx + Math.sin(i * 2.4 + T * .35) * 7 * S, h = (3 + i * .42) * S
     c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x, y - h, x + w, y); c.quadraticCurveTo(x, y + h, x - w, y); c.fill()

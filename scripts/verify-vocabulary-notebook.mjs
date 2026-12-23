@@ -497,7 +497,10 @@ index = {
   entryStats: ids => Object.fromEntries(ids.map(id => [id, { gaokao: 7, mock: 9, papers: 3 }])),
 }
 const indexRuntime = makeRuntime(indexDb)
-const viaIndex = await indexRuntime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-index'))
+let indexedPlace = null
+const viaIndex = await indexRuntime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-index'), { onSaved: place => { indexedPlace = place } })
+check('with the index, a save also names the words of its passage and which are on the syllabus',
+  indexedPlace.entryIds().has('w:approach') && indexedPlace.inSyllabus('w:approach') && !indexedPlace.inSyllabus('w:not-a-real-entry'))
 const indexed = indexRuntime.listWords('local', {}, { viewer }).items[0]
 check('git dictionary and otter index give the same word', viaGit.entryId === viaIndex.entryId && indexed.entryId === 'w:approach')
 check('index sense and stats are used when the index is ready', indexed.frequency?.source === 'index' && indexed.frequency.gaokao === 7
