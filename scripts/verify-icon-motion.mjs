@@ -77,7 +77,7 @@ function Fixture() {
  const clipboard = useClipboardCopy();
  return h(React.Fragment, null,
   h(SelectionOverlay, { phase:'result', range, translation:'A short translation.', liveMessage:'', onTranslate(){}, onRetry(){}, onPointerInsideChange(){} }),
-  h('div', { style:{ marginTop:180 } }, h(ListeningSegmentPlayer, { src:'/fixture.wav', label:'测试', startSeconds:0, endSeconds:12, playerId:'icon-motion', onPlayerAudio(){}, onActivate(){} })),
+  h('div', { style:{ marginTop:180 } }, h(ListeningSegmentPlayer, { source:{ url:'/fixture.wav' }, label:'测试', startSeconds:0, endSeconds:12, playerId:'icon-motion', onPlayerAudio(){}, onActivate(){} })),
   h('div', { className:'paper-browse-reading-header', style:{ marginTop:160 } },
    h('button', { ...iconMotionInput, type:'button', className:'paper-browse-reading-overview-toggle', 'aria-expanded':open, onClick:()=>setOpen(!open) }, '文章简介', h(DisclosureIcon,{expanded:open})),
    h('p', {className:'paper-browse-reading-overview',hidden:!open}, '简短的文章简介。')),

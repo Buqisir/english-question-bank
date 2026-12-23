@@ -6,7 +6,9 @@
 //      录音没取到 → 说清楚没放出来 → 网好了再按能放；放到一半断 → 「正在缓冲」→ 网好了自己接上；
 //      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放；从媒体键暂停又恢复，到句末照样停；
 //   3. 今日听力的听写、连着听、教材单元「听力里怎么读」：没取到 → 说清楚 → 网好了再按能放；
-//      连着听连材料也没取到时停在这一段，不一路跳到最后。
+//      连着听连材料也没取到时停在这一段，不一路跳到最后；
+//   4. 整卷页的播放条和讲评栏、题本用的播放条：没取到 → 说清楚 → 网好了再按能放；放到一半断 → 「正在缓冲」，
+//      进度条和后面的键不挪位置 → 自己接上；省流量音轨放不了 → 换回 MP3 接着放，不报错。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -61,15 +63,16 @@ const LISTENING_API = {
   } },
 }
 
-/** net：ok 正常；down 一连就断；gone 给 404；cut 给前 bytes 个字节就断，之后变成 then。每页一份，互不影响。 */
+/** net：ok 正常；down 一连就断；gone 给 404；cut 给前 bytes 个字节就断，之后变成 then；
+ *  part 好好给完前 bytes 个字节，再要后面的就连不上。每页一份，互不影响。 */
 const nets = new Map()
 function serveAudio(req, res) {
   const net = nets.get(/[?&]page=(\w+)/.exec(`${req.url} ${req.headers.referer ?? ''}`)?.[1]) ?? { mode: 'ok' }
-  if (net.mode === 'down') return req.socket.destroy()
   if (net.mode === 'gone') return res.writeHead(404).end()
   const [, from = 0, to] = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '') ?? []
   const start = Number(from)
-  const end = to ? Number(to) : WAV.length - 1
+  if (net.mode === 'down' || (net.mode === 'part' && start >= net.bytes)) return req.socket.destroy()
+  const end = Math.min(to ? Number(to) : WAV.length - 1, net.mode === 'part' ? net.bytes - 1 : Infinity)
   res.writeHead(req.headers.range ? 206 : 200, {
     'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-length': end - start + 1,
     ...(req.headers.range ? { 'content-range': `bytes ${start}-${end}/${WAV.length}` } : {}),
@@ -80,10 +83,38 @@ function serveAudio(req, res) {
   setTimeout(() => req.socket.destroy(), 300)
 }
 
+const PLAYER_FIXTURE = `<!doctype html><html lang="zh"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module">
+import React, { useCallback, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import '/src/App.css'
+import '/src/features/paper-browse/paperBrowsePage.css'
+import { ListeningSegmentPlayer, ListeningTransport } from '/src/features/paper-browse/ListeningSegmentPlayer.tsx'
+const query = new URLSearchParams(location.search)
+const source = { url: '/rec/sheet.wav?page=' + query.get('page'), renditions: JSON.parse(query.get('renditions')) }
+if (source.renditions.length) localStorage.setItem('eqb-listening-save-data-v1', 'on')
+const h = React.createElement
+function Fixture() {
+  const [audio, setAudio] = useState(null)
+  const attach = useCallback((_id, node) => setAudio(node), [])
+  return h('div', { style: { padding: '160px 16px 16px' } },
+    h(ListeningSegmentPlayer, { source, label: '测试', startSeconds: 2, endSeconds: 100, playerId: 'p', onActivate() {}, onPlayerAudio: attach }),
+    h('div', { style: { marginTop: 48, maxWidth: 420 } }, h(ListeningTransport, { audio, onActivate() {} })))
+}
+createRoot(document.getElementById('root')).render(h(Fixture))
+</script></body></html>`
+
 const vite = await createServer({
   root: app, configFile: `${app}vite.config.ts`, logLevel: 'error',
   server: { host: '127.0.0.1', port: 0, hmr: false },
-  plugins: [{ name: 'fixture-audio', configureServer(server) { server.middlewares.use('/rec/sheet.wav', serveAudio) } }],
+  plugins: [{ name: 'fixture-audio', configureServer(server) {
+    server.middlewares.use('/rec/sheet.wav', serveAudio)
+    server.middlewares.use('/rec/playback-opus24.webm', (_req, res) => res.writeHead(404).end())
+    server.middlewares.use('/player-fixture', async (req, res) => {
+      res.setHeader('content-type', 'text/html')
+      res.end(await server.transformIndexHtml('/player-fixture', PLAYER_FIXTURE))
+    })
+  } }],
 })
 let browser
 try {
@@ -263,7 +294,70 @@ try {
     await playsFrom(4)
   }
   await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood(), outsideResume()])
-  await Promise.all([todayDictation(), replay(), replayNextMissing(), unit()])
+  /** 整卷页的播放条（card）和讲评栏、题本用的播放条（bar），一个 <audio>，不用整卷数据。 */
+  const openPlayer = async (key, net, renditions = []) => {
+    nets.set(key, net)
+    const page = await (await browser.newContext()).newPage()
+    page.setDefaultTimeout(20_000)
+    await page.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
+    await page.goto(`${base}/player-fixture?page=${key}&renditions=${encodeURIComponent(JSON.stringify(renditions))}`)
+    const card = page.locator('.listening-player-card')
+    const bar = page.locator('.listening-transport')
+    const boxes = () => page.locator('.listening-player-track, .listening-player-play, .listening-player-speed, .listening-transport button')
+      .evaluateAll(nodes => nodes.map(node => { const { x, y, width } = node.getBoundingClientRect(); return [x, y, width].map(Math.round) }))
+    return {
+      page, net, card, bar, boxes,
+      open: () => page.getByRole('button', { name: '测试录音', exact: true }).click(),
+      press: () => card.locator('.listening-player-play').click(),
+      time: () => page.evaluate(() => document.querySelector('audio').currentTime),
+      moving: from => page.waitForFunction(at => {
+        const audio = document.querySelector('audio')
+        return !audio.paused && audio.currentTime > at + 0.8
+      }, from),
+    }
+  }
+  const playerNotFetched = async () => {
+    const player = await openPlayer('playerA', { mode: 'down' })
+    await player.open()
+    await player.card.getByText('录音未能播放，点 ▶ 重试').waitFor()
+    await player.bar.getByText('录音未能播放，请重试').waitFor()
+    player.net.mode = 'ok'
+    await player.press()
+    await player.moving(2)
+    assert.ok(await player.time() < 8, '从段首放')
+    assert.equal(await player.page.getByText('录音未能播放').count(), 0)
+  }
+  const playerBuffering = async () => {
+    const player = await openPlayer('playerB', { mode: 'part', bytes: 640_000 })
+    await player.open()
+    await player.moving(2)
+    // 时间到两位数时字会宽一点，先跳到断的地方跟前再比（约 0:38）。
+    await player.page.evaluate(() => { document.querySelector('audio').currentTime = 38.3 })
+    await player.card.getByText('0:36').waitFor()
+    const before = await player.boxes()
+    await player.card.getByText('正在缓冲').waitFor()
+    await player.bar.getByText('正在缓冲').waitFor()
+    assert.deepEqual(await player.boxes(), before, '「正在缓冲」出来时进度条和键不挪')
+    const at = await player.time()
+    player.net.mode = 'ok'
+    await player.moving(at)
+    await player.page.waitForFunction(() => !document.querySelector('.listening-player-buffering'))
+    assert.ok(await player.time() < at + 8, '从断的地方接上')
+  }
+  const playerFallsBack = async () => {
+    const player = await openPlayer('playerC', { mode: 'ok' },
+      [{ id: 'opus24', url: '/rec/playback-opus24.webm', mediaType: 'audio/webm; codecs="opus"', byteLength: 1 }])
+    await player.page.evaluate(() => {
+      window.alerts = 0
+      new MutationObserver(() => { if (document.body.textContent.includes('录音未能播放')) window.alerts += 1 }).observe(document.body, { childList: true, subtree: true })
+    })
+    assert.match(await player.page.locator('audio').getAttribute('src'), /opus24\.webm/)
+    await player.open()
+    await player.moving(2)
+    assert.match(await player.page.locator('audio').getAttribute('src'), /sheet\.wav/)
+    assert.equal(await player.page.evaluate(() => window.alerts), 0)
+  }
+  await Promise.all([todayDictation(), replay(), replayNextMissing(), unit(), playerNotFetched(), playerBuffering(), playerFallsBack()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()

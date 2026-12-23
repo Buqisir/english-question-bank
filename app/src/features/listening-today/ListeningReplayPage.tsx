@@ -176,7 +176,7 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     }
     if (autoplay.current) {
       autoplay.current = false
-      void playListeningAudio(audio).catch(() => {})
+      playListeningAudio(audio)
     }
   }, [audioNode, range, track, ready])
 
@@ -237,7 +237,7 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     ? { title: track.detail, artist: track.title, album: state && 'title' in state ? state.title : '伴听连播', startSeconds: range.startSeconds, endSeconds: range.endSeconds }
     : null
   useMediaSession(audio, mediaTrack, {
-    onPlay: () => { if (audio) void playListeningAudio(audio).catch(() => {}) },
+    onPlay: () => { if (audio) playListeningAudio(audio) },
     onPause: () => audio?.pause(),
     onPrevious: index > 0 ? () => go(index - 1, true) : undefined,
     onNext: index < tracks.length - 1 ? () => go(index + 1, true) : undefined,

@@ -86,7 +86,6 @@ import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { nextPaint } from './nextPaint.ts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
-import { pickListeningAudioSrc } from './listeningAudioSource'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
@@ -3566,10 +3565,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const section = firstSection || secondSection
       const wholePaper = wholeListeningPaperRange(audioSegments)
       // 省流量（F2）：能用 Opus 就用 Opus，放不了退回 MP3（audio.url）。
-      const audioSrc = audio && pickListeningAudioSrc(audio)
       const listeningPlayers = audio && audioSegments ? Object.fromEntries(audioSegments.map((segment) => [
         segment.firstQuestionId,
-        <ListeningSegmentPlayer key={`${audio.sha256}:${segment.segmentId}`} src={audioSrc} fallbackSrc={audio.url}
+        <ListeningSegmentPlayer key={`${audio.sha256}:${segment.segmentId}`} source={audio}
           label={segment.questionNumbers.length === 1 ? `第 ${segment.questionNumbers[0]} 题`
             : `第 ${Math.min(...segment.questionNumbers)}–${Math.max(...segment.questionNumbers)} 题`}
           startSeconds={segment.startSeconds} endSeconds={segment.endSeconds} onActivate={activateAudio}
@@ -3581,7 +3579,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             {...entry.model.surfaceData}
             listeningPlayers={listeningPlayers}
             listeningSectionPlayer={audio && section && (
-              <ListeningSegmentPlayer key={`${audio.sha256}:${groupId}:section`} src={audioSrc} fallbackSrc={audio.url}
+              <ListeningSegmentPlayer key={`${audio.sha256}:${groupId}:section`} source={audio}
                 label={firstSection ? '第一节第 1–5 题' : `第二节第 6–${questionNumbers.at(-1)} 题`}
                 startSeconds={section.startSeconds} endSeconds={section.endSeconds}
                 onActivate={activateAudio} size="full" lecture={useLecturePlayer}
@@ -3593,8 +3591,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 }))} />
             )}
             listeningPartPlayer={audio && (
-              <ListeningSegmentPlayer key={`${audio.sha256}:full`} src={audioSrc} fallbackSrc={audio.url} label="整卷听力"
-                dataSaver={{ audio }}
+              <ListeningSegmentPlayer key={`${audio.sha256}:full`} source={audio} label="整卷听力"
+                dataSaver
                 startSeconds={wholePaper?.startSeconds ?? 0} endSeconds={wholePaper?.endSeconds ?? audio.durationSeconds} onActivate={activateAudio} size="full" lecture={useLecturePlayer}
                 playerId="whole-paper" onPlayerAudio={registerPlayerAudio}
                 marks={audioSegments?.map((segment) => ({
