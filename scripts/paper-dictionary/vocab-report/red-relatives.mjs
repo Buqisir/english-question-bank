@@ -5,7 +5,8 @@ const SUFFIXES = ['s', 'es', 'ed', 'd', 'ing', 'ly', 'er', 'r', 'ers', 'or', 'or
   'ibility', 'ability', 'ion', 'ions', 'ation', 'ations', 'ition', 'sion', 'ive', 'ative', 'ous', 'ious', 'ist', 'ists', 'ism', 'ish', 'ship', 'manship', 'hood', 'th', 'en', 'ery', 'ary', 'ory',
   'ance', 'ence', 'ancy', 'ency', 'ant', 'ent', 'ize', 'ise', 'izing', 'ized', 'ify', 'ifies', 'ic', 'ics', 'omic', 'omics', 'age', 'dom', 'ward', 'wards', 'ian', 'cy', 'ty', 'e', 'man', 'men', 'like', 'some']
 const PREFIXES = ['un', 're', 'in', 'im', 'il', 'ir', 'dis', 'non', 'over', 'under', 'out', 'mis', 'pre', 'co', 'self', 'inter', 'anti', 'sub', 'micro', 'multi', 'de', 'en', 'em', 'super', 'trans',
-  'bio', 'geo', 'mega', 'ultra', 'semi', 'fore', 'up', 'down', 'tele', 'auto', 'socio', 'neuro', 'hyper', 'para', 'eco', 'counter', 'mid', 'post', 'extra']
+  'bio', 'geo', 'mega', 'ultra', 'semi', 'fore', 'up', 'down', 'tele', 'auto', 'socio', 'neuro', 'hyper', 'para', 'eco', 'counter', 'mid', 'post', 'extra',
+  'com', 'con', 'be', 'ex', 'pro', 'sur', 'with', 'tri', 'bi', 'photo', 'kilo', 'milli', 'centi']
 // 去掉词尾以后补回的字母，和从课标词倒推一步时课标词可能多出的词尾。
 const RESTORED = ['', 'e', 'y', 't', 'te', 'ate', 'd', 'de', 'er', 'le', 'ous', 'ic', 'al', 'ent', 'ant', 'ion', 'ation', 'ly', 'ment', 'ity']
 const REVERSED = ['ly', 'ment', 'ion', 'ation', 'ness', 'ity', 'al', 'ous', 'ive', 'er', 'or', 'ic', 'ful', 'ed', 'en', 'y', 'ing', 'able', 'ence', 'ance', 'ent', 'ant', 'ery', 'th', 'ist', 'ical', 'ally']
