@@ -24,7 +24,8 @@ import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
 import { isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, withoutHalfSentences } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
-import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
+import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
+import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
 import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
 import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
@@ -515,6 +516,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const rootDir = path.resolve(import.meta.dirname, '..')
   assert.deepEqual(formBases, buildFormBases(rootDir), 'form-bases.json is stale: run scripts/paper-dictionary/otter-index/build-form-bases.mjs')
   const formDictionary = openOtterDictionary(rootDir)
+  const formSnapshot = Object.fromEntries(Object.entries(JSON.parse(readFileSync(formSnapshotPath(rootDir), 'utf8')).forms)
+    .map(([form, item]) => [form, { judged: Object.keys(item.judged).map(id => moves[id] ?? id) }]))
   for (const [form, base] of Object.entries(formBases)) {
     const got = formDictionary.formBase(base.ownId)
     assert(got && got.senses.length === base.senses.length && got.entry.entryId === base.entryId, `${form} opens its base entry`)
@@ -576,22 +579,44 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     }
   }
   assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
-  // The base section bolds the page's own form, not another form of the base verb in the same sentence
-  // (being: "the traffic demand that is there is being addressed").
+  // The base section is about the page's own form (BUB-599): every sentence contains it and bolds it, not another form of
+  // the base verb ("the traffic demand that is there is being addressed"), and the counts are of that form.
   const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
+  const skipped = new Set(readSenseSkipList(rootDir).ids)
   let bolded = 0
   for (const [form, base] of Object.entries(formBases)) {
     const { formBase: section } = await formRuntime.entry({ entryId: base.ownId, context: { authMode: 'open' }, userId: `form-${form}` })
-    assert.equal(section.frequency, undefined, `${form}: the base section gives no count until counts are per form (BUB-599)`)
-    const word = new RegExp(`(?<![\\p{L}\\p{M}])${form}(?![\\p{L}\\p{M}])`, 'iu')
-    for (const { senseId, examples } of section.senses) for (const example of examples) {
-      if (!word.test(example.text)) continue
-      const marked = example.highlightRanges.map(([start, end]) => [...example.text].slice(start, end).join('').toLowerCase())
-      assert.deepEqual(marked, [form], `${form}: ${senseId} bolds the page's own form`)
-      bolded += 1
+    assert.equal(section.frequency, undefined, `${form}: no count without the index's paper total`)
+    // A form never judged to its base verb (amazed) lists no sense: the page keeps only the link to the base entry.
+    assert.equal(section.senses.length, base.senses.length, `${form}: the section lists the built senses`)
+    if (section.senses.length === 0) assert.equal(section.first, false, `${form}: nothing to put first`)
+    for (const { senseId } of section.senses) {
+      assert(skipped.has(base.entryId) || formSnapshot[form].judged.some(id => id === senseId), `${form}: ${senseId} was never judged for this form`)
+    }
+    for (const { senseId, examples } of section.senses) {
+      if (skipped.has(base.entryId)) assert.equal(examples.length, 1, `${form}: ${senseId} of a function word needs its picked sentence`)
+      for (const example of examples) {
+        const marked = example.highlightRanges.map(([start, end]) => [...example.text].slice(start, end).join('').toLowerCase())
+        assert.deepEqual(marked, [form], `${form}: ${senseId} shows and bolds the page's own form`)
+        bolded += 1
+      }
     }
   }
-  assert(bolded > 40, `the base sections were really checked (${bolded})`)
+  for (const [form, { examples }] of Object.entries(formBases)) for (const { group, text } of Object.values(examples)) {
+    assert(!isErrorCorrectionGroup(group) && !isCutAtTitle(text), `${form}: ${text} may not be an example`)
+  }
+  const rows = [{ paper: 'p', group: 'group:p:writing-short-error-correction', text: 'I found an rock.', before: '' },
+    { paper: 'p', group: 'group:p:reading-a', text: 'Green took the watch they had found.', before: 'Then Mr. ' },
+    { paper: 'p', group: 'group:p:reading-a', text: 'Jenna found the bread.', before: 'some milk. ' }]
+  assert.deepEqual(formSnapshotFrom(rows.map(row => ({ k: 'example', form: 'found', sense: 'w:find#s1', ...row })), 'now').forms.found.examples.map(item => item.text),
+    ['Jenna found the bread.'], 'error-correction and title-cut sentences stay out of the snapshot')
+  assert(bolded > 60, `the base sections were really checked (${bolded})`)
+  // The badge of the section: papers the reader cannot see are left out, real papers count as papers, mock ones as groups.
+  const [realPaper, realPaper2, mockPaper] = ['paper-gaokao-2021-i', 'paper-gaokao-2024-national-a', 'paper-mock-x-2026-03']
+  assert.deepEqual(formCounts({ [realPaper]: [3, 2], [realPaper2]: [1, 1], [mockPaper]: [5, 4] }, id => id === realPaper2),
+    { real: 3, papers: 1, mock: 5, mockGroups: 4, byYear: { 2021: 3 } })
+  const being = formCounts(formBases.being.counts, () => false)
+  assert(being.real > 0 && being.real < 200, 'being counts the word being, not all of be')
 
   // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
   // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.

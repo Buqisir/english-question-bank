@@ -8,7 +8,7 @@ import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
+import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
@@ -151,7 +151,7 @@ export function DictionaryEntry(props: EntryProps) {
   }
 
   const frequency = entry?.frequency
-  const frequencyBadge = ({ counts, realPapers, years }: NonNullable<OtterEntry['frequency']>) =>
+  const frequencyBadge = ({ counts, realPapers, years }: OtterFrequencyBadge) =>
     <FrequencyBadge gaokao={counts.real} mock={counts.mock} mockGroups={counts.mockGroups} papers={counts.papers} realPapers={realPapers} byYear={counts.byYear} years={years} />
   const badge = entry && !isPhrase ? (frequency
     ? frequencyBadge(frequency)
@@ -220,12 +220,15 @@ export function DictionaryEntry(props: EntryProps) {
   // 原形在前时，词头下不写本词条的卷数（found「创立」几次会被读成 found 一共几次）：各自的卷数跟着各自的义项。
   const ownBadgeInBody = full && Boolean(formBase?.first)
 
-  const baseSection = full && formBase ? (
+  const baseLink = formBase && <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
+    看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
+  // 这个词形一次没判给原形（amazed）：没有义项可列，只留一行去原形的链接。
+  const baseSection = full && formBase ? formBase.senses.length === 0 ? baseLink : (
     <section key="form-base" aria-label={`${formBase.headword} 的${formBase.label}`} className="otter-senses">
       <h3>{baseTitle}</h3>
+      {formBase.frequency && frequencyBadge(formBase.frequency)}
       <ol>{formBase.senses.map(sense => renderSense(sense, sense.examples, formsOf(formBase)))}</ol>
-      <div className="otter-actions"><ButtonLink size="sm" href={`?${new URLSearchParams({ view: 'word', w: formBase.entryId })}`}>
-        看 <span lang="en">{formBase.headword}</span> 的全部意思</ButtonLink></div>
+      {baseLink}
     </section>
   ) : null
 

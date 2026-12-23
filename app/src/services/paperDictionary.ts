@@ -138,6 +138,13 @@ export type OtterSenseAsset = {
   borrowed?: { root: string; affixes: string[] }
 }
 
+/** 频次徽章用到的几项。 */
+export type OtterFrequencyBadge = {
+  counts: Pick<OtterFrequencyCounts, 'real' | 'mock' | 'mockGroups' | 'papers' | 'byYear'>
+  years: number[]
+  realPapers: number
+}
+
 export type OtterEntry = {
   entryId: string
   version: number
@@ -170,7 +177,9 @@ export type OtterEntry = {
   /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
   redirectedFrom?: string
   /** 词头又是别的词的变形（found 是 find 的过去式，BUB-561）：原形的几个常用义；first = 卷子里判给原形的更多，排在前面。 */
-  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses'> & { form: string; label: string; first: boolean }
+  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses'> & { form: string; label: string; first: boolean
+    /** 只数写成本页词形的原形（being 页不写 be 的次数，BUB-599）。 */
+    frequency?: OtterFrequencyBadge }
   /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
   mergedHeadwords?: string[]
 }

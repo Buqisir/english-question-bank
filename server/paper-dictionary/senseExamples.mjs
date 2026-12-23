@@ -10,7 +10,8 @@ export const MAX_SENSES = 5
 const CANDIDATES = 6
 const MIN_SENTENCE_POINTS = 24
 
-function exampleFrom(item) {
+/** 索引里的一句（sentenceText、start/end 按 code point）→ 词条例句的样子。 */
+export function exampleFrom(item) {
   const points = [...item.sentenceText]
   // 和 git 例句一样去掉句首空白，偏移跟着挪。
   let lead = 0

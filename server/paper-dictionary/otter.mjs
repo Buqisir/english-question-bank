@@ -584,7 +584,9 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       const entry = base && entryById(base.entryId)
       if (!entry) return null
       const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
-      return senses.length ? { entry, form: base.form, label: base.label, first: base.judged.base > base.judged.own, senses } : null
+      // 没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
+      return { entry, form: base.form, label: base.label, first: senses.length > 0 && base.judged.base > base.judged.own, senses,
+        counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {
       return [...new Set(entry.relatedPhrases)]
