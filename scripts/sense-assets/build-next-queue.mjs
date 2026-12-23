@@ -16,7 +16,8 @@
 //   node scripts/sense-assets/build-next-queue.mjs           生成
 //   node scripts/sense-assets/build-next-queue.mjs --check   核对已提交的文件
 //
-// 范围：真题次数 > 0、没被撤下的义项，去掉资产表里已有可显示图的、第 002 批里已排（画、库存图、不配图）的。
+// 第三档（圈三画完后加，BUB-544）：只在模拟卷考过、没折叠的义项，按分排在最后；各批 held 里等合并、等词典核对的不排（heldMockOnly 记数）；三档都不排近义合并里要撤的一边（sense-merges-pending-v1.json，mergeWithdrawn 记数）。
+// 范围：真题次数 > 0 或第三档、没被撤下的义项，去掉资产表里已有可显示图的、第 002 批里已排（画、库存图、不配图）的。
 // 能不能画：sense-drawability-v1.json（模型逐条判，A 具体 / B 场景 / C 抽象配图注 / N 不配图）；没判的记 unrated，
 //   排到前面时再判。N 不进队，出清单给 Owner 抽看。
 // 排序：先比档（见下面 tier），再比分。分 = （真题次数 + 模拟次数 × 0.05）× 等级系数（A 1、B 0.8、C 0.45、unrated 0.6）× 学段系数 × 指令词系数，
@@ -141,6 +142,18 @@ for (const group of concepts) {
   if (group.members.length < 2) problems.push({ kind: 'concept-single-member', conceptId: group.conceptId })
 }
 
+// 各批 held：同义共用别的图的（登记后已有图）、等词典合并或核对释义的，都不重新排进第三档。
+const heldSenses = new Set()
+for (let n = 1; existsSync(new URL(`${P}/batch-${String(n).padStart(3, '0')}.json`, ROOT)); n += 1) {
+  for (const row of readJson(`${P}/batch-${String(n).padStart(3, '0')}.json`).held ?? []) heldSenses.add(row.senseId)
+}
+let heldMockOnly = 0
+// 等上线的近义合并（词典线程的清单）：撤的一边不进画图队。第 048 批就是没认这份清单，把 4 个要撤的义项排进来画了。
+const merges = readJson(`${P}/sense-merges-pending-v1.json`).rows.filter((row) => senseById.has(row.withdraw))
+const mergeWithdraw = new Set(merges.map((row) => row.withdraw))
+const mergeKeep = new Set(merges.map((row) => row.keep))
+let mergeWithdrawn = 0
+
 const items = []
 for (const { entry, sense } of senseById.values()) {
   if (Object.prototype.hasOwnProperty.call(redirects, entry.entryId) || Object.prototype.hasOwnProperty.call(moves, sense.senseId)) continue
@@ -151,9 +164,12 @@ for (const { entry, sense } of senseById.values()) {
   const papers = entry.indexTier && !gaokao && entry.senses[0].senseId === sense.senseId ? wordPapers.get(entry.headword) : null
   if (papers?.realPapers > 0) { gaokao = papers.realPapers; mock = papers.papers - papers.realPapers; countSource = 'word-papers' }
   const rank = bookRank.get(sense.senseId) ?? null
-  if (!gaokao && !rank) continue
+  const mockOnly = !gaokao && !rank
+  if (mockOnly && (!mock || sense.folded || entry.folded)) continue
   const asset = assets.get(sense.senseId)
   if (asset?.image?.display || asset?.noImage || batch2.has(sense.senseId) || inFlight.has(sense.senseId)) continue
+  if (mergeWithdraw.has(sense.senseId)) { mergeWithdrawn += 1; continue }
+  if (mockOnly && heldSenses.has(sense.senseId)) { heldMockOnly += 1; continue }
   const judged = grades.get(sense.senseId)
   const estimate = !judged && (entry.kind || 'word') === 'word' ? concreteness[entry.headword.toLowerCase()] : null
   const grade = judged ?? 'unrated'
@@ -182,8 +198,8 @@ for (const { entry, sense } of senseById.values()) {
     hiddenImage: asset?.image ? `${asset.image.set}/${asset.image.file} (${asset.image.displayReason})` : null,
   })
 }
-// 分两档（第二版，规划线程 12-19 方案 4.1「背词顺序」）：第一档 = 高中词书卡上的义项，按书里的顺序；第二档其余按分。
-for (const item of items) item.tier = item.bookRank ? 1 : 2
+// 分三档：第一档 = 高中词书卡上的义项，按书里的顺序（第二版，规划线程 12-19 方案 4.1「背词顺序」）；第二档 = 其余真题考过的，按分；第三档 = 只在模拟卷考过的，按分。
+for (const item of items) item.tier = item.bookRank ? 1 : item.counts.gaokao ? 2 : 3
 items.sort((a, b) => a.tier - b.tier || (a.bookRank ?? 0) - (b.bookRank ?? 0) || b.score - a.score || b.counts.gaokao - a.counts.gaokao || a.senseId.localeCompare(b.senseId))
 
 // 概念层：同组只画一次。
@@ -226,32 +242,28 @@ const rotationQueue = []
 const RELATIONAL_POS = /^(prep|conj)/i
 const RELATIONAL_GLOSS = /关于|有关|涉及|至于|就.{0,4}而言|对于|按照|依照|根据|由于|因为|除了|除.{0,4}之外|作为|尽管|虽然|如果|假如|以便|为了|而不是|代替|取决|鉴于/
 const RATIO_GLOSS = /^每一?(?:[；;，,]|$)|每一$|比率|比例|平均|倍数|百分比|统计数据|统计数字|总数|总计/
-// 派生词义、连接副词也不补（指导线程 12-21 PT）。跳过的都进 rotationSkipped，写明 reason 和去处 next，主图一律不动：
-// - derived：形容词义的主图高亮是「词根+ing/ed」（conflict 卡上的 conflicted）、名词义的是「词根+ing」（gather 卡上的 gathering），
-//   图该归派生词自己的词条。暂停，等 BUB-518 把这些义项挂到派生词条后，按新词条重新排队。
+// 连接副词也不补（指导线程 12-21 PT）。跳过的都进 rotationSkipped，写明 reason 和去处 next，主图一律不动：
+// - judged-n：判了不配图、但早就有主图的（within、tend 这类）。以前直接丢掉、哪儿都不记，第 052 批才发现漏了 11 张卡（指导线程 12-22 PT）。
+// - merging：等近义合并的两边（sense-merges-pending-v1.json）：合并上线后撤掉一边的图会挂到留下的一边，那时再算还差几张。
+// 变形义项（advanced、freezing）原来按「等派生词条」暂停，12-22 起照常补（指导线程）：图跟着义项走，以后挂到派生词条也不丢。
 // - connective：连接副词的关系义（thus、therefore、moreover、otherwise、nevertheless、hence），和 regard（关于）、per（每）同一口径，不再补。
 const CONNECTIVE_GLOSS = /^(?:因此|由此|此外|而且|否则|不然|尽管如此|然而|而是|不过)/
-const isDerivedSense = (headword, pos, highlight) => {
-  const word = headword.toLowerCase()
-  const shown = (highlight ?? '').toLowerCase()
-  if (shown === word || /\s/.test(word) || /(?:ing|ed)$/.test(word)) return false
-  return /^adj/i.test(pos ?? '') ? /(?:ing|ed)$/.test(shown) : /^n\b/i.test(pos ?? '') && /ing$/.test(shown)
-}
-const SKIP_NEXT = { relational: '不再补轮换图', connective: '不再补轮换图', derived: '等 BUB-518 挂到派生词条后重新排队' }
+const SKIP_NEXT = { relational: '不再补轮换图', connective: '不再补轮换图', 'judged-n': '主图不动；写得出看得见的画面的，由写批次的人挑出来补', merging: '合并上线后按留下的义项重新算' }
 const rotationSkipped = []
 for (const [senseId, rank] of [...bookRank].sort((a, b) => a[1] - b[1])) {
   const asset = assets.get(senseId)
-  if (asset?.noImage || grades.get(senseId) === 'N') continue
   const image = asset?.image?.display ? asset.image : null
+  const judgedN = grades.get(senseId) === 'N'
+  if (asset?.noImage || (judgedN && !image)) continue
   if (image && (image.conceptFrom || image.derivedFrom)) continue
   const rotation = asset?.rotation?.length ?? 0
   const koboyo = image?.style === 'koboyo-icon'
   const need = !image ? ROTATION_TARGET - 1 - rotation : koboyo ? ROTATION_TARGET - rotation : ROTATION_TARGET - 1 - rotation
   if (need <= 0) continue
   const { entry, sense } = senseById.get(senseId)
-  const skip = (RELATIONAL_POS.test(sense.pos ?? '') && RELATIONAL_GLOSS.test(sense.glossZh ?? '')) || RATIO_GLOSS.test(sense.glossZh ?? '') ? 'relational'
+  const skip = mergeWithdraw.has(senseId) || mergeKeep.has(senseId) ? 'merging' : (RELATIONAL_POS.test(sense.pos ?? '') && RELATIONAL_GLOSS.test(sense.glossZh ?? '')) || RATIO_GLOSS.test(sense.glossZh ?? '') ? 'relational'
     : /^adv/i.test(sense.pos ?? '') && CONNECTIVE_GLOSS.test(sense.glossZh ?? '') ? 'connective'
-      : isDerivedSense(entry.headword, sense.pos, asset?.caption?.highlight) ? 'derived' : null
+      : judgedN ? 'judged-n' : null
   if (skip) { rotationSkipped.push({ senseId, headword: entry.headword, pos: sense.pos, gloss: sense.glossZh, need, reason: skip, next: SKIP_NEXT[skip] }); continue }
   rotationQueue.push({ bookRank: rank, senseId, headword: entry.headword, gloss: sense.glossZh, need,
     ...(!image ? { needsPrimary: true } : koboyo ? { replacesPrimary: true } : { primaryScene: image.scene ?? null, primaryPeople: image.people ?? null, primaryStyle: image.style }) })
@@ -264,6 +276,9 @@ const stats = {
   stageInFirst200: Object.fromEntries(Object.keys(STAGE).map((s) => [s, toDraw.slice(0, 200).filter((item) => item.stage === s).length])),
   instructionDownweighted: items.filter((item) => item.instruction).length,
   tier1ToDraw: toDraw.filter((item) => item.tier === 1).length,
+  tier3ToDraw: toDraw.filter((item) => item.tier === 3).length,
+  heldMockOnly,
+  mergeWithdrawn,
   phraseCandidates: items.filter((item) => item.kind === 'phrase').length,
   phrasesByGrade: Object.fromEntries(['A', 'B', 'C', 'N', 'unrated'].map((g) => [g, items.filter((item) => item.kind === 'phrase' && item.grade === g).length])),
   actionPhrasesToDraw: toDraw.filter((item) => item.action).length,
@@ -289,7 +304,7 @@ const stats = {
 
 const head = {
   schemaVersion: 'next-image-queue-v2',
-  note: '词图排队（第二版）。queue 先按 tier（1=高中词书卡上的义项，按书里顺序 bookRank），再按分排，drawRank 是画图顺序；grade 是判过的档，estGrade 是没判过的单词按具体度粗估的档、只用来排先后（画图线程出批时逐条判）；action 是动作短语（分 ×1.5）；countSource=word-papers 是升正式词条的派生/合成词按卷数进队；derivedNoBorrow 是不借词根图的理由。rotationQueue 是高中词书每张卡补到三张图还差几张（圈二，轮换图一律 v3），primaryScene/primaryPeople 是主图的场景和有没有人，轮换图要和它不同；replacesPrimary 是主图为 Koboyo 图标的卡，第一张 v3 画好升主图、图标不再显示；needsPrimary 是还没主图的卡（主图在 queue 里，这里只算两张轮换）；rotationSkipped 是不补轮换图的卡（reason 和去处 next）（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
+  note: '词图排队（第二版）。queue 先按 tier（1=高中词书卡上的义项，按书里顺序 bookRank；2=其余真题考过的；3=只在模拟卷考过的），再按分排，drawRank 是画图顺序；grade 是判过的档，estGrade 是没判过的单词按具体度粗估的档、只用来排先后（画图线程出批时逐条判）；action 是动作短语（分 ×1.5）；countSource=word-papers 是升正式词条的派生/合成词按卷数进队；derivedNoBorrow 是不借词根图的理由。rotationQueue 是高中词书每张卡补到三张图还差几张（圈二，轮换图一律 v3），primaryScene/primaryPeople 是主图的场景和有没有人，轮换图要和它不同；replacesPrimary 是主图为 Koboyo 图标的卡，第一张 v3 画好升主图、图标不再显示；needsPrimary 是还没主图的卡（主图在 queue 里，这里只算两张轮换）；rotationSkipped 是不补轮换图的卡（reason 和去处 next）（reuse=借概念组里已有的图，sharesWith=和同组已排的那个共用一张，都不画）。分 = 真题次数×能画等级×学段×指令词系数。grade 见 sense-drawability-v1.json；unrated 排到时再判。noImage 是判为不配图的（规划线程已看过）。生成：node scripts/sense-assets/build-next-queue.mjs。',
   weights: WEIGHT,
   stageWeights: STAGE,
   instructionFactor: instruction.factor,
