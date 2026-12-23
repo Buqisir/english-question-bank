@@ -476,6 +476,7 @@ const registry = {
   'scripts/verify-docked-sheet-mobile.mjs',
   'scripts/verify-listening-precision.mjs',
   'scripts/verify-listening-line-wraps.mjs',
+  'scripts/verify-listening-printed-marks.mjs',
   'scripts/verify-listening-share-page.mjs',
   'scripts/verify-material-practice-machine.mjs',
   'scripts/verify-listening-mistakes-route.mjs',

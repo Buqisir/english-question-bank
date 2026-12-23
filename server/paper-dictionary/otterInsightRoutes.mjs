@@ -40,7 +40,8 @@ export function withConnectedSpeech(result, connectedSpeechStore) {
   const boundFor = paperId => {
     if (!bound.has(paperId)) {
       let value = null
-      try { value = connectedSpeechStore?.readForPaper(paperId) ?? null } catch { value = null }
+      // 索引里的句子还带着原文印的题号（BUB-638），标注也要按带题号的句子给。
+      try { value = connectedSpeechStore?.readForPaper(paperId, { printedMarks: true }) ?? null } catch { value = null }
       const marks = new Map()
       const accent = new Map()
       for (const segment of Object.values(value?.segments ?? {})) {
