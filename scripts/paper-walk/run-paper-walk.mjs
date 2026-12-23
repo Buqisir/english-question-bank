@@ -30,7 +30,8 @@ import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.m
 import { listeningWalkPart, openedRevision, paperHasListening } from '../../shared/paper-qa/walkFindings.mjs'
 import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
 import { listeningCheckedBefore } from '../import-pipeline/lib-listening-edge-gate.mjs'
-import { checkPack, contactSheet } from './check-pack.mjs'
+import { checkOnlinePack } from './block-pdf.mjs'
+import { contactSheet } from './check-pack.mjs'
 import { LOOK_REQUEST_FILE, lookRequest } from './look.mjs'
 import { writeWalkReport } from './walk-report.mjs'
 
@@ -226,28 +227,24 @@ function judgeListening({ audio, dir, clips, materials }) {
   }
 }
 
-// The new three PDFs (BUB-524) of the version online, read the way the pack script reads them: also
-// with the site switch off. No pack, or a disabled one, is 「还没有」, not a check.
+// No pack, or a disabled one, is 「还没有」, not a check; the done sheet checks it once it is there.
 async function blockPdfs() {
   const part = 'block-pdf'
-  const url = `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/pdf-upgrade-pack`
+  const dir = path.join(out, 'block-pdf')
   try {
-    const response = await fetch(`${BASE}${url}`, { headers: { cookie } })
-    if (!response.ok) throw new Error(`新三款 PDF 查不到：HTTP ${response.status}`)
-    const { source, pack, plans } = await response.json()
-    if (!pack) return { part, status: 'absent', reason: '本卷还没有' }
-    if (pack.status !== 'active') return { part, status: 'absent', reason: '本卷的已停用，读者看不到' }
-    if (source.publicationDigest !== open.publicationDigest) throw new Error('新三款 PDF 对应的版本和打开的页面不是同一版')
-    const dir = path.join(out, 'block-pdf')
-    mkdirSync(dir, { recursive: true })
-    for (const edition of Object.keys(pack.pageCounts)) await download(`${url}?edition=${edition}`, path.join(dir, `${edition}.pdf`))
-    const checked = checkPack(dir, { pageCounts: pack.pageCounts, tiers: Object.fromEntries(Object.entries(plans || {}).map(([edition, plan]) => [edition, plan.tier])) })
-    if (paperHasListening({ audio: open.consumption?.listeningAudio, asset: open.asset }) && !Object.hasOwn(pack.pageCounts, 'listening8')) checked.problems.push('本卷有听力，却没有带听力的两款')
-    for (const text of checked.problems) add('新三款 PDF', { ruleId: 'P20.block-pdf', level: 'fail', excerpt: text })
-    for (const text of checked.warnings) add('新三款 PDF', { ruleId: 'P20.block-pdf', level: 'candidate', excerpt: text })
+    const { status, reason, problems, warnings } = await checkOnlinePack({ paperId, publicationDigest: open.publicationDigest, dir, getFile: download,
+      listening: paperHasListening({ audio: open.consumption?.listeningAudio, asset: open.asset }),
+      getJson: async (url) => {
+        const response = await fetch(`${BASE}${url}`, { headers: { cookie } })
+        if (!response.ok) throw new Error(`新三款 PDF 查不到：HTTP ${response.status}`)
+        return response.json()
+      } })
+    if (status === 'absent') return { part, status, reason }
+    for (const text of problems) add('新三款 PDF', { ruleId: 'P20.block-pdf', level: 'fail', excerpt: text })
+    for (const text of warnings) add('新三款 PDF', { ruleId: 'P20.block-pdf', level: 'candidate', excerpt: text })
     copyFileSync(path.join(dir, 'sheet.png'), path.join(out, 'look-block-sheet.png'))
     shots.push({ file: 'look-block-sheet.png', kind: 'sheet', what: '新三款 PDF 总览（大图在 block-pdf/，看法见 scripts/paper-walk/check-pack.md 第 2 部分）' })
-    return { part, status: 'ran', reason: Object.entries(checked.pages).map(([edition, count]) => `${edition} ${count} 页`).join('、') }
+    return { part, status, reason }
   } catch (error) { return { part, status: 'failed', reason: String(error.message).split('\n')[0] } }
 }
 

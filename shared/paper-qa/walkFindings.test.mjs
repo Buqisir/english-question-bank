@@ -168,6 +168,8 @@ test('a paper\'s own layout problem, new PDF or hidden lecture is not clean; a m
   assert.deepEqual([hidden.clean, hidden.blockers, hidden.findings[0].route], [false, 1, 'owner'])
   const unmarked = one({ ruleId: 'D4.evidence-not-highlighted', level: 'fail', source: '讲评栏', excerpt: '阅读第 22 题' })
   assert.deepEqual([unmarked.clean, unmarked.findings[0].siteWide], [true, true])
+  const misquoted = one({ ruleId: 'D7.quote-not-on-paper', level: 'fail', source: '讲评栏', excerpt: '阅读第 22 题' })
+  assert.deepEqual([misquoted.clean, misquoted.findings[0].route], [false, 'owner'])
 })
 
 test('what the paper does not have yet is not a failure, and the conclusion says it was not checked', () => {

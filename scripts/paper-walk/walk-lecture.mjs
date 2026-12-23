@@ -51,7 +51,8 @@ export async function walkLecture({ page, open, analyses, mobile, outDir, settle
     return [['题号', `${row} .ps-question-stem-button, ${row}`]]
   }
   const rounds = items.map((item) => ({ item, targets: targetsOf(item) }))
-  const clicks = gaps.map((item) => ({ item, via: '解析文件', seen: { gap: true } }))
+  const clicks = [...gaps.map((item) => ({ item, via: '解析文件', seen: { gap: true } })),
+    ...items.filter(({ absentQuotes }) => absentQuotes?.length).map((item) => ({ item, via: '解析文件', seen: { absent: true } }))]
   const opened = clicks.length
   const shots = []
   const shotFamilies = new Set()

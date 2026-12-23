@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
+import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
 import { blindSolveSources } from './lib-blind-solve-import.mjs'
@@ -27,13 +28,19 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
   }
   if (!login.ok) throw new Error(`走查账号登录失败：HTTP ${login.status}`)
   const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
-  return async (target, headers = {}) => {
+  const get = async (target, headers = {}) => {
     const response = await request(`${origin}${target}`, { headers: { cookie, ...headers }, signal: AbortSignal.timeout(120_000) })
     if (headers.range) { await response.body?.cancel(); return { status: response.status } }
     // A paper with figures comes back as multipart: the JSON part plus the picture bytes.
     if (response.headers.get('content-type')?.startsWith('multipart/')) return { status: response.status, body: JSON.parse(await (await response.formData()).get('meta')) }
     return { status: response.status, body: await response.json().catch(() => null) }
   }
+  get.file = async (target, file) => {
+    const response = await request(`${origin}${target}`, { headers: { cookie }, signal: AbortSignal.timeout(120_000) })
+    if (!response.ok) throw new Error(`${target}：HTTP ${response.status}`)
+    writeFileSync(file, Buffer.from(await response.arrayBuffer()))
+  }
+  return get
 }
 
 const groupTypeOf = file => Object.keys(ANALYSIS_FILES).find(type => ANALYSIS_FILES[type][0] === file)
@@ -90,7 +97,7 @@ export async function readOnline(paperId, get) {
     }, { absent: () => null })
   }
   online.pack = await read(`/api/import-agent-reviews/papers/${id}/pdf-upgrade-pack`, ({ source, pack }) =>
-    ({ publicationDigest: source.publicationDigest, status: pack?.status ?? null, pageCounts: pack?.pageCounts ?? null }))
+    ({ publicationDigest: source.publicationDigest, status: pack?.status ?? null, pageCounts: pack?.pageCounts ?? null, sha256: pack?.manifestFile?.sha256 ?? null }))
   online.phrases = await read(`/api/search-phrases/${id}`, ({ groups: stored, missing }) => ({ groups: stored, missing }),
     { absent: () => ({ groups: {}, missing: groups.filter(({ groupType }) => PROFILED.has(groupType)).map(({ groupId }) => groupId), absent: true }) })
   const pending = kind => read(`/api/similar-vectors/pending?paperId=${id}${kind}`, ({ items }) => ({ items }))
@@ -134,6 +141,7 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     decisions: readDoneDecisions(fast),
     series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
     walks: read(() => readWalks(fast)),
+    packChecks: read(() => readPackChecks(fast)),
   }
 }
 
@@ -143,6 +151,13 @@ function readDoubts(paperDir, work) {
   const targets = readJson(path.join(paperDir, SPELLING_REVIEW_FILE)).targets.filter(({ decision }) => decision === 'uncertain')
   return [...notes.map(({ itemId, sourceText, reason }) => ({ id: `校对 ${itemId}`, text: sourceText, reason })),
     ...targets.map(({ jsonPointer, before, note }) => ({ id: `文字复核 ${jsonPointer}`, text: before, reason: note }))]
+}
+
+// Checks of the new three PDFs, by the walk or by an earlier done-check. Each names the pack it read.
+function readPackChecks(fast) {
+  const walks = path.join(fast, 'walk')
+  return [path.join(fast, 'pack-check'), ...(existsSync(walks) ? readdirSync(walks).map(name => path.join(walks, name, 'block-pdf')) : [])]
+    .map(dir => path.join(dir, PACK_CHECK_FILE)).filter(file => existsSync(file)).map(readJson)
 }
 
 // Newest first; the report itself names the revision the page opened.

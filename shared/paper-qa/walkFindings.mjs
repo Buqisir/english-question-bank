@@ -97,8 +97,9 @@ const ROUTES = [
   ['S', 1, 'repair'],
   ['A1.', 1, 'answer'],
   // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says
-  // otherwise; a missing mark is the page's quote matching (2026-12-23: glosses inside the quote, a
-  // signal outside the blank's own paragraph).
+  // otherwise. A missing mark is the page's quote matching (BUB-633: a quote over two sentences, a signal
+  // outside the blank's paragraph, gloss brackets written another way); a quote the paper does not
+  // have at all is D7 and this paper's own.
   ['D4.', 5, 'code-ticket'],
   ['D5.', 5, 'code-ticket'],
   ['D', 5, 'owner'],

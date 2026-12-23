@@ -83,6 +83,7 @@ import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
 import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk/look.mjs'
+import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
 import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
@@ -2903,7 +2904,7 @@ export function walkStart({ published, steps, online }) {
 }
 
 // The walk → repair → walk-again loop, with its side effects passed in (tested in walk-repair-loop.test.mjs).
-export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairReady, repair, readFindings, buildPack = async () => {}, say: tell,
+export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairReady, repair, readFindings, say: tell,
   maxRounds = MAX_WALK_REPAIR_ROUNDS }) {
   let walk = await walkOnce('walk', firstRevision)
   let revisionId = firstRevision
@@ -2920,8 +2921,6 @@ export async function walkRepairLoop({ firstRevision, walk: walkOnce, repairRead
       break
     }
     const before = readFindings(walk.findings)
-    // The walk checks the new three PDFs of the version it opens, so they come first.
-    await buildPack(repaired.revisionId)
     walk = await walkOnce(`walk-${round}`, repaired.revisionId)
     const diff = compareWalkRounds(before, readFindings(walk.findings))
     rounds.push({ round, fromRevisionId: revisionId, revisionId: repaired.revisionId,
@@ -2960,7 +2959,6 @@ async function walkSoftPublished(ctx) {
         ctx.state.steps[name]?.result?.fromRevisionId !== fromRevision || !ctx.state.steps[name].result.softPublished)
     },
     readFindings: readJson,
-    buildPack: revision => buildPdfUpgradePack(ctx, revision),
     say,
   })
   const { result, out } = walk
@@ -3008,6 +3006,14 @@ const DONE_FIXES = {
   labels: ['听力推荐标签', fillRecLabels],
   renditions: ['省流量音轨', uploadListeningOpus],
   pdfPack: ['新三款 PDF', (ctx, { online }) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, online.revisionId) }],
+  packCheck: ['新三款 PDF 核查', async (ctx, { get, online }) => {
+    const dir = path.join(ctx.fast, 'pack-check')
+    rmSync(dir, { recursive: true, force: true })
+    const { status, reason, problems, warnings } = await checkOnlinePack({ paperId: ctx.paperId, publicationDigest: online.publicationDigest, dir, getFile: get.file,
+      listening: online.groups.some(({ groupType }) => groupType === 'listening') || Boolean(online.audio),
+      getJson: async url => { const { status: code, body } = await get(url); if (code !== 200) throw new Error(`HTTP ${code}`); return body } })
+    say(`新三款 PDF 核查：${status === 'ran' ? `${reason}，${problems.length} 处问题，${warnings.length} 处要看；总览图 ${path.relative(root, path.join(dir, 'sheet.png'))}` : reason}`)
+  }],
 }
 
 // A repair changes the online version and not this work directory, so a fill sends only what the

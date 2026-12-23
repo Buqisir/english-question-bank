@@ -65,3 +65,24 @@ test('a rail that did not move is no response, also in the two panels without a 
 test('a mark inside another word is not the quote', () => {
   assert.equal(judgeLectureClick({ needsMark: true, quotes: ['however'] }, { panel: 'shown', marked: true, marks: ['we'] }), 'elsewhere')
 })
+
+test('a quote found anywhere in the group is the page\'s marking problem (BUB-633); one the paper does not have is this paper\'s', () => {
+  const passage = { paragraphs: [{ text: 'They think in patterns. Educator E. D.' }, { text: 'Hirsch（赫希） says the __41__ helps.' }] }
+  const evidence = (...quotes) => ({ optionAnalysis: [{ status: 'correct', evidence: quotes.map((quote) => ({ quote })) }] })
+  const read = (entry) => lectureItems({ analyses: { 'reading-choice': { questions: { q1: entry } } }, groups: { g: { groupType: 'reading', questionIds: ['q1'], passage } }, questions: { q1: { questionNo: 1, stem: '' } } }).items[0]
+  // Over two sentences and two paragraphs, brackets written another way, words skipped, a blank in between.
+  const found = read(evidence('patterns. Educator E. D. Hirsch (赫希) says', 'They think … the helps'))
+  assert.deepEqual(found.absentQuotes, [])
+  assert.equal(judgeLectureClick(found, { panel: 'shown', marked: false }), 'unmarked')
+  const wrong = read(evidence('They think in pictures.'))
+  assert.deepEqual(wrong.absentQuotes, ['They think in pictures.'])
+  assert.equal(judgeLectureClick(wrong, { panel: 'shown', marked: false }), null)
+  const [finding] = judgeLecture([{ item: wrong, via: '解析文件', seen: { absent: true } }])
+  assert.deepEqual([finding.ruleId, finding.detail.absentQuotes], ['D7.quote-not-on-paper', ['They think in pictures.']])
+})
+
+test('the finished phrase a cloze lecture puts together is not taken for a quote', () => {
+  const blanks = { 'q41': { evidence: [{ signalSide: 'context-after', signalText: 'shoulder', targetText: 'the cold shoulder' }] } }
+  const [item] = lectureItems({ analyses: { cloze: { blanks } }, groups: { g: { groupType: 'cloze', questionIds: ['q41'], passage: { paragraphs: [{ text: 'gave me the teenage __41__ shoulder' }] } } }, questions: {} }).items
+  assert.deepEqual(item.absentQuotes, [])
+})

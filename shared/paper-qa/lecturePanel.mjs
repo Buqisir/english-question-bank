@@ -17,6 +17,19 @@ const FAMILY_OF_GROUP_TYPE = { reading: 'reading', sevenChoices: 'seven-choices'
 // Words only: the paper may hang a gloss, a blank number or a line break inside a quote.
 const plain = (text) => String(text ?? '').toLowerCase().replace(/[’‘]/gu, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim()
 
+// Letters only, blanks dropped: on the whole group's text a quote may run over sentences, paragraphs and blanks.
+const letters = (text) => plain(String(text ?? '').replace(/_{2,}\s*(?:\d{1,3}\s*_{2,})?/gu, ' ')).replace(/ /gu, '')
+
+// Everything a reader sees of one group, in reading order.
+function groupText(group, questions) {
+  const parts = [...(group.passage?.paragraphs || []).map(({ text }) => text), group.title, ...(group.optionBank || []).map(({ text }) => text)]
+  for (const id of group.questionIds || []) parts.push(questions[id]?.stem, ...(questions[id]?.options || []).map(({ text }) => text))
+  return letters(parts.filter(Boolean).join(' '))
+}
+
+// A quote may skip words with an ellipsis; each piece has to be on the paper.
+const onPaper = (quote, paper) => String(quote).split(/…+|\.{3,}/u).map(letters).filter(Boolean).every((piece) => paper.includes(piece))
+
 function quotesOf(family, entry) {
   const evidence = (entry.evidence || [])
   if (family === 'reading') return (entry.optionAnalysis || []).filter((option) => option.status === 'correct').flatMap((option) => (option.evidence || []).map(({ quote }) => quote))
@@ -33,6 +46,7 @@ function quotesOf(family, entry) {
  * What the published lecture files say a reader should be able to open.
  * @param {{ analyses: Record<string, object>, groups: Record<string, { groupType?: string, questionIds?: string[] }>, questions?: Record<string, { questionNo?: number }> }} input
  *   analyses: by file stem ('cloze' for cloze-analysis-v1.json), only files that loaded
+ *   questions carry stem and options: a quote is looked for in all of the group's text
  * @returns {{ items: object[], without: string[], gaps: object[] }} without: groups on the paper no lecture file covers;
  *   gaps: questions left out of a group whose other questions have a lecture (the reader sees 「解析未发布」 there)
  */
@@ -40,6 +54,8 @@ export function lectureItems({ analyses, groups, questions = {} }) {
   const items = []
   const skipped = []
   const covered = new Set()
+  const texts = new Map()
+  const paperText = (groupId, group) => texts.get(groupId) ?? texts.set(groupId, groupText(group, questions)).get(groupId)
   for (const [stem, family, field] of SIDECARS) {
     const entries = analyses[stem]?.[field] || {}
     for (const [groupId, group] of Object.entries(groups || {})) {
@@ -57,9 +73,13 @@ export function lectureItems({ analyses, groups, questions = {} }) {
           continue
         }
         covered.add(groupId)
-        const quotes = [...new Set(quotesOf(family, entry).map(plain).filter(Boolean))]
+        const raw = [...new Set(quotesOf(family, entry).filter((quote) => plain(quote)))]
+        const quotes = [...new Set(raw.map(plain))]
+        // targetText is the finished phrase the lecture puts together, not words copied from the paper.
+        const composed = new Set((entry.evidence || []).map(({ targetText }) => targetText))
+        const absentQuotes = raw.filter((quote) => !composed.has(quote) && !onPaper(quote, paperText(groupId, group)))
         items.push({ family, groupId, questionId, blankId: entry.blankId ?? null, no: questions[questionId]?.questionNo ?? entry.blankNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null),
-          quotes, needsMark: quotes.length > 0 })
+          quotes, needsMark: quotes.length > 0, absentQuotes })
       }
     }
   }
@@ -72,7 +92,8 @@ const RULES = {
   gap: ['D6.lecture-question-missing', 'fail', '这组其他题有解析，这几题没有'],
   silent: ['D2.lecture-click-no-response', 'fail', '点了题目，讲评栏没有换到这道题'],
   target: ['D3.lecture-target-missing', 'fail', '卷面上找不到能点的题号或空格'],
-  unmarked: ['D4.evidence-not-highlighted', 'fail', '讲评打开了，原文里没有标出依据'],
+  unmarked: ['D4.evidence-not-highlighted', 'fail', '讲评打开了，原文里没有标出依据（全站问题，BUB-633）'],
+  absent: ['D7.quote-not-on-paper', 'fail', '解析引用的原文，卷面上找不到'],
   // The mark is on some words, but none this lecture quotes. A gloss inside a quote can look like
   // this too, so it is for the reader to look at, not a failure.
   elsewhere: ['D5.highlight-elsewhere', 'candidate', '原文标出的词不在这道题的解析引文里'],
@@ -102,11 +123,13 @@ export function railShows(item, now, before) {
 /** One click → which rule it breaks, or null. */
 export function judgeLectureClick(item, seen) {
   if (seen.gap) return 'gap'
+  if (seen.absent) return 'absent'
   if (seen.target === 'missing') return 'target'
   if (seen.panel === 'unpublished' || seen.panel === 'unrenderable') return seen.panel
   if (seen.panel !== 'shown') return 'silent'
   if (!item.needsMark) return null
-  if (!seen.marked) return 'unmarked'
+  // Words the paper does not have cannot be marked; that is 'absent', reported on its own.
+  if (!seen.marked) return item.absentQuotes?.length ? null : 'unmarked'
   const marks = (seen.marks || []).map(plain).filter(Boolean)
   if (!marks.length) return null
   const holds = (text, part) => ` ${text} `.includes(` ${part} `)
@@ -139,6 +162,7 @@ export function judgeLecture(clicks) {
     const numbers = ranges(list.map(({ item }) => item.no))
     return { ruleId, level, excerpt: `${FAMILY_ZH[family]}${numbers ? `第 ${numbers} 题` : ''}：${message}`,
       detail: { groupId, questionIds: [...new Set(list.map(({ item }) => item.questionId))], via: [...new Set(list.map(({ via }) => via))],
+        ...(list[0].seen.absent ? { absentQuotes: list.flatMap(({ item }) => item.absentQuotes).slice(0, 6) } : {}),
         ...(list[0].seen.marks?.length ? { marks: list.slice(0, 3).map(({ item, seen }) => ({ no: item.no, marked: seen.marks.join(' / ').slice(0, 80), quotes: item.quotes.slice(0, 3) })) } : {}) } }
   })
 }

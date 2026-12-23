@@ -110,7 +110,7 @@ function analysisParts({ online }) {
 const segmentsOf = (online, group) => (online.audio?.segments ?? [])
   .filter(segment => segment.questionNumbers.some(number => group.questionNumbers.includes(number))).map(({ segmentId }) => segmentId)
 
-function pdfParts({ online, paperId }) {
+function pdfParts({ online, paperId, local }) {
   const { pdfs, pack } = online
   const listening = hasListening(online)
   const frozen = (listening ? PAPER_PDF_EDITIONS : NO_LISTENING_EDITIONS).map(edition => {
@@ -129,7 +129,18 @@ function pdfParts({ online, paperId }) {
     if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack' })
     return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
   })
-  return [...frozen, ...blocks]
+  return [...frozen, ...blocks, ...packCheckParts({ online, local })]
+}
+
+// Built is not checked: the pack mostly comes the night after the walk (BUB-627). A pack built again has
+// another sha256 and is checked again.
+function packCheckParts({ online: { pack, publicationDigest }, local: { packChecks } }) {
+  const name = '新三款核查'
+  if (pack.unread || pack.publicationDigest !== publicationDigest || pack.status !== 'active') return []
+  if (packChecks.unread) return [unread(name, packChecks.unread)]
+  const checked = packChecks.find(({ packSha256 }) => packSha256 === pack.sha256)
+  if (!checked) return [part(name, MISSING, '出了还没核查', { fix: 'packCheck' })]
+  return [checked.problems.length ? part(name, MISSING, `有问题：${list(checked.problems)}`) : part(name, OK, checked.warnings.length ? `要看：${list(checked.warnings)}` : '')]
 }
 
 function listeningParts({ online, local }) {

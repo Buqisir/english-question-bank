@@ -132,6 +132,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/lib-done-sheet.test.mjs',
   'scripts/import-pipeline/lib-source-compare.test.mjs',
   'scripts/paper-walk/look.test.mjs',
+  'scripts/paper-walk/block-pdf.test.mjs',
   'scripts/import-pipeline/ocr-reference-continuation.test.mjs',
   'scripts/import-pipeline/ocr-reference-figures.test.mjs',
   'scripts/import-pipeline/materialization-presentation.test.mjs',
