@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { affixNote } from '../../shared/paper-dictionary/affixes.mjs'
 import { measureCompound, numberCompound } from '../../shared/paper-dictionary/numberCompound.mjs'
+import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { contractionReadings } from '../../shared/paper-dictionary/contractions.mjs'
 import { createWordGuess } from './wordGuess.mjs'
@@ -113,6 +114,12 @@ export function createWordBreakdowns({ file = DEFAULT_FILE, strayFile = DEFAULT_
    */
   async function lookup(surface, { context = '' } = {}) {
     const typed = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‐‑–]/gu, '-').replace(/[‘’]/gu, "'")
+    // 缩写（U.S.A.、LED，认大小写）和数字写的序数词、年代（20th、1980s）：只给释义。
+    const plain = plainSenses(surface)
+    if (plain) {
+      return { schemaVersion: WORD_BREAKDOWN_SCHEMA, version: (await load()).version, word: String(surface).normalize('NFC').trim(), kind: 'gloss',
+        base: null, phrase: null, parts: null, senses: plain, attribution: '' }
+    }
     const shortened = contractionLookup(typed)
     if (shortened) return { ...shortened, version: (await load()).version }
     // mother-in-law's、passers-by'：按去掉所有格的词拆。

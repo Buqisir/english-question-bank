@@ -36,7 +36,7 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { paintAnchors, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { paintAnchors, paintLookupWord, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
@@ -121,6 +121,10 @@ type Snapshot = {
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   anchor: { x: number; y: number } | null
   word: boolean
+  /** 认出的词比选中的两头各多几个字（p. m. 只选中 m）。 */
+  extend?: { before: number; after: number }
+  /** 2.5 m、20th：只有释义，不给「加入生词本」。 */
+  number?: boolean
   phraseProbe?: boolean
   analysisEligible: boolean
   input: 'pointer' | 'keyboard'
@@ -221,6 +225,11 @@ export function usePaperSelectionTranslation({
   useEffect(() => {
     phaseRef.current = phase
   }, [phase])
+
+  // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
+  const lookedUp = phase === 'dictionary' ? snapshot : null
+  useEffect(() => (lookedUp?.extend
+    && paintLookupWord(lookedUp.range, lookedUp.extend.before, lookedUp.extend.after, lookedUp.segments[0].selectedText)) || undefined, [lookedUp])
 
   // 从词条页跳回来时标出那个词（focusWord.ts）。卷面分页可能比选区投影晚到，最多等 4 秒。
   const focusWordKey = source ? `${paperId}\n${source.sourceRevision}` : ''
@@ -606,6 +615,8 @@ export function usePaperSelectionTranslation({
     }
     let segments = mapped
     let word = false
+    let extend: Snapshot['extend']
+    let number = false
     if (mapped.length === 1) {
       const stream = source.streams.find((item) => item.streamId === mapped[0].streamId)
       const classified = stream
@@ -613,6 +624,8 @@ export function usePaperSelectionTranslation({
         : null
       if (classified) {
         word = true
+        number = Boolean(classified.number)
+        extend = { before: mapped[0].start - classified.start, after: classified.end - mapped[0].end }
         segments = [{
           streamId: mapped[0].streamId,
           start: classified.start,
@@ -670,6 +683,8 @@ export function usePaperSelectionTranslation({
       segments,
       anchor: pendingAnchorRef.current,
       word,
+      extend,
+      number,
       phraseProbe,
       analysisEligible,
       input: lastInputRef.current,
@@ -1016,7 +1031,7 @@ export function usePaperSelectionTranslation({
     dismissSelection()
     onReport({ groupId: reportGroupId, quote, trigger })
   }
-  const notebook = snapshot?.word ? (
+  const notebook = snapshot?.word && !snapshot.number ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
   const quickCard = snapshot && phase === 'dictionary' ? (
