@@ -125,7 +125,6 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   const hasConnected = Boolean(connectedMarks && Object.values(connectedMarks).some(list => list.length))
   const connected = hasConnected && layerShown ? connectedMarks : undefined
   const describedBy = useId()
-  const [error, setError] = useState(false)
   const [following, setFollowing] = useState(true)
   const [focused, setFocused] = useState(false)
   const follows = useRef(true)
@@ -313,7 +312,6 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     const unsubscribe = controller.subscribe(() => { if (!frame) update() })
     jumpToCurrent.current = () => update(true)
     setCurrent(-1)
-    setError(false)
     setFocused(!audio.paused)
     update()
     return () => {
@@ -353,8 +351,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     if (!audio || !controller) return
     onActivate(audio)
     setFollow(true)
-    setError(false)
-    controller.play(index).catch(() => setError(true))
+    controller.play(index)
     jumpToCurrent.current()
   }
 
@@ -369,8 +366,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     const times = marks.flatMap(mark => mark.at ?? [])
     if (!audio || !controller || !times.length) return
     onActivate(audio)
-    setError(false)
-    controller.playClip(Math.min(...times), Math.max(...times)).catch(() => setError(true))
+    controller.playClip(Math.min(...times), Math.max(...times))
   }
 
   function undoFirstClick() {
@@ -404,7 +400,6 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
         ? <ConnectedSpeechExplanation hit={markHit} onPlay={(mark) => playMarks([mark])} onClose={() => setMarkHit(null)}
           onLookup={onLookupWord} />
         : <ConnectedSpeechLegend marks={connectedMarks} shown={layerShown} onShownChange={(shown) => { setLayerShown(shown); setMarkHit(null) }} />)}
-      {error && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}
       <div className="listening-follow-lines" ref={list} tabIndex={0} role="region" aria-label="逐句录音稿" hidden={transcriptCollapsed}
         data-focused={focused || undefined} data-auto-follow={focused && following || undefined}
         onWheel={(event) => { if (event.deltaY) setFollow(false) }}
