@@ -535,7 +535,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     if (ids.length < 2) return null
     const positionsOf = word => searchById.get(findId(word))?.positions
     const isAdjective = word => { const positions = positionsOf(word); return Boolean(positions?.has('adj.') && !positions.has('n.')) }
-    const canDescribe = word => Boolean(positionsOf(word)?.has('adj.'))
+    // 国籍词多半只有超纲词条（Italian lives）。
+    const canDescribe = word => Boolean(positionsOf(word)?.has('adj.')) || Boolean(entryById(findFallbackId(word) ?? '')?.senses.some(sense => sense.pos === 'adj.'))
     // 超纲词条也算认识（Eucalyptus leaves），除非它的释义就是人名。
     const isKnown = word => {
       if (findId(word)) return true
