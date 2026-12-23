@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { parseArgs } from 'node:util'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
@@ -17,6 +18,7 @@ import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/pape
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
+import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { PENDING_LIMIT, VOCAB_CLASSES, VOCAB_REPORT_DATA_DIR, classifyPassage, createVocabReports, glossItems, passageTextSha, percentages,
   readVocabReportTables, reportFamilyOf, sentenceSha, vocabLexicon, vocabReportTables, withSenseGlosses } from '../server/paper-dictionary/vocabReport.mjs'
 
@@ -97,9 +99,11 @@ try {
   assert.equal(revised.changed, true)
   assert.deepEqual(revised.of('grue'), ['pending/definition-changed'])
   assert.deepEqual(revised.of('zibble'), ['excluded/asked'])
-  // 没人核过的篇：句中大写、没小写出现过、词典没有的算专名；句首的、词典里有的留待核或照词典。
+  assert.deepEqual(run('He saw Marvo and Rose.', { textSha: 'old', names: ['Marvo'] }).of('rose'), ['pending/name-or-word'], '返修新加的人名不直接当课标词')
+  assert.deepEqual(run('He saw biopsies (活检). A biopsy is a quoll.', null).of('biopsy'), ['explained/noted'], '词典没有的词，注释管到单复数')
+  // 没人核过的篇：大写词不自动算专名，都留待核。
   const fresh = run('He saw Marvo and Rose. Quoll was on the kiosk.\nHe said NASA called.', null)
-  assert.deepEqual(fresh.of('marvo'), ['excluded/name'])
+  assert.deepEqual(fresh.of('marvo'), ['pending/unjudged'])
   assert.deepEqual(fresh.of('rose'), ['pending/name-or-word'])
   assert.deepEqual(fresh.of('quoll'), ['pending/unjudged'])
   assert.deepEqual(fresh.of('nasa'), ['pending/unjudged'])
@@ -109,6 +113,8 @@ try {
     assert.equal(Math.round(Object.values(percentages(counts)).reduce((sum, value) => sum + value, 0) * 10), 1000)
   }
   assert.deepEqual(glossItems('n. 甲（乙；丙）；丁；vt. 使……戊（abc）'), ['甲（乙；丙）', '丁', '使……戊'])
+  assert.deepEqual(['g:reading.a', 'g:language.cloze', 'g:language.grammar-fill', 'g:reading.seven-choices', 'g:writing-application'].map(reportFamilyOf),
+    ['reading-a', 'cloze', 'grammar-fill', 'seven-choices', null])
   console.log('ok 归类规则：课标、派生、注释、定义、猜词题、专名、按位置的例外、返修退回待核、六类合计 100%')
 
   // ---- 3. 真卷进真索引：答案隔离、待核计数、可见范围 ----
@@ -207,7 +213,7 @@ try {
   const senior = Object.keys(files.senses.unfamiliar).find(id => files.senses.unfamiliar[id].headword)
   const { headword } = files.senses.unfamiliar[senior]
   const word = (name, glossZh) => ({ key: `w:${name}`, headword: name, isPhrase: false, textbookItems: [{ headword: name, isPhrase: false, glossZh }] })
-  writeFileSync(path.join(packDir, 'b1-u1.json'), JSON.stringify({ unit: { order: 1 }, words: [word(headword, 'n. 甲；乙'), word('unrelatedword', 'n. 丙')] }))
+  writeFileSync(path.join(packDir, 'b1-u1.json'), JSON.stringify({ visibility: 'public', unit: { order: 1 }, words: [word(headword, 'n. 甲；乙'), word('unrelatedword', 'n. 丙')] }))
   writeFileSync(path.join(packDir, 'b1-u2.json'), '{')
   const spot = db.prepare(`SELECT o.id FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
     WHERE o.paper_id = 'paper-2025-ii' AND b.block_kind = 'paragraph' AND o.group_id LIKE '%reading%' AND o.id <> ? AND lower(o.surface) = o.surface AND o.entry_id = ? LIMIT 1`)
@@ -216,10 +222,35 @@ try {
   const senseOf = more => reportOf(index, 'paper-2025-ii', more).passages.flatMap(item => item.senses).find(sense => sense.senseId === senior)
   assert.equal(senseOf({ textbookDir: packDir }).taught, '甲；乙')
   assert.equal(senseOf({ textbookDir: path.join(directory, 'none') }).taught, null)
+  // 只给员工的单元包：同一个报告器，员工先看过，会员还是拿不到。
+  const staffDir = path.join(directory, 'staff-packs')
+  mkdirSync(staffDir)
+  writeFileSync(path.join(staffDir, 'b1-u1.json'), JSON.stringify({ visibility: 'staff', unit: { order: 1 }, words: [word(headword, 'n. 甲')] }))
+  const shared = createVocabReports({ rootDir, tables: local })
+  const taughtFor = staff => runStepsSync(shared.steps(index, { paperId: 'paper-2025-ii', viewer: { staff }, lexicon, textbookDir: staffDir }))
+    .passages.flatMap(item => item.senses).find(sense => sense.senseId === senior).taught
+  assert.deepEqual([taughtFor(true), taughtFor(false), taughtFor(true)], ['甲', null, '甲'])
   const shown = withSenseGlosses({ passages: [{ senses: [{ senseId: 'w:a#s2', taughtFrom: ['w:a#s1', 'w:a#s3'] }, { senseId: 'w:b#s1', taught: '丁' }] }] },
     id => ({ 'w:a#s1': '甲（子）；乙', 'w:a#s2': '戊', 'w:a#s3': '己' })[id])
   assert.deepEqual(shown.passages[0].senses, [{ senseId: 'w:a#s2', here: '戊', taught: '甲；己' }, { senseId: 'w:b#s1', here: null, taught: '丁' }])
   console.log('ok 课本释义：从单元包读，没有包或包坏了就空着')
+
+  // 分步算到一半索引换版：整份还是开头那一版，不拼两版。
+  const reader = openOtterIndex({ filePath: path.join(directory, 'with-answers.sqlite'), readOnly: true })
+  const args = { paperId: 'paper-2025-ii', version: 'v1', viewer: { staff: false }, lexicon, textbookDir: packDir }
+  const whole = runStepsSync(createVocabReports({ rootDir, tables: local }).steps(reader, args))
+  for (const stop of [1, 3, 6]) {
+    const steps = createVocabReports({ rootDir, tables: local }).steps(reader, args)
+    for (let step = 0; step < stop; step += 1) assert.equal(steps.next().done, false, `${stop}`)
+    db.exec("UPDATE paper_index SET version_name = 'v2', visibility = 'staff' WHERE paper_id = 'paper-2025-ii'; UPDATE block SET text = 'Changed.' WHERE paper_id = 'paper-2025-ii'")
+    assert.deepEqual(runStepsSync(steps), whole, `让出 ${stop} 次后换版`)
+    assert.equal(runStepsSync(createVocabReports({ rootDir, tables: local }).steps(reader, args)), null, '换版以后按新的可见范围')
+    db.exec("UPDATE paper_index SET version_name = 'v1', visibility = 'public' WHERE paper_id = 'paper-2025-ii'")
+    const restore = db.prepare("UPDATE block SET text = ? WHERE paper_id = 'paper-2025-ii' AND paragraph_id = ? AND block_kind = 'paragraph'")
+    for (const [paragraphId, row] of textOf) restore.run(row.text, paragraphId)
+  }
+  reader.close()
+  console.log('ok 分步让出时换版：整份在一个读事务里')
 
   // ---- 4. 接口：401 / 404 / 版本 / 可见范围 ----
   const owner = { userId: 'o', role: 'owner', accountKind: 'human' }
@@ -264,6 +295,21 @@ try {
   const before = asked
   assert.equal((await get(at('paper-2025-ii'), { session: member })).status, 404)
   assert.equal(asked, before, '已撤下的卷不进 worker')
+  // 真的发布读取器会记住第一次读到的发布行：算完必须换新的再查。
+  for (const change of ['SET is_current = 0', "SET visibility = 'staff'"]) {
+    const publications = new DatabaseSync(':memory:')
+    publications.exec(`CREATE TABLE canonical_paper_publications (paper_id TEXT, version_name TEXT, is_current INTEGER, visibility TEXT, publication_digest TEXT);
+      INSERT INTO canonical_paper_publications VALUES ('paper-2025-ii', 'v1', 1, 'public', 'd')`)
+    const real = createOtterInsightRoutes({ precompute: { checkMs: 0 }, logger: { info() {}, warn: console.warn },
+      insights: { call: async () => { publications.exec(`UPDATE canonical_paper_publications ${change}`); return { passages: [] } } } })
+    const pathname = at('paper-2025-ii')
+    const route = real.find(item => item.method === 'GET' && item.pattern.test(pathname))
+    let status = null
+    const response = { setHeader() {}, getHeader() {}, writeHead(value) { status = value }, end() {} }
+    await withPublicationReader({ session: member, authMode: 'enforced' }, () => publications, response, () => route.handle({ request: { url: pathname }, response,
+      match: route.pattern.exec(pathname), url: new URL(pathname, 'http://localhost'), context: { authMode: 'enforced', session: member, otterIndex: index, rootDir } }))
+    assert.equal(status, 404, change)
+  }
   index.close()
   console.log('ok 接口：401、404、版本、软发布、算的时候撤下')
 

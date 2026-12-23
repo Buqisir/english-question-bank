@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto'
 import { runNamed } from '../observability.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { paperHidden } from '../paper-canonical/visibility.mjs'
+import { paperHidden, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { createInsightsWorkerClient, shareInsightsClient } from './otterInsightsClient.mjs'
@@ -344,7 +344,8 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       const textbookDir = context.unitPackStore?.directoryOf?.('pep-2019') ?? null
       const asked = performance.now()
       return insights.call(context.otterIndex, 'vocabReport', { paperId, version, viewer, textbookDir }).then(report => timedSync(url.pathname, () => {
-        // 算的时候卷子可能刚撤下或换了可见范围。
+        // 算的时候卷子可能刚撤下或换了可见范围：发布读取器会记住第一次读到的，先换新的再查。
+        requestPublicationReader({ refresh: true })
         if (!report || isHidden(paperId)) return missing()
         const senses = context.paperDictionary?.otterDictionary?.()?.senseEntries
         const glossOf = senseId => senses?.get(senseId.split('#')[0])?.senses.find(sense => sense.senseId === senseId)?.glossZh ?? null

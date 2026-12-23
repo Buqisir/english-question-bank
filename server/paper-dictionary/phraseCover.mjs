@@ -3,11 +3,11 @@
 // 判义队列（senseQueue）和卷的待判计数（otterIndex refreshPaperCounts）共用这一个口径。
 
 // 这份卷已判短语行的固定词段，按 `${blockKey}#${sentence}` 分组。没有就返回空 Map。
-export function judgedPhraseParts(db, paperId) {
+export function judgedPhraseParts(db, paperId, { role = null } = {}) {
   const parts = new Map()
   for (const row of db.prepare(`SELECT o.block_key, o.sentence, o.start_cp, o.end_cp, o.parts_json FROM occurrence o
       JOIN entry e ON e.entry_id = o.entry_id
-    WHERE o.paper_id = ? AND o.sense_id IS NOT NULL AND e.kind = 'phrase'`).all(paperId)) {
+    WHERE o.paper_id = ? AND o.sense_id IS NOT NULL AND e.kind = 'phrase' AND (? IS NULL OR o.role = ?)`).all(paperId, role, role)) {
     addPhraseParts(parts, row)
   }
   return parts

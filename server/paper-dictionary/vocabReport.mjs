@@ -23,14 +23,15 @@ export const PENDING_LIMIT = 0.02
 // 报告里的篇：四篇阅读、七选五、完形、语法填空、读后续写。应用文、短文改错和听力不算。
 const FAMILY_ORDER = ['reading-a', 'reading-b', 'reading-c', 'reading-d', 'seven-choices', 'cloze', 'grammar-fill', 'writing-continuation']
 export const reportFamilyOf = groupId => {
-  const suffix = String(groupId).split(':').at(-1).replace('.', '-')
+  // 旧写法 reading.a、language.cloze、reading.seven-choices 也认。
+  const suffix = String(groupId).split(':').at(-1).replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
   return FAMILY_ORDER.includes(suffix) ? suffix : null
 }
 
 const RANK = { junior: 0, senior: 1, only3100: 2, none: 9 }
 const WORD = /[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*(?:-[A-Za-zÀ-ÿ]+(?:[’'][A-Za-z]+)*)*/gu
 const HAN = '\\u4e00-\\u9fff'
-const NOTE = new RegExp(`([A-Za-zÀ-ÿ’'-]+)[”"]?\\s*[（(]([^()（）]*[${HAN}][^()（）]*)[)）]`, 'gu')
+const NOTE = new RegExp(`([A-Za-zÀ-ÿ’'-]+)[”"]?\\s*[（(]([^()（）]{0,120}[${HAN}][^()（）]{0,120})[)）]`, 'gu')
 const URL_LIKE = /(?<![\p{L}\p{N}_.])(?:www\.)?[\p{L}\p{N}_@-]+(?:\.[\p{L}\p{N}_-]+)*\.(?:com|org|edu|net|uk)(?![\p{L}\p{N}_])[\p{L}\p{N}_./-]*/gu
 // 语法填空里空后面括号里的提示词（__56__ (engineer)），不是正文。
 const HINT = /_\s*[(（]\s*([A-Za-z][A-Za-z'’ /-]*?)\s*[)）]/gu
@@ -155,7 +156,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   const notes = new Map()
   for (const hit of text.matchAll(NOTE)) {
     const form = wordForm(hit[1])
-    for (const other of [...lexicon.family(form), ...lexicon.family(form.split('-').at(-1))]) if (!notes.has(other)) notes.set(other, hit[2])
+    for (const other of [...lexicon.family(form), ...lexicon.family(form.split('-').at(-1)), ...(lexicon.has(form) ? [] : numberForms(form))]) if (!notes.has(other)) notes.set(other, hit[2])
   }
   for (const form of judgment?.noted ?? []) if (!notes.has(form)) notes.set(form, null)
   // 写明意思的那一句改了，这个词退回待核。
@@ -196,7 +197,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (rank < RANK.only3100) {
       // 没人核过的篇里，句子中间大写、整份卷没小写出现过的词典词可能是人名（Rose、Bill），先算待核。
       const surface = text.slice(start, end)
-      if (!reviewed && /^\p{Lu}/u.test(surface) && word !== 'i' && !word.startsWith('i’') && !lowercased.has(word) && !lexicon.properHead(word) && midSentenceCapital(text, start, end)) return { class: 'pending', why: 'name-or-word' }
+      if ((!reviewed || changed) && /^\p{Lu}/u.test(surface) && word !== 'i' && !word.startsWith('i’') && !lowercased.has(word) && !lexicon.properHead(word) && midSentenceCapital(text, start, end)) return { class: 'pending', why: 'name-or-word' }
       return { class: rank === RANK.junior ? 'junior' : 'senior', why: 'list', base: lexicon.headwordAt(word, rank) }
     }
     if (is('abbreviation')) return { class: 'excluded', why: 'abbreviation' }
@@ -214,10 +215,7 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
     if (is('off')) return guess ? { class: 'excluded', why: 'asked' } : { class: 'off', why: 'off', colour: 'red' }
     const base = lexicon.derivedFrom(word)
     if (base) return { class: 'derived', why: 'entry', base: base.join(' + ') }
-    // 句子中间大写、整份卷没小写出现过、词典里也没有的，直接算专名；全大写的（可能是缩写）等人核。
-    const surface = text.slice(start, end)
-    if ((!reviewed || changed) && /^\p{Lu}/u.test(surface) && !(surface.length > 1 && surface === surface.toUpperCase()) && !lowercased.has(word)
-      && !lexicon.has(word) && midSentenceCapital(text, start, end)) return { class: 'excluded', why: 'name' }
+    // 句子中间大写、词典里没有的不自动算专名：9 份模拟卷里 391 处定错 10 处（Labor-minded、AI-generated），超过 1%，由人看。
     return { class: 'pending', why: 'unjudged' }
   }
   const isNumber = word => NUMBERS.has(word) || words.get(word)?.[0] === 'number'
@@ -244,6 +242,9 @@ export function classifyPassage(source, { family, judgment = null, lexicon, tabl
   return { tokens, reviewed, changed, notes }
 }
 
+// 词典里没有的词没有变形表，注释只认单复数（biopsies（活检）管到 biopsy）。
+const numberForms = form => [`${form}s`, ...(/[^aeiou]y$/u.test(form) ? [`${form.slice(0, -1)}ies`] : []), ...(/ies$/u.test(form) ? [`${form.slice(0, -3)}y`] : []),
+  ...(/[^su]s$/u.test(form) ? [form.slice(0, -1)] : [])]
 const sentencesIn = text => {
   const list = []
   let offset = 0
@@ -283,8 +284,8 @@ export function syllables(word) {
 
 export function reportSentences(source, family) {
   let text = curly(source)
-  text = text.replace(new RegExp(`(?<=[A-Za-z])[（(][^()（）]*[${HAN}][^()（）]*[)）](?=[A-Za-z])`, 'gu'), ' ')
-  text = text.replace(new RegExp(`[（(][^()（）]*[${HAN}][^()（）]*[)）]`, 'gu'), '')
+  text = text.replace(new RegExp(`(?<=[A-Za-z])[（(][^()（）]{0,120}[${HAN}][^()（）]{0,120}[)）](?=[A-Za-z])`, 'gu'), ' ')
+  text = text.replace(new RegExp(`[（(][^()（）]{0,120}[${HAN}][^()（）]{0,120}[)）]`, 'gu'), '')
   text = text.replace(/_+(?:\d+_+)?\s*(?:[(（]\s*[A-Za-z][A-Za-z’ /-]*[)）])?/gu, family === 'seven-choices' ? ' ' : ' Thing ')
   text = text.replace(/^\s*Paragraph \d\s*[:：]/gmu, '')
   text = text.replace(/(?<=[a-z,])\n(?=[a-z])/gu, ' ').replace(/([.!?])([“])(?=[A-Z])/gu, '$1 $2').replace(/(?<=[a-z ])\.(?=[A-Z])/gu, '. ')
@@ -357,9 +358,9 @@ export const firstGloss = gloss => glossItems(String(gloss ?? '').replace(/（[^
 const PACK_CHECK_MS = 60_000
 /**
  * 人教高中课本的释义：读服务器上已有的单元包（server/unit-pack/store.mjs，导题账号上传，不进 git），不另开写入接口。
- * 只留表里用得到的词头；目录里哪个文件变了就重读。没有单元包时为空，页面不出「学过的意思」。
+ * 只给员工看的单元包，释义也只给员工（和单元包接口同一条规矩）。只留表里用得到的词头；目录里哪个文件变了就重读。没有单元包时为空，页面不出「学过的意思」。
  */
-export function createTextbookGlosses({ now = () => Date.now() } = {}) {
+export function createTextbookGlosses({ now = () => Date.now(), staff = false } = {}) {
   let kept = null
   return function* glosses(directory, headwords) {
     if (!directory) return { signature: 'none', map: new Map() }
@@ -371,7 +372,7 @@ export function createTextbookGlosses({ now = () => Date.now() } = {}) {
         return [name, mtimeMs, size]
       })
     } catch { /* 目录还没建：当没有单元包 */ }
-    const signature = sha(JSON.stringify(files))
+    const signature = sha(JSON.stringify([staff, files]))
     if (kept?.directory === directory && kept.headwords === headwords && kept.signature === signature) {
       kept.checkedAt = now()
       return kept
@@ -381,6 +382,7 @@ export function createTextbookGlosses({ now = () => Date.now() } = {}) {
       yield
       try {
         const pack = JSON.parse(readFileSync(path.join(directory, name), 'utf8'))
+        if (pack.visibility !== 'public' && !staff) continue
         const items = (pack.words ?? []).flatMap(word => word.isPhrase ? [] : word.textbookItems ?? [])
           .filter(item => !item.isPhrase && item.glossZh && headwords.has(String(item.headword).toLowerCase()))
           .map(({ headword, glossZh }) => [headword.toLowerCase(), glossZh])
@@ -406,19 +408,30 @@ const REPORT_CACHE = 40
 /**
  * steps(index, { paperId, version, viewer, lexicon, textbookDir }) → 报告或 null（没有这份卷、版本对不上、看不到）。
  * 中文释义不在这里：here / taughtFrom 是义项编号，主线程从已载好的词典补；taught 只有课本释义。
+ * 整份在同一个读事务里读完：分步让出时写入线程可能提交，不能把两个版本拼在一起。index 要是报告专用的连接。
  */
 export function createVocabReports({ rootDir, tables = null, now } = {}) {
   let loaded = tables
   let headwords = null
-  const glosses = createTextbookGlosses({ now })
+  const staffGlosses = createTextbookGlosses({ now, staff: true })
+  const publicGlosses = createTextbookGlosses({ now })
   const cache = new Map()
-  return { *steps(index, { paperId, version = null, viewer, lexicon, textbookDir = null }) {
+  return { *steps(index, args) {
+    if (!index?.db) return null
+    index.db.exec('BEGIN')
+    try {
+      return yield* read(index, args)
+    } finally {
+      try { index.db.exec('ROLLBACK') } catch { /* 读盘失败时 SQLite 已经自己回滚 */ }
+    }
+  } }
+  function* read(index, { paperId, version = null, viewer, lexicon, textbookDir = null }) {
     loaded ??= readVocabReportTables(rootDir)
     headwords ??= new Set(Object.values(loaded.unfamiliar).filter(item => item.headword).map(item => item.headword))
-    const db = index?.db
-    const paper = db?.prepare('SELECT version_name, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
+    const db = index.db
+    const paper = db.prepare('SELECT version_name, publication_digest, visibility, indexed_at, status FROM paper_index WHERE paper_id = ?').get(paperId)
     if (!paper || paper.status !== 'indexed' || (version && version !== paper.version_name) || (paper.visibility !== 'public' && !viewer?.staff)) return null
-    const textbook = yield* glosses(textbookDir, headwords)
+    const textbook = yield* (viewer?.staff ? staffGlosses : publicGlosses)(textbookDir, headwords)
     const key = JSON.stringify([paperId, paper.version_name, paper.publication_digest, paper.indexed_at, index.generation ?? null, loaded.version, textbook.signature])
     const cached = cache.get(key)
     if (cached) {
@@ -434,7 +447,7 @@ export function createVocabReports({ rootDir, tables = null, now } = {}) {
     cache.set(key, report)
     while (cache.size > REPORT_CACHE) cache.delete(cache.keys().next().value)
     return report
-  } }
+  }
 }
 
 // 只取正文段落（block_kind = 'paragraph'）。完形选项、语法填空答案、题干各是别的 block_kind，这里读不到。
@@ -453,7 +466,7 @@ function readPassages(db, paperId) {
 /** 正文段落里单词词条的行，按块分。role 只认 passage：万一答案词形挂到正文块上也不读。 */
 function* readSenseRows(db, paperId, passages) {
   const skipped = new Set(db.prepare('SELECT entry_id FROM sense_skip_entry').all().map(row => row.entry_id))
-  const parts = judgedPhraseParts(db, paperId)
+  const parts = judgedPhraseParts(db, paperId, { role: 'passage' })
   yield
   const rows = new Map()
   const query = db.prepare(`SELECT o.sentence, o.sentence_start, o.start_cp, o.end_cp, o.entry_id, o.sense_id, o.ambiguous, e.kind
