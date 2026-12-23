@@ -739,20 +739,20 @@ currentOtter = otter
 
 // BUB-595: a word without an entry is kept by its extra entry (x:), with that gloss, in any form; once the word gets
 // its own entry the saved word moves there.
-const extraBody = 'Cognitive skills matter. Our colleagues left. A colleague stayed.'
+const extraBody = 'Cognitive skills matter. Our accordions left. A accordion stayed.'
 papers.set('paper-extra', paperFixture({ paperId: 'paper-extra', body: extraBody }))
 currentOtter = missingOtter
 const extraRuntime = makeRuntime('extra.sqlite', { getOtterDictionary: () => currentOtter })
 const extraAdd = (word, mutation) => extraRuntime.add('local', v1Body('reading-a/body', extraBody.indexOf(word), extraBody.indexOf(word) + word.length, word, mutation, 'paper-extra'))
-await extraAdd('colleagues', 'mutation-extra-old')
+await extraAdd('accordions', 'mutation-extra-old')
 currentOtter = otter
-const extraAt = extraBody.lastIndexOf('colleague')
-await extraRuntime.add('local', v1Body('reading-a/body', extraAt, extraAt + 9, 'colleague', 'mutation-extra-new', 'paper-extra'))
+const extraAt = extraBody.lastIndexOf('accordion')
+await extraRuntime.add('local', v1Body('reading-a/body', extraAt, extraAt + 9, 'accordion', 'mutation-extra-new', 'paper-extra'))
 await extraAdd('Cognitive', 'mutation-extra-cog')
 const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
 check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
   extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text.startsWith('认知的')
-  && extraWords.find(item => item.wordKey === 'x:colleague')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
+  && extraWords.find(item => item.wordKey === 'x:accordion')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
 // 缩写（BUB-595 收尾）：10 am 收成 a.m.，LED 收成 LED 自己，不收成 be、lead；再读一次也不改挂。
 {
   const text = 'From 10 am the LED lamps are on. Trade in the U. S. and China grew 2.5 m in length.'
@@ -785,10 +785,10 @@ check('words without an entry are kept by the extra entry, with its gloss; a wor
     item: { paperId: 'paper-short', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's1', sentenceText: heard, start: 21, end: 23 } } })
   check('10 am in a transcript is a.m. too', short.listWords('local', {}, { viewer }).items.find(item => item.wordKey === 'w:a.m.')?.occurrenceCount === 2)
 }
-currentOtter = { ...otter, entryById: id => id === 'x:colleague' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
+currentOtter = { ...otter, entryById: id => id === 'x:accordion' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
 const promoted = extraRuntime.listWords('local', {}, { viewer }).items
 check('a word saved by an extra entry moves to its own entry once there is one', promoted.some(item => item.wordKey === 'w:approach' && item.occurrenceCount === 2)
-  && !promoted.some(item => item.wordKey === 'x:colleague'), JSON.stringify(promoted.map(item => item.wordKey)))
+  && !promoted.some(item => item.wordKey === 'x:accordion'), JSON.stringify(promoted.map(item => item.wordKey)))
 currentOtter = otter
 
 // ---- enrichment uses the dictionary gloss, translation keeps its switch -------------------------------

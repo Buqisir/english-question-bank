@@ -1,11 +1,17 @@
 import { capitalisedMidSentence } from './wordToken.mjs'
 
 // 一个词形是两个词条的变形（BUB-595）：lives 是 life 的复数，也是 live 的三单。点词时先给一个，另一个放「也可能是」。
-// 正式词条里这样的词形只有 6 个（verify-paper-dictionary 核对名单，多出来的要在这里定先后）；lives、leaves 看前后的词，
-// 其余 ad、ads、bases、lain 照查词框的先后。
+// 正式词条里这样的词形不多（verify-paper-dictionary 核对名单，多出来的要在这里定先后）：lives、leaves、analyses、diagnoses
+// 看前后的词；bathed 这一组卷子里都是 bathe（沐浴），固定先给它；其余 ad、ads、bases、sunburnt 照查词框的先后。
+const DETERMINERS = ['a', 'an', 'the', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'this', 'these', 'it', 'them', 'him', 'how', 'what', 'whether']
 export const SHARED_FORMS = {
   lives: { noun: 'w:life', verb: 'w:live', after: ['in', 'on', 'at', 'near', 'there', 'here', 'alone', 'with'] },
   leaves: { noun: 'w:leaf', verb: 'w:leave', after: ['a', 'an', 'the', 'me', 'us', 'you', 'him', 'her', 'them', 'it', 'behind'] },
+  analyses: { noun: 'w:analysis', verb: 'w:analyse', after: DETERMINERS },
+  diagnoses: { noun: 'w:diagnosis', verb: 'w:diagnose', after: DETERMINERS },
+  bathed: { first: 'w:bathe' },
+  bathes: { first: 'w:bathe' },
+  bathing: { first: 'w:bathe' },
 }
 
 const words = text => new Set(text.split(' '))
@@ -36,7 +42,7 @@ const TIMES = words('january february march april may june july august september
  */
 export function sharedFormSide(form, { before = '', after = '', beforeIsName = false, comma = false, isAdjective = () => false, canDescribe = () => false, isKnown = () => true } = {}) {
   const row = SHARED_FORMS[form]
-  if (!row) return null
+  if (!row?.noun) return null
   const previous = String(before).toLowerCase().replace(/[‘’]/gu, "'")
   if (SUBJECTS.has(previous)) return 'verb'
   // 国籍词只是不当人名，后面的词照样看：saved American lives 是名词，The American lives in Paris 是动词。

@@ -1596,7 +1596,7 @@ evilRuntime.close()
       shown.length > 9300 && shown.every(ipa => /^\/[^әєε:'.,;^@?\\]+\/$/u.test(ipa)) && extraIpa("ә'nælәsis") === '/əˈnæləsɪs/'
       && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
     for (const [surface, expected] of [
-      ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['colleagues', 'x:colleague'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
+      ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['accordions', 'x:accordion'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
       ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['stock', 'x:stock'],
       ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
       ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
@@ -1604,7 +1604,7 @@ evilRuntime.close()
     check('a leading part of speech or subject tag inside an ECDICT gloss is dropped', cards.every(card => card.senses.every(sense =>
       !/^(?:vt|vi|v|n|a|ad|adv|adj)\.\s*\S/u.test(sense.glossZh) && !/^\[(?:农|微|乐|汽车)\]/u.test(sense.glossZh))))
     check('the word forms two entries share are the known ones, each answers with one entry and names the other',
-      dict.sharedFormKeys().join(' ') === 'ad ads bases lain leaves lives', dict.sharedFormKeys().join(' '))
+      dict.sharedFormKeys().join(' ') === 'ad ads analyses bases bathed bathes bathing diagnoses leaves lives sunburnt', dict.sharedFormKeys().join(' '))
     check('been and skies belong to be and sky only', dict.findId('been') === 'w:be' && dict.findId('skies') === 'w:sky')
     check('country and place names are flagged so the card does not call them 超纲', dict.entryById('x:beijing')?.properName === true
       && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:cognitive').properName === undefined)
@@ -1613,16 +1613,16 @@ evilRuntime.close()
       && classifyCompleteEnglishWord(accented, 14, 23)?.surface === 'Galápagos' && classifyCompleteEnglishWord('读word书', 1, 5)?.surface === 'word')
     const searched = query => { const hit = dict.searchAll(query, null); return hit && [hit.entryId, ...hit.alternatives.map(item => item.entryId)].join(' ') }
     check('the search box finds extra entries, a phrase starting with the word goes to the alternatives, listed words are untouched',
-      searched('cognitive') === 'x:cognitive' && searched('colleagues') === 'x:colleague' && searched('agony') === 'x:agony w:agony-aunt'
+      searched('cognitive') === 'x:cognitive' && searched('accordions') === 'x:accordion' && searched('agony') === 'x:agony w:agony-aunt'
       && searched('anymore') === 'w:any-more' && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
       && dict.search('cognitive', null) === null, JSON.stringify(['cognitive', 'agony', 'value'].map(searched)))
     check('a stored extra id whose word got its own entry answers with that entry; an unknown one with nothing',
       dict.entryById('x:value')?.entryId === 'w:value' && dict.entryById('x:value').redirectedFrom === 'x:value' && dict.entryById('x:zzxqy') === null)
     const loaded = await openOtterDictionaryAsync(rootDir)
     check('the asynchronous open carries the same extra entries',
-      JSON.stringify(loaded.entryById('x:cognitive')) === JSON.stringify(dict.entryById('x:cognitive')) && loaded.findFallbackId('colleagues') === 'x:colleague')
+      JSON.stringify(loaded.entryById('x:cognitive')) === JSON.stringify(dict.entryById('x:cognitive')) && loaded.findFallbackId('accordions') === 'x:accordion')
 
-    const extraText = 'Cognitive skills matter, and she gave colleagues advice. My brother lives in Rome and it changed our lives. It’s been said.'
+    const extraText = 'Cognitive skills matter, and she gave accordions advice. My brother lives in Rome and it changed our lives. It’s been said.'
     const extraSource = { paperId: 'paper-extra', sourceRevision: 'rev-extra', streams: [
       { streamId: 'g/body', text: extraText, role: 'passage-body', groupId: 'g', flow: true, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: extraText.length }] },
       { streamId: 'g/option', text: 'cognitive', role: 'option', groupId: 'g', optionClass: 'cloze-option', leaves: [{ kind: 'option', id: 'q1:A', start: 0, end: 9 }] }] }
@@ -1632,10 +1632,15 @@ evilRuntime.close()
     const pick = async (selectedText, stream = extraSource.streams[0]) => (await lookup({ schemaVersion: 'paper-dictionary-request-v1',
       paperId: extraSource.paperId, sourceRevision: extraSource.sourceRevision, segments: [{ streamId: stream.streamId,
         start: stream.text.indexOf(selectedText), end: stream.text.indexOf(selectedText) + selectedText.length, selectedText }] }, extraContext)).parsed
-    const [cognitive, colleagues, gave, option] = [await pick('Cognitive'), await pick('colleagues'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
+    const [cognitive, accordions, gave, option] = [await pick('Cognitive'), await pick('accordions'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
     check('a word on the paper without an entry answers with the extra entry and no in-text sense; a listed word is untouched',
       cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh.startsWith('认知的') && cognitive.otterSenseId === null
-      && colleagues.otter?.entryId === 'x:colleague' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
+      && accordions.otter?.entryId === 'x:accordion' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
+    const sideOf = (form, before, after) => dict.sharedForm(form, { before, after })?.entryId
+    check('analyses and diagnoses are plurals unless the words around say verb; bathed goes to bathe',
+      sideOf('analyses', 'data', 'suggest') === 'w:analysis' && sideOf('analyses', 'that', 'camera') === 'w:analyse' && sideOf('analyses', 'her', 'showed') === 'w:analysis'
+      && sideOf('diagnoses', 'doctor', 'her') === 'w:diagnose' && sideOf('diagnoses', 'complex', 'and') === 'w:diagnosis'
+      && sideOf('bathed', 'sit', 'in') === 'w:bathe' && dict.sharedForm('bathed').alternatives[0]?.entryId === 'w:bath')
     const shareds = [await pick('lives'), await pick('been')]
     check('a form shared by two entries answers by the words around it and lists the other entry; been answers with be',
       shareds[0].otter?.entryId === 'w:live' && shareds[0].alternatives?.[0]?.entryId === 'w:life' && shareds[0].status === 'found'
@@ -1658,10 +1663,10 @@ evilRuntime.close()
       return response
     }
     const byId = await get('entry', { id: 'x:cognitive' })
-    const byWord = await get('entry', { w: 'colleagues' })
+    const byWord = await get('entry', { w: 'accordions' })
     const found = await get('search', { w: 'cognitive' })
     check('the entry and search endpoints serve extra entries by id and by word',
-      byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:colleague' && found.parsed.entryId === 'x:cognitive'
+      byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:accordion' && found.parsed.entryId === 'x:cognitive'
       && (await get('entry', { id: 'x:zzxqy' })).statusCode === 404 && (await get('entry', { w: 'zzxqy' })).statusCode === 404)
     // 缩写逐词给链接，读法都列（BUB-595）。
     const read = parts => parts.map(part => `${part.text}${part.entryId ? '*' : ''}`).join('+')
