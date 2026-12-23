@@ -50,9 +50,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: '1132px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ ...box, alignItems: 'center', borderBottom: '1px solid #E3E8DF', display: 'flex', flexShrink: 0, justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ ...box, alignItems: 'center', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ ...box, color: '#60665C', fontFamily: PF, fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.14
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ ...box, color: '#60665C', fontFamily: PF, fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>

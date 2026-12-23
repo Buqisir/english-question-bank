@@ -93,9 +93,8 @@
   flex-shrink: 0;
   display: block;
   width: 32px;
-  height: 20px;
-  /* The vector is 1.56:1, the pixel version 1.6:1; contain keeps the 2x
-     vector from stretching into the 32px box. 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
+  height: 24px;
+  /* 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
   background: image-set(url('/brand/mark-32.png') 1x, url('/brand/mark.svg') 2x) center / contain no-repeat;
 }
 

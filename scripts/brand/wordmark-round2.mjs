@@ -13,6 +13,7 @@
 //   node scripts/brand/wordmark-round2.mjs [--svg-only | --lockups-only]
 // 字体和 fontTools 的装法同 scripts/brand/wordmark-drafts.mjs 文件开头。不进仓库。
 // 输出：design/brand-2026-10-13/wordmark-2026-11-16/ 下的 svg/、png/、compare.png、lockups.png、run.json
+// 2026-12-23 起标志换成侧脸（BRAND.md 第 137 条）：这里只管字；组合改由 mark.mjs 出，跑完这个要再跑一次 mark.mjs。
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -21,8 +22,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = path.join(ROOT, 'design/brand-2026-10-13/wordmark-2026-11-16')
 const SVG_DIR = path.join(OUT, 'svg'), PNG_DIR = path.join(OUT, 'png')
-const MARK = path.join(ROOT, 'design/brand-2026-10-13/logo/mint/mark.svg')
-const MARK32 = path.join(ROOT, 'design/brand-2026-10-13/logo/mint/mark-32.svg')
+const MARK = path.join(ROOT, 'design/brand-2026-10-13/logo/old-head-2026-11-14/mint/mark.svg')
+const MARK32 = path.join(ROOT, 'design/brand-2026-10-13/logo/old-head-2026-11-14/mint/mark-32.svg')
 const GLYPH_TOOL = path.join(ROOT, 'scripts/brand/wordmark-glyphs.py')
 const PIXEL = JSON.parse(readFileSync(path.join(OUT, 'pixel-15.json'), 'utf8'))
 const C = { ink: '#191D18', mistWhite: '#F2FAF6', deepMint: '#2C6E56', page: '#F1F5F7', desk: '#E6EDF0', white: '#FFFFFF' }
