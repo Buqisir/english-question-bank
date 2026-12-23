@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { runRoutes } from '../router/index.mjs'
 import {
-  blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
+  acceptedAnswerForms, answerAlternatives, blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
 import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
@@ -621,4 +621,23 @@ test('right after a repair is published, items asked for by id and draft blocks 
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('答案表括号里的可省字母和可省词：两种写法都判对，题目指纹不变', () => {
+  const accepts = (key, ...responses) => responses.map(response => matchesGrammarFillAnswer(response, acceptedAnswerForms(key)))
+  assert.deepEqual(accepts('has fuel(l) ed', 'has fueled', 'has fuelled', 'has fuel'), [true, true, false])
+  assert.deepEqual(accepts('signal(l)ing', 'signaling', 'signalling'), [true, true])
+  assert.deepEqual(accepts('description(s)', 'description', 'descriptions', 's'), [true, true, false])
+  assert.deepEqual(accepts('are (being) told', 'are told', 'are being told'), [true, true])
+  assert.deepEqual(accepts('were(are)', 'were', 'are', 'wereare'), [true, true, false])
+  assert.deepEqual(accepts('were added (was added)', 'were added', 'was added'), [true, true])
+  assert.deepEqual(accepts('in(on)', 'in', 'on'), [true, true])
+  assert.deepEqual(accepts('fuel(l)ed (has fueled)', 'fueled', 'fuelled', 'has fueled'), [true, true, true])
+  assert.deepEqual(accepts('travel(l)er(s)', 'traveler', 'travellers'), [true, true])
+  assert.deepEqual(acceptedAnswerForms('is (are) made'), answerAlternatives('is (are) made'))
+  assert.deepEqual(acceptedAnswerForms('learned(t)'), answerAlternatives('learned(t)'))
+  assert.deepEqual(acceptedAnswerForms('which / that'), answerAlternatives('which / that'))
+  const [item] = cut(['She gave a __56__ (describe) of the town.'], [blank(56, 'description(s)')]).items
+  assert.deepEqual(item.answers, ['description', 'descriptions'])
+  assert.equal(item.fingerprint, singleBlankFingerprint({ ...item.stem, answers: answerAlternatives('description(s)') }))
 })

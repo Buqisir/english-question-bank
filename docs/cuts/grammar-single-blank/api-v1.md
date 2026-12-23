@@ -59,7 +59,8 @@
 
 `check` 用冻结的四步归一化（trim、合并空白、小写、按 / 拆）判对错，另外弯直撇号算同一个（people’s = people's），英美拼写变体算同一个（favourite = favorite，表在 `spelling.mjs`），
 质检加的可接受答案（extraAnswers）和答案表并列，不做词形还原。
-答案表里用逗号分隔的并列答案（「When, As」）也拆开。`evidence[].at` 是依据词在 before 或 after 里的
+答案表里用逗号分隔的并列答案（「When, As」）也拆开；括号标出的可省字母和可省词（fuel(l)ed、description(s)、are (being) told）
+两种写法都算对，题目指纹仍用答案表原值。`evidence[].at` 是依据词在 before 或 after 里的
 UTF-16 区间，给讲评高亮。思考点只用 reason 和依据，不出教学提示（旧格式卷里有 teachingNote 也不输出，Owner 12-10 13:09 PT）。
 
 相似题：同考点是门槛；同判断路线 +4，谓语时态 / 语态、非谓语形式、句子成分各 +2，辅助特征每个重合 +1；同一篇文章（同组、同指纹）不算。
