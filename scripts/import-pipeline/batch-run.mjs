@@ -333,6 +333,10 @@ function stopReason(log) {
 const looksAtFigures = (stop) => stop.startsWith(FIGURES_LOOK)
 export const repairsSpent = (stops, stop) => new Set(stops.map((item) => item.stop)
   .filter((earlier) => looksAtFigures(earlier) === looksAtFigures(stop))).size >= MAX_REPAIRS
+// --retry clears the stops but not the finished repairs, so numbering goes on from the history:
+// a number used twice would hand back the earlier conclusion without anyone looking.
+export const nextRepair = (paper) => 1 + [paper, ...(paper.history || [])]
+  .reduce((count, { repairStops }) => count + (repairStops?.length || 0), 0)
 
 async function production(ctx, paper, label, fn) {
   const requested = Date.now()
@@ -1082,7 +1086,7 @@ async function processPaper(ctx, paper) {
             || (!earlier.length && repairsSpent(stops, stop))) {
             throw new Blocked('needs_main_review', `修复 ${stops.length} 次后仍停在：${stop.slice(0, 200)}`, result.log)
           }
-          entry = { stop, attempt: stops.length + 1, tier: earlier.length ? 'astra' : 'sol', previous: earlier.at(-1)?.attempt ?? null, done: false }
+          entry = { stop, attempt: nextRepair(paper), tier: earlier.length ? 'astra' : 'sol', previous: earlier.at(-1)?.attempt ?? null, done: false }
           stops.push(entry); ctx.save()
         }
         const previous = entry.previous ? path.join(workDir(paper.paperId), `fast/batch-repair-${entry.previous}.json`) : null

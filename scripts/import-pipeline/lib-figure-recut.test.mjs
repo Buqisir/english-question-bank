@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { repairRecorded, repairsSpent } from './batch-run.mjs'
+import { nextRepair, repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
 import { planCleanPicture } from './lib-clean-picture.mjs'
@@ -125,6 +125,9 @@ test('a batch worker may only look; looks and repairs are counted apart', () => 
     recorded({ outcome: {}, edits: [{ target: 'a', reason: 'b' }] })], [true, true, false, false, true])
   const repairs = ['a', 'b', 'c'].map(stop => ({ stop }))
   deepStrictEqual([repairsSpent(repairs, 'd'), repairsSpent(repairs, `${FIGURES_LOOK}（1 张）`)], [true, false])
+  // After --retry an old "I have looked" must not answer for the next pictures.
+  deepStrictEqual([nextRepair({}), nextRepair({ repairStops: [{}] }),
+    nextRepair({ repairStops: [], history: [{ repairStops: [{}, {}] }, { pendingProduction: 'x' }] })], [1, 2, 3])
 })
 
 test('after-proofread stops once for a look at the figures, and again when a frame or picture changes', t => {
