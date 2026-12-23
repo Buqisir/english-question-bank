@@ -184,25 +184,65 @@ function upsertIssue(title, body, pause = false) {
 // "migration": a false migration only costs one-click rollback plus a short
 // traffic-closed deploy; a false code-only would deploy schema or data changes
 // without the DB snapshot, and a later rollback would put old code on a changed DB.
-// A hunk counts when its changed lines or their surrounding context mention schema
-// DDL, data-changing SQL (backfills), the schema version, or raw SQL execution,
-// so edits inside a multi-line CREATE TABLE body are caught too.
-const MIGRATION_DIFF_PATTERN = new RegExp([
+// BUB-609 (2026-12-22): any SQL within 8 lines of a change used to count, so a runtime
+// edit near an old read-only PRAGMA closed traffic for 194 s. A hunk now counts when
+//   1. a changed line carries schema DDL, data-changing SQL, a PRAGMA, raw SQL execution,
+//      a shape version, a database path or a migration/backfill name;
+//   2. it lies in, or shows the start of, a schema or startup-data function or constant
+//      (git's hunk header names the enclosing top-level one, so a long CREATE TABLE body
+//      is caught however far the change is from its first line);
+//   3. its context shows schema DDL, a journal-mode switch or a shape call, or, in server/api.mjs, where the
+//      startup sequence lives, data-changing SQL;
+//   4. its file is .sql or named for a schema.
+// Runtime UPDATE/INSERT/transaction lines that are only context do not count; *.test.mjs
+// files never run in production. A function that changes stored rows at startup must have
+// backfill or migrate in its name: a neutral name without SQL in the edit is not seen. scripts/verify-amp-orb-deploy.mjs replays 34 real deploys.
+const SCHEMA_SQL = [
   String.raw`\b(?:CREATE|ALTER|DROP)\s+(?:UNIQUE\s+|VIRTUAL\s+|TEMP(?:ORARY)?\s+)?(?:TABLE|INDEX|TRIGGER|VIEW)\b`,
   String.raw`\bADD\s+COLUMN\b`, String.raw`\bRENAME\s+(?:TO|COLUMN)\b`,
+  String.raw`\b(?:user_version|table_info)\b`, String.raw`(?:SHAPE|SCHEMA)_VERSION\b`,
+  String.raw`\b(?:ensure|install)\w*(?:Shape|Schema|Table|Index|Column|Database)\w*\s*\(`,
+  String.raw`JournalMode\b`, String.raw`\bPRAGMA\s+journal_mode\s*=`,
+]
+const DATA_SQL = [
   String.raw`\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b`, String.raw`\bREPLACE\s+INTO\b`,
-  String.raw`\bUPDATE\b[^;]*?\bSET\b`, String.raw`\bDELETE\s+FROM\b`,
-  String.raw`\buser_version\b`, String.raw`\bPRAGMA\b`, String.raw`\.exec\s*\(`,
-  String.raw`\bensureDatabaseShape\b`, String.raw`\bmigrat`,
-].join('|'), 'iu')
+  String.raw`\bUPDATE\b[^;]*?\bSET\b`,
+  // Matching is per line, and SET often starts the next one.
+  String.raw`(?:^[-+ ]\s*|['"\x60]\s*)UPDATE(?:\s|$)`, String.raw`\bDELETE\s+FROM\b`,
+]
+const SCHEMA_NAME = String.raw`(?:ensure|install|migrat|backfill|upgrade|addColumn|shape|schema)`
+const anyOf = parts => new RegExp(parts.join('|'), 'iu')
+const CHANGED_LINE_PATTERN = anyOf([...SCHEMA_SQL, ...DATA_SQL, String.raw`\bPRAGMA\b`,
+  // A regular expression literal's exec (`/…/u.exec(path)`) is not SQL.
+  String.raw`(?<!(?<!\*)/[a-z]*)\.exec\s*\(`,
+  // Which file each database is.
+  String.raw`process\.env\.\w+_DB\b`, String.raw`migrat|backfill`])
+const CONTEXT_PATTERN = anyOf([...SCHEMA_SQL,
+  String.raw`\bfunction\s+\w*${SCHEMA_NAME}\w*`,
+  String.raw`\b(?:const|let)\s+\w*(?:shape|schema|migrat|backfill)\w*\s*=\s*[\[\x60'"]`])
+const STARTUP_CONTEXT_PATTERN = anyOf(DATA_SQL)
+const HUNK_HEADER_PATTERN = anyOf([...SCHEMA_SQL, SCHEMA_NAME])
 function protectedDiffLooksLikeMigration(diff) {
   const hunks = []
+  let file = ''
+  let inHunk = false
   for (const line of String(diff || '').split('\n')) {
-    if (line.startsWith('@@')) hunks.push([])
-    else if (hunks.length && !/^(?:diff --git |index |--- |\+\+\+ )/u.test(line)) hunks.at(-1).push(line)
+    if (line.startsWith('diff --git ')) {
+      file = line.slice(line.lastIndexOf(' b/') + 3)
+      inHunk = false
+    } else if (line.startsWith('@@')) {
+      inHunk = true
+      hunks.push({ file, header: line.replace(/^@@[^@]*@@/u, ''), lines: [] })
+    } else if (inHunk) hunks.at(-1).lines.push(line)
   }
-  return hunks.some(lines => lines.some(line => /^[+-]/u.test(line))
-    && lines.some(line => MIGRATION_DIFF_PATTERN.test(line)))
+  return hunks.some(({ file: name, header, lines }) => {
+    const changed = lines.filter(line => /^[+-]/u.test(line))
+    if (changed.length === 0 || name.endsWith('.test.mjs')) return false
+    return name.endsWith('.sql') || /schema[^/]*$/iu.test(name) || HUNK_HEADER_PATTERN.test(header)
+      || changed.some(line => CHANGED_LINE_PATTERN.test(line))
+      || lines.some(line => CONTEXT_PATTERN.test(line)
+        || (name === 'server/api.mjs' && STARTUP_CONTEXT_PATTERN.test(line)))
+  })
 }
 // Owner 2026-12-05: main Verify cancels a superseded run and Deploy only queues.
 // A Deploy started by an older commit's Verify (EQB_TRIGGER_SHA, workflow_run only)
