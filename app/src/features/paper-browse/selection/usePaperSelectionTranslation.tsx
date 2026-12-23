@@ -271,9 +271,8 @@ export function usePaperSelectionTranslation({
     stopDictionaryAudio()
     snapshotRef.current = null
     pointerInsideRef.current = false
-    gate.cancelPending()
     resetCopy()
-  }, [clearSenseTimer, gate, resetCopy])
+  }, [clearSenseTimer, resetCopy])
 
   // Pure state setters only: also runs during render when the reset key changes.
   const clearOverlayState = useCallback(() => {
@@ -318,6 +317,9 @@ export function usePaperSelectionTranslation({
     pageCacheRef.current.clear()
     cancelPendingWork()
   }, [cancelPendingWork, resetKey])
+  // 等双击窗口的那次点题只在换卷或换版本时作废，不跟着划词状态一起清：翻译状态是第一次碰卷面才去取的，
+  // 到了就会重置划词，以前顺手把触屏上第一次点题也取消了（BUB-622）。
+  useLayoutEffect(() => () => gate.cancelPending(), [gate, paperId, source?.sourceRevision])
 
   useEffect(() => {
     return () => {
@@ -794,6 +796,7 @@ export function usePaperSelectionTranslation({
           stopDictionaryAudio()
           return
         }
+        gate.cancelPending()
         dismissSelection()
       }
       if (
