@@ -76,6 +76,7 @@ import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } f
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
 import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
+import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
@@ -444,6 +445,8 @@ async function prep(ctx, args) {
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
   await step(ctx, 'init', async () => {
+    // Papers started before BUB-624 carry no flag; their later rework is not held for it.
+    ctx.state.data.blindSolve = true
     if (existsSync(path.join(ctx.paperDir, 'config.json'))) return { existing: true }
     if (!initArgs.length) fail('新卷需要在 -- 之后给出 universal-nck1 init 参数')
     await run(ctx, 'init', cli('universal-nck1.mjs', 'init', ctx.paperId, ...initArgs,
@@ -947,11 +950,16 @@ async function afterProofread(ctx, args) {
     })
   }
   const prompts = round2Prompts(ctx)
+  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
   writeJson(path.join(ctx.fast, 'round2.json'), prompts)
-  say(`\n第二轮：并行派发 ${prompts.length} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
+  say(`\n第二轮：并行派发 ${prompts.length + (solver ? 1 : 0)} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
     say(`\n--- ${label}\n${prompt}`)
     enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
+  }
+  if (solver) {
+    say(`\n--- ${solver.label}\n${solver.prompt}`)
+    enqueue(nextFeed, solver)
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
 }
@@ -2353,6 +2361,9 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
     enqueue(nextFeed, { kind: 'judgement', label: '特色分类（不挡送审）', message: series.message,
       writeTo: 'shared/paper-series/paper-series-v1.json' })
   }
+  // Likewise the solver still owed: usually the second pass over the groups the first disputed.
+  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
+  if (solver) enqueue(nextFeed, solver)
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
@@ -2440,6 +2451,11 @@ export async function submit(ctx, args) {
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
+  if (ctx.state.data.blindSolve) {
+    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview,
+      resume: `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}` })
+    if (stop) throw new Stop(stop.message, stop.details)
+  }
   // Re-run on the current products: a fix made since finish clears its own finding.
   const paperQa = paperQaCheck(ctx)
   if (paperQa.open.length) {
@@ -2650,8 +2666,8 @@ async function report(ctx, args) {
         [path.join(ctx.work, 'proofread-input.json'), paper('agent-ocr-correction-report-v2.json')]),
       sourceExtraction: check(`Materialization 由服务器 producer 从确认文本生成；Agent 编辑 ${edits.length} 处，逐条记录在编辑日志。写作源参考按答案卷行几何重建段落。`,
         [path.join(ctx.work, 'materialization-edits.json'), paper('source-references-v1.json')]),
-      answerTranscription: check(`校对 worker 对照答案页原图逐题抄录，与答案键比对 ${steps['answer-check'].result.compared}/${steps['answer-check'].result.compared} 一致，无 AI 解题。`,
-        [qa('answer-key-comparison.json'), paper('signals/ai-answer-check.json')]),
+      answerTranscription: check(`校对 worker 对照答案页原图逐题抄录，与答案键比对 ${steps['answer-check'].result.compared}/${steps['answer-check'].result.compared} 一致。${blindSolveSummary(ctx)}`,
+        [qa('answer-key-comparison.json'), paper('signals/ai-answer-check.json'), paper('signals/blind-solve.json')]),
       ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listening.groups} 组中 ${listening.usable} 组 usable，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
         [paper('listening-review-v1.json')]) } : !selection.hasListening ? {
         listeningPlayback: { status: 'not_applicable', detail: '来源明确声明原卷设计无听力，Canonical 听力题组为零，不执行音频与 ASR 步骤。' },
