@@ -2,7 +2,7 @@
 
 第 040 批 = 「画满所有义项」圈三第九批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 039 的下 400 个，逐条判能不能画（已判 362 个：A 275 / B 59 / N 28；N 不配图；另有 38 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 2 句、补 15 条。
 
-统计：一个人 75 / 多人 158 / 只有手 29 / 无人 72（无人或只有手 30.2%）。
+统计：一个人 75 / 多人 157 / 只有手 29 / 无人 73（无人或只有手 30.5%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -143,7 +143,7 @@
 | 135 | blow | 短语 彻底击败；远远胜过（blow sb out of the water） | Her cake blew the others out of the water. | 新写已批 | people | public | On a contest table a cake like a castle with towers stands among flat small cakes, and three judges look only at it. |
 | 136 | blow | v. 吹出；吹制 | She blows glass in her own workshop. | 新写已批 | person | work | Beside a glowing oven a woman blows into a long pipe with a round bubble of soft glass at the end. |
 | 137 | board | 短语 供人交流想法并征求意见的对象（sounding board） | My dog is my best sounding board. | 新写已批 | person | home | In a living room a man with a sheet of notes gives a speech to a dog, which sits upright on a chair with a tilted head. |
-| 138 | board | 短语 听取并认真考虑（take sth on board） | The architect took our ideas on board. | 新写已批 | people | school | Round a table with a cardboard model of a school three children talk, and an architect cuts a new round window into the wall. |
+| 138 | board | 短语 听取并认真考虑（take sth on board） | The architect took our ideas on board. | 新写已批 | none | school | On a table stands a cardboard model of a school with a slide coming out of an upper window and a round tower, and beside it lies a child's simple drawing of the very same school with the same slide and tower. |
 | 139 | body | n. 一大片；相连的一片 | A huge body of water lies between the two towns. | 新写已批 | none | nature | From the air a vast lake with tiny sails spreads from one side to the other, a small town on each far shore. |
 | 140 | boil over | 短语 （压抑的情绪）突然爆发 | At last his anger boiled over. | 新写已批 | person | sport | On a tennis court a player smashes his racket on the ground with a wild face, three broken rackets behind him. |
 | 141 | boil | adj. 酷热的；热得难受的 | It is boiling in here! | 新写已批 | people | travel | In a packed bus with closed windows passengers with wet faces fan themselves with hats and papers, and a man pours water over his head. |
