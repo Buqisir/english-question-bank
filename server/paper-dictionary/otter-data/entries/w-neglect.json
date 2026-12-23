@@ -1,0 +1,93 @@
+{
+  "entryId": "w:neglect",
+  "headword": "neglect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/nɪˈɡlekt/",
+    "us": "/nɪˈɡlekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:neglect#p-main",
+      "ipa": {
+        "uk": "/nɪˈɡlekt/",
+        "us": "/nɪˈɡlekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "neglects",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "neglecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "neglected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:neglect#s1",
+      "pos": "v.",
+      "glossZh": "忽视；疏于照顾",
+      "pronunciationId": "w:neglect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:neglect#s2",
+      "pos": "n.",
+      "glossZh": "忽视；疏忽",
+      "pronunciationId": "w:neglect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

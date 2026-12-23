@@ -1,0 +1,85 @@
+{
+  "entryId": "w:off-site",
+  "headword": "off-site",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      },
+      {
+        "text": "site",
+        "kind": "part",
+        "entryId": "w:site"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒf ˈsaɪt/",
+    "us": "/ˌɔːf ˈsaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:off-site#p-main",
+      "ipa": {
+        "uk": "/ˌɒf ˈsaɪt/",
+        "us": "/ˌɔːf ˈsaɪt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:off-site#s1",
+      "pos": "adv.",
+      "glossZh": "在场外；异地",
+      "pronunciationId": "w:off-site#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:off-site#s2",
+      "pos": "adj.",
+      "glossZh": "场外的；异地的",
+      "pronunciationId": "w:off-site#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

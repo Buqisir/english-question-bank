@@ -1,0 +1,97 @@
+{
+  "entryId": "w:darken",
+  "headword": "darken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dark",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dark",
+        "kind": "base",
+        "entryId": "w:dark"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɑːkən/",
+    "us": "/ˈdɑːrkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:darken#p-main",
+      "ipa": {
+        "uk": "/ˈdɑːkən/",
+        "us": "/ˈdɑːrkən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "darkens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "darkening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "darkened",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:darken#s1",
+      "pos": "v.",
+      "glossZh": "（使）变暗",
+      "pronunciationId": "w:darken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:remake",
+  "headword": "remake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:make",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "make",
+        "kind": "base",
+        "entryId": "w:make"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːmeɪk/",
+    "us": "/ˈriːmeɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:remake#p-main",
+      "ipa": {
+        "uk": "/ˈriːmeɪk/",
+        "us": "/ˈriːmeɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "remakes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "remaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "remade",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:remake#s1",
+      "pos": "v.",
+      "glossZh": "重新制作；重拍",
+      "pronunciationId": "w:remake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:remake#s2",
+      "pos": "n.",
+      "glossZh": "翻拍版；重制版",
+      "pronunciationId": "w:remake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

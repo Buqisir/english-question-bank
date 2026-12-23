@@ -1,0 +1,83 @@
+{
+  "entryId": "w:disapproval",
+  "headword": "disapproval",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:approve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "approve",
+        "kind": "base",
+        "entryId": "w:approve"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈpruːvəl/",
+    "us": "/ˌdɪsəˈpruːvəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disapproval#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈpruːvəl/",
+        "us": "/ˌdɪsəˈpruːvəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disapprovals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disapproval#s1",
+      "pos": "n.",
+      "glossZh": "不赞成；反对",
+      "pronunciationId": "w:disapproval#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,82 @@
+{
+  "entryId": "w:cope",
+  "headword": "cope",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkəʊp/",
+    "us": "/ˈkoʊp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cope#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊp/",
+        "us": "/ˈkoʊp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "copes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "coping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "coped",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cope#s1",
+      "pos": "v.",
+      "glossZh": "应付；妥善处理",
+      "pronunciationId": "w:cope#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:dip",
+  "headword": "dip",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪp/",
+    "us": "/dɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dip#p-main",
+      "ipa": {
+        "uk": "/dɪp/",
+        "us": "/dɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "dips",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dipping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dipped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dip#s1",
+      "pos": "v.",
+      "glossZh": "蘸；浸（dip into 动用积蓄；随手翻阅）",
+      "pronunciationId": "w:dip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dip#s2",
+      "pos": "v.",
+      "glossZh": "下降；下沉",
+      "pronunciationId": "w:dip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dip#s3",
+      "pos": "n.",
+      "glossZh": "下降；（吃时蘸的）酱",
+      "pronunciationId": "w:dip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

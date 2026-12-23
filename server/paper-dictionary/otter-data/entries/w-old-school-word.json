@@ -1,0 +1,57 @@
+{
+  "entryId": "w:old-school-word",
+  "headword": "old-school",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊld ˈskuːl/",
+    "us": "/ˌoʊld ˈskuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:old-school-word#p-main",
+      "ipa": {
+        "uk": "/ˌəʊld ˈskuːl/",
+        "us": "/ˌoʊld ˈskuːl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:old-school-word#s1",
+      "pos": "adj.",
+      "glossZh": "老派的；传统的",
+      "pronunciationId": "w:old-school-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

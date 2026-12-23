@@ -1,0 +1,72 @@
+{
+  "entryId": "w:good-looking",
+  "headword": "good-looking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "good",
+        "kind": "part",
+        "entryId": "w:good"
+      },
+      {
+        "text": "looking",
+        "kind": "part",
+        "entryId": "w:look"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡʊdˌlʊkɪŋ/",
+    "us": "/ˈɡʊdˌlʊkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:good-looking#p-main",
+      "ipa": {
+        "uk": "/ˈɡʊdˌlʊkɪŋ/",
+        "us": "/ˈɡʊdˌlʊkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:good-looking#s1",
+      "pos": "adj.",
+      "glossZh": "好看的；漂亮的",
+      "pronunciationId": "w:good-looking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

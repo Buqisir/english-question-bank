@@ -1,0 +1,72 @@
+{
+  "entryId": "w:contentment",
+  "headword": "contentment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:content",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "content",
+        "kind": "base",
+        "entryId": "w:content"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒntentmənt/",
+    "us": "/ˈkɑːntentmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:contentment#p-main",
+      "ipa": {
+        "uk": "/ˈkɒntentmənt/",
+        "us": "/ˈkɑːntentmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:contentment#s1",
+      "pos": "n.",
+      "glossZh": "满足；知足",
+      "pronunciationId": "w:contentment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

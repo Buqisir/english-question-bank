@@ -1,0 +1,92 @@
+{
+  "entryId": "w:zoom",
+  "headword": "zoom",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/zuːm/",
+    "us": "/zuːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:zoom#p-main",
+      "ipa": {
+        "uk": "/zuːm/",
+        "us": "/zuːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "zooms",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "zooming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "zoomed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:zoom#s1",
+      "pos": "v.",
+      "glossZh": "快速移动；疾驰",
+      "pronunciationId": "w:zoom#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:zoom#s2",
+      "pos": "v.",
+      "glossZh": "（镜头）缩放",
+      "pronunciationId": "w:zoom#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

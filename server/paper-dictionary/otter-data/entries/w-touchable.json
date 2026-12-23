@@ -1,0 +1,75 @@
+{
+  "entryId": "w:touchable",
+  "headword": "touchable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:touch",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "touch",
+        "kind": "base",
+        "entryId": "w:touch"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʌtʃəbl/",
+    "us": "/ˈtʌtʃəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:touchable#p-main",
+      "ipa": {
+        "uk": "/ˈtʌtʃəbl/",
+        "us": "/ˈtʌtʃəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:touchable#s1",
+      "pos": "adj.",
+      "glossZh": "可触摸的；看得见摸得着的",
+      "pronunciationId": "w:touchable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

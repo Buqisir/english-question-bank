@@ -1,0 +1,64 @@
+{
+  "entryId": "w:show-off-word",
+  "headword": "show-off",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃəʊ ɒf/",
+    "us": "/ˈʃoʊ ɔːf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:show-off-word#p-main",
+      "ipa": {
+        "uk": "/ˈʃəʊ ɒf/",
+        "us": "/ˈʃoʊ ɔːf/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "show-offs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:show-off-word#s1",
+      "pos": "n.",
+      "glossZh": "爱炫耀的人",
+      "pronunciationId": "w:show-off-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

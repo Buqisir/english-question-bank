@@ -1,0 +1,72 @@
+{
+  "entryId": "w:shakily",
+  "headword": "shakily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:shaky",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "shaky",
+        "kind": "base",
+        "entryId": "w:shaky"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃeɪkɪli/",
+    "us": "/ˈʃeɪkɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shakily#p-main",
+      "ipa": {
+        "uk": "/ˈʃeɪkɪli/",
+        "us": "/ˈʃeɪkɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shakily#s1",
+      "pos": "adv.",
+      "glossZh": "颤抖地；摇摇晃晃地",
+      "pronunciationId": "w:shakily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

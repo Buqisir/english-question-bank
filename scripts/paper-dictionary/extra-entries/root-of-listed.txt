@@ -5,7 +5,6 @@ adore w:adorable
 avail w:available
 confer w:conference
 confide w:confidence
-congratulate w:congratulation
 constitute w:constitution
 discriminate w:discrimination
 elevate w:elevator

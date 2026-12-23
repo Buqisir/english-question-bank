@@ -1,0 +1,92 @@
+{
+  "entryId": "w:degrade",
+  "headword": "degrade",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈɡreɪd/",
+    "us": "/dɪˈɡreɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:degrade#p-main",
+      "ipa": {
+        "uk": "/dɪˈɡreɪd/",
+        "us": "/dɪˈɡreɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "degrades",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "degrading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "degraded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:degrade#s1",
+      "pos": "v.",
+      "glossZh": "使受屈辱",
+      "pronunciationId": "w:degrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:degrade#s2",
+      "pos": "v.",
+      "glossZh": "降解；（使）退化",
+      "pronunciationId": "w:degrade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

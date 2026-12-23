@@ -1,0 +1,72 @@
+{
+  "entryId": "w:refreshment",
+  "headword": "refreshment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:refresh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "refresh",
+        "kind": "base",
+        "entryId": "w:refresh"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈfreʃmənt/",
+    "us": "/rɪˈfreʃmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refreshment#p-main",
+      "ipa": {
+        "uk": "/rɪˈfreʃmənt/",
+        "us": "/rɪˈfreʃmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refreshment#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）茶点；饮料",
+      "pronunciationId": "w:refreshment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

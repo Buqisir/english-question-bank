@@ -1,0 +1,72 @@
+{
+  "entryId": "w:well-documented",
+  "headword": "well-documented",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "documented",
+        "kind": "part",
+        "entryId": "w:document"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwel ˈdɒkjumentɪd/",
+    "us": "/ˌwel ˈdɑːkjumentɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-documented#p-main",
+      "ipa": {
+        "uk": "/ˌwel ˈdɒkjumentɪd/",
+        "us": "/ˌwel ˈdɑːkjumentɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-documented#s1",
+      "pos": "adj.",
+      "glossZh": "有充分记录的；有据可查的",
+      "pronunciationId": "w:well-documented#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

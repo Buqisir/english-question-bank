@@ -1,0 +1,57 @@
+{
+  "entryId": "w:mind-numbing",
+  "headword": "mind-numbing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪnd nʌmɪŋ/",
+    "us": "/ˈmaɪnd nʌmɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mind-numbing#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪnd nʌmɪŋ/",
+        "us": "/ˈmaɪnd nʌmɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mind-numbing#s1",
+      "pos": "adj.",
+      "glossZh": "极其乏味的",
+      "pronunciationId": "w:mind-numbing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

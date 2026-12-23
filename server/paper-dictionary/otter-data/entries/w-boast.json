@@ -1,0 +1,92 @@
+{
+  "entryId": "w:boast",
+  "headword": "boast",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bəʊst/",
+    "us": "/boʊst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:boast#p-main",
+      "ipa": {
+        "uk": "/bəʊst/",
+        "us": "/boʊst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "boasts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "boasting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "boasted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:boast#s1",
+      "pos": "v.",
+      "glossZh": "自夸；吹嘘",
+      "pronunciationId": "w:boast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:boast#s2",
+      "pos": "v.",
+      "glossZh": "拥有（值得自豪的东西）",
+      "pronunciationId": "w:boast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

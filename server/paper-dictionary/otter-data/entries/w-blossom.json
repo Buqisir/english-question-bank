@@ -1,0 +1,93 @@
+{
+  "entryId": "w:blossom",
+  "headword": "blossom",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblɒsəm/",
+    "us": "/ˈblɑːsəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blossom#p-main",
+      "ipa": {
+        "uk": "/ˈblɒsəm/",
+        "us": "/ˈblɑːsəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blossoms",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "blossoming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "blossomed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blossom#s1",
+      "pos": "n.",
+      "glossZh": "（尤指果树的）花",
+      "pronunciationId": "w:blossom#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blossom#s2",
+      "pos": "v.",
+      "glossZh": "开花；发展得好",
+      "pronunciationId": "w:blossom#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

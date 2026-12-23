@@ -1,0 +1,77 @@
+{
+  "entryId": "w:regulation",
+  "headword": "regulation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌreɡjʊˈleɪʃən/",
+    "us": "/ˌreɡjʊˈleɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regulation#p-main",
+      "ipa": {
+        "uk": "/ˌreɡjʊˈleɪʃən/",
+        "us": "/ˌreɡjʊˈleɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "regulations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regulation#s1",
+      "pos": "n.",
+      "glossZh": "规章；规则",
+      "pronunciationId": "w:regulation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:regulation#s2",
+      "pos": "n.",
+      "glossZh": "管理；调节",
+      "pronunciationId": "w:regulation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

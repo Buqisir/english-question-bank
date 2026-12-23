@@ -1,0 +1,117 @@
+{
+  "entryId": "w:fertilize",
+  "headword": "fertilize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fertile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fertile",
+        "kind": "base",
+        "entryId": "w:fertile"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "fertilise"
+  ],
+  "ipa": {
+    "uk": "/ˈfɜːtəlaɪz/",
+    "us": "/ˈfɜːrtəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fertilize#p-main",
+      "ipa": {
+        "uk": "/ˈfɜːtəlaɪz/",
+        "us": "/ˈfɜːrtəlaɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fertilized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "fertilizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "fertilizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "fertilised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "fertilises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "fertilising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fertilize#s1",
+      "pos": "v.",
+      "glossZh": "施肥；使受精",
+      "pronunciationId": "w:fertilize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

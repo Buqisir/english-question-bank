@@ -1,0 +1,72 @@
+{
+  "entryId": "w:uselessness",
+  "headword": "uselessness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:useless",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "useless",
+        "kind": "base",
+        "entryId": "w:useless"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈjuːsləsnəs/",
+    "us": "/ˈjuːsləsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uselessness#p-main",
+      "ipa": {
+        "uk": "/ˈjuːsləsnəs/",
+        "us": "/ˈjuːsləsnəs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uselessness#s1",
+      "pos": "n.",
+      "glossZh": "无用",
+      "pronunciationId": "w:uselessness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

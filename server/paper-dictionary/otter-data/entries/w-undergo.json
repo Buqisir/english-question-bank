@@ -1,0 +1,85 @@
+{
+  "entryId": "w:undergo",
+  "headword": "undergo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈɡəʊ/",
+    "us": "/ˌʌndərˈɡoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undergo#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈɡəʊ/",
+        "us": "/ˌʌndərˈɡoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "undergoes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "undergoing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "underwent",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "undergone",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undergo#s1",
+      "pos": "v.",
+      "glossZh": "经历；经受",
+      "pronunciationId": "w:undergo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

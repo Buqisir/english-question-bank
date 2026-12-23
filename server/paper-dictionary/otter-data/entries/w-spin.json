@@ -1,0 +1,106 @@
+{
+  "entryId": "w:spin",
+  "headword": "spin",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/spɪn/",
+    "us": "/spɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spin#p-main",
+      "ipa": {
+        "uk": "/spɪn/",
+        "us": "/spɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spins",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "spinning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spun",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spin#s1",
+      "pos": "v.",
+      "glossZh": "（使）快速旋转",
+      "pronunciationId": "w:spin#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spin#s2",
+      "pos": "v.",
+      "glossZh": "纺（纱）；编、讲（故事）",
+      "pronunciationId": "w:spin#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spin#s3",
+      "pos": "n.",
+      "glossZh": "旋转；（短时间）兜一圈",
+      "pronunciationId": "w:spin#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:breakneck",
+  "headword": "breakneck",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      },
+      {
+        "text": "neck",
+        "kind": "part",
+        "entryId": "w:neck"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪknek/",
+    "us": "/ˈbreɪknek/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breakneck#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪknek/",
+        "us": "/ˈbreɪknek/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breakneck#s1",
+      "pos": "adj.",
+      "glossZh": "（速度）飞快而危险的",
+      "pronunciationId": "w:breakneck#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

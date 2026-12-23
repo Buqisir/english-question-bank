@@ -1,0 +1,72 @@
+{
+  "entryId": "w:brotherhood",
+  "headword": "brotherhood",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:brother",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "brother",
+        "kind": "base",
+        "entryId": "w:brother"
+      },
+      {
+        "text": "hood",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbrʌðəˌhʊd/",
+    "us": "/ˈbrʌðərˌhʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brotherhood#p-main",
+      "ipa": {
+        "uk": "/ˈbrʌðəˌhʊd/",
+        "us": "/ˈbrʌðərˌhʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brotherhood#s1",
+      "pos": "n.",
+      "glossZh": "兄弟情谊",
+      "pronunciationId": "w:brotherhood#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:voluntarily",
+  "headword": "voluntarily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:voluntary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "voluntary",
+        "kind": "base",
+        "entryId": "w:voluntary"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌvɒlənˈterɪli/",
+    "us": "/ˌvɑːlənˈterɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:voluntarily#p-main",
+      "ipa": {
+        "uk": "/ˌvɒlənˈterɪli/",
+        "us": "/ˌvɑːlənˈterɪli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:voluntarily#s1",
+      "pos": "adv.",
+      "glossZh": "自愿地",
+      "pronunciationId": "w:voluntarily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:good-natured",
+  "headword": "good-natured",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡʊdˈneɪtʃəd/",
+    "us": "/ɡʊdˈneɪtʃəd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:good-natured#p-main",
+      "ipa": {
+        "uk": "/ɡʊdˈneɪtʃəd/",
+        "us": "/ɡʊdˈneɪtʃəd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:good-natured#s1",
+      "pos": "adj.",
+      "glossZh": "性情温和的；和善的",
+      "pronunciationId": "w:good-natured#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

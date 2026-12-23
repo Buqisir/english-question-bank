@@ -1,0 +1,119 @@
+{
+  "entryId": "w:crack",
+  "headword": "crack",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kræk/",
+    "us": "/kræk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crack#p-main",
+      "ipa": {
+        "uk": "/kræk/",
+        "us": "/kræk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cracks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cracking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cracked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crack#s1",
+      "pos": "n.",
+      "glossZh": "裂缝",
+      "pronunciationId": "w:crack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crack#s2",
+      "pos": "v.",
+      "glossZh": "（使）破裂；裂开",
+      "pronunciationId": "w:crack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crack#s3",
+      "pos": "v.",
+      "glossZh": "打击；制裁（crack down on）",
+      "pronunciationId": "w:crack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crack#s4",
+      "pos": "v.",
+      "glossZh": "破解（密码、难题）",
+      "pronunciationId": "w:crack#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

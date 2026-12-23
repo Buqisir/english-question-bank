@@ -1,0 +1,94 @@
+{
+  "entryId": "w:dampen",
+  "headword": "dampen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:damp",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "damp",
+        "kind": "base",
+        "entryId": "w:damp"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdæmpən/",
+    "us": "/ˈdæmpən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dampen#p-main",
+      "ipa": {
+        "uk": "/ˈdæmpən/",
+        "us": "/ˈdæmpən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dampens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dampening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dampened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dampen#s1",
+      "pos": "v.",
+      "glossZh": "减弱；抑制；弄湿",
+      "pronunciationId": "w:dampen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

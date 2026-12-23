@@ -1,0 +1,75 @@
+{
+  "entryId": "w:respectable",
+  "headword": "respectable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:respect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "respect",
+        "kind": "base",
+        "entryId": "w:respect"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈspektəbl/",
+    "us": "/rɪˈspektəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:respectable#p-main",
+      "ipa": {
+        "uk": "/rɪˈspektəbl/",
+        "us": "/rɪˈspektəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:respectable#s1",
+      "pos": "adj.",
+      "glossZh": "相当不错的；值得尊敬的",
+      "pronunciationId": "w:respectable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:burden",
+  "headword": "burden",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɜːdn/",
+    "us": "/ˈbɜːrdn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:burden#p-main",
+      "ipa": {
+        "uk": "/ˈbɜːdn/",
+        "us": "/ˈbɜːrdn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "burdens",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "burdening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "burdened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:burden#s1",
+      "pos": "n.",
+      "glossZh": "负担；重担",
+      "pronunciationId": "w:burden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:burden#s2",
+      "pos": "v.",
+      "glossZh": "使负担；使有压力",
+      "pronunciationId": "w:burden#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

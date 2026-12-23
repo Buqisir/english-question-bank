@@ -1,0 +1,75 @@
+{
+  "entryId": "w:labor-saving",
+  "headword": "labor-saving",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "labor",
+        "kind": "part",
+        "entryId": "w:labour"
+      },
+      {
+        "text": "saving",
+        "kind": "part",
+        "entryId": "w:saving"
+      }
+    ]
+  },
+  "variants": [
+    "laborsaving",
+    "labour-saving"
+  ],
+  "ipa": {
+    "uk": "/ˈleɪbə seɪvɪŋ/",
+    "us": "/ˈleɪbər seɪvɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:labor-saving#p-main",
+      "ipa": {
+        "uk": "/ˈleɪbə seɪvɪŋ/",
+        "us": "/ˈleɪbər seɪvɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:labor-saving#s1",
+      "pos": "adj.",
+      "glossZh": "省力的",
+      "pronunciationId": "w:labor-saving#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

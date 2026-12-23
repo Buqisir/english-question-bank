@@ -1,0 +1,104 @@
+{
+  "entryId": "w:limp",
+  "headword": "limp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/lɪmp/",
+    "us": "/lɪmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:limp#p-main",
+      "ipa": {
+        "uk": "/lɪmp/",
+        "us": "/lɪmp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "limps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "limping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "limped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "limper",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "limpest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:limp#s1",
+      "pos": "v.",
+      "glossZh": "一瘸一拐地走",
+      "pronunciationId": "w:limp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:limp#s2",
+      "pos": "adj.",
+      "glossZh": "无力的；软的",
+      "pronunciationId": "w:limp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

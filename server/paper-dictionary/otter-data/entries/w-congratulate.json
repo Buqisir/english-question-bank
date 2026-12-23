@@ -1,0 +1,86 @@
+{
+  "entryId": "w:congratulate",
+  "headword": "congratulate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:congratulation",
+      "headword": "congratulation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈɡrædʒʊˌleɪt/",
+    "us": "/kənˈɡrædʒʊˌleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:congratulate#p-main",
+      "ipa": {
+        "uk": "/kənˈɡrædʒʊˌleɪt/",
+        "us": "/kənˈɡrædʒʊˌleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "congratulates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "congratulating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "congratulated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:congratulate#s1",
+      "pos": "v.",
+      "glossZh": "祝贺",
+      "pronunciationId": "w:congratulate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

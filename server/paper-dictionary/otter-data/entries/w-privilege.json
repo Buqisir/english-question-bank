@@ -1,0 +1,93 @@
+{
+  "entryId": "w:privilege",
+  "headword": "privilege",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprɪvlɪdʒ/",
+    "us": "/ˈprɪvlɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:privilege#p-main",
+      "ipa": {
+        "uk": "/ˈprɪvlɪdʒ/",
+        "us": "/ˈprɪvlɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "privileges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "privileging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "privileged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:privilege#s1",
+      "pos": "n.",
+      "glossZh": "特权；荣幸",
+      "pronunciationId": "w:privilege#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:privilege#s2",
+      "pos": "v.",
+      "glossZh": "给予特权；优待",
+      "pronunciationId": "w:privilege#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

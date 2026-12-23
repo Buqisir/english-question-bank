@@ -1,0 +1,94 @@
+{
+  "entryId": "w:outpace",
+  "headword": "outpace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pace",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "pace",
+        "kind": "base",
+        "entryId": "w:pace"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈpeɪs/",
+    "us": "/ˌaʊtˈpeɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outpace#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈpeɪs/",
+        "us": "/ˌaʊtˈpeɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outpaced",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "outpacing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outpaces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outpace#s1",
+      "pos": "v.",
+      "glossZh": "比……快；超过",
+      "pronunciationId": "w:outpace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

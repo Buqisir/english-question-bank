@@ -1,0 +1,106 @@
+{
+  "entryId": "w:embrace",
+  "headword": "embrace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/emˈbres/",
+    "us": "/emˈbres/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:embrace#p-main",
+      "ipa": {
+        "uk": "/emˈbres/",
+        "us": "/emˈbres/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "embraces",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "embracing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "embraced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:embrace#s1",
+      "pos": "v.",
+      "glossZh": "欣然接受；拥抱（新事物）",
+      "pronunciationId": "w:embrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:embrace#s2",
+      "pos": "v.",
+      "glossZh": "拥抱",
+      "pronunciationId": "w:embrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:embrace#s3",
+      "pos": "n.",
+      "glossZh": "拥抱",
+      "pronunciationId": "w:embrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

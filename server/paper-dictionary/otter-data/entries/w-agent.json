@@ -1,0 +1,90 @@
+{
+  "entryId": "w:agent",
+  "headword": "agent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeɪdʒənt/",
+    "us": "/ˈeɪdʒənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:agent#p-main",
+      "ipa": {
+        "uk": "/ˈeɪdʒənt/",
+        "us": "/ˈeɪdʒənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "agents",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:agent#s1",
+      "pos": "n.",
+      "glossZh": "代理人；经纪人",
+      "pronunciationId": "w:agent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:agent#s2",
+      "pos": "n.",
+      "glossZh": "特工",
+      "pronunciationId": "w:agent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:agent#s3",
+      "pos": "n.",
+      "glossZh": "智能体（能自主做事的 AI 程序）",
+      "pronunciationId": "w:agent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

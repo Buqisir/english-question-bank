@@ -1,0 +1,94 @@
+{
+  "entryId": "w:recollect",
+  "headword": "recollect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:collect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "collect",
+        "kind": "base",
+        "entryId": "w:collect"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrekəˈlekt/",
+    "us": "/ˌrekəˈlekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recollect#p-main",
+      "ipa": {
+        "uk": "/ˌrekəˈlekt/",
+        "us": "/ˌrekəˈlekt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "recollected",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "recollects",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "recollecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recollect#s1",
+      "pos": "v.",
+      "glossZh": "回忆起",
+      "pronunciationId": "w:recollect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

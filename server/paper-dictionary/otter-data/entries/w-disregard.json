@@ -1,0 +1,108 @@
+{
+  "entryId": "w:disregard",
+  "headword": "disregard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:regard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "regard",
+        "kind": "base",
+        "entryId": "w:regard"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsrɪˈɡɑːd/",
+    "us": "/ˌdɪsrɪˈɡɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disregard#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsrɪˈɡɑːd/",
+        "us": "/ˌdɪsrɪˈɡɑːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disregards",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disregarding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disregarded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disregard#s1",
+      "pos": "v.",
+      "glossZh": "忽视；不理会",
+      "pronunciationId": "w:disregard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disregard#s2",
+      "pos": "n.",
+      "glossZh": "忽视；漠视",
+      "pronunciationId": "w:disregard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

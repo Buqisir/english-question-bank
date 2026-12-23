@@ -1,0 +1,72 @@
+{
+  "entryId": "w:self-knowledge",
+  "headword": "self-knowledge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:knowledge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "knowledge",
+        "kind": "base",
+        "entryId": "w:knowledge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌselfˈnɒlɪdʒ/",
+    "us": "/ˌselfˈnɑːlɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-knowledge#p-main",
+      "ipa": {
+        "uk": "/ˌselfˈnɒlɪdʒ/",
+        "us": "/ˌselfˈnɑːlɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-knowledge#s1",
+      "pos": "n.",
+      "glossZh": "自我了解",
+      "pronunciationId": "w:self-knowledge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

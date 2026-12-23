@@ -1,0 +1,57 @@
+{
+  "entryId": "w:light-hearted",
+  "headword": "light-hearted",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlaɪt ˈhɑːtɪd/",
+    "us": "/ˌlaɪt ˈhɑːrtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:light-hearted#p-main",
+      "ipa": {
+        "uk": "/ˌlaɪt ˈhɑːtɪd/",
+        "us": "/ˌlaɪt ˈhɑːrtɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:light-hearted#s1",
+      "pos": "adj.",
+      "glossZh": "轻松愉快的",
+      "pronunciationId": "w:light-hearted#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

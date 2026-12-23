@@ -1,0 +1,72 @@
+{
+  "entryId": "w:powerless",
+  "headword": "powerless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:power",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "power",
+        "kind": "base",
+        "entryId": "w:power"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpaʊələs/",
+    "us": "/ˈpaʊərləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:powerless#p-main",
+      "ipa": {
+        "uk": "/ˈpaʊələs/",
+        "us": "/ˈpaʊərləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:powerless#s1",
+      "pos": "adj.",
+      "glossZh": "无能为力的；无权的",
+      "pronunciationId": "w:powerless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

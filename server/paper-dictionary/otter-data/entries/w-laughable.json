@@ -1,0 +1,72 @@
+{
+  "entryId": "w:laughable",
+  "headword": "laughable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:laugh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "laugh",
+        "kind": "base",
+        "entryId": "w:laugh"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɑːfəbl/",
+    "us": "/ˈlæfəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:laughable#p-main",
+      "ipa": {
+        "uk": "/ˈlɑːfəbl/",
+        "us": "/ˈlæfəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:laughable#s1",
+      "pos": "adj.",
+      "glossZh": "可笑的",
+      "pronunciationId": "w:laughable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,82 @@
+{
+  "entryId": "w:pave",
+  "headword": "pave",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/peɪv/",
+    "us": "/peɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pave#p-main",
+      "ipa": {
+        "uk": "/peɪv/",
+        "us": "/peɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "paves",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "paving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "paved",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pave#s1",
+      "pos": "v.",
+      "glossZh": "铺（路面）；（pave the way）为……铺路",
+      "pronunciationId": "w:pave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:contradict",
+  "headword": "contradict",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒntrəˈdɪkt/",
+    "us": "/ˌkɑːntrəˈdɪkt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:contradict#p-main",
+      "ipa": {
+        "uk": "/ˌkɒntrəˈdɪkt/",
+        "us": "/ˌkɑːntrəˈdɪkt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "contradicts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "contradicting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "contradicted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:contradict#s1",
+      "pos": "v.",
+      "glossZh": "与……矛盾；反驳",
+      "pronunciationId": "w:contradict#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

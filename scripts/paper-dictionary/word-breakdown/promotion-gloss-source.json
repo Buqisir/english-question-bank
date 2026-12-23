@@ -1358,6 +1358,3660 @@
     "pos": "n.",
     "zh": "惊奇；惊叹"
    }
+  ],
+  "burden": [
+   {
+    "pos": "n.",
+    "zh": "负担；重担"
+   },
+   {
+    "pos": "v.",
+    "zh": "使负担；使有压力"
+   }
+  ],
+  "fade": [
+   {
+    "pos": "v.",
+    "zh": "逐渐消失；变淡；褪色"
+   }
+  ],
+  "enthusiasm": [
+   {
+    "pos": "n.",
+    "zh": "热情；热忱"
+   }
+  ],
+  "apology": [
+   {
+    "pos": "n.",
+    "zh": "道歉"
+   }
+  ],
+  "guilt": [
+   {
+    "pos": "n.",
+    "zh": "内疚；罪恶感"
+   }
+  ],
+  "pause": [
+   {
+    "pos": "v.",
+    "zh": "停顿；暂停"
+   },
+   {
+    "pos": "n.",
+    "zh": "停顿；间歇"
+   }
+  ],
+  "warm-hearted": [
+   {
+    "pos": "adj.",
+    "zh": "热心的；热情友好的"
+   }
+  ],
+  "thrill": [
+   {
+    "pos": "v.",
+    "zh": "使非常激动；使兴奋"
+   },
+   {
+    "pos": "n.",
+    "zh": "兴奋；激动"
+   }
+  ],
+  "terrify": [
+   {
+    "pos": "v.",
+    "zh": "使恐惧；使害怕"
+   }
+  ],
+  "tolerance": [
+   {
+    "pos": "n.",
+    "zh": "宽容；容忍；耐受力"
+   }
+  ],
+  "tolerable": [
+   {
+    "pos": "adj.",
+    "zh": "可忍受的；还过得去的"
+   }
+  ],
+  "sympathetic": [
+   {
+    "pos": "adj.",
+    "zh": "同情的；体谅的"
+   }
+  ],
+  "quarrel": [
+   {
+    "pos": "v.",
+    "zh": "争吵；吵架"
+   },
+   {
+    "pos": "n.",
+    "zh": "争吵；口角"
+   }
+  ],
+  "frustrate": [
+   {
+    "pos": "v.",
+    "zh": "使沮丧；使受挫"
+   }
+  ],
+  "optimism": [
+   {
+    "pos": "n.",
+    "zh": "乐观"
+   }
+  ],
+  "mask": [
+   {
+    "pos": "n.",
+    "zh": "面具；口罩；面膜"
+   },
+   {
+    "pos": "v.",
+    "zh": "掩饰；遮盖"
+   }
+  ],
+  "fame": [
+   {
+    "pos": "n.",
+    "zh": "名声；名气"
+   }
+  ],
+  "distract": [
+   {
+    "pos": "v.",
+    "zh": "使分心；分散（注意力）"
+   }
+  ],
+  "congratulate": [
+   {
+    "pos": "v.",
+    "zh": "祝贺"
+   }
+  ],
+  "complaint": [
+   {
+    "pos": "n.",
+    "zh": "抱怨；投诉"
+   }
+  ],
+  "beneficial": [
+   {
+    "pos": "adj.",
+    "zh": "有益的；有好处的"
+   }
+  ],
+  "bargain": [
+   {
+    "pos": "n.",
+    "zh": "便宜货"
+   },
+   {
+    "pos": "n.",
+    "zh": "协议；约定"
+   },
+   {
+    "pos": "v.",
+    "zh": "讨价还价"
+   }
+  ],
+  "accustomed": [
+   {
+    "pos": "adj.",
+    "zh": "习惯的；适应的"
+   }
+  ],
+  "belonging": [
+   {
+    "pos": "n.",
+    "zh": "（常复数）个人物品；财物"
+   },
+   {
+    "pos": "n.",
+    "zh": "归属感"
+   }
+  ],
+  "vaguely": [
+   {
+    "pos": "adv.",
+    "zh": "模糊地；含糊地"
+   }
+  ],
+  "vague": [
+   {
+    "pos": "adj.",
+    "zh": "模糊的；不明确的"
+   }
+  ],
+  "swear": [
+   {
+    "pos": "v.",
+    "zh": "发誓；保证"
+   },
+   {
+    "pos": "v.",
+    "zh": "咒骂；说脏话"
+   },
+   {
+    "pos": "v.",
+    "zh": "深信……有效（swear by）"
+   }
+  ],
+  "squeeze": [
+   {
+    "pos": "v.",
+    "zh": "挤；捏"
+   },
+   {
+    "pos": "v.",
+    "zh": "挤进；塞入"
+   },
+   {
+    "pos": "n.",
+    "zh": "捏；挤"
+   }
+  ],
+  "mend": [
+   {
+    "pos": "v.",
+    "zh": "修补；修理；改善（关系）"
+   }
+  ],
+  "memorable": [
+   {
+    "pos": "adj.",
+    "zh": "难忘的；值得纪念的"
+   }
+  ],
+  "embrace": [
+   {
+    "pos": "v.",
+    "zh": "欣然接受；拥抱（新事物）"
+   },
+   {
+    "pos": "v.",
+    "zh": "拥抱"
+   },
+   {
+    "pos": "n.",
+    "zh": "拥抱"
+   }
+  ],
+  "disapprove": [
+   {
+    "pos": "v.",
+    "zh": "不赞成；反对"
+   }
+  ],
+  "deliberately": [
+   {
+    "pos": "adv.",
+    "zh": "故意地；有意地"
+   }
+  ],
+  "contradict": [
+   {
+    "pos": "v.",
+    "zh": "与……矛盾；反驳"
+   }
+  ],
+  "caution": [
+   {
+    "pos": "n.",
+    "zh": "谨慎；小心"
+   },
+   {
+    "pos": "v.",
+    "zh": "告诫；提醒"
+   }
+  ],
+  "fragile": [
+   {
+    "pos": "adj.",
+    "zh": "脆弱的；易碎的"
+   }
+  ],
+  "zoom": [
+   {
+    "pos": "v.",
+    "zh": "快速移动；疾驰"
+   },
+   {
+    "pos": "v.",
+    "zh": "（镜头）缩放"
+   }
+  ],
+  "vain": [
+   {
+    "pos": "adj.",
+    "zh": "徒劳的（in vain 白费）"
+   },
+   {
+    "pos": "adj.",
+    "zh": "自负的"
+   }
+  ],
+  "treetop": [
+   {
+    "pos": "n.",
+    "zh": "树梢"
+   }
+  ],
+  "tongue": [
+   {
+    "pos": "n.",
+    "zh": "舌头"
+   },
+   {
+    "pos": "n.",
+    "zh": "语言"
+   }
+  ],
+  "tentative": [
+   {
+    "pos": "adj.",
+    "zh": "试探性的；暂定的"
+   }
+  ],
+  "technical": [
+   {
+    "pos": "adj.",
+    "zh": "技术的；专业性的"
+   }
+  ],
+  "swell": [
+   {
+    "pos": "v.",
+    "zh": "肿胀；增大；膨胀"
+   }
+  ],
+  "swelling": [
+   {
+    "pos": "n.",
+    "zh": "肿胀；肿块"
+   }
+  ],
+  "steep": [
+   {
+    "pos": "adj.",
+    "zh": "陡峭的；急剧的"
+   },
+   {
+    "pos": "v.",
+    "zh": "使沉浸；浸泡"
+   }
+  ],
+  "soap": [
+   {
+    "pos": "n.",
+    "zh": "肥皂"
+   }
+  ],
+  "satisfactory": [
+   {
+    "pos": "adj.",
+    "zh": "令人满意的；合格的"
+   }
+  ],
+  "reunite": [
+   {
+    "pos": "v.",
+    "zh": "（使）团聚；（使）重聚"
+   }
+  ],
+  "privilege": [
+   {
+    "pos": "n.",
+    "zh": "特权；荣幸"
+   },
+   {
+    "pos": "v.",
+    "zh": "给予特权；优待"
+   }
+  ],
+  "melt": [
+   {
+    "pos": "v.",
+    "zh": "（使）融化；熔化"
+   }
+  ],
+  "indoors": [
+   {
+    "pos": "adv.",
+    "zh": "在室内；到室内"
+   }
+  ],
+  "imbalanced": [
+   {
+    "pos": "adj.",
+    "zh": "不均衡的"
+   }
+  ],
+  "hive": [
+   {
+    "pos": "n.",
+    "zh": "蜂房；蜂箱"
+   }
+  ],
+  "heal": [
+   {
+    "pos": "v.",
+    "zh": "（使）愈合；治愈"
+   }
+  ],
+  "head-spinning": [
+   {
+    "pos": "adj.",
+    "zh": "令人头晕目眩的"
+   }
+  ],
+  "giveaway": [
+   {
+    "pos": "n.",
+    "zh": "赠品；赠送活动"
+   }
+  ],
+  "forbid": [
+   {
+    "pos": "v.",
+    "zh": "禁止"
+   }
+  ],
+  "edit": [
+   {
+    "pos": "v.",
+    "zh": "编辑；剪辑；修改"
+   },
+   {
+    "pos": "n.",
+    "zh": "编辑；修改"
+   }
+  ],
+  "echo": [
+   {
+    "pos": "n.",
+    "zh": "回声；回响"
+   },
+   {
+    "pos": "v.",
+    "zh": "回响"
+   },
+   {
+    "pos": "v.",
+    "zh": "重复；附和"
+   }
+  ],
+  "dilemma": [
+   {
+    "pos": "n.",
+    "zh": "两难境地；困境"
+   }
+  ],
+  "depart": [
+   {
+    "pos": "v.",
+    "zh": "离开；出发"
+   }
+  ],
+  "compromise": [
+   {
+    "pos": "v.",
+    "zh": "妥协；让步"
+   },
+   {
+    "pos": "v.",
+    "zh": "损害；危及"
+   },
+   {
+    "pos": "n.",
+    "zh": "妥协；折中"
+   }
+  ],
+  "companionship": [
+   {
+    "pos": "n.",
+    "zh": "陪伴；友谊"
+   }
+  ],
+  "chase": [
+   {
+    "pos": "v.",
+    "zh": "追逐；追赶"
+   },
+   {
+    "pos": "v.",
+    "zh": "追求"
+   },
+   {
+    "pos": "n.",
+    "zh": "追逐；追赶"
+   }
+  ],
+  "catalogue": [
+   {
+    "pos": "n.",
+    "zh": "目录"
+   },
+   {
+    "pos": "v.",
+    "zh": "编目；登记"
+   }
+  ],
+  "approximately": [
+   {
+    "pos": "adv.",
+    "zh": "大约"
+   }
+  ],
+  "allocate": [
+   {
+    "pos": "v.",
+    "zh": "分配；拨给"
+   }
+  ],
+  "admirer": [
+   {
+    "pos": "n.",
+    "zh": "仰慕者；欣赏者"
+   }
+  ],
+  "activate": [
+   {
+    "pos": "v.",
+    "zh": "激活；启动"
+   }
+  ],
+  "ridiculous": [
+   {
+    "pos": "adj.",
+    "zh": "荒谬的；可笑的"
+   }
+  ],
+  "reluctantly": [
+   {
+    "pos": "adv.",
+    "zh": "不情愿地；勉强地"
+   }
+  ],
+  "privacy": [
+   {
+    "pos": "n.",
+    "zh": "隐私；私密"
+   }
+  ],
+  "fierce": [
+   {
+    "pos": "adj.",
+    "zh": "激烈的；强烈的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "凶猛的"
+   }
+  ],
+  "yell": [
+   {
+    "pos": "v.",
+    "zh": "大喊；叫嚷"
+   },
+   {
+    "pos": "n.",
+    "zh": "叫喊"
+   }
+  ],
+  "unwelcome": [
+   {
+    "pos": "adj.",
+    "zh": "不受欢迎的"
+   }
+  ],
+  "theoretical": [
+   {
+    "pos": "adj.",
+    "zh": "理论的；理论上的"
+   }
+  ],
+  "temper": [
+   {
+    "pos": "n.",
+    "zh": "脾气"
+   },
+   {
+    "pos": "v.",
+    "zh": "使缓和"
+   }
+  ],
+  "stubborn": [
+   {
+    "pos": "adj.",
+    "zh": "固执的；顽固的"
+   }
+  ],
+  "regulation": [
+   {
+    "pos": "n.",
+    "zh": "规章；规则"
+   },
+   {
+    "pos": "n.",
+    "zh": "管理；调节"
+   }
+  ],
+  "parade": [
+   {
+    "pos": "n.",
+    "zh": "游行；阅兵式；接连不断的一长串"
+   }
+  ],
+  "necessity": [
+   {
+    "pos": "n.",
+    "zh": "必需品"
+   },
+   {
+    "pos": "n.",
+    "zh": "必要性"
+   }
+  ],
+  "modesty": [
+   {
+    "pos": "n.",
+    "zh": "谦虚"
+   }
+  ],
+  "intolerable": [
+   {
+    "pos": "adj.",
+    "zh": "无法忍受的"
+   }
+  ],
+  "intervene": [
+   {
+    "pos": "v.",
+    "zh": "干预；介入"
+   }
+  ],
+  "humbly": [
+   {
+    "pos": "adv.",
+    "zh": "谦逊地"
+   }
+  ],
+  "heartwarming": [
+   {
+    "pos": "adj.",
+    "zh": "暖人心的；感人的"
+   }
+  ],
+  "frustration": [
+   {
+    "pos": "n.",
+    "zh": "沮丧；挫败感"
+   }
+  ],
+  "fruitless": [
+   {
+    "pos": "adj.",
+    "zh": "徒劳的；无结果的"
+   }
+  ],
+  "distraction": [
+   {
+    "pos": "n.",
+    "zh": "使人分心的事物；分心"
+   }
+  ],
+  "desperation": [
+   {
+    "pos": "n.",
+    "zh": "绝望；走投无路"
+   }
+  ],
+  "crack": [
+   {
+    "pos": "n.",
+    "zh": "裂缝"
+   },
+   {
+    "pos": "v.",
+    "zh": "（使）破裂；裂开"
+   },
+   {
+    "pos": "v.",
+    "zh": "打击；制裁（crack down on）"
+   },
+   {
+    "pos": "v.",
+    "zh": "破解（密码、难题）"
+   }
+  ],
+  "colleague": [
+   {
+    "pos": "n.",
+    "zh": "同事"
+   }
+  ],
+  "cherish": [
+   {
+    "pos": "v.",
+    "zh": "珍惜；珍爱"
+   }
+  ],
+  "isolate": [
+   {
+    "pos": "v.",
+    "zh": "使隔离；使孤立（isolated 孤立的；单独的）"
+   }
+  ],
+  "condemn": [
+   {
+    "pos": "v.",
+    "zh": "谴责"
+   }
+  ],
+  "swallow": [
+   {
+    "pos": "v.",
+    "zh": "吞下；咽下"
+   },
+   {
+    "pos": "n.",
+    "zh": "燕子"
+   }
+  ],
+  "rob": [
+   {
+    "pos": "v.",
+    "zh": "抢劫；剥夺"
+   }
+  ],
+  "stable": [
+   {
+    "pos": "adj.",
+    "zh": "稳定的；稳固的"
+   },
+   {
+    "pos": "n.",
+    "zh": "马厩"
+   }
+  ],
+  "stabilize": [
+   {
+    "pos": "v.",
+    "zh": "（使）稳定"
+   }
+  ],
+  "spoil": [
+   {
+    "pos": "v.",
+    "zh": "破坏；毁掉"
+   },
+   {
+    "pos": "v.",
+    "zh": "溺爱；宠坏"
+   },
+   {
+    "pos": "v.",
+    "zh": "（食物）变质"
+   }
+  ],
+  "long-awaited": [
+   {
+    "pos": "adj.",
+    "zh": "期待已久的"
+   }
+  ],
+  "jokingly": [
+   {
+    "pos": "adv.",
+    "zh": "开玩笑地"
+   }
+  ],
+  "embarrassedly": [
+   {
+    "pos": "adv.",
+    "zh": "尴尬地"
+   }
+  ],
+  "hazy": [
+   {
+    "pos": "adj.",
+    "zh": "雾蒙蒙的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "模糊的；记不清的"
+   }
+  ],
+  "gracefully": [
+   {
+    "pos": "adv.",
+    "zh": "优雅地"
+   }
+  ],
+  "frown": [
+   {
+    "pos": "v.",
+    "zh": "皱眉；（frown on/upon）不赞成"
+   },
+   {
+    "pos": "n.",
+    "zh": "皱眉"
+   }
+  ],
+  "drift": [
+   {
+    "pos": "v.",
+    "zh": "漂流；飘移"
+   },
+   {
+    "pos": "v.",
+    "zh": "渐渐疏远"
+   },
+   {
+    "pos": "n.",
+    "zh": "漂流；漂移"
+   }
+  ],
+  "calmness": [
+   {
+    "pos": "n.",
+    "zh": "平静；镇静"
+   }
+  ],
+  "agent": [
+   {
+    "pos": "n.",
+    "zh": "代理人；经纪人"
+   },
+   {
+    "pos": "n.",
+    "zh": "特工"
+   },
+   {
+    "pos": "n.",
+    "zh": "智能体（能自主做事的 AI 程序）"
+   }
+  ],
+  "nutritious": [
+   {
+    "pos": "adj.",
+    "zh": "有营养的"
+   }
+  ],
+  "gratefully": [
+   {
+    "pos": "adv.",
+    "zh": "感激地"
+   }
+  ],
+  "chaotic": [
+   {
+    "pos": "adj.",
+    "zh": "混乱的"
+   }
+  ],
+  "hard-earned": [
+   {
+    "pos": "adj.",
+    "zh": "辛苦得来的"
+   }
+  ],
+  "yawn": [
+   {
+    "pos": "v.",
+    "zh": "打哈欠"
+   },
+   {
+    "pos": "n.",
+    "zh": "哈欠"
+   }
+  ],
+  "weave": [
+   {
+    "pos": "v.",
+    "zh": "编织"
+   },
+   {
+    "pos": "v.",
+    "zh": "迂回穿行"
+   }
+  ],
+  "wipe": [
+   {
+    "pos": "v.",
+    "zh": "擦；抹去"
+   },
+   {
+    "pos": "v.",
+    "zh": "彻底消灭（wipe out）"
+   }
+  ],
+  "width": [
+   {
+    "pos": "n.",
+    "zh": "宽度"
+   }
+  ],
+  "whisperer": [
+   {
+    "pos": "n.",
+    "zh": "低声说话的人"
+   },
+   {
+    "pos": "n.",
+    "zh": "善于安抚某种动物的人"
+   }
+  ],
+  "voluntarily": [
+   {
+    "pos": "adv.",
+    "zh": "自愿地"
+   }
+  ],
+  "vanish": [
+   {
+    "pos": "v.",
+    "zh": "消失"
+   }
+  ],
+  "uselessness": [
+   {
+    "pos": "n.",
+    "zh": "无用"
+   }
+  ],
+  "uproot": [
+   {
+    "pos": "v.",
+    "zh": "把……连根拔起"
+   },
+   {
+    "pos": "v.",
+    "zh": "（使）离开家园"
+   }
+  ],
+  "unwrap": [
+   {
+    "pos": "v.",
+    "zh": "打开（包装）"
+   }
+  ],
+  "untypical": [
+   {
+    "pos": "adj.",
+    "zh": "非典型的；不常见的"
+   }
+  ],
+  "untie": [
+   {
+    "pos": "v.",
+    "zh": "解开；松开"
+   }
+  ],
+  "unteachable": [
+   {
+    "pos": "adj.",
+    "zh": "教不会的；不听教的"
+   }
+  ],
+  "unsteady": [
+   {
+    "pos": "adj.",
+    "zh": "不稳的；摇晃的"
+   }
+  ],
+  "unstable": [
+   {
+    "pos": "adj.",
+    "zh": "不稳定的"
+   }
+  ],
+  "unsettled": [
+   {
+    "pos": "adj.",
+    "zh": "不安的；不稳定的"
+   }
+  ],
+  "unnecessarily": [
+   {
+    "pos": "adv.",
+    "zh": "不必要地"
+   }
+  ],
+  "unload": [
+   {
+    "pos": "v.",
+    "zh": "卸（货）；倾诉"
+   }
+  ],
+  "united": [
+   {
+    "pos": "adj.",
+    "zh": "团结的；联合的"
+   }
+  ],
+  "unite": [
+   {
+    "pos": "v.",
+    "zh": "（使）联合；团结"
+   }
+  ],
+  "unfairness": [
+   {
+    "pos": "n.",
+    "zh": "不公平"
+   }
+  ],
+  "unexpressed": [
+   {
+    "pos": "adj.",
+    "zh": "没有说出来的"
+   }
+  ],
+  "unemployed": [
+   {
+    "pos": "adj.",
+    "zh": "失业的"
+   }
+  ],
+  "unearth": [
+   {
+    "pos": "v.",
+    "zh": "出土；发掘；发现"
+   }
+  ],
+  "understated": [
+   {
+    "pos": "adj.",
+    "zh": "低调的；朴素的"
+   }
+  ],
+  "undamaged": [
+   {
+    "pos": "adj.",
+    "zh": "未受损的"
+   }
+  ],
+  "unconditional": [
+   {
+    "pos": "adj.",
+    "zh": "无条件的"
+   }
+  ],
+  "uncivilized": [
+   {
+    "pos": "adj.",
+    "zh": "不文明的；未开化的"
+   }
+  ],
+  "unattended": [
+   {
+    "pos": "adj.",
+    "zh": "无人照看的"
+   }
+  ],
+  "twist": [
+   {
+    "pos": "v.",
+    "zh": "扭；拧"
+   },
+   {
+    "pos": "v.",
+    "zh": "歪曲"
+   },
+   {
+    "pos": "n.",
+    "zh": "（故事等的）转折；意外变化"
+   }
+  ],
+  "tremble": [
+   {
+    "pos": "v.",
+    "zh": "发抖；颤抖"
+   }
+  ],
+  "tragedy": [
+   {
+    "pos": "n.",
+    "zh": "悲剧；惨剧"
+   }
+  ],
+  "trace": [
+   {
+    "pos": "v.",
+    "zh": "追溯；查出"
+   },
+   {
+    "pos": "v.",
+    "zh": "勾画；描摹"
+   },
+   {
+    "pos": "n.",
+    "zh": "痕迹；踪迹"
+   }
+  ],
+  "touchable": [
+   {
+    "pos": "adj.",
+    "zh": "可触摸的；看得见摸得着的"
+   }
+  ],
+  "tiptoe": [
+   {
+    "pos": "n.",
+    "zh": "脚尖"
+   },
+   {
+    "pos": "v.",
+    "zh": "踮着脚走"
+   }
+  ],
+  "tick": [
+   {
+    "pos": "n.",
+    "zh": "蜱虫"
+   },
+   {
+    "pos": "n.",
+    "zh": "滴答声；勾号"
+   },
+   {
+    "pos": "v.",
+    "zh": "打勾"
+   },
+   {
+    "pos": "v.",
+    "zh": "（钟表）滴答作响"
+   }
+  ],
+  "terror": [
+   {
+    "pos": "n.",
+    "zh": "恐惧；恐怖"
+   }
+  ],
+  "terrific": [
+   {
+    "pos": "adj.",
+    "zh": "极好的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "极大的"
+   }
+  ],
+  "tempt": [
+   {
+    "pos": "v.",
+    "zh": "引诱；诱惑"
+   }
+  ],
+  "technically": [
+   {
+    "pos": "adv.",
+    "zh": "严格说来"
+   },
+   {
+    "pos": "adv.",
+    "zh": "在技术上"
+   }
+  ],
+  "tease": [
+   {
+    "pos": "v.",
+    "zh": "取笑；逗弄"
+   }
+  ],
+  "swift": [
+   {
+    "pos": "adj.",
+    "zh": "迅速的；敏捷的"
+   },
+   {
+    "pos": "n.",
+    "zh": "雨燕"
+   }
+  ],
+  "sunburn": [
+   {
+    "pos": "n.",
+    "zh": "晒伤"
+   },
+   {
+    "pos": "v.",
+    "zh": "（使）晒伤"
+   }
+  ],
+  "sunburned": [
+   {
+    "pos": "adj.",
+    "zh": "晒伤的"
+   }
+  ],
+  "suffering": [
+   {
+    "pos": "n.",
+    "zh": "痛苦；苦难"
+   }
+  ],
+  "substitute": [
+   {
+    "pos": "n.",
+    "zh": "替代品；替补"
+   },
+   {
+    "pos": "v.",
+    "zh": "用……代替"
+   }
+  ],
+  "swap": [
+   {
+    "pos": "v.",
+    "zh": "交换；互换"
+   },
+   {
+    "pos": "n.",
+    "zh": "交换"
+   }
+  ],
+  "stir": [
+   {
+    "pos": "v.",
+    "zh": "搅拌"
+   },
+   {
+    "pos": "v.",
+    "zh": "激起；触动"
+   },
+   {
+    "pos": "n.",
+    "zh": "轰动；激动"
+   }
+  ],
+  "spotless": [
+   {
+    "pos": "adj.",
+    "zh": "一尘不染的"
+   }
+  ],
+  "spiritually": [
+   {
+    "pos": "adv.",
+    "zh": "在精神上"
+   }
+  ],
+  "spin": [
+   {
+    "pos": "v.",
+    "zh": "（使）快速旋转"
+   },
+   {
+    "pos": "v.",
+    "zh": "纺（纱）；编、讲（故事）"
+   },
+   {
+    "pos": "n.",
+    "zh": "旋转；（短时间）兜一圈"
+   }
+  ],
+  "spark": [
+   {
+    "pos": "v.",
+    "zh": "引发；激发"
+   },
+   {
+    "pos": "n.",
+    "zh": "火花"
+   },
+   {
+    "pos": "n.",
+    "zh": "活力；灵感"
+   }
+  ],
+  "sorrowfully": [
+   {
+    "pos": "adv.",
+    "zh": "悲伤地"
+   }
+  ],
+  "sociable": [
+   {
+    "pos": "adj.",
+    "zh": "好交际的；合群的"
+   }
+  ],
+  "sincerity": [
+   {
+    "pos": "n.",
+    "zh": "真诚"
+   }
+  ],
+  "sickening": [
+   {
+    "pos": "adj.",
+    "zh": "令人恶心的；令人震惊的"
+   }
+  ],
+  "shyly": [
+   {
+    "pos": "adv.",
+    "zh": "害羞地"
+   }
+  ],
+  "shovel": [
+   {
+    "pos": "n.",
+    "zh": "铲子；铁锹"
+   },
+   {
+    "pos": "v.",
+    "zh": "铲"
+   }
+  ],
+  "sharpener": [
+   {
+    "pos": "n.",
+    "zh": "卷笔刀；磨刀器"
+   }
+  ],
+  "shakily": [
+   {
+    "pos": "adv.",
+    "zh": "颤抖地；摇摇晃晃地"
+   }
+  ],
+  "self-driven": [
+   {
+    "pos": "adj.",
+    "zh": "有自我驱动力的"
+   }
+  ],
+  "secretive": [
+   {
+    "pos": "adj.",
+    "zh": "遮遮掩掩的；保密的"
+   }
+  ],
+  "seal": [
+   {
+    "pos": "v.",
+    "zh": "封上；密封"
+   },
+   {
+    "pos": "n.",
+    "zh": "海豹"
+   },
+   {
+    "pos": "n.",
+    "zh": "印章；封条"
+   }
+  ],
+  "scholar": [
+   {
+    "pos": "n.",
+    "zh": "学者"
+   }
+  ],
+  "rub": [
+   {
+    "pos": "v.",
+    "zh": "擦；揉；摩擦"
+   }
+  ],
+  "respectable": [
+   {
+    "pos": "adj.",
+    "zh": "相当不错的；值得尊敬的"
+   }
+  ],
+  "resound": [
+   {
+    "pos": "v.",
+    "zh": "回荡；回响"
+   }
+  ],
+  "resignation": [
+   {
+    "pos": "n.",
+    "zh": "辞职；辞呈"
+   }
+  ],
+  "repurpose": [
+   {
+    "pos": "v.",
+    "zh": "把……改作他用"
+   }
+  ],
+  "repetitive": [
+   {
+    "pos": "adj.",
+    "zh": "重复的；反复的"
+   }
+  ],
+  "repetition": [
+   {
+    "pos": "n.",
+    "zh": "重复"
+   }
+  ],
+  "repayment": [
+   {
+    "pos": "n.",
+    "zh": "偿还；还款"
+   }
+  ],
+  "remake": [
+   {
+    "pos": "v.",
+    "zh": "重新制作；重拍"
+   },
+   {
+    "pos": "n.",
+    "zh": "翻拍版；重制版"
+   }
+  ],
+  "relocate": [
+   {
+    "pos": "v.",
+    "zh": "搬迁；迁移"
+   }
+  ],
+  "regulate": [
+   {
+    "pos": "v.",
+    "zh": "调节"
+   },
+   {
+    "pos": "v.",
+    "zh": "管理；控制"
+   }
+  ],
+  "refreshment": [
+   {
+    "pos": "n.",
+    "zh": "（常复数）茶点；饮料"
+   }
+  ],
+  "redistribute": [
+   {
+    "pos": "v.",
+    "zh": "重新分配"
+   }
+  ],
+  "rediscovery": [
+   {
+    "pos": "n.",
+    "zh": "重新发现"
+   }
+  ],
+  "recruit": [
+   {
+    "pos": "v.",
+    "zh": "招募；招聘"
+   },
+   {
+    "pos": "n.",
+    "zh": "新成员；新兵"
+   }
+  ],
+  "rail": [
+   {
+    "pos": "n.",
+    "zh": "铁路；铁轨"
+   },
+   {
+    "pos": "n.",
+    "zh": "栏杆；扶手"
+   }
+  ],
+  "rag": [
+   {
+    "pos": "n.",
+    "zh": "破布；（常复数）破旧衣服"
+   }
+  ],
+  "quilt": [
+   {
+    "pos": "n.",
+    "zh": "被子"
+   }
+  ],
+  "purposefully": [
+   {
+    "pos": "adv.",
+    "zh": "有目的地；坚定地"
+   }
+  ],
+  "pump": [
+   {
+    "pos": "v.",
+    "zh": "用泵抽送；（心脏）输送"
+   },
+   {
+    "pos": "n.",
+    "zh": "泵；打气筒"
+   }
+  ],
+  "powerless": [
+   {
+    "pos": "adj.",
+    "zh": "无能为力的；无权的"
+   }
+  ],
+  "politeness": [
+   {
+    "pos": "n.",
+    "zh": "礼貌"
+   }
+  ],
+  "pillow": [
+   {
+    "pos": "n.",
+    "zh": "枕头"
+   }
+  ],
+  "persist": [
+   {
+    "pos": "v.",
+    "zh": "坚持"
+   },
+   {
+    "pos": "v.",
+    "zh": "持续存在"
+   }
+  ],
+  "perseverance": [
+   {
+    "pos": "n.",
+    "zh": "毅力；坚持不懈"
+   }
+  ],
+  "pave": [
+   {
+    "pos": "v.",
+    "zh": "铺（路面）；（pave the way）为……铺路"
+   }
+  ],
+  "painting": [
+   {
+    "pos": "n.",
+    "zh": "画；画作；绘画"
+   }
+  ],
+  "paddle": [
+   {
+    "pos": "n.",
+    "zh": "桨"
+   },
+   {
+    "pos": "v.",
+    "zh": "用桨划（船）；涉水"
+   }
+  ],
+  "paddleboard": [
+   {
+    "pos": "n.",
+    "zh": "桨板"
+   },
+   {
+    "pos": "v.",
+    "zh": "划桨板"
+   }
+  ],
+  "overwhelm": [
+   {
+    "pos": "v.",
+    "zh": "使不知所措；使受不了"
+   },
+   {
+    "pos": "n.",
+    "zh": "不堪重负的感觉"
+   }
+  ],
+  "overwhelming": [
+   {
+    "pos": "adj.",
+    "zh": "令人受不了的；压倒性的"
+   }
+  ],
+  "overvalue": [
+   {
+    "pos": "v.",
+    "zh": "高估；过分看重"
+   }
+  ],
+  "outshine": [
+   {
+    "pos": "v.",
+    "zh": "比……更出色；胜过"
+   }
+  ],
+  "outpace": [
+   {
+    "pos": "v.",
+    "zh": "比……快；超过"
+   }
+  ],
+  "outgrow": [
+   {
+    "pos": "v.",
+    "zh": "长大而穿不下；长大后不再需要"
+   }
+  ],
+  "optimistically": [
+   {
+    "pos": "adv.",
+    "zh": "乐观地"
+   }
+  ],
+  "onlooker": [
+   {
+    "pos": "n.",
+    "zh": "旁观者"
+   }
+  ],
+  "offensive": [
+   {
+    "pos": "adj.",
+    "zh": "冒犯的；无礼的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "进攻的"
+   },
+   {
+    "pos": "n.",
+    "zh": "进攻"
+   }
+  ],
+  "off-site": [
+   {
+    "pos": "adv.",
+    "zh": "在场外；异地"
+   },
+   {
+    "pos": "adj.",
+    "zh": "场外的；异地的"
+   }
+  ],
+  "obsession": [
+   {
+    "pos": "n.",
+    "zh": "痴迷；着迷"
+   }
+  ],
+  "obligation": [
+   {
+    "pos": "n.",
+    "zh": "义务；责任"
+   }
+  ],
+  "objectively": [
+   {
+    "pos": "adv.",
+    "zh": "客观地"
+   }
+  ],
+  "nourishment": [
+   {
+    "pos": "n.",
+    "zh": "营养；滋养"
+   }
+  ],
+  "norm": [
+   {
+    "pos": "n.",
+    "zh": "规范；常态"
+   }
+  ],
+  "new-found": [
+   {
+    "pos": "adj.",
+    "zh": "新获得的；新发现的"
+   }
+  ],
+  "neglect": [
+   {
+    "pos": "v.",
+    "zh": "忽视；疏于照顾"
+   },
+   {
+    "pos": "n.",
+    "zh": "忽视；疏忽"
+   }
+  ],
+  "murmur": [
+   {
+    "pos": "v.",
+    "zh": "低声说；咕哝"
+   },
+   {
+    "pos": "n.",
+    "zh": "低语声；（连续的）轻响"
+   }
+  ],
+  "mover": [
+   {
+    "pos": "n.",
+    "zh": "搬运工"
+   },
+   {
+    "pos": "n.",
+    "zh": "走动的人或物"
+   }
+  ],
+  "mourn": [
+   {
+    "pos": "v.",
+    "zh": "哀悼；忧伤"
+   }
+  ],
+  "mole": [
+   {
+    "pos": "n.",
+    "zh": "痣"
+   },
+   {
+    "pos": "n.",
+    "zh": "鼹鼠"
+   }
+  ],
+  "misuse": [
+   {
+    "pos": "v.",
+    "zh": "误用；滥用"
+   },
+   {
+    "pos": "n.",
+    "zh": "误用；滥用"
+   }
+  ],
+  "misstep": [
+   {
+    "pos": "n.",
+    "zh": "失足；失误"
+   }
+  ],
+  "misplaced": [
+   {
+    "pos": "adj.",
+    "zh": "放错地方的；一时找不到的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "（感情、信任等）用错地方的"
+   }
+  ],
+  "misplace": [
+   {
+    "pos": "v.",
+    "zh": "放错地方；（把信任等）用错地方"
+   }
+  ],
+  "luggage": [
+   {
+    "pos": "n.",
+    "zh": "行李"
+   }
+  ],
+  "lovingly": [
+   {
+    "pos": "adv.",
+    "zh": "充满爱意地"
+   }
+  ],
+  "logic": [
+   {
+    "pos": "n.",
+    "zh": "逻辑；道理"
+   }
+  ],
+  "limitlessly": [
+   {
+    "pos": "adv.",
+    "zh": "无限地"
+   }
+  ],
+  "lazily": [
+   {
+    "pos": "adv.",
+    "zh": "懒洋洋地"
+   }
+  ],
+  "laughter": [
+   {
+    "pos": "n.",
+    "zh": "笑声；笑"
+   }
+  ],
+  "laughable": [
+   {
+    "pos": "adj.",
+    "zh": "可笑的"
+   }
+  ],
+  "last-minute": [
+   {
+    "pos": "adj.",
+    "zh": "最后一刻的"
+   }
+  ],
+  "irresistible": [
+   {
+    "pos": "adj.",
+    "zh": "不可抗拒的；极其诱人的"
+   }
+  ],
+  "inward": [
+   {
+    "pos": "adv.",
+    "zh": "向内"
+   },
+   {
+    "pos": "adj.",
+    "zh": "内心的；向内的"
+   }
+  ],
+  "intolerance": [
+   {
+    "pos": "n.",
+    "zh": "不容忍；偏狭"
+   },
+   {
+    "pos": "n.",
+    "zh": "（对食物等）不耐受"
+   }
+  ],
+  "intensively": [
+   {
+    "pos": "adv.",
+    "zh": "高强度地；密集地"
+   }
+  ],
+  "innovator": [
+   {
+    "pos": "n.",
+    "zh": "创新者"
+   }
+  ],
+  "innocence": [
+   {
+    "pos": "n.",
+    "zh": "天真"
+   },
+   {
+    "pos": "n.",
+    "zh": "清白；无罪"
+   }
+  ],
+  "injure": [
+   {
+    "pos": "v.",
+    "zh": "使受伤；伤害"
+   }
+  ],
+  "informally": [
+   {
+    "pos": "adv.",
+    "zh": "非正式地；随便地"
+   }
+  ],
+  "inevitable": [
+   {
+    "pos": "adj.",
+    "zh": "不可避免的"
+   }
+  ],
+  "inclusivity": [
+   {
+    "pos": "n.",
+    "zh": "包容性"
+   }
+  ],
+  "immigrant": [
+   {
+    "pos": "n.",
+    "zh": "（外来的）移民"
+   }
+  ],
+  "imitate": [
+   {
+    "pos": "v.",
+    "zh": "模仿；效仿"
+   }
+  ],
+  "hut": [
+   {
+    "pos": "n.",
+    "zh": "小屋；棚屋"
+   }
+  ],
+  "horsey": [
+   {
+    "pos": "adj.",
+    "zh": "像马的；爱马的"
+   }
+  ],
+  "heroism": [
+   {
+    "pos": "n.",
+    "zh": "英雄主义；英勇行为"
+   }
+  ],
+  "grin": [
+   {
+    "pos": "v.",
+    "zh": "咧嘴笑"
+   },
+   {
+    "pos": "n.",
+    "zh": "咧嘴的笑"
+   }
+  ],
+  "greed": [
+   {
+    "pos": "n.",
+    "zh": "贪婪"
+   }
+  ],
+  "grant": [
+   {
+    "pos": "v.",
+    "zh": "给予；准许"
+   },
+   {
+    "pos": "n.",
+    "zh": "拨款；补助金"
+   }
+  ],
+  "grace": [
+   {
+    "pos": "n.",
+    "zh": "优雅；风度"
+   }
+  ],
+  "fur": [
+   {
+    "pos": "n.",
+    "zh": "（动物的）软毛；毛皮"
+   }
+  ],
+  "freshen": [
+   {
+    "pos": "v.",
+    "zh": "（使）变得清新；（使）焕然一新"
+   }
+  ],
+  "foolishly": [
+   {
+    "pos": "adv.",
+    "zh": "愚蠢地"
+   }
+  ],
+  "floaty": [
+   {
+    "pos": "adj.",
+    "zh": "轻飘飘的"
+   }
+  ],
+  "flee": [
+   {
+    "pos": "v.",
+    "zh": "逃跑；逃离"
+   }
+  ],
+  "fertilize": [
+   {
+    "pos": "v.",
+    "zh": "施肥；使受精"
+   }
+  ],
+  "featureless": [
+   {
+    "pos": "adj.",
+    "zh": "没有特色的；平淡无奇的"
+   }
+  ],
+  "feather": [
+   {
+    "pos": "n.",
+    "zh": "羽毛"
+   }
+  ],
+  "feast": [
+   {
+    "pos": "n.",
+    "zh": "盛宴；宴会"
+   },
+   {
+    "pos": "v.",
+    "zh": "尽情享用"
+   }
+  ],
+  "fearfully": [
+   {
+    "pos": "adv.",
+    "zh": "害怕地"
+   }
+  ],
+  "fasten": [
+   {
+    "pos": "v.",
+    "zh": "系牢；扣紧"
+   }
+  ],
+  "fake": [
+   {
+    "pos": "adj.",
+    "zh": "假的；伪造的"
+   },
+   {
+    "pos": "v.",
+    "zh": "伪造；假装"
+   },
+   {
+    "pos": "n.",
+    "zh": "假货"
+   }
+  ],
+  "faithfully": [
+   {
+    "pos": "adv.",
+    "zh": "忠实地；如约地"
+   }
+  ],
+  "exclusively": [
+   {
+    "pos": "adv.",
+    "zh": "专门地；仅仅"
+   }
+  ],
+  "evolution": [
+   {
+    "pos": "n.",
+    "zh": "进化；发展演变"
+   }
+  ],
+  "everlasting": [
+   {
+    "pos": "adj.",
+    "zh": "永恒的；持久的"
+   }
+  ],
+  "essence": [
+   {
+    "pos": "n.",
+    "zh": "本质；精髓"
+   }
+  ],
+  "envelop": [
+   {
+    "pos": "v.",
+    "zh": "包住；笼罩"
+   }
+  ],
+  "endure": [
+   {
+    "pos": "v.",
+    "zh": "忍受"
+   },
+   {
+    "pos": "v.",
+    "zh": "持久；持续存在"
+   }
+  ],
+  "emphasize": [
+   {
+    "pos": "v.",
+    "zh": "强调；着重"
+   }
+  ],
+  "dusk": [
+   {
+    "pos": "n.",
+    "zh": "黄昏"
+   }
+  ],
+  "drawing": [
+   {
+    "pos": "n.",
+    "zh": "图画；绘画"
+   }
+  ],
+  "drawback": [
+   {
+    "pos": "n.",
+    "zh": "缺点；不利之处"
+   }
+  ],
+  "drain": [
+   {
+    "pos": "v.",
+    "zh": "排出（水）"
+   },
+   {
+    "pos": "v.",
+    "zh": "使耗尽；使筋疲力尽"
+   },
+   {
+    "pos": "n.",
+    "zh": "排水管；下水道"
+   }
+  ],
+  "dorm": [
+   {
+    "pos": "n.",
+    "zh": "（口语）宿舍"
+   }
+  ],
+  "dismissal": [
+   {
+    "pos": "n.",
+    "zh": "解雇；打发走；放学（school dismissal）"
+   }
+  ],
+  "disheartened": [
+   {
+    "pos": "adj.",
+    "zh": "灰心的；沮丧的"
+   }
+  ],
+  "disastrously": [
+   {
+    "pos": "adv.",
+    "zh": "灾难性地；极糟地"
+   }
+  ],
+  "disapproval": [
+   {
+    "pos": "n.",
+    "zh": "不赞成；反对"
+   }
+  ],
+  "dip": [
+   {
+    "pos": "v.",
+    "zh": "蘸；浸（dip into 动用积蓄；随手翻阅）"
+   },
+   {
+    "pos": "v.",
+    "zh": "下降；下沉"
+   },
+   {
+    "pos": "n.",
+    "zh": "下降；（吃时蘸的）酱"
+   }
+  ],
+  "dim": [
+   {
+    "pos": "adj.",
+    "zh": "昏暗的；模糊的；暗淡的"
+   },
+   {
+    "pos": "v.",
+    "zh": "（使）变暗"
+   }
+  ],
+  "diagnose": [
+   {
+    "pos": "v.",
+    "zh": "诊断"
+   }
+  ],
+  "devalue": [
+   {
+    "pos": "v.",
+    "zh": "贬低；（使）贬值"
+   }
+  ],
+  "destruction": [
+   {
+    "pos": "n.",
+    "zh": "破坏；毁灭"
+   }
+  ],
+  "destiny": [
+   {
+    "pos": "n.",
+    "zh": "命运"
+   }
+  ],
+  "delicately": [
+   {
+    "pos": "adv.",
+    "zh": "精致地；小心翼翼地"
+   }
+  ],
+  "deliberate": [
+   {
+    "pos": "adj.",
+    "zh": "故意的；从容不迫的"
+   }
+  ],
+  "degrade": [
+   {
+    "pos": "v.",
+    "zh": "使受屈辱"
+   },
+   {
+    "pos": "v.",
+    "zh": "降解；（使）退化"
+   }
+  ],
+  "decisively": [
+   {
+    "pos": "adv.",
+    "zh": "果断地；决定性地"
+   }
+  ],
+  "dazzling": [
+   {
+    "pos": "adj.",
+    "zh": "耀眼的；令人赞叹的"
+   }
+  ],
+  "dazzle": [
+   {
+    "pos": "v.",
+    "zh": "使目眩；使赞叹"
+   }
+  ],
+  "dash": [
+   {
+    "pos": "v.",
+    "zh": "猛冲；急奔"
+   },
+   {
+    "pos": "v.",
+    "zh": "匆匆写完（dash off）"
+   },
+   {
+    "pos": "n.",
+    "zh": "猛冲；急奔"
+   }
+  ],
+  "dampen": [
+   {
+    "pos": "v.",
+    "zh": "减弱；抑制；弄湿"
+   }
+  ],
+  "cultivate": [
+   {
+    "pos": "v.",
+    "zh": "培养"
+   },
+   {
+    "pos": "v.",
+    "zh": "种植；栽培"
+   }
+  ],
+  "courageously": [
+   {
+    "pos": "adv.",
+    "zh": "勇敢地"
+   }
+  ],
+  "cope": [
+   {
+    "pos": "v.",
+    "zh": "应付；妥善处理"
+   }
+  ],
+  "convention": [
+   {
+    "pos": "n.",
+    "zh": "惯例；习俗"
+   },
+   {
+    "pos": "n.",
+    "zh": "大会"
+   }
+  ],
+  "contentment": [
+   {
+    "pos": "n.",
+    "zh": "满足；知足"
+   }
+  ],
+  "complicate": [
+   {
+    "pos": "v.",
+    "zh": "使复杂化"
+   }
+  ],
+  "companion": [
+   {
+    "pos": "n.",
+    "zh": "同伴；伙伴"
+   },
+   {
+    "pos": "n.",
+    "zh": "（书、应用等的）配套指南；配套产品"
+   }
+  ],
+  "clarity": [
+   {
+    "pos": "n.",
+    "zh": "清晰；清楚"
+   }
+  ],
+  "citizenship": [
+   {
+    "pos": "n.",
+    "zh": "公民身份；公民素养"
+   }
+  ],
+  "circulation": [
+   {
+    "pos": "n.",
+    "zh": "（血液、水、空气等的）循环；流通"
+   }
+  ],
+  "charitable": [
+   {
+    "pos": "adj.",
+    "zh": "慈善的；仁慈的"
+   }
+  ],
+  "chargeable": [
+   {
+    "pos": "adj.",
+    "zh": "应收费的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "可充电的"
+   }
+  ],
+  "captivated": [
+   {
+    "pos": "adj.",
+    "zh": "着迷的；被深深吸引的"
+   }
+  ],
+  "captivate": [
+   {
+    "pos": "v.",
+    "zh": "迷住；深深吸引"
+   }
+  ],
+  "bush": [
+   {
+    "pos": "n.",
+    "zh": "灌木；灌木丛"
+   },
+   {
+    "pos": "n.",
+    "zh": "（非洲、澳大利亚的）丛林地带"
+   }
+  ],
+  "brotherhood": [
+   {
+    "pos": "n.",
+    "zh": "兄弟情谊"
+   }
+  ],
+  "breakneck": [
+   {
+    "pos": "adj.",
+    "zh": "（速度）飞快而危险的"
+   }
+  ],
+  "botanist": [
+   {
+    "pos": "n.",
+    "zh": "植物学家"
+   }
+  ],
+  "boom": [
+   {
+    "pos": "v.",
+    "zh": "迅速发展；繁荣"
+   },
+   {
+    "pos": "n.",
+    "zh": "繁荣；激增"
+   }
+  ],
+  "booking": [
+   {
+    "pos": "n.",
+    "zh": "预订"
+   }
+  ],
+  "boldness": [
+   {
+    "pos": "n.",
+    "zh": "大胆；勇气"
+   }
+  ],
+  "boast": [
+   {
+    "pos": "v.",
+    "zh": "自夸；吹嘘"
+   },
+   {
+    "pos": "v.",
+    "zh": "拥有（值得自豪的东西）"
+   }
+  ],
+  "blur": [
+   {
+    "pos": "v.",
+    "zh": "（使）变模糊"
+   },
+   {
+    "pos": "n.",
+    "zh": "模糊的一团；模糊的记忆"
+   }
+  ],
+  "blossom": [
+   {
+    "pos": "n.",
+    "zh": "（尤指果树的）花"
+   },
+   {
+    "pos": "v.",
+    "zh": "开花；发展得好"
+   }
+  ],
+  "bloom": [
+   {
+    "pos": "v.",
+    "zh": "开花；盛开"
+   },
+   {
+    "pos": "n.",
+    "zh": "花；盛开"
+   }
+  ],
+  "blocker": [
+   {
+    "pos": "n.",
+    "zh": "阻挡的人或物；起阻断作用的东西"
+   }
+  ],
+  "blessing": [
+   {
+    "pos": "n.",
+    "zh": "祝福；赐福；幸事"
+   }
+  ],
+  "blackness": [
+   {
+    "pos": "n.",
+    "zh": "黑暗；黑色"
+   }
+  ],
+  "birdhouse": [
+   {
+    "pos": "n.",
+    "zh": "鸟舍；鸟窝箱"
+   }
+  ],
+  "bench": [
+   {
+    "pos": "n.",
+    "zh": "长凳；（球队的）替补席"
+   }
+  ],
+  "believable": [
+   {
+    "pos": "adj.",
+    "zh": "可信的"
+   }
+  ],
+  "bathe": [
+   {
+    "pos": "v.",
+    "zh": "洗澡；给……洗澡"
+   }
+  ],
+  "bare": [
+   {
+    "pos": "adj.",
+    "zh": "光秃的；赤裸的；空的"
+   },
+   {
+    "pos": "v.",
+    "zh": "露出"
+   }
+  ],
+  "bandage": [
+   {
+    "pos": "n.",
+    "zh": "绷带"
+   },
+   {
+    "pos": "v.",
+    "zh": "用绷带包扎"
+   }
+  ],
+  "balcony": [
+   {
+    "pos": "n.",
+    "zh": "阳台"
+   }
+  ],
+  "bake": [
+   {
+    "pos": "v.",
+    "zh": "烘焙；烤"
+   }
+  ],
+  "awe": [
+   {
+    "pos": "n.",
+    "zh": "敬畏；惊叹"
+   },
+   {
+    "pos": "v.",
+    "zh": "使敬畏；使惊叹"
+   }
+  ],
+  "avoidable": [
+   {
+    "pos": "adj.",
+    "zh": "可避免的"
+   }
+  ],
+  "assure": [
+   {
+    "pos": "v.",
+    "zh": "向……保证；使确信"
+   }
+  ],
+  "applause": [
+   {
+    "pos": "n.",
+    "zh": "掌声；鼓掌"
+   }
+  ],
+  "anchor": [
+   {
+    "pos": "n.",
+    "zh": "锚；支柱"
+   },
+   {
+    "pos": "v.",
+    "zh": "使稳固；使固定"
+   }
+  ],
+  "analyst": [
+   {
+    "pos": "n.",
+    "zh": "分析师；分析员"
+   }
+  ],
+  "analysis": [
+   {
+    "pos": "n.",
+    "zh": "分析"
+   }
+  ],
+  "ambassador": [
+   {
+    "pos": "n.",
+    "zh": "大使；（某方面的）代表"
+   }
+  ],
+  "altitude": [
+   {
+    "pos": "n.",
+    "zh": "海拔；高度"
+   }
+  ],
+  "aloneness": [
+   {
+    "pos": "n.",
+    "zh": "孤独"
+   }
+  ],
+  "allergy": [
+   {
+    "pos": "n.",
+    "zh": "过敏"
+   }
+  ],
+  "aggressive": [
+   {
+    "pos": "adj.",
+    "zh": "好斗的；咄咄逼人的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "积极进取的"
+   }
+  ],
+  "adequately": [
+   {
+    "pos": "adv.",
+    "zh": "充分地；足够地"
+   }
+  ],
+  "acknowledgement": [
+   {
+    "pos": "n.",
+    "zh": "承认；感谢；致谢"
+   }
+  ],
+  "accordingly": [
+   {
+    "pos": "adv.",
+    "zh": "相应地；照着做"
+   }
+  ],
+  "accomplishment": [
+   {
+    "pos": "n.",
+    "zh": "成就；成绩"
+   }
+  ],
+  "accomplish": [
+   {
+    "pos": "v.",
+    "zh": "完成；实现"
+   }
+  ],
+  "accelerate": [
+   {
+    "pos": "v.",
+    "zh": "（使）加速；加快"
+   }
+  ],
+  "light-hearted": [
+   {
+    "pos": "adj.",
+    "zh": "轻松愉快的"
+   }
+  ],
+  "tight-lipped": [
+   {
+    "pos": "adj.",
+    "zh": "嘴巴很紧的；不愿多说的"
+   }
+  ],
+  "tongue-tied": [
+   {
+    "pos": "adj.",
+    "zh": "（因紧张等）说不出话的"
+   }
+  ],
+  "teen": [
+   {
+    "pos": "n.",
+    "zh": "（十三至十九岁的）青少年"
+   },
+   {
+    "pos": "adj.",
+    "zh": "青少年的"
+   }
+  ],
+  "peer": [
+   {
+    "pos": "n.",
+    "zh": "同龄人；同伴"
+   },
+   {
+    "pos": "v.",
+    "zh": "仔细看；费力地看"
+   }
+  ],
+  "bunny": [
+   {
+    "pos": "n.",
+    "zh": "（口语）小兔子"
+   }
+  ],
+  "coldly": [
+   {
+    "pos": "adv.",
+    "zh": "冷淡地；冷冷地"
+   }
+  ],
+  "awfully": [
+   {
+    "pos": "adv.",
+    "zh": "非常；极其"
+   }
+  ],
+  "lifelessly": [
+   {
+    "pos": "adv.",
+    "zh": "无生气地；一动不动地"
+   }
+  ],
+  "conventionally": [
+   {
+    "pos": "adv.",
+    "zh": "按惯例；传统上"
+   }
+  ],
+  "abundant": [
+   {
+    "pos": "adj.",
+    "zh": "丰富的；充足的"
+   }
+  ],
+  "unreal": [
+   {
+    "pos": "adj.",
+    "zh": "不真实的；虚幻的"
+   }
+  ],
+  "pat": [
+   {
+    "pos": "v.",
+    "zh": "轻拍"
+   },
+   {
+    "pos": "n.",
+    "zh": "轻拍"
+   },
+   {
+    "pos": "adv.",
+    "zh": "完全掌握地（have sth down pat）"
+   }
+  ],
+  "wink": [
+   {
+    "pos": "v.",
+    "zh": "眨一只眼（示意）"
+   },
+   {
+    "pos": "n.",
+    "zh": "眨眼；眼色"
+   }
+  ],
+  "well-intentioned": [
+   {
+    "pos": "adj.",
+    "zh": "出于好意的"
+   }
+  ],
+  "good-natured": [
+   {
+    "pos": "adj.",
+    "zh": "性情温和的；和善的"
+   }
+  ],
+  "well-documented": [
+   {
+    "pos": "adj.",
+    "zh": "有充分记录的；有据可查的"
+   }
+  ],
+  "on-trend": [
+   {
+    "pos": "adj.",
+    "zh": "时髦的"
+   }
+  ],
+  "well-developed": [
+   {
+    "pos": "adj.",
+    "zh": "发达的；发育良好的"
+   }
+  ],
+  "walking-stick": [
+   {
+    "pos": "n.",
+    "zh": "手杖；拐杖"
+   }
+  ],
+  "vigorous": [
+   {
+    "pos": "adj.",
+    "zh": "充满活力的；有力的；剧烈的"
+   }
+  ],
+  "fragrant": [
+   {
+    "pos": "adj.",
+    "zh": "芳香的"
+   }
+  ],
+  "valueless": [
+   {
+    "pos": "adj.",
+    "zh": "没有价值的"
+   }
+  ],
+  "pitiful": [
+   {
+    "pos": "adj.",
+    "zh": "可怜的"
+   }
+  ],
+  "unshakable": [
+   {
+    "pos": "adj.",
+    "zh": "不可动摇的"
+   }
+  ],
+  "irresponsible": [
+   {
+    "pos": "adj.",
+    "zh": "不负责任的"
+   }
+  ],
+  "unrepaired": [
+   {
+    "pos": "adj.",
+    "zh": "未修理的"
+   }
+  ],
+  "uncompleted": [
+   {
+    "pos": "adj.",
+    "zh": "未完成的"
+   }
+  ],
+  "uninformed": [
+   {
+    "pos": "adj.",
+    "zh": "不知情的；无知的"
+   }
+  ],
+  "unidentified": [
+   {
+    "pos": "adj.",
+    "zh": "身份不明的；未被识别的"
+   }
+  ],
+  "undertake": [
+   {
+    "pos": "v.",
+    "zh": "着手做；承担；从事"
+   }
+  ],
+  "undertaking": [
+   {
+    "pos": "n.",
+    "zh": "（艰巨的）任务；事业"
+   }
+  ],
+  "undergo": [
+   {
+    "pos": "v.",
+    "zh": "经历；经受"
+   }
+  ],
+  "unconvinced": [
+   {
+    "pos": "adj.",
+    "zh": "不信服的；怀疑的"
+   }
+  ],
+  "insensitive": [
+   {
+    "pos": "adj.",
+    "zh": "不顾及他人感受的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "不敏感的"
+   }
+  ],
+  "thoughtfulness": [
+   {
+    "pos": "n.",
+    "zh": "体贴；周到"
+   }
+  ],
+  "diligence": [
+   {
+    "pos": "n.",
+    "zh": "勤奋"
+   }
+  ],
+  "thinly": [
+   {
+    "pos": "adv.",
+    "zh": "薄薄地；勉强地；淡淡地"
+   }
+  ],
+  "bitterly": [
+   {
+    "pos": "adv.",
+    "zh": "痛苦地；愤恨地"
+   },
+   {
+    "pos": "adv.",
+    "zh": "（寒冷等）刺骨地；极其"
+   }
+  ],
+  "thank-you": [
+   {
+    "pos": "n.",
+    "zh": "感谢；感谢的话"
+   }
+  ],
+  "get-well": [
+   {
+    "pos": "adj.",
+    "zh": "祝早日康复的"
+   }
+  ],
+  "temptation": [
+   {
+    "pos": "n.",
+    "zh": "诱惑"
+   }
+  ],
+  "sympathetically": [
+   {
+    "pos": "adv.",
+    "zh": "同情地"
+   }
+  ],
+  "apologetically": [
+   {
+    "pos": "adv.",
+    "zh": "带着歉意地"
+   }
+  ],
+  "suspicious": [
+   {
+    "pos": "adj.",
+    "zh": "可疑的；起疑心的"
+   }
+  ],
+  "comprehensible": [
+   {
+    "pos": "adj.",
+    "zh": "可以理解的"
+   }
+  ],
+  "surrender": [
+   {
+    "pos": "v.",
+    "zh": "投降"
+   },
+   {
+    "pos": "v.",
+    "zh": "放弃；交出"
+   },
+   {
+    "pos": "n.",
+    "zh": "投降；放弃"
+   }
+  ],
+  "summit": [
+   {
+    "pos": "n.",
+    "zh": "山顶；顶峰"
+   },
+   {
+    "pos": "n.",
+    "zh": "峰会"
+   }
+  ],
+  "slope": [
+   {
+    "pos": "n.",
+    "zh": "斜坡；坡度"
+   },
+   {
+    "pos": "v.",
+    "zh": "倾斜"
+   }
+  ],
+  "stunning": [
+   {
+    "pos": "adj.",
+    "zh": "极美的；令人惊叹的"
+   }
+  ],
+  "stun": [
+   {
+    "pos": "v.",
+    "zh": "使震惊；使昏迷"
+   }
+  ],
+  "strikingly": [
+   {
+    "pos": "adv.",
+    "zh": "显著地；惊人地"
+   }
+  ],
+  "horribly": [
+   {
+    "pos": "adv.",
+    "zh": "可怕地；非常"
+   }
+  ],
+  "starter": [
+   {
+    "pos": "n.",
+    "zh": "（正餐前的）开胃菜"
+   },
+   {
+    "pos": "n.",
+    "zh": "发起者；初学者；（for starters）首先"
+   }
+  ],
+  "detector": [
+   {
+    "pos": "n.",
+    "zh": "探测器"
+   }
+  ],
+  "soul-searching": [
+   {
+    "pos": "n.",
+    "zh": "深刻的自我反省"
+   },
+   {
+    "pos": "adj.",
+    "zh": "深刻自省的"
+   }
+  ],
+  "rule-breaking": [
+   {
+    "pos": "adj.",
+    "zh": "打破常规的；违反规定的"
+   },
+   {
+    "pos": "n.",
+    "zh": "违反规定"
+   }
+  ],
+  "self-reliance": [
+   {
+    "pos": "n.",
+    "zh": "自力更生；自立"
+   }
+  ],
+  "self-defense": [
+   {
+    "pos": "n.",
+    "zh": "自卫"
+   }
+  ],
+  "regretfully": [
+   {
+    "pos": "adv.",
+    "zh": "遗憾地；懊悔地"
+   }
+  ],
+  "contentedly": [
+   {
+    "pos": "adv.",
+    "zh": "满足地"
+   }
+  ],
+  "registration": [
+   {
+    "pos": "n.",
+    "zh": "登记；注册"
+   }
+  ],
+  "fragility": [
+   {
+    "pos": "n.",
+    "zh": "脆弱；易碎"
+   }
+  ],
+  "recollect": [
+   {
+    "pos": "v.",
+    "zh": "回忆起"
+   }
+  ],
+  "reassure": [
+   {
+    "pos": "v.",
+    "zh": "使安心；使消除疑虑"
+   }
+  ],
+  "predictably": [
+   {
+    "pos": "adv.",
+    "zh": "不出所料地"
+   }
+  ],
+  "acceptably": [
+   {
+    "pos": "adv.",
+    "zh": "可接受地"
+   }
+  ],
+  "pessimist": [
+   {
+    "pos": "n.",
+    "zh": "悲观主义者"
+   }
+  ],
+  "enthusiast": [
+   {
+    "pos": "n.",
+    "zh": "爱好者；热衷者"
+   }
+  ],
+  "passer-by": [
+   {
+    "pos": "n.",
+    "zh": "过路人；行人"
+   }
+  ],
+  "party-goer": [
+   {
+    "pos": "n.",
+    "zh": "参加聚会的人"
+   }
+  ],
+  "one-sided": [
+   {
+    "pos": "adj.",
+    "zh": "单方面的；片面的"
+   }
+  ],
+  "labor-saving": [
+   {
+    "pos": "adj.",
+    "zh": "省力的"
+   }
+  ],
+  "nerve-cracking": [
+   {
+    "pos": "adj.",
+    "zh": "使人极度紧张的"
+   }
+  ],
+  "mind-numbing": [
+   {
+    "pos": "adj.",
+    "zh": "极其乏味的"
+   }
+  ],
+  "miserable": [
+   {
+    "pos": "adj.",
+    "zh": "痛苦的；悲惨的"
+   }
+  ],
+  "absurd": [
+   {
+    "pos": "adj.",
+    "zh": "荒谬的"
+   }
+  ],
+  "mango": [
+   {
+    "pos": "n.",
+    "zh": "芒果"
+   }
+  ],
+  "bullet": [
+   {
+    "pos": "n.",
+    "zh": "子弹（silver bullet 灵丹妙药）"
+   }
+  ],
+  "limp": [
+   {
+    "pos": "v.",
+    "zh": "一瘸一拐地走"
+   },
+   {
+    "pos": "adj.",
+    "zh": "无力的；软的"
+   }
+  ],
+  "crawl": [
+   {
+    "pos": "v.",
+    "zh": "爬行；缓慢移动"
+   },
+   {
+    "pos": "n.",
+    "zh": "爬行；缓慢移动（bar crawl 逐家串酒吧）"
+   }
+  ],
+  "inclusive": [
+   {
+    "pos": "adj.",
+    "zh": "包容的"
+   },
+   {
+    "pos": "adj.",
+    "zh": "包括在内的；综合的"
+   }
+  ],
+  "cosy": [
+   {
+    "pos": "adj.",
+    "zh": "温暖舒适的"
+   }
+  ],
+  "heartless": [
+   {
+    "pos": "adj.",
+    "zh": "无情的"
+   }
+  ],
+  "faultless": [
+   {
+    "pos": "adj.",
+    "zh": "完美无缺的"
+   }
+  ],
+  "greedily": [
+   {
+    "pos": "adv.",
+    "zh": "贪婪地"
+   }
+  ],
+  "enviously": [
+   {
+    "pos": "adv.",
+    "zh": "羡慕地；嫉妒地"
+   }
+  ],
+  "get-together": [
+   {
+    "pos": "n.",
+    "zh": "聚会；联欢会"
+   }
+  ],
+  "eye-opener": [
+   {
+    "pos": "n.",
+    "zh": "令人大开眼界的事物"
+   }
+  ],
+  "fright": [
+   {
+    "pos": "n.",
+    "zh": "惊吓；恐惧"
+   }
+  ],
+  "forcefully": [
+   {
+    "pos": "adv.",
+    "zh": "有力地；强有力地"
+   }
+  ],
+  "darken": [
+   {
+    "pos": "v.",
+    "zh": "（使）变暗"
+   }
+  ],
+  "dye": [
+   {
+    "pos": "n.",
+    "zh": "染料"
+   },
+   {
+    "pos": "v.",
+    "zh": "给……染色"
+   }
+  ],
+  "comb": [
+   {
+    "pos": "n.",
+    "zh": "梳子"
+   },
+   {
+    "pos": "v.",
+    "zh": "梳理；彻底搜寻"
+   }
+  ],
+  "self-taught": [
+   {
+    "pos": "adj.",
+    "zh": "自学成才的"
+   }
+  ],
+  "self-disciplined": [
+   {
+    "pos": "adj.",
+    "zh": "自律的"
+   }
+  ],
+  "self-centered": [
+   {
+    "pos": "adj.",
+    "zh": "以自我为中心的"
+   }
+  ],
+  "deep-rooted": [
+   {
+    "pos": "adj.",
+    "zh": "根深蒂固的"
+   }
+  ],
+  "self-pity": [
+   {
+    "pos": "n.",
+    "zh": "自怜"
+   }
+  ],
+  "self-respect": [
+   {
+    "pos": "n.",
+    "zh": "自尊"
+   }
+  ],
+  "self-knowledge": [
+   {
+    "pos": "n.",
+    "zh": "自我了解"
+   }
+  ],
+  "self-comfort": [
+   {
+    "pos": "n.",
+    "zh": "自我安慰"
+   }
+  ],
+  "worryingly": [
+   {
+    "pos": "adv.",
+    "zh": "令人担忧地"
+   }
+  ],
+  "satisfyingly": [
+   {
+    "pos": "adv.",
+    "zh": "令人满意地"
+   }
+  ],
+  "disappointingly": [
+   {
+    "pos": "adv.",
+    "zh": "令人失望地"
+   }
+  ],
+  "hard-fought": [
+   {
+    "pos": "adj.",
+    "zh": "经过激烈争夺的；来之不易的"
+   }
+  ],
+  "well-worn": [
+   {
+    "pos": "adj.",
+    "zh": "破旧的；用旧的"
+   }
+  ],
+  "custom-fit": [
+   {
+    "pos": "adj.",
+    "zh": "量身定做的"
+   }
+  ],
+  "well-educated": [
+   {
+    "pos": "adj.",
+    "zh": "受过良好教育的"
+   }
+  ],
+  "native-like": [
+   {
+    "pos": "adj.",
+    "zh": "接近母语者水平的"
+   }
+  ],
+  "uplift": [
+   {
+    "pos": "v.",
+    "zh": "鼓舞；使振奋"
+   },
+   {
+    "pos": "n.",
+    "zh": "振奋；提升"
+   }
+  ],
+  "uphold": [
+   {
+    "pos": "v.",
+    "zh": "维护；坚持"
+   }
+  ],
+  "undefeated": [
+   {
+    "pos": "adj.",
+    "zh": "未被打败的"
+   }
+  ],
+  "untrusting": [
+   {
+    "pos": "adj.",
+    "zh": "不信任人的"
+   }
+  ],
+  "undemanding": [
+   {
+    "pos": "adj.",
+    "zh": "要求不高的；不费力的"
+   }
+  ],
+  "uncaring": [
+   {
+    "pos": "adj.",
+    "zh": "冷漠的；不关心人的"
+   }
+  ],
+  "unharmed": [
+   {
+    "pos": "adj.",
+    "zh": "未受伤害的"
+   }
+  ],
+  "unchallenged": [
+   {
+    "pos": "adj.",
+    "zh": "未受质疑的；无人挑战的"
+   }
+  ],
+  "unassisted": [
+   {
+    "pos": "adv.",
+    "zh": "独立地；无人协助地"
+   },
+   {
+    "pos": "adj.",
+    "zh": "无人协助的"
+   }
+  ],
+  "tractor": [
+   {
+    "pos": "n.",
+    "zh": "拖拉机"
+   }
+  ],
+  "sleigh": [
+   {
+    "pos": "n.",
+    "zh": "（马或鹿拉的）雪橇"
+   }
+  ],
+  "carriage": [
+   {
+    "pos": "n.",
+    "zh": "四轮马车；（火车）车厢"
+   }
+  ],
+  "takeoff": [
+   {
+    "pos": "n.",
+    "zh": "起飞"
+   }
+  ],
+  "makeup": [
+   {
+    "pos": "adj.",
+    "zh": "补做的（make-up test 补考）"
+   },
+   {
+    "pos": "n.",
+    "zh": "化妆品"
+   },
+   {
+    "pos": "n.",
+    "zh": "组成；构成"
+   }
+  ],
+  "handover": [
+   {
+    "pos": "n.",
+    "zh": "移交；交接"
+   }
+  ],
+  "old-school": [
+   {
+    "pos": "adj.",
+    "zh": "老派的；传统的"
+   }
+  ],
+  "first-rate": [
+   {
+    "pos": "adj.",
+    "zh": "一流的；优秀的"
+   }
+  ],
+  "pessimism": [
+   {
+    "pos": "n.",
+    "zh": "悲观；悲观主义"
+   }
+  ],
+  "individualism": [
+   {
+    "pos": "n.",
+    "zh": "个人主义"
+   }
+  ],
+  "idealism": [
+   {
+    "pos": "n.",
+    "zh": "理想主义"
+   }
+  ],
+  "good-looking": [
+   {
+    "pos": "adj.",
+    "zh": "好看的；漂亮的"
+   }
+  ],
+  "weak-kneed": [
+   {
+    "pos": "adj.",
+    "zh": "双腿发软的；懦弱的"
+   }
+  ],
+  "teary-eyed": [
+   {
+    "pos": "adj.",
+    "zh": "眼含泪水的"
+   }
+  ],
+  "long-faced": [
+   {
+    "pos": "adj.",
+    "zh": "愁眉苦脸的"
+   }
+  ],
+  "cold-hearted": [
+   {
+    "pos": "adj.",
+    "zh": "冷酷无情的"
+   }
+  ],
+  "warm-up": [
+   {
+    "pos": "n.",
+    "zh": "热身；准备活动"
+   }
+  ],
+  "show-off": [
+   {
+    "pos": "n.",
+    "zh": "爱炫耀的人"
+   }
+  ],
+  "send-off": [
+   {
+    "pos": "n.",
+    "zh": "送行；欢送会"
+   }
+  ],
+  "check-in": [
+   {
+    "pos": "n.",
+    "zh": "登记入住；办理登机手续；签到（打卡）"
+   },
+   {
+    "pos": "n.",
+    "zh": "（定期的）沟通、了解情况"
+   }
+  ],
+  "up-and-down": [
+   {
+    "pos": "adj.",
+    "zh": "起伏不定的；上下的"
+   }
+  ],
+  "on-and-off": [
+   {
+    "pos": "adj.",
+    "zh": "断断续续的"
+   }
+  ],
+  "back-and-forth": [
+   {
+    "pos": "n.",
+    "zh": "来回交流；往来"
+   },
+   {
+    "pos": "adj.",
+    "zh": "来回的"
+   }
+  ],
+  "misinterpret": [
+   {
+    "pos": "v.",
+    "zh": "误解"
+   }
+  ],
+  "miscount": [
+   {
+    "pos": "v.",
+    "zh": "数错；计数错误"
+   }
+  ],
+  "disregard": [
+   {
+    "pos": "v.",
+    "zh": "忽视；不理会"
+   },
+   {
+    "pos": "n.",
+    "zh": "忽视；漠视"
+   }
+  ],
+  "disallow": [
+   {
+    "pos": "v.",
+    "zh": "不准；不接受"
+   }
+  ],
+  "lift-up": [
+   {
+    "pos": "adj.",
+    "zh": "可掀起的"
+   }
+  ],
+  "break-up": [
+   {
+    "pos": "n.",
+    "zh": "分手；解体"
+   }
+  ],
+  "backup": [
+   {
+    "pos": "n.",
+    "zh": "备份；后备"
+   },
+   {
+    "pos": "adj.",
+    "zh": "备用的"
+   }
+  ],
+  "flora": [
+   {
+    "pos": "n.",
+    "zh": "（某地区的）植物群"
+   }
+  ],
+  "diagnosis": [
+   {
+    "pos": "n.",
+    "zh": "诊断"
+   }
+  ],
+  "span": [
+   {
+    "pos": "v.",
+    "zh": "跨越；持续"
+   },
+   {
+    "pos": "v.",
+    "zh": "横跨（河等）"
+   },
+   {
+    "pos": "n.",
+    "zh": "跨度；持续的时间"
+   }
   ]
  }
 }

@@ -1,0 +1,89 @@
+{
+  "entryId": "w:swell",
+  "headword": "swell",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/swel/",
+    "us": "/swel/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:swell#p-main",
+      "ipa": {
+        "uk": "/swel/",
+        "us": "/swel/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "swells",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "swelling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "swelled",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "swollen",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:swell#s1",
+      "pos": "v.",
+      "glossZh": "肿胀；增大；膨胀",
+      "pronunciationId": "w:swell#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

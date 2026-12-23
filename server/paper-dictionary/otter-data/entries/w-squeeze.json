@@ -1,0 +1,106 @@
+{
+  "entryId": "w:squeeze",
+  "headword": "squeeze",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/skwiːz/",
+    "us": "/skwiːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:squeeze#p-main",
+      "ipa": {
+        "uk": "/skwiːz/",
+        "us": "/skwiːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "squeezes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "squeezing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "squeezed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:squeeze#s1",
+      "pos": "v.",
+      "glossZh": "挤；捏",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:squeeze#s2",
+      "pos": "v.",
+      "glossZh": "挤进；塞入",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:squeeze#s3",
+      "pos": "n.",
+      "glossZh": "捏；挤",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

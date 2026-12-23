@@ -1,0 +1,72 @@
+{
+  "entryId": "w:passer-by",
+  "headword": "passer-by",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "passerby"
+  ],
+  "ipa": {
+    "uk": "/ˈpɑːsəbaɪ/",
+    "us": "/ˈpæsərˌbaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:passer-by#p-main",
+      "ipa": {
+        "uk": "/ˈpɑːsəbaɪ/",
+        "us": "/ˈpæsərˌbaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "passers-by",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "passersby",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:passer-by#s1",
+      "pos": "n.",
+      "glossZh": "过路人；行人",
+      "pronunciationId": "w:passer-by#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

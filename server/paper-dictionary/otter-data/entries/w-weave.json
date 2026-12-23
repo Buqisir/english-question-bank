@@ -1,0 +1,108 @@
+{
+  "entryId": "w:weave",
+  "headword": "weave",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/wiːv/",
+    "us": "/wiːv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weave#p-main",
+      "ipa": {
+        "uk": "/wiːv/",
+        "us": "/wiːv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "weaves",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "weaving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "wove",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "weaved",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "woven",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weave#s1",
+      "pos": "v.",
+      "glossZh": "编织",
+      "pronunciationId": "w:weave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:weave#s2",
+      "pos": "v.",
+      "glossZh": "迂回穿行",
+      "pronunciationId": "w:weave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

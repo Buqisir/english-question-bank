@@ -1,0 +1,93 @@
+{
+  "entryId": "w:substitute",
+  "headword": "substitute",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsʌbstɪtjuːt/",
+    "us": "/ˈsʌbstɪtjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:substitute#p-main",
+      "ipa": {
+        "uk": "/ˈsʌbstɪtjuːt/",
+        "us": "/ˈsʌbstɪtjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "substitutes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "substituting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "substituted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:substitute#s1",
+      "pos": "n.",
+      "glossZh": "替代品；替补",
+      "pronunciationId": "w:substitute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:substitute#s2",
+      "pos": "v.",
+      "glossZh": "用……代替",
+      "pronunciationId": "w:substitute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

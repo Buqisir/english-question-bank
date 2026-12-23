@@ -1,0 +1,83 @@
+{
+  "entryId": "w:giveaway",
+  "headword": "giveaway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "give",
+        "kind": "part",
+        "entryId": "w:give"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:give-away",
+      "headword": "give (sb/sth) away"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡɪvəweɪ/",
+    "us": "/ˈɡɪvəweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:giveaway#p-main",
+      "ipa": {
+        "uk": "/ˈɡɪvəweɪ/",
+        "us": "/ˈɡɪvəweɪ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "giveaways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:giveaway#s1",
+      "pos": "n.",
+      "glossZh": "赠品；赠送活动",
+      "pronunciationId": "w:giveaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

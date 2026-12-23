@@ -1,0 +1,59 @@
+{
+  "entryId": "w:heartwarming",
+  "headword": "heartwarming",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "heart-warming"
+  ],
+  "ipa": {
+    "uk": "/ˈhɑːtwɔːmɪŋ/",
+    "us": "/ˈhɑːrtwɔːrmɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heartwarming#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːtwɔːmɪŋ/",
+        "us": "/ˈhɑːrtwɔːrmɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heartwarming#s1",
+      "pos": "adj.",
+      "glossZh": "暖心的；感人的",
+      "pronunciationId": "w:heartwarming#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

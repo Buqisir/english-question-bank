@@ -1,0 +1,108 @@
+{
+  "entryId": "w:misuse",
+  "headword": "misuse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:use",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "use",
+        "kind": "base",
+        "entryId": "w:use"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mɪsˈjuːs/",
+    "us": "/mɪsˈjuːs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misuse#p-main",
+      "ipa": {
+        "uk": "/mɪsˈjuːs/",
+        "us": "/mɪsˈjuːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misuses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misusing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "misused",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misuse#s1",
+      "pos": "v.",
+      "glossZh": "误用；滥用",
+      "pronunciationId": "w:misuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:misuse#s2",
+      "pos": "n.",
+      "glossZh": "误用；滥用",
+      "pronunciationId": "w:misuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
