@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, blockHeight, findSpill, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts,
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, findSpill, lowestLeading, makeApplicationRoom, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
 } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
@@ -244,4 +244,64 @@ test('有听力小字: one step of leading costs at most 50mm of box', async () 
   // 55/47 gives back only 40mm: the leading stays.
   const fair = await at(55)
   assert.deepEqual([fair.pick.lh, fair.pick.box.application], [15.5, 35])
+})
+
+// Guidance 12-23: ≥10mm blank under the printed salutation, opening and closing.
+test('应用文框: the height needed is the measured given lines plus 10mm, only for a box that lacks it', () => {
+  // 福州 2026-05: 24mm box, 22.9mm of given lines.
+  assert.equal(applicationHeightNeeded({ applicationRoom: { givenMm: 22.9, writableMm: 1.1 } }, ''), 33)
+  assert.equal(applicationHeightNeeded({ applicationRoom: { givenMm: 12, writableMm: 3 } }, ''), 24)
+  assert.equal(applicationHeightNeeded({ applicationRoom: { givenMm: 20, writableMm: 9 } }, ''), null) // 2024 I has 9.5: left alone
+  assert.equal(applicationHeightNeeded({ applicationRoom: { givenMm: 20, writableMm: 8.9 } }, ''), 30)
+  assert.equal(applicationHeightNeeded({ applicationRoom: null }, ''), null) // no given lines
+  assert.equal(applicationHeightNeeded({ applicationRoom: { givenMm: 60, writableMm: 5 } }, '<i data-canonical-drawing-area-id="d">'), null)
+})
+
+test('应用文框: the continuation box yields first, then at most 0.5pt of leading, never below the tier', async () => {
+  const room = async (works, options = {}) => {
+    const seen = []
+    const plan = await makeApplicationRoom({ application: 36, continuation: 37, floor: 24, lh: 15, min: 14, ...options,
+      attempt: async (lh, box) => { seen.push(lh); const outcome = works(lh, box); return typeof outcome === 'string' ? { overflow: outcome } : outcome?.short ? outcome : outcome ? { plan: { lh, ...box } } : {} } })
+    return { plan, seen }
+  }
+  // Same leading, largest continuation box that fits (sizes 37, 32, 27, 24).
+  assert.deepEqual((await room((lh, box) => box.continuation <= 27)).plan, { lh: 15, application: 36, continuation: 27 })
+  assert.deepEqual((await room(lh => lh <= 14.5)).plan, { lh: 14.5, application: 36, continuation: 37 })
+  assert.equal((await room(lh => lh <= 14.25)).plan, null)
+  // Both rounds: the full 10mm first, then the 9mm that never triggers.
+  assert.deepEqual((await room(() => false, { lh: 14.25 })).seen, [14.25, 14, 14.25, 14])
+  assert.deepEqual((await room((lh, box) => box.application <= 35 && lh <= 14.5)).plan, { lh: 14.5, application: 35, continuation: 37 })
+  // 江南十校: the starters overflow a 24mm box; a larger one still works.
+  assert.deepEqual((await room((lh, box) => box.continuation < 27 ? 'continuation' : box.continuation <= 32)).plan, { lh: 15, application: 36, continuation: 32 })
+  // 福州 2026-05: a crowded box squeezes its given lines; the roomier one tells what it really needs.
+  assert.deepEqual((await room((lh, box) => box.application < 39 ? { short: 39 } : lh <= 14.75)).plan, { lh: 14.75, application: 39, continuation: 37 })
+  assert.equal((await room(() => ({ short: 66 }))).plan, null)
+  // Given lines too tall for the standard box: nothing to try.
+  assert.deepEqual((await room(() => true, { application: 67 })).seen, [])
+})
+
+test('validateBlockPlan: applicationGivenTight is only ever true', () => {
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'listening8', tier: 'over', fontSizePt: 10.5, pageCount: 9, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 24, continuation: 24 }, blocks: [{ fromGroupId: 'a', toGroupId: 'b', pages: 9, lineHeightPt: 14 }] }
+  assert.equal(validateBlockPlan({ ...plan, applicationGivenTight: true }, 'listening8').applicationGivenTight, true)
+  assert.throws(() => validateBlockPlan({ ...plan, applicationGivenTight: false }, 'listening8'), /分块分页计划无效/)
+})
+
+test('应用文框: giving leading may pass a tier minimum, and the record names the tier that covers it', () => {
+  assert.deepEqual(NO_LISTENING_TIERS.map(({ tier }) => lowestLeading(tier)), [14, 14, 14, 15, 15])
+  assert.equal(tierForLeading('flex15', 15), 'flex15')
+  assert.equal(tierForLeading('flex15', 14.5), 'flex14')
+  assert.equal(tierForLeading('strict', 15.5), 'flex15')
+  assert.equal(tierForLeading('comfort12', 15.5), 'comfort12flex')
+})
+
+test('应用文框: the blank is the largest gap between the box edges and its given lines', () => {
+  const mm = value => value * 96 / 25.4
+  const box = { top: 0, bottom: mm(65) }
+  const at = (top, bottom) => ({ top: mm(top), bottom: mm(bottom) })
+  const rounded = room => room && Object.values(room).map(Math.round)
+  assert.deepEqual(rounded(blankInBox({ box, lines: [at(50, 55), at(3, 8), at(57, 62)] })), [42, 23]) // salutation + closing
+  assert.deepEqual(rounded(blankInBox({ box, lines: [at(3, 8)] })), [57, 8]) // salutation only
+  assert.deepEqual(rounded(blankInBox({ box, lines: [at(50, 55), at(57, 62)] })), [50, 15]) // closing only: the room is above
+  assert.equal(blankInBox(null), null)
 })
