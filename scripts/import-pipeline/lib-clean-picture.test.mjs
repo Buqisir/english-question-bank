@@ -120,7 +120,14 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   match(swap({ ownerRef: ' ' }).reason, /detail\.ownerRef/u)
   match(swap({ redrawn: { file: '/x.png', sha256: sha256(png('800x800')) } }).reason, /不是同一个文件/u)
   match(swap({ redrawn: { file: '/y.png', sha256: sha256(file) } }).reason, /读不到/u)
-  match(swap({ region: box(0.2, 0.2, 0.4, 0.4) }).reason, /分开写/u)
+  match(swap({ eraseMark: true }).reason, /分开写/u)
+  // Redrawn over a wider range: its own shape, its words named, the printed size kept.
+  const wide = { region: box(0.1, 0.1, 0.6, 0.5), added: ['Title'] }
+  const wider = swap(wide, png('900x750'))
+  deepStrictEqual([wider.reason, wider.materialization.media[0].presentation.widthRatio], [undefined, 0.75])
+  match(wider.basis, /补回的字：Title/u)
+  match(swap(wide).reason, /长宽比/u)
+  match(swap({ region: wide.region }, png('900x750')).reason, /detail\.added：Title/u)
   match(swap({}, png('800x700')).reason, /长宽比/u)
   match(swap({}, png('100x100')).reason, /还小/u)
   match(swap({}, execFileSync('magick', ['-size', '800x800', 'xc:gray', 'jpg:-'])).reason, /PNG/u)
