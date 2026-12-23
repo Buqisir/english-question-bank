@@ -1,0 +1,79 @@
+{
+  "entryId": "w:copier",
+  "headword": "copier",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:copy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "copy",
+        "kind": "base",
+        "entryId": "w:copy"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒpɪə/",
+    "us": "/ˈkɑːpɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:copier#p-main",
+      "ipa": {
+        "uk": "/ˈkɒpɪə/",
+        "us": "/ˈkɑːpɪər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "copiers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:copier#s1",
+      "pos": "n.",
+      "glossZh": "复印机",
+      "pronunciationId": "w:copier#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

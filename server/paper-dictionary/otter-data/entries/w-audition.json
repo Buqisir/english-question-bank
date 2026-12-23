@@ -1,0 +1,93 @@
+{
+  "entryId": "w:audition",
+  "headword": "audition",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɔːˈdɪʃən/",
+    "us": "/ɔːˈdɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:audition#p-main",
+      "ipa": {
+        "uk": "/ɔːˈdɪʃən/",
+        "us": "/ɔːˈdɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "auditions",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "auditioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "auditioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:audition#s1",
+      "pos": "n.",
+      "glossZh": "试演；试镜",
+      "pronunciationId": "w:audition#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:audition#s2",
+      "pos": "v.",
+      "glossZh": "试演；试镜",
+      "pronunciationId": "w:audition#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

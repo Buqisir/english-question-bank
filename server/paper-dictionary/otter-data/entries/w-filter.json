@@ -1,0 +1,93 @@
+{
+  "entryId": "w:filter",
+  "headword": "filter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪltə/",
+    "us": "/ˈfɪltər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:filter#p-main",
+      "ipa": {
+        "uk": "/ˈfɪltə/",
+        "us": "/ˈfɪltər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "filters",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "filtering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "filtered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:filter#s1",
+      "pos": "n.",
+      "glossZh": "过滤器；滤镜",
+      "pronunciationId": "w:filter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:filter#s2",
+      "pos": "v.",
+      "glossZh": "过滤；筛选",
+      "pronunciationId": "w:filter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

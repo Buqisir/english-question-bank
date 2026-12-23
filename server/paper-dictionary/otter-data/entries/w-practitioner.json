@@ -1,0 +1,64 @@
+{
+  "entryId": "w:practitioner",
+  "headword": "practitioner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/prækˈtɪʃənə/",
+    "us": "/prækˈtɪʃənər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:practitioner#p-main",
+      "ipa": {
+        "uk": "/prækˈtɪʃənə/",
+        "us": "/prækˈtɪʃənər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "practitioners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:practitioner#s1",
+      "pos": "n.",
+      "glossZh": "从业者；习练者",
+      "pronunciationId": "w:practitioner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:ill-intentioned",
+  "headword": "ill-intentioned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪl ɪnˈtenʃənd/",
+    "us": "/ˌɪl ɪnˈtenʃənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ill-intentioned#p-main",
+      "ipa": {
+        "uk": "/ˌɪl ɪnˈtenʃənd/",
+        "us": "/ˌɪl ɪnˈtenʃənd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ill-intentioned#s1",
+      "pos": "adj.",
+      "glossZh": "不怀好意的",
+      "pronunciationId": "w:ill-intentioned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

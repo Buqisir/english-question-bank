@@ -1,0 +1,72 @@
+{
+  "entryId": "w:reputational",
+  "headword": "reputational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reputation",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reputation",
+        "kind": "base",
+        "entryId": "w:reputation"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌrepjuˈteɪʃənl/",
+    "us": "/ˌrepjuˈteɪʃənl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reputational#p-main",
+      "ipa": {
+        "uk": "/ˌrepjuˈteɪʃənl/",
+        "us": "/ˌrepjuˈteɪʃənl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reputational#s1",
+      "pos": "adj.",
+      "glossZh": "名声上的；声誉的",
+      "pronunciationId": "w:reputational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

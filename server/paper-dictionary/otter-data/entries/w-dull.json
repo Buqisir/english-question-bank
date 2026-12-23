@@ -1,0 +1,117 @@
+{
+  "entryId": "w:dull",
+  "headword": "dull",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dʌl/",
+    "us": "/dʌl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dull#p-main",
+      "ipa": {
+        "uk": "/dʌl/",
+        "us": "/dʌl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dulls",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dulling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dulled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "duller",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "dullest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dull#s1",
+      "pos": "adj.",
+      "glossZh": "枯燥的",
+      "pronunciationId": "w:dull#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dull#s2",
+      "pos": "adj.",
+      "glossZh": "暗淡的；阴沉的",
+      "pronunciationId": "w:dull#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dull#s3",
+      "pos": "v.",
+      "glossZh": "使迟钝；使减弱",
+      "pronunciationId": "w:dull#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

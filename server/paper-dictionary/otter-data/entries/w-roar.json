@@ -1,0 +1,93 @@
+{
+  "entryId": "w:roar",
+  "headword": "roar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɔː/",
+    "us": "/ror/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:roar#p-main",
+      "ipa": {
+        "uk": "/rɔː/",
+        "us": "/ror/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "roars",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "roaring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "roared",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:roar#s1",
+      "pos": "v.",
+      "glossZh": "吼叫；咆哮；轰鸣",
+      "pronunciationId": "w:roar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:roar#s2",
+      "pos": "n.",
+      "glossZh": "吼叫；咆哮声",
+      "pronunciationId": "w:roar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

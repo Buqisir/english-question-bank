@@ -1,0 +1,72 @@
+{
+  "entryId": "w:setup",
+  "headword": "setup",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "set-up"
+  ],
+  "ipa": {
+    "uk": "/ˈsetʌp/",
+    "us": "/ˈsetʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:setup#p-main",
+      "ipa": {
+        "uk": "/ˈsetʌp/",
+        "us": "/ˈsetʌp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "setups",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "set-ups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:setup#s1",
+      "pos": "n.",
+      "glossZh": "设置；装置；布置",
+      "pronunciationId": "w:setup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

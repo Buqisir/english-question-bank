@@ -1,0 +1,64 @@
+{
+  "entryId": "w:fundraiser",
+  "headword": "fundraiser",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʌndreɪzə/",
+    "us": "/ˈfʌndreɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fundraiser#p-main",
+      "ipa": {
+        "uk": "/ˈfʌndreɪzə/",
+        "us": "/ˈfʌndreɪzər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fundraisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fundraiser#s1",
+      "pos": "n.",
+      "glossZh": "筹款活动；筹款人",
+      "pronunciationId": "w:fundraiser#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

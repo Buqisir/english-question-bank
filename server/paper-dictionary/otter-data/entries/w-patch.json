@@ -1,0 +1,106 @@
+{
+  "entryId": "w:patch",
+  "headword": "patch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pætʃ/",
+    "us": "/pætʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:patch#p-main",
+      "ipa": {
+        "uk": "/pætʃ/",
+        "us": "/pætʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "patches",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "patching",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "patched",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:patch#s1",
+      "pos": "n.",
+      "glossZh": "小块；小块地；补丁",
+      "pronunciationId": "w:patch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:patch#s2",
+      "pos": "n.",
+      "glossZh": "一段（困难）时期",
+      "pronunciationId": "w:patch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:patch#s3",
+      "pos": "v.",
+      "glossZh": "修补；弥补",
+      "pronunciationId": "w:patch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,104 @@
+{
+  "entryId": "w:blend",
+  "headword": "blend",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/blend/",
+    "us": "/blend/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blend#p-main",
+      "ipa": {
+        "uk": "/blend/",
+        "us": "/blend/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "blends",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "blending",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "blended",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "blent",
+      "tags": [
+        "participle",
+        "past",
+        "poetic"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blend#s1",
+      "pos": "v.",
+      "glossZh": "混合；融合",
+      "pronunciationId": "w:blend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blend#s2",
+      "pos": "n.",
+      "glossZh": "混合；混合物",
+      "pronunciationId": "w:blend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

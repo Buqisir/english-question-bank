@@ -1,0 +1,96 @@
+{
+  "entryId": "w:glimpse",
+  "headword": "glimpse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡlɪms/",
+    "us": "/ɡlɪms/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:glimpse#p-main",
+      "ipa": {
+        "uk": "/ɡlɪms/",
+        "us": "/ɡlɪms/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "glimpses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "glimpsing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "glimpsed",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:glimpse#s1",
+      "pos": "n.",
+      "glossZh": "一瞥；短暂的感受",
+      "pronunciationId": "w:glimpse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:glimpse#s2",
+      "pos": "v.",
+      "glossZh": "瞥见",
+      "pronunciationId": "w:glimpse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

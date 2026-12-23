@@ -1,0 +1,57 @@
+{
+  "entryId": "w:robotics",
+  "headword": "robotics",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/rəʊˈbɒtɪks/",
+    "us": "/roʊˈbɑːtɪks/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:robotics#p-main",
+      "ipa": {
+        "uk": "/rəʊˈbɒtɪks/",
+        "us": "/roʊˈbɑːtɪks/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:robotics#s1",
+      "pos": "n.",
+      "glossZh": "机器人技术；机器人学",
+      "pronunciationId": "w:robotics#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

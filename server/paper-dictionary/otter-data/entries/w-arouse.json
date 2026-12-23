@@ -1,0 +1,79 @@
+{
+  "entryId": "w:arouse",
+  "headword": "arouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈraʊz/",
+    "us": "/əˈraʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arouse#p-main",
+      "ipa": {
+        "uk": "/əˈraʊz/",
+        "us": "/əˈraʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "arouses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "arousing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "aroused",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arouse#s1",
+      "pos": "v.",
+      "glossZh": "引起；激发",
+      "pronunciationId": "w:arouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

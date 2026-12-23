@@ -1,0 +1,64 @@
+{
+  "entryId": "w:manufacturer",
+  "headword": "manufacturer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmænjʊˈfæktʃərə/",
+    "us": "/ˌmænjəˈfæktʃərər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:manufacturer#p-main",
+      "ipa": {
+        "uk": "/ˌmænjʊˈfæktʃərə/",
+        "us": "/ˌmænjəˈfæktʃərər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "manufacturers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:manufacturer#s1",
+      "pos": "n.",
+      "glossZh": "制造商",
+      "pronunciationId": "w:manufacturer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

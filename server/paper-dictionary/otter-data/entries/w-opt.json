@@ -1,0 +1,79 @@
+{
+  "entryId": "w:opt",
+  "headword": "opt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɒpt/",
+    "us": "/ɑːpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:opt#p-main",
+      "ipa": {
+        "uk": "/ɒpt/",
+        "us": "/ɑːpt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "opts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "opting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "opted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:opt#s1",
+      "pos": "v.",
+      "glossZh": "选择（opt out 选择退出）",
+      "pronunciationId": "w:opt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

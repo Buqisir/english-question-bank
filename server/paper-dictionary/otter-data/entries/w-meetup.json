@@ -1,0 +1,66 @@
+{
+  "entryId": "w:meetup",
+  "headword": "meetup",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "meet-up"
+  ],
+  "ipa": {
+    "uk": "/ˈmiːtʌp/",
+    "us": "/ˈmiːtʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:meetup#p-main",
+      "ipa": {
+        "uk": "/ˈmiːtʌp/",
+        "us": "/ˈmiːtʌp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "meetups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:meetup#s1",
+      "pos": "n.",
+      "glossZh": "线下聚会；碰头会",
+      "pronunciationId": "w:meetup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

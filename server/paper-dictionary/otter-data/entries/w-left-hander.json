@@ -1,0 +1,79 @@
+{
+  "entryId": "w:left-hander",
+  "headword": "left-hander",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:left-hand",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "left-hand",
+        "kind": "base",
+        "entryId": "w:left-hand"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌleft ˈhændə/",
+    "us": "/ˌleft ˈhændər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:left-hander#p-main",
+      "ipa": {
+        "uk": "/ˌleft ˈhændə/",
+        "us": "/ˌleft ˈhændər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "left-handers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:left-hander#s1",
+      "pos": "n.",
+      "glossZh": "左撇子",
+      "pronunciationId": "w:left-hander#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

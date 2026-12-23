@@ -1,0 +1,79 @@
+{
+  "entryId": "w:scatter",
+  "headword": "scatter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskætə/",
+    "us": "/ˈskætər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scatter#p-main",
+      "ipa": {
+        "uk": "/ˈskætə/",
+        "us": "/ˈskætər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "scatters",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "scattering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "scattered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scatter#s1",
+      "pos": "v.",
+      "glossZh": "撒；（使）散开",
+      "pronunciationId": "w:scatter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

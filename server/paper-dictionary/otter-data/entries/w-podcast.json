@@ -1,0 +1,97 @@
+{
+  "entryId": "w:podcast",
+  "headword": "podcast",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒdˌkɑːst/",
+    "us": "/ˈpɑːdˌkæst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:podcast#p-main",
+      "ipa": {
+        "uk": "/ˈpɒdˌkɑːst/",
+        "us": "/ˈpɑːdˌkæst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "podcasts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "podcasting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "podcasted",
+      "tags": [
+        "common",
+        "error-unknown-tag",
+        "participle",
+        "past",
+        "proscribed",
+        "sometimes"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:podcast#s1",
+      "pos": "n.",
+      "glossZh": "播客",
+      "pronunciationId": "w:podcast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:podcast#s2",
+      "pos": "v.",
+      "glossZh": "做播客",
+      "pronunciationId": "w:podcast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

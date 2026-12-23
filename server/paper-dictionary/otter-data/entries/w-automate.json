@@ -1,0 +1,79 @@
+{
+  "entryId": "w:automate",
+  "headword": "automate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːtəmeɪt/",
+    "us": "/ˈɔːtəˌmeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:automate#p-main",
+      "ipa": {
+        "uk": "/ˈɔːtəmeɪt/",
+        "us": "/ˈɔːtəˌmeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "automates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "automating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "automated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:automate#s1",
+      "pos": "v.",
+      "glossZh": "使自动化",
+      "pronunciationId": "w:automate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

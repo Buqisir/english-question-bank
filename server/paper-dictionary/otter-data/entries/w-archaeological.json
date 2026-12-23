@@ -1,0 +1,59 @@
+{
+  "entryId": "w:archaeological",
+  "headword": "archaeological",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "archeological"
+  ],
+  "ipa": {
+    "uk": "/ˌɑːkiəˈlɒdʒɪkl/",
+    "us": "/ˌɑːrkiəˈlɑːdʒɪkl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:archaeological#p-main",
+      "ipa": {
+        "uk": "/ˌɑːkiəˈlɒdʒɪkl/",
+        "us": "/ˌɑːrkiəˈlɑːdʒɪkl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:archaeological#s1",
+      "pos": "adj.",
+      "glossZh": "考古的",
+      "pronunciationId": "w:archaeological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

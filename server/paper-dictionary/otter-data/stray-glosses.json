@@ -1,5 +1,5 @@
 {
- "version": "stray-1-5110011bb4db",
+ "version": "stray-1-0996f9032e78",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -252,37 +252,6 @@
        "paperId": "paper-mock-hubei-huanggang-2025-09-senior-three-first-mock",
        "groupId": "group:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-d",
        "sentence": "About 10% of these particles (微粒) are microplastics (5 millimeters to 1 micrometer), and 90% are nanoplastics (纳米塑料) (less than 1 micrometer)."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "scrolling": {
-   "forms": [
-    "scrolling"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "（屏幕上）滑动浏览；刷屏",
-     "anchors": [
-      {
-       "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
-       "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-d",
-       "sentence": "The practice necessitates putting away the smartphone, offering a much-needed “dopamine detox (多巴胺戒断)” from the rapid rewards of social media scrolling."
-      },
-      {
-       "paperId": "paper-mock-hunan-nine-school-alliance-2026-first-joint-exam",
-       "groupId": "group:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:reading-b",
-       "sentence": "I find comfort in the fact that my mind feels clearer after a full workday without scrolling social media, and an added bonus is that once the block ends I can mainline all the good posts that I missed."
-      },
-      {
-       "paperId": "paper-mock-import-20261026-n102",
-       "groupId": "group:paper-mock-import-20261026-n102:writing-continuation",
-       "sentence": "One evening, while scrolling through her phone, Jane came across a post shared online."
       }
      ]
     }

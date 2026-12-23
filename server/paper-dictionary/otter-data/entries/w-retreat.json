@@ -1,0 +1,106 @@
+{
+  "entryId": "w:retreat",
+  "headword": "retreat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈtriːt/",
+    "us": "/rɪˈtriːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retreat#p-main",
+      "ipa": {
+        "uk": "/rɪˈtriːt/",
+        "us": "/rɪˈtriːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retreats",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "retreating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retreated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retreat#s1",
+      "pos": "v.",
+      "glossZh": "撤退；躲避",
+      "pronunciationId": "w:retreat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:retreat#s2",
+      "pos": "n.",
+      "glossZh": "撤退；躲避",
+      "pronunciationId": "w:retreat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:retreat#s3",
+      "pos": "n.",
+      "glossZh": "静修；静养活动（或地方）",
+      "pronunciationId": "w:retreat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

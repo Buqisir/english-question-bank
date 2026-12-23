@@ -1,0 +1,93 @@
+{
+  "entryId": "w:surge",
+  "headword": "surge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/sɜːdʒ/",
+    "us": "/sɜːrdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:surge#p-main",
+      "ipa": {
+        "uk": "/sɜːdʒ/",
+        "us": "/sɜːrdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "surges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "surging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "surged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:surge#s1",
+      "pos": "n.",
+      "glossZh": "激增；涌起",
+      "pronunciationId": "w:surge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:surge#s2",
+      "pos": "v.",
+      "glossZh": "汹涌；急剧上升",
+      "pronunciationId": "w:surge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

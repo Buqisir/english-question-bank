@@ -739,7 +739,7 @@ currentOtter = otter
 
 // BUB-595: a word without an entry is kept by its extra entry (x:), with that gloss, in any form; once the word gets
 // its own entry the saved word moves there.
-const extraBody = 'Cognitive skills matter. Our accordions left. A accordion stayed.'
+const extraBody = 'Abhorrent skills matter. Our accordions left. A accordion stayed.'
 papers.set('paper-extra', paperFixture({ paperId: 'paper-extra', body: extraBody }))
 currentOtter = missingOtter
 const extraRuntime = makeRuntime('extra.sqlite', { getOtterDictionary: () => currentOtter })
@@ -748,10 +748,10 @@ await extraAdd('accordions', 'mutation-extra-old')
 currentOtter = otter
 const extraAt = extraBody.lastIndexOf('accordion')
 await extraRuntime.add('local', v1Body('reading-a/body', extraAt, extraAt + 9, 'accordion', 'mutation-extra-new', 'paper-extra'))
-await extraAdd('Cognitive', 'mutation-extra-cog')
+await extraAdd('Abhorrent', 'mutation-extra-cog')
 const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
 check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
-  extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text.startsWith('认知的')
+  extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:abhorrent')?.gloss.text.startsWith('令人憎恨的')
   && extraWords.find(item => item.wordKey === 'x:accordion')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
 // 缩写（BUB-595 收尾）：10 am 收成 a.m.，LED 收成 LED 自己，不收成 be、lead；再读一次也不改挂。
 {

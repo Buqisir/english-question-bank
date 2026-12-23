@@ -1,0 +1,99 @@
+{
+  "entryId": "w:stir-fry",
+  "headword": "stir-fry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɜː fraɪ/",
+    "us": "/ˈstɜːr fraɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stir-fry#p-main",
+      "ipa": {
+        "uk": "/ˈstɜː fraɪ/",
+        "us": "/ˈstɜːr fraɪ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stir-fries",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stir-frys",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "stir-frying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stir-fried",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stir-fry#s1",
+      "pos": "v.",
+      "glossZh": "翻炒；炒（菜）",
+      "pronunciationId": "w:stir-fry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stir-fry#s2",
+      "pos": "n.",
+      "glossZh": "炒菜",
+      "pronunciationId": "w:stir-fry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

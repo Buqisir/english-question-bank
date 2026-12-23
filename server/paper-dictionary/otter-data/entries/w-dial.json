@@ -1,0 +1,111 @@
+{
+  "entryId": "w:dial",
+  "headword": "dial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaɪəl/",
+    "us": "/ˈdaɪəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dial#p-main",
+      "ipa": {
+        "uk": "/ˈdaɪəl/",
+        "us": "/ˈdaɪəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dials",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dialing",
+      "tags": [
+        "US",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dialling",
+      "tags": [
+        "UK",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dialed",
+      "tags": [
+        "US",
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "dialled",
+      "tags": [
+        "UK",
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dial#s1",
+      "pos": "v.",
+      "glossZh": "拨（电话号码）；调（dial up 调高）",
+      "pronunciationId": "w:dial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dial#s2",
+      "pos": "n.",
+      "glossZh": "刻度盘；表盘",
+      "pronunciationId": "w:dial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

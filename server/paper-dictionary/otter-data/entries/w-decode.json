@@ -1,0 +1,79 @@
+{
+  "entryId": "w:decode",
+  "headword": "decode",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈkəʊd/",
+    "us": "/dɪˈkoʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decode#p-main",
+      "ipa": {
+        "uk": "/dɪˈkəʊd/",
+        "us": "/dɪˈkoʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "decodes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "decoding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decoded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decode#s1",
+      "pos": "v.",
+      "glossZh": "解码；破译",
+      "pronunciationId": "w:decode#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

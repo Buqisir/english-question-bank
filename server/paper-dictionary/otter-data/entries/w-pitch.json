@@ -1,0 +1,145 @@
+{
+  "entryId": "w:pitch",
+  "headword": "pitch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pɪtʃ/",
+    "us": "/pɪtʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pitch#p-main",
+      "ipa": {
+        "uk": "/pɪtʃ/",
+        "us": "/pɪtʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pitches",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "pitching",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "pitched",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pitch#s1",
+      "pos": "n.",
+      "glossZh": "音高；音调",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pitch#s2",
+      "pos": "n.",
+      "glossZh": "（足球等的）球场",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pitch#s3",
+      "pos": "n.",
+      "glossZh": "推销；推介",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pitch#s4",
+      "pos": "v.",
+      "glossZh": "投（球）",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pitch#s5",
+      "pos": "v.",
+      "glossZh": "使适合（某水平）",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pitch#s6",
+      "pos": "v.",
+      "glossZh": "推销；推介",
+      "pronunciationId": "w:pitch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

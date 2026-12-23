@@ -1,0 +1,70 @@
+{
+  "entryId": "w:jellyfish",
+  "headword": "jellyfish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒeliːˌfɪʃ/",
+    "us": "/ˈdʒeliːˌfɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:jellyfish#p-main",
+      "ipa": {
+        "uk": "/ˈdʒeliːˌfɪʃ/",
+        "us": "/ˈdʒeliːˌfɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "jellyfishes",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "jellyfish",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:jellyfish#s1",
+      "pos": "n.",
+      "glossZh": "水母",
+      "pronunciationId": "w:jellyfish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:jewelry",
+  "headword": "jewelry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "jewellery"
+  ],
+  "ipa": {
+    "uk": "/ˈdʒuːəlri/",
+    "us": "/ˈdʒuːəlri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:jewelry#p-main",
+      "ipa": {
+        "uk": "/ˈdʒuːəlri/",
+        "us": "/ˈdʒuːəlri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "jewelries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:jewelry#s1",
+      "pos": "n.",
+      "glossZh": "珠宝；首饰",
+      "pronunciationId": "w:jewelry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

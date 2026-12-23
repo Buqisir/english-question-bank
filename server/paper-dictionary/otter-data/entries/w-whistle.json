@@ -1,0 +1,93 @@
+{
+  "entryId": "w:whistle",
+  "headword": "whistle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɪsəl/",
+    "us": "/ˈwɪsəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:whistle#p-main",
+      "ipa": {
+        "uk": "/ˈwɪsəl/",
+        "us": "/ˈwɪsəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "whistles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "whistling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "whistled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:whistle#s1",
+      "pos": "n.",
+      "glossZh": "哨子；哨声；口哨",
+      "pronunciationId": "w:whistle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whistle#s2",
+      "pos": "v.",
+      "glossZh": "吹口哨；发出呼啸声",
+      "pronunciationId": "w:whistle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

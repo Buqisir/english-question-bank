@@ -1,0 +1,93 @@
+{
+  "entryId": "w:lodge",
+  "headword": "lodge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/lɒdʒ/",
+    "us": "/lɑːdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lodge#p-main",
+      "ipa": {
+        "uk": "/lɒdʒ/",
+        "us": "/lɑːdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lodges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lodging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lodged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lodge#s1",
+      "pos": "n.",
+      "glossZh": "小旅馆；度假屋",
+      "pronunciationId": "w:lodge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lodge#s2",
+      "pos": "v.",
+      "glossZh": "寄宿；（使）卡住",
+      "pronunciationId": "w:lodge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

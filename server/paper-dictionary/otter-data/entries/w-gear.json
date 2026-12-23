@@ -1,0 +1,106 @@
+{
+  "entryId": "w:gear",
+  "headword": "gear",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡɪə/",
+    "us": "/ɡɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gear#p-main",
+      "ipa": {
+        "uk": "/ɡɪə/",
+        "us": "/ɡɪər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "gears",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "gearing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "geared",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gear#s1",
+      "pos": "n.",
+      "glossZh": "装备；用具",
+      "pronunciationId": "w:gear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:gear#s2",
+      "pos": "n.",
+      "glossZh": "（车辆的）挡；齿轮",
+      "pronunciationId": "w:gear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:gear#s3",
+      "pos": "v.",
+      "glossZh": "使适合于（gear to）",
+      "pronunciationId": "w:gear#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

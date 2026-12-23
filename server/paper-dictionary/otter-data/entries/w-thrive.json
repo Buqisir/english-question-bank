@@ -1,0 +1,92 @@
+{
+  "entryId": "w:thrive",
+  "headword": "thrive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/θraɪv/",
+    "us": "/θraɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thrive#p-main",
+      "ipa": {
+        "uk": "/θraɪv/",
+        "us": "/θraɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thrives",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "thriving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "throve",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "thrived",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "thriven",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thrive#s1",
+      "pos": "v.",
+      "glossZh": "兴旺；茁壮成长",
+      "pronunciationId": "w:thrive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

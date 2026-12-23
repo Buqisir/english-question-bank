@@ -1,0 +1,79 @@
+{
+  "entryId": "w:resonate",
+  "headword": "resonate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrezəˌneɪt/",
+    "us": "/ˈrezəˌneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:resonate#p-main",
+      "ipa": {
+        "uk": "/ˈrezəˌneɪt/",
+        "us": "/ˈrezəˌneɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "resonates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "resonating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "resonated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:resonate#s1",
+      "pos": "v.",
+      "glossZh": "引起共鸣；回响",
+      "pronunciationId": "w:resonate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
