@@ -146,9 +146,9 @@ export type OtterEntry = {
   /** 课标只收了派生词的词根（contribute ← contribution）：算已知，不标超纲。 */
   curriculumRoot?: boolean
   /** 由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant）：算已知，不挂标签。 */
+  indexTier?: 'derived' | 'compound' | 'opaque'
   /** 国名、地名、语言名：不算超纲词，不标「超纲」（BUB-596）。 */
   properName?: true
-  indexTier?: 'derived' | 'compound' | 'opaque'
   /** 构词行（BUB-518）：派生/合成的拆法，或课标词根的相关词。 */
   morphology?: {
     kind: 'derivation' | 'compound' | 'rootOf'

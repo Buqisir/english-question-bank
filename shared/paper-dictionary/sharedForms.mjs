@@ -19,6 +19,8 @@ const NOUN_CUES = words('a an the my your his her its our their these those some
 const TAKES_LIVES = words('save saves saved saving change changes changed changing improve improves improved improving '
   + 'transform transforms transformed transforming lose loses lost losing live living lead leads led leading risk risked risking '
   + 'enrich enriched enriching touch touched touching shape shaped shaping cost costs')
+// 大写的形容词：国籍、族裔（American lives、Black lives）。能当形容词的人名（Mark、Frank）不在内。
+const NATION = /(?:an|ese|ish|ic)$|^(?:black|white|french|dutch|greek|swiss|welsh|czech|arab|maori)$/u
 // 大写但不是主语的时间词（In October leaves fall）。
 const TIMES = words('january february march april may june july august september october november december '
   + 'monday tuesday wednesday thursday friday saturday sunday spring summer autumn fall winter')
@@ -27,26 +29,28 @@ const TIMES = words('january february march april may june july august september
  * before、after：选区前后紧挨着的那个词（没有就空）。返回 'noun' 或 'verb'；拿不准给名词（306 卷里名词占九成）。
  * isAdjective(word)：前一个词是形容词（longer lives in）时，后面的 in 不算动词的信号。
  * 前一个词是人名（Tom lives with、my friend Grace leaves）时按动词：beforeIsName 是句中大写；句首的大写词看 isKnown(word)，
- * 词典里没有的才当人名，Saving lives、Green leaves 仍是名词。中间有逗号（In Canada, leaves）、能当形容词的
- * （American lives，canDescribe）和月份星期都不算人名。
+ * 词典里没有的才当人名，Saving lives、Green leaves 仍是名词。中间有逗号（In Canada, leaves）、国籍族裔的形容词
+ * （American lives）和月份星期都不算人名。
  */
 export function sharedFormSide(form, { before = '', after = '', beforeIsName = false, comma = false, isAdjective = () => false, canDescribe = () => false, isKnown = () => true } = {}) {
   const row = SHARED_FORMS[form]
   if (!row) return null
   const previous = String(before).toLowerCase().replace(/[‘’]/gu, "'")
   if (SUBJECTS.has(previous)) return 'verb'
-  if (NOUN_CUES.has(previous) || /(?:'s|s')$/u.test(previous) || isAdjective(previous)) return 'noun'
+  const describes = NATION.test(previous) && canDescribe(previous)
+  // 句中大写的 Frank、Mark 是人名，不当形容词。
+  if (NOUN_CUES.has(previous) || /(?:'s|s')$/u.test(previous) || describes || (!beforeIsName && isAdjective(previous))) return 'noun'
   if (form === 'lives' && TAKES_LIVES.has(previous)) return 'noun'
-  // 句首的 Withered leaves 不在词典里也不是人名。
-  const describes = canDescribe(previous) || (!beforeIsName && /(?:ed|ing)$/u.test(previous))
-  if (!comma && !TIMES.has(previous) && !describes
-    && (beforeIsName || (/^[A-Z][a-z]/u.test(before) && !isKnown(previous)))) return 'verb'
+  // 句首的 Withered leaves 不在词典里，看词尾是分词，不是人名；词尾前不到四个字母的（Fred、Ahmed）还当人名。
+  const known = isKnown(previous) || /^.{4,}(?:ed|ing)$/u.test(previous)
+  if (!comma && !TIMES.has(previous)
+    && (beforeIsName || (/^\p{Lu}\p{Ll}/u.test(before) && !known))) return 'verb'
   return previous && row.after.includes(String(after).toLowerCase()) ? 'verb' : 'noun'
 }
 
 /** 正文里一个位置前后紧挨着的英文词；中间隔着句号、问号这类就当没有。 */
 export function neighbourWords(text, start, end) {
-  const found = /([A-Za-z]+(?:['’][A-Za-z]+|(?<=s)['’])?)([ \t,]*)$/u.exec(text.slice(Math.max(0, start - 60), start))
+  const found = /(\p{Script=Latin}+(?:['’]\p{Script=Latin}+|(?<=s)['’])?)([ \t,]*)$/u.exec(text.slice(Math.max(0, start - 60), start))
   const at = found ? start - found[0].length : 0
   return {
     before: found?.[1] ?? '',

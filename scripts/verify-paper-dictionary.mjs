@@ -1542,7 +1542,7 @@ evilRuntime.close()
       && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
     for (const [surface, expected] of [
       ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['colleagues', 'x:colleague'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
-      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['Mars', 'x:mars'], ['stock', 'x:stock'],
+      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['stock', 'x:stock'],
       ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
       ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
     ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))

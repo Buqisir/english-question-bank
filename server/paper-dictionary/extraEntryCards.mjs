@@ -3,6 +3,7 @@
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { plainFormsOf } from '../../shared/paper-dictionary/strayWord.mjs'
 
+const ACCENT_MATTERS = new Set(['lamé', 'maté', 'saké', 'pâté', 'rosé', 'exposé'])
 export const isExtraEntryId = id => typeof id === 'string' && id.startsWith('x:')
 
 // ECDICT 的词性 → 词典现有写法。动词不分及物不及物，和 w: 词条一样写 v.。
@@ -66,7 +67,8 @@ export function createExtraEntryCards({ doc, lemmas, breakdowns = {} }) {
   }
   function findId(surface) {
     const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‘’]/gu, "'").replace(/[‐‑]/gu, '-')
-    // 编号只收 a–z：résumé、Galápagos 去掉重音再找。
+    // 编号只收 a–z：résumé、Galápagos 去掉重音再找；去掉就成了另一个词的不找（lamé 不是 lame）。
+    if (ACCENT_MATTERS.has(word)) return null
     const plain = word.normalize('NFD').replace(/\p{M}/gu, '')
     if (!/^[a-z][a-z'-]*$/u.test(plain)) return null
     const base = nounPossessiveBase(plain)

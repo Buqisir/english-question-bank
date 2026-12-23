@@ -103,8 +103,8 @@ const TITLE_DOT = /(?:^|[^A-Za-z])(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|[A-Z](?:[a-z]+|\.) 
  */
 export function capitalisedMidSentence(text, start, end) {
   const word = String(text).slice(start, end)
-  if (!/^[A-Z]/u.test(word) || /^[A-Z\d-]{2,}$/u.test(word)) return false
+  if (!/^\p{Lu}/u.test(word) || /^[\p{Lu}\d-]{2,}$/u.test(word)) return false
   const line = String(text).slice(Math.max(0, start - 60), start).split('\n').at(-1).trimEnd()
   if (/^\s*\d+$/u.test(line)) return false
-  return TITLE_DOT.test(line) || (/[A-Za-z\d,;’'&]$/u.test(line) && !/(?:^|\s)['’]$/u.test(line))
+  return TITLE_DOT.test(line) || (/[\p{Script=Latin}\d,;’'&]$/u.test(line) && !/(?:^|\s)['’]$/u.test(line))
 }
