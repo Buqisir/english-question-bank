@@ -57,7 +57,7 @@
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/quarter.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '309px', position: 'absolute', top: '10px', width: '139px' }} />
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/side.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '515px', position: 'absolute', top: '10px', width: '138px' }} />
               <div style={{ backgroundImage: 'url(../../mascot/turnaround/back.svg)', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', height: '301px', left: '737px', position: 'absolute', top: '10px', width: '126px' }} />
-              
+
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', left: '16px', lineHeight: '16px', position: 'absolute', top: '8px', width: 'max-content' }}>
                 0
               </div>
