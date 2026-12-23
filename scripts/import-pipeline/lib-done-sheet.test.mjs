@@ -58,7 +58,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
 
 const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
 const local = extra => ({
-  figures: { schemaVersion: 'figure-decisions-v1', figures: [{ mediaId: 'fig-1', status: 'final', method: 'recut', shownPpi: 300, originalSha256: 'a', shownSha256: 'b', figureBlockDigest: null }] },
+  figures: { schemaVersion: 'figure-decisions-v1', figures: [{ mediaId: 'fig-1', status: 'final', method: 'recut', shownPpi: 300, originalSha256: 'a', shownSha256: 'b', figureBlockDigest: null, edgesChecked: true }] },
   blindSolve: { state: 'settled', required: true, waitingOwner: [] },
   doubts: [{ id: '校对 p1-3', text: 'recieve' }],
   decisions: { uncertain: [{ id: '校对 p1-3', text: 'recieve', conclusion: 'kept', reason: '原卷如此' }] },
@@ -171,6 +171,10 @@ test('figures: every picture online needs a final decision about that very pictu
   assert.equal(await judge({ method: 'redraw', shownPpi: 100 }), '缺')
   assert.equal(await judge({ method: 'redraw', shownPpi: 100, ownerRef: 'msg' }), '齐了')
   assert.equal(await judge({ method: 'figure-block' }), '缺')
+  for (const method of ['recut', 'redraw', 'figure-block']) for (const edgesChecked of [false, undefined]) {
+    assert.equal(await judge({ method, ownerRef: 'msg', figureBlockDigest: 'd', edgesChecked }), '缺', `${method}, edges ${edgesChecked}`)
+  }
+  assert.equal(await judge({ method: 'figure-block', figureBlockDigest: 'd' }), '齐了')
   assert.equal(item(await sheetOf(site, { local: { figures: null } }), 'figures').status, '缺')
 })
 
