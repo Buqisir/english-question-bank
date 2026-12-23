@@ -530,9 +530,12 @@ test('playOn 接过正在放的一段：那一段按 stopped 收场，录音不�
   player.setSource({ url: MP3 })
   const clip = watch(player.play({ start: 4, end: 6 }))
   await pass(500)
+  let pauses = 0
+  audio.addEventListener('pause', () => { pauses += 1 })
   player.playOn()
   await pass(2500)
   assert.equal(clip.result, 'stopped')
+  assert.equal(pauses, 0, '迟到的 pause 事件会让逐句控制器清掉刚要放的片段')
   assert.ok(audio.currentTime > 6.5)
 })
 
