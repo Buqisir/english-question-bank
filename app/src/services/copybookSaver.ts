@@ -183,10 +183,8 @@ export async function openCopybook(documentId: string): Promise<OpenedCopybook> 
     return { saver: going, recipe: left.value, kept: kept() }
   }
 
-  const document = await fetchCopybookDocument(documentId).catch((error: unknown) => {
-    if ((error as { status?: number } | null)?.status === 404) removeCopiesOf(userId, documentId)
-    throw error
-  })
+  // 404 也不清本机那份：可能只是登录的人刚换了。本人删掉时由 forgetCopybook 清，其余等过期。
+  const document = await fetchCopybookDocument(documentId)
   const recipe = normal(document.recipe)
   const saver = createSaver({ value: recipe, ref: { id: document.id, revision: document.revision } }, userId)
   const key = localCopyKey({ userId, documentId, requestId: null })
@@ -219,7 +217,10 @@ export function takeKeptCopy(saver: CopybookSaver, documentId: string): { recipe
 /** 上次关网页时还没建成的新字帖：用原来的编号在后台建好，列表里就看得见。 */
 async function createLeftBehind() {
   const userId = copybookUser()
-  for (const { key, copy } of unsavedNewCopies(userId)) {
+  for (const { key } of unsavedNewCopies(userId)) {
+    // 前一条可能等了很久，这一条已经存好清掉或又更新了：发之前重新读。
+    const copy = readLocalCopy(key, userId)
+    if (!copy) continue
     // 换了人就停；这个窗口里还在存的，由它自己存，不拿本机的旧内容去补。
     if (copybookUser() !== userId) return
     if ([...live].some(saver => saver.holds(key))) continue

@@ -18,7 +18,7 @@ import {
   redoDeck, undoDeck, type DeckPageHistory,
 } from './openmaic/history.ts'
 import type { DeckEditorSelection, DeckEditorTransaction } from './openmaic/DeckEditorCanvas.tsx'
-import { createDeckSaver } from './deckAutosave.ts'
+import { createDeckSaver, hasUnsavedDeck } from './deckAutosave.ts'
 import { deckMeasure, deckQrImage, knownDeckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
@@ -95,8 +95,10 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
   }), [title, pages, initialRecipe.source])
 
   // 本机自动保存：停手 0.6 秒存一次；离开页面时把最后一版存掉。超限、写不进去各说一次，存上之前不重复。
-  const [saver] = useState(() => createDeckSaver(storeKey, saveFresh ? null : recipe))
-  const handed = useRef(saveFresh ? null : recipe)
+  // 刚生成的、上一次没写进去的，一打开就当没存过，马上去存。
+  const [onDisk] = useState(() => saveFresh || hasUnsavedDeck(storeKey) ? null : recipe)
+  const [saver] = useState(() => createDeckSaver(storeKey, onDisk))
+  const handed = useRef(onDisk)
   const lastProblem = useRef<string | null>(null)
   const onSavedRef = useRef(onSaved)
   useEffect(() => { onSavedRef.current = onSaved }, [onSaved])

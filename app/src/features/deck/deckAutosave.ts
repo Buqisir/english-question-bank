@@ -3,7 +3,7 @@
 import type { DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import { validateDeckRecipe } from '../../../../shared/deck/recipe.mjs'
 import { createAutosave } from '../shared/autosave.ts'
-import { keepDeckOnClose, writeSavedDeck } from './deckLocalStore.ts'
+import { keepDeckOnClose, readSavedDeck, writeSavedDeck, type SavedDeck } from './deckLocalStore.ts'
 
 /** 超过上限的课件：重试没有用，等下一次改动。message 是给老师看的话。 */
 export class DeckOverLimitError extends Error {}
@@ -12,8 +12,35 @@ const NOT_WRITTEN = '课件没能保存在这台电脑上'
 
 export type DeckSaver = ReturnType<typeof createDeckSaver>
 
-/** 每组题只有一个在存：重新打开时，上一次没写进去、还在重试的那个让位，免得旧稿盖掉新稿。 */
+/** 每组题只有一个在存：重新打开时，上一次没写进去、还在重试的那个让位，它没存上的由新的接着存。 */
 const live = new Map<string, DeckSaver>()
+
+/** 上一次打开时改的，到现在还没写进这台电脑。 */
+export const hasUnsavedDeck = (storeKey: string) => Boolean(live.get(storeKey)?.autosave.unsaved())
+
+/** 打开这组题时用的那一份：还没写进去的最新，其次才是本机存着的。 */
+export async function readLatestDeck(storeKey: string): Promise<SavedDeck | null> {
+  const saved = await readSavedDeck(storeKey)
+  const recipe = live.get(storeKey)?.last()
+  return recipe ? { recipe, savedAt: Date.now() } : saved
+}
+
+let listening = false
+/** 离开编辑器、还在后台重试的也管：关网页时一样当场留一份。 */
+function listen() {
+  if (listening) return
+  listening = true
+  window.addEventListener('pagehide', () => {
+    for (const [storeKey, saver] of live) {
+      const recipe = saver.last()
+      if (recipe) keepDeckOnClose(storeKey, recipe)
+    }
+  })
+  // 手机上切到后台可能就此被关掉，不再有 pagehide。
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') for (const saver of live.values()) void saver.autosave.flush()
+  })
+}
 
 export function createDeckSaver(storeKey: string, saved: DeckRecipeV1 | null) {
   let onSaved: ((recipe: DeckRecipeV1) => void) | null = null
@@ -41,25 +68,16 @@ export function createDeckSaver(storeKey: string, saved: DeckRecipeV1 | null) {
     try { if (left) accept(left.value) } catch { return null }
     return left && left.value
   }
-  const onHide = () => {
-    const recipe = last()
-    if (recipe) keepDeckOnClose(storeKey, recipe)
-  }
-  // 手机上切到后台可能就此被关掉，不再有 pagehide。
-  const onHidden = () => { if (document.visibilityState === 'hidden') void autosave.flush() }
   const saver = {
-    autosave,
+    autosave, last,
     open(callbacks: { onSaved: (recipe: DeckRecipeV1) => void; onProblem: (message: string | null) => void }) {
+      listen()
       if (live.get(storeKey) !== saver) live.get(storeKey)?.autosave.cancel()
       live.set(storeKey, saver)
       onSaved = callbacks.onSaved
       onProblem = callbacks.onProblem
       const leave = autosave.start()
-      window.addEventListener('pagehide', onHide)
-      document.addEventListener('visibilitychange', onHidden)
       return () => {
-        window.removeEventListener('pagehide', onHide)
-        document.removeEventListener('visibilitychange', onHidden)
         // 不等路上那一笔，直接再写一次：IndexedDB 按先后写，马上又打开时读到的是这一版。
         const recipe = last()
         if (recipe) void writeSavedDeck(storeKey, recipe)

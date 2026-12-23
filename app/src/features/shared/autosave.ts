@@ -29,7 +29,7 @@ export type AutosaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
 export type AutosaveState<Value, Ref> = {
   status: AutosaveStatus
-  /** 那边存着的那一份；屏幕上的就是它时，两者是同一个对象。 */
+  /** 那边存着的那一份；status 是 saved 时，屏幕上的就是它（同一个对象）。 */
   saved: { value: Value; ref: Ref } | null
   /** 拿到的位置。已经建了但内容还没存上时，比 saved 先有。 */
   ref: Ref | null
@@ -86,7 +86,9 @@ export function createAutosave<Value, Ref>({
   let cancelled = false
   const listeners = new Set<() => void>()
 
-  const unsaved = () => latest !== null && (saved === null || latest.value !== saved.value)
+  /** 发出去了、可能正在盖掉那边的另一份。这时哪怕又改回了 saved 那一份，也还得再存一次。 */
+  const outstanding = () => [sending, uncertain].some(each => each && each.value !== latest?.value) || alsoSent.some(value => value !== latest?.value)
+  const unsaved = () => latest !== null && (saved === null || latest.value !== saved.value || outstanding())
   const compute = (): AutosaveState<Value, Ref> => ({
     status: running ? 'saving' : failure && unsaved() ? 'error' : unsaved() ? 'dirty' : saved ? 'saved' : 'idle', saved, ref,
   })

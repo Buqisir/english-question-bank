@@ -10,7 +10,8 @@ import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import type { DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
-import { deckStoreKey, readSavedDeck, type SavedDeck } from './deckLocalStore.ts'
+import { readLatestDeck } from './deckAutosave.ts'
+import { deckStoreKey, type SavedDeck } from './deckLocalStore.ts'
 import { blankDeck, deckQrImage, generateDeck, generateDefaultDeck } from './deckRecipe.ts'
 import { loadDeckSource } from './deckSourceLoader.ts'
 import { DeckStartPage } from './DeckStartPage.tsx'
@@ -50,7 +51,7 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
       try {
         const [load, saved] = await Promise.all([
           loadDeckSource(paperId, groupId, lease, controller.signal),
-          readSavedDeck(storeKey),
+          readLatestDeck(storeKey),
         ])
         if (controller.signal.aborted) return
         if (load.status !== 'ready') { setPhase({ kind: 'unsupported' }); return }

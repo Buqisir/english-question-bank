@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dirname, '..')
 const baseline = process.env.BASELINE_REF, shots = process.env.SHOTS
 const old = new Map()
 for (const file of baseline ? ['services/copybook.ts', 'services/copybookShelf.ts', 'services/createOnce.ts', 'services/copybookSaver.ts',
-  'services/copybookLocalCopies.ts', 'features/copybook/CopybookEditorPage.tsx', 'features/my-space/CopybookShelfPage.tsx'] : []) {
+  'services/copybookLocalCopies.ts', 'features/shared/autosave.ts', 'features/copybook/CopybookEditorPage.tsx', 'features/my-space/CopybookShelfPage.tsx'] : []) {
   try { old.set(path.join(root, 'app/src', file), execFileSync('git', ['show', `${baseline}:app/src/${file}`], { cwd: root, encoding: 'utf8', stdio: 'pipe' })) } catch { /* 那一版还没有这个文件。 */ }
 }
 const tests = new Map()
@@ -276,6 +276,17 @@ const cases = {
     await rename(t.view, '新的'); await t.context.setOffline(false); await t.view.evaluate(() => window.go({ page: 'shelf' }))
     await listed(t.view, '新的').waitFor(); await wait(1000)
     assert.deepEqual([t.titles(), await t.local()], [['新的'], []]); return t
+  },
+  async '「换成那一份」还在路上就撤销，随即返回：留下的是撤销后的'() {
+    const t = await editing()
+    await t.context.setOffline(true); await rename(t.view, '本机改的'); await wait(1000); await t.leave(); await t.context.setOffline(false)
+    Object.assign(t.state.docs.get('doc-1'), { title: '别处改的', recipe: recipeOf('别处改的', 'Changed elsewhere.'), revision: 2 })
+    await named(await t.open({ id: 'doc-1' }), '别处改的'); t.state.latency = 1500
+    await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '本机改的')
+    await t.view.getByRole('button', { name: '撤销', exact: true }).click(); await named(t.view, '别处改的')
+    assert.deepEqual(t.titles(), ['别处改的'], '换的那一笔还在路上')
+    await t.view.evaluate(() => window.go({ page: 'shelf' })); await until('换的到了', () => t.titles()[0] === '本机改的'); t.state.latency = 60
+    await until('撤销的也存上了', () => t.titles()[0] === '别处改的'); assert.equal((await t.local()).length, 1, '那一份还留着'); return t
   },
   async '两个窗口断网改同一份：后关的不盖掉先关的'() {
     const t = await editing(); const first = t.view

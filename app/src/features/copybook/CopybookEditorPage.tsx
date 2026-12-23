@@ -360,9 +360,9 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
       return false
     }
     setPrinting(true)
-    const saved = saver?.autosave.getState().saved
+    const { status, saved } = saver?.autosave.getState() ?? NOT_LOADED
     try {
-      const result = await downloadCopybookPdf({ documentId: saved?.value === latest.current ? saved.ref.id : null, recipe: latest.current, studentIds })
+      const result = await downloadCopybookPdf({ documentId: status === 'saved' && saved?.value === latest.current ? saved.ref.id : null, recipe: latest.current, studentIds })
       if (result.skipped > 0) say(`有 ${result.skipped} 位学生已不在名单里，没有印`, 'info')
       return true
     } catch {
