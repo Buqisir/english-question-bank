@@ -2,7 +2,7 @@
 
 第 042 批 = 「画满所有义项」圈三第十一批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 041 的下 400 个，逐条判能不能画（已判 358 个：A 291 / B 51 / N 16；N 不配图；另有 42 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 8 条、补 3 条。
 
-统计：一个人 50 / 多人 184 / 只有手 36 / 无人 72（无人或只有手 31.6%）。
+统计：一个人 50 / 多人 183 / 只有手 36 / 无人 73（无人或只有手 31.9%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -217,7 +217,7 @@
 | 209 | leg up | 短语 有助于领先或取得进展的助力 | The free lessons gave village children a leg up. | 新写已批 | people | school | In a small village shed with a blackboard a retired teacher holds a boy's hand round a pencil, and a row of children on benches write along. |
 | 210 | lend itself to sth | 短语 适于某种用途或做法；有利于某事 | The flat roof lends itself to a garden. | 新写已批 | none | home | On the wide flat top of a city house stand beds of lettuce, bean poles and two deck chairs, other rooftops all round. |
 | 211 | let go | 短语 解雇；辞退 | Half the workers were let go in the spring. | 新写已批 | people | work | Out of a factory gate workers walk with cardboard boxes and lowered heads, and a manager shuts the gate behind them. |
-| 212 | let it be | 短语 别再干预；让它顺其自然 | The nest is fine; let it be. | 新写已批 | people | nature | By a low bush with a nest of open beaks a father draws his small son's reaching hand back with a smile. |
+| 212 | let it be | 短语 别再干预；让它顺其自然 | The nest is fine; let it be. | 新写已批 | none | nature | In a garden stands a hedge cut half flat, with a nest of open beaks in it, the branches around the nest left long and uncut, and the hedge clippers lie on the grass below. |
 | 213 | let nature take its course | 短语 不加干预，让事情自然发展 | They let nature take its course on the old field. | 新写已批 | none | nature | In a wild field of tall grass and young trees an old plough stands rusty, and a deer with a fawn looks out behind it. |
 | 214 | let up | 短语 减弱；缓和；停止 | At last the wind let up. | 新写已批 | none | nature | On a beach after a storm flags and palm leaves hang straight down, and an upturned chair and a broken umbrella lie in smooth sand. |
 | 215 | let | v. 让某人知道内情（let sb in on sth） | My cousins let me in on their secret. | 新写已批 | people | home | In an old library two children pull a book shelf open like a door, and a third child with a lamp stares into the stairs behind it. |
