@@ -83,7 +83,7 @@
 .eqb-cove-plant-note { grid-column: 1 / -1; }
 .eqb-cove-plant-note { color: var(--eqb-color-text-muted); font-size: 14px; line-height: 1.6; }
 
-.eqb-plant-figure { background: #ddf1e8; border-radius: 10px; display: block; }
+.eqb-plant-figure { background: #ddf1e8; border-radius: var(--eqb-radius-control); display: block; }
 
 @keyframes eqb-cove-plant-in { from { opacity: 0; transform: translateX(14px); } }
 @keyframes eqb-cove-plant-up { from { opacity: 0; transform: translateY(18px); } }

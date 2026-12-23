@@ -161,7 +161,7 @@
 .eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) {
   width: calc(112px * var(--desk-scale, 1));
   height: calc(148px * var(--desk-scale, 1));
-  border-radius: 3px 8px 8px 3px;
+  border-radius: var(--eqb-radius-badge) var(--eqb-radius-control) var(--eqb-radius-control) var(--eqb-radius-badge);
 }
 
 .eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) .eqb-desk-face { border-radius: inherit; }
@@ -187,7 +187,7 @@
   right: 8px;
   left: 21px;
   padding: 6px 7px;
-  border-radius: 3px;
+  border-radius: var(--eqb-radius-badge);
   background: var(--eqb-color-paper);
   font-size: var(--eqb-font-size-xs);
   font-weight: 600;
@@ -334,7 +334,7 @@
   left: 6px;
   width: 2px;
   height: 13px;
-  border-radius: 1px;
+  border-radius: var(--eqb-radius-pill);
   background: var(--desk-metal-light);
 }
 
