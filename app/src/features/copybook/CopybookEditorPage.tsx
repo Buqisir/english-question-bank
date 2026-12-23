@@ -6,7 +6,7 @@
 // The recipe is the only state that matters: layoutCopybook turns it into
 // pages, the shared HTML renderer draws them, and the same recipe goes to the
 // server for the PDF.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Printer, Trash } from '../../icons'
 import { shortPaperName } from '../../concierge/paperShortName.ts'
@@ -25,16 +25,14 @@ import { fetchQuestionGroups } from '../../services/questionGroups.ts'
 import { listVocabularyStudents, type VocabularyStudentDto } from '../../services/vocabulary.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank.ts'
 import {
-  COPYBOOK_DAY_NAMES, COPYBOOK_LIMITS, copybookSentences, copybookWords, createCopybookBlock, defaultCopybookRecipe, validateCopybookRecipe,
+  COPYBOOK_DAY_NAMES, COPYBOOK_LIMITS, copybookSentences, copybookWords, createCopybookBlock, defaultCopybookRecipe,
   type CopybookBlock, type CopybookRecipe,
 } from '../../../../shared/copybook/copybookRecipe.mjs'
 import { blockDays, blockLineCount, bookletSides, layoutCopybook } from '../../../../shared/copybook/copybookLayout.mjs'
 import { connectiveBlanks, everyNthBlanks, remapBlanks } from '../../../../shared/copybook/copybookCloze.mjs'
 import { COPYBOOK_FONTS } from '../../../../shared/copybook/copybookFonts.mjs'
-import {
-  WorkshopConflictError, createCopybookDocument, downloadCopybookPdf, fetchCopybookDocument, saveCopybookDocument,
-} from '../../services/copybook.ts'
-import { newIntent } from '../../services/createOnce.ts'
+import { downloadCopybookPdf } from '../../services/copybook.ts'
+import { newCopybookSaver, openCopybook, resumeNewCopybooks, takeKeptCopy, type CopybookSaver } from '../../services/copybookSaver.ts'
 import { alignIndexes, wordCores } from '../../../../shared/copybook/copybookBankText.mjs'
 import {
   blockFieldsFromPreset, fetchPaperMaterials, freshPresetFor, primaryMaterials,
@@ -46,7 +44,7 @@ import './copybookEditor.css'
 const LAYOUT_NAMES: Record<CopybookBlock['layout'], string> = {
   trace: '描红', copy: '临摹', write: '抄写', recall: '默写', cloze: '挖空', sentences: '逐句', fade: '渐隐',
 }
-const SAVE_DELAY_MS = 800
+const NOT_LOADED = { status: 'idle', saved: null, ref: null } as const
 
 type Option<T extends string> = readonly [T, string]
 // 基础 four stay as phase 1 showed them; the phase 2 layouts sit in their own row.
@@ -104,8 +102,6 @@ function useNarrow() {
   }, [])
   return narrow
 }
-
-type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
 /** 「⋯ 做成字帖」 opens the editor with where it came from: a paper, and maybe one group of it. */
 export type CopybookSourcePreset = { paperId: string; groupId: string | null }
@@ -165,16 +161,15 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   const [recipe, setRecipe] = useState<CopybookRecipe>(() => defaultCopybookRecipe())
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing' | 'failed'>(documentId ? 'loading' : 'ready')
-  const [saveState, setSaveState] = useState<SaveState>('idle')
+  /** 还在读旧字帖时没有：那时什么都不存。 */
+  const [saver, setSaver] = useState<CopybookSaver | null>(() => documentId ? null : newCopybookSaver())
+  const [kept, setKept] = useState(false)
   const [toast, setToast] = useState<{ message: string; kind: 'success' | 'info' | 'error'; token: number } | null>(null)
   const [printing, setPrinting] = useState(false)
   const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>(preset && !preset.groupId ? 'half' : 'peek')
   const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>(preset ? 'source' : 'style')
   const narrow = useNarrow()
-  const savedDoc = useRef<{ id: string; revision: number } | null>(null)
   const latest = useRef(recipe)
-  /** The recipe the server holds for savedDoc, so print can tell whether the screen is saved. */
-  const savedRecipe = useRef<CopybookRecipe | null>(null)
   const nextBlockNumber = useRef(1)
   const say = useCallback((message: string, kind: 'success' | 'info' | 'error' = 'info') => {
     setToast({ message, kind, token: Date.now() })
@@ -182,26 +177,27 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
 
   // Open a saved copybook.
   useEffect(() => {
-    if (!documentId || savedDoc.current?.id === documentId) return
+    if (!documentId || saver?.autosave.getState().ref?.id === documentId) return
     let cancelled = false
-    fetchCopybookDocument(documentId).then((document) => {
+    openCopybook(documentId).then((opened) => {
       if (cancelled) return
-      const { recipe: loaded } = validateCopybookRecipe(document.recipe)
-      savedDoc.current = { id: document.id, revision: document.revision }
+      const loaded = opened.recipe
       nextBlockNumber.current = loaded.blocks.length + 1
       latest.current = loaded
-      savedRecipe.current = loaded
       setRecipe(loaded)
       setSelectedId(loaded.blocks[0]?.id ?? null)
+      setSaver(opened.saver)
+      setKept(opened.kept !== null)
       setLoadState('ready')
-      setSaveState('saved')
     }).catch((error: unknown) => {
       if (cancelled) return
       const status = (error as { status?: number } | null)?.status
       setLoadState(status === 404 ? 'missing' : 'failed')
     })
     return () => { cancelled = true }
-  }, [documentId])
+  }, [documentId, saver])
+  // 上次关网页时没建成的新字帖，在后台建好；不放进这一张。
+  useEffect(() => { void resumeNewCopybooks() }, [])
 
   // 原文已更新: a saved copybook made from the question bank reads each of its
   // papers once (one slice for the groups it uses, at most SOURCE_CHECK_PAPERS
@@ -211,10 +207,11 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   const [stale, setStale] = useState<StaleBlock[]>([])
   const checkedDocument = useRef<string | null>(null)
   useEffect(() => {
-    if (loadState !== 'ready' || !savedDoc.current || checkedDocument.current === savedDoc.current.id || !savedRecipe.current) return
-    checkedDocument.current = savedDoc.current.id
+    const openedId = saver?.autosave.getState().ref?.id
+    if (loadState !== 'ready' || !openedId || checkedDocument.current === openedId) return
+    checkedDocument.current = openedId
     const byPaper = new Map<string, CopybookBlock[]>()
-    for (const block of savedRecipe.current.blocks) {
+    for (const block of latest.current.blocks) {
       const source = block.source
       if (source.kind !== 'bank' || !source.paperId || !source.groupId || !source.anchor || !source.fingerprint) continue
       byPaper.set(source.paperId, [...(byPaper.get(source.paperId) ?? []), block])
@@ -236,7 +233,7 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
     })).then((lists) => { if (!controller.signal.aborted) setStale(lists.flat()) })
     // Aborted before it finished (StrictMode's double effect): let the next run check again.
     return () => { controller.abort(); checkedDocument.current = null }
-  }, [loadState])
+  }, [loadState, saver])
 
   // The paper's serif (printed text, Chinese prompts) uses the site's paper fonts.
   useEffect(() => { void ensurePaperFonts(recipe).catch(() => undefined) }, [recipe])
@@ -245,62 +242,33 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   // The answer page shows after the copybook's own pages, as it prints.
   const previewLayout = useMemo(() => ({ ...layout, pages: [...layout.pages, ...layout.answerPages] }), [layout])
 
-  // Save shortly after each change: create on the first change, then PUT
-  // with the revision we last saw. One request at a time: a change made while
-  // a save is in flight waits and goes out right after it, so a slow first
-  // POST never creates a second document and two PUTs never share a
-  // revision. A conflict keeps the teacher's version and says so.
-  const pendingSave = useRef<number | null>(null)
-  const saving = useRef(false)
-  const queuedSave = useRef<CopybookRecipe | null>(null)
-  // 这次编辑新建字帖用的标记：首存没收到回信时，下一次存还是同一份，不多建。
-  const [createIntent] = useState(newIntent)
-  const saveNow = useCallback(async function run(current: CopybookRecipe): Promise<void> {
-    if (saving.current) { queuedSave.current = current; return }
-    saving.current = true
-    setSaveState('saving')
-    try {
-      if (!savedDoc.current) {
-        const { document: created, replayed } = await createCopybookDocument(current, createIntent)
-        savedDoc.current = { id: created.id, revision: created.revision }
-        onDocumentCreated(created.id)
-        // 拿回的是上一次建好的那份（那次的回信丢了），里面可能还是旧内容：接着把现在的存上去。
-        if (replayed) { queuedSave.current ??= current; return }
-      } else {
-        const saved = await saveCopybookDocument(savedDoc.current.id, current, savedDoc.current.revision)
-        savedDoc.current = { id: saved.id, revision: saved.revision }
-      }
-      savedRecipe.current = current
-      // 已保存 only when nothing newer is waiting (queued, or still in its delay).
-      if (!queuedSave.current && !pendingSave.current && latest.current === current) setSaveState('saved')
-    } catch (error) {
-      if (error instanceof WorkshopConflictError) {
-        savedDoc.current = { id: error.document.id, revision: error.document.revision }
-        say('另一处的修改已被这里覆盖', 'info')
-        queuedSave.current ??= current
-      } else {
-        setSaveState('error')
-      }
-    } finally {
-      saving.current = false
-      const next = queuedSave.current
-      queuedSave.current = null
-      if (next) void run(next)
-    }
-  }, [createIntent, onDocumentCreated, say])
+  // 什么时候存、说不准时怎么办、关网页怎么留，都在 services/copybookSaver.ts 和 features/shared/autosave.ts。
+  useEffect(() => saver?.open(() => say('另一处的修改已被这里覆盖', 'info')), [saver, say])
+  const { status: saveState, ref: savedRef } = useSyncExternalStore(
+    useCallback((listener: () => void) => saver?.autosave.subscribe(listener) ?? (() => undefined), [saver]),
+    () => saver?.autosave.getState() ?? NOT_LOADED,
+  )
+  const createdId = documentId ? null : savedRef?.id
+  useEffect(() => { if (createdId) onDocumentCreated(createdId) }, [createdId, onDocumentCreated])
 
   // While a saved copybook is still loading, nothing edits: an edit would start a new one.
   const change = useCallback((next: (current: CopybookRecipe) => CopybookRecipe) => {
-    if (loadState !== 'ready') return
+    if (loadState !== 'ready' || !saver) return
     const updated = next(latest.current)
     if (updated === latest.current) return
     latest.current = updated
     setRecipe(updated)
-    setSaveState('dirty')
-    if (pendingSave.current) window.clearTimeout(pendingSave.current)
-    pendingSave.current = window.setTimeout(() => { pendingSave.current = null; void saveNow(updated) }, SAVE_DELAY_MS)
-  }, [saveNow, loadState])
-  useEffect(() => () => { if (pendingSave.current) window.clearTimeout(pendingSave.current) }, [])
+    saver.autosave.change(updated)
+  }, [saver, loadState])
+  const restoreKept = () => {
+    const id = saver?.autosave.getState().ref?.id
+    const restored = saver && id ? takeKeptCopy(saver, id) : null
+    setKept(false)
+    if (!restored) return
+    latest.current = restored
+    setRecipe(restored)
+    setSelectedId(restored.blocks[0]?.id ?? null)
+  }
 
   const selected = recipe.blocks.find(block => block.id === selectedId) ?? null
   const patchBlock = (id: string, fields: Partial<CopybookBlock>) =>
@@ -381,8 +349,9 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
       return false
     }
     setPrinting(true)
+    const saved = saver?.autosave.getState().saved
     try {
-      const result = await downloadCopybookPdf({ documentId: savedRecipe.current === latest.current ? savedDoc.current?.id : null, recipe: latest.current, studentIds })
+      const result = await downloadCopybookPdf({ documentId: saved?.value === latest.current ? saved.ref.id : null, recipe: latest.current, studentIds })
       if (result.skipped > 0) say(`有 ${result.skipped} 位学生已不在名单里，没有印`, 'info')
       return true
     } catch {
@@ -466,6 +435,11 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
         <main className="copybook-desk" aria-busy={loadState === 'loading' || undefined}>
           {!narrow && <aside className="copybook-rail copybook-rail-source" aria-label="素材">{sourcePanel}</aside>}
           <div className="copybook-paper-column">
+            {kept && (
+              <Notice kind="info" className="copybook-stale" action={{ label: '换成那一份', onClick: restoreKept }}>
+                上次有改动没存上，还留在本机
+              </Notice>
+            )}
             {staleNow.length > 0 && (
               <Notice kind="info" className="copybook-stale" action={{ label: '换成新版', onClick: refreshStale }}>
                 {`${staleNow.length} 段的原文在题库里改过了（卷子返修后）`}

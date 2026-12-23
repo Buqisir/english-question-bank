@@ -3,11 +3,14 @@
 // （编辑器保存时用配方标题当文档名），所以改名、复制都把配方标题一起改，两边不会对不上。
 import { COPYBOOK_LIMITS } from '../../../shared/copybook/copybookRecipe.mjs'
 import { copybookEditCount, createCopybookDocument, fetchCopybookDocument, noteCopybookEdit, saveCopybookDocument, WorkshopConflictError, type WorkshopDocument, type WorkshopDocumentSummary } from './copybook.ts'
+import { forgetCopybook, settleCopybookSaves } from './copybookSaver.ts'
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 
 export type CopybookShelfItem = Pick<WorkshopDocumentSummary, 'id' | 'title' | 'revision' | 'updatedAt'>
 
 export async function fetchCopybookShelf(): Promise<CopybookShelfItem[]> {
+  // 编辑器刚离开、最后一笔还在路上：先等它，不然列表里是旧名字。
+  await settleCopybookSaves()
   const response = await apiFetch(apiPath('/api/workshop/documents?tool=copybook'))
   if (!response.ok) throw await apiErrorFromResponse(response)
   const body = (await response.json()) as { documents: CopybookShelfItem[] }
@@ -35,6 +38,7 @@ function withTitle(document: WorkshopDocument, title: string) {
 /** 改名：取最新一版、换标题再存。别处刚好改过（409）就在最新版上再换一次，只重试一次。 */
 export async function renameCopybookDocument(id: string, nextTitle: string): Promise<WorkshopDocument> {
   const title = clampCopybookTitle(nextTitle)
+  await settleCopybookSaves()
   const current = await fetchCopybookDocument(id)
   try {
     return await saveCopybookDocument(id, withTitle(current, title), current.revision)
@@ -46,6 +50,7 @@ export async function renameCopybookDocument(id: string, nextTitle: string): Pro
 
 /** 复制：整份配方存成一份新字帖，名字加「副本」。 */
 export async function duplicateCopybookDocument(id: string): Promise<WorkshopDocument> {
+  await settleCopybookSaves()
   const source = await fetchCopybookDocument(id)
   const intentKey = `copy:${id}:${source.revision}:${copybookEditCount()}`
   return (await createCopybookDocument(withTitle(source, copybookCopyTitle(source.title)), intentKey)).document
@@ -55,4 +60,5 @@ export async function deleteCopybookDocument(id: string): Promise<void> {
   noteCopybookEdit()
   const response = await apiFetch(apiPath(`/api/workshop/documents/${encodeURIComponent(id)}`), { method: 'DELETE' })
   if (!response.ok) throw await apiErrorFromResponse(response)
+  forgetCopybook(id)
 }

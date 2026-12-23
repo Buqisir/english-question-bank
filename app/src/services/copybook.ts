@@ -36,12 +36,15 @@ export async function fetchCopybookDocument(id: string): Promise<WorkshopDocumen
   return ((await response.json()) as { document: WorkshopDocument }).document
 }
 
+/** 一次「想建字帖」在 createOnce 里的名字；要提前知道或接着用它的编号时也用这个。 */
+export const copybookCreateKey = (intent: string) => `copybook:${intent}`
+
 /**
  * 新建一份字帖。intentKey 见 createOnce.ts。
  * replayed：服务器给回的是上一次（回信丢了的那次）建好的，里面可能是当时的旧内容，调用方要接着把现在的内容存上去。
  */
 export function createCopybookDocument(recipe: CopybookRecipe, intentKey: string): Promise<{ document: WorkshopDocument; replayed: boolean }> {
-  return createOnce(`copybook:${intentKey}`, async (requestId) => {
+  return createOnce(copybookCreateKey(intentKey), async (requestId) => {
     const { body, headers } = json({ tool: 'copybook', title: recipe.title.trim() || '字帖', recipe })
     const response = await apiFetch(apiPath('/api/workshop/documents'), {
       body, headers: { ...headers, ...createRequestHeaders(requestId) }, method: 'POST',
@@ -69,6 +72,18 @@ export async function saveCopybookDocument(id: string, recipe: CopybookRecipe, b
   }
   if (!response.ok) throw await apiErrorFromResponse(response)
   return ((await response.json()) as { document: WorkshopDocument }).document
+}
+
+/** 关网页时的最后一次：keepalive 的请求网页关了也会发完，但正文总共只许 64 KiB。发了返回 true，不等回信。 */
+export function sendCopybookOnClose(recipe: CopybookRecipe, base: { id: string; revision: number } | null, requestId: () => string): boolean {
+  const title = recipe.title.trim() || '字帖'
+  const { body, headers } = json(base ? { title, recipe, baseRevision: base.revision } : { tool: 'copybook', title, recipe })
+  if (new Blob([body]).size > 60 * 1024) return false
+  noteCopybookEdit()
+  void apiFetch(apiPath(`/api/workshop/documents${base ? `/${encodeURIComponent(base.id)}` : ''}`), {
+    body, headers: { ...headers, ...(!base && createRequestHeaders(requestId())) }, method: base ? 'PUT' : 'POST', keepalive: true,
+  }).catch(() => undefined)
+  return true
 }
 
 // One PDF for the saved document (or, unsaved, for the recipe itself);

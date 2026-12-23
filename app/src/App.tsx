@@ -47,6 +47,7 @@ import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
 import { useAuthLease, useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
+import { finishCopybookSaves, OPEN_MODE_USER, setCopybookUser, signOutCopybooks } from './services/copybookLocalCopies.ts'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
 import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
   initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget, readPaperSheetItems,
@@ -565,6 +566,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // 换设备不丢（个人空间 N5）：登录的真人账号打开网站时取一次服务器上的最近打开，和本机合并。
   const resumeLearnerId = currentUser && currentUser.accountKind !== 'import_agent' ? currentUser.id : null
   useLayoutEffect(() => { setResumeLearner(resumeLearnerId) }, [resumeLearnerId])
+  const copybookUserId = currentUser?.id ?? OPEN_MODE_USER
+  useLayoutEffect(() => { setCopybookUser(copybookUserId) }, [copybookUserId])
   useEffect(() => {
     if (!resumeLearnerId) return
     const controller = new AbortController()
@@ -1519,7 +1522,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   const handleLogout = useCallback(() => {
     if (draftSessionRef.current) draftSessionRef.current.active = false
-    void logout().finally(() => window.location.reload())
+    void finishCopybookSaves().then(logout).then(signOutCopybooks).finally(() => window.location.reload())
   }, [])
 
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).
