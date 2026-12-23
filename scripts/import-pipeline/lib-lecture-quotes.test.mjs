@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { validateContinuationAnalysisV3, validateNarrativeContinuationAnalysis } from '../../server/paper-import-ai/analyzeNarrativeContinuation.mjs'
-import { carryLectureQuotes, carryOptionText, carryStemText, quoteFields, withOptionText } from './lib-lecture-quotes.mjs'
+import { essayStarter } from '../../shared/writing/continuationAnalysisV3.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, withOptionText } from './lib-lecture-quotes.mjs'
 import { lectureFixtures, lostQuotes, smallEdits } from './lecture-quotes-fixture.mjs'
 
 const fixtures = lectureFixtures()
@@ -270,12 +271,79 @@ test('a stem and a passage that come to read alike lose the glosses, and gain th
   assert.deepEqual([apart.unresolved, apart.review.length, apart.item.sourceText, apart.item.targetCue], [[], 1, 'wastful', 'wasteful'])
 })
 
-test('fields that carry their quotes are told from the notes around them', () => {
-  const lecture = { questions: { 'q:21': { locationParaphrases: [{ sourceRole: 'stem', sourceText: 'a', targetText: 'b', targetCue: 'c', answerText: 'd', note: 'e' }], optionAnalysis: [{ label: 'A', trap: { optionText: 'f', explanation: 'g' } }] } },
-    groups: { g: { selectedLongSentences: [{ sourceText: 'h', analysisZh: 'i' }], teachingContent: { annotations: [{ sourceRanges: [{ quote: 'j' }] }] } } } }
-  const carried = quoteFields(lecture)
-  const located = '/questions/q:21/locationParaphrases/0'
-  assert.deepEqual(['sourceText', 'targetText', 'targetCue', 'answerText', 'note'].map(name => carried(`${located}/${name}`)), [true, true, true, true, false])
-  assert.deepEqual(['optionText', 'explanation'].map(name => carried(`/questions/q:21/optionAnalysis/0/trap/${name}`)), [true, false])
-  assert.deepEqual(['selectedLongSentences/0/sourceText', 'selectedLongSentences/0/analysisZh', 'teachingContent/annotations/0/sourceRanges/0/quote'].map(place => carried(`/groups/g/${place}`)), [true, false, true])
+// --- found by the independent review ------------------------------------------------------------------------
+
+test('a quote is replaced in its sentence as a word, never inside another word', () => {
+  const lecture = { blanks: { 'b:41': { find: { text: '空前 form 接地点；perform 和 information 不涉及来处。', quotes: ['form'] } } } }
+  const { next, unresolved, review } = carry(lecture, 'He came form the city.', 'He came from the city.')
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.deepEqual(next.blanks['b:41'].find, { text: '空前 from 接地点；perform 和 information 不涉及来处。', quotes: ['from'] })
+})
+
+test('quotes of one sentence that hold each other all follow', () => {
+  const lecture = { blanks: { 'b:41': { find: { text: '看 recieve him 这里。', quotes: ['recieve', 'recieve him'] } } } }
+  const { next, unresolved, review } = carry(lecture, 'They recieve him.', 'They receive him.')
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.deepEqual(next.blanks['b:41'].find, { text: '看 receive him 这里。', quotes: ['receive', 'receive him'] })
+})
+
+test('a repeated word taken out leaves the quotes that still read the same', () => {
+  const lecture = { questions: { 'q:21': { contextEvidence: { beforeQuote: 'the cat' } } }, groups: { g: { teachingContent: { sourceTextId: 's', completedSourceTexts: [], annotations: [{ annotationId: 'a', sourceRanges: [{ textId: 's', paragraphId: 'p', start: 8, end: 15, quote: 'the cat' }] }] } } } }
+  const { next, unresolved, review } = carry(lecture, 'See the the cat.', 'See the cat.')
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.equal(next.questions['q:21'].contextEvidence.beforeQuote, 'the cat')
+  assert.deepEqual(next.groups.g.teachingContent.annotations[0].sourceRanges[0], { textId: 's', paragraphId: 'p', start: 4, end: 11, quote: 'the cat' })
+})
+
+test('a part of a quote that no check reads is listed once and does not stop', () => {
+  const lecture = { questions: { 'q:21': { optionAnalysis: [{ label: 'A', trap: { sourceQuote: 'They got a wastful of gift today.', sourceHighlight: 'got a' } }] } } }
+  const { unresolved, review } = carry(lecture, 'They got a wastful of gift today.', 'They got wasteful gifts today.')
+  assert.deepEqual(unresolved, [])
+  assert.equal(review.length, 1)
+})
+
+test('a starter whose quote marks turn curly finds the essay that has them already', () => {
+  const { document, writingTask } = continuations[0]
+  const straight = `${essayStarter(writingTask.continuationStarters[0])} It was her friend's car.`
+  const curly = straight.replace("friend's", 'friend’s')
+  for (const essayOpens of [straight, curly]) {
+    const next = structuredClone(document)
+    const essay = `${essayOpens} Then it went on.`
+    next.continuationAnalysis.standard.essay = essay
+    next.continuationAnalysis.advanced.essay = essay
+    const { unresolved } = carryLectureQuotes({ lecture: next }, { paragraphId: 'starter:0', source: 'paragraph1Starter', oldText: straight, newText: curly }, {})
+    assert.deepEqual(unresolved, [])
+    assert.equal(next.continuationAnalysis.standard.essay, `${curly} Then it went on.`)
+  }
+})
+
+test('letters taken out of a quoted word are followed, though the old letters stand inside another word', () => {
+  const lecture = { blanks: { 'b:41': { evidence: [{ signalText: 'then', signalSide: 'context-after' }] } } }
+  const { next, unresolved, review } = carry(lecture, 'He thanked them, then teacher left. It felt authentic.', 'He thanked them, the teacher left. It felt authentic.')
+  assert.deepEqual([unresolved, review], [[], []])
+  assert.equal(next.blanks['b:41'].evidence[0].signalText, 'the')
+})
+
+test('a long sentence and its mark keep the same words when a repeated word is taken out', () => {
+  const words = 'that boy ran home.'
+  const lecture = { groups: { g: { selectedLongSentences: [{ sentenceId: 's1', paragraphId: 'p', sourceText: words, displayText: words }],
+    teachingContent: { sourceTextId: 's', completedSourceTexts: [], annotations: [{ annotationId: 'a', sourceRanges: [{ textId: 's', paragraphId: 'p', start: 13, end: 31, quote: words }] }] } } } }
+  const { next, unresolved } = carry(lecture, `He said that ${words}`, `He said ${words}`)
+  assert.deepEqual(unresolved, [])
+  assert.equal(next.groups.g.selectedLongSentences[0].sourceText, words)
+  assert.deepEqual(next.groups.g.teachingContent.annotations[0].sourceRanges[0], { textId: 's', paragraphId: 'p', start: 8, end: 26, quote: words })
+})
+
+test('a lock word that the check still reads with other quote marks does not stop', () => {
+  const seven = { questions: [{ id: 'q:36', stem: '36', answerKey: 'B' }], optionBank: [{ label: 'B', text: "Still, it's fine." }] }
+  const { unresolved } = carryOption({ questions: { 'q:36': { lock: ["it's"] } } }, { questionId: null, label: 'B', oldText: "Still, it's fine.", newText: 'Still, it’s fine.' }, seven, [{ paragraphId: 'p', text: 'But it’s hard. __36__' }])
+  assert.deepEqual(unresolved, [])
+})
+
+test('a quoted word that an edit runs into its neighbour is listed', () => {
+  const lecture = { blanks: { 'b:41': { evidence: [{ signalText: 'every', signalSide: 'context-after' }, { signalText: 'every day', signalSide: 'context-after' }] } } }
+  const { next, unresolved, review } = carry(lecture, 'It is every day life.', 'It is everyday life.')
+  assert.deepEqual([unresolved, review.length], [[], 1])
+  assert.match(review[0], /第 41 题.*「every」/u)
+  assert.equal(next.blanks['b:41'].evidence[1].signalText, 'everyday')
 })

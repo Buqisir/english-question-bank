@@ -35,7 +35,8 @@ import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
   syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
-import { carryLectureQuotes, carryOptionText, carryStemText, quoteFields, withOptionText } from './lib-lecture-quotes.mjs'
+import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
+import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
@@ -61,9 +62,10 @@ const MEDIA_DIRECTORY = 'materialization/media'
 const OCR_REPORT_FILE = 'agent-ocr-correction-report-v2.json'
 // Passage text runs; stems and options are not passage paragraphs.
 const QUESTION_TARGET = /^\/groups\/\d+\/(?:questions\/(\d+)\/(?:stem|options\/(\d+)\/text)|optionBank\/(\d+)\/text)$/u
+const PROMPT_TARGET = /^\/groups\/\d+\/questions\/(\d+)\/prompt$/u
 const TRANSCRIPT_TARGET = /^\/listening\/transcript\/(\d+)\/text$/u
 const LISTENING_EVIDENCE = /^listening-review-evidence\//u
-const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
+const PASSAGE_TARGET = /^\/groups\/\d+(\/blocks\/\d+(?:\/rows\/\d+\/cells\/\d+|\/columns\/\d+\/blocks\/\d+)*)\/content\/(\d+)\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
@@ -205,7 +207,7 @@ function lectureTexts(directory, documents, reviewJoins) {
     const lectures = Object.keys(documents).filter(name => documents[name].groups?.[groupId])
     if (!lectures.length) return { groupId }
     const group = buildNck1AnalysisGroup(projection.paperAsset, source, order, projection.materialization.media)
-    return { groupId, lectures, source, questions: group, joins: joins.filter(join => join.groupId === groupId), paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
+    return { groupId, lectures, source: structuredClone(source), questions: group, joins: joins.filter(join => join.groupId === groupId), paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
   })
 }
 
@@ -220,6 +222,16 @@ function lecturesOfEdit(texts, documents, { jsonPointer }) {
   if (group?.lectures) return group.lectures
   if (jsonPointer.startsWith('/listening/')) return ['analysis-listening.json'].filter(name => documents[name])
   return Object.keys(documents).filter(name => !group || (group.writing ? documents[name].taskType === 'continuation' : documents[name].applicationAnalysis))
+}
+
+// Whether a text of the lecture stands word for word in what the lecture quotes, as it reads after the edits.
+export function stillPrinted(group, document) {
+  const flat = text => normalizeContinuationText(text)
+  const paragraphs = group?.paragraphs ? [...group.paragraphs, ...joinedParagraphs(group.paragraphs, group.joins)].map(({ text }) => text) : []
+  const printed = [...paragraphs, ...paragraphs.map(text => filledIn(text, group.questions)).filter(Boolean),
+    ...group?.paragraphs ? [...group.questions.questions.map(({ stem }) => stem), ...optionTextsOf(group.questions)] : [],
+    ...Object.values(group?.writing ?? {}).flat(), ...Object.values(document.materials ?? {}).map(({ transcript }) => transcript)].filter(Boolean).map(flat)
+  return value => value.split(/\s+\/\s+/u).every(part => printed.some(text => standsIn(text, flat(part))))
 }
 
 // The passage as a lecture reads it: a joined paragraph is one, under the id of its first half. Lectures
@@ -258,6 +270,30 @@ function carryQuestionEdit(group, documents, [, questionIndex, optionIndex, bank
   return found
 }
 
+// A paragraph or table cell of the paper by its place: { id, content }.
+function blockAt(source, place) {
+  const block = source?.blocks && place.split('/').slice(1).reduce((value, key) => value?.[key], source)
+  return block?.content ? { id: block.cellId ?? block.blockId, content: block.content } : null
+}
+
+// The paragraph (or table cell) a run belongs to, found by its place in the paper: the same words may stand in
+// other cells. Null when the paper's structure is not at hand or reads otherwise.
+function runChange(group, [, place, index], { oldText, newText }) {
+  const block = blockAt(group.source, place)
+  const paragraph = block && group.paragraphs.find(({ paragraphId }) => paragraphId === block.id)
+  if (!paragraph || block.content[index]?.text !== oldText) return null
+  let at = 0
+  for (const inline of block.content.slice(0, index).filter(({ kind }) => kind === 'text')) {
+    const from = paragraph.text.indexOf(inline.text, at)
+    if (from < 0) return null
+    at = from + inline.text.length
+  }
+  at = paragraph.text.indexOf(oldText, at)
+  if (at < 0) return null
+  block.content[index] = { ...block.content[index], text: newText }
+  return { paragraphId: paragraph.paragraphId, oldText: paragraph.text, newText: paragraph.text.slice(0, at) + newText + paragraph.text.slice(at + oldText.length) }
+}
+
 // Carries one edited run of a passage, a question or a continuation task into the lectures that quote it.
 export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
   const group = texts[Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])]
@@ -274,8 +310,19 @@ export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText 
   const asked = group?.paragraphs && QUESTION_TARGET.exec(jsonPointer)
   if (asked) return carryQuestionEdit(group, documents, asked, { oldText, newText })
   const found = { unresolved: [], review: [] }
-  if (!group?.paragraphs || !PASSAGE_TARGET.test(jsonPointer)) return found
-  const [change] = paragraphChangesFor(new Map(group.paragraphs.map(({ paragraphId, text }) => [paragraphId, text])), [{ jsonPointer, oldText, newText }])
+  const hinted = group?.paragraphs && group.source?.questions[PROMPT_TARGET.exec(jsonPointer)?.[1]]
+  if (hinted) {
+    // The passage prints the same hint, and the lecture repeats it.
+    for (const name of group.lectures) if (documents[name].blanks?.[hinted.questionId]?.hint) found.unresolved.push(`${name} 第 ${hinted.canonicalNumber} 题的提示词「${oldText}」要和原文、讲评一起改`)
+    return found
+  }
+  const run = group?.paragraphs && PASSAGE_TARGET.exec(jsonPointer)
+  if (!run) return found
+  const block = blockAt(group.source, run[1])
+  // A table outside a reading passage is no paragraph, and no lecture quotes it.
+  if (block && !group.paragraphs.some(({ paragraphId }) => paragraphId === block.id)) return found
+  const change = runChange(group, run, { oldText, newText })
+    ?? paragraphChangesFor(new Map(group.paragraphs.map(({ paragraphId, text }) => [paragraphId, text])), [{ jsonPointer, oldText, newText }])[0]
   if (!change) return found
   const before = { halves: group.paragraphs, joined: joinedParagraphs(group.paragraphs, group.joins) }
   group.paragraphs = group.paragraphs.map(entry => (entry.paragraphId === change.paragraphId ? { ...entry, text: change.newText } : entry))
@@ -284,6 +331,7 @@ export function carryTextEdit(texts, documents, { jsonPointer, oldText, newText 
   for (const name of group.lectures) {
     const layout = layoutOf(documents[name], group.joins)
     const at = before[layout].findIndex(({ paragraphId, text }) => after[layout].find(entry => entry.paragraphId === paragraphId).text !== text)
+    if (at < 0) continue // a blank at the break: the joined paragraph reads the same
     const { paragraphId, text } = before[layout][at]
     const carried = carryLectureQuotes({ [name]: documents[name] }, { paragraphId, oldText: text, newText: after[layout][at].text },
       { paragraphs: before[layout], questions: group.questions, optionTexts })
@@ -515,8 +563,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     // Notes a person wrote about a corrected word: they are read, not changed.
     for (const change of changes) {
       for (const name of lecturesOfEdit(texts, documents, change)) {
-        const carried = quoteFields(documents[name])
-        lectureReview.push(...lectureMentions({ [name]: documents[name] }, [change], at => carried(at.slice(name.length))))
+        lectureReview.push(...lectureMentions({ [name]: documents[name] }, [change], stillPrinted(texts[/^\/groups\/(\d+)\//u.exec(change.jsonPointer)?.[1]], documents[name])))
       }
     }
   }
