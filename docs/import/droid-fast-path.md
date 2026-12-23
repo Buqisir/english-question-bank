@@ -46,7 +46,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 | 4 | 第二轮：5 个 worker 并行 | 摘要 3 片、metadata 1 份、独立做题 1 份（看不到官方答案，BUB-624）；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext；独立做题和官方答案不一样的题组排一个强档 worker 重做 | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
-| 7 | `fast-import.mjs submit <id> [--resolves <ids>]` | 听力音频与题段归属核对；匹配的非 usable 组标记待听核，中文半角编号只提示；独立做题没做完、没归类或还有题等 Owner 定就停（本机预览不等 Owner）→ push Candidate → 登录 Review 截 Screen | 约 1 分 |
+| 7 | 送生产前先在本机跑完 `preview-local` → `report --local-only` → `lecture`；`fast-import.mjs submit <id> [--resolves <ids>]` | 讲评缺一组就停；听力音频与题段归属核对；匹配的非 usable 组标记待听核，中文半角编号只提示；独立做题没做完、没归类或还有题等 Owner 定就停（本机预览不等 Owner）→ push Candidate → 登录 Review 截 Screen | 约 1 分 |
 | 8 | 主 Agent 抽查 Screen 截图后 `fast-import.mjs report <id> --screen "…" --pdf "…"` | 写 evidence v4 与 `校正报告与预处理完成表.md` | 数秒 |
 | 9 | 生产送审时 `fast-import.mjs soft-publish <id>` | 导题账号把这次送审的 Candidate 软发布（只对 Owner 可见）；公开发布由 Owner 在卷详情页转正。结果不是 published 时报 operationId 给 Owner，不重发（[BUB-379](https://linear.app/bubububu/issue/BUB-379)，Owner 2026-12-07 定） | 待实测 |
 
@@ -64,14 +64,18 @@ OCR 文本修订（#647）。缺失软项可留空并标注（#648）。
 ### 真题讲评（Owner 2026-12-04 定）
 
 每套新导真题须写讲评并双审，见 [导题合同](agent-contract.md#当前公共卷增量与消费者)。
-完整 NCK1 public-paper-v1 的安装方式如下。
-在 paper 工作目录设置 `config.withTeachingAnalyses: true`，放齐九份 staged 输入
-（reading A–D、seven、cloze、grammar、application、continuation）；听力讲评可选，有则校验。
-首次送审在 finish 前安装；已有无讲评 Candidate 则先由 Owner 退回，随后安装文件并运行
+新卷（真题和模拟卷）一律先写讲评再送审，线上只出一版（Owner 2026-12-23，BUB-625）：本机绑定下
+`preview-local`、`report --local-only` 之后运行 `fast-import.mjs lecture <id>`，写稿、合稿、复核（模拟卷 1 位、真题 2 位）、
+目检解析 PDF，最后自动装回卷目录；换生产绑定后 `submit` 按本卷实际题组核对，缺一组就停。
+不用设 `config.withTeachingAnalyses`，题卷 PDF 也不用重冻，沿用目检过的那几份。
+
+旧做法只用于已有无讲评 Candidate 的卷：在 paper 工作目录设置 `config.withTeachingAnalyses: true`，放齐本卷各题组的 staged 输入
+（完整 NCK1 卷是 reading A–D、seven、cloze、grammar、application、continuation 九份）；听力讲评可选，有则校验。
+先由 Owner 退回，随后安装文件并运行
 `fast-import.mjs finish <id> --feedback-fix <issueId> --redo-from freeze`。
 重新目检 PDF 后运行 `review.mjs verify-analyses <id>`，再 `fast-import.mjs submit <id> --resolves <issueId>`；
 新 revision 的 Screen 打开“讲评”检查。复用现有打包逻辑，不覆盖旧 revision。
-config/staged 文件属于冻结输入，不可直接补文件后复用旧 products 清单。
+改了 config 就要重冻 products；不要手工补 staged 文件后沿用旧清单，用 `lecture` 装回。
 新批准为 `layout_and_analysis`；无讲评仍 `layout_only`，旧凭据不升格。四款 PDF 内容边界不变。
 
 ### 原卷设计无听力与本地交付

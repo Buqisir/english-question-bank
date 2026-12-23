@@ -52,9 +52,12 @@ there only for papers inside a current Owner batch authorization.
    unsealed candidate imported before that, with wraps in its transcript, stops at the
    round-2 listening prompt or reports `sentences must match the program alignment`.
    That is expected: rerun its listening round; stored translations follow their ranges.
-4. Complete the required [lecture writing and dual review](../../../docs/import/agent-contract.md#当前公共卷增量与消费者)
-   for each new real exam (Owner 2026-12-04 定). Run `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
-   the printed writing-reference outline.
+4. Run `fast-import.mjs finish <id>`. Inspect every page of the four contact sheets and
+   the printed writing-reference outline. Then, on the local binding, run `preview-local`,
+   `report --local-only` and `lecture <id>` until `status: done`: every new paper carries its
+   reviewed lectures before the production submit, so only one version goes online (Owner
+   2026-12-23, BUB-625; [contract](../../../docs/import/agent-contract.md#当前公共卷增量与消费者)).
+   `submit` stops when any group has none.
 5. Nothing blocking: `fast-import.mjs submit <id>` uploads the Candidate and captures
    Screen tiles. Inspect the tiles.
 6. `fast-import.mjs report <id> --screen "<what was checked>" --pdf "<what was checked>"`.

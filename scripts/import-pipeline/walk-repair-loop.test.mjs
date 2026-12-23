@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildWalkFindings } from '../../shared/paper-qa/walkFindings.mjs'
-import { walkRepairLoop } from './fast-import.mjs'
+import { WALK_PARTS, buildWalkFindings } from '../../shared/paper-qa/walkFindings.mjs'
+import { walkOutcome } from './batch-run.mjs'
+import { walkNeedsRerun, walkRepairLoop } from './fast-import.mjs'
 
+const ALL_RAN = WALK_PARTS.map(([part]) => ({ part, status: 'ran' }))
 const quote = { ruleId: 'T1.straight-double-quote', level: 'fail', source: '网页', excerpt: 'said, "Go' }
 const dash = { ruleId: 'T2.hyphen-as-dash', level: 'fail', source: '网页', excerpt: 'him - and' }
 const site = { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机', excerpt: '39%' }
@@ -11,7 +13,7 @@ const site = { ruleId: 'W7.mobile-chrome-covers', level: 'fail', source: '手机
 function rig(byRevision, { ready = true, publish = true } = {}) {
   const calls = []
   const reports = Object.fromEntries(Object.entries(byRevision).map(([revision, rows]) =>
-    [revision, buildWalkFindings({ paperId: 'p', revisionId: revision, rows })]))
+    [revision, buildWalkFindings({ paperId: 'p', revisionId: revision, rows, parts: ALL_RAN })]))
   return {
     calls,
     options: {
@@ -59,4 +61,22 @@ test('without the repair command, or when repair publishes nothing, the walk res
   assert.equal(revisionId, 'rev-0')
   assert.equal(rounds[0].revisionId, null)
   assert.deepEqual(idle.calls, ['walk:rev-0', 'repair-1:rev-0'])
+})
+
+test('a walk with a part that did not run is walked again, unless a repair already replaced that revision', () => {
+  const parts = ALL_RAN.map((entry) => entry.part === 'listening' ? { ...entry, status: 'failed' } : entry)
+  const steps = { walk: { result: { revisionId: 'rev-0', parts } } }
+  assert.equal(walkNeedsRerun(steps, 'walk', 'rev-0'), true)
+  assert.equal(walkNeedsRerun({ walk: { result: { revisionId: 'rev-0', parts: ALL_RAN } } }, 'walk', 'rev-0'), false)
+  assert.equal(walkNeedsRerun({ walk: { result: { revisionId: 'rev-0', parts: ALL_RAN } } }, 'walk', 'rev-1'), true)
+  assert.equal(walkNeedsRerun({ ...steps, 'walk-repair-1': { result: { fromRevisionId: 'rev-0' } } }, 'walk', 'rev-0'), false)
+  assert.equal(walkNeedsRerun({ 'walk-1': { result: { revisionId: 'rev-1', parts } } }, 'walk-1', 'rev-1'), true)
+})
+
+test('the batch keeps a walk that did not finish for the next run', () => {
+  assert.equal(walkOutcome(1, null, 'walk.log').walk.failed, true)
+  assert.equal(walkOutcome(0, undefined, null).walk.failed, true, 'skipped for want of the walk account')
+  const parts = ALL_RAN.map((entry) => entry.part === 'listening' ? { ...entry, status: 'failed', reason: '没取到分段' } : entry)
+  assert.match(walkOutcome(0, { clean: false, parts }, null).walk.reason, /没跑成：听力（没取到分段）/u)
+  assert.equal(walkOutcome(0, { clean: false, parts: ALL_RAN }, null).walk.failed, undefined, 'findings alone are a finished walk')
 })
