@@ -16,8 +16,9 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { surfaceProps } from '../../shared-ui/surfaceProps.ts'
 import { NotebookError, readMistakeMaterial, readNotebook } from '../listening-notebook/api'
 import { isMaterialEntry, materialHeading, practiceUnits, segmentHeading, type MaterialEntry } from '../listening-notebook/practiceUnits'
-import { ListeningTransport, registerListeningRange } from '../paper-browse/ListeningSegmentPlayer'
-import { fallingBack, noteOpusFailure, pickListeningAudioSrc, playRequestedAt, useSaveData } from '../paper-browse/listeningAudioSource'
+import { clipPlayer } from '../paper-browse/clipPlayer'
+import { ListeningTransport, playListeningAudio, registerListeningRange } from '../paper-browse/ListeningSegmentPlayer'
+import { useSaveData } from '../paper-browse/listeningAudioSource'
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import { useMediaSession, type MediaSessionTrack } from '../paper-browse/useMediaSession'
 import '../listening-notebook/listeningNotebook.css'
@@ -33,6 +34,14 @@ import './listeningToday.css'
  * 参考：web.dev Media Session 的 playlist 示例（一个 audio 换 src）、AntennaPod 的队列和连续播放、
  * asbplayer 的遮字幕听（上一轮调研）。
  */
+
+/** failed：这段打不开（不在了、放不了）。offline：没连上，网好了再取就行。 */
+type Fetched = MaterialEntry[] | 'failed' | 'offline'
+
+/** 没连上服务器（断网、网关 5xx）的不算这段坏了。 */
+function missed(error: unknown): 'failed' | 'offline' {
+  return error instanceof TypeError || (error instanceof NotebookError && error.status >= 500) ? 'offline' : 'failed'
+}
 
 type Track = {
   key: string
@@ -63,8 +72,7 @@ function rangeOf(entries: MaterialEntry[], onePass: boolean) {
   const firstPassEnd = Math.max(...sentences.map(sentence => sentence.passes[0]?.end ?? 0))
   const hasSecond = sentences.some(sentence => sentence.passes[1])
   const end = onePass && hasSecond && firstPassEnd > audio.startSeconds ? Math.min(audio.endSeconds, firstPassEnd + 0.5) : audio.endSeconds
-  // 省流量音轨：能放 Opus 就放 Opus，放不了退回 MP3（fallback）。
-  return { url: pickListeningAudioSrc(audio), fallback: audio.url, startSeconds: audio.startSeconds, endSeconds: end }
+  return { source: audio, startSeconds: audio.startSeconds, endSeconds: end }
 }
 
 function useTracks(userId: string | undefined, notebookId: string | null) {
@@ -113,7 +121,7 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   const { state, retry } = useTracks(userId, notebookId)
   const tracks = useMemo(() => state && 'tracks' in state ? state.tracks : [], [state])
   const [index, setIndex] = useState(0)
-  const [loaded, setLoaded] = useState<Map<string, MaterialEntry[] | 'failed'>>(new Map())
+  const [loaded, setLoaded] = useState<Map<string, Fetched>>(new Map())
   const [onePass, setOnePass] = useState(readOnePass)
   const [showText, setShowText] = useState(false)
   const [audioNode, setAudioNode] = useState<HTMLAudioElement | null>(null)
@@ -121,11 +129,9 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const attachAudio = useCallback((node: HTMLAudioElement | null) => { audioRef.current = node; setAudioNode(node) }, [])
   const audio = audioNode
-  const pending = useRef(new Map<string, Promise<MaterialEntry[] | 'failed'>>())
+  const pending = useRef(new Map<string, Promise<Fetched>>())
   // 自动接下一段：播完一段（或锁屏上点「下一段」）时为真，取到下一段后接着播。
   const autoplay = useRef(false)
-  // 这次会话里放不了的 Opus 地址：之后同一份录音直接用 MP3。
-  const opusFailed = useRef(new Set<string>())
   // 这次进页已记过练习的段：暂停再放、来回切都不重记。
   const recorded = useRef(new Set<string>())
   const saveData = useSaveData()
@@ -134,16 +140,19 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     if (!track) return Promise.resolve('failed' as const)
     let promise = pending.current.get(track.key)
     if (!promise) {
-      promise = track.load().catch(() => 'failed' as const)
+      promise = track.load().catch(missed)
       pending.current.set(track.key, promise)
-      void promise.then(result => setLoaded(value => new Map(value).set(track.key, result)))
+      void promise.then(result => {
+        if (result === 'offline') pending.current.delete(track.key)
+        setLoaded(value => new Map(value).set(track.key, result))
+      })
     }
     return promise
   }, [])
 
   const track = tracks[index]
   const entries = track ? loaded.get(track.key) : undefined
-  const ready = entries && entries !== 'failed' ? entries : null
+  const ready = Array.isArray(entries) ? entries : null
   const range = useMemo(() => ready && rangeOf(ready, onePass), [ready, onePass])
 
   // 当前这段和下一段先取（弱网：进一段时预取下一段，规划「手机端硬要求」）；省流量时只取当前这段。
@@ -152,7 +161,7 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     if (!saveData) void fetchTrack(tracks[index + 1])
   }, [fetchTrack, track, tracks, index, saveData])
 
-  // 一段打不开就跳过（自动连播时），不卡住。
+  // 一段打不开就跳过（自动连播时），不卡住。没连上的不跳：后面几段一样取不到，会一路跳到最后。
   useEffect(() => {
     if (entries === 'failed' && autoplay.current && index < tracks.length - 1) setIndex(value => value + 1)
   }, [entries, index, tracks.length])
@@ -161,41 +170,16 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   useLayoutEffect(() => {
     const audio = audioRef.current
     if (!audio || !range || !track || !ready) return
-    registerListeningRange(audio, { ...range, label: `${track.title} ${track.detail}` })
-    const src = opusFailed.current.has(range.url) ? range.fallback : range.url
-    const sameSource = audio.getAttribute('src') === src || audio.getAttribute('src') === range.fallback
-    if (!sameSource) audio.src = src
-    if (!sameSource || audio.currentTime < range.startSeconds || audio.currentTime >= range.endSeconds - 0.05) {
-      try { audio.currentTime = range.startSeconds } catch { /* 还没加载：loadedmetadata 后再跳。 */ }
+    registerListeningRange(audio, { startSeconds: range.startSeconds, endSeconds: range.endSeconds, label: `${track.title} ${track.detail}` })
+    const clip = clipPlayer(audio)
+    if (clip.setSource(range.source) || audio.currentTime < range.startSeconds || audio.currentTime >= range.endSeconds - 0.05) {
+      clip.moveTo(range.startSeconds)
     }
     if (autoplay.current) {
       autoplay.current = false
-      void audio.play().catch(() => {})
+      void playListeningAudio(audio).catch(() => {})
     }
   }, [audioNode, range, track, ready])
-
-  // Opus 放不了：换回 MP3，回到原来的位置；正在放就接着放。
-  useEffect(() => {
-    if (!audio || !range) return
-    const onError = () => {
-      if (audio.getAttribute('src') !== range.url || range.url === range.fallback || !noteOpusFailure(audio)) return
-      opusFailed.current.add(range.url)
-      const at = Math.max(audio.currentTime, range.startSeconds)
-      // 放不了时元素可能已经回到暂停：10 秒内按过播放（或正要自动接段）就当要放，和整卷播放条同一口径。
-      const play = !audio.paused || autoplay.current || Date.now() - (playRequestedAt.get(audio) ?? 0) < 10_000
-      fallingBack.add(audio)
-      audio.src = range.fallback
-      const resume = () => {
-        fallingBack.delete(audio)
-        audio.currentTime = at
-        if (play) void audio.play().catch(() => {})
-      }
-      audio.addEventListener('loadedmetadata', resume, { once: true })
-      audio.load()
-    }
-    audio.addEventListener('error', onError)
-    return () => audio.removeEventListener('error', onError)
-  }, [audio, range])
 
   // 一段真正开始放时记一次「只听」练习（数据底座 practice_sessions，入口 replay）。
   useEffect(() => {
@@ -210,13 +194,8 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     return () => audio.removeEventListener('playing', onPlaying)
   }, [audio, track, ready, notebookId])
 
-  // 刚换地址时还不能跳时间：元数据到了再跳到段首。
-  useEffect(() => {
-    if (!audio || !range) return
-    const onMeta = () => { if (audio.currentTime < range.startSeconds - 0.5) audio.currentTime = range.startSeconds }
-    audio.addEventListener('loadedmetadata', onMeta)
-    return () => audio.removeEventListener('loadedmetadata', onMeta)
-  }, [audio, range])
+  /** 正在听：放着，或者放到一半没放出来（这时换段也是要接着听）。 */
+  const listening = () => Boolean(audio && (!audio.paused || clipPlayer(audio).getState().phase === 'failed'))
 
   const go = useCallback((next: number, play: boolean) => {
     if (next < 0 || next >= tracks.length) return
@@ -256,16 +235,16 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   }, [audio, range, index, tracks.length, go])
 
   const mediaTrack: MediaSessionTrack | null = track && range
-    ? { title: track.detail, artist: track.title, album: state && 'title' in state ? state.title : '伴听连播', ...range }
+    ? { title: track.detail, artist: track.title, album: state && 'title' in state ? state.title : '伴听连播', startSeconds: range.startSeconds, endSeconds: range.endSeconds }
     : null
   useMediaSession(audio, mediaTrack, {
-    onPlay: () => { if (audio) void audio.play().catch(() => {}) },
+    onPlay: () => { if (audio) void playListeningAudio(audio).catch(() => {}) },
     onPause: () => audio?.pause(),
     onPrevious: index > 0 ? () => go(index - 1, true) : undefined,
     onNext: index < tracks.length - 1 ? () => go(index + 1, true) : undefined,
   })
 
-  useEffect(() => () => audio?.pause(), [audio])
+  useEffect(() => () => { if (audio) clipPlayer(audio).dispose() }, [audio])
 
   const sentences = ready && ready[0].material?.segmentId === ready[0].audio.segmentId ? ready[0].material.sentences : undefined
   // 这一页只有一个名字「连着听」（顶栏、页题、入口都是它，BUB-523）；放的是哪些材料写在右边。
@@ -299,11 +278,12 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
             <p className="notebook-muted">{track?.detail}</p>
             {entries === 'failed' ? <Notice kind="error" action={index < tracks.length - 1 ? { label: '下一段', onClick: () => go(index + 1, false) } : undefined}>
               这段暂时打不开。</Notice>
+              : entries === 'offline' ? <Notice kind="error" action={{ label: '再试一次', onClick: () => void fetchTrack(track) }}>这段没取到，检查网络后再试。</Notice>
               : !ready ? <Notice kind="waiting">正在取录音</Notice>
               : !(showText && sentences?.length) && <ListeningTransport audio={audio} onActivate={() => {}} />}
             <div className="listening-replay-controls">
-              <Button tone="strong" icon={<ChevronLeft size={16} />} disabled={index === 0} onClick={() => go(index - 1, Boolean(audio && !audio.paused))}>上一段</Button>
-              <Button tone="strong" icon={<ChevronRight size={16} />} disabled={index >= tracks.length - 1} onClick={() => go(index + 1, Boolean(audio && !audio.paused))}>下一段</Button>
+              <Button tone="strong" icon={<ChevronLeft size={16} />} disabled={index === 0} onClick={() => go(index - 1, listening())}>上一段</Button>
+              <Button tone="strong" icon={<ChevronRight size={16} />} disabled={index >= tracks.length - 1} onClick={() => go(index + 1, listening())}>下一段</Button>
               <ChipToggle pressed={onePass} onClick={() => {
                 const next = !onePass
                 setOnePass(next)

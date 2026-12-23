@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { noteOpusFailure, pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
+import { clipPlayer } from '../paper-browse/clipPlayer'
 import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { refreshSession } from '../../auth/session'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -159,7 +159,7 @@ function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | u
   </section>
 }
 
-type CardMaterial = { audioUrl: string; fallbackUrl: string; sentence: ListeningSentence; entry: MaterialEntry }
+type CardMaterial = { sentence: ListeningSentence; entry: MaterialEntry }
 
 function TodayDictation({ cards, onDone, onClose }: { cards: TodayCard[]; onDone: () => void; onClose: () => void }) {
   const [index, setIndex] = useState(0)
@@ -192,10 +192,19 @@ function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; on
       const entry = result.find(item => item.source.questionId === card.anchor.questionId) ?? result[0]
       const sentence = entry?.material?.sentences?.find(item => item.id === card.anchor.sentenceId)
       if (!entry?.audio || !sentence) throw new Error('unavailable')
-      setMaterial({ audioUrl: pickListeningAudioSrc(entry.audio), fallbackUrl: entry.audio.url, sentence, entry: entry as MaterialEntry })
+      setMaterial({ sentence, entry: entry as MaterialEntry })
     }).catch(() => { if (!controller.signal.aborted) setFailed(true) })
     return () => controller.abort()
   }, [card])
+
+  useEffect(() => {
+    if (!audio || !material) return
+    const clip = clipPlayer(audio)
+    // 这页没有播放条，只放一句：从媒体键恢复时没有句末，不让它往下放。
+    clip.onOutsidePlay = () => audio.pause()
+    clip.setSource(material.entry.audio)
+    return () => clip.dispose()
+  }, [audio, material])
 
   const onCompared = useCallback((value: boolean) => setCompared(value), [])
 
@@ -215,11 +224,7 @@ function DictationCard({ card, onRated, onSkip, onClose }: { card: TodayCard; on
   if (failed) return <Notice kind="error" action={{ label: '跳过这句', onClick: onSkip }}>这句的录音暂时打不开。</Notice>
   if (!material) return <Notice kind="waiting">正在取这句的录音</Notice>
   return <>
-    <audio ref={setAudio} src={material.audioUrl} preload="none" hidden onError={event => {
-      // Opus 放不了就换回 MP3（下次点「听」从 MP3 放）。
-      const element = event.currentTarget
-      if (element.getAttribute('src') !== material.fallbackUrl && noteOpusFailure(element)) element.src = material.fallbackUrl
-    }} />
+    <audio ref={setAudio} preload="none" hidden />
     <DictationPanel audio={audio} activate={() => {}} defaultMode={wide ? 'sentence' : 'blanks'}
       target={{ sentence: material.sentence, questionNo: material.entry.question.questionNo, wrong: false,
         source: { paperId: card.anchor.paperId, questionId: card.anchor.questionId, sourceAssetVersion: material.entry.publication.sourceAssetVersion } }}

@@ -492,7 +492,10 @@ export function createListeningRecLabelStore({
           snapshot = await runWithReader(() => buildSliced(() => started !== epoch))
         } catch (error) {
           // 出错的是旧的一轮，途中又来了新的：等着的人要的是新的，接着建。
-          if (started !== epoch) continue
+          if (started !== epoch) {
+            warn(`[listening-rec] 后台建快照失败，途中有新的写入，接着重建：${error?.message || error}`)
+            continue
+          }
           throw error
         }
         if (!snapshot || started !== epoch) continue

@@ -13,7 +13,7 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { listeningAudioRange, listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
-import { sentenceLeadSeconds } from './clipPlayer'
+import { recoverAudio, sentenceLeadSeconds } from './clipPlayer'
 import { isFallingBackToMp3 } from './listeningAudioSource'
 
 export const LOOP_STEPS = [0, 3, 5, Infinity] as const
@@ -100,6 +100,7 @@ export class SentencePlayback {
   sentenceStart(index: number, repeating = this.isRepeating()) { return this.pass(index, repeating).start }
 
   private seek(seconds: number) {
+    recoverAudio(this.audio)
     this.ownSeek = true
     this.audio.currentTime = seconds
   }

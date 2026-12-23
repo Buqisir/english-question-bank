@@ -9,8 +9,8 @@ import {
   DICTATION_MODE_HINTS, DICTATION_WORD_KIND_HINTS, DICTATION_WORD_KINDS, compareDictation, dictationBlanks, dictationWords,
   type DictationMode, type DictationResult, type DictationWordKind,
 } from '../../../../shared/listening-rec/dictation.mjs'
-import { playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
-import { leadInSeconds } from '../paper-browse/sentencePlayback'
+import { clipPlayer, type ClipResult } from '../paper-browse/clipPlayer'
+import { listeningAudioRange } from '../paper-browse/ListeningSegmentPlayer'
 import type { DictationCauseInfo, DictationSave } from './api'
 
 /**
@@ -33,36 +33,25 @@ type Saved = { id: string; cause: DictationCauseInfo }
 const SLOW_RATE = 0.75
 
 /**
- * 只播这一句：到句尾就停，速度还原成播放条原来的（playbackRate 和 defaultPlaybackRate 一起，
+ * 只播这一句。速度还原成播放条原来的（playbackRate 和 defaultPlaybackRate 一起，
  * 不然还没加载的录音在 loadedmetadata 时会被播放器改回默认速度）。返回提前停的办法。
- * 句尾靠 rAF 看得准；页面在后台时 rAF 停了，timeupdate 兜底。
  */
-function playClip(audio: HTMLAudioElement, { start, end }: { start: number; end: number }, rate: number, onStop: () => void) {
-  let frame = 0
-  let done = false
+function playSentence(audio: HTMLAudioElement, { start, end }: { start: number; end: number }, rate: number, onStop: (result: ClipResult) => void) {
+  const clip = clipPlayer(audio)
   const before = { rate: audio.playbackRate, defaultRate: audio.defaultPlaybackRate }
-  const check = () => { if (audio.currentTime >= end) audio.pause() }
-  const stop = () => {
+  let done = false
+  const finish = (result: ClipResult) => {
     if (done) return
     done = true
-    cancelAnimationFrame(frame)
-    audio.removeEventListener('pause', stop)
-    audio.removeEventListener('timeupdate', check)
     audio.defaultPlaybackRate = before.defaultRate
     audio.playbackRate = before.rate
-    onStop()
+    onStop(result)
   }
-  const watch = () => {
-    check()
-    if (!done) frame = requestAnimationFrame(watch)
-  }
-  audio.currentTime = leadInSeconds(audio, start)
   audio.defaultPlaybackRate = rate
   audio.playbackRate = rate
-  audio.addEventListener('pause', stop)
-  audio.addEventListener('timeupdate', check)
-  void playListeningAudio(audio).then(() => { if (!done) frame = requestAnimationFrame(watch) }).catch(stop)
-  return () => { if (!done) { audio.pause(); stop() } }
+  void clip.play({ start, end, floor: listeningAudioRange(audio)?.startSeconds }).then(finish)
+  // 当场还原，不等 play() 收场：马上又放一遍时，记下的「原来的速度」不能是这一遍的慢速。
+  return () => { if (!done) { clip.pause(); finish('stopped') } }
 }
 
 const STATUS_WORDS: Partial<Record<string, string>> = { missed: '（漏了）', wrong: '（写错）', spelling: '（拼写小错）' }
@@ -83,6 +72,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   const [mode, setMode] = useState<DictationMode>(() => defaultMode === 'blanks' && !dictationBlanks(target.sentence.en).length ? 'sentence' : defaultMode)
   const [slow, setSlow] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [playFailed, setPlayFailed] = useState(false)
   const [text, setText] = useState('')
   const [blanksTyped, setBlanksTyped] = useState<Record<number, string>>({})
   const [result, setResult] = useState<DictationResult | null>(null)
@@ -99,8 +89,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     stopRef.current()
     activate(audio)
     setPlaying(true)
-    stopRef.current = playClip(audio, sentence.passes[0], slow ? SLOW_RATE : 1, () => {
+    setPlayFailed(false)
+    stopRef.current = playSentence(audio, sentence.passes[0], slow ? SLOW_RATE : 1, clipResult => {
       setPlaying(false)
+      setPlayFailed(clipResult === 'failed')
       stopRef.current = () => {}
     })
   }
@@ -177,6 +169,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
         </InfoButton>
       </span>}
     </div>
+    {playFailed && <Notice kind="error">{`录音没放出来，检查网络后点「${result ? '再听' : '播放这句'}」。`}</Notice>}
 
     {!result && (mode === 'sentence'
       ? <TextAreaField label="听到的句子" hideLabel rows={2} value={text} lang="en" placeholder="听到什么写什么"

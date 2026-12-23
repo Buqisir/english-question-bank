@@ -9,6 +9,7 @@ import { Button } from '../../shared-ui/Button'
 import { Menu } from '../../shared-ui/Menu'
 import { Tooltip } from '../../shared-ui/Tooltip'
 import { LISTENING_RATES, applyListeningRate, readListeningRate } from './listeningRate'
+import { clipPlayer, recoverAudio } from './clipPlayer'
 import { LOOP_STEPS, useSentencePlayback } from './sentencePlayback'
 import { fallingBack, formatAudioSize, listeningAudioBytes, noteOpusFailure, pickListeningRendition, playRequestedAt, saveDataToggleAvailable, setSaveDataPreference, useSaveData } from './listeningAudioSource'
 import type { ListeningAudioSource } from './listeningAudioSource'
@@ -51,7 +52,7 @@ export function registerListeningRange(audio: HTMLAudioElement, range: Pick<Prop
 export function playListeningAudio(audio: HTMLAudioElement) {
   playRequestedAt.set(audio, Date.now())
   const range = audioRanges.get(audio)
-  if (audio.error) audio.load()
+  recoverAudio(audio)
   if (range && (audio.currentTime < range.startSeconds || audio.currentTime >= range.endSeconds - 0.05)) {
     audio.currentTime = range.startSeconds
   }
@@ -503,6 +504,7 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
 
   useEffect(() => {
     if (!audio) return
+    const clip = clipPlayer(audio)
     let lastUpdate = -Infinity
     const syncProgress = () => {
       lastUpdate = performance.now()
@@ -515,15 +517,17 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
       syncProgress()
       setPlaying(!audio.paused)
       setRate(audio.playbackRate)
-      setError(Boolean(audio.error))
+      setError(Boolean(audio.error) || clip.getState().phase === 'failed')
     }
     const events = ['play', 'pause', 'ended', 'seeked', 'ratechange', 'error', 'loadstart'] as const
     // 记住的语速：这条录音还没开始播时套上（播放中别人调过的不改）。
     if (audio.paused && audio.currentTime === 0) applyListeningRate(audio, readListeningRate())
     events.forEach(event => audio.addEventListener(event, sync))
     audio.addEventListener('timeupdate', onTimeUpdate)
+    const unsubscribe = clip.subscribe(sync)
     sync()
     return () => {
+      unsubscribe()
       events.forEach(event => audio.removeEventListener(event, sync))
       audio.removeEventListener('timeupdate', onTimeUpdate)
     }
