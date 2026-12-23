@@ -122,7 +122,11 @@ export class ClipPlayer {
    */
   playOn(within?: { startSeconds: number; endSeconds: number }) {
     this.attach()
-    if (this.settle) this.halt('stopped')
+    // 接过正在放的一段：只让它收场，不停录音。停一下会迟到一个 pause 事件，逐句控制器会当成用户按了暂停，
+    // 把刚要放的片段清掉，片段放完就停不下来。
+    const { settle } = this
+    this.settle = null
+    settle?.('stopped')
     this.recover()
     const at = this.position()
     if (within && (at < within.startSeconds || at >= within.endSeconds - ARRIVED_EDGE)) this.seek(within.startSeconds)
