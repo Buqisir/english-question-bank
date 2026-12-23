@@ -22,7 +22,9 @@ import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.m
 import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
 import { lectureProblemText, lectureSubmitProblems } from './lib-lecture-install.mjs'
 import { DONE_SHEET_FILE, doneSheetHeadline, doneSheetLines } from './lib-done-sheet.mjs'
-import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
+import { onlyLookMissing, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
+import { LOOK_REQUEST_FILE, walkLookItem } from '../paper-walk/look.mjs'
+import { SOURCE_COMPARE_ASK, sourceCompareSheets } from './lib-source-compare.mjs'
 import { visualBatches, validateVisualPart, resolveVisualParts } from './pdf-visual-shards.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -572,6 +574,47 @@ export function checkPdfs(paperId) {
   return result
 }
 
+// The PDF beside the original (BUB-627): broken paragraphs, dropped lines and missing writing-box text
+// look fine on the product page alone.
+async function compareWithSource(ctx, paper, products, binding) {
+  const paperDir = path.join(papersRoot, paper.paperId)
+  const logs = path.join(ctx.dir, 'logs', paper.paperId)
+  const sheets = sourceCompareSheets({ paperDir, products, outDir: path.join(logs, 'source-compare') })
+  if (!sheets) return { blocking: [], notes: ['原卷不是扫描 PDF，没有和原卷并排看'], checkedImages: [] }
+  const say = (list) => list.map((item) => `和原卷对照：${typeof item === 'string' ? item : JSON.stringify(item)}`)
+  const missing = say(sheets.missing.map((name) => `${name}，没法对照`))
+  if (!sheets.files.length) return { blocking: missing, notes: [], checkedImages: [] }
+  const contract = `格式 {"sha256":"${binding}","blocking":["确证的问题"],"needsContext":[{"reason":"看不准什么","pages":[并排图序号]}],"notes":["改过原卷的字；原卷自己也没印的框"],"checkedImages":[全部实际打开的图片绝对路径]}，没有的写 []`
+  const parts = await Promise.all(visualBatches(sheets.files).map(async (batch, index) => {
+    const output = path.join(logs, `source-compare-${binding.slice(7, 23)}-part-${index + 1}.json`)
+    const label = `和原卷并排看 ${binding.slice(7, 23)} 分批 ${index + 1}`
+    await agent(ctx, paper, label, 'sol', [
+      `逐张打开 ${JSON.stringify(batch)}，并排图序号依次是 ${JSON.stringify(batch.map((file) => sheets.files.indexOf(file) + 1))}。${SOURCE_COMPARE_ASK}`,
+      '同一页会和几张产品页各拼一张：一段文字在这张右边没有，先看相邻几张，都没有才算漏。只有左边一页的图，是没找到我们对应的页，写进 needsContext。',
+      `只写 ${output}，${contract}。`,
+    ].join('\n'), [output], { timeout: VISUAL_AGENT_TIMEOUT })
+    const part = json(output)
+    // A kept receipt would hand --retry the same bad answer.
+    try { validateVisualPart(part, batch, binding) } catch (error) { delete paper.completed[label]; ctx.save(); throw error }
+    return part
+  }))
+  // A doubt is settled by looking again or stays blocking, as in the product check above.
+  const rechecks = []
+  const review = await resolveVisualParts({ parts, images: sheets.files, sha256: binding, recheck: async ({ index, issues, pages, images }) => {
+    const label = `和原卷并排复核 ${binding.slice(7, 23)} ${index + 1}`
+    rechecks.push(label)
+    const output = path.join(logs, `source-compare-${binding.slice(7, 23)}-context-${index + 1}.json`)
+    await agent(ctx, paper, label, 'sol', [
+      `左边是原卷，右边是我们的 PDF。复核这些疑点 ${JSON.stringify(issues)}。打开全部 ${JSON.stringify(images)}，并排图序号依次是 ${JSON.stringify(pages)}；`
+        + `原卷某页没配到我们的页时，在产品文字版 ${path.relative(root, path.join(workDir(paper.paperId), 'handoff/qa', `${sheets.product}.txt`))} 里找这页的内容，逐段核对有没有漏。`,
+      `只写 ${output}，${contract}。`,
+      '另加 decisions 数组，每个疑点 ID 恰好一次：{"id":"完整ID","status":"resolved","pages":[并排图序号],"evidence":"看到的具体证据"}，或 {"id":"…","status":"blocking","reason":"确证的问题"}，或 {"id":"…","status":"needsContext","reason":"仍不能判断的原因"}。',
+    ].join('\n'), [output], { timeout: VISUAL_AGENT_TIMEOUT })
+    return json(output)
+  } }).catch((error) => { for (const label of rechecks) delete paper.completed[label]; ctx.save(); throw error })
+  return { blocking: [...say(review.blocking), ...missing], notes: say(review.notes), checkedImages: sheets.files }
+}
+
 async function pdfQa(ctx, paper) {
   paper.stage = 'pdf-check'
   ctx.save()
@@ -650,6 +693,10 @@ async function pdfQa(ctx, paper) {
     if (hashFile(checks.products[product].pdf) !== sha256) throw new Blocked('needs_main_review', '视觉检查期间 PDF 改变，检查证据失效', productVisual(product))
   }))
   const review = { blocking: [], notes: [], checkedImages: [] }
+  const compared = await compareWithSource(ctx, paper, products, binding)
+  review.blocking.push(...compared.blocking)
+  review.notes.push(...compared.notes)
+  review.checkedImages.push(...compared.checkedImages)
   for (const product of products) {
     const part = json(productVisual(product))
     if (!Array.isArray(part.blocking) || !Array.isArray(part.notes)
@@ -892,7 +939,30 @@ async function submitPaper(ctx, paper) {
 // the batch walks it again.
 async function walkPaper(ctx, paper) {
   if (!paper.done.softPublish || paper.done.walk) return
-  const result = await fast(ctx, paper, 'walk')
+  let result = await fast(ctx, paper, 'walk')
+  const walked = fastState(paper.paperId).data?.walk
+  if (!result.exit && walked && onlyLookMissing(walked)) {
+    // A look that fails leaves the walk unfinished for the next run; it never blocks a published paper.
+    const dir = path.dirname(walked.findings)
+    const request = json(path.join(root, dir, LOOK_REQUEST_FILE))
+    const item = walkLookItem({ request, dir })
+    try {
+      const label = `走查截图 ${request.requestDigest.slice(-12)}`
+      const look = (note = '') => agent(ctx, paper, label, 'sol', `${item.prompt}${note}`, [path.join(root, item.output)])
+      await look()
+      result = await fast(ctx, paper, 'walk')
+      // An answer that leaves a picture out is valid JSON, so its receipt would keep it for good.
+      const after = fastState(paper.paperId).data?.walk
+      if (!result.exit && after && onlyLookMissing(after)) {
+        delete paper.completed[label]
+        ctx.save()
+        await look(`上一次写的 ${item.output} 不合格：${walkPartsText(walkPartsNotRun(after))}。补全后重写整份。`)
+        result = await fast(ctx, paper, 'walk')
+        const again = fastState(paper.paperId).data?.walk
+        if (!again || onlyLookMissing(again)) delete paper.completed[label]
+      }
+    } catch (error) { if (!(error instanceof Blocked)) throw error }
+  }
   Object.assign(paper, walkOutcome(result.exit, fastState(paper.paperId).data?.walk, paper.lastLog))
   paper.done.walk = !paper.walk.failed; paper.state = 'soft-published'; ctx.save()
   // The walk command ends with the done sheet (BUB-626).

@@ -47,7 +47,8 @@ export const PAPER_QA_VERSION = 'import-paper-qa-v1'
 export const PAPER_QA_REPORT = 'paper-qa.json'
 export const PAPER_QA_DECISIONS = 'paper-qa-decisions.json'
 const DECISIONS = new Set(['source-as-is', 'code-issue'])
-// Owner 2026-12-08: the lecture (analysis PDF) is not walked; only the paper products are checked.
+// The lecture PDF gets no paper-product rules. The lecture rail on the page is walked for display and
+// highlighting only (Owner 2026-12-23, replacing 「走查不查讲评」 of 2026-12-08): scripts/paper-walk/walk-lecture.mjs.
 const SKIPPED_PRODUCTS = new Set(['analysis'])
 
 // One key per issue, shared by every product that shows it: the same text problem in the Screen

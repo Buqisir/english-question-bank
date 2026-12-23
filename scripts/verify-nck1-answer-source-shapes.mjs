@@ -63,6 +63,7 @@ execFileSync(process.execPath, [
   'shared/paper-qa/unknownWords.test.mjs',
   'scripts/import-pipeline/listening-edge-gate.test.mjs',
   'shared/paper-qa/walkFindings.test.mjs',
+  'shared/paper-qa/lecturePanel.test.mjs',
   'shared/paper-canonical/sectionHeadingText.test.mjs',
   'shared/paper-canonical/writingPresentation.test.mjs',
   'shared/analysis/readingProse.test.mjs',

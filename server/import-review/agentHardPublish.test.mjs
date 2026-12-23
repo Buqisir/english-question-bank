@@ -1,6 +1,6 @@
 // Spec docs/cuts/agent-soft-publish/spec.md S8 / D8: the server decides whether a repair
 // of a public paper changed only what the walkthrough agent may hard-publish.
-import { WALK_PARTS } from '../../shared/paper-qa/walkFindings.mjs'
+import { WALK_PARTS, buildWalkFindings, hardPublishWalkReport } from '../../shared/paper-qa/walkFindings.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { agentHardPublishInput, classifyAgentHardPublication, spellingEdit } from './agentHardPublish.mjs'
@@ -100,4 +100,14 @@ test('the walk report is bound to the paper and revision, clean, and digested by
     assert.throws(() => agentHardPublishInput({ ...input, walkReport: incomplete, walkReportSha256: digestJson(incomplete) }, 'paper-x', 'rev-1'),
       error => error.code === 'AGENT_HARD_PUBLISH_WALK_INCOMPLETE')
   }
+})
+
+test('a paper that is clean but for registered site-wide layout problems is still left to the Owner', () => {
+  // Owner 2026-12-08: a paper with a layout failure is not promoted by the Agent, whoever has to fix it.
+  const full = buildWalkFindings({ paperId: 'paper-x', revisionId: 'rev-1', parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })),
+    rows: [{ ruleId: 'P5.options-fell-to-one-column', level: 'fail', source: 'economy8', excerpt: 'p3' }], siteRules: [{ ruleId: 'P5.options-fell-to-one-column' }] })
+  assert.equal(full.clean, true)
+  const report = hardPublishWalkReport(full)
+  assert.throws(() => agentHardPublishInput({ bundleDigest: 'b', rendererBuildId: 'r', walkReport: report, walkReportSha256: digestJson(report) }, 'paper-x', 'rev-1'),
+    error => error.code === 'AGENT_HARD_PUBLISH_WALK_NOT_CLEAN')
 })

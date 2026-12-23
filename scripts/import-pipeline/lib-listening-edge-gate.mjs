@@ -44,13 +44,15 @@ export function listeningEdgeSubject(paperDir, materialization) {
     sentences: groups.has(group.segmentId) ? transcriptSentences({ transcript: spokenText(groups.get(group.segmentId)) }) : [],
   }))
   if (!segments.length) return null
-  // The judging code itself, not only its version string: a changed threshold re-checks.
-  const scripts = ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py', 'lib-listening-edge-gate.mjs',
-    '../../shared/paper-qa/listeningEdges.mjs'].map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
-  const key = sha256(JSON.stringify({ rules: LISTENING_EDGE_RULES_VERSION, edge: LISTENING_EDGE, scripts,
+  const key = sha256(JSON.stringify({ rules: LISTENING_EDGE_RULES_VERSION, edge: LISTENING_EDGE, scripts: judgingScripts(),
     audio: sha256(readFileSync(playback)), segments }))
   return { key, playback, segments }
 }
+
+// The judging code itself, not only its version string: a changed threshold re-checks.
+const judgingScripts = () => ['transcribe-listening-clips.py', 'transcribe-listening-parakeet.py', 'lib-listening-edge-gate.mjs',
+    '../../shared/paper-qa/listeningEdges.mjs'].map((name) => sha256(readFileSync(path.join(scriptsDir, name))))
+const rulesDigest = () => sha256(JSON.stringify([LISTENING_EDGE_RULES_VERSION, LISTENING_EDGE, judgingScripts()]))
 
 function wavSamples(file) {
   const bytes = readFileSync(file)
@@ -111,7 +113,7 @@ export function runListeningEdgeCheck(subject, { outDir, python, transcribe = de
       return judged.findings.map((finding) => ({ segmentId, questionNumbers, startSeconds, endSeconds, ...finding }))
     })
     result = { key: subject.key, rules: LISTENING_EDGE_RULES_VERSION, checkedAt: now().toISOString(),
-      segments: subject.segments.length, findings }
+      segments: subject.segments.length, findings, checked: checkedSubject(subject) }
   } catch (error) {
     result = { key: subject.key, rules: LISTENING_EDGE_RULES_VERSION, checkedAt: now().toISOString(),
       error: String(error.stderr || error.message).slice(0, 400) }
@@ -119,6 +121,24 @@ export function runListeningEdgeCheck(subject, { outDir, python, transcribe = de
   mkdirSync(outDir, { recursive: true })
   writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`)
   return result
+}
+
+// What was checked, by content, so the online walk can tell whether it would hear the same thing
+// (BUB-627: identical recording, cuts and transcript are not transcribed a second time).
+function checkedSubject({ playback, segments }) {
+  return { rules: rulesDigest(), audio: sha256(readFileSync(playback)),
+    segments: segments.map(({ segmentId, startSeconds, endSeconds, sentences }) => ({ segmentId, startSeconds, endSeconds, sentences })) }
+}
+
+/**
+ * The findings of the pre-submission check, when it checked exactly what is online: the same bytes,
+ * the same cuts, the same sentences, the same judging code. Anything else: null, check again.
+ */
+export function listeningCheckedBefore({ checked, playback, segments, materials }) {
+  if (!checked?.checked || checked.error || !segments.every(({ segmentId }) => materials[segmentId])) return null
+  const online = { rules: rulesDigest(), audio: sha256(playback), segments: segments.map(({ segmentId, startSeconds, endSeconds }) =>
+    ({ segmentId, startSeconds, endSeconds, sentences: transcriptSentences(materials[segmentId]) })) }
+  return JSON.stringify(online) === JSON.stringify(checked.checked) ? checked.findings : null
 }
 
 export function readListeningEdgeResult(outDir) {
