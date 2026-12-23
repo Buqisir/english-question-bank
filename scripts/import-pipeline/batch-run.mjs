@@ -21,6 +21,7 @@ import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
 import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
 import { lectureProblemText, lectureSubmitProblems } from './lib-lecture-install.mjs'
+import { DONE_SHEET_FILE, doneSheetHeadline, doneSheetLines } from './lib-done-sheet.mjs'
 import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { visualBatches, validateVisualPart, resolveVisualParts } from './pdf-visual-shards.mjs'
 
@@ -230,7 +231,7 @@ function writeEscalations(ctx) {
       `  证据：${paper.blocked.log || ctx.file}`,
       `  修复员结论：${paper.repairConclusion || '未派发修复员'}`, '')
   }
-  lines.push(...unfinishedVectorLines(ctx.state.papers))
+  lines.push(...unfinishedVectorLines(ctx.state.papers), ...doneSheetRows(ctx.state.papers))
   writeFileSync(path.join(ctx.dir, 'escalations.md'), `${lines.join('\n')}\n`)
 }
 function checkPaused(ctx) {
@@ -307,7 +308,7 @@ export function prepArgs(item) {
     '--source', `question_source=${item.question}`, '--source', `official_answers=${item.answer}`]
 }
 async function fast(ctx, paper, stage, args = []) {
-  if (!['prep', 'after-proofread', 'finish', 'submit', 'report', 'soft-publish', 'walk'].includes(stage)) fail(`不允许的阶段：${stage}`)
+  if (!['prep', 'after-proofread', 'finish', 'submit', 'report', 'soft-publish', 'walk', 'done-check'].includes(stage)) fail(`不允许的阶段：${stage}`)
   checkPaused(ctx)
   paper.stage = stage
   paper.state = 'running'
@@ -894,7 +895,28 @@ async function walkPaper(ctx, paper) {
   const result = await fast(ctx, paper, 'walk')
   Object.assign(paper, walkOutcome(result.exit, fastState(paper.paperId).data?.walk, paper.lastLog))
   paper.done.walk = !paper.walk.failed; paper.state = 'soft-published'; ctx.save()
+  // The walk command ends with the done sheet (BUB-626).
+  if (paper.done.walk) recordDoneSheet(ctx, paper)
 }
+
+// A paper counts as imported only when its done sheet says so. The sheet lives in the paper's work
+// directory; the summary reads the stored copies and never asks production.
+export const doneSheetOf = paperId => {
+  const file = path.join(workDir(paperId), 'fast', DONE_SHEET_FILE)
+  return existsSync(file) ? json(file) : null
+}
+function recordDoneSheet(ctx, paper) {
+  const sheet = doneSheetOf(paper.paperId)
+  paper.done.doneSheet = Boolean(sheet?.done); paper.doneSheet = sheet ? doneSheetHeadline(sheet) : '还没有完工单'
+  ctx.save()
+}
+async function recheckDoneSheet(ctx, paper) {
+  await fast(ctx, paper, 'done-check')
+  paper.state = 'soft-published'
+  recordDoneSheet(ctx, paper)
+}
+const doneSheetRows = papers => doneSheetLines(Object.values(papers).filter((paper) => paper.done?.softPublish)
+  .map(({ paperId, paperName }) => ({ paperId, paperName, sheet: doneSheetOf(paperId) })))
 
 export function walkOutcome(exit, walk, log) {
   if (exit || !walk) return { walk: { failed: true, reason: '走查没有跑完', log } }
@@ -1042,6 +1064,10 @@ async function processPaper(ctx, paper) {
   // An interrupted production step must surface even after the paper was reported.
   if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.walk?.failed && !paper.done.walk) {
     try { checkPaused(ctx); await walkPaper(ctx, paper) } catch (error) { block(ctx, paper, error) }
+    return
+  }
+  if (paper.state === 'soft-published' && !paper.pendingProduction && ctx.opts.submit && paper.done.walk && !paper.done.doneSheet) {
+    try { checkPaused(ctx); await recheckDoneSheet(ctx, paper) } catch (error) { block(ctx, paper, error) }
     return
   }
   if (['blocked', 'reported', 'soft-published'].includes(paper.state) && !paper.pendingProduction) return
@@ -1216,7 +1242,7 @@ async function runBatch(ctx) {
     await Promise.all(entries.map(({ item }) => limit(() => processPaper(ctx, ctx.state.papers[item.paperId]))))
     printStatus(ctx)
     if (ctx.state.paused) process.exitCode = 3
-    else if (Object.values(ctx.state.papers).some((paper) => paper.state === 'blocked')) process.exitCode = 2
+    else if (Object.values(ctx.state.papers).some((paper) => paper.state === 'blocked' || (paper.done.softPublish && !paper.done.doneSheet))) process.exitCode = 2
   })).finally(() => { recordChildren = null })
 }
 // Both are explicit operator actions after a read-only reconciliation; history is kept.
@@ -1275,7 +1301,7 @@ function printStatus(ctx) {
       paper.blocked?.reason.replace(/\s+/gu, ' ') || '—', `${seconds}s（累计任务）`].join('\t'))
   }
   if (ctx.state.paused) console.log(`批次暂停：${ctx.state.paused.reason}`)
-  for (const line of unfinishedVectorLines(ctx.state.papers)) console.log(line)
+  for (const line of [...unfinishedVectorLines(ctx.state.papers), ...doneSheetRows(ctx.state.papers)]) console.log(line)
 }
 export function questionPdfNames(pdfs) {
   return pdfs.filter((name) => !/答案|解析|答题卡|词汇/u.test(name) && /试题|试卷|题卷|10页|8页/u.test(name))

@@ -1,0 +1,338 @@
+// BUB-626 (Owner 2026-12-23): one done sheet per paper. It judges what is really there, online and in
+// the paper's work directory, never which step ran. Something that could not be read is 缺, with the
+// reason, so a paper is never called done on a failed query. Pure functions; reading is in
+// lib-done-sheet-read.mjs, the command is `fast-import.mjs done-check`.
+//
+// 解析 proves that every group has its analysis in the online version. Whether the page shows it is
+// the walk's job (BUB-629, 2026-12-23: joined cloze paragraphs hid complete analyses).
+import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
+import { BLOCK_PDF_EDITIONS, FROZEN_PAPER_PDF_PRODUCTS, PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
+import { walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
+
+export const DONE_SHEET_FILE = 'done-sheet.json'
+export const DONE_SHEET_SCHEMA = 'import-done-sheet-v1'
+export const DONE_DECISIONS_FILE = 'done-decisions.json'
+export const DONE_DECISIONS_SCHEMA = 'import-done-decisions-v1'
+export const FIGURE_DECISIONS_SCHEMA = 'figure-decisions-v1'
+const MIN_FIGURE_PPI = 200
+
+export const OK = '齐了'
+export const MISSING = '缺'
+export const STALE = '过期'
+export const NOT_NEEDED = '本卷不需要'
+export const OWNER = '等 Owner'
+// Worst first: an item is as good as its worst part.
+const SEVERITY = [MISSING, STALE, OWNER, OK, NOT_NEEDED]
+
+const part = (name, status, reason = '', extra = {}) => ({ name, status, ...(reason ? { reason } : {}), ...extra })
+const unread = (name, reason) => part(name, MISSING, `查不到：${reason}`, { unread: true })
+const list = (values, limit = 6) => values.length > limit ? `${values.slice(0, limit).join('、')} 等 ${values.length} 个` : values.join('、')
+const short = groupId => String(groupId).split(':').at(-1)
+
+const GROUP_NAMES = { listening: '听力', reading: '阅读', sevenChoices: '七选五', cloze: '完形', grammarFill: '语法填空', writing: '写作', errorCorrection: '短文改错' }
+const groupName = group => `${GROUP_NAMES[group.groupType] ?? group.groupType} ${short(group.groupId)}`
+// groupType → analysis file and how it names what it covers.
+export const ANALYSIS_FILES = {
+  reading: ['reading-choice-analysis-v1.json', 'questions'],
+  sevenChoices: ['seven-choices-analysis-v1.json', 'questions'],
+  cloze: ['cloze-analysis-v1.json', 'blanks'],
+  grammarFill: ['grammar-fill-analysis-v1.json', 'blanks'],
+  writing: ['writing-analysis-v1.json', 'groups'],
+  listening: ['listening-analysis-v1.json', 'materials'],
+}
+
+const hasListening = online => Boolean(online.audio) || online.groups.some(({ groupType }) => groupType === 'listening')
+
+function versionParts({ online, ownerPromotes }) {
+  const { revisionId, latestRevisionId } = online
+  if (!revisionId) return [part('线上修订', MISSING, '线上这一版没有对应的送审记录')]
+  if (revisionId === latestRevisionId) return [part('线上修订', OK, `${online.version}，${revisionId}`)]
+  const reason = `线上是 ${revisionId}，最新送审的是 ${latestRevisionId ?? '（没有）'}`
+  return [part('线上修订', ownerPromotes === latestRevisionId ? OWNER : STALE, ownerPromotes === latestRevisionId ? `${reason}，等 Owner 转正` : reason)]
+}
+
+function figureParts({ online, local }) {
+  if (!online.media.length) return [part('题图', NOT_NEEDED, '卷面没有图')]
+  const { figures: decisions } = local
+  if (decisions?.unread) return [unread('题图结论', decisions.unread)]
+  if (!decisions) return [part('题图结论', MISSING, `${online.media.length} 张图都没有处理结论（signals/figure-decisions.json）`)]
+  if (decisions.schemaVersion !== FIGURE_DECISIONS_SCHEMA) return [part('题图结论', MISSING, `格式不认识：${decisions.schemaVersion}`)]
+  const byId = new Map(decisions.figures.map(figure => [figure.mediaId, figure]))
+  return online.media.map(({ mediaId, sha256, shownSha256 }) => {
+    const figure = byId.get(mediaId)
+    const at = extra => part(short(mediaId), ...extra)
+    if (!figure) return at([MISSING, '没有处理结论'])
+    if (figure.originalSha256 !== sha256 || figure.shownSha256 !== shownSha256) return at([STALE, '线上的图和做结论时的不是同一张'])
+    if (figure.status === 'waiting-owner') return at([OWNER, figure.reason])
+    if (figure.status !== 'final') return at([MISSING, '还没处理完'])
+    if (figure.method === 'redraw' && !figure.ownerRef) return at([MISSING, '模型重出的图没有 Owner 同意的出处'])
+    if (figure.method === 'figure-block' && !figure.figureBlockDigest) return at([MISSING, '写了用图形块，没有图形块'])
+    if (!['redraw', 'figure-block'].includes(figure.method) && !(figure.shownPpi >= MIN_FIGURE_PPI)) return at([MISSING, `只有 ${figure.shownPpi ?? '未知'} ppi，不到 ${MIN_FIGURE_PPI}`])
+    return at([OK, ''])
+  })
+}
+
+const BLIND_SOLVE = {
+  settled: [OK, '每题都和官方答案对上，或已有结论'],
+  stale: [STALE, '题面或答案在做题后变过'],
+  waiting_owner: [OWNER],
+  missing: [MISSING, '没有做题结果'],
+  unsolved: [MISSING, '还有题没做'],
+  second_needed: [MISSING, '有题和官方答案不一样，还没做第二遍'],
+  unclassified: [MISSING, '有题两遍都和官方答案不一样，还没归类'],
+  transcription_error: [MISSING, '发现录错的题面或答案，还没改'],
+}
+function blindSolveParts({ local: { blindSolve } }) {
+  const name = '独立做题'
+  if (blindSolve.unread) return [unread(name, blindSolve.unread)]
+  if (blindSolve.state === 'missing' && !blindSolve.required) return [part(name, NOT_NEEDED, '这份卷在独立做题上线前开始导')]
+  const [status, reason] = BLIND_SOLVE[blindSolve.state] ?? [MISSING, `状态不认识：${blindSolve.state}`]
+  return [part(name, status, status === OWNER ? `第 ${blindSolve.waitingOwner.join('、')} 题的官方答案等 Owner 定` : reason)]
+}
+
+function analysisParts({ online }) {
+  return online.groups.map(group => {
+    const name = groupName(group)
+    if (!ANALYSIS_FILES[group.groupType]) return part(name, NOT_NEEDED, '这种题型没有讲评合同，写不了解析')
+    const [file] = ANALYSIS_FILES[group.groupType]
+    const covered = online.analyses[file]
+    if (covered?.unread) return unread(name, covered.unread)
+    if (!covered) return part(name, MISSING, '线上这一版没有解析')
+    // Listening analyses are kept by recording segment, one file for every listening group.
+    const wanted = group.groupType === 'listening' ? segmentsOf(online, group)
+      : group.groupType === 'writing' ? [group.groupId] : group.questionIds
+    const gone = wanted.filter(id => !covered.includes(id))
+    if (!wanted.length) return part(name, MISSING, '查不出这组要有哪些解析')
+    return gone.length ? part(name, MISSING, `缺 ${list(gone.map(short))}`) : part(name, OK)
+  })
+}
+
+const segmentsOf = (online, group) => (online.audio?.segments ?? [])
+  .filter(segment => segment.questionNumbers.some(number => group.questionNumbers.includes(number))).map(({ segmentId }) => segmentId)
+
+function pdfParts({ online }) {
+  const { pdfs, pack } = online
+  const listening = hasListening(online)
+  const frozen = (listening ? PAPER_PDF_EDITIONS : NO_LISTENING_EDITIONS).map(edition => {
+    const name = FROZEN_PAPER_PDF_PRODUCTS[edition]
+    if (pdfs.unread) return unread(name, pdfs.unread)
+    return pdfs.editions.includes(edition) ? part(name, OK) : part(name, MISSING, '线上这一版没有')
+  })
+  if (online.groups.some(({ groupType }) => ANALYSIS_FILES[groupType])) {
+    frozen.push(pdfs.unread ? unread('解析 PDF', pdfs.unread) : part('解析 PDF', ...(pdfs.analysisAvailable ? [OK] : [MISSING, '线上这一版没有'])))
+  }
+  const blocks = BLOCK_PDF_EDITIONS.map(edition => {
+    const name = `新款${FROZEN_PAPER_PDF_PRODUCTS[edition]}`
+    if (!listening && edition !== 'noListening8') return part(name, NOT_NEEDED, '本卷没有听力')
+    if (pack.unread) return unread(name, pack.unread)
+    if (pack.publicationDigest !== online.publicationDigest) return part(name, MISSING, '查的时候线上换了版本，重查一次', { unread: true })
+    if (!pack.pageCounts?.[edition]) return part(name, MISSING, '没有按线上这一版出', { fix: 'pdfPack' })
+    return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
+  })
+  return [...frozen, ...blocks]
+}
+
+function listeningParts({ online, local }) {
+  if (!hasListening(online)) return [part('听力', NOT_NEEDED, '本卷没有听力')]
+  const { audio, speech, labels, renditions } = online
+  if (!audio?.url) return [part('录音', MISSING, '有听力题，没有录音')]
+  const segments = audio.segments ?? []
+  const cut = new Set(segments.flatMap(({ questionNumbers }) => questionNumbers))
+  const uncut = online.groups.filter(({ groupType }) => groupType === 'listening').flatMap(group => group.questionNumbers).filter(number => !cut.has(number))
+  const parts = [part('录音', OK),
+    !segments.length ? part('分段', MISSING, '没有分段') : uncut.length ? part('分段', MISSING, `第 ${uncut.join('、')} 题没有分段`) : part('分段', OK)]
+  // The transcript and the sentence times travel in the listening analysis file.
+  const file = online.analyses[ANALYSIS_FILES.listening[0]]
+  const heard = id => online.transcripts?.[id]
+  const timed = id => heard(id)?.sentences > 0 && heard(id).timed === heard(id).sentences
+  // A recording whose sentences cannot be aligned plays by segment; that needs a written reason.
+  const whole = new Map((local.decisions.wholeSegments ?? []).filter(({ reason }) => reason).map(({ segmentId, reason }) => [segmentId, reason]))
+  if (file?.unread) parts.push(unread('原文', file.unread), unread('逐句切点', file.unread))
+  else {
+    const textless = segments.filter(({ segmentId }) => !heard(segmentId)?.text).map(({ segmentId }) => segmentId)
+    parts.push(textless.length ? part('原文', MISSING, `${list(textless)} 没有原文`) : part('原文', OK))
+    const untimed = segments.map(({ segmentId }) => segmentId).filter(id => !timed(id))
+    const open = untimed.filter(id => !whole.has(id))
+    parts.push(open.length ? part('逐句切点', MISSING, `${open.length}/${segments.length} 段没有：${list(open)}`)
+      : untimed.length ? part('逐句切点', NOT_NEEDED, untimed.map(id => `${id} 按整段播放，${whole.get(id)}`).join('；')) : part('逐句切点', OK))
+  }
+  if (speech.unread) parts.push(unread('连读弱读', speech.unread))
+  else {
+    // Marks sit on timed sentences, so a segment without them is 逐句切点's to report.
+    const markable = segments.filter(({ segmentId }) => timed(segmentId))
+    const none = markable.filter(({ segmentId }) => !speech.segments.includes(segmentId))
+    parts.push(speech.dropped ? part('连读弱读', STALE, `${speech.dropped} 句的原文或切点变了，标注对不上`, { fix: 'speech' })
+      : none.length ? part('连读弱读', MISSING, `${none.length} 段没有标注`, { fix: 'speech' })
+        : !markable.length ? part('连读弱读', ...(segments.every(({ segmentId }) => whole.has(segmentId)) ? [NOT_NEEDED, '全卷按整段播放'] : [MISSING, '没有逐句切点，标不了'])) : part('连读弱读', OK))
+  }
+  if (labels.unread) parts.push(unread('推荐标签', labels.unread))
+  else if (!labels.questions) parts.push(part('推荐标签', MISSING, '服务器没认出这卷的听力题'))
+  else parts.push(labels.missing.length ? part('推荐标签', MISSING, `缺 ${list(labels.missing.map(short))}`, { fix: 'labels' }) : part('推荐标签', OK))
+  for (const [id, name] of [['opus24', '省流量 Opus'], ['aac32', '省流量 AAC']]) {
+    const found = renditions[id]
+    parts.push(found?.unread ? unread(name, found.unread) : found ? part(name, OK) : part(name, MISSING, '这条录音没有', { fix: 'renditions' }))
+  }
+  return parts
+}
+
+// The groups that get a passage vector and search phrases.
+export const PROFILED = new Set(['reading', 'sevenChoices', 'cloze', 'grammarFill'])
+function searchParts({ online }) {
+  const { phrases, vectors } = online
+  const parts = []
+  const known = !phrases.unread && !phrases.absent && Object.keys(phrases.groups).length + phrases.missing.length > 0
+  // The pending lists leave out what has no summary to compute from, so an empty list is checked
+  // against what this paper should have.
+  const profiled = known ? new Set([...Object.keys(phrases.groups).filter(id => phrases.groups[id].status !== 'no-profile'), ...phrases.missing]) : new Set()
+  const without = { passage: online.groups.filter(({ groupType }) => PROFILED.has(groupType)).map(({ groupId }) => groupId).filter(id => !profiled.has(id)),
+    listening: (online.audio?.segments ?? []).map(({ segmentId }) => segmentId).filter(id => !online.transcripts?.[id]?.summary) }
+  for (const [kind, name] of [['passage', '文章向量'], ['listening', '听力话题向量']]) {
+    if (kind === 'listening' && !hasListening(online)) { parts.push(part(name, NOT_NEEDED, '本卷没有听力')); continue }
+    const pending = vectors[kind]
+    if (pending.unread) parts.push(unread(name, pending.unread))
+    else if (pending.items.length) {
+      const stale = pending.items.every(({ reason }) => reason === 'stale')
+      parts.push(part(name, stale ? STALE : MISSING, `${list(pending.items.map(({ groupId }) => short(groupId)))}${stale ? ' 的内容变过' : ''}`, { fix: 'vectors' }))
+    } else if (known && without[kind].length) {
+      parts.push(part(name, MISSING, `${list(without[kind].map(short))} 没有大意或概要，算不了，待补清单也不会列`))
+    // An empty pending list also comes back for a paper the server has not indexed.
+    } else parts.push(known ? part(name, OK) : unread(name, '待补清单是空的，但服务器没有这卷的检索资料，证明不了已补齐'))
+  }
+  if (phrases.unread) return [...parts, unread('搜法', phrases.unread)]
+  const stale = Object.entries(phrases.groups).filter(([, group]) => group.status === 'stale').map(([id]) => short(id))
+  const other = Object.entries(phrases.groups).filter(([, group]) => !['stale', 'fresh'].includes(group.status)).map(([id]) => short(id))
+  const missing = [...phrases.missing.map(short), ...other]
+  return [...parts, missing.length ? part('搜法', MISSING, phrases.absent ? '一组都没有' : `缺 ${list(missing)}`, { fix: 'phrases' })
+    : stale.length ? part('搜法', STALE, `${list(stale)} 的大意或话题变过`, { fix: 'phrases' })
+      : known ? part('搜法', OK) : part('搜法', MISSING, '一组都没有', { fix: 'phrases' })]
+}
+
+function senseParts({ online: { senses, version } }) {
+  if (senses.unread) return [unread('判义', senses.unread)]
+  if (!senses.indexed) return [part('判义', MISSING, '词典还没收这份卷')]
+  if (senses.versionName !== version) return [part('判义', STALE, `词典收的是 ${senses.versionName}，线上是 ${version}`)]
+  return [senses.pending ? part('判义', MISSING, '还有没判的词') : part('判义', OK)]
+}
+
+function grammarParts({ online }) {
+  if (!online.groups.some(({ groupType }) => groupType === 'grammarFill')) return [part('单空质检', NOT_NEEDED, '本卷没有语法填空')]
+  const { grammarQc: qc } = online
+  if (qc.unread) return [unread('单空质检', qc.unread)]
+  const excluded = qc.excluded ? `，另有 ${qc.excluded} 空切不成单题` : ''
+  if (!qc.questions) return [part('单空质检', MISSING, `没有切出单空题${excluded}`)]
+  return [qc.pending.length ? part('单空质检', MISSING, `${qc.pending.length}/${qc.questions} 空没有质检${excluded}`) : part('单空质检', OK, `${qc.questions} 空${excluded}`)]
+}
+
+function seriesParts({ paperId, local: { series, decisions } }) {
+  if (series?.unread) return [unread('系列', series.unread)]
+  const home = (series?.series ?? []).flatMap(top => top.children.filter(child => child.paperIds.includes(paperId)).map(child => `${top.label} › ${child.label}`))
+  if (home.length) return [part('系列', OK, home.join('；'))]
+  if (decisions.series?.none && decisions.series.reason) return [part('系列', NOT_NEEDED, `不属于任何系列：${decisions.series.reason}`)]
+  return [part('系列', MISSING, series ? '没归系列，也没写明不属于任何系列' : '系列表还没有上线（BUB-570）')]
+}
+
+const CONCLUSIONS = { changed: '已改', kept: '保留原样' }
+function doubtParts({ local: { doubts, decisions } }) {
+  if (doubts.unread) return [unread('存疑字', doubts.unread)]
+  if (!doubts.length) return [part('存疑字', NOT_NEEDED, '没有存疑字')]
+  const byId = new Map((decisions.uncertain ?? []).map(entry => [entry.id, entry]))
+  return doubts.map(({ id, text }) => {
+    const name = `${id}「${String(text).slice(0, 40)}」`
+    const entry = byId.get(id)
+    if (!entry) return part(name, MISSING, '没有结论')
+    if (entry.text !== text) return part(name, STALE, '写结论后这处的字变了')
+    if (entry.conclusion === 'waiting_owner') return part(name, OWNER, entry.reason)
+    return CONCLUSIONS[entry.conclusion] && entry.reason ? part(name, OK, `${CONCLUSIONS[entry.conclusion]}：${entry.reason}`)
+      : part(name, MISSING, '结论要写 changed、kept 或 waiting_owner，并写 reason')
+  })
+}
+
+// Site-wide layout tickets are not this paper's: only its own blockers count.
+function walkItemParts({ online, local: { walks } }) {
+  if (walks.unread) return [unread('走查', walks.unread)]
+  const walk = walks.find(({ revisionId }) => revisionId === online.revisionId)
+  if (!walk) return [walks.length ? part('走查', STALE, `走的是 ${list(walks.map(({ revisionId }) => revisionId ?? '（没认出版本）'), 2)}，线上是 ${online.revisionId}`) : part('走查', MISSING, '没有走查')]
+  const notRun = walkPartsNotRun(walk)
+  if (notRun.length) return [part('走查', MISSING, `没跑成：${walkPartsText(notRun)}`)]
+  return [walk.blockers ? part('走查', MISSING, `有 ${walk.blockers} 条挡发布的问题没解决`) : part('走查', OK)]
+}
+
+const ITEMS = [
+  ['version', '软发布版本', versionParts],
+  ['figures', '题图', figureParts],
+  ['blindSolve', '独立做题', blindSolveParts],
+  ['analyses', '解析（只查文件齐，显示由走查看）', analysisParts],
+  ['pdfs', 'PDF', pdfParts],
+  ['listening', '听力', listeningParts],
+  ['search', '检索', searchParts],
+  ['senses', '判义', senseParts],
+  ['grammarQc', '语法单空质检', grammarParts],
+  ['series', '系列', seriesParts],
+  ['doubts', '存疑字', doubtParts],
+  ['walk', '走查', walkItemParts],
+]
+// Read from this machine alone, so still worth judging when nothing is online.
+const LOCAL_ITEMS = new Set(['blindSolve', 'series', 'doubts'])
+
+/**
+ * @param facts { paperId, online, local, ownerPromotes? } from lib-done-sheet-read.mjs
+ * @param previous the paper's last done sheet: something missing now that was there on an earlier
+ *   version was left behind by a repair, so it is 过期, not 缺.
+ */
+export function buildDoneSheet(facts, previous = null, now = new Date()) {
+  const { online } = facts
+  const version = online.unread ? null : online.version
+  const items = ITEMS.map(([key, title, judge]) => {
+    const parts = (online.unread && !LOCAL_ITEMS.has(key) ? [unread(title, online.unread)] : judge(facts)).map(entry => {
+      const before = previous?.items?.find(item => item.key === key)?.parts.find(({ name }) => name === entry.name)
+      if ([OK, NOT_NEEDED].includes(entry.status)) return { ...entry, okVersion: version ?? before?.okVersion ?? null }
+      const okVersion = before?.okVersion ?? null
+      const outdated = entry.status === MISSING && !entry.unread && okVersion && version && okVersion !== version
+      return { ...entry, okVersion, ...(outdated ? { status: STALE, reason: `${okVersion} 时是齐的，换成 ${version} 后：${entry.reason}` } : {}) }
+    })
+    const status = SEVERITY.find(name => parts.some(entry => entry.status === name)) ?? MISSING
+    return { key, title, status, checkedVersion: version, parts }
+  })
+  const incomplete = items.filter(({ status }) => [MISSING, STALE].includes(status))
+  const waitingOwner = items.filter(({ parts }) => parts.some(({ status }) => status === OWNER))
+  return { schemaVersion: DONE_SHEET_SCHEMA, paperId: facts.paperId, checkedAt: now.toISOString(),
+    online: online.unread ? null : { version, revisionId: online.revisionId, publicationDigest: online.publicationDigest },
+    complete: !incomplete.length, done: !incomplete.length && !waitingOwner.length, items }
+}
+
+// The repairs that can run by themselves for this sheet, each once.
+export const doneSheetFixes = sheet => [...new Set(sheet.items.flatMap(({ parts }) => parts)
+  .filter(({ status, fix }) => fix && [MISSING, STALE].includes(status)).map(({ fix }) => fix))]
+
+function itemNote({ parts, status }) {
+  const open = parts.filter(entry => [MISSING, STALE, OWNER].includes(entry.status))
+  const mixed = new Set(open.map(entry => entry.status)).size > 1
+  const notes = open.map(entry => `${mixed ? `${entry.status}·` : ''}${entry.name}：${entry.reason}`)
+  // What a paper does without is always shown with its reason, so nobody takes it for forgotten.
+  const without = parts.filter(entry => entry.status === NOT_NEEDED).map(entry => `${entry.name}（${NOT_NEEDED}：${entry.reason}）`)
+  const fine = !open.length && status === OK ? parts.filter(entry => entry.status === OK) : []
+  return [...notes, ...(fine.length === 1 && fine[0].reason ? [fine[0].reason] : fine.length > 1 ? [`${fine.length} 样都在`] : []), ...without].join('；')
+}
+
+const cell = text => String(text).replace(/\|/gu, '/').replace(/\s*\n\s*/gu, ' ')
+
+export function doneSheetHeadline(sheet) {
+  const open = sheet.items.filter(({ status }) => [MISSING, STALE].includes(status))
+  if (open.length) return `没导完：${open.map(({ title, status }) => `${title.replace(/（.*）/u, '')}${status}`).join('、')}`
+  if (!sheet.done) return `等 Owner：${sheet.items.filter(({ status }) => status === OWNER).map(({ title }) => title).join('、')}`
+  return '导完了，每一项都齐'
+}
+
+export function doneSheetTable(sheet) {
+  const online = sheet.online ? `线上 ${sheet.online.version}（${sheet.online.revisionId}）` : '线上版本没查到'
+  return [`# ${sheet.paperId} 完工单`, '', `${doneSheetHeadline(sheet)}。${online}。`, '', '| 项 | 状态 | 说明 |', '|---|---|---|',
+    ...sheet.items.map(item => `| ${item.title} | ${item.status} | ${cell(itemNote(item))} |`), ''].join('\n')
+}
+
+// Batch summary: only the papers that are not done, one line each, from the stored sheets.
+export function doneSheetLines(papers) {
+  const rows = papers.filter(({ sheet }) => !sheet?.done)
+  if (!rows.length) return []
+  return [`完工单没齐：${rows.length} 份卷`, ...rows.map(({ paperId, paperName, sheet }) =>
+    `- ${paperName}（${paperId}）：${sheet ? doneSheetHeadline(sheet) : '还没有完工单'}`)]
+}

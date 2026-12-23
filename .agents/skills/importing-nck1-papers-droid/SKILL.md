@@ -80,6 +80,11 @@ there only for papers inside a current Owner batch authorization.
    which soft-publishes a new revision; that revision is walked again, at most 2 rounds, then
    whatever is left goes to the Owner. Report the summary; answer changes outside the
    Owner-approved rules go to the Owner.
+9. The walk ends with the done sheet (`fast/done-sheet.md`, BUB-626); rerun it with
+   `fast-import.mjs done-check <id>` (`--no-fix` only reads). It judges what is online now. A
+   paper with any 缺 or 过期 item is not imported: fix the item, or write the conclusion to
+   `fast/done-decisions.json` (format in `.agents/skills/importing-papers-cloud/SKILL.md` §5),
+   and check again. batch-run rechecks unfinished sheets and lists them in its summary.
 
 After any upstream fix, rerun with `--redo-from <step>`; authored round-2 parts are
 reused by ID, so do not redispatch workers.
