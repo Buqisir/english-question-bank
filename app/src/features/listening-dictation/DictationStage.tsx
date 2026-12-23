@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, ListMusic, Pause, Play, RotateCcw } from '..
 import { Button } from '../../shared-ui/Button'
 import { SegmentedField } from '../../shared-ui/OptionField'
 import type { DictationPlayItem } from './api'
-import type { DictationRunner, GapChoice, RunnerSettings, RunnerState } from './dictationRunner'
+import { isHalted, isRunning, type DictationRunner, type GapChoice, type RunnerSettings, type RunnerState } from './dictationRunner'
 
 export function SentenceStrip({ items, state, onPick, label }: {
   items: DictationPlayItem[]
@@ -36,14 +36,12 @@ export function SentenceStrip({ items, state, onPick, label }: {
   )
 }
 
-const RUNNING = new Set(['cue', 'playing', 'between', 'writing'])
-
 /** 课堂：上一句 / 开始·暂停·接着放 / 下一句 / 再听一遍。 */
 export function Transport({ runner, state, items }: { runner: DictationRunner; state: RunnerState; items: DictationPlayItem[] }) {
-  const running = RUNNING.has(state.phase)
+  const running = isRunning(state.phase)
   const primary = running
     ? { label: '暂停', icon: <Pause size={20} />, onClick: () => runner.pause() }
-    : state.phase === 'paused'
+    : isHalted(state.phase)
       ? { label: '接着放', icon: <Play size={20} />, onClick: () => runner.resume() }
       : { label: state.phase === 'done' ? '从头再放' : '开始', icon: <Play size={20} />, onClick: () => runner.start() }
   return (
@@ -60,8 +58,8 @@ export function Transport({ runner, state, items }: { runner: DictationRunner; s
 
 /** 学生：默认一句一句听，自己点下一句；「从头连着听」是次要入口。 */
 export function StudentTransport({ runner, state, items }: { runner: DictationRunner; state: RunnerState; items: DictationPlayItem[] }) {
-  const running = RUNNING.has(state.phase)
-  const continuous = !state.single && (running || state.phase === 'paused')
+  const running = isRunning(state.phase)
+  const continuous = !state.single && (running || isHalted(state.phase))
   const primary = running
     ? { label: '暂停', icon: <Pause size={20} />, onClick: () => runner.pause() }
     : continuous
