@@ -11,7 +11,7 @@ import { pageColumnProps } from '../../shared-ui/pageColumnProps'
 import { surfaceProps } from '../../shared-ui/surfaceProps'
 import { DictationError, dictationStudentUrl, readDictationDetail, readDictationPlay, type DictationDetail, type DictationPlay, type DictationSheetItem } from './api'
 import { RunnerSettingsFields, SentenceStrip, Transport } from './DictationStage'
-import { phaseText, readRunnerSettings, useDictationRunner, type RunnerSettings } from './dictationRunner'
+import { isHalted, isRunning, phaseText, readRunnerSettings, useDictationRunner, type RunnerSettings } from './dictationRunner'
 import './listeningDictation.css'
 
 /** 当前句的答案：原文里挖空的地方加粗；整句听写整句就是答案。 */
@@ -44,7 +44,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
   const [detail, setDetail] = useState<DictationDetail | null>(null)
   const [detailProblem, setDetailProblem] = useState(false)
   const items = data?.items ?? []
-  const { runner, state } = useDictationRunner(audio, items)
+  const { runner, state } = useDictationRunner(audio, items, data?.audio)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -77,11 +77,11 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       if (event.altKey || event.ctrlKey || event.metaKey || target?.closest('input, textarea, select, [contenteditable="true"]')) return
-      const running = ['cue', 'playing', 'between', 'writing'].includes(runner.getState().phase)
+      const running = isRunning(runner.getState().phase)
       if (event.key === ' ' && !target?.closest('button')) {
         event.preventDefault()
         if (running) runner.pause()
-        else if (runner.getState().phase === 'paused') runner.resume()
+        else if (isHalted(runner.getState().phase)) runner.resume()
         else runner.start()
       } else if (event.key === 'ArrowRight' || event.key === 'PageDown') runner.go(runner.getState().index + 1)
       else if (event.key === 'ArrowLeft' || event.key === 'PageUp') runner.go(runner.getState().index - 1)
@@ -107,7 +107,7 @@ export function ListeningDictationPlayPage({ id }: { id: string }) {
             : <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>听写单暂时打不开，过一会儿再试一次。</EmptyState>
         ) : (
           <OtterWait pending={!data} label="正在准备录音">{data && <>
-            <audio ref={setAudio} src={data.audio.url} preload="auto" />
+            <audio ref={setAudio} preload="auto" />
             <section {...surfaceProps({ variant: 'sheet' }, 'listening-dictation-stage')} aria-labelledby="listening-dictation-title">
               <div className="listening-dictation-title-row">
                 <h1 id="listening-dictation-title">{data.title}</h1>

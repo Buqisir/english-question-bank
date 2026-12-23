@@ -4,6 +4,8 @@ import { readSelection, buildSelectionSourceFromConsumption } from '../../shared
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
+import { abbreviationAt, abbreviationOf } from '../../shared/paper-dictionary/abbreviations.mjs'
+import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
@@ -383,10 +385,19 @@ export function createVocabularyNotebookRuntime({
       return { word: wordFromOtterEntry(entry), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
     }
     if (anchor.parts?.length) throw fail('NOTEBOOK_NOT_A_WORD', '短语要带词条编号', 400)
-    const fromIndex = indexed?.rows.filter(row => !row.ambiguous) ?? []
+    // 缩写（10 am、LED、U. S.）和词卡同一张表：这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
+    const heard = anchor.source === 'listening' && !stream ? sentenceRange(sentenceText ?? '', anchor.start, anchor.end) : null
+    const short = stream && streamRange ? abbreviationAt(stream.text, streamRange.start, streamRange.end)
+      : heard ? abbreviationAt(sentenceText, heard.start, heard.end) : abbreviationOf(surface)
+    const fromIndex = indexed?.rows.filter(row => !row.ambiguous && (!short || row.entryId === short.entryId)) ?? []
     if (otter && fromIndex.length === 1) {
       const entry = otter.entryById(fromIndex[0].entryId)
       if (entry) return { word: wordFromOtterEntry(entry), senseId: fromIndex[0].senseId ?? null, senseSource: fromIndex[0].senseSource ?? null }
+    }
+    if (otter && short) {
+      const entry = short.entryId ? otter.entryById(short.entryId) : null
+      return entry ? { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
+        : { word: wordFromLexical(surfaceSnapshot(surface.replace(/['’]s$/u, ''), 'surface')), senseId: null, senseSource: null }
     }
     if (otter && stream && streamRange) {
       const match = otter.findOccurrence(paperId, stream, { start: streamRange.start, end: streamRange.end, surface })
@@ -404,6 +415,8 @@ export function createVocabularyNotebookRuntime({
   }
 
   function lookupLexical(surface) {
+    // 旧词典不分大小写，LED 会查成 lead。
+    if (plainSenses(surface)) return surfaceSnapshot(surface, 'surface')
     return lookupWord ? lookupWord(surface) : lexicalSnapshot(lexicon(), surface)
   }
 
@@ -470,7 +483,8 @@ export function createVocabularyNotebookRuntime({
       if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
-    return row?.gloss_zh ? { text: row.gloss_zh, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
+    const text = row?.gloss_zh || plainSenses(row?.surface)?.map(sense => sense.zh).join('；')
+    return text ? { text, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
   }
 
   // ---- adding ----------------------------------------------------------------------------------
@@ -853,7 +867,10 @@ export function createVocabularyNotebookRuntime({
         if (entry?.redirectedFrom) targets.push({ row, word: wordFromOtterEntry(entry), redirect: true })
         continue
       }
-      const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
+      // 存着的 LED 是缩写，不改挂到 lead。
+      const short = abbreviationOf(row.headword)
+      if (short && !short.entryId) continue
+      const id = short?.entryId ?? otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
         ?? otter.findFallbackId?.(row.headword)
       const entry = id ? otter.entryById(id) : null
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
@@ -1290,7 +1307,7 @@ export function createVocabularyNotebookRuntime({
     let errorCode = null
     let retryable = false
     const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
-    if (word?.entry_id) {
+    if (word?.entry_id || plainSenses(row.surface)) {
       // The otter dictionary gives the gloss; no model call for the sense.
       gloss = dictionaryGloss.text
       glossStatus = gloss ? 'ready' : 'unavailable'

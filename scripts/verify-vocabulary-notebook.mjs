@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { alignGloss } from '../shared/vocabulary-notebook/highlight.mjs'
 import { extractNotebookOccurrence } from '../shared/vocabulary-notebook/occurrence.mjs'
+import { locateFocusWord } from '../shared/paper-selection/indexText.mjs'
 import { anchorFromSelection, indexSourceBlocks, realign } from '../shared/vocabulary-notebook/anchor.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-notebook/flashSense.mjs'
@@ -673,6 +674,38 @@ const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
 check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
   extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text.startsWith('认知的')
   && extraWords.find(item => item.wordKey === 'x:colleague')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
+// 缩写（BUB-595 收尾）：10 am 收成 a.m.，LED 收成 LED 自己，不收成 be、lead；再读一次也不改挂。
+{
+  const text = 'From 10 am the LED lamps are on. Trade in the U. S. and China grew 2.5 m in length.'
+  papers.set('paper-short', paperFixture({ paperId: 'paper-short', body: text }))
+  // 旧词典不分大小写，会把 LED 查成 lead。
+  const short = makeRuntime('short.sqlite', { lookupWord: () => ({ lexicalKey: 'lemma:lead', headword: 'lead', lexicalStrategy: 'dictionary', candidates: [{ gloss: '带领' }], choices: [] }) })
+  const added = {}
+  for (const word of ['am', 'LED', 'U. S.', '2.5 m']) {
+    const at = text.indexOf(word)
+    added[word] = await short.add('local', v1Body('reading-a/body', at, at + word.length, word, `mutation-short-${word}`, 'paper-short'))
+  }
+  await short.enrich('local', added.LED.contextId, { context: {}, requestId: 'r' })
+  short.listWords('local', {}, { viewer })
+  const kept = short.listWords('local', {}, { viewer }).items
+  check('an abbreviation is kept as itself, not as the word its letters spell; its gloss is the one on the card',
+    kept.map(item => item.wordKey).sort().join() === 'surface:2.5 m,surface:led,surface:u. s.,w:a.m.'
+    && kept.find(item => item.headword === 'LED')?.gloss.text === '发光二极管（light-emitting diode）'
+    && kept.find(item => item.headword === 'U. S.')?.gloss.text === '美国（United States）', JSON.stringify(kept.map(item => [item.wordKey, item.gloss])))
+  const contexts = (await short.listPaper('local', 'paper-short', { viewer })).revisions[0].groups.flatMap(group => group.entries).flatMap(entry => entry.contexts)
+  check('U. S., which the splitter cuts in two, is found again where it was saved', contexts.length === 4 && contexts.every(context => context.alignment === 'exact'),
+    JSON.stringify(contexts.map(context => [context.surface, context.alignment])))
+  const cut = { streamId: 's', groupId: 'g', text, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: text.length }] }
+  const from = text.indexOf('U. S.')
+  const { anchor, sentenceText } = anchorFromSelection(cut, from, from + 5)
+  const shown = locateFocusWord({ streams: [cut] }, { paragraphId: 'p', sentence: anchor.sentence, start: anchor.start, end: anchor.end, word: 'U. S.' }, 'page')
+  check('… and its mark covers all of it', anchor.sentence === 2 && sentenceText === text.slice(33) && shown?.start === from && shown.end === from + 5, JSON.stringify([anchor, sentenceText, shown]))
+  check('a selection over two sentences that is no abbreviation is still refused', await rejects(async () => anchorFromSelection(cut, 24, 38), 'NOTEBOOK_CROSSES_SENTENCE'))
+  const heard = 'The shop opens at 10 am today.'
+  await short.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'mutation-heard-am',
+    item: { paperId: 'paper-short', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's1', sentenceText: heard, start: 21, end: 23 } } })
+  check('10 am in a transcript is a.m. too', short.listWords('local', {}, { viewer }).items.find(item => item.wordKey === 'w:a.m.')?.occurrenceCount === 2)
+}
 currentOtter = { ...otter, entryById: id => id === 'x:colleague' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
 const promoted = extraRuntime.listWords('local', {}, { viewer }).items
 check('a word saved by an extra entry moves to its own entry once there is one', promoted.some(item => item.wordKey === 'w:approach' && item.occurrenceCount === 2)

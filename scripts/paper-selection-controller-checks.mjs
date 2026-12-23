@@ -13,9 +13,12 @@ import { usePaperSelectionTranslation } from '/@fs/${rootDir}/app/src/features/p
 import { mapDomRangeToSegments } from '/@fs/${rootDir}/app/src/features/paper-browse/selection/mapDomSelection.ts'
 
 const requests = []
+window.__lectureFocus = []
+window.__statusRequests = 0
 const originalFetch = window.fetch
 window.fetch = (url, init) => {
   if (url === '/api/paper-translation/status') {
+    window.__statusRequests += 1
     return Promise.resolve(new Response(JSON.stringify({
       enabled: true, keyAvailable: true, canRequestNew: true, reason: 'ok',
       promptVersion: 'selection-prompt-v3', contextPolicy: 'adjacent-v1',
@@ -59,8 +62,15 @@ function source(paperId, revision) {
 function Fixture({ paperId, consumption }) {
   const hostRef = useRef(null)
   const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef })
+  // 和整卷页一样：点卷面先问一声，要等双击窗口就排队（BUB-622）。
+  const onClick = () => {
+    const apply = () => window.__lectureFocus.push(paperId)
+    const decision = selection.lectureFocusGate.arbitrateLectureFocus({ source: selection.lastInputSource() })
+    if (decision.action === 'apply') apply()
+    else if (decision.action === 'defer') selection.lectureFocusGate.scheduleDeferred(apply)
+  }
   return React.createElement(React.Fragment, null,
-    React.createElement('div', { ref: hostRef, id: 'controller-host', className: 'paper-browse-group-card', 'data-paper-browse-anchor': 'g' },
+    React.createElement('div', { ref: hostRef, onClick, id: 'controller-host', className: 'paper-browse-group-card', 'data-paper-browse-anchor': 'g' },
       React.createElement('p', { id: 'controller-p1', 'data-paper-paragraph-id': 'p1' }, p1),
       React.createElement('p', { id: 'controller-p2', 'data-paper-paragraph-id': 'p2' }, p2),
       React.createElement('table', null, React.createElement('tbody', null, React.createElement('tr', null,
@@ -83,6 +93,23 @@ function render(paperId = 'controller-paper', revision = 'revision-1') {
 }
 window.__selectionController = {
   requests, render,
+  /** 手指按一下卷面（held 毫秒后抬起；end 传 pointercancel 就是滑动滚屏）：结束时旧选区还在，和真触屏一样。 */
+  async press(id, held, end = 'pointerup') {
+    const target = document.getElementById(id)
+    const init = { bubbles: true, button: 0, clientX: 60, clientY: 60, pointerType: 'touch' }
+    target.dispatchEvent(new PointerEvent('pointerdown', init))
+    await new Promise((resolve) => setTimeout(resolve, held))
+    target.dispatchEvent(new PointerEvent(end, init))
+  },
+  /** 点一下卷面，紧接着在同一拍里做 then：不靠计时抢在双击窗口前面。 */
+  clickThen(id, then) {
+    const target = document.getElementById(id)
+    const init = { bubbles: true, button: 0, clientX: 60, clientY: 60, pointerType: 'mouse' }
+    target.dispatchEvent(new PointerEvent('pointerdown', init))
+    target.dispatchEvent(new PointerEvent('pointerup', init))
+    target.dispatchEvent(new MouseEvent('click', init))
+    then()
+  },
   unmount() { root.unmount() },
   remount() { root = createRoot(document.getElementById('controller-root')); render() },
   select(startId, start, endId = startId, end) {
@@ -153,10 +180,49 @@ export async function verifySelectionController(page, baseUrl, check) {
   await page.goto(baseUrl + '/__selection-controller')
   await page.waitForSelector('#controller-p1')
 
+  // BUB-622：第一次碰卷面才去取翻译状态，状态到了会重置划词，但不能连累正在等双击窗口的那次点题。
+  const focused = () => page.evaluate(() => window.__lectureFocus.splice(0))
+  const before = await page.evaluate(() => window.__statusRequests)
+  await page.locator('#controller-p1').click()
+  await page.waitForTimeout(700)
+  check('the first click on the paper loads the translation status', before === 0 && await page.evaluate(() => window.__statusRequests) === 1)
+  check('the translation status arriving does not drop the lecture click that is waiting', (await focused()).join() === 'controller-paper')
+  await page.evaluate(() => window.__selectionController.clickThen('controller-p1', () => {}))
+  await page.waitForTimeout(700)
+  check('a later click focuses the lecture after the double-click wait', (await focused()).length === 1)
+  await page.evaluate(() => window.__selectionController.clickThen('controller-p1', () => window.__selectionController.render('controller-paper', 'revision-0')))
+  await page.waitForTimeout(700)
+  check('switching to another version of the paper drops a waiting lecture click', (await focused()).length === 0)
+  await page.evaluate(() => window.__selectionController.clickThen('controller-p1', () => window.__selectionController.render('controller-paper-2')))
+  await page.waitForTimeout(700)
+  check('switching papers drops a waiting lecture click', (await focused()).length === 0)
+  await page.evaluate(() => window.__selectionController.clickThen('controller-p1', () => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  }))
+  await page.waitForTimeout(700)
+  check('Escape drops a waiting lecture click', (await focused()).length === 0)
+  await page.evaluate(() => window.__selectionController.render())
+  await page.waitForTimeout(40)
+
   const bank = await page.evaluate(() => window.__selectionController.select('controller-bank', 9, 'controller-bank', 20))
   check('a word in a shared option bank (七选五) maps to its option-bank stream',
     bank?.length === 1 && bank[0].streamId === 'g/option-bank/F' && bank[0].start === 9 && bank[0].selectedText === 'questioning')
   await page.evaluate(() => window.getSelection().removeAllRanges())
+
+  await select('controller-p1', 0, 'controller-p1', 5)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0))
+  await page.waitForTimeout(120)
+  check('touch: tapping elsewhere closes the card and does not reopen it for the old selection', await page.locator('.paper-selection-overlay').count() === 0)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0, 'pointercancel'))
+  await page.waitForTimeout(120)
+  check('touch: swiping the page does not bring a closed card back', await page.locator('.paper-selection-overlay').count() === 0)
+  await page.evaluate(() => window.__selectionController.press('controller-p1', 500))
+  await page.waitForTimeout(120)
+  check('touch: a long press on the same selection opens it again', await page.locator('.paper-selection-translate').count() === 1)
+  await page.evaluate(() => window.__selectionController.press('controller-p2', 0, 'pointercancel'))
+  await page.waitForTimeout(120)
+  check('touch: swiping the page keeps an open card', await page.locator('.paper-selection-translate').count() === 1)
+  await close()
 
   const joined = await select('controller-p1', 0, 'controller-p2')
   check('actual mapper joins adjacent paragraph leaves with the canonical newline', joined?.length === 1 && joined[0].selectedText === 'Alpha is first.\nBeta is second.')

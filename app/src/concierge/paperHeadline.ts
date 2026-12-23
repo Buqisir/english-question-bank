@@ -12,18 +12,23 @@ import { displayPaperRegion } from '../../../shared/paperRegion.mjs'
  * a paperName that embeds the year in an unrecognized shape will still show
  * it once in the headline (Should Watch, not hard-scrubbed per plan).
  *
+ * 「2026届武汉市…」「2025-2026学年…」「2025学年…」的年份是届次、学年的一部分，不去（BUB-570；去了会剩下「届武汉市…」）。
+ *
  * C5a (trust-cracks) — the year token is sometimes followed by a `.M` month
  * digit ("26.3重庆市…"), which the old separator-only strip left as a bare
  * leading digit ("3重庆市…", read as a stray "3"). We now capture that month
  * digit explicitly and rewrite it as "M月" instead of dropping or leaving it
  * bare — "26.3重庆市…" → "3月重庆市…".
  */
+/** 年份后面跟着「届」「学年」或另一个年份：它是卷名的一部分，不能当重复的年份去掉。 */
+export const YEAR_BELONGS_TO_NAME = '(?!\\s*(?:届|学年|[-—~～－]\\s*20\\d\\d))'
+
 function stripLeadingYearToken(paperName: string, year: number | null): string {
   if (!year) return paperName
   const full = String(year)
   const short = full.slice(2)
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
+  const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})${YEAR_BELONGS_TO_NAME}(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
   const match = paperName.match(pattern)
   if (!match) return paperName
   const month = match[1]

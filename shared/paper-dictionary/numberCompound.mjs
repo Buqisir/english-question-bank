@@ -118,3 +118,30 @@ export function measureCompound(word) {
   }
   return { parts: pieces, senses: [{ pos: 'adj.', zh: `${amount.zh}${UNITS[unit]}的` }] }
 }
+
+const TENS_WORDS = Object.keys(TENS)
+const ordinalWord = n => {
+  if (n < 10) return ORDINAL_ONES[n]
+  if (n < 20) return ORDINAL_TEENS[n - 10]
+  if (n > 100) return null
+  if (n % 10 === 0) return Object.keys(ORDINAL_TENS).find(word => ORDINAL_TENS[word] === n)
+  return `${TENS_WORDS[Math.floor(n / 10) - 2]}-${ORDINAL_ONES[n % 10]}`
+}
+
+/** 数字写的序数词和年代（BUB-595 收尾）：'20th' → 第二十（twentieth），'1980s' → 20 世纪 80 年代；不是就 null。 */
+export function numeralSenses(word) {
+  const text = String(word ?? '').toLowerCase()
+  const n = Number(text.match(/^(\d{1,4})(?:st|nd|rd|th)$/u)?.[1])
+  if (n > 0) {
+    const read = ordinalWord(n)
+    return [{ pos: 'num.', zh: read ? `第${chineseNumber(n)}（${read}）` : `第 ${n}` }]
+  }
+  const [, century, decade] = text.match(/^(\d{2})?(\d0)s$/u) ?? []
+  if (!decade) return null
+  if (century) {
+    const at = Number(century) + 1
+    return [{ pos: 'n.', zh: decade === '00' ? `${century}00 年代（${at} 世纪头十年）` : `${at} 世纪 ${decade} 年代` }]
+  }
+  if (Number(decade) < 10) return null
+  return [{ pos: 'n.', zh: `${decade} 年代` }, { pos: 'n.', zh: `（年龄、气温等）${decade} 到 ${Number(decade) + 9}` }]
+}

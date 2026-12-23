@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// verify-resource: browser-render
+// 录音播放模块（BUB-632）。防住的错：断网后听写页一直停在「第 1 遍」、网好了再按也放不出来，只能刷新。
+//   1. 模块检查（假 <audio>）：各种断网、换音轨、暂停，每一种 play() 都要收场；
+//   2. 真浏览器里的课堂听写页和学生扫码页（合成静音录音，服务器说断就断）：
+//      录音没取到 → 说清楚没放出来 → 网好了再按能放；放到一半断 → 「正在缓冲」→ 网好了自己接上；
+//      放到一半录音彻底取不到 → 说清楚 → 再按从这一句重放；从媒体键暂停又恢复，到句末照样停。
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+
+const app = fileURLToPath(new URL('../app/', import.meta.url))
+const unit = spawnSync(process.execPath, ['--test', `${app}src/features/paper-browse/clipPlayer.test.mjs`], { stdio: 'inherit' })
+if (unit.status !== 0) process.exit(unit.status ?? 1)
+
+const playwright = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
+// 本地可用 CLIP_PLAYER_BROWSER=webkit 换 WebKit 跑。
+const engine = process.env.CLIP_PLAYER_BROWSER || 'chromium'
+
+// 120 秒静音 WAV（8 kHz 单声道 16 位，约 1.9 MB）：断在一半时浏览器手里不会已经有整份。
+const SECONDS = 120
+const BYTES_PER_SECOND = 16000
+const WAV = Buffer.alloc(44 + SECONDS * BYTES_PER_SECOND)
+WAV.write('RIFF', 0); WAV.writeUInt32LE(WAV.length - 8, 4); WAV.write('WAVEfmt ', 8)
+WAV.writeUInt32LE(16, 16); WAV.writeUInt16LE(1, 20); WAV.writeUInt16LE(1, 22)
+WAV.writeUInt32LE(8000, 24); WAV.writeUInt32LE(BYTES_PER_SECOND, 28); WAV.writeUInt16LE(2, 32); WAV.writeUInt16LE(16, 34)
+WAV.write('data', 36); WAV.writeUInt32LE(WAV.length - 44, 40)
+
+const play = {
+  title: '听写单', mode: 'cloze', count: 2, audio: { url: '/rec/sheet.wav', codec: 'wav', duration: SECONDS },
+  items: [{ no: 1, available: true, start: 2, end: 40 }, { no: 2, available: true, start: 50, end: 60 }],
+}
+
+/** net：ok 正常；down 一连就断；gone 给 404；cut 给前 bytes 个字节就断，之后变成 then。每页一份，互不影响。 */
+const nets = new Map()
+function serveAudio(req, res) {
+  const net = nets.get(/[?&]page=(\w+)/.exec(req.headers.referer ?? '')?.[1]) ?? { mode: 'ok' }
+  if (net.mode === 'down') return req.socket.destroy()
+  if (net.mode === 'gone') return res.writeHead(404).end()
+  const [, from = 0, to] = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '') ?? []
+  const start = Number(from)
+  const end = to ? Number(to) : WAV.length - 1
+  res.writeHead(req.headers.range ? 206 : 200, {
+    'content-type': 'audio/wav', 'accept-ranges': 'bytes', 'content-length': end - start + 1,
+    ...(req.headers.range ? { 'content-range': `bytes ${start}-${end}/${WAV.length}` } : {}),
+  })
+  if (net.mode !== 'cut') return res.end(WAV.subarray(start, end + 1))
+  net.mode = net.then
+  res.write(WAV.subarray(start, Math.min(end + 1, start + net.bytes)))
+  setTimeout(() => req.socket.destroy(), 300)
+}
+
+const vite = await createServer({
+  root: app, configFile: `${app}vite.config.ts`, logLevel: 'error',
+  server: { host: '127.0.0.1', port: 0, hmr: false },
+  plugins: [{ name: 'fixture-audio', configureServer(server) { server.middlewares.use('/rec/sheet.wav', serveAudio) } }],
+})
+let browser
+try {
+  await vite.listen()
+  const base = `http://127.0.0.1:${vite.httpServer.address().port}`
+  browser = await playwright[engine].launch(engine === 'chromium'
+    ? { channel: 'chromium', args: ['--autoplay-policy=no-user-gesture-required'] } : {})
+  // 先热一次：几页同时冷启动时 Vite 会边编译边刷新页面。
+  const warm = await browser.newPage()
+  await warm.route('**/api/**', route => route.fulfill({ status: 404, json: {} }))
+  await warm.goto(`${base}/?view=listening-dictation&code=WARM00`)
+  await warm.getByRole('main').waitFor()
+  await warm.close()
+
+  const PAGES = {
+    student: { query: 'view=listening-dictation&code=ABCDEF', start: '听这一句', again: '听这一句' },
+    classroom: { query: 'view=listening-dictation-play&id=sheet-1', start: '开始', again: '接着放' },
+  }
+  const open = async (key, kind, net) => {
+    nets.set(key, net)
+    const page = await (await browser.newContext()).newPage()
+    page.setDefaultTimeout(20_000)
+    await page.route('**/api/**', route => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 't', username: '演示老师', role: 'teacher' } } })
+      if (pathname.endsWith('/play') || pathname.startsWith('/api/public/listening-dictations/')) return route.fulfill({ json: play })
+      return route.fulfill({ status: 404, json: {} })
+    })
+    await page.goto(`${base}/?${PAGES[kind].query}&page=${key}`)
+    const phase = page.locator('.listening-dictation-phase')
+    await phase.waitFor()
+    return {
+      net,
+      press: name => page.getByRole('button', { name, exact: true }).click(),
+      says: text => phase.filter({ hasText: text }).waitFor(),
+      audio: run => page.locator('audio').evaluate(run),
+      time: () => page.evaluate(() => document.querySelector('audio').currentTime),
+      /** 真的在往前走：过 1 秒多，时间也往前了。 */
+      async moving() {
+        const before = await this.time()
+        await page.waitForFunction(from => {
+          const audio = document.querySelector('audio')
+          return !audio.paused && audio.currentTime > from + 0.8
+        }, before)
+      },
+    }
+  }
+
+  const notFetched = async kind => {
+    const { start, again } = PAGES[kind]
+    const page = await open(`${kind}A`, kind, { mode: 'down' })
+    await page.press(start)
+    await page.says(`录音没放出来，检查网络后点「${again}」`)
+    page.net.mode = 'ok'
+    await page.press(again)
+    await page.says('第 1 遍')
+    await page.moving()
+    assert.ok(await page.time() < 6, '从这一句的句首重放')
+  }
+  const cutThenBack = async () => {
+    const page = await open('cutB', 'student', { mode: 'cut', bytes: 90_000, then: 'down' })
+    await page.press('听这一句')
+    await page.says('正在缓冲')
+    const at = await page.time()
+    page.net.mode = 'ok'
+    await page.says('第 1 遍')
+    await page.moving()
+    const now = await page.time()
+    assert.ok(now >= at && now < at + 8, `从断的地方自己接上：${at} → ${now}`)
+  }
+  // 一直连不上时浏览器要约 40 秒才放弃；续取时直接给 404，它马上就报错，走同一条路。
+  const cutForGood = async () => {
+    const page = await open('cutC', 'classroom', { mode: 'cut', bytes: 90_000, then: 'gone' })
+    await page.press('开始')
+    await page.says('录音没放出来，检查网络后点「接着放」')
+    page.net.mode = 'ok'
+    await page.press('接着放')
+    await page.says('第 1 遍')
+    await page.moving()
+    assert.ok(await page.time() < 6, '从这一句的句首重放')
+  }
+  // 媒体键、耳机（或来电结束后系统自己）暂停再恢复：等于按「接着放」，到句末照样停。
+  const outsideResume = async () => {
+    const page = await open('outsideD', 'student', { mode: 'ok' })
+    await page.press('听这一句')
+    await page.says('第 1 遍')
+    await page.moving()
+    await page.audio(audio => audio.pause())
+    await page.says('已暂停')
+    await page.audio(audio => audio.play().catch(() => {}))
+    await page.says('第 1 遍')
+    await page.moving()
+    assert.ok(await page.time() < 6, '从这一句的句首重放')
+    await page.audio(audio => { audio.currentTime = 39 })
+    await page.says('马上放第 2 遍')
+    assert.ok(await page.time() < 41, '停在句末，不放进下一句')
+  }
+  await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood(), outsideResume()])
+  console.log(`clip player: ok (${engine})`)
+} finally {
+  await browser?.close()
+  await vite.close()
+}

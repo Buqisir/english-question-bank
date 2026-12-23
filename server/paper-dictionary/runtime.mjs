@@ -24,6 +24,7 @@ import {
   SENSE_PICK_RESERVED_INPUT_TOKENS,
   SENSE_PICK_RESPONSE_SCHEMA,
 } from '../../shared/paper-dictionary/constants.mjs'
+import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { MAX_SEGMENTS } from '../../shared/paper-selection/constants.mjs'
@@ -418,15 +419,18 @@ export function createPaperDictionaryRuntime({
     }
     // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
     const side = await sideOccurrences({ body, slices, word, context })
+    // 缩写（10 am、LED、U. S.）按表给词条或释义，这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
+    const short = word?.abbreviation ?? null
     const hits = side ? side.hits
       : slices.flatMap(({ stream, segment }) => (otter?.findPhrases(body.paperId, stream, segment, word) ?? [])
         .map(hit => ({ ...hit, option: isClozeOption(stream) })))
     const exact = slices.length === 1 ? hits.filter(hit => hit.exact) : []
     const primary = exact.length === 1 ? exact[0] : null
-    const occurrence = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
+    const placed = !word ? null : side ? side.match : otter?.findOccurrence(body.paperId, slice.stream, word)
+    const occurrence = short && placed?.entry?.entryId !== short.entryId ? null : placed
     // 没判义的行（senseId 为 null）照样给词条，只是不给本文义。
     const match = word && occurrence ? (occurrence.senseId ? senseFitsForm(occurrence, word.surface) : occurrence) : null
-    const found = word ? otter?.find(word.surface) : null
+    const found = short ? otter?.entryById(short.entryId ?? '') : word ? otter?.find(word.surface) : null
     // 选中的就是一个短语本身（in front of、made up her mind），但这一处没有预制的短语出现记录：git 分片里没有这份卷
     // （新卷、软发布卷），或这一行还没判义。按选中的字面走和查词框一样的搜索（词形、物主代词、拼写变体），
     // 给词条不给本文义。选区比短语大、或两段选区都不猜。
@@ -437,11 +441,11 @@ export function createPaperDictionaryRuntime({
     const settled = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
       ?? (literalId ? otter.entryById(literalId) : null)
     // lives、leaves 这类两个词条共用的词形：按前后的词先给一个，另一个放「也可能是」（BUB-595）。
-    const shared = word && !settled
+    const shared = word && !short && !settled
       ? otter?.sharedForm?.(word.surface, neighbourWords(slice.stream.text, word.start, word.end)) ?? null : null
     const listed = settled ?? (shared ? otter.entryById(shared.entryId) : null)
     // 没有词条的词退到超纲词条（cognitive，BUB-595）：只给释义，没有本文义。
-    const fallbackId = word && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
+    const fallbackId = word && !short && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
     const entry = listed ?? (fallbackId ? otter.entryById(fallbackId) : null)
     // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形、extra 超纲词条。
     const lookupSource = !entry ? null
@@ -462,7 +466,7 @@ export function createPaperDictionaryRuntime({
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
     const legacy = dictionary()
-    const lexical = word && !entry && legacy.available
+    const lexical = word && !entry && !(short && plainSenses(short.surface)) && legacy.available
       ? lexicalEntry(word.surface)
       : {
         dictionaryVersion: legacy.meta?.dictionary_version || DICTIONARY_SCHEMA,
@@ -481,7 +485,8 @@ export function createPaperDictionaryRuntime({
       otter: await withRelatedPhrases(entry, { context }),
       // 完形、七选五、语法选择的选项（cloze-option）：判过的义项只作排序（leadSenseId），本文义恒为空，前端就不会标「本文」。
       otterSenseId: option ? null : judgedSenseId,
-      ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId } : {}),
+      ...(option ? { optionClass: CLOZE_OPTION, leadSenseId: judgedSenseId ?? short?.senseId ?? null }
+        : short?.senseId && !judgedSenseId ? { leadSenseId: short.senseId } : {}),
       ...(phrases.length ? { phrases } : {}),
       ...(shared ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),

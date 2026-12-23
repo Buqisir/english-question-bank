@@ -67,6 +67,11 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 `scripts/search-phrases/check-authored.mjs` 退改一次。`submit` 把两份清理、取并集后按画像哈希写成 `fast/search-phrases-v1.json`，
 送生产后上传侧库；缺了或不合格只告警，不挡送审，之后回补。画像改过的组下次 `finish` 会再派 worker 补写。
 
+`finish` 按卷名和 paperId 判断模拟卷该不该进找题页的「特色分类」（BUB-570），有结果就在 next.json 排一条「特色分类」judgement：
+卷名写明的，把 paperId 加进 `shared/paper-series/paper-series-v1.json` 对应那一项；只有迹象的（南开、康德的卷名多半不写校名）对照原卷确认，
+确认不了的不写标签、不猜，一批卷攒成一次列给 Owner，不要一卷问一次；没答复前照常送审。改完跑 `node scripts/verify-paper-series.mjs`，和本次导题的其他仓库改动一起提交；标签随下一次推 main 上线。
+几张卷并行导题时，由主 Agent 最后统一加，避免同时改一个文件。不挡送审。
+
 `finish` 在检索 metadata 之后算相似篇章向量（本机模型，写 `fast/similar-vectors-v1.json`）。没装依赖时只告警：
 `npm ci --prefix scripts/similar` 后重跑 `finish`（首次下载约 600 MB；没改的组直接复用，不重算）。送生产时 `submit` 也会就地补算。送生产前必须有当前版本的向量文件；送生产后脚本自动上传，失败只告警；本机预览不上传。
 

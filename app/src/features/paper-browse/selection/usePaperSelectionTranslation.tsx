@@ -36,7 +36,7 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { paintAnchors, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { paintAnchors, paintLookupWord, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
@@ -108,6 +108,13 @@ function subscribeNarrow(onChange: () => void) {
 }
 const narrowSnapshot = () => window.matchMedia(SHEET_QUERY).matches
 
+const LONG_PRESS_MS = 400
+
+function isSameRange(a: Range | null, b: Range | null): boolean {
+  return Boolean(a && b && a.startContainer === b.startContainer && a.startOffset === b.startOffset
+    && a.endContainer === b.endContainer && a.endOffset === b.endOffset)
+}
+
 type SelectionAction = 'dictionary' | 'lookup' | 'toolbar'
 
 type Snapshot = {
@@ -121,6 +128,10 @@ type Snapshot = {
   segments: Array<{ streamId: string; start: number; end: number; selectedText: string }>
   anchor: { x: number; y: number } | null
   word: boolean
+  /** 认出的词比选中的两头各多几个字（p. m. 只选中 m）。 */
+  extend?: { before: number; after: number }
+  /** 2.5 m、20th：只有释义，不给「加入生词本」。 */
+  number?: boolean
   phraseProbe?: boolean
   analysisEligible: boolean
   input: 'pointer' | 'keyboard'
@@ -208,6 +219,8 @@ export function usePaperSelectionTranslation({
   const lastInputRef = useRef<'pointer' | 'keyboard'>('pointer')
   const pointerKindRef = useRef('')
   const dismissedRangeRef = useRef<Range | null>(null)
+  const pressRef = useRef<{ at: number; range: Range | null }>({ at: 0, range: null })
+  const closedByPressRef = useRef(false)
   const pageCacheRef = useRef(createPageTranslationCache())
   const source = useMemo(() => {
     if (!consumption) return null
@@ -221,6 +234,11 @@ export function usePaperSelectionTranslation({
   useEffect(() => {
     phaseRef.current = phase
   }, [phase])
+
+  // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
+  const lookedUp = phase === 'dictionary' ? snapshot : null
+  useEffect(() => (lookedUp?.extend
+    && paintLookupWord(lookedUp.range, lookedUp.extend.before, lookedUp.extend.after, lookedUp.segments[0].selectedText)) || undefined, [lookedUp])
 
   // 从词条页跳回来时标出那个词（focusWord.ts）。卷面分页可能比选区投影晚到，最多等 4 秒。
   const focusWordKey = source ? `${paperId}\n${source.sourceRevision}` : ''
@@ -271,9 +289,8 @@ export function usePaperSelectionTranslation({
     stopDictionaryAudio()
     snapshotRef.current = null
     pointerInsideRef.current = false
-    gate.cancelPending()
     resetCopy()
-  }, [clearSenseTimer, gate, resetCopy])
+  }, [clearSenseTimer, resetCopy])
 
   // Pure state setters only: also runs during render when the reset key changes.
   const clearOverlayState = useCallback(() => {
@@ -318,6 +335,9 @@ export function usePaperSelectionTranslation({
     pageCacheRef.current.clear()
     cancelPendingWork()
   }, [cancelPendingWork, resetKey])
+  // 等双击窗口的那次点题只在换卷或换版本时作废，不跟着划词状态一起清：翻译状态是第一次碰卷面才去取的，
+  // 到了就会重置划词，以前顺手把触屏上第一次点题也取消了（BUB-622）。
+  useLayoutEffect(() => () => gate.cancelPending(), [gate, paperId, source?.sourceRevision])
 
   useEffect(() => {
     return () => {
@@ -584,13 +604,7 @@ export function usePaperSelectionTranslation({
     const overlay = document.querySelector('.paper-selection-overlay')
     if (range && overlay?.contains(range.commonAncestorContainer)) return
     if (range && document.querySelector('.otter-sheet')?.contains(range.commonAncestorContainer)) return
-    if (range && dismissedRangeRef.current
-      && dismissedRangeRef.current.startContainer === range.startContainer
-      && dismissedRangeRef.current.startOffset === range.startOffset
-      && dismissedRangeRef.current.endContainer === range.endContainer
-      && dismissedRangeRef.current.endOffset === range.endOffset) {
-      return
-    }
+    if (isSameRange(dismissedRangeRef.current, range)) return
     dismissedRangeRef.current = null
     if (!range || !host.contains(range.commonAncestorContainer)) {
       const focusInside = Boolean(overlay?.contains(document.activeElement))
@@ -604,6 +618,8 @@ export function usePaperSelectionTranslation({
     }
     let segments = mapped
     let word = false
+    let extend: Snapshot['extend']
+    let number = false
     if (mapped.length === 1) {
       const stream = source.streams.find((item) => item.streamId === mapped[0].streamId)
       const classified = stream
@@ -611,6 +627,8 @@ export function usePaperSelectionTranslation({
         : null
       if (classified) {
         word = true
+        number = Boolean(classified.number)
+        extend = { before: mapped[0].start - classified.start, after: classified.end - mapped[0].end }
         segments = [{
           streamId: mapped[0].streamId,
           start: classified.start,
@@ -668,6 +686,8 @@ export function usePaperSelectionTranslation({
       segments,
       anchor: pendingAnchorRef.current,
       word,
+      extend,
+      number,
       phraseProbe,
       analysisEligible,
       input: lastInputRef.current,
@@ -759,13 +779,21 @@ export function usePaperSelectionTranslation({
       lastInputRef.current = 'pointer'
       pointerKindRef.current = event.pointerType || 'mouse'
       gate.pointerDown(event)
+      pressRef.current = { at: event.timeStamp, range: selectionRange()?.cloneRange() ?? null }
       if (event.button === 0) pointerSelectingRef.current = true
     }
     const finishSelecting = (event: PointerEvent) => {
+      const swipedWithCard = event.type === 'pointercancel' && closedByPressRef.current
+      closedByPressRef.current = false
       if (!pointerSelectingRef.current) return
       pointerSelectingRef.current = false
       pendingAnchorRef.current = { x: event.clientX, y: event.clientY }
-      dismissedRangeRef.current = null
+      // 触屏上手指抬起时旧选区还没清，点一下别处不能把刚关掉的词卡又弹出来；长按同一个词照样重开（BUB-622）。
+      // 手指滑动滚屏收到的是 pointercancel：词卡原来开着就留着，原来已关就不弹。
+      const press = pressRef.current
+      const tapped = event.pointerType === 'touch' && event.timeStamp - press.at < LONG_PRESS_MS
+        && isSameRange(press.range, selectionRange())
+      if (!tapped || swipedWithCard) dismissedRangeRef.current = null
       updateFromSelection()
     }
     const onMove = (event: PointerEvent) => gate.pointerMove(event)
@@ -794,6 +822,7 @@ export function usePaperSelectionTranslation({
           stopDictionaryAudio()
           return
         }
+        gate.cancelPending()
         dismissSelection()
       }
       if (
@@ -848,6 +877,7 @@ export function usePaperSelectionTranslation({
       const overlay = document.querySelector('.paper-selection-overlay')
       // 译文卡里 ⓘ 和「第一次用到」提示的弹层挂在 body 上（eqb-info-popover），点它不算点外面。
       if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover, .otter-sheet'))) return
+      closedByPressRef.current = true
       dismissSelection()
     }
     window.addEventListener('scroll', onScroll, true)
@@ -1013,7 +1043,7 @@ export function usePaperSelectionTranslation({
     dismissSelection()
     onReport({ groupId: reportGroupId, quote, trigger })
   }
-  const notebook = snapshot?.word ? (
+  const notebook = snapshot?.word && !snapshot.number ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
   const quickCard = snapshot && phase === 'dictionary' ? (
