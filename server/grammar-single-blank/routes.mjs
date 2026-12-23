@@ -7,6 +7,7 @@
 //   POST /api/grammar-single-blank/answers          练习纸答案页：一批题（≤50）的答案和思考点
 //   GET  /api/grammar-single-blank/similar          入口二：同考点同路线的单空题（题面）
 //   GET  /api/grammar-single-blank/qc-queue         质检工具取待做清单（导题账号 / Owner，带答案）
+//        ?paperId= 只报这一卷：空数、没质检的题（导题完工单用，BUB-626）
 //   PUT  /api/grammar-single-blank/qc               质检结果写回（导题账号 / Owner）
 // 答案隔离：题面接口只给题面；本空答案、解析、依据只从 check / answers 给，范围和题面相同（站内登录读者本来能看答案）。
 // 注意：题面片段里同篇其他空已填上答案，等于露出那些空的答案——这依赖「登录读者能看答案」这条站内规则；
@@ -336,6 +337,11 @@ async function qcQueue({ context, url }) {
   const store = context.grammarSingleBlankStore
   if (!store) throw new GrammarSingleBlankError('语法单空题库未启用', 503, 'GRAMMAR_SINGLE_BLANK_UNAVAILABLE')
   await store.settled?.()
+  const paperId = url.searchParams.get('paperId')
+  if (paperId !== null) {
+    if (!PAPER_ID_PATTERN.test(paperId)) throw invalid('paperId 格式不对')
+    return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, paper: store.paperQc(paperId) }
+  }
   const limitRaw = url.searchParams.get('limit')
   const limit = limitRaw === null ? 500 : Number(limitRaw)
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) throw invalid('limit 应为 1–2000')

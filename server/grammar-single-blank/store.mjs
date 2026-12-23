@@ -445,5 +445,13 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     return stages
   }
 
-  return { getSnapshot, invalidate, isWarm: () => cache !== null, isRefreshing, refresh, settled, warm, writeQc, qcQueue }
+  // One paper's blanks, whichever paper the shared item is listed under (import done sheet, BUB-626).
+  function paperQc(paperId) {
+    const { byQuestion, items, excluded } = getSnapshot()
+    const own = [...byQuestion].filter(([key]) => key.startsWith(`${paperId}|`))
+    return { paperId, questions: own.length, excluded: excluded.filter(entry => entry.paperId === paperId).length,
+      pending: own.filter(([, itemId]) => !items.get(itemId)?.[0]?.qc).map(([key]) => key.slice(paperId.length + 1)) }
+  }
+
+  return { paperQc, getSnapshot, invalidate, isWarm: () => cache !== null, isRefreshing, refresh, settled, warm, writeQc, qcQueue }
 }
