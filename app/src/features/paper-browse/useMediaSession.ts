@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { recoverAudio } from './clipPlayer'
 
 /**
  * 把一段听力材料接到系统媒体控制（锁屏、控制中心、耳机线控、蓝牙耳机）：Media Session API。
@@ -61,6 +62,7 @@ export function useMediaSession(audio: HTMLAudioElement | null, track: MediaSess
     const seekTo = (seconds: number) => {
       const current = range.current
       if (!current) return
+      recoverAudio(audio)
       audio.currentTime = Math.min(current.endSeconds - 0.1, Math.max(current.startSeconds, seconds))
     }
     setHandler(media, 'play', () => latest.current.onPlay())

@@ -38,9 +38,11 @@ import './listeningToday.css'
 /** failed：这段打不开（不在了、放不了）。offline：没连上，网好了再取就行。 */
 type Fetched = MaterialEntry[] | 'failed' | 'offline'
 
-/** 没连上服务器（断网、网关 5xx）的不算这段坏了。 */
+class Unplayable extends Error {}
+
+/** 服务器说没有、或给的放不了，才算这段坏了；别的（断网、断在半路、网关 5xx）都是没连上。 */
 function missed(error: unknown): 'failed' | 'offline' {
-  return error instanceof TypeError || (error instanceof NotebookError && error.status >= 500) ? 'offline' : 'failed'
+  return error instanceof Unplayable || (error instanceof NotebookError && error.status < 500) ? 'failed' : 'offline'
 }
 
 type Track = {
@@ -101,7 +103,7 @@ function useTracks(userId: string | undefined, notebookId: string | null) {
           detail: [segmentHeading(item.segmentId, item.questionNumbers ?? []), item.topic?.subtopic].filter(Boolean).join(' · '),
           load: async () => {
             const entries = (await readMistakeMaterial(item)).filter(isMaterialEntry)
-            if (!entries.length) throw new Error('unplayable')
+            if (!entries.length) throw new Unplayable()
             return entries
           },
         })),
@@ -194,8 +196,8 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
     return () => audio.removeEventListener('playing', onPlaying)
   }, [audio, track, ready, notebookId])
 
-  /** 正在听：放着，或者放到一半没放出来（这时换段也是要接着听）。 */
-  const listening = () => Boolean(audio && (!audio.paused || clipPlayer(audio).getState().phase === 'failed'))
+  /** 正在听：放着，或者正等着接下一段、放到一半没放出来（这时换段也是要接着听）。 */
+  const listening = () => autoplay.current || Boolean(audio && (!audio.paused || clipPlayer(audio).getState().phase === 'failed'))
 
   const go = useCallback((next: number, play: boolean) => {
     if (next < 0 || next >= tracks.length) return

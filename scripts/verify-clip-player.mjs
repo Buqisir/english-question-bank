@@ -45,7 +45,7 @@ const listeningEntry = (paperId, url) => ({
 const recent = paperId => ({ paperId, segmentId: 'listening-text-1', groupId: 'g', questionId: 'q1', paperTitle: `试卷 ${paperId}`, questionNumbers: [1], topic: null, lastAt: '2026-12-20T00:00:00Z' })
 const unitEntry = { unitKey: 'u1', bookKey: 'b1', book: '必修一', unit: 'Unit 1', order: 1, title: 'Teenage Life', structure: null, words: 0 }
 const LISTENING_API = {
-  '/api/listening-replay/recent': { items: [recent('p1'), recent('p2')] },
+  '/api/listening-replay/recent': { items: [recent('p1'), recent('p2'), recent('p3')] },
   '/api/listening-today': {
     dayKey: 'd', weakest: null, total: 1, remaining: 1,
     items: [{ kind: 'dictation', done: false, target: 1, doneCount: 0, cards: [{
@@ -191,6 +191,8 @@ try {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 't', username: '演示老师', role: 'owner' } } })
       if (url.pathname.endsWith('/material')) {
+        // 响应头到了、正文断在半路，也是没连上。
+        if (net.cutMaterial && url.searchParams.get('paperId') !== 'p1') return route.fulfill({ contentType: 'application/json', body: '{"entr' })
         return net.mode === 'down' && net.materialToo ? route.abort('internetdisconnected')
           : route.fulfill({ json: { entries: [listeningEntry(url.searchParams.get('paperId') ?? 'p1', `/rec/sheet.wav?page=${key}`)] } })
       }
@@ -230,9 +232,24 @@ try {
     const transport = page.locator('.listening-transport button').first()
     await transport.click()
     await says('录音未能播放')
-    assert.ok(await page.getByText('第 1 / 2 段').isVisible(), '没放出来时停在这一段')
+    assert.ok(await page.getByText('第 1 / 3 段').isVisible(), '没放出来时停在这一段')
     net.mode = 'ok'
     await transport.click()
+    await playsFrom(2)
+  }
+  // 放着放着断网：下一段的材料取不到，停在那一段，不一路跳到最后；网好了按「下一段」接着放。
+  const replayNextMissing = async () => {
+    const net = { mode: 'ok', cutMaterial: true }
+    const { page, button, says, playsFrom } = await openListening('replayNext', 'view=listening-replay', net)
+    await page.locator('.listening-transport button').first().click()
+    await playsFrom(2)
+    await page.locator('audio').evaluate(audio => { audio.currentTime = 49 })
+    await says('这段没取到，检查网络后再试。')
+    await page.waitForTimeout(500)
+    assert.ok(await page.getByText('第 2 / 3 段').isVisible(), '停在没取到的那一段')
+    net.cutMaterial = false
+    await button('下一段').click()
+    await says('第 3 / 3 段')
     await playsFrom(2)
   }
   const unit = async () => {
@@ -246,7 +263,7 @@ try {
     await playsFrom(4)
   }
   await Promise.all([notFetched('student'), notFetched('classroom'), cutThenBack(), cutForGood(), outsideResume()])
-  await Promise.all([todayDictation(), replay(), unit()])
+  await Promise.all([todayDictation(), replay(), replayNextMissing(), unit()])
   console.log(`clip player: ok (${engine})`)
 } finally {
   await browser?.close()

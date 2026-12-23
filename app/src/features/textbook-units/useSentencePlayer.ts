@@ -25,7 +25,11 @@ export function useSentencePlayer() {
 
   useEffect(() => {
     const audio = audioRef.current
-    return () => { if (audio) clipPlayer(audio).dispose() }
+    return () => {
+      // 还在取材料的那一次不算数了：离开页面后别出声。
+      turn.current += 1
+      if (audio) clipPlayer(audio).dispose()
+    }
   }, [])
 
   const load = useCallback((paper: string, seg: string) => {
