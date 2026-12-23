@@ -439,7 +439,7 @@ function settleCue(located, was, label, note) {
 /**
  * Once all edits of a repair are carried: what only the finished paper can tell. A stem and its passage may be
  * corrected one after the other, and a full stop put in or taken out moves the ends of the sentences.
- * originals: the lectures before the first edit; layouts: the ways a lecture may read the paragraphs now.
+ * originals: the lectures before the first edit; layouts: the ways a lecture may read the paragraphs now, its own last.
  */
 export function settleLectures(documents, originals, { layouts, questions }) {
   const unresolved = []
@@ -468,7 +468,10 @@ export function settleLectures(documents, originals, { layouts, questions }) {
       const locate = hasReadingLocate(item) && question && complaint(paragraphs => resolveReadingLocate({ entry: item, stem: question.stem, paragraphs,
         correctEvidence: correct?.evidence, options: question.options, answer: correct?.label }).errors[0])
       if (locate) unresolved.push(`${label} 定位句 ${shown(stemLocateItems(item)[0]?.targetText ?? '')}：${locate}`)
-      const prose = [...(item?.locationParaphrases ?? []).map(entry => entry?.note), ...(item?.optionAnalysis ?? []).flatMap(option => [option?.trap?.explanation, option?.trap?.relationNote])]
+      // The same notes that assertReadingAnalysis reads: not those of the locating words, nor of the answer.
+      const cues = stemLocateItems(item)
+      const prose = [...(item?.locationParaphrases ?? []).filter(entry => !cues.includes(entry)).map(entry => entry?.note),
+        ...(item?.optionAnalysis ?? []).filter(option => option?.status === 'wrong').flatMap(option => [option.trap?.explanation, option.trap?.relationNote])]
       for (const value of prose.filter(text => filled(text) && text.includes('[['))) {
         const problem = complaint(paragraphs => proseIssues(value, paragraphs)[0])
         if (problem) unresolved.push(`${label} ${problem}`)
