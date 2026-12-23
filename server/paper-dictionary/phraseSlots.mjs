@@ -39,10 +39,12 @@ export const endsInParticle = pattern => typeof pattern.at(-1) === 'string' && P
 // 没有空位的动词短语，变形展开出来的：前面是冠词、物主代词时首词是名词。首词也是名词复数、后面全是介词小品词时
 // （just steps away from our house、with smiles on），前面要有 it、who 这类主语才算；falls in love with 有实词，不受限。
 // go on to do：以动词空位结尾的，后面是限定词时 to 是介词（going on to the next book）。
+const standsAlone = (items, fixed) => fixed.length === items.length && items.length > 1
 export function verbFits(items, fixed, forms, pattern) {
   if (pattern.at(-1)?.slot === 'do' && DETERMINERS.has(items[fixed.at(-1) + 1]?.word)) return false
   const before = items[fixed[0] - 1]?.word
   if (BEFORE_NOUN.has(before)) return false
+  if (standsAlone(items, fixed)) return true // 完形选项里的 locks onto
   return !forms.plurals.has(items[fixed[0]].word) || SUBJECT.has(before) || !fixed.slice(1).every(index => NOT_IN_OBJECT.has(items[index].word))
 }
 
@@ -90,6 +92,8 @@ export function coordinatedObject(object, forms) {
 }
 
 const TAKES_BARE_VERB = words('do does did let lets letting make makes made making help helps helped helping see sees saw seen seeing hear hears heard hearing watch watches watched watching')
+const WHOLE_OBJECT = words('me him it them us')
+const PERIOD = words('time years year months month weeks week days day decades decade centuries century summer winter weekend holidays course past last next')
 const NOT_VERB_LAST = words('close closer back together right straight all both')
 export function objectFits(items, fixed, forms) {
   const at = fixed.findIndex((index, i) => i > 0 && index > fixed[i - 1] + 1)
@@ -109,6 +113,12 @@ export function objectFits(items, fixed, forms) {
     if (!coordinatedObject(object, forms)) return false
     object.splice(0, object.findLastIndex(word => COORDINATOR.has(word)) + 1)
   }
+  // let me check you in、give it 3 stars out、opening windows opened me up：宾格代词自己就是整个宾语，前后还有实词就不是夹着的宾语（BUB-600）；brings it rushing back 算。
+  if (object.length > 1 && object.some(word => WHOLE_OBJECT.has(word)) && !object.every((word, i) => WHOLE_OBJECT.has(word) || (i > 0 && (NOT_VERB_LAST.has(word) || isAdverb(word) || word === 'each' || (last === 'back' && forms.participles.has(word)))))) return false
+  // improvements over time、change over the years、looking all over：over 是「在……期间」「到处」；3 stars out of four 是比例。
+  const [then, later] = items.slice(fixed.at(-1) + 2, fixed.at(-1) + 4).map(item => item.word)
+  if (last === 'over' && (object.at(-1) === 'all' || next === 'time' || (DETERMINERS.has(next) && [then, later].some(word => PERIOD.has(word))))) return false
+  if (last === 'out' && next === 'of' && (CONTEXT_CLASSES[':num'](then) || COUNT_WORD.has(then))) return false
   if (object.at(-1) === 'way') return false // found a way | out：way out 是名词
   if (object.some(word => NOT_IN_OBJECT.has(word)) || UNFINISHED.has(object.at(-1))) return false
   // let it dig in、serving me looked up、think you're cut out、let the notes settle in：宾语后面还有一个动词，小品词归它（BUB-600）。
@@ -195,6 +205,7 @@ const CONTEXT_CLASSES = {
   // 数词、this、makes 这类动词（speaking in public makes me nervous）不算。
   ':object': word => /^[\p{L}\p{N}_]/u.test(word ?? '') && !NOT_A_NOUN_AFTER.has(word) && !NOT_IN_OBJECT.has(word) && !AFTER_PARTICLE.has(word),
 }
+const COUNT_WORD = words('one two three four five six seven eight nine ten twenty hundred')
 const HYPHEN_NUMBER = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-(?:one|two|three|four|five|six|seven|eight|nine|half|halves|thirds?|quarters?|fifths?|sixths?|tenths?)$/u
 const NOT_PLURAL = words('his its is was has does this us always as less yes perhaps sometimes gives makes takes needs gets means')
 const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
@@ -205,10 +216,14 @@ const CONTRACTED_BE = words("it's that's he's she's there's what's who's here's 
 const ADVERBS = words('also now still not always already often just only even quite very so really never once all both too more right much long then '
   + 'today currently perhaps later')
 export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
+const QUESTION_WORD = words('what which how why when where who') // 句首大写，不是人名
 const listed = (list, item, forms) => list.some(name => name === ':verb' ? forms.verbs.has(item?.word)
-  : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
+  : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
 export function contextFits(contexts, items, fixed, forms) {
+  // 完形选项整个就是这个短语（grew on、took after）：没有前后文可看，要求后面有词的条件不算它不满足。
+  // to 结尾的除外（come to 是「到」还是「逐渐」，正看后面）。
+  if (standsAlone(items, fixed) && items.at(-1).word !== 'to') contexts = contexts.map(({ after, next, near, ...rule }) => rule)
   // a place that calls to you：前面的 that 是关系代词，不是限定词。句首和介词后面的（of that work on）才是指示词。
   const lead = index => items[index]?.word === 'that' && !DEMONSTRATIVE_AFTER.has(items[index - 1]?.word) && !/^$|^[.!?“"]/u.test(items[index - 1]?.word ?? '')
     ? { ...items[index], relative: true } : items[index]
@@ -228,7 +243,7 @@ export function contextFits(contexts, items, fixed, forms) {
     && (!rule.sentence || items.some(item => rule.sentence.includes(item.word)))
     && !(rule.notSentence && items.some(item => rule.notSentence.includes(item.word)))
     && (!rule.near || items.slice(at, at + 4).some(item => listed(rule.near, item, forms)))
-    && !(rule.notNear && items.slice(at, at + 4).some(item => rule.notNear.includes(item.word))))
+    && !(rule.notNear && items.slice(at, at + 4).some(item => listed(rule.notNear, item, forms))))
 }
 
 // 只看进索引的单词词条：它们的词形一改，指纹就变，含这个词形的卷会重配，所以 sForms、participles 不用另进指纹。

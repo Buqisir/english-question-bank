@@ -26,6 +26,16 @@
         "passing",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notSentence": [
+          "exam",
+          "exams",
+          "test",
+          "tests"
+        ]
+      }
     ]
   },
   "ipa": {

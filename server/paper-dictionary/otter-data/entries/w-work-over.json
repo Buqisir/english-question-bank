@@ -26,6 +26,40 @@
         "works",
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "summer",
+          "weekend",
+          "weekends",
+          "holiday",
+          "holidays",
+          "christmas",
+          "winter",
+          "night",
+          "time",
+          "years",
+          "year",
+          "centuries",
+          "century",
+          "decades",
+          "hours",
+          "hour",
+          "minutes",
+          "minute",
+          "months",
+          "days",
+          "weeks",
+          "generations",
+          "ages",
+          "while",
+          "long"
+        ],
+        "notAfter": [
+          ":num"
+        ]
+      }
     ]
   },
   "ipa": {

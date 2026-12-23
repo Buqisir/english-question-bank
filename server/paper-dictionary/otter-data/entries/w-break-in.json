@@ -32,6 +32,20 @@
         "broken",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "week",
+          "weeks",
+          "month",
+          "months",
+          "days",
+          "day",
+          "year",
+          "years"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -45,6 +45,25 @@
         "lays",
         "down"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "lay",
+          "laying"
+        ]
+      },
+      {
+        "is": [
+          "lay",
+          "laying"
+        ],
+        "notAfter": [
+          ":det",
+          ":plural",
+          "rules"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -30,6 +30,18 @@
         "fell",
         "flat"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "face",
+          "road",
+          "ground",
+          "floor",
+          "stomach",
+          "back"
+        ]
+      }
     ]
   },
   "ipa": {

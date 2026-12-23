@@ -26,6 +26,13 @@
         "felt",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

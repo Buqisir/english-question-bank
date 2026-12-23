@@ -35,6 +35,22 @@
         },
         "over"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "dinner",
+          "lunch",
+          "breakfast",
+          "coffee",
+          "tea",
+          "meal",
+          "meals",
+          "drinks",
+          "phone",
+          "telephone"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -24,6 +24,9 @@
         "notBefore": [
           ":det",
           "only"
+        ],
+        "notAfter": [
+          "first"
         ]
       }
     ]

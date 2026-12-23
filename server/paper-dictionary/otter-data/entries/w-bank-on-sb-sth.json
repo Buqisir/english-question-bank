@@ -21,6 +21,14 @@
           "slot": "sb/sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":name",
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

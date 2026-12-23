@@ -21,6 +21,30 @@
         {
           "slot": "sth"
         }
+      ],
+      [
+        "prided",
+        "oneself",
+        "on",
+        {
+          "slot": "sth"
+        }
+      ],
+      [
+        "prides",
+        "oneself",
+        "on",
+        {
+          "slot": "sth"
+        }
+      ],
+      [
+        "priding",
+        "oneself",
+        "on",
+        {
+          "slot": "sth"
+        }
       ]
     ],
     "inflects": true

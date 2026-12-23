@@ -29,6 +29,21 @@
         "runs",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "stairs",
+          "staircase",
+          "hill",
+          "steps",
+          "mountain",
+          "escalator",
+          "slope",
+          "road",
+          "street"
+        ]
+      }
     ]
   },
   "ipa": {

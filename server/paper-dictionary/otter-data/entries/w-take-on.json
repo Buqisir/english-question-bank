@@ -40,6 +40,23 @@
         },
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "pity",
+          "revenge",
+          "mercy"
+        ],
+        "notNear": [
+          "journey",
+          "trip",
+          "tour",
+          "ride",
+          "walk",
+          "adventure"
+        ]
+      }
     ]
   },
   "ipa": {

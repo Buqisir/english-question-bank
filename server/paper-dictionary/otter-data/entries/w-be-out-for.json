@@ -38,6 +38,40 @@
         "out",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "meal",
+          "dinner",
+          "lunch",
+          "breakfast",
+          "drink",
+          "drinks",
+          "walk",
+          "run",
+          "stroll",
+          "ride",
+          "season",
+          "while",
+          "years",
+          "year",
+          "centuries",
+          "century",
+          "decades",
+          "hours",
+          "hour",
+          "minutes",
+          "minute",
+          "months",
+          "days",
+          "weeks",
+          "generations",
+          "ages",
+          "while",
+          "long"
+        ]
+      }
     ]
   },
   "ipa": {

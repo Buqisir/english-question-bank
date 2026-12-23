@@ -26,6 +26,17 @@
         "wants",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "too",
+          "and",
+          "because"
+        ]
+      }
     ]
   },
   "ipa": {

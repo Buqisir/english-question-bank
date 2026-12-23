@@ -33,6 +33,25 @@
         },
         "back"
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          "me",
+          "him",
+          "her",
+          "them",
+          "us",
+          "you",
+          "it",
+          ":name"
+        ]
+      },
+      {
+        "notInside": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

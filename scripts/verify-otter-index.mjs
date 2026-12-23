@@ -260,6 +260,16 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['It brings us closer together.', 'w:bring-together=brings us closer together'],
       ['It turned out that he was right.', 'w:it-turns-out-that=It turned out that'],
       ['That competition opened many doors.', 'w:open-the-door=opened many doors'],
+      // 完形选项里只有短语本身；夹着 each other 的；动词没有单词词形的
+      ['grew on', 'w:grow-on=grew on'],
+      ['locks onto', 'w:lock-onto=locks onto'],
+      ['He singled me out.', 'w:single-out=singled me out'],
+      ['She prided herself on it.', 'w:pride-oneself-on-sth=prided herself on'],
+      ['It sets us apart from others.', 'w:set-sb-sth-apart=sets us apart'],
+      ['He stopped talking at once.', 'w:at-once=at once'],
+      ['Look it up.', 'w:look-up=Look it up'],
+      ['The job was tiring but it did the job.', 'w:do-the-job=did the job'],
+      ['Count me in!', 'w:count-in=Count me in'],
       // BUB-600 新词条
       ['The map goes far beyond that.', 'w:go-beyond=goes far beyond'],
       ['They arrived at a decision.', 'w:arrive-at=arrived at'],
@@ -423,6 +433,31 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['The house was set back from the road.', 'w:set-back'],
       ['He gets to work on time.', 'w:get-to-work-on-sth'],
       ['That’s all right.', 'w:thats-all'],
+      // 逐行看生产新增后收紧的（BUB-600）
+      ['Let me check you in.', 'w:let-in'], // 代词后面又有动词
+      ['I would give it 3 stars out of four.', 'w:give-out'],
+      ['Small changes bring improvements over time.', 'w:bring-over'],
+      ['He has been looking all over.', 'w:look-over'],
+      ['They build steel frames up to 40 meters tall.', 'w:build-up'],
+      ['We went down into Italy, back up through France.', 'w:back-up'],
+      ['We passed the National Bank on Elm Road.', 'w:bank-on-sb-sth'],
+      ['The watch broke in a week.', 'w:break-in'],
+      ['They counted in groups of ten.', 'w:count-in'],
+      ['What does the job offer?', 'w:do-the-job'],
+      ['Tell me the secret of getting high scores.', 'w:get-high'],
+      ['Look at the example given in paragraph 4.', 'w:give-in'],
+      ['Bring food or drinks to share.', 'w:drink-to-sb-sth'],
+      ['What happened on Black Friday?', 'w:happen-on'],
+      ['Have you ever lived on a farm?', 'w:live-on'],
+      ['What can the club provide for teachers?', 'w:provide-for-sb'],
+      ['The oranges were rolling in every direction.', 'w:roll-in'],
+      ['He ran up the stairs.', 'w:run-up'],
+      ['The wall has stood for centuries.', 'w:stand-for'],
+      ['Let us talk over dinner.', 'w:talk-over'],
+      ['Know what you want in life.', 'w:want-in'],
+      ['We are working over the summer.', 'w:work-over'],
+      ['He got there after walking over 10,000 steps.', 'w:walk-over'],
+      ['comes to', 'w:come-to-do-sth'],
       ['We arrived at the schoolhouse.', 'w:arrive-at'],
       ['It is in the way you hope.', 'w:be-in-the-way'],
       ['He came at dawn on Monday.', 'w:dawn-on'],
@@ -451,7 +486,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           for (const [key, list] of Object.entries(rule)) {
             assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
             assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
-            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'notNear'].includes(key) : word === fold(word) && !/\s/u.test(word),
+            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence'].includes(key) : word === fold(word) && !/\s/u.test(word),
               `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
           }
         }

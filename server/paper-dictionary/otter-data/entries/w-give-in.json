@@ -33,6 +33,24 @@
         "gives",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "given"
+        ]
+      },
+      {
+        "is": [
+          "given"
+        ],
+        "after": [
+          ":edge",
+          "to",
+          "and",
+          "or"
+        ]
+      }
     ]
   },
   "ipa": {

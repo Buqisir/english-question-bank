@@ -33,6 +33,15 @@
         },
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "through",
+          "into",
+          "onto"
+        ]
+      }
     ]
   },
   "ipa": {

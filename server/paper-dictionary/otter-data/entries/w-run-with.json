@@ -28,6 +28,19 @@
         "runs",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "athletes",
+          "friends",
+          "friend",
+          "dog",
+          "dogs",
+          "teammates",
+          "runners"
+        ]
+      }
     ]
   },
   "ipa": {
