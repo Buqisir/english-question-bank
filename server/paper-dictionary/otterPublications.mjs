@@ -4,7 +4,7 @@ import path from 'node:path'
 import { agentPaperDetail } from '../agent-api/agentCatalog.mjs'
 import { publishedAgentSource } from '../agent-api/agentSources.mjs'
 import { withPublicationReader } from '../paper-canonical/visibility.mjs'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
 
 // What the otter writer reads from the bank: current publications and each paper's dictionary projection.

@@ -6,10 +6,13 @@
 // - 同一篇被几套卷复用时拆成几条，或真题没排在前面；
 // - 软发布卷漏给会员，或旧版本（已被新版本顶替）还能被搜到；
 // - 默认没关、关着也建库；发布/返修/撤卷后侧库没跟上；
-// - 接口不限速。
+// - 接口不限速；
+// - 建库或查询回到主线程（BUB-650：每次发布卡 0.6–1 秒），线程崩了、忙着写库时查询一直等或页面报错，
+//   没有退回原来的找题；撤下、改成仅员工可见的卷要等对账才看不到。
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -17,7 +20,8 @@ import {
   PASSAGE_LOCATE_MIN_WORDS, countEnglishWords, isPassageLocateQuery, shingleHashes, tokenize, winnow, words,
 } from '../shared/passage-locate/fingerprint.mjs'
 import { openPassageLocateIndex } from '../server/search/passageLocateIndex.mjs'
-import { completedText, createPassageLocateService, passageUnits } from '../server/search/passageLocateService.mjs'
+import { createPassageLocateService } from '../server/search/passageLocateService.mjs'
+import { completedText, passageUnits } from '../server/search/passageLocateWriter.mjs'
 import { createPassageLocateRoutes } from '../server/search/passageLocateRoutes.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { runRoutes } from '../server/router/index.mjs'
@@ -186,16 +190,16 @@ try {
   }
   const quiet = { info() {}, warn(message) { throw new Error(message) } }
   const serviceFile = path.join(directory, 'service.sqlite')
-  const off = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet, pauseMs: 0,
+  const off = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, inProcess: true, logger: quiet, pauseMs: 0,
     loadPaper, env: { QUESTION_BANK_PASSAGE_LOCATE_PATH: serviceFile } })
   assert.equal(off.enabled, false, 'off unless QUESTION_BANK_PASSAGE_LOCATE_ENABLED is set')
   assert.deepEqual(await off.reconcile(), { skipped: 'disabled' })
   assert.equal(existsSync(serviceFile), false, 'a disabled service creates no file')
-  assert.deepEqual(off.locate(damaged, { canRead: everyone }), { state: 'disabled', results: [] })
+  assert.deepEqual(await off.locate(damaged, { canRead: everyone }), { state: 'disabled', results: [] })
   const env = { QUESTION_BANK_PASSAGE_LOCATE_PATH: serviceFile, QUESTION_BANK_PASSAGE_LOCATE_ENABLED: '1' }
-  const service = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet,
+  const service = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, inProcess: true, logger: quiet,
     pauseMs: 0, loadPaper, env })
-  assert.equal(service.locate(damaged, { canRead: everyone }).state, 'building')
+  assert.equal((await service.locate(damaged, { canRead: everyone })).state, 'building')
   assert.deepEqual(await service.reconcile(), { indexed: 2, removed: 0, failed: 0, skipped: 0 })
   assert.deepEqual(await service.reconcile(), { indexed: 0, removed: 0, failed: 0, skipped: 0 }, 'unchanged catalog does nothing')
   publish('paper-mock-2026-reuse', 'v2', 'public')
@@ -207,27 +211,27 @@ try {
   assert.deepEqual(loads, ['paper-2026-i@v1', 'paper-mock-2026-reuse@v1', 'paper-mock-2026-reuse@v2'])
   publish('paper-2026-i', 'v1', 'public')
   assert.deepEqual(await service.reconcile(), { indexed: 1, removed: 0, failed: 0, skipped: 0 })
-  assert.equal(service.status().papers, 2)
-  assert.equal(service.status().state, 'ready')
+  assert.equal((await service.status()).papers, 2)
+  assert.equal((await service.status()).state, 'ready')
   // A big batch (first build, full rebuild) reports building until the whole pass is done,
   // so the home search keeps using the old search instead of a premature 「没找到」.
   for (let n = 0; n < 21; n++) publish(`paper-mock-batch-${n}`, 'v1', 'public')
   const states = []
-  const batch = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet, pauseMs: 0, env,
-    loadPaper: async (context, ref) => { states.push(batch.locate(damaged, { canRead: everyone }).state); return loadPaper(context, ref) } })
+  const batch = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, inProcess: true, logger: quiet, pauseMs: 0, env,
+    loadPaper: async (context, ref) => { states.push((await batch.locate(damaged, { canRead: everyone })).state); return loadPaper(context, ref) } })
   assert.deepEqual(await batch.reconcile(), { indexed: 21, removed: 0, failed: 0, skipped: 0 })
   assert.ok(states.length === 21 && states.every(state => state === 'building'), 'building during the whole batch')
-  assert.equal(batch.locate(damaged, { canRead: everyone }).state, 'ready')
-  batch.stop()
+  assert.equal((await batch.locate(damaged, { canRead: everyone })).state, 'ready')
+  await batch.stop()
   // A fresh file is building until its first full pass, even after the first paper is in.
   const freshEnv = { ...env, QUESTION_BANK_PASSAGE_LOCATE_PATH: path.join(directory, 'fresh.sqlite') }
   const freshStates = []
-  const fresh = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, logger: quiet, pauseMs: 0,
-    env: freshEnv, loadPaper: async (context, ref) => { freshStates.push(fresh.locate(damaged, { canRead: everyone }).state); return loadPaper(context, ref) } })
+  const fresh = createPassageLocateService({ rootDir: directory, openDatabase, paperAssetsDir: directory, inProcess: true, logger: quiet, pauseMs: 0,
+    env: freshEnv, loadPaper: async (context, ref) => { freshStates.push((await fresh.locate(damaged, { canRead: everyone })).state); return loadPaper(context, ref) } })
   await fresh.reconcile()
   assert.ok(freshStates.length > 1 && freshStates.every(state => state === 'building'))
-  assert.equal(fresh.locate(damaged, { canRead: everyone }).state, 'ready')
-  fresh.stop()
+  assert.equal((await fresh.locate(damaged, { canRead: everyone })).state, 'ready')
+  await fresh.stop()
   const cleanup = new DatabaseSync(bankPath)
   cleanup.exec("DELETE FROM canonical_paper_publications WHERE paper_id LIKE 'paper-mock-batch-%'")
   cleanup.close()
@@ -238,7 +242,7 @@ try {
   await service.reconcile()
   const sharedState = createRuntimeState({ filePath: ':memory:' })
   const routes = createPassageLocateRoutes({ getService: () => service, sharedState })
-  async function call(session, query) {
+  async function call(session, query, table = routes) {
     let status = 0
     let body = ''
     const headers = {}
@@ -249,7 +253,7 @@ try {
       end(chunk) { body = chunk; this.writableEnded = true },
     }
     const url = new URL(`http://local/api/passage-locate?q=${encodeURIComponent(query)}`)
-    await withPublicationReader({ session }, openDatabase, response, () => runRoutes(routes, {
+    await withPublicationReader({ session }, openDatabase, response, () => runRoutes(table, {
       request: { method: 'GET', headers: {} }, response, url,
       context: { resolveDataUserId: () => session.userId },
     }))
@@ -286,8 +290,104 @@ try {
       context: { resolveDataUserId: () => 'u' } })
     assert.deepEqual(JSON.parse(body), { state: 'disabled', results: [] })
   }
-  service.stop()
+  await service.stop()
   console.log('ok passage-locate service and route: off by default, follows publications, reader rules, stale versions, rate limit')
+  // ---- the server's thread: same index as one built on this thread, reader rules without waiting, 503 when it cannot answer ----
+  {
+    const papersDir = path.join(directory, 'worker')
+    mkdirSync(path.join(papersDir, 'otter-test-papers'), { recursive: true })
+    const put = (paperId, version, options) => writeFileSync(path.join(papersDir, 'otter-test-papers', `${paperId}@${version}.json`),
+      JSON.stringify(fixturePaper('paper-2026-i', { paperId, version, ...options })))
+    put('paper-2026-i', 'v2')
+    put('paper-mock-2026-reuse', 'v3', { tier: 'mock' })
+    const warnings = []
+    const threadEnv = { ...env, QUESTION_BANK_PASSAGE_LOCATE_PATH: path.join(papersDir, 'thread.sqlite') }
+    const setup = { rootDir: papersDir, openDatabase, paperAssetsDir: papersDir, pauseMs: 0,
+      logger: { info() {}, warn: message => warnings.push(message) } }
+    const threaded = createPassageLocateService({ ...setup, env: threadEnv, bankDbPath: bankPath,
+      loadPaperModule: new URL('./lib/otterWriterTestPapers.mjs', import.meta.url).href, restartDelaysMs: [50, 50, 50] })
+    assert.deepEqual(await threaded.reconcile(), { indexed: 2, removed: 0, failed: 0, skipped: 0 })
+    const reference = createPassageLocateService({ ...setup, inProcess: true, env: { ...env, QUESTION_BANK_PASSAGE_LOCATE_PATH: path.join(papersDir, 'reference.sqlite') },
+      loadPaper: (await import('./lib/otterWriterTestPapers.mjs')).loadPaper })
+    await reference.reconcile()
+    const dump = file => {
+      const db = new DatabaseSync(file, { readOnly: true })
+      const rows = [db.prepare('SELECT paper_id, version_name, publication_digest, visibility, tier, year, title, status FROM paper ORDER BY 1').all(),
+        db.prepare('SELECT unit_id, paper_id, group_id, group_type, kind, variant, words, display FROM unit ORDER BY 1').all(),
+        db.prepare('SELECT hash, unit_id FROM fp ORDER BY 1, 2').all()]
+      db.close()
+      return rows
+    }
+    const built = dump(path.join(papersDir, 'thread.sqlite'))
+    assert.ok(built[2].length > 500)
+    assert.deepEqual(built, dump(path.join(papersDir, 'reference.sqlite')), 'papers, units and fingerprints equal a build on one thread')
+    assert.deepEqual(await threaded.locate(damaged, { canRead: everyone }), await reference.locate(damaged, { canRead: everyone }))
+    await reference.stop()
+
+    const threadedRoutes = createPassageLocateRoutes({ getService: () => threaded, sharedState: createRuntimeState({ filePath: ':memory:' }) })
+    const ask = session => call(session, damaged, threadedRoutes)
+    const papersOf = result => result.body.results.flatMap(item => item.sources.map(source => source.paperId))
+    assert.deepEqual(papersOf(await ask(member)), ['paper-2026-i', 'paper-mock-2026-reuse'])
+    // Made staff-only, then withdrawn: gone at once, before any reconcile.
+    publish('paper-mock-2026-reuse', 'v3', 'staff')
+    assert.deepEqual(papersOf(await ask(member)), ['paper-2026-i'])
+    assert.deepEqual(papersOf(await ask(owner)), ['paper-2026-i', 'paper-mock-2026-reuse'])
+    const withdraw = () => {
+      const live = new DatabaseSync(bankPath)
+      live.prepare("UPDATE canonical_paper_publications SET is_current = 0 WHERE paper_id = 'paper-mock-2026-reuse'").run()
+      live.close()
+    }
+    withdraw()
+    assert.deepEqual(papersOf(await ask(owner)), ['paper-2026-i'])
+
+    // The thread is busy past the limit: 503, not a query on this thread.
+    const slow = createPassageLocateService({ ...setup, env: threadEnv, bankDbPath: bankPath, locateTimeoutMs: 1 })
+    const slowRoutes = createPassageLocateRoutes({ getService: () => slow, sharedState: createRuntimeState({ filePath: ':memory:' }) })
+    const late = await call(member, damaged, slowRoutes)
+    assert.deepEqual([late.status, late.body.code], [503, 'PASSAGE_LOCATE_UNAVAILABLE'])
+    await slow.stop()
+    // More questions at once than the thread may hold: the rest are 503, none waits for good.
+    const crowd = await Promise.all(Array.from({ length: 40 }, () => threaded.locate(damaged, { canRead: everyone }).then(() => 'answered', error => error.code)))
+    assert.deepEqual([...new Set(crowd)].sort(), ['PASSAGE_LOCATE_BUSY', 'answered'])
+    // The index moves to another version of a paper between the two steps: that paper is left out.
+    const setVersion = version => {
+      const db = new DatabaseSync(path.join(papersDir, 'thread.sqlite'))
+      db.prepare("UPDATE paper SET version_name = ? WHERE paper_id = 'paper-2026-i'").run(version)
+      db.close()
+    }
+    const moved = await threaded.locate(damaged, { canRead: () => { setVersion('v9'); return true } })
+    assert.deepEqual(moved.results.flatMap(item => item.sources.map(source => source.paperId)), ['paper-mock-2026-reuse'])
+    setVersion('v2')
+    // Stopped in the middle of a build: it ends quickly, the index is not taken for complete, the next start finishes it.
+    publish('paper-mock-2026-reuse', 'v3', 'public')
+    const halfway = { ...setup, env: { ...env, QUESTION_BANK_PASSAGE_LOCATE_PATH: path.join(papersDir, 'halfway.sqlite') }, bankDbPath: bankPath,
+      loadPaperModule: new URL('./lib/otterWriterTestPapers.mjs', import.meta.url).href }
+    const stopped = createPassageLocateService({ ...halfway, pauseMs: 1_500 })
+    const cut = stopped.reconcile().catch(error => error.code)
+    for (let tries = 0; (await stopped.status()).papers !== 1 && tries < 250; tries++) await new Promise(resolve => setTimeout(resolve, 20))
+    const stopAt = Date.now()
+    await stopped.stop()
+    await cut
+    assert.ok(Date.now() - stopAt < 5_000, 'a stop waits for one pause between papers at most')
+    const resumed = createPassageLocateService(halfway)
+    assert.equal((await resumed.locate(damaged, { canRead: everyone })).state, 'building')
+    assert.equal((await resumed.reconcile()).indexed, 1)
+    assert.equal((await resumed.locate(damaged, { canRead: everyone })).state, 'ready')
+    await resumed.stop()
+    withdraw()
+    // It crashes: 503 until it is back, then the same answer.
+    await threaded.terminateWorkerForTest()
+    assert.equal((await ask(member)).status, 503)
+    for (let tries = 0; !threaded.workerState().running && tries < 100; tries++) await new Promise(resolve => setTimeout(resolve, 20))
+    assert.deepEqual(papersOf(await ask(member)), ['paper-2026-i'])
+    assert.ok(warnings.some(message => /worker ended/u.test(message)))
+    await threaded.stop()
+    assert.equal((await ask(member)).status, 503)
+    const api = readFileSync(path.join(root, 'server/api.mjs'), 'utf8')
+    assert.match(api, /createPassageLocateService\(\{ rootDir, openDatabase, paperAssetsDir, bankDbPath: dbPath \}\)/u, 'the server runs it in its thread, not inProcess')
+    console.log('ok passage-locate thread: same index and answers, hidden papers gone at once, 503 when slow, crashed or stopped')
+  }
+
   // ---- front end: results become home result rows; unknown groups are skipped, never invented ----
   {
     const card = id => ({ id, groupType: 'reading' })
@@ -315,6 +415,40 @@ try {
     const hook = readFileSync(path.join(root, 'app/src/concierge/useConciergeDesk.ts'), 'utf8')
     assert.match(hook, /shouldUsePassageLocate\(located, hits\)/u)
     assert.match(hook, /locateWasReady && outcome\.hits\.length === 0/u)
+    // The real hook, on a React that renders once per state change: a 503 and a request that dies both end in the old search.
+    {
+      const stub = `let slots = [], at = 0
+        const slot = init => { const i = at++; slots[i] ??= { value: typeof init === 'function' ? init() : init }; return slots[i] }
+        export const useState = init => { const s = slot(init); return [s.value, next => { s.value = typeof next === 'function' ? next(s.value) : next }] }
+        export const useRef = init => slot({ current: init }).value
+        export const useMemo = make => { at++; return make() }
+        export const useCallback = fn => { at++; return fn }
+        export const useEffect = () => { at++ }
+        export const render = hook => { at = 0; return hook() }`
+      const react = `data:text/javascript,${encodeURIComponent(stub)}`
+      const hooks = registerHooks({ resolve(specifier, context, next) {
+        if (specifier === 'react') return { url: react, shortCircuit: true }
+        if (/^\.\.?\//u.test(specifier) && !path.extname(specifier)) return next(`${specifier}.ts`, context)
+        return next(specifier, context)
+      } })
+      const nativeFetch = globalThis.fetch
+      try {
+        const { render } = await import(react)
+        const { useConciergeDesk } = await import('../app/src/concierge/useConciergeDesk.ts')
+        const input = { questionGroups: [], searchOverride: async ({ intent }) => ({ kind: 'results', source: 'server', hits: [{ group: card('g-old'), reason: '' }], assistantMessage: '', query: intent }) }
+        for (const [name, answer] of [
+          ['503', async () => new Response(JSON.stringify({ error: 'x', code: 'PASSAGE_LOCATE_UNAVAILABLE' }), { status: 503 })],
+          ['timeout', async () => { throw new TypeError('Failed to fetch') }],
+        ]) {
+          let asked = 0
+          globalThis.fetch = async url => { assert.match(String(url), /^\/api\/passage-locate\?/u); asked++; return answer() }
+          await render(() => useConciergeDesk(input)).actions.submit(damaged)
+          const { state } = render(() => useConciergeDesk(input)).retrieval
+          assert.equal(asked, 1)
+          assert.deepEqual([state.kind, state.mode, state.hits?.map(hit => hit.group.id)], ['results', undefined, ['g-old']], `${name} falls back to the old search, no error on the page`)
+        }
+      } finally { globalThis.fetch = nativeFetch; hooks.deregister() }
+    }
     // Raw blank markers never reach the screen: they become paper-style blanks; highlights split at them.
     const blankText = 'It is common for them __56__ (hold) during the _____36_____ festival, and 57._____ we ______ go.'
     const segments = excerptSegments(blankText)

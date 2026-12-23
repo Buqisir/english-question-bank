@@ -689,7 +689,7 @@ const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paper
 serverContext.otterIndex = otterIndexService.index
 otterIndexService.start()
 // 贴一段英文找原卷（F1）：发布后对账的片段指纹侧库，QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1 才启用。
-const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir })
+const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir, bankDbPath: dbPath })
 passageLocateService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
   rootDir,
@@ -4999,7 +4999,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     server.closeAllConnections()
     // A failed cleanup step is logged, not left as an unhandled rejection that
     // would read as a crash; the exit stays a clean signal exit.
-    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool(), otterIndexService.stop()])
+    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool(), otterIndexService.stop(), passageLocateService.stop()])
     for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
     securityEvents.stop()
     process.exit(0)
