@@ -31,12 +31,6 @@
   ],
   "forms": [
     {
-      "form": "idiomata",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "idioms",
       "tags": [
         "plural"
@@ -144,6 +138,6 @@
       "reason": "现代常用义是其固定表达方式"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

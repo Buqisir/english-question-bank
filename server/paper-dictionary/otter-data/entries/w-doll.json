@@ -38,12 +38,6 @@
       "tags": [
         "plural"
       ]
-    },
-    {
-      "form": "dollz",
-      "tags": [
-        "plural"
-      ]
     }
   ],
   "counts": {
@@ -133,8 +127,8 @@
       "reason": "同形专名、俚语或行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "mock",
   "folded": false,
   "relatedPhrases": [

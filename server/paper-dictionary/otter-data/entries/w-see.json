@@ -66,13 +66,6 @@
       ]
     },
     {
-      "form": "seed",
-      "tags": [
-        "past",
-        "participle"
-      ]
-    },
-    {
       "form": "seeing",
       "tags": [
         "participle",
@@ -81,13 +74,6 @@
     },
     {
       "form": "seen",
-      "tags": [
-        "past",
-        "participle"
-      ]
-    },
-    {
-      "form": "seent",
       "tags": [
         "past",
         "participle"
@@ -724,8 +710,8 @@
       "reason": "独立同形词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

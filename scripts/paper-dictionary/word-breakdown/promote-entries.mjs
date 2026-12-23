@@ -420,14 +420,15 @@ if (!dryRun) {
   const shared = JSON.parse(readFileSync(sharedFile, 'utf8'))
   report.sharedForms = []
   for (const [form, ids] of findHomographs(matchEntries)) {
-    if (Object.hasOwn(shared.forms, form) || Object.hasOwn(shared.exclusive, form)) continue
+    if (['forms', 'exclusive', 'sole'].some(table => Object.hasOwn(shared[table] ?? {}, form))) continue
     const owner = scope.sharedForms?.[form] ?? 'both'
     if (owner === 'own') shared.exclusive[form] = ids
-    else shared.forms[form] = owner === 'both' ? ids : [owner]
+    else if (owner === 'both') shared.forms[form] = ids
+    else (shared.sole ??= {})[form] = [owner]
     report.sharedForms.push(`${form}: ${owner === 'both' ? '' : `${owner} ← `}${ids.join(' ')}`)
   }
   if (report.sharedForms.length) {
-    for (const table of ['forms', 'exclusive']) shared[table] = Object.fromEntries(Object.entries(shared[table]).sort(([a], [b]) => a.localeCompare(b)))
+    for (const table of ['forms', 'exclusive', 'sole']) shared[table] = Object.fromEntries(Object.entries(shared[table]).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(sharedFile, `${JSON.stringify(shared, null, 2)}\n`)
   }
 }

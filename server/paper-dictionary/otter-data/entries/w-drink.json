@@ -51,20 +51,6 @@
       ]
     },
     {
-      "form": "dranken",
-      "tags": [
-        "participle",
-        "past"
-      ]
-    },
-    {
-      "form": "drinken",
-      "tags": [
-        "participle",
-        "past"
-      ]
-    },
-    {
       "form": "drinking",
       "tags": [
         "participle",
@@ -345,8 +331,8 @@
       "reason": "前者作独立形容词时不属 drink 的动词用法；其余属罕见义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

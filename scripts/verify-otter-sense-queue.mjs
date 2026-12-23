@@ -652,6 +652,13 @@ try {
   assert(sharedFormProblems(extra, shared).some(problem => problem.includes('zz-test')),
     'a new homograph in entry data is reported')
   assert(findHomographs(real).has('found'))
+  // 两个词条共有、又都不是词头的词形要登记过（ski 误标的 skies 就是这样漏的）；sole 的只归列出的那个。
+  extra.set('w:zz-other', { entryId: 'w:zz-other', kind: 'word', headword: 'zz-other', variants: [], lists: ['3000'], forms: [{ form: 'zz-both', tags: [] }] })
+  extra.get('w:zz-base').forms.push({ form: 'zz-both', tags: [] })
+  assert(sharedFormProblems(extra, shared).some(problem => problem.includes('词形 zz-both')))
+  assert(!sharedFormProblems(extra, { ...shared, contested: new Map([...shared.contested, ['zz-both', ['w:zz-base', 'w:zz-other']]]) }).some(problem => problem.includes('zz-both')))
+  assert(sharedFormProblems(extra, { ...shared, sole: new Map([['zz-both', ['w:zz-test']]]) }).some(problem => problem.startsWith('sole 的 zz-both')))
+  assert.deepEqual(real.sharedForms.ads, ['w:ad'], 'a sole form reaches the matcher')
   // BUB-561: withdrawing the base-verb senses leaves some homographs (swimming, disappointed) with one sense. A shared
   // form still has a rival entry, so it is never judged as single-sense, and the packet offers no withdrawn sense.
   {

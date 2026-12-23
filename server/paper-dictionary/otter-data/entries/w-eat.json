@@ -64,22 +64,6 @@
         "singular",
         "third-person"
       ]
-    },
-    {
-      "form": "et",
-      "tags": [
-        "past",
-        "singular",
-        "third-person",
-        "plural"
-      ]
-    },
-    {
-      "form": "etten",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -235,8 +219,8 @@
       "reason": "低频俚语，与常用教学义距离较远"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

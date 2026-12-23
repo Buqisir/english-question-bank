@@ -64,13 +64,6 @@
         "participle",
         "present"
       ]
-    },
-    {
-      "form": "fixt",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -445,8 +438,8 @@
       "reason": "专业缩写 FIX"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:fix-on",
     "w:fix-up",

@@ -47,18 +47,6 @@
       ]
     },
     {
-      "form": "baby-er",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "baby-est",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "babyer",
       "tags": [
         "comparative"
@@ -326,8 +314,8 @@
       "reason": "专名或特定语境中的用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

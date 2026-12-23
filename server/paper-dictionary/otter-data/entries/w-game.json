@@ -35,18 +35,6 @@
   ],
   "forms": [
     {
-      "form": "gamer",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "gamest",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "more game",
       "tags": [
         "comparative"
@@ -433,8 +421,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

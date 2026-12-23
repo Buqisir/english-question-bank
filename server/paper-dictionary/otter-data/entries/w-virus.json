@@ -34,18 +34,6 @@
   ],
   "forms": [
     {
-      "form": "viri",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
-      "form": "virii",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "viruses",
       "tags": [
         "plural"
@@ -174,6 +162,6 @@
       "reason": "旧义或不常用词性"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

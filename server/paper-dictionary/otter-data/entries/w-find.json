@@ -44,16 +44,6 @@
       ]
     },
     {
-      "form": "fand",
-      "tags": [
-        "past",
-        "participle",
-        "singular",
-        "third-person",
-        "plural"
-      ]
-    },
-    {
       "form": "finding",
       "tags": [
         "participle",
@@ -672,8 +662,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-21",
+  "version": 6,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

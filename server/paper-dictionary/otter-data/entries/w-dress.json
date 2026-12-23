@@ -59,13 +59,6 @@
         "participle",
         "present"
       ]
-    },
-    {
-      "form": "drest",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -253,8 +246,8 @@
       "reason": "前者为独立名词 dressing，其余为缩写或专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

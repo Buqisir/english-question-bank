@@ -40,12 +40,6 @@
       ]
     },
     {
-      "form": "bani",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "banned",
       "tags": [
         "participle",
@@ -220,6 +214,6 @@
       "reason": "历史义、专业义或专名。"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

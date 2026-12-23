@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createStrayClassifier, knownWordForms, phraseWordForms } from '../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../server/paper-dictionary/store.mjs'
+import { lostEntries } from './paper-dictionary/extra-entries/lost-entries.mjs'
 
 const rootDir = new URL('..', import.meta.url).pathname
 const readJson = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
@@ -14,6 +15,9 @@ assert.match(lemmaDoc.source, /ECDICT/u)
 const { createHash } = await import('node:crypto')
 const sha256 = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 assert.equal(sha256(lemmaDoc.lemmas), lemmaDoc.lemmasSha256, 'ecdict-lemmas.json was edited by hand; rebuild it')
+
+// 重生成超纲词条时少掉的词要报出来；有正式词条的不算。
+assert.deepEqual(lostEntries({ 'x:ember': {}, 'x:burden': {}, 'x:thrift': {} }, { 'x:ember': {} }, word => word === 'burden'), ['thrift'])
 
 const classify = createStrayClassifier({
   known: knownWordForms(readMatchEntries(rootDir), isStandardSearchForm),
@@ -146,13 +150,13 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     const lemmatize = createStrayLemmatizer(readMatchEntries(rootDir))
     // 新库先记下分类版本，已有原形（kept）也按当前规则重补。
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 5 })
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'adorable'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'adorable'])
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 0 })
     // 升分类版本后旧原形清掉重补；原形没变的行不重写（只写 1 行）。
     index.setMeta('stray_classifier_version', 'stray-0')
     index.db.prepare("UPDATE stray_word SET lemma = 'old' WHERE fold = 'strokes'").run()
     assert.deepEqual(fillStrayLemmas(index, lemmatize), { filled: 1 }, 'unchanged lemmas are not rewritten')
-    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'strokes'").get().lemma, 'strokes')
+    assert.equal(index.db.prepare("SELECT lemma FROM stray_word WHERE fold = 'strokes'").get().lemma, 'stroke')
     // 分步重写中断：进度留在 meta 里，版本没记；下一轮从断点接着走完才记版本。
     index.setMeta('stray_classifier_version', 'stray-0')
     index.db.prepare("UPDATE stray_word SET lemma = 'old'").run()
@@ -177,7 +181,7 @@ console.log(`ok stray-word classifier (${Object.keys(expect).length} cases)`)
     index.db.prepare("UPDATE stray_word SET lemma = 'adorable' WHERE fold = 'adored'").run()
     assert.notEqual(index.meta('stray_classifier_version'), 'stray-0')
     assert.equal(index.meta('stray_relemma_cursor'), null)
-    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'strokes', 'adorable'])
+    assert.deepEqual(index.db.prepare('SELECT lemma FROM stray_word ORDER BY start_cp').all().map(row => row.lemma), ['solitude', 'solitude', 'revenue', 'stroke', 'adorable'])
     // 补完记下「没有空原形」，之后不再扫；建卷写进空原形时才再查（那时会设上标记）。
     assert.equal(index.meta('stray_lemmas_missing'), '0')
     insert.run(70, 77, 'Revenues', 'revenues', null)

@@ -32,14 +32,7 @@
       "ipaSource": "编辑校订（《牛津高阶》记音）"
     }
   ],
-  "forms": [
-    {
-      "form": "less",
-      "tags": [
-        "comparative"
-      ]
-    }
-  ],
+  "forms": [],
   "counts": {
     "gaokao": 31,
     "mock": 178
@@ -273,8 +266,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

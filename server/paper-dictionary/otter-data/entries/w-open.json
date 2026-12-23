@@ -47,18 +47,6 @@
       ]
     },
     {
-      "form": "opener",
-      "tags": [
-        "comparative"
-      ]
-    },
-    {
-      "form": "openest",
-      "tags": [
-        "superlative"
-      ]
-    },
-    {
       "form": "opens",
       "tags": [
         "plural",
@@ -1114,8 +1102,8 @@
       "reason": "独立派生词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

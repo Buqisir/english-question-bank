@@ -35,24 +35,12 @@
   ],
   "forms": [
     {
-      "form": "cattle",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "cows",
       "tags": [
         "plural",
         "present",
         "singular",
         "third-person"
-      ]
-    },
-    {
-      "form": "kine",
-      "tags": [
-        "plural"
       ]
     },
     {
@@ -195,8 +183,8 @@
       "reason": "专门义或同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

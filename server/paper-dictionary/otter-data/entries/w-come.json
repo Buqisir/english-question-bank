@@ -45,13 +45,6 @@
       ]
     },
     {
-      "form": "comen",
-      "tags": [
-        "participle",
-        "past"
-      ]
-    },
-    {
       "form": "comes",
       "tags": [
         "present",
@@ -427,8 +420,8 @@
       "reason": "语域或应用范围偏离通用学习义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -48,18 +48,6 @@
   ],
   "forms": [
     {
-      "form": "do's",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
-      "form": "doos",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "dos",
       "tags": [
         "plural"
@@ -676,8 +664,8 @@
       "reason": "专门缩写或低频俚语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

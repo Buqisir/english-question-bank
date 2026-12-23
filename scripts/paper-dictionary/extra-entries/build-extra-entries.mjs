@@ -12,12 +12,15 @@
 // 不是考试词又没有词频的词不收。
 // gloss-overrides.json 的 glosses 里有的词用那里的释义（按卷子用法改写过的），音标、词频和收不收仍按 ECDICT；
 // added 里的词是另外补的，见下面那段。
+// 重生成不许悄悄少词：上一版有、这一版没有的，除非已有 w: 词条（或是它的变形），或写进 gloss-overrides.json 的
+// withdrawn（词 → 撤的原因），否则列出来报错、不写文件。
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createStrayClassifier, knownWordForms, phraseWordForms } from '../../../shared/paper-dictionary/strayWord.mjs'
 import { readMatchEntries } from '../../../server/paper-dictionary/otterIndexer.mjs'
 import { isStandardSearchForm } from '../../../server/paper-dictionary/store.mjs'
+import { lostEntries } from './lost-entries.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const csvFile = process.argv[2]
@@ -30,7 +33,7 @@ const seen = new Set(readFileSync(path.join(import.meta.dirname, 'seen-lemmas.tx
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
 
 const overridesText = readFileSync(path.join(import.meta.dirname, 'gloss-overrides.json'), 'utf8')
-const { glosses: overrideGlosses, names = [], added = {} } = JSON.parse(overridesText)
+const { glosses: overrideGlosses, names = [], added = {}, withdrawn = {} } = JSON.parse(overridesText)
 const nameWords = new Set(names)
 const overrides = new Map(Object.entries(overrideGlosses))
 
@@ -138,6 +141,10 @@ for (const [word, { headword = word, name, glosses }] of Object.entries(added)) 
   supplied++
 }
 
+const outFile = path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json')
+const lost = lostEntries(existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')).entries : {}, entries,
+  word => ownEntries.has(word) || knownForms.has(word) || Object.hasOwn(withdrawn, word))
+if (lost.length) throw new Error(`比上一版少了 ${lost.length} 个词，没写：${lost.join(' ')}`)
 const sorted = Object.fromEntries(Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
 const entriesSha256 = sha256(JSON.stringify(sorted))
 const out = {
@@ -148,5 +155,5 @@ const out = {
   entriesSha256,
   entries: sorted,
 }
-writeFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json'), `${JSON.stringify(out, null, 0).replace(/,"x:/gu, ',\n"x:')}\n`)
+writeFileSync(outFile, `${JSON.stringify(out, null, 0).replace(/,"x:/gu, ',\n"x:')}\n`)
 console.log(`considered ${considered}, wrote ${Object.keys(entries).length} extra entries (${supplied} supplied by hand)`)

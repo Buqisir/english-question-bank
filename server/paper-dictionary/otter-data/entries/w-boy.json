@@ -39,12 +39,6 @@
       "tags": [
         "plural"
       ]
-    },
-    {
-      "form": "boyz",
-      "tags": [
-        "plural"
-      ]
     }
   ],
   "counts": {
@@ -270,8 +264,8 @@
       "reason": "旧义、俚语或冒犯义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-22",
   "relatedPhrases": [
     "w:bad-boy"
   ]

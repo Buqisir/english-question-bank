@@ -45,12 +45,6 @@
       "tags": [
         "superlative"
       ]
-    },
-    {
-      "form": "youngs",
-      "tags": [
-        "plural"
-      ]
     }
   ],
   "counts": {
@@ -353,6 +347,6 @@
       "reason": "专名，真题 g14 是大学名称"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

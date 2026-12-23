@@ -40,12 +40,6 @@
       ]
     },
     {
-      "form": "journaux",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "journaled",
       "tags": [
         "participle",
@@ -265,6 +259,6 @@
       "reason": "专业术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }

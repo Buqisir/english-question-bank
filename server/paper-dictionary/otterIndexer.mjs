@@ -128,7 +128,8 @@ export function markRedirects(entries, text) {
 
 function sharedFormsOf(text) {
   if (text === null) return {}
-  const forms = JSON.parse(text).forms ?? {}
+  const { forms: both = {}, sole = {} } = JSON.parse(text)
+  const forms = { ...both, ...sole }
   return Object.fromEntries(Object.entries(forms).map(([form, ids]) => [form.normalize('NFC').toLowerCase(), ids]))
 }
 

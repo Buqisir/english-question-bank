@@ -58,13 +58,6 @@
         "participle",
         "present"
       ]
-    },
-    {
-      "form": "tret",
-      "tags": [
-        "participle",
-        "past"
-      ]
     }
   ],
   "counts": {
@@ -431,6 +424,6 @@
       "reason": "过时或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-22"
 }
