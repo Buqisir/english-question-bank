@@ -140,6 +140,7 @@ assert.deepEqual(applicationFrame({ top: [{ role: 'title', text: 'A Thank-You No
 assert.ok(buildAnswerSheetHtml(cq).includes('<div class="w-row closing right"'))
 const speech = buildAnswerSheetModel(chongqing, { applicationGiven: { [cqGroup]: { top: [], bottom: [{ role: 'closing', text: 'Thank you!' }] } } })
 assert.match(buildAnswerSheetHtml(speech), /<div class="w-row closing left"[^>]*>Thank you!</u)
+for (const text of ['Yours sincerely, Li Hua', 'Yours,']) assert.equal(applicationFrame({ bottom: [{ role: 'closing', text }] }).closingAlign, 'right', text)
 assert.equal(continuationStarter('Paragraph 2: The next Saturday, I left.'), 'The next Saturday, I left.')
 
 // 短文改错 (old national papers) is corrected on the passage: the sheet prints
