@@ -2847,7 +2847,8 @@ async function walkRevision(ctx, name, revisionId) {
   const result = await step(ctx, name, () => run(ctx, name,
     [path.join(root, 'scripts/paper-walk/run-paper-walk.mjs'), ctx.paperId, out, '--revision', revisionId, '--approved-answer-rules', WALK_APPROVED_ANSWER_RULES.join(','), ...lineWrap]),
   walkNeedsRerun(ctx.state.steps, name, revisionId))
-  ctx.state.steps[name].result = { ...result, revisionId }
+  // revisionId keys the rerun check; openedRevisionId is what the page really showed.
+  ctx.state.steps[name].result = { ...result, revisionId, openedRevisionId: result.revisionId }
   save(ctx)
   return { result, out, findings: path.join(out, 'walk-findings.json') }
 }
@@ -2913,7 +2914,7 @@ async function walkSoftPublished(ctx) {
     appendFileSync(path.join(out, 'summary.md'), `\n## 合段较多，请抽看 PDF\n\n返修自动合了 ${joinedBreaks} 处断行（超过 ${MASS_JOIN_BREAKS} 处），请 Fable 或 Owner 抽看这份卷的 PDF。\n`)
     say(`注意：这份卷返修自动合了 ${joinedBreaks} 处断行，超过 ${MASS_JOIN_BREAKS} 处，已在走查报告里标出，请抽看 PDF。`)
   }
-  ctx.state.data.walk = { revisionId, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
+  ctx.state.data.walk = { revisionId, openedRevisionId: result.revisionId, version: result.version, clean: result.clean, blockers: result.blockers, layoutFailures: result.layoutFailures, counts: result.counts, parts: result.parts,
     findings: rel(walk.findings), hardPublishReport: rel(path.join(out, 'hard-publish-walk-report.json')), rounds, joinedBreaks, ...(massJoin ? { massJoin } : {}) }
   save(ctx)
   await buildPdfUpgradePack(ctx, revisionId)

@@ -22,7 +22,7 @@ import { checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbal
 import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { buildWalkFindings, hardPublishWalkReport, listeningWalkPart, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
+import { buildWalkFindings, hardPublishWalkReport, listeningWalkPart, openedRevision, walkFindingsMarkdown } from '../../shared/paper-qa/walkFindings.mjs'
 import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
 
 const here = import.meta.dirname
@@ -199,9 +199,12 @@ if (lineWrapSource) {
 }
 
 const approvedAnswerRules = (option('--approved-answer-rules') || '').split(',').filter(Boolean)
-// fast-import passes the revision it soft-published; the page itself does not always name it.
-const revisionId = option('--revision') || open?.reviewRevision || null
-const report = buildWalkFindings({ paperId, version: open?.version ?? null, revisionId, rows, parts, approvedAnswerRules })
+// fast-import passes the revision it soft-published; the report names the one the page opened.
+const opened = openedRevision({ open, expected: option('--revision'), parts })
+const { revisionId } = opened
+const report = buildWalkFindings({ paperId, version: open?.version ?? null, revisionId,
+  // Findings of another version must not send this paper to repair.
+  rows: opened.parts === parts ? rows : [], parts: opened.parts, approvedAnswerRules })
 writeFileSync(path.join(out, 'walk-findings.json'), `${JSON.stringify(report, null, 2)}\n`)
 // What D8 agent hard publish takes as { walkReport, walkReportSha256 }.
 const walkReport = hardPublishWalkReport(report)
