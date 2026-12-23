@@ -235,6 +235,24 @@ check('paper order', withAnswers.items.findIndex((item) => item.entryId === 'w:g
 check('counts match items', Object.entries(withAnswers.counts).every(([category, count]) =>
   withAnswers.items.filter((item) => item.categories.includes(category)).length === count))
 
+// 超纲词升了词条（indexTier offSyllabus，BUB-596）：列不列和它还是游离词时一样，只是带上词条的释义和编号。
+{
+  const promoted = (id, headword, surfaces) => [id, { entryId: id, kind: 'word', headword, lists: [], indexTier: 'offSyllabus',
+    forms: surfaces, counts: { gaokao: 1, mock: 1 }, senses: [{ senseId: `${id}#s1`, pos: 'n.', glossZh: '山脊', folded: false, counts: { gaokao: 1, mock: 1 } }] }]
+  const more = new Map([...entries, promoted('w:ridge', 'ridge', ['ridges']), promoted('w:user', 'user', ['Users']), promoted('w:ridges', 'ridges', [])])
+  const at = (entryId, item, extra = {}) => ({ ...row(entryId, item.surface), sentence: item.sentence, start: item.start, end: item.end, ...extra })
+  const findMore = surface => surface === 'ridge' || surface === 'ridges' ? 'w:ridge' : surface === 'user' ? 'w:user' : findId(surface)
+  const build = rows => new Map(buildPaperVocabulary({ ...base, findId: findMore, entryById: id => more.get(id) ?? null, answers: true,
+    occurrences: { ...occurrences, strays: [stray('raincoats')], rows: [...occurrences.rows, ...rows] } }).items.map(item => [item.entryId, item]))
+  const listed = build([at('w:ridge', stray('ridges')), at('w:user', stray('Users'))])
+  check('promoted off-syllabus word still listed as off-syllabus', listed.get('w:ridge')?.categories.join() === 'outOfSyllabus' && listed.get('w:ridge')?.gloss?.glossZh === '山脊')
+  check('promoted off-syllabus word: capitalised use stays out', !listed.has('w:user') && !listed.has('stray:raincoat'))
+  const both = build([at('w:ridge', stray('ridges'), { ambiguous: true }), at('w:ridges', stray('ridges'), { ambiguous: true })])
+  check('ambiguous between off-syllabus entries: counted once, by the written form', both.has('w:ridges') && !both.has('w:ridge'))
+  const mixed = build([at('w:ridge', stray('ridges'), { ambiguous: true }), at('w:goal', stray('ridges'), { ambiguous: true })])
+  check('ambiguous with a known word: not off-syllabus', !mixed.has('w:ridge'))
+}
+
 const anonymous = buildPaperVocabulary({ ...base, answers: false })
 const anonById = new Map(anonymous.items.map((item) => [item.entryId, item]))
 check('no answers flag', anonymous.answersIncluded === false)

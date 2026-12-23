@@ -2,6 +2,7 @@ import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { hashPhraseBlock, indexPhraseOccurrence, locatePhraseOccurrence,
   isNounPossessive, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { KNOWN_TIERS } from '../../shared/paper-dictionary/strayWord.mjs'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
@@ -39,7 +40,8 @@ function breakAtGaps(items, text, origin) {
 // ambiguous: keep every candidate of a form shared by several entries (flagged) instead of
 // dropping the occurrence. strays: also return letter tokens that no word entry knows.
 // sharedForms (ambiguous mode only): forms listed in otter-data/shared-forms.json give every listed entry as a
-// candidate instead of letting the entry with that exact headword take the occurrence.
+// candidate instead of letting the entry with that exact headword take the occurrence. A form listed with one entry goes
+// to that entry alone (dropping → drop: the noun entry only answers for droppings).
 // 单词只收课标词条（lists 含 3000/3100）和教材黑体词条（textbookLists，如人教版 2019 的 beg、framework）；
 // 课标只收了派生词的词根（curriculumRoot，contribute ← contribution，BUB-518 升词条，Owner 12-16 批）也进索引。
 // 其余单词词条（ECDICT 超纲词等）只供查词，不进出现索引。
@@ -48,7 +50,8 @@ export const CURRICULUM_ROOT_LIST = 'curriculum-root'
 // 由课标词派生、合成的常用词升的词条（BUB-518，Owner 12-17 批「先补常见的 1,445 个」）：indexTier 有值就进索引。
 // derived 派生（careful → carefully）、compound 合成（wildlife）、opaque 拆了看不出意思（participant）。
 // 三档都算已知（规划线程 12-17 定）；otter.sqlite entry.lists_json 里存 CURRICULUM_DERIVED_LIST（看板分档用）。
-export const INDEX_TIERS = ['derived', 'compound', 'opaque']
+// offSyllabus：超纲词升的词条（BUB-596 Owner 12-22「所有的词都能查」），进索引但不算已知（strayWord.mjs KNOWN_TIERS）。
+export const INDEX_TIERS = [...KNOWN_TIERS, 'offSyllabus']
 export const CURRICULUM_DERIVED_LIST = 'curriculum-derived'
 export const indexedWordEntry = entry => entry.lists?.some(list => list === '3000' || list === '3100')
   || Boolean(entry.textbookLists?.length)
@@ -302,7 +305,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
           const exact = [...candidates].filter(e => fold(e.headword) === word)
           const shared = ambiguous && Object.hasOwn(sharedForms, word)
             ? sharedForms[word].map(id => entries.get(id)).filter(entry => entry && !entry.redirectTo) : []
-          const choices = shared.length > 1 ? shared : exact.length ? exact : [...candidates]
+          const choices = shared.length ? shared : exact.length ? exact : [...candidates]
           if (choices.length === 1) add(choices[0], [j], undefined, undefined, cut)
           else if (ambiguous) for (const choice of choices) add(choice, [j], { ambiguous: true }, undefined, cut)
         } else if (strays && /^\p{L}/u.test(item.word)) {

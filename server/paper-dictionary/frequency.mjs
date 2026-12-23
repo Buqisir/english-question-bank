@@ -4,7 +4,8 @@ import path from 'node:path'
 import { curriculumLevelsOf, sectionLabel } from './otter.mjs'
 import { entryRedirects } from './entryRedirects.mjs'
 import { paperSourceOf, paperYearOf } from './paperIds.mjs'
-import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS } from './otterMatch.mjs'
+import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST } from './otterMatch.mjs'
+import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 
 /**
  * 真题词频看板和按词找篇章（獭獭词典第一档）。
@@ -56,7 +57,7 @@ export function levelOf({ headword, kind, lists = [], curriculumRoot = false, in
   const tagged = levels.get(String(headword).toLowerCase())
   if (tagged) return tagged
   if (curriculumRoot || lists.includes(CURRICULUM_ROOT_LIST)) return 'root'
-  if (INDEX_TIERS.includes(indexTier) || lists.includes(CURRICULUM_DERIVED_LIST)) return 'derived'
+  if (knownTier({ indexTier }) || lists.includes(CURRICULUM_DERIVED_LIST)) return 'derived'
   return lists.length ? 'required' : 'beyond'
 }
 export const FREQUENCY_PAGE_MAX = 100

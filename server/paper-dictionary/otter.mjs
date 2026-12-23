@@ -8,6 +8,7 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { wordPartsOf } from './otterEntryProjection.mjs'
@@ -307,6 +308,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   const entries = createBoundedLru({ maxEntries: 300 })
   const readEntry = name => JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
   const curriculumLevels = curriculumLevelsOf(vocabulary)
+  const offSyllabus = new Set(searchEntries.filter(offSyllabusTier).map(entry => entry.entryId))
   const rawSearch = builtSearch ?? createOtterSearch(searchEntries, lookupSearchForms, commonWordsOf(vocabulary))
   const redirectTables = createEntryRedirects({ dataDir: dir })
   const redirects = redirectTables.entries
@@ -569,6 +571,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     /** 被并掉的旧词条 id（BUB-512）：看板不列它们。worker 投影照旧给全部词条文件，和它自己读目录一致。 */
     isRedirected: entryId => redirects.has(entryId),
     paperTitle: paperId => paperTitles.get(paperId) ?? null,
+    /** 超纲词升的词条（indexTier offSyllabus，BUB-596）：有词条，但仍算超纲。 */
+    isOffSyllabus: entryId => offSyllabus.has(entryId),
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     judgedSense,

@@ -6,7 +6,8 @@ import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { isCutAtTitle } from './exampleRules.mjs'
-import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
+import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
+import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
 // A continuation-writing heading (「Paragraph 1:」, also 「Paragraph 1 It was…」 with no colon): not indexed
@@ -14,7 +15,7 @@ import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 // entry.lists_json 只给看板分档用：课标词根（curriculumRoot）在这里带一个标记，levelOf 据此归「词根」档，
 // 不改 entry 表结构。matcher 和已知词口径读的是 git 词条本身，不读这一列。
 const storedListsOf = entry => [...entry.lists ?? [], ...entry.curriculumRoot ? [CURRICULUM_ROOT_LIST] : [],
-  ...INDEX_TIERS.includes(entry.indexTier) ? [CURRICULUM_DERIVED_LIST] : []]
+  ...knownTier(entry) ? [CURRICULUM_DERIVED_LIST] : []]
 
 export const PARAGRAPH_HEADING = /^\s*paragraph\s+\d+(?:\s*[:：.]|\s)/iu
 
