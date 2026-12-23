@@ -26,14 +26,15 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
 import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
-import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs, syncListeningText, lectureMentions, listeningEditMoved,
+  syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
+import { carryLectureQuotes } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
@@ -181,16 +182,50 @@ export function authoredSearchMetadata(sidecar) {
 
 // --- projection helpers ------------------------------------------------------------------------
 
-// Paragraph texts as the sealed canonical paper shows them.
-function passageParagraphs(directory) {
+// The words the lectures quote, as the sealed canonical paper shows them, group by group in the order of the
+// materialization. They change with every edit (carryTextEdit), so the next edit reads the text before it.
+function lectureTexts(directory, documents) {
   const projection = unversionedReferences(directory)
     ? buildNck1SealedReviewProjection(directory, hydratedEvidenceBase(directory).revision, { requireAnalyses: true })
     : buildLocalReviewProjection(directory, { requireAnalyses: true })
-  const paragraphs = new Map()
-  for (const group of Object.values(projection.paperAsset.content.groups ?? {})) {
-    for (const paragraph of group.passage?.paragraphs ?? []) paragraphs.set(paragraph.paragraphId, paragraph.text)
+  return projection.materialization.groups.map((source, order) => {
+    const { groupId, writingTask } = source
+    if (writingTask) {
+      // A continuation lecture is checked against the task's own material, not against the printed blocks.
+      return { groupId, writing: writingTask.taskType === 'continuation'
+        ? { material: [...writingTask.material ?? []], starter: [...writingTask.starters ?? []], instruction: [writingTask.prompt ?? ''] } : null }
+    }
+    const lectures = Object.keys(documents).filter(name => documents[name].groups?.[groupId])
+    if (!lectures.length) return { groupId }
+    const group = buildNck1AnalysisGroup(projection.paperAsset, source, order, projection.materialization.media)
+    return { groupId, lectures, questions: group, paragraphs: group.paragraphs.map(({ id, text }) => ({ paragraphId: id, text })) }
+  })
+}
+
+const optionTextsOf = ({ questions, optionBank }) => (optionBank.length ? optionBank.map(({ text }) => text) : questions.flatMap(question => Object.values(question.options ?? {}))).filter(Boolean)
+const CONTINUATION_TARGET = /^\/groups\/\d+\/writingTask\/(?:(material|starter)s?\/(\d+)|prompt)$/u
+
+// Carries one edited run of a passage or a continuation task into the lectures that quote it.
+function carryTextEdit(texts, documents, { jsonPointer, oldText, newText }) {
+  const group = texts[Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])]
+  const writing = group?.writing && CONTINUATION_TARGET.exec(jsonPointer)
+  if (writing) {
+    const kind = writing[1] ?? 'instruction'
+    const index = Number(writing[2] ?? 0)
+    const lectures = Object.fromEntries(Object.entries(documents).filter(([, document]) => document.taskType === 'continuation'))
+    const paragraphs = kind === 'material' ? group.writing.material.map((text, at) => ({ paragraphId: `material:${at}`, text })) : undefined
+    group.writing[kind][index] = newText
+    return carryLectureQuotes(lectures, { paragraphId: `${kind}:${index}`, oldText, newText,
+      ...(kind === 'material' ? {} : { source: kind === 'starter' ? `paragraph${index + 1}Starter` : kind }) }, { paragraphs })
   }
-  return paragraphs
+  const found = { unresolved: [], review: [] }
+  if (!group?.paragraphs || !PASSAGE_TARGET.test(jsonPointer)) return found
+  const [change] = paragraphChangesFor(new Map(group.paragraphs.map(({ paragraphId, text }) => [paragraphId, text])), [{ jsonPointer, oldText, newText }])
+  if (!change) return found
+  const lectures = Object.fromEntries(group.lectures.map(name => [name, documents[name]]))
+  const carried = carryLectureQuotes(lectures, change, { paragraphs: structuredClone(group.paragraphs), questions: group.questions, optionTexts: optionTextsOf(group.questions) })
+  group.paragraphs.find(({ paragraphId }) => paragraphId === change.paragraphId).text = change.newText
+  return carried
 }
 
 // A review target is one text run of a paragraph; its old text sits in exactly one paragraph.
@@ -358,6 +393,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   let policyUpgraded = false
   let transcriptChanged = false
   let reboundFiles = new Set()
+  const lectureReview = []
   if (changes.length || joins.length || restored.length) {
     next.reviewedAt = new Date().toISOString()
     // A join adds a relation only; every review target still points at the same text run.
@@ -384,15 +420,13 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       policyUpgraded = true
     }
     // One paragraph change per edited run, so every region stays a single exact splice.
-    const paragraphs = passageParagraphs(sealed)
+    const texts = lectureTexts(sealed, documents)
     const unresolved = []
-    for (const change of changes.filter(item => PASSAGE_TARGET.test(item.jsonPointer))) {
+    for (const change of changes) {
       for (let step = 1; step < change.steps.length; step++) {
-        const single = { jsonPointer: change.jsonPointer, oldText: change.steps[step - 1], newText: change.steps[step] }
-        for (const paragraphChange of paragraphChangesFor(paragraphs, [single])) {
-          unresolved.push(...syncLectureParagraphs(documents, [paragraphChange]))
-          paragraphs.set(paragraphChange.paragraphId, paragraphChange.newText)
-        }
+        const carried = carryTextEdit(texts, documents, { jsonPointer: change.jsonPointer, oldText: change.steps[step - 1], newText: change.steps[step] })
+        unresolved.push(...carried.unresolved)
+        lectureReview.push(...carried.review)
       }
     }
     const lecture = documents['analysis-listening.json']
@@ -476,7 +510,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: lectureMentions(documents, changes), identity, policyUpgraded, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set([...lectureReview, ...lectureMentions(documents, changes)])], identity, policyUpgraded, reboundFiles: [...reboundFiles] }
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
@@ -1106,6 +1140,10 @@ async function main() {
   }
   const result = await repairFromWalk({ paperId, findingsFile: path.resolve(findingsFile), round: Number(values.round),
     work: values.work && path.resolve(values.work), dryRun: values['dry-run'] === true })
+  // The result line stays the last one on stdout; the list a person reads goes beside it.
+  if (result.lectureMentions?.length) {
+    console.error(`讲评里有 ${result.lectureMentions.length} 处没跟着改，请人看：\n${result.lectureMentions.map(entry => `- ${entry}`).join('\n')}`)
+  }
   console.log(JSON.stringify(result))
 }
 
