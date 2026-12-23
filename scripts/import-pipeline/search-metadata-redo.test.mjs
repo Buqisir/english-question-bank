@@ -80,7 +80,10 @@ test('X1 swaps a wrongly printed word only with the Owner approval, one word for
   const done = swap(edits, { ownerRef: 'cmsg_x' })
   equal(done.edits?.[0].category, 'spelling')
   match(done.edits[0].reason, /cmsg_x/u)
-  ok(swap([{ before: 'overweight', after: 'are heavier than' }], { ownerRef: 'cmsg_x' }).reason, 'one word only')
+  const longer = [{ before: 'overweight', after: 'are heavier than' }]
+  ok(swap(longer).reason, 'more than one word needs the Owner')
+  deepStrictEqual(swap(longer, { ownerRef: 'cmsg_x' }).edits.map(({ category, ownerRef }) => [category, ownerRef]), [['owner_edit', 'cmsg_x']])
+  ok(swap([{ before: 'overweight', after: 'are __41__' }], { ownerRef: 'cmsg_x' }).reason, 'blanks stay')
 })
 
 test('X1 matches whole words, never inside another word', () => {
@@ -106,6 +109,9 @@ test('X1 edits hyphens in listening text and model essays only when named exactl
   const transcript = '/listening/transcript/0/text'
   equal(reviewedTextEdits(at(transcript, text), hyphen(transcript)).edits?.length, 1)
   ok(reviewedTextEdits(at(transcript, text), hyphen()).reason, 'a transcript needs its pointer')
+  const wording = [{ before: 'fast-', after: 'quick,' }]
+  ok(reviewedTextEdits(at(transcript, text), hyphen(transcript, { edits: wording })).reason, 'wording in a transcript needs the Owner')
+  equal(reviewedTextEdits(at(transcript, text), hyphen(transcript, { edits: wording, ownerRef: 'cmsg_x' })).edits?.[0].category, 'owner_edit')
   ok(reviewedTextEdits(at('/answers/3/value', text), hyphen('/answers/3/value')).reason)
 })
 

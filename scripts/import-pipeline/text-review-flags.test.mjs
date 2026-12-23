@@ -758,3 +758,23 @@ test('a transcript printed with turn lines but no labels may gain labels on exac
   assert.throws(() => apply('M: Are you coming?\nW: No, I am busy.\nSorry.'), /only speaker labels/)
   assert.throws(() => apply('M: Are you coming?\nW: No, I was busy. Sorry.'), /only speaker labels/)
 })
+
+test('owner_edit fixes a wrongly printed stretch only with the approval, never blanks, answers or half a word (BUB-612)', () => {
+  const text = 'In the 21th century, __41__ the rapid growth AI. Perez said, 21.'
+  const bytes = Buffer.from(JSON.stringify({ groups: [{ blocks: [{ text }] }], answers: [{ questionId: 'q1', value: 'growth AI' }] }))
+  const apply = (change = {}, at = 0, schemaVersion = TEXT_REVIEW_POLICY_V5) => {
+    const report = { ...prepareSpellingReview(bytes, schemaVersion), reviewedBy: 'import_agent', reviewedAt: '2026-12-23T00:00:00Z' }
+    for (const target of report.targets) target.decision = 'unchanged'
+    const correction = { before: 'growth AI', after: 'growth of AI', category: 'owner_edit', certainty: 'unambiguous', reason: '原卷漏印 of', ownerRef: 'cmsg_x', ...change }
+    const target = report.targets[at]
+    Object.assign(target, { decision: 'correct', corrections: [{ start: target.before.indexOf(correction.before), ...correction }] })
+    return applySpellingReview(bytes, Buffer.from(JSON.stringify(report))).groups[0].blocks[0].text
+  }
+  assert.equal(apply(), text.replace('growth AI', 'growth of AI'))
+  assert.equal(apply({ before: '21th', after: '21st' }), text.replace('21th', '21st'))
+  assert.equal(apply({ before: 'Perez said, 21.', after: 'Perez, 21, said.' }), text.replace('Perez said, 21.', 'Perez, 21, said.'))
+  for (const change of [{ ownerRef: ' ' }, { ownerRef: undefined }, { reason: 'typo' }, { before: '__41__', after: '__42__' }, { before: 'grow', after: 'slow' },
+    { after: ' ' }, { after: 'x'.repeat(61) }, { category: 'spelling' }]) assert.throws(() => apply(change), /Spelling review/, JSON.stringify(change))
+  assert.throws(() => apply({}, 1), /owner_edit/)
+  assert.throws(() => apply({}, 0, TEXT_REVIEW_POLICY_V4))
+})

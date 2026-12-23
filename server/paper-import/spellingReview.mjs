@@ -39,6 +39,20 @@ export function isSourceMarkCorrection(before, after) {
     && sameNumbers(before, after)
 }
 
+// The paper printed a wrong word and the Owner allowed this exact change (BUB-612): any wording inside one
+// short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
+const OWNER_EDIT_LENGTH = 60
+export function isOwnerEdit(before, after) {
+  return typeof before === 'string' && typeof after === 'string'
+    && before.trim() !== '' && after.trim() !== '' && before !== after
+    && before.length <= OWNER_EDIT_LENGTH && after.length <= OWNER_EDIT_LENGTH
+    && !/[_()[\]（）\r\n\u2028\u2029]/u.test(before + after) && !/ {2}/u.test(after)
+}
+
+// Never cuts an English word or a number in two.
+const splitsWord = (text, { start, before }) => [start, start + before.length]
+  .some(at => /[A-Za-z0-9]/u.test(text[at - 1] ?? '') && /[A-Za-z0-9]/u.test(text[at] ?? ''))
+
 const MONTH_DAY_YEAR = /\b((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? \d{1,2}), ?(\d{4})(?!\d)/gu
 
 function sameNumbers(before, after) {
@@ -593,6 +607,10 @@ function insertListeningSentences(materialization, insertions, listeningAudio, p
   }
 }
 
+// The numbers a mark fix must keep are the printed ones after the Owner's own edits.
+const withOwnerEdits = target => target.corrections.filter(correction => correction.category === 'owner_edit')
+  .reduceRight((text, { start, before, after }) => text.slice(0, start) + after + text.slice(start + before.length), target.before)
+
 export function applySpellingReview(materializationBytes, reportBytes, listeningAudio) {
   const original = JSON.parse(new TextDecoder().decode(materializationBytes))
   const report = JSON.parse(new TextDecoder().decode(reportBytes))
@@ -646,6 +664,20 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
       const goldenValid = golden && (proposals ??= proposeGoldenTypography(target.before)).some(proposal =>
         proposal.start === correction.start && proposal.before === correction.before
         && proposal.after === correction.after && proposal.reason === correction.reason)
+      const ownerEdit = report.schemaVersion === TEXT_REVIEW_POLICY_V5 && correction.category === 'owner_edit'
+      if (ownerEdit) {
+        if (!exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason', 'ownerRef'])
+          || /^\/answers\/|ModelAnswer/u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
+          || typeof correction.ownerRef !== 'string' || !correction.ownerRef.trim()
+          || typeof correction.reason !== 'string' || !/\p{Script=Han}/u.test(correction.reason)
+          || !isOwnerEdit(correction.before, correction.after)
+          || !Number.isInteger(correction.start) || correction.start < end
+          || target.before.slice(correction.start, correction.start + correction.before.length) !== correction.before
+          || splitsWord(target.before, correction)) fail(`invalid owner_edit at ${expected.jsonPointer}`)
+        corrected += target.before.slice(end, correction.start) + correction.after
+        end = correction.start + correction.before.length
+        continue
+      }
       const terminalValid = terminalWhitespace
         && exactKeys(correction, ['start', 'before', 'after', 'category', 'certainty', 'reason', 'sourceParagraphLocator'])
         && /^\/groups\/\d+\/questions\/\d+\/options\/\d+\/text$/u.test(target.jsonPointer)
@@ -688,7 +720,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
     }
     corrected += target.before.slice(end)
     if (target.corrections.some((correction) => correction.category === 'source_mark')
-      && !sameNumbers(target.before, corrected)) {
+      && !sameNumbers(withOwnerEdits(target), corrected)) {
       fail(`source_mark corrections must keep every numeric value at ${expected.jsonPointer}`)
     }
     const keys = expected.jsonPointer.slice(1).split('/')
