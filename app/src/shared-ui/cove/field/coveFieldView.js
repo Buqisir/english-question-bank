@@ -3,7 +3,7 @@
 // 这里不碰接口和存储。文字一律在外面的 React 里写，画面对读屏隐身。
 import { daysBetween } from '../../../../../shared/keepsakes/keepsakes.mjs'
 import { FEED_BRANCH_DAYS } from '../../../../../shared/keepsakes/coveField.mjs'
-import { clamp, dot, lerp, rng, seg, smooth } from './kit.js'
+import { clamp, dot, lerp, mix, rng, seg, smooth } from './kit.js'
 import { back, clouds, glints, ground, gulls, layout, light, pool, seedling, shelf, tuft, tufts } from './scene.js'
 import { SPECIES } from './species/index.js'
 
@@ -18,6 +18,9 @@ const POOL_SPOTS = {
 }
 const MOUND = ['#A3B99C', '#94AE8D', '#849F80', '#759272']
 const MOUND_RICH = ['#8FA283', '#83966F', '#758863', '#677A57']
+const NEW_SOIL = '#9B8767'
+// 刚出土的苗按真比例只有几像素高，头几天画大一些，长叶子时收回真大小。
+const youth = (day, species) => 1 + 1.6 * (1 - smooth(seg(day / species.full, 0.02, 0.4)))
 const STRIPS = 8
 const NO_FLUTTER = () => 0
 
@@ -216,9 +219,10 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
     const upTo = p === focus ? focusDay + p.day - 1 : today
     const rich = clamp(p.feeds.filter(d => d <= upTo).length / 15)
     const shade = Math.min(3, Math.round((1 - s.depth) * 3))
-    const w = lerp(8.5, 25, grown) * (1 + 0.22 * rich) * s.s
-    const h = lerp(2.4, 4.4, grown) * (1 + 0.3 * rich) * s.s
-    dot(c, s.x, s.y + s.s, w, L.land(MOUND[shade]), h)
+    const fresh = 1 - smooth(seg(day / p.sp.full, 0.05, 0.4))
+    const w = lerp(8.5, 25, grown) * (1 + 0.22 * rich) * (1 + 0.7 * fresh) * s.s
+    const h = lerp(2.4, 4.4, grown) * (1 + 0.3 * rich) * (1 + 0.7 * fresh) * s.s
+    dot(c, s.x, s.y + s.s, w, L.land(mix(MOUND[shade], NEW_SOIL, 0.75 * fresh)), h)
     if (rich > 0.02) dot(c, s.x, s.y + s.s * 1.3, w * (0.45 + 0.3 * rich), L.land(MOUND_RICH[shade]), h * (0.5 + 0.25 * rich))
   }
 
@@ -228,7 +232,8 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
     const sway = quiet() ? 0 : 1
     c.save()
     c.translate(s.x, s.y)
-    c.scale(s.s * flip, s.s)
+    const big = youth(day, p.sp)
+    c.scale(s.s * flip * big, s.s * big)
     p.sp.draw({
       c, born: p.born, form: p.form, flip, b: p.b * flip, night: L.night, time: sway ? T : undefined,
       tone: L.plantTone(p === focus ? s.depth * (1 - cam.f) : s.depth), scale: s.s * cam.z, detail: s.s * cam.z > 1.7,
@@ -290,6 +295,18 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
     }
   }
 
+  function drawPlant(p, day, sprite) {
+    if (!sprite) { drawVector(p, day); return }
+    const big = youth(day, p.sp)
+    if (big < 1.01) { drawSprite(p, day); return }
+    c.save()
+    c.translate(p.slot.x, p.slot.y)
+    c.scale(big, big)
+    c.translate(-p.slot.x, -p.slot.y)
+    drawSprite(p, day)
+    c.restore()
+  }
+
   const drawLand = k => { V.rows.forEach((_, i) => ground(k, V, L, i)); shelf(k, V, L) }
   const bakeKey = () => `${cam.x.toFixed(1)}|${cam.y.toFixed(1)}|${cam.z.toFixed(3)}|${lightKey}|${canvas.width}x${canvas.height}`
   function bake() { // 镜头停住时，天海和坡地各存成一张图
@@ -330,13 +347,12 @@ export function createCoveFieldView({ canvas, box, model, mode = 'page', timeOfD
         if (alpha < 0.03) continue
         c.globalAlpha = alpha
         mound(p, day)
-        drawSprite(p, day)
+        drawPlant(p, day, true)
         c.globalAlpha = 1
         continue
       }
       mound(p, day)
-      if (light2d && p !== focus) drawSprite(p, day)
-      else drawVector(p, day)
+      drawPlant(p, day, light2d && p !== focus)
     }
     if (!focus) grassUpTo(Infinity)
     for (const p of plants) { // 种子从海上飘来，越落越慢

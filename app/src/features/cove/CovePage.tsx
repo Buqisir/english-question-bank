@@ -174,7 +174,7 @@ export function CovePage({ shellNav, onBack, onOpenHome, onOpenPaper }: CovePage
                     return (
                       <Row key={item.id} padding="home" className="cove-line" data-kind={item.kind} action={action}>
                         {plant ? <PlantFigure plant={plant} today={list.today} />
-                          : <span className="cove-line-figure" aria-hidden="true"><KeepsakeFigure kind={item.kind} id={item.id} coveSeed={list.coveSeed} size={44} /></span>}
+                          : <span className="cove-line-figure" aria-hidden="true"><KeepsakeFigure kind={item.kind} size={44} /></span>}
                         <span className="cove-line-text">
                           <span className="cove-line-meta">{date} · {KEEPSAKE_NAME[item.kind]}</span>
                           <span className="cove-line-sentence">{sentence}</span>

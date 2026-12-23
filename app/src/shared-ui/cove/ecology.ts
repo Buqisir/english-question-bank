@@ -1,18 +1,16 @@
 /**
- * 小海湾的生态和天色（K2，2026-12-10）。全是纯函数，只看日历和钟点，和学生来不来、做了多少都无关
+ * 小海湾的天色和天气（K2，2026-12-10）。全是纯函数，只看日历和钟点，和学生来不来、做了多少都无关
  * （八条底线：不预告、不可刷、不催）。
  *
  * - 早晚四段：按本地钟点，夏半年（4–9 月）晚一小时天黑。
- * - 日历天气：六种状态，按日子和月份定（冬天多雾多雨、偶尔下雪，夏天多晴）。K6 接真实天气时
+ * - 日历天气（花田眼下只用风力，别的天气还没画，BUB-574）：六种状态，按日子和月份定（冬天多雾多雨、偶尔下雪，夏天多晴）。K6 接真实天气时
  *   由调用方传 weather 覆盖，组件入参形状不变：{ state, windLevel, isDay }。雷暴、台风归「雨」，不画闪电。
- * - 来访：海鸥、寄居蟹、鱼群、夜光藻按日历来去；常住的（巨藻、草、海葵、海胆）一直在。不可收集、没有图鉴。
  */
-import { calendarDayNumber, hashSeed, seededRandom } from '../../../../shared/keepsakes/cove.mjs'
+import { hashSeed, seededRandom } from '../../../../shared/keepsakes/cove.mjs'
 
 export type CoveTimeOfDay = 'dawn' | 'day' | 'dusk' | 'night'
 export type CoveWeatherState = 'clear' | 'cloudy' | 'fog' | 'rain' | 'wind' | 'snow'
 export type CoveWeather = { state: CoveWeatherState; windLevel: 0 | 1 | 2; isDay: boolean }
-export type CoveVisitor = 'gull' | 'crab' | 'fish' | 'glow'
 
 export function coveTimeOfDay(now: Date): CoveTimeOfDay {
   const month = now.getMonth() + 1
@@ -54,16 +52,4 @@ export function calendarWeather(day: string, timeOfDay: CoveTimeOfDay): CoveWeat
   }
   const windLevel = state === 'wind' ? 2 : state === 'rain' ? 1 : 0
   return { state, windLevel, isDay: timeOfDay !== 'night' }
-}
-
-/** 今天谁来了。只看日子、早晚和天气。 */
-export function coveVisitors(day: string, timeOfDay: CoveTimeOfDay, weather: CoveWeather): CoveVisitor[] {
-  const d = calendarDayNumber(day)
-  const out: CoveVisitor[] = []
-  const calm = weather.state === 'clear' || weather.state === 'cloudy' || weather.state === 'wind'
-  if (d % 2 === 0 && timeOfDay !== 'night' && calm) out.push('gull')
-  if (d % 3 !== 0) out.push('crab')
-  if (d % 4 !== 1) out.push('fish')
-  if (timeOfDay === 'night' && d % 3 !== 0) out.push('glow')
-  return out
 }
