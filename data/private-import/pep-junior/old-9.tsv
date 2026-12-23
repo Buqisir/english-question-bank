@@ -1,0 +1,662 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+old-9	Unit 1	1	textbook	n.	教科书；课本	0	0	1	1	
+old-9	Unit 1	2	conversation	n.	交谈；谈话	0	0	1	2	
+old-9	Unit 1	3	aloud	adv.	大声地；出声地	0	0	1	2	
+old-9	Unit 1	4	pronunciation	n.	发音；读音	0	0	1	2	
+old-9	Unit 1	5	sentence	n.	句子	0	0	1	2	
+old-9	Unit 1	6	patient	adj. n.	有耐心的　病人	0	0	1	2	
+old-9	Unit 1	7	expression	n.	表情；表示；表达方式	0	0	1	3	
+old-9	Unit 1	8	discover	v.	发现；发觉	0	0	1	3	
+old-9	Unit 1	9	secret	n. adj.	秘密；秘诀　秘密的；保密的	0	0	1	3	
+old-9	Unit 1	10	look up		（在词典、参考书中或通过电脑）查阅；抬头看	1	0	0	3	
+old-9	Unit 1	11	grammar	n.	语法	0	0	1	3	
+old-9	Unit 1	12	repeat	v.	重复；重做	0	0	1	4	
+old-9	Unit 1	13	note	n. v.	笔记；记录　注意；指出	0	0	1	4	
+old-9	Unit 1	14	pal	n.	朋友；伙伴	0	0	0	4	
+old-9	Unit 1	15	physics	n.	物理；物理学	0	0	1	4	
+old-9	Unit 1	16	chemistry	n.	化学	0	0	1	4	
+old-9	Unit 1	17	memorize	v.	记忆；记住	0	0	0	4	
+old-9	Unit 1	18	pattern	n.	模式；方式	0	0	0	4	
+old-9	Unit 1	19	pronounce	v.	发音	0	0	1	5	
+old-9	Unit 1	20	increase	v.	增加；增长	0	0	1	5	
+old-9	Unit 1	21	speed	n.	速度	0	0	1	5	
+old-9	Unit 1	22	partner	n.	搭档；同伴	0	0	1	5	
+old-9	Unit 1	23	born	v. adj.	出生　天生的	0	0	1	6	
+old-9	Unit 1	24	be born with		天生具有	1	0	0	6	
+old-9	Unit 1	25	ability	n.	能力；才能	0	0	1	6	
+old-9	Unit 1	26	create	v.	创造；创建	0	0	1	6	
+old-9	Unit 1	27	brain	n.	大脑	0	0	1	6	
+old-9	Unit 1	28	active	adj.	活跃的；积极的	0	0	1	6	
+old-9	Unit 1	29	attention	n.	注意；关注	0	0	1	6	
+old-9	Unit 1	30	pay attention to		注意；关注	1	0	0	6	
+old-9	Unit 1	31	connect	v.	（使）连接；与⋯⋯有联系	0	0	1	6	
+old-9	Unit 1	32	connect … with		把⋯⋯和⋯⋯连接或联系起来	1	0	0	6	
+old-9	Unit 1	33	overnight	adv.	一夜之间；在夜间	0	0	0	6	
+old-9	Unit 1	34	review	v. & n.	回顾；复习	0	0	1	6	
+old-9	Unit 1	35	knowledge	n.	知识；学问	0	0	1	6	
+old-9	Unit 1	36	lifelong	adj.	终身的；毕生的	0	0	0	6	
+old-9	Unit 1	37	wisely	adv.	明智地；聪明地	0	0	1	6	
+old-9	Unit 1	38	Annie		安妮（女名）	0	1	0	2	
+old-9	Unit 1	39	Alexander Graham Bell		亚历山大·格雷厄姆·贝尔	1	1	0	6	
+old-9	Unit 2	1	mooncake	n.	月饼	0	0	0	9	
+old-9	Unit 2	2	lantern	n.	灯笼	0	0	0	9	
+old-9	Unit 2	3	stranger	n.	陌生人	0	0	1	10	
+old-9	Unit 2	4	relative	n.	亲属；亲戚	0	0	1	10	
+old-9	Unit 2	5	put on		增加（体重）；发胖	1	0	0	10	
+old-9	Unit 2	6	pound	n.	磅（重量单位）；英镑（英国货币单位）	0	0	1	10	
+old-9	Unit 2	7	folk	adj.	民间的；民俗的	0	0	0	11	
+old-9	Unit 2	8	goddess	n.	女神	0	0	0	11	
+old-9	Unit 2	9	whoever	pron.	无论谁；不管什么人	0	0	0	11	
+old-9	Unit 2	10	steal	v.	偷；窃取	0	0	1	11	
+old-9	Unit 2	11	lay	v.	放置；安放；产（卵）；下（蛋）	0	0	1	11	
+old-9	Unit 2	12	lay out		摆开；布置	1	0	0	11	
+old-9	Unit 2	13	dessert	n.	（饭后）甜点；甜食	0	0	1	11	
+old-9	Unit 2	14	garden	n.	花园；园子	0	0	1	11	
+old-9	Unit 2	15	tradition	n.	传统	0	0	0	11	
+old-9	Unit 2	16	admire	v.	欣赏；仰慕	0	0	1	11	
+old-9	Unit 2	17	tie	n. v.	领带　捆；束	0	0	1	12	
+old-9	Unit 2	18	haunted	adj.	有鬼魂出没的；闹鬼的	0	0	0	13	
+old-9	Unit 2	19	ghost	n.	鬼；鬼魂	0	0	0	13	
+old-9	Unit 2	20	trick	n.	花招；把戏	0	0	0	13	
+old-9	Unit 2	21	treat	n. v.	款待；招待　招待；请（客）	0	0	1	13	
+old-9	Unit 2	22	spider	n.	蜘蛛	0	0	0	13	
+old-9	Unit 2	23	Christmas	n.	圣诞节	0	1	1	14	
+old-9	Unit 2	24	lie	v.	存在；平躺；处于	0	0	1	14	
+old-9	Unit 2	25	novel	n.	（长篇）小说	0	0	1	14	
+old-9	Unit 2	26	eve	n.	前夕；前夜	0	0	0	14	
+old-9	Unit 2	27	dead	adj.	死的；失去生命的	0	0	1	14	
+old-9	Unit 2	28	business	n.	生意；商业	0	0	1	14	
+old-9	Unit 2	29	punish	v.	处罚；惩罚	0	0	1	14	
+old-9	Unit 2	30	warn	v.	警告；告诫	0	0	1	14	
+old-9	Unit 2	31	end up		最终成为；最后处于	1	0	0	14	
+old-9	Unit 2	32	present	n. adj.	现在；礼物　现在的	0	0	1	14	
+old-9	Unit 2	33	warmth	n.	温暖；暖和	0	0	1	14	
+old-9	Unit 2	34	spread	v. n.	传播；展开　蔓延；传播	0	0	1	14	
+old-9	Unit 2	35	Macao		澳门	0	1	0	10	
+old-9	Unit 2	36	Chiang Mai		清迈（泰国城市）	1	1	0	10	
+old-9	Unit 2	37	Water Festival		泼水节	1	1	0	9	
+old-9	Unit 2	38	Mid-Autumn Festival		中秋节	1	1	0	11	
+old-9	Unit 2	39	Mother’s Day		母亲节	1	1	0	12	
+old-9	Unit 2	40	Father’s Day		父亲节	1	1	0	12	
+old-9	Unit 2	41	Halloween		万圣节前夕	0	1	0	13	
+old-9	Unit 2	42	A Christmas Carol		《圣诞欢歌》（小说名）	1	1	0	14	
+old-9	Unit 2	43	Easter		复活节	0	1	0	16	
+old-9	Unit 2	44	Clara		克拉拉（女名）	0	1	0	10	
+old-9	Unit 2	45	Santa Claus		圣诞老人	1	1	0	14	
+old-9	Unit 2	46	Charles Dickens		查尔斯·狄更斯（英国作家）	1	1	0	14	
+old-9	Unit 2	47	Scrooge	n.	斯克鲁奇　（非正式）吝啬鬼	0	1	0	14	
+old-9	Unit 2	48	Jacob Marley		雅各布·马利	1	1	0	14	
+old-9	Unit 3	1	restroom	n.	（美）洗手间；公共厕所	0	0	1	17	
+old-9	Unit 3	2	stamp	n.	邮票；印章	0	0	1	17	
+old-9	Unit 3	3	bookstore	n.	书店	0	0	0	17	
+old-9	Unit 3	4	beside	prep.	在……旁边；在……附近	0	0	1	17	
+old-9	Unit 3	5	postcard	n.	明信片	0	0	1	18	
+old-9	Unit 3	6	pardon	v. interj.	原谅　请再说一遍	0	0	1	18	
+old-9	Unit 3	7	washroom	n.	洗手间；厕所	0	0	0	18	
+old-9	Unit 3	8	bathroom	n.	浴室；洗手间	0	0	1	18	
+old-9	Unit 3	9	normally	adv.	通常；正常情况下	0	0	0	18	
+old-9	Unit 3	10	rush	v. & n.	仓促；急促	0	0	1	18	
+old-9	Unit 3	11	suggest	v.	建议；提议	0	0	1	19	
+old-9	Unit 3	12	pass by		路过；经过	1	0	0	19	
+old-9	Unit 3	13	staff	n.	管理人员；职工	0	0	0	19	
+old-9	Unit 3	14	grape	n.	葡萄	0	0	1	20	
+old-9	Unit 3	15	central	adj.	中心的；中央的	0	0	1	20	
+old-9	Unit 3	16	nearby	adj. adv.	附近的；邻近的　在附近；附近	0	0	0	20	
+old-9	Unit 3	17	pardon me		抱歉，对不起；什么，请再说一遍	1	0	0	20	
+old-9	Unit 3	18	mail	v. n.	邮寄；发电子邮件　邮件；信件	0	0	1	20	
+old-9	Unit 3	19	east	adj. adv. n.	东方的；东部的　向东；朝东　东；东方	0	0	1	20	
+old-9	Unit 3	20	fascinating	adj.	迷人的；极有吸引力的	0	0	0	21	
+old-9	Unit 3	21	inexpensive	adj.	不昂贵的	0	0	0	21	
+old-9	Unit 3	22	uncrowded	adj.	不拥挤的；人少的	0	0	0	21	
+old-9	Unit 3	23	convenient	adj.	便利的；方便的	0	0	1	21	
+old-9	Unit 3	24	mall	n.	商场；购物中心	0	0	0	21	
+old-9	Unit 3	25	clerk	n.	职员	0	0	0	21	
+old-9	Unit 3	26	corner	n.	拐角；角落	0	0	1	21	
+old-9	Unit 3	27	politely	adv.	礼貌地；客气地	0	0	1	22	
+old-9	Unit 3	28	request	n. & v.	要求；请求	0	0	1	22	
+old-9	Unit 3	29	direction	n.	方向；方位	0	0	1	22	
+old-9	Unit 3	30	correct	adj.	正确的；恰当的	0	0	1	22	
+old-9	Unit 3	31	polite	adj.	有礼貌的；客气的	0	0	1	22	
+old-9	Unit 3	32	direct	adj.	直接的；直率的	0	0	1	22	
+old-9	Unit 3	33	speaker	n.	讲（某种语言）的人；发言者	0	0	1	22	
+old-9	Unit 3	34	whom	pron.	谁；什么人	0	0	1	22	
+old-9	Unit 3	35	impolite	adj.	不礼貌的；粗鲁的	0	0	1	22	
+old-9	Unit 3	36	address	n.	住址；地址；通信处	0	0	1	22	
+old-9	Unit 3	37	underground	adj. n.	地下的　地铁	0	0	1	22	
+old-9	Unit 3	38	parking lot		停车场；停车区	1	0	0	22	
+old-9	Unit 3	39	course	n.	课程；学科	0	0	1	23	
+old-9	Unit 3	40	Italian	adj. n.	意大利（人）的　意大利人；意大利语	0	1	0	20	
+old-9	Unit 3	41	Tim		蒂姆（男名）	0	1	0	20	
+old-9	Unit 4	1	humorous	adj.	有幽默感的；滑稽有趣的	0	0	1	26	
+old-9	Unit 4	2	silent	adj.	不说话的；沉默的	0	0	1	26	
+old-9	Unit 4	3	helpful	adj.	有用的；有帮助的	0	0	1	26	
+old-9	Unit 4	4	from time to time		时常；有时	1	0	0	26	
+old-9	Unit 4	5	score	n. & v.	得分；进球	0	0	1	26	
+old-9	Unit 4	6	background	n.	背景	0	0	1	27	
+old-9	Unit 4	7	interview	v. n.	采访；面试　面试；访谈	0	0	1	27	
+old-9	Unit 4	8	Asian	adj. n.	亚洲（人）的　亚洲人	0	1	1	27	
+old-9	Unit 4	9	deal	v.	对付；对待	0	0	1	27	
+old-9	Unit 4	10	deal with		应对；处理	1	0	0	27	
+old-9	Unit 4	11	shyness	n.	害羞；腼腆	0	0	0	27	
+old-9	Unit 4	12	dare	v.	敢于；胆敢	0	0	1	27	
+old-9	Unit 4	13	crowd	n.	人群；观众	0	0	0	27	
+old-9	Unit 4	14	ton	n.	吨；(pl.)大量；许多	0	0	1	27	
+old-9	Unit 4	15	private	adj.	私人的；私密的	0	0	1	27	
+old-9	Unit 4	16	guard	n. v.	警卫；看守　守卫；保卫	0	0	1	27	
+old-9	Unit 4	17	require	v.	需要；要求	0	0	1	27	
+old-9	Unit 4	18	European	adj. n.	欧洲（人）的　欧洲人	0	1	1	28	
+old-9	Unit 4	19	African	adj. n.	非洲（人）的　非洲人	0	1	1	28	
+old-9	Unit 4	20	British	adj.	英国（人）的	0	1	1	28	
+old-9	Unit 4	21	speech	n.	讲话；发言	0	0	1	28	
+old-9	Unit 4	22	public	n. adj.	民众　公开的；公众的	0	0	1	28	
+old-9	Unit 4	23	in public		公开地；在别人（尤指生人）面前	1	0	0	28	
+old-9	Unit 4	24	ant	n.	蚂蚁	0	0	1	29	
+old-9	Unit 4	25	insect	n.	昆虫	0	0	0	29	
+old-9	Unit 4	26	seldom	adv.	不常；很少	0	0	1	30	
+old-9	Unit 4	27	influence	v. & n.	影响	0	0	1	30	
+old-9	Unit 4	28	absent	adj.	缺席；不在	0	0	1	30	
+old-9	Unit 4	29	fail	v.	不及格；失败；未能（做到）	0	0	1	30	
+old-9	Unit 4	30	examination	n.	考试；审查	0	0	1	30	
+old-9	Unit 4	31	boarding school		寄宿学校	1	0	0	30	
+old-9	Unit 4	32	in person		亲身；亲自	1	0	0	30	
+old-9	Unit 4	33	exactly	adv.	确切地；精确地	0	0	1	30	
+old-9	Unit 4	34	pride	n.	自豪；骄傲	0	0	1	30	
+old-9	Unit 4	35	take pride in		为⋯⋯感到自豪	1	0	0	30	
+old-9	Unit 4	36	proud	adj.	自豪的；骄傲的	0	0	1	30	
+old-9	Unit 4	37	be proud of		为⋯⋯骄傲；感到自豪	1	0	0	30	
+old-9	Unit 4	38	general	adj. n.	总的；普遍的；常规的　将军	0	0	1	32	
+old-9	Unit 4	39	introduction	n.	介绍	0	0	1	32	
+old-9	Unit 4	40	Paula		葆拉（女名）	0	1	0	26	
+old-9	Unit 4	41	Alfred		艾尔弗雷德（男名）	0	1	0	26	
+old-9	Unit 4	42	Billy		比利（男名）	0	1	0	26	
+old-9	Unit 4	43	Candy		坎迪（女名）	0	1	0	27	
+old-9	Unit 4	44	Jerry		杰里（男名）；杰丽（女名）	0	1	0	28	
+old-9	Unit 4	45	Emily		埃米莉（女名）	0	1	0	28	
+old-9	Unit 5	1	chopstick	n.	筷子	0	0	1	33	
+old-9	Unit 5	2	coin	n.	硬币	0	0	1	33	
+old-9	Unit 5	3	fork	n.	餐叉；叉子	0	0	1	33	
+old-9	Unit 5	4	blouse	n.	（女式）短上衣；衬衫	0	0	1	33	
+old-9	Unit 5	5	silver	n. adj.	银；银器　银色的	0	0	1	33	
+old-9	Unit 5	6	glass	n.	玻璃	0	0	1	33	
+old-9	Unit 5	7	cotton	n.	棉；棉花	0	0	1	33	
+old-9	Unit 5	8	steel	n.	钢；钢铁	0	0	1	33	
+old-9	Unit 5	9	fair	n.	展览会；交易会	0	0	1	34	
+old-9	Unit 5	10	environmental	adj.	自然环境的；有关环境的	0	0	0	34	
+old-9	Unit 5	11	grass	n.	草；草地	0	0	1	34	
+old-9	Unit 5	12	leaf	n.	（pl.leaves）叶；叶子	0	0	1	34	
+old-9	Unit 5	13	produce	v.	生产；制造；出产	0	0	1	34	
+old-9	Unit 5	14	widely	adv.	广泛地；普遍地	0	0	1	34	
+old-9	Unit 5	15	be known for		以……闻名；为人知晓	1	0	0	34	
+old-9	Unit 5	16	process	v. n.	加工；处理　过程	0	0	1	34	
+old-9	Unit 5	17	pack	v.	包装；装箱	0	0	0	34	
+old-9	Unit 5	18	product	n.	产品；制品	0	0	1	35	
+old-9	Unit 5	19	France		法国	0	1	1	35	
+old-9	Unit 5	20	no matter		不论；无论	1	0	0	35	
+old-9	Unit 5	21	local	adj.	当地的；本地的	0	0	1	35	
+old-9	Unit 5	22	brand	n.	品牌；牌子	0	0	0	35	
+old-9	Unit 5	23	avoid	v.	避免；回避	0	0	1	35	
+old-9	Unit 5	24	handbag	n.	小手提包	0	0	1	35	
+old-9	Unit 5	25	mobile	adj.	可移动的；非固定的	0	0	1	35	
+old-9	Unit 5	26	everyday	adj.	每天的；日常的	0	0	1	35	
+old-9	Unit 5	27	boss	n.	老板；上司	0	0	1	36	
+old-9	Unit 5	28	Germany		德国	0	1	1	36	
+old-9	Unit 5	29	surface	n.	表面；表层	0	0	1	36	
+old-9	Unit 5	30	material	n.	材料；原料	0	0	1	36	
+old-9	Unit 5	31	traffic	n.	交通；路上行驶的车辆	0	0	1	36	
+old-9	Unit 5	32	postman	n.	邮递员	0	0	1	36	
+old-9	Unit 5	33	cap	n.	（尤指有帽舌的）帽子	0	0	1	36	
+old-9	Unit 5	34	glove	n.	（分手指的）手套	0	0	1	36	
+old-9	Unit 5	35	international	adj.	国际的	0	0	1	37	
+old-9	Unit 5	36	competitor	n.	参赛者；竞争者	0	0	0	37	
+old-9	Unit 5	37	its	pron.	它的	0	0	1	38	
+old-9	Unit 5	38	form	n.	形式；类型	0	0	1	38	
+old-9	Unit 5	39	clay	n.	黏土；陶土	0	0	0	38	
+old-9	Unit 5	40	celebration	n.	庆典；庆祝活动	0	0	0	38	
+old-9	Unit 5	41	balloon	n.	气球	0	0	1	38	
+old-9	Unit 5	42	paper cutting		剪纸	1	0	0	38	
+old-9	Unit 5	43	scissors	n.	(pl.)剪刀	0	0	1	38	
+old-9	Unit 5	44	lively	adj.	生气勃勃的；（色彩）鲜艳的	0	0	1	38	
+old-9	Unit 5	45	fairy tale		童话故事	1	0	0	38	
+old-9	Unit 5	46	historical	adj.	（有关）历史的	0	0	0	38	
+old-9	Unit 5	47	heat	n. v.	热；高温　加热；变热	0	0	1	38	
+old-9	Unit 5	48	polish	v.	磨光；修改；润色	0	0	0	38	
+old-9	Unit 5	49	complete	v.	完成	0	0	1	38	
+old-9	Unit 5	50	Korea		朝鲜；韩国	0	1	0	33	
+old-9	Unit 5	51	Switzerland		瑞士	0	1	0	35	
+old-9	Unit 5	52	San Francisco		圣弗朗西斯科（旧金山，美国城市）	1	1	0	35	
+old-9	Unit 5	53	Marcus		马库斯（男名）	0	1	0	34	
+old-9	Unit 5	54	Pam		帕姆（女名）	0	1	0	34	
+old-9	Unit 6	1	heel	n.	鞋跟；足跟	0	0	0	42	
+old-9	Unit 6	2	scoop	n.	勺；铲子	0	0	0	42	
+old-9	Unit 6	3	electricity	n.	电；电能	0	0	0	42	
+old-9	Unit 6	4	style	n.	样式；款式	0	0	1	42	
+old-9	Unit 6	5	project	n.	项目；工程	0	0	1	42	
+old-9	Unit 6	6	pleasure	n.	高兴；愉快	0	0	1	42	
+old-9	Unit 6	7	zipper	n.	(=zip)拉链；拉锁	0	0	0	42	
+old-9	Unit 6	8	daily	adj.	每日的；日常的	0	0	1	42	
+old-9	Unit 6	9	have a point		有道理	1	0	0	42	
+old-9	Unit 6	10	website	n.	网站	0	0	1	42	
+old-9	Unit 6	11	pioneer	n.	先锋；先驱	0	0	1	42	
+old-9	Unit 6	12	list	v. n.	列表；列清单　名单；清单	0	0	1	42	
+old-9	Unit 6	13	mention	v.	提到；说到	0	0	1	42	
+old-9	Unit 6	14	accidental	adj.	意外的；偶然的	0	0	0	43	
+old-9	Unit 6	15	by accident		偶然；意外地	1	0	0	43	
+old-9	Unit 6	16	ruler	n.	统治者；支配者	0	0	1	43	
+old-9	Unit 6	17	boil	v.	煮沸；烧开	0	0	1	43	
+old-9	Unit 6	18	remain	v.	保持不变；剩余	0	0	1	43	
+old-9	Unit 6	19	smell	n. v.	气味　发出⋯⋯气味；闻到	0	0	1	43	
+old-9	Unit 6	20	saint	n.	圣人；圣徒	0	0	0	43	
+old-9	Unit 6	21	national	adj.	国家的；民族的	0	0	1	43	
+old-9	Unit 6	22	trade	n. v.	贸易；交易　做买卖；从事贸易	0	0	1	43	
+old-9	Unit 6	23	take place		发生；出现	1	0	0	43	
+old-9	Unit 6	24	popularity	n.	受欢迎；普及	0	0	0	43	
+old-9	Unit 6	25	doubt	n. v.	疑惑；疑问　怀疑	0	0	1	43	
+old-9	Unit 6	26	without doubt		毫无疑问；的确	1	0	0	43	
+old-9	Unit 6	27	fridge	n.	冰箱	0	0	1	44	
+old-9	Unit 6	28	low	adj.	低的；矮的	0	0	1	44	
+old-9	Unit 6	29	somebody	pron. n.	某人　重要人物	0	0	1	44	
+old-9	Unit 6	30	translate	v.	翻译	0	0	1	44	
+old-9	Unit 6	31	lock	v. n.	锁上；锁住　锁	0	0	1	44	
+old-9	Unit 6	32	ring	v.	（使）发出钟声或铃声；打电话	0	0	1	44	
+old-9	Unit 6	33	earthquake	n.	地震	0	0	1	44	
+old-9	Unit 6	34	sudden	adj.	突然（的）	0	0	1	44	
+old-9	Unit 6	35	all of a sudden		突然；猛地	1	0	0	44	
+old-9	Unit 6	36	bell	n.	钟（声）；铃（声）	0	0	1	44	
+old-9	Unit 6	37	biscuit	n.	饼干	0	0	1	44	
+old-9	Unit 6	38	cookie	n.	曲奇饼	0	0	1	44	
+old-9	Unit 6	39	musical	adj.	音乐的；有音乐天赋的	0	0	1	44	
+old-9	Unit 6	40	instrument	n.	器械；仪器；工具	0	0	1	44	
+old-9	Unit 6	41	crispy	adj.	脆的；酥脆的	0	0	0	45	
+old-9	Unit 6	42	salty	adj.	咸的	0	0	0	45	
+old-9	Unit 6	43	sour	adj.	酸的；有酸味的	0	0	1	45	
+old-9	Unit 6	44	by mistake		错误地；无意中	1	0	0	45	
+old-9	Unit 6	45	customer	n.	顾客；客户	0	0	1	45	
+old-9	Unit 6	46	the Olympics		奥林匹克运动会	1	1	1	46	
+old-9	Unit 6	47	Canadian	adj. n.	加拿大的；加拿大人的　加拿大人	0	1	1	46	
+old-9	Unit 6	48	divide	v.	分开；分散	0	0	1	46	
+old-9	Unit 6	49	divide ... into		把⋯⋯分开	1	0	0	46	
+old-9	Unit 6	50	basket	n.	篮；筐	0	0	1	46	
+old-9	Unit 6	51	not only ... but also ...		不但……而且……	1	0	0	46	
+old-9	Unit 6	52	look up to		钦佩；仰慕	1	0	0	46	
+old-9	Unit 6	53	hero	n.	英雄；男主角	0	0	1	46	
+old-9	Unit 6	54	professional	adj.	职业的；专业的	0	0	0	47	
+old-9	Unit 6	55	nearly	adv.	几乎	0	0	1	48	
+old-9	Unit 6	56	Berlin		柏林（德国城市）	0	1	0	46	
+old-9	Unit 6	57	NBA (National Basketball Association)		国家篮球协会（美国职业篮球联赛）	0	1	0	46	
+old-9	Unit 6	58	CBA (China Basketball Association)		中国篮球协会（中国职业篮球联赛）	0	1	0	46	
+old-9	Unit 6	59	Roy		罗伊（男名）	0	1	0	42	
+old-9	Unit 6	60	Whitcomb Judson		惠特科姆·贾德森	1	1	0	42	
+old-9	Unit 6	61	Ruby		鲁比（女名）	0	1	0	44	
+old-9	Unit 6	62	Thomas Watson		托马斯·沃森	1	1	0	44	
+old-9	Unit 6	63	George Crum		乔治·克拉姆	1	1	0	45	
+old-9	Unit 6	64	James Naismith		詹姆斯·奈史密斯	1	1	0	46	
+old-9	Unit 7	1	license	n.	(=licence)证；证件	0	0	1	49	
+old-9	Unit 7	2	safety	n.	安全；安全性	0	0	1	49	
+old-9	Unit 7	3	smoke	v. n.	吸烟；冒烟　烟	0	0	1	49	
+old-9	Unit 7	4	part-time	adj. & adv.	兼职（的）	0	0	0	49	
+old-9	Unit 7	5	pierce	v.	扎；刺破；穿透	0	0	0	49	
+old-9	Unit 7	6	earring	n.	耳环；耳饰	0	0	0	50	
+old-9	Unit 7	7	flash	n. v.	闪光灯；闪光　闪耀；闪光	0	0	0	50	
+old-9	Unit 7	8	tiny	adj.	极小的；微小的	0	0	1	51	
+old-9	Unit 7	9	cry	v. & n.	哭；叫喊	0	0	1	51	
+old-9	Unit 7	10	field	n.	田野；场地	0	0	1	51	
+old-9	Unit 7	11	hug	n. & v.	拥抱；搂抱	0	0	1	51	
+old-9	Unit 7	12	lift	v. n.	举起；抬高　电梯；搭便车	0	0	1	51	
+old-9	Unit 7	13	badly	adv.	严重地；差；非常	0	0	1	51	
+old-9	Unit 7	14	talk back		回嘴；顶嘴	1	0	0	51	
+old-9	Unit 7	15	awful	adj.	很坏的；讨厌的	0	0	1	51	
+old-9	Unit 7	16	teen	n.	（13至19岁之间的）青少年	0	0	0	51	
+old-9	Unit 7	17	regret	v. & n.	感到遗憾；懊悔	0	0	1	51	
+old-9	Unit 7	18	poem	n.	诗；韵文	0	0	1	51	
+old-9	Unit 7	19	community	n.	社区；社团	0	0	1	52	
+old-9	Unit 7	20	keep ... away from		避免接近；远离	1	0	0	52	
+old-9	Unit 7	21	chance	n.	机会；可能性	0	0	1	52	
+old-9	Unit 7	22	make one’s own decision		自己做决定	1	0	0	52	
+old-9	Unit 7	23	educate	v.	教育；教导	0	0	1	52	
+old-9	Unit 7	24	manage	v.	完成（困难的事）；应付（困难局面）	0	0	1	52	
+old-9	Unit 7	25	society	n.	社会	0	0	1	52	
+old-9	Unit 7	26	get in the way of		挡⋯⋯的路；妨碍	1	0	0	54	
+old-9	Unit 7	27	support	v. & n.	支持	0	0	1	54	
+old-9	Unit 7	28	enter	v.	进来；进去	0	0	1	54	
+old-9	Unit 7	29	choice	n.	选择；挑选	0	0	1	54	
+old-9	Unit 7	30	Picasso		毕加索（西班牙画家）	0	1	0	50	
+old-9	Unit 8	1	whose	adj. & pron.	谁的	0	0	1	57	
+old-9	Unit 8	2	truck	n.	卡车；货车	0	0	1	57	
+old-9	Unit 8	3	picnic	n.	野餐	0	0	1	57	
+old-9	Unit 8	4	rabbit	n.	兔；野兔	0	0	1	57	
+old-9	Unit 8	5	attend	v.	出席；参加	0	0	1	58	
+old-9	Unit 8	6	valuable	adj.	贵重的；很有用的；宝贵的	0	0	1	58	
+old-9	Unit 8	7	pink	adj. n.	粉红色的　粉红色	0	0	1	58	
+old-9	Unit 8	8	anybody	pron.	任何人	0	0	1	58	
+old-9	Unit 8	9	happening	n.	事件；发生的事情（常指不寻常的）	0	0	0	59	
+old-9	Unit 8	10	noise	n.	声音；噪音	0	0	1	59	
+old-9	Unit 8	11	policeman	n.	（pl.policemen）男警察	0	0	1	59	
+old-9	Unit 8	12	wolf	n.	狼	0	0	1	59	
+old-9	Unit 8	13	uneasy	adj.	担心的；不安的	0	0	0	59	
+old-9	Unit 8	14	laboratory	n.	实验室	0	0	1	60	
+old-9	Unit 8	15	outdoors	adv.	在户外；在野外	0	0	0	60	
+old-9	Unit 8	16	coat	n.	外套；外衣	0	0	1	60	
+old-9	Unit 8	17	sleepy	adj.	困倦的；瞌睡的	0	0	1	60	
+old-9	Unit 8	18	land	v.	着陆；降落	0	0	1	61	
+old-9	Unit 8	19	alien	n.	外星人	0	0	0	61	
+old-9	Unit 8	20	run after		追逐；追赶	1	0	0	61	
+old-9	Unit 8	21	suit	n. v.	西服；套装　适合	0	0	1	61	
+old-9	Unit 8	22	express	v.	表示；表达	0	0	1	62	
+old-9	Unit 8	23	at the same time		同时；一起	1	0	0	62	
+old-9	Unit 8	24	circle	n. v.	圆圈　圈出	0	0	1	62	
+old-9	Unit 8	25	Britain (= Great Britain)		大不列颠	0	1	1	62	
+old-9	Unit 8	26	mystery	n.	奥秘；神秘事物	0	0	0	62	
+old-9	Unit 8	27	receive	v.	接待；接受；收到	0	0	1	62	
+old-9	Unit 8	28	historian	n.	历史学家；史学工作者	0	0	0	62	
+old-9	Unit 8	29	temple	n.	庙宇；寺院；圣殿	0	0	0	62	
+old-9	Unit 8	30	leader	n.	领导；领袖	0	0	1	62	
+old-9	Unit 8	31	midsummer	n.	仲夏；中夏	0	0	0	62	
+old-9	Unit 8	32	medical	adj.	医疗的；医学的	0	0	1	62	
+old-9	Unit 8	33	purpose	n.	目的；目标	0	0	1	62	
+old-9	Unit 8	34	prevent	v.	阻止；阻挠	0	0	1	62	
+old-9	Unit 8	35	energy	n.	力量；精力	0	0	1	62	
+old-9	Unit 8	36	position	n.	位置；地方	0	0	1	62	
+old-9	Unit 8	37	burial	n.	埋葬；安葬	0	0	0	62	
+old-9	Unit 8	38	honor (= honour)	v. n.	尊重；表示敬意　荣幸；荣誉	0	0	0	62	
+old-9	Unit 8	39	ancestor	n.	祖宗；祖先	0	0	0	62	
+old-9	Unit 8	40	victory	n.	胜利；成功	0	0	1	62	
+old-9	Unit 8	41	enemy	n.	敌人；仇人	0	0	1	62	
+old-9	Unit 8	42	period	n.	一段时间；时期	0	0	1	62	
+old-9	Unit 8	43	Stonehenge		巨石阵	0	1	0	62	
+old-9	Unit 8	44	Carla		卡拉（女名）	0	1	0	57	
+old-9	Unit 8	45	J. K. Rowling		J. K. 罗琳（英国作家）	1	1	0	57	
+old-9	Unit 8	46	Victor		维克托（男名）	0	1	0	59	
+old-9	Unit 8	47	Jean		琼（女名）	0	1	0	60	
+old-9	Unit 8	48	Paul Stoker		保罗·斯托克	1	1	0	62	
+old-9	Unit 9	1	prefer	v.	更喜欢	0	0	1	65	
+old-9	Unit 9	2	lyrics	n.	(pl.)歌词	0	0	0	65	
+old-9	Unit 9	3	Australian	adj. n.	澳大利亚（人）的　澳大利亚人	0	1	1	66	
+old-9	Unit 9	4	electronic	adj.	电子的；电子设备的	0	0	1	66	
+old-9	Unit 9	5	suppose	v.	推断；料想	0	0	1	66	
+old-9	Unit 9	6	smooth	adj.	悦耳的；平滑的	0	0	1	66	
+old-9	Unit 9	7	spare	adj. v.	空闲的；不用的　抽出；留出	0	0	1	66	
+old-9	Unit 9	8	director	n.	导演；部门负责人	0	0	1	66	
+old-9	Unit 9	9	case	n.	情况；实情	0	0	1	66	
+old-9	Unit 9	10	in that case		既然那样；假使那样的话	1	0	0	66	
+old-9	Unit 9	11	war	n.	战争；战争状态	0	0	1	66	
+old-9	Unit 9	12	stick	v.	粘贴；将……刺入	0	0	1	67	
+old-9	Unit 9	13	stick to		坚持；固守	1	0	0	67	
+old-9	Unit 9	14	down	adj.	悲哀；沮丧	0	0	1	67	
+old-9	Unit 9	15	dialog	n.	(=dialogue)对话；对白	0	0	1	67	
+old-9	Unit 9	16	ending	n.	（故事、电影等的）结尾；结局	0	0	0	67	
+old-9	Unit 9	17	documentary	n.	纪录片	0	0	0	67	
+old-9	Unit 9	18	drama	n.	戏；剧	0	0	0	67	
+old-9	Unit 9	19	plenty	pron.	大量；众多	0	0	1	67	
+old-9	Unit 9	20	plenty of		大量；充足	1	0	0	67	
+old-9	Unit 9	21	shut	v.	关闭；关上	0	0	1	67	
+old-9	Unit 9	22	shut off		关闭；停止运转	1	0	0	67	
+old-9	Unit 9	23	superhero	n.	超级英雄	0	0	0	67	
+old-9	Unit 9	24	once in a while		偶尔地；间或	1	0	0	67	
+old-9	Unit 9	25	intelligent	adj.	有才智的；聪明的	0	0	0	68	
+old-9	Unit 9	26	sense	v. n.	感觉到；意识到　感觉；意识	0	0	1	70	
+old-9	Unit 9	27	sadness	n.	悲伤；悲痛	0	0	1	70	
+old-9	Unit 9	28	pain	n.	痛苦；疼痛；苦恼	0	0	1	70	
+old-9	Unit 9	29	reflect	v.	反映；映出	0	0	1	70	
+old-9	Unit 9	30	moving	adj.	动人的；令人感动的	0	0	0	70	
+old-9	Unit 9	31	perform	v.	表演；执行	0	0	1	70	
+old-9	Unit 9	32	lifetime	n.	一生；有生之年	0	0	0	70	
+old-9	Unit 9	33	pity	n. v.	遗憾；怜悯　同情；怜悯	0	0	1	70	
+old-9	Unit 9	34	total	n. adj.	总数；合计　总的；全体的	0	0	1	70	
+old-9	Unit 9	35	in total		总共；合计	1	0	0	70	
+old-9	Unit 9	36	master	n. v.	大师；能手；主人　掌握	0	0	1	70	
+old-9	Unit 9	37	praise	v. & n.	表扬；赞扬	0	0	1	70	
+old-9	Unit 9	38	recall	v.	回忆起；回想起	0	0	0	70	
+old-9	Unit 9	39	wound	n. v.	伤；伤口；创伤　使（身体）受伤；伤害	0	0	1	70	
+old-9	Unit 9	40	painful	adj.	令人痛苦的；令人疼痛的	0	0	1	70	
+old-9	Unit 9	41	World War II		第二次世界大战	1	1	0	66	
+old-9	Unit 9	42	Men in Black		《黑衣人》（电影名）	1	1	0	67	
+old-9	Unit 9	43	Kung Fu Panda		《功夫熊猫》（电影名）	1	1	0	67	
+old-9	Unit 9	44	Titanic		《泰坦尼克号》（电影名）	0	1	0	67	
+old-9	Unit 9	45	March of the Penguins		《帝企鹅日记》（电影名）	1	1	0	67	
+old-9	Unit 9	46	Spider-Man		《蜘蛛侠》（电影名）	0	1	0	67	
+old-9	Unit 9	47	Carmen		卡门（女名）	0	1	0	66	
+old-9	Unit 9	48	Dan Dervish		丹·德维什	1	1	0	66	
+old-9	Unit 10	1	custom	n.	风俗；习俗	0	0	0	73	
+old-9	Unit 10	2	bow	v. & n.	鞠躬	0	0	0	73	
+old-9	Unit 10	3	kiss	v. & n.	亲吻；接吻	0	0	1	73	
+old-9	Unit 10	4	greet	v.	和⋯⋯打招呼；迎接	0	0	1	74	
+old-9	Unit 10	5	relaxed	adj.	放松的；自在的	0	0	1	75	
+old-9	Unit 10	6	value	v. n.	重视；珍视　价值	0	0	1	75	
+old-9	Unit 10	7	drop by		顺便访问；随便进入	1	0	0	75	
+old-9	Unit 10	8	capital	n.	首都；国都	0	0	1	75	
+old-9	Unit 10	9	after all		毕竟；终归	1	0	0	75	
+old-9	Unit 10	10	noon	n.	正午；中午	0	0	1	75	
+old-9	Unit 10	11	mad	adj.	很生气；疯的	0	0	1	75	
+old-9	Unit 10	12	get mad		大动肝火；气愤	1	0	0	75	
+old-9	Unit 10	13	effort	n.	努力；尽力	0	0	0	75	
+old-9	Unit 10	14	make an effort		作出努力	1	0	0	75	
+old-9	Unit 10	15	passport	n.	护照	0	0	1	76	
+old-9	Unit 10	16	clean ... off		把……擦掉	1	0	0	76	
+old-9	Unit 10	17	chalk	n.	粉笔	0	0	1	76	
+old-9	Unit 10	18	blackboard	n.	黑板	0	0	1	76	
+old-9	Unit 10	19	northern	adj.	北方的；北部的	0	0	1	76	
+old-9	Unit 10	20	coast	n.	海岸；海滨	0	0	1	76	
+old-9	Unit 10	21	season	n.	季；季节	0	0	1	76	
+old-9	Unit 10	22	knock	v. n.	敲；击　敲击声；敲击	0	0	1	76	
+old-9	Unit 10	23	eastern	adj.	东方的；东部的	0	0	1	76	
+old-9	Unit 10	24	take off		脱下（衣服）；（飞机等）起飞	1	0	0	76	
+old-9	Unit 10	25	worth	adj.	值得；有⋯⋯价值（的）	0	0	1	76	
+old-9	Unit 10	26	manner	n.	方式；方法(pl.)礼貌；礼仪	0	0	1	76	
+old-9	Unit 10	27	empty	adj.	空的；空洞的	0	0	1	77	
+old-9	Unit 10	28	basic	adj.	基本的；基础的	0	0	1	78	
+old-9	Unit 10	29	exchange	n. & v.	交换	0	0	1	78	
+old-9	Unit 10	30	go out of one’s way		特地；格外努力	1	0	0	78	
+old-9	Unit 10	31	make ... feel at home		使（某人）感到宾至如归	1	0	0	78	
+old-9	Unit 10	32	teenage	adj.	十几岁的；青少年的	0	0	0	78	
+old-9	Unit 10	33	granddaughter	n.	（外）孙女	0	0	1	78	
+old-9	Unit 10	34	behave	v.	表现；举止	0	0	1	78	
+old-9	Unit 10	35	except	prep. conj.	除⋯⋯之外　除了；只是	0	0	1	78	
+old-9	Unit 10	36	elbow	n.	肘；胳膊	0	0	0	78	
+old-9	Unit 10	37	gradually	adv.	逐步地；渐进地	0	0	0	78	
+old-9	Unit 10	38	get used to		习惯于	1	0	0	78	
+old-9	Unit 10	39	suggestion	n.	建议	0	0	1	80	
+old-9	Unit 10	40	Brazil		巴西	0	1	0	73	
+old-9	Unit 10	41	Mexico		墨西哥	0	1	0	73	
+old-9	Unit 10	42	Cali		卡利（哥伦比亚城市）	0	1	0	75	
+old-9	Unit 10	43	Colombia		哥伦比亚（南美洲国家）	0	1	0	75	
+old-9	Unit 10	44	Lausanne		洛桑（瑞士城市）	0	1	0	75	
+old-9	Unit 10	45	Norway		挪威	0	1	0	76	
+old-9	Unit 10	46	Maria		玛丽亚（女名）	0	1	0	74	
+old-9	Unit 10	47	Katie		凯蒂（女名）	0	1	0	74	
+old-9	Unit 10	48	Sato		佐藤（日本姓氏）	0	1	0	74	
+old-9	Unit 10	49	Marie		玛丽（女名）	0	1	0	74	
+old-9	Unit 10	50	Teresa Lopez		特蕾莎·洛佩斯	1	1	0	75	
+old-9	Unit 10	51	Marc LeBlanc		马克·勒布朗	1	1	0	75	
+old-9	Unit 11	1	rather	adv.	相当；相反	0	0	0	81	
+old-9	Unit 11	2	would rather		（通常缩写为’d rather）宁愿	1	0	0	81	
+old-9	Unit 11	3	drive	v.	迫使	0	0	1	82	
+old-9	Unit 11	4	drive sb. crazy		发狂	1	0	0	82	
+old-9	Unit 11	5	the more ... the more ...		越⋯⋯越⋯⋯；愈⋯⋯愈⋯⋯	1	0	0	82	
+old-9	Unit 11	6	lately	adv.	最近；不久前	0	0	0	82	
+old-9	Unit 11	7	be friends with sb.		成为某人的朋友	1	0	0	82	
+old-9	Unit 11	8	leave out		忽略；不提及；不包括	1	0	0	82	
+old-9	Unit 11	9	friendship	n.	友谊；友情	0	0	1	82	
+old-9	Unit 11	10	king	n.	国王；君主	0	0	1	83	
+old-9	Unit 11	11	power	n.	权力；力量	0	0	1	83	
+old-9	Unit 11	12	prime	adj.	首要的；基本的	0	0	0	83	
+old-9	Unit 11	13	minister	n.	大臣；部长	0	0	0	83	
+old-9	Unit 11	14	prime minister		首相；大臣	1	0	0	83	
+old-9	Unit 11	15	banker	n.	银行家	0	0	1	83	
+old-9	Unit 11	16	fame	n.	名声；声誉	0	0	0	83	
+old-9	Unit 11	17	pale	adj.	苍白的；灰白的	0	0	1	83	
+old-9	Unit 11	18	queen	n.	王后；女王	0	0	1	83	
+old-9	Unit 11	19	call in		召来；叫来	1	0	0	83	
+old-9	Unit 11	20	examine	v.	（仔细地）检查；检验	0	0	1	83	
+old-9	Unit 11	21	nor	conj. & adv.	也不	0	0	1	83	
+old-9	Unit 11	22	neither ... nor ...		既不⋯⋯也不……	1	0	0	83	
+old-9	Unit 11	23	palace	n.	王宫；宫殿	0	0	1	83	
+old-9	Unit 11	24	wealth	n.	财富	0	0	1	83	
+old-9	Unit 11	25	to start with		起初；开始时	1	0	0	84	
+old-9	Unit 11	26	grey	adj.	（天空）阴沉的；昏暗的；灰色的	0	0	1	84	
+old-9	Unit 11	27	lemon	n.	柠檬	0	0	1	84	
+old-9	Unit 11	28	uncomfortable	adj.	使人不舒服的；令人不舒适的	0	0	1	84	
+old-9	Unit 11	29	weight	n.	重量；分量	0	0	1	86	
+old-9	Unit 11	30	shoulder	n.	肩；肩膀	0	0	1	86	
+old-9	Unit 11	31	goal	n.	球门；射门；目标	0	0	1	86	
+old-9	Unit 11	32	let ... down		使失望	1	0	0	86	
+old-9	Unit 11	33	coach	n.	教练；私人教师	0	0	1	86	
+old-9	Unit 11	34	kick	v.	踢；踹	0	0	1	86	
+old-9	Unit 11	35	kick sb. off		开除某人	1	0	0	86	
+old-9	Unit 11	36	be hard on sb.		对某人苛刻；对某人要求严厉	1	0	0	86	
+old-9	Unit 11	37	besides	adv.	而且	0	0	0	86	
+old-9	Unit 11	38	teammate	n.	同队队员；队友	0	0	0	86	
+old-9	Unit 11	39	courage	n.	勇敢；勇气	0	0	1	86	
+old-9	Unit 11	40	rather than		而不是	1	0	0	86	
+old-9	Unit 11	41	guy	n.	（非正式）家伙(pl.)伙计们	0	0	0	86	
+old-9	Unit 11	42	pull	v.	拉；拖	0	0	1	86	
+old-9	Unit 11	43	pull together		齐心协力；通力合作	1	0	0	86	
+old-9	Unit 11	44	relief	n.	轻松；解脱	0	0	0	86	
+old-9	Unit 11	45	nod	v.	点头	0	0	1	86	
+old-9	Unit 11	46	agreement	n.	（意见或看法）一致；同意	0	0	1	86	
+old-9	Unit 11	47	fault	n.	过失；缺点	0	0	0	86	
+old-9	Unit 11	48	disappoint	v.	使失望	0	0	1	87	
+old-9	Unit 11	49	Bert		伯特（男名）	0	1	0	82	
+old-9	Unit 11	50	Holly		霍莉（女名）	0	1	0	84	
+old-9	Unit 12	1	unexpected	adj.	出乎意料的；始料不及的	0	0	1	89	
+old-9	Unit 12	2	by the time ...		在……以前	1	0	0	89	
+old-9	Unit 12	3	backpack	n.	背包；旅行包	0	0	1	89	
+old-9	Unit 12	4	oversleep	v.	睡过头；睡得太久	0	0	1	89	
+old-9	Unit 12	5	give ... a lift		捎……一程	1	0	0	90	
+old-9	Unit 12	6	block	n.	街区	0	0	1	91	
+old-9	Unit 12	7	in line with		与……成一排	1	0	0	91	
+old-9	Unit 12	8	worker	n.	工作者；工人	0	0	1	91	
+old-9	Unit 12	9	stare	v.	盯着看；凝视	0	0	0	91	
+old-9	Unit 12	10	disbelief	n.	不信；怀疑	0	0	0	91	
+old-9	Unit 12	11	above	prep. adv.	在⋯⋯上面　在上面	0	0	1	91	
+old-9	Unit 12	12	burn	v.	着火；燃烧	0	0	1	91	
+old-9	Unit 12	13	burning	adj.	着火的；燃烧的	0	0	0	91	
+old-9	Unit 12	14	alive	adj.	活着；有生气的	0	0	1	91	
+old-9	Unit 12	15	airport	n.	机场	0	0	1	91	
+old-9	Unit 12	16	till	prep. & conj.	到；直到	0	0	1	91	
+old-9	Unit 12	17	west	adv. adj. n.	向西；朝西　向西的；西部的　西；西方	0	0	1	91	
+old-9	Unit 12	18	cream	n.	奶油；乳脂	0	0	1	92	
+old-9	Unit 12	19	workday	n.	工作日	0	0	0	92	
+old-9	Unit 12	20	show up		赶到；露面	1	0	0	92	
+old-9	Unit 12	21	bean	n.	豆；豆荚	0	0	1	92	
+old-9	Unit 12	22	market	n.	市场；集市	0	0	1	92	
+old-9	Unit 12	23	by the end of		在（某时间点）以前	1	0	0	92	
+old-9	Unit 12	24	fool	n. v.	蠢人；傻瓜　愚弄	0	0	1	93	
+old-9	Unit 12	25	costume	n.	（特定场合穿的）服装；装束	0	0	0	93	
+old-9	Unit 12	26	embarrassed	adj.	窘迫的；害羞的	0	0	0	93	
+old-9	Unit 12	27	costume party		化装舞会	1	0	0	93	
+old-9	Unit 12	28	announce	v.	宣布；宣告	0	0	0	94	
+old-9	Unit 12	29	spaghetti	n.	意大利面条	0	0	0	94	
+old-9	Unit 12	30	hoax	n.	骗局；恶作剧	0	0	0	94	
+old-9	Unit 12	31	sell out		卖光	1	0	0	94	
+old-9	Unit 12	32	discovery	n.	发现；发觉	0	0	1	94	
+old-9	Unit 12	33	lady	n.	女士；女子	0	0	1	94	
+old-9	Unit 12	34	cancel	v.	取消；终止	0	0	1	94	
+old-9	Unit 12	35	officer	n.	军官；官员	0	0	1	94	
+old-9	Unit 12	36	believable	adj.	可相信的；可信任的	0	0	1	95	
+old-9	Unit 12	37	disappear	v.	消失；不见	0	0	1	95	
+old-9	Unit 12	38	embarrassing	adj.	使人害羞的（难堪的或惭愧的）	0	0	0	95	
+old-9	Unit 12	39	New Zealand		新西兰	1	1	0	91	
+old-9	Unit 12	40	Italy		意大利	0	1	0	94	
+old-9	Unit 12	41	Mars		火星	0	1	0	94	
+old-9	Unit 12	42	Matt		马特（男名）	0	1	0	90	
+old-9	Unit 12	43	Kevin		凯文（男名）	0	1	0	90	
+old-9	Unit 12	44	Carl		卡尔（男名）	0	1	0	90	
+old-9	Unit 12	45	Orson Welles		奥森·韦尔斯	1	1	0	94	
+old-9	Unit 13	1	litter	v. n.	乱扔　垃圾；废弃物	0	0	1	97	
+old-9	Unit 13	2	bottom	n.	底部；最下部	0	0	1	97	
+old-9	Unit 13	3	fisherman	n.	渔民；钓鱼的人	0	0	1	97	
+old-9	Unit 13	4	coal	n.	煤；煤块	0	0	1	98	
+old-9	Unit 13	5	ugly	adj.	丑陋的；难看的	0	0	1	98	
+old-9	Unit 13	6	advantage	n.	优点；有利条件	0	0	1	98	
+old-9	Unit 13	7	cost	v. n.	花费　花费；价钱	0	0	1	98	
+old-9	Unit 13	8	wooden	adj.	木制的；木头的	0	0	1	98	
+old-9	Unit 13	9	plastic	adj. n.	塑料的　塑料；塑胶	0	0	1	98	
+old-9	Unit 13	10	takeaway	n.	外卖食物	0	0	0	98	
+old-9	Unit 13	11	bin	n.	垃圾箱	0	0	0	98	
+old-9	Unit 13	12	shark	n.	鲨鱼	0	0	0	99	
+old-9	Unit 13	13	fin	n.	（鱼）鳍	0	0	0	99	
+old-9	Unit 13	14	cruel	adj.	残酷的；残忍的	0	0	1	99	
+old-9	Unit 13	15	harmful	adj.	有害的	0	0	1	99	
+old-9	Unit 13	16	be harmful to		对……有害	1	0	0	99	
+old-9	Unit 13	17	at the top of		在……顶部或顶端	1	0	0	99	
+old-9	Unit 13	18	chain	n.	链子；链条	0	0	0	99	
+old-9	Unit 13	19	the food chain		食物链	1	0	0	99	
+old-9	Unit 13	20	ecosystem	n.	生态系统	0	0	0	99	
+old-9	Unit 13	21	industry	n.	工业；行业	0	0	1	99	
+old-9	Unit 13	22	law	n.	法律；法规	0	0	1	99	
+old-9	Unit 13	23	scientific	adj.	科学上的；科学的	0	0	1	99	
+old-9	Unit 13	24	take part in		参加	1	0	0	100	
+old-9	Unit 13	25	afford	v.	承担得起（后果）；买得起	0	0	1	100	
+old-9	Unit 13	26	turn off		关掉	1	0	0	100	
+old-9	Unit 13	27	reusable	adj.	可重复使用的；可再次使用的	0	0	0	100	
+old-9	Unit 13	28	pay for		付费；付出代价	1	0	0	100	
+old-9	Unit 13	29	take action		采取行动	1	0	0	100	
+old-9	Unit 13	30	transportation	n.	运输业；交通运输	0	0	0	100	
+old-9	Unit 13	31	recycle	v.	回收利用；再利用	0	0	1	101	
+old-9	Unit 13	32	napkin	n.	餐巾；餐巾纸	0	0	0	101	
+old-9	Unit 13	33	throw away		扔掉；抛弃	1	0	0	102	
+old-9	Unit 13	34	put sth. to good use		好好利用某物	1	0	0	102	
+old-9	Unit 13	35	pull ... down		拆下；摧毁	1	0	0	102	
+old-9	Unit 13	36	upside down		上下颠倒；倒转	1	0	0	102	
+old-9	Unit 13	37	gate	n.	大门	0	0	1	102	
+old-9	Unit 13	38	bottle	n.	瓶子	0	0	1	102	
+old-9	Unit 13	39	president	n.	负责人；主席；总统	0	0	1	102	
+old-9	Unit 13	40	inspiration	n.	灵感；鼓舞人心的人（或事物）	0	0	0	102	
+old-9	Unit 13	41	iron	n.	铁	0	0	0	102	
+old-9	Unit 13	42	work	n.	（音乐、艺术）作品	0	0	1	102	
+old-9	Unit 13	43	metal	n.	金属	0	0	1	102	
+old-9	Unit 13	44	bring back		恢复；使想起；归还	1	0	0	102	
+old-9	Unit 13	45	creativity	n.	创造力；独创性	0	0	0	102	
+old-9	Unit 13	46	WildAid		野生救援协会（美国）	0	1	0	99	
+old-9	Unit 13	47	WWF (World Wide Fund for Nature)		世界自然基金会	0	1	0	99	
+old-9	Unit 13	48	Jason		贾森（男名）	0	1	0	98	
+old-9	Unit 13	49	Hayes		海斯（姓）	0	1	0	102	
+old-9	Unit 13	50	Jessica		杰西卡（女名）	0	1	0	102	
+old-9	Unit 14	1	survey	n.	调查	0	0	1	105	
+old-9	Unit 14	2	standard	n.	标准；水平	0	0	1	105	
+old-9	Unit 14	3	row	n.	一排；一列；一行	0	0	1	105	
+old-9	Unit 14	4	in a row		连续几次地	1	0	0	105	
+old-9	Unit 14	5	keyboard	n.	键盘式电子乐器；键盘	0	0	1	105	
+old-9	Unit 14	6	method	n.	方法；措施	0	0	1	106	
+old-9	Unit 14	7	instruction	n.	指示；命令	0	0	1	106	
+old-9	Unit 14	8	double	v. adj.	加倍；是⋯⋯的两倍　两倍的；加倍的	0	0	1	106	
+old-9	Unit 14	9	shall	modal v.	将要；将会	0	0	1	106	
+old-9	Unit 14	10	look back at		回首（往事）；回忆；回顾	1	0	0	107	
+old-9	Unit 14	11	overcome	v.	克服；战胜	0	0	1	107	
+old-9	Unit 14	12	make a mess		弄得一团糟（一塌糊涂）	1	0	0	107	
+old-9	Unit 14	13	graduate	v.	毕业；获得学位	0	0	0	107	
+old-9	Unit 14	14	keep one’s cool		沉住气；保持冷静	1	0	0	107	
+old-9	Unit 14	15	caring	adj.	体贴人的；关心他人的	0	0	1	107	
+old-9	Unit 14	16	ours	pron.	我们的	0	0	1	107	
+old-9	Unit 14	17	senior	adj.	级别（或地位）高的	0	0	1	108	
+old-9	Unit 14	18	senior high (school)		高中	1	0	0	108	
+old-9	Unit 14	19	text	n.	课文；文本	0	0	1	108	
+old-9	Unit 14	20	go by		（时间）逝去；过去	1	0	0	108	
+old-9	Unit 14	21	level	n.	水平	0	0	1	108	
+old-9	Unit 14	22	degree	n.	（大学）学位；度数；程度	0	0	1	109	
+old-9	Unit 14	23	manager	n.	经理；经营者	0	0	1	109	
+old-9	Unit 14	24	believe in		信任；信赖	1	0	0	109	
+old-9	Unit 14	25	gentleman	n.	先生；绅士	0	0	1	110	
+old-9	Unit 14	26	graduation	n.	毕业	0	0	0	110	
+old-9	Unit 14	27	ceremony	n.	典礼；仪式	0	0	0	110	
+old-9	Unit 14	28	first of all		首先	1	0	0	110	
+old-9	Unit 14	29	congratulate	v.	祝贺	0	0	1	110	
+old-9	Unit 14	30	thirsty	adj.	渴望的；口渴的	0	0	1	110	
+old-9	Unit 14	31	be thirsty for		渴望；渴求	1	0	0	110	
+old-9	Unit 14	32	thankful	adj.	感谢；感激	0	0	1	110	
+old-9	Unit 14	33	be thankful to sb.		对某人心存感激	1	0	0	110	
+old-9	Unit 14	34	lastly	adv.	最后	0	0	0	110	
+old-9	Unit 14	35	task	n.	任务；工作	0	0	1	110	
+old-9	Unit 14	36	ahead	adv.	向前面；在前面	0	0	1	110	
+old-9	Unit 14	37	ahead of		在……前面	1	0	0	110	
+old-9	Unit 14	38	along with		连同；除……以外还	1	0	0	110	
+old-9	Unit 14	39	responsible	adj.	有责任心的	0	0	0	110	
+old-9	Unit 14	40	be responsible for		对⋯⋯有责任；负责任	1	0	0	110	
+old-9	Unit 14	41	separate	adj. v.	单独的；分离的　分开；分离	0	0	1	110	
+old-9	Unit 14	42	set out		出发；启程	1	0	0	110	
+old-9	Unit 14	43	separate from		分离；隔开	1	0	0	111	
+old-9	Unit 14	44	wing	n.	翅膀；翼	0	0	1	111	
+old-9	Unit 14	45	Luke		卢克（男名）	0	1	0	106	
+old-9	Unit 14	46	Brian		布赖恩（男名）	0	1	0	106	
+old-9	Unit 14	47	Griffin		格里芬（姓）	0	1	0	106	
+old-9	Unit 14	48	Trent		特伦特（姓）	0	1	0	108	

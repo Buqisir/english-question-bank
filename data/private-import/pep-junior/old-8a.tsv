@@ -1,0 +1,469 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+old-8a	Unit 1	1	anyone	pron.	任何人	0	0	1	2	
+old-8a	Unit 1	2	anywhere	adv.	在任何地方	0	0	1	2	
+old-8a	Unit 1	3	wonderful	adj.	精彩的；绝妙的	0	0	1	2	
+old-8a	Unit 1	4	few	adj. & pron.	不多；很少	0	0	1	2	
+old-8a	Unit 1	5	quite a few		相当多；不少	1	0	0	2	
+old-8a	Unit 1	6	most	adj., adv. & pron.	最多；大多数	0	0	1	2	
+old-8a	Unit 1	7	something	pron.	某事；某物	0	0	1	3	
+old-8a	Unit 1	8	nothing	pron.	没有什么；没有一件东西	0	0	1	3	
+old-8a	Unit 1	9	everyone	pron.	每人；人人；所有人	0	0	1	3	
+old-8a	Unit 1	10	of course		当然；自然	1	0	0	3	
+old-8a	Unit 1	11	myself	pron.	我自己；我本人	0	0	1	3	
+old-8a	Unit 1	12	yourself	pron.	（pl.yourselves）你自己；您自己	0	0	1	3	
+old-8a	Unit 1	13	hen	n.	母鸡	0	0	1	3	
+old-8a	Unit 1	14	pig	n.	猪	0	0	1	3	
+old-8a	Unit 1	15	seem	v.	好像；似乎；看来	0	0	1	3	
+old-8a	Unit 1	16	bored	adj.	厌倦的；烦闷的	0	0	1	3	
+old-8a	Unit 1	17	someone	pron.	某人	0	0	1	3	
+old-8a	Unit 1	18	diary	n.	日记；记事簿	0	0	1	3	
+old-8a	Unit 1	19	enjoyable	adj.	有乐趣的；令人愉快的	0	0	1	5	
+old-8a	Unit 1	20	activity	n.	活动	0	0	1	5	
+old-8a	Unit 1	21	decide	v.	决定；选定	0	0	1	5	
+old-8a	Unit 1	22	try	v. & n.	尝试；设法；努力	0	0	1	5	
+old-8a	Unit 1	23	paragliding	n.	滑翔伞运动	0	0	0	5	
+old-8a	Unit 1	24	feel like		给……的感觉；感受到	1	0	0	5	
+old-8a	Unit 1	25	bird	n.	鸟	0	0	1	5	
+old-8a	Unit 1	26	bicycle	n.	自行车；脚踏车	0	0	1	5	
+old-8a	Unit 1	27	building	n.	建筑物；房子	0	0	1	5	
+old-8a	Unit 1	28	trader	n.	商人	0	0	1	5	
+old-8a	Unit 1	29	wonder	v.	想知道；琢磨	0	0	1	5	
+old-8a	Unit 1	30	difference	n.	差别；差异	0	0	1	5	
+old-8a	Unit 1	31	top	n.	顶部；表面	0	0	1	5	
+old-8a	Unit 1	32	wait	v.	等待；等候	0	0	1	5	
+old-8a	Unit 1	33	umbrella	n.	伞；雨伞	0	0	1	5	
+old-8a	Unit 1	34	wet	adj.	湿的；潮湿的；下雨的	0	0	1	5	
+old-8a	Unit 1	35	because of		因为	1	0	0	5	
+old-8a	Unit 1	36	below	prep. & adv.	在……下面；到……下面	0	0	1	5	
+old-8a	Unit 1	37	enough	adj. & adv.	足够的（地）；充足的（地）；充分的（地）	0	0	1	5	
+old-8a	Unit 1	38	hungry	adj.	饥饿的	0	0	1	5	
+old-8a	Unit 1	39	as	adv. conj.	像……一样；如同　当⋯⋯时；如同	0	0	1	6	
+old-8a	Unit 1	40	hill	n.	小山；山丘	0	0	1	6	
+old-8a	Unit 1	41	duck	n.	鸭	0	0	1	7	
+old-8a	Unit 1	42	dislike	v. & n.	不喜爱（的事物）；厌恶（的事物）	0	0	1	7	
+old-8a	Unit 1	43	Central Park		中央公园（美国纽约）	1	1	0	2	
+old-8a	Unit 1	44	Huangguoshu Waterfall		黄果树瀑布（贵州）	1	1	0	2	
+old-8a	Unit 1	45	Hong Kong		香港（中华人民共和国特别行政区）	1	1	0	4	
+old-8a	Unit 1	46	Malaysia		马来西亚	0	1	0	5	
+old-8a	Unit 1	47	Malaysian	adj. n.	马来西亚的　马来西亚人	0	1	0	5	
+old-8a	Unit 1	48	Georgetown		乔治市（马来西亚）	0	1	0	5	
+old-8a	Unit 1	49	Weld Quay		海街	1	1	0	5	
+old-8a	Unit 1	50	Penang Hill		槟城山（马来西亚）	1	1	0	5	
+old-8a	Unit 1	51	the Palace Museum		故宫博物院	1	1	0	7	
+old-8a	Unit 1	52	Mark		马克（男名）	0	1	0	3	
+old-8a	Unit 2	1	housework	n.	家务劳动；家务事	0	0	1	9	
+old-8a	Unit 2	2	hardly	adv.	几乎不；几乎没有	0	0	1	9	
+old-8a	Unit 2	3	ever	adv.	在任何时候；从来；曾经	0	0	1	9	
+old-8a	Unit 2	4	hardly ever		几乎从不	1	0	0	9	
+old-8a	Unit 2	5	once	adv.	一次；曾经	0	0	1	10	
+old-8a	Unit 2	6	twice	adv.	两次；两倍	0	0	1	10	
+old-8a	Unit 2	7	Internet	n.	（国际）互联网；因特网	0	1	1	10	
+old-8a	Unit 2	8	program	n.	（=programme）节目	0	0	1	10	
+old-8a	Unit 2	9	full	adj.	忙的；满的；充满的	0	0	1	10	
+old-8a	Unit 2	10	swing	n. v.	摆动；秋千　（swung）（使）摆动；摇摆	0	0	1	10	
+old-8a	Unit 2	11	swing dance		摇摆舞	1	0	0	10	
+old-8a	Unit 2	12	maybe	adv.	大概；或许；可能	0	0	1	11	
+old-8a	Unit 2	13	least	adv. adj. & pron.	最小；最少　最小的；最少的	0	0	1	11	
+old-8a	Unit 2	14	at least		至少；不少于；起码	1	0	0	11	
+old-8a	Unit 2	15	junk	n.	无用的东西；无价值的东西	0	0	0	12	
+old-8a	Unit 2	16	junk food		垃圾食品	1	0	0	12	
+old-8a	Unit 2	17	coffee	n.	咖啡	0	0	1	12	
+old-8a	Unit 2	18	health	n.	健康；人的身体（或精神）状态	0	0	1	12	
+old-8a	Unit 2	19	result	n.	结果；后果	0	0	1	13	
+old-8a	Unit 2	20	percent	n.	（=per cent）百分之……	0	0	1	13	
+old-8a	Unit 2	21	online	adj. & adv.	在线（的）；联网（的）	0	0	1	13	
+old-8a	Unit 2	22	television	n.	电视节目；电视机	0	0	1	13	
+old-8a	Unit 2	23	although	conj.	虽然；尽管；即使	0	0	1	13	
+old-8a	Unit 2	24	through	prep.	以；凭借；穿过	0	0	1	13	
+old-8a	Unit 2	25	mind	n.	头脑；心智	0	0	1	13	
+old-8a	Unit 2	26	body	n.	身体	0	0	1	13	
+old-8a	Unit 2	27	such	adj. & pron.	这样的；那样的；类似的	0	0	1	13	
+old-8a	Unit 2	28	such as		例如；像……这样	1	0	0	13	
+old-8a	Unit 2	29	together	adv.	在一起；共同	0	0	1	13	
+old-8a	Unit 2	30	die	v.	消失；灭亡；死亡	0	0	1	13	
+old-8a	Unit 2	31	writer	n.	作者；作家	0	0	1	14	
+old-8a	Unit 2	32	dentist	n.	牙科医生	0	0	1	15	
+old-8a	Unit 2	33	magazine	n.	杂志；期刊	0	0	1	15	
+old-8a	Unit 2	34	however	adv.	然而；不过	0	0	1	15	
+old-8a	Unit 2	35	than	prep. & conj.	（用以引出比较的第二部分）比	0	0	1	15	
+old-8a	Unit 2	36	more than		多于	1	0	0	15	
+old-8a	Unit 2	37	almost	adv.	几乎；差不多	0	0	1	16	
+old-8a	Unit 2	38	none	pron.	没有一个；毫无	0	0	1	16	
+old-8a	Unit 2	39	less	adv. adj. & pron.	较少；较小　较少的；更少的	0	0	1	16	
+old-8a	Unit 2	40	less than		少于	1	0	0	16	
+old-8a	Unit 2	41	point	n. v.	得分；点　指；指向	0	0	1	16	
+old-8a	Unit 2	42	Claire		克莱尔（女名）	0	1	0	10	
+old-8a	Unit 2	43	Sue		休（女名）	0	1	0	11	
+old-8a	Unit 2	44	American Teenager		《美国青少年》（文中为虚构的杂志名称）	1	1	0	15	
+old-8a	Unit 3	1	outgoing	adj.	爱交际的；友好的；外向的	0	0	1	17	
+old-8a	Unit 3	2	both	adj. & pron.	两个；两个都	0	0	1	17	
+old-8a	Unit 3	3	better	adj. & adv.	（good和well的比较级）较好的（地）；更好的（地）	0	0	1	17	
+old-8a	Unit 3	4	loudly	adv.	喧闹地；大声地；响亮地	0	0	1	17	
+old-8a	Unit 3	5	quietly	adv.	轻声地；轻柔地；安静地	0	0	1	17	
+old-8a	Unit 3	6	hard - working	adj.	工作努力的；辛勤的	1	0	1	18	
+old-8a	Unit 3	7	competition	n.	比赛；竞赛；竞争	0	0	1	18	
+old-8a	Unit 3	8	fantastic	adj.	极好的；了不起的	0	0	1	18	
+old-8a	Unit 3	9	which	pron. & adj.	哪一个；哪一些	0	0	1	18	
+old-8a	Unit 3	10	clearly	adv.	清楚地；清晰地；明白地	0	0	1	18	
+old-8a	Unit 3	11	win	v.	（won）获胜；赢；赢得	0	0	1	18	
+old-8a	Unit 3	12	though	adv. conj.	不过；可是；然而　虽然；尽管；不过	0	0	1	18	
+old-8a	Unit 3	13	talented	adj.	有才能的；有才干的	0	0	1	20	
+old-8a	Unit 3	14	truly	adv.	真正；确实	0	0	1	20	
+old-8a	Unit 3	15	care	v.	在意；担忧；关心	0	0	1	20	
+old-8a	Unit 3	16	care about		关心；在意	1	0	0	20	
+old-8a	Unit 3	17	laugh	v. n.	笑；发笑　笑声	0	0	1	20	
+old-8a	Unit 3	18	serious	adj.	严肃的；稳重的	0	0	1	21	
+old-8a	Unit 3	19	mirror	n.	镜子	0	0	1	21	
+old-8a	Unit 3	20	kid	n.	小孩；年轻人	0	0	1	21	
+old-8a	Unit 3	21	as long as		只要；既然	1	0	0	21	
+old-8a	Unit 3	22	necessary	adj.	必需的；必要的	0	0	1	21	
+old-8a	Unit 3	23	be different from		与……不同；与……有差异	1	0	0	21	
+old-8a	Unit 3	24	bring out		使显现；使表现出	1	0	0	21	
+old-8a	Unit 3	25	grade	n.	成绩等级；评分等级	0	0	1	21	
+old-8a	Unit 3	26	should	modal v.	应该；应当；可以	0	0	1	21	
+old-8a	Unit 3	27	the same as		和……相同；与……一致	1	0	0	21	
+old-8a	Unit 3	28	saying	n.	谚语；格言；警句	0	0	1	21	
+old-8a	Unit 3	29	reach	v.	伸手；到达；抵达	0	0	1	21	
+old-8a	Unit 3	30	hand	n.	手	0	0	1	21	
+old-8a	Unit 3	31	touch	v.	感动；触摸	0	0	1	21	
+old-8a	Unit 3	32	heart	n.	内心；心脏	0	0	1	21	
+old-8a	Unit 3	33	fact	n.	现实；事实	0	0	1	21	
+old-8a	Unit 3	34	in fact		确切地说；事实上；实际上	1	0	0	21	
+old-8a	Unit 3	35	break	v.	（broke）（使）破；裂；碎；损坏	0	0	1	21	
+old-8a	Unit 3	36	arm	n.	手臂；上肢	0	0	1	21	
+old-8a	Unit 3	37	share	v.	分享；共享；共用；分摊	0	0	1	21	
+old-8a	Unit 3	38	loud	adj.	响亮的；大声的	0	0	1	22	
+old-8a	Unit 3	39	similar	adj.	相像的；类似的	0	0	1	22	
+old-8a	Unit 3	40	be similar to		与……相像的、类似的	1	0	0	22	
+old-8a	Unit 3	41	primary	adj.	最初的；最早的	0	0	1	24	
+old-8a	Unit 3	42	primary school		小学	1	0	0	24	
+old-8a	Unit 3	43	information	n.	信息；消息	0	0	1	24	
+old-8a	Unit 3	44	Tara		塔拉（女名）	0	1	0	17	
+old-8a	Unit 3	45	Sam		萨姆（男名）	0	1	0	17	
+old-8a	Unit 3	46	Nelly		内莉（女名）	0	1	0	18	
+old-8a	Unit 3	47	Larry		拉里（男名）	0	1	0	21	
+old-8a	Unit 4	1	theater	n.	（=theatre）戏院；剧场	0	0	1	25	
+old-8a	Unit 4	2	comfortable	adj.	使人舒服的；舒适的	0	0	1	25	
+old-8a	Unit 4	3	seat	n.	座位；坐处（如椅子等）	0	0	1	25	
+old-8a	Unit 4	4	screen	n.	银幕；屏幕	0	0	1	25	
+old-8a	Unit 4	5	close	adj.	（在空间、时间上）接近	0	0	1	25	
+old-8a	Unit 4	6	ticket	n.	票；入场券	0	0	1	25	
+old-8a	Unit 4	7	worst	adj. & adv.	（bad和badly的最高级）最差（的）；最坏（的）；最糟（的）	0	0	1	26	
+old-8a	Unit 4	8	cheaply	adv.	便宜地；低廉地	0	0	1	26	
+old-8a	Unit 4	9	song	n.	歌；歌曲	0	0	1	26	
+old-8a	Unit 4	10	DJ	n.	（电台、电视台、俱乐部的）音乐节目主持人	0	0	0	26	
+old-8a	Unit 4	11	choose	v.	（chose）选择；挑选	0	0	1	26	
+old-8a	Unit 4	12	carefully	adv.	细致地；小心地；谨慎地	0	0	1	26	
+old-8a	Unit 4	13	reporter	n.	记者	0	0	1	26	
+old-8a	Unit 4	14	so far		到目前为止；迄今为止	1	0	0	26	
+old-8a	Unit 4	15	fresh	adj.	新鲜的；清新的	0	0	1	26	
+old-8a	Unit 4	16	comfortably	adv.	舒服地；舒适地	0	0	1	26	
+old-8a	Unit 4	17	worse	adj. & adv.	（bad和badly的比较级）更差（的）；更坏（的）；更糟（的）	0	0	1	27	
+old-8a	Unit 4	18	service	n.	接待；服务	0	0	1	27	
+old-8a	Unit 4	19	pretty	adv. adj.	相当；十分；很　漂亮的	0	0	1	27	
+old-8a	Unit 4	20	menu	n.	菜单	0	0	1	27	
+old-8a	Unit 4	21	act	v. n.	扮演　表演者	0	0	1	27	
+old-8a	Unit 4	22	meal	n.	早（或午、晚）餐；一餐所吃的食物	0	0	1	27	
+old-8a	Unit 4	23	creative	adj.	有创造力的；创造性的	0	0	1	28	
+old-8a	Unit 4	24	performer	n.	表演者；演员	0	0	0	28	
+old-8a	Unit 4	25	talent	n.	天资；天赋	0	0	1	29	
+old-8a	Unit 4	26	have ... in common		有相同特征；（想法、兴趣等方面）相同	1	0	0	29	
+old-8a	Unit 4	27	magician	n.	魔术师	0	0	1	29	
+old-8a	Unit 4	28	all kinds of		各种类型的；各种各样的	1	0	0	29	
+old-8a	Unit 4	29	beautifully	adv.	美好地；漂亮地	0	0	1	29	
+old-8a	Unit 4	30	be up to		是……的职责；由……决定	1	0	0	29	
+old-8a	Unit 4	31	role	n.	作用；职能；角色	0	0	1	29	
+old-8a	Unit 4	32	play a role		发挥作用；有影响	1	0	0	29	
+old-8a	Unit 4	33	winner	n.	获胜者；优胜者	0	0	1	29	
+old-8a	Unit 4	34	prize	n.	奖；奖品；奖金	0	0	1	29	
+old-8a	Unit 4	35	everybody	pron.	每人；人人；所有人	0	0	1	29	
+old-8a	Unit 4	36	make up		编造（故事、谎言等）	1	0	0	29	
+old-8a	Unit 4	37	example	n.	实例；范例	0	0	1	29	
+old-8a	Unit 4	38	for example		例如	1	0	0	29	
+old-8a	Unit 4	39	poor	adj.	贫穷的；清贫的	0	0	1	29	
+old-8a	Unit 4	40	seriously	adv.	严重地；严肃地；认真地	0	0	1	29	
+old-8a	Unit 4	41	take ... seriously		认真对待……	1	0	0	29	
+old-8a	Unit 4	42	give	v.	（gave）提供；给	0	0	1	29	
+old-8a	Unit 4	43	crowded	adj.	人多的；拥挤的；挤满的	0	0	0	31	
+old-8a	Unit 4	44	Greg		格雷格（男名）	0	1	0	26	
+old-8a	Unit 4	45	Danny		丹尼（男名）	0	1	0	27	
+old-8a	Unit 4	46	Eliza		伊丽莎（女名）	0	1	0	28	
+old-8a	Unit 4	47	Vera		薇拉（女名）	0	1	0	28	
+old-8a	Unit 4	48	Dennis		丹尼斯（男名）	0	1	0	28	
+old-8a	Unit 4	49	American Idol		美国偶像（文中为电视节目名称）	1	1	0	29	
+old-8a	Unit 4	50	America’s Got Talent		美国达人秀（文中为电视节目名称）	1	1	0	29	
+old-8a	Unit 4	51	China’s Got Talent		中国达人秀（文中为电视节目名称）	1	1	0	29	
+old-8a	Unit 5	1	sitcom	n.	（=situation comedy）情景喜剧	0	0	0	33	
+old-8a	Unit 5	2	news	n.	新闻节目；新闻	0	0	1	33	
+old-8a	Unit 5	3	soap opera		肥皂剧	1	0	0	33	
+old-8a	Unit 5	4	mind	v.	介意；对（某事）烦恼	0	0	1	33	
+old-8a	Unit 5	5	stand	v.	（stood）忍受；站立	0	0	1	33	
+old-8a	Unit 5	6	educational	adj.	教育的；有教育意义的	0	0	1	34	
+old-8a	Unit 5	7	plan	v. & n.	打算；计划	0	0	1	34	
+old-8a	Unit 5	8	hope	v. & n.	希望	0	0	1	34	
+old-8a	Unit 5	9	find out		查明；弄清	1	0	0	34	
+old-8a	Unit 5	10	discussion	n.	讨论；商量	0	0	1	34	
+old-8a	Unit 5	11	happen	v.	发生；出现	0	0	1	34	
+old-8a	Unit 5	12	expect	v.	预料；期待	0	0	1	34	
+old-8a	Unit 5	13	joke	n.	笑话；玩笑	0	0	1	35	
+old-8a	Unit 5	14	comedy	n.	喜剧；喜剧片	0	0	0	35	
+old-8a	Unit 5	15	meaningless	adj.	毫无意义的；意思不明确的	0	0	1	36	
+old-8a	Unit 5	16	action	n.	行动	0	0	1	36	
+old-8a	Unit 5	17	action movie		动作影片	1	0	0	36	
+old-8a	Unit 5	18	cartoon	n.	动画片；卡通片	0	0	1	36	
+old-8a	Unit 5	19	culture	n.	文化；文明	0	0	1	37	
+old-8a	Unit 5	20	famous	adj.	著名的；出名的	0	0	1	37	
+old-8a	Unit 5	21	appear	v.	出现	0	0	1	37	
+old-8a	Unit 5	22	become	v.	（became）开始变得；变成	0	0	1	37	
+old-8a	Unit 5	23	rich	adj.	富有的	0	0	1	37	
+old-8a	Unit 5	24	successful	adj.	获得成功的；有成就的	0	0	1	37	
+old-8a	Unit 5	25	might	modal v.	可能；可以	0	0	1	37	
+old-8a	Unit 5	26	main	adj.	主要的；最重要的	0	0	1	37	
+old-8a	Unit 5	27	reason	n.	原因；理由	0	0	1	37	
+old-8a	Unit 5	28	common	adj.	普通的；常见的	0	0	1	37	
+old-8a	Unit 5	29	film	n.	（=movie）电影	0	0	1	37	
+old-8a	Unit 5	30	unlucky	adj.	不幸的；不吉利的	0	0	1	37	
+old-8a	Unit 5	31	lose	v.	（lost）失去；丢失	0	0	1	37	
+old-8a	Unit 5	32	girlfriend	n.	女朋友	0	0	0	37	
+old-8a	Unit 5	33	ready	adj.	愿意的；准备好的	0	0	1	37	
+old-8a	Unit 5	34	be ready to		准备好（做某事）；愿意（做某事）	1	0	0	37	
+old-8a	Unit 5	35	character	n.	人物；角色	0	0	0	37	
+old-8a	Unit 5	36	simple	adj.	简单的；易做的	0	0	1	37	
+old-8a	Unit 5	37	dress up		装扮；乔装打扮	1	0	0	39	
+old-8a	Unit 5	38	take sb.’s place		代替；替换	1	0	0	39	
+old-8a	Unit 5	39	army	n.	陆军；陆军部队	0	0	1	39	
+old-8a	Unit 5	40	do a good job		干得好	1	0	0	39	
+old-8a	Unit 5	41	Sarah		萨拉（女名）	0	1	0	34	
+old-8a	Unit 5	42	Walt Disney		沃尔特·迪斯尼	1	1	0	37	
+old-8a	Unit 5	43	Minnie		明妮（女名）	0	1	0	37	
+old-8a	Unit 5	44	Mickey Mouse		米老鼠	1	1	0	37	
+old-8a	Unit 5	45	Steamboat Willie		迪斯尼公司制作的全球第一部有声动画片《威利号汽船》	1	1	0	37	
+old-8a	Unit 5	46	Hollywood		好莱坞；美国电影业	0	1	0	37	
+old-8a	Unit 5	47	the Hollywood Walk of Fame		好莱坞星光大道（美国）	1	1	0	37	
+old-8a	Unit 6	1	grow up		长大；成熟；成长	1	0	0	41	
+old-8a	Unit 6	2	computer programmer		计算机程序设计员；编程人员	1	0	0	41	
+old-8a	Unit 6	3	cook	n. v.	厨师　烹饪；煮	0	0	1	41	
+old-8a	Unit 6	4	doctor	n.	医生	0	0	1	41	
+old-8a	Unit 6	5	engineer	n.	工程师	0	0	1	41	
+old-8a	Unit 6	6	violinist	n.	小提琴手	0	0	1	41	
+old-8a	Unit 6	7	driver	n.	驾驶员；司机	0	0	1	41	
+old-8a	Unit 6	8	pilot	n.	飞行员	0	0	1	41	
+old-8a	Unit 6	9	pianist	n.	钢琴家	0	0	1	41	
+old-8a	Unit 6	10	scientist	n.	科学家	0	0	1	41	
+old-8a	Unit 6	11	be sure about		确信；对……有把握	1	0	0	42	
+old-8a	Unit 6	12	make sure		确保；查明	1	0	0	42	
+old-8a	Unit 6	13	college	n.	学院；大学；高等专科学校	0	0	1	43	
+old-8a	Unit 6	14	education	n.	教育	0	0	1	43	
+old-8a	Unit 6	15	medicine	n.	药；医学	0	0	1	43	
+old-8a	Unit 6	16	university	n.	（综合性）大学；高等学府	0	0	1	43	
+old-8a	Unit 6	17	London		伦敦	0	1	1	43	
+old-8a	Unit 6	18	article	n.	文章；论文	0	0	1	43	
+old-8a	Unit 6	19	send	v.	（sent）邮寄；发送	0	0	1	43	
+old-8a	Unit 6	20	resolution	n.	决心；决定	0	0	0	44	
+old-8a	Unit 6	21	team	n.	队；组	0	0	1	44	
+old-8a	Unit 6	22	make the soccer team		成为足球队的一员	1	0	0	44	
+old-8a	Unit 6	23	foreign	adj.	外国的	0	0	1	44	
+old-8a	Unit 6	24	able	adj.	能够	0	0	1	45	
+old-8a	Unit 6	25	be able to		能够做某事	1	0	0	45	
+old-8a	Unit 6	26	promise	n. v.	承诺；诺言　许诺；承诺	0	0	1	45	
+old-8a	Unit 6	27	beginning	n.	开头；开端	0	0	1	45	
+old-8a	Unit 6	28	at the beginning of		在……开始	1	0	0	45	
+old-8a	Unit 6	29	improve	v.	改进；改善	0	0	1	45	
+old-8a	Unit 6	30	write down		写下；记录下	1	0	0	45	
+old-8a	Unit 6	31	physical	adj.	身体的	0	0	1	45	
+old-8a	Unit 6	32	themselves	pron.	他（她、它）们自己	0	0	1	45	
+old-8a	Unit 6	33	have to do with		关于；与……有关系	1	0	0	45	
+old-8a	Unit 6	34	self-improvement	n.	自我改进；自我提高	0	0	0	45	
+old-8a	Unit 6	35	take up		（尤指为消遣）学着做；开始做	1	0	0	45	
+old-8a	Unit 6	36	hobby	n.	业余爱好	0	0	1	45	
+old-8a	Unit 6	37	paint	v.	用颜料画；在⋯⋯上刷油漆	0	0	1	45	
+old-8a	Unit 6	38	weekly	adj. & adv.	每周的（地）	0	0	1	45	
+old-8a	Unit 6	39	schoolwork	n.	学校作业；功课	0	0	1	45	
+old-8a	Unit 6	40	question	v.	表示疑问；怀疑；提问；质询	0	0	1	46	
+old-8a	Unit 6	41	meaning	n.	意义；意思	0	0	1	46	
+old-8a	Unit 6	42	discuss	v.	讨论；商量	0	0	1	46	
+old-8a	Unit 6	43	own	adj. & pron.	自己的；本人的	0	0	1	47	
+old-8a	Unit 6	44	personal	adj.	个人的；私人的	0	0	1	47	
+old-8a	Unit 6	45	relationship	n.	关系；联系	0	0	1	47	
+old-8a	Unit 6	46	Andy		安迪（男名）	0	1	0	42	
+old-8a	Unit 6	47	Ken		肯（男名）	0	1	0	42	
+old-8a	Unit 6	48	Hemingway		海明威（姓）	0	1	0	42	
+old-8a	Unit 6	49	Kelly		凯莉（女名）	0	1	0	43	
+old-8a	Unit 6	50	The Old Man and the Sea		《老人与海》（美国作家海明威的小说）	1	1	0	42	
+old-8a	Unit 7	1	paper	n.	纸；纸张	0	0	1	49	
+old-8a	Unit 7	2	pollution	n.	污染；污染物	0	0	1	50	
+old-8a	Unit 7	3	prediction	n.	预言；预测	0	0	0	50	
+old-8a	Unit 7	4	future	n.	将来；未来	0	0	1	50	
+old-8a	Unit 7	5	pollute	v.	污染	0	0	1	50	
+old-8a	Unit 7	6	environment	n.	环境	0	0	1	50	
+old-8a	Unit 7	7	planet	n.	行星	0	0	1	50	
+old-8a	Unit 7	8	earth	n.	地球；世界	0	0	1	50	
+old-8a	Unit 7	9	plant	v. n.	种植　植物	0	0	1	50	
+old-8a	Unit 7	10	part	n.	部分	0	0	1	50	
+old-8a	Unit 7	11	play a part		参与；发挥作用	1	0	0	50	
+old-8a	Unit 7	12	peace	n.	和平	0	0	1	51	
+old-8a	Unit 7	13	sea	n.	海；海洋	0	0	1	51	
+old-8a	Unit 7	14	build	v.	（built）建筑；建造	0	0	1	51	
+old-8a	Unit 7	15	sky	n.	天空	0	0	1	51	
+old-8a	Unit 7	16	astronaut	n.	宇航员；航天员	0	0	0	52	
+old-8a	Unit 7	17	apartment	n.	公寓套房	0	0	1	52	
+old-8a	Unit 7	18	rocket	n.	火箭	0	0	0	52	
+old-8a	Unit 7	19	space	n.	太空；空间	0	0	1	52	
+old-8a	Unit 7	20	space station		太空站；宇宙空间站	1	0	0	52	
+old-8a	Unit 7	21	human	adj. n.	人的　人	0	0	1	53	
+old-8a	Unit 7	22	servant	n.	仆人	0	0	0	53	
+old-8a	Unit 7	23	dangerous	adj.	有危险的；不安全的	0	0	1	53	
+old-8a	Unit 7	24	already	adv.	已经；早已	0	0	1	53	
+old-8a	Unit 7	25	factory	n.	工厂	0	0	1	53	
+old-8a	Unit 7	26	over and over again		多次；反复地	1	0	0	53	
+old-8a	Unit 7	27	Japan		日本	0	1	1	53	
+old-8a	Unit 7	28	believe	v.	相信；认为有可能	0	0	1	53	
+old-8a	Unit 7	29	disagree	v.	不同意；持不同意见；有分歧	0	0	1	53	
+old-8a	Unit 7	30	even	adv.	甚至；连；愈加	0	0	1	53	
+old-8a	Unit 7	31	agree	v.	同意；赞成；应允	0	0	1	53	
+old-8a	Unit 7	32	hundreds of		许多；大量	1	0	0	53	
+old-8a	Unit 7	33	shape	n.	形状；外形	0	0	1	53	
+old-8a	Unit 7	34	fall	v. & n. n.	（fell）倒塌；跌倒；掉落　（美式）秋天	0	0	1	53	
+old-8a	Unit 7	35	fall down		突然倒下；跌倒；倒塌	1	0	0	53	
+old-8a	Unit 7	36	inside	adv. & prep.	在……里面	0	0	1	53	
+old-8a	Unit 7	37	look for		寻找；寻求	1	0	0	53	
+old-8a	Unit 7	38	possible	adj.	可能存在或发生的；可能的	0	0	1	53	
+old-8a	Unit 7	39	impossible	adj.	不可能存在或发生的；不可能的	0	0	1	53	
+old-8a	Unit 7	40	side	n.	一方（的意见、态度、立场）	0	0	1	54	
+old-8a	Unit 7	41	probably	adv.	很可能；大概	0	0	1	55	
+old-8a	Unit 7	42	during	prep.	在……期间	0	0	1	55	
+old-8a	Unit 7	43	holiday	n.	假期；假日	0	0	1	55	
+old-8a	Unit 7	44	word	n.	单词；词	0	0	1	56	
+old-8a	Unit 7	45	Nick		尼克（男名）	0	1	0	50	
+old-8a	Unit 7	46	James		詹姆斯（男名）	0	1	0	53	
+old-8a	Unit 7	47	White		怀特（姓）	0	1	0	53	
+old-8a	Unit 8	1	shake	n. & v.	（shook）摇动；抖动	0	0	1	57	
+old-8a	Unit 8	2	milk shake		奶昔	1	0	0	57	
+old-8a	Unit 8	3	blender	n.	食物搅拌器	0	0	0	57	
+old-8a	Unit 8	4	turn on		接通（电流、煤气、水等）；打开	1	0	0	57	
+old-8a	Unit 8	5	peel	v.	剥皮；去皮	0	0	0	57	
+old-8a	Unit 8	6	pour	v.	倒出；倾倒	0	0	1	57	
+old-8a	Unit 8	7	yogurt	n.	（=yoghurt）酸奶	0	0	1	58	
+old-8a	Unit 8	8	honey	n.	蜂蜜	0	0	1	58	
+old-8a	Unit 8	9	watermelon	n.	西瓜	0	0	1	58	
+old-8a	Unit 8	10	spoon	n.	勺；调羹	0	0	1	58	
+old-8a	Unit 8	11	pot	n.	锅	0	0	0	58	
+old-8a	Unit 8	12	add	v.	增加；添加	0	0	1	58	
+old-8a	Unit 8	13	finally	adv.	最后；最终	0	0	1	58	
+old-8a	Unit 8	14	salt	n.	食盐	0	0	1	58	
+old-8a	Unit 8	15	sugar	n.	食糖	0	0	1	59	
+old-8a	Unit 8	16	cheese	n.	干酪；奶酪	0	0	1	59	
+old-8a	Unit 8	17	popcorn	n.	爆米花	0	0	0	59	
+old-8a	Unit 8	18	corn	n.	玉米；谷物	0	0	1	59	
+old-8a	Unit 8	19	machine	n.	机器；机械装置	0	0	1	59	
+old-8a	Unit 8	20	dig	v.	（dug）掘（地）；凿（洞）；挖（土）	0	0	1	59	
+old-8a	Unit 8	21	hole	n.	洞；孔；坑	0	0	1	59	
+old-8a	Unit 8	22	sandwich	n.	夹心面包片；三明治	0	0	1	60	
+old-8a	Unit 8	23	butter	n.	黄油；奶油	0	0	1	60	
+old-8a	Unit 8	24	turkey	n.	火鸡	0	0	0	60	
+old-8a	Unit 8	25	lettuce	n.	莴苣；生菜	0	0	0	60	
+old-8a	Unit 8	26	piece	n.	片；块；段	0	0	1	60	
+old-8a	Unit 8	27	Thanksgiving	n.	感恩节	0	1	0	61	
+old-8a	Unit 8	28	traditional	adj.	传统的；惯例的	0	0	1	61	
+old-8a	Unit 8	29	autumn	n.	秋天；秋季	0	0	1	61	
+old-8a	Unit 8	30	celebrate	v.	庆祝；庆贺	0	0	1	61	
+old-8a	Unit 8	31	prepare	v.	使做好准备；把……准备好	0	0	1	61	
+old-8a	Unit 8	32	gravy	n.	（调味）肉汁	0	0	0	61	
+old-8a	Unit 8	33	mashed	adj.	捣烂的	0	0	0	61	
+old-8a	Unit 8	34	pumpkin	n.	南瓜	0	0	0	61	
+old-8a	Unit 8	35	pie	n.	果馅饼；果馅派	0	0	1	61	
+old-8a	Unit 8	36	mix	n. v.	混合配料　（使）混合；融合	0	0	1	61	
+old-8a	Unit 8	37	pepper	n.	胡椒粉；柿子椒	0	0	1	61	
+old-8a	Unit 8	38	fill	v.	（使）充满；装满	0	0	1	61	
+old-8a	Unit 8	39	oven	n.	烤箱；烤炉	0	0	0	61	
+old-8a	Unit 8	40	plate	n.	盘子；碟子	0	0	1	61	
+old-8a	Unit 8	41	cover	v. n.	遮盖；覆盖　覆盖物；盖子	0	0	1	61	
+old-8a	Unit 8	42	serve	v.	接待；服务；提供	0	0	1	62	
+old-8a	Unit 8	43	temperature	n.	温度；气温；体温	0	0	1	62	
+old-8a	Unit 9	1	prepare for		为……做准备	1	0	0	65	
+old-8a	Unit 9	2	exam	n.	（=examination）考试	0	0	1	65	
+old-8a	Unit 9	3	go to the/a doctor		去看医生	1	0	0	65	
+old-8a	Unit 9	4	flu	n.	流行性感冒；流感	0	0	1	65	
+old-8a	Unit 9	5	available	adj.	有空的；可获得的	0	0	1	66	
+old-8a	Unit 9	6	another time		其他时间；别的时间	1	0	0	66	
+old-8a	Unit 9	7	until	conj. & prep.	到……时；直到……为止	0	0	1	66	
+old-8a	Unit 9	8	hang	v.	（hung）悬挂；垂下	0	0	1	66	
+old-8a	Unit 9	9	hang out		闲逛；常去某处	1	0	0	66	
+old-8a	Unit 9	10	catch	v.	（caught）及时赶上；接住；抓住	0	0	1	66	
+old-8a	Unit 9	11	invite	v.	邀请	0	0	1	67	
+old-8a	Unit 9	12	accept	v.	接受	0	0	1	67	
+old-8a	Unit 9	13	refuse	v.	拒绝	0	0	1	67	
+old-8a	Unit 9	14	the day before yesterday		前天	1	0	0	68	
+old-8a	Unit 9	15	the day after tomorrow		后天	1	0	0	68	
+old-8a	Unit 9	16	weekday	n.	工作日（星期一至星期五的任何一天）	0	0	1	68	
+old-8a	Unit 9	17	look after		照料；照顾	1	0	0	68	
+old-8a	Unit 9	18	invitation	n.	邀请；请柬	0	0	1	69	
+old-8a	Unit 9	19	turn down		拒绝	1	0	0	69	
+old-8a	Unit 9	20	reply	v.	回答；答复	0	0	1	69	
+old-8a	Unit 9	21	forward	v. adv.	转寄；发送　向前；前进	0	0	1	69	
+old-8a	Unit 9	22	delete	v.	删除	0	0	1	69	
+old-8a	Unit 9	23	print	v.	打印；印刷	0	0	1	69	
+old-8a	Unit 9	24	sad	adj.	（令人）悲哀的；（令人）难过的	0	0	1	69	
+old-8a	Unit 9	25	goodbye	interj. & n.	再见	0	0	1	69	
+old-8a	Unit 9	26	take a trip		去旅行	1	0	0	69	
+old-8a	Unit 9	27	glad	adj.	高兴；愿意	0	0	1	69	
+old-8a	Unit 9	28	help out		（帮助⋯⋯）分担工作、解决难题	1	0	0	69	
+old-8a	Unit 9	29	preparation	n.	准备；准备工作	0	0	1	69	
+old-8a	Unit 9	30	glue	n.	胶水	0	0	1	69	
+old-8a	Unit 9	31	without	prep.	没有；不（做某事）	0	0	1	69	
+old-8a	Unit 9	32	surprised	adj.	惊奇的；感觉意外的	0	0	1	69	
+old-8a	Unit 9	33	look forward to		盼望；期待	1	0	0	69	
+old-8a	Unit 9	34	hear from		接到（某人的）信、电话等	1	0	0	69	
+old-8a	Unit 9	35	housewarming	n.	乔迁聚会	0	0	0	70	
+old-8a	Unit 9	36	opening	n.	开幕式；落成典礼	0	0	1	71	
+old-8a	Unit 9	37	concert	n.	音乐会；演奏会	0	0	1	71	
+old-8a	Unit 9	38	headmaster	n.	校长	0	0	0	71	
+old-8a	Unit 9	39	event	n.	大事；公开活动；比赛项目	0	0	1	71	
+old-8a	Unit 9	40	guest	n.	客人；宾客	0	0	1	71	
+old-8a	Unit 9	41	calendar	n.	日历；日程表	0	0	1	72	
+old-8a	Unit 9	42	daytime	n.	白天；日间	0	0	1	72	
+old-8a	Unit 9	43	Ted		特德（男名）	0	1	0	65	
+old-8a	Unit 9	44	May		梅（女名）	0	1	0	66	
+old-8a	Unit 9	45	Vince		文斯（男名）	0	1	0	68	
+old-8a	Unit 9	46	Steen		斯蒂恩（姓）	0	1	0	69	
+old-8a	Unit 9	47	Jake		杰克（男名）	0	1	0	69	
+old-8a	Unit 9	48	Susan		苏珊（女名）	0	1	0	72	
+old-8a	Unit 10	1	meeting	n.	会议；集会；会面	0	0	1	74	
+old-8a	Unit 10	2	video	n.	录像带；录像	0	0	1	74	
+old-8a	Unit 10	3	organize	v.	（=organise）组织；筹备	0	0	1	74	
+old-8a	Unit 10	4	potato chips		炸土豆片；炸薯条	1	0	0	74	
+old-8a	Unit 10	5	chocolate	n.	巧克力	0	0	1	74	
+old-8a	Unit 10	6	upset	adj.	难过；失望；沮丧	0	0	1	75	
+old-8a	Unit 10	7	taxi	n.	出租汽车；的士	0	0	1	75	
+old-8a	Unit 10	8	advice	n.	劝告；建议	0	0	1	75	
+old-8a	Unit 10	9	travel	v. & n.	旅行；游历	0	0	1	76	
+old-8a	Unit 10	10	agent	n.	代理人；经纪人	0	0	0	76	
+old-8a	Unit 10	11	expert	n.	专家	0	0	0	77	
+old-8a	Unit 10	12	keep ... to oneself		保守秘密	1	0	0	77	
+old-8a	Unit 10	13	teenager	n.	（13~19岁的）青少年	0	0	1	77	
+old-8a	Unit 10	14	normal	adj.	正常的；一般的	0	0	1	77	
+old-8a	Unit 10	15	unless	conj.	除非；如果不	0	0	1	77	
+old-8a	Unit 10	16	certainly	adv.	无疑；肯定；当然；行	0	0	1	77	
+old-8a	Unit 10	17	wallet	n.	钱包	0	0	1	77	
+old-8a	Unit 10	18	mile	n.	英里	0	0	1	77	
+old-8a	Unit 10	19	angry	adj.	发怒的；生气的	0	0	1	77	
+old-8a	Unit 10	20	understanding	adj.	善解人意的；体谅人的	0	0	1	77	
+old-8a	Unit 10	21	careless	adj.	粗心的；不小心的	0	0	1	77	
+old-8a	Unit 10	22	mistake	n.	错误；失误	0	0	1	77	
+old-8a	Unit 10	23	himself	pron.	他自己	0	0	1	77	
+old-8a	Unit 10	24	careful	adj.	小心的；细致的；精心的；慎重的	0	0	1	77	
+old-8a	Unit 10	25	advise	v.	劝告；建议	0	0	1	77	
+old-8a	Unit 10	26	solve	v.	解决；解答	0	0	1	77	
+old-8a	Unit 10	27	step	n.	步；步骤	0	0	1	77	
+old-8a	Unit 10	28	trust	v.	相信；信任	0	0	1	77	
+old-8a	Unit 10	29	experience	n.	经验；经历	0	0	1	77	
+old-8a	Unit 10	30	in half		分成两半	1	0	0	77	
+old-8a	Unit 10	31	halfway	adj. & adv.	在中途；部分地做（或达到）	0	0	0	77	
+old-8a	Unit 10	32	else	adv.	别的；其他的	0	0	1	78	
+old-8a	Unit 10	33	Karen		卡伦（女名）	0	1	0	73	
+old-8a	Unit 10	34	Ben		本（男名）	0	1	0	74	
+old-8a	Unit 10	35	Michael		迈克尔（男名）	0	1	0	76	
+old-8a	Unit 10	36	Laura		劳拉（女名）	0	1	0	77	
+old-8a	Unit 10	37	Mills		米尔斯（姓）	0	1	0	77	
+old-8a	Unit 10	38	Robert		罗伯特（男名）	0	1	0	77	
+old-8a	Unit 10	39	Hunt		亨特（姓）	0	1	0	77	

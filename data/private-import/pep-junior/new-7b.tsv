@@ -1,0 +1,462 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+new-7b	Unit 1	1	fox	n.	狐狸	0	0	1	2	
+new-7b	Unit 1	2	giraffe	n.	长颈鹿	0	0	1	2	
+new-7b	Unit 1	3	eagle	n.	雕；鹰	0	0	1	2	
+new-7b	Unit 1	4	wolf	n.	狼	0	0	1	2	
+new-7b	Unit 1	5	penguin	n.	企鹅	0	0	1	2	
+new-7b	Unit 1	6	care	n. v.	照顾；护理　关心；在乎	0	0	1	2	
+new-7b	Unit 1	7	take care of		照顾；处理	1	0	0	2	
+new-7b	Unit 1	8	sandwich	n.	三明治	0	0	1	3	
+new-7b	Unit 1	9	snake	n.	蛇	0	0	1	5	
+new-7b	Unit 1	10	scary	adj.	吓人的；恐怖的	0	0	1	5	
+new-7b	Unit 1	11	neck	n.	脖子	0	0	1	5	
+new-7b	Unit 1	12	guess	v.	猜测；估计	0	0	1	5	
+new-7b	Unit 1	13	shark	n.	鲨鱼	0	0	1	5	
+new-7b	Unit 1	14	whale	n.	鲸	0	0	1	5	
+new-7b	Unit 1	15	huge	adj.	巨大的；极多的	0	0	1	5	
+new-7b	Unit 1	16	dangerous	adj.	危险的；有危害的	0	0	1	5	
+new-7b	Unit 1	17	save	v.	救；储蓄；保存	0	0	1	6	
+new-7b	Unit 1	18	luck	n.	幸运；运气	0	0	1	6	
+new-7b	Unit 1	19	Thai	adj. n.	泰国的；泰国人的　泰国人；泰语	0	1	0	6	
+new-7b	Unit 1	20	trunk	n.	象鼻	0	0	0	6	
+new-7b	Unit 1	21	pick	v.	捡；摘	0	0	1	6	
+new-7b	Unit 1	22	pick up		拿起；举起	1	0	0	6	
+new-7b	Unit 1	23	carry	v.	拿；提	0	0	1	6	
+new-7b	Unit 1	24	playful	adj.	爱嬉戏的；爱玩的	0	0	1	6	
+new-7b	Unit 1	25	swimmer	n.	游泳者	0	0	1	6	
+new-7b	Unit 1	26	one another		互相	1	0	0	6	
+new-7b	Unit 1	27	look after		照顾	1	0	0	6	
+new-7b	Unit 1	28	culture	n.	文化；文明	0	0	1	6	
+new-7b	Unit 1	29	however	adv.	然而；不过	0	0	1	6	
+new-7b	Unit 1	30	danger	n.	危险	0	0	1	6	
+new-7b	Unit 1	31	in danger		处于危险之中	1	0	0	6	
+new-7b	Unit 1	32	forest	n.	森林	0	0	1	6	
+new-7b	Unit 1	33	cut down		砍伐；减少	1	0	0	6	
+new-7b	Unit 1	34	too many		太多	1	0	0	6	
+new-7b	Unit 1	35	kill	v.	杀死；弄死	0	0	1	6	
+new-7b	Unit 1	36	made of		由……制成的	1	0	0	6	
+new-7b	Unit 1	37	ivory	n.	象牙	0	0	0	6	
+new-7b	Unit 1	38	friendly	adj.	友好的	0	0	1	7	
+new-7b	Unit 1	39	quite	adv.	相当；完全	0	0	1	7	
+new-7b	Unit 1	40	quite a		相当；非常	1	0	0	7	
+new-7b	Unit 1	41	not ... at all		一点也不；完全不	1	0	0	7	
+new-7b	Unit 1	42	fur	n.	（动物浓厚的）软毛	0	0	0	7	
+new-7b	Unit 1	43	blind	adj.	瞎的；失明的	0	0	1	7	
+new-7b	Unit 1	44	hearing	n.	听力；听觉	0	0	1	7	
+new-7b	Unit 1	45	Antarctica		南极洲	0	1	0	3	
+new-7b	Unit 1	46	Africa		非洲	0	1	0	5	
+new-7b	Unit 1	47	Malee		马莉	0	1	0	6	
+new-7b	Unit 1	48	Thailand		泰国	0	1	0	6	
+new-7b	Unit 2	1	rule	n.	规则；规章	0	0	1	9	
+new-7b	Unit 2	2	order	n. v.	秩序；命令　点菜；命令	0	0	1	9	
+new-7b	Unit 2	3	follow	v.	遵循；跟随	0	0	1	10	
+new-7b	Unit 2	4	late for		迟到	1	0	0	10	
+new-7b	Unit 2	5	arrive	v.	到达	0	0	1	10	
+new-7b	Unit 2	6	on time		准时	1	0	0	10	
+new-7b	Unit 2	7	hallway	n.	走廊	0	0	0	10	
+new-7b	Unit 2	8	uniform	n.	校服；制服	0	0	1	10	
+new-7b	Unit 2	9	litter	v. n.	乱扔　垃圾	0	0	1	10	
+new-7b	Unit 2	10	polite	adj.	有礼貌的	0	0	1	10	
+new-7b	Unit 2	11	treat	v. n.	对待；招待；治疗　款待	0	0	1	10	
+new-7b	Unit 2	12	respect	n. & v.	尊敬	0	0	1	10	
+new-7b	Unit 2	13	if	conj.	如果	0	0	1	10	
+new-7b	Unit 2	14	jacket	n.	夹克衫；短上衣	0	0	1	10	
+new-7b	Unit 2	15	have to		不得不	1	0	0	10	
+new-7b	Unit 2	16	everything	pron.	每件事；一切	0	0	1	11	
+new-7b	Unit 2	17	lend	v.	借给；借出	0	0	1	11	
+new-7b	Unit 2	18	sweet	n. adj.	糖果　甜的	0	0	1	11	
+new-7b	Unit 2	19	snack	n.	点心；小吃	0	0	1	11	
+new-7b	Unit 2	20	of course		当然	1	0	0	11	
+new-7b	Unit 2	21	mobile	adj.	可移动的	0	0	1	11	
+new-7b	Unit 2	22	mobile phone		手机	1	0	0	11	
+new-7b	Unit 2	23	turn off		关掉（水、电或煤气）	1	0	0	11	
+new-7b	Unit 2	24	queue	n.	队	0	0	0	13	
+new-7b	Unit 2	25	jump the queue		插队	1	0	0	13	
+new-7b	Unit 2	26	feed	v.	喂养；饲养	0	0	1	13	
+new-7b	Unit 2	27	leave	v.	离开；留下	0	0	1	13	
+new-7b	Unit 2	28	absent	adj.	缺席的；不在的	0	0	1	13	
+new-7b	Unit 2	29	absent from		缺席；不在	1	0	0	13	
+new-7b	Unit 2	30	shh	interj.	（=sh）嘘（用以让别人安静下来）	0	0	0	13	
+new-7b	Unit 2	31	quietly	adv.	轻声地；安静地	0	0	1	13	
+new-7b	Unit 2	32	belt	n.	安全带；腰带；皮带	0	0	1	13	
+new-7b	Unit 2	33	noise	n.	声音；噪声	0	0	1	13	
+new-7b	Unit 2	34	unhappy	adj.	不快乐的	0	0	1	14	
+new-7b	Unit 2	35	Dr		（=doctor）博士；医生	0	0	0	14	
+new-7b	Unit 2	36	make sb’s / the bed		整理床铺；铺床	1	0	0	14	
+new-7b	Unit 2	37	either	adv.	也（用于否定词组后）	0	0	1	14	
+new-7b	Unit 2	38	practise	v.	训练；练习	0	0	1	14	
+new-7b	Unit 2	39	hang	v.	悬挂	0	0	1	14	
+new-7b	Unit 2	40	hang out		闲逛；常去某处	1	0	0	14	
+new-7b	Unit 2	41	weekday	n.	工作日（星期一至星期五的任何一天）	0	0	1	14	
+new-7b	Unit 2	42	awful	adj.	糟糕的；讨厌的	0	0	1	14	
+new-7b	Unit 2	43	become	v.	变成；成为	0	0	1	14	
+new-7b	Unit 2	44	better	adj. adv.	较好的　较好地	0	0	1	14	
+new-7b	Unit 2	45	person	n.	人	0	0	1	14	
+new-7b	Unit 2	46	focus	v.	集中（注意力、精力等）；聚焦	0	0	1	14	
+new-7b	Unit 2	47	focus on		集中（注意力、精力等）于	1	0	0	14	
+new-7b	Unit 2	48	build	v.	创建；建造	0	0	1	14	
+new-7b	Unit 2	49	spirit	n.	精神；情绪	0	0	1	14	
+new-7b	Unit 2	50	think about		思考；考虑	1	0	0	14	
+new-7b	Unit 2	51	relax	v.	放松；休息	0	0	1	14	
+new-7b	Unit 2	52	advice	n.	建议；意见	0	0	1	15	
+new-7b	Unit 2	53	understand	v.	理解；领会	0	0	1	15	
+new-7b	Unit 2	54	untidy	adj.	不整洁的	0	0	1	15	
+new-7b	Unit 2	55	Mary		玛丽	0	1	0	10	
+new-7b	Unit 2	56	Tony		托尼	0	1	0	10	
+new-7b	Unit 2	57	Anne		安妮	0	1	0	11	
+new-7b	Unit 2	58	Eric		埃里克	0	1	0	15	
+new-7b	Unit 3	1	fit	adj. v.	健康的；健壮的　适合	0	0	1	17	
+new-7b	Unit 3	2	baseball	n.	棒球（运动）	0	0	1	18	
+new-7b	Unit 3	3	glove	n.	（手指分开的）手套	0	0	1	18	
+new-7b	Unit 3	4	mat	n.	（运动用的）垫子	0	0	0	18	
+new-7b	Unit 3	5	rope	n.	绳子；粗绳	0	0	1	18	
+new-7b	Unit 3	6	jump rope		跳绳用的绳子；跳绳（运动）	1	0	0	18	
+new-7b	Unit 3	7	racket	n.	（网球、羽毛球等的）球拍	0	0	0	18	
+new-7b	Unit 3	8	hardly	adv.	几乎不；几乎没有	0	0	1	18	
+new-7b	Unit 3	9	ever	adv.	在任何时候；从来；曾经	0	0	1	18	
+new-7b	Unit 3	10	hardly ever		几乎从不	1	0	0	18	
+new-7b	Unit 3	11	once	adv. conj.	一次；曾经　一旦	0	0	1	18	
+new-7b	Unit 3	12	twice	adv.	两次；两倍	0	0	0	18	
+new-7b	Unit 3	13	mine	pron.	我的（所有物）	0	0	1	19	
+new-7b	Unit 3	14	hers	pron.	她的（所有物）	0	0	1	19	
+new-7b	Unit 3	15	maybe	adv.	也许；大概	0	0	1	19	
+new-7b	Unit 3	16	well-used	adj.	使用得多的	0	0	0	19	
+new-7b	Unit 3	17	practice	n.	练习；实践	0	0	1	19	
+new-7b	Unit 3	18	perfect	adj.	完美的；极好的	0	0	1	19	
+new-7b	Unit 3	19	seldom	adv.	很少；不常	0	0	1	19	
+new-7b	Unit 3	20	badminton	n.	羽毛球运动	0	0	1	19	
+new-7b	Unit 3	21	double	n. adj.	双打（doubles）；两倍　成双的；两倍的	0	0	1	19	
+new-7b	Unit 3	22	sometime	adv.	在某个时候	0	0	0	19	
+new-7b	Unit 3	23	volleyball	n.	排球（运动）	0	0	1	20	
+new-7b	Unit 3	24	theirs	pron.	他们的，她们的，它们的（所有物）	0	0	1	20	
+new-7b	Unit 3	25	jog	v.	慢跑	0	0	0	20	
+new-7b	Unit 3	26	few	adj.	（表示否定的）很少的；几乎没有的	0	0	1	20	
+new-7b	Unit 3	27	a few		少数；几个	1	0	0	20	
+new-7b	Unit 3	28	excuse	v.	原谅；宽恕	0	0	1	20	
+new-7b	Unit 3	29	excuse me		劳驾；请原谅	1	0	0	20	
+new-7b	Unit 3	30	over there		在那边	1	0	0	21	
+new-7b	Unit 3	31	just	adv.	只是；正好	0	0	1	21	
+new-7b	Unit 3	32	T-shirt	n.	T恤衫	0	0	1	21	
+new-7b	Unit 3	33	belong	v.	应在（某处）	0	0	1	21	
+new-7b	Unit 3	34	belong to		属于（某人）	1	0	0	21	
+new-7b	Unit 3	35	working	adj.	工作的	0	0	1	21	
+new-7b	Unit 3	36	working day		工作日	1	0	0	21	
+new-7b	Unit 3	37	full of		有许多；充满	1	0	0	21	
+new-7b	Unit 3	38	energy	n.	精力；能量	0	0	1	21	
+new-7b	Unit 3	39	group	n.	组；群	0	0	1	21	
+new-7b	Unit 3	40	skateboard	n.	滑板	0	0	0	22	
+new-7b	Unit 3	41	encourage	v.	鼓励；激励	0	0	1	22	
+new-7b	Unit 3	42	trick	n.	技巧；戏法	0	0	0	22	
+new-7b	Unit 3	43	succeed	v.	成功；达到目标	0	0	1	22	
+new-7b	Unit 3	44	skateboarding	n.	滑板运动	0	0	0	22	
+new-7b	Unit 3	45	goal	n.	目标；目的	0	0	1	22	
+new-7b	Unit 3	46	sit-up	n.	仰卧起坐	0	0	0	22	
+new-7b	Unit 3	47	work out		锻炼	1	0	0	22	
+new-7b	Unit 3	48	app	n.	（=application）应用程序	0	0	1	22	
+new-7b	Unit 3	49	progress	n.	进步；进展	0	0	1	22	
+new-7b	Unit 3	50	match	n.	比赛；竞赛	0	0	1	22	
+new-7b	Unit 3	51	team	n.	队；组	0	0	1	22	
+new-7b	Unit 3	52	ours	pron.	我们的（所有物）	0	0	1	22	
+new-7b	Unit 3	53	lose	v.	输掉；丢失	0	0	1	22	
+new-7b	Unit 3	54	teenager	n.	青少年（13岁至19岁之间）	0	0	1	23	
+new-7b	Unit 3	55	Steve		史蒂夫	0	1	0	22	
+new-7b	Unit 4	1	watermelon	n.	西瓜	0	0	1	26	
+new-7b	Unit 4	2	cabbage	n.	卷心菜	0	0	1	26	
+new-7b	Unit 4	3	mutton	n.	羊肉	0	0	1	26	
+new-7b	Unit 4	4	cookie	n.	曲奇饼	0	0	1	26	
+new-7b	Unit 4	5	onion	n.	洋葱；葱头	0	0	1	26	
+new-7b	Unit 4	6	dumpling	n.	饺子	0	0	1	26	
+new-7b	Unit 4	7	coffee	n.	咖啡	0	0	1	26	
+new-7b	Unit 4	8	bean	n.	豆	0	0	1	26	
+new-7b	Unit 4	9	chip	n.	炸薯条	0	0	1	26	
+new-7b	Unit 4	10	fish and chips		炸鱼薯条	1	0	0	26	
+new-7b	Unit 4	11	salad	n.	沙拉；色拉	0	0	1	26	
+new-7b	Unit 4	12	porridge	n.	粥；麦片粥	0	0	1	26	
+new-7b	Unit 4	13	waiter	n.	（男）服务员	0	0	1	27	
+new-7b	Unit 4	14	What about ...?		……怎么样？	1	0	0	27	
+new-7b	Unit 4	15	taste	v. n.	有……味道；尝　味道	0	0	1	27	
+new-7b	Unit 4	16	anything	pron.	某事物；任何事物	0	0	1	27	
+new-7b	Unit 4	17	dish	n.	一道菜；盘子	0	0	1	27	
+new-7b	Unit 4	18	choice	n.	选择	0	0	1	28	
+new-7b	Unit 4	19	meal	n.	一餐所吃的食物；一餐	0	0	1	28	
+new-7b	Unit 4	20	pork	n.	猪肉	0	0	1	28	
+new-7b	Unit 4	21	strawberry	n.	草莓	0	0	1	28	
+new-7b	Unit 4	22	menu	n.	菜单	0	0	1	28	
+new-7b	Unit 4	23	customer	n.	顾客	0	0	1	29	
+new-7b	Unit 4	24	serve	v.	提供；服务	0	0	1	29	
+new-7b	Unit 4	25	waitress	n.	女服务员	0	0	1	29	
+new-7b	Unit 4	26	sir	n.	先生	0	0	1	29	
+new-7b	Unit 4	27	go with		搭配；相配	1	0	0	29	
+new-7b	Unit 4	28	instead	adv.	反而；代替	0	0	1	29	
+new-7b	Unit 4	29	pear	n.	梨	0	0	1	29	
+new-7b	Unit 4	30	too much		太多	1	0	0	29	
+new-7b	Unit 4	31	sugar	n.	糖	0	0	1	29	
+new-7b	Unit 4	32	improve	v.	改进；改善	0	0	1	30	
+new-7b	Unit 4	33	habit	n.	习惯	0	0	1	30	
+new-7b	Unit 4	34	fast food		快餐	1	0	0	30	
+new-7b	Unit 4	35	salt	n.	盐	0	0	1	30	
+new-7b	Unit 4	36	fat	n. adj.	脂肪　肥胖的	0	0	1	30	
+new-7b	Unit 4	37	put on		增加；穿上	1	0	0	30	
+new-7b	Unit 4	38	weight	n.	体重；重量	0	0	1	30	
+new-7b	Unit 4	39	hamburger	n.	汉堡包	0	0	1	30	
+new-7b	Unit 4	40	cause	v.	造成；导致	0	0	1	30	
+new-7b	Unit 4	41	heart	n.	心脏；中心	0	0	1	30	
+new-7b	Unit 4	42	balanced	adj.	均衡的；平衡的	0	0	1	30	
+new-7b	Unit 4	43	too ... to		太……以至于不能	1	0	0	30	
+new-7b	Unit 4	44	sleepy	adj.	困倦的；想睡的	0	0	1	30	
+new-7b	Unit 4	45	after all		毕竟；终归	1	0	0	30	
+new-7b	Unit 4	46	away	adv.	离开；在别处	0	0	1	30	
+new-7b	Unit 4	47	poor	adj.	不好的；贫穷的；可怜的	0	0	1	31	
+new-7b	Unit 4	48	result	n.	后果；结果	0	0	1	31	
+new-7b	Unit 4	49	article	n.	文章；冠词	0	0	1	31	
+new-7b	Unit 4	50	common	adj.	共同的；普遍的	0	0	1	31	
+new-7b	Unit 4	51	among	prep.	在……中；……之一	0	0	1	31	
+new-7b	Unit 4	52	soft	adj.	柔和的；柔软的	0	0	1	31	
+new-7b	Unit 4	53	soft drink		软饮料（不含酒精）	1	0	0	31	
+new-7b	Unit 4	54	enough	adj. adv. pron.	足够的；充足的　足够地；充分地　足够；充分	0	0	1	31	
+new-7b	Unit 4	55	thirsty	adj.	渴的	0	0	1	31	
+new-7b	Unit 4	56	Gongbao chicken		宫保鸡丁	1	1	0	27	
+new-7b	Unit 4	57	America		美国；美洲	0	1	0	27	
+new-7b	Unit 4	58	Dongpo pork		东坡肉	1	1	0	28	
+new-7b	Unit 5	1	right now		现在；立刻	1	0	0	34	
+new-7b	Unit 5	2	ride	v. n.	骑　旅程	0	0	1	34	
+new-7b	Unit 5	3	moment	n.	某个时刻；片刻；瞬间	0	0	1	34	
+new-7b	Unit 5	4	at the moment		现在；此刻	1	0	0	34	
+new-7b	Unit 5	5	work on		做；从事	1	0	0	34	
+new-7b	Unit 5	6	dragon	n.	龙	0	0	1	35	
+new-7b	Unit 5	7	festival	n.	节日	0	0	1	35	
+new-7b	Unit 5	8	hold	v.	拿着；抓住	0	0	1	35	
+new-7b	Unit 5	9	hold on		别挂断电话；等一等	1	0	0	35	
+new-7b	Unit 5	10	voice	n.	嗓音；声音	0	0	1	35	
+new-7b	Unit 5	11	race	n.	比赛；竞赛	0	0	1	35	
+new-7b	Unit 5	12	darling	n.	亲爱的；宝贝	0	0	0	35	
+new-7b	Unit 5	13	somebody	pron.	某人；有人	0	0	1	36	
+new-7b	Unit 5	14	could	modal v.	能；可以	0	0	1	36	
+new-7b	Unit 5	15	message	n.	消息；信息	0	0	1	36	
+new-7b	Unit 5	16	take a message		捎个口信	1	0	0	36	
+new-7b	Unit 5	17	leave a message		留个口信	1	0	0	36	
+new-7b	Unit 5	18	call back		回电话	1	0	0	36	
+new-7b	Unit 5	19	kick	v.	踢；踹	0	0	1	37	
+new-7b	Unit 5	20	wow	interj.	哇；呀	0	0	0	37	
+new-7b	Unit 5	21	online	adj.	在线的	0	0	1	37	
+new-7b	Unit 5	22	shuttlecock	n.	羽毛球	0	0	0	37	
+new-7b	Unit 5	23	sight	n.	名胜；风景；视力	0	0	0	37	
+new-7b	Unit 5	24	exam	n.	（=examination）考试	0	0	1	37	
+new-7b	Unit 5	25	hope	v. & n.	希望	0	0	1	37	
+new-7b	Unit 5	26	forward	adv.	向前	0	0	1	37	
+new-7b	Unit 5	27	look forward to		盼望	1	0	0	37	
+new-7b	Unit 5	28	skate	v.	滑冰	0	0	1	37	
+new-7b	Unit 5	29	happen	v.	发生	0	0	1	38	
+new-7b	Unit 5	30	zone	n.	地区；地带；区域	0	0	0	38	
+new-7b	Unit 5	31	time zone		时区	1	0	0	38	
+new-7b	Unit 5	32	around the world		世界各地	1	0	0	38	
+new-7b	Unit 5	33	rush	v. & n.	冲；奔	0	0	1	38	
+new-7b	Unit 5	34	in a hurry		匆忙	1	0	0	38	
+new-7b	Unit 5	35	shine	v. n.	发光；照耀　光亮	0	0	1	38	
+new-7b	Unit 5	36	brightly	adv.	明亮地	0	0	1	38	
+new-7b	Unit 5	37	colourful	adj.	色彩鲜艳的	0	0	1	38	
+new-7b	Unit 5	38	slowly	adv.	缓慢地	0	0	1	38	
+new-7b	Unit 5	39	such	adj. pron.	这样的；那样的　这样（那样）的人或事物	0	0	1	38	
+new-7b	Unit 5	40	such as		例如	1	0	0	38	
+new-7b	Unit 5	41	painting	n.	绘画作品；绘画；油画	0	0	1	38	
+new-7b	Unit 5	42	market	n.	市场	0	0	1	38	
+new-7b	Unit 5	43	side	n.	边；侧	0	0	1	38	
+new-7b	Unit 5	44	side by side		并排；并肩地	1	0	0	38	
+new-7b	Unit 5	45	subway	n.	地铁	0	0	0	38	
+new-7b	Unit 5	46	bright	adj.	鲜艳的；明亮的；聪明的	0	0	1	38	
+new-7b	Unit 5	47	drop	v. n.	把……送至；落下　滴；下降	0	0	1	38	
+new-7b	Unit 5	48	drop off		（开车）把某人送到某处	1	0	0	38	
+new-7b	Unit 5	49	passenger	n.	乘客	0	0	1	38	
+new-7b	Unit 5	50	central	adj.	中心的；中央的	0	0	1	38	
+new-7b	Unit 5	51	explain	v.	解释；说明	0	0	1	39	
+new-7b	Unit 5	52	take part in		参加	1	0	0	39	
+new-7b	Unit 5	53	tour	n. & v.	旅行；旅游	0	0	1	39	
+new-7b	Unit 5	54	sunshine	n.	阳光	0	0	0	39	
+new-7b	Unit 5	55	drive	v.	开车；驾驶	0	0	1	39	
+new-7b	Unit 5	56	rush hour		（上下班时的）交通高峰期	1	0	0	39	
+new-7b	Unit 5	57	Adam		亚当	0	1	0	34	
+new-7b	Unit 5	58	Dragon Boat Festival		端午节	1	1	0	35	
+new-7b	Unit 5	59	Beth		贝丝	0	1	0	37	
+new-7b	Unit 5	60	Nairobi		内罗毕（肯尼亚首都）	0	1	0	38	
+new-7b	Unit 5	61	New York		纽约	1	1	0	38	
+new-7b	Unit 5	62	Kenya		肯尼亚	0	1	0	38	
+new-7b	Unit 5	63	USA		美国	0	1	0	38	
+new-7b	Unit 5	64	Central Park		中央公园	1	1	0	38	
+new-7b	Unit 6	1	rain or shine		不论是雨或是晴；不管发生什么事	1	0	0	41	
+new-7b	Unit 6	2	affect	v.	影响	0	0	0	41	
+new-7b	Unit 6	3	dry	adj.	干的；干旱的	0	0	1	42	
+new-7b	Unit 6	4	lightning	n.	闪电	0	0	1	42	
+new-7b	Unit 6	5	stormy	adj.	有暴风雨（或暴风雪）的	0	0	1	42	
+new-7b	Unit 6	6	north	n.	北部；北；北方	0	0	1	42	
+new-7b	Unit 6	7	west	n.	西部；西；西方	0	0	1	42	
+new-7b	Unit 6	8	south	n.	南部；南；南方	0	0	1	42	
+new-7b	Unit 6	9	east	n.	东部；东；东方	0	0	1	42	
+new-7b	Unit 6	10	stay in		待在家里；没有外出	1	0	0	42	
+new-7b	Unit 6	11	lucky	adj.	运气好的；带来好运的	0	0	1	43	
+new-7b	Unit 6	12	lucky you		你真幸运	1	0	0	43	
+new-7b	Unit 6	13	sunbathe	v.	沐日光浴；晒太阳	0	0	0	43	
+new-7b	Unit 6	14	some day		将来；有一日	1	0	0	43	
+new-7b	Unit 6	15	temperature	n.	温度	0	0	1	44	
+new-7b	Unit 6	16	snowman	n.	雪人	0	0	0	44	
+new-7b	Unit 6	17	heavily	adv.	大量地；沉重地	0	0	1	44	
+new-7b	Unit 6	18	snowy	adj.	下雪的；雪白的	0	0	1	45	
+new-7b	Unit 6	19	beach volleyball		沙滩排球	1	0	0	45	
+new-7b	Unit 6	20	high	adv. & adj.	高	0	0	1	45	
+new-7b	Unit 6	21	freezing	adj.	极冷的；冰冻的	0	0	1	45	
+new-7b	Unit 6	22	tourist	n.	旅行者；观光客	0	0	1	45	
+new-7b	Unit 6	23	mount	n.	（在现代英语里仅用于地名）山；山峰	0	0	0	46	
+new-7b	Unit 6	24	cloud	n.	云；云彩	0	0	1	46	
+new-7b	Unit 6	25	feel like		感觉像	1	0	0	46	
+new-7b	Unit 6	26	magical	adj.	魔法的；神奇的	0	0	1	46	
+new-7b	Unit 6	27	rock	n.	岩石	0	0	1	46	
+new-7b	Unit 6	28	rest	n.	休息；剩余部分	0	0	1	46	
+new-7b	Unit 6	29	area	n.	场地；地区	0	0	1	46	
+new-7b	Unit 6	30	rest area		休息区	1	0	0	46	
+new-7b	Unit 6	31	make progress		取得进展	1	0	0	46	
+new-7b	Unit 6	32	although	conj.	虽然；尽管	0	0	1	46	
+new-7b	Unit 6	33	still	adv.	还；仍然	0	0	1	46	
+new-7b	Unit 6	34	in high spirits		情绪高涨；兴高采烈	1	0	0	46	
+new-7b	Unit 6	35	experience	n. v.	经历；经验　经历	0	0	1	46	
+new-7b	Unit 6	36	through	prep.	穿过；凭借	0	0	1	46	
+new-7b	Unit 6	37	glad	adj.	高兴的	0	0	1	46	
+new-7b	Unit 6	38	peak	n.	山顶；顶点	0	0	0	46	
+new-7b	Unit 6	39	grey	adj.	（AmE gray）灰色的	0	0	1	46	
+new-7b	Unit 6	40	because of		因为	1	0	0	46	
+new-7b	Unit 6	41	fog	n.	雾	0	0	1	46	
+new-7b	Unit 6	42	ground	n.	地面	0	0	1	46	
+new-7b	Unit 6	43	wet	adj.	湿的	0	0	1	46	
+new-7b	Unit 6	44	tiring	adj.	令人疲倦的；累人的	0	0	1	46	
+new-7b	Unit 6	45	seem	v.	似乎；好像	0	0	1	46	
+new-7b	Unit 6	46	sunlight	n.	阳光；日光	0	0	0	46	
+new-7b	Unit 6	47	at the top		在顶部；在顶端	1	0	0	46	
+new-7b	Unit 6	48	thought	n.	想法	0	0	1	47	
+new-7b	Unit 6	49	mountain	n.	山；高山	0	0	1	47	
+new-7b	Unit 6	50	at the start		开始；起初	1	0	0	47	
+new-7b	Unit 6	51	end	n.	末尾；结束	0	0	1	47	
+new-7b	Unit 6	52	at the end		最后；在末尾	1	0	0	47	
+new-7b	Unit 6	53	storm	n.	暴风雨；暴风雪	0	0	1	47	
+new-7b	Unit 6	54	pour	v.	倾倒；倒出	0	0	1	47	
+new-7b	Unit 6	55	wind	n.	风	0	0	1	47	
+new-7b	Unit 6	56	shout	v. & n.	喊叫；呼唤	0	0	1	47	
+new-7b	Unit 6	57	run after		追逐	1	0	0	47	
+new-7b	Unit 6	58	Anna		安娜	0	1	0	43	
+new-7b	Unit 6	59	John		约翰	0	1	0	43	
+new-7b	Unit 6	60	Stockholm		斯德哥尔摩（瑞典首都）	0	1	0	43	
+new-7b	Unit 6	61	Mount Huangshan		黄山	1	1	0	46	
+new-7b	Unit 6	62	Bright Peak		光明顶	1	1	0	46	
+new-7b	Unit 7	1	meet up		碰头；相聚	1	0	0	50	
+new-7b	Unit 7	2	museum	n.	博物馆	0	0	1	50	
+new-7b	Unit 7	3	exhibition	n.	展览	0	0	0	50	
+new-7b	Unit 7	4	direction	n.	方向	0	0	0	50	
+new-7b	Unit 7	5	trip	n.	旅行	0	0	1	51	
+new-7b	Unit 7	6	wastewater	n.	废水	0	0	0	51	
+new-7b	Unit 7	7	plant	n.	工厂	0	0	1	51	
+new-7b	Unit 7	8	into	prep.	到……里面；进入	0	0	1	51	
+new-7b	Unit 7	9	remove	v.	移开；拿走	0	0	0	51	
+new-7b	Unit 7	10	piece	n.	片；块	0	0	1	51	
+new-7b	Unit 7	11	waste	n. v.	废弃物　浪费	0	0	1	51	
+new-7b	Unit 7	12	machine	n.	机器	0	0	1	51	
+new-7b	Unit 7	13	germ	n.	微生物；细菌	0	0	0	51	
+new-7b	Unit 7	14	step	n.	步骤；脚步	0	0	1	51	
+new-7b	Unit 7	15	used to		过去常常（做）	1	0	0	51	
+new-7b	Unit 7	16	realize	v.	（=realise）认识到；实现	0	0	1	51	
+new-7b	Unit 7	17	inside	prep. adv.	在……里面　在里面	0	0	1	52	
+new-7b	Unit 7	18	go on a trip		去旅行	1	0	0	52	
+new-7b	Unit 7	19	process	n.	过程	0	0	0	52	
+new-7b	Unit 7	20	theatre	n.	戏院；剧场；电影院	0	0	1	52	
+new-7b	Unit 7	21	factory	n.	工厂	0	0	1	52	
+new-7b	Unit 7	22	terrible	adj.	糟糕的	0	0	1	53	
+new-7b	Unit 7	23	actor	n.	演员	0	0	1	53	
+new-7b	Unit 7	24	gun	n.	枪	0	0	1	53	
+new-7b	Unit 7	25	try on		试穿	1	0	0	53	
+new-7b	Unit 7	26	along	prep.	沿着；顺着	0	0	1	53	
+new-7b	Unit 7	27	road	n.	道路	0	0	1	53	
+new-7b	Unit 7	28	create	v.	创造	0	0	1	53	
+new-7b	Unit 7	29	record	v. n.	记录　记录	0	0	1	54	
+new-7b	Unit 7	30	skill	n.	技能	0	0	1	54	
+new-7b	Unit 7	31	write down		写下；记下	1	0	0	54	
+new-7b	Unit 7	32	explore	v.	探索	0	0	1	54	
+new-7b	Unit 7	33	tent	n.	帐篷	0	0	1	54	
+new-7b	Unit 7	34	cucumber	n.	黄瓜	0	0	1	54	
+new-7b	Unit 7	35	from ... to ...		从……到……	1	0	0	54	
+new-7b	Unit 7	36	straight	adv. adj.	直接；立即；笔直地　直的	0	0	1	54	
+new-7b	Unit 7	37	fill	v.	装满；盛满	0	0	1	54	
+new-7b	Unit 7	38	basket	n.	篮子；筐	0	0	1	54	
+new-7b	Unit 7	39	teach	v.	教	0	0	1	54	
+new-7b	Unit 7	40	branch	n.	分支；树枝	0	0	0	54	
+new-7b	Unit 7	41	leaf	n.	叶；叶子	0	0	1	54	
+new-7b	Unit 7	42	finally	adv.	终于	0	0	1	54	
+new-7b	Unit 7	43	think of		考虑；想起	1	0	0	54	
+new-7b	Unit 7	44	grain	n.	谷物；谷粒	0	0	0	54	
+new-7b	Unit 7	45	fresh	adj.	新鲜的	0	0	1	54	
+new-7b	Unit 7	46	certainly	adv.	肯定地	0	0	1	54	
+new-7b	Unit 7	47	diary	n.	日记；日记本	0	0	1	55	
+new-7b	Unit 7	48	entry	n.	（日记的）一则；入口	0	0	0	55	
+new-7b	Unit 7	49	agree	v.	赞成；同意	0	0	1	55	
+new-7b	Unit 7	50	agree with		赞成；同意	1	0	0	55	
+new-7b	Unit 8	1	upon	prep.	在……上	0	0	1	57	
+new-7b	Unit 8	2	once upon a time		从前；很久以前	1	0	0	57	
+new-7b	Unit 8	3	bite	v.	咬；咬伤	0	0	0	58	
+new-7b	Unit 8	4	bite through		咬穿	1	0	0	58	
+new-7b	Unit 8	5	net	n.	网；网状物	0	0	0	58	
+new-7b	Unit 8	6	hunter	n.	猎人；搜寻者	0	0	1	58	
+new-7b	Unit 8	7	promise	v. n.	承诺；保证　承诺；诺言	0	0	1	58	
+new-7b	Unit 8	8	long ago		很久以前	1	0	0	58	
+new-7b	Unit 8	9	war	n.	战争	0	0	1	58	
+new-7b	Unit 8	10	neighbour	n.	邻居	0	0	1	58	
+new-7b	Unit 8	11	wise	adj.	明智的；高明的	0	0	1	58	
+new-7b	Unit 8	12	emperor	n.	皇帝	0	0	1	59	
+new-7b	Unit 8	13	lie	v. n.	撒谎　谎言	0	0	1	59	
+new-7b	Unit 8	14	pretend	v.	假装；伪装	0	0	0	59	
+new-7b	Unit 8	15	official	n.	官员；高级职员	0	0	0	59	
+new-7b	Unit 8	16	silly	adj.	愚蠢的；傻的	0	0	1	59	
+new-7b	Unit 8	17	decide	v.	决定	0	0	1	59	
+new-7b	Unit 8	18	praise	v. & n.	赞美；表扬	0	0	1	59	
+new-7b	Unit 8	19	afraid	adj.	害怕的；担心的	0	0	1	59	
+new-7b	Unit 8	20	suddenly	adv.	突然地；出乎意料地	0	0	1	59	
+new-7b	Unit 8	21	at first		起初；最初	1	0	0	60	
+new-7b	Unit 8	22	truth	n.	真相；事实	0	0	1	60	
+new-7b	Unit 8	23	tell the truth		说实话	1	0	0	60	
+new-7b	Unit 8	24	make money		赚钱	1	0	0	60	
+new-7b	Unit 8	25	true	adj.	符合事实的；真正的	0	0	1	60	
+new-7b	Unit 8	26	hate	v.	不喜欢；厌恶；讨厌	0	0	1	60	
+new-7b	Unit 8	27	get out		逃脱；离开	1	0	0	61	
+new-7b	Unit 8	28	king	n.	君主；国王	0	0	1	61	
+new-7b	Unit 8	29	artist	n.	美术家；艺术家	0	0	1	61	
+new-7b	Unit 8	30	quickly	adv.	快速地；很快	0	0	1	61	
+new-7b	Unit 8	31	smile	v. n.	微笑　微笑；笑容	0	0	1	61	
+new-7b	Unit 8	32	all over		到处；遍及	1	0	0	61	
+new-7b	Unit 8	33	ugly	adj.	丑陋的；难看的	0	0	1	62	
+new-7b	Unit 8	34	duckling	n.	小鸭子	0	0	0	62	
+new-7b	Unit 8	35	real	adj.	真的；真正的	0	0	1	62	
+new-7b	Unit 8	36	laugh at		嘲笑	1	0	0	62	
+new-7b	Unit 8	37	go away		走开	1	0	0	62	
+new-7b	Unit 8	38	search	v.	寻找；搜寻	0	0	1	62	
+new-7b	Unit 8	39	search for		寻找	1	0	0	62	
+new-7b	Unit 8	40	hen	n.	母鸡	0	0	1	62	
+new-7b	Unit 8	41	hopefully	adv.	有希望地	0	0	1	62	
+new-7b	Unit 8	42	purr	v.	（猫愉快时）发出呜呜声	0	0	0	62	
+new-7b	Unit 8	43	lay	v.	下（蛋）；放置；搁	0	0	1	62	
+new-7b	Unit 8	44	swan	n.	天鹅	0	0	0	62	
+new-7b	Unit 8	45	feather	n.	羽毛	0	0	0	62	
+new-7b	Unit 8	46	to sb’s surprise		出乎某人的意料	1	0	0	62	
+new-7b	Unit 8	47	size	n.	大小；尺寸	0	0	1	63	
+new-7b	Unit 8	48	believe	v.	相信；认为	0	0	1	63	
+new-7b	Unit 8	49	only if		只有	1	0	0	63	
+new-7b	Unit 8	50	fisherman	n.	渔夫	0	0	0	63	
+new-7b	Unit 8	51	fishing	n.	钓鱼；捕鱼	0	0	1	63	
+new-7b	Unit 8	52	come out		出现；盛开	1	0	0	63	
+new-7b	Unit 8	53	genie	n.	妖怪；鬼	0	0	0	63	
+new-7b	Unit 8	54	die	v.	死亡；消失	0	0	1	63	
+new-7b	Unit 8	55	make a promise		许下诺言	1	0	0	63	
+new-7b	Unit 8	56	someone	pron.	某人；有人	0	0	1	63	
+new-7b	Unit 8	57	set	v.	使处于某种状况；使开始	0	0	1	63	
+new-7b	Unit 8	58	set ... free		释放	1	0	0	63	
+new-7b	Unit 8	59	rich	adj.	富有的；富含……的	0	0	1	63	
+new-7b	Unit 8	60	powerful	adj.	强大的；有影响力的	0	0	1	63	
+new-7b	Unit 8	61	anyone	pron.	任何人；某个人	0	0	1	63	
+new-7b	Unit 8	62	instead of		而不是；代替	1	0	0	63	
+new-7b	Unit 8	63	succeed in doing sth		成功做成某事	1	0	0	63	
+new-7b	Unit 8	64	himself	pron.	他自己；他本人	0	0	1	63	
+new-7b	Unit 8	65	in the end		最后；终究	1	0	0	63	
+new-7b	Unit 8	66	Hans Christian Andersen		汉斯·克里斯蒂安·安徒生	1	1	0	59	

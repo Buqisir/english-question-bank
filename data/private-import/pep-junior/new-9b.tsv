@@ -1,0 +1,248 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+new-9b	Unit 1	1	lantern	n.	灯笼；提灯	0	0	1	2	
+new-9b	Unit 1	2	eve	n.	前夜；前夕	0	0	0	2	
+new-9b	Unit 1	3	tomb	n.	坟墓；冢	0	0	0	2	
+new-9b	Unit 1	4	parade	n.	游行；阅兵	0	0	0	2	
+new-9b	Unit 1	5	ancestor	n.	祖宗；祖先	0	0	0	2	
+new-9b	Unit 1	6	costume	n.	戏装；服装	0	0	0	2	
+new-9b	Unit 1	7	row	v. n.	划（船）　一排；一列	0	0	1	3	
+new-9b	Unit 1	8	wash away		洗掉；冲走	1	0	0	4	
+new-9b	Unit 1	9	princess	n.	公主	0	0	1	5	
+new-9b	Unit 1	10	pale	adj.	苍白的；白皙的	0	0	1	5	
+new-9b	Unit 1	11	policeman	n.	（男）警察	0	0	1	5	
+new-9b	Unit 1	12	shame	n.	让人遗憾的事；羞愧	0	0	1	5	
+new-9b	Unit 1	13	president	n.	（公司）董事长；主席；总统	0	0	1	5	
+new-9b	Unit 1	14	go all out		全力以赴；竭尽全力	1	0	0	5	
+new-9b	Unit 1	15	regret	v. & n.	遗憾；懊悔	0	0	1	5	
+new-9b	Unit 1	16	sofa	n.	长沙发	0	0	1	5	
+new-9b	Unit 1	17	compound	adj. n.	复合的　复合词；混合物	0	0	0	5	
+new-9b	Unit 1	18	complex	adj.	复杂的	0	0	0	5	
+new-9b	Unit 1	19	lunar	adj.	月亮的	0	0	0	5	
+new-9b	Unit 1	20	reunite	v.	（使）再次相聚	0	0	0	5	
+new-9b	Unit 1	21	mooncake	n.	月饼	0	0	0	5	
+new-9b	Unit 1	22	steal	v.	偷；窃取	0	0	1	5	
+new-9b	Unit 1	23	bring together		把……召集起来	1	0	0	6	
+new-9b	Unit 1	24	couplet	n.	对联	0	0	0	6	
+new-9b	Unit 1	25	firework	n.	烟火；烟花	0	0	1	6	
+new-9b	Unit 1	26	gather	v.	聚集；集合	0	0	0	6	
+new-9b	Unit 1	27	count down		倒计时	1	0	0	6	
+new-9b	Unit 1	28	midnight	n.	午夜；子夜	0	0	1	6	
+new-9b	Unit 1	29	Scottish	adj.	苏格兰的；苏格兰人的	0	1	0	6	
+new-9b	Unit 1	30	set off		点燃；动身	1	0	0	6	
+new-9b	Unit 1	31	Chinese lunar calendar		中国农历	1	1	0	6	
+new-9b	Unit 1	32	sweep out		清扫干净（房间等）	1	0	0	6	
+new-9b	Unit 1	33	dust	n. v.	尘土　擦去	0	0	0	6	
+new-9b	Unit 1	34	breeze	n.	微风；和风	0	0	0	6	
+new-9b	Unit 1	35	throughout	prep. & adv.	遍及；自始至终	0	0	0	7	
+new-9b	Unit 1	36	fool	n. v.	蠢人；傻瓜　欺骗	0	0	1	8	
+new-9b	Unit 1	37	powder	n.	粉末；细面	0	0	0	8	
+new-9b	Unit 1	38	background	n.	背景	0	0	1	8	
+new-9b	Unit 1	39	carnival	n.	狂欢节；嘉年华	0	0	0	9	
+new-9b	Unit 1	40	samba	n.	桑巴舞	0	0	0	9	
+new-9b	Unit 1	41	Tomb-sweeping Day		清明节	1	1	0	2	
+new-9b	Unit 1	42	Victor		维克托	0	1	0	2	
+new-9b	Unit 1	43	Malaysia		马来西亚	0	1	0	3	
+new-9b	Unit 1	44	Italy		意大利	0	1	0	5	
+new-9b	Unit 1	45	Mid-Autumn Festival		中秋节	1	1	0	5	
+new-9b	Unit 1	46	Big Ben		大本钟	1	1	0	6	
+new-9b	Unit 1	47	Auld Lang Syne		《友谊地久天长》	1	1	0	6	
+new-9b	Unit 1	48	Times Square		时代广场	1	1	0	6	
+new-9b	Unit 1	49	Sham El-Nessim		（埃及）闻风节	1	1	0	6	
+new-9b	Unit 1	50	April Fool’s Day		愚人节	1	1	0	8	
+new-9b	Unit 1	51	Holi		（印度）洒红节	0	1	0	8	
+new-9b	Unit 1	52	Rio de Janeiro		里约热内卢（巴西城市）	1	1	0	9	
+new-9b	Unit 1	53	Brazil		巴西	0	1	0	9	
+new-9b	Unit 1	54	Jason		贾森	0	1	0	9	
+new-9b	Unit 2	1	site	n.	场所；地方	0	0	1	12	
+new-9b	Unit 2	2	artefact	n.	（=artifact）（有史学价值的）人工制品	0	0	0	12	
+new-9b	Unit 2	3	horn	n.	（羊、牛等动物的）角	0	0	0	12	
+new-9b	Unit 2	4	Egyptian	adj. n.	埃及的；埃及人的　埃及人	0	1	0	13	
+new-9b	Unit 2	5	empress	n.	女皇；皇后	0	0	1	13	
+new-9b	Unit 2	6	queen	n.	女王；王后	0	0	1	13	
+new-9b	Unit 2	7	mummy	n.	木乃伊；（儿语）妈妈	0	0	0	14	
+new-9b	Unit 2	8	archaeologist	n.	（=archeologist）考古学家	0	0	0	14	
+new-9b	Unit 2	9	wealthy	adj.	富有的；富裕的	0	0	1	14	
+new-9b	Unit 2	10	clothing	n.	衣服；服装	0	0	1	14	
+new-9b	Unit 2	11	cotton	n.	棉；棉花；棉织物	0	0	1	14	
+new-9b	Unit 2	12	gram	n.	（=gramme）克（重量单位）	0	0	0	14	
+new-9b	Unit 2	13	pound	n.	磅（重量单位）；镑（货币单位）	0	0	1	14	
+new-9b	Unit 2	14	matchbox	n.	火柴盒	0	0	0	14	
+new-9b	Unit 2	15	ash	n.	灰烬；废墟	0	0	0	15	
+new-9b	Unit 2	16	unlikely	adj.	不大可能发生的	0	0	1	15	
+new-9b	Unit 2	17	jade	n.	玉；翡翠	0	0	0	15	
+new-9b	Unit 2	18	wealth	n.	财产；财富	0	0	1	15	
+new-9b	Unit 2	19	trade	n.	贸易；买卖	0	0	1	15	
+new-9b	Unit 2	20	repair	v. & n.	修理；修补	0	0	1	15	
+new-9b	Unit 2	21	bring ... to life		使……鲜活起来；赋予生命	1	0	0	16	
+new-9b	Unit 2	22	archaeological	adj.	（=archeological）考古学的	0	0	0	16	
+new-9b	Unit 2	23	millions (of ...)		数百万的；大量的	1	0	0	16	
+new-9b	Unit 2	24	gate	n.	门；大门	0	0	1	16	
+new-9b	Unit 2	25	aware	adj.	知道的；意识到的	0	0	1	16	
+new-9b	Unit 2	26	aware of		知道；意识到	1	0	0	16	
+new-9b	Unit 2	27	underground	adv. adj. n.	在地（面）下　地（面）下的　地铁	0	0	1	16	
+new-9b	Unit 2	28	pit	n.	深坑；深洞	0	0	0	16	
+new-9b	Unit 2	29	world-famous	adj.	举世闻名的	0	0	0	16	
+new-9b	Unit 2	30	dig	v.	挖（土）；掘（地）	0	0	1	16	
+new-9b	Unit 2	31	remains	n.	遗迹；残留物	0	0	1	16	
+new-9b	Unit 2	32	era	n.	时代；年代	0	0	1	16	
+new-9b	Unit 2	33	highly	adv.	非常；极	0	0	1	16	
+new-9b	Unit 2	34	skilled	adj.	有技能的；熟练的	0	0	1	16	
+new-9b	Unit 2	35	skilled in		善于；精通	1	0	0	16	
+new-9b	Unit 2	36	metal	n.	金属	0	0	0	16	
+new-9b	Unit 2	37	carve	v.	雕刻	0	0	0	16	
+new-9b	Unit 2	38	style	n.	样式；款式	0	0	1	16	
+new-9b	Unit 2	39	unique	adj.	独特的；罕见的	0	0	0	16	
+new-9b	Unit 2	40	evidence	n.	证据；证明	0	0	0	16	
+new-9b	Unit 2	41	aim	n. v.	目的；目标　力求达到；力争做到	0	0	1	17	
+new-9b	Unit 2	42	dollar	n.	元（美国、加拿大等国的货币单位）	0	0	1	18	
+new-9b	Unit 2	43	cent	n.	分；分币	0	0	1	18	
+new-9b	Unit 2	44	statue	n.	雕塑；雕像	0	0	0	18	
+new-9b	Unit 2	45	Mayan	adj. n.	玛雅人的；玛雅语的　玛雅人；玛雅语	0	1	0	19	
+new-9b	Unit 2	46	shadow	n.	影子；阴影	0	0	0	19	
+new-9b	Unit 2	47	crawl	v.	爬行	0	0	0	19	
+new-9b	Unit 2	48	interestingly	adv.	有趣地	0	0	1	19	
+new-9b	Unit 2	49	Asia		亚洲	0	1	0	12	
+new-9b	Unit 2	50	Sphinx		斯芬克斯	0	1	0	13	
+new-9b	Unit 2	51	King Tut		图坦卡蒙国王	1	1	0	13	
+new-9b	Unit 2	52	Great Pyramid		大金字塔	1	1	0	13	
+new-9b	Unit 2	53	CT scan		计算机层析成像扫描	1	0	0	13	
+new-9b	Unit 2	54	DNA test		脱氧核糖核酸检测	1	0	0	13	
+new-9b	Unit 2	55	Cairo		开罗（埃及首都）	0	1	0	13	
+new-9b	Unit 2	56	Terracotta Army		兵马俑	1	1	0	15	
+new-9b	Unit 2	57	Stonehenge		巨石阵	0	1	0	18	
+new-9b	Unit 2	58	Central America		中美洲	1	1	0	19	
+new-9b	Unit 2	59	Kukulkan		库库尔坎	0	1	0	19	
+new-9b	Unit 3	1	shrimp	n.	虾	0	0	0	22	
+new-9b	Unit 3	2	burst	v. n.	冲；（使）爆裂　迸发	0	0	0	22	
+new-9b	Unit 3	3	brushstroke	n.	一笔；一画	0	0	0	22	
+new-9b	Unit 3	4	lifelike	adj.	生动的，逼真的	0	0	0	22	
+new-9b	Unit 3	5	combine	v.	（使）结合；（使）组合	0	0	0	22	
+new-9b	Unit 3	6	combine ... with ...		把……与……结合起来	1	0	0	22	
+new-9b	Unit 3	7	opposite	adj. n.	截然相反的；对立的　反面	0	0	1	23	
+new-9b	Unit 3	8	scene	n.	景色；情景	0	0	0	23	
+new-9b	Unit 3	9	empty	adj. v.	空的　倒空	0	0	1	23	
+new-9b	Unit 3	10	cover ... in		覆盖	1	0	0	23	
+new-9b	Unit 3	11	perfectly	adv.	完美地；完全地	0	0	1	24	
+new-9b	Unit 3	12	beauty	n.	美人；美丽	0	0	1	24	
+new-9b	Unit 3	13	sculptor	n.	雕塑家	0	0	0	24	
+new-9b	Unit 3	14	skin	n.	皮肤；皮	0	0	0	24	
+new-9b	Unit 3	15	lab	n.	（=laboratory）实验室	0	0	1	25	
+new-9b	Unit 3	16	diet	n.	节食；规定饮食	0	0	1	25	
+new-9b	Unit 3	17	on a diet		节食	1	0	0	25	
+new-9b	Unit 3	18	knock	v. n.	敲门（窗）；碰撞　敲击	0	0	1	25	
+new-9b	Unit 3	19	model	v. n.	做模特儿；模拟　模特；模型	0	0	1	25	
+new-9b	Unit 3	20	porcelain	n.	瓷器	0	0	0	25	
+new-9b	Unit 3	21	rare	adj.	稀有的；罕见的	0	0	0	25	
+new-9b	Unit 3	22	commonly	adv.	通常；一般	0	0	1	25	
+new-9b	Unit 3	23	china	n.	瓷；瓷器	0	0	0	25	
+new-9b	Unit 3	24	artistic	adj.	美术的；艺术的	0	0	1	25	
+new-9b	Unit 3	25	on show		在展出	1	0	0	26	
+new-9b	Unit 3	26	calligrapher	n.	书法家	0	0	0	26	
+new-9b	Unit 3	27	recreate	v.	使再现	0	0	1	26	
+new-9b	Unit 3	28	pity	n. & v.	遗憾；同情	0	0	1	26	
+new-9b	Unit 3	29	original	adj.	真迹的；最初的	0	0	0	26	
+new-9b	Unit 3	30	version	n.	版本	0	0	0	26	
+new-9b	Unit 3	31	copy	v. n.	模仿；复制　复制件	0	0	1	26	
+new-9b	Unit 3	32	apart	adv.	除外；分开	0	0	0	27	
+new-9b	Unit 3	33	apart from		除了……（还有）；除了……（别无）	1	0	0	27	
+new-9b	Unit 3	34	postman	n.	邮递员	0	0	1	28	
+new-9b	Unit 3	35	packet	n.	小件包裹；小袋	0	0	1	28	
+new-9b	Unit 3	36	chalk	n.	粉笔	0	0	1	28	
+new-9b	Unit 3	37	boss	n.	老板；上司	0	0	1	28	
+new-9b	Unit 3	38	within	prep.	在……时间之内；不到……	0	0	1	28	
+new-9b	Unit 3	39	noisy	adj.	喧闹的；吵闹的	0	0	1	28	
+new-9b	Unit 3	40	pond	n.	池塘	0	0	0	28	
+new-9b	Unit 3	41	sunflower	n.	向日葵	0	0	0	29	
+new-9b	Unit 3	42	starry	adj.	布满星星的	0	0	1	29	
+new-9b	Unit 3	43	passion	n.	激情；热爱	0	0	0	29	
+new-9b	Unit 3	44	Joe		乔	0	1	0	24	
+new-9b	Unit 3	45	Betty		贝蒂	0	1	0	24	
+new-9b	Unit 3	46	Dave		戴夫	0	1	0	24	
+new-9b	Unit 3	47	Venus de Milo		《米洛的维纳斯》（雕塑）	1	1	0	24	
+new-9b	Unit 3	48	Mona Lisa		《蒙娜丽莎》（油画）	1	1	0	24	
+new-9b	Unit 3	49	Da Vinci		达·芬奇	1	1	0	24	
+new-9b	Unit 3	50	Hong Kong SAR, China		中华人民共和国香港特别行政区	1	1	0	25	
+new-9b	Unit 3	51	Orchid Pavilion		兰亭	1	1	0	26	
+new-9b	Unit 3	52	Astor Garden Court		明轩	1	1	0	28	
+new-9b	Unit 3	53	Metropolitan Museum of Art		大都会艺术博物馆	1	1	0	28	
+new-9b	Unit 3	54	Vincent van Gogh		文森特·梵高	1	1	0	29	
+new-9b	Unit 3	55	Netherlands		荷兰	0	1	0	29	
+new-9b	Unit 4	1	reuse	v.	再次使用；重复使用	0	0	1	31	
+new-9b	Unit 4	2	recycle	v.	回收利用	0	0	1	31	
+new-9b	Unit 4	3	pollution	n.	污染；污染物	0	0	1	32	
+new-9b	Unit 4	4	chemical	n. adj.	化学制品；化学品　化学的；化学品的	0	0	0	32	
+new-9b	Unit 4	5	smog	n.	烟雾	0	0	0	32	
+new-9b	Unit 4	6	global	adj.	全球的；全世界的	0	0	0	32	
+new-9b	Unit 4	7	global warming		全球（气候）变暖；地球大气层变暖	1	0	0	32	
+new-9b	Unit 4	8	pollute	v.	污染；弄脏	0	0	1	32	
+new-9b	Unit 4	9	disposal	n.	去掉；清除	0	0	0	33	
+new-9b	Unit 4	10	package	v. n.	把……包装好　包裹；包装好的东西	0	0	0	34	
+new-9b	Unit 4	11	environmental	adj.	自然环境的；生态环境的	0	0	1	35	
+new-9b	Unit 4	12	well-known	adj.	众所周知的；著名的	0	0	0	35	
+new-9b	Unit 4	13	disturb	v.	打扰；使焦虑	0	0	0	35	
+new-9b	Unit 4	14	trap	v. n.	设陷阱捕捉；卡住　陷阱；罗网	0	0	0	35	
+new-9b	Unit 4	15	lamp	n.	台灯	0	0	0	35	
+new-9b	Unit 4	16	bother	v.	使（某人）烦恼；花费时间精力（做某事）	0	0	0	35	
+new-9b	Unit 4	17	loss	n.	丧失；亏损；丢失	0	0	1	35	
+new-9b	Unit 4	18	guardian	n.	保护者；守卫者	0	0	1	36	
+new-9b	Unit 4	19	smelly	adj.	有难闻气味的；有臭味的	0	0	1	36	
+new-9b	Unit 4	20	ban	v.	明令禁止；禁止做某事	0	0	0	36	
+new-9b	Unit 4	21	riverbank	n.	河岸；河堤	0	0	0	37	
+new-9b	Unit 4	22	steady	adj.	稳定的；持续的	0	0	0	37	
+new-9b	Unit 4	23	income	n.	收入；收益	0	0	0	37	
+new-9b	Unit 4	24	clean-up	n.	清扫；清除	0	0	0	37	
+new-9b	Unit 4	25	generation	n.	一代人；同辈人	0	0	0	37	
+new-9b	Unit 4	26	protection	n.	保护；保护物	0	0	1	38	
+new-9b	Unit 4	27	tyre	n.	（=tire）轮胎	0	0	0	38	
+new-9b	Unit 4	28	bury	v.	覆盖；埋葬	0	0	0	38	
+new-9b	Unit 4	29	landfill	n.	垃圾填埋地（或场）；垃圾填埋	0	0	0	38	
+new-9b	Unit 4	30	leave behind		丢下；忘了带	1	0	0	38	
+new-9b	Unit 4	31	come up with		找到；想到	1	0	0	38	
+new-9b	Unit 4	32	outdoor	adj.	户外的；室外的	0	0	0	38	
+new-9b	Unit 4	33	wash up		把……冲到陆地上；洗刷	1	0	0	39	
+new-9b	Unit 4	34	bin	n.	垃圾箱；（有盖）大容器	0	0	1	39	
+new-9b	Unit 5	1	graduation	n.	毕业	0	0	1	41	
+new-9b	Unit 5	2	vote	v. & n.	投票；选举	0	0	1	42	
+new-9b	Unit 5	3	leader	n.	领导者；领袖	0	0	1	42	
+new-9b	Unit 5	4	presentation	n.	演出；介绍	0	0	0	42	
+new-9b	Unit 5	5	lifelong	adj.	终身的；毕生的	0	0	0	42	
+new-9b	Unit 5	6	projector	n.	放映机；投影仪	0	0	1	42	
+new-9b	Unit 5	7	vocational	adj.	职业的；职业技术的	0	0	0	42	
+new-9b	Unit 5	8	whatever	pron. & adv.	任何；无论什么	0	0	1	42	
+new-9b	Unit 5	9	path	n.	路线；道路	0	0	0	42	
+new-9b	Unit 5	10	mainly	adv.	主要地；首要地	0	0	1	43	
+new-9b	Unit 5	11	silent	adj.	不说话的；沉默的	0	0	1	43	
+new-9b	Unit 5	12	pronounce	v.	发（音）；读（音）	0	0	1	43	
+new-9b	Unit 5	13	abroad	adv.	在国外；到国外	0	0	1	44	
+new-9b	Unit 5	14	graduate	v. n.	毕业　毕业生	0	0	1	44	
+new-9b	Unit 5	15	continuous	adj.	持续的；连续的	0	0	1	45	
+new-9b	Unit 5	16	madam	n.	女士；夫人	0	0	1	45	
+new-9b	Unit 5	17	translate	v.	翻译	0	0	1	45	
+new-9b	Unit 5	18	part-time	adj.	兼职的	0	0	0	45	
+new-9b	Unit 5	19	full-time	adj.	全职的	0	0	0	45	
+new-9b	Unit 5	20	senior	adj.	高级别的；年纪大的	0	0	0	45	
+new-9b	Unit 5	21	technical	adj.	技术的；技能的	0	0	0	45	
+new-9b	Unit 5	22	grateful	adj.	感激的；表示感谢的	0	0	0	46	
+new-9b	Unit 5	23	encouragement	n.	鼓舞；鼓励	0	0	1	46	
+new-9b	Unit 5	24	line of work		行业	1	0	0	46	
+new-9b	Unit 5	25	bear ... in mind		记住；记在心中	1	0	0	46	
+new-9b	Unit 5	26	diligence	n.	勤勉；勤奋	0	0	0	46	
+new-9b	Unit 5	27	equally	adv.	平等地；同样地	0	0	0	46	
+new-9b	Unit 5	28	cherish	v.	珍视；珍爱	0	0	0	47	
+new-9b	Unit 5	29	lemon	n.	柠檬	0	0	1	47	
+new-9b	Unit 5	30	lemonade	n.	柠檬水；柠檬汽水	0	0	0	47	
+new-9b	Unit 5	31	cheat	v.	欺骗；作弊	0	0	1	47	
+new-9b	Unit 5	32	till	prep. & conj.	直到；到……为止	0	0	1	47	
+new-9b	Unit 5	33	inform	v.	通知；知会	0	0	1	48	
+new-9b	Unit 5	34	vocation	n.	职业；工作	0	0	0	48	
+new-9b	Unit 5	35	patience	n.	耐心；忍耐力	0	0	1	48	
+new-9b	Unit 5	36	honestly	adv.	真的；诚实地	0	0	1	48	
+new-9b	Unit 5	37	fall behind		落在后面	1	0	0	48	
+new-9b	Unit 5	38	achievable	adj.	可达到的	0	0	1	48	
+new-9b	Unit 5	39	fellow	adj.	一同……的	0	0	0	49	
+new-9b	Unit 5	40	unforgettable	adj.	难以忘怀的；令人难忘的	0	0	1	49	
+new-9b	Unit 5	41	from the (bottom of one’s) heart		真诚地；从内心（深处）	1	0	0	49	
+new-9b	Unit 5	42	worth doing sth		值得做某事	1	0	0	49	
+new-9b	Unit 5	43	Hauptschule		普通中学（德语）	0	0	0	45	
+new-9b	Unit 5	44	Gymnasium		文理中学（德语）	0	0	0	45	
+new-9b	Unit 5	45	Realschule		实科中学（德语）	0	0	0	45	

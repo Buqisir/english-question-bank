@@ -1,0 +1,432 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+old-7a	Starter Unit 1	1	good	adj.	好的	0	0	1	S1	
+old-7a	Starter Unit 1	2	morning	n.	早晨；上午	0	0	1	S1	
+old-7a	Starter Unit 1	3	Good morning!		早上好！	1	0	0	S1	
+old-7a	Starter Unit 1	4	hi	interj.	（用于打招呼）嗨；喂	0	0	1	S1	
+old-7a	Starter Unit 1	5	hello	interj.	你好；喂	0	0	1	S1	
+old-7a	Starter Unit 1	6	afternoon	n.	下午	0	0	1	S3	
+old-7a	Starter Unit 1	7	Good afternoon!		下午好！	1	0	0	S3	
+old-7a	Starter Unit 1	8	evening	n.	晚上；傍晚	0	0	1	S3	
+old-7a	Starter Unit 1	9	Good evening!		晚上好！	1	0	0	S3	
+old-7a	Starter Unit 1	10	how	adv.	怎样；如何	0	0	1	S3	
+old-7a	Starter Unit 1	11	are	v.	是	0	0	1	S3	
+old-7a	Starter Unit 1	12	you	pron.	你；你们	0	0	1	S3	
+old-7a	Starter Unit 1	13	How are you?		你好吗？	1	0	0	S3	
+old-7a	Starter Unit 1	14	I	pron.	我	0	0	1	S3	
+old-7a	Starter Unit 1	15	am	v.	是	0	0	1	S3	
+old-7a	Starter Unit 1	16	fine	adj.	健康的；美好的	0	0	1	S3	
+old-7a	Starter Unit 1	17	thanks	interj. & n.	感谢；谢谢	0	0	1	S3	
+old-7a	Starter Unit 1	18	OK	adj. & adv.	安然无恙	0	0	1	S3	
+old-7a	Starter Unit 1	19	HB		（铅笔芯）硬黑	0	0	0	S2	
+old-7a	Starter Unit 1	20	CD		光盘；激光唱片	0	0	0	S2	
+old-7a	Starter Unit 1	21	BBC		英国广播公司	0	1	0	S2	
+old-7a	Starter Unit 1	22	Alice		艾丽斯（女名）	0	1	0	S1	
+old-7a	Starter Unit 1	23	Bob		鲍勃（男名）	0	1	0	S1	
+old-7a	Starter Unit 1	24	Cindy		辛迪（女名）	0	1	0	S1	
+old-7a	Starter Unit 1	25	Dale		戴尔（男名）	0	1	0	S1	
+old-7a	Starter Unit 1	26	Eric		埃里克（男名）	0	1	0	S1	
+old-7a	Starter Unit 1	27	Frank		弗兰克（男名）	0	1	0	S1	
+old-7a	Starter Unit 1	28	Grace		格雷丝（女名）	0	1	0	S1	
+old-7a	Starter Unit 1	29	Helen		海伦（女名）	0	1	0	S1	
+old-7a	Starter Unit 2	1	what	pron. & adj.	什么	0	0	1	S5	
+old-7a	Starter Unit 2	2	is	v.	是	0	0	1	S5	
+old-7a	Starter Unit 2	3	this	pron.	这；这个	0	0	1	S5	
+old-7a	Starter Unit 2	4	in	prep.	（表示使用语言、材料等）用；以	0	0	1	S5	
+old-7a	Starter Unit 2	5	English	n. adj.	英语　英格兰的；英语的	0	1	1	S5	
+old-7a	Starter Unit 2	6	in English		用英语	1	0	0	S5	
+old-7a	Starter Unit 2	7	map	n.	地图	0	0	1	S5	
+old-7a	Starter Unit 2	8	cup	n.	杯子	0	0	1	S5	
+old-7a	Starter Unit 2	9	ruler	n.	尺；直尺	0	0	1	S5	
+old-7a	Starter Unit 2	10	pen	n.	笔；钢笔	0	0	1	S5	
+old-7a	Starter Unit 2	11	orange	n.	橙子	0	0	1	S5	
+old-7a	Starter Unit 2	12	jacket	n.	夹克衫；短上衣	0	0	1	S5	
+old-7a	Starter Unit 2	13	key	n.	钥匙	0	0	1	S5	
+old-7a	Starter Unit 2	14	quilt	n.	被子；床罩	0	0	0	S5	
+old-7a	Starter Unit 2	15	it	pron.	它	0	0	1	S5	
+old-7a	Starter Unit 2	16	a (an)	art.	（用于单数可数名词前，表示未曾提到的）一（人、事、物）	0	0	1	S5	
+old-7a	Starter Unit 2	17	that	pron.	那；那个	0	0	1	S5	
+old-7a	Starter Unit 2	18	spell	v.	用字母拼；拼写	0	0	1	S7	
+old-7a	Starter Unit 2	19	please	interj.	（用于客气地请求或吩咐）请	0	0	1	S7	
+old-7a	Starter Unit 2	20	NBA		（美国）全国篮球协会	0	1	0	S6	
+old-7a	Starter Unit 2	21	P		停车场；停车位	0	0	0	S6	
+old-7a	Starter Unit 2	22	kg		千克；公斤	0	0	0	S6	
+old-7a	Starter Unit 3	1	color	n.	（=colour）颜色	0	0	1	S9	
+old-7a	Starter Unit 3	2	red	adj. & n.	红色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	3	yellow	adj. & n.	黄色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	4	green	adj. & n.	绿色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	5	blue	adj. & n.	蓝色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	6	black	adj. & n.	黑色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	7	white	adj. & n.	白色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	8	purple	adj. & n.	紫色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	9	brown	adj. & n.	棕色（的）；褐色（的）	0	0	1	S9	
+old-7a	Starter Unit 3	10	the	art.	指已提到或易领会到的人或事物	0	0	1	S11	
+old-7a	Starter Unit 3	11	now	adv.	现在；目前	0	0	1	S12	
+old-7a	Starter Unit 3	12	see	v.	理解；明白	0	0	1	S12	
+old-7a	Starter Unit 3	13	can	modal v.	能；会	0	0	1	S12	
+old-7a	Starter Unit 3	14	say	v.	说；讲	0	0	1	S12	
+old-7a	Starter Unit 3	15	my	pron.	我的	0	0	1	S12	
+old-7a	Starter Unit 3	16	S		（尤指服装的尺码）小号的	0	0	0	S10	
+old-7a	Starter Unit 3	17	M		（尤指服装的尺码）中号的	0	0	0	S10	
+old-7a	Starter Unit 3	18	L		（尤指服装的尺码）大号的	0	0	0	S10	
+old-7a	Starter Unit 3	19	UFO		不明飞行物	0	0	0	S10	
+old-7a	Starter Unit 3	20	CCTV		中国中央电视台	0	1	0	S10	
+old-7a	Unit 1	1	name	n.	名字；名称	0	0	1	1	
+old-7a	Unit 1	2	nice	adj.	令人愉快的；宜人的	0	0	1	1	
+old-7a	Unit 1	3	to		常用于原形动词之前，表示该动词为不定式	0	0	1	1	
+old-7a	Unit 1	4	meet	v.	遇见；相逢	0	0	1	1	
+old-7a	Unit 1	5	too	adv.	也；又；太	0	0	1	1	
+old-7a	Unit 1	6	your	pron.	你的；你们的	0	0	1	1	
+old-7a	Unit 1	7	Ms.		（用于女子的姓氏或姓名前，不指明婚否）女士	0	0	1	1	
+old-7a	Unit 1	8	his	pron.	他的	0	0	1	2	
+old-7a	Unit 1	9	and	conj.	和；又；而	0	0	1	2	
+old-7a	Unit 1	10	her	pron.	她的	0	0	1	2	
+old-7a	Unit 1	11	yes	interj.	是的；可以	0	0	1	2	
+old-7a	Unit 1	12	she	pron.	她	0	0	1	2	
+old-7a	Unit 1	13	he	pron.	他	0	0	1	2	
+old-7a	Unit 1	14	no	adv. & adj.	不；没有；不是	0	0	1	2	
+old-7a	Unit 1	15	not	adv.	不；没有	0	0	1	2	
+old-7a	Unit 1	16	zero	num.	零	0	0	1	4	
+old-7a	Unit 1	17	one	num.	一	0	0	1	4	
+old-7a	Unit 1	18	two	num.	二	0	0	1	4	
+old-7a	Unit 1	19	three	num.	三	0	0	1	4	
+old-7a	Unit 1	20	four	num.	四	0	0	1	4	
+old-7a	Unit 1	21	five	num.	五	0	0	1	4	
+old-7a	Unit 1	22	six	num.	六	0	0	1	4	
+old-7a	Unit 1	23	seven	num.	七	0	0	1	4	
+old-7a	Unit 1	24	eight	num.	八	0	0	1	4	
+old-7a	Unit 1	25	nine	num.	九	0	0	1	4	
+old-7a	Unit 1	26	telephone	n.	电话；电话机	0	0	1	4	
+old-7a	Unit 1	27	number	n.	号码；数字	0	0	1	4	
+old-7a	Unit 1	28	phone	n.	电话；电话机	0	0	1	4	
+old-7a	Unit 1	29	telephone/phone number		电话号码	1	0	0	4	
+old-7a	Unit 1	30	first	adj.	第一	0	0	1	5	
+old-7a	Unit 1	31	first name		名字	1	0	0	5	
+old-7a	Unit 1	32	last	adj.	最后的；末尾的	0	0	1	5	
+old-7a	Unit 1	33	last name		姓	1	0	0	5	
+old-7a	Unit 1	34	friend	n.	朋友	0	0	1	5	
+old-7a	Unit 1	35	China		中国	0	1	1	5	
+old-7a	Unit 1	36	middle	adj. n.	中间的　中间	0	0	1	6	
+old-7a	Unit 1	37	school	n.	学校	0	0	1	6	
+old-7a	Unit 1	38	middle school		中学；初中	1	0	0	6	
+old-7a	Unit 1	39	Gina		吉娜（女名）	0	1	0	1	
+old-7a	Unit 1	40	Jenny		珍妮（女名）	0	1	0	1	
+old-7a	Unit 1	41	Brown		布朗（姓）	0	1	0	1	
+old-7a	Unit 1	42	Alan		艾伦（男名）	0	1	0	1	
+old-7a	Unit 1	43	Tom		汤姆（男名）	0	1	0	2	
+old-7a	Unit 1	44	Mike		迈克（男名）	0	1	0	2	
+old-7a	Unit 1	45	Jack		杰克（男名）	0	1	0	2	
+old-7a	Unit 1	46	Mary		玛丽（女名）	0	1	0	2	
+old-7a	Unit 1	47	Miller		米勒（姓）	0	1	0	2	
+old-7a	Unit 1	48	Linda		琳达（女名）	0	1	0	2	
+old-7a	Unit 1	49	Jane		简（女名）	0	1	0	2	
+old-7a	Unit 1	50	Green		格林（姓）	0	1	0	5	
+old-7a	Unit 1	51	Smith		史密斯（姓）	0	1	0	5	
+old-7a	Unit 2	1	sister	n.	姐；妹	0	0	1	7	
+old-7a	Unit 2	2	mother	n.	母亲；妈妈	0	0	1	7	
+old-7a	Unit 2	3	father	n.	父亲；爸爸	0	0	1	7	
+old-7a	Unit 2	4	parent	n.	父（母）亲	0	0	1	7	
+old-7a	Unit 2	5	brother	n.	兄；弟	0	0	1	7	
+old-7a	Unit 2	6	grandmother	n.	（外）祖母；奶奶；外婆；姥姥	0	0	1	7	
+old-7a	Unit 2	7	grandfather	n.	（外）祖父；爷爷；外公；姥爷	0	0	1	7	
+old-7a	Unit 2	8	grandparent	n.	祖父（母）；外祖父（母）	0	0	1	7	
+old-7a	Unit 2	9	family	n.	家；家庭	0	0	1	7	
+old-7a	Unit 2	10	those	pron.	那些	0	0	1	7	
+old-7a	Unit 2	11	who	pron.	谁；什么人	0	0	1	7	
+old-7a	Unit 2	12	oh	interj.	哦；啊	0	0	0	7	
+old-7a	Unit 2	13	these	pron.	这些	0	0	1	7	
+old-7a	Unit 2	14	they	pron.	他（她、它）们	0	0	1	8	
+old-7a	Unit 2	15	well	interj.	嗯；好吧	0	0	1	8	
+old-7a	Unit 2	16	have	v.	经受；经历	0	0	1	8	
+old-7a	Unit 2	17	day	n.	一天；一日；白天	0	0	1	8	
+old-7a	Unit 2	18	Have a good day!		（表示祝愿）过得愉快！	1	0	0	8	
+old-7a	Unit 2	19	bye	interj.	(=goodbye)再见	0	0	1	8	
+old-7a	Unit 2	20	son	n.	儿子	0	0	1	10	
+old-7a	Unit 2	21	cousin	n.	堂兄（弟、姊、妹）；表兄（弟、姊、妹）	0	0	1	10	
+old-7a	Unit 2	22	grandpa	n.	（外）祖父；爷爷；外公；姥爷	0	0	1	10	
+old-7a	Unit 2	23	mom	n.	（=mum）妈妈	0	0	1	10	
+old-7a	Unit 2	24	aunt	n.	姑母；姨母；伯母；婶母；舅母	0	0	1	10	
+old-7a	Unit 2	25	grandma	n.	（外）祖母；奶奶；外婆；姥姥	0	0	1	10	
+old-7a	Unit 2	26	dad	n.	爸爸	0	0	1	10	
+old-7a	Unit 2	27	uncle	n.	舅父；叔父；伯父；姑父；姨父	0	0	1	10	
+old-7a	Unit 2	28	daughter	n.	女儿	0	0	1	10	
+old-7a	Unit 2	29	here	adv.	（用以介绍某人或某物）这就是；在这里	0	0	1	11	
+old-7a	Unit 2	30	photo	n.	照片	0	0	1	11	
+old-7a	Unit 2	31	of	prep.	属于（某人或某物）；关于（某人或某物）	0	0	1	11	
+old-7a	Unit 2	32	next	adj. & n.	下一个（的）；接下来（的）	0	0	1	11	
+old-7a	Unit 2	33	picture	n.	照片；图画	0	0	1	11	
+old-7a	Unit 2	34	girl	n.	女孩	0	0	1	11	
+old-7a	Unit 2	35	dog	n.	狗	0	0	1	11	
+old-7a	Unit 2	36	Sally		萨莉（女名）	0	1	0	8	
+old-7a	Unit 2	37	Kate		凯特（女名）	0	1	0	8	
+old-7a	Unit 2	38	Paul		保罗（男名）	0	1	0	8	
+old-7a	Unit 3	1	pencil	n.	铅笔	0	0	1	13	
+old-7a	Unit 3	2	book	n.	书	0	0	1	13	
+old-7a	Unit 3	3	eraser	n.	橡皮	0	0	1	13	
+old-7a	Unit 3	4	box	n.	箱；盒	0	0	1	13	
+old-7a	Unit 3	5	pencil box		铅笔盒；文具盒	1	0	0	13	
+old-7a	Unit 3	6	schoolbag	n.	书包	0	0	1	13	
+old-7a	Unit 3	7	dictionary	n.	词典；字典	0	0	1	13	
+old-7a	Unit 3	8	his	pron.	他的	0	0	1	13	
+old-7a	Unit 3	9	mine	pron.	我的	0	0	1	13	
+old-7a	Unit 3	10	hers	pron.	她的	0	0	1	13	
+old-7a	Unit 3	11	excuse	v.	原谅；宽恕	0	0	1	14	
+old-7a	Unit 3	12	me	pron.	（I的宾格）我	0	0	1	14	
+old-7a	Unit 3	13	excuse me		劳驾；请原谅	1	0	0	14	
+old-7a	Unit 3	14	thank	v.	感谢；谢谢	0	0	1	14	
+old-7a	Unit 3	15	teacher	n.	老师；教师	0	0	1	14	
+old-7a	Unit 3	16	about	prep. adv.	关于　大约	0	0	1	14	
+old-7a	Unit 3	17	What about ...?		（询问消息或提出建议）……怎么样？……好吗？	1	0	0	14	
+old-7a	Unit 3	18	yours	pron.	你的；你们的	0	0	1	14	
+old-7a	Unit 3	19	for	prep.	为了；给；对	0	0	1	14	
+old-7a	Unit 3	20	thank you for ...		为……而感谢你（们）	1	0	0	14	
+old-7a	Unit 3	21	help	v. & n.	帮助；援助	0	0	1	14	
+old-7a	Unit 3	22	welcome	adj.	受欢迎的	0	0	1	14	
+old-7a	Unit 3	23	You’re welcome.		别客气。	1	0	0	14	
+old-7a	Unit 3	24	baseball	n.	棒球	0	0	1	16	
+old-7a	Unit 3	25	watch	n.	表；手表	0	0	1	16	
+old-7a	Unit 3	26	computer	n.	计算机；电脑	0	0	1	16	
+old-7a	Unit 3	27	game	n.	游戏；运动；比赛	0	0	1	16	
+old-7a	Unit 3	28	card	n.	卡片	0	0	1	16	
+old-7a	Unit 3	29	ID card		学生卡；身份证	1	0	0	16	
+old-7a	Unit 3	30	notebook	n.	笔记本	0	0	1	16	
+old-7a	Unit 3	31	ring	n.	戒指	0	0	1	16	
+old-7a	Unit 3	32	bag	n.	袋；包	0	0	1	16	
+old-7a	Unit 3	33	in	prep.	在……里	0	0	1	17	
+old-7a	Unit 3	34	library	n.	图书馆	0	0	1	17	
+old-7a	Unit 3	35	ask	v.	请求；要求；询问	0	0	1	17	
+old-7a	Unit 3	36	ask ... for ...		请求；恳求（给予）	1	0	0	17	
+old-7a	Unit 3	37	find	v.	（过去式、过去分词found）找到；发现	0	0	1	17	
+old-7a	Unit 3	38	some	adj. pron.	一些；某些　有些；有的	0	0	1	17	
+old-7a	Unit 3	39	classroom	n.	教室	0	0	1	17	
+old-7a	Unit 3	40	e-mail	v. n.	（=email）　给……发电子邮件；用电邮发送　电子邮件	0	0	1	17	
+old-7a	Unit 3	41	at	prep.	（提供电话号码等时使用）按照；根据；在（某处、某时间或时刻）	0	0	1	17	
+old-7a	Unit 3	42	call	v.	（给……）打电话	0	0	1	17	
+old-7a	Unit 3	43	lost	v.	（动词lose的过去式）遗失；丢失	0	0	1	17	
+old-7a	Unit 3	44	must	modal v.	必须	0	0	1	17	
+old-7a	Unit 3	45	set	n.	一套；一副；一组	0	0	1	18	
+old-7a	Unit 3	46	a set of		一套；一副；一组	1	0	0	18	
+old-7a	Unit 3	47	Anna		安娜（女名）	0	1	0	14	
+old-7a	Unit 3	48	John		约翰（男名）	0	1	0	17	
+old-7a	Unit 3	49	David		戴维（男名）	0	1	0	18	
+old-7a	Unit 4	1	where	adv.	在哪里；到哪里	0	0	1	19	
+old-7a	Unit 4	2	table	n.	桌子	0	0	1	19	
+old-7a	Unit 4	3	bed	n.	床	0	0	1	19	
+old-7a	Unit 4	4	bookcase	n.	书架；书柜	0	0	0	19	
+old-7a	Unit 4	5	sofa	n.	沙发	0	0	1	19	
+old-7a	Unit 4	6	chair	n.	椅子	0	0	1	19	
+old-7a	Unit 4	7	on	prep.	在……上	0	0	1	19	
+old-7a	Unit 4	8	under	prep.	在……下	0	0	1	19	
+old-7a	Unit 4	9	come	v.	来；来到	0	0	1	20	
+old-7a	Unit 4	10	come on		快点儿	1	0	0	20	
+old-7a	Unit 4	11	desk	n.	书桌	0	0	1	20	
+old-7a	Unit 4	12	think	v.	认为；想；思考	0	0	1	20	
+old-7a	Unit 4	13	room	n.	房间	0	0	1	20	
+old-7a	Unit 4	14	their	pron.	他（她、它）们的	0	0	1	20	
+old-7a	Unit 4	15	hat	n.	帽子	0	0	1	20	
+old-7a	Unit 4	16	head	n.	头	0	0	1	20	
+old-7a	Unit 4	17	yeah	interj.	是的；对	0	0	0	20	
+old-7a	Unit 4	18	know	v.	知道；了解	0	0	1	21	
+old-7a	Unit 4	19	radio	n.	收音机；无线电广播	0	0	1	22	
+old-7a	Unit 4	20	clock	n.	时钟	0	0	1	22	
+old-7a	Unit 4	21	tape	n.	磁带；录音带；录像带	0	0	1	22	
+old-7a	Unit 4	22	player	n.	播放机	0	0	1	22	
+old-7a	Unit 4	23	tape player		磁带播放机	1	0	0	22	
+old-7a	Unit 4	24	model	n.	模型	0	0	1	22	
+old-7a	Unit 4	25	plane	n.	飞机	0	0	1	22	
+old-7a	Unit 4	26	model plane		飞机模型	1	0	0	22	
+old-7a	Unit 4	27	tidy	adj.	整洁的；井井有条的	0	0	1	23	
+old-7a	Unit 4	28	but	conj.	但是	0	0	1	23	
+old-7a	Unit 4	29	our	pron.	我们的	0	0	1	23	
+old-7a	Unit 4	30	everywhere	adv.	处处；到处；各个地方	0	0	1	23	
+old-7a	Unit 4	31	always	adv.	总是	0	0	1	23	
+old-7a	Unit 5	1	do	aux v. & v.	（第三人称单数形式does）用于构成否定句和疑问句；做；干	0	0	1	25	
+old-7a	Unit 5	2	have	v.	有	0	0	1	25	
+old-7a	Unit 5	3	tennis	n.	网球	0	0	1	25	
+old-7a	Unit 5	4	ball	n.	球	0	0	1	25	
+old-7a	Unit 5	5	ping-pong	n.	乒乓球	0	0	1	25	
+old-7a	Unit 5	6	bat	n.	球棒；球拍	0	0	0	25	
+old-7a	Unit 5	7	soccer	n.	（英式）足球	0	0	1	25	
+old-7a	Unit 5	8	soccer ball		（英式）足球	1	0	0	25	
+old-7a	Unit 5	9	volleyball	n.	排球	0	0	1	25	
+old-7a	Unit 5	10	basketball	n.	篮球	0	0	1	25	
+old-7a	Unit 5	11	hey	interj.	嘿；喂	0	0	0	26	
+old-7a	Unit 5	12	let	v.	允许；让	0	0	1	26	
+old-7a	Unit 5	13	us	pron.	（we的宾格）我们	0	0	1	26	
+old-7a	Unit 5	14	let’s = let us		让我们（一起）	1	0	0	26	
+old-7a	Unit 5	15	go	v.	去；走	0	0	1	26	
+old-7a	Unit 5	16	we	pron.	我们	0	0	1	26	
+old-7a	Unit 5	17	late	adj.	迟到	0	0	1	26	
+old-7a	Unit 5	18	has	v.	（have的第三人称单数形式）有	0	0	1	26	
+old-7a	Unit 5	19	get	v.	去取（或带来）；得到	0	0	1	26	
+old-7a	Unit 5	20	great	adj.	美妙的；伟大的	0	0	1	27	
+old-7a	Unit 5	21	play	v.	参加（比赛或运动）；玩耍	0	0	1	27	
+old-7a	Unit 5	22	sound	v.	听起来好像	0	0	1	27	
+old-7a	Unit 5	23	interesting	adj.	有趣的	0	0	1	28	
+old-7a	Unit 5	24	boring	adj.	没趣的；令人厌倦的	0	0	1	28	
+old-7a	Unit 5	25	fun	adj. n.	有趣的；使人快乐的　乐趣；快乐	0	0	1	28	
+old-7a	Unit 5	26	difficult	adj.	困难的	0	0	1	28	
+old-7a	Unit 5	27	relaxing	adj.	轻松的；令人放松的	0	0	1	28	
+old-7a	Unit 5	28	watch	v.	注视；观看	0	0	1	28	
+old-7a	Unit 5	29	TV	n.	（=television）电视；电视机	0	0	1	28	
+old-7a	Unit 5	30	watch TV		看电视	1	0	0	28	
+old-7a	Unit 5	31	same	adj.	相同的	0	0	1	29	
+old-7a	Unit 5	32	love	v. & n.	爱；喜爱	0	0	1	29	
+old-7a	Unit 5	33	with	prep.	和……在一起；带有；使用	0	0	1	29	
+old-7a	Unit 5	34	sport	n.	体育运动	0	0	1	29	
+old-7a	Unit 5	35	them	pron.	（they的宾格）他（她、它）们	0	0	1	29	
+old-7a	Unit 5	36	only	adv.	只；仅	0	0	1	29	
+old-7a	Unit 5	37	like	v.	喜欢；喜爱	0	0	1	29	
+old-7a	Unit 5	38	easy	adj.	容易的；不费力的	0	0	1	29	
+old-7a	Unit 5	39	after	prep. & conj.	在……以后	0	0	1	29	
+old-7a	Unit 5	40	class	n.	班级；课	0	0	1	29	
+old-7a	Unit 5	41	classmate	n.	同班同学	0	0	1	29	
+old-7a	Unit 5	42	Bill		比尔（男名）	0	1	0	26	
+old-7a	Unit 6	1	banana	n.	香蕉	0	0	1	31	
+old-7a	Unit 6	2	hamburger	n.	汉堡包	0	0	1	31	
+old-7a	Unit 6	3	tomato	n.	西红柿	0	0	1	31	
+old-7a	Unit 6	4	ice-cream	n.	冰激凌	0	0	1	31	
+old-7a	Unit 6	5	salad	n.	沙拉	0	0	1	31	
+old-7a	Unit 6	6	strawberry	n.	草莓	0	0	1	31	
+old-7a	Unit 6	7	pear	n.	梨	0	0	1	31	
+old-7a	Unit 6	8	milk	n.	牛奶	0	0	1	31	
+old-7a	Unit 6	9	bread	n.	面包	0	0	1	31	
+old-7a	Unit 6	10	birthday	n.	生日	0	0	1	32	
+old-7a	Unit 6	11	dinner	n.	（中午或晚上吃的）正餐	0	0	1	32	
+old-7a	Unit 6	12	week	n.	周；星期	0	0	1	32	
+old-7a	Unit 6	13	think about		思考；思索	1	0	0	32	
+old-7a	Unit 6	14	food	n.	食物	0	0	1	32	
+old-7a	Unit 6	15	sure	adv.	当然；肯定；一定	0	0	1	32	
+old-7a	Unit 6	16	How about ...?		（提出建议）……怎么样？	1	0	0	32	
+old-7a	Unit 6	17	burger	n.	（=hamburger）汉堡包	0	0	0	32	
+old-7a	Unit 6	18	vegetable	n.	蔬菜	0	0	1	32	
+old-7a	Unit 6	19	fruit	n.	水果	0	0	1	32	
+old-7a	Unit 6	20	right	adj.	正确的；适当的	0	0	1	32	
+old-7a	Unit 6	21	apple	n.	苹果	0	0	1	32	
+old-7a	Unit 6	22	then	adv.	那么	0	0	1	32	
+old-7a	Unit 6	23	egg	n.	蛋；鸡蛋	0	0	1	33	
+old-7a	Unit 6	24	carrot	n.	胡萝卜	0	0	1	33	
+old-7a	Unit 6	25	rice	n.	大米；米饭	0	0	1	33	
+old-7a	Unit 6	26	chicken	n.	鸡肉	0	0	1	33	
+old-7a	Unit 6	27	so	conj.	（引出评论或问题）那么	0	0	1	33	
+old-7a	Unit 6	28	breakfast	n.	早餐；早饭	0	0	1	34	
+old-7a	Unit 6	29	lunch	n.	午餐	0	0	1	34	
+old-7a	Unit 6	30	star	n.	明星；星星	0	0	1	35	
+old-7a	Unit 6	31	eat	v.	吃	0	0	1	35	
+old-7a	Unit 6	32	well	adv.	好；令人满意地	0	0	1	35	
+old-7a	Unit 6	33	habit	n.	习惯	0	0	1	35	
+old-7a	Unit 6	34	healthy	adj.	健康的	0	0	1	35	
+old-7a	Unit 6	35	really	adv.	真正地	0	0	1	35	
+old-7a	Unit 6	36	question	n.	问题	0	0	1	35	
+old-7a	Unit 6	37	want	v.	需要；想要	0	0	1	35	
+old-7a	Unit 6	38	be	v.	变成	0	0	1	35	
+old-7a	Unit 6	39	fat	adj.	肥的；肥胖的	0	0	1	35	
+old-7a	Unit 7	1	much	pron. & adj.	许多；大量；多少	0	0	1	37	
+old-7a	Unit 7	2	How much ...?		（购物时）……多少钱？	1	0	0	37	
+old-7a	Unit 7	3	sock	n.	短袜	0	0	1	37	
+old-7a	Unit 7	4	T-shirt	n.	T恤衫	0	0	1	37	
+old-7a	Unit 7	5	shorts	n.	(pl.)短裤	0	0	1	37	
+old-7a	Unit 7	6	sweater	n.	毛衣	0	0	1	37	
+old-7a	Unit 7	7	trousers	n.	(pl.)裤子	0	0	1	37	
+old-7a	Unit 7	8	shoe	n.	鞋	0	0	1	37	
+old-7a	Unit 7	9	skirt	n.	裙子	0	0	1	37	
+old-7a	Unit 7	10	dollar	n.	元（美国、加拿大等国的货币单位，符号为$）	0	0	1	37	
+old-7a	Unit 7	11	big	adj.	大的；大号的	0	0	1	38	
+old-7a	Unit 7	12	small	adj.	小的；小号的	0	0	1	38	
+old-7a	Unit 7	13	short	adj.	短的；矮的	0	0	1	38	
+old-7a	Unit 7	14	long	adj.	长的	0	0	1	38	
+old-7a	Unit 7	15	woman	n.	女子	0	0	1	38	
+old-7a	Unit 7	16	Can I help you?		我能帮您吗？	1	0	0	38	
+old-7a	Unit 7	17	need	v.	需要	0	0	1	38	
+old-7a	Unit 7	18	look	v.	看；看上去	0	0	1	38	
+old-7a	Unit 7	19	pair	n.	一双；一对	0	0	1	38	
+old-7a	Unit 7	20	take	v.	买下；拿；取	0	0	1	38	
+old-7a	Unit 7	21	Here you are.		给你。	1	0	0	38	
+old-7a	Unit 7	22	ten	num.	十	0	0	1	40	
+old-7a	Unit 7	23	eleven	num.	十一	0	0	1	40	
+old-7a	Unit 7	24	twelve	num.	十二	0	0	1	40	
+old-7a	Unit 7	25	thirteen	num.	十三	0	0	1	40	
+old-7a	Unit 7	26	fifteen	num.	十五	0	0	1	40	
+old-7a	Unit 7	27	eighteen	num.	十八	0	0	1	40	
+old-7a	Unit 7	28	twenty	num.	二十	0	0	1	40	
+old-7a	Unit 7	29	thirty	num.	三十	0	0	1	40	
+old-7a	Unit 7	30	Mr.		（用于男子的姓氏或姓名前）先生	0	0	1	41	
+old-7a	Unit 7	31	clothes	n.	(pl.)衣服；服装	0	0	1	41	
+old-7a	Unit 7	32	store	n.	商店	0	0	1	41	
+old-7a	Unit 7	33	buy	v.	购买；买	0	0	1	41	
+old-7a	Unit 7	34	sale	n.	特价销售；出售	0	0	1	41	
+old-7a	Unit 7	35	sell	v.	出售；销售；卖	0	0	1	41	
+old-7a	Unit 7	36	all	adj.	所有的；全部的	0	0	1	41	
+old-7a	Unit 7	37	very	adv.	很；非常	0	0	1	41	
+old-7a	Unit 7	38	price	n.	价格	0	0	1	41	
+old-7a	Unit 7	39	boy	n.	男孩	0	0	1	41	
+old-7a	Unit 7	40	a pair of		一双	1	0	0	41	
+old-7a	Unit 8	1	when	adv.	（疑问副词）什么时候	0	0	1	43	
+old-7a	Unit 8	2	month	n.	月；月份	0	0	1	43	
+old-7a	Unit 8	3	January	n.	一月	0	1	1	43	
+old-7a	Unit 8	4	February	n.	二月	0	1	1	43	
+old-7a	Unit 8	5	March	n.	三月	0	1	1	43	
+old-7a	Unit 8	6	April	n.	四月	0	1	1	43	
+old-7a	Unit 8	7	May	n.	五月	0	1	1	43	
+old-7a	Unit 8	8	June	n.	六月	0	1	1	43	
+old-7a	Unit 8	9	July	n.	七月	0	1	1	43	
+old-7a	Unit 8	10	August	n.	八月	0	1	1	43	
+old-7a	Unit 8	11	September	n.	九月	0	1	1	43	
+old-7a	Unit 8	12	October	n.	十月	0	1	1	43	
+old-7a	Unit 8	13	November	n.	十一月	0	1	1	43	
+old-7a	Unit 8	14	December	n.	十二月	0	1	1	43	
+old-7a	Unit 8	15	happy	adj.	愉快的；高兴的	0	0	1	44	
+old-7a	Unit 8	16	Happy birthday!		生日快乐！	1	0	0	44	
+old-7a	Unit 8	17	old	adj.	年老的；旧的	0	0	1	44	
+old-7a	Unit 8	18	How old ...?		……多大年纪？……几岁了？	1	0	0	44	
+old-7a	Unit 8	19	party	n.	聚会	0	0	1	44	
+old-7a	Unit 8	20	See you!		再见！	1	0	0	44	
+old-7a	Unit 8	21	first	num.	第一	0	0	1	45	
+old-7a	Unit 8	22	second	num.	第二	0	0	1	45	
+old-7a	Unit 8	23	third	num.	第三	0	0	1	45	
+old-7a	Unit 8	24	fifth	num.	第五	0	0	1	45	
+old-7a	Unit 8	25	eighth	num.	第八	0	0	1	45	
+old-7a	Unit 8	26	ninth	num.	第九	0	0	1	45	
+old-7a	Unit 8	27	twelfth	num.	第十二	0	0	1	45	
+old-7a	Unit 8	28	twentieth	num.	第二十	0	0	1	45	
+old-7a	Unit 8	29	test	n.	测验；检查	0	0	1	46	
+old-7a	Unit 8	30	trip	n.	旅游；旅行	0	0	1	46	
+old-7a	Unit 8	31	art	n.	艺术；美术	0	0	1	47	
+old-7a	Unit 8	32	festival	n.	（音乐、戏剧等的）会演节；节日	0	0	1	47	
+old-7a	Unit 8	33	dear	adj.	亲爱的	0	0	1	47	
+old-7a	Unit 8	34	student	n.	学生	0	0	1	47	
+old-7a	Unit 8	35	thing	n.	东西；事情	0	0	1	47	
+old-7a	Unit 8	36	term	n.	学期	0	0	1	47	
+old-7a	Unit 8	37	busy	adj.	忙碌的；无暇的	0	0	1	47	
+old-7a	Unit 8	38	time	n.	时间	0	0	1	47	
+old-7a	Unit 8	39	Have a good time!		（表示祝愿）过得愉快！	1	0	0	47	
+old-7a	Unit 8	40	there	adv.	（在）那里	0	0	1	48	
+old-7a	Unit 9	1	favorite	adj. & n.	（=favourite）特别喜爱的(人或事物)	0	0	1	49	
+old-7a	Unit 9	2	subject	n.	学科；科目	0	0	1	49	
+old-7a	Unit 9	3	science	n.	科学	0	0	1	49	
+old-7a	Unit 9	4	P.E.	n.	（=physical education）体育	0	0	1	49	
+old-7a	Unit 9	5	music	n.	音乐；乐曲	0	0	1	49	
+old-7a	Unit 9	6	math	n.	（=maths）数学	0	0	1	49	
+old-7a	Unit 9	7	Chinese	n. adj.	语文；汉语　汉语的；中国的	0	1	1	49	
+old-7a	Unit 9	8	geography	n.	地理（学）	0	0	1	49	
+old-7a	Unit 9	9	history	n.	历史	0	0	1	49	
+old-7a	Unit 9	10	why	adv.	为什么	0	0	1	50	
+old-7a	Unit 9	11	because	conj.	因为	0	0	1	50	
+old-7a	Unit 9	12	Monday	n.	星期一	0	1	1	50	
+old-7a	Unit 9	13	Friday	n.	星期五	0	1	1	50	
+old-7a	Unit 9	14	Saturday	n.	星期六	0	1	1	50	
+old-7a	Unit 9	15	for sure		无疑；肯定	1	0	0	50	
+old-7a	Unit 9	16	free	adj.	空闲的	0	0	1	52	
+old-7a	Unit 9	17	cool	adj.	妙极的；酷的	0	0	1	52	
+old-7a	Unit 9	18	Tuesday	n.	星期二	0	1	1	52	
+old-7a	Unit 9	19	Wednesday	n.	星期三	0	1	1	52	
+old-7a	Unit 9	20	Thursday	n.	星期四	0	1	1	52	
+old-7a	Unit 9	21	Sunday	n.	星期日	0	1	1	52	
+old-7a	Unit 9	22	A.M.		（=a.m.）上午	0	0	0	52	
+old-7a	Unit 9	23	P.M.		（=p.m.）下午；午后	0	0	0	52	
+old-7a	Unit 9	24	useful	adj.	有用的；有益的	0	0	1	53	
+old-7a	Unit 9	25	from	prep.	（表示开始的时间）从……开始	0	0	1	53	
+old-7a	Unit 9	26	from ... to ...		从……到……	1	0	0	53	
+old-7a	Unit 9	27	Mrs.		（用于女子的姓氏或姓名前）太太；夫人	0	0	1	53	
+old-7a	Unit 9	28	finish	v.	完成；做好	0	0	1	53	
+old-7a	Unit 9	29	lesson	n.	课；一节课	0	0	1	53	
+old-7a	Unit 9	30	hour	n.	小时	0	0	1	53	

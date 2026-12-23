@@ -1,0 +1,522 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+old-7b	Unit 1	1	guitar	n.	吉他	0	0	1	1	
+old-7b	Unit 1	2	sing	v.	唱歌	0	0	1	1	
+old-7b	Unit 1	3	swim	v. & n.	游泳	0	0	1	1	
+old-7b	Unit 1	4	dance	v. n.	跳舞　舞蹈	0	0	1	1	
+old-7b	Unit 1	5	draw	v.	画	0	0	1	1	
+old-7b	Unit 1	6	chess	n.	国际象棋	0	0	1	1	
+old-7b	Unit 1	7	play chess		下国际象棋	1	0	0	1	
+old-7b	Unit 1	8	speak	v.	说（某种语言）；说话	0	0	1	1	
+old-7b	Unit 1	9	speak English		说英语	1	0	0	1	
+old-7b	Unit 1	10	join	v.	参加；加入	0	0	1	1	
+old-7b	Unit 1	11	club	n.	俱乐部；社团	0	0	1	1	
+old-7b	Unit 1	12	be good at ...		擅长于……	1	0	0	2	
+old-7b	Unit 1	13	tell	v.	讲述；告诉	0	0	1	2	
+old-7b	Unit 1	14	story	n.	故事；小说	0	0	1	2	
+old-7b	Unit 1	15	write	v.	写作；写字	0	0	1	3	
+old-7b	Unit 1	16	show	n. v.	演出；节目　给……看；展示	0	0	1	3	
+old-7b	Unit 1	17	or	conj.	或者；也不（用于否定句）	0	0	1	3	
+old-7b	Unit 1	18	talk	v. & n.	说话；交谈	0	0	1	3	
+old-7b	Unit 1	19	talk to ...		跟……说	1	0	0	3	
+old-7b	Unit 1	20	kung fu	n.	（中国）功夫	1	0	0	3	
+old-7b	Unit 1	21	drum	n.	鼓	0	0	1	4	
+old-7b	Unit 1	22	play the drums		敲鼓	1	0	0	4	
+old-7b	Unit 1	23	piano	n.	钢琴	0	0	1	4	
+old-7b	Unit 1	24	play the piano		弹钢琴	1	0	0	4	
+old-7b	Unit 1	25	violin	n.	小提琴	0	0	1	4	
+old-7b	Unit 1	26	play the violin		拉小提琴	1	0	0	4	
+old-7b	Unit 1	27	also	adv.	也；而且	0	0	1	5	
+old-7b	Unit 1	28	people	n.	人；人们	0	0	1	5	
+old-7b	Unit 1	29	home	n. adv.	家；活动本部　到家；在家	0	0	1	5	
+old-7b	Unit 1	30	be good with ...		善于应付……的；对……有办法	1	0	0	5	
+old-7b	Unit 1	31	make	v.	使成为；制造	0	0	1	5	
+old-7b	Unit 1	32	make friends		结交朋友	1	0	0	5	
+old-7b	Unit 1	33	today	adv.	在今天	0	0	1	5	
+old-7b	Unit 1	34	help (sb.) with sth.		在某方面帮助（某人）	1	0	0	5	
+old-7b	Unit 1	35	center	n.	（=centre）中心；中央	0	0	1	5	
+old-7b	Unit 1	36	weekend	n.	周末	0	0	1	5	
+old-7b	Unit 1	37	on the weekend		（在）周末	1	0	0	5	
+old-7b	Unit 1	38	teach	v.	教；讲授	0	0	1	5	
+old-7b	Unit 1	39	musician	n.	音乐家	0	0	1	6	
+old-7b	Unit 1	40	Lisa		莉萨（女名）	0	1	0	2	
+old-7b	Unit 1	41	Jill		吉尔（女名）	0	1	0	3	
+old-7b	Unit 1	42	Peter		彼得（男名）	0	1	0	5	
+old-7b	Unit 2	1	up	adv.	向上	0	0	1	7	
+old-7b	Unit 2	2	get up		起床；站起	1	0	0	7	
+old-7b	Unit 2	3	dress	v. n.	穿衣服　连衣裙	0	0	1	7	
+old-7b	Unit 2	4	get dressed		穿上衣服	1	0	0	7	
+old-7b	Unit 2	5	brush	v. n.	刷；刷净　刷子	0	0	1	7	
+old-7b	Unit 2	6	tooth	n.	牙齿	0	0	1	7	
+old-7b	Unit 2	7	shower	n. & v. n.	淋浴　淋浴器（间）	0	0	1	7	
+old-7b	Unit 2	8	take a shower		洗淋浴	1	0	0	7	
+old-7b	Unit 2	9	usually	adv.	通常地；一般地	0	0	1	7	
+old-7b	Unit 2	10	forty	num.	四十	0	0	1	7	
+old-7b	Unit 2	11	wow	interj.	（表示惊奇或敬佩）哇；呀	0	0	1	8	
+old-7b	Unit 2	12	never	adv.	从不；绝不	0	0	1	8	
+old-7b	Unit 2	13	early	adv. & adj.	早（的）	0	0	1	8	
+old-7b	Unit 2	14	fifty	num.	五十	0	0	1	8	
+old-7b	Unit 2	15	job	n.	工作；职业	0	0	1	8	
+old-7b	Unit 2	16	work	v. & n.	工作	0	0	1	8	
+old-7b	Unit 2	17	station	n.	电（视）台；车站	0	0	1	8	
+old-7b	Unit 2	18	radio station		广播电台	1	0	0	8	
+old-7b	Unit 2	19	o’clock	adv.	（表示整点）……点钟	0	0	1	8	
+old-7b	Unit 2	20	night	n.	晚上；夜晚	0	0	1	8	
+old-7b	Unit 2	21	funny	adj.	奇怪的；滑稽好笑的	0	0	1	8	
+old-7b	Unit 2	22	exercise	v. & n.	锻炼；练习	0	0	1	8	
+old-7b	Unit 2	23	on weekends		（在）周末	1	0	0	9	
+old-7b	Unit 2	24	best	adj. adv.	最好的　最好地；最	0	0	1	9	
+old-7b	Unit 2	25	group	n.	组；群	0	0	1	9	
+old-7b	Unit 2	26	half	n. & pron.	一半；半数	0	0	1	10	
+old-7b	Unit 2	27	past	prep. adj.	晚于；过（时间）　过去的	0	0	1	10	
+old-7b	Unit 2	28	quarter	n.	一刻钟；四分之一	0	0	1	10	
+old-7b	Unit 2	29	homework	n.	家庭作业	0	0	1	10	
+old-7b	Unit 2	30	do (one’s) homework		做作业	1	0	0	10	
+old-7b	Unit 2	31	run	v.	跑；奔	0	0	1	10	
+old-7b	Unit 2	32	clean	v. adj.	打扫；弄干净　干净的	0	0	1	10	
+old-7b	Unit 2	33	walk	n. & v.	行走；步行	0	0	1	10	
+old-7b	Unit 2	34	take a walk		散步；走一走	1	0	0	10	
+old-7b	Unit 2	35	quickly	adv.	很快地	0	0	1	11	
+old-7b	Unit 2	36	either	conj. adv.	或者　也（用在否定词组后）	0	0	1	11	
+old-7b	Unit 2	37	either ... or ...		要么……要么……；或者……或者……	1	0	0	11	
+old-7b	Unit 2	38	lot	pron.	大量；许多	0	0	1	11	
+old-7b	Unit 2	39	lots of		大量；许多	1	0	0	11	
+old-7b	Unit 2	40	sometimes	adv.	有时	0	0	1	11	
+old-7b	Unit 2	41	taste	v. n.	有……的味道；品尝　味道；滋味	0	0	1	11	
+old-7b	Unit 2	42	life	n.	生活；生命	0	0	1	12	
+old-7b	Unit 2	43	Rick		里克（男名）	0	1	0	7	
+old-7b	Unit 2	44	Jim		吉姆（男名）	0	1	0	8	
+old-7b	Unit 2	45	Scott		斯科特（男名）	0	1	0	8	
+old-7b	Unit 2	46	Tony		托尼（男名）	0	1	0	11	
+old-7b	Unit 3	1	get to		到达	1	0	0	13	
+old-7b	Unit 3	2	train	n.	火车	0	0	1	13	
+old-7b	Unit 3	3	bus	n.	公共汽车	0	0	1	13	
+old-7b	Unit 3	4	subway	n.	地铁	0	0	1	13	
+old-7b	Unit 3	5	take the subway		乘地铁	1	0	0	13	
+old-7b	Unit 3	6	ride	v. n.	骑　旅程	0	0	1	13	
+old-7b	Unit 3	7	bike	n.	自行车	0	0	1	13	
+old-7b	Unit 3	8	ride a bike		骑自行车	1	0	0	13	
+old-7b	Unit 3	9	sixty	num.	六十	0	0	1	14	
+old-7b	Unit 3	10	seventy	num.	七十	0	0	1	14	
+old-7b	Unit 3	11	eighty	num.	八十	0	0	1	14	
+old-7b	Unit 3	12	ninety	num.	九十	0	0	1	14	
+old-7b	Unit 3	13	hundred	num.	一百	0	0	1	14	
+old-7b	Unit 3	14	minute	n.	分钟	0	0	1	14	
+old-7b	Unit 3	15	far	adv. & adj.	远；远的	0	0	1	14	
+old-7b	Unit 3	16	kilometer	n.	（=kilometre）（abbr. km）千米；公里	0	0	1	14	
+old-7b	Unit 3	17	new	adj.	新的；刚出现的	0	0	1	14	
+old-7b	Unit 3	18	every	adj.	每一；每个	0	0	1	14	
+old-7b	Unit 3	19	every day		每天	1	0	0	14	
+old-7b	Unit 3	20	by	prep.	（表示方式）乘（交通工具）	0	0	1	14	
+old-7b	Unit 3	21	by bike		骑自行车	1	0	0	14	
+old-7b	Unit 3	22	drive	v.	开车	0	0	1	15	
+old-7b	Unit 3	23	car	n.	小汽车；轿车	0	0	1	15	
+old-7b	Unit 3	24	live	v.	居住；生活	0	0	1	15	
+old-7b	Unit 3	25	stop	n.	车站；停止	0	0	1	16	
+old-7b	Unit 3	26	think of		认为；想起	1	0	0	16	
+old-7b	Unit 3	27	cross	v.	横过；越过	0	0	1	17	
+old-7b	Unit 3	28	river	n.	河；江	0	0	1	17	
+old-7b	Unit 3	29	many	adj. & pron.	许多	0	0	1	17	
+old-7b	Unit 3	30	village	n.	村庄；村镇	0	0	1	17	
+old-7b	Unit 3	31	between	prep.	介于……之间	0	0	1	17	
+old-7b	Unit 3	32	between ... and ...		在……和……之间	1	0	0	17	
+old-7b	Unit 3	33	bridge	n.	桥	0	0	1	17	
+old-7b	Unit 3	34	boat	n.	小船	0	0	1	17	
+old-7b	Unit 3	35	ropeway	n.	索道	0	0	0	17	
+old-7b	Unit 3	36	year	n.	年；岁	0	0	1	17	
+old-7b	Unit 3	37	afraid	adj.	害怕；畏惧	0	0	1	17	
+old-7b	Unit 3	38	like	prep.	像；怎么样	0	0	1	17	
+old-7b	Unit 3	39	villager	n.	村民	0	0	1	17	
+old-7b	Unit 3	40	leave	v.	离开；留下	0	0	1	17	
+old-7b	Unit 3	41	dream	n. v.	梦想；睡梦　做梦	0	0	1	17	
+old-7b	Unit 3	42	true	adj.	真的；符合事实的	0	0	1	17	
+old-7b	Unit 3	43	come true		实现；成为现实	1	0	0	17	
+old-7b	Unit 3	44	Dave		戴夫（男名）	0	1	0	13	
+old-7b	Unit 4	1	rule	n.	规则；规章	0	0	1	19	
+old-7b	Unit 4	2	arrive	v.	到达	0	0	1	19	
+old-7b	Unit 4	3	(be) on time		准时	1	0	0	19	
+old-7b	Unit 4	4	hallway	n.	走廊；过道	0	0	0	19	
+old-7b	Unit 4	5	hall	n.	大厅；礼堂	0	0	1	19	
+old-7b	Unit 4	6	dining hall		餐厅	1	0	1	19	
+old-7b	Unit 4	7	listen	v.	听；倾听	0	0	1	19	
+old-7b	Unit 4	8	listen to ...		听……	1	0	0	19	
+old-7b	Unit 4	9	fight	v. & n.	打架；战斗	0	0	1	19	
+old-7b	Unit 4	10	sorry	adj.	抱歉的；难过的；惋惜的	0	0	1	19	
+old-7b	Unit 4	11	outside	adv. adj.	在外面　外面的	0	0	1	20	
+old-7b	Unit 4	12	wear	v.	穿；戴	0	0	1	20	
+old-7b	Unit 4	13	important	adj.	重要的	0	0	1	20	
+old-7b	Unit 4	14	bring	v.	带来；取来	0	0	1	20	
+old-7b	Unit 4	15	have to		必须；不得不	1	0	0	20	
+old-7b	Unit 4	16	uniform	n.	校服；制服	0	0	0	20	
+old-7b	Unit 4	17	quiet	adj.	安静的	0	0	1	20	
+old-7b	Unit 4	18	out	adv.	外出	0	0	1	22	
+old-7b	Unit 4	19	go out		外出（娱乐）	1	0	0	22	
+old-7b	Unit 4	20	practice	v. & n.	练习	0	0	1	22	
+old-7b	Unit 4	21	dish	n.	碟；盘	0	0	1	22	
+old-7b	Unit 4	22	do the dishes		清洗餐具	1	0	0	22	
+old-7b	Unit 4	23	before	prep. & conj. adv.	在……以前　以前	0	0	1	22	
+old-7b	Unit 4	24	make one’s bed		铺床	1	0	0	23	
+old-7b	Unit 4	25	dirty	adj.	脏的	0	0	1	23	
+old-7b	Unit 4	26	kitchen	n.	厨房	0	0	1	23	
+old-7b	Unit 4	27	more	adj. & pron.	更多（的）	0	0	1	23	
+old-7b	Unit 4	28	noisy	adj.	吵闹的	0	0	1	23	
+old-7b	Unit 4	29	relax	v.	放松；休息	0	0	1	23	
+old-7b	Unit 4	30	read	v.	读；阅读	0	0	1	23	
+old-7b	Unit 4	31	terrible	adj.	非常讨厌的；可怕的	0	0	1	23	
+old-7b	Unit 4	32	feel	v.	感受；觉得	0	0	1	23	
+old-7b	Unit 4	33	strict	adj.	严格的；严厉的	0	0	1	23	
+old-7b	Unit 4	34	be strict (with sb.)		（对某人）要求严格	1	0	0	23	
+old-7b	Unit 4	35	remember	v.	记住；记起	0	0	1	23	
+old-7b	Unit 4	36	follow	v.	遵循；跟随	0	0	1	23	
+old-7b	Unit 4	37	follow the rules		遵守规则	1	0	0	23	
+old-7b	Unit 4	38	luck	n.	幸运；运气	0	0	1	23	
+old-7b	Unit 4	39	keep	v.	保持；保留	0	0	1	24	
+old-7b	Unit 4	40	hair	n.	头发；毛发	0	0	1	24	
+old-7b	Unit 4	41	learn	v.	学习；学会	0	0	1	24	
+old-7b	Unit 4	42	Clark		克拉克（姓；男名）	0	1	0	19	
+old-7b	Unit 4	43	Amy		埃米（女名）	0	1	0	19	
+old-7b	Unit 4	44	Molly		莫莉（女名）	0	1	0	23	
+old-7b	Unit 4	45	New York		纽约	1	1	0	23	
+old-7b	Unit 5	1	panda	n.	熊猫	0	0	1	25	
+old-7b	Unit 5	2	zoo	n.	动物园	0	0	1	25	
+old-7b	Unit 5	3	tiger	n.	老虎	0	0	1	25	
+old-7b	Unit 5	4	elephant	n.	大象	0	0	1	25	
+old-7b	Unit 5	5	koala	n.	树袋熊；考拉	0	0	0	25	
+old-7b	Unit 5	6	lion	n.	狮子	0	0	1	25	
+old-7b	Unit 5	7	giraffe	n.	长颈鹿	0	0	0	25	
+old-7b	Unit 5	8	animal	n.	动物	0	0	1	25	
+old-7b	Unit 5	9	cute	adj.	可爱的；机灵的	0	0	1	25	
+old-7b	Unit 5	10	lazy	adj.	懒散的；懒惰的	0	0	1	25	
+old-7b	Unit 5	11	smart	adj.	聪明的	0	0	1	25	
+old-7b	Unit 5	12	beautiful	adj.	美丽的；美好的	0	0	1	25	
+old-7b	Unit 5	13	scary	adj.	吓人的；恐怖的	0	0	0	26	
+old-7b	Unit 5	14	kind	n.	种类	0	0	1	26	
+old-7b	Unit 5	15	kind of		稍微；有点儿	1	0	0	26	
+old-7b	Unit 5	16	Australia	n.	澳大利亚	0	1	1	26	
+old-7b	Unit 5	17	south	adj. n.	南方的　南；南方	0	0	1	26	
+old-7b	Unit 5	18	Africa	n.	非洲	0	1	1	26	
+old-7b	Unit 5	19	South Africa		南非	1	1	0	26	
+old-7b	Unit 5	20	pet	n.	宠物	0	0	1	26	
+old-7b	Unit 5	21	leg	n.	腿	0	0	1	26	
+old-7b	Unit 5	22	cat	n.	猫	0	0	1	26	
+old-7b	Unit 5	23	sleep	v. & n.	睡觉	0	0	1	26	
+old-7b	Unit 5	24	friendly	adj.	友好的	0	0	1	28	
+old-7b	Unit 5	25	shy	adj.	羞怯的；腼腆的	0	0	1	28	
+old-7b	Unit 5	26	save	v.	救；救助	0	0	1	29	
+old-7b	Unit 5	27	symbol	n.	象征	0	0	0	29	
+old-7b	Unit 5	28	flag	n.	旗；旗帜	0	0	1	29	
+old-7b	Unit 5	29	forget	v.	忘记；遗忘	0	0	1	29	
+old-7b	Unit 5	30	get lost		迷路	1	0	0	29	
+old-7b	Unit 5	31	place	n.	地点；位置	0	0	1	29	
+old-7b	Unit 5	32	water	n.	水	0	0	1	29	
+old-7b	Unit 5	33	danger	n.	危险	0	0	1	29	
+old-7b	Unit 5	34	be in (great) danger		处于（极大）危险之中	1	0	0	29	
+old-7b	Unit 5	35	cut	v.	砍；切	0	0	1	29	
+old-7b	Unit 5	36	down	adv. prep.	（坐、躺、倒）下　向下；沿着	0	0	1	29	
+old-7b	Unit 5	37	cut down		砍倒	1	0	0	29	
+old-7b	Unit 5	38	tree	n.	树	0	0	1	29	
+old-7b	Unit 5	39	kill	v.	杀死；弄死	0	0	1	29	
+old-7b	Unit 5	40	ivory	n.	象牙	0	0	0	29	
+old-7b	Unit 5	41	over	prep.	超过；多于；在……上方	0	0	1	29	
+old-7b	Unit 5	42	(be) made of		由……制成的	1	0	0	29	
+old-7b	Unit 5	43	Julie		朱莉（女名）	0	1	0	26	
+old-7b	Unit 5	44	Becky		贝姬（女名）	0	1	0	30	
+old-7b	Unit 5	45	Thailand	n.	泰国	0	1	0	29	
+old-7b	Unit 5	46	Thai	adj. & n.	泰国人（的）；泰语（的）	0	1	0	29	
+old-7b	Unit 6	1	newspaper	n.	报纸	0	0	1	31	
+old-7b	Unit 6	2	read a newspaper		看报纸	1	0	0	31	
+old-7b	Unit 6	3	use	v.	使用；运用	0	0	1	31	
+old-7b	Unit 6	4	soup	n.	汤	0	0	1	31	
+old-7b	Unit 6	5	make soup		做汤	1	0	0	31	
+old-7b	Unit 6	6	wash	v.	洗	0	0	1	31	
+old-7b	Unit 6	7	movie	n.	电影	0	0	1	32	
+old-7b	Unit 6	8	go to the movies		去电影院	1	0	0	32	
+old-7b	Unit 6	9	just	adv.	只是；恰好	0	0	1	32	
+old-7b	Unit 6	10	eat out		出去吃饭	1	0	0	32	
+old-7b	Unit 6	11	house	n.	房子	0	0	1	33	
+old-7b	Unit 6	12	drink	v. n.	喝　饮料	0	0	1	33	
+old-7b	Unit 6	13	tea	n.	茶；茶叶	0	0	1	33	
+old-7b	Unit 6	14	drink tea		喝茶	1	0	0	33	
+old-7b	Unit 6	15	tomorrow	adv. n.	在明天　明天；未来	0	0	1	33	
+old-7b	Unit 6	16	pool	n.	游泳池；水池	0	0	1	34	
+old-7b	Unit 6	17	shop	v. n.	购物　商店	0	0	1	34	
+old-7b	Unit 6	18	supermarket	n.	超市	0	0	1	34	
+old-7b	Unit 6	19	man	n.	男人；人	0	0	1	34	
+old-7b	Unit 6	20	race	n.	竞赛	0	0	1	35	
+old-7b	Unit 6	21	host	n.	主人；东道主	0	0	0	35	
+old-7b	Unit 6	22	study	v. & n.	学习；研究	0	0	1	35	
+old-7b	Unit 6	23	state	n.	州	0	0	1	35	
+old-7b	Unit 6	24	the United States (of America)		（abbr. the US, the USA）美国；美利坚合众国	1	1	1	35	
+old-7b	Unit 6	25	American	adj. n.	美国的；美洲的　美国人；美洲人	0	1	1	35	
+old-7b	Unit 6	26	dragon	n.	龙	0	0	0	35	
+old-7b	Unit 6	27	Dragon Boat Festival		端午节	1	1	0	35	
+old-7b	Unit 6	28	any	adj. pron.	任何的；任一的　任何；任一	0	0	1	35	
+old-7b	Unit 6	29	other	adj. pron.	另外的；其他的　另外的人（或物）	0	0	1	35	
+old-7b	Unit 6	30	young	adj.	幼小的；年轻的	0	0	1	35	
+old-7b	Unit 6	31	child	n.	儿童	0	0	1	35	
+old-7b	Unit 6	32	miss	v.	怀念；思念；错过	0	0	1	35	
+old-7b	Unit 6	33	wish	v.	希望	0	0	1	35	
+old-7b	Unit 6	34	delicious	adj.	可口的；美味的	0	0	1	35	
+old-7b	Unit 6	35	still	adv.	还；仍然	0	0	1	35	
+old-7b	Unit 6	36	living room		客厅	1	0	0	36	
+old-7b	Unit 6	37	Steve		史蒂夫（男名）	0	1	0	32	
+old-7b	Unit 6	38	Laura		劳拉（女名）	0	1	0	32	
+old-7b	Unit 7	1	rain	v. n.	下雨　雨水	0	0	1	37	
+old-7b	Unit 7	2	windy	adj.	多风的	0	0	1	37	
+old-7b	Unit 7	3	cloudy	adj.	多云的	0	0	1	37	
+old-7b	Unit 7	4	sunny	adj.	晴朗的	0	0	1	37	
+old-7b	Unit 7	5	snow	v. n.	下雪　雪	0	0	1	37	
+old-7b	Unit 7	6	weather	n.	天气	0	0	1	37	
+old-7b	Unit 7	7	cook	v.	做饭	0	0	1	38	
+old-7b	Unit 7	8	bad	adj.	坏的；糟的	0	0	1	38	
+old-7b	Unit 7	9	park	n.	公园	0	0	1	38	
+old-7b	Unit 7	10	message	n.	信息；消息	0	0	1	38	
+old-7b	Unit 7	11	take a message		捎个口信；传话	1	0	0	38	
+old-7b	Unit 7	12	him	pron.	他（he的宾格）	0	0	1	38	
+old-7b	Unit 7	13	could	modal v.	能；可以	0	0	1	38	
+old-7b	Unit 7	14	back	adv.	回来；回原处	0	0	1	38	
+old-7b	Unit 7	15	call (sb.) back		（给某人）回电话	1	0	0	38	
+old-7b	Unit 7	16	problem	n.	困难；难题	0	0	1	38	
+old-7b	Unit 7	17	right now		此刻；马上	1	0	0	39	
+old-7b	Unit 7	18	again	adv.	再一次；又一次	0	0	1	39	
+old-7b	Unit 7	19	dry	adj.	干燥的	0	0	1	40	
+old-7b	Unit 7	20	cold	adj.	寒冷的；冷的	0	0	1	40	
+old-7b	Unit 7	21	hot	adj.	热的	0	0	1	40	
+old-7b	Unit 7	22	warm	adj.	温暖的	0	0	1	40	
+old-7b	Unit 7	23	visit	v.	拜访；参观	0	0	1	41	
+old-7b	Unit 7	24	Canada	n.	加拿大	0	1	1	41	
+old-7b	Unit 7	25	summer	n.	夏天；夏季	0	0	1	41	
+old-7b	Unit 7	26	sit	v.	坐	0	0	1	41	
+old-7b	Unit 7	27	juice	n.	果汁；饮料	0	0	1	41	
+old-7b	Unit 7	28	soon	adv.	不久；很快	0	0	1	41	
+old-7b	Unit 7	29	vacation	n.	假期	0	0	1	41	
+old-7b	Unit 7	30	on (a) vacation		度假	1	0	0	41	
+old-7b	Unit 7	31	hard	adv. adj.	努力地　困难的	0	0	1	41	
+old-7b	Unit 7	32	Europe	n.	欧洲	0	1	1	41	
+old-7b	Unit 7	33	mountain	n.	高山	0	0	1	41	
+old-7b	Unit 7	34	country	n.	国；国家	0	0	1	41	
+old-7b	Unit 7	35	skate	v.	滑冰	0	0	1	42	
+old-7b	Unit 7	36	snowy	adj.	下雪的	0	0	1	42	
+old-7b	Unit 7	37	winter	n.	冬天；冬季	0	0	1	42	
+old-7b	Unit 7	38	Russian	adj. n.	俄罗斯的　俄罗斯人；俄语	0	1	1	42	
+old-7b	Unit 7	39	snowman	n.	雪人	0	0	0	42	
+old-7b	Unit 7	40	rainy	adj.	阴雨的；多雨的	0	0	1	42	
+old-7b	Unit 7	41	Joe		乔（男名）	0	1	0	38	
+old-7b	Unit 7	42	Jeff		杰夫（男名）	0	1	0	38	
+old-7b	Unit 7	43	Moscow		莫斯科	0	1	0	37	
+old-7b	Unit 7	44	Toronto		多伦多	0	1	0	37	
+old-7b	Unit 7	45	Boston		波士顿	0	1	0	37	
+old-7b	Unit 8	1	post	n.	邮政	0	0	1	43	
+old-7b	Unit 8	2	office	n.	办公室	0	0	1	43	
+old-7b	Unit 8	3	post office		邮局	1	0	0	43	
+old-7b	Unit 8	4	police	n.	警察	0	0	1	43	
+old-7b	Unit 8	5	police station		警察局	1	0	0	43	
+old-7b	Unit 8	6	hotel	n.	旅馆；酒店	0	0	1	43	
+old-7b	Unit 8	7	restaurant	n.	餐馆	0	0	1	43	
+old-7b	Unit 8	8	bank	n.	银行	0	0	1	43	
+old-7b	Unit 8	9	hospital	n.	医院	0	0	1	43	
+old-7b	Unit 8	10	street	n.	大街	0	0	1	43	
+old-7b	Unit 8	11	pay	v. & n.	付费	0	0	1	43	
+old-7b	Unit 8	12	pay phone		付费电话	1	0	0	43	
+old-7b	Unit 8	13	near	prep.	在……附近	0	0	1	43	
+old-7b	Unit 8	14	across	adv. & prep.	过；穿过	0	0	1	44	
+old-7b	Unit 8	15	across from		在……对面	1	0	0	44	
+old-7b	Unit 8	16	front	n.	前面	0	0	1	44	
+old-7b	Unit 8	17	in front of		在……前面	1	0	0	44	
+old-7b	Unit 8	18	behind	prep.	在……的后面	0	0	1	44	
+old-7b	Unit 8	19	town	n.	镇；市镇	0	0	1	44	
+old-7b	Unit 8	20	around	prep. adv.	在……周围　在周围；大约	0	0	1	44	
+old-7b	Unit 8	21	north	n. adj.	北；北方　北方的	0	0	1	45	
+old-7b	Unit 8	22	along	prep.	沿着	0	0	1	46	
+old-7b	Unit 8	23	go along (the street)		沿着（这条街）走	1	0	0	46	
+old-7b	Unit 8	24	turn	v.	转向；翻	0	0	1	46	
+old-7b	Unit 8	25	right	adv. n.	向右边　右边	0	0	1	46	
+old-7b	Unit 8	26	left	adv. n.	向左边　左边	0	0	1	46	
+old-7b	Unit 8	27	turn right/left		向右/左转	1	0	0	46	
+old-7b	Unit 8	28	crossing	n.	十字路口	0	0	1	46	
+old-7b	Unit 8	29	neighborhood	n.	（=neighbourhood）街区；街坊	0	0	0	47	
+old-7b	Unit 8	30	spend	v.	花（时间、钱等）	0	0	1	47	
+old-7b	Unit 8	31	spend time		花时间	1	0	0	47	
+old-7b	Unit 8	32	monkey	n.	猴子	0	0	1	47	
+old-7b	Unit 8	33	climb	v.	爬	0	0	1	47	
+old-7b	Unit 8	34	road	n.	路	0	0	1	47	
+old-7b	Unit 8	35	often	adv.	时常；常常	0	0	1	47	
+old-7b	Unit 8	36	air	n.	空气	0	0	1	47	
+old-7b	Unit 8	37	sunshine	n.	阳光	0	0	0	47	
+old-7b	Unit 8	38	free	adj.	免费的	0	0	1	47	
+old-7b	Unit 8	39	enjoy	v.	享受；喜爱	0	0	1	47	
+old-7b	Unit 8	40	enjoy reading		喜欢阅读	1	0	0	47	
+old-7b	Unit 8	41	easily	adv.	容易地	0	0	1	47	
+old-7b	Unit 8	42	money	n.	钱	0	0	1	47	
+old-7b	Unit 9	1	curly	adj.	卷曲的	0	0	0	49	
+old-7b	Unit 9	2	straight	adj.	直的	0	0	1	49	
+old-7b	Unit 9	3	tall	adj.	高的	0	0	1	49	
+old-7b	Unit 9	4	medium	adj.	中等的	0	0	0	49	
+old-7b	Unit 9	5	height	n.	身高；高度	0	0	1	49	
+old-7b	Unit 9	6	(be) of medium height		中等身高	1	0	0	49	
+old-7b	Unit 9	7	thin	adj.	瘦的	0	0	1	49	
+old-7b	Unit 9	8	heavy	adj.	重的	0	0	1	49	
+old-7b	Unit 9	9	tonight	adv. & n.	（在）今晚；（在）今夜	0	0	1	50	
+old-7b	Unit 9	10	little	adj.	小的	0	0	1	50	
+old-7b	Unit 9	11	a little		一点；少量	1	0	0	50	
+old-7b	Unit 9	12	may	modal v.	也许；可能；可以	0	0	1	50	
+old-7b	Unit 9	13	cinema	n.	电影院	0	0	1	50	
+old-7b	Unit 9	14	glasses	n.	眼镜	0	0	1	50	
+old-7b	Unit 9	15	later	adv.	以后	0	0	1	50	
+old-7b	Unit 9	16	handsome	adj.	英俊的	0	0	1	51	
+old-7b	Unit 9	17	actor	n.	演员	0	0	1	51	
+old-7b	Unit 9	18	actress	n.	女演员	0	0	1	51	
+old-7b	Unit 9	19	person	n.	人	0	0	1	51	
+old-7b	Unit 9	20	nose	n.	鼻子	0	0	1	52	
+old-7b	Unit 9	21	blonde	adj.	（blond）（头发）金黄色的	0	0	0	52	
+old-7b	Unit 9	22	mouth	n.	嘴	0	0	1	52	
+old-7b	Unit 9	23	round	adj.	圆形的	0	0	1	52	
+old-7b	Unit 9	24	face	n.	脸	0	0	1	52	
+old-7b	Unit 9	25	eye	n.	眼睛	0	0	1	52	
+old-7b	Unit 9	26	singer	n.	歌手	0	0	1	52	
+old-7b	Unit 9	27	artist	n.	艺术家	0	0	1	53	
+old-7b	Unit 9	28	crime	n.	犯罪活动	0	0	0	53	
+old-7b	Unit 9	29	criminal	n.	罪犯	0	0	0	53	
+old-7b	Unit 9	30	put	v.	放	0	0	1	53	
+old-7b	Unit 9	31	each	adj. & pron.	每个；各自	0	0	1	53	
+old-7b	Unit 9	32	way	n.	方式；路线	0	0	1	53	
+old-7b	Unit 9	33	describe	v.	描述	0	0	1	53	
+old-7b	Unit 9	34	differently	adv.	不同地	0	0	1	53	
+old-7b	Unit 9	35	another	adj. & pron.	另一；又一	0	0	1	53	
+old-7b	Unit 9	36	end	n.	结尾；尽头	0	0	1	53	
+old-7b	Unit 9	37	in the end		最后	1	0	0	53	
+old-7b	Unit 9	38	real	adj.	真正的；真实的	0	0	1	53	
+old-7b	Unit 9	39	jeans	n.	牛仔裤	0	0	0	54	
+old-7b	Unit 9	40	Johnny		约翰尼（男名）	0	1	0	52	
+old-7b	Unit 9	41	Dean		迪安（姓）	0	1	0	52	
+old-7b	Unit 9	42	Tina		蒂娜（女名）	0	1	0	52	
+old-7b	Unit 9	43	Jackson		杰克逊（姓）	0	1	0	52	
+old-7b	Unit 10	1	noodle	n.	（常用复数形式）面条	0	0	1	55	
+old-7b	Unit 10	2	mutton	n.	羊肉	0	0	0	55	
+old-7b	Unit 10	3	beef	n.	牛肉	0	0	1	55	
+old-7b	Unit 10	4	cabbage	n.	卷心菜；洋白菜	0	0	0	55	
+old-7b	Unit 10	5	potato	n.	土豆；马铃薯	0	0	1	55	
+old-7b	Unit 10	6	special	n. adj.	特色菜；特价品　特别的；特殊的	0	0	1	55	
+old-7b	Unit 10	7	would	modal v.	（表示意愿）愿意	0	0	1	55	
+old-7b	Unit 10	8	would like		（表示意愿）愿意；喜欢	1	0	0	55	
+old-7b	Unit 10	9	yet	adv.	（常用于否定句或疑问句）还；仍然	0	0	1	55	
+old-7b	Unit 10	10	large	adj.	大号的；大的	0	0	1	56	
+old-7b	Unit 10	11	order	n. & v.	点菜；命令	0	0	1	56	
+old-7b	Unit 10	12	take one’s order		点菜	1	0	0	56	
+old-7b	Unit 10	13	size	n.	大小；尺码	0	0	1	56	
+old-7b	Unit 10	14	bowl	n.	碗	0	0	1	56	
+old-7b	Unit 10	15	one (large) bowl of ...		一（大）碗……	1	0	0	56	
+old-7b	Unit 10	16	tofu	n.	豆腐	0	0	0	56	
+old-7b	Unit 10	17	meat	n.	（可食用的）肉	0	0	1	57	
+old-7b	Unit 10	18	dumpling	n.	饺子	0	0	1	58	
+old-7b	Unit 10	19	porridge	n.	粥；面糊	0	0	0	58	
+old-7b	Unit 10	20	onion	n.	洋葱	0	0	0	58	
+old-7b	Unit 10	21	fish	n.	鱼；鱼肉	0	0	1	58	
+old-7b	Unit 10	22	pancake	n.	烙饼；薄饼	0	0	1	58	
+old-7b	Unit 10	23	world	n.	世界	0	0	1	59	
+old-7b	Unit 10	24	around the world		世界各地	1	0	0	59	
+old-7b	Unit 10	25	answer	n. v.	答案　回答	0	0	1	59	
+old-7b	Unit 10	26	different	adj.	不同的	0	0	1	59	
+old-7b	Unit 10	27	cake	n.	蛋糕	0	0	1	59	
+old-7b	Unit 10	28	candle	n.	蜡烛	0	0	1	59	
+old-7b	Unit 10	29	age	n.	年龄	0	0	1	59	
+old-7b	Unit 10	30	make a wish		许愿	1	0	0	59	
+old-7b	Unit 10	31	blow	v.	吹	0	0	1	59	
+old-7b	Unit 10	32	blow out		吹灭	1	0	0	59	
+old-7b	Unit 10	33	if	conj.	如果	0	0	1	59	
+old-7b	Unit 10	34	will	v.	将要；会	0	0	1	59	
+old-7b	Unit 10	35	the UK	n.	（=the United Kingdom）英国	1	1	1	59	
+old-7b	Unit 10	36	candy	n.	糖果	0	0	1	59	
+old-7b	Unit 10	37	lucky	adj.	幸运的	0	0	1	59	
+old-7b	Unit 10	38	popular	adj.	受欢迎的；普遍的	0	0	1	59	
+old-7b	Unit 10	39	get popular		受欢迎；流行	1	0	0	59	
+old-7b	Unit 10	40	cut up		切碎	1	0	0	59	
+old-7b	Unit 10	41	idea	n.	想法；主意	0	0	1	59	
+old-7b	Unit 10	42	bring good luck to ...		给……带来好运	1	0	0	59	
+old-7b	Unit 11	1	milk	v.	挤奶	0	0	1	61	
+old-7b	Unit 11	2	cow	n.	奶牛	0	0	1	61	
+old-7b	Unit 11	3	milk a cow		给奶牛挤奶	1	0	0	61	
+old-7b	Unit 11	4	horse	n.	马	0	0	1	61	
+old-7b	Unit 11	5	ride a horse		骑马	1	0	0	61	
+old-7b	Unit 11	6	feed	v.	喂养；饲养	0	0	1	61	
+old-7b	Unit 11	7	feed chickens		喂鸡	1	0	0	61	
+old-7b	Unit 11	8	farmer	n.	农民；农场主	0	0	1	61	
+old-7b	Unit 11	9	quite	adv.	相当；完全	0	0	1	61	
+old-7b	Unit 11	10	quite a lot (of ...)		许多	1	0	0	61	
+old-7b	Unit 11	11	anything	pron.	（常用于否定句或疑问句）任何东西；任何事物	0	0	1	62	
+old-7b	Unit 11	12	grow	v.	种植；生长；发育	0	0	1	62	
+old-7b	Unit 11	13	farm	n. v.	农场　务农；种田	0	0	1	62	
+old-7b	Unit 11	14	pick	v.	采；摘	0	0	1	62	
+old-7b	Unit 11	15	excellent	adj.	极好的；优秀的	0	0	1	62	
+old-7b	Unit 11	16	countryside	n.	乡村；农村	0	0	1	62	
+old-7b	Unit 11	17	in the countryside		在乡下；在农村	1	0	0	62	
+old-7b	Unit 11	18	yesterday	adv.	昨天	0	0	1	63	
+old-7b	Unit 11	19	flower	n.	花	0	0	1	63	
+old-7b	Unit 11	20	worry	v. & n.	担心；担忧	0	0	1	63	
+old-7b	Unit 11	21	luckily	adv.	幸运地；好运地	0	0	1	63	
+old-7b	Unit 11	22	sun	n.	太阳	0	0	1	63	
+old-7b	Unit 11	23	museum	n.	博物馆	0	0	1	64	
+old-7b	Unit 11	24	fire	n.	火；火灾	0	0	1	64	
+old-7b	Unit 11	25	fire station		消防站	1	0	0	64	
+old-7b	Unit 11	26	painting	n.	油画；绘画	0	0	1	64	
+old-7b	Unit 11	27	exciting	adj.	使人兴奋的；令人激动的	0	0	1	65	
+old-7b	Unit 11	28	lovely	adj.	可爱的	0	0	1	65	
+old-7b	Unit 11	29	expensive	adj.	昂贵的	0	0	1	65	
+old-7b	Unit 11	30	cheap	adj.	廉价的；便宜的	0	0	1	65	
+old-7b	Unit 11	31	slow	adj.	缓慢的；迟缓的	0	0	1	65	
+old-7b	Unit 11	32	fast	adv. & adj.	快地（的）	0	0	1	65	
+old-7b	Unit 11	33	robot	n.	机器人	0	0	1	65	
+old-7b	Unit 11	34	guide	n.	导游；向导	0	0	1	65	
+old-7b	Unit 11	35	gift	n.	礼物；赠品	0	0	1	65	
+old-7b	Unit 11	36	all in all		总的说来	1	0	0	65	
+old-7b	Unit 11	37	everything	pron.	所有事物；一切	0	0	1	65	
+old-7b	Unit 11	38	interested	adj.	感兴趣的	0	0	1	65	
+old-7b	Unit 11	39	be interested in		对……感兴趣	1	0	0	65	
+old-7b	Unit 11	40	dark	adj.	黑暗的；昏暗的	0	0	1	65	
+old-7b	Unit 11	41	hear	v.	听到；听见	0	0	1	65	
+old-7b	Unit 11	42	Carol		卡萝尔（女名）	0	1	0	61	
+old-7b	Unit 12	1	camp	v.	扎营；搭帐篷	0	0	1	67	
+old-7b	Unit 12	2	lake	n.	湖；湖泊	0	0	1	67	
+old-7b	Unit 12	3	beach	n.	海滩；沙滩	0	0	1	67	
+old-7b	Unit 12	4	badminton	n.	羽毛球运动	0	0	0	67	
+old-7b	Unit 12	5	sheep	n.	羊；绵羊	0	0	1	68	
+old-7b	Unit 12	6	as	prep.	作为；当作	0	0	1	68	
+old-7b	Unit 12	7	natural	adj.	自然的	0	0	1	68	
+old-7b	Unit 12	8	butterfly	n.	蝴蝶	0	0	0	68	
+old-7b	Unit 12	9	visitor	n.	游客；访问者	0	0	1	68	
+old-7b	Unit 12	10	tired	adj.	疲倦的；疲劳的	0	0	1	68	
+old-7b	Unit 12	11	stay	v.	停留；待	0	0	1	68	
+old-7b	Unit 12	12	stay up late		深夜不睡；熬夜	1	0	0	68	
+old-7b	Unit 12	13	away	adv.	离开；远离	0	0	1	69	
+old-7b	Unit 12	14	run away		跑开	1	0	0	69	
+old-7b	Unit 12	15	mouse	n.	老鼠；耗子	0	0	1	69	
+old-7b	Unit 12	16	baby	adj. n.	幼小的　婴儿	0	0	1	69	
+old-7b	Unit 12	17	shout	v.	呼叫；喊叫	0	0	1	69	
+old-7b	Unit 12	18	shout at ...		冲……大声叫嚷	1	0	0	69	
+old-7b	Unit 12	19	woof	interj.	（狗叫声）汪汪	0	0	0	69	
+old-7b	Unit 12	20	language	n.	语言	0	0	1	69	
+old-7b	Unit 12	21	fly	v.	飞	0	0	1	70	
+old-7b	Unit 12	22	kite	n.	风筝	0	0	1	70	
+old-7b	Unit 12	23	fly a kite		放风筝	1	0	0	70	
+old-7b	Unit 12	24	high	adj. & adv.	高的（地）	0	0	1	71	
+old-7b	Unit 12	25	high school		中学	1	0	0	71	
+old-7b	Unit 12	26	ago	adv.	以前	0	0	1	71	
+old-7b	Unit 12	27	India	n.	印度	0	1	1	71	
+old-7b	Unit 12	28	tent	n.	帐篷	0	0	0	71	
+old-7b	Unit 12	29	put up		搭起；举起	1	0	0	71	
+old-7b	Unit 12	30	moon	n.	月亮	0	0	1	71	
+old-7b	Unit 12	31	each other		互相；彼此	1	0	0	71	
+old-7b	Unit 12	32	surprise	n. v.	惊奇；惊讶　使吃惊	0	0	1	71	
+old-7b	Unit 12	33	get a surprise		吃惊	1	0	0	71	
+old-7b	Unit 12	34	snake	n.	蛇	0	0	1	71	
+old-7b	Unit 12	35	scared	adj.	惊慌的；吓坏了的	0	0	0	71	
+old-7b	Unit 12	36	move	v.	移动	0	0	1	71	
+old-7b	Unit 12	37	shout to ...		对……大声喊叫	1	0	0	71	
+old-7b	Unit 12	38	start	v.	开始；着手	0	0	1	71	
+old-7b	Unit 12	39	jump	v.	跳；跃	0	0	1	71	
+old-7b	Unit 12	40	up and down		上上下下；起伏	1	0	0	71	
+old-7b	Unit 12	41	wake	v.	弄醒；醒	0	0	1	71	
+old-7b	Unit 12	42	wake ... up		把……弄醒	1	0	0	71	
+old-7b	Unit 12	43	into	prep.	到……里面；进入	0	0	1	71	
+old-7b	Unit 12	44	forest	n.	森林	0	0	1	71	
+old-7b	Unit 12	45	ear	n.	耳朵	0	0	1	71	
+old-7b	Unit 12	46	Lucy		露西（女名）	0	1	0	67	

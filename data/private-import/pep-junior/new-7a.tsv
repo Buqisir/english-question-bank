@@ -1,0 +1,319 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+new-7a	Starter Unit 1	1	unit	n.	单元	0	0	1	1	
+new-7a	Starter Unit 1	2	starter unit		过渡单元	1	0	0	1	
+new-7a	Starter Unit 1	3	section	n.	部分；地区	0	0	0	1	
+new-7a	Starter Unit 1	4	greet	v.	招呼；问候	0	0	1	1	
+new-7a	Starter Unit 1	5	spell	v.	用字母拼；拼写	0	0	1	2	
+new-7a	Starter Unit 1	6	start	v.	开始；着手	0	0	1	4	
+new-7a	Starter Unit 1	7	conversation	n.	谈话；交谈	0	0	1	4	
+new-7a	Starter Unit 1	8	oh	interj.	哦；啊	0	0	0	4	
+new-7a	Starter Unit 1	9	bell	n.	铃（声）；钟（声）	0	0	1	4	
+new-7a	Starter Unit 1	10	Helen		海伦	0	1	0	1	
+new-7a	Starter Unit 1	11	Ella		埃拉	0	1	0	1	
+new-7a	Starter Unit 1	12	Emma		埃玛	0	1	0	1	
+new-7a	Starter Unit 1	13	Peter		彼得	0	1	0	1	
+new-7a	Starter Unit 1	14	Brown		布朗	0	1	0	2	
+new-7a	Starter Unit 1	15	PLA	abbr.	中国人民解放军	0	1	0	3	
+new-7a	Starter Unit 1	16	VR	abbr.	虚拟现实	0	0	0	3	
+new-7a	Starter Unit 1	17	CD	abbr.	光盘	0	0	0	3	
+new-7a	Starter Unit 1	18	PRC	abbr.	中华人民共和国	0	1	0	3	
+new-7a	Starter Unit 1	19	UN	abbr.	联合国	0	1	0	3	
+new-7a	Starter Unit 1	20	Miller		米勒	0	1	0	4	
+new-7a	Starter Unit 2	1	bottle	n.	瓶子	0	0	1	7	
+new-7a	Starter Unit 2	2	eraser	n.	橡皮	0	0	1	7	
+new-7a	Starter Unit 2	3	key	n.	钥匙；关键	0	0	1	7	
+new-7a	Starter Unit 2	4	thing	n.	东西；事情	0	0	1	10	
+new-7a	Starter Unit 2	5	need	v. & n.	需要	0	0	1	10	
+new-7a	Starter Unit 2	6	you’re welcome		别客气；不用谢	1	0	0	11	
+new-7a	Starter Unit 3	1	fun	n. adj.	乐趣；快乐　有趣的；使人快乐的	0	0	1	13	
+new-7a	Starter Unit 3	2	yard	n.	院子；园圃	0	0	1	13	
+new-7a	Starter Unit 3	3	carrot	n.	胡萝卜	0	0	1	13	
+new-7a	Starter Unit 3	4	goose	n.	鹅	0	0	0	14	
+new-7a	Starter Unit 3	5	count	v.	数数	0	0	1	16	
+new-7a	Starter Unit 3	6	another	adj. & pron.	另一；又一（人或事物）	0	0	1	16	
+new-7a	Starter Unit 3	7	else	adv.	其他的；别的	0	0	1	17	
+new-7a	Starter Unit 3	8	look at		看；瞧	1	0	0	17	
+new-7a	Unit 1	1	make friends		交朋友	1	0	0	19	
+new-7a	Unit 1	2	get to know		认识；了解	1	0	0	20	
+new-7a	Unit 1	3	each	adj. & pron.	每个；各自	0	0	1	20	
+new-7a	Unit 1	4	other	pron. adj.	另外的人（或物）　另外的；其他的	0	0	1	20	
+new-7a	Unit 1	5	each other		互相；彼此	1	0	0	20	
+new-7a	Unit 1	6	full	adj.	完整的；满的	0	0	1	20	
+new-7a	Unit 1	7	full name		全名	1	0	0	20	
+new-7a	Unit 1	8	grade	n.	年级；等级	0	0	1	20	
+new-7a	Unit 1	9	last name		姓氏	1	0	0	20	
+new-7a	Unit 1	10	classmate	n.	同班同学	0	0	1	21	
+new-7a	Unit 1	11	class teacher		班主任	1	0	0	21	
+new-7a	Unit 1	12	first name		名字	1	0	0	21	
+new-7a	Unit 1	13	mistake	n.	错误；失误	0	0	1	21	
+new-7a	Unit 1	14	country	n.	国家	0	0	1	22	
+new-7a	Unit 1	15	same	adj.	相同的	0	0	1	23	
+new-7a	Unit 1	16	twin	n. adj.	双胞胎之一　双胞胎之一的	0	0	1	23	
+new-7a	Unit 1	17	both	adj. & pron.	两个；两个都	0	0	1	23	
+new-7a	Unit 1	18	band	n.	乐队	0	0	1	23	
+new-7a	Unit 1	19	pot	n.	锅	0	0	1	23	
+new-7a	Unit 1	20	a lot		很；非常	1	0	0	23	
+new-7a	Unit 1	21	tofu	n.	豆腐	0	0	0	23	
+new-7a	Unit 1	22	parrot	n.	鹦鹉	0	0	1	24	
+new-7a	Unit 1	23	guitar	n.	吉他	0	0	1	24	
+new-7a	Unit 1	24	tennis	n.	网球	0	0	1	24	
+new-7a	Unit 1	25	post	n. v.	帖子；邮政　邮寄；发布	0	0	1	24	
+new-7a	Unit 1	26	even	adv.	甚至；连；愈加	0	0	1	24	
+new-7a	Unit 1	27	hey	interj.	嘿；喂	0	0	1	24	
+new-7a	Unit 1	28	play the guitar		弹吉他	1	0	0	24	
+new-7a	Unit 1	29	would	modal v.	想（用于礼貌地邀请或向某人提供某物）；将会	0	0	1	24	
+new-7a	Unit 1	30	would (’d) like to		表示愿意、喜欢	1	0	0	24	
+new-7a	Unit 1	31	information	n.	信息；消息	0	0	1	25	
+new-7a	Unit 1	32	hobby	n.	业余爱好	0	0	1	25	
+new-7a	Unit 1	33	Green		格林	0	1	0	20	
+new-7a	Unit 1	34	UK		英国	0	1	0	20	
+new-7a	Unit 1	35	US		美国	0	1	0	20	
+new-7a	Unit 1	36	Smith		史密斯	0	1	0	20	
+new-7a	Unit 1	37	Lisa		莉萨	0	1	0	23	
+new-7a	Unit 1	38	Tom		汤姆	0	1	0	23	
+new-7a	Unit 1	39	hot pot		火锅	1	0	0	23	
+new-7a	Unit 1	40	Sally		萨莉	0	1	0	23	
+new-7a	Unit 1	41	Wood		伍德	0	1	0	23	
+new-7a	Unit 1	42	Sydney		悉尼（澳大利亚城市）	0	1	0	23	
+new-7a	Unit 1	43	Australia		澳大利亚	0	1	0	23	
+new-7a	Unit 1	44	Mapo tofu		麻婆豆腐	1	1	0	23	
+new-7a	Unit 1	45	Beijing roast duck		北京烤鸭	1	1	0	24	
+new-7a	Unit 1	46	Singapore		新加坡	0	1	0	24	
+new-7a	Unit 1	47	Pauline		保利娜	0	1	0	24	
+new-7a	Unit 1	48	Lee		李	0	1	0	24	
+new-7a	Unit 1	49	Coco		科科	0	1	0	24	
+new-7a	Unit 1	50	London		伦敦（英国首都）	0	1	0	24	
+new-7a	Unit 2	1	mean	v.	意思是；打算	0	0	1	27	
+new-7a	Unit 2	2	husband	n.	丈夫	0	0	1	28	
+new-7a	Unit 2	3	bat	n.	球棒；球拍	0	0	1	29	
+new-7a	Unit 2	4	ping-pong bat		乒乓球拍	1	0	0	29	
+new-7a	Unit 2	5	play ping-pong		打乒乓球	1	0	0	29	
+new-7a	Unit 2	6	every day		每天	1	0	0	29	
+new-7a	Unit 2	7	together	adv.	在一起；共同	0	0	1	29	
+new-7a	Unit 2	8	fishing rod		钓竿	1	0	0	29	
+new-7a	Unit 2	9	spend	v.	花（时间、钱等）	0	0	1	29	
+new-7a	Unit 2	10	a lot of / lots of		大量；许多	1	0	0	29	
+new-7a	Unit 2	11	really	adv.	非常；确实；真正地	0	0	1	29	
+new-7a	Unit 2	12	activity	n.	活动	0	0	1	30	
+new-7a	Unit 2	13	chess	n.	国际象棋	0	0	1	31	
+new-7a	Unit 2	14	Chinese chess		中国象棋	1	1	0	31	
+new-7a	Unit 2	15	funny	adj.	好笑的；奇怪的	0	0	1	31	
+new-7a	Unit 2	16	laugh	v. n.	笑；发笑　笑声	0	0	1	31	
+new-7a	Unit 2	17	different	adj.	不同的	0	0	1	31	
+new-7a	Unit 2	18	violin	n.	小提琴	0	0	1	31	
+new-7a	Unit 2	19	have fun		玩得高兴	1	0	0	31	
+new-7a	Unit 2	20	pink	adj. & n.	粉红色（的）	0	0	1	32	
+new-7a	Unit 2	21	hat	n.	帽子	0	0	1	32	
+new-7a	Unit 2	22	handsome	adj.	英俊的	0	0	1	32	
+new-7a	Unit 2	23	knee	n.	膝；膝盖	0	0	1	32	
+new-7a	Unit 2	24	at night		在夜晚	1	0	0	32	
+new-7a	Unit 2	25	in the middle		中间；中部	1	0	0	32	
+new-7a	Unit 2	26	grandchild	n.	（外）孙子；（外）孙女	0	0	1	32	
+new-7a	Unit 2	27	son	n.	儿子	0	0	1	33	
+new-7a	Unit 2	28	next to		紧邻；在……近旁	1	0	0	33	
+new-7a	Unit 2	29	hike	v. & n.	远足；徒步旅行	0	0	1	33	
+new-7a	Unit 2	30	go hiking		远足；徒步旅行	1	0	0	33	
+new-7a	Unit 2	31	David		戴维	0	1	0	28	
+new-7a	Unit 2	32	Jim		吉姆	0	1	0	28	
+new-7a	Unit 2	33	Kate		凯特	0	1	0	31	
+new-7a	Unit 2	34	Lily		莉莉	0	1	0	32	
+new-7a	Unit 2	35	Ireland		爱尔兰	0	1	0	32	
+new-7a	Unit 2	36	Fred		弗雷德	0	1	0	32	
+new-7a	Unit 2	37	Sam		萨姆	0	1	0	32	
+new-7a	Unit 2	38	Jane		简	0	1	0	32	
+new-7a	Unit 2	39	Jack		杰克	0	1	0	32	
+new-7a	Unit 2	40	Sarah		萨拉	0	1	0	32	
+new-7a	Unit 2	41	Oscar		奥斯卡	0	1	0	32	
+new-7a	Unit 2	42	Lucy		露西	0	1	0	32	
+new-7a	Unit 3	1	hall	n.	礼堂；大厅	0	0	1	36	
+new-7a	Unit 3	2	dining hall		餐厅	1	0	0	36	
+new-7a	Unit 3	3	in front of		在……前面	1	0	0	36	
+new-7a	Unit 3	4	building	n.	建筑物；房子	0	0	1	36	
+new-7a	Unit 3	5	across	prep. & adv.	过；穿过	0	0	1	36	
+new-7a	Unit 3	6	across from		在对面	1	0	0	36	
+new-7a	Unit 3	7	field	n.	场地；田地	0	0	1	36	
+new-7a	Unit 3	8	sports field		运动场	1	0	0	36	
+new-7a	Unit 3	9	gym	n.	（=gymnasium）体育馆；健身房；（尤指学校的）体育活动	0	0	1	36	
+new-7a	Unit 3	10	office	n.	办公室	0	0	1	36	
+new-7a	Unit 3	11	large	adj.	大的；大号的	0	0	1	37	
+new-7a	Unit 3	12	special	adj.	特别的；特殊的	0	0	1	37	
+new-7a	Unit 3	13	smart	adj.	智能的；聪明的	0	0	1	37	
+new-7a	Unit 3	14	whiteboard	n.	白板；白色书写板	0	0	1	37	
+new-7a	Unit 3	15	put up		张贴；搭建	1	0	0	37	
+new-7a	Unit 3	16	important	adj.	重要的	0	0	1	37	
+new-7a	Unit 3	17	notice	n. v.	通知；注意　注意到；意识到	0	0	1	37	
+new-7a	Unit 3	18	locker	n.	有锁存物柜；寄物柜	0	0	1	37	
+new-7a	Unit 3	19	drawer	n.	抽屉	0	0	1	37	
+new-7a	Unit 3	20	at the back (of)		在（……）后面	1	0	0	38	
+new-7a	Unit 3	21	corner	n.	角；墙角；街角	0	0	1	38	
+new-7a	Unit 3	22	bookcase	n.	书架；书柜	0	0	1	39	
+new-7a	Unit 3	23	screen	n.	屏幕；银幕	0	0	1	39	
+new-7a	Unit 3	24	at school		在学校	1	0	0	40	
+new-7a	Unit 3	25	modern	adj.	现代的；当代的	0	0	1	40	
+new-7a	Unit 3	26	do exercises		做体操	1	0	0	40	
+new-7a	Unit 3	27	amazing	adj.	令人惊奇（惊喜或惊叹）的	0	0	1	40	
+new-7a	Unit 3	28	raise	v.	使升高；提高	0	0	1	40	
+new-7a	Unit 3	29	flag	n.	旗；旗帜	0	0	1	40	
+new-7a	Unit 3	30	most	adj. & pron. adv.	大多数；最多；最大　最	0	0	1	40	
+new-7a	Unit 3	31	change	v. & n.	改变；变化	0	0	1	40	
+new-7a	Unit 3	32	seat	n.	座位	0	0	1	40	
+new-7a	Unit 3	33	delicious	adj.	美味的；可口的	0	0	1	40	
+new-7a	Unit 3	34	How about		……怎么样；如何	1	0	0	40	
+new-7a	Unit 3	35	yours	pron.	（通常写作Yours，用于书信结尾的签名前）你的；您的	0	0	1	40	
+new-7a	Unit 3	36	similar	adj.	类似的；相像的	0	0	1	41	
+new-7a	Unit 3	37	similar to		类似的；相像的	1	0	0	41	
+new-7a	Unit 3	38	sound	v. n.	听起来；好像　声音；响声	0	0	1	41	
+new-7a	Unit 3	39	bye for now		再见	1	0	0	41	
+new-7a	Unit 3	40	Flora		弗洛拉	0	1	0	40	
+new-7a	Unit 4	1	biology	n.	生物学	0	0	1	44	
+new-7a	Unit 4	2	IT	abbr.	（=information technology）信息技术	0	0	1	44	
+new-7a	Unit 4	3	geography	n.	地理（学）	0	0	1	44	
+new-7a	Unit 4	4	history	n.	历史；历史课	0	0	1	44	
+new-7a	Unit 4	5	boring	adj.	乏味的；令人生厌的	0	0	1	44	
+new-7a	Unit 4	6	useful	adj.	有用的；有益的	0	0	1	44	
+new-7a	Unit 4	7	exciting	adj.	令人激动的；使人兴奋的	0	0	1	44	
+new-7a	Unit 4	8	past	n. adj. prep.	过去；过去的事情　过去的　在……之后	0	0	1	45	
+new-7a	Unit 4	9	good with		灵巧的；善于应付……的	1	0	0	45	
+new-7a	Unit 4	10	number	n.	数字；号码	0	0	1	45	
+new-7a	Unit 4	11	help sb with		帮助某人做（某事）	1	0	0	45	
+new-7a	Unit 4	12	reason	n.	原因；理由	0	0	1	46	
+new-7a	Unit 4	13	listen to		听；倾听	1	0	0	47	
+new-7a	Unit 4	14	good at		擅长	1	0	0	47	
+new-7a	Unit 4	15	remember	v.	记住；记起	0	0	1	47	
+new-7a	Unit 4	16	everyone	pron.	每人；所有人	0	0	1	47	
+new-7a	Unit 4	17	as	prep. conj.	如同；作为　当……时；由于	0	0	0	47	
+new-7a	Unit 4	18	AM		（=a.m.）上午	0	0	1	48	
+new-7a	Unit 4	19	PM		（=p.m.）下午；午后	0	0	1	48	
+new-7a	Unit 4	20	French	n. adj.	法语　法国的；法国人的	0	1	0	48	
+new-7a	Unit 4	21	excellent	adj.	优秀的；极好的	0	0	1	48	
+new-7a	Unit 4	22	instrument	n.	器械；工具	0	0	1	48	
+new-7a	Unit 4	23	singer	n.	歌手	0	0	1	48	
+new-7a	Unit 4	24	future	n.	将来；未来	0	0	1	48	
+new-7a	Unit 4	25	in the future		将来；未来	1	0	0	48	
+new-7a	Unit 4	26	term	n.	学期	0	0	1	48	
+new-7a	Unit 4	27	work out		计算出；解决	1	0	0	48	
+new-7a	Unit 4	28	problem	n.	难题；困难	0	0	1	48	
+new-7a	Unit 4	29	in class		课堂上	1	0	0	48	
+new-7a	Unit 4	30	magic	n. adj.	魔法；魔力；魔术　有魔力的；有神奇力量的	0	0	1	48	
+new-7a	Unit 4	31	life	n.	生活；生命	0	0	1	48	
+new-7a	Unit 4	32	scientist	n.	科学家	0	0	1	48	
+new-7a	Unit 4	33	Baker		贝克	0	1	0	47	
+new-7a	Unit 4	34	Mike		迈克	0	1	0	48	
+new-7a	Unit 4	35	Davis		戴维斯	0	1	0	48	
+new-7a	Unit 4	36	Canada		加拿大	0	1	0	48	
+new-7a	Unit 5	1	club	n.	俱乐部；社团	0	0	1	51	
+new-7a	Unit 5	2	join	v.	参加；加入	0	0	1	51	
+new-7a	Unit 5	3	choose	v.	选择；挑选	0	0	1	52	
+new-7a	Unit 5	4	drama	n.	戏剧；戏剧表演	0	0	1	52	
+new-7a	Unit 5	5	play Chinese chess		下中国象棋	1	0	0	52	
+new-7a	Unit 5	6	feeling	n.	感觉；情感	0	0	1	52	
+new-7a	Unit 5	7	news	n.	消息；新闻	0	0	1	53	
+new-7a	Unit 5	8	musical	adj.	音乐的；有音乐天赋的	0	0	1	53	
+new-7a	Unit 5	9	musical instrument		乐器	1	0	0	53	
+new-7a	Unit 5	10	exactly	adv.	正是如此；准确地	0	0	1	53	
+new-7a	Unit 5	11	drum	n.	鼓	0	0	1	53	
+new-7a	Unit 5	12	ability	n.	能力；才能	0	0	1	54	
+new-7a	Unit 5	13	paint	v. n.	用颜料画；在……上刷油漆　油漆；涂料	0	0	1	54	
+new-7a	Unit 5	14	climb	v.	攀登；爬	0	0	1	55	
+new-7a	Unit 5	15	more	adj. & pron.	更多（的）	0	0	1	55	
+new-7a	Unit 5	16	act	v. n.	扮演；行动　（戏剧等）一幕；行动	0	0	1	56	
+new-7a	Unit 5	17	act out		表演	1	0	0	56	
+new-7a	Unit 5	18	at home		在家里	1	0	0	56	
+new-7a	Unit 5	19	interested	adj.	感兴趣的	0	0	1	56	
+new-7a	Unit 5	20	interested in		对……感兴趣	1	0	0	56	
+new-7a	Unit 5	21	nature	n.	自然界；大自然	0	0	1	56	
+new-7a	Unit 5	22	beef	n.	牛肉	0	0	1	56	
+new-7a	Unit 5	23	soon	adv.	不久；很快	0	0	1	56	
+new-7a	Unit 5	24	than	prep. & conj.	（用以引出比较的第二部分）比	0	0	1	56	
+new-7a	Unit 5	25	more than		多于	1	0	0	56	
+new-7a	Unit 5	26	mind	n.	头脑；心思	0	0	1	56	
+new-7a	Unit 5	27	fall	v. & n. n.	进入；掉落；跌倒　（美式）秋天	0	0	1	56	
+new-7a	Unit 5	28	fall in love with		爱上……	1	0	0	56	
+new-7a	Unit 5	29	take photos / take a photo		拍照	1	0	0	56	
+new-7a	Unit 5	30	collect	v.	收集；采集	0	0	1	56	
+new-7a	Unit 5	31	insect	n.	昆虫	0	0	1	56	
+new-7a	Unit 5	32	discover	v.	发现；发觉	0	0	1	56	
+new-7a	Unit 5	33	wildlife	n.	野生动物；野生生物	0	0	1	56	
+new-7a	Unit 5	34	Linda		琳达	0	1	0	55	
+new-7a	Unit 5	35	Alice		爱丽丝	0	1	0	56	
+new-7a	Unit 5	36	Bill		比尔	0	1	0	56	
+new-7a	Unit 5	37	White		怀特	0	1	0	56	
+new-7a	Unit 5	38	Jenny		珍妮	0	1	0	56	
+new-7a	Unit 6	1	make use of		使用……；利用……	1	0	0	59	
+new-7a	Unit 6	2	shower	n. v.	淋浴；淋浴器　洗淋浴	0	0	1	60	
+new-7a	Unit 6	3	take a shower		淋浴	1	0	0	60	
+new-7a	Unit 6	4	get dressed		穿衣服	1	0	0	60	
+new-7a	Unit 6	5	brush	v. n.	（用刷子）刷　刷子；画笔	0	0	1	60	
+new-7a	Unit 6	6	tooth	n.	牙齿	0	0	1	60	
+new-7a	Unit 6	7	duty	n.	值班；职责	0	0	1	60	
+new-7a	Unit 6	8	on duty		值班	1	0	0	60	
+new-7a	Unit 6	9	usually	adv.	通常地；一般地	0	0	1	60	
+new-7a	Unit 6	10	get up		起床；站起	1	0	0	60	
+new-7a	Unit 6	11	reporter	n.	记者	0	0	1	61	
+new-7a	Unit 6	12	around	prep. & adv.	大约；环绕；到处	0	0	1	61	
+new-7a	Unit 6	13	homework	n.	家庭作业	0	0	1	61	
+new-7a	Unit 6	14	go to bed		上床睡觉	1	0	0	61	
+new-7a	Unit 6	15	saying	n.	谚语；格言	0	0	1	61	
+new-7a	Unit 6	16	rise	v. n.	起床；升起；增长　增加；增强	0	0	1	61	
+new-7a	Unit 6	17	stay	v.	停留；待	0	0	1	62	
+new-7a	Unit 6	18	routine	n.	常规	0	0	0	62	
+new-7a	Unit 6	19	restaurant	n.	餐馆；餐厅	0	0	1	63	
+new-7a	Unit 6	20	housework	n.	家务劳动	0	0	1	63	
+new-7a	Unit 6	21	while	n. conj.	一段时间；一会儿　在……期间；当……的时候	0	0	1	63	
+new-7a	Unit 6	22	weekend	n.	周末	0	0	1	63	
+new-7a	Unit 6	23	daily	adj.	每日的；日常的	0	0	1	64	
+new-7a	Unit 6	24	daily routine		日常生活	1	0	0	64	
+new-7a	Unit 6	25	only	adv.	只；仅	0	0	1	64	
+new-7a	Unit 6	26	break	n. v.	休息；间断　（使）破碎；损坏	0	0	1	64	
+new-7a	Unit 6	27	Finnish	n. adj.	芬兰语　芬兰的；芬兰人的；芬兰语的	0	1	0	64	
+new-7a	Unit 6	28	finish	v.	结束；完成	0	0	1	64	
+new-7a	Unit 6	29	hockey	n.	曲棍球	0	0	0	64	
+new-7a	Unit 6	30	ice hockey		冰球运动；冰上曲棍球	1	0	0	64	
+new-7a	Unit 6	31	already	adv.	已经；早已	0	0	1	64	
+new-7a	Unit 6	32	dark	adj.	昏暗的；深色的	0	0	1	64	
+new-7a	Unit 6	33	outside	adv. adj. prep.	在外面　外面的　在……外面	0	0	1	64	
+new-7a	Unit 6	34	prepare	v.	把……预备好；准备	0	0	1	64	
+new-7a	Unit 6	35	Timo		蒂莫	0	1	0	64	
+new-7a	Unit 6	36	Halla		哈拉	0	1	0	64	
+new-7a	Unit 6	37	Helsinki		赫尔辛基（芬兰首都）	0	1	0	64	
+new-7a	Unit 6	38	Finland		芬兰	0	1	0	64	
+new-7a	Unit 6	39	home economics		家事经济	1	0	0	64	
+new-7a	Unit 7	1	celebrate	v.	庆祝；庆贺	0	0	1	67	
+new-7a	Unit 7	2	surprise	n. v.	惊奇；惊讶　使感到意外	0	0	1	69	
+new-7a	Unit 7	3	something	pron.	某事；某物	0	0	1	69	
+new-7a	Unit 7	4	sale	n.	出售；销售	0	0	1	69	
+new-7a	Unit 7	5	kilo	n.	千克；公斤	0	0	1	69	
+new-7a	Unit 7	6	yogurt	n.	（=yoghurt）酸奶	0	0	1	69	
+new-7a	Unit 7	7	total	n. adj.	总数；合计　总的；全体的	0	0	1	69	
+new-7a	Unit 7	8	price	n.	价格	0	0	1	70	
+new-7a	Unit 7	9	balloon	n.	气球	0	0	1	70	
+new-7a	Unit 7	10	chocolate	n.	巧克力	0	0	1	70	
+new-7a	Unit 7	11	pizza	n.	比萨饼	0	0	1	70	
+new-7a	Unit 7	12	list	v. n.	列表；列清单　名单；清单	0	0	1	70	
+new-7a	Unit 7	13	own	adj. & pron.	自己的；本人的	0	0	1	71	
+new-7a	Unit 7	14	example	n.	例子；范例	0	0	1	71	
+new-7a	Unit 7	15	for example		例如	1	0	0	71	
+new-7a	Unit 7	16	language	n.	语言	0	0	1	71	
+new-7a	Unit 7	17	international	adj.	国际的	0	0	1	71	
+new-7a	Unit 7	18	mark	v. n.	做记号；纪念；打分　记号	0	0	1	71	
+new-7a	Unit 7	19	date	n.	日期；日子	0	0	1	71	
+new-7a	Unit 7	20	national	adj.	国家的；民族的	0	0	1	71	
+new-7a	Unit 7	21	found	v.	创建；创立	0	0	1	71	
+new-7a	Unit 7	22	meaningful	adj.	重要的；重大的	0	0	1	72	
+new-7a	Unit 7	23	make a wish		许愿	1	0	0	72	
+new-7a	Unit 7	24	village	n.	村庄；村镇	0	0	1	72	
+new-7a	Unit 7	25	grow	v.	成长；长大；增长	0	0	1	72	
+new-7a	Unit 7	26	blow	v.	吹；刮	0	0	1	72	
+new-7a	Unit 7	27	blow out		吹灭	1	0	0	72	
+new-7a	Unit 7	28	enjoy	v.	享受……的乐趣；喜欢	0	0	1	72	
+new-7a	Unit 7	29	height	n.	身高；高度	0	0	1	72	
+new-7a	Unit 7	30	later	adv. & adj.	以后（的）；后来（的）	0	0	1	72	
+new-7a	Unit 7	31	next time		下次	1	0	0	72	
+new-7a	Unit 7	32	whom	pron.	谁；什么人	0	0	1	73	
+new-7a	Unit 7	33	William Shakespeare		威廉·莎士比亚	1	1	0	71	
+new-7a	Unit 7	34	Florence Nightingale		弗洛伦斯·南丁格尔	1	1	0	71	
+new-7a	Unit 7	35	National Day		国庆节	1	1	0	71	
+new-7a	Unit 7	36	CPC Founding Day		中国共产党建党纪念日	1	1	0	71	
+new-7a	Unit 7	37	PLA Day		中国人民解放军建军节	1	1	0	71	
+new-7a	Unit 7	38	Judy		朱迪	0	1	0	72	
+new-7a	Unit 7	39	Clark		克拉克	0	1	0	72	

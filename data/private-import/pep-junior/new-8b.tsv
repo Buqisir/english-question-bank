@@ -1,0 +1,602 @@
+bookId	unit	seq	headword	pos	glossZh	isPhrase	isProper	bold	bookPage	note
+new-8b	Unit 1	1	calligraphy	n.	书法	0	0	0	2	
+new-8b	Unit 1	2	ski	v.	滑雪	0	0	1	2	
+new-8b	Unit 1	3	program	v. n.	编写程序　程序；（=programme）节目；项目	0	0	1	2	
+new-8b	Unit 1	4	express	v.	表达；表示	0	0	1	2	
+new-8b	Unit 1	5	instructor	n.	教练；指导者	0	0	1	3	
+new-8b	Unit 1	6	scared	adj.	害怕的；对……感到惊慌的	0	0	1	3	
+new-8b	Unit 1	7	scared of		害怕；恐惧	1	0	0	3	
+new-8b	Unit 1	8	fear	n. & v.	害怕；担忧	0	0	1	3	
+new-8b	Unit 1	9	get over		克服（困难）；解决（问题）	1	0	0	3	
+new-8b	Unit 1	10	up to		正在做；由某人决定	1	0	0	4	
+new-8b	Unit 1	11	poem	n.	诗	0	0	1	4	
+new-8b	Unit 1	12	single	adj.	单个的；单身的	0	0	1	4	
+new-8b	Unit 1	13	stroke	n.	笔画；击球	0	0	0	4	
+new-8b	Unit 1	14	give up		放弃	1	0	0	4	
+new-8b	Unit 1	15	ink	n.	墨水	0	0	0	4	
+new-8b	Unit 1	16	return	n. & v.	回来；归还	0	0	1	4	
+new-8b	Unit 1	17	in return		作为回报	1	0	0	4	
+new-8b	Unit 1	18	deal	n. v.	交易；协议　对付	0	0	1	4	
+new-8b	Unit 1	19	manage	v.	完成（困难的事）；管理	0	0	1	4	
+new-8b	Unit 1	20	get into		开始做某事；进入	1	0	0	5	
+new-8b	Unit 1	21	give it a go		试一试某事	1	0	0	5	
+new-8b	Unit 1	22	kung fu	n.	功夫	1	0	1	5	
+new-8b	Unit 1	23	push	v.	督促；推	0	0	1	5	
+new-8b	Unit 1	24	myself	pron.	我自己	0	0	1	5	
+new-8b	Unit 1	25	once in a while		偶尔地；间或	1	0	0	5	
+new-8b	Unit 1	26	chat	v. & n.	闲聊	0	0	1	5	
+new-8b	Unit 1	27	outing	n.	出外游玩；远足	0	0	1	5	
+new-8b	Unit 1	28	go on an outing		出外游玩	1	0	0	5	
+new-8b	Unit 1	29	reduce	v.	减少	0	0	1	6	
+new-8b	Unit 1	30	stress	n.	精神压力；紧张	0	0	1	6	
+new-8b	Unit 1	31	yoga	n.	瑜伽	0	0	0	6	
+new-8b	Unit 1	32	object	n.	物品；宾语	0	0	1	6	
+new-8b	Unit 1	33	Italian	adj. n.	意大利的；意大利人的；意大利语的　意大利人；意大利语	0	1	0	6	
+new-8b	Unit 1	34	programmer	n.	程序设计员	0	0	1	6	
+new-8b	Unit 1	35	allow	v.	使……成为可能；允许	0	0	1	6	
+new-8b	Unit 1	36	sense	n.	感觉；感官	0	0	1	6	
+new-8b	Unit 1	37	achievement	n.	成就	0	0	1	6	
+new-8b	Unit 1	38	coin	n.	硬币	0	0	1	7	
+new-8b	Unit 1	39	stamp	n.	邮票	0	0	1	7	
+new-8b	Unit 1	40	teenage	adj.	青少年的	0	0	1	7	
+new-8b	Unit 1	41	postcard	n.	明信片	0	0	1	7	
+new-8b	Unit 1	42	rather	adv.	相当；更准确地说	0	0	1	7	
+new-8b	Unit 1	43	old-fashioned	adj.	过时的；守旧的	0	0	0	7	
+new-8b	Unit 1	44	foreign	adj.	外国的；国外的	0	0	1	7	
+new-8b	Unit 1	45	dream of		梦想；希望	1	0	0	7	
+new-8b	Unit 1	46	suggestion	n.	建议；提议	0	0	1	8	
+new-8b	Unit 1	47	failure	n.	失败	0	0	1	8	
+new-8b	Unit 1	48	inspire	v.	激励；鼓舞	0	0	0	8	
+new-8b	Unit 1	49	strict	adj.	严厉的；严格的	0	0	1	8	
+new-8b	Unit 1	50	surprisingly	adv.	出人意料地；惊人地	0	0	1	8	
+new-8b	Unit 1	51	so far		到目前为止	1	0	0	8	
+new-8b	Unit 1	52	stage	n.	舞台；阶段	0	0	1	8	
+new-8b	Unit 1	53	importantly	adv.	重要地	0	0	1	9	
+new-8b	Unit 1	54	Luca		卢卡	0	1	0	6	
+new-8b	Unit 1	55	Bruno		布鲁诺	0	1	0	6	
+new-8b	Unit 1	56	India		印度	0	1	0	7	
+new-8b	Unit 1	57	Maya		玛娅	0	1	0	7	
+new-8b	Unit 1	58	Badal		巴达尔	0	1	0	7	
+new-8b	Unit 1	59	Mogao Caves		莫高窟	1	1	0	7	
+new-8b	Unit 2	1	ourselves	pron.	我们自己	0	0	1	11	
+new-8b	Unit 2	2	sore	adj.	疼痛的；酸痛的	0	0	1	12	
+new-8b	Unit 2	3	throat	n.	喉咙	0	0	1	12	
+new-8b	Unit 2	4	stomachache	n.	胃痛；肚子疼	0	0	0	12	
+new-8b	Unit 2	5	headache	n.	头痛	0	0	0	12	
+new-8b	Unit 2	6	toothache	n.	牙痛	0	0	0	12	
+new-8b	Unit 2	7	backache	n.	背痛；腰痛	0	0	0	12	
+new-8b	Unit 2	8	press	v.	压；按；挤；推	0	0	1	13	
+new-8b	Unit 2	9	nosebleed	n.	鼻出血	0	0	0	13	
+new-8b	Unit 2	10	dentist	n.	牙科医生	0	0	1	13	
+new-8b	Unit 2	11	fever	n.	发烧	0	0	1	13	
+new-8b	Unit 2	12	stomach	n.	胃；腹部	0	0	1	13	
+new-8b	Unit 2	13	avoid	v.	避免；防止	0	0	1	13	
+new-8b	Unit 2	14	gas	n.	气体；燃气	0	0	1	13	
+new-8b	Unit 2	15	ache	n. & v.	疼痛	0	0	1	13	
+new-8b	Unit 2	16	X-ray	n.	X光照片；X射线	0	0	1	13	
+new-8b	Unit 2	17	careless	adj.	不小心的；粗心的	0	0	1	13	
+new-8b	Unit 2	18	runny	adj.	流鼻涕的；流眼泪的	0	0	1	13	
+new-8b	Unit 2	19	cough	n. & v.	咳嗽	0	0	1	13	
+new-8b	Unit 2	20	bruised	adj.	受了瘀伤的	0	0	0	13	
+new-8b	Unit 2	21	suffer	v.	受苦；遭受	0	0	1	13	
+new-8b	Unit 2	22	suffer from		受苦；受折磨	1	0	0	13	
+new-8b	Unit 2	23	take a seat		坐下	1	0	0	14	
+new-8b	Unit 2	24	take one’s temperature		给某人量体温	1	0	0	14	
+new-8b	Unit 2	25	test	n. & v.	检查；测验	0	0	1	14	
+new-8b	Unit 2	26	flu	n.	流行性感冒	0	0	1	14	
+new-8b	Unit 2	27	medicine	n.	药；医学	0	0	1	14	
+new-8b	Unit 2	28	mask	n.	口罩	0	0	0	14	
+new-8b	Unit 2	29	virus	n.	病毒	0	0	1	14	
+new-8b	Unit 2	30	stop ... from doing		防止……；阻止……	1	0	0	14	
+new-8b	Unit 2	31	description	n.	描写；形容	0	0	1	14	
+new-8b	Unit 2	32	patient	n. adj.	病人　有耐心的	0	0	1	14	
+new-8b	Unit 2	33	injury	n.	伤害；损伤	0	0	0	14	
+new-8b	Unit 2	34	illness	n.	疾病	0	0	1	14	
+new-8b	Unit 2	35	knife	n.	刀	0	0	1	15	
+new-8b	Unit 2	36	clear	adj. v.	清晰的；清楚的清理	0	0	0	15	
+new-8b	Unit 2	37	pain	n.	疼痛；痛苦	0	0	1	15	
+new-8b	Unit 2	38	what’s more		更有甚者；更为重要的是	1	0	0	15	
+new-8b	Unit 2	39	brightness	n.	亮度	0	0	1	15	
+new-8b	Unit 2	40	environment	n.	环境	0	0	1	15	
+new-8b	Unit 2	41	cross	v.	穿越；横过；交叉	0	0	1	15	
+new-8b	Unit 2	42	catch fire		着火	1	0	0	16	
+new-8b	Unit 2	43	themselves	pron.	他（或她、它）们自己	0	0	1	16	
+new-8b	Unit 2	44	fry	v.	油炸；油煎；油炒	0	0	0	16	
+new-8b	Unit 2	45	turn on		接通（电流、煤气、水等）；打开	1	0	0	16	
+new-8b	Unit 2	46	stove	n.	厨房灶具；炉子	0	0	0	16	
+new-8b	Unit 2	47	happily	adv.	快乐地；高兴地	0	0	1	16	
+new-8b	Unit 2	48	no way		不可能；没门	1	0	0	16	
+new-8b	Unit 2	49	burn	v.	燃烧；着火	0	0	1	16	
+new-8b	Unit 2	50	on fire		着火；起火	1	0	0	16	
+new-8b	Unit 2	51	flame	n.	火焰	0	0	0	16	
+new-8b	Unit 2	52	panic	n.	惊恐；恐慌	0	0	0	16	
+new-8b	Unit 2	53	onto	prep.	向；朝	0	0	0	16	
+new-8b	Unit 2	54	throw	v.	猛动身体（部位）；扔；抛	0	0	1	16	
+new-8b	Unit 2	55	roll	v.	（使）翻滚；滚动	0	0	0	16	
+new-8b	Unit 2	56	quick	adj. adv.	快的；迅速的　迅速地；快速地	0	0	1	16	
+new-8b	Unit 2	57	be about to		即将；正要（做某事）	1	0	0	16	
+new-8b	Unit 2	58	stop short		突然停住	1	0	0	16	
+new-8b	Unit 2	59	aid	n. & v.	帮助；援助	0	0	1	16	
+new-8b	Unit 2	60	first aid		急救	1	0	0	16	
+new-8b	Unit 2	61	safety	n.	安全；安全处所	0	0	1	16	
+new-8b	Unit 2	62	extinguisher	n.	灭火器	0	0	0	16	
+new-8b	Unit 2	63	eat out		上馆子吃饭；在外用餐	1	0	0	17	
+new-8b	Unit 2	64	tonight	adv. n.	在今晚　今夜；今晚	0	0	1	17	
+new-8b	Unit 2	65	sadly	adv.	伤心地；令人遗憾	0	0	1	17	
+new-8b	Unit 2	66	smoke	n. v.	烟　吸烟；冒烟	0	0	1	17	
+new-8b	Unit 2	67	unfortunately	adv.	不幸地；可惜地	0	0	0	17	
+new-8b	Unit 2	68	luckily	adv.	幸运地	0	0	1	17	
+new-8b	Unit 2	69	badly	adv.	严重地	0	0	1	17	
+new-8b	Unit 2	70	harm	n. & v.	伤害；损害	0	0	1	17	
+new-8b	Unit 2	71	pill	n.	药丸；药片	0	0	1	18	
+new-8b	Unit 2	72	painful	adj.	（身体部位）疼痛的；令人痛苦的	0	0	1	18	
+new-8b	Unit 2	73	lie	v.	平躺；平放	0	0	1	18	
+new-8b	Unit 2	74	lie down		平躺；平卧	1	0	0	18	
+new-8b	Unit 2	75	harmful	adj.	有害的	0	0	1	18	
+new-8b	Unit 2	76	hit	v. n.	碰撞；击；打　打；击；击中	0	0	1	18	
+new-8b	Unit 2	77	shock	n. v.	震惊；令人震惊的事　使震惊；使惊愕	0	0	1	18	
+new-8b	Unit 2	78	bleed	v.	流血；出血	0	0	1	18	
+new-8b	Unit 2	79	check	v. n.	检查；查明　检查；调查	0	0	1	18	
+new-8b	Unit 2	80	tight	adj.	疼痛的；憋气的；紧的；牢固的	0	0	0	19	
+new-8b	Unit 2	81	peanut	n.	花生	0	0	0	19	
+new-8b	Unit 2	82	nervously	adv.	紧张不安地	0	0	1	19	
+new-8b	Unit 2	83	allergic	adj.	过敏的	0	0	0	19	
+new-8b	Unit 2	84	from now on		从现在起	1	0	0	19	
+new-8b	Unit 2	85	Ben		本	0	1	0	12	
+new-8b	Unit 2	86	Nancy		南希	0	1	0	12	
+new-8b	Unit 2	87	Jeff		杰夫	0	1	0	13	
+new-8b	Unit 2	88	James		詹姆斯	0	1	0	16	
+new-8b	Unit 2	89	Allen		艾伦	0	1	0	16	
+new-8b	Unit 2	90	Kelly		凯莉	0	1	0	18	
+new-8b	Unit 2	91	Cooper		库珀	0	1	0	19	
+new-8b	Unit 3	1	deal with		处理；对付	1	0	0	21	
+new-8b	Unit 3	2	emotion	n.	情感；情绪	0	0	0	21	
+new-8b	Unit 3	3	upset	adj.	难过的；沮丧的	0	0	0	22	
+new-8b	Unit 3	4	lonely	adj.	孤独的；寂寞的	0	0	1	22	
+new-8b	Unit 3	5	shocked	adj.	震惊的	0	0	1	22	
+new-8b	Unit 3	6	alone	adv.	独自；单独	0	0	1	22	
+new-8b	Unit 3	7	control	v. & n.	控制	0	0	1	22	
+new-8b	Unit 3	8	anger	n.	怒火	0	0	1	22	
+new-8b	Unit 3	9	advise	v.	建议；劝告	0	0	1	22	
+new-8b	Unit 3	10	hurtful	adj.	伤感情的	0	0	1	22	
+new-8b	Unit 3	11	in future		今后；从今以后	1	0	0	23	
+new-8b	Unit 3	12	forgive	v.	原谅；宽恕	0	0	0	23	
+new-8b	Unit 3	13	fault	n.	过错；责任	0	0	0	23	
+new-8b	Unit 3	14	clear the air		尽释前嫌	1	0	0	23	
+new-8b	Unit 3	15	present	n.	礼物	0	0	1	23	
+new-8b	Unit 3	16	standard	n. adj.	标准；水平　标准的	0	0	1	24	
+new-8b	Unit 3	17	award	n.	奖；奖品	0	0	1	24	
+new-8b	Unit 3	18	get across		解释清楚；传达	1	0	0	24	
+new-8b	Unit 3	19	clearly	adv.	清楚地	0	0	1	24	
+new-8b	Unit 3	20	pressure	n.	压力	0	0	1	24	
+new-8b	Unit 3	21	purpose	n.	目的；意图	0	0	1	25	
+new-8b	Unit 3	22	on purpose		故意；有意地	1	0	0	25	
+new-8b	Unit 3	23	reduce by half		减少一半	1	0	0	25	
+new-8b	Unit 3	24	apologize	v.	（=apologise）道歉	0	0	0	25	
+new-8b	Unit 3	25	put oneself in sb’s shoes		设身处地；处于某人的境地	1	0	0	25	
+new-8b	Unit 3	26	shut	v.	关闭；合上；住嘴	0	0	1	25	
+new-8b	Unit 3	27	shut sb / sth away		把……关（藏）起来；隔离	1	0	0	25	
+new-8b	Unit 3	28	lastly	adv.	最后	0	0	1	25	
+new-8b	Unit 3	29	plenty	pron.	充足；丰富；大量	0	0	1	25	
+new-8b	Unit 3	30	plenty of		充足；大量	1	0	0	25	
+new-8b	Unit 3	31	feel blue		感到忧郁的	1	0	0	26	
+new-8b	Unit 3	32	on top of the world		欢天喜地	1	0	0	26	
+new-8b	Unit 3	33	all smiles		笑容满面	1	0	0	26	
+new-8b	Unit 3	34	low	adj.	沮丧的；低的	0	0	1	26	
+new-8b	Unit 3	35	in low spirits		情绪低落；精神不振	1	0	0	26	
+new-8b	Unit 3	36	ring	v.	发出铃声	0	0	1	26	
+new-8b	Unit 3	37	enter	v.	进入	0	0	1	26	
+new-8b	Unit 3	38	dare	v. & modal v.	敢于	0	0	0	26	
+new-8b	Unit 3	39	everybody	pron.	每人；所有人	0	0	1	26	
+new-8b	Unit 3	40	let down		使失望	1	0	0	26	
+new-8b	Unit 3	41	be hard on		对……苛刻或过分严厉	1	0	0	26	
+new-8b	Unit 3	42	player	n.	运动员；选手	0	0	1	26	
+new-8b	Unit 3	43	referee	n.	裁判	0	0	0	26	
+new-8b	Unit 3	44	take back		撤回；收回	1	0	0	26	
+new-8b	Unit 3	45	decision	n.	决定	0	0	1	26	
+new-8b	Unit 3	46	kick oneself		（因干了蠢事等）自责或懊恼	1	0	0	26	
+new-8b	Unit 3	47	look on the bright side		从好的方面想；抱乐观态度	1	0	0	26	
+new-8b	Unit 3	48	score	n.	得分；比分	0	0	1	26	
+new-8b	Unit 3	49	proud	adj.	骄傲的；自豪的	0	0	1	26	
+new-8b	Unit 3	50	proud of		为……感到骄傲	1	0	0	26	
+new-8b	Unit 3	51	coach	n.	教练	0	0	1	26	
+new-8b	Unit 3	52	as well		也；又	1	0	0	26	
+new-8b	Unit 3	53	bit	n.	有点儿；稍微	0	0	1	26	
+new-8b	Unit 3	54	a bit		有点儿；稍微	1	0	0	26	
+new-8b	Unit 3	55	repeat	v.	重复	0	0	1	26	
+new-8b	Unit 3	56	pull together		齐心协力；通力合作	1	0	0	26	
+new-8b	Unit 3	57	though	conj.	虽然；尽管	0	0	1	27	
+new-8b	Unit 3	58	even though		即使；虽然	1	0	0	27	
+new-8b	Unit 3	59	solution	n.	解决办法；解决	0	0	0	27	
+new-8b	Unit 3	60	joyful	adj.	高兴的；令人愉快的	0	0	1	28	
+new-8b	Unit 3	61	thankful	adj.	感谢的；感激的	0	0	1	28	
+new-8b	Unit 3	62	negative	adj.	否定的；消极的	0	0	1	28	
+new-8b	Unit 3	63	bully	v. n.	霸凌；恐吓　恶霸	0	0	1	28	
+new-8b	Unit 3	64	shout at sb		冲某人喊叫	1	0	0	28	
+new-8b	Unit 3	65	from time to time		不时；偶尔	1	0	0	28	
+new-8b	Unit 3	66	behave	v.	表现；举止得体	0	0	1	28	
+new-8b	Unit 3	67	differently	adv.	不同地	0	0	1	28	
+new-8b	Unit 3	68	physics	n.	物理；物理学	0	0	1	28	
+new-8b	Unit 3	69	awake	adj.	醒着的	0	0	1	28	
+new-8b	Unit 3	70	normal	adj.	正常的；普通的	0	0	1	28	
+new-8b	Unit 3	71	mad	adj.	发狂的；疯的	0	0	1	28	
+new-8b	Unit 3	72	mean	adj.	刻薄的；吝啬的	0	0	1	28	
+new-8b	Unit 3	73	deep	adj.	深的；有……深的	0	0	1	28	
+new-8b	Unit 3	74	take a deep breath		深呼吸	1	0	0	28	
+new-8b	Unit 3	75	pass away		去世（委婉说法）	1	0	0	29	
+new-8b	Unit 3	76	anybody	pron.	任何人	0	0	1	29	
+new-8b	Unit 3	77	remain	v.	继续存在；保持不变	0	0	1	29	
+new-8b	Unit 3	78	not only ... but also ...		不但……而且……	1	0	0	29	
+new-8b	Unit 3	79	Thompson		汤普森	0	1	0	29	
+new-8b	Unit 4	1	wonder	n. v.	奇观；惊叹　琢磨；想知道；感到诧异	0	0	1	31	
+new-8b	Unit 4	2	measurement	n.	数量；测量	0	0	0	32	
+new-8b	Unit 4	3	square kilometre		平方千米	1	0	0	32	
+new-8b	Unit 4	4	below	prep. adv.	在（或到）……下面；少于；低于　在（或到）下面	0	0	1	32	
+new-8b	Unit 4	5	level	n.	高度；水平；程度	0	0	1	32	
+new-8b	Unit 4	6	surface	n.	表面；表层	0	0	1	32	
+new-8b	Unit 4	7	depth	n.	深（度）；纵深	0	0	1	33	
+new-8b	Unit 4	8	dive	v. & n.	潜水；跳水；俯冲	0	0	0	33	
+new-8b	Unit 4	9	research	v. & n.	研究；调查	0	0	1	33	
+new-8b	Unit 4	10	vessel	n.	大船；轮船	0	0	0	33	
+new-8b	Unit 4	11	unusual	adj.	特别的；不寻常的	0	0	1	33	
+new-8b	Unit 4	12	bottom	n.	底部；最下部	0	0	1	33	
+new-8b	Unit 4	13	waterfall	n.	瀑布	0	0	0	34	
+new-8b	Unit 4	14	civilization	n.	（=civilisation）文明	0	0	0	34	
+new-8b	Unit 4	15	means	n.	方式；途径	0	0	0	34	
+new-8b	Unit 4	16	development	n.	发展；壮大	0	0	1	34	
+new-8b	Unit 4	17	desert	n.	沙漠；荒原	0	0	1	34	
+new-8b	Unit 4	18	cubic	adj.	立方的	0	0	0	35	
+new-8b	Unit 4	19	mile	n.	英里	0	0	1	35	
+new-8b	Unit 4	20	pool	n.	池塘；水坑	0	0	1	35	
+new-8b	Unit 4	21	climber	n.	攀登者；登山者	0	0	1	36	
+new-8b	Unit 4	22	northern	adj.	北部的；向北的	0	0	1	36	
+new-8b	Unit 4	23	distance	n.	距离；遥远	0	0	0	36	
+new-8b	Unit 4	24	survive	v.	生存；存活；艰难度过	0	0	1	36	
+new-8b	Unit 4	25	condition	n.	状态；境况	0	0	1	36	
+new-8b	Unit 4	26	degree	n.	度；度数；程度	0	0	1	36	
+new-8b	Unit 4	27	cliff	n.	悬崖；峭壁	0	0	0	36	
+new-8b	Unit 4	28	changeable	adj.	可能变化的；易变的；常变的	0	0	1	36	
+new-8b	Unit 4	29	death	n.	死亡；毁灭；破灭	0	0	1	36	
+new-8b	Unit 4	30	determined	adj.	有决心的；坚决的	0	0	0	36	
+new-8b	Unit 4	31	above	prep. adv.	在（或向）……上面；超过　在（或向）上面；在（或向）高处；超过	0	0	1	36	
+new-8b	Unit 4	32	teammate	n.	同队队员；队友	0	0	0	36	
+new-8b	Unit 4	33	shoulder	n.	肩膀；肩部	0	0	1	36	
+new-8b	Unit 4	34	bit by bit		一点一点地；逐渐地	1	0	0	36	
+new-8b	Unit 4	35	ladder	n.	梯子；阶梯；途径	0	0	0	37	
+new-8b	Unit 4	36	measure	v. n.	测量；量度为　措施；度量单位	0	0	0	37	
+new-8b	Unit 4	37	successfully	adv.	成功地；顺利地	0	0	1	37	
+new-8b	Unit 4	38	risk	v. n.	使……冒风险（或面临危险）　危险；风险	0	0	1	37	
+new-8b	Unit 4	39	curiosity	n.	好奇心；求知欲	0	0	1	37	
+new-8b	Unit 4	40	ambition	n.	追求的目标；野心；雄心	0	0	0	37	
+new-8b	Unit 4	41	explorer	n.	探险者；勘探者	0	0	1	37	
+new-8b	Unit 4	42	simply	adv.	仅仅；只；简单地	0	0	1	37	
+new-8b	Unit 4	43	risky	adj.	有危险（或风险）的	0	0	1	38	
+new-8b	Unit 4	44	southern	adj.	南部的；向南的	0	0	1	38	
+new-8b	Unit 4	45	located	adj.	位于；坐落在	0	0	0	38	
+new-8b	Unit 4	46	freshwater	adj.	淡水的；淡水中生长的	0	0	0	38	
+new-8b	Unit 4	47	type	n.	类型；种类	0	0	0	38	
+new-8b	Unit 4	48	attract	v.	吸引；招引；引起（反应）	0	0	0	38	
+new-8b	Unit 4	49	curious	adj.	好奇的；求知欲强的	0	0	1	38	
+new-8b	Unit 4	50	traveller	n.	（=traveler）旅行者；游客	0	0	1	38	
+new-8b	Unit 4	51	natural	adj.	自然的；天然的；天生的	0	0	1	38	
+new-8b	Unit 4	52	underwater	adj. adv.	水下的；用于水下的　在水下	0	0	0	39	
+new-8b	Unit 4	53	northeastern	adj.	东北的；东北方向的	0	0	0	39	
+new-8b	Unit 4	54	coast	n.	海岸；海滨	0	0	1	39	
+new-8b	Unit 4	55	coral	n.	珊瑚；珊瑚虫	0	0	0	39	
+new-8b	Unit 4	56	reef	n.	礁；礁脉	0	0	0	39	
+new-8b	Unit 4	57	include	v.	包含；包括	0	0	1	39	
+new-8b	Unit 4	58	sand	n.	沙子	0	0	1	39	
+new-8b	Unit 4	59	alive	adj.	活着；在世；有活力	0	0	1	39	
+new-8b	Unit 4	60	structure	n.	结构（体）；构造；体系	0	0	0	39	
+new-8b	Unit 4	61	snorkel	v. n.	使用呼吸管潜泳　（浮潜用的）呼吸管	0	0	0	39	
+new-8b	Unit 4	62	school	n.	（鱼、鲸、海豚等的）群	0	0	0	39	
+new-8b	Unit 4	63	turtle	n.	海龟；龟	0	0	0	39	
+new-8b	Unit 4	64	lifetime	n.	一生；终身	0	0	0	39	
+new-8b	Unit 4	65	Nile River		尼罗河	1	1	0	32	
+new-8b	Unit 4	66	Angel Falls		天使瀑布	1	1	0	32	
+new-8b	Unit 4	67	Mount Qomolangma		珠穆朗玛峰	1	1	0	32	
+new-8b	Unit 4	68	Dead Sea		死海	1	1	0	32	
+new-8b	Unit 4	69	Sahara Desert		撒哈拉沙漠	1	1	0	32	
+new-8b	Unit 4	70	Mariana Trench		马里亚纳海沟	1	1	0	32	
+new-8b	Unit 4	71	Titanic		泰坦尼克号	0	1	0	33	
+new-8b	Unit 4	72	Yangtze River		长江	1	1	0	34	
+new-8b	Unit 4	73	Egypt		埃及	0	1	0	34	
+new-8b	Unit 4	74	Taklimakan Desert		塔克拉玛干沙漠	1	1	0	34	
+new-8b	Unit 4	75	Mount Kilimanjaro		乞力马扎罗山	1	1	0	35	
+new-8b	Unit 4	76	Inga Falls		印加瀑布	1	1	0	35	
+new-8b	Unit 4	77	East African Rift Valley		东非大裂谷	1	1	0	35	
+new-8b	Unit 4	78	Victoria Falls		维多利亚瀑布	1	1	0	35	
+new-8b	Unit 4	79	George Mallory		乔治·马洛里	1	1	0	37	
+new-8b	Unit 4	80	Siberia		西伯利亚	0	1	0	38	
+new-8b	Unit 4	81	Lake Baikal		贝加尔湖	1	1	0	38	
+new-8b	Unit 4	82	Belgium		比利时	0	1	0	38	
+new-8b	Unit 4	83	Great Barrier Reef		大堡礁	1	1	0	39	
+new-8b	Unit 5	1	temper	n.	脾气；怒气	0	0	0	41	
+new-8b	Unit 5	2	earthquake	n.	地震	0	0	1	42	
+new-8b	Unit 5	3	typhoon	n.	台风	0	0	0	42	
+new-8b	Unit 5	4	wildfire	n.	野火	0	0	0	42	
+new-8b	Unit 5	5	snowstorm	n.	雪暴；暴风雪	0	0	0	42	
+new-8b	Unit 5	6	flood	n. v.	水灾；洪水　泛滥；淹没	0	0	1	42	
+new-8b	Unit 5	7	drought	n.	久旱；旱灾	0	0	0	42	
+new-8b	Unit 5	8	warn	v.	警告；提醒注意	0	0	1	42	
+new-8b	Unit 5	9	do chores		做家务	1	0	0	42	
+new-8b	Unit 5	10	wave	n. v.	波浪；波；挥手　挥手；挥舞	0	0	1	43	
+new-8b	Unit 5	11	tsunami	n.	海啸	0	0	0	43	
+new-8b	Unit 5	12	interview	n. v.	采访；面试　采访；对（某人）进行面试	0	0	1	43	
+new-8b	Unit 5	13	possibly	adv.	可能；或许	0	0	1	43	
+new-8b	Unit 5	14	report	n. & v.	汇报；报道	0	0	1	43	
+new-8b	Unit 5	15	neighbourhood	n.	（=neighborhood）街区；临近的地方	0	0	1	43	
+new-8b	Unit 5	16	roof	n.	屋顶；顶部	0	0	0	43	
+new-8b	Unit 5	17	nearly	adv.	几乎；差不多；将近	0	0	1	43	
+new-8b	Unit 5	18	trouble	n. v.	苦恼；困难　使忧虑、苦恼；劳驾；麻烦	0	0	1	43	
+new-8b	Unit 5	19	relative	n.	亲戚；亲属	0	0	1	44	
+new-8b	Unit 5	20	truck	n.	卡车	0	0	1	44	
+new-8b	Unit 5	21	supply	n. v.	供应（量）；补给（品）　供应；供给	0	0	0	44	
+new-8b	Unit 5	22	preparation	n.	准备（工作）；预备	0	0	1	44	
+new-8b	Unit 5	23	make preparations		作准备	1	0	0	44	
+new-8b	Unit 5	24	power	n.	电力供应；能量；力量	0	0	1	45	
+new-8b	Unit 5	25	soundly	adv.	（睡觉）酣畅地；可靠地；完全彻底地	0	0	1	45	
+new-8b	Unit 5	26	thick	adj.	厚的；浓密的	0	0	1	45	
+new-8b	Unit 5	27	beat	v.	敲；打	0	0	1	45	
+new-8b	Unit 5	28	hide	v.	躲藏；隐蔽	0	0	1	45	
+new-8b	Unit 5	29	tornado	n.	龙卷风；旋风	0	0	0	45	
+new-8b	Unit 5	30	worst	adj. & adv.	最坏（的）；最糟（的）	0	0	1	46	
+new-8b	Unit 5	31	schoolgirl	n.	（学校的）女生	0	0	0	46	
+new-8b	Unit 5	32	froth	n.	泡；泡沫	0	0	0	46	
+new-8b	Unit 5	33	refuse	v.	拒绝；退却	0	0	1	46	
+new-8b	Unit 5	34	security	n.	安全；保安；保障	0	0	0	46	
+new-8b	Unit 5	35	guard	n. v.	卫兵；保卫　保卫	0	0	1	46	
+new-8b	Unit 5	36	security guard		保安人员	1	0	0	46	
+new-8b	Unit 5	37	nearby	adj. adv.	附近的　在附近	0	0	0	46	
+new-8b	Unit 5	38	scream	v.	尖叫	0	0	0	46	
+new-8b	Unit 5	39	thankfully	adv.	幸亏；感激地	0	0	1	47	
+new-8b	Unit 5	40	knowledge	n.	知识；学问	0	0	1	47	
+new-8b	Unit 5	41	thinking	n.	思考；想法	0	0	1	47	
+new-8b	Unit 5	42	except for		除……之外	1	0	0	47	
+new-8b	Unit 5	43	as soon as		一……就……	1	0	0	47	
+new-8b	Unit 5	44	hero	n.	英雄；男主角；偶像	0	0	1	47	
+new-8b	Unit 5	45	landslide	n.	（山坡或悬崖的）滑坡；塌方	0	0	0	48	
+new-8b	Unit 5	46	safeguard	v. n.	保护；捍卫　安全设施	0	0	0	48	
+new-8b	Unit 5	47	floodwater	n.	洪水	0	0	0	48	
+new-8b	Unit 5	48	manpower	n.	劳动力；人力	0	0	0	48	
+new-8b	Unit 5	49	heartbeat	n.	心跳（声）	0	0	0	48	
+new-8b	Unit 5	50	rescue	n. v.	救援　援救；营救	0	0	0	48	
+new-8b	Unit 5	51	heatwave	n.	热浪	0	0	0	48	
+new-8b	Unit 5	52	since	prep., adv. & conj. conj.	自……以后；从……以来　既然；由于	0	0	1	48	
+new-8b	Unit 5	53	southwestern	adj.	西南的；西南方向的	0	0	0	48	
+new-8b	Unit 5	54	firefighter	n.	消防队员	0	0	0	48	
+new-8b	Unit 5	55	volunteer	n. v.	志愿者；自告奋勇者　自愿做；义务做	0	0	1	48	
+new-8b	Unit 5	56	terribly	adv.	非常糟地；非常	0	0	1	49	
+new-8b	Unit 5	57	alarm	n.	警报（器）；惊恐	0	0	1	49	
+new-8b	Unit 5	58	alarm clock		闹钟	1	0	0	49	
+new-8b	Unit 5	59	wake up		醒来	1	0	0	49	
+new-8b	Unit 5	60	go off		（警报器等）突然发出巨响	1	0	0	49	
+new-8b	Unit 5	61	review	v. n.	复习；回顾；复查　回顾；审查	0	0	1	49	
+new-8b	Unit 5	62	sudden	adj.	突然的；骤然的	0	0	1	49	
+new-8b	Unit 5	63	all of a sudden		突然；猛地	1	0	0	49	
+new-8b	Unit 5	64	thunder	n. v.	雷；雷声　打雷；发出雷鸣般响声	0	0	1	49	
+new-8b	Unit 5	65	by the time		到……的时候	1	0	0	49	
+new-8b	Unit 5	66	usual	adj.	通常的；寻常的	0	0	1	49	
+new-8b	Unit 5	67	out of breath		上气不接下气	1	0	0	49	
+new-8b	Unit 5	68	rainstorm	n.	暴风雨	0	0	0	49	
+new-8b	Unit 5	69	as a result		因此	1	0	0	49	
+new-8b	Unit 5	70	unlucky	adj.	不幸的；不顺利的；不吉利的	0	0	1	49	
+new-8b	Unit 5	71	rainy	adj.	阴雨的；多雨的	0	0	1	49	
+new-8b	Unit 5	72	go wrong		出现问题；发生故障；搞错	1	0	0	49	
+new-8b	Unit 5	73	Tilly		蒂莉	0	1	0	46	
+new-8b	Unit 5	74	Phuket		普吉岛	0	1	0	46	
+new-8b	Unit 5	75	Indonesia		印度尼西亚	0	1	0	46	
+new-8b	Unit 5	76	Japan		日本	0	1	0	48	
+new-8b	Unit 6	1	shake	v.	与（某人）握手；摇动	0	0	1	52	
+new-8b	Unit 6	2	bow	v. & n.	鞠躬	0	0	0	52	
+new-8b	Unit 6	3	bump	v. n.	碰；撞　碰撞；（撞击造成的）肿块	0	0	0	52	
+new-8b	Unit 6	4	fist	n.	拳头	0	0	0	52	
+new-8b	Unit 6	5	rub	v.	摩擦；揉	0	0	0	52	
+new-8b	Unit 6	6	kiss	v. n.	亲吻　吻	0	0	1	52	
+new-8b	Unit 6	7	cheek	n.	脸颊	0	0	0	52	
+new-8b	Unit 6	8	hug	v. & n.	拥抱	0	0	1	52	
+new-8b	Unit 6	9	embarrassed	adj.	尴尬的	0	0	0	52	
+new-8b	Unit 6	10	confused	adj.	困惑的	0	0	0	52	
+new-8b	Unit 6	11	formal	adj.	正式的	0	0	0	52	
+new-8b	Unit 6	12	curry	n.	咖喱菜	0	0	0	53	
+new-8b	Unit 6	13	rude	adj.	粗鲁的	0	0	0	53	
+new-8b	Unit 6	14	uncommon	adj.	罕见的；不寻常的	0	0	1	53	
+new-8b	Unit 6	15	palm	n.	手掌	0	0	0	53	
+new-8b	Unit 6	16	namaste		有礼了（印度人行合十礼时口中所念之词）	0	0	0	53	
+new-8b	Unit 6	17	fork	n.	叉子	0	0	1	53	
+new-8b	Unit 6	18	Indian	adj. n.	印度的；印度人的　印度人	0	1	0	53	
+new-8b	Unit 6	19	manner	n.	方式；（pl. manners）礼仪	0	0	1	54	
+new-8b	Unit 6	20	so ... that		如此……以至于	1	0	0	54	
+new-8b	Unit 6	21	confusing	adj.	令人困惑的；难以理解的	0	0	0	54	
+new-8b	Unit 6	22	unless	conj.	除非；如果不	0	0	1	54	
+new-8b	Unit 6	23	proper	adj.	恰当的；正确的	0	0	1	54	
+new-8b	Unit 6	24	sit up		坐直	1	0	0	54	
+new-8b	Unit 6	25	keep ... off		使不碰到；使避开	1	0	0	54	
+new-8b	Unit 6	26	elbow	n.	手肘	0	0	0	54	
+new-8b	Unit 6	27	serving	adj. n.	分菜用的　一份食物	0	0	1	54	
+new-8b	Unit 6	28	chopstick	n.	（usually pl.）筷子	0	0	1	54	
+new-8b	Unit 6	29	serving chopsticks		公筷	1	0	0	54	
+new-8b	Unit 6	30	embarrassing	adj.	使人难堪的	0	0	0	55	
+new-8b	Unit 6	31	be / get used to		习惯于	1	0	0	55	
+new-8b	Unit 6	32	cultural	adj.	与文化有关的；文化的	0	0	1	55	
+new-8b	Unit 6	33	hear from		得到……消息	1	0	0	56	
+new-8b	Unit 6	34	custom	n.	习俗	0	0	0	56	
+new-8b	Unit 6	35	occasion	n.	场合；重大活动	0	0	0	56	
+new-8b	Unit 6	36	nicely	adv.	漂亮地；令人愉快地	0	0	1	56	
+new-8b	Unit 6	37	blouse	n.	（女式）衬衫或短上衣	0	0	1	56	
+new-8b	Unit 6	38	private	adj.	不喜欢谈论私事的；私人的	0	0	1	56	
+new-8b	Unit 6	39	whether	conj.	是否	0	0	1	56	
+new-8b	Unit 6	40	married	adj.	已婚的；婚姻的	0	0	1	56	
+new-8b	Unit 6	41	merci		谢谢（法语）	0	0	0	57	
+new-8b	Unit 6	42	go a long way		帮助很大	1	0	0	57	
+new-8b	Unit 6	43	au revoir		再见（法语）	1	0	0	57	
+new-8b	Unit 6	44	unsafe	adj.	不安全的；危险的	0	0	1	58	
+new-8b	Unit 6	45	improper	adj.	不合适的	0	0	1	58	
+new-8b	Unit 6	46	informal	adj.	非正式的	0	0	0	58	
+new-8b	Unit 6	47	jeans	n.	牛仔裤	0	0	1	58	
+new-8b	Unit 6	48	marry	v.	结婚；娶；嫁	0	0	1	58	
+new-8b	Unit 6	49	congratulate	v.	祝贺	0	0	1	58	
+new-8b	Unit 6	50	Asian	adj. n.	亚洲的　亚洲人	0	1	0	58	
+new-8b	Unit 6	51	tradition	n.	传统	0	0	1	58	
+new-8b	Unit 6	52	firstly	adv.	第一；首先	0	0	1	58	
+new-8b	Unit 6	53	secondly	adv.	第二；其次	0	0	1	58	
+new-8b	Unit 6	54	thirdly	adv.	第三	0	0	1	58	
+new-8b	Unit 6	55	correctly	adv.	正确地；得体地	0	0	1	58	
+new-8b	Unit 6	56	receive	v.	收到	0	0	1	59	
+new-8b	Unit 6	57	sign-off	n.	结束写信	0	0	0	59	
+new-8b	Unit 6	58	main	adj.	主要的	0	0	1	59	
+new-8b	Unit 6	59	in one’s forties		四十多岁	1	0	0	59	
+new-8b	Unit 6	60	false	adj.	错误的；不真实的	0	0	1	59	
+new-8b	Unit 6	61	impression	n.	印象	0	0	0	59	
+new-8b	Unit 6	62	cheer	n. v.	欢呼　庆祝	0	0	1	59	
+new-8b	Unit 6	63	cheers	interj.	再见；干杯	0	0	1	59	
+new-8b	Unit 6	64	Ji-Hoon		智勋（朝鲜或韩国人名）	0	1	0	52	
+new-8b	Unit 6	65	Kaito		海斗（日本人名）	0	1	0	52	
+new-8b	Unit 6	66	Marie		玛丽	0	1	0	52	
+new-8b	Unit 6	67	Türkiye		土耳其	0	1	0	55	
+new-8b	Unit 6	68	Mexico		墨西哥	0	1	0	55	
+new-8b	Unit 6	69	Peru		秘鲁	0	1	0	55	
+new-8b	Unit 6	70	Germany		德国	0	1	0	55	
+new-8b	Unit 6	71	Paris		巴黎（法国首都）	0	1	0	56	
+new-8b	Unit 7	1	a good read		好的读物；好书（或文章等）	1	0	0	61	
+new-8b	Unit 7	2	adventure	n.	冒险；冒险经历	0	0	0	62	
+new-8b	Unit 7	3	fantasy	n.	幻想；幻想作品	0	0	0	62	
+new-8b	Unit 7	4	mystery	n.	悬疑小说（或电影、戏剧）；神秘的事物；奥秘	0	0	0	62	
+new-8b	Unit 7	5	fiction	n.	小说	0	0	0	62	
+new-8b	Unit 7	6	science fiction		科幻小说（或影片等）	1	0	0	62	
+new-8b	Unit 7	7	detective	n.	侦探	0	0	0	62	
+new-8b	Unit 7	8	alien	n.	外星人	0	0	0	62	
+new-8b	Unit 7	9	attack	v. & n.	攻击；进攻	0	0	1	62	
+new-8b	Unit 7	10	historical	adj.	历史的；有关历史的	0	0	1	63	
+new-8b	Unit 7	11	force	v. n.	强迫；迫使；用力推动　力；武力	0	0	1	63	
+new-8b	Unit 7	12	steal	v.	偷；窃取	0	0	1	63	
+new-8b	Unit 7	13	punish	v.	惩罚；处罚	0	0	1	63	
+new-8b	Unit 7	14	idiom	n.	习语；成语	0	0	0	63	
+new-8b	Unit 7	15	recently	adv.	最近；不久前	0	0	1	64	
+new-8b	Unit 7	16	lost	adj.	迷路的；丢失的；失去的	0	0	1	64	
+new-8b	Unit 7	17	get lost		迷路	1	0	0	64	
+new-8b	Unit 7	18	hear of		听说；得知	1	0	0	65	
+new-8b	Unit 7	19	recommend	v.	推荐；建议	0	0	1	65	
+new-8b	Unit 7	20	society	n.	社会；社团	0	0	1	65	
+new-8b	Unit 7	21	literary	adj.	文学的；文学上的	0	0	1	65	
+new-8b	Unit 7	22	base	v. n.	把（总部等）设在　根基；基础；根据地	0	0	0	65	
+new-8b	Unit 7	23	base on		以……为基础；以……为根据	1	0	0	65	
+new-8b	Unit 7	24	summary	n.	总结；概要	0	0	0	66	
+new-8b	Unit 7	25	spoiled	adj.	（=spoilt）宠坏的；娇惯坏的	0	0	0	66	
+new-8b	Unit 7	26	selfish	adj.	自私的	0	0	0	66	
+new-8b	Unit 7	27	lock	v. n.	用锁锁上　锁	0	0	1	66	
+new-8b	Unit 7	28	lock up		锁好（建筑物的）门	1	0	0	66	
+new-8b	Unit 7	29	unlock	v.	开……的锁；发现；揭开	0	0	1	66	
+new-8b	Unit 7	30	hidden	adj.	隐藏的；秘密的	0	0	1	66	
+new-8b	Unit 7	31	nobody	pron.	没有人；谁也不	0	0	1	66	
+new-8b	Unit 7	32	therefore	adv.	因此；所以	0	0	1	66	
+new-8b	Unit 7	33	state	n. v.	状态；国家；州　陈述；说明	0	0	1	66	
+new-8b	Unit 7	34	weak	adj.	虚弱的；（能力）弱的	0	0	1	66	
+new-8b	Unit 7	35	secretly	adv.	秘密地	0	0	1	66	
+new-8b	Unit 7	36	prove	v.	证明；证实；显示是	0	0	1	66	
+new-8b	Unit 7	37	get to one’s feet		站起身来	1	0	0	66	
+new-8b	Unit 7	38	day by day		一天天；逐日	1	0	0	66	
+new-8b	Unit 7	39	build-up	n.	准备期；准备过程	0	0	0	67	
+new-8b	Unit 7	40	climax	n.	高潮；极点	0	0	0	67	
+new-8b	Unit 7	41	effect	n.	影响；结果	0	0	1	67	
+new-8b	Unit 7	42	in time		来得及；及时	1	0	0	68	
+new-8b	Unit 7	43	reader	n.	读者；简易读物	0	0	1	68	
+new-8b	Unit 7	44	librarian	n.	图书管理员；图书馆馆长	0	0	0	68	
+new-8b	Unit 7	45	consider	v.	认为；仔细考虑	0	0	1	68	
+new-8b	Unit 7	46	enemy	n.	敌人	0	0	1	68	
+new-8b	Unit 7	47	naughty	adj.	淘气的	0	0	0	68	
+new-8b	Unit 7	48	gentle	adj.	温柔的	0	0	0	68	
+new-8b	Unit 7	49	defeat	v. n.	击败；战胜　失败；击败	0	0	0	68	
+new-8b	Unit 7	50	recommendation	n.	推荐；提议	0	0	1	69	
+new-8b	Unit 7	51	basic	adj.	基本的；初步的	0	0	1	69	
+new-8b	Unit 7	52	American	adj. n.	美国的；美洲的　美国人；美洲人	0	1	0	69	
+new-8b	Unit 7	53	bone	n.	骨头	0	0	0	69	
+new-8b	Unit 7	54	doubt	v. n.	怀疑　疑惑；不确定	0	0	1	69	
+new-8b	Unit 7	55	destroy	v.	破坏；摧毁	0	0	0	69	
+new-8b	Unit 7	56	introduction	n.	介绍；序言；采用	0	0	1	69	
+new-8b	Unit 7	57	Journey to the West		《西游记》	1	1	0	62	
+new-8b	Unit 7	58	Harry Potter and the Philosopher’s Stone		《哈利·波特与魔法石》	1	1	0	62	
+new-8b	Unit 7	59	The Time Machine		《时间机器》	1	1	0	62	
+new-8b	Unit 7	60	The Final Problem		《最后一案》	1	1	0	62	
+new-8b	Unit 7	61	The Three-Body Problem		《三体》	1	1	0	62	
+new-8b	Unit 7	62	Around the World in Eighty Days		《八十天环游世界》	1	1	0	62	
+new-8b	Unit 7	63	Sherlock Holmes		夏洛克·福尔摩斯	1	1	0	62	
+new-8b	Unit 7	64	The Romance of the Three Kingdoms		《三国演义》	1	1	0	63	
+new-8b	Unit 7	65	Oliver Twist		《雾都孤儿》	1	1	0	63	
+new-8b	Unit 7	66	Charles Dickens		查尔斯·狄更斯	1	1	0	63	
+new-8b	Unit 7	67	Alice’s Adventures in Wonderland		《爱丽丝梦游仙境》	1	1	0	64	
+new-8b	Unit 7	68	Lewis Carroll		刘易斯·卡罗尔	1	1	0	64	
+new-8b	Unit 7	69	The Adventures of Tom Sawyer		《汤姆·索亚历险记》	1	1	0	64	
+new-8b	Unit 7	70	The Little Prince		《小王子》	1	1	0	65	
+new-8b	Unit 7	71	The Little Match Girl		《卖火柴的小女孩》	1	1	0	65	
+new-8b	Unit 7	72	Outlaws of the Marsh		《水浒传》	1	1	0	65	
+new-8b	Unit 7	73	My Childhood		《童年》	1	1	0	66	
+new-8b	Unit 7	74	The Wonderful Wizard of Oz		《绿野仙踪》	1	1	0	66	
+new-8b	Unit 7	75	A Dream of Red Mansions		《红楼梦》	1	1	0	66	
+new-8b	Unit 7	76	Treasure Island		《金银岛》	1	1	0	66	
+new-8b	Unit 7	77	Red Star over China		《红星照耀中国》	1	1	0	66	
+new-8b	Unit 7	78	The Secret Garden		《秘密花园》	1	1	0	66	
+new-8b	Unit 7	79	Frances Hodgson Burnett		弗朗西斯·霍奇森·伯内特	1	1	0	66	
+new-8b	Unit 7	80	Lennox		伦诺克斯	0	1	0	66	
+new-8b	Unit 7	81	Craven		克雷文	0	1	0	66	
+new-8b	Unit 7	82	Dickon		迪康	0	1	0	66	
+new-8b	Unit 7	83	Colin		科林	0	1	0	66	
+new-8b	Unit 7	84	The Old Man and the Sea		《老人与海》	1	1	0	69	
+new-8b	Unit 7	85	Ernest Hemingway		欧内斯特·海明威	1	1	0	69	
+new-8b	Unit 7	86	Pulitzer Prize		普利策奖	1	1	0	69	
+new-8b	Unit 8	1	make a difference		有（重要）作用	1	0	0	71	
+new-8b	Unit 8	2	visitor	n.	参观者；来访者	0	0	1	72	
+new-8b	Unit 8	3	elderly	adj.	年纪较大的；上了年纪的	0	0	1	72	
+new-8b	Unit 8	4	the elderly		老人；上了年纪的人	1	0	0	72	
+new-8b	Unit 8	5	organization	n.	（=organisation）组织；团体；机构	0	0	1	72	
+new-8b	Unit 8	6	stadium	n.	体育馆；运动场	0	0	0	72	
+new-8b	Unit 8	7	provide	v.	提供；给予	0	0	1	72	
+new-8b	Unit 8	8	owner	n.	主人；物主	0	0	1	73	
+new-8b	Unit 8	9	cage	n.	笼子	0	0	0	73	
+new-8b	Unit 8	10	donation	n.	捐赠物；捐赠	0	0	1	73	
+new-8b	Unit 8	11	interviewer	n.	面试官；采访者	0	0	1	73	
+new-8b	Unit 8	12	shelter	n.	庇护所；居所	0	0	0	73	
+new-8b	Unit 8	13	youth	n.	青年；青年时期	0	0	1	74	
+new-8b	Unit 8	14	active	adj.	活跃的；积极的	0	0	1	74	
+new-8b	Unit 8	15	come along		赶快；跟着来	1	0	0	74	
+new-8b	Unit 8	16	army	n.	军队	0	0	1	75	
+new-8b	Unit 8	17	primary	adj.	小学教育的；首要的	0	0	1	75	
+new-8b	Unit 8	18	help out		分担工作；帮忙做	1	0	0	75	
+new-8b	Unit 8	19	charity	n.	慈善机构（或组织）；慈善事业	0	0	1	75	
+new-8b	Unit 8	20	warmly	adv.	热情地；温暖地	0	0	1	75	
+new-8b	Unit 8	21	lady	n.	女士；淑女	0	0	1	76	
+new-8b	Unit 8	22	gentleman	n.	先生；君子	0	0	1	76	
+new-8b	Unit 8	23	bark	v. n.	（狗）吠叫　狗叫声	0	0	0	76	
+new-8b	Unit 8	24	sign up		报名	1	0	0	76	
+new-8b	Unit 8	25	ever since		自从；自……以后	1	0	0	76	
+new-8b	Unit 8	26	adult	n. adj.	成年人　成年的；成熟的	0	0	1	76	
+new-8b	Unit 8	27	missing	adj.	失踪的；丢失的	0	0	1	76	
+new-8b	Unit 8	28	practical	adj.	实用的；实际的	0	0	1	77	
+new-8b	Unit 8	29	life-saving	adj.	救命的；救生的	0	0	0	77	
+new-8b	Unit 8	30	teamwork	n.	团队合作	0	0	1	77	
+new-8b	Unit 8	31	successful	adj.	成功的；有成就的	0	0	1	77	
+new-8b	Unit 8	32	most of all		最主要的是	1	0	0	77	
+new-8b	Unit 8	33	value	n.	重要作用；价值	0	0	1	77	
+new-8b	Unit 8	34	voluntary	adj.	自愿的；无偿的	0	0	1	77	
+new-8b	Unit 8	35	ordinary	adj.	平凡的；普通的	0	0	0	77	
+new-8b	Unit 8	36	worth	adj.	值得；有价值	0	0	1	77	
+new-8b	Unit 8	37	audience	n.	听众；观众	0	0	1	77	
+new-8b	Unit 8	38	willing	adj.	乐意的；愿意的	0	0	0	77	
+new-8b	Unit 8	39	on the go		忙碌的	1	0	0	78	
+new-8b	Unit 8	40	in need		处于贫困中；生活困难	1	0	0	78	
+new-8b	Unit 8	41	success	n.	成功	0	0	1	78	
+new-8b	Unit 8	42	elder	adj.	（尤指家庭中两个成员）年龄较长的	0	0	1	78	
+new-8b	Unit 8	43	donate	v.	捐赠；赠送	0	0	1	78	
+new-8b	Unit 8	44	pocket	n.	口袋	0	0	1	78	
+new-8b	Unit 8	45	effort	n.	努力；艰难的尝试	0	0	1	78	
+new-8b	Unit 8	46	hand out		分发	1	0	0	78	
+new-8b	Unit 8	47	familiar with		通晓；熟悉	1	0	0	79	
+new-8b	Unit 8	48	talent	n.	才能；天赋；天才	0	0	1	79	
+new-8b	Unit 8	49	madam	n.	（正式、礼貌的称呼）女士；夫人	0	0	1	79	
+new-8b	Unit 8	50	advertisement	n.	（=ad）广告；启事	0	0	1	79	
+new-8b	Unit 8	51	Robert		罗伯特	0	1	0	73	
+new-8b	Unit 8	52	Rose		罗斯；罗丝	0	1	0	73	
+new-8b	Unit 8	53	United Nations Peacekeeping		联合国维和部队	1	1	0	75	
+new-8b	Unit 8	54	Argentina		阿根廷	0	1	0	75	
+new-8b	Unit 8	55	Blue Sky Rescue		蓝天救援队	1	1	0	76	
+new-8b	Unit 8	56	Philippines		菲律宾	0	1	0	76	
