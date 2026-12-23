@@ -68,7 +68,7 @@ function figureBlocksOnline(consumption) {
     if (value.figureBlock && value.mediaId) blocks.set(value.mediaId, digestJson(value.figureBlock))
     for (const child of Object.values(value)) look(child)
   }
-  look(consumption.projectedOccurrences ?? consumption)
+  look(consumption.selections)
   return blocks
 }
 
