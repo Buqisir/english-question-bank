@@ -105,6 +105,7 @@ import {
   renderReviewFixedEdition,
 } from '../../server/import-review/reviewPagination.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish } from '../similar/after-publish.mjs'
+import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
 import { finishPaginationTiming } from '../../server/draft-paper/paginationTiming.mjs'
 import { fixedPageLayoutPolicy } from '../../server/draft-paper/fixedPagePdfPlanner.mjs'
@@ -2189,7 +2190,7 @@ export async function withMemoryBusyRetry(post, {
 export const softPublishMemoryBusy = MEMORY_BUSY
 
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
-  fill = fillSimilarVectorsAfterPublish } = {}) {
+  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrasesAfterPublish } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
@@ -2204,6 +2205,7 @@ export async function softPublish(paperId, { request = api, requireDependency = 
   if (error) fail(error)
   if (skip) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
+    console.error(`⚠ Owner 转正后还要查这卷的搜法：node scripts/import-pipeline/review.mjs search-phrases-pending --paper ${paperId} --out <file>`)
     if (fillHere) reportVectors(vectorFillAfterOwnerPublish(paperId))
     return
   }
@@ -2226,7 +2228,12 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     return
   }
   expireDoneSheet(path.join(root, 'imports/ocr-proofread', paperId, 'fast'), `软发布了 ${revisionId}，还没重查`)
-  if (fillHere) reportVectors(fill(paperId))
+  if (fillHere) {
+    reportVectors(fill(paperId))
+    // BUB-631: batches publish through this command, so a paper whose summaries changed kept no search
+    // phrases (4 Guangzhou papers, 32 groups). Warn only, and last, so that it stays in a tailed log.
+    phrases(paperId, path.join(tmpdir(), 'eqb-soft-publish', paperId))
+  }
 }
 
 async function requestPublication(paperId) {

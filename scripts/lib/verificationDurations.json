@@ -447,6 +447,7 @@
   "server/question-bank/questionGroupOrder.test.mjs": 0.1,
   "server/search/groupLexicalSearch.test.mjs": 0.1,
   "server/search/groupSearchIndex.test.mjs": 1.1,
+  "server/search/searchQueryLog.test.mjs": 0.5,
   "server/search/searchSidecars.test.mjs": 1.1,
   "shared/groupSummaryPlaceholder.test.mjs": 1.2,
   "shared/import-storage/reviewFileRegistry.test.mjs": 0.1,

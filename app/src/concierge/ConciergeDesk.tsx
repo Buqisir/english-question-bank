@@ -245,6 +245,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   } = props
   const { intent, state, liveHits, paperResults, expandedPaperKey, pickedView, passageLimit } = retrieval
   const { setIntent, submit, togglePaper: toggleExpandedPaper } = actions
+  const { noteOpened, notePaperOpened } = actions
   // 展开 / 收起卷行（全站过渡二期 BUB-500）：改之前记下位置，被点的行不动（上面另一行同时收起时同一帧补滚动），
   // 下面的行走过去，内容由折叠块（shared-ui/Fold）跟着露出来。键盘按的不走位。
   // 卷行是 memo 的：展开一行只重画变了的两行（250 行的长列表上，点击到第一帧少重画 248 行）。传给卷行的回调都要稳定，
@@ -350,8 +351,18 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // App 每次重画都传一个新的 onOpenDetail：换成稳定的（有没有照旧跟着外面）。
   const hasOpenDetail = Boolean(onOpenDetail)
   const stableOpenDetail = useMemo(
-    () => (hasOpenDetail ? (group: QuestionGroupCard) => rowCallbacksRef.current.onOpenDetail?.(group) : undefined),
-    [hasOpenDetail],
+    () => (hasOpenDetail ? (group: QuestionGroupCard) => {
+      noteOpened(group.id)
+      rowCallbacksRef.current.onOpenDetail?.(group)
+    } : undefined),
+    [hasOpenDetail, noteOpened],
+  )
+  const openResultPaper = useMemo(
+    () => (onOpenPaperBrowse ? (paperId: string) => {
+      notePaperOpened(paperId)
+      onOpenPaperBrowse(paperId)
+    } : undefined),
+    [notePaperOpened, onOpenPaperBrowse],
   )
   const rowCallbacks = useMemo(() => ({
     onToggleSimilar: (groupId: string) => rowCallbacksRef.current.handleToggleSimilar(groupId),
@@ -1385,7 +1396,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     expanded={expandedPaperKey === paper.key}
                     onTogglePaper={togglePaper}
                     onOpenDetail={stableOpenDetail}
-                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    onOpenAnalysis={noteOpened}
+                    onOpenPaperBrowse={openResultPaper}
                     onPaperBrowseIntent={onPaperBrowseIntent}
                     highlightTerms={highlightTerms}
                     questionGroupById={questionGroupById}

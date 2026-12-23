@@ -4,13 +4,11 @@
 // file per UTC day, kept 180 days, never in the main database. No student data;
 // the session id is a one-way per-day hash of the account id.
 import { createHash } from 'node:crypto'
-import { appendFile, mkdir, readdir, unlink } from 'node:fs/promises'
-import path from 'node:path'
+import { createDailyJsonLog } from './dailyJsonLog.mjs'
 
 // opened（BUB-480）：老师在站内左键点开一张相似卡进了详情。中键、修饰键开新标签的不记。
 export const FEEDBACK_EVENTS = new Set(['shown', 'shadow', 'added', 'replaced', 'undo', 'refresh', 'opened'])
 export const CLIENT_FEEDBACK_EVENTS = new Set(['added', 'replaced', 'undo', 'refresh', 'opened'])
-const FILE_PATTERN = /^similar-feedback-(\d{4}-\d{2}-\d{2})\.jsonl$/
 const GROUP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/
 
 export function anonymousSessionId(userId, day) {
@@ -41,41 +39,13 @@ export function parseClientFeedback(body) {
   }
 }
 
-export function createSimilarFeedbackLog({ dir, retentionDays = 180, now = () => new Date(), warn = console.warn, embeddingVersion = null }) {
-  let lastPruneDay = null
-  let queue = Promise.resolve()
-
-  async function prune(day) {
-    if (lastPruneDay === day) return
-    lastPruneDay = day
-    const cutoff = new Date(`${day}T00:00:00Z`).getTime() - retentionDays * 86_400_000
-    for (const name of await readdir(dir).catch(() => [])) {
-      const match = FILE_PATTERN.exec(name)
-      if (match && new Date(`${match[1]}T00:00:00Z`).getTime() < cutoff) await unlink(path.join(dir, name)).catch(() => {})
-    }
-  }
+export function createSimilarFeedbackLog({ dir, retentionDays = 180, now, warn, embeddingVersion = null }) {
+  const log = createDailyJsonLog({ dir, prefix: 'similar-feedback', retentionDays, now, warn })
 
   /** Fire-and-forget; never throws into the request. Returns the write promise for tests. */
   function append(entry, { userId = null } = {}) {
     if (!FEEDBACK_EVENTS.has(entry?.event)) return Promise.resolve(false)
-    const time = now()
-    const day = time.toISOString().slice(0, 10)
-    const line = JSON.stringify({
-      time: time.toISOString(),
-      session: anonymousSessionId(userId, day),
-      embeddingVersion,
-      ...entry,
-    })
-    queue = queue.then(async () => {
-      await mkdir(dir, { recursive: true })
-      await appendFile(path.join(dir, `similar-feedback-${day}.jsonl`), `${line}\n`)
-      await prune(day)
-      return true
-    }).catch(error => {
-      warn(`[similar-feedback] 写日志失败：${error?.message || error}`)
-      return false
-    })
-    return queue
+    return log.append(day => ({ session: anonymousSessionId(userId, day), embeddingVersion, ...entry }))
   }
 
   return { append, dir }
