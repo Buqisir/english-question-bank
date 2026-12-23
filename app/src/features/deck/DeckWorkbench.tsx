@@ -8,7 +8,7 @@ import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { Toast, type ToastKind } from '../../shared-ui/Toast.tsx'
 import { DECK_PAGE_KIND_LABELS, createBlankPage, createTextPage, deckPageKindOptions, generatePagesOfKind, regenerateDeckPage } from '../../../../shared/deck/generate.mjs'
-import { newDeckPageId, validateDeckRecipe } from '../../../../shared/deck/recipe.mjs'
+import { newDeckPageId } from '../../../../shared/deck/recipe.mjs'
 import type { DeckPage, DeckPageKind, DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
 import DeckEditorCanvas from './openmaic/DeckEditorCanvas.tsx'
@@ -18,7 +18,7 @@ import {
   redoDeck, undoDeck, type DeckPageHistory,
 } from './openmaic/history.ts'
 import type { DeckEditorSelection, DeckEditorTransaction } from './openmaic/DeckEditorCanvas.tsx'
-import { writeSavedDeck } from './deckLocalStore.ts'
+import { createDeckSaver } from './deckAutosave.ts'
 import { deckMeasure, deckQrImage, knownDeckQrImage } from './deckRecipe.ts'
 import { exportAndDownloadDeck } from './deckExport.ts'
 import { DeckSlideshow } from './DeckSlideshow.tsx'
@@ -30,7 +30,6 @@ import '../../shared-ui/selection.css'
 type PageMeta = Omit<DeckPage, 'slide'>
 type WorkPage = { key: string; meta: PageMeta; history: DeckPageHistory }
 
-const SAVE_DELAY_MS = 600
 const TITLE_MAX = 60
 
 let keySeed = 0
@@ -95,33 +94,24 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
     pages: pages.map(toDeckPage),
   }), [title, pages, initialRecipe.source])
 
-  // 本机自动保存：停手 0.6 秒存一次；离开页面时把最后一版存掉。超限给一句人话（同一句只说一次）。
-  const latest = useRef(recipe)
-  useEffect(() => { latest.current = recipe }, [recipe])
+  // 本机自动保存：停手 0.6 秒存一次；离开页面时把最后一版存掉。超限、写不进去各说一次，存上之前不重复。
+  const [saver] = useState(() => createDeckSaver(storeKey, saveFresh ? null : recipe))
+  const handed = useRef(saveFresh ? null : recipe)
   const lastProblem = useRef<string | null>(null)
   const onSavedRef = useRef(onSaved)
   useEffect(() => { onSavedRef.current = onSaved }, [onSaved])
-  const saveNow = useCallback((value: DeckRecipeV1) => {
-    const check = validateDeckRecipe(value)
-    if (!check.ok) {
-      if (lastProblem.current !== check.message) { lastProblem.current = check.message; say(check.message, 'error') }
-      return
-    }
-    lastProblem.current = null
-    void writeSavedDeck(storeKey, value)
-    onSavedRef.current?.(value)
-  }, [storeKey, say])
-  const firstSave = useRef(!saveFresh)
   useEffect(() => {
-    if (firstSave.current) { firstSave.current = false; return }
-    const timer = window.setTimeout(() => saveNow(recipe), SAVE_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [recipe, saveNow])
-  useEffect(() => {
-    const flush = () => saveNow(latest.current)
-    window.addEventListener('pagehide', flush)
-    return () => { window.removeEventListener('pagehide', flush); flush() }
-  }, [saveNow])
+    if (handed.current === recipe) return
+    handed.current = recipe
+    saver.autosave.change(recipe)
+  }, [recipe, saver])
+  useEffect(() => saver.open({
+    onSaved: saved => onSavedRef.current?.(saved),
+    onProblem(message) {
+      if (message && lastProblem.current !== message) say(message, 'error')
+      lastProblem.current = message
+    },
+  }), [saver, say])
 
   const selectPage = useCallback((key: string) => {
     setCurrentKey(key)

@@ -40,7 +40,35 @@ function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDB
   }))
 }
 
+// 关网页那一刻 IndexedDB 来不及写完（Chromium 实测 8 次全丢），localStorage 是当场写好的：先放那里，下次读时搬回来。
+const closingKey = (key: string) => `eqb-deck-closing:${key}`
+
+/** 网页正在关：当场留一份。放不下就算了，返回 false。 */
+export function keepDeckOnClose(key: string, recipe: DeckRecipeV1): boolean {
+  try {
+    window.localStorage.setItem(closingKey(key), JSON.stringify({ recipe, savedAt: Date.now() } satisfies SavedDeck))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function readKeptDeck(key: string): SavedDeck | null {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(closingKey(key)) ?? 'null') as SavedDeck | null
+    return kept && validateDeckRecipe(kept.recipe).ok ? kept : null
+  } catch {
+    return null
+  }
+}
+
 export async function readSavedDeck(key: string): Promise<SavedDeck | null> {
+  const kept = readKeptDeck(key)
+  if (kept) {
+    // 写进 IndexedDB 后 writeSavedDeck 会清掉它；没写进去就留着，下次再搬。
+    await writeSavedDeck(key, kept.recipe)
+    return kept
+  }
   try {
     const value = await run<SavedDeck | undefined>('readonly', store => store.get(key))
     // 旧格式或坏数据（比如 0 页）当没有保存，免得编辑器、放映拿到坏配方。
@@ -54,8 +82,9 @@ export async function readSavedDeck(key: string): Promise<SavedDeck | null> {
 export async function writeSavedDeck(key: string, recipe: DeckRecipeV1): Promise<boolean> {
   try {
     await run('readwrite', store => store.put({ recipe, savedAt: Date.now() } satisfies SavedDeck, key))
-    return true
   } catch {
     return false
   }
+  try { window.localStorage.removeItem(closingKey(key)) } catch { /* 读不了 localStorage 的浏览器里也没放过。 */ }
+  return true
 }
