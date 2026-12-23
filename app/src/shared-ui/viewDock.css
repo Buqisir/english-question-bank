@@ -45,6 +45,19 @@
   font-weight: 600;
 }
 
+.eqb-view-dock-label {
+  display: inline-grid;
+}
+
+/* 按加粗的字宽留位：选中哪一档，整条都不变宽。 */
+.eqb-view-dock-label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
 .eqb-view-dock-button[aria-pressed='true']:hover {
   background: var(--eqb-color-state-selected-hover);
 }

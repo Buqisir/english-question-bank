@@ -39,6 +39,9 @@
 //     底部标签换内容：高亮当场换，新面板淡入（不硬切、不横移），标签栏一帧不动；连点只认最后一次。
 // 22. 升到一半按住把手往下拖：面板从当前位置跟手，不跳回、不先蹦到定好的位置。
 // 23. 减少动态效果：面板不升起（位置一帧到），只淡入。
+// 30. 草稿卷换缩放档（BUB-508，常显滚动条 1470×801，A4/A3；减少动态效果；手机 390 双击）：第一帧起步、最快一帧 ≤ 全程 15%、单调；
+//     定点每帧 ≤ 1px；落定后不动、落定画面和 300ms 后逐像素相同；视图条/页轨/操作带/两边面板/底部标签每帧不动；来回滚动回原处；
+//     连点 + 落最后一档；半路滚轮马上落定；键盘一帧到；新露出的页随纸淡入。只跑这组：SITE_TRANSITIONS_ONLY=draft-zoom。
 // 帧间隔只打印不判（CI 机器忙闲不定）；4× 降速下的帧长在交付记录里手测。所以「最快一帧」的上限随帧长放宽（steepestStep），
 // 「100ms 内有回应」最多量 3 次取达标的一次（quickest），
 // 讲评栏打开空闲时就贴着 100ms，三次都过时再看帧数和 CPU 开销分清是机器忙还是页面变慢（mainThreadCpu）；「出来了」只等结果、不限时长。
@@ -1235,7 +1238,291 @@ async function checkDraftSheetLifecycle(page, engine, reduced, label) {
   await settle()
 }
 
+// 30. 草稿卷换缩放档（BUB-508「让草稿卷换缩放档不跳」）：真 React 草稿卷 + 合成接口（和 verify-draft-form-flip 一样的搭法），
+// 6 页卷面。不藏滚动条的 Chromium 1470×801（Owner 的窗口）、A4 和 A3 各一遍，再加手机 390 双击和减少动态效果。
+// 每一帧（rAF）记纸（预览 iframe）的框、定点（屏幕上纵 1/3、纸栏横中间那一点下面的卷面内容）、视图条/页轨/操作带/两边面板。
+async function checkDraftZoom() {
+  const { createServer: createVite } = await import('../app/node_modules/vite/dist/node/index.js')
+  const vite = await createVite({
+    root: path.join(rootDir, 'app'), logLevel: 'error', server: { port: 0, host: '127.0.0.1' },
+    plugins: [{
+      name: 'site-transitions-draft-zoom', enforce: 'pre',
+      configureServer(server) {
+        server.middlewares.use('/site-transitions-draft-zoom', async (req, res, next) => {
+          if (req.url.includes('?')) return next()
+          res.setHeader('content-type', 'text/html')
+          res.end(await server.transformIndexHtml('/site-transitions-draft-zoom', `<meta name="viewport" content="width=device-width, initial-scale=1"><div id="root"></div><script type="module">
+            import React from 'react';
+            import { createRoot } from 'react-dom/client';
+            import '/src/index.css';
+            import '/src/App.css';
+            import { DraftPaperWorkbench } from '/src/features/draft-paper/DraftPaperWorkbench.tsx';
+            history.replaceState(null, '', location.pathname + '?surface=print');
+            createRoot(document.getElementById('root')).render(React.createElement(DraftPaperWorkbench, {
+              draftPaperId: 'Z', onBackToWorkbench() {}, shellNav: { user: null, onLogout() {} }, questionGroupById: new Map() }));
+          </script>`))
+        })
+      },
+    }],
+  })
+  await vite.listen()
+  const url = `http://127.0.0.1:${vite.httpServer.address().port}/site-transitions-draft-zoom`
+  const browser = await chromium.launch({ headless: true, channel: 'chromium', ignoreDefaultArgs: ['--hide-scrollbars'] })
+  const shown = 'iframe[title="草稿卷 A4 预览"]'
+  const open = async ({ form = 'a4', phone = false, reduced = false }) => {
+    const ctx = await browser.newContext(phone
+      ? { viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' }
+      : { viewport: { width: 1470, height: 801 }, reducedMotion: reduced ? 'reduce' : 'no-preference' })
+    const page = await ctx.newPage()
+    page.setDefaultTimeout(15_000)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    const item = (i) => ({ id: `Z-${i}`, draftPaperId: 'Z', groupId: `group-Z-${i}`, orderIndex: i, pageBreakBefore: false, printReady: true, groupMissing: false,
+      questionGroup: { id: `group-Z-${i}`, title: `Group Z ${i}`, groupType: 'reading', questionCount: 1 } })
+    const draft = { id: 'Z', title: 'Draft Z', items: Array.from({ length: 12 }, (_, i) => item(i + 1)), itemCount: 12, totalQuestions: 12, printForm: form, printHtml: '', studentLabel: null }
+    const html = () => {
+      const ids = draft.items.map((i) => i.groupId)
+      const pages = []
+      for (let i = 0; i < ids.length; i += 2) pages.push(ids.slice(i, i + 2))
+      return `<!DOCTYPE html><html><head><style>.question-group{font:16px/1.5 serif;color:#222}</style></head><body><div class="pages">${pages.map((g, p) => `
+        <div class="preview-page" style="width:794px;height:1123px;padding-top:60px;box-sizing:border-box">
+          ${g.map((id) => `<section class="question-group" data-group-id="${id}" style="height:420px;margin:0 72px 40px"><b>${id} · p${p + 1}</b> ${'The quick brown fox jumps over the lazy dog. '.repeat(22)}</section>`).join('')}
+        </div>`).join('')}</div></body></html>`
+    }
+    await page.route('**/api/**', async (route) => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      const method = request.method()
+      const json = (value) => route.fulfill({ json: value })
+      if (method === 'PATCH' && pathname === '/api/draft-papers/Z') {
+        const body = request.postDataJSON()
+        if (body.printForm) draft.printForm = body.printForm
+        return json({ draftPaper: structuredClone(draft) })
+      }
+      if (method !== 'GET') return route.fulfill({ status: 500, json: { error: `unexpected ${method} ${pathname}` } })
+      if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
+      if (pathname.endsWith('/pagination')) return json({ paginatedHtml: html(), pageCount: 6, pageBreakSuggestions: [] })
+      return json({ draftPaper: structuredClone(draft) })
+    })
+    await page.goto(url)
+    await page.frameLocator(shown).locator('[data-group-id="group-Z-2"]').waitFor()
+    await page.waitForTimeout(1200)
+    if (phone) {
+      await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.includes('卷面'))?.click())
+      await page.waitForTimeout(800)
+    }
+    return { page, ctx, errors }
+  }
+  // 量一次换档：动作前装 rAF 采样器，定点记成卷面里的坐标（iframe 自己的 px），每帧换回屏幕坐标看偏了多少。
+  const measure = async (page, action, ms = 1000, focus = null) => {
+    await page.evaluate(({ sel, focus }) => {
+      const frame = () => document.querySelector(sel)
+      const f = frame()
+      const box = f.getBoundingClientRect()
+      const unit = box.width / f.offsetWidth
+      const col = document.querySelector('.draft-paper-col').getBoundingClientRect()
+      const fx = focus?.x ?? (Math.max(col.left, 0) + Math.min(col.right, innerWidth)) / 2
+      const fy = focus?.y ?? Math.max(12 + 44 + 24, Math.round(innerHeight / 3))
+      const z = (window.__zoomProbe = { frames: [], stop: false, fx, fy, nx: (fx - box.left) / unit, ny: (fy - box.top) / unit, t0: performance.now() })
+      const r = (q) => { const el = document.querySelector(q); if (!el) return null; const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height] }
+      const snap = () => {
+        if (z.stop) return
+        const g = frame()
+        const b = g.getBoundingClientRect()
+        const u = b.width / g.offsetWidth
+        z.frames.push({ t: performance.now() - z.t0, sy: scrollY, sh: document.documentElement.scrollHeight,
+          current: document.querySelector('.draft-page-rail-face.is-current')?.textContent ?? null,
+          pageText: document.querySelector('.eqb-view-dock-page')?.textContent ?? null, frame: [b.left, b.top, b.width, b.height], fp: [b.left + z.nx * u, b.top + z.ny * u],
+          travelling: Boolean(document.querySelector('.draft-preview-desk.is-zoom-travelling')),
+          opacity: [...g.contentDocument.querySelectorAll('.a3-face, .preview-page:not(.a3-face .preview-page)')].map((e) => e.style.opacity),
+          chrome: { dock: r('.eqb-view-dock'), rail: r('.draft-page-rail'), band: r('.draft-band'), tools: r('.draft-object-toolbar'), side: r('.draft-side-panel'), structure: r('.draft-structure-panel'), tabs: r('.eqb-bottom-tabs') } })
+        requestAnimationFrame(snap)
+      }
+      requestAnimationFrame(snap)
+    }, { sel: shown, focus })
+    await page.waitForTimeout(60)
+    const t = await page.evaluate(() => performance.now() - window.__zoomProbe.t0)
+    await action()
+    await page.waitForTimeout(ms)
+    const probe = await page.evaluate(() => { window.__zoomProbe.stop = true; return window.__zoomProbe })
+    const before = probe.frames.filter((f) => f.t <= t).at(-1)
+    // 动作从脚本发到页面要一点时间：开头和动作前一模一样的帧是还没点下的，不算。
+    const same = (f) => f.sy === before.sy && f.sh === before.sh && JSON.stringify(f.frame) === JSON.stringify(before.frame) && f.current === before.current && f.pageText === before.pageText
+    const firstChange = probe.frames.findIndex((f) => f.t > t && !same(f))
+    const after = probe.frames.filter((f, i) => f.t > t && (firstChange < 0 || i >= firstChange))
+    const end = after.at(-1)
+    const widths = [before.frame[2], ...after.map((f) => f.frame[2])]
+    const total = Math.abs(end.frame[2] - before.frame[2])
+    let step = 0
+    let monotonic = true
+    for (let i = 1; i < widths.length; i += 1) {
+      const d = widths[i] - widths[i - 1]
+      step = Math.max(step, Math.abs(d))
+      if (Math.abs(d) > 0.05 && Math.sign(d) !== Math.sign(end.frame[2] - before.frame[2])) monotonic = false
+    }
+    const moved = after.find((f) => JSON.stringify(f.frame) !== JSON.stringify(before.frame))
+    // 起步：动作后第一帧画的是起点（走位进度 0），之后每帧都在走；看第一次挪动离动作多久。
+    const firstMs = moved ? Math.round(moved.t - t) : Infinity
+    const lastMove = after.findLastIndex((f, i) => i > 0 && JSON.stringify(f.frame) !== JSON.stringify(after[i - 1].frame))
+    const landed = after.slice(Math.max(lastMove, 0))
+    const still = landed.every((f) => f.frame.every((v, i) => Math.abs(v - end.frame[i]) < 0.01) && f.sy === end.sy)
+    const deviation = Math.max(...after.map((f) => Math.hypot(f.fp[0] - probe.fx, f.fp[1] - probe.fy)))
+    const chrome = {}
+    for (const key of Object.keys(before.chrome)) {
+      let m = 0
+      for (const f of after) if (before.chrome[key] && f.chrome[key]) m = Math.max(m, ...f.chrome[key].map((v, i) => Math.abs(v - before.chrome[key][i])))
+      chrome[key] = Math.round(m * 100) / 100
+    }
+    // 工具条横着挪的最快一帧占它全程的比例（A3 纸中线要挪时用）；没挪是 null。
+    const toolsX = [before, ...after].map((f) => f.chrome.tools?.[0]).filter((v) => v !== undefined)
+    const toolsTotal = toolsX.length ? Math.abs(toolsX.at(-1) - toolsX[0]) : 0
+    let toolsMax = 0
+    for (let i = 1; i < toolsX.length; i += 1) toolsMax = Math.max(toolsMax, Math.abs(toolsX[i] - toolsX[i - 1]))
+    const toolsStep = toolsTotal > 0.5 ? toolsMax / toolsTotal : null
+    return { toolsStep, before, after, end, total, stepShare: total ? step / total : 0, monotonic, firstMs, moves: after.filter((f, i) => JSON.stringify(f.frame) !== JSON.stringify((after[i - 1] ?? before).frame)).length,
+      still, landedMs: lastMove >= 0 ? Math.round(after[lastMove].t - t) : 0, deviation, chrome, ms: Math.round(after.at(-1).t - landed[0].t) }
+  }
+  const button = (page, name) => page.evaluate((name) => [...document.querySelectorAll('.eqb-view-dock button')]
+    .find((b) => b.textContent.trim() === name || b.getAttribute('aria-label')?.startsWith(name)).click(), name)
+  // 落定以后才知道的东西从点下那帧就是终值：文档可滚高度（滚动条滑块只变一次）、页轨的当前面、视图条「第 n 页」。
+  const finalFromStart = (m) => m.after.every((f) => f.sh === m.end.sh && f.current === m.end.current && f.pageText === m.end.pageText)
+  const finalBrief = (m) => JSON.stringify([...new Set(m.after.map((f) => `${f.sh}|${f.current}|${f.pageText}`))].slice(0, 4))
+  const chromeStill = (m, except = []) => Object.entries(m.chrome).every(([key, v]) => except.includes(key) || v <= 0.5)
+  const brief = (m) => JSON.stringify({ first: m.firstMs, moves: m.moves, step: Math.round(m.stepShare * 100), monotonic: m.monotonic, dev: Math.round(m.deviation * 100) / 100, still: m.still, landed: m.landedMs, chrome: m.chrome, sy: [m.before.sy, m.end.sy] })
+  try {
+    for (const form of ['a4', 'a3']) {
+      const { page, ctx, errors } = await open({ form })
+      const label = (name) => `草稿卷换缩放档 ${form.toUpperCase()}（常显滚动条 1470×801）：${name}`
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      // 选中一组：操作带里那条工具（看得见的那条，不是外层带子）也要每帧不动（Fable 12-13 第一轮：A4 第一帧横跳 120–200px）。
+      await page.evaluate((sel) => document.querySelector(sel).contentDocument.querySelector('[data-group-id="group-Z-4"]').click(), shown)
+      await page.waitForTimeout(600)
+      check(label('选中一组，操作带出现工具条'), await page.locator('.draft-object-toolbar').count() === 1)
+      for (const [from, to] of [['适合页宽', '整页'], ['整页', '适合页宽'], ['适合页宽', '放大'], ['放大', '适合页宽']]) {
+        const m = await measure(page, () => button(page, to))
+        const name = `${from} → ${to === '放大' ? '+' : to}`
+        check(label(`${name} 100ms 内起步、连续走（最快一帧 ≤ 全程 15%）、单调`), m.firstMs <= 100 && m.moves >= 8 && m.stepShare <= 0.15 && m.monotonic, brief(m))
+        check(label(`${name} 定点每一帧偏差 ≤ 1px`), m.deviation <= 1, brief(m))
+        check(label(`${name} 落定后不再动（≥ 300ms）`), m.still && m.ms >= 300, brief(m))
+        check(label(`${name} 视图条、页轨、操作带（含工具条）、两边面板每一帧不动`), chromeStill(m), brief(m))
+        check(label(`${name} 文档高度、页轨当前面、视图条页码从点下那帧就是落定值`), finalFromStart(m), finalBrief(m))
+        check(label(`${name} 走大位移档（≥ 450ms 才落定）`), m.landedMs >= 450, brief(m))
+        // A4 六页：适合页宽时屏幕上一两页，整页时多露出来的页随纸淡入（A3 三面这里本来就都看得见，不量）。
+        if (to === '整页' && from === '适合页宽' && form === 'a4') {
+          const faded = m.after.some((f) => f.opacity.some((o) => o !== '' && Number(o) < 1)) && m.end.opacity.every((o) => o === '')
+          check(label(`${name} 新露出来的页随纸淡入，落定后不留透明度`), faded, JSON.stringify(m.after.slice(0, 3).map((f) => f.opacity)))
+        }
+      }
+      // 来回一次（适合页宽 → 整页 → 适合页宽），没滚过：滚动回到出发处 ≤ 1px。
+      const start = await page.evaluate(() => scrollY)
+      await button(page, '整页')
+      await page.waitForTimeout(900)
+      await button(page, '适合页宽')
+      await page.waitForTimeout(900)
+      check(label('来回一次滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - start) <= 1, `${start} → ${await page.evaluate(() => scrollY)}`)
+      // 连点三下 +：落在最后一档，落定后不动、定点不丢。
+      const zoomOf = () => page.evaluate(() => document.querySelector('.eqb-view-dock button[aria-label^="放大"]').getAttribute('aria-label'))
+      const labels = []
+      const triple = await measure(page, async () => {
+        for (let i = 0; i < 3; i += 1) {
+          if (i) await page.waitForTimeout(120)
+          await button(page, '放大')
+          labels.push(await zoomOf())
+        }
+      }, 1400)
+      const zoomLabel = await zoomOf()
+      check(label('连点三下 + 落在最后一档、连续走、落定不动'), new Set(labels).size === 3 && zoomLabel === labels[2] && triple.monotonic && triple.still && triple.deviation <= 1 && chromeStill(triple), `${labels.join(' / ')} → ${zoomLabel} ${brief(triple)}`)
+      // 走到一半滚轮：走位马上收尾（落到终点），滚动交还给人。
+      const wheel = await measure(page, async () => {
+        await button(page, '适合页宽')
+        await page.waitForTimeout(150)
+        await page.mouse.move(700, 400)
+        await page.mouse.wheel(0, 40)
+      }, 900)
+      const stopAt = wheel.after.findIndex((f) => f.t > wheel.after[0].t + 150 && !f.travelling)
+      check(label('走到一半滚轮：马上落到终点、不再走'), stopAt >= 0 && wheel.after[stopAt].t - wheel.after[0].t < 300 && wheel.end.sy !== wheel.before.sy, brief(wheel))
+      // 键盘 + −：直接到，一帧。
+      const key = await measure(page, () => page.keyboard.press('Equal'), 700)
+      check(label('键盘 + 直接到（一帧）、定点不丢'), key.moves === 1 && key.deviation <= 1, brief(key))
+      await page.keyboard.press('Minus')
+      await page.waitForTimeout(400)
+      if (form === 'a3') {
+        // 纸比纸栏宽（横着能滚）→ 适合页宽：纸栏外原来看不见的那截纸不冒出来盖住页轨，操作带不跳。
+        await button(page, '放大')
+        await page.waitForTimeout(900)
+        const wide = await measure(page, () => button(page, '适合页宽'))
+        check(label('纸比纸栏宽 → 适合页宽：页轨、操作带每一帧不动，定点不丢'), chromeStill(wide) && wide.deviation <= 1 && wide.still, brief(wide))
+      }
+      // 页面顶上（刚打开草稿卷就换档，最常见的起点）：操作带、页轨还没吸顶，滚动纠正会带着它们挪 → 不滚，以纸的上边为定点。
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.waitForTimeout(400)
+      // A3 这里每一对都跨「纸比纸栏宽」⇄「不宽」（is-wide）：纸栏横滚和走位起点要对上，第一帧不横跳。
+      for (const to of ['整页', '100%', '整页', '放大', '适合页宽', '100%', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        const topStill = m.after.every((f) => Math.abs(f.frame[1] - m.before.frame[1]) < 0.5 && f.sy === m.before.sy)
+        // A3 纸中线真要挪时（纸比纸栏宽 ⇄ 不宽），工具条横着跟纸同一段走位过去（Fable 12-13 允许），只要求连续。
+        const shifts = (form === 'a3' && m.toolsStep !== null) ? m.toolsStep <= 0.15 : m.chrome.tools <= 0.5
+        check(label(`页面顶上换到「${to}」：不滚、纸的上边每帧不动、纸以外每帧不动、连续走完`), topStill && chromeStill(m, ['tools']) && shifts && m.monotonic && m.still, `${brief(m)} toolsStep ${m.toolsStep} ${JSON.stringify([m.before.chrome.tools, ...m.after.filter((f, i) => i % 6 === 0).map((f) => f.chrome.tools)])}`)
+      }
+      // 页面底部（滚到底）：缩小、放大、来回。纸变矮时滚动落在落定范围里，视图条、页轨不挪；走位期间文档高度就是落定的高度。
+      await page.evaluate(() => scrollTo(0, 1e6))
+      await page.waitForTimeout(400)
+      const bottomStart = await page.evaluate(() => scrollY)
+      for (const to of ['整页', '适合页宽', '放大', '适合页宽']) {
+        const m = await measure(page, () => button(page, to))
+        check(label(`页面底部换到「${to}」：纸以外每帧不动、文档高度和页码从点下那帧就是落定值、连续走完、落定不动`),
+          chromeStill(m, ['tools']) && finalFromStart(m) && m.monotonic && m.still && m.stepShare <= 0.15, `${brief(m)} ${finalBrief(m)}`)
+      }
+      check(label('页面底部来回（整页、放大各一次）滚动回到出发处 ≤ 1px'), Math.abs(await page.evaluate(() => scrollY) - bottomStart) <= 1, `${bottomStart} → ${await page.evaluate(() => scrollY)}`)
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      // 落定以后 80ms 和 500ms 的整屏画面一样（纸是终态，不是半路换上来的）。选中框落定后按 --motion-state 淡回（Fable 允许），遮掉。
+      await page.evaluate(() => document.activeElement?.blur())
+      await button(page, '整页')
+      await page.waitForFunction(() => !document.querySelector('.draft-preview-desk.is-zoom-travelling'), null, { polling: 'raf' })
+      const mask = [page.locator('.draft-selection-ring')]
+      await page.waitForTimeout(80)
+      const a = await page.screenshot({ mask })
+      await page.waitForTimeout(420)
+      const b = await page.screenshot({ mask })
+      check(label('落定后 80ms 和 500ms 的整屏画面逐像素相同'), a.equals(b))
+      await button(page, '适合页宽')
+      await page.waitForTimeout(900)
+      check(label('没有页面错误'), errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+    {
+      // 减少动态效果：一帧到，定点不丢。
+      const { page, ctx } = await open({ reduced: true })
+      await page.evaluate(() => scrollTo(0, 1500))
+      await page.waitForTimeout(400)
+      const m = await measure(page, () => button(page, '整页'), 600)
+      check('草稿卷换缩放档（减少动态效果）：一帧到、定点不丢、视图条不动', m.moves === 1 && m.deviation <= 1 && chromeStill(m), brief(m))
+      await ctx.close()
+    }
+    {
+      // 手机 390：双击放大、再双击回来都走位，以双击处为定点；底部标签不动。双指缩放是跟手，不演（这里不量）。
+      const { page, ctx, errors } = await open({ phone: true })
+      await page.evaluate(() => scrollTo(0, 600))
+      await page.waitForTimeout(400)
+      const tap = async () => { await page.touchscreen.tap(195, 300); await page.waitForTimeout(80); await page.touchscreen.tap(195, 300) }
+      for (const step of ['放大', '回来']) {
+        const m = await measure(page, tap, 1100, { x: 195, y: 300 })
+        check(`草稿卷换缩放档（手机 390）：双击${step}连续走、定点 ≤ 1px、底部标签不动`, m.moves >= 8 && m.monotonic && m.stepShare <= 0.15 && m.deviation <= 1 && m.still && chromeStill(m), brief(m))
+      }
+      check('草稿卷换缩放档（手机 390）：没有页面错误', errors.length === 0, errors.join(' | '))
+      await ctx.close()
+    }
+  } finally {
+    await browser.close()
+    await vite.close()
+  }
+}
+
 async function main() {
+  // 只跑草稿卷换缩放档这一组（本地改缩放时用）：SITE_TRANSITIONS_ONLY=draft-zoom。
+  if (process.env.SITE_TRANSITIONS_ONLY === 'draft-zoom') return checkDraftZoom()
   const { dbPath, assets } = seed()
   const distDir = path.join(tempRoot, 'dist')
   const build = spawnSync('node', ['node_modules/vite/bin/vite.js', 'build', '--outDir', distDir, '--emptyOutDir', '--logLevel', 'error'], { cwd: path.join(rootDir, 'app'), stdio: 'inherit' })
@@ -1750,6 +2037,7 @@ async function main() {
     await checkDraftRail(browser)
     if (!ONLY_PHONE_SHEETS) await checkClassicScrollbars(origin)
     for (const engine of ['chromium', 'webkit']) await checkPhonePaperSheet(origin, engine)
+    if (!ONLY_PHONE_SHEETS) await checkDraftZoom()
   } finally {
     await browser.close()
   }

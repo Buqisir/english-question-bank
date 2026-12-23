@@ -554,11 +554,11 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 | 状态 | `--motion-state` | 悬停、选中、焦点：只变颜色、底、边、影子、透明度 | 120 · ease | 照常（颜色变化不算动） |
 | 按下 | `--motion-press` + `--motion-press-scale*` | `:active` 缩一点；图标键 0.94、有字的键 0.97、能点的卡片 0.99，三档缩下去都约 2px | 120 · ease-out | 不缩 |
 | 滑块 | `--motion-glide` | 当前位置挪到相邻一格：整卷 / 草稿卷左栏的当前格（跳远了不滑，原地「出现」）。只有这一处 | 120 · ease-out | 直接到位 |
-| 出现 | `--motion-reveal`（贴着键的：菜单、浮层、工具条）/ `-panel`（自己占一块的：对话框、底部提示、卡片、筛选行）/ `-drawer`（侧边抽屉） | 淡入，再从锚点方向挪 `--motion-reveal-shift`（4px）；居中的对话框、定了 `transform-origin` 从键边上长出来的浮层从 `--motion-reveal-scale`（0.97）放大。讲评抽屉打开时卷面让位也走 `-drawer`，和抽屉一起走。手机底部面板（DockedSheet）第一次挂上从底边升起、卸掉时沉下、换档，都走 `-drawer`（经 `--eqb-docked-sheet-rise`，2026-12-12，BUB-505）；底部标签（BottomTabs）换标签时新面板原地淡入 `--motion-reveal`，不横滑 | 120 / 160 / 220 · ease-out | 只淡入，不挪不放大 |
+| 出现 | `--motion-reveal`（贴着键的：菜单、浮层、工具条）/ `-panel`（自己占一块的：对话框、底部提示、卡片、筛选行）/ `-drawer`（侧边抽屉） | 淡入，再从锚点方向挪 `--motion-reveal-shift`（4px）；居中的对话框、定了 `transform-origin` 从键边上长出来的浮层从 `--motion-reveal-scale`（0.97）放大。讲评抽屉打开时卷面让位也走 `-drawer`，和抽屉一起走。手机底部面板（DockedSheet）第一次挂上从底边升起、卸掉时沉下、换档，都走 `-drawer`（经 `--eqb-docked-sheet-rise`，BUB-505，Owner 2026-12-23 手机上认可）；底部标签（BottomTabs）换标签时新面板原地淡入 `--motion-reveal`，不横滑 | 120 / 160 / 220 · ease-out | 只淡入，不挪不放大 |
 | 离开 | `--motion-dismiss` | 上面那些走 | 120 · ease-out（比出来快或一样快） | 只淡出 |
 | 换向 | `--motion-turn` | 小部件在原地转、滑、伸：展开箭头、开关圆钮、进度条、拖把手 | 120 · ease-out | 直接到位 |
 | 移动 | `--motion-travel` | 成块的东西走一段：翻牌、听力倍速指针、草稿卷左栏换顺序时的行（2026-11-20） | 220 · ease-in-out | 直接到位 |
-| 版面变换 | `--motion-travel-large` / `-exit`（收起） | 整页版面换位这类大位移：草稿卷 A4 ⇄ A3「原页归位」（2026-12-12）；收起用 `--motion-travel-large-exit` | 550（收起 385）· cubic-bezier(.25,0,.5,1) | 不走位，整框淡变（`--motion-state`） |
+| 版面变换 | `--motion-travel-large` / `-exit`（收起） | 整页版面换位这类大位移：草稿卷 A4 ⇄ A3「原页归位」（2026-12-12）、草稿卷换缩放档（2026-12-23）；收起用 `--motion-travel-large-exit` | 550（收起 385）· cubic-bezier(.25,0,.5,1) | 不走位，整框淡变（`--motion-state`） |
 
 - **有用才动（The Earned-Motion Rule，Owner 2026-12-06 定，BUB-376）**：每个动效都要答得出「为什么动」：给反馈、表示状态、交代东西去了哪、防止整块突然跳变。答不出就不动。再按老师一天碰它几次定强弱：
   - 一天上百次，或键盘触发的（快捷键、方向键、Alt+↑↓、/ 打开目录）：不动，直接到位。
@@ -568,6 +568,7 @@ Deadpan 尚未实现；切换入口与记忆方式尚未定案。采用两套配
 
   连续快速操作只演最后一次。服务器回来的整页替换不算键盘动作本身的动效，照常淡入，防跳变。依据：`.agents/skills/review-animations/STANDARDS.md` 和 `emil-design-eng` 的频次表；`design/icon-system-2026-09-15/motion-rules.md`「不给高频工具加弹跳」。
 - **版面变换是 300ms 上限的唯一例外（Owner 2026-12-12 在真机上定「好了已经」）**：只给整页版面换位这类大位移（一次走几百像素、同时缩放），不给菜单、面板、行这类界面动效。理由：大位移用短时长加慢起慢停（220 · ease-in-out）看着像先停一下再窜过去（Owner 在 220 上说「有点快，不够顺滑」「有点跳」，和 300 对比后仍选长的）；时长拉到 550、曲线改成起步稍缓、一路减速、尾巴短，才看得出是逐渐过去的。尾巴也不能太长（早先 cubic-bezier(.2,0,0,1) 最后约 110ms 还在挪 3px），否则会被看成落地后又动了一下。减少动态效果时不走位，旧版面整框盖着淡走（`--motion-state`）。做法（草稿卷 `playFormFlip`）：换上来的框先在纸下挂 `will-change: transform` 预画，由主线程逐帧写 transform，不用 CSS 过渡或动画；合成层一进入「变换动画中」，Chromium 会按动画里的最大比例重画（`cc/layers/picture_layer_impl.cc`），Owner 真机上看到的就是走到一半突然换图。版面上不属于页的装饰（A3 纸底、对折线、面签）走位时全藏，落定后按 `--motion-state` 淡入。
+- **草稿卷换缩放档也走版面变换（BUB-508，Owner 2026-12-23 手机上认可）**：点「适合页宽 / 整页 / 100%」、点放大缩小、手机双击，不论挪多远一律用这一档。屏幕上那一点的卷面内容留在原处（定点）；照定点滚动会带着纸以外的东西（视图条、页轨、工具条）一起挪时，改以纸的边为定点。双指捏是跟手，松手不演；键盘放大缩小和减少动态效果一步到位。实现在 `shared-ui/flip.ts` 的 `playRigidTravel`，和 A4 ⇄ A3 共用。
 - **等待**不在这八个里：灰块呼吸、所以点走 `waiting.css` 和 `--wait-*`（见下面 Waiting）。
 - **签名时刻**不走角色，代码里在同一条规则写注释 `motion-signature` 说明为什么：登录页獭獭（BRAND.md §4.6）、图标状态动效（`design/icon-system-2026-09-15/motion-rules.md`）、句子分析、选词卡上「文」的点、加卷计数小点（放大到 1.35 再回到 1，是一下脉冲，不越过 1 再弹回，不算回弹；2026-11-20 定留着）、配对成功、听写播放时的音量条、致谢时刻（`app/src/shared-ui/ThanksMoment.tsx`：獭獭手里的东西升起约 700ms，当天同一类只演一次完整版，减少动态效果时静态；BRAND.md 第 132 条，Owner 2026-12-10）。没人用的旧样式注 `motion-dead`，确认后就删（2026-11-20 删了 `.group-card`、`.basket-panel` 抽屉、`.pi-toast`、`.pi-basket-preview`、`.pi-insight`）。
 - **减少动态效果写在一处**：`motion.css` 在 `prefers-reduced-motion: reduce` 下把缩放改成 1、挪动距离改成 0、滑块 / 换向 / 移动改成 1ms。用角色写的地方不用再各写一段 `@media`。写 1ms 不写 0s：0s 的过渡不发 `transitionend`，以后有代码等这个事件时不会卡住（悬停灰块收起等的是淡出，淡出在减少动态效果下照常 120；卷面让位在减少动态效果下没有过渡，代码不等）。挪得远、没法靠挪动距离归零的（生词听写的底栏要升 100% + 24px），仍在自己文件里另关。
