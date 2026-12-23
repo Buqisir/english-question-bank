@@ -72,17 +72,37 @@ export const isStemExample = example => Boolean(example?.source?.locator?.questi
 
 // 半截句：不短于 HALF_SENTENCE_WORDS 个词、结尾却没有句号、问号、叹号、省略号或引号（多半是版面断开的，BUB-566）。
 // 有别的句子就不拿它当例句；一个义项只有它时照出。短语、标题这类短的不算。冒号结尾是引出下文，也算半截。
+// 小写开头又有句末标点的、六个词以上括号不成对的，也是从中间切开的（BUB-572）。
 export const HALF_SENTENCE_WORDS = 6
-export const isHalfSentence = text => {
+const isUnfinished = text => {
   const trimmed = String(text ?? '').trim()
   return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS && !/[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
+}
+// 小写开头又有句末标点，是从一句话中间切开的后半截（she asked back.）；选项里的短语没有句末标点，不算。iPhone 这类词照常。
+// 括号不成对：切在括号里面。句首的编号「1)」「A）」不算。
+const isCutInside = text => {
+  const trimmed = String(text ?? '').trim()
+  if (/^\p{Ll}(?!\p{Lu})/u.test(trimmed)) return /[.?!…。？！"'”’][)\]）】\s]*$/u.test(trimmed)
+  const inner = trimmed.replace(/^[\p{L}\d]{1,2}[)）]/u, '')
+  return trimmed.split(/\s+/u).length >= HALF_SENTENCE_WORDS
+    && (inner.match(/[(（]/gu)?.length ?? 0) !== (inner.match(/[)）]/gu)?.length ?? 0)
+}
+export const isHalfSentence = text => isUnfinished(text) || isCutInside(text)
+
+function withoutHalfSentences(examples) {
+  const finished = examples.filter(example => !isUnfinished(cleanExample(example.text)))
+  const shown = finished.length ? finished : examples
+  // 选项里的多是短语（His acting talent.），不能顶掉切开的半句：正文里有完整句才换，第一句由它接上。
+  const whole = shown.filter(example => !isHalfSentence(cleanExample(example.text)))
+  const body = whole.find(example => example.source?.locator?.option === undefined)
+  if (!body) return shown
+  return whole[0] === shown[0] ? whole : [body, ...whole.filter(example => example !== body)]
 }
 
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
     const shown = sense.examples.filter(example => !isStemExample(example))
-    const whole = shown.filter(example => !isHalfSentence(cleanExample(example.text)))
-    sense.examples = whole.length ? whole : shown
+    sense.examples = withoutHalfSentences(shown)
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source

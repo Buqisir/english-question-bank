@@ -532,12 +532,19 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(isHalfSentence('The bridge was closed to motor traffic so'), true)
   assert.equal(isHalfSentence('She said, “I will be there by six.”'), false)
   assert.equal(isHalfSentence('Dyeing and finishing'), false, 'short phrases are not cut-off sentences')
+  assert.equal(isHalfSentence('she asked back.'), true, 'the tail of a sentence cut in the middle')
+  assert.equal(isHalfSentence('note down'), false, 'an option phrase is not a cut-off sentence')
+  assert.equal(isHalfSentence('iPhone sales rose again last year.'), false)
+  assert.equal(isHalfSentence('What’s making him so sad?”), then suggest how he could help (“Maybe later.”).'), true)
+  assert.equal(isHalfSentence('A) Fill in the form (in English) before you leave.'), false)
   let halfOnly = 0
   for (const name of readdirSync(path.join(dataDir, 'entries'))) {
     const { entryId } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
     for (const sense of formDictionary.entryById(entryId)?.senses ?? []) {
       const halves = sense.examples.filter(({ text }) => isHalfSentence(text)).length
-      assert(halves === 0 || halves === sense.examples.length, `${sense.senseId} shows a cut-off sentence next to a whole one`)
+      // An option phrase (His acting talent.) is no reason to drop a cut-off sentence.
+      const body = sense.examples.some(({ text, source }) => !isHalfSentence(text) && source.locator?.option === undefined)
+      assert(halves === 0 || !body, `${sense.senseId} shows a cut-off sentence next to a whole one`)
       halfOnly += halves > 0
     }
   }
