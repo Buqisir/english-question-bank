@@ -257,6 +257,11 @@ test('a reviewed shorter main line replaces the two lines it names, still within
   ok(/不一样/u.test(run({ from: [lines[0], '别的一行。'], text }).reason))
   ok(/超过 30/u.test(run({ from: lines, text: lines.join('') }).reason))
   ok(/没有各自的主线行/u.test(run({ from: lines, text }, { 'analysis-cloze.json': { groups: { g: {} } } }).reason))
+  ok(/不止一处/u.test(run({ from: lines, text }, { ...doc, 'other.json': structuredClone(doc['analysis-cloze.json']) }).reason))
+  // A main line that finds nothing to replace never counts as written, even when no lecture names the lower half.
+  const pair = { groupId: 'g', blockIds: ['p:3', 'p:4'], itemIds: ['a', 'b'], keys: ['k'], reason: 'r', mainLine: { from: lines, text } }
+  const chained = chainJoinPairs([pair], { position: new Map([['p:3', 0], ['p:4', 1]]), textOf: () => 'words', documents: { 'analysis-cloze.json': { groups: { g: {} } } } })
+  deepStrictEqual([chained.fixed, chained.owner.length], [[], 1])
   deepStrictEqual(joinMainLine({ detail: {} }), { mainLine: null })
   ok(/reviewedBy/u.test(joinMainLine({ detail: { mainLine: { from: lines, text } } }).reason))
 })
@@ -350,6 +355,13 @@ test('a capital, a quote or a lowercase line after a colon continues where the p
   equal(exclusion(block('A thousand fibers connect us.” The judge'), block('— her poetry circle regular — pronounced the rent increase unreasonable')), null)
   for (const head of ['— her poetry circle regular', '— Free fine wines — spirits, champagne', '– open to all']) {
     equal(exclusion(block('A thousand fibers connect us and the judge'), block(head)), '下段以项目符号、编号、选项字母或引号开头', head)
+  }
+  // Neither a dashed list, a quote's author nor a line of dialogue follows running prose.
+  for (const [above, below] of [['Things you should bring on the trip', '– warm clothes – it gets cold at night'],
+    ['– warm clothes. It gets cold – at night', '– strong boots – the path is often wet'],
+    ['To be or not to be that is the question', '— from Hamlet — a play by Shakespeare'],
+    ['Are you coming to the party with us tonight', '— no — my mother is ill at home']]) {
+    equal(exclusion(block(above), block(below)), '下段以项目符号、编号、选项字母或引号开头', below)
   }
   equal(exclusion(block('Its mind was limited to associative memories:'), block('recollections of the past')), null)
   equal(exclusion(block('Bring the things on this list with you:'), block('Water and food')), '上段以冒号结尾')
