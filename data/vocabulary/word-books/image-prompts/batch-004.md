@@ -213,7 +213,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 205 | deep | 深的 | The lake is very deep in the middle. | none | A deep blue lake seen from a cliff, the water near the shore light and the middle very dark. |
 | 206 | nearly | 几乎 | It's nearly midnight, so we should go home. | people | A family leaving a friend's house at night, the street lamps on and the moon high. |
 | 207 | anything | 任何事(物) | Is there anything I can do for you? | people | A young man offering to help an elderly woman carrying heavy shopping bags on the street. |
-| 208 | map | 地图 | Can you find our city on the map? | hands | Close-up: a hand lets go of a coin on one small town dot of a large map of an invented valley with a river, hills and a few towns. |
+| 208 | map | 地图 | Can you find our city on the map? | hands | A hand puts a coin on one of the small towns of a folded paper map laid flat on a table, all four edges and the fold lines in view: a river and thin roads that join a few round town dots, with tiny signs for hills and trees. |
 | 209 | force | 迫使 | The heavy rain forced us to cancel the picnic. | people | A family packing up a picnic in a hurry as heavy rain starts, running toward their car. |
 | 210 | worth | 值得…的 | The book is worth reading twice. | hands | Close-up: a well-worn book with many sticky bookmarks lying on a bedside table next to reading glasses. |
 | 211 | noise | 噪音 | The noise from the construction site kept me awake all night. | people | A man in bed with a pillow over his head, a construction crane visible through the window at night. |
@@ -360,7 +360,7 @@ Owner 12-17 20:36 PT：过生词 3000 词每个词导出单词纸都要有好图
 | 358 | glad | 高兴的 | I am so glad that you can come to my birthday party. | people | A girl opening the door to a friend who arrives with a gift for her birthday party. |
 | 359 | private | 私人所有的 | This is my private room. | none | A teenager's room with a closed door and a small desk, posters without writing. |
 | 360 | countryside | 农村 | They spent their summer vacation in the countryside. | none | Summer countryside: green rice fields, a farmhouse with a tiled roof, a water buffalo and hills behind. |
-| 361 | round | 圆形的 | The earth is round, not flat. | none | The round Earth seen from space with clouds and oceans. |
+| 361 | round | 圆形的 | The earth is round, not flat. | none | The round Earth seen from space, turned to North and South America, with swirls of cloud over the oceans. |
 | 362 | pocket | 口袋 | He put his hands in his pockets. | people | A man standing at a bus stop with his hands in his coat pockets on a cold day. |
 | 363 | awful | 糟糕的 | The weather was awful during our trip to the beach. | people | A family huddled under umbrellas on a windy rainy beach. |
 | 364 | purple | 紫色 | She painted the wall purple. | people | A woman painting a wall purple with a roller. |
