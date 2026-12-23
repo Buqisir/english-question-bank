@@ -1,6 +1,7 @@
 // 小海湾纪念物（人文关怀 K1）：页面用到的接口。服务器在 server/my-space/keepsakes.mjs + mySpaceRoutes.mjs，
 // 规格 docs/cuts/cove-keepsakes/spec.md（八条底线）。
 import { requestJson } from '../../services/httpClient.ts'
+import type { FieldPlant } from '../../../../shared/keepsakes/coveField.mjs'
 import { KEEPSAKE_TIME_ZONE_HEADER, type KeepsakeKind } from '../../../../shared/keepsakes/keepsakes.mjs'
 
 /**
@@ -34,14 +35,17 @@ export type Keepsake = {
   seen: boolean
 }
 
+/** 坡上的花和潮池里的物件，服务器按同一套规则算好（shared/keepsakes/coveField.mjs）。 */
+type CoveFieldPayload = { plants: FieldPlant[]; pool: Array<{ kind: 'stone' | 'starfish' | 'scallop' | 'clam'; day: string }> }
+
 /** 整页清单。没有总数字段（记事不记分）。 */
-export type KeepsakeList = { schemaVersion: 1; coveSeed: string; today: string; items: Keepsake[] }
+export type KeepsakeList = CoveFieldPayload & { schemaVersion: 1; coveSeed: string; today: string; items: Keepsake[] }
 
 /**
  * 个人空间首页那一条（overview.cove）：最近几件，够画就行。
  * freshIds 只用来进海湾时让新物件淡入一次；不得据此画红点、数字、角标或任何提示（八条底线：不催）。
  */
-export type CoveOverview = {
+export type CoveOverview = CoveFieldPayload & {
   coveSeed: string
   today: string
   recent: Array<Pick<Keepsake, 'id' | 'kind' | 'occurredAt' | 'day'>>
