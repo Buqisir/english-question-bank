@@ -56,12 +56,10 @@ import { Fold } from '../shared-ui/Fold.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
+import { SERVER_REASON } from './reason.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
 import { communityLine, communityShortLine, useCommunityUsage } from '../features/community/communityUsage.ts'
-
-// 只显示服务器检索的理由行（BUB-502）；本地检索的「讲X的 C 篇」原来就不在这一行显示，保持不变。
-const SERVER_REASON = /^(讲到：|原文出现 )/
 
 function buildSourceTypeLabel(paper: PaperResult): string {
   if (!paper.sourceType) return ''

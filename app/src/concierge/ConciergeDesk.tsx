@@ -43,6 +43,9 @@ import { useScrollFade } from '../shared-ui/useScrollFade.ts'
 
 /** Fluid hover: an expanded paper row's open body still belongs to its head,
  *  so the highlight stays on that head instead of jumping to the next paper. */
+/** 篇章在前时一次先列这么多，不够再往下添。 */
+const PASSAGE_PAGE_SIZE = 20
+
 const paperRowHitArea = (head: HTMLElement): HTMLElement => head.closest<HTMLElement>('.concierge-paper-row') ?? head
 import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 import {
@@ -61,6 +64,10 @@ import { fetchSimilarPassages, sendSimilarPassageFeedback } from '../services/si
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import './ConciergeDesk.css'
+import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
+import { homePaperOrigin } from './homePaperName.ts'
+import { SERVER_REASON } from './reason.ts'
+import { defaultResultsView, type ResultsView } from './resultsView.ts'
 import { relaxedHintLine, unsupportedHintLine } from './serverHints.ts'
 import { errorText } from '../features/shared/errorCopy'
 
@@ -731,6 +738,23 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     return aggregatePaperResults(filteredHits)
   }, [paperResults, filters, hasActiveFilters, liveHits, vocabBands])
 
+  // 搜索结果篇章在前（BUB-523）：老师要拿走的是一篇。搜的就是某套卷时按卷排（resultsView.ts）；
+  // 找原卷（F1）找的也是卷，照旧按卷。猜得不对，结果栏右边一按就换；换一次搜索又按默认来。
+  const locating = state.kind === 'results' && state.mode === 'locate'
+  const resultsKey = state.kind === 'results' ? liveHits : null
+  const [pickedView, setPickedView] = useState<{ key: unknown; view: ResultsView } | null>(null)
+  const [passageLimit, setPassageLimit] = useState<{ key: unknown; count: number } | null>(null)
+  const autoResultsView = useMemo(
+    () => (paperResults.length ? defaultResultsView(paperResults, questionGroups) : 'passages'),
+    [paperResults, questionGroups],
+  )
+  const resultsView: ResultsView = locating ? 'papers' : pickedView && pickedView.key === resultsKey ? pickedView.view : autoResultsView
+  const passageHits = useMemo(
+    () => (hasActiveFilters ? liveHits.filter((hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0) : liveHits),
+    [hasActiveFilters, liveHits, filters, vocabBands],
+  )
+  const shownPassages = passageLimit && passageLimit.key === resultsKey ? passageLimit.count : PASSAGE_PAGE_SIZE
+
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
   // (!showListSurface), only while the input isn't focused, only outside
   // dataLoading, and stopped entirely under prefers-reduced-motion. List
@@ -783,7 +807,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       : state.mode === 'locate'
         ? passageLocateSummary(liveHits, filteredPaperResults.length)
       : isAllWeakResultsState(state)
-        ? `没有完全对上的，下面是相近的 ${filteredPaperResults.length} 套卷`
+        ? resultsView === 'passages'
+          ? `没有完全对上的，相近 ${resultGroupCount} 篇`
+          : `没有完全对上的，相近 ${filteredPaperResults.length} 套卷`
+        : resultsView === 'passages'
+          ? `找到 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
         : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
   // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
@@ -1026,6 +1054,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               <p className="concierge-results-summary" aria-hidden="true">
                 {resultsSummaryText}
               </p>
+              {!locating && filteredPaperResults.length > 0 && (
+                <Button
+                  className="concierge-results-view"
+                  tone="subtle"
+                  size="md"
+                  onClick={() => setPickedView({ key: resultsKey, view: resultsView === 'passages' ? 'papers' : 'passages' })}
+                >
+                  {resultsView === 'passages' ? '按卷看' : '按篇章看'}
+                </Button>
+              )}
             {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
                 「打开着」样子（桌色底、墨字），原来是把细描边换成石板墨色。
                 开的是筛选面板，不是菜单，不加 aria-haspopup；挂 data-opens-popup 让 button.css 认它是弹出类，
@@ -1294,7 +1332,46 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           </p>
         )}
 
-        {searchResultsShown && filteredPaperResults.length > 0 && (
+        {searchResultsShown && resultsView === 'passages' && passageHits.length > 0 && (
+          <>
+            <RowList className="concierge-paper-list concierge-passage-list" itemSelector=".concierge-group-row-line">
+              {passageHits.slice(0, shownPassages).map(({ group, reason }) => (
+                <li key={group.id}>
+                  <ConciergeGroupCard
+                    group={group}
+                    origin={{
+                      paper: homePaperOrigin(group.paperName, group.region, group.year),
+                      paperTitle: group.paperName,
+                      realExam: group.sourceType === 'real_exam',
+                      reason: reason && SERVER_REASON.test(reason) ? reason : undefined,
+                    }}
+                    highlightTerms={highlightTerms}
+                    onOpenDetail={stableOpenDetail}
+                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    questionGroupById={questionGroupById}
+                    isSimilarPassagesOpen={expandedSimilarGroupId === group.id}
+                    similarPassagesRequest={expandedSimilarGroupId === group.id ? similarPassagesRequest : null}
+                    onToggleSimilar={rowCallbacks.onToggleSimilar}
+                    onRetrySimilar={rowCallbacks.onRetrySimilar}
+                    onRefreshSimilar={rowCallbacks.onRefreshSimilar}
+                  />
+                </li>
+              ))}
+            </RowList>
+            {passageHits.length > shownPassages && (
+              <Button
+                className="concierge-passage-more"
+                tone="subtle"
+                size="md"
+                onClick={() => setPassageLimit({ key: resultsKey, count: shownPassages + PASSAGE_PAGE_SIZE })}
+              >
+                再看 {Math.min(PASSAGE_PAGE_SIZE, passageHits.length - shownPassages)} 篇
+              </Button>
+            )}
+          </>
+        )}
+
+        {searchResultsShown && resultsView === 'papers' && filteredPaperResults.length > 0 && (
           <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
             {filteredPaperResults.map((paper) => {
               return (
