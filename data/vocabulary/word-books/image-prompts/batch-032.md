@@ -106,7 +106,7 @@
 | 109 | gap | n. 间隔期 | There was a long gap between trains, so he took a nap. | 新写已批 | person | travel | On an empty station platform a traveler sleeps across a bench with his head on his bag, the bare rails running off into the distance. |
 | 110 | hit | v. 突然强烈地影响 | The bad news hit her hard. | 新写已批 | person | home | A woman sinks onto the stairs with a phone loose in one hand and the other hand over her mouth. |
 | 111 | mine | v. 开采 | They mine salt deep under this hill. | 新写已批 | people | work | In a tunnel cut from pale rock two miners in helmet lamps break off large salt blocks and load them in a cart. |
-| 112 | search | v. 在网上搜索 | She searched online for a cheap flight. | 新写已批 | hands | travel | Thumbs scroll a phone that shows a list of small plane pictures beside wavy lines; a travel map and a passport lie under it. |
+| 112 | search | v. 在网上搜索 | She searched online for a cheap flight. | 新写已批 | hands | travel | Thumbs scroll a phone that shows a list of small plane pictures beside wavy lines; sunglasses and a dark booklet with a big white round crest lie beside it. |
 | 113 | spread | v. 延展开 | The whole city spread out below them. | 新写已批 | people | nature | Two hikers stand on a hilltop above a wide carpet of tiny roofs and streets that runs to the horizon. |
 | 114 | trade | v. 交换 | I'll trade my apple for your banana. | 新写已批 | hands | school | Over two lunch boxes one hand holds out an apple and another hand holds out a banana. |
 | 115 | background | n. 背景资料；来龙去脉 | The guide gave us some background on the castle. | 新写已批 | people | travel | In front of an old castle a guide holds up an old picture album for a small tour group before they walk in. |
@@ -206,7 +206,7 @@
 | 212 | label | v. 把某人或某事归为某类 | People often label big dogs as dangerous. | 新写已批 | people | street | A huge gentle dog lies on the sidewalk with a kitten asleep on its back, while a mother pulls her child across the road to get away from it. |
 | 213 | literature | n. 某领域的文献 | She has read all the literature on bees. | 新写已批 | person | school | In a library a woman reads between tall stacks of books and papers, each cover with a drawing of a bee. |
 | 214 | loss | n. 耗损 | The cracked pipe caused a big loss of water. | 新写已批 | none | street | Water shoots out of a long crack in a thick street pipe and runs down the road into a drain. |
-| 215 | model | v. 建立模拟模型 | The program models how a storm moves. | 新写已批 | person | work | A scientist studies a wide screen where a big swirl of cloud sits over a coast, with fainter copies of it along a curved path. |
+| 215 | model | v. 建立模拟模型 | The program models how a storm moves. | 新写已批 | person | work | A scientist studies a wide screen where a big swirl of cloud sits off a plain wavy shore with two small round islands, with fainter copies of the swirl along a curved path. |
 | 216 | population | n. 具有共同特征的人群 | Every September, the student population fills the little town. | 新写已批 | people | travel | Out of a small train station pours a crowd of students with suitcases and backpacks into a narrow street. |
 | 217 | reach for sth | 短语 伸手去够；伸手去拿 | The baby reached for the spoon. | 新写已批 | person | home | A baby in a high chair stretches one arm and all five fingers toward a spoon just out on the edge of the table. |
 | 218 | resolve | n. 决心 | With fresh resolve, she tied her shoes and ran again. | 新写已批 | person | sport | On a running track a girl with a scraped knee pulls her shoelace tight, jaw set and eyes fixed ahead. |
@@ -343,6 +343,6 @@
 | 355 | release | n. 排放 | The release of dirty water killed the fish. | 新写已批 | none | nature | A wide pipe pours thick dark water into a river, and several fish float belly up below it. |
 | 356 | green | n. 绿色 | She always dresses in green. | 新写已批 | people | street | At a bus stop a woman in a long plain coat, a round hat and boots waits between two people in dark jackets. |
 | 357 | pink | n. 粉红色 | In April, the old cherry tree is covered in pink. | 新写已批 | none | nature | One old cherry tree in full blossom stands on a small hill, its crown a few big puffy clouds of flowers. |
-| 358 | district | n. 行政区；辖区；学区 | This map shows the five districts of the city. | 新写已批 | hands | public | A finger rests on a large city map that thick lines divide into five clear areas, with a river running through them. |
+| 358 | district | n. 行政区；辖区；学区 | This map shows the five districts of the city. | 新写已批 | hands | public | A finger rests on a large street map full of small city blocks and a river; four thick dark lines that never meet or cross run from the top edge to the bottom edge and divide it into five clear areas side by side. |
 | 359 | hit | v. 达到（数字或限度） | The river hit the danger mark on the bridge. | 新写已批 | none | nature | High water runs under a stone bridge and touches one thick painted line on its pillar, branches caught against the stone. |
 | 360 | understand | n. 理解；认识 | The experiment gave them a better understanding of magnets. | 新写已批 | people | school | Two students watch a row of nails hang from a magnet over the desk; one boy's face lights up as he writes a note. |

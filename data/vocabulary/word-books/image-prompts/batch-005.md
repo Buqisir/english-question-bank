@@ -51,7 +51,7 @@
 | 43 | humble | adj. 卑微的 | He came from a humble background. | none | A small simple farmhouse with a tiled roof, a vegetable patch, a well and a few chickens in the yard. |
 | 44 | bound | adj. 必定的 | It's bound to rain today. | none | A quiet street under heavy dark clouds, laundry hanging from balconies and closed umbrellas leaning by a shop door. |
 | 45 | bound | adj. 准备前往的 | The train is bound for Beijing. | none | A long passenger train pulling out of a station platform, heading toward a distant city skyline. |
-| 46 | politics | n. 政治 | He studied politics at university. | people | A university lecture hall seen from the back rows: a lecturer speaks in front of a large world map while students take notes. |
+| 46 | politics | n. 政治 | He studied politics at university. | people | A university lecture hall seen from the back rows: a lecturer speaks beside a big screen with a picture of a parliament building with a round roof while students take notes. |
 | 47 | organic | adj. 有机的 | Organic vegetables are grown without chemical fertilizers. | hands | Close-up in a vegetable field: hands pull up carrots from dark soil, a woven basket of leafy greens beside them. |
 | 48 | border | n. 国界 | The river forms the border between the two countries. | none | A wide river winding through open land, a low fence and a small guard post on one bank and farmland on the other. |
 | 49 | inquire | v. 询问 | She inquired about the train schedule. | people | At a train station information window, a woman leans toward the counter asking a question as the clerk behind the glass answers. |

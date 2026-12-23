@@ -135,7 +135,7 @@
 | 127 | every other | 短语 每隔一个的 | Every other seat was empty. | 新写已批 | people | public | In a cinema row seen from the front viewers sit with exactly one empty seat between each two of them. |
 | 128 | everywhere else | 短语 除此之外的所有地方 | The bed was clear, but toys lay everywhere else. | 新写已批 | none | home | In a child's room one neatly made bed stands like an island in a floor, shelf and chair full of blocks, cars and bears. |
 | 129 | evidence | v. 显示 | His love of the sea is evidenced by his room. | 新写已批 | none | home | A small bedroom holds a ship's wheel, a net on the ceiling, shells on every shelf and a bed in the shape of a boat. |
-| 130 | exactly | int. 完全正确 | "Exactly!" said the teacher. "You've got it." | 新写已批 | people | school | At a blackboard with a drawing of the sun, moon and earth a teacher claps his hands and beams at a girl with chalk in her hand. |
+| 130 | exactly | int. 完全正确 | "Exactly!" said the teacher. "You've got it." | 新写已批 | people | school | At a blackboard with a drawing of a round cake cut into three equal parts a teacher claps his hands and beams at a girl with chalk in her hand. |
 | 131 | exceptional | adj. 非同寻常的 | The town had exceptional snow this winter. | 新写已批 | people | street | In a street with snow up to the upper windows a man steps out of his bedroom window onto the snow with a shovel. |
 | 132 | excuse me | 短语 打扰一下；劳驾 | Excuse me, is this seat free? | 新写已批 | people | public | In a full library a boy with an armful of books bends politely towards a reader, one hand on the back of an empty chair. |
 | 133 | exhaust | n. 排气 | The old truck blew exhaust into the street. | 新写已批 | none | street | From the pipe at the back of an old truck thick dark smoke rolls over the road and a flower bed. |

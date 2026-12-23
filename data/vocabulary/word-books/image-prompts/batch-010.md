@@ -357,7 +357,7 @@
 | 351 | voice | v. 表达（意见等） | Residents voiced their worries at the town meeting. | 新写已批 | people | public | In a town hall, a resident stands up to speak while others listen in rows. |
 | 352 | wound | n. 伤口 | My hands shook as I pressed a bandage against Lily’s wound. | 真题 | hands | close-up | Hands press a bandage onto a knee wound. |
 | 353 | express | n. 快车 | We took the express to the airport. | 新写已批 | people | travel | Passengers with suitcases board a sleek express train at a platform. |
-| 354 | interest | v. 使感兴趣 | Old maps always interested him. | 新写已批 | person | public | A boy leans over a glass case of old maps in a museum. |
+| 354 | interest | v. 使感兴趣 | Old maps always interested him. | 新写已批 | person | public | In a museum a boy leans over a glass case that holds an old torn map of an invented island with a sailing ship and a sea monster beside it. |
 | 355 | answer | n. 解决办法；解释 | The broken window glass was the likely answer. | 真题 | none | home | A cold room with a broken windowpane and a curtain blowing in. |
 | 356 | buy | v. 替某人付钱买；请客 | Let me buy you a coffee. | 新写已批 | people | public | At a café counter, one friend pays for two cups while the other smiles. |
 | 357 | firmly | adv. 坚定地 | He shook my hand firmly. | 新写已批 | hands | close-up | Two hands in a firm handshake. |
