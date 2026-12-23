@@ -80,6 +80,11 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   match(run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 82,141 230,143']))).reason, /连着图上别的东西/u)
   match(run({ eraseMark: true }, printed(draw(['-fill', 'rgb(255,230,150)', '-draw', 'rectangle 80,80 240,240', '-fill', 'black', '-draw', 'rectangle 101,122 182,138']))).reason, /连着图上别的东西/u)
   match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
+  // One word's OCR box touches the rule below; the mark goes and the rule stays.
+  const tall = paper()
+  tall.evidence.documents[0].pages[0].observations[2].region.height = 0.0625
+  const ruled = run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 82,145 230,147']), tall))
+  deepStrictEqual([ruled.reason, white(ruled.bytes, 60, 50), white(ruled.bytes, 60, 66)], [undefined, true, false])
   const quoted = paper()
   quoted.materialization.media[0].textRegions = [{}]
   match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, quoted).reason, /按位置/u)
