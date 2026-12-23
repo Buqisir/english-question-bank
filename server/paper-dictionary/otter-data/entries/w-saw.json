@@ -1,9 +1,86 @@
 {
-  "entryId": "w:saw", "version": 1, "headword": "saw", "lists": [], "variants": [],
-  "forms": [{"form": "sawed", "tags": ["past"]}, {"form": "sawn", "tags": ["participle", "past"]}, {"form": "sawing", "tags": ["participle", "present"]}, {"form": "saws", "tags": ["plural", "present", "third-person"]}],
-  "pronunciations": [], "relatedPhrases": [], "counts": {"gaokao": 0, "mock": 0},
+  "entryId": "w:saw",
+  "version": 1,
+  "headword": "saw",
+  "lists": [],
+  "variants": [],
+  "forms": [
+    {
+      "form": "sawed",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "sawn",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "sawing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "saws",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "pronunciations": [
+    {
+      "pronunciationId": "w:saw#p-main",
+      "ipa": {
+        "uk": "/sɔː/",
+        "us": "/sɔː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "relatedPhrases": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
   "senses": [
-    {"senseId": "w:saw#s1", "pos": "n.", "glossZh": "锯子", "origin": "dictionary", "counts": {"gaokao": 0, "mock": 0}, "folded": true, "examples": []},
-    {"senseId": "w:saw#s2", "pos": "v.", "glossZh": "用锯切割", "origin": "dictionary", "counts": {"gaokao": 0, "mock": 0}, "folded": true, "examples": []}
-  ]
+    {
+      "senseId": "w:saw#s1",
+      "pos": "n.",
+      "glossZh": "锯子",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [],
+      "pronunciationId": "w:saw#p-main"
+    },
+    {
+      "senseId": "w:saw#s2",
+      "pos": "v.",
+      "glossZh": "用锯切割",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [],
+      "pronunciationId": "w:saw#p-main"
+    }
+  ],
+  "indexTier": "offSyllabus",
+  "kind": "word"
 }

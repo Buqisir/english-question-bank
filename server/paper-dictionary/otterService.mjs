@@ -52,7 +52,7 @@ export function createOtterIndexService({
     url: new URL('./otterWriterWorker.mjs', import.meta.url), name: 'otter-writer', label: 'otter writer', logger,
     workerData: () => ({ rootDir, bankDbPath, paperAssetsDir, env: { ...env }, options: { ...writerOptions, ...(entries ? { entries } : {}) },
       // A structured clone keeps the Map, not properties set on it.
-      entriesSharedForms: entries?.sharedForms ?? null, loadPaperModule, quiet: quietWorker }),
+      entriesSharedForms: entries?.sharedForms ?? null, entriesPointedForms: entries?.pointedForms ?? null, loadPaperModule, quiet: quietWorker }),
     requestTimeoutMs, maxPending, stopTimeoutMs, restartDelaysMs,
     onEvent(message) {
       if (message.event === 'generation') noteGeneration(message.generation)

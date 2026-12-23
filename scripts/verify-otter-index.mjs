@@ -579,6 +579,26 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       .filter(row => !match.phraseIds.has(row.entryId)).map(row => `${row.entryId}=${row.surface}`)
     assert(wordsIn('You cannot miss it.').includes('w:can=cannot'))
     assert(wordsIn('She practiced every day.').includes('w:practice=practiced'))
+    // 同样的字母、写法或前后文不同就是另一个词（shared-forms.json 的 pointed，BUB-608）。
+    for (const [raw, yes, no] of [
+      ['The LED lamp led us home.', ['w:led=LED', 'w:lead=led'], ['w:lead=LED', 'w:led=led']],
+      ['Two LEDs are broken.', ['w:led=LEDs'], []],
+      ['Take No. 5 to School No.3.', ['w:number=No'], ['w:no=No']],
+      ['No. I have no 5 yuan note.', ['w:no=No', 'w:no=no'], ['w:number=No', 'w:number=no']],
+      ['Open Mon–Fri 9:00, Sun 11.00–16.00', ['w:monday=Mon', 'w:friday=Fri', 'w:sunday=Sun'], ['w:sun=Sun']],
+      ['The Sun rose. They sat 5 in a row.', ['w:sun=Sun', 'w:sit=sat'], ['w:sunday=Sun', 'w:saturday=sat']],
+      ['It runs from Jan. 18 to 7 Mar 2026.', ['w:january=Jan', 'w:march=Mar'], []],
+      ['Jan Smith and Gao Jun met.', [], ['w:january=Jan', 'w:june=Jun']],
+      ['He saw a saw in the truck.', ['w:see=saw', 'w:saw=saw'], []],
+      ['She felt cold in a felt hat.', ['w:feel=felt', 'w:felt=felt'], []],
+      ['Wool fibres can become felt.', ['w:felt=felt'], ['w:feel=felt']],
+      ['The effects were felt by many, and she felt better.', ['w:feel=felt'], ['w:felt=felt']],
+      ['Its meaning is clear.', ['w:meaning=meaning', 'w:mean=meaning'], []],
+    ]) {
+      const got = wordsIn(raw)
+      for (const item of yes) assert(got.includes(item), `${raw} should give ${item}: ${got.join(' ')}`)
+      for (const item of no) assert(!got.includes(item), `${raw} should not give ${item}`)
+    }
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
@@ -606,6 +626,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const sliced = await readMatchEntriesAsync(path.resolve(import.meta.dirname, '..'), { pause: async () => { pauses++ }, sliceMs: 0 })
   assert.deepEqual([...sliced], [...real], 'readMatchEntriesAsync reads what readMatchEntries reads')
   assert.deepEqual(sliced.sharedForms, real.sharedForms)
+  assert.deepEqual(sliced.pointedForms, real.pointedForms)
   assert(pauses > 100, 'readMatchEntriesAsync gives the event loop back while it parses')
   const matcherSteps = createIndexMatcherSteps(real)
   let built = matcherSteps.next()
@@ -764,6 +785,10 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     { real: 3, papers: 1, mock: 5, mockGroups: 4, byYear: { 2021: 3 } })
   const being = formCounts(formBases.being.counts, () => false)
   assert(being.real > 0 && being.real < 200, 'being counts the word being, not all of be')
+  assert.equal(formDictionary.formBase('w:saw').first, true, 'a sole form (saw is see in the papers) lists the base verb first')
+  assert.deepEqual(['led', 'LED', 'LEDs'].map(word => [formDictionary.findId(word), formDictionary.search(word).entryId]),
+    [['w:lead', 'w:lead'], ['w:led', 'w:led'], ['w:led', 'w:led']], 'an acronym never takes the lower-case verb form')
+  assert.equal(formDictionary.search('led').alternatives[0].entryId, 'w:led')
 
   // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
   // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.

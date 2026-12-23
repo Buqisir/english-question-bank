@@ -224,9 +224,31 @@ export function matcher(entries, options) {
   }
 }
 
+// 按写法和前后文直接归词条的词形（shared-forms.json 的 pointed，BUB-608）：同样的字母，写法或紧挨着的字不同就是另一个词
+// （LED 和 led、No. 5 和 no、Sun 11.00 和 sun、a saw 和 he saw）。surfaces 区分大小写；when 是一串正则，看原文里
+// 这个词前后各 24 个字符、词本身换成 ¶，满足任意一条才算，不写就只看写法。句子会在「Jan. 」后面断开，所以看原文不看句内的词。
+export const POINTED_REACH = 24
+export function compilePointedForms(rows, entries) {
+  const table = new Map()
+  for (const { entry: id, surfaces, when } of rows) {
+    const entry = entries.get(id)
+    if (!entry || entry.redirectTo) continue
+    const tests = when?.map(source => new RegExp(source, 'u')) ?? null
+    for (const surface of surfaces) (table.get(surface) ?? table.set(surface, []).get(surface)).push({ entry, tests })
+  }
+  return table
+}
+function pointedEntry(table, raw, item) {
+  const rules = table.get(raw.slice(item.start, item.end))
+  if (!rules) return null
+  const around = `${raw.slice(Math.max(0, item.start - POINTED_REACH), item.start)}¶${raw.slice(item.end, item.end + POINTED_REACH)}`
+  return rules.find(({ tests }) => !tests || tests.some(test => test.test(around)))?.entry ?? null
+}
+
 // The same, yielding every 250 entries while it builds the form indexes, so the server can build it a few
 // milliseconds at a time.
-export function* matcherSteps(entries, { ambiguous = false, strays = false, sharedForms = {} } = {}) {
+export function* matcherSteps(entries, { ambiguous = false, strays = false, sharedForms = {}, pointedForms = [] } = {}) {
+  const pointed = compilePointedForms(pointedForms, entries)
   const wordIndex = new Map()
   const phraseIndex = new Map()
   const formsOf = formsForMatching
@@ -296,6 +318,11 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
         rows.set(JSON.stringify([row.entryId, row.sentence, row.start, row.end, row.parts]), row)
       }
       for (const [j, item] of items.entries()) {
+        const pointedTo = pointed.size ? pointedEntry(pointed, raw, item) : null
+        if (pointedTo) {
+          add(pointedTo, [j])
+          continue
+        }
         // 先查整个词；查不到、又是名词所有格（author's、students'）时按去尾后的词查。
         const base = wordIndex.has(item.word) ? null : nounPossessiveBase(item.word)
         const word = base !== null && wordIndex.has(base) ? base : item.word

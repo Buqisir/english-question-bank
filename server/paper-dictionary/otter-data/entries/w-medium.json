@@ -36,12 +36,6 @@
   ],
   "forms": [
     {
-      "form": "medias",
-      "tags": [
-        "plural"
-      ]
-    },
-    {
       "form": "mediums",
       "tags": [
         "plural"

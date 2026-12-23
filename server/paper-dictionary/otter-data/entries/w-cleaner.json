@@ -1,0 +1,105 @@
+{
+  "entryId": "w:cleaner",
+  "headword": "cleaner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clean",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "clean",
+        "kind": "base",
+        "entryId": "w:clean"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkliːnə/",
+    "us": "/ˈkliːnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cleaner#p-main",
+      "ipa": {
+        "uk": "/ˈkliːnə/",
+        "us": "/ˈkliːnər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cleaners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cleaner#s1",
+      "pos": "n.",
+      "glossZh": "清洁工；保洁员",
+      "pronunciationId": "w:cleaner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cleaner#s2",
+      "pos": "n.",
+      "glossZh": "吸尘器；清洁剂",
+      "pronunciationId": "w:cleaner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cleaner#s3",
+      "pos": "n.",
+      "glossZh": "（the cleaner’s）干洗店",
+      "pronunciationId": "w:cleaner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

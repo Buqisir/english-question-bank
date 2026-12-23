@@ -4,10 +4,10 @@
 // 用法：node form-snapshot-query.mjs > q.sh，在服务器上跑；第一行是总字节数，后面是 xz + base64，每段 9000 字节，PART=2、3… 取后面几段，取完删 /tmp/otter-forms.xz。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readSharedForms } from '../../../server/paper-dictionary/sharedForms.mjs'
+import { formRows } from '../../../server/paper-dictionary/formBases.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
-const pairs = [...readSharedForms(rootDir).forms].flatMap(([form, ids]) => ids.map((id, at) => `('${form}','${id}',${at === 0 ? 1 : 0})`))
+const pairs = formRows(rootDir).flatMap(([form, ids]) => ids.map((id, at) => `('${form}','${id}',${at === 0 ? 1 : 0})`))
 if (pairs.some(pair => !/^\('[a-z'-]+','w:[a-z0-9-]+',[01]\)$/u.test(pair))) throw new Error('词形或词条 id 不合预期')
 const sql = `
 CREATE TEMP TABLE want(form TEXT, entry_id TEXT, own INTEGER);

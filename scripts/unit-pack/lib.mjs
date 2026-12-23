@@ -39,7 +39,7 @@ export function loadData() {
   const matchEntries = readMatchEntries(rootDir)
   // 超纲词升的词条（indexTier offSyllabus，BUB-596）不进这里的匹配：它们照旧走游离词那套规则（专名、可推断、超进度），
   // 有了词条不改变哪些词算没学过。
-  const learnable = Object.assign(new Map([...matchEntries].filter(([, entry]) => !offSyllabusTier(entry))), { sharedForms: matchEntries.sharedForms })
+  const learnable = Object.assign(new Map([...matchEntries].filter(([, entry]) => !offSyllabusTier(entry))), { sharedForms: matchEntries.sharedForms, pointedForms: matchEntries.pointedForms })
   const match = createIndexMatcher(learnable)
   const classify = createStrayClassifier({
     known: knownWordForms(matchEntries, isStandardSearchForm),

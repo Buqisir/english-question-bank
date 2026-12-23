@@ -8,6 +8,7 @@ import { createOtterWriter } from './otterWriter.mjs'
 // Messages in: { id?, op, args } (no id: no reply). Out: { id, ok, value | error }, { event: 'generation' | 'condition' | 'activity' }.
 const { rootDir, bankDbPath, paperAssetsDir, env, options = {}, loadPaperModule = null, quiet = false } = workerData
 if (options.entries && workerData.entriesSharedForms) options.entries.sharedForms = workerData.entriesSharedForms
+if (options.entries && workerData.entriesPointedForms) options.entries.pointedForms = workerData.entriesPointedForms
 
 const openDatabase = () => {
   const db = new DatabaseSync(bankDbPath, { readOnly: true, timeout: 2000 })

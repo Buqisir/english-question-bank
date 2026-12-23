@@ -18,7 +18,8 @@ import { PARAGRAPH_HEADING } from './otterIndex.mjs'
 // otter-match-6（BUB-600）：核对时认 pattern.alternatives 的全部写法（pulls over、held on）；be / had / would 的缩写和倒装（I'm able to、are we
 // supposed to）；one's 后面的名词换复数、加 own；宾语后面还有动词时小品词不归前面（let it dig in）；夹着的只有一个动词（even opt out）、
 // 被动后又来一个谓语（be stored flows away）、turned his back 的 back 都不算宾语。
-export const OTTER_MATCHER_VERSION = 'otter-match-6'
+// otter-match-7（BUB-608）：shared-forms.json 的 pointed，按写法和前后文归词条（LED、No. 5、Sun 11.00、a saw）。
+export const OTTER_MATCHER_VERSION = 'otter-match-7'
 // 听力原文切句的输入版本 = 服务端合并句规则版本（BUB-478）：变了只重建有听力原文块的卷。
 export const OTTER_LISTENING_INPUT_VERSION = LINE_WRAP_RULE_VERSION
 // 语法填空含空句的匹配规则版本（otterMatch GRAMMAR_FILL_GAP_RULE）：变了只重建有语法填空题组的卷，不动 OTTER_MATCHER_VERSION
@@ -39,7 +40,9 @@ export function readMatchEntries(rootDir) {
   const dir = entriesDir(rootDir)
   const entries = new Map()
   for (const name of entryFileNames(dir)) addMatchEntry(entries, readFileSync(path.join(dir, name), 'utf8'))
-  entries.sharedForms = sharedFormsOf(readSharedForms(dir))
+  const shared = readSharedForms(dir)
+  entries.sharedForms = sharedFormsOf(shared)
+  entries.pointedForms = pointedFormsOf(shared)
   markRedirects(entries, readOptional(path.join(dir, '..', 'entry-redirects.json')))
   return entries
 }
@@ -78,6 +81,7 @@ export async function readMatchEntriesAsync(rootDir, { pause = () => new Promise
   }
   waited()
   entries.sharedForms = sharedFormsOf(shared)
+  entries.pointedForms = pointedFormsOf(shared)
   markRedirects(entries, redirects)
   return entries
 }
@@ -133,6 +137,8 @@ function sharedFormsOf(text) {
   return Object.fromEntries(Object.entries(forms).map(([form, ids]) => [form.normalize('NFC').toLowerCase(), ids]))
 }
 
+const pointedFormsOf = text => text === null ? [] : JSON.parse(text).pointed ?? []
+
 // Entry edits that change forms, patterns or lists change what matches, so they are part of the version.
 export function matcherVersionFor(entries) {
   const hash = createHash('sha256')
@@ -143,6 +149,7 @@ export function matcherVersionFor(entries) {
       ...entry.indexTier ? [{ indexTier: entry.indexTier }] : []]))
   }
   hash.update(JSON.stringify(entries.sharedForms ?? {}))
+  if (entries.pointedForms?.length) hash.update(JSON.stringify(entries.pointedForms))
   return `${OTTER_MATCHER_VERSION}:${hash.digest('hex').slice(0, 12)}`
 }
 
@@ -212,6 +219,11 @@ export function* matchKeysSteps(entries) {
   for (const [form, ids] of Object.entries(entries.sharedForms ?? {})) {
     // The matcher counts the listed ids that exist as entries (more than one makes the form shared).
     keys.set(`shared-form:${form}`, { fp: digest([ids, ids.map(id => entries.has(id) && !entries.get(id).redirectTo)]), keys: { kind: 'shared-form', sets: [[form]] } })
+  }
+  // 按写法归词条的词形（pointed）：每行一个指纹，规则变了只重配含这个写法的卷。
+  for (const row of entries.pointedForms ?? []) {
+    keys.set(`pointed-form:${row.entry}`, { fp: digest([row, entries.has(row.entry) && !entries.get(row.entry).redirectTo]),
+      keys: { kind: 'shared-form', sets: unique(row.surfaces.map(surface => [fold(surface)])) } })
   }
   return keys
 }
@@ -358,7 +370,8 @@ export function createIndexMatcher(entries) {
 }
 
 export function* createIndexMatcherSteps(entries) {
-  const match = yield* matcherSteps(entries, { ambiguous: true, strays: true, sharedForms: entries.sharedForms ?? {} })
+  const match = yield* matcherSteps(entries, { ambiguous: true, strays: true, sharedForms: entries.sharedForms ?? {},
+    pointedForms: entries.pointedForms ?? [] })
   match.phraseIds = new Set([...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => entry.entryId))
   return match
 }

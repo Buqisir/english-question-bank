@@ -43,23 +43,10 @@
       ]
     },
     {
-      "form": "throve",
-      "tags": [
-        "past"
-      ]
-    },
-    {
       "form": "thrived",
       "tags": [
         "past",
         "participle"
-      ]
-    },
-    {
-      "form": "thriven",
-      "tags": [
-        "participle",
-        "past"
       ]
     }
   ],

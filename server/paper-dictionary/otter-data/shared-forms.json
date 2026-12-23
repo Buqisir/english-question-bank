@@ -1,7 +1,11 @@
 {
   "version": 1,
-  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。-ed/-ing 形容词另有词条时默认进 exclusive（excited、amazing），逐个写法数过、动词用法占 5% 以上的才进 forms（confused、bored、amazed）。sole 只归列出的那个词条；contested 是两个词条共有、又都不是词头的词形，两边都作候选，登记表示看过。四张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
+  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。-ed/-ing 形容词另有词条时默认进 exclusive（excited、amazing），逐个写法数过、动词用法占 5% 以上的才进 forms（confused、bored、amazed）。sole 只归列出的那个词条；contested 是两个词条共有、又都不是词头的词形，两边都作候选，登记表示看过。四张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。 pointed 按写法和前后文直接归一个词条（LED、No. 5、Sun 11.00、a saw），先于其他四张表，写法见 otterMatch.mjs compilePointedForms。",
   "forms": {
+    "accounting": [
+      "w:accounting",
+      "w:account"
+    ],
     "amazed": [
       "w:amazed",
       "w:amaze"
@@ -78,13 +82,25 @@
       "w:classified",
       "w:classify"
     ],
+    "cleaner": [
+      "w:cleaner",
+      "w:clean"
+    ],
     "complicated": [
       "w:complicated",
       "w:complicate"
     ],
+    "computing": [
+      "w:computing",
+      "w:compute"
+    ],
     "confused": [
       "w:confused",
       "w:confuse"
+    ],
+    "cooler": [
+      "w:cooler",
+      "w:cool"
     ],
     "coordinated": [
       "w:coordinated",
@@ -150,6 +166,10 @@
       "w:divorced",
       "w:divorce"
     ],
+    "dove": [
+      "w:dove",
+      "w:dive"
+    ],
     "drawing": [
       "w:drawing",
       "w:draw"
@@ -214,6 +234,10 @@
       "w:left",
       "w:leave"
     ],
+    "lighter": [
+      "w:lighter",
+      "w:light"
+    ],
     "limited": [
       "w:limited",
       "w:limit"
@@ -233,6 +257,10 @@
     "manufacturing": [
       "w:manufacturing",
       "w:manufacture"
+    ],
+    "meaning": [
+      "w:meaning",
+      "w:mean"
     ],
     "means": [
       "w:means",
@@ -302,6 +330,10 @@
       "w:rose",
       "w:rise"
     ],
+    "rung": [
+      "w:rung",
+      "w:ring"
+    ],
     "saving": [
       "w:saving",
       "w:save"
@@ -325,6 +357,10 @@
     "shot": [
       "w:shot",
       "w:shoot"
+    ],
+    "smelt": [
+      "w:smelt",
+      "w:smell"
     ],
     "softened": [
       "w:softened",
@@ -532,10 +568,6 @@
       "w:lower",
       "w:low"
     ],
-    "meaning": [
-      "w:meaning",
-      "w:mean"
-    ],
     "more": [
       "w:more",
       "w:many",
@@ -615,6 +647,15 @@
     "ads": [
       "w:ad"
     ],
+    "felt": [
+      "w:feel"
+    ],
+    "led": [
+      "w:lead"
+    ],
+    "saw": [
+      "w:see"
+    ],
     "sunburnt": [
       "w:sunburned"
     ]
@@ -652,5 +693,240 @@
       "w:life",
       "w:live"
     ]
-  }
+  },
+  "pointed": [
+    {
+      "entry": "w:monday",
+      "surfaces": [
+        "Mon"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:tuesday",
+      "surfaces": [
+        "Tue",
+        "Tues"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:wednesday",
+      "surfaces": [
+        "Wed"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:thursday",
+      "surfaces": [
+        "Thu",
+        "Thur",
+        "Thurs"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:friday",
+      "surfaces": [
+        "Fri"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:saturday",
+      "surfaces": [
+        "Sat"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:sunday",
+      "surfaces": [
+        "Sun"
+      ],
+      "when": [
+        "¶\\.?[,:]?\\s*(?:\\d|(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s*\\d)",
+        "¶\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\b",
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\\.?\\s*(?:[-–—~&,/|]|to|and|or)\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:january",
+      "surfaces": [
+        "Jan"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:february",
+      "surfaces": [
+        "Feb"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:march",
+      "surfaces": [
+        "Mar"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:april",
+      "surfaces": [
+        "Apr"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:june",
+      "surfaces": [
+        "Jun"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:july",
+      "surfaces": [
+        "Jul"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:august",
+      "surfaces": [
+        "Aug"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:september",
+      "surfaces": [
+        "Sep",
+        "Sept"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:october",
+      "surfaces": [
+        "Oct"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:november",
+      "surfaces": [
+        "Nov"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:december",
+      "surfaces": [
+        "Dec"
+      ],
+      "when": [
+        "¶\\.?\\s*\\d",
+        "\\d(?:st|nd|rd|th)?\\s*¶"
+      ]
+    },
+    {
+      "entry": "w:number",
+      "surfaces": [
+        "No",
+        "Nos",
+        "no"
+      ],
+      "when": [
+        "¶\\.\\s?\\d"
+      ]
+    },
+    {
+      "entry": "w:led",
+      "surfaces": [
+        "LED",
+        "LEDs"
+      ]
+    },
+    {
+      "entry": "w:saw",
+      "surfaces": [
+        "saw",
+        "Saw"
+      ],
+      "when": [
+        "\\b(?:[Aa]|[Cc]hain|[Hh]and|[Ee]lectric|[Bb]and|[Pp]ower)[\\s-]¶"
+      ]
+    },
+    {
+      "entry": "w:felt",
+      "surfaces": [
+        "felt",
+        "Felt"
+      ],
+      "when": [
+        "¶(?:-tip(?:ped)?|\\s(?:hats?|tips?|pens?|pads?|boots|slippers|cloth|fabric))\\b",
+        "¶\\s*[（(]毛?毡",
+        "\\b(?:of|from|with|into) ¶(?=[\\s.,;:!?（(]|$)(?! (?:by|that|as)\\b)",
+        "\\b[Ww]ool\\b[^.!?]*¶",
+        "¶ (?:[Pp]icture|[Mm]aking|[Bb]all|[Bb]ag|[Tt]oys?)s?\\b"
+      ]
+    }
+  ]
 }

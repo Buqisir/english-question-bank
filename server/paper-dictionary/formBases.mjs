@@ -1,7 +1,7 @@
 // 同形词的原形（BUB-561）：found 既是「创立」的词头，又是 find 的过去式。查 found 时词条页要把 find 的常用义也列出来，
 // 谁在前按卷子里这个词形判给谁多。结果预先算好放 otter-data/form-bases.json（读词条时不再扫出现记录），
 // 由 scripts/paper-dictionary/otter-index/build-form-bases.mjs 生成，verify-otter-index 查它没过期。
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { missingQuotes } from '../../shared/paper-dictionary/halfQuotes.mjs'
 import { isCutAtTitle, isErrorCorrectionGroup } from './exampleRules.mjs'
@@ -74,14 +74,26 @@ function readSnapshot(rootDir) {
   }))
 }
 
+/** 有原形一节的词形 → [同形词头, …原形]：shared-forms.json 的 forms，加上 sole 里归原形、又有同形词头的
+ *（saw、felt）：卷子里这个写法平时都是原形，查词时原形在前。快照查询也按这份名单取。 */
+export function formRows(rootDir) {
+  const { forms, sole } = readSharedForms(rootDir)
+  const soleRows = [...sole].flatMap(([form, [baseId]]) => {
+    const file = path.join(dataDirOf(rootDir), 'entries', `w-${form}.json`)
+    const ownId = `w:${form}`
+    return ownId !== baseId && existsSync(file) && readJson(file).headword === form ? [[form, [ownId, baseId]]] : []
+  })
+  return [...forms, ...soleRows].sort(([a], [b]) => (a < b ? -1 : 1))
+}
+
 export function buildFormBases(rootDir) {
-  const { forms } = readSharedForms(rootDir)
+  const { sole } = readSharedForms(rootDir)
   const snapshot = readSnapshot(rootDir)
   const picks = readJson(formPicksPath(rootDir)).forms
   const skipped = new Set(readSenseSkipList(rootDir).ids)
   const readEntry = id => readJson(path.join(dataDirOf(rootDir), 'entries', `${id.replace(':', '-')}.json`))
   const out = {}
-  for (const [form, [ownId, ...baseIds]] of [...forms].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [form, [ownId, ...baseIds]] of formRows(rootDir)) {
     const { judged: senseCounts, counts, examples } = snapshot.get(form) ?? { judged: new Map(), counts: {}, examples: [] }
     const total = entryId => [...senseCounts].reduce((sum, [senseId, n]) => sum + (senseId.startsWith(`${entryId}#`) ? n : 0), 0)
     const [base] = baseIds.map(id => ({ id, n: total(id) })).sort((a, b) => b.n - a.n)
@@ -110,7 +122,8 @@ export function buildFormBases(rootDir) {
         .some(({ text, source }) => wordOf(form).test(text) && !isErrorCorrectionGroup(source?.groupId))
       if (senses.length === 1 && !hasOwn(senses[0])) senses = []
     }
-    out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n }, senses,
+    out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n },
+      ...sole.has(form) ? { sole: true } : {}, senses,
       // 次数只数写成这个词形的原形，不是整个原形（being 页不写 be 的次数）。
       ...(counts[base.id] && { counts: counts[base.id] }),
       examples: Object.fromEntries(Object.entries(chosen).map(([senseId, { paper, title, group, paragraph, sentence, start, end, text }]) =>

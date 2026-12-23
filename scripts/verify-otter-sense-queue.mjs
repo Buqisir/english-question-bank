@@ -659,6 +659,9 @@ try {
   assert(!sharedFormProblems(extra, { ...shared, contested: new Map([...shared.contested, ['zz-both', ['w:zz-base', 'w:zz-other']]]) }).some(problem => problem.includes('zz-both')))
   assert(sharedFormProblems(extra, { ...shared, sole: new Map([['zz-both', ['w:zz-test']]]) }).some(problem => problem.startsWith('sole 的 zz-both')))
   assert.deepEqual(real.sharedForms.ads, ['w:ad'], 'a sole form reaches the matcher')
+  const pointedProblems = rows => sharedFormProblems(real, { ...shared, pointed: rows })
+  assert.equal(pointedProblems([{ entry: 'w:zz-none', surfaces: ['ZZ'] }]).length, 1)
+  assert.equal(pointedProblems([{ entry: 'w:led', surfaces: ['LED'] }, { entry: 'w:lead', surfaces: ['LED'], when: ['\\d', '¶('] }]).length, 3)
   // BUB-561: withdrawing the base-verb senses leaves some homographs (swimming, disappointed) with one sense. A shared
   // form still has a rival entry, so it is never judged as single-sense, and the packet offers no withdrawn sense.
   {
