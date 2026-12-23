@@ -1,0 +1,64 @@
+{
+  "entryId": "w:vinyl",
+  "headword": "vinyl",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvaɪnɪl/",
+    "us": "/ˈvaɪnɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vinyl#p-main",
+      "ipa": {
+        "uk": "/ˈvaɪnɪl/",
+        "us": "/ˈvaɪnɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "vinyls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vinyl#s1",
+      "pos": "n.",
+      "glossZh": "乙烯基塑料；黑胶唱片（vinyl chloride 氯乙烯）",
+      "pronunciationId": "w:vinyl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

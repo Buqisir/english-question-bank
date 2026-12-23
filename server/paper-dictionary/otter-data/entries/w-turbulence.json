@@ -1,0 +1,57 @@
+{
+  "entryId": "w:turbulence",
+  "headword": "turbulence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtɜːbjələns/",
+    "us": "/ˈtɜːrbjələns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:turbulence#p-main",
+      "ipa": {
+        "uk": "/ˈtɜːbjələns/",
+        "us": "/ˈtɜːrbjələns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:turbulence#s1",
+      "pos": "n.",
+      "glossZh": "（气流、水流的）湍流；动荡",
+      "pronunciationId": "w:turbulence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

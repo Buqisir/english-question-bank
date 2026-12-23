@@ -1,0 +1,93 @@
+{
+  "entryId": "w:bump",
+  "headword": "bump",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bʌmp/",
+    "us": "/bʌmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bump#p-main",
+      "ipa": {
+        "uk": "/bʌmp/",
+        "us": "/bʌmp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bumps",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bumping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bumped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bump#s1",
+      "pos": "v.",
+      "glossZh": "碰撞；撞上（bump into 偶然遇见）",
+      "pronunciationId": "w:bump#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bump#s2",
+      "pos": "n.",
+      "glossZh": "碰撞；肿块；凸起",
+      "pronunciationId": "w:bump#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

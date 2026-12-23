@@ -1,0 +1,95 @@
+{
+  "entryId": "w:skydive",
+  "headword": "skydive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskaɪdaɪv/",
+    "us": "/ˈskaɪdaɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:skydive#p-main",
+      "ipa": {
+        "uk": "/ˈskaɪdaɪv/",
+        "us": "/ˈskaɪdaɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "skydiving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "skydived",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "skydives",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:skydive#s1",
+      "pos": "v.",
+      "glossZh": "跳伞",
+      "pronunciationId": "w:skydive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:skydive#s2",
+      "pos": "n.",
+      "glossZh": "跳伞",
+      "pronunciationId": "w:skydive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

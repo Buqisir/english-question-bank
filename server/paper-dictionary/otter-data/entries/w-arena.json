@@ -1,0 +1,70 @@
+{
+  "entryId": "w:arena",
+  "headword": "arena",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈriːnə/",
+    "us": "/əˈriːnə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arena#p-main",
+      "ipa": {
+        "uk": "/əˈriːnə/",
+        "us": "/əˈriːnə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "arenas",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "arenae",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arena#s1",
+      "pos": "n.",
+      "glossZh": "竞技场；场馆；（活动的）领域",
+      "pronunciationId": "w:arena#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:auction",
+  "headword": "auction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːkʃən/",
+    "us": "/ˈɔːkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:auction#p-main",
+      "ipa": {
+        "uk": "/ˈɔːkʃən/",
+        "us": "/ˈɔːkʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "auctions",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "auctioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "auctioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:auction#s1",
+      "pos": "n.",
+      "glossZh": "拍卖",
+      "pronunciationId": "w:auction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:auction#s2",
+      "pos": "v.",
+      "glossZh": "拍卖",
+      "pronunciationId": "w:auction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

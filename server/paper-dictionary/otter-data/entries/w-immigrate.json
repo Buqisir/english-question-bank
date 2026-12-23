@@ -1,0 +1,97 @@
+{
+  "entryId": "w:immigrate",
+  "headword": "immigrate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:migrate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "im",
+        "kind": "prefix"
+      },
+      {
+        "text": "migrate",
+        "kind": "base",
+        "entryId": "w:migrate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪmɪɡreɪt/",
+    "us": "/ˈɪmɪɡreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:immigrate#p-main",
+      "ipa": {
+        "uk": "/ˈɪmɪɡreɪt/",
+        "us": "/ˈɪmɪɡreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "immigrated",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "immigrating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "immigrates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:immigrate#s1",
+      "pos": "v.",
+      "glossZh": "（从外国）移居入境",
+      "pronunciationId": "w:immigrate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

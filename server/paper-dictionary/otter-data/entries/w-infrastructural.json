@@ -1,0 +1,57 @@
+{
+  "entryId": "w:infrastructural",
+  "headword": "infrastructural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnfrəˈstrʌktʃərəl/",
+    "us": "/ˈɪnfrəstrʌktʃərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:infrastructural#p-main",
+      "ipa": {
+        "uk": "/ˌɪnfrəˈstrʌktʃərəl/",
+        "us": "/ˈɪnfrəstrʌktʃərəl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:infrastructural#s1",
+      "pos": "adj.",
+      "glossZh": "基础设施的",
+      "pronunciationId": "w:infrastructural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

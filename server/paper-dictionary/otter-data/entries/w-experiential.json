@@ -1,0 +1,57 @@
+{
+  "entryId": "w:experiential",
+  "headword": "experiential",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ekˌspɪəriˈenʃəl/",
+    "us": "/ɪkˌspɪriˈenʃəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:experiential#p-main",
+      "ipa": {
+        "uk": "/ekˌspɪəriˈenʃəl/",
+        "us": "/ɪkˌspɪriˈenʃəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:experiential#s1",
+      "pos": "adj.",
+      "glossZh": "体验式的；经验的",
+      "pronunciationId": "w:experiential#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:therapeutic",
+  "headword": "therapeutic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌθerəˈpjuːtɪk/",
+    "us": "/ˌθerəˈpjuːtɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:therapeutic#p-main",
+      "ipa": {
+        "uk": "/ˌθerəˈpjuːtɪk/",
+        "us": "/ˌθerəˈpjuːtɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:therapeutic#s1",
+      "pos": "adj.",
+      "glossZh": "治疗的；有助于身心的",
+      "pronunciationId": "w:therapeutic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

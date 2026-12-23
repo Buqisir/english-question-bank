@@ -1,0 +1,64 @@
+{
+  "entryId": "w:polystyrene",
+  "headword": "polystyrene",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɒliˈstaɪriːn/",
+    "us": "/ˌpɑːliˈstaɪriːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:polystyrene#p-main",
+      "ipa": {
+        "uk": "/ˌpɒliˈstaɪriːn/",
+        "us": "/ˌpɑːliˈstaɪriːn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "polystyrenes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:polystyrene#s1",
+      "pos": "n.",
+      "glossZh": "聚苯乙烯",
+      "pronunciationId": "w:polystyrene#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

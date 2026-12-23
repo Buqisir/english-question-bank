@@ -2514,6 +2514,12 @@
     "w:aesthetic#s2": "审美；美感；美学"
    },
    "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
+  },
+  "offence": {
+   "gloss": {
+    "w:offence#s1": "冒犯；违法行为；（比赛中的）进攻"
+   },
+   "reason": "BUB-596：offense 是 offence 的美式写法，并进来；补比赛里的「进攻」"
   }
  }
 }

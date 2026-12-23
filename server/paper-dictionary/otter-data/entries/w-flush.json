@@ -1,0 +1,106 @@
+{
+  "entryId": "w:flush",
+  "headword": "flush",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflʌʃ/",
+    "us": "/ˈflʌʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flush#p-main",
+      "ipa": {
+        "uk": "/ˈflʌʃ/",
+        "us": "/ˈflʌʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flushes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "flushing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "flushed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flush#s1",
+      "pos": "v.",
+      "glossZh": "脸红",
+      "pronunciationId": "w:flush#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flush#s2",
+      "pos": "v.",
+      "glossZh": "冲（厕所）；冲走",
+      "pronunciationId": "w:flush#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:flush#s3",
+      "pos": "n.",
+      "glossZh": "脸红；冲水",
+      "pronunciationId": "w:flush#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

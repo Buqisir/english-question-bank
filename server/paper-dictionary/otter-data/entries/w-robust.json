@@ -1,0 +1,72 @@
+{
+  "entryId": "w:robust",
+  "headword": "robust",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rəʊˈbʌst/",
+    "us": "/roʊˈbʌst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:robust#p-main",
+      "ipa": {
+        "uk": "/rəʊˈbʌst/",
+        "us": "/roʊˈbʌst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "robuster",
+      "tags": [
+        "comparative",
+        "uncommon"
+      ]
+    },
+    {
+      "form": "robustest",
+      "tags": [
+        "superlative",
+        "uncommon"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:robust#s1",
+      "pos": "adj.",
+      "glossZh": "强健的；稳固的",
+      "pronunciationId": "w:robust#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:eligible",
+  "headword": "eligible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈelɪdʒɪbəl/",
+    "us": "/ˈelədʒəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:eligible#p-main",
+      "ipa": {
+        "uk": "/ˈelɪdʒɪbəl/",
+        "us": "/ˈelədʒəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:eligible#s1",
+      "pos": "adj.",
+      "glossZh": "有资格的；符合条件的",
+      "pronunciationId": "w:eligible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,96 @@
+{
+  "entryId": "w:merit",
+  "headword": "merit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmerɪt/",
+    "us": "/ˈmerɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:merit#p-main",
+      "ipa": {
+        "uk": "/ˈmerɪt/",
+        "us": "/ˈmerɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "merits",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "meriting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "merited",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:merit#s1",
+      "pos": "n.",
+      "glossZh": "优点；价值；功绩",
+      "pronunciationId": "w:merit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:merit#s2",
+      "pos": "v.",
+      "glossZh": "值得",
+      "pronunciationId": "w:merit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

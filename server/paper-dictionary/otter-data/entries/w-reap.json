@@ -1,0 +1,79 @@
+{
+  "entryId": "w:reap",
+  "headword": "reap",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/riːp/",
+    "us": "/riːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reap#p-main",
+      "ipa": {
+        "uk": "/riːp/",
+        "us": "/riːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reaps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reaping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reaped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reap#s1",
+      "pos": "v.",
+      "glossZh": "收获；收割",
+      "pronunciationId": "w:reap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

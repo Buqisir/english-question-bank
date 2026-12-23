@@ -1,0 +1,85 @@
+{
+  "entryId": "w:overdo",
+  "headword": "overdo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈduː/",
+    "us": "/ˌoʊvərˈdu/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overdo#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈduː/",
+        "us": "/ˌoʊvərˈdu/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overdoes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overdoing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overdid",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "overdone",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overdo#s1",
+      "pos": "v.",
+      "glossZh": "做得过分；过度",
+      "pronunciationId": "w:overdo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

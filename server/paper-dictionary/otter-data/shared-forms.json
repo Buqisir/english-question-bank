@@ -58,9 +58,17 @@
       "w:bored",
       "w:bore"
     ],
+    "bound": [
+      "w:bound",
+      "w:bind"
+    ],
     "breeding": [
       "w:breeding",
       "w:breed"
+    ],
+    "brewing": [
+      "w:brewing",
+      "w:brew"
     ],
     "budding": [
       "w:budding",
@@ -106,6 +114,10 @@
       "w:commoner",
       "w:common"
     ],
+    "compelling": [
+      "w:compelling",
+      "w:compel"
+    ],
     "complicated": [
       "w:complicated",
       "w:complicate"
@@ -125,6 +137,10 @@
     "coordinated": [
       "w:coordinated",
       "w:coordinate"
+    ],
+    "coworking": [
+      "w:coworking",
+      "w:cowork"
     ],
     "crested": [
       "w:crested",
@@ -234,6 +250,10 @@
       "w:frightened",
       "w:frighten"
     ],
+    "furnished": [
+      "w:furnished",
+      "w:furnish"
+    ],
     "furnishing": [
       "w:furnishing",
       "w:furnish"
@@ -250,9 +270,17 @@
       "w:grilled",
       "w:grill"
     ],
+    "haunted": [
+      "w:haunted",
+      "w:haunt"
+    ],
     "housing": [
       "w:housing",
       "w:house"
+    ],
+    "imprinting": [
+      "w:imprinting",
+      "w:imprint"
     ],
     "lay": [
       "w:lay",
@@ -338,6 +366,10 @@
       "w:painting",
       "w:paint"
     ],
+    "paralyzed": [
+      "w:paralyzed",
+      "w:paralyze"
+    ],
     "parking": [
       "w:parking",
       "w:park"
@@ -345,6 +377,10 @@
     "personalized": [
       "w:personalized",
       "w:personalize"
+    ],
+    "pickled": [
+      "w:pickled",
+      "w:pickle"
     ],
     "planting": [
       "w:planting",
@@ -442,6 +478,14 @@
       "w:standardized",
       "w:standardize"
     ],
+    "startled": [
+      "w:startled",
+      "w:startle"
+    ],
+    "startling": [
+      "w:startling",
+      "w:startle"
+    ],
     "stocking": [
       "w:stocking",
       "w:stock"
@@ -533,6 +577,10 @@
     "widening": [
       "w:widening",
       "w:widen"
+    ],
+    "wilted": [
+      "w:wilted",
+      "w:wilt"
     ],
     "worsening": [
       "w:worsening",
@@ -642,9 +690,17 @@
       "w:many",
       "w:much"
     ],
+    "overpopulated": [
+      "w:overpopulated",
+      "w:overpopulate"
+    ],
     "overwhelming": [
       "w:overwhelming",
       "w:overwhelm"
+    ],
+    "oxygenated": [
+      "w:oxygenated",
+      "w:oxygenate"
     ],
     "people": [
       "w:people",
@@ -653,6 +709,10 @@
     "shorts": [
       "w:shorts",
       "w:short"
+    ],
+    "skydiving": [
+      "w:skydiving",
+      "w:skydive"
     ],
     "stranger": [
       "w:stranger",
@@ -726,6 +786,9 @@
     "saw": [
       "w:see"
     ],
+    "shelves": [
+      "w:shelf"
+    ],
     "sunburnt": [
       "w:sunburned"
     ]
@@ -738,6 +801,10 @@
     "authorised": [
       "w:authorize",
       "w:authorized"
+    ],
+    "axes": [
+      "w:ax",
+      "w:axis"
     ],
     "bases": [
       "w:base",
@@ -763,6 +830,10 @@
       "w:diagnose",
       "w:diagnosis"
     ],
+    "halves": [
+      "w:half",
+      "w:halve"
+    ],
     "leaves": [
       "w:leaf",
       "w:leave"
@@ -770,6 +841,14 @@
     "lives": [
       "w:life",
       "w:live"
+    ],
+    "paralysed": [
+      "w:paralyze",
+      "w:paralyzed"
+    ],
+    "paralyses": [
+      "w:paralysis",
+      "w:paralyze"
     ]
   },
   "pointed": [

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:jingle",
+  "headword": "jingle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒɪŋɡl/",
+    "us": "/ˈdʒɪŋɡl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:jingle#p-main",
+      "ipa": {
+        "uk": "/ˈdʒɪŋɡl/",
+        "us": "/ˈdʒɪŋɡl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "jingles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "jingling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "jingled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:jingle#s1",
+      "pos": "n.",
+      "glossZh": "叮当声",
+      "pronunciationId": "w:jingle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:jingle#s2",
+      "pos": "v.",
+      "glossZh": "（使）发出叮当声",
+      "pronunciationId": "w:jingle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

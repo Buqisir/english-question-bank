@@ -1,0 +1,79 @@
+{
+  "entryId": "w:bombard",
+  "headword": "bombard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌbɒmˈbɑːd/",
+    "us": "/ˌbɑːmˈbɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bombard#p-main",
+      "ipa": {
+        "uk": "/ˌbɒmˈbɑːd/",
+        "us": "/ˌbɑːmˈbɑːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bombards",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bombarding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bombarded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bombard#s1",
+      "pos": "v.",
+      "glossZh": "对……狂轰滥炸；大量提供",
+      "pronunciationId": "w:bombard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,82 @@
+{
+  "entryId": "w:entangle",
+  "headword": "entangle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtæŋɡl/",
+    "us": "/ɪnˈtæŋɡl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:entangle#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtæŋɡl/",
+        "us": "/ɪnˈtæŋɡl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "entangled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "entangling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "entangles",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:entangle#s1",
+      "pos": "v.",
+      "glossZh": "缠住；使陷入",
+      "pronunciationId": "w:entangle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

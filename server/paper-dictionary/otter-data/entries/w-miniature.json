@@ -1,0 +1,77 @@
+{
+  "entryId": "w:miniature",
+  "headword": "miniature",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪnətʃʊə/",
+    "us": "/ˈmɪnətʃʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:miniature#p-main",
+      "ipa": {
+        "uk": "/ˈmɪnətʃʊə/",
+        "us": "/ˈmɪnətʃʊər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "miniatures",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:miniature#s1",
+      "pos": "adj.",
+      "glossZh": "微型的；小型的",
+      "pronunciationId": "w:miniature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:miniature#s2",
+      "pos": "n.",
+      "glossZh": "微型模型",
+      "pronunciationId": "w:miniature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

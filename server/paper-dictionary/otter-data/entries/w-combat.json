@@ -1,0 +1,121 @@
+{
+  "entryId": "w:combat",
+  "headword": "combat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmˌbæt/",
+    "us": "/ˈkɑːmˌbæt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:combat#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmˌbæt/",
+        "us": "/ˈkɑːmˌbæt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:combat#p-verb",
+      "ipa": {
+        "uk": "/kəmˈbæt/",
+        "us": "/kəmˈbæt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "combats",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "combating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "combatting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "combated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "combatted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:combat#s1",
+      "pos": "v.",
+      "glossZh": "与……作斗争；防止",
+      "pronunciationId": "w:combat#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:combat#s2",
+      "pos": "n.",
+      "glossZh": "战斗",
+      "pronunciationId": "w:combat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

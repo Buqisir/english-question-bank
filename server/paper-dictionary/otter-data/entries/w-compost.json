@@ -1,0 +1,93 @@
+{
+  "entryId": "w:compost",
+  "headword": "compost",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmpɒst/",
+    "us": "/ˈkɑːmpoʊst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:compost#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmpɒst/",
+        "us": "/ˈkɑːmpoʊst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "composts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "composting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "composted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:compost#s1",
+      "pos": "n.",
+      "glossZh": "堆肥",
+      "pronunciationId": "w:compost#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:compost#s2",
+      "pos": "v.",
+      "glossZh": "把……制成堆肥",
+      "pronunciationId": "w:compost#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

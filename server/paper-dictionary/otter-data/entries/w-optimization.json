@@ -1,0 +1,66 @@
+{
+  "entryId": "w:optimization",
+  "headword": "optimization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "optimisation"
+  ],
+  "ipa": {
+    "uk": "/ˌɑːptəmaɪˈzeɪʃən/",
+    "us": "/ˌɑːptəmaɪˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:optimization#p-main",
+      "ipa": {
+        "uk": "/ˌɑːptəmaɪˈzeɪʃən/",
+        "us": "/ˌɑːptəmaɪˈzeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "optimisations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:optimization#s1",
+      "pos": "n.",
+      "glossZh": "优化",
+      "pronunciationId": "w:optimization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

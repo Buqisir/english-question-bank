@@ -1,0 +1,106 @@
+{
+  "entryId": "w:blast",
+  "headword": "blast",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/blɑːst/",
+    "us": "/blæst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blast#p-main",
+      "ipa": {
+        "uk": "/blɑːst/",
+        "us": "/blæst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blasts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "blasting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "blasted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blast#s1",
+      "pos": "v.",
+      "glossZh": "炸；发出巨响",
+      "pronunciationId": "w:blast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blast#s2",
+      "pos": "v.",
+      "glossZh": "发射升空（blast off）",
+      "pronunciationId": "w:blast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blast#s3",
+      "pos": "n.",
+      "glossZh": "爆炸；一阵（风）；（口语）玩得开心的事",
+      "pronunciationId": "w:blast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

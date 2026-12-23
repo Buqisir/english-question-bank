@@ -1,0 +1,105 @@
+{
+  "entryId": "w:ax",
+  "headword": "ax",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "axe"
+  ],
+  "ipa": {
+    "uk": "/æks/",
+    "us": "/æks/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ax#p-main",
+      "ipa": {
+        "uk": "/æks/",
+        "us": "/æks/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "axes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "axing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "axed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "axeing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ax#s1",
+      "pos": "n.",
+      "glossZh": "斧头",
+      "pronunciationId": "w:ax#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:ax#s2",
+      "pos": "v.",
+      "glossZh": "砍掉；大幅削减",
+      "pronunciationId": "w:ax#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

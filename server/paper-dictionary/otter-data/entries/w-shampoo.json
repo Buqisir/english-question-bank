@@ -1,0 +1,93 @@
+{
+  "entryId": "w:shampoo",
+  "headword": "shampoo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃamˈpuː/",
+    "us": "/ʃæmˈpuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shampoo#p-main",
+      "ipa": {
+        "uk": "/ʃamˈpuː/",
+        "us": "/ʃæmˈpuː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shampoos",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shampooing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shampooed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shampoo#s1",
+      "pos": "n.",
+      "glossZh": "洗发剂；香波",
+      "pronunciationId": "w:shampoo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shampoo#s2",
+      "pos": "v.",
+      "glossZh": "用洗发剂洗；清洗（地毯等）",
+      "pronunciationId": "w:shampoo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:blemish",
+  "headword": "blemish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblemɪʃ/",
+    "us": "/ˈblemɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blemish#p-main",
+      "ipa": {
+        "uk": "/ˈblemɪʃ/",
+        "us": "/ˈblemɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blemishes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "blemishing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "blemished",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blemish#s1",
+      "pos": "n.",
+      "glossZh": "瑕疵；斑点",
+      "pronunciationId": "w:blemish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blemish#s2",
+      "pos": "v.",
+      "glossZh": "使有瑕疵",
+      "pronunciationId": "w:blemish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

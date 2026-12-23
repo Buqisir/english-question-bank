@@ -1,0 +1,57 @@
+{
+  "entryId": "w:recruitment",
+  "headword": "recruitment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈkruːtmənt /",
+    "us": "/rɪˈkruːtmənt /"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recruitment#p-main",
+      "ipa": {
+        "uk": "/rɪˈkruːtmənt /",
+        "us": "/rɪˈkruːtmənt /"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recruitment#s1",
+      "pos": "n.",
+      "glossZh": "招募；招聘",
+      "pronunciationId": "w:recruitment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

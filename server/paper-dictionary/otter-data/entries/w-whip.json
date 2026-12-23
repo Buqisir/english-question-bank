@@ -1,0 +1,106 @@
+{
+  "entryId": "w:whip",
+  "headword": "whip",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/wɪp/",
+    "us": "/wɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:whip#p-main",
+      "ipa": {
+        "uk": "/wɪp/",
+        "us": "/wɪp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "whips",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "whipping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "whipped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:whip#s1",
+      "pos": "v.",
+      "glossZh": "快速移动；猛地拉开",
+      "pronunciationId": "w:whip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whip#s2",
+      "pos": "v.",
+      "glossZh": "搅打（whip up 快速做出）",
+      "pronunciationId": "w:whip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whip#s3",
+      "pos": "n.",
+      "glossZh": "鞭子",
+      "pronunciationId": "w:whip#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

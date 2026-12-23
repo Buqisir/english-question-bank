@@ -1,0 +1,79 @@
+{
+  "entryId": "w:validate",
+  "headword": "validate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvælɪdeɪt/",
+    "us": "/ˈvælɪdeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:validate#p-main",
+      "ipa": {
+        "uk": "/ˈvælɪdeɪt/",
+        "us": "/ˈvælɪdeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "validates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "validating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "validated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:validate#s1",
+      "pos": "v.",
+      "glossZh": "认可；证实；验证",
+      "pronunciationId": "w:validate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

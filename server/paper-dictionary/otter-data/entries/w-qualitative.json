@@ -1,0 +1,57 @@
+{
+  "entryId": "w:qualitative",
+  "headword": "qualitative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwɒlɪtətɪv/",
+    "us": "/ˈkwɑːləˌteɪtɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:qualitative#p-main",
+      "ipa": {
+        "uk": "/ˈkwɒlɪtətɪv/",
+        "us": "/ˈkwɑːləˌteɪtɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:qualitative#s1",
+      "pos": "adj.",
+      "glossZh": "质的；定性的",
+      "pronunciationId": "w:qualitative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:racket",
+  "headword": "racket",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "racquet"
+  ],
+  "ipa": {
+    "uk": "/ˈrækɪt/",
+    "us": "/ˈrækɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:racket#p-main",
+      "ipa": {
+        "uk": "/ˈrækɪt/",
+        "us": "/ˈrækɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rackets",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "racquets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:racket#s1",
+      "pos": "n.",
+      "glossZh": "球拍",
+      "pronunciationId": "w:racket#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:racket#s2",
+      "pos": "n.",
+      "glossZh": "吵闹声",
+      "pronunciationId": "w:racket#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

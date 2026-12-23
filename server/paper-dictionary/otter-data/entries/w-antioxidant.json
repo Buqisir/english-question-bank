@@ -1,0 +1,77 @@
+{
+  "entryId": "w:antioxidant",
+  "headword": "antioxidant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌæntiˈɒksɪdənt/",
+    "us": "/ˌæntiˈɑːksɪdənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:antioxidant#p-main",
+      "ipa": {
+        "uk": "/ˌæntiˈɒksɪdənt/",
+        "us": "/ˌæntiˈɑːksɪdənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "antioxidants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:antioxidant#s1",
+      "pos": "n.",
+      "glossZh": "抗氧化剂",
+      "pronunciationId": "w:antioxidant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:antioxidant#s2",
+      "pos": "adj.",
+      "glossZh": "抗氧化的",
+      "pronunciationId": "w:antioxidant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

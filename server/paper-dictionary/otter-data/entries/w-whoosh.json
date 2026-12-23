@@ -1,0 +1,93 @@
+{
+  "entryId": "w:whoosh",
+  "headword": "whoosh",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/wʊʃ/",
+    "us": "/wʊʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:whoosh#p-main",
+      "ipa": {
+        "uk": "/wʊʃ/",
+        "us": "/wʊʃ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "whooshes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "whooshing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "whooshed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:whoosh#s1",
+      "pos": "n.",
+      "glossZh": "嗖嗖声；呼呼声",
+      "pronunciationId": "w:whoosh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:whoosh#s2",
+      "pos": "v.",
+      "glossZh": "嗖地飞过；呼啸而过",
+      "pronunciationId": "w:whoosh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

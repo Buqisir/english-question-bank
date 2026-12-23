@@ -1,0 +1,77 @@
+{
+  "entryId": "w:migrant",
+  "headword": "migrant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪɡrənt/",
+    "us": "/ˈmaɪɡrənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:migrant#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪɡrənt/",
+        "us": "/ˈmaɪɡrənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "migrants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:migrant#s1",
+      "pos": "n.",
+      "glossZh": "移居者；外来务工者；候鸟",
+      "pronunciationId": "w:migrant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:migrant#s2",
+      "pos": "adj.",
+      "glossZh": "迁移的；流动的",
+      "pronunciationId": "w:migrant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:umpire",
+  "headword": "umpire",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʌmpaɪə/",
+    "us": "/ˈʌmpaɪr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:umpire#p-main",
+      "ipa": {
+        "uk": "/ˈʌmpaɪə/",
+        "us": "/ˈʌmpaɪr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "umpires",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "umpiring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "umpired",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:umpire#s1",
+      "pos": "n.",
+      "glossZh": "（棒球、网球等的）裁判",
+      "pronunciationId": "w:umpire#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:umpire#s2",
+      "pos": "v.",
+      "glossZh": "当裁判",
+      "pronunciationId": "w:umpire#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

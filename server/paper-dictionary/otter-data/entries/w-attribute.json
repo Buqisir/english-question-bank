@@ -1,0 +1,110 @@
+{
+  "entryId": "w:attribute",
+  "headword": "attribute",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈætrɪbjuːt/",
+    "us": "/ˈætrɪˌbjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attribute#p-main",
+      "ipa": {
+        "uk": "/ˈætrɪbjuːt/",
+        "us": "/ˈætrɪˌbjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:attribute#p-verb",
+      "ipa": {
+        "uk": "/əˈtrɪbjuːt/",
+        "us": "/əˈtrɪbˌjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "attributes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "attributing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "attributed",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attribute#s1",
+      "pos": "v.",
+      "glossZh": "把……归因于；认为是……所说（所写）",
+      "pronunciationId": "w:attribute#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:attribute#s2",
+      "pos": "n.",
+      "glossZh": "属性；特质",
+      "pronunciationId": "w:attribute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

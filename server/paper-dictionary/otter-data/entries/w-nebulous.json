@@ -1,0 +1,57 @@
+{
+  "entryId": "w:nebulous",
+  "headword": "nebulous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnebjʊləs/",
+    "us": "/ˈnebjʊləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nebulous#p-main",
+      "ipa": {
+        "uk": "/ˈnebjʊləs/",
+        "us": "/ˈnebjʊləs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nebulous#s1",
+      "pos": "adj.",
+      "glossZh": "模糊的；不清楚的",
+      "pronunciationId": "w:nebulous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

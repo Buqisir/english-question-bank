@@ -1,0 +1,92 @@
+{
+  "entryId": "w:retail",
+  "headword": "retail",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriːˌteɪl/",
+    "us": "/ˈriːˌteɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retail#p-main",
+      "ipa": {
+        "uk": "/ˈriːˌteɪl/",
+        "us": "/ˈriːˌteɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retails",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "retailing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retailed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retail#s1",
+      "pos": "n.",
+      "glossZh": "零售",
+      "pronunciationId": "w:retail#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:retail#s2",
+      "pos": "v.",
+      "glossZh": "零售",
+      "pronunciationId": "w:retail#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

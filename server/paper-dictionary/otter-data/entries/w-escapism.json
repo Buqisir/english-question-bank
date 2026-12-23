@@ -1,0 +1,57 @@
+{
+  "entryId": "w:escapism",
+  "headword": "escapism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈskeɪpɪzəm/",
+    "us": "/ɪˈskeɪpɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:escapism#p-main",
+      "ipa": {
+        "uk": "/ɪˈskeɪpɪzəm/",
+        "us": "/ɪˈskeɪpɪzəm/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:escapism#s1",
+      "pos": "n.",
+      "glossZh": "逃避现实",
+      "pronunciationId": "w:escapism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

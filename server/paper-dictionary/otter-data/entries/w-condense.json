@@ -1,0 +1,95 @@
+{
+  "entryId": "w:condense",
+  "headword": "condense",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈdens/",
+    "us": "/kənˈdens/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:condense#p-main",
+      "ipa": {
+        "uk": "/kənˈdens/",
+        "us": "/kənˈdens/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "condensed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "condensing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "condenses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:condense#s1",
+      "pos": "v.",
+      "glossZh": "（使）冷凝；（使）凝结",
+      "pronunciationId": "w:condense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:condense#s2",
+      "pos": "v.",
+      "glossZh": "压缩（文字）",
+      "pronunciationId": "w:condense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

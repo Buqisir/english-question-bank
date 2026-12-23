@@ -1,0 +1,93 @@
+{
+  "entryId": "w:lobby",
+  "headword": "lobby",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɒbi/",
+    "us": "/ˈlɑːbi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lobby#p-main",
+      "ipa": {
+        "uk": "/ˈlɒbi/",
+        "us": "/ˈlɑːbi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lobbies",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lobbying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lobbied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lobby#s1",
+      "pos": "n.",
+      "glossZh": "大厅；门厅",
+      "pronunciationId": "w:lobby#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lobby#s2",
+      "pos": "v.",
+      "glossZh": "游说",
+      "pronunciationId": "w:lobby#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

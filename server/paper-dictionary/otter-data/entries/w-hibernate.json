@@ -1,0 +1,79 @@
+{
+  "entryId": "w:hibernate",
+  "headword": "hibernate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhaɪbəneɪt/",
+    "us": "/ˈhaɪbərneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hibernate#p-main",
+      "ipa": {
+        "uk": "/ˈhaɪbəneɪt/",
+        "us": "/ˈhaɪbərneɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hibernating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "hibernated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "hibernates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hibernate#s1",
+      "pos": "v.",
+      "glossZh": "冬眠",
+      "pronunciationId": "w:hibernate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

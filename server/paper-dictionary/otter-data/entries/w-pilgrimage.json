@@ -1,0 +1,64 @@
+{
+  "entryId": "w:pilgrimage",
+  "headword": "pilgrimage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɪlɡrɪmɪdʒ/",
+    "us": "/ˈpɪlɡrɪmɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pilgrimage#p-main",
+      "ipa": {
+        "uk": "/ˈpɪlɡrɪmɪdʒ/",
+        "us": "/ˈpɪlɡrɪmɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pilgrimages",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pilgrimage#s1",
+      "pos": "n.",
+      "glossZh": "朝圣；朝圣之旅",
+      "pronunciationId": "w:pilgrimage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

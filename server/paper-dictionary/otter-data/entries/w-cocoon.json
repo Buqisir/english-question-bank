@@ -1,0 +1,93 @@
+{
+  "entryId": "w:cocoon",
+  "headword": "cocoon",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈkuːn/",
+    "us": "/kəˈkuːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cocoon#p-main",
+      "ipa": {
+        "uk": "/kəˈkuːn/",
+        "us": "/kəˈkuːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cocoons",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cocooning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cocooned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cocoon#s1",
+      "pos": "n.",
+      "glossZh": "茧",
+      "pronunciationId": "w:cocoon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cocoon#s2",
+      "pos": "v.",
+      "glossZh": "把……包裹起来；蜷居",
+      "pronunciationId": "w:cocoon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

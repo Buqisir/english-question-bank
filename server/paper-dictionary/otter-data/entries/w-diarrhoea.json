@@ -1,0 +1,66 @@
+{
+  "entryId": "w:diarrhoea",
+  "headword": "diarrhoea",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "diarrhea"
+  ],
+  "ipa": {
+    "uk": "/ˌdaɪəˈrɪə/",
+    "us": "/ˌdaɪəˈriːə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:diarrhoea#p-main",
+      "ipa": {
+        "uk": "/ˌdaɪəˈrɪə/",
+        "us": "/ˌdaɪəˈriːə/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "diarrhoeas",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:diarrhoea#s1",
+      "pos": "n.",
+      "glossZh": "腹泻",
+      "pronunciationId": "w:diarrhoea#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:erode",
+  "headword": "erode",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈrəʊd/",
+    "us": "/ɪˈroʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:erode#p-main",
+      "ipa": {
+        "uk": "/ɪˈrəʊd/",
+        "us": "/ɪˈroʊd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "erodes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "eroding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "eroded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:erode#s1",
+      "pos": "v.",
+      "glossZh": "侵蚀；逐渐削弱",
+      "pronunciationId": "w:erode#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:shiver",
+  "headword": "shiver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɪvə/",
+    "us": "/ˈʃɪvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shiver#p-main",
+      "ipa": {
+        "uk": "/ˈʃɪvə/",
+        "us": "/ˈʃɪvər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shivers",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shivering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shivered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shiver#s1",
+      "pos": "v.",
+      "glossZh": "颤抖；哆嗦",
+      "pronunciationId": "w:shiver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shiver#s2",
+      "pos": "n.",
+      "glossZh": "颤抖",
+      "pronunciationId": "w:shiver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

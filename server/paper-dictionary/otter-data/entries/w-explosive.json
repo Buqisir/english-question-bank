@@ -1,0 +1,90 @@
+{
+  "entryId": "w:explosive",
+  "headword": "explosive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ekˈspləʊsɪv/",
+    "us": "/ekˈsploʊsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:explosive#p-main",
+      "ipa": {
+        "uk": "/ekˈspləʊsɪv/",
+        "us": "/ekˈsploʊsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "explosives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:explosive#s1",
+      "pos": "adj.",
+      "glossZh": "爆炸性的；爆发的",
+      "pronunciationId": "w:explosive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:explosive#s2",
+      "pos": "adj.",
+      "glossZh": "轰动的；引起激烈反应的",
+      "pronunciationId": "w:explosive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:explosive#s3",
+      "pos": "n.",
+      "glossZh": "炸药",
+      "pronunciationId": "w:explosive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

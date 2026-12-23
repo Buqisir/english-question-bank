@@ -1,0 +1,79 @@
+{
+  "entryId": "w:retaliate",
+  "headword": "retaliate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈtælieɪt/",
+    "us": "/rɪˈtælieɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retaliate#p-main",
+      "ipa": {
+        "uk": "/rɪˈtælieɪt/",
+        "us": "/rɪˈtælieɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retaliates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "retaliating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "retaliated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retaliate#s1",
+      "pos": "v.",
+      "glossZh": "报复；反击",
+      "pronunciationId": "w:retaliate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

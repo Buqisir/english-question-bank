@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cowork",
+  "headword": "cowork",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkəʊˈwɜːk/",
+    "us": "/ˌkoʊˈwɜːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cowork#p-main",
+      "ipa": {
+        "uk": "/ˌkəʊˈwɜːk/",
+        "us": "/ˌkoʊˈwɜːrk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "coworks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "coworked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "coworking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cowork#s1",
+      "pos": "v.",
+      "glossZh": "一起工作；协作",
+      "pronunciationId": "w:cowork#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

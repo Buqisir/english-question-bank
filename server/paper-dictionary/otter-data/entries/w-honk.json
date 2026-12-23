@@ -1,0 +1,93 @@
+{
+  "entryId": "w:honk",
+  "headword": "honk",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/hɒŋk/",
+    "us": "/hɑːŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:honk#p-main",
+      "ipa": {
+        "uk": "/hɒŋk/",
+        "us": "/hɑːŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "honks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "honking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "honked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:honk#s1",
+      "pos": "v.",
+      "glossZh": "按（喇叭）；鸣笛",
+      "pronunciationId": "w:honk#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:honk#s2",
+      "pos": "n.",
+      "glossZh": "喇叭声；雁叫声",
+      "pronunciationId": "w:honk#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

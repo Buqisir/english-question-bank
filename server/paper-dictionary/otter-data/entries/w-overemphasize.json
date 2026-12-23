@@ -1,0 +1,82 @@
+{
+  "entryId": "w:overemphasize",
+  "headword": "overemphasize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvərˈemfəsaɪz/",
+    "us": "/ˌoʊvərˈemfəsaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overemphasize#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvərˈemfəsaɪz/",
+        "us": "/ˌoʊvərˈemfəsaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "overemphasized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overemphasizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overemphasizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overemphasize#s1",
+      "pos": "v.",
+      "glossZh": "过分强调",
+      "pronunciationId": "w:overemphasize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

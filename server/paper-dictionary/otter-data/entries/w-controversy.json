@@ -1,0 +1,64 @@
+{
+  "entryId": "w:controversy",
+  "headword": "controversy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɑːntrəˌvɜːsi/",
+    "us": "/ˈkɑːntrəˌvɜːrsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:controversy#p-main",
+      "ipa": {
+        "uk": "/ˈkɑːntrəˌvɜːsi/",
+        "us": "/ˈkɑːntrəˌvɜːrsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "controversies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:controversy#s1",
+      "pos": "n.",
+      "glossZh": "争议；争论",
+      "pronunciationId": "w:controversy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}
