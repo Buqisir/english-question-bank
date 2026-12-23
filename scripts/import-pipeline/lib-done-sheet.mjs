@@ -245,7 +245,10 @@ function grammarParts({ online }) {
 
 function seriesParts({ paperId, local: { series, decisions } }) {
   if (series?.unread) return [unread('系列', series.unread)]
-  const home = (series?.series ?? []).flatMap(top => top.children.filter(child => child.paperIds.includes(paperId)).map(child => `${top.label} › ${child.label}`))
+  // 康德 lists its papers itself, without a second level.
+  const home = (series?.series ?? []).flatMap(top => [
+    ...(top.paperIds?.includes(paperId) ? [top.label] : []),
+    ...(top.children ?? []).filter(child => child.paperIds.includes(paperId)).map(child => `${top.label} › ${child.label}`)])
   if (home.length) return [part('系列', OK, home.join('；'))]
   if (decisions.series?.none && decisions.series.reason) return [part('系列', NOT_NEEDED, `不属于任何系列：${decisions.series.reason}`)]
   return [part('系列', MISSING, series ? '没归系列，也没写明不属于任何系列' : '系列表还没有上线（BUB-570）')]
