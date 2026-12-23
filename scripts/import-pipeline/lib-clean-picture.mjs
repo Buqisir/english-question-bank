@@ -26,6 +26,8 @@ const LINE_GAP = 1
 const GAP_DENSITY = 288
 // Darker than this is ink or a tinted background; a white box on either would show.
 const PAPER = 240
+// Paper given up must be whiter than a tint, in every colour; specks of a scan go down to 246 (南开 2026-m2).
+const BLANK = 246
 // The mark as printed: 「微信公众号 IAI English」, or 「IAI English」 alone.
 const MARK = /(?:(?:微信)?公众号)?IAIEnglish|(?:微信)?公众号/gu
 const valid = box => box && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(box[key]) && box[key] >= 0)
@@ -130,18 +132,18 @@ function sealedPage(materialization, documentId, sourceBytes) {
   return sha256(pdfBytes) === document.sha256 ? pdfBytes : null
 }
 
-const grayPixels = bytes => execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: bytes, maxBuffer: 200 * 1024 * 1024 })
-
-// Whether the page is plain white wherever the old range reaches past the new one.
-function leavesOnlyWhite({ pdfBytes, page, old, crop, density }) {
-  const { bytes, pixelWidth: across, pixelHeight: down } = rasterPdfRegion({ pdfBytes, page, region: old, density })
-  const gray = grayPixels(bytes)
-  const [left, right] = [crop.x, crop.x + crop.width].map(x => (x - old.x) / old.width * across)
-  const [top, bottom] = [crop.y, crop.y + crop.height].map(y => (y - old.y) / old.height * down)
-  // A pixel the new edge runs through is in the new picture too.
-  return gray.every((value, at) => {
-    const x = at % across, y = Math.floor(at / across)
-    return value > PAPER || (x + 1 > left && x < right && y + 1 > top && y < bottom)
+// Whether the page is plain white wherever the old range reaches past the new one, sideways or up and down. Counted on the pixels of the
+// whole page, rounded as `rasterPdfRegion` rounds a cut, so the two ranges share one grid.
+function leavesOnlyWhite({ pdfBytes, page, old, crop, sideways, upright, density }) {
+  const { bytes, pixelWidth, pixelHeight } = rasterPdfRegion({ pdfBytes, page, region: { x: 0, y: 0, width: 1, height: 1 }, density })
+  const onPage = ({ x, y, width, height }) => ({ x: Math.round(x * pixelWidth), y: Math.round(y * pixelHeight), width: Math.round(width * pixelWidth), height: Math.round(height * pixelHeight) })
+  const [from, kept] = [old, crop].map(onPage)
+  // The darkest of the three colours: pale yellow is as light as paper in grey.
+  const darkest = execFileSync('magick', ['png:-', '-crop', `${from.width}x${from.height}+${from.x}+${from.y}`, '+repage', '-background', 'white', '-alpha', 'remove', '-alpha', 'off',
+    '-colorspace', 'sRGB', '-type', 'TrueColor', '-separate', '-evaluate-sequence', 'Min', '-depth', '8', 'gray:-'], { input: bytes, maxBuffer: 200 * 1024 * 1024 })
+  return darkest.every((value, at) => {
+    const x = from.x + at % from.width, y = from.y + Math.floor(at / from.width)
+    return value >= BLANK || ((!sideways || (x >= kept.x && x < kept.x + kept.width)) && (!upright || (y >= kept.y && y < kept.y + kept.height)))
   })
 }
 
@@ -159,11 +161,12 @@ function newRange({ materialization, sourceBytes, media, evidence, region, added
   const kept = Math.min(old.x + old.width, crop.x + crop.width) - Math.max(old.x, crop.x)
   const keptDown = Math.min(old.y + old.height, crop.y + crop.height) - Math.max(old.y, crop.y)
   if (kept <= 0 || keptDown <= 0) return { reason: '重截的范围没有包住原来这张图' }
-  if (kept < old.width * 0.95 || keptDown < old.height * 0.95) {
+  const sideways = kept < old.width * 0.95, upright = keptDown < old.height * 0.95
+  if (sideways || upright) {
     const pdfBytes = sealedPage(materialization, documentId, sourceBytes)
     if (!pdfBytes) return { reason: '原卷 PDF 和材料里登记的不同' }
     const density = Math.max(media.extraction.density ?? 0, pageDensity(pdfBytes, page))
-    if (!leavesOnlyWhite({ pdfBytes, page, old, crop, density })) return { reason: '重截的范围没有包住原来这张图：去掉的地方在原卷上有墨迹' }
+    if (!leavesOnlyWhite({ pdfBytes, page, old, crop, sideways, upright, density })) return { reason: '重截的范围没有包住原来这张图：去掉的地方在原卷上有墨迹' }
   }
   return { crop, observations }
 }
@@ -227,6 +230,8 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
   const refused = notCut(media)
   if (refused) return { reason: refused }
   if (pointsInside(media) && region && !same(region, media.extraction.region)) return { reason: '讲评按位置指着图里的字，换范围会错位，交人工' }
+  // The printed width already follows the earlier range, which the figure does not record.
+  if (media.displayVariant && region && !same(region, media.extraction.region)) return { reason: '这张图已经重截过，再换范围算不准印出的宽度，交人工' }
   const { documentId, page, density: before = 0 } = media.extraction
   const range = newRange({ materialization, sourceBytes, media, evidence, region, added, dropped })
   if (range.reason) return range
@@ -243,7 +248,7 @@ export function planCleanPicture({ materialization, evidence, sourceBytes, redra
     .map(([offset, size, count]) => Math.round(offset / size * count))
   const boxes = []
   if (runs.length) {
-    const gray = grayPixels(raster.bytes)
+    const gray = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: raster.bytes, maxBuffer: 200 * 1024 * 1024 })
     const reach = Math.round(REACH / crop.width * raster.pixelWidth)
     for (const run of runs) {
       // Something OCR did not read may stand in a wide gap between two words of the mark.
