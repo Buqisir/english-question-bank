@@ -1,8 +1,8 @@
-# 词图第 048 批（共 8 张，画风 v3）
+# 词图第 048 批（共 9 张，画风 v3）
 
-第 048 批 = 圈三收尾（BUB-544）：圈三写提示词之后词典新加的 4 个义项（find 3 个、mean 1 个），和漏在各批之外的 4 个只在模拟卷考过的义项（已判 8 个：A 6 / B 2；N 不配图；另有 0 个先不画）。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
+第 048 批 = 圈三收尾（BUB-544）：圈三写提示词之后词典新加的 5 个义项（find 3 个、mean 1 个、leave「剩下」真题考过 9 次），和漏在各批之外的 4 个只在模拟卷考过的义项（已判 9 个：A 7 / B 2；N 不配图；另有 0 个先不画）。新写句（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。
 
-统计：一个人 2 / 多人 3 / 只有手 1 / 无人 2（无人或只有手 37.5%）。
+统计：一个人 2 / 多人 3 / 只有手 1 / 无人 3（无人或只有手 44.4%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -14,3 +14,4 @@
 | 6 | interview | n. （审查申请时的）面谈 | She had a visa interview this morning. | 新写已批 | people | public | At a counter window an officer behind the glass looks up from a form and asks a question, while a young woman with a folder and a passport answers from the other side; three people wait on chairs behind her. |
 | 7 | migration | n. 人口迁移 | The new factories started a migration to the city. | 新写已批 | people | public | Along a country road many families with suitcases, rolled quilts and children walk and ride loaded carts the same way, towards factory chimneys and tall buildings on the horizon. |
 | 8 | refer | v. 提交给（某人或机构）处理 | The clerk referred the problem to the manager. | 新写已批 | people | public | In a shoe shop a young clerk hands a boot with a hanging sole over to an older woman in a jacket, and the customer waits at the counter with one boot on. |
+| 9 | leave | v. 剩下；余下 | There is only one umbrella left in the shop. | 新写已批 | none | public | On a shop wall two long rows of hooks are bare, and one single umbrella hangs from the last hook. |
