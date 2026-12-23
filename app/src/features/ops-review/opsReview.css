@@ -75,6 +75,8 @@
   gap: var(--eqb-space-2);
 }
 
+.ops-review-batch .eqb-row > span:first-of-type { flex: 1; }
+
 .ops-review-batch .eqb-row-list {
   width: 100%;
   border-block: 1px solid var(--eqb-color-border-subtle);
@@ -107,7 +109,8 @@
   gap: var(--eqb-space-3);
 }
 
-.ops-review-results .eqb-row div { min-width: 0; overflow-wrap: anywhere; }
+.ops-review-results .eqb-row { display: flex; align-items: center; gap: var(--eqb-space-3); }
+.ops-review-results .eqb-row div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ops-review-results .eqb-row small { display: block; }
 .ops-review-results .eqb-row strong { font-weight: 500; }
 .ops-review-table { overflow: auto; }

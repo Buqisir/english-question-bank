@@ -237,8 +237,10 @@ function findWord(sentence, word, near) {
 function rangeInText(text, { sentence: number, start, end, word }) {
   const sentence = splitSentences(text)[number - 1]
   if (!sentence) return null
-  const trimmed = sentence.text.trim()
   const origin = sentence.start + (sentence.text.length - sentence.text.trimStart().length)
+  // 生词本里的 U. S. 会被切成两句，尾巴在下一句（BUB-617）：这种写法才往后接着数。
+  const inside = sentence.text.trim()
+  const trimmed = /\p{L}\.\s\p{L}/u.test(word ?? '') && [...inside].length < end ? text.slice(origin) : inside
   const from = utf16Of(trimmed, start)
   const to = utf16Of(trimmed, end)
   if ([...trimmed].length < end || to <= from) return null

@@ -52,6 +52,7 @@ import {
   paperBlankRuling,
 } from '../shared/papersurface/blankRuling.mjs'
 import { headingKind } from '../shared/papersurface/headingKind.mjs'
+import { applicationClosingAlign } from '../shared/papersurface/applicationGivenLayout.mjs'
 import { resolveFigureMarker } from '../shared/figures/resolveFigureMarker.mjs'
 import {
   abcdLayoutRules,
@@ -916,7 +917,7 @@ function renderCanonicalApplicationWriting(
     'application',
     previousFamilyBoundary,
   )
-  return `<div class="canonical-application-writing" data-canonical-application-semantic-signature="${escapeHtml(canonicalGroup.semanticSignature)}" data-canonical-application-occurrence-signature="${escapeHtml(canonicalGroup.occurrenceSignature)}">${chrome}<div class="passage canonical-application-prompt">${prompt}</div><div class="writing-answer-box canonical-application-response" data-canonical-application-writing-rhythm-role="response_box" data-canonical-answer-region-ref="${escapeHtml(response.answerRegionRef)}" data-canonical-response-slot-id="${escapeHtml(response.responseSlotId)}" style="width:${applicationWritingRhythm.responseGeometry.widthMm}mm;height:${applicationWritingRhythm.responseGeometry.heightMm}mm;">${top}<div class="canonical-application-given-bottom"${drawing ? ' style="flex-shrink:0"' : ''}>${renderGivenParts(response.givenBottom, 'bottom')}</div></div></div>`
+  return `<div class="canonical-application-writing" data-canonical-application-semantic-signature="${escapeHtml(canonicalGroup.semanticSignature)}" data-canonical-application-occurrence-signature="${escapeHtml(canonicalGroup.occurrenceSignature)}">${chrome}<div class="passage canonical-application-prompt">${prompt}</div><div class="writing-answer-box canonical-application-response" data-canonical-application-writing-rhythm-role="response_box" data-canonical-answer-region-ref="${escapeHtml(response.answerRegionRef)}" data-canonical-response-slot-id="${escapeHtml(response.responseSlotId)}" style="width:${applicationWritingRhythm.responseGeometry.widthMm}mm;height:${applicationWritingRhythm.responseGeometry.heightMm}mm;">${top}<div class="canonical-application-given-bottom"${applicationClosingAlign(response.givenBottom) === 'left' ? ' data-given-align="left"' : ''}${drawing ? ' style="flex-shrink:0"' : ''}>${renderGivenParts(response.givenBottom, 'bottom')}</div></div></div>`
 }
 
 function renderCanonicalContinuationWriting(canonicalGroup, writingChrome, consumerContractRef) {

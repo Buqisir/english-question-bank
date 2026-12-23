@@ -5,7 +5,7 @@
 // 第二版（规划线程 12-19 PT 方案 4.3「一义多图」）：每个义项一张主图（image + caption，和第一版同一口径，词典只出它）
 // 加一个轮换图列表 rotation（背词轮换、看图选词用）。每张图（主图、轮换图、旧图）都带：
 //   style 画风（koboyo-icon / eqb-v1 / eqb-v2 / eqb-v3），people 有没有人（none / hands / person / people），
-//   scene 场景类别（imageTags.mjs 的 SCENES），tagSource（batch 批次写的 / inferred 从画面说明推的）。
+//   scene 场景类别（imageTags.mjs 的 SCENES），tagSource（batch 批次写的 / reviewed 看真图写在 primary-caption-review 的 tags 里 / inferred 从画面说明推的）。
 // 轮换图的例句在自己的 caption 里。批次里 slot: "rotation" 的条目进轮换图，要求：已画完能显示、v3 画风、
 // 有已批例句、people 和 sceneCategory 是批次写的；和主图、同义项别的轮换图例句不同、场景类别不同。
 //
@@ -153,12 +153,14 @@ function reviewedPlace(row, image, caption) {
   if (fix.action === 'drop') return row.otherImages.push({ ...image, caption, display: false, displayReason: 'caption-review-drop' })
   const target = rowFor(fix.to)
   if (image.fromWord) addWord(target, image.fromWord)
-  movedImages.push({ target, image: { ...image, captionMovedFrom: row.senseId }, caption })
+  // tags = 看过真图写的有没有人、场景类别：早期批次没写标签，推出来的不能进轮换；写了就按写的算。
+  const tags = fix.tags ? { ...fix.tags, tagSource: 'reviewed' } : {}
+  movedImages.push({ target, image: { ...image, ...tags, captionMovedFrom: row.senseId }, caption })
 }
 /** 挪来的图：目标没有主图、或主图还是 Koboyo 图标而挪来的是 v3，就当主图；目标已有自己的主图时，v3 且场景不重样的进轮换，其余收进 otherImages。 */
 function placeMoved({ target, image, caption }) {
   if (target.noImage) return target.otherImages.push({ ...image, caption, display: false, ownerNoImage: true })
-  const isV3 = image.style === 'eqb-v3' && image.display && image.tagSource === 'batch'
+  const isV3 = image.style === 'eqb-v3' && image.display && image.tagSource !== 'inferred'
   if (!target.image?.display || (target.image.style === 'koboyo-icon' && isV3)) return placeImage(target, image, caption)
   const scenes = [target.image, ...(target.rotation ?? [])].map((img) => img.scene)
   if (isV3 && caption && !scenes.includes(image.scene)) return (target.rotation ??= []).push({ ...image, caption })
@@ -539,9 +541,9 @@ for (const row of rows.values()) {
     if (!from?.image?.display || from.image.conceptFrom || from.image.derivedFrom || from.image.file !== row.image.file || row.caption) problems.push({ kind: 'derived-borrow-invalid', senseId: row.senseId, from: row.image.derivedFrom })
   }
   if (row.image?.sharedFrom) {
-    // 共用的图：图注必须是自己的，高亮里要看得到词条本身（按词头每个词的前两个字母认，容得下变形；sth、sb、括号不算）。
+    // 共用的图：图注必须是自己的，高亮里要看得到词条本身（按词头每个词的前两个字母认，容得下变形；sth、sb、do sth、括号不算）。
     const shown = (row.caption?.highlight ?? '').toLowerCase()
-    const words = row.headword.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z']+/).filter((w) => w && !['sth', 'sb', 'one', "one's", 'oneself'].includes(w))
+    const words = row.headword.toLowerCase().replace(/\([^)]*\)|\bdo(?:ing)? sth\b/g, ' ').split(/[^a-z']+/).filter((w) => w && !['sth', 'sb', 'one', "one's", 'oneself'].includes(w))
     const missing = words.filter((w) => !shown.split(/[^a-z']+/).some((t) => t.startsWith(w.slice(0, 2))) && !sharedTable.rows.find((r) => r.senseId === row.senseId)?.irregular)
     if (!row.caption || missing.length) problems.push({ kind: 'shared-caption-without-headword', senseId: row.senseId, highlight: shown, missing })
   }
@@ -560,7 +562,7 @@ for (const row of rows.values()) {
   const scenes = new Set(row.image?.scene ? [row.image.scene] : [])
   for (const image of row.rotation) {
     if (image.style !== 'eqb-v3') problems.push({ kind: 'rotation-not-v3', senseId: row.senseId, file: image.file })
-    if (image.tagSource !== 'batch') problems.push({ kind: 'rotation-tags-not-from-batch', senseId: row.senseId, file: image.file })
+    if (image.tagSource === 'inferred') problems.push({ kind: 'rotation-tags-inferred', senseId: row.senseId, file: image.file })
     if (!publicFile(image.set, image.file)) problems.push({ kind: 'file-missing', senseId: row.senseId, file: `${image.set}/${image.file}` })
     if (row.image && image.file === row.image.file) problems.push({ kind: 'rotation-same-as-primary', senseId: row.senseId, file: image.file })
     const key = image.caption.exampleId
@@ -617,7 +619,7 @@ const stats = {
 const head = {
   schemaVersion: 'sense-assets-v2',
   version: VERSION,
-  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。image + caption 是主图（词典只出主图）；rotation 是轮换图（背词轮换、看图选词），每张自带 caption。每张图带 style 画风、people 有没有人、scene 场景类别、tagSource（batch 批次写的 / inferred 推的）。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.derivedFrom 是透明派生词借的词根义项的图（derived-borrow-v1.json 逐条判过）；image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；image.sharedFrom 是和同义的另一义项共用一张图、配自己的图注（shared-images-v1.json 逐条写）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
+  note: '按獭獭词典义项编号记的图、图注例句、录音，词典词条页和背词共用。image + caption 是主图（词典只出主图）；rotation 是轮换图（背词轮换、看图选词），每张自带 caption。每张图带 style 画风、people 有没有人、scene 场景类别、tagSource（batch 批次写的 / reviewed 看真图写的 / inferred 推的）。图路径 = imageBasePath/image.set/image.file；image.display 为 false 的不给学生看。caption 是图注（自写已批例句），真题例句不在这里，由词典服务按义项另列。image.wordBooks 为 false 的图词书构建暂不取（重画批次等词书线程登记）。form 是分词形容词义在真题里的实际词形，卡片词头用它。image.derivedFrom 是透明派生词借的词根义项的图（derived-borrow-v1.json 逐条判过）；image.conceptFrom 是借同概念组另一义项的图（只借组里写了 borrowable 的）；image.sharedFrom 是和同义的另一义项共用一张图、配自己的图注（shared-images-v1.json 逐条写）；conceptBorrowCandidates 是还没批的 direct-sense 候选。生成：node scripts/sense-assets/build-sense-assets.mjs。',
   imageBasePath: VISUAL_BASE,
   scenes: SCENES,
   stats,

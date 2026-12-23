@@ -1638,7 +1638,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border-top: 1px dashed #d8d8d2;
+  border-top: 1px dashed var(--desk-border);
   margin-top: 16px;
   padding-top: 16px;
 }
@@ -1706,7 +1706,7 @@
 .similar-rcard {
   position: relative;
   background: transparent;
-  border: 1px solid #e8e8e4;
+  border: 1px solid var(--desk-border);
   border-radius: 8px;
   padding: 10px 12px;
   display: flex;
@@ -1795,7 +1795,7 @@
 }
 
 .similar-rail-foot {
-  border-top: 1px solid #e8e8e4;
+  border-top: 1px solid var(--desk-line);
   padding-top: 10px;
   display: flex;
   gap: 10px;
@@ -1837,7 +1837,7 @@
   flex-direction: column;
   gap: 10px;
   margin-top: 16px;
-  border-top: 1px dashed #d8d8d2;
+  border-top: 1px dashed var(--desk-border);
   padding-top: 14px;
 }
 

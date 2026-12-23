@@ -38,11 +38,9 @@
   max-width: var(--eqb-measure);
 }
 
-.listening-dictation-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--eqb-space-2);
-  color: var(--eqb-color-text-muted);
+/* 等待和打不开时整页只有这一块，在版心里居中，不照播放区靠左。 */
+.listening-dictation-shell > :is(.eqb-otter-wait, .eqb-empty-state) {
+  max-width: none;
 }
 
 .listening-dictation-stage.eqb-surface {
@@ -104,6 +102,8 @@
   margin: 0;
   color: var(--eqb-color-text-secondary);
   font-size: var(--eqb-font-size-lg);
+  /* 出错那句在手机上要折行：只在标点处折，不把键名「听这一句」拆成两行。 */
+  word-break: keep-all;
 }
 
 .listening-dictation-phase[data-phase="playing"],

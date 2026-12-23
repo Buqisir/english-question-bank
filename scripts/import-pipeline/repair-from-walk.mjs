@@ -44,6 +44,8 @@ import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
+import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
+import { planWritingGivenPlaces } from './writing-given-places.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { LISTENING_INSTRUCTION_CORRECTION_FILE } from '../../server/paper-import/listeningInstructionCorrection.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
@@ -108,6 +110,7 @@ export function classifyFindings(report) {
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
+    else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
@@ -262,11 +265,14 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const materializationBytes = readFileSync(path.join(bundle, MATERIALIZATION_FILE))
   const materialization = JSON.parse(materializationBytes.toString('utf8'))
 
-  // 0b. Writing-box text the prompt settles (ADR-0032): its own overlay, never the materialization.
+  // 0b. Writing-box text the prompt settles (ADR-0032) and the reviewed place of printed lines (BUB-615):
+  // their own overlay, never the materialization.
   let givensAdded = false
   for (const finding of plan.promptGivens) {
     try {
-      const { bytes } = planWritingPromptGivens({ paperDir: bundle, title: finding.detail.promptTitle, letterTo: finding.detail.letterTo,
+      const { bytes } = finding.ruleId === G2_RULE_ID
+        ? planWritingGivenPlaces({ paperDir: bundle, roles: finding.detail?.roles, reason: finding.detail?.reason })
+        : planWritingPromptGivens({ paperDir: bundle, title: finding.detail.promptTitle, letterTo: finding.detail.letterTo,
         ownerParts: finding.detail.ownerParts, ownerRef: finding.detail.ownerRef, reason: finding.detail.reason })
       writeFileSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE), bytes)
       givensAdded = true
@@ -543,10 +549,14 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
       sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)), redrawnBytes: file => readFileSync(file) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
+    // The import cuts every figure again (BUB-635); that cut leaves the paper when another picture takes its place.
+    const old = read(MATERIALIZATION_FILE).media.find(entry => entry.mediaId === finding.detail.mediaId).displayVariant?.path
+    const removed = old && old !== planned.path ? [old] : []
+    for (const file of removed) rmSync(at(file))
     writeFileSync(at(planned.path), planned.bytes)
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
     fixed.push(finding.key)
-    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], targets: [planned.path] })
+    cleaned.push({ key: finding.key, reason: planned.basis, mediaId: finding.detail.mediaId, added: [planned.path], removed, targets: [planned.path] })
   }
   return cleaned
 }

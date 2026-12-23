@@ -11,18 +11,21 @@ import { Dialog } from '../../shared-ui/Dialog'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { SelectField, TextAreaField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { SearchField } from '../../shared-ui/SearchField'
 import { Skeleton } from '../../shared-ui/Skeleton'
 import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { PaperBrowsePage } from '../paper-browse/PaperBrowsePage'
 import { notifyPaperPublicationChange } from '../paper-browse/paperPublicationNotice.ts'
+import { writeOutcome } from '../shared/writeOutcome.ts'
+import { PUBLICATION_NOT_DONE_CODES } from './publicationNotDone.ts'
 import { usePaperPdfProducts } from '../paper-browse/usePaperPdfProducts'
 import {
   coverageLabels, endpoint, issueLabels, request, reviewKey, ReviewRequestError,
   sectionKeys, sections, stateLabels, writeReview, type Coverage, type ReviewDetail, type ReviewPaper,
 } from './reviewClient'
+import { dayLabel } from '../../domain/dateLabel.ts'
 import '../../App.css'
 import './opsReview.css'
 
@@ -210,8 +213,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
       if (failure instanceof ReviewRequestError
         && failure.code === 'IMPORT_REVIEW_PUBLICATION_COMPATIBILITY_REJECTED' && failure.compatibility) {
         setPublicationBlock({ key, error: failure })
-      } else if (publication && (!(failure instanceof ReviewRequestError) || (failure.status ?? 500) >= 500
-        || (failure.status ?? 200) < 400 || failure.code === 'IMPORT_REVIEW_PROMOTION_UNKNOWN')) {
+      } else if (publication && writeOutcome(failure, { notDone: PUBLICATION_NOT_DONE_CODES }) === 'unknown') {
         const operationId = failure instanceof ReviewRequestError ? failure.operationId : undefined
         const code = failure instanceof ReviewRequestError && failure.code
         markUnverified(operationId ? `操作编号 ${operationId}。` : code ? `错误编号 ${code}。` : '')
@@ -555,7 +557,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
                 {(['真题', '模拟'] as const).map(kind => {
                   const count = rows.filter(paper => paper.sourceType === kind).length
                   return <Row key={kind} action={{ kind: 'button', label: `${kind} ${count} 套`, onClick: () => open('screen', kind) }}>
-                    <span>{kind}</span><span>{count} 套</span>
+                    <span>{kind}</span><span>{count} 套</span><RowChevron />
                   </Row>
                 })}
               </RowList>}
@@ -605,6 +607,7 @@ function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
               action={{ kind: 'button', label: paper.paperName, onClick: () => select(paper) }}>
               <div><strong>{paper.paperName}</strong><small>{display(paper.year)} · {display(paper.region)} · {display(paper.sourceType)}
                 {paper.currentPublication?.visibility === 'staff' && ` · ${staffVisibilityLabel}`}</small></div>
+              <RowChevron />
             </Row>)}
           </RowList>}
           {pageCount > 1 && <nav className="ops-review-pagination" aria-label="试卷分页">
@@ -710,7 +713,7 @@ function ReviewHistory({ paper, answerChanges }: { paper: ReviewPaper; answerCha
     <h3>版本历史</h3>
     {detail.revisions.length ? <ul>{detail.revisions.map(revision => <li key={revision.id}>
       R{revision.revisionNumber} · {stateName(revision.voidedUpload ? 'voided' : revision.state)} · <time dateTime={revision.createdAt}>
-        {new Date(revision.createdAt).toLocaleDateString('zh-CN')}
+        {dayLabel(revision.createdAt)}
       </time>
     </li>)}</ul> : <p>暂无记录</p>}
     <h3>问题记录</h3>

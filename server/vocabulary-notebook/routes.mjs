@@ -3,6 +3,7 @@ import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { resolveDataUserId } from '../auth/auth.mjs'
 import { NOTEBOOK_BATCH_BODY_LIMIT, NOTEBOOK_BODY_LIMIT } from '../../shared/vocabulary-notebook/constants.mjs'
+import { grantReadingFinds, grantStudyDay } from '../my-space/keepsakes.mjs'
 import { viewerFromContext } from './runtime.mjs'
 
 function send(response, status, body) {
@@ -34,6 +35,17 @@ function userIdFrom(context) {
   return resolveDataUserId(context)
 }
 
+/** 收词成功以后记一天（小海湾花田）；没收成就照原样抛出。 */
+export async function keepWord(request, context, userId, save) {
+  let place = null
+  const result = await save({ viewer: viewerFromContext(context), onSaved: saved => { place = saved } })
+  // 批量收词一个都没收进去时也是正常返回（逐条报错），那不算收过词。
+  if (!place) return result
+  grantStudyDay(context, request, userId, 'word')
+  grantReadingFinds(context, request, userId, place)
+  return result
+}
+
 export function createVocabularyNotebookRoutes() {
   return [
     defineRoute('GET', /^\/api\/vocabulary-notebook\/status$/, ({ response, context }) => {
@@ -58,10 +70,10 @@ export function createVocabularyNotebookRoutes() {
       await post(request, response, context, (runtime, userId, body) => runtime.selectionState(userId, body, { viewer: viewerFromContext(context) }))
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts$/, async ({ request, response, context }) => {
-      await post(request, response, context, (runtime, userId, body) => runtime.add(userId, body, { viewer: viewerFromContext(context) }))
+      await post(request, response, context, (runtime, userId, body) => keepWord(request, context, userId, options => runtime.add(userId, body, options)))
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts\/batch$/, async ({ request, response, context }) => {
-      await post(request, response, context, (runtime, userId, body) => runtime.addBatch(userId, body, { viewer: viewerFromContext(context) }), NOTEBOOK_BATCH_BODY_LIMIT)
+      await post(request, response, context, (runtime, userId, body) => keepWord(request, context, userId, options => runtime.addBatch(userId, body, options)), NOTEBOOK_BATCH_BODY_LIMIT)
     }),
     defineRoute('POST', /^\/api\/vocabulary-notebook\/contexts\/([^/]+)\/enrich$/, async ({ request, response, context, match }) => {
       const runtime = context.vocabularyNotebook

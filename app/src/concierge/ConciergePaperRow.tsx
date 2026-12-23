@@ -39,14 +39,14 @@
  */
 
 import { memo, useEffect, useId, type ReactNode } from 'react'
-import { ChevronDown, Eye, Paper } from '../icons'
+import { ChevronDown, Eye } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
 import { type QuestionGroupCard } from '../domain/questionBank.ts'
-import { collectionDate } from './defaultFeed.ts'
-import { paperHeadline } from './paperHeadline.ts'
+import { paperHeadline, YEAR_BELONGS_TO_NAME } from './paperHeadline.ts'
 import { shortPaperName } from './paperShortName.ts'
-import { compactPassageTitle, compactSummary, HIGHLIGHT_STOP_WORDS, topicLeaf } from './passageText.ts'
+import { compactPassageTitle, compactSummary, HIGHLIGHT_STOP_WORDS } from './passageText.ts'
+import { representativeTopics } from './representativeTopics.ts'
 import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
@@ -56,12 +56,10 @@ import { Fold } from '../shared-ui/Fold.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
+import { SERVER_REASON } from './reason.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
 import { communityLine, communityShortLine, useCommunityUsage } from '../features/community/communityUsage.ts'
-
-// 只显示服务器检索的理由行（BUB-502）；本地检索的「讲X的 C 篇」原来就不在这一行显示，保持不变。
-const SERVER_REASON = /^(讲到：|原文出现 )/
 
 function buildSourceTypeLabel(paper: PaperResult): string {
   if (!paper.sourceType) return ''
@@ -82,7 +80,7 @@ function buildHeadline(paper: PaperResult): string {
 function buildShortHeadline(paper: PaperResult, headline: string): string {
   if (paper.isFallback) return headline
   // 整卷行（canonical）的 headline 是原卷名，年份还在前面；年份已在组头或行首，这里先去掉。
-  const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}\\s*年?\\s*`), '') || headline : headline
+  const withoutYear = paper.year ? headline.replace(new RegExp(`^\\s*${paper.year}${YEAR_BELONGS_TO_NAME}\\s*年?\\s*`), '') || headline : headline
   const short = shortPaperName(withoutYear, { stripMonth: Boolean(paper.year && paper.month) }) || headline
   // 1 月的全国统一考试只有浙江在考（BUB-324 Owner 2026-12-03 第 2 条按这条认卷），原卷名里没有地名，这里按月份认作浙江卷；
   // 推断，不是数据里存的，所以 title 里写明。
@@ -95,34 +93,6 @@ function headlineTitle(paper: PaperResult, shortHeadline: string): string {
   return shortHeadline === '浙江卷' && !full.includes('浙江') ? `${full}（1 月考试，按月份认作浙江卷）` : full
 }
 
-
-/**
- * Distinct topic-label leaves ("生态环境", not the full
- * "人与自然-自然生态-生态环境" path) across every matched group inside this
- * paper row, in first-seen order. Capped small — this is a scan aid on the
- * collapsed row, not a full topic index.
- */
-function buildTopicChips(paper: PaperResult, topicFrequency?: ReadonlyMap<string, number>, max = 3): string[] {
-  // 首页找题第二轮（2026-12-07）：取全卷所有篇章的所有子主题（不只每篇第一个），去重；
-  // 给了全库出现次数时，少见的排前面（「大型体育赛事」比「个人生活」更能说明这套卷）。同次数保持卷内顺序。
-  const leaves: string[] = []
-  const seen = new Set<string>()
-  for (const { group } of paper.groups) {
-    for (const label of group.topicLabels ?? []) {
-      const leaf = topicLeaf(label)
-      if (leaf && !seen.has(leaf)) {
-        seen.add(leaf)
-        leaves.push(leaf)
-      }
-    }
-  }
-  if (!topicFrequency) return leaves.slice(0, max)
-  return leaves
-    .map((leaf, index) => ({ leaf, index, count: topicFrequency.get(leaf) ?? 0 }))
-    .sort((a, b) => a.count - b.count || a.index - b.index)
-    .slice(0, max)
-    .map((item) => item.leaf)
-}
 
 /** Only whole-paper Screen admission advertises a whole-paper entry. */
 function findRowPaperId(paper: PaperResult): string | null {
@@ -185,8 +155,6 @@ export type ConciergePaperRowProps = {
    * browsing — nothing was searched, so the badge must not claim a hit.
    */
   variant?: 'search' | 'feed'
-  /** Home-only two-line catalog entry; browse/search retain their compact rows. */
-  recentAddition?: boolean
   /** 浏览：篇章数和大多数卷一样时不显示（首页找题改版第 4 条）。 */
   showGroupCount?: boolean
   /** 搜索：在命中摘要里加底色的词。 */
@@ -217,7 +185,6 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
     onOpenPaperBrowse,
     onPaperBrowseIntent,
     variant = 'search',
-    recentAddition = false,
     showGroupCount = true,
     highlightTerms = [],
     hideHitName = false,
@@ -240,8 +207,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
   const headline = buildHeadline(paper)
   const shortHeadline = buildShortHeadline(paper, headline)
   const sourceTypeLabel = buildSourceTypeLabel(paper)
-  const collected = recentAddition ? collectionDate(paper.importedAt) : null
-  const topicChips = buildTopicChips(paper, topicFrequency)
+  const topicChips = representativeTopics(paper, topicFrequency)
   // 卷内题组一律按卷面顺序排（Owner 2026-12-02：「顺序要一样」），搜索命中只靠深浅区分，不再决定先后。
   const groupBuckets = bucketGroupsBySection(sortByPaperOrder(paper.groups, (item) => item.group))
 
@@ -255,16 +221,15 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
   // 再滚一帧（手机实测 14ms 变高、24ms 又滚 244px，两帧错位），被点的行跑出眼睛的位置。
   // 命中篇章仍有 data-hit 底色和 data-primary-hit 标记，用户自己往下看。
 
-  // 社区「N 人用过」（规划 C1）：满 3 人才有字；首页「最近上新」行那个位置放收录日期，不加。
-  const usagePaperId = recentAddition ? null : findRowPaperId(paper)
+  // 社区「N 人用过」（规划 C1）：满 3 人才有字。
+  const usagePaperId = findRowPaperId(paper)
   // 「12 人用过 · 6 人评 · 值得做 83% · 比高考略难」（C1 + C2），没满门槛的那段不出。
   const community = useCommunityUsage([usagePaperId])
   const usedBy = communityLine(community.paper(usagePaperId), community.paperRating(usagePaperId))
   const usedByShort = communityShortLine(community.paper(usagePaperId), community.paperRating(usagePaperId))
   const hitIds = new Set(paper.hitContext.hitGroupIds)
   // 2026-12-07 Owner 定 C 版：卷行右边只在草稿卷已用过这套卷的篇章时提一句（讲评数每套卷都一样，不列）。
-  // 只给浏览 / 搜索卷行；首页「最近上新」行不在这次范围里，不加。
-  const inDraftCount = recentAddition ? 0 : paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
+  const inDraftCount = paper.groups.filter(({ group }) => group.draftPaperButtonState === 'in_current_draft').length
   // 收起时卷行下面列出最多 2 篇命中的篇章（名称 + 截一句摘要，命中词加底色），代替原来的「命中 N 个篇章 / 推荐理由」。
   const hitRows = sortByPaperOrder(paper.groups.filter(({ group }) => hitIds.has(group.id)), (item) => item.group).slice(0, expanded ? 0 : 2)
 
@@ -273,7 +238,6 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
       className={`concierge-paper-row${expanded ? ' is-expanded' : ''}`}
       data-paper-row-key={paper.key}
       data-variant={variant}
-      data-recent={recentAddition || undefined}
       data-canonical={paper.key.startsWith('canonical:') || undefined}
       // CR should-watch 收口：年份列 aria-hidden 后，行级 label 补回年份，
       // 屏幕阅读器才能区分同名不同年卷。
@@ -283,17 +247,12 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
       <Row
         as="div"
         className="concierge-paper-row-head"
-        padding={recentAddition ? 'home' : variant === 'feed' ? 'dense' : 'paper'}
-        size={!recentAddition && variant === 'feed' ? 'sm' : 'md'}
+        padding={variant === 'feed' ? 'dense' : 'paper'}
+        size={variant === 'feed' ? 'sm' : 'md'}
         action={{ kind: 'button', label: rowLabel, onClick: (event) => onTogglePaper(paper.key, { keyboard: event.detail === 0 }), expanded, controls: detailId }}
       >
 
       <div className="concierge-paper-anchor">
-        {recentAddition && (
-          <span className="home-row-icon" aria-hidden="true">
-            <Paper size={16} />
-          </span>
-        )}
         {/* 搜索结果行首的小箭头：键盘和读屏走整行目标（上面 Row 的 action），这个只留给鼠标（样子、悬停都不变），
             不进 Tab 顺序、对读屏藏起来，免得同一件事念两遍、按两次 Tab。 */}
         <button
@@ -309,15 +268,6 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
           <DisclosureIcon kind="branch" size={14} expanded={expanded} />
         </button>
         <div className="concierge-paper-anchor-text">
-          {recentAddition ? (
-            <>
-              {/* 原来标题本身是一个展开键；2026-11-15 起整行目标（Row 的 action）就是展开键，标题回成一行字。 */}
-              <span className="concierge-recent-title">
-                {paper.year && <span className="concierge-recent-year">{paper.year}</span>}
-                <span title={headlineTitle(paper, shortHeadline)}>{shortHeadline}</span>
-              </span>
-            </>
-          ) : (
             <div className="concierge-paper-title-line">
               {variant !== 'feed' && paper.year && (
                 <span className="concierge-paper-inline-year" aria-hidden="true">{paper.year}</span>
@@ -335,7 +285,6 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
               {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="title">已用 {inDraftCount} 篇</span>}
               {usedByShort && <span className="concierge-paper-usedby" data-at="title" title={usedBy ?? undefined}>{usedByShort}</span>}
             </div>
-          )}
           {variant === 'feed' && topicChips.length > 0 && (
             <p className="concierge-paper-topics-line" aria-label="题组主题">
               {topicChips.join(' · ')}
@@ -382,11 +331,9 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
       <div className="concierge-paper-actions" aria-label="来源卷操作">
         {inDraftCount > 0 && <span className="concierge-paper-indraft" data-at="actions">草稿卷已用 {inDraftCount} 篇</span>}
         {usedBy && <span className="concierge-paper-usedby" data-at="actions">{usedBy}</span>}
-        {recentAddition && collected ? (
-          <time className="concierge-recent-date" dateTime={collected.iso}>{collected.label}</time>
-        ) : variant === 'feed' && showGroupCount ? (
+        {variant === 'feed' && showGroupCount && (
           <span className="concierge-paper-hitcount">{paper.hitCount} 篇章</span>
-        ) : null}
+        )}
         {!rowPaperId && <span className="concierge-paper-hitcount">整卷未上线</span>}
         {/* Owner 2026-11-14 决定 #4：「看整卷」换成 shared-ui/Button。它嵌在行头里（行头才是滑块列表的项），
             滑块停在这一行时它悬停会自己垫一块底（button.css 嵌在行里的键）。 */}

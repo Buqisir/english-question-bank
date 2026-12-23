@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
-import { ChevronRight, Paper, Trash } from '../../icons'
+import { Paper, Trash } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
@@ -9,6 +9,8 @@ import { ApiError, apiFetchKeepingNetworkErrors } from '../../services/httpClien
 import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate.tsx'
@@ -303,6 +305,16 @@ const NOTEBOOK_SKELETON_WORDS = [
   { head: 64, phonetic: 150, meaning: '52%', example: '100%', translation: '70%' },
 ]
 
+/** 卷列表的灰块：和「已收藏」那一段同一套行，数据到了行不挪。 */
+function NotebookListSkeleton() {
+  return (
+    <div className="home-section" aria-hidden="true">
+      <p className="home-section-label"><Skeleton inline width={40} height={10} /></p>
+      <RowListSkeleton icon padding="home" />
+    </div>
+  )
+}
+
 function NotebookSheetSkeleton() {
   return (
     <div className="notebook-sheet notebook-skeleton" aria-hidden="true">
@@ -459,8 +471,11 @@ export function VocabularyNotebookPage({
         // 等待第五轮（2026-11-15）：灰块在 PaperFontGate 外面，一打开就走门槛，不等纸面字体；字体照旧由 PaperFontGate 管真纸。
         // 原来 PaperFontGate 包着整块（连「正在打开这张纸」那一行），字体和这张纸一起读；挪出来以后在下面的 effect 里先读通用字体，仍是一起读。
         <main className="notebook-desk">
-          {error ? <Notice kind="error" className="notebook-status" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
+          {error && detail?.paperId === paperId ? <Notice kind="error" className="notebook-status" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
           <SkeletonGate pending={detail?.paperId !== paperId && !error} label="正在打开这张纸" skeleton={<NotebookSheetSkeleton />}>
+            {error && detail?.paperId !== paperId ? (
+              <EmptyState scene="offline" role="alert" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</EmptyState>
+            ) : null}
             {detail?.paperId === paperId ? (
               <PaperFontGate>
                 <NotebookSheet key={paperId} detail={detail} titles={titles} userId={userId}
@@ -476,38 +491,42 @@ export function VocabularyNotebookPage({
       ) : (
         <main {...pageColumnProps('standard', 'notebook-main')} ref={paperListRef}>
           <h1 className="visually-hidden">生词本</h1>
-          {error ? <Notice kind="error" className="notebook-error" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
+          {error && papers ? <Notice kind="error" className="notebook-error" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</Notice> : null}
+          {onOpenWordReview ? <WordReviewTodayRow onOpen={onOpenWordReview} className="notebook-review-entry" /> : null}
+          <SkeletonGate pending={!papers && !error} label="正在读取生词本" skeleton={<NotebookListSkeleton />}>
+          {error && !papers ? (
+            <EmptyState className="notebook-empty-state" scene="offline" role="alert" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</EmptyState>
+          ) : null}
           {papers && papers.length === 0 ? (
-            <EmptyState className="notebook-empty-state" primitive="paper" action={{ label: '去找题', onClick: onBack }}>
+            <EmptyState className="notebook-empty-state" scene="words" action={{ label: '去找题', onClick: onBack }}>
               看卷时选中单词，点「加入生词本」，就会收到这里。
             </EmptyState>
           ) : null}
-          {onOpenWordReview ? <WordReviewTodayRow onOpen={onOpenWordReview} className="notebook-review-entry" /> : null}
           {papers && papers.length > 0 ? (
             <section className="home-section" aria-label="已收藏的卷">
               <h2 className="home-section-label">已收藏</h2>
-              <ul className="home-row-list">
+              <RowList className="home-row-list">
                 {papers.map((paper) => {
                   const title = paperNames[paper.paperId]
                     || (paper.paperTitle !== '未命名试卷' ? paper.paperTitle : paper.paperId)
                   return (
-                    <li key={paper.paperId}>
-                      <button type="button" className="home-row" onClick={() => onOpenPaper(paper.paperId)} aria-label={title}>
-                        <span className="home-row-icon" aria-hidden="true"><Paper size={16} /></span>
-                        <span className="home-row-text">
-                          <span className="home-row-title">{title}</span>
-                        </span>
-                        <span className="home-row-aside">
-                          <span className="home-row-time">{paper.entryCount} 个生词</span>
-                          <ChevronRight size={14} />
-                        </span>
-                      </button>
-                    </li>
+                    <Row key={paper.paperId} padding="home" className="home-row"
+                      action={{ kind: 'button', label: title, onClick: () => onOpenPaper(paper.paperId) }}>
+                      <span className="home-row-icon" aria-hidden="true"><Paper size={16} /></span>
+                      <span className="home-row-text">
+                        <span className="home-row-title">{title}</span>
+                      </span>
+                      <span className="home-row-aside">
+                        <span className="home-row-time">{paper.entryCount} 个生词</span>
+                        <RowChevron />
+                      </span>
+                    </Row>
                   )
                 })}
-              </ul>
+              </RowList>
             </section>
           ) : null}
+          </SkeletonGate>
         </main>
       )}
     </div>

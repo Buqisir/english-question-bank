@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
+import { SceneArt } from '../../shared-ui/SceneArt.tsx'
+import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { Surface } from '../../shared-ui/Surface.tsx'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { ReviewCard } from '../../shared-ui/ReviewCard.tsx'
@@ -23,12 +27,11 @@ import './wordReview.css'
  */
 
 const UI = {
-  back: '生词本', done: '完成', flip: '看释义', flipCloze: '看答案', again: '忘了', good: '记得',
+  back: '生词本', backTo: '回到生词本', done: '完成', flip: '看释义', flipCloze: '看答案', again: '忘了', good: '记得',
   origin: '回原卷看这一句', space: '空格', inSentence: '本句',
   doneTitle: (n: number) => `今天的 ${n} 张复习完了`,
-  emptyTitle: '今天没有要复习的词',
-  emptyHint: '在卷子里点词加进生词本，第二天就会出现在这里。',
-  loadFailed: '复习卡没有加载出来',
+  empty: '今天没有要复习的词。',
+  loadFailed: '复习卡没有加载出来。',
   retry: '重试',
   pending: (n: number) => `还有 ${n} 条作答没传上，联网后自动补传`,
 }
@@ -52,6 +55,17 @@ function newMutationId() {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+/** 照复习卡画：两行原句、一行出处。 */
+function ReviewCardSkeleton() {
+  return (
+    <Surface variant="sheet" padding="md" className="eqb-review-card word-review-skeleton" aria-hidden="true">
+      <Skeleton width="92%" height={16} />
+      <Skeleton width="58%" height={16} />
+      <Skeleton width={120} height={10} />
+    </Surface>
+  )
 }
 
 export function WordReviewPage({
@@ -126,34 +140,24 @@ export function WordReviewPage({
     return () => window.removeEventListener('keydown', onKey)
   }, [card, flipped, answer])
 
+  const pending = cards === null && !loadError
+  const waitPhase = useDelayedBusy(pending)
+  const waiting = pending || waitPhase === 'waiting'
   const gloss = card ? pickGloss(card) : null
   const word = card ? card.sentence.slice(card.target.start, card.target.end) : ''
   const anchor = card?.source.anchor
 
   let body
-  if (loadError) {
-    body = (
-      <Surface as="section" variant="sheet" padding="md" className="word-review-done" aria-label={UI.loadFailed}>
-        <p className="word-review-done-title">{UI.loadFailed}</p>
-        <div className="word-review-done-actions">
-          <Button tone="primary" size="lg" onClick={load}>{UI.retry}</Button>
-        </div>
-      </Surface>
-    )
-  } else if (cards === null) {
-    body = <p className="word-review-loading" aria-live="polite">加载中…</p>
+  if (waiting) {
+    body = <SkeletonGate pending={pending} phase={waitPhase} label="正在读取今天要复习的词" skeleton={<ReviewCardSkeleton />} />
+  } else if (loadError) {
+    body = <EmptyState scene="offline" role="alert" action={{ label: UI.retry, onClick: load }}>{UI.loadFailed}</EmptyState>
   } else if (total === 0) {
-    body = (
-      <Surface as="section" variant="sheet" padding="md" className="word-review-done" aria-label={UI.emptyTitle}>
-        <p className="word-review-done-title">{UI.emptyTitle}</p>
-        <p className="word-review-done-hint">{UI.emptyHint}</p>
-        <div className="word-review-done-actions">
-          <Button tone="primary" size="lg" onClick={onBack}>{UI.back}</Button>
-        </div>
-      </Surface>
-    )
+    body = <EmptyState scene="done" action={{ label: UI.backTo, onClick: onBack }}>{UI.empty}</EmptyState>
   } else if (finished) {
-    body = (
+    body = (<>
+      {/* 做完了：獭獭抱着石头漂在卡片上面休息（BRAND.md §7 第 133 条），演一次就停。 */}
+      <div className="word-review-done-scene"><SceneArt scene="done" /></div>
       <Surface as="section" variant="sheet" padding="md" className="word-review-done" aria-label="今天复习完了">
         <p className="word-review-done-title">{UI.doneTitle(total)}</p>
         <dl className="word-review-done-stats">
@@ -165,7 +169,7 @@ export function WordReviewPage({
           <Button tone="primary" size="lg" onClick={onBack}>{UI.back}</Button>
         </div>
       </Surface>
-    )
+    </>)
   } else if (card && gloss) {
     const glossLine = (
       <>

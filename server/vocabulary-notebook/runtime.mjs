@@ -4,6 +4,8 @@ import { readSelection, buildSelectionSourceFromConsumption } from '../../shared
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
+import { abbreviationAt, abbreviationOf } from '../../shared/paper-dictionary/abbreviations.mjs'
+import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { extractNotebookOccurrence } from '../../shared/vocabulary-notebook/occurrence.mjs'
@@ -383,10 +385,19 @@ export function createVocabularyNotebookRuntime({
       return { word: wordFromOtterEntry(entry), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
     }
     if (anchor.parts?.length) throw fail('NOTEBOOK_NOT_A_WORD', '短语要带词条编号', 400)
-    const fromIndex = indexed?.rows.filter(row => !row.ambiguous) ?? []
+    // 缩写（10 am、LED、U. S.）和词卡同一张表：这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
+    const heard = anchor.source === 'listening' && !stream ? sentenceRange(sentenceText ?? '', anchor.start, anchor.end) : null
+    const short = stream && streamRange ? abbreviationAt(stream.text, streamRange.start, streamRange.end)
+      : heard ? abbreviationAt(sentenceText, heard.start, heard.end) : abbreviationOf(surface)
+    const fromIndex = indexed?.rows.filter(row => !row.ambiguous && (!short || row.entryId === short.entryId)) ?? []
     if (otter && fromIndex.length === 1) {
       const entry = otter.entryById(fromIndex[0].entryId)
       if (entry) return { word: wordFromOtterEntry(entry), senseId: fromIndex[0].senseId ?? null, senseSource: fromIndex[0].senseSource ?? null }
+    }
+    if (otter && short) {
+      const entry = short.entryId ? otter.entryById(short.entryId) : null
+      return entry ? { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
+        : { word: wordFromLexical(surfaceSnapshot(surface.replace(/['’]s$/u, ''), 'surface')), senseId: null, senseSource: null }
     }
     if (otter && stream && streamRange) {
       const match = otter.findOccurrence(paperId, stream, { start: streamRange.start, end: streamRange.end, surface })
@@ -404,6 +415,8 @@ export function createVocabularyNotebookRuntime({
   }
 
   function lookupLexical(surface) {
+    // 旧词典不分大小写，LED 会查成 lead。
+    if (plainSenses(surface)) return surfaceSnapshot(surface, 'surface')
     return lookupWord ? lookupWord(surface) : lexicalSnapshot(lexicon(), surface)
   }
 
@@ -470,7 +483,8 @@ export function createVocabularyNotebookRuntime({
       if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
       return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
-    return row?.gloss_zh ? { text: row.gloss_zh, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
+    const text = row?.gloss_zh || plainSenses(row?.surface)?.map(sense => sense.zh).join('；')
+    return text ? { text, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
   }
 
   // ---- adding ----------------------------------------------------------------------------------
@@ -663,21 +677,45 @@ export function createVocabularyNotebookRuntime({
     return value
   }
 
-  async function add(userId, body, { viewer } = {}) {
+  // 小海湾的碰巧（BUB-574）：收词成功以后，这一篇写了什么、有哪些词。都用手上已经读好的卷子，要用时才算。
+  function placeOf(prepared, viewer) {
+    const groupId = prepared.anchor.groupId
+    return {
+      paperId: prepared.paperId,
+      paperTitle: prepared.paper.paperTitle,
+      groupId,
+      text: () => [...indexSourceBlocks(prepared.paper.source).values()].filter(block => block.groupId === groupId).map(block => block.text).join('\n'),
+      entryIds() {
+        const paper = indexedPaper(prepared.paperId, viewer)
+        if (!paper) return new Set()
+        // 只读这一篇的几段，不读整份卷（BUB-587）。
+        return new Set(paper.blocks.filter(block => block.groupId === groupId)
+          .flatMap(block => paper.rowsOf(block.blockKey)).filter(row => !row.ambiguous).map(row => row.entryId))
+      },
+      inSyllabus(entryId) {
+        const entry = otterDictionary()?.entryById(entryId)
+        return Boolean(entry && (entry.curriculumRoot || entry.lists?.length))
+      },
+    }
+  }
+
+  async function add(userId, body, { viewer, onSaved } = {}) {
     await warmPapers([body?.item?.paperId, body?.paperId])
     if (body?.schemaVersion === NOTEBOOK_ADD_V2_SCHEMA) {
       for (const key of Object.keys(body)) if (!V2_KEYS.has(key)) throw invalid()
       const clientMutationId = readClientMutationId(body.clientMutationId)
       const prepared = prepareItem(body.item, viewer)
       const saved = await save(userId, prepared, { viewer, clientMutationId, digest: digestOf(body.item) })
+      onSaved?.(placeOf(prepared, viewer))
       return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
     }
     const prepared = prepareV1(body)
     const saved = await save(userId, prepared, { viewer, clientMutationId: prepared.clientMutationId, digest: prepared.digest })
+    onSaved?.(placeOf(prepared, viewer))
     return { schemaVersion: NOTEBOOK_SCHEMA, created: saved.created, contextId: saved.contextId, entryId: saved.entryId, occurrenceId: saved.contextId, wordId: saved.entryId, state: 'occurrence-exists' }
   }
 
-  async function addBatch(userId, body, { viewer } = {}) {
+  async function addBatch(userId, body, { viewer, onSaved } = {}) {
     if (!body || body.schemaVersion !== NOTEBOOK_BATCH_SCHEMA) throw invalid()
     for (const key of Object.keys(body)) if (!BATCH_KEYS.has(key)) throw invalid()
     const clientMutationId = readClientMutationId(body.clientMutationId, 72)
@@ -686,10 +724,12 @@ export function createVocabularyNotebookRuntime({
     await warmPapers(body.items.map(item => item?.paperId))
     const papers = new Map()
     const results = []
+    let place = null
     for (const [index, item] of body.items.entries()) {
       try {
         const prepared = prepareItem(item, viewer, papers)
         const saved = await save(userId, prepared, { viewer, clientMutationId: `${clientMutationId}#${index}`, digest: digestOf(item) })
+        place = placeOf(prepared, viewer)
         results.push({ index, created: saved.created, occurrenceId: saved.contextId, wordId: saved.entryId })
       } catch (error) {
         if (!error.status || error.status >= 500) throw error
@@ -700,6 +740,7 @@ export function createVocabularyNotebookRuntime({
         }
       }
     }
+    if (place) onSaved?.(place)
     return { schemaVersion: NOTEBOOK_SCHEMA, results }
   }
 
@@ -826,7 +867,10 @@ export function createVocabularyNotebookRuntime({
         if (entry?.redirectedFrom) targets.push({ row, word: wordFromOtterEntry(entry), redirect: true })
         continue
       }
-      const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
+      // 存着的 LED 是缩写，不改挂到 lead。
+      const short = abbreviationOf(row.headword)
+      if (short && !short.entryId) continue
+      const id = short?.entryId ?? otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
         ?? otter.findFallbackId?.(row.headword)
       const entry = id ? otter.entryById(id) : null
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
@@ -1263,7 +1307,7 @@ export function createVocabularyNotebookRuntime({
     let errorCode = null
     let retryable = false
     const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
-    if (word?.entry_id) {
+    if (word?.entry_id || plainSenses(row.surface)) {
       // The otter dictionary gives the gloss; no model call for the sense.
       gloss = dictionaryGloss.text
       glossStatus = gloss ? 'ready' : 'unavailable'

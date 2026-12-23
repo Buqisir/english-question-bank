@@ -128,7 +128,12 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   if (source.writingTask) {
     const { writingTaskId } = paperAsset.content.groups[source.groupId]
     material.writingTask = { ...paperAsset.content.writingTasks[writingTaskId] }
-    const given = source.writingTask.givenSkeleton ?? []
+    // Lines placed by the writing-givens review read as the paper now prints them (BUB-615).
+    const placed = projection.writingGivens?.some(entry => entry.placed && entry.groupId === source.groupId)
+      && candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
+    const textOf = part => placed.content.blocks.find(({ nodeId }) => nodeId === part.blockRef).inlines.map(({ text }) => text ?? '').join('')
+    const given = placed ? placed.variant.givenSkeleton.parts.map(part => ({ role: part.role, text: textOf(part) }))
+      : source.writingTask.givenSkeleton ?? []
     if (key === 'application' && given.length) {
       const isBottom = item => ['closing', 'signature'].includes(item.role)
       material.writingTask.applicationGiven = {

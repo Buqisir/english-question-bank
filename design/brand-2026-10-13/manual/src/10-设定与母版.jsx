@@ -3,9 +3,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: '1132px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ alignItems: 'center', borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            物种是海獭：拿石头当工具、仰躺着把肚皮当桌子，都是海獭的习性（第 24 条）。母版是 H1 大鼻子：宽鼻、侧耳、短扁尾巴，雾薄荷的头配浅雾薄荷围兜，中间隔一道下巴（第 33、44 条）；2026-10-16 从竹青换成雾薄荷（第 69 条）。下面三份文件是所有状态、道具和场景的出发点，形体和五官不在别处另画。
+            物种是海獭：拿石头当工具、仰躺着把肚皮当桌子，都是海獭的习性（第 24 条）。母版是 H1 大鼻子：宽鼻、侧耳、短扁尾巴，雾薄荷的头配浅雾薄荷围兜，中间隔一道下巴（第 33、44 条）；2026-10-16 从竹青换成雾薄荷（第 69 条）。2026-12-22 身体重画，配色和五官没变（第 133 条）。形体和五官都从这几份文件出，不在别处另画。
           </div>
         </div>
         <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '64px' }}>
@@ -44,13 +44,13 @@
               </div>
               <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · 第 33、39、44、109 条
+                  已定 · 第 33、44、133 条
                 </div>
               </div>
             </div>
             <div style={{ alignItems: 'end', backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '250px', overflow: 'clip' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: '0', height: '250px', justifyContent: 'center', paddingBottom: '8px', width: '380px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/otter-sit.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: '0', height: '236px', width: '236px' }} />
+                <div style={{ backgroundImage: 'url(../../../../app/public/brand/scenes/still/saved.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '378px 236px', boxSizing: 'border-box', flexShrink: 0, height: '236px', width: '380px' }} />
               </div>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: '0', height: '250px', justifyContent: 'center', width: '240px' }}>
                 <div style={{ backgroundImage: 'url(../../mascot/otter-head.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: '0', height: '210px', width: '210px' }} />
@@ -62,10 +62,10 @@
             <div style={{ boxSizing: 'border-box', display: 'flex' }}>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '4px', paddingRight: '24px', width: '380px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
-                  otter-sit.svg
+                  scenes/body-sit.svg
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  坐石全身像：照 F6 草图描，两爪合在胸前，48px 以下不用（第 109、110、113 条）。原来这格的正面浮姿 otter-front.svg 已停用；仰躺换成照 L1 描的眯眼仰躺抱石 mascot/otter-float.svg，它也是「完成」（第 114–117 条）。
+                  坐石全身像。2026-12-22 照 Owner 选的「甲」重画骨架：头和身子朝同一边，脖子不断开，胳膊和腿有前后，轮廓从 504 段降到 151 段。同一套还有趴着、漂着、漂着看书、掀石头、游水五张（12 页）。48px 以下只用头像。
                 </div>
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '4px', paddingRight: '24px', width: '240px' }}>
@@ -81,7 +81,7 @@
                   app-icon.svg
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  App 图标：雾白圆角底。
+                  App 图标：雾薄荷圆角底，脸占满。
                 </div>
               </div>
             </div>
@@ -93,11 +93,11 @@
               </div>
               <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  已定 · H1 四色
+                  已定 · 第 44、133 条
                 </div>
               </div>
             </div>
-            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '14px' }}>
+            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
               <div style={{ backgroundColor: '#72BFA4', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', height: '28px', width: '28px' }} />
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '2px', width: '96px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -111,7 +111,21 @@
                 头、耳朵、下巴、背、手臂、尾巴和脚。头和身子是一整块。
               </div>
             </div>
-            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '14px' }}>
+            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
+              <div style={{ backgroundColor: '#4FA189', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', height: '28px', width: '28px' }} />
+              <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '2px', width: '96px' }}>
+                <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
+                  次薄荷
+                </div>
+                <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
+                  #4FA189
+                </div>
+              </div>
+              <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
+                只分前后：离得远的胳膊和腿、压在下面的尾巴。头像上没有；标志从第 137 条起有，在下巴的影子里。
+              </div>
+            </div>
+            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
               <div style={{ backgroundColor: '#F2FAF6', borderRadius: '4px', boxShadow: '#D5DACF 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: '0', height: '28px', width: '28px' }} />
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '2px', width: '96px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -125,7 +139,7 @@
                 脸斑：口鼻和两颊，属于五官。另外只用在道具的书页、贝壳和 App 图标的底上。
               </div>
             </div>
-            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '14px' }}>
+            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
               <div style={{ backgroundColor: '#DDF1E8', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', height: '28px', width: '28px' }} />
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '2px', width: '96px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -139,7 +153,7 @@
                 喉咙、胸口和肚子，叫「围兜」，但不画成衣服。
               </div>
             </div>
-            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '14px' }}>
+            <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '16px', paddingBlock: '10px' }}>
               <div style={{ backgroundColor: '#191D18', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', height: '28px', width: '28px' }} />
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '2px', width: '96px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -155,7 +169,7 @@
             </div>
             <div style={{ boxSizing: 'border-box', paddingTop: '14px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                四色平涂，没有描边、渐变、高光和半透明。深薄荷不上身。只露头时（顶栏）不垫底。
+                都是平涂，没有描边、渐变、高光和半透明。深薄荷不上身。只露头时（顶栏）不垫底。
               </div>
             </div>
           </div>
@@ -291,7 +305,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.1、§4.2 · 第 24、33、44、47、109、110、113–117 条 · 文件 mascot/otter-sit.svg、otter-head.svg、app-icon.svg
+          出处：BRAND.md §4.1、§4.2 · 第 24、33、44、47、109、110、113–117、133 条 · 文件 mascot/scenes/body-*.svg、otter-head.svg、app-icon.svg
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           10

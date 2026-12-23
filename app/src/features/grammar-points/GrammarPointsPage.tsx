@@ -21,7 +21,8 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import { Row, RowList } from '../../shared-ui/Row.tsx'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row.tsx'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton.tsx'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
 import { Toast } from '../../shared-ui/Toast.tsx'
@@ -66,6 +67,7 @@ import {
   type ItemFilters,
   type SourceFilter,
 } from './grammarPointsModel.ts'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './grammarPoints.css'
 
 type Props = {
@@ -86,7 +88,7 @@ function toTreeNav(nodes: readonly GrammarTreeNode[]): TreeNavNode[] {
   return nodes.map(node => ({ key: node.id, label: node.label, count: node.count, children: toTreeNav(node.children) }))
 }
 
-type Load<T> = { state: 'pending' } | { state: 'error'; message: string } | { state: 'ready'; value: T }
+type Load<T> = { state: 'pending' } | { state: 'error'; message: string; closed?: boolean } | { state: 'ready'; value: T }
 
 export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, onNavigate, onBack, onDraftChanged, onOpenDraft }: Props): ReactNode {
   const [facets, setFacets] = useState<Load<GrammarFacetCount[]>>({ state: 'pending' })
@@ -106,11 +108,12 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
     let alive = true
     fetchGrammarFacets()
       .then((value) => { if (alive) setFacets({ state: 'ready', value }) })
-      .catch((error) => { if (alive) setFacets({ state: 'error', message: describeError('加载考点', error) }) })
+      .catch((error) => { if (alive) setFacets({ state: 'error', closed: (error as { status?: number }).status === 404, message: describeError('加载考点', error) }) })
     return () => { alive = false }
   }, [attempt])
 
   const tree = useMemo(() => facets.state === 'ready' ? buildGrammarTree(facets.value) : [], [facets])
+  const blocked = facets.state !== 'pending' && tree.length === 0
   const treeNav = useMemo(() => toTreeNav(tree), [tree])
   const found = useMemo(() => findGrammarNode(tree, nodeId), [tree, nodeId])
   const node = found?.node ?? null
@@ -251,17 +254,20 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
       <AppTopbar {...shellNav} variant="sub" pageTitle="语法考点"
         onBack={node ? () => onNavigate(parentId) : onBack} pageWidth="wide" />
       <main {...pageColumnProps('wide', 'gp-page')} data-phone-screen={screen} aria-label="语法考点">
+        {/* 考点一个都没有（没读到、还在整理）：左栏和右栏都没东西可放，整页只说这一件事，电脑和手机一样。 */}
+        {blocked ? <section className="gp-blocked">
+          <h1 className="visually-hidden">语法考点</h1>
+          {facets.state === 'error' && facets.closed
+            ? <EmptyState scene="saved" action={{ label: '返回找题', onClick: onBack }}>语法考点还没开放</EmptyState>
+            : facets.state === 'error'
+            ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{facets.message}</EmptyState>
+            : <EmptyState scene="saved">单空小题还在整理，稍后再来看。</EmptyState>}
+        </section> : <>
         <nav className="gp-nav" aria-label="考点">
           <h1 className="gp-nav-title">语法考点<span>按考点挑单空小题</span></h1>
-          {facets.state === 'pending' && <SkeletonGate pending label="正在加载考点" skeleton={<>
-            <Skeleton height={40} /><Skeleton height={40} /><Skeleton height={40} /><Skeleton height={40} />
-          </>} />}
-          {facets.state === 'error' && (
-            <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{facets.message}</Notice>
-          )}
-          {facets.state === 'ready' && tree.length === 0 && (
-            <EmptyState otter="otter-sit">单空小题还在整理，稍后再来看</EmptyState>
-          )}
+          {facets.state === 'pending' && <SkeletonGate pending label="正在加载考点" skeleton={
+            <div className="eqb-skeleton-stack">{[120, 176, 148, 160, 104].map((width) => <Skeleton key={width} width={width} height={14} />)}</div>
+          } />}
           {tree.length > 0 && (
             <TreeNav className="gp-tree" label="语法考点" nodes={treeNav} selectedKey={node?.id ?? null}
               expandedKeys={expanded ?? defaultExpanded(tree)}
@@ -275,6 +281,12 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
           )}
         </nav>
 
+        {facets.state === 'pending' && screen !== 'items' && (
+          <section className="gp-drill" aria-label="语法考点">
+            <h1 className="gp-drill-title">语法考点</h1>
+            <SkeletonGate pending label="正在加载考点" skeleton={<RowListSkeleton rows={5} />} />
+          </section>
+        )}
         {/* 手机：逐层进入。首层按「有提示词 / 无提示词」分两段列大类；往下每层是一列可点的行。 */}
         {tree.length > 0 && screen !== 'items' && (
           <section className="gp-drill" aria-label={node ? node.label : '语法考点'}>
@@ -290,7 +302,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
                         onNavigate: () => onNavigate(child.id) }}>
                       <span className="gp-drill-name">{child.label}</span>
                       <span className="gp-count">{child.count}</span>
-                      <span className="gp-drill-chevron" aria-hidden="true">›</span>
+                      <RowChevron />
                     </Row>
                   ))}
                 </RowList>
@@ -300,9 +312,9 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
         )}
 
         <section className="gp-items" aria-labelledby="gp-items-title">
-          {!node && (
+          {!node && tree.length > 0 && (
             <div className="gp-items-empty">
-              <EmptyState otter="otter-sit">在左边选一类，看这一类的单空小题</EmptyState>
+              <EmptyState>在左边选一类，看这一类的单空小题</EmptyState>
             </div>
           )}
           {node && <>
@@ -310,7 +322,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
               <DrillHeader path={path} id="gp-items-title" count={itemsPending ? null : visible.length} />
             </header>
             {chips && (
-              <div className="gp-route-chips" role="group" aria-label="判断路线">
+              <ScrollRow className="gp-route-chips" role="group" aria-label="判断路线">
                 <ChipToggle pressed={node.id === chips.owner.id} onClick={() => onNavigate(chips.owner.id, true)}>全部 {chips.owner.count}</ChipToggle>
                 {chips.routes.map((routeNode) => (
                   <ChipToggle key={routeNode.id} pressed={routeNode.id === node.id}
@@ -318,7 +330,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
                     {routeNode.label} {routeNode.count}
                   </ChipToggle>
                 ))}
-              </div>
+              </ScrollRow>
             )}
             {node && !itemsPending && !itemsError && scopeItems.length > 0 && (
               <div className="gp-filters" role="group" aria-label="筛选">
@@ -351,7 +363,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
               <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt((n) => n + 1) }}>{itemsError.message}</Notice>
             )}
             {node && !itemsPending && !itemsError && visible.length === 0 && (
-              <EmptyState otter="otter-sit" action={{ label: '清除筛选', onClick: () => setFilters(DEFAULT_FILTERS) }}>
+              <EmptyState action={{ label: '清除筛选', onClick: () => setFilters(DEFAULT_FILTERS) }}>
                 这样筛没有题
               </EmptyState>
             )}
@@ -403,6 +415,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
             </span>
           </StickyActionBar>
         )}
+        </>}
       </main>
       <GrammarSheetPreview open={preview} items={sheetOrder([...picked.values()])} onClose={() => setPreview(false)}
         onAddToDraft={async (itemIds, answersAtEnd) => {

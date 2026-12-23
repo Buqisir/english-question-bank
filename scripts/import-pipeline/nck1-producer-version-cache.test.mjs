@@ -43,6 +43,11 @@ variants.push(
     ...variants[confirmationVersion + 1], name: `OCR previous confirmation v${confirmationVersion}`,
     oldVersion: `nck1-ocr-materialization-producer-v${confirmationVersion === 3 ? 28 : 27}`,
   })),
+  { ...variants[0], name: 'DOCX previous v22', oldVersion: 'nck1-docx-materialization-producer-v22' },
+  { ...variants[1], name: 'PDF previous v19', oldVersion: 'nck1-pdf-materialization-producer-v19' },
+  { ...variants[2], name: 'OCR previous v30', oldVersion: 'nck1-ocr-materialization-producer-v30' },
+  { ...variants[4], name: 'OCR previous v31', oldVersion: 'nck1-ocr-materialization-producer-v31' },
+  { ...variants[4], name: 'OCR previous page-top v32', oldVersion: 'nck1-ocr-materialization-producer-v32' },
   { ...variants[4], name: 'OCR previous page-top v29', oldVersion: 'nck1-ocr-materialization-producer-v29' },
 )
 

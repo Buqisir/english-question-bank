@@ -19,12 +19,15 @@ import { BookOpen, QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
+import { SeriesIcon } from './SeriesIcon.tsx'
 import { armFlip } from '../shared-ui/flip.ts'
 import { topicLeaf } from './passageText.ts'
+import { PAPER_SERIES, isPaperSeriesKey, paperInSeries, paperSeriesLabel } from '../../../shared/paper-series/paperSeries.mjs'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
-import { HomeContinueSection, HomeDailyPassage } from './ConciergeHomeSections.tsx'
+import { useGrammarBankOpen } from '../features/grammar-points/useGrammarBankOpen.ts'
+import { HomeContinueSection, HomeDailyPassage, HomeRecentPapers } from './ConciergeHomeSections.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
@@ -36,6 +39,7 @@ import { RowList } from '../shared-ui/Row.tsx'
 import { Skeleton } from '../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../shared-ui/useRowReveal.ts'
+import { useScrollFade } from '../shared-ui/useScrollFade.ts'
 
 /** Fluid hover: an expanded paper row's open body still belongs to its head,
  *  so the highlight stays on that head instead of jumping to the next paper. */
@@ -44,6 +48,7 @@ import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 import {
   applyConciergeFilters,
   buildFacetedFilterOptions,
+  settleSeriesFilter,
   type ConciergeFilters,
   type VocabBands,
 } from './filters.ts'
@@ -56,6 +61,10 @@ import { fetchSimilarPassages, sendSimilarPassageFeedback } from '../services/si
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import './ConciergeDesk.css'
+import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
+import { homePaperOrigin } from './homePaperName.ts'
+import { SERVER_REASON } from './reason.ts'
+import { defaultResultsView, PASSAGE_PAGE_SIZE, type ResultsView } from './resultsView.ts'
 import { relaxedHintLine, unsupportedHintLine } from './serverHints.ts'
 import { errorText } from '../features/shared/errorCopy'
 
@@ -129,7 +138,7 @@ const ROTATING_PLACEHOLDERS = [
 const DEFAULT_FEED_PAGE_SIZE = 4
 
 /** UI 门面刀 F2 — muted dimension labels in front of each chip row. */
-const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand', string> = {
+const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand' | 'series', string> = {
   groupType: '题型',
   year: '年份',
   month: '月份',
@@ -137,6 +146,7 @@ const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sour
   sourceType: '来源',
   topicGroup: '主题',
   vocabBand: '词汇难度',
+  series: '特色分类',
 }
 
 /**
@@ -212,7 +222,7 @@ function groupFeedByYear(papers: PaperResult[]): FeedYearGroup[] {
 }
 
 /** 浏览页那排胶囊自己就显示着的筛选（见 summaryFilterEntries）。 */
-const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month'])
+const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month', 'series'])
 
 export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const {
@@ -233,7 +243,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     currentDraftGroupCount = 0,
     onOpenDraftPaper,
   } = props
-  const { intent, state, liveHits, paperResults, expandedPaperKey } = retrieval
+  const { intent, state, liveHits, paperResults, expandedPaperKey, pickedView, passageLimit } = retrieval
   const { setIntent, submit, togglePaper: toggleExpandedPaper } = actions
   // 展开 / 收起卷行（全站过渡二期 BUB-500）：改之前记下位置，被点的行不动（上面另一行同时收起时同一帧补滚动），
   // 下面的行走过去，内容由折叠块（shared-ui/Fold）跟着露出来。键盘按的不走位。
@@ -350,6 +360,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   }), [])
   // home-blank — rotation gating state: the input's own focus, so typing (or
   // just focusing) stops the placeholder from changing under the caret.
+  const chipFade = useScrollFade()
+  const monthFade = useScrollFade()
+  const seriesFade = useScrollFade()
   const [inputFocused, setInputFocused] = useState(false)
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
 
@@ -383,11 +396,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     if (region) next.region = region
     const sourceType = params.get('f.sourceType')
     if (sourceType) next.sourceType = sourceType
+    const series = params.get('f.series')
+    if (series && isPaperSeriesKey(series)) {
+      next.series = series
+      // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
+      next.sourceType ??= 'mock_exam'
+    }
     const topicGroup = params.get('f.topicGroup')
     if (topicGroup) next.topicGroup = topicGroup
     const vocabBand = params.get('f.vocabBand')
     if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
-    return next
+    return settleSeriesFilter(next)
   })
 
   // C4 — write filters back to the URL on every change via replaceState (a
@@ -407,6 +426,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         sourceType: 'f.sourceType',
         topicGroup: 'f.topicGroup',
         vocabBand: 'f.vocabBand',
+        series: 'f.series',
       } as const
       for (const [dim, param] of Object.entries(FILTER_PARAM_BY_DIM)) {
         const value = filters[dim as keyof ConciergeFilters]
@@ -445,7 +465,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.region !== undefined ||
     filters.sourceType !== undefined ||
     filters.topicGroup !== undefined ||
-    filters.vocabBand !== undefined
+    filters.vocabBand !== undefined ||
+    filters.series !== undefined
   // home-blank 硬契约 — showListSurface invariant:
   //   showListSurface = browseActive || anyFilterActive || state.kind !== 'empty'
   // !showListSurface ⇔ the pure-blank static stage (no feed, no chips, no
@@ -495,14 +516,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       } else {
         next[key] = value
       }
-      return next
+      return settleSeriesFilter(next)
     })
   }
   function removeFilter(key: keyof ConciergeFilters) {
     setFilters((prev) => {
       const next = { ...prev }
       delete next[key]
-      return next
+      return settleSeriesFilter(next)
     })
   }
 
@@ -525,13 +546,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.sourceType,
     filters.topicGroup,
     filters.vocabBand,
+    filters.series,
   ].filter((value) => value !== undefined).length
   // Collapsed-state active chip summary — reuses the same faceted option
   // labels the open filter panel already computes, just picked out for the
   // currently-active dimensions.
   const activeFilterEntries = useMemo(() => {
     const dims = ['groupType', 'vocabBand', 'year', 'month', 'region', 'sourceType', 'topicGroup'] as const
-    return dims
+    const entries: { key: keyof typeof FILTER_DIM_LABEL, text: string }[] = dims
       .filter((dim) => filters[dim] !== undefined)
       .map((dim) => {
         const option = filterOptions[dim].find((candidate) => candidate.value === String(filters[dim]))
@@ -540,6 +562,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         const fallback = dim === 'sourceType' ? SOURCE_TYPE_LABEL[String(filters[dim])] : undefined
         return { key: dim, text: option?.label ?? fallback ?? String(filters[dim]) }
       })
+    if (filters.series !== undefined) entries.push({ key: 'series', text: paperSeriesLabel(filters.series) })
+    return entries
   }, [filters, filterOptions])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -562,7 +586,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = { ...prev }
       if (sourceType === undefined) delete next.sourceType
       else next.sourceType = sourceType
-      return next
+      return settleSeriesFilter(next)
     })
     if (!browseActive) onEnterBrowse?.()
   }
@@ -584,6 +608,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = { ...prev }
       if (month === undefined || prev.month === month) delete next.month
       else next.month = month
+      return next
+    })
+  }
+
+  // 特色分类（BUB-570）。换系列时月份清掉：第二排右半段从月份换成了下一层，留着看不见的月份会把卷悄悄筛掉。
+  function selectBrowseSeries(series: string | undefined) {
+    setFilters((prev) => {
+      const next = { ...prev }
+      delete next.month
+      if (series === undefined) delete next.series
+      else next.series = series
       return next
     })
   }
@@ -628,9 +663,6 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 原来点一下胶囊，列表上方多出这一行，整张列表一帧下移 48px（全站过渡一期 BUB-499，「列表顶边不动」）。
   // 别的筛选（题型、地区……，从搜索的「筛选」面板设的）照旧列出来。
   const browseChipsShown = isBrowseScreen && !dataLoading && state.kind === 'empty'
-  const summaryFilterEntries = browseChipsShown
-    ? activeFilterEntries.filter((entry) => !BROWSE_CHIP_FILTERS.has(entry.key))
-    : activeFilterEntries
   // C2: filters narrow the corpus BEFORE it goes into buildDefaultFeed, so
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
   // defines them — this cut only narrows the input set.
@@ -671,6 +703,25 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     [questionGroups],
   )
 
+  // 特色分类：只列现在看得到卷的系列（没公开的系列对学生不出现）。
+  const browseSeries = useMemo(() => {
+    const has = (key: string) => questionGroups.some(group => paperInSeries(group.canonicalPaperId, key))
+    return PAPER_SERIES.filter(series => has(series.id)).map(series => ({
+      ...series,
+      children: (series.children ?? []).filter(child => has(`${series.id}.${child.id}`)),
+    }))
+  }, [questionGroups])
+  const seriesRowShown = filters.sourceType === 'mock_exam' && browseSeries.length > 0
+  const activeSeries = browseSeries.find(series => series.id === filters.series?.split('.')[0])
+  const seriesChildren = activeSeries && activeSeries.children.length > 1 ? activeSeries.children : []
+  const seriesMonthsShown = seriesChildren.length === 0 && filters.year !== undefined &&
+    (filters.month === undefined ? browseMonths.length > 1 : browseMonths.some(option => Number(option.value) === filters.month))
+  // 选着月份又停在有下一层的系列时（搜索里选的月份、直接打开的链接），上面没有月份胶囊，就在列表上方列出来，点得掉。
+  const monthHidden = seriesRowShown && !seriesMonthsShown
+  const summaryFilterEntries = browseChipsShown
+    ? activeFilterEntries.filter((entry) => !BROWSE_CHIP_FILTERS.has(entry.key) || (entry.key === 'month' && monthHidden))
+    : activeFilterEntries
+
   // Browse-all and search recovery refer to the full, unfiltered catalog.
   const catalogFeed = useMemo(() => buildDefaultFeed(questionGroups), [questionGroups])
   const catalogPaperCount = catalogFeed.length
@@ -684,6 +735,29 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     )
     return aggregatePaperResults(filteredHits)
   }, [paperResults, filters, hasActiveFilters, liveHits, vocabBands])
+
+  // 搜索结果篇章在前（BUB-523）：老师要拿走的是一篇。搜的就是某套卷时按卷排（resultsView.ts）；
+  // 找原卷（F1）找的也是卷，照旧按卷。猜得不对，结果栏右边一按就换；换一次搜索又按默认来。
+  const locating = state.kind === 'results' && state.mode === 'locate'
+  // 选了哪种看法、摊开多少篇放在 useConciergeDesk：加入草稿卷、进详情再回来都不变。
+  const autoResultsView = useMemo(
+    () => (paperResults.length ? defaultResultsView(paperResults, questionGroups) : 'passages'),
+    [paperResults, questionGroups],
+  )
+  const resultsView: ResultsView = locating ? 'papers' : pickedView ?? autoResultsView
+  const passageHits = useMemo(
+    () => (hasActiveFilters ? liveHits.filter((hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0) : liveHits),
+    [hasActiveFilters, liveHits, filters, vocabBands],
+  )
+  // 「再看」按下去以后焦点落到新添的第一行：最后一批时按钮会消失，不能把焦点丢掉。
+  const passageListRef = useRef<HTMLDivElement>(null)
+  const focusPassageRef = useRef<number | null>(null)
+  useEffect(() => {
+    const index = focusPassageRef.current
+    if (index === null) return
+    focusPassageRef.current = null
+    passageListRef.current?.querySelectorAll<HTMLElement>('.concierge-group-row-line > .eqb-row-hit')[index]?.focus({ preventScroll: true })
+  }, [passageLimit])
 
   // home-blank 硬契约 — placeholder 轮换: only in the pure-blank static stage
   // (!showListSurface), only while the input isn't focused, only outside
@@ -737,7 +811,11 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       : state.mode === 'locate'
         ? passageLocateSummary(liveHits, filteredPaperResults.length)
       : isAllWeakResultsState(state)
-        ? `没有完全对上的，下面是相近的 ${filteredPaperResults.length} 套卷`
+        ? resultsView === 'passages'
+          ? `没有完全对上的，相近 ${resultGroupCount} 篇`
+          : `没有完全对上的，相近 ${filteredPaperResults.length} 套卷`
+        : resultsView === 'passages'
+          ? `找到 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
         : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
   // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
@@ -763,9 +841,20 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 年份行和卷行依次淡入。挂上时库已经在手（从别处切回来）不演；之后筛选、展开、翻年份都不演（once）。
   const [feedColdStart] = useState(() => dataLoading)
   const feedRef = useRef<HTMLDivElement>(null)
-  useRowReveal(feedRef, '.concierge-feed-year-head, .concierge-paper-list > li', feedColdStart && showFeed, { once: true })
+  useRowReveal(feedRef, '.concierge-feed-year-head, .concierge-paper-list > li, .home-section', feedColdStart && showFeed, { once: true })
+  const grammarBankOpen = useGrammarBankOpen(filters.groupType === 'grammar_cloze')
   // AI 找题等过 10 秒，提示行多说一句（DESIGN §5「放在哪」：要等好几秒的事）。
   const searchSlow = useSlowWait(state.kind === 'loading')
+
+  const seriesChildChip = (child: { id: string, label: string }) => {
+    const key = `${activeSeries!.id}.${child.id}`
+    return (
+      <ChipToggle key={key} className="concierge-browse-chip" pressed={filters.series === key}
+        onClick={() => selectBrowseSeries(filters.series === key ? activeSeries!.id : key)}>
+        <span className="concierge-series-label"><SeriesIcon series={key} />{child.label}</span>
+      </ChipToggle>
+    )
+  }
 
   return (
     <section
@@ -848,7 +937,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               </div>
             )}
             {isBrowseScreen && !dataLoading && state.kind === 'empty' && (
-              <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="筛选">
+              <FluidHoverList as="div" axis="xy" ref={chipFade} className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="筛选">
                 {/* 胶囊构件（shared-ui/Chip.tsx 的 ChipToggle，aria-pressed）。类名 concierge-browse-chip 只当
                     FluidHoverList 的 itemSelector 和检查脚本的钩子，样子全在 chip.css。 */}
                 <ChipToggle
@@ -902,19 +991,43 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             )}
             {/* 月份这一排的位置一直留着（全站过渡一期 BUB-499「筛选行预留位置」）：原来点了年份才长出来，列表一帧下移。
                 题库里有带月份的卷时，没选年份、或这一年没有月份，就垫一个看不见的同高胶囊占住这一排。 */}
-            {browseChipsShown && catalogHasMonths && !(filters.year !== undefined && browseMonths.length > 0) && (
+            {browseChipsShown && catalogHasMonths && !seriesRowShown && !(filters.year !== undefined && browseMonths.length > 0) && (
               <div className="concierge-browse-chips concierge-browse-chips-reserved" aria-hidden="true">
                 <ChipToggle className="concierge-browse-chip-sizer" pressed={false} onClick={() => {}}>全部月份</ChipToggle>
               </div>
             )}
-            {isBrowseScreen && !dataLoading && state.kind === 'empty' && filters.year !== undefined && browseMonths.length > 0 && (
-              <FluidHoverList as="div" axis="xy" className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
+            {isBrowseScreen && !dataLoading && state.kind === 'empty' && !seriesRowShown && filters.year !== undefined && browseMonths.length > 0 && (
+              <FluidHoverList as="div" axis="xy" ref={monthFade} className="concierge-browse-chips" itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="月份">
                 <ChipToggle className="concierge-browse-chip" pressed={filters.month === undefined} onClick={() => selectBrowseMonth(undefined)}>全部月份</ChipToggle>
                 {browseMonths.map(option => (
                   <ChipToggle key={option.value} className="concierge-browse-chip" pressed={filters.month === Number(option.value)} onClick={() => selectBrowseMonth(Number(option.value))}>
                     {option.label}
                   </ChipToggle>
                 ))}
+              </FluidHoverList>
+            )}
+            {/* 特色分类（BUB-570）：选了「模拟」才出，占月份那一排的位置，列表不下移。
+                左半段是系列，竖线右边是下一层：大市 → 城市，名校联考 → 联盟；没有下一层又选了年份时放月份。 */}
+            {browseChipsShown && seriesRowShown && (
+              <FluidHoverList as="div" axis="xy" ref={seriesFade} className={seriesChildren.length > 0 ? 'concierge-browse-chips concierge-series-row concierge-series-open' : 'concierge-browse-chips concierge-series-row'} itemSelector=".concierge-browse-chip" gapClick={false} role="group" aria-label="特色分类">
+                {browseSeries.map(series => (
+                  <ChipToggle key={series.id} className="concierge-browse-chip concierge-series-chip" pressed={activeSeries?.id === series.id}
+                    onClick={() => selectBrowseSeries(activeSeries?.id === series.id ? undefined : series.id)}>
+                    {series.label}
+                  </ChipToggle>
+                ))}
+                {seriesChildren.length > 0 && <span className="concierge-browse-chip-divider" aria-hidden="true" />}
+                {seriesChildren.map(child => seriesChildChip(child))}
+                {seriesMonthsShown && (
+                  <>
+                    <span className="concierge-browse-chip-divider" aria-hidden="true" />
+                    {browseMonths.map(option => (
+                      <ChipToggle key={option.value} className="concierge-browse-chip" pressed={filters.month === Number(option.value)} onClick={() => selectBrowseMonth(Number(option.value))}>
+                        {option.label}
+                      </ChipToggle>
+                    ))}
+                  </>
+                )}
               </FluidHoverList>
             )}
           </div>
@@ -945,6 +1058,16 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               <p className="concierge-results-summary" aria-hidden="true">
                 {resultsSummaryText}
               </p>
+              {!locating && filteredPaperResults.length > 0 && (
+                <Button
+                  className="concierge-results-view"
+                  tone="subtle"
+                  size="md"
+                  onClick={() => actions.pickView(resultsView === 'passages' ? 'papers' : 'passages')}
+                >
+                  {resultsView === 'passages' ? '按卷看' : '按篇章看'}
+                </Button>
+              )}
             {/* 构件厂第 4 步第八页：换成 shared-ui/Button 墨字大号（高 36，原来也是 36）。展开时用构件的
                 「打开着」样子（桌色底、墨字），原来是把细描边换成石板墨色。
                 开的是筛选面板，不是菜单，不加 aria-haspopup；挂 data-opens-popup 让 button.css 认它是弹出类，
@@ -995,8 +1118,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           </ul>
         )}
 
-      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达。 */}
-      {!dataLoading && filters.groupType === 'grammar_cloze' && (state.kind === 'empty' || state.kind === 'results') && (
+      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达；题库没开放时不出（useGrammarBankOpen）。 */}
+      {!dataLoading && grammarBankOpen && (state.kind === 'empty' || state.kind === 'results') && (
         <p className="concierge-grammar-points-link">
           <ButtonLink href="/?view=grammar-points" size="sm" tone="strong">语法填空 · 按考点挑单空小题</ButtonLink>
         </p>
@@ -1172,7 +1295,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           // 类名 concierge-empty 留着给 smoke 脚本认。
           <EmptyState
             className="concierge-empty"
-            otter="not-found"
+            scene="not-found"
             action={{ label: `返回浏览全部 ${catalogPaperCount} 套卷`, tone: 'strong', onClick: () => actions.reset() }}
           >
             {state.kind === 'results' && state.mode === 'locate' ? '库里没找到这段原文。' : '没找到匹配。可以换个说法。'}
@@ -1213,7 +1336,46 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           </p>
         )}
 
-        {searchResultsShown && filteredPaperResults.length > 0 && (
+        {searchResultsShown && resultsView === 'passages' && passageHits.length > 0 && (
+          <div ref={passageListRef}>
+            <RowList className="concierge-paper-list concierge-passage-list" itemSelector=".concierge-group-row-line">
+              {passageHits.slice(0, passageLimit).map(({ group, reason }) => (
+                <li key={group.id}>
+                  <ConciergeGroupCard
+                    group={group}
+                    origin={{
+                      paper: homePaperOrigin(group.paperName, group.region, group.year),
+                      paperTitle: group.paperName,
+                      realExam: group.sourceType === 'real_exam',
+                      reason: reason && SERVER_REASON.test(reason) ? reason : undefined,
+                    }}
+                    highlightTerms={highlightTerms}
+                    onOpenDetail={stableOpenDetail}
+                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    questionGroupById={questionGroupById}
+                    isSimilarPassagesOpen={expandedSimilarGroupId === group.id}
+                    similarPassagesRequest={expandedSimilarGroupId === group.id ? similarPassagesRequest : null}
+                    onToggleSimilar={rowCallbacks.onToggleSimilar}
+                    onRetrySimilar={rowCallbacks.onRetrySimilar}
+                    onRefreshSimilar={rowCallbacks.onRefreshSimilar}
+                  />
+                </li>
+              ))}
+            </RowList>
+            {passageHits.length > passageLimit && (
+              <Button
+                className="concierge-passage-more"
+                tone="subtle"
+                size="md"
+                onClick={() => { focusPassageRef.current = passageLimit; actions.showMorePassages() }}
+              >
+                再看 {Math.min(PASSAGE_PAGE_SIZE, passageHits.length - passageLimit)} 篇
+              </Button>
+            )}
+          </div>
+        )}
+
+        {searchResultsShown && resultsView === 'papers' && filteredPaperResults.length > 0 && (
           <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
             {filteredPaperResults.map((paper) => {
               return (
@@ -1299,33 +1461,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                   onOpenDraftPaper={onOpenDraftPaper}
                 />
               )}
-              {homeRecentFeed.length > 0 && (
-                <section className="home-section" aria-label="最近上新">
-                  <h2 className="concierge-feed-label home-section-label">最近上新</h2>
-                  <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
-                    {homeRecentFeed.map((paper) => (
-                      <li key={paper.key}>
-                        <ConciergePaperRow
-                          paper={paper}
-                          variant="feed"
-                          recentAddition
-                          expanded={expandedPaperKey === paper.key}
-                          onTogglePaper={togglePaper}
-                          onOpenDetail={stableOpenDetail}
-                          onOpenPaperBrowse={onOpenPaperBrowse}
-                          onPaperBrowseIntent={onPaperBrowseIntent}
-                          questionGroupById={questionGroupById}
-                          topicFrequency={topicFrequency}
-                          expandedSimilarGroupId={expandedSimilarGroupId}
-                          similarPassagesRequest={similarPassagesRequest}
-                          onToggleSimilar={rowCallbacks.onToggleSimilar}
-                          onRetrySimilar={rowCallbacks.onRetrySimilar}
-                          onRefreshSimilar={rowCallbacks.onRefreshSimilar}
-                        />
-                      </li>
-                    ))}
-                  </RowList>
-                </section>
+              {homeRecentFeed.length > 0 && onOpenPaperBrowse && (
+                <HomeRecentPapers
+                  papers={homeRecentFeed}
+                  topicFrequency={topicFrequency}
+                  onOpenPaperBrowse={onOpenPaperBrowse}
+                  onPaperBrowseIntent={onPaperBrowseIntent}
+                />
               )}
               {onOpenDetail && (
                 <HomeDailyPassage questionGroups={questionGroups} onOpenDetail={onOpenDetail} />

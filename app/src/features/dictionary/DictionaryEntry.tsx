@@ -152,7 +152,7 @@ export function DictionaryEntry(props: EntryProps) {
 
   const frequency = entry?.frequency
   const frequencyBadge = ({ counts, realPapers, years }: NonNullable<OtterEntry['frequency']>) =>
-    <FrequencyBadge gaokao={counts.real} mock={counts.mock} papers={counts.papers} realPapers={realPapers} byYear={counts.byYear} years={years} />
+    <FrequencyBadge gaokao={counts.real} mock={counts.mock} mockGroups={counts.mockGroups} papers={counts.papers} realPapers={realPapers} byYear={counts.byYear} years={years} />
   const badge = entry && !isPhrase ? (frequency
     ? frequencyBadge(frequency)
     // 没走底座时读词条自带计数；全 0（新升的派生词条要等判义才有数）整行不显示（规划线程 12-18）。

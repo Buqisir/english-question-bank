@@ -87,15 +87,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  /* 长标题在手机上收成省略号，不把顶栏撑宽（做课件）。 */
+  min-width: 0;
 }
 
 .topbar-brand-mark {
   flex-shrink: 0;
   display: block;
   width: 32px;
-  height: 20px;
-  /* The vector is 1.56:1, the pixel version 1.6:1; contain keeps the 2x
-     vector from stretching into the 32px box. 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
+  height: 24px;
+  /* 背景图而不是 <img>：换页重挂顶栏时不空一帧（BUB-499）。 */
   background: image-set(url('/brand/mark-32.png') 1x, url('/brand/mark.svg') 2x) center / contain no-repeat;
 }
 
@@ -185,6 +186,8 @@
 }
 
 .topbar-sub .topbar-brand-title {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 13px;
   /* 子页的主角是卷子：站名退成弱墨 500，卷名（.topbar-page-title）升成墨色。
      Owner 2026-09-15：「英语题库工作台 · 卷名」原本站名粗黑、卷名灰，主次倒了。 */
@@ -365,8 +368,7 @@
     justify-content: flex-end;
   }
 
-  .topbar-actions > .eqb-button .eqb-button-label,
-  .topbar-user-group > .eqb-button .eqb-button-label,
+  header.topbar:not([data-phone-labels]) .topbar-actions > .eqb-button .eqb-button-label,
   .topbar-back .eqb-button-label {
     position: absolute;
     width: 1px;
@@ -374,6 +376,27 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* 导航写全名、管理和退出收进头像菜单（BUB-523，Owner 2026-12-23 同意；哪些页写全名见 AppTopbar 的 phoneLabels）。
+   * 子页有标题时让出「獭石 ·」，标志留着。 */
+  .topbar-actions .topbar-desk-only {
+    display: none;
+  }
+
+  .topbar-actions .topbar-phone-only {
+    display: block;
+  }
+
+  .topbar-sub .topbar-brand-title:has(+ .topbar-page-sep),
+  .topbar-sub .topbar-brand-title + .topbar-page-sep,
+  .topbar-sub[data-phone-title-repeats] .topbar-page-title {
+    display: none;
+  }
+
+  /* 亮着的导航灰块不贴着头像。 */
+  .topbar-actions .topbar-user-group {
+    margin-inline-start: 4px;
   }
 
   header.topbar .topbar-actions:has(> .topbar-actions-page) {
@@ -391,6 +414,32 @@
   }
 }
 
+/* 360 宽的手机：子页连标志也让出来，标题才写得全。 */
+@media (max-width: 380px) {
+  .topbar-sub[data-phone-labels] .topbar-brand-mark:has(~ .topbar-page-title) {
+    display: none;
+  }
+}
+
+.topbar-phone-only {
+  display: none;
+}
+
+.topbar-avatar-button {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.topbar-avatar-button:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
 /* 首页顶栏触屏点击区只加高到 44（Owner 2026-11-20 定，DESIGN.md「触屏上旁边有空地的键」那条）：
  * 顶栏 48 高、一行，28 高的导航键上下有空地，透明 ::after 上下各伸 8，32×28 → 32×44，样子不变。
  * 不加宽：键和键之间只隔 4，往左右伸会盖到隔壁。子页顶栏（.topbar-sub，草稿卷那种两行的）不扩。
@@ -399,7 +448,8 @@
  * 只有页面塞了自己控件的（草稿卷，.topbar-actions-page，两行挤）仍不扩。 */
 @media (pointer: coarse) {
   header.topbar:not(.topbar-sub) .eqb-button[data-size='sm']::after,
-  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after {
+  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after,
+  header.topbar:not(:has(.topbar-actions-page)) .topbar-avatar-button::after {
     content: '';
     position: absolute;
     inset: min(0px, calc(50% - var(--eqb-target-touch) / 2)) 0;
@@ -2619,6 +2669,64 @@ button:disabled {
   background: var(--eqb-color-border, rgb(27 43 51 / 0.12));
 }
 
+/* 点开一类后别的类收起，再点一次这一类就都回来：手机上下一层不被挤到屏外，电脑上带图标的城市一行放得下，列表不下移。 */
+.concierge-series-open > .concierge-series-chip[aria-pressed='false'] {
+  display: none;
+}
+
+/* 中等宽度（平板、半屏窗口）放不下 11 个城市：和手机一样横滑，不折行，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) {
+  .concierge-series-row {
+    --concierge-row-fade: 32px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* 四边让出 4px 给键盘焦点环，再用负外边距抵掉，位置不变。 */
+    padding: 4px;
+    margin: -4px;
+    /* 右缘淡出，提示右边还有；末尾留同样宽的空白，滚到头时最后一枚不被盖住，放得下时也看不出来。 */
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--concierge-row-fade)), transparent);
+    scroll-padding-inline: 4px var(--concierge-row-fade);
+  }
+  .concierge-series-row::after {
+    content: '';
+    flex: 0 0 calc(var(--concierge-row-fade) - 8px);
+    align-self: stretch;
+  }
+  .concierge-series-row > :not(.concierge-browse-chip-divider) {
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: coarse) {
+  .concierge-series-row {
+    scrollbar-width: none;
+  }
+  .concierge-series-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* 鼠标没法横滑：同样的宽度露出细滚动条，多出来的高用负外边距抵掉，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: fine) {
+  .concierge-series-row {
+    box-sizing: border-box;
+    height: 48px;
+    align-items: flex-start;
+    margin-bottom: -16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--eqb-color-border-strong) transparent;
+  }
+  .concierge-series-row > .concierge-browse-chip-divider {
+    align-self: flex-start;
+    height: 16px;
+  }
+}
+
+/* 特色分类的城市、学校图标（BUB-570）：16px 行内档，和字隔 4。 */
+.concierge-series-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .concierge-browse-chips.fluid-hover-list {
   --fh-radius: var(--eqb-radius-pill);
 }
@@ -2742,10 +2850,22 @@ p.concierge-empty {
    接着做 (the teacher's own trail) → 最近上新 → 今天翻到. Section labels are
    structure, not content, so they stay on the 13px compact step in weak ink;
    the rows carry the weight. Between sections 32px (挖空法: 块内紧、块间空). */
+/* 首页改版（2026-12-23）：宽屏「接着做」「最近上新」左右并排、等高起头，「今天翻到」在下面占满一行；
+   只有一段时那一段占满。窄屏上下排。行的写法见 ConciergeHomeSections.tsx。 */
 .home-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .home-sections:has(> [data-home-section='continue']):has(> [data-home-section='recent']) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-sections > [data-home-section='daily'] {
+    grid-column: 1 / -1;
+  }
 }
 
 .home-section {
@@ -2761,6 +2881,21 @@ p.concierge-empty {
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.02em;
+  color: var(--desk-muted);
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-section-date {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   color: var(--desk-muted);
 }
 
@@ -2807,14 +2942,6 @@ p.concierge-empty {
   min-width: 0;
 }
 
-.home-row-title-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
 .home-row-title {
   font-size: 14px;
   font-weight: 500;
@@ -2824,15 +2951,17 @@ p.concierge-empty {
   text-overflow: ellipsis;
 }
 
-.home-row-meta {
-  flex: 0 0 auto;
-  font-size: 13px;
+.home-row-year {
+  margin-left: 8px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--desk-muted);
-  white-space: nowrap;
 }
 
 .home-row-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
   line-height: 1.5;
   color: var(--desk-muted);
@@ -2858,22 +2987,16 @@ p.concierge-empty {
   white-space: nowrap;
 }
 
-.home-row-chevron {
-  display: grid;
-  place-items: center;
-  color: var(--desk-muted);
-  transition: color var(--motion-state);
-}
-
-/* 悬停只变颜色，箭头不往右挪（Owner 2026-11-20：悬停是「状态」，不动位置）。 */
-.home-row[data-fluid-hover-active] .home-row-chevron,
-.home-row:has(> .eqb-row-hit:focus-visible) .home-row-chevron {
-  color: var(--desk-ink);
-}
-
 @media (max-width: 640px) {
   .home-row-time {
     display: none;
+  }
+  /* 手机一行放不下：标题最多两行，第二行（出处、话题）还是一行截断，不顶到箭头。 */
+  .home-row--no-icon .home-row-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
   }
 }
 
@@ -3250,6 +3373,12 @@ p.concierge-empty {
   opacity: 0.8;
 }
 
+/* 首页「接着做」第一行就是这份草稿卷，不再浮一个一样的键；手机上它还会压住列表。搜索结果、浏览、详情页照旧。
+ * 首页没有草稿卷内容时这个键本来点不动，也不出。 */
+.app-shell:has(.home-sections) .eqb-button.basket-chip[data-size] {
+  display: none;
+}
+
 @media (max-width: 640px) {
   /* 找题台窄屏顶栏原来上 16 下 8、键 36，共 64 高；Owner 2026-11-16 定全站 48，上下改成 10（同上面 ≤640 那条）。 */
   .app-shell:has(.concierge-desk) > .topbar {
@@ -3276,7 +3405,7 @@ p.concierge-empty {
   .concierge-browse-chips::-webkit-scrollbar {
     display: none;
   }
-  .concierge-browse-chips > * {
+  .concierge-browse-chips > :not(.concierge-browse-chip-divider) {
     flex: 0 0 auto;
   }
   /* 浏览页跟首页同一高度（全站过渡一期 BUB-499 D 项：原来手机上进浏览全部搜索框一帧下移 16px）。 */
@@ -3734,9 +3863,9 @@ p.concierge-empty {
 
 .concierge-skeleton-feed {
   margin-top: 20px;
-  border: 1px solid #D8D8D2;
+  border: 1px solid var(--desk-border);
   border-radius: 8px;
-  background: #FFFFFF;
+  background: var(--desk-surface);
   overflow: hidden;
 }
 
@@ -3847,64 +3976,6 @@ p.concierge-empty {
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-
-/* 首页是归来 (2026-09-15) — home additions sit on the same 48px row as
-   browse rows (DESIGN Rows: 14/500 title, 13px weak year prefix on home). */
-.concierge-paper-row[data-recent] .concierge-paper-row-head {
-  align-items: center;
-}
-
-/* Same 16px icon + 12px gap as .home-row so titles across the three home
-   cards share one x. */
-.concierge-paper-row[data-recent] .concierge-paper-anchor {
-  align-items: center;
-  gap: 12px;
-}
-
-.concierge-paper-row-head[data-fluid-hover-active] .home-row-icon {
-  color: var(--desk-ink);
-}
-
-/* 原来是一个 <button>，2026-11-15 起是一行字（展开键是整行目标）。inline-block 照原来按钮的排法，像素不变。 */
-.concierge-recent-title {
-  display: inline-block;
-  color: var(--desk-ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.concierge-recent-year {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--desk-muted);
-}
-
-.concierge-recent-date {
-  font-size: 12px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  color: var(--desk-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  /* 覆盖：本条 (0,3,0) 盖过 row.css .eqb-row[data-padding='home'] (0,2,0) 的 12 / 16，窄屏首页卷行照原来 16 / 14。 */
-  .concierge-paper-row[data-recent] .concierge-paper-row-head {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 14px;
-  }
-  .concierge-paper-row[data-recent] .concierge-paper-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 .concierge-row-chevron {
@@ -4262,6 +4333,57 @@ p.concierge-empty {
   color: var(--eqb-color-text-muted);
 }
 
+/* 搜索结果「篇章在前」（BUB-523）：第一行讲什么，第二行是哪一篇、哪套卷。卷行展开后的目录行照旧一行。 */
+.concierge-group-row[data-layout='passage'] .concierge-group-row-body {
+  padding: 10px 8px 10px 14px;
+  gap: 2px;
+}
+
+.concierge-passage-lead {
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--eqb-color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.concierge-passage-origin {
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.5;
+  color: var(--eqb-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-passage-origin > span + span::before {
+  content: ' · ';
+}
+
+.concierge-passage-more {
+  align-self: center;
+  margin: 12px auto 0;
+  display: flex;
+}
+
+.concierge-results-view {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+/* 筛选键在结果栏里靠右，不用抵左边（上面那条是它单独一行时的）。 */
+.concierge-desk[data-screen='home'] .concierge-results-bar .concierge-command-filter-toggle {
+  align-self: center;
+  margin-left: 0;
+}
+
+.concierge-results-bar:has(.concierge-results-view) {
+  gap: 0;
+}
+
 /* 非命中行整体降灰 — plain ink-faint, no side-stripe/no gradient tint. */
 .concierge-group-row.is-dim .concierge-group-row-title,
 .concierge-group-row.is-dim .concierge-group-row-summary,
@@ -4311,10 +4433,13 @@ p.concierge-empty {
 
 /* Quiet icon button — only shows danger color on hover. */
 
-/* Phones: the fixed draft-paper chip must not cover the last list row,
-   and filter chips get a finger-sized target. */
+/* 右下角浮着草稿卷键的页，底部多留一截：滚到底时最后一行的键（详情页相似篇章的「加入草稿卷」）不被它压住。 */
+.app-shell.home-mode-ai:has(.basket-chip):not(:has(.home-sections)) {
+  padding-bottom: 72px;
+}
+
 @media (max-width: 640px) {
-  .app-shell:has(.basket-chip) {
+  .app-shell:has(.basket-chip):not(:has(.home-sections)) {
     padding-bottom: 72px;
   }
 }
@@ -4398,8 +4523,8 @@ p.concierge-empty {
 
 /* 首页浏览卷行（2026-12-07 Owner 定 C 版）：桌面一卷一行，卷名和代表主题并排；窄屏回成两行。
  * 行高、内衬走共享 Row 的 dense 档（row.css）。 */
-.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
-.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-title-line { flex: 0 0 auto; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
 .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
 .concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
 .concierge-paper-indraft[data-at='title'] { display: none; }
@@ -4411,5 +4536,5 @@ p.concierge-empty {
   .concierge-paper-indraft[data-at='actions'] { display: none; }
   .concierge-paper-usedby[data-at='title'] { display: inline; }
   .concierge-paper-usedby[data-at='actions'] { display: none; }
-  .concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
+  .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }

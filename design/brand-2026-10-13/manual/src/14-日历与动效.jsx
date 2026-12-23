@@ -3,9 +3,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: '1132px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ alignItems: 'center', borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -24,16 +24,16 @@
               </div>
               <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  Droid 定 · 第 51、52、65 条
+                  动效已定 · 第 133 条
                 </div>
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '40px', fontWeight: 700, lineHeight: '135%' }}>
-              跟着学期换装，想的时候潜下去。
+              跟着学期换装，动一次就停。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            一年里海獭只在登录页和个人空间空态换装，跟着老师的学期走，过了时段自动换回，不弹窗、不加横幅、不写节日祝福。动起来也只演一个动作，演完就停：找题中两颊的 ∴ 潜成省略号；界面里等待只用所以点，空态嗅两下，没找到从卡片边浮上来，换状态沉一下再浮。
+            一年里海獭只在登录页和个人空间空态换装，跟着老师的学期走，过了时段自动换回，不弹窗、不加横幅、不写节日祝福。动起来也克制：空白页的獭獭演一次就停，只有看书等待和打开网站这两张一直动（第 133 条）。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -48,18 +48,18 @@
             </div>
             <div style={{ backgroundColor: '#E9ECE6', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', paddingInline: '7px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                停用 · 第 114 条
+                已重画 · 第 136 条
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', flexGrow: '1' }} />
             <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-              这一排的图第 114 条起都已停用，文件留着、新页面不再用 · 按两眼间距等大排，缩到 55%；日期是北京时间
+              图已照新身体重画；网站还没接换装 · 日期是北京时间
             </div>
           </div>
-          <div style={{ opacity: '0.4', backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', paddingBottom: '16px', paddingInline: '16px', paddingTop: '20px' }}>
+          <div style={{ backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', paddingBottom: '16px', paddingInline: '16px', paddingTop: '20px' }}>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/kelp/otter-kelp-wrap.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '81px', width: '114px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/kelp/otter-kelp-wrap.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '81px', width: '114px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -78,7 +78,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-02-backpack.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '111px', width: '67px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-02-backpack.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '111px', width: '67px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -97,7 +97,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-08-gift-stone.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '105px', width: '56px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-08-gift-stone.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '105px', width: '56px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -116,7 +116,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-01-hug-book.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '101px', width: '51px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-01-hug-book.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '101px', width: '51px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -140,7 +140,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-07-graduate.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '105px', width: '54px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-07-graduate.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '105px', width: '54px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -159,7 +159,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/props/wear-scarf.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '82px', width: '114px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/props/wear-scarf.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '82px', width: '114px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -178,7 +178,7 @@
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
               <div style={{ alignItems: 'end', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px' }}>
-                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-06-sit-read.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '96px', width: '59px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/upright/upright-06-sit-read.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '96px', width: '59px' }} />
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -210,26 +210,26 @@
               </div>
               <div style={{ backgroundColor: '#E9ECE6', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  三张节日探头停用 · 第 114 条
+                  已重画 · 第 136 条
                 </div>
               </div>
             </div>
-            <div style={{ opacity: '0.4', backgroundColor: '#F1F5F7', borderRadius: '12px', boxSizing: 'border-box', display: 'flex', overflow: 'clip', paddingInline: '8px', paddingTop: '4px' }}>
+            <div style={{ backgroundColor: '#F1F5F7', borderRadius: '12px', boxSizing: 'border-box', display: 'flex', overflow: 'clip', paddingInline: '8px', paddingTop: '4px' }}>
               <div style={{ boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1', height: '136px', position: 'relative' }}>
                 <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', boxShadow: '#D5DACF 0px 0px 0px 1px inset', boxSizing: 'border-box', height: '40px', left: '6px', position: 'absolute', right: '6px', top: '110px' }} />
-                <div style={{ backgroundImage: 'url(../../mascot/states/peek-login.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '96px', left: '13px', position: 'absolute', top: '22px', width: '79px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', height: '96px', left: '13px', position: 'absolute', top: '22px', width: '79px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1', height: '136px', position: 'relative' }}>
                 <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', boxShadow: '#D5DACF 0px 0px 0px 1px inset', boxSizing: 'border-box', height: '40px', left: '6px', position: 'absolute', right: '6px', top: '110px' }} />
-                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-cap.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '103px', left: '13px', position: 'absolute', top: '15px', width: '78px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-cap.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', height: '103px', left: '13px', position: 'absolute', top: '15px', width: '78px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1', height: '136px', position: 'relative' }}>
                 <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', boxShadow: '#D5DACF 0px 0px 0px 1px inset', boxSizing: 'border-box', height: '40px', left: '6px', position: 'absolute', right: '6px', top: '110px' }} />
-                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-scarf.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '101px', left: '13px', position: 'absolute', top: '17px', width: '79px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-scarf.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', height: '101px', left: '13px', position: 'absolute', top: '17px', width: '79px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', flexBasis: '0px', flexGrow: '1', height: '136px', position: 'relative' }}>
                 <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', boxShadow: '#D5DACF 0px 0px 0px 1px inset', boxSizing: 'border-box', height: '40px', left: '6px', position: 'absolute', right: '6px', top: '110px' }} />
-                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-gift.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '99px', left: '12px', position: 'absolute', top: '18px', width: '80px' }} />
+                <div style={{ backgroundImage: 'url(../../mascot/calendar/peek-login-gift.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', height: '99px', left: '12px', position: 'absolute', top: '18px', width: '80px' }} />
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex' }}>
@@ -267,7 +267,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              第 114 条起节日探头和直立图都停用，要不要重画以后再定。以下留作记录：毕业帽、围巾、石头在头顶、脖子或两爪之间，探头时看得见。书包和书看不见或会挡住框沿，那些时段照旧 SL。每张自己的身体平切线落在卡片上沿下 1px。
+              2026-12-23 照新身体重画，正面看着人，从水里探出来。现在的登录页是往下潜的那只（19 页），这四张备用。毕业帽、围巾、石头在头顶、脖子或两爪之间，半身也看得见；书包和书看不见，那些时段用平时那张。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1' }}>
@@ -282,13 +282,13 @@
               </div>
               <div style={{ backgroundColor: '#E9ECE6', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  图已停用 · 第 114 条
+                  网站还没接
                 </div>
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBlock: '12px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                只在登录页和个人空间空态。03、05、01 这些状态图不换装，顶栏标志和 App 图标永远不换。同一屏仍然只出一只。
+                原来只在登录页和个人空间空态。界面里的场景图（12 页）不换装，顶栏标志和 App 图标永远不换。同一屏仍然只出一只。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBlock: '12px' }}>
@@ -310,64 +310,41 @@
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '12px' }}>
             <div style={{ alignItems: 'center', borderBottomColor: '#191D18', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '10px', paddingBottom: '8px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', lineHeight: '16px' }}>
-                动效 · 潜下去、所以点和出场动作
+                动效 · 演一次就停
               </div>
               <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  第 52、65、120、129 条
+                  第 52、120、133 条
                 </div>
               </div>
             </div>
-            <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
-              <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ backgroundColor: '#F1F5F7', borderRadius: '8px', boxSizing: 'border-box', flexShrink: 0, height: '92px', overflow: 'clip', position: 'relative', width: '150px' }}>
-                  <div style={{ backgroundImage: 'url(assets/half-searching-face.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '92px', left: '0px', position: 'absolute', top: '0px', width: '150px' }} />
+            <div style={{ boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+              {[
+                ['wait', '看书等待 · 一直动', '2.4 秒起伏一次，4.8 秒翻一页'],
+                ['boot', '打开网站 · 一直动', '0.8 秒浮出水面，之后起伏'],
+              ].map(([file, name, text]) => (
+                <div key={file} style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '6px' }}>
+                  <div style={{ backgroundColor: '#F1F5F7', backgroundImage: `url(../../../../app/public/brand/scenes/still/${file}.svg)`, backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '140px auto', borderRadius: '8px', boxSizing: 'border-box', flexShrink: 0, height: '88px' }} />
+                  <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 600, lineHeight: '18px' }}>{name}</div>
+                  <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>{text}</div>
                 </div>
-                <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-                  静止 ∴
-                </div>
-              </div>
-              <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ boxSizing: 'border-box', color: '#2C6E56', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', fontWeight: 600, lineHeight: '16px' }}>
-                    停 300 → 沉 220
-                  </div>
-                  <div style={{ backgroundColor: '#2C6E56', boxSizing: 'border-box', flexShrink: 0, height: '1px', width: '96px' }} />
-                </div>
-                <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ backgroundColor: '#60665C', boxSizing: 'border-box', flexShrink: 0, height: '1px', width: '96px' }} />
-                  <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '12px', fontWeight: 600, lineHeight: '16px' }}>
-                    浮 160 ←
-                  </div>
-                </div>
-              </div>
-              <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ backgroundColor: '#F1F5F7', borderRadius: '8px', boxSizing: 'border-box', flexShrink: 0, height: '92px', overflow: 'clip', position: 'relative', width: '150px' }}>
-                  <div style={{ backgroundImage: 'url(assets/half-searching-face-dive.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '92px', left: '0px', position: 'absolute', top: '0px', width: '150px' }} />
-                </div>
-                <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '18px' }}>
-                  潜下去 ……
-                </div>
-              </div>
+              ))}
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBlock: '8px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  找题中 · 正在想：半身「找题中」的脸，150px 以上才用（第 117 条）；300ms 内有结果就不动，停在省略号上不循环。
-                </div>
-              </div>
-              <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBlock: '8px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                  界面不放獭獭（第 118 条），等待用所以点：两颊的 ∴ 单独做小号、不带脸，随机三种：甲一沉两浮、乙此起彼伏、丙两两换位（第 120 条）。</div></div><div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBlock: '8px' }}><div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>出场：坐石空态嗅两下（鼻子宽扁两下，代替眨眼，第 129 条）；没找到从卡片边浮上来，爪子最后搭过边。换状态：沉到卡片边下换好再浮上来，共 280ms（第 129 条）。曲线 cubic-bezier(.45, 0, .55, 1)，不回弹；每段不超过 300ms；减少动态时不演。
-                </div>
-              </div>
+              {[
+                '空白页演一次就停：漂着的随水起伏两下，坐着和趴着的眨一次眼，掀石头的把石头抬起来，没找到的 0.7 秒从卡片后面升上来。',
+                '一行字、一颗按钮的等待用所以点，随机三种（第 120 条）。',
+                '减少动态效果时换成静止版。原来的潜成省略号、嗅两下、沉一下再浮不再进界面。',
+              ].map((text, i) => (
+                <div key={i} style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%', paddingBlock: '8px' }}>{text}</div>
+              ))}
             </div>
           </div>
         </div>
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §4.5、§4.6 · DESIGN.md §6 · 第 51、52、57、65、114、117、118、120、129 条 · 文件 mascot/calendar/*、mascot/motion/*
+          出处：BRAND.md §4.5、§4.6 · DESIGN.md §6 · 第 51、52、57、114、120、129、133、136 条 · 文件 mascot/calendar/*、app/public/brand/scenes/*
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           14

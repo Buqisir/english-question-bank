@@ -117,7 +117,7 @@
 | 109 | luxury | n. 奢华 | Her cat lives in luxury. | 新写已批 | none | home | A plump cat lies on a silk cushion in a little bed with curtains, a whole shrimp on a silver plate at its side. |
 | 110 | mail | n. 邮政服务 | He sent the gift by mail. | 新写已批 | hands | street | A hand pushes a small parcel tied with string and with a stamp in its corner through the slot of a street mailbox. |
 | 111 | make fun of sb/sth | 短语 取笑；嘲弄 | The other boys made fun of his big hat. | 新写已批 | people | school | In a schoolyard a boy lowers his eyes under a hat that covers his ears, and two boys behind him laugh with bowls on their own heads. |
-| 112 | make history | 短语 创造历史；取得足以载入史册的成就 | The first step on the Moon made history. | 新写已批 | person | travel | An astronaut at the foot of a short ladder sets one boot on bare dusty ground, craters all round and Earth in the dark sky. |
+| 112 | make history | 短语 创造历史；取得足以载入史册的成就 | The first step on the Moon made history. | 新写已批 | person | travel | An astronaut at the foot of a short ladder sets one boot on bare dusty ground, craters all round and only stars in the black sky. |
 | 113 | make the bed | 短语 铺床；整理床铺 | She makes the bed every morning. | 新写已批 | hands | home | Two hands pull a quilt smooth over a bed, the pillows already plump and straight, sunlight in a bright square on the cover. |
 | 114 | many hands make light work | 短语 人多好办事；大家分担，事情就容易做 | Many hands make light work. | 新写已批 | people | nature | A long row of villagers walk along a beach with a long heavy boat on their shoulders, chatting and smiling. |
 | 116 | mind | v. 当心；留意 | Mind your fingers! | 新写已批 | people | home | A woman raises a hammer over a nail that a boy holds against a fence board, and he leans back with one eye shut. |
@@ -360,5 +360,5 @@
 | 360 | lose control | 短语 失去对……的控制 | The driver lost control on the ice. | 新写已批 | none | travel | On a snowy bend a car sits sideways against a snow bank, and its tyre tracks swing across the road behind it in wild loops. |
 | 361 | magnificent | adj. 极好的 | She gave a magnificent performance. | 新写已批 | people | public | A dancer bows on a stage covered with thrown flowers, and the whole audience is on its feet with hands high in applause. |
 | 362 | seed | n. 萌芽的起因 | A toy plane planted the seed of his dream. | 新写已批 | person | nature | In a meadow by an airport a small boy runs with a toy plane held high, his face turned up to a real plane coming in to land. |
-| 363 | ambition | n. 抱负；想实现的目标 | Her ambition is to sail round the world. | 新写已批 | person | work | In a shed a young woman planes a board of a half-built sailing boat, a globe and rolled sea maps on the bench beside her. |
+| 363 | ambition | n. 抱负；想实现的目标 | Her ambition is to sail round the world. | 新写已批 | person | work | In a shed a young woman planes a board of a half-built sailing boat, a small model boat and a compass on the bench beside her. |
 | 365 | paint | v. 使染上颜色；使呈现某种光色 | The setting sun painted the whole lake orange. | 新写已批 | none | nature | A wide calm lake fills most of the picture, with low hills far off and half of a setting sun behind them. |

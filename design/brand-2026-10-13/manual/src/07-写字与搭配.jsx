@@ -3,9 +3,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: '1132px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ alignItems: 'center', borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -168,7 +168,7 @@
                   两档浅色外面要有雾薄荷
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                  雾白、浅雾薄荷对页面只有 1.03 / 1.07，不直接贴页面。例外：App 图标的雾白底在系统桌面上；雾海里的雾白巨藻和登录页的白身线稿外面有石板墨线。
+                  雾白、浅雾薄荷对页面只有 1.03 / 1.07，不直接贴页面。例外：雾海里的雾白巨藻和登录页的白身线稿外面有石板墨线。
                 </div>
               </div>
             </div>
@@ -221,14 +221,14 @@
             </div>
             <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '20px', paddingBlock: '11px' }}>
               <div style={{ alignItems: 'center', backgroundColor: '#F1F5F7', borderRadius: '8px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', height: '56px', justifyContent: 'center', width: '96px' }}>
-                <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '40px', width: '62px' }} />
+                <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '48px', width: '64px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '170%' }}>
-                  雾薄荷只给品牌图形
+                  雾薄荷在界面里每页一处
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                  标志、海獭、插画。不给按钮、选中态、焦点环和链接；界面的动作色只有石板墨。界面表面照 DESIGN.md 的 08 雾海色阶，两档浅色不做界面表面色。
+                  只给每页那个主按钮当底，配墨字 7.89（第 72 条）；细线小点用纯薄荷 #11957A。选中态、焦点环、链接都不用。两档浅色不做界面表面色。
                 </div>
               </div>
             </div>
@@ -245,11 +245,13 @@
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', gap: '4px', paddingTop: '5px', width: '92px' }}>
                 <div style={{ backgroundColor: '#72BFA4', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
+                <div style={{ backgroundColor: '#4FA189', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
+                <div style={{ backgroundColor: '#DDF1E8', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
                 <div style={{ backgroundColor: '#F2FAF6', borderRadius: '3px', boxShadow: '#191D181F 0px 0px 0px 1px inset', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
                 <div style={{ backgroundColor: '#191D18', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                雾薄荷、雾白、墨三色，没有围兜所以不用浅雾薄荷；单色版只用墨；不做反白版。字标见 04 页，墨底上的字标用雾白，旁边的标志仍是彩色。
+                雾薄荷、次薄荷、浅雾薄荷、雾白、墨，五色平涂；单色版只用墨；不做反白版。字标见 04 页，墨底上的字标用雾白，旁边的标志仍是彩色。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -270,7 +272,7 @@
                 <div style={{ backgroundColor: '#191D18', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                四色。手里的石头和物件用石色、石面和物件各自的颜色（第 106、113 条）；深薄荷只以巨藻的身份出现在身边（裹藻仰躺第 114 条起停用）。
+                四色。手里的石头和物件用石色、石面和物件各自的颜色（第 106、113 条）；深薄荷只以巨藻的身份出现在身边（裹藻仰躺、宣传大图）。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -292,7 +294,7 @@
                 <div style={{ backgroundColor: '#191D18', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                品牌色平涂。原语插画是雾薄荷纸、浅雾薄荷正文行、墨书签；深薄荷只给巨藻（加浅雾薄荷中脉）和宣传大图的水；林冠透光中图第 114 条起停用。雾色只在登录页这类雾海场景。
+                品牌色平涂。原语插画是雾薄荷纸、浅雾薄荷正文行、墨书签；深薄荷只给巨藻和宣传大图的水。雾色只在登录页的雾海，和个人空间桌上的物件（第 134 条）。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -333,7 +335,7 @@
                 <div style={{ backgroundColor: '#29424D', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                表面照 08 雾海色阶（页面 #F1F5F7），正文是墨，动作色只有石板墨。深薄荷就是现在的身份色，其余品牌色只在标志、海獭和插画里。
+                表面照 08 雾海色阶（页面 #F1F5F7），正文和短动作是墨。每页唯一的主按钮用雾薄荷底，深薄荷是头像的身份色。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -388,7 +390,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §1.5、§3.2 · 第 59、67、69、92、106、112–114 条 · 对比度按 WCAG 2.x 实测 · 色板页 evidence/palette-mint-2026-11-16.png（2026-11-16，第 124 条）
+          出处：BRAND.md §1.5、§3.2 · 第 59、67、69、72、92、106、112–114、134 条 · 对比度按 WCAG 2.x 实测 · 色板页 evidence/palette-mint-2026-11-16.png（2026-11-16，第 124 条）
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           07

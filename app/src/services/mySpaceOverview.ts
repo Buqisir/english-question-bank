@@ -3,18 +3,22 @@
 import { apiErrorFromResponse, apiFetch, apiPath } from './httpClient.ts'
 import { timeZoneHeaders, type CoveOverview } from '../features/cove/coveApi.ts'
 
-// 今天：每个模块最多一行（听力、草稿卷；以后生词复习、老师布置的），服务器按最近动过排好、最多三行。
-type TodayBase = { module: 'listening' | 'drafts'; at: string | null }
+// 今天：每个模块最多一行（听力、草稿卷、该复习的词；以后老师布置的），服务器按最近动过排好、最多三行。
+/** 草稿卷小样：第一个读得到的题组的开头（server/my-space/draftPreview.mjs）；听力组只有题干。 */
+export type DraftPreview = { groupType: string; paragraphs: string[]; stems: Array<{ no: string; stem: string }> }
+
+type TodayBase = { module: 'listening' | 'drafts' | 'vocabulary'; at: string | null }
 export type TodayRow = TodayBase & (
   | { kind: 'continue'; source: 'listening-notebook'; id: string; title: string; remaining: number }
-  | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number }
+  | { kind: 'continue'; source: 'draft-paper'; id: string; title: string; itemCount: number; preview?: DraftPreview }
+  | { kind: 'due'; source: 'word-review'; count: number }
   | { kind: 'due'; source: 'listening-dictation'; count: number }
   | { kind: 'due'; source: 'listening-today'; remaining: number; total: number }
 )
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
-export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }> }
-export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null }> }
+export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }>; latest?: { headword: string; ipa: string | null } }
+export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null; preview?: DraftPreview }> }
 export type ShelfCopybooks = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
 
@@ -40,13 +44,17 @@ export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpac
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch { /* 取不到按服务器 UTC */ }
   const response = await apiFetch(apiPath(`/api/my-space/overview${tz ? `?${new URLSearchParams({ tz })}` : ''}`), { signal, headers: timeZoneHeaders() })
   if (!response.ok) throw await apiErrorFromResponse(response)
-  return (await response.json()) as MySpaceOverview
+  const overview = (await response.json()) as MySpaceOverview
+  // 部署换版的一小会儿可能还是旧服务器答的，cove 里没有花田：这次不画那扇窗。
+  if (overview.cove && !Array.isArray(overview.cove.plants)) delete overview.cove
+  return overview
 }
 
 // 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
-// v2（12-11）：今天不再有 weakness 行，旧缓存整份作废，读的时候顺手删掉。
-const CACHE_PREFIX = 'eqb.my-space.overview.v2:'
-const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:']
+// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。旧缓存整份作废，读的时候顺手删掉。
+// 改了汇总里任何一段的字段，就在这里升一版：页面会先拿缓存直接画。
+const CACHE_PREFIX = 'eqb.my-space.overview.v3:'
+const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:']
 
 export function readCachedOverview(userId: string): MySpaceOverview | null {
   try {

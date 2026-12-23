@@ -4,7 +4,7 @@ import { answerData, answerOptionText, passageQuote, questionData } from './pape
 import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
 import { hasReadingLocate, passageSentences, resolveReadingLocate, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
-import { passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
+import { isTableCell, passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
 
 export { passagePlace }
 
@@ -201,7 +201,11 @@ function answerWhere(locate, group) {
   }
   if (locate.answer.paragraphId !== locate.paragraphId) {
     const order = array(group?.passage?.paragraphs).map(paragraph => paragraph.paragraphId)
-    return order.indexOf(locate.answer.paragraphId) > order.indexOf(locate.paragraphId) ? '同段后文' : '同段前文'
+    const after = order.indexOf(locate.answer.paragraphId) > order.indexOf(locate.paragraphId)
+    // Table cells and the text beside them share a section name without being one paragraph.
+    if (isTableCell(locate.answer.paragraphId)) return isTableCell(locate.paragraphId) ? '表格另一格' : '表格里'
+    if (isTableCell(locate.paragraphId)) return after ? '表格后文' : '表格前文'
+    return after ? '同段后文' : '同段前文'
   }
   const sentences = passageSentences(paragraphTexts(group).get(locate.paragraphId))
   const targetIndices = sentenceIndices(sentences, locate.sentence)

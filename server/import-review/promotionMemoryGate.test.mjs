@@ -21,11 +21,76 @@ test('reads anon and memory.high of its own cgroup; no limit or no cgroup means 
     '/sys/fs/cgroup/system.slice/eqb.service/memory.stat': `anon ${1200 * MB}\nfile ${900 * MB}\n`,
   }
   const read = path => { if (!(path in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[path] }
-  assert.deepEqual(readCgroupMemory({ read }), { highBytes: high, anonBytes: 1200 * MB })
+  assert.deepEqual(readCgroupMemory({ read }), { highBytes: high, anonBytes: 1200 * MB, cgroup: '/system.slice/eqb.service' })
   files['/sys/fs/cgroup/system.slice/eqb.service/memory.high'] = 'max\n'
   assert.equal(readCgroupMemory({ read }), null)
   assert.equal(readCgroupMemory({ read: () => { throw new Error('ENOENT') } }), null)
   assert.equal(promotionMemoryHeadroom(null, config).skipped, true)
+})
+
+test('BUB-553 C: from eqb.service/main the gate reads the parent limit and the whole unit\'s anon', () => {
+  const files = {
+    '/proc/self/cgroup': '0::/system.slice/eqb.service/main\n',
+    '/sys/fs/cgroup/system.slice/eqb.service/main/memory.high': 'max\n',
+    '/sys/fs/cgroup/system.slice/eqb.service/main/memory.stat': `anon ${700 * MB}\n`,
+    '/sys/fs/cgroup/system.slice/eqb.service/memory.high': `${high}\n`,
+    '/sys/fs/cgroup/system.slice/eqb.service/memory.stat': `anon ${1900 * MB}\nfile ${300 * MB}\n`,
+    '/sys/fs/cgroup/system.slice/memory.high': 'max\n',
+  }
+  const read = path => { if (!(path in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[path] }
+  assert.deepEqual(readCgroupMemory({ read }), { highBytes: high, anonBytes: 1900 * MB, cgroup: '/system.slice/eqb.service' })
+})
+
+test('BUB-553 C: a level without memory.high (controller not enabled yet) is skipped, not a silent no-op', () => {
+  const files = {
+    '/proc/self/cgroup': '0::/system.slice/eqb.service/main\n',
+    '/sys/fs/cgroup/system.slice/eqb.service/memory.high': `${high}\n`,
+    '/sys/fs/cgroup/system.slice/eqb.service/memory.stat': `anon ${1500 * MB}\n`,
+  }
+  const read = path => { if (!(path in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[path] }
+  assert.deepEqual(readCgroupMemory({ read }), { highBytes: high, anonBytes: 1500 * MB, cgroup: '/system.slice/eqb.service' })
+  // Any other read failure still turns the gate off rather than guessing.
+  assert.equal(readCgroupMemory({ read: path => {
+    if (path === '/proc/self/cgroup') return files[path]
+    throw Object.assign(new Error('EACCES'), { code: 'EACCES' })
+  } }), null)
+})
+
+test('BUB-553: passing the gate and taking the heavy-work lock are one step; the other kind waits until release', async () => {
+  const { heavyWorkHolder } = await import('./promotionMemoryGate.mjs')
+  const room = () => ({ highBytes: high, anonBytes: 500 * MB })
+  // Two gates checked in the same tick: only the first gets through.
+  const [first, second] = await Promise.allSettled([
+    waitForPromotionMemoryHeadroom({ config, sample: room, heavy: 'pdf-upgrade-pack' }),
+    waitForPromotionMemoryHeadroom({ config: { ...config, waitMs: 10, pollMs: 5 }, sample: room, heavy: 'publication',
+      ...clock() }),
+  ])
+  assert.equal(first.status, 'fulfilled')
+  assert.equal(heavyWorkHolder(), 'pdf-upgrade-pack')
+  assert.equal(second.status, 'rejected')
+  assert.equal(second.reason.status, 503)
+  assert.equal(second.reason.memory.blockedBy, 'pdf-upgrade-pack')
+  assert.match(second.reason.message, /另一项发布或 PDF 制作正在进行/)
+  // A publication waiting while the build runs goes through once it ends.
+  let t = 0
+  const waiting = waitForPromotionMemoryHeadroom({ config, sample: room, heavy: 'publication', now: () => t,
+    sleep: async ms => { t += ms; if (t >= 4_000) first.value.release() } })
+  const publication = await waiting
+  assert.equal(publication.ok, true)
+  assert.equal(publication.waitedMs, 4_000)
+  assert.equal(heavyWorkHolder(), 'publication')
+  publication.release(); publication.release()
+  assert.equal(heavyWorkHolder(), null)
+  // With the memory gate off the lock still holds, and memory is not read.
+  const off = await waitForPromotionMemoryHeadroom({ config: null, heavy: 'pdf-upgrade-pack', sample: () => { throw new Error('not read') } })
+  assert.equal(heavyWorkHolder(), 'pdf-upgrade-pack')
+  await assert.rejects(waitForPromotionMemoryHeadroom({ config: null, heavy: 'publication', ...clock() }),
+    error => error.memory.blockedBy === 'pdf-upgrade-pack')
+  off.release()
+  // An outside blocker (a slot reserved by a promotion that outlived its request) also blocks.
+  await assert.rejects(waitForPromotionMemoryHeadroom({ config: { ...config, waitMs: 10, pollMs: 5 }, sample: room,
+    heavy: 'pdf-upgrade-pack', blocked: () => 'publication', ...clock() }), error => error.memory.blockedBy === 'publication')
+  assert.equal(heavyWorkHolder(), null)
 })
 
 test('page cache does not count: only anon against memory.high minus reserve and cache floor', () => {

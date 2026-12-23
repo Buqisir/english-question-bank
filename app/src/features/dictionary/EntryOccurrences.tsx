@@ -22,6 +22,7 @@ import {
 import { errorText } from '../shared/errorCopy'
 import { exampleWordSpan, passageSentenceHref } from './sourceHref'
 import { GROUP_TYPE_LABELS, GROUP_TYPE_ORDER } from './otterLabels'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 
 const FIRST_PAGE = 8
 
@@ -50,11 +51,11 @@ function OccurrencesSkeleton({ entry }: { entry: OtterEntry }) {
   const typeRow = counts ? Object.values(counts.byType).filter(Boolean).length > 1 : rows > 1
   const senseRow = entry.senses.filter(sense => sense.counts.gaokao + sense.counts.mock > 0).length > 1
   // 垫底的是同款控件和一句同样长短的字（SkeletonOver）：胶囊、行高、手机上的折行都和真的一样，不另抄高度。
-  const chips = (labels: string[]) => <div className="otter-occurrence-filters">
+  const chips = (labels: string[]) => <ScrollRow className="otter-occurrence-filters">
     {labels.map((label, index) => <SkeletonOver key={index} className="otter-occurrences-skeleton-chip">
       <ChipToggle pressed={false} onClick={() => {}}>{label}</ChipToggle>
     </SkeletonOver>)}
-  </div>
+  </ScrollRow>
   return (
     <div className="eqb-skeleton-region otter-occurrences-skeleton" role="status" aria-busy="true"
       data-reserved={phase === 'waiting' ? undefined : ''}>
@@ -120,7 +121,7 @@ export function EntryOccurrences({ entry, groupById }: {
 
   const settling = Boolean(data && (data.updating || data.pending))
   const unseen = Boolean(data && data.total === 0 && data.realPapers === 0)
-  const heading = <h3>在卷子里{data && !settling && !unseen ? <span className="otter-occurrences-count"> {data.total}</span> : null}</h3>
+  const heading = <h3>在卷子里{data && !settling && !unseen ? <span className="otter-occurrences-count"> {data.total} 篇</span> : null}</h3>
   if (error) {
     return <section aria-label="在卷子里" className="otter-senses otter-occurrences">{heading}
       <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>
@@ -158,7 +159,7 @@ export function EntryOccurrences({ entry, groupById }: {
     setExpanded(next)
   }
   const filterRow = (label: string, chips: ReactNode) => (
-    <div className="otter-occurrence-filters" role="group" aria-label={label}>{chips}</div>
+    <ScrollRow className="otter-occurrence-filters" role="group" aria-label={label}>{chips}</ScrollRow>
   )
 
   return (

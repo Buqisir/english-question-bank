@@ -416,7 +416,7 @@
 | 409 | yellow | n. 黄色 | Yellow is the colour of the school buses here. | 新写已批 | none | school | A row of school buses parked outside a school. |
 | 410 | guest | n. 访客 | Guests must sign in at the front desk. | 新写已批 | people | school | A visitor signs a book at a school front desk while a guard waits. |
 | 411 | email | v. 用电子邮件发送 | I emailed my teacher a photo of my model. | 新写已批 | hands | home | Hands at a laptop beside a volcano model, a photo of the model on the screen. |
-| 412 | library | n. 资料库 | Dad keeps a library of old maps in a big drawer. | 新写已批 | hands | home | Hands pull open a wide drawer full of rolled and folded old maps. |
+| 412 | library | n. 资料库 | Dad keeps a library of old maps in a big drawer. | 新写已批 | hands | home | Hands pull open a wide drawer full of rolled maps tied with string and a few flat old maps that show winding rivers, roads and tiny castles. |
 | 413 | Australian | n. 澳大利亚人 | Our new swimming coach is an Australian. | 新写已批 | people | sport | A coach crouches at the pool edge talking to kids in the water. |
 | 414 | spell (sth) out | 短语 逐个字母拼出；完整拼写 | Can you spell out your name for me? | 新写已批 | people | public | At a clinic desk, a girl speaks slowly while a nurse types. |
 | 415 | placement | n. 放置；安排到位 | We tried different placements for the new sofa. | 新写已批 | people | home | A family carries a sofa toward a sunny window in a living room. |

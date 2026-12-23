@@ -17,6 +17,8 @@ import {
   FIRST_VISIT_STONE,
   coveOverview,
   grantKeepsakeWithContext,
+  grantReturn,
+  grantStudyDay,
   hasFirstVisitStone,
   keepsakeEligible,
   listKeepsakes,
@@ -143,17 +145,30 @@ export function createMySpaceRoutes() {
           console.warn(`[keepsakes] first-visit probe skipped: ${error?.message ?? error}`)
         }
         if (!has) grantKeepsakeWithContext(context, learnerId, FIRST_VISIT_STONE, { timeZone })
+        else grantReturn(context, request, learnerId)
       })
       const listening = context.session?.accountKind !== 'import_agent'
       const labelSnapshot = timeServerPhase('overview_labels', () => context.listeningRecLabelStore?.getSnapshot() ?? null)
       // 听力那一行用今日听力的数（还剩几项）；读不出来就退回原来的临时逻辑，不挡首页。
       let listeningToday
+      let wordsSynced = false
       if (listening) {
         try {
           listeningToday = timeServerPhase('overview_today', () => todayListeningSummary(context, { timeZone: url.searchParams.get('tz') || undefined }))
+          wordsSynced = true
         } catch { listeningToday = undefined }
       }
+      // 该复习的词：复习引擎自己数（先把新收的生词同步成卡）；读不出来就没有这一行，不挡首页。
+      let reviewToday = 0
+      if (context.wordReview && context.session?.accountKind !== 'import_agent') {
+        try {
+          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced }).today)
+        } catch (error) {
+          console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
+        }
+      }
       const db = timeServerPhase('overview_open_db', () => context.openUserDatabase({ readOnly: true }))
+      const bank = openBankSafely(context)
       try {
         // 我的进展读听力派生状态：标签或规则变了、这个人还没按新的重算过时，先重算（只在要算时才开可写库）。
         if (listening && db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'practice_state_meta'").get()) timeServerPhase('overview_fresh_state', () => ensureFreshState(db, learnerId, labelSnapshot, () => context.openUserDatabase({ readOnly: false })))
@@ -164,6 +179,8 @@ export function createMySpaceRoutes() {
           listening,
           listeningToday,
           labelSnapshot,
+          reviewToday,
+          bankDb: bank,
         }))
         let cove = null
         try { cove = timeServerPhase('overview_cove', () => coveOverview(db, learnerId, { timeZone })) } catch (error) {
@@ -171,6 +188,7 @@ export function createMySpaceRoutes() {
         }
         context.sendJson(response, 200, cove ? { ...overview, cove } : overview)
       } finally {
+        bank?.close()
         db.close()
       }
     })),
@@ -180,6 +198,7 @@ export function createMySpaceRoutes() {
       response.setHeader('cache-control', 'private, no-store')
       const userId = context.resolveDataUserId(context)
       const timeZone = requestTimeZone(request)
+      grantReturn(context, request, userId)
       const bank = openBankSafely(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
@@ -376,6 +395,8 @@ export function createMySpaceRoutes() {
         } finally {
           db.close()
         }
+        // 小海湾花田：今天把题目做成了纸。
+        grantStudyDay(context, request, userId, 'flatstone')
       } catch (error) {
         if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
           return context.sendJson(response, 503, { error: routeError(error), code: error.code })

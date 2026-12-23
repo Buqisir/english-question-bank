@@ -160,3 +160,25 @@ test('S1/S2: a paragraph the OCR cut in two is listed as a candidate until it is
   assert.deepEqual(run({ lineWraps: [{ ...lineWraps[0], detail: { blockIds: ['b1', 'b2'] } }] }), [['S2.line-wrap-split', 'candidate']], 'one break, one line')
   assert.deepEqual(run({ paragraphJoins: [{ fragments: [{ blockId: 'b1' }, { blockId: 'b2' }] }] }), [])
 })
+
+test('G2 on the materialization: an ending printed below the writing room sits on top (BUB-615, 莆田 2026-05)', async () => {
+  const { dataQaIssues, writingGivensStop } = await import('./lib-paper-qa.mjs')
+  const paragraph = (text, y, index) => ({ blockId: `block:${index}`, kind: 'paragraph', content: [{ kind: 'text', text }],
+    source: { kind: 'page_region', documentId: 'q', page: 9, region: { x: 0.09, y, width: 0.17, height: 0.013 } } })
+  const paper = { groups: [{ groupId: 'group:p:writing-application', family: 'application-writing', questions: [],
+    blocks: [['请在社团内分享你的作品。', 0.6], ['注意：', 0.65], ['（1）写作词数应为80左右；', 0.67], ['（2）可适当增加细节，以使行文连贯。', 0.69],
+      ['Dear fellow students,', 0.73], ['Thank you!', 0.86]].map(([text, y], index) => paragraph(text, y, index)),
+    writingTask: { taskType: 'application', prompt: '请在社团内分享你的作品。', wordCountTarget: 80, material: [], starters: [],
+      givenSkeleton: [{ text: 'Dear fellow students,', role: 'salutation' }, { text: 'Thank you!', role: 'opening' }] } }], answers: [] }
+  const words = new Set()
+  const [issue] = dataQaIssues(paper, { words })
+  assert.deepEqual([issue.ruleId, issue.level, issue.excerpt], ['G2.application-given-misplaced', 'fail', 'Dear fellow students, / Thank you!'])
+  assert.match(issue.message, /salutation、closing$/)
+  const options = { paperDir: 'papers/x', decisionsFile: 'fast/paper-qa-decisions.json', resume: { blocks: 'BLOCKS', givens: 'GIVENS', decision: 'DECISION' } }
+  const stop = writingGivensStop(paper, options)
+  assert.match(stop, /writing-given-places\.mjs papers\/x[^]*GIVENS\n[^]*DECISION$/)
+  assert.doesNotMatch(stop, /「注意」说框里印了内容/)
+  const writingGivens = [{ groupId: 'group:p:writing-application', placed: [{ blockId: 'block:4', role: 'salutation' }, { blockId: 'block:5', role: 'closing' }] }]
+  assert.deepEqual(dataQaIssues(paper, { words, writingGivens }).map((entry) => [entry.ruleId, entry.level]), [['G2.application-given-misplaced', 'info']])
+  assert.equal(writingGivensStop(paper, { ...options, writingGivens }), null)
+})

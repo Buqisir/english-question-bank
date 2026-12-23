@@ -283,6 +283,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
         pageTitleMaxLength={TITLE_MAX}
         onPageTitleChange={next => setTitle(next.trim().slice(0, TITLE_MAX) || title)}
         onBack={onBack}
+        backLabel="返回这组题"
         actionsSlot={actions}
       />
       <main className="deck-workbench">

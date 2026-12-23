@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-22T15:20:52.392Z",
+  "generatedAt": "2026-12-23T13:16:47.728Z",
   "src": "design/brand-2026-10-13/manual/src",
-  "out": "design/brand-2026-10-13/manual/视觉规范手册-草案0.11-预览.pdf",
+  "out": "design/brand-2026-10-13/manual/视觉规范手册-草案0.13-预览.pdf",
   "font": {
     "fallback": true,
     "packages": [
@@ -165,26 +165,7 @@
       "page": "14-日历与动效",
       "images": 14,
       "failedImages": [],
-      "outOfBoard": [
-        {
-          "text": "出处：BRAND.md §4.5、§4.6 · DESIGN.md §6 · 第",
-          "rect": [
-            96,
-            1124,
-            921,
-            1140
-          ]
-        },
-        {
-          "text": "14",
-          "rect": [
-            1490,
-            1124,
-            1504,
-            1140
-          ]
-        }
-      ],
+      "outOfBoard": [],
       "clipped": [
         {
           "text": "",
@@ -208,7 +189,7 @@
     },
     {
       "page": "16-不靠海獭",
-      "images": 15,
+      "images": 14,
       "failedImages": [],
       "outOfBoard": [],
       "clipped": []
@@ -229,7 +210,7 @@
     },
     {
       "page": "19-登录页与空态",
-      "images": 4,
+      "images": 5,
       "failedImages": [],
       "outOfBoard": [],
       "clipped": []

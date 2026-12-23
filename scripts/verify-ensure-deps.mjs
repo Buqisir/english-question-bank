@@ -62,6 +62,17 @@ try {
     assert.match(readFileSync(stampPath(root, DEPENDENCY_TREES[0]), 'utf8'), /^[0-9a-f]{64}\n$/u)
   })
 
+  check('a package that is not there makes the install incomplete, although its stamp matches', () => {
+    const before = readFileSync(path.join(root, 'server/package.json'), 'utf8')
+    write('server/package.json', '{"name":"s","dependencies":{"ajv":"8"}}\n')
+    const [server] = dependencyStatus(root)
+    writeStamp(root, server.tree, server.expected)
+    assert.equal(reasons().server, 'incomplete')
+    write('server/node_modules/ajv/package.json', '{}\n')
+    assert.equal(reasons().server, 'current')
+    write('server/package.json', before)
+    writeStamp(root, server.tree, expectedStamp(root, server.tree))
+  })
   check('a lock file change makes only that tree stale', () => {
     write('server/package-lock.json', '{"lockfileVersion":3,"packages":{}}\n')
     assert.deepEqual(reasons(), { server: 'changed', app: 'current' })

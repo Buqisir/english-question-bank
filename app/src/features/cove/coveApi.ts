@@ -1,6 +1,8 @@
 // 小海湾纪念物（人文关怀 K1）：页面用到的接口。服务器在 server/my-space/keepsakes.mjs + mySpaceRoutes.mjs，
 // 规格 docs/cuts/cove-keepsakes/spec.md（八条底线）。
 import { requestJson } from '../../services/httpClient.ts'
+import type { FieldFind } from '../../shared-ui/cove/field/CoveField.tsx'
+import type { FieldPlant } from '../../../../shared/keepsakes/coveField.mjs'
 import { KEEPSAKE_TIME_ZONE_HEADER, type KeepsakeKind } from '../../../../shared/keepsakes/keepsakes.mjs'
 
 /**
@@ -16,7 +18,7 @@ export function timeZoneHeaders(): Record<string, string> {
   }
 }
 
-export type KeepsakeDetail = { paperTitle?: string; label?: string; module?: string }
+export type KeepsakeDetail = { paperTitle?: string; label?: string; module?: string; word?: string }
 
 export type Keepsake = {
   /** 稳定不变；画面用 coveSeed + id 算位置和花的品种。 */
@@ -34,22 +36,27 @@ export type Keepsake = {
   seen: boolean
 }
 
+/** 坡上的花和潮池里的物件，服务器按同一套规则算好（shared/keepsakes/coveField.mjs）。 */
+type CoveFieldPayload = { plants: FieldPlant[]; pool: Array<{ kind: 'stone' | 'starfish' | 'scallop' | 'clam'; day: string }>; finds: FieldFind[] }
+
 /** 整页清单。没有总数字段（记事不记分）。 */
-export type KeepsakeList = { schemaVersion: 1; coveSeed: string; today: string; items: Keepsake[] }
+export type KeepsakeList = CoveFieldPayload & { schemaVersion: 1; coveSeed: string; today: string; items: Keepsake[] }
 
 /**
  * 个人空间首页那一条（overview.cove）：最近几件，够画就行。
  * freshIds 只用来进海湾时让新物件淡入一次；不得据此画红点、数字、角标或任何提示（八条底线：不催）。
  */
-export type CoveOverview = {
+export type CoveOverview = CoveFieldPayload & {
   coveSeed: string
   today: string
   recent: Array<Pick<Keepsake, 'id' | 'kind' | 'occurredAt' | 'day'>>
   freshIds: string[]
 }
 
-export function readKeepsakes(signal?: AbortSignal) {
-  return requestJson<KeepsakeList>('/api/my-space/keepsakes', { cache: 'no-store', signal, headers: timeZoneHeaders() })
+export async function readKeepsakes(signal?: AbortSignal): Promise<KeepsakeList> {
+  const list = await requestJson<KeepsakeList>('/api/my-space/keepsakes', { cache: 'no-store', signal, headers: timeZoneHeaders() })
+  // 部署换版的一小会儿可能还是旧服务器答的，没有花田这几段：当作空坡，不让画面报错。
+  return { ...list, plants: list.plants ?? [], pool: list.pool ?? [], finds: list.finds ?? [] }
 }
 
 export function markKeepsakesSeen(ids: string[]) {

@@ -34,8 +34,10 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
+import { useScrollFade } from '../../shared-ui/useScrollFade.ts'
 import { NotebookCollection } from '../listening-notebook/NotebookCollection'
 import { MySpaceBackLink } from './MySpaceBackLink.tsx'
+import { dayLabel, monthLabel } from '../../domain/dateLabel.ts'
 import './MySpacePage.css'
 
 export type MySpacePageProps = {
@@ -56,13 +58,6 @@ type LoadState = 'loading' | 'loaded' | 'error'
 // 出错（读取、下载、删除失败）、说明（原草稿卷已删除）、做完了（文件已删除）。字照原来。
 type PageMessage = { kind: NoticeKind; text: string }
 
-function formatMonthDay(value: string) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return `${date.getMonth() + 1}月${date.getDate()}日`
-}
-
 const OTHER_MONTH_GROUP_KEY = 'other'
 
 type MonthGroup = {
@@ -81,7 +76,7 @@ function monthGroupKey(generatedAt: string): string {
 function monthGroupLabel(key: string): string {
   if (key === OTHER_MONTH_GROUP_KEY) return '其他'
   const [year, month] = key.split('-')
-  return `${year} 年 ${Number(month)} 月`
+  return monthLabel(Number(year), Number(month))
 }
 
 // Group saved artifacts locally; the fetch contract and server ordering stay unchanged.
@@ -197,6 +192,7 @@ function MySpaceListSkeleton(): ReactNode {
 export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebookUser, showNotebooks, onOpenNotebook, onOpenHome, onReturnContentReady }: MySpacePageProps): ReactNode {
   const notebooksActive = Boolean(notebookUser && showNotebooks)
   const userId = useCurrentUser()?.id ?? 'local'
+  const folderFade = useScrollFade()
   const [snapshot, setSnapshot] = useState(EMPTY_SNAPSHOT)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -596,7 +592,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
 
         <div hidden={notebooksActive} className="my-space-workspace">
           <aside className="my-space-rail" aria-label="文件夹导航">
-              <FluidHoverList as="div" axis="xy" itemSelector=".my-space-folder-button" className="my-space-folders" gapClick={false}>
+              <FluidHoverList as="div" ref={folderFade} axis="xy" itemSelector=".my-space-folder-button" className="my-space-folders" gapClick={false}>
                 <button type="button" className={`my-space-folder-button${!selectedFolderId ? ' is-selected' : ''}`} aria-pressed={!selectedFolderId} onClick={() => selectFolder(null)}>
                   <Paper size={20} aria-hidden="true" /><span>全部文件</span>
                 </button>
@@ -657,14 +653,13 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
               <SkeletonGate pending={listPending} phase={listPhase} label="正在读取个人空间" skeleton={<MySpaceListSkeleton />} />
             )}
             {!listWaiting && loadState === 'error' && (
-              <div className="my-space-empty-state">
-                <Notice kind="error" className="my-space-error">{readError || '个人空间读取失败。'}</Notice>
-                <Button className="my-space-empty-cta" tone="primary" size="lg" onClick={() => void load()}>重新加载</Button>
-              </div>
+              <EmptyState className="my-space-empty-placed" scene="offline" role="alert" action={{ label: '重试', onClick: () => void load() }}>
+                {readError || '个人空间读取失败。'}
+              </EmptyState>
             )}
             {!listWaiting && loadState === 'loaded' && artifacts.length === 0 && (
-              // 个人空间空态用坐石獭獭（BRAND.md §7 第 118 条），换掉原来的平涂文件夹插图。
-              <EmptyState className="my-space-empty-placed" otter="otter-sit" action={{ label: '去找题', onClick: onBackToWorkbench }}>
+              // 个人空间空态用坐石獭獭（BRAND.md §7 第 118、133 条）。
+              <EmptyState className="my-space-empty-placed" scene="saved" action={{ label: '去找题', onClick: onBackToWorkbench }}>
                 试卷导出为 PDF 后，可以保存在这里。
               </EmptyState>
             )}
@@ -688,7 +683,7 @@ export function MySpacePage({ onBackToWorkbench, onOpenDraft, shellNav, notebook
                   {group.artifacts.map((artifact) => {
                     const title = artifact.title || artifact.fileName
                     const renaming = action?.kind === 'rename-file' && action.artifact.id === artifact.id
-                    const dateLabel = formatMonthDay(artifact.generatedAt)
+                    const dateLabel = dayLabel(artifact.generatedAt)
                     const folderName = artifact.folderId ? folderNames.get(artifact.folderId) : null
                     return (
                       <Row className="my-space-file-row" padding="none" key={artifact.id} data-artifact-id={artifact.id}>

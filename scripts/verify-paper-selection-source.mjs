@@ -302,6 +302,47 @@ check('immediate: drag-select is still suppressed', gate.arbitrateLectureFocus({
 now = 5_000
 gate.pointerDown({ button: 0, clientX: 10, clientY: 10, pointerType: 'touch' })
 check('immediate: a touch tap still waits for the double-tap window', gate.arbitrateLectureFocus({ immediate: true }).action === 'defer')
+// BUB-622：触屏上只有真选中了词才不换题。连点两下没选中词、手指轻微抖动，都要换到点的那道题。
+const applied = []
+let timers = []
+const schedule = (fn) => { const timer = { fn }; timers.push(timer); return timer }
+const tap = (name) => {
+  if (gate.arbitrateLectureFocus().action !== 'defer') return
+  gate.scheduleDeferred(() => applied.push(name), schedule, (timer) => { timers = timers.filter((item) => item !== timer) })
+}
+const elapse = () => { now += 1_000; timers.splice(0).forEach(({ fn }) => fn()) }
+const touch = { button: 0, clientX: 10, clientY: 10, pointerType: 'touch' }
+now = 6_000
+gate.pointerDown(touch)
+gate.pointerMove({ buttons: 1, clientX: 16, clientY: 16 })
+tap('jitter')
+elapse()
+check('touch: a tap with a few pixels of finger movement still counts', applied.splice(0).join() === 'jitter')
+gate.pointerDown(touch)
+tap('first')
+now += 20
+gate.pointerDown(touch)
+tap('second')
+elapse()
+check('touch: two quick taps without a selected word focus the question once', applied.splice(0).join() === 'second')
+gate.pointerDown(touch)
+tap('first')
+now += 20
+const firstTimer = timers[0]
+gate.pointerDown(touch)
+check('touch: a second press restarts the wait instead of dropping the first tap', timers.length === 1 && timers[0] !== firstTimer)
+elapse()
+check('touch: a tap followed by a scroll from the same spot still focuses the question', applied.splice(0).join() === 'first')
+gate.pointerDown(touch)
+tap('first')
+now += 20
+gate.pointerDown(touch)
+tap('second')
+selecting = true
+gate.selectionChanged()
+elapse()
+check('touch: a double tap that selects a word does not move the lecture', applied.splice(0).length === 0)
+selecting = false
 
 if (failed > 0) {
   console.error(`FAILED ${failed}  passed ${passed}`)

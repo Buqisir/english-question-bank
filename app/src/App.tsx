@@ -41,7 +41,8 @@ import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
-import { Button, ButtonLink } from './shared-ui/Button.tsx'
+import { Button } from './shared-ui/Button.tsx'
+import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
@@ -545,7 +546,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }, [onPaperList, paperPrefetch])
   const [selectedDetail, setSelectedDetail] = useState<QuestionGroupDetail | null>(null)
   const [detailStatus, setDetailStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle')
-  const [detailError, setDetailError] = useState('')
+  const [detailError, setDetailError] = useState<{ groupId: string; text: string; gone: boolean } | null>(null)
   // detail-page-redesign (2026-07-15): verifyResult/clozeParseResult/
   // sevenChoicesParseResult/grammarParseResult (+ their status/error/
   // saveStatus/saveError siblings) retired — they existed solely to feed
@@ -987,7 +988,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     setRecentlyOpened(recordRecentlyOpened(recentlyOpenedScope, id))
     setViewMode('detail')
     setDetailStatus('loading')
-    setDetailError('')
+    setDetailError(null)
     setReadingParseResult(null)
 
     try {
@@ -999,7 +1000,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     } catch (error) {
       if (requestId !== detailRequestRef.current) return
       setDetailStatus('error')
-      setDetailError(errorText(error, { subject: '这个题组' }))
+      const copy = errorCopy(error, { subject: '这个题组' })
+      setDetailError({ groupId: id, text: copy.text, gone: copy.kind === 'not-found' })
     }
   }, [recentlyOpenedScope])
 
@@ -1702,7 +1704,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <Suspense fallback={routeFallback}>
         <CopybookShelfPage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenCopybook={documentId => navigate('copybook', { documentId })}
@@ -1716,7 +1718,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <PageShellBoundary fallback={pageFallback}>
         <DraftShelfPage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenDraft={(draftPaperId) => openDraftPaperWorkbench(draftPaperId)}
@@ -1727,12 +1729,12 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
-  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。入口放开前只藏首页入口，直接打开地址仍可进：只读本人的数据，不泄露。
-  if (view === 'my-space' && route.spaceSection === 'cove') {
+  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。Owner 2026-12-22：第一版先只给他看；别人直接打开这个地址时出个人空间首页。
+  if (view === 'my-space' && route.spaceSection === 'cove' && isOwnerView) {
     return (
       <Suspense fallback={routeFallback}>
         <CovePage
-          shellNav={{ ...shellNav, currentNav: 'my-space' }}
+          shellNav={{ ...shellNav, currentNav: 'my-space-section' }}
           onBack={mySpaceOnBackToWorkbench}
           onOpenHome={openMySpace}
           onOpenPaper={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
@@ -1742,7 +1744,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }
 
   // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
-  if (view === 'my-space' && !route.spaceSection) {
+  if (view === 'my-space' && (!route.spaceSection || route.spaceSection === 'cove')) {
     return (
       <PageShellBoundary fallback={pageFallback}>
         <MySpaceHome
@@ -1764,6 +1766,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             }) : undefined,
             onOpenVocabularyNotebook: paperId => openVocabularyNotebook(paperId ?? null),
             onOpenVocabularyReview: openVocabularyReview,
+            onOpenWordReview: openWordReview,
+            onFindQuestions: mySpaceOnBackToWorkbench,
             onOpenDrafts: () => navigate('my-space', { spaceSection: 'drafts' }),
             onOpenDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
             onOpenPdfs: openMySpaceFiles,
@@ -1877,12 +1881,16 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             w: result.entryId, wordSense: null,
             ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
           }, { state: { wordSearch: result } })} />
-          {!route.word && <ButtonLink size="sm" href={appRouteUrl('word-frequency', { w: null, wordSense: null }).search}
-            className="otter-frequency-link" onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-              event.preventDefault()
-              navigate('word-frequency', { w: null, wordSense: null })
-            }}>真题词频看板</ButtonLink>}
+          {!route.word && <RowList className="otter-home-list">
+            <Row padding="home" className="otter-home-row" action={{
+              kind: 'link', label: '真题词频看板',
+              href: appRouteUrl('word-frequency', { w: null, wordSense: null }).search,
+              onNavigate: () => navigate('word-frequency', { w: null, wordSense: null }),
+            }}>
+              <span>真题词频看板</span>
+              <RowChevron />
+            </Row>
+          </RowList>}
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
@@ -1958,10 +1966,10 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     if (!isOwnerView) {
       return (
         <div className="app-shell">
-          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} pageWidth="standard" />
+          <AppTopbar {...shellNav} variant="sub" pageTitle="做课件" onBack={backToGroup} backLabel="返回这组题" pageWidth="standard" />
           <main {...pageColumnProps('standard')}>
             <h1 className="visually-hidden">做课件</h1>
-            <EmptyState otter="otter-sit">暂不可用</EmptyState>
+            <EmptyState scene="gone" action={{ label: '回到这组题', onClick: backToGroup, tone: 'strong' }}>暂不可用</EmptyState>
           </main>
         </div>
       )
@@ -2092,7 +2100,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
               onMakeCopybook={canMakeCopybook ? openCopybookFromSource : undefined}
-              detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError }}
+              detail={{ selectedDetail: selectedDetailForView, detailStatus, detailError,
+                retryDetail: () => { if (detailError) void loadDetail(detailError.groupId) } }}
               readingParse={{ result: readingParseResult }}
               onBack={backToList}
               onEdit={openEditEntry}

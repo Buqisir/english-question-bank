@@ -13,6 +13,7 @@
 // within the budget, the publication is refused with a retryable 503 instead of
 // risking another stall.
 import { readFileSync } from 'node:fs'
+import { posix } from 'node:path'
 
 const MB = 1024 ** 2
 const envNumber = (env, name, fallback, min, max) => {
@@ -32,20 +33,35 @@ export function promotionMemoryGateConfig(env = process.env) {
   }
 }
 
+// BUB-553 C: with Delegate=memory + DelegateSubgroup=main the API runs in
+// eqb.service/main (and PDF builds in eqb.service/pdf-pack), where memory.high
+// is "max". The limit to protect is the first level up that sets one, and its
+// anon counts every leaf under it. Until eqb.service's subtree_control enables
+// memory, main has no memory.high file at all: that level is skipped too, so the
+// gate never goes quiet just because the controller is not on yet.
 export function readCgroupMemory({ read = path => readFileSync(path, 'utf8') } = {}) {
   try {
     const line = read('/proc/self/cgroup').split('\n').find(entry => entry.startsWith('0::'))
     if (!line) return null
-    const dir = `/sys/fs/cgroup${line.slice(3).trim()}`
-    const high = read(`${dir}/memory.high`).trim()
-    if (!/^\d+$/u.test(high)) return null // "max": no limit to protect
-    const anon = /^anon (\d+)$/mu.exec(read(`${dir}/memory.stat`))
-    if (!anon) return null
-    return { highBytes: Number(high), anonBytes: Number(anon[1]) }
+    for (let cgroup = line.slice(3).trim(); cgroup && cgroup !== '/'; cgroup = posix.dirname(cgroup)) {
+      const dir = `/sys/fs/cgroup${cgroup}`
+      let high
+      try { high = read(`${dir}/memory.high`).trim() } catch (error) {
+        if (error?.code === 'ENOENT') continue // controller not enabled at this level
+        return null
+      }
+      if (!/^\d+$/u.test(high)) continue // "max" here: look at the parent
+      const anon = /^anon (\d+)$/mu.exec(read(`${dir}/memory.stat`))
+      if (!anon) return null
+      return { highBytes: Number(high), anonBytes: Number(anon[1]), cgroup }
+    }
+    return null // no limit to protect
   } catch { return null }
 }
 
-export function promotionMemoryHeadroom(sample, config) {
+export function promotionMemoryHeadroom(sample, config, blockedBy = null) {
+  // BUB-553: a publication and a PDF upgrade pack never start over each other.
+  if (blockedBy) return { ok: false, blockedBy }
   if (!sample || !config) return { ok: true, skipped: true }
   const limitBytes = sample.highBytes - (config.reserveMb + config.cacheFloorMb) * MB
   return { ok: sample.anonBytes <= limitBytes, anonMb: Math.round(sample.anonBytes / MB),
@@ -56,23 +72,44 @@ export async function waitForPromotionMemoryHeadroom({
   config = promotionMemoryGateConfig(), sample = () => readCgroupMemory(),
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), now = () => Date.now(), log = null,
   code = 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', message = '服务器内存紧张，这次没有发布。请过几分钟再试。',
+  blocked = () => null, heavy = null, heavyOnlyWaitMs = 150_000,
+  busyMessage = '另一项发布或 PDF 制作正在进行，这次没有开始。请过一会再试。',
 } = {}) {
-  if (!config) return { ok: true, skipped: true, waitedMs: 0 }
+  if (!config && !heavy) return { ok: true, skipped: true, waitedMs: 0 }
+  // With the memory gate off, the heavy-work lock still holds.
+  const { waitMs, pollMs } = config ?? { waitMs: heavyOnlyWaitMs, pollMs: 2_000 }
   const started = now()
-  let state = promotionMemoryHeadroom(sample(), config)
-  if (state.ok) return { ...state, waitedMs: 0 }
-  log?.({ ev: 'promotion-memory-wait', anonMb: state.anonMb, limitMb: state.limitMb })
-  while (now() - started < config.waitMs) {
-    await sleep(Math.min(config.pollMs, Math.max(1, config.waitMs - (now() - started))))
-    state = promotionMemoryHeadroom(sample(), config)
+  const check = () => promotionMemoryHeadroom(config ? sample() : null, config,
+    blocked() ?? (heavy && heavyWork ? heavyWork : null))
+  // Passing the check and taking the lock happen in the same synchronous step,
+  // so nothing can start in between.
+  const pass = state => heavy ? { ...state, release: acquireHeavyWork(heavy) } : state
+  let state = check()
+  if (state.ok) return pass({ ...state, waitedMs: 0 })
+  log?.({ ev: 'promotion-memory-wait', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy })
+  while (now() - started < waitMs) {
+    await sleep(Math.min(pollMs, Math.max(1, waitMs - (now() - started))))
+    state = check()
     if (state.ok) {
       log?.({ ev: 'promotion-memory-ready', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
-      return { ...state, waitedMs: now() - started }
+      return pass({ ...state, waitedMs: now() - started })
     }
   }
-  log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, waitedMs: now() - started })
-  throw Object.assign(new Error(message), {
+  log?.({ ev: 'promotion-memory-refused', anonMb: state.anonMb, limitMb: state.limitMb, blockedBy: state.blockedBy, waitedMs: now() - started })
+  throw Object.assign(new Error(state.blockedBy ? busyMessage : message), {
     code, reasonCode: 'MEMORY_BUSY',
     status: 503, retryable: true, memory: state,
   })
 }
+
+// BUB-553: one heavy job (a publication or a PDF upgrade pack) at a time in
+// this process. The gate takes it in the same tick it passes; a publication
+// keeps it until it ends or fails, a build until its finally.
+let heavyWork = null
+function acquireHeavyWork(kind) {
+  if (heavyWork) throw new Error(`heavy work already held by ${heavyWork}`)
+  heavyWork = kind
+  let released = false
+  return () => { if (!released) { released = true; heavyWork = null } }
+}
+export function heavyWorkHolder() { return heavyWork }

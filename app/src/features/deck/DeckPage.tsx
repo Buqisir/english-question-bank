@@ -7,6 +7,9 @@ import { useAuthLease } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
+import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
+import { Surface } from '../../shared-ui/Surface.tsx'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import type { DeckRecipeV1 } from '../../../../shared/deck/recipe.d.mts'
 import type { DeckSource } from '../../../../shared/deck/source.d.mts'
@@ -36,12 +39,28 @@ type Phase =
   | { kind: 'start'; source: DeckSource }
   | { kind: 'work'; source: DeckSource; recipe: DeckRecipeV1; fresh: boolean }
 
+/** 照开始页画（DeckStartPage）：标题两行、一板可选页、一个键。 */
+function DeckStartSkeleton() {
+  return (
+    <div className="deck-start-body" aria-hidden="true">
+      <div className="deck-start-skeleton-head"><Skeleton width={160} height={18} /><Skeleton width={200} height={12} /></div>
+      <Surface padding="md" className="deck-start-skeleton">
+        {[72, 40, 88].map(width => (
+          <span key={width}><Skeleton width={width} height={12} /><Skeleton width={28} height={12} /></span>
+        ))}
+      </Surface>
+      <Skeleton width={132} height={36} />
+    </div>
+  )
+}
+
 export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) {
   const lease = useAuthLease()
   const narrow = useNarrowDeck()
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const storeKey = deckStoreKey(paperId, groupId)
+  const waitPhase = useDelayedBusy(phase.kind === 'loading')
 
   useEffect(() => {
     if (!lease) return
@@ -73,15 +92,15 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
   const startFresh = useCallback((source: DeckSource) => setPhase({ kind: 'start', source }), [])
 
   const topbar = (title: string) => (
-    <AppTopbar {...shellNav} variant="sub" pageTitle={title} onBack={onBack} pageWidth="standard" />
+    <AppTopbar {...shellNav} variant="sub" pageTitle={title} onBack={onBack} backLabel="返回这组题" pageWidth="standard" />
   )
 
-  if (phase.kind === 'loading') {
+  if (phase.kind === 'loading' || waitPhase === 'waiting') {
     return (
       <div className="app-shell deck-page">
         {topbar('做课件')}
         <main {...pageColumnProps('standard', 'deck-start')} aria-busy="true">
-          <span className="visually-hidden" role="status">正在打开这组题</span>
+          <SkeletonGate pending phase={waitPhase} label="正在打开这组题" skeleton={<DeckStartSkeleton />} />
         </main>
       </div>
     )
@@ -94,8 +113,8 @@ export function DeckPage({ paperId, groupId, shellNav, onBack }: DeckPageProps) 
         <main {...pageColumnProps('standard', 'deck-start')}>
           <h1 className="visually-hidden">做课件</h1>
           {phase.kind === 'error'
-            ? <EmptyState otter="not-found" action={{ label: '再试一次', onClick: () => { setPhase({ kind: 'loading' }); setAttempt(n => n + 1) } }}>这组题没打开</EmptyState>
-            : <EmptyState otter="otter-sit" action={{ label: '回到这组题', onClick: onBack, tone: 'strong' }}>这类题暂时做不成课件</EmptyState>}
+            ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setPhase({ kind: 'loading' }); setAttempt(n => n + 1) } }}>这组题没打开。</EmptyState>
+            : <EmptyState scene="gone" action={{ label: '回到这组题', onClick: onBack, tone: 'strong' }}>这类题暂时做不成课件。</EmptyState>}
         </main>
       </div>
     )

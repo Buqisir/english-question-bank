@@ -15,6 +15,7 @@ import { SEARCH_PHRASES_RUNS, searchPhrasesAuthoredProblems } from '../../shared
 import { importEconomyPageLimit, importLargePageLimits, largePageLimitArgs } from './lib-economy-page-allowance.mjs'
 import { productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { answerOnlyCoveredNumbers } from './answer-only-coverage.mjs'
+import { FIGURES_LOOK } from './lib-figure-recut.mjs'
 import { appendTiming } from './lib-timing.mjs'
 import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
@@ -334,6 +335,15 @@ function stopReason(log) {
   return (index === -1 ? tail(text, 5) : text.slice(index + 5)).trim().slice(0, 600)
 }
 
+// Every paper with figures stops once for a look; that is not a repair, so it is counted apart.
+const looksAtFigures = (stop) => stop.startsWith(FIGURES_LOOK)
+export const repairsSpent = (stops, stop) => new Set(stops.map((item) => item.stop)
+  .filter((earlier) => looksAtFigures(earlier) === looksAtFigures(stop))).size >= MAX_REPAIRS
+// --retry clears the stops but not the finished repairs, so numbering goes on from the history:
+// a number used twice would hand back the earlier conclusion without anyone looking.
+export const nextRepair = (paper) => 1 + [paper, ...(paper.history || [])]
+  .reduce((count, { repairStops }) => count + (repairStops?.length || 0), 0)
+
 async function production(ctx, paper, label, fn) {
   const requested = Date.now()
   return ctx.serialProduction(() => {
@@ -402,6 +412,13 @@ function snapshot(extraDirectories = []) {
   }
   return { porcelain, hashes }
 }
+// A repair adds its edits to the log. Looking at the figures changes nothing, so it leaves none.
+export function repairRecorded({ outcome, edits, oldEdits, changed, fast }) {
+  if (outcome.figuresChecked === true && changed.every((name) => name.startsWith(fast))) return true
+  return Array.isArray(edits) && edits.length > oldEdits.length
+    && JSON.stringify(edits.slice(0, oldEdits.length)) === JSON.stringify(oldEdits)
+    && edits.slice(oldEdits.length).every((entry) => entry.target && entry.reason)
+}
 async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null) {
   paper.stage = 'repair'
   ctx.save()
@@ -423,10 +440,11 @@ async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null
       '禁止改 fast/state.json 与生产收据；需要重建已完成步骤时在结论 redoFrom 中写出建议，由编排器处理。',
       `每处改动追加到 ${editsFile}：{"paperId":"${paper.paperId}","edits":[{"target":"文件路径或 JSON Pointer","change":"改动","reason":"原页依据"}]}，保留旧条目。`,
       '不能改答案迎合题意。发现源卷印刷错误（如答案字母印错）返回 needs_owner；代码缺陷返回 needs_code_fix。',
-      `最后写 ${decision}：{"decision":"repaired|needs_code_fix|needs_owner","reason":"中文结论","issuesResolved":false,"redoFrom":null}。`,
+      `最后写 ${decision}：{"decision":"repaired|needs_code_fix|needs_owner|needs_main_review","reason":"中文结论","issuesResolved":false,"redoFrom":null}。`,
       '只有逐条解决 Materialization issues 后才能 issuesResolved:true。解决一条就从 Materialization 的 issues 数组删去该条，并在 edits 记一条（target 指向 #/issues，写明删了哪些 code）；后续生成候选要求该数组为空。仍有未解决的条目就保留它并写 issuesResolved:false。无需重建时 redoFrom:null；',
+      `日志说「${FIGURES_LOOK}」时逐张看它列出的图：都对就在结论里加 "figuresChecked":true，不用追加 edits；框漏了画面或带进别的字，写 decision:"needs_main_review"，说明哪张、哪边。没有逐张看过不能写 true。`,
       '允许建议重建的最早阶段为 presentation，不可重放 OCR 上传或 materialize。',
-      '最终回复也写 BATCH_REPAIR=repaired / needs_code_fix / needs_owner。',
+      '最终回复也写 BATCH_REPAIR=repaired / needs_code_fix / needs_owner / needs_main_review。',
     ].join('\n'), [decision], { retries: 0 })
   } catch (error) { failure = error }
   const after = snapshot(boundaries)
@@ -454,15 +472,13 @@ async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null
   const outcome = json(decision)
   paper.repairConclusion = outcome.reason
   ctx.save()
-  if (['needs_code_fix', 'needs_owner'].includes(outcome.decision)) throw new Blocked(outcome.decision, outcome.reason, decision)
+  if (['needs_code_fix', 'needs_owner', 'needs_main_review'].includes(outcome.decision)) throw new Blocked(outcome.decision, outcome.reason, decision)
   if (outcome.decision !== 'repaired' || !outcome.reason) throw new Blocked('needs_main_review', '修复员结论格式无效', decision)
   const edits = existsSync(editsFile) ? json(editsFile).edits : null
-  if (!Array.isArray(edits) || edits.length <= oldEdits.length
-    || JSON.stringify(edits.slice(0, oldEdits.length)) !== JSON.stringify(oldEdits)
-    || edits.slice(oldEdits.length).some((entry) => !entry.target || !entry.reason)) {
+  if (!repairRecorded({ outcome, edits, oldEdits, changed, fast: `${relative(work)}/fast/` })) {
     throw new Blocked('needs_main_review', '修复员没有追加完整、保留旧记录的 materialization-edits.json', editsFile)
   }
-  const redoable = ['presentation', 'figure-sizes', 'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests']
+  const redoable = ['presentation', 'figure-sizes', 'figure-recut', 'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests']
   if (outcome.redoFrom && !redoable.includes(outcome.redoFrom)) {
     throw new Blocked('needs_code_fix', '建议重建阶段超出本地修复范围', decision)
   }
@@ -1195,10 +1211,10 @@ async function processPaper(ctx, paper) {
           const earlier = stops.filter((item) => item.stop === stop)
           const astraUsed = stops.some((item) => item.tier === 'astra')
           if (earlier.length >= 2 || (earlier.length === 1 && astraUsed)
-            || (!earlier.length && new Set(stops.map((item) => item.stop)).size >= MAX_REPAIRS)) {
+            || (!earlier.length && repairsSpent(stops, stop))) {
             throw new Blocked('needs_main_review', `修复 ${stops.length} 次后仍停在：${stop.slice(0, 200)}`, result.log)
           }
-          entry = { stop, attempt: stops.length + 1, tier: earlier.length ? 'astra' : 'sol', previous: earlier.at(-1)?.attempt ?? null, done: false }
+          entry = { stop, attempt: nextRepair(paper), tier: earlier.length ? 'astra' : 'sol', previous: earlier.at(-1)?.attempt ?? null, done: false }
           stops.push(entry); ctx.save()
         }
         const previous = entry.previous ? path.join(workDir(paper.paperId), `fast/batch-repair-${entry.previous}.json`) : null
@@ -1208,7 +1224,7 @@ async function processPaper(ctx, paper) {
         const remaining = json(path.join(papersRoot, paper.paperId, 'materialization/nck1-source-materialization-v1.json')).issues || []
         if (outcome.issuesResolved === true && !remaining.length) paper.issuesResolved = true
         ctx.save()
-        result = await perform([...flags(), ...(outcome.redoFrom ? ['--redo-from', outcome.redoFrom] : [])])
+        result = await perform([...flags(), ...(outcome.figuresChecked === true ? ['--figures-checked'] : []), ...(outcome.redoFrom ? ['--redo-from', outcome.redoFrom] : [])])
       }
       paper.done['after-proofread'] = true; ctx.save()
     }

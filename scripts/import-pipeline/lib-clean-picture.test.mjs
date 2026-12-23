@@ -6,7 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
+import { cleanPicturePath, pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
 import { cleanPictures, rebindConfirmation } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
@@ -212,10 +212,14 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     const redrawn = execFileSync('magick', ['-size', '800x800', 'xc:gray', 'png:-'])
     writeFileSync(at('redrawn.png'), redrawn)
     const fresh = structuredClone(sources.materialization)
-    Object.assign(fresh.media[0], { pixelWidth: 200, pixelHeight: 200 })
+    // The import had cut this figure again; its picture leaves the paper with the swap.
+    const oldCut = cleanPicturePath(fresh.media[0].mediaId, fresh.media[0].extraction.region)
+    Object.assign(fresh.media[0], { pixelWidth: 200, pixelHeight: 200, displayVariant: { generator: 'page-crop', path: oldCut } })
+    writeFileSync(at(oldCut), redrawn)
     writeFileSync(at(materializationFile), JSON.stringify(fresh))
     const [swapped] = cleanPictures({ bundle: directory, plan: { pictures: [{ key: 'r', detail: { ...detail, ownerRef: 'card', redrawn: { file: at('redrawn.png'), sha256: sha256(redrawn) } } }] }, fixed, skipped })
     deepStrictEqual([fixed.at(-1), readFileSync(at(swapped.added[0]))], ['r', redrawn])
+    deepStrictEqual([entry.removed, swapped.removed, existsSync(at(oldCut))], [[], [oldCut], false])
     cleanPictures({ bundle: directory, plan: { pictures: [finding, finding] }, fixed, skipped })
     match(skipped[0].reason, /写了两条/u)
     rmSync(at(confirmationFile))

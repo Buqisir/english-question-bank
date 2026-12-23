@@ -8,8 +8,11 @@ import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
+import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
+import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { NotebookError, readMistakeMaterial, saveDictation } from '../listening-notebook/api'
 import { DictationPanel } from '../listening-notebook/DictationPanel'
@@ -72,8 +75,10 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   const current = items.find(item => item.kind === open) ?? null
 
   return <div className="notebook-page listening-today-page">
-    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="standard" />
-    <main {...pageColumnProps('standard', 'notebook-shell listening-today')}>
+    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <main {...pageColumnProps('wide', 'notebook-shell listening-today')}>
+      <div className="notebook-title-block">
+        {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}
       <div className="notebook-heading">
         <h1>今日听力</h1>
         {today && items.length > 0 && <p className="notebook-muted listening-today-status" role="status">
@@ -86,10 +91,11 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           </InfoButton>
         </p>}
       </div>
-      {problem && <Notice kind="error" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>{problem}</Notice>}
-      {!userId ? <Notice kind="info">登录后可以做今日听力</Notice>
-        : !today && !problem && <Notice kind="waiting">正在挑今天的材料</Notice>}
-      {today && !items.length && <EmptyState illustration="board-list" action={{ label: '去选听力题', onClick: onBrowse }}>
+      </div>
+      {!userId && <Notice kind="info">登录后可以做今日听力</Notice>}
+      <SkeletonGate pending={Boolean(userId) && !today && !problem} label="正在挑今天的材料" skeleton={<RowListSkeleton detail />}>
+      {problem && <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setProblem(null); setAttempt(value => value + 1) } }}>{problem}</EmptyState>}
+      {today && !items.length && <EmptyState scene="listening" action={{ label: '去选听力题', onClick: onBrowse }}>
         先做几段听力，这里会按你常错的地方挑题。
       </EmptyState>}
       {items.length > 0 && <RowList aria-label="今天的三项" className="listening-today-steps">
@@ -105,6 +111,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
               {item.kind !== 'dictation' && <span className="notebook-muted listening-today-step-source">{materialLine(item)}</span>}
             </span>
             {done && <span className="listening-today-done"><Check size={16} />做完了</span>}
+            <RowChevron expanded={open === item.kind} />
           </Row>
         })}
       </RowList>}
@@ -114,6 +121,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           : <TodayMaterial key={`${today.dayKey}:${current.kind}`} userId={userId} item={current} dayKey={today.dayKey}
             onChecked={() => markDone(current.kind)} />)}
       </div>
+      </SkeletonGate>
     </main>
   </div>
 }

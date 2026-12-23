@@ -221,7 +221,7 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   assert('Add-to-draft comes from DraftAddContext (App provides it), not an onAdd prop',
     !/onAdd\s*:/.test(deskSource) && appProvidesDraftAdd, '')
   assert('Desk receives state, live hits and paper results from retrieval',
-    /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey\s*\}\s*=\s*retrieval/.test(deskSource), '')
+    /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey,\s*pickedView,\s*passageLimit\s*\}\s*=\s*retrieval/.test(deskSource), '')
   // similar-entrypoints (E3): triggerSimilar retired along with the whole
   // text-search-fill 找类似 flow — Desk no longer destructures it.
   // 全站过渡二期（BUB-500）：togglePaper 改名接过来，外面包一层先 armFlip（走位记位置）再开合。
@@ -308,6 +308,11 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   for (const member of ['setIntent', 'submit', 'togglePaper', 'reset']) {
     assert(`actions contains ${member}`, new RegExp(`\\b${member}\\s*:`).test(actionsDecl), `actions decl:\n${actionsDecl}`)
   }
+
+  // 看法和摊开的篇数跟着这次搜索走，不跟着卡片：加入草稿卷、进详情再回来都不能回到默认（2026-12-23 审查）。
+  assert('results view and passage count live in the hook and only a new search clears them',
+    /const clearExpansion = useCallback\(\(\) => \{[^}]*setPickedView\(null\)[^}]*setPassageLimit\(PASSAGE_PAGE_SIZE\)/.test(hookSource)
+      && (hookSource.match(/setPickedView\(null\)/g) || []).length === 1 && !/useState[^\n]*(?:pickedView|passageLimit)|\[(?:pickedView|passageLimit),/.test(deskSource), '')
 
   // Both retrieval + actions are stabilized via useMemo.
   assert('retrieval is built with useMemo<ConciergeRetrievalView>',
@@ -986,7 +991,7 @@ console.log('\nTest 21: C5 卷名结巴 fix — stripLeadingYearToken month form
     const full = String(year)
     const short = full.slice(2)
     const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
+    const pattern = new RegExp(`^\\s*(?:${escape(full)}|${escape(short)})(?!\\s*(?:届|学年|[-—~～－]\\s*20\\d\\d))(?:\\.(\\d{1,2}))?[.\\-年\\s]*`)
     const match = paperName.match(pattern)
     if (!match) return paperName
     const month = match[1]
@@ -1089,6 +1094,18 @@ console.log('\nTest 22: 搜索行年份（首页找题改版 2026-12-07 取代 C
     /const rowLabel = paper\.year \? `\$\{paper\.year\} 年 \$\{headline\}` : headline/.test(paperRowSource) && /aria-label=\{rowLabel\}/.test(paperRowSource),
     '',
   )
+}
+
+// 搜索结果篇章在前（BUB-523，2026-12-23）
+{
+  const { aggregatePaperResults } = await import('../app/src/concierge/aggregatePaperResults.ts')
+  const { defaultResultsView } = await import('../app/src/concierge/resultsView.ts')
+  const group = (paper, n) => ({ id: `${paper}-${n}`, canonicalPaperId: paper, paperName: paper, year: 2026, region: '', source: paper, sourceType: 'mock_exam', groupType: 'reading' })
+  const bank = ['a', 'b'].flatMap(paper => Array.from({ length: 10 }, (_, n) => group(paper, n)))
+  const view = picked => defaultResultsView(aggregatePaperResults(picked.map(item => ({ group: item, reason: '' }))), bank)
+  assert('a topic search (some passages of each paper) lists passages first', view(bank.filter((_, i) => i % 10 < 4)) === 'passages', '')
+  assert('naming one paper (all its passages hit) lists papers', view(bank.slice(0, 10)) === 'papers', '')
+  assert('hits without a whole paper list passages', view([{ ...bank[0], canonicalPaperId: undefined }]) === 'passages', '')
 }
 
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)

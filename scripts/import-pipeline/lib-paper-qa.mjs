@@ -20,6 +20,8 @@ import { WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
+import { G2_RULE_ID, checkGivenPlaces, givenLines } from '../../shared/paper-qa/writingGivenRoles.mjs'
+import { resolveWritingGivenBlocks } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
@@ -208,6 +210,7 @@ function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
 
 // G1 (BUB-558): the notice promises printed givens the writing box lacks. Repair by adding the
 // original paper's givens, never by guessing them; `writingGivens` is the overlay of parts the prompt settles (ADR-0032).
+// G2 (BUB-615): a given line the original prints below the writing room sits on top, or several lines are one part.
 function writingGivensIssues(materialization, writingGivens) {
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -215,8 +218,17 @@ function writingGivensIssues(materialization, writingGivens) {
     const texts = [group.writingTask.prompt, ...(group.blocks || []).filter((block) => Array.isArray(block.content))
       .map((block) => block.content.map((item) => item.text ?? '').join(''))]
     const review = writingGivens.find((entry) => entry.groupId === group.groupId)
-    const givenRoles = [...(group.writingTask.givenSkeleton || []).map((part) => part.role), ...(review?.givens ?? []).map((part) => part.role)]
-    if (review) {
+    const givenRoles = [...(review?.placed ?? group.writingTask.givenSkeleton ?? []), ...(review?.givens ?? [])].map((part) => part.role)
+    const places = placedGivens(group, review)
+    for (const finding of checkGivenPlaces(places)) {
+      issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
+        message: `${finding.message}；按行的位置看应为：${finding.roles.join('、')}`, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+    }
+    if (review?.placed) {
+      issues.push({ key: issueKey({ ruleId: G2_RULE_ID, excerpt: `${group.groupId}:改位置` }), ruleId: G2_RULE_ID, level: 'info',
+        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role}：${part.text}`).join(' / '), products: [{ product: 'data' }] })
+    }
+    if (review?.givens) {
       const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
       issues.push({ key: issueKey({ ruleId: G1_RULE_ID, excerpt: `${group.groupId}:补上:${text}` }), ruleId: G1_RULE_ID, level: 'info',
         message: '写作框里的这几项是补上的，导入的原稿里没有', excerpt: text, products: [{ product: 'data' }] })
@@ -230,6 +242,17 @@ function writingGivensIssues(materialization, writingGivens) {
   return issues
 }
 
+// The box's fixed text with its source places, after the reviewed roles (`placed`) if any.
+function placedGivens(group, review) {
+  const skeleton = group.writingTask.givenSkeleton ?? []
+  if (!skeleton.length) return []
+  const blocks = resolveWritingGivenBlocks(group.blocks ?? [], group.writingTask, group.family, { allowMultipleApplicationNotices: true })
+  const givens = skeleton.map((part, index) => ({ text: part.text, role: part.role,
+    source: blocks?.length === skeleton.length ? blocks[index].source : null }))
+  const lines = givenLines(givens)
+  return review?.placed?.length === lines.length ? lines.map((line, index) => ({ ...line, role: review.placed[index].role })) : givens
+}
+
 // The import asks at the first point where the answer can still go in cheaply: once the text is final
 // and before anything binds the Candidate digest (fast-import after-proofread). `resume`: the command for
 // each way out, { blocks, givens, decision }. Returns the Stop text, or null when every promised part is in the box or decided.
@@ -239,7 +262,17 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
   const command = `node scripts/import-pipeline/writing-prompt-givens.mjs ${paperDir}`
   // A block named in the Materialization changes its bytes, so spelling is bound again; the overlay only
   // changes what verify seals; a decision changes neither.
-  return `${open.map((issue) => `应用文：${issue.message}\n  ${issue.excerpt}\n  key: ${issue.key}`).join('\n')}
+  const list = (issues) => issues.map((issue) => `应用文：${issue.message}\n  ${issue.excerpt}\n  key: ${issue.key}`).join('\n')
+  const misplaced = open.filter((issue) => issue.ruleId === G2_RULE_ID)
+  const missing = open.filter((issue) => issue.ruleId !== G2_RULE_ID)
+  const places = `${list(misplaced)}
+打开原页看写作框：横线上面的是题目 title、称呼 salutation、开头句 opening，横线下面的是结束语 closing、落款和日期 signature。
+日记的日期可能本来就印在上面，照原页，不要一律往下挪。按印刷顺序每行写一项：
+  node scripts/import-pipeline/writing-given-places.mjs ${paperDir} --roles "<每行的角色，逗号分隔>" --reason "<原页第几页、怎么印的>" --write
+改完运行：${resume.givens}
+原页就是现在这样的，在 ${decisionsFile} 用上面的 key 写 source-as-is 和理由，然后运行：${resume.decision}`
+  if (!missing.length) return places
+  return `${misplaced.length ? `${places}\n\n` : ''}${list(missing)}
 「注意」说框里印了内容，写作框却没有。这不是原卷本来就空，按顺序处理：
 1. 找原文：先看试题页、答案、答题卡，再找同一份卷的其他版本（手上这份 PDF 可能漏了这块）。文字在本卷 block 里的，
    用 ocr-proofread.mjs writing-givens 指定，然后运行 ${resume.blocks}；在别的版本里找到的，列给 Owner 看过，用

@@ -119,3 +119,53 @@ test('a stored part prints nothing when its source, place or range does not fit 
     assert.equal(settledGivenText({ ...part, ...wrong }, blocks), null, JSON.stringify(wrong))
   }
 })
+
+function boxed(lines, roles) {
+  const texts = ['请写一篇发言稿。', '注意：', ...lines]
+  const paragraphs = texts.map((text, index) => ({ kind: 'paragraph', nodeId: `block:${index}`, inlines: [{ kind: 'text', nodeId: `text:${index}`, text }] }))
+  const materialization = { paperId: 'p', groups: [{ groupId, family: 'application-writing', writingTask: { givenSkeleton: lines.map((text, index) => ({ text, role: roles[index] })) },
+    blocks: paragraphs.map(block => ({ blockId: block.nodeId, source: {} })) }] }
+  const materializationBytes = encode(materialization)
+  const parts = lines.map((_, index) => ({ givenPartId: `given-part:${groupId}:${index + 1}`, role: roles[index], placement: 'answer_region_top', blockRef: `block:${index + 2}`, authorityAssertionRef: `o:${index}` }))
+  const source = { observations: [{ observationId: 'other' }, ...parts.map(part => ({ observationId: part.authorityAssertionRef }))],
+    groups: [{ groupId, content: { blocks: paragraphs }, variant: { family: 'application-writing', promptBlockRefs: ['block:0', 'block:1'], givenSkeleton: { presence: 'provided', parts } } }] }
+  const verify = placed => verifyWritingGivensReview({ materializationBytes, materialization, reviewBytes: encode({
+    schemaVersion: 'writing-givens-review-v1', paperId: 'p', materializationSha256: sha256(materializationBytes), reviewedBy: 'import_agent', groups: [{ groupId, placed, reason: 'r' }] }) })
+  const apply = placed => applyWritingGivensReview(source, verify(placed), (observationId, kind, value, blockId) => source.observations.push({ observationId, kind, value, blockId }))
+  return { source, verify, apply }
+}
+
+test('a reviewed place moves a source line without touching its text (BUB-615)', () => {
+  const { source, apply } = boxed(['Dear fellow students,', 'Thank you!'], ['salutation', 'opening'])
+  apply([{ blockId: 'block:2', role: 'salutation' }, { blockId: 'block:3', role: 'closing' }])
+  const [group] = source.groups
+  assert.deepEqual(group.variant.givenSkeleton.parts.map(part => [part.role, part.placement, part.blockRef]),
+    [['salutation', 'answer_region_top', 'block:2'], ['closing', 'answer_region_bottom', 'block:3']])
+  assert.equal(group.content.blocks.length, 4)
+  assert.deepEqual(source.observations.map(entry => entry.observationId), ['other', ...group.variant.givenSkeleton.parts.map(part => part.authorityAssertionRef)])
+})
+
+test('several printed lines stored as one paragraph become one part each (嘉兴 2025-12)', () => {
+  const { source, apply } = boxed(['Dear Mr. Smith,\n\nYours,\nLi Hua'], ['title'])
+  apply(['salutation', 'closing', 'signature'].map((role, line) => ({ blockId: 'block:2', line, role })))
+  const [group] = source.groups
+  const text = new Map(group.content.blocks.map(block => [block.nodeId, block.inlines.map(inline => inline.text).join('')]))
+  assert.deepEqual(group.variant.givenSkeleton.parts.map(part => [part.role, text.get(part.blockRef)]),
+    [['salutation', 'Dear Mr. Smith,'], ['closing', 'Yours,'], ['signature', 'Li Hua']])
+  assert.equal(new Set(group.content.blocks.flatMap(block => block.inlines.map(inline => inline.nodeId))).size, 5)
+})
+
+test('a place list that is not the printed lines, once each and in order, is rejected', () => {
+  const lines = ['Dear fellow students,', 'Thank you!']
+  const box = () => boxed(lines, ['salutation', 'opening'])
+  const [top, bottom] = [{ blockId: 'block:2', role: 'salutation' }, { blockId: 'block:3', role: 'closing' }]
+  rejects(() => box().verify([]), 'L1.shape')
+  rejects(() => box().verify([top, top]), 'L1.shape')
+  rejects(() => box().verify([top, { ...bottom, role: 'ending' }]), 'L1.shape')
+  rejects(() => box().verify([top, { ...bottom, text: 'Thanks' }]), 'L1.shape')
+  rejects(() => box().verify([top, { ...bottom, blockId: 'block:9' }]), 'L1.shape')
+  rejects(() => box().apply([bottom, top]), 'C4.lines')
+  rejects(() => box().apply([bottom]), 'C4.lines')
+  rejects(() => box().apply([top, { ...bottom, line: 0 }]), 'C4.lines')
+  rejects(() => boxed([], []).verify([top]), 'G5.empty')
+})

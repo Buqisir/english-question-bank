@@ -5,8 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  ListMusic,
-  RefreshCw,
   RotateCcw,
   Volume,
 } from '../../icons'
@@ -14,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatCoreMeanings, type PublicVocabularyDictationSet } from '../../domain/vocabulary'
 import { getPublicVocabularyDictationSet, VocabularyApiError } from '../../services/vocabulary'
 import { getVocabularyAudioPath, type VocabularyAudioAccent } from '../vocabulary-listen/vocabularyAudioVariants'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
@@ -107,20 +106,14 @@ function DictationOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
 }
 
 function LoadState({ kind, onRetry }: { kind: 'missing' | 'revoked' | 'error'; onRetry: () => void }) {
-  const content = kind === 'revoked'
-      ? { title: '这份听写练习已停止分享', detail: '可以找老师要一张新的听写纸。' }
-      : kind === 'missing'
-        ? { title: '没有找到这份听写练习', detail: '链接可能不完整，再扫一次纸上的二维码。' }
-        : { title: '听写练习暂时无法打开', detail: '过一会儿再试一次。' }
-
   return (
-    <main className="vocabulary-dictation-message" aria-live="polite">
-      <div>
-        <ListMusic size={32} aria-hidden="true" />
-        <h1>{content.title}</h1>
-        <p>{content.detail}</p>
-        {kind === 'error' && <button type="button" onClick={onRetry}><RefreshCw size={16} />重新加载</button>}
-      </div>
+    <main className="app-boot-shell">
+      <h1 className="visually-hidden">自动听写</h1>
+      {kind === 'error'
+        ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: onRetry }}>听写练习暂时打不开，过一会儿再试一次。</EmptyState>
+        : <EmptyState scene="gone" role="alert">
+          {kind === 'revoked' ? '这份听写练习已停止分享，可以找老师要一张新的听写纸。' : '没有找到这份听写练习。再扫一次纸上的二维码，或者问问老师。'}
+        </EmptyState>}
     </main>
   )
 }

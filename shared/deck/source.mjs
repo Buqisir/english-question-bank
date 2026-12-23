@@ -4,7 +4,7 @@ import { normalizeContentText, questionFingerprint } from '../content-fingerprin
 import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
 import { displaysBold } from '../papersurface/sourceMarks.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
-import { PARAGRAPH_TOKEN, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
+import { PARAGRAPH_TOKEN, isTableCell, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
 import { deckGroupKind } from './groupKind.mjs'
 
@@ -35,7 +35,7 @@ export function deckProseResolver(paragraphs) {
       const paragraph = byId.get(id)
       if (!paragraph?.place) return '原文'
       const place = paragraph.place
-      if (words === undefined) return place
+      if (words === undefined || isTableCell(id)) return place
       const count = passageSentences(paragraph.text).length
       const index = sentenceOfWords(paragraph.text, words)
       if (count < 2 || index < 0) return place

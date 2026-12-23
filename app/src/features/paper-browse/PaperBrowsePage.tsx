@@ -57,7 +57,7 @@
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
+import { AlertTriangle, BoardList, BookOpen, ExternalLink, List, Maximize, PaperLined, Presentation, RefreshCw, Scissors, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -71,6 +71,7 @@ import { ContentSwap } from '../../shared-ui/ContentSwap.tsx'
 import { ObjectiveTeachingContent } from '../paper-intelligence/ObjectiveTeachingContent.tsx'
 import type { ObjectiveTeachingView } from '../paper-intelligence/objectiveTeachingContentAdapter.ts'
 import { Notice } from '../../shared-ui/Notice.tsx'
+import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
@@ -113,7 +114,7 @@ import {
   grammarFillRhythm,
 } from '../../../../shared/paper-canonical/grammarFillRhythm.mjs'
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
-import { errorText, isBrowserNetworkFailure, isChineseReason } from '../shared/errorCopy'
+import { errorCopy, errorText, isBrowserNetworkFailure, isChineseReason, type ErrorCopy } from '../shared/errorCopy'
 import { tracePaperOpen } from '../../services/paperOpenTrace'
 import { ApiError, apiFetch, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import {
@@ -1474,6 +1475,37 @@ function canonicalGroupSignatures(consumption: object, familyContractId: string,
   return signatures
 }
 
+/**
+ * 整卷页（手机）讲评面板拉起后，点的那道题的题干要露在面板上面（Fable 12-12 11:15 PT）：
+ * 题干底边不低于面板（拉起后的）顶边上方 12px；题干比可见区还高时，题干顶边贴顶栏下方 12px。本来就露着不动。
+ * 需要的话把卷面滚过去，返回实际滚了多少（卷面往上走为正），调用处把它并进同一次走位。
+ */
+function revealLectureQuestion(page: HTMLElement, shell: HTMLElement, snap: DockedSheetSnap): number {
+  const question = shell.querySelector<HTMLElement>('.paper-browse-content .ps-question--active')
+  const sheet = shell.querySelector<HTMLElement>('.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)')
+  if (!question || !sheet) return 0
+  const stem = question.querySelector<HTMLElement>('.ps-question-stem-button, .ps-question-stem') ?? question
+  const box = stem.getBoundingClientRect()
+  const sheetHeight = sheet.querySelector<HTMLElement>(`.eqb-docked-sheet-probe[data-probe='${snap}']`)?.offsetHeight ?? 0
+  if (!sheetHeight) return 0
+  const gap = 12
+  const bottomLimit = window.innerHeight - sheetHeight - gap
+  const topLimit = (page.querySelector(':scope > .topbar')?.getBoundingClientRect().bottom ?? 0) + gap
+  let want = 0
+  if (box.top < topLimit || box.height > bottomLimit - topLimit) want = box.top - topLimit
+  else if (box.bottom > bottomLimit) want = box.bottom - bottomLimit
+  if (Math.abs(want) < 1) return 0
+  // 有题组条时滚的是卷面容器，没有时滚窗口（和 usePhoneChromeAutoHide 一样两处都看）。
+  const scroller: { get: () => number, set: (value: number) => void } = shell.scrollHeight > shell.clientHeight + 1 && getComputedStyle(shell).overflowY !== 'visible'
+    ? { get: () => shell.scrollTop, set: (value) => { shell.scrollTop = value } }
+    : { get: () => window.scrollY, set: (value) => window.scrollTo(window.scrollX, value) }
+  // 这一下是页面自己滚的，顶栏自动收起不要当成人在往下读。
+  page.dataset.chromeSettleUntil = String(performance.now() + 400)
+  const from = scroller.get()
+  scroller.set(from + want)
+  return scroller.get() - from
+}
+
 export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const isOwnerView = useIsOwnerView()
   const user = useCurrentUser()
@@ -1619,6 +1651,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [error, setError] = useState<string | null>(null)
   // 拒绝的原文（英文契约原因、接口原话）不给老师看，只挂在出错区的 data-error-reason 上，给控制台和校验脚本对照。
   const [errorReason, setErrorReason] = useState('')
+  // 出错画哪一张、给哪个键：不在了的画空贝壳；一时没连上的给「重试」。
+  const [errorState, setErrorState] = useState<Pick<ErrorCopy, 'kind' | 'retryable'>>({ kind: 'unknown', retryable: true })
   const [analysisPdfBusy, setAnalysisPdfBusy] = useState(false)
   const analysisPdfSlow = useSlowWait(analysisPdfBusy)
   const [analysisPdfError, setAnalysisPdfError] = useState('')
@@ -1732,18 +1766,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const [lectureLeaving, setLectureLeaving] = useState(false)
   const [seenLectureOpen, setSeenLectureOpen] = useState(lectureOpen)
   const [groupDockFading, setGroupDockFading] = useState(false)
+  // 手机（<900，讲评在底部停靠面板里，全站过渡三期 BUB-505）：面板升起的同一帧题组条起步 120ms 淡出；
+  // 面板收起（卸掉）后题组条 120ms 淡回来。只是淡入淡出，减少动态效果时也演。
+  const [groupDockReturning, setGroupDockReturning] = useState(false)
   if (seenLectureOpen !== lectureOpen) {
     setSeenLectureOpen(lectureOpen)
     const animate = lectureMotionEnabled()
+    const sheet = typeof window !== 'undefined' && !window.matchMedia(`(min-width: ${LECTURE_SHEET_MAX_WIDTH}px)`).matches
     if (lectureOpen) {
       // 合到一半又开：从现在的位置直接走回去，不再从「还没来」起。
       if (lectureLeaving || !animate) setLectureShown(true)
       setLectureLeaving(false)
-      setGroupDockFading(animate)
+      setGroupDockFading(animate || sheet)
+      setGroupDockReturning(false)
     } else {
       setLectureShown(false)
       setLectureLeaving(animate)
       setGroupDockFading(false)
+      setGroupDockReturning(sheet)
     }
   }
   const lecturePanelCacheRef = useRef<ReactNode>(null)
@@ -1770,18 +1810,33 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }, [lectureLeaving])
   useLayoutEffect(() => {
     const dock = groupDockRef.current
-    if (!dock) return
-    for (const animation of dock.getAnimations()) if (animation.id === 'pb-lecture-dock') animation.cancel()
+    if (!dock) {
+      // 讲评打开时题组条还没挂上（卷面还在载）：没有可淡出的，直接算淡完，不然它挂上以后一直压在讲评面板上。
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGroupDockFading(false)
+      return
+    }
+    // 连点开合：新的一段从现在看得见的透明度接着走，不先跳回 1 或 0 再演（不闪）。取消前先读。
+    const previous = dock.getAnimations().filter((animation) => animation.id === 'pb-lecture-dock')
+    const from = previous.length > 0 ? Number.parseFloat(getComputedStyle(dock).opacity) : Number.NaN
+    for (const animation of previous) animation.cancel()
     const fade = readMotionRole('--motion-dismiss')
     if (!fade) return
     if (groupDockFading) {
-      const animation = dock.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fade.duration, easing: fade.easing, fill: 'forwards', id: 'pb-lecture-dock' })
+      // 手机上淡出的同时讲评面板从底边升起（升起时 z-index 19）：淡出这段把题组条压到 18，垫在面板后面，不盖住升上来的面板。
+      const start = Number.isFinite(from) ? from : 1
+      const animation = dock.animate([{ opacity: start, zIndex: 18 }, { opacity: 0, zIndex: 18 }], { duration: fade.duration, easing: fade.easing, fill: 'forwards', id: 'pb-lecture-dock' })
       animation.addEventListener('finish', () => setGroupDockFading(false), { once: true })
+    } else if (groupDockReturning) {
+      // 淡回来这段同样垫到 18：讲评面板正沉下去（替身 z 19），让它沉过去把题组条让出来，不叠在面板上。
+      const start = Number.isFinite(from) ? from : 0
+      const animation = dock.animate([{ opacity: start, zIndex: 18 }, { opacity: 1, zIndex: 18 }], { duration: fade.duration, easing: fade.easing, id: 'pb-lecture-dock' })
+      animation.addEventListener('finish', () => setGroupDockReturning(false), { once: true })
     } else if (lectureLeaving && shellRef.current) {
       const exit = readMotionRole('--motion-travel-large-exit', shellRef.current)
       if (exit) dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade.duration, delay: Math.max(0, exit.duration - fade.duration), easing: fade.easing, fill: 'backwards', id: 'pb-lecture-dock' })
     }
-  }, [groupDockFading, lectureLeaving])
+  }, [groupDockFading, groupDockReturning, lectureLeaving])
   const pickingGroups = !reviewRevision && !lectureOpen && !dictionaryOpen
   const [projectorViewport, setProjectorViewport] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(`(min-width: ${PROJECTOR_MIN_WIDTH}px)`).matches,
@@ -1833,6 +1888,90 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       return next
     })
   }
+  // 面板拉到半屏 / 全屏时顶栏第二行收起（.paper-browse-page--lecture-sheet-raised），卷面跟着上移一截；落回一行时又下移。
+  // 原来这一截是一帧跳过去的（iPhone 13 上 128px）。全站过渡三期 BUB-505：
+  // - 卷面和面板换档同一帧起步、同曲线同时长（--motion-reveal-drawer）走过去——量出类名换前换后卷面的位置差，先倒着挪回原处，再放它走到新位置；
+  // - 顶栏第二行（和审核行）不一帧消失 / 出现：收起时原处留一个看得见、点不到的副本 120ms 淡出（真的那行已经不占位），回来时真的那行 120ms 淡入；
+  // - 点的那道题要露在面板上面：拉起后题干会被面板压住（或在顶栏下面），就把卷面多滚这么一段，并进同一次走位。
+  const lectureSheetRaised = lectureSheet && lectureSheetSnap !== 'peek'
+  const seenLectureSheetRaisedRef = useRef(lectureSheetRaised)
+  useLayoutEffect(() => {
+    if (seenLectureSheetRaisedRef.current === lectureSheetRaised) return
+    seenLectureSheetRaisedRef.current = lectureSheetRaised
+    const page = pageRef.current
+    const shell = shellRef.current
+    if (!page || !shell || typeof shell.animate !== 'function') return
+    const reduced = prefersReducedMotion()
+    const travel = readMotionRole('--motion-reveal-drawer', shell)
+    const fadeOut = readMotionRole('--motion-dismiss', shell)
+    const fadeIn = readMotionRole('--motion-reveal', shell)
+    const chromeSelector = ':scope > .topbar .topbar-actions:not(.pb-chrome-ghost), :scope > .paper-review-controls:not(.pb-chrome-ghost)'
+    // 上一次的淡出副本还在：拿掉；真的那行上一段淡入：停掉（下面重新起）。
+    page.querySelectorAll('.pb-chrome-ghost').forEach((ghost) => ghost.remove())
+    page.querySelectorAll<HTMLElement>(chromeSelector).forEach((row) => row.getAnimations()
+      .filter((animation) => animation.id === 'pb-lecture-chrome').forEach((animation) => animation.cancel()))
+    // 挪的是卷面容器里的东西，不挪容器本身：底部面板挂在容器里，容器一带 translate 就成了固定定位的参照，面板会跟着飞走。
+    const movers = [...shell.children].filter((child): child is HTMLElement => child instanceof HTMLElement
+      && !child.classList.contains('eqb-docked-sheet') && getComputedStyle(child).position !== 'fixed')
+    // 上一段还没走完又换档：从现在看得见的位置接着走（取消前先读出还差的那段）。
+    const running = movers.flatMap((child) => child.getAnimations().filter((animation) => animation.id === 'pb-lecture-sheet-raise'))
+    const moving = movers.find((child) => child.getAnimations().some((animation) => animation.id === 'pb-lecture-sheet-raise'))
+    const carried = moving ? Number.parseFloat(getComputedStyle(moving).translate.split(/\s+/)[1] ?? '0') || 0 : 0
+    for (const animation of running) animation.cancel()
+    const raisedClass = 'paper-browse-page--lecture-sheet-raised'
+    const after = shell.getBoundingClientRect().top
+    page.classList.toggle(raisedClass, !lectureSheetRaised)
+    const before = shell.getBoundingClientRect().top
+    const leaving = lectureSheetRaised
+      ? [...page.querySelectorAll<HTMLElement>(chromeSelector)].map((row) => ({ row, rect: row.getBoundingClientRect(), display: getComputedStyle(row).display }))
+        .filter(({ rect, display }) => display !== 'none' && rect.height > 0)
+      : []
+    page.classList.toggle(raisedClass, lectureSheetRaised)
+    const extra = lectureSheetRaised ? revealLectureQuestion(page, shell, lectureSheetSnap) : 0
+    const delta = before - after + carried + extra
+    if (!reduced && travel && Math.abs(delta) >= 1) {
+      for (const child of movers) {
+        child.animate([{ translate: `0 ${delta}px` }, { translate: '0 0' }], { duration: travel.duration, easing: travel.easing, id: 'pb-lecture-sheet-raise' })
+      }
+    }
+    if (lectureSheetRaised && fadeOut) {
+      // 卷面的字这时已经铺到让出来的这一条里，不挡住就会一帧盖掉副本（12-23 演示站逐帧看出）：先垫一块页面底色，和副本一起淡出，把卷面露出来。
+      if (leaving.length > 0) {
+        const top = Math.min(...leaving.map(({ rect }) => rect.top))
+        const plate = document.createElement('div')
+        plate.className = 'pb-chrome-ghost'
+        plate.setAttribute('aria-hidden', 'true')
+        Object.assign(plate.style, { position: 'fixed', left: '0', right: '0', top: `${top}px`, height: `${Math.max(0, before - top)}px`,
+          zIndex: '1', pointerEvents: 'none', background: getComputedStyle(document.body).backgroundColor })
+        shell.before(plate)
+        const animation = plate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fadeOut.duration, easing: fadeOut.easing, fill: 'forwards', id: 'pb-lecture-chrome' })
+        animation.addEventListener('finish', () => plate.remove(), { once: true })
+      }
+      for (const { row, rect, display } of leaving) {
+        // 副本插在原处旁边（还吃得到整卷页给这一行的样式），固定在它刚才的位置上，不占位、点不到、读屏不读。
+        const ghost = row.cloneNode(true) as HTMLElement
+        ghost.classList.add('pb-chrome-ghost')
+        ghost.setAttribute('aria-hidden', 'true')
+        ghost.inert = true
+        for (const el of [ghost, ...ghost.querySelectorAll<HTMLElement>('[id], [name]')]) { el.removeAttribute('id'); el.removeAttribute('name') }
+        Object.assign(ghost.style, { display, position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`,
+          height: `${rect.height}px`, margin: '0', boxSizing: 'border-box', pointerEvents: 'none', zIndex: '2' })
+        row.after(ghost)
+        // 祖先上有 transform / backdrop-filter 时 fixed 不是相对窗口：量一次，差多少补多少。
+        const placed = ghost.getBoundingClientRect()
+        if (Math.abs(placed.left - rect.left) > 0.5 || Math.abs(placed.top - rect.top) > 0.5) {
+          ghost.style.left = `${2 * rect.left - placed.left}px`
+          ghost.style.top = `${2 * rect.top - placed.top}px`
+        }
+        const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fadeOut.duration, easing: fadeOut.easing, fill: 'forwards', id: 'pb-lecture-chrome' })
+        animation.addEventListener('finish', () => ghost.remove(), { once: true })
+      }
+    } else if (!lectureSheetRaised && fadeIn) {
+      for (const row of page.querySelectorAll<HTMLElement>(chromeSelector)) {
+        row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fadeIn.duration, easing: fadeIn.easing, id: 'pb-lecture-chrome' })
+      }
+    }
+  }, [lectureSheetRaised, lectureSheetSnap])
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
   // 两个循环并存互抢滚动打 ping-pong）。
@@ -2096,8 +2235,10 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         const crashed = !isBrowserNetworkFailure(e)
           && (e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError)
         console.error('PaperBrowse load failed:', e)
-        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : errorText(e, { subject: '这份卷' }))
+        const copy = errorCopy(e, { subject: '这份卷' })
+        setError(crashed ? '卷面文件没读出来，可能是这份卷的数据格式变了' : copy.text)
         // 只记错误码和服务器的短原因（前端有意拒绝时是那句原因），不记整段异常和代码崩溃原文。
+        setErrorState(crashed ? { kind: 'rejected', retryable: false } : copy)
         setErrorReason(e instanceof ApiError ? [e.code, e.serverMessage].filter(Boolean).join(' ')
           : crashed || !(e instanceof Error) ? '' : e.message)
         setSettledTargetKey(productTargetKey)
@@ -2140,8 +2281,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ? fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json`)
           : Promise.resolve(null),
         listeningGroupIds.length
-          ? // ?sentences=2：服务端读出时合印刷折行（BUB-478），换个地址避开旧的一年缓存。
-          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=2`)
+          ? // ?sentences=3：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638），换个地址避开旧的一年缓存。
+          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=3`)
           : Promise.resolve(null),
       ])
       if (cancelled) return
@@ -5548,15 +5689,13 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         {embeddedReview ? renderEmbeddedToolbar?.()
           : <AppTopbar {...shellNav} pageTitle="整卷预览" onBack={onBackToWorkbench} />}
         <ErrorSurface className="paper-browse-error" data-error-reason={errorReason || undefined}>
-          {/* 共用提示行：哪里没成功、东西还在不在（自己的话），后面是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
-              不登服务器英文原话和状态码（2026-12-02），行尾「返回找题」。 */}
-          <Notice
-            kind="error"
-            detail={error || null}
-            action={{ label: embeddedReview ? '返回列表' : '返回找题', icon: <ArrowLeft size={16} aria-hidden="true" />, onClick: onBackToWorkbench }}
-          >
-            整卷预览没打开，题库和草稿卷都没动
-          </Notice>
+          {/* 哪里没成功、东西还在不在（自己的话），中间是 errorCopy 换好的中文（卷已经不在了、暂时没连上…），
+              不登服务器英文原话和状态码（2026-12-02）。再试有用的给「重试」，没用的给「返回找题」；审阅里嵌的预览不整页刷新。 */}
+          <EmptyState scene={errorState.kind === 'not-found' ? 'gone' : 'offline'} role="alert" action={errorState.retryable && !embeddedReview
+            ? { label: '重试', onClick: () => window.location.reload() }
+            : { label: embeddedReview ? '返回列表' : '返回找题', onClick: onBackToWorkbench }}>
+            {errorState.kind === 'not-found' ? `${error}。` : `整卷预览没打开${error ? `：${error}` : ''}。题库和草稿卷都没动。`}
+          </EmptyState>
         </ErrorSurface>
       </div>
     )

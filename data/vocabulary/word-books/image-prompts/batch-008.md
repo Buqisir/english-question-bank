@@ -146,7 +146,7 @@
 | 139 | guide | n. 提供导览的工具 | The museum gives visitors an audio guide. | 新写已批 | person | public | A visitor with headphones holds a small audio guide while looking at a statue. |
 | 140 | come up with | 短语 想出；提出（点子、办法或答案） | The students came up with a clever idea. | 新写已批 | people | school | Students around a table covered with paper notes lean in excitedly together. |
 | 141 | side | n. 方面 | Grandpa showed his funny side at the party. | 新写已批 | people | home | An old man wearing a silly party hat dances while his family laughs. |
-| 142 | historian | n. 历史学家 | The historian studies old maps in the library. | 新写已批 | person | public | A historian bends over a large old map spread on a library table, magnifying glass in hand. |
+| 142 | historian | n. 历史学家 | The historian studies old maps in the library. | 新写已批 | person | public | In a library a historian with a magnifying glass bends over a large old map on the table, a map of a walled town with a gate, crooked streets and a river. |
 | 143 | undergraduate | n. 本科生 | The undergraduates listen to a lecture. | 新写已批 | people | school | Students sit in rows in a big lecture hall, listening and taking notes. |
 | 144 | get up | 短语 起床 | I get up at six every morning. | 新写已批 | person | home | A boy stretches as he gets out of bed, morning light at the window. |
 | 145 | English | adj. 英格兰的 | We visited an English village with stone cottages. | 新写已批 | none | travel | A quiet English village street with stone cottages and flower gardens. |

@@ -155,7 +155,7 @@ assert(unit.includes('WorkingDirectory=/opt/eqb/english-question-bank'), 'eqb.se
 // 2026-12-07 incident: the production unit caps its cgroup so a runaway Node
 // is OOM-killed and restarted instead of swap-thrashing the 4 GB host.
 const releaseUnit = readText(ROOT, 'deploy/eqb-release.service')
-for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=stop', 'Restart=always', 'Environment=MALLOC_ARENA_MAX=2']) {
+for (const line of ['MemoryHigh=2611M', 'MemoryMax=2700M', 'MemorySwapMax=256M', 'OOMPolicy=continue', 'Restart=always', 'Environment=MALLOC_ARENA_MAX=2']) {
   assert(new RegExp(`^${line}$`, 'm').test(releaseUnit), `eqb-release.service sets ${line}`)
 }
 
@@ -255,6 +255,22 @@ assert(/^ExecStartPost=-\/bin\/bash \/opt\/eqb\/current\/deploy\/eqb-pressure-wa
     assert(goneWithin(victim.pid, KILL_BOUND_MS), 'the detached watcher started by "start" does the kill')
     victim.kill('SIGKILL')
   }
+  // BUB-553: with Delegate=memory/DelegateSubgroup=main the watcher reads the unit's cgroup from the
+  // main process and strips the delegated subgroup; without delegation it reads the unit as before.
+  for (const [cgroupLine, expected] of [
+    ['0::/system.slice/eqb.service/main', '/sys/fs/cgroup/system.slice/eqb.service/memory.pressure'],
+    ['0::/system.slice/eqb.service', '/sys/fs/cgroup/system.slice/eqb.service/memory.pressure'],
+  ]) {
+    const proc = mkdtempSync(join(tmpdir(), 'eqb-watchdog-proc-'))
+    mkdirSync(join(proc, '4242'))
+    writeFileSync(join(proc, '4242', 'cgroup'), `${cgroupLine}\n`)
+    const printed = spawnSync('bash', [watchdog, 'pressure-file', '4242'], { encoding: 'utf8',
+      env: { ...process.env, EQB_PRESSURE_WATCHDOG_FILE: '', EQB_PRESSURE_WATCHDOG_PROC: proc } })
+    assert(printed.stdout.trim() === expected, `watchdog reads the unit cgroup for ${cgroupLine} (got ${printed.stdout.trim()})`)
+    rmSync(proc, { recursive: true, force: true })
+  }
+  assert(/^Delegate=memory$/m.test(releaseUnit) && /^DelegateSubgroup=main$/m.test(releaseUnit),
+    'eqb-release.service delegates the memory controller with the processes in eqb.service/main (BUB-553)')
   const badPid = spawnSync('bash', [watchdog, 'start', ''], { encoding: 'utf8' })
   assert(badPid.status === 0, 'watchdog never fails eqb start on a bad MAINPID')
   rmSync(dir, { recursive: true, force: true })

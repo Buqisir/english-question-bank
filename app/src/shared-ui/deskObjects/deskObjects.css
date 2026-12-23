@@ -1,0 +1,365 @@
+/* 桌上的物件（DeskObjects.tsx，BUB-571）。规矩见那边的文件头。
+ * 尺寸按 --desk-scale 缩（手机 0.86），字不跟着缩：封面字一律 ≥ 12px（卷子正文是画面，不是给人读的字，除外）。
+ * 雾色三种（雾绿、晨黄、长春蓝）是 Owner 2026-12-21 准的例外，只给这几件封面，不进别的界面（BRAND.md §1.5）。 */
+
+.eqb-desk-object {
+  --desk-edge: rgb(27 43 51 / 0.13);
+  --desk-cover-mint: #c4ecdd;      /* 薄荷雾：听力题本 */
+  --desk-cover-dawn: #fcf0d2;      /* 晨黄：字帖书名带 */
+  --desk-cover-periwinkle: #c9d8f5; /* 长春蓝：最底下一张单词卡 */
+  --desk-metal: #8fa3ac;           /* 石色：卡环 */
+  --desk-metal-light: #a9bac2;     /* 石面：订书钉、四线格 */
+  --desk-serif: "Times New Roman", Tinos, "Songti SC", "Noto Serif SC", serif;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  color: var(--eqb-color-text);
+  text-align: start;
+  transition: transform var(--motion-glide);
+}
+
+.eqb-desk-object *,
+.eqb-desk-object *::before {
+  box-sizing: border-box;
+}
+
+.eqb-desk-face,
+.eqb-desk-under {
+  border: 1px solid var(--desk-edge);
+  background: var(--eqb-color-paper);
+}
+
+.eqb-desk-face {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(27 43 51 / 0.05);
+}
+
+/* 露出来的边：越靠里越往右上错，每层 2px，最多 4 层。一整排都用这一个方向（同一个人从同一处看过来），
+ * 别给某一件单独改斜度。--n 是第几层（最里面最大）。 */
+.eqb-desk-under {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--n) * var(--under-x, 2px)), calc(var(--n) * var(--under-y, -2px)));
+}
+
+.eqb-desk-two {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* ── 抬起：只动位置；深一档的影子是单独一层，淡入（不逐帧重画） ── */
+.eqb-desk-lift-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 2px 3px rgb(27 43 51 / 0.06), 0 6px 14px rgb(27 43 51 / 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-state);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-desk-lift]:hover .eqb-desk-object:not([data-empty]) { transform: translateY(-6px); }
+  [data-desk-lift]:hover .eqb-desk-object[data-object='sheet']:not([data-empty]) { transform: translateY(-4px); }
+  [data-desk-lift]:hover .eqb-desk-lift-shadow { opacity: 1; }
+}
+
+[data-desk-lift]:has(:focus-visible) .eqb-desk-object:not([data-empty]) { transform: translateY(-6px); }
+[data-desk-lift]:has(:focus-visible) .eqb-desk-lift-shadow { opacity: 1; }
+
+[data-desk-lift]:active .eqb-desk-object:not([data-empty]) {
+  transform: translateY(1px);
+  transition: transform var(--motion-press);
+}
+
+[data-desk-lift]:active .eqb-desk-lift-shadow { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eqb-desk-object,
+  .eqb-desk-lift-shadow { transition: none; }
+  [data-desk-lift][data-desk-lift] .eqb-desk-object.eqb-desk-object:not([data-empty]) { transform: none; }
+}
+
+/* ── 摊开的卷子 ── */
+.eqb-desk-object[data-object='sheet'] {
+  height: var(--desk-sheet-height, 244px);
+}
+
+.eqb-desk-object[data-object='sheet'] .eqb-desk-face {
+  padding: 20px 20px 0;
+  font: 8.2px/1.62 var(--desk-serif);
+}
+
+.eqb-desk-object[data-object='sheet'] .eqb-desk-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-bottom: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.eqb-desk-section {
+  display: block;
+  margin: 7px 0 2px;
+  font-size: 1.07em;
+  font-weight: 700;
+}
+
+.eqb-desk-p {
+  display: block;
+  color: var(--eqb-color-text-secondary);
+  text-align: justify;
+  text-indent: 1.6em;
+}
+
+.eqb-desk-stem {
+  display: block;
+  margin-top: 0.5em;
+  color: var(--eqb-color-text-secondary);
+}
+
+/* 纸面往下淡掉：下面还有，不在这里读完。 */
+.eqb-desk-object[data-object='sheet'] .eqb-desk-face::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 46px;
+  background: linear-gradient(rgb(255 255 255 / 0), var(--eqb-color-paper));
+  content: '';
+}
+
+/* ── 一叠卷子 ── */
+.eqb-desk-object[data-object='papers'] {
+  width: calc(112px * var(--desk-scale, 1));
+  height: calc(148px * var(--desk-scale, 1));
+}
+
+.eqb-desk-object[data-object='papers'] .eqb-desk-face {
+  padding: 11px 8px 0;
+  font: 4.6px/1.6 var(--desk-serif);
+}
+
+.eqb-desk-object[data-object='papers'] .eqb-desk-title {
+  margin-bottom: 4px;
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ── 本子（题本、字帖）：左边是书脊，右边是翻口 ── */
+.eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) {
+  width: calc(112px * var(--desk-scale, 1));
+  height: calc(148px * var(--desk-scale, 1));
+  border-radius: var(--eqb-radius-badge) var(--eqb-radius-control) var(--eqb-radius-control) var(--eqb-radius-badge);
+}
+
+.eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) .eqb-desk-face { border-radius: inherit; }
+
+.eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) .eqb-desk-under {
+  border-radius: inherit;
+}
+
+.eqb-desk-object:is([data-object='notebook'], [data-object='copybook']) .eqb-desk-face::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 13px;
+  background: linear-gradient(90deg, rgb(27 43 51 / 0.05), rgb(27 43 51 / 0.02) 70%, rgb(27 43 51 / 0.13) 92%, rgb(255 255 255 / 0.5) 100%);
+  content: '';
+}
+
+.eqb-desk-object[data-object='notebook'] .eqb-desk-face { background: var(--desk-cover-mint); }
+
+.eqb-desk-label {
+  position: absolute;
+  top: calc(20px * var(--desk-scale, 1));
+  right: 8px;
+  left: 21px;
+  padding: 6px 7px;
+  border-radius: var(--eqb-radius-badge);
+  background: var(--eqb-color-paper);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.eqb-desk-label small {
+  display: block;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 400;
+}
+
+.eqb-desk-wave {
+  position: absolute;
+  bottom: calc(18px * var(--desk-scale, 1));
+  left: 26px;
+  width: calc(100% - 39px);
+  fill: var(--eqb-color-action);
+  opacity: 0.55;
+}
+
+.eqb-desk-object[data-object='copybook'] .eqb-desk-band {
+  display: block;
+  height: calc(46px * var(--desk-scale, 1));
+  padding: 6px 8px 0 21px;
+  background: var(--desk-cover-dawn);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.eqb-desk-lines {
+  position: absolute;
+  right: 9px;
+  bottom: calc(16px * var(--desk-scale, 1));
+  left: 21px;
+  width: calc(100% - 30px);
+  height: calc(68px * var(--desk-scale, 1));
+  fill: none;
+  stroke: var(--desk-metal-light);
+  stroke-width: 0.8;
+}
+
+.eqb-desk-lines path[data-mid] { stroke-dasharray: 2 2; }
+
+/* ── 单词卡 ── */
+.eqb-desk-object:is([data-object='cards'], [data-object='cards-small']) {
+  --ring-scale: var(--desk-scale, 1);
+  --under-x: calc(2px * var(--ring-scale));
+  --under-y: calc(-2px * var(--ring-scale));
+  --desk-hole-edge: rgb(27 43 51 / 0.2);
+  width: calc(132px * var(--desk-scale, 1));
+  height: calc(88px * var(--desk-scale, 1));
+  border-radius: var(--eqb-radius-control);
+}
+
+.eqb-desk-object:is([data-object='cards'], [data-object='cards-small']) :is(.eqb-desk-face, .eqb-desk-under) { border-radius: inherit; }
+
+.eqb-desk-object[data-object='cards'] .eqb-desk-face { padding: calc(24px * var(--desk-scale, 1)) 8px 0 calc(28px * var(--desk-scale, 1)); }
+
+.eqb-desk-word {
+  display: block;
+  overflow: hidden;
+  font: 600 17px/1.25 var(--desk-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eqb-desk-word[data-long] { font-size: 14px; }
+
+.eqb-desk-ipa {
+  display: block;
+  overflow: hidden;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eqb-desk-object[data-object='cards-small'] {
+  --ring-scale: 0.75;
+  width: 78px;
+  height: 52px;
+}
+
+.eqb-desk-object[data-object='cards-small'] .eqb-desk-face { padding: 16px 5px 0 17px; }
+.eqb-desk-object[data-object='cards-small'] .eqb-desk-word { font-size: 13px; }
+.eqb-desk-object[data-object='cards-small'] .eqb-desk-word[data-long] { font-size: 12px; }
+
+/* 卡环：位置和形状见 ringGeometry.ts。孔是每张卡底色上的一个透明圆，看进去是下面几张卡的孔边和背景。 */
+.eqb-desk-object:is([data-object='cards'], [data-object='cards-small']) :is(.eqb-desk-face, .eqb-desk-under) {
+  --hole: calc(4.4px * var(--ring-scale));
+  background: radial-gradient(circle at calc(12px * var(--ring-scale) - 1px) calc(12px * var(--ring-scale) - 1px),
+    transparent calc(var(--hole) - 0.3px), var(--desk-hole-edge) calc(var(--hole) + 0.2px) calc(var(--hole) + 0.7px), var(--desk-card, var(--eqb-color-paper)) calc(var(--hole) + 1.2px));
+}
+
+.eqb-desk-ring + .eqb-desk-under { --desk-card: var(--desk-cover-periwinkle); }
+.eqb-desk-object:is([data-object='cards'], [data-object='cards-small']) .eqb-desk-under { --desk-hole-edge: rgb(27 43 51 / 0.12); }
+
+.eqb-desk-ring {
+  position: absolute;
+  top: calc(-16px * var(--ring-scale));
+  left: calc(-16px * var(--ring-scale));
+  width: calc(48px * var(--ring-scale));
+  height: calc(48px * var(--ring-scale));
+}
+
+.eqb-desk-ring[data-front] { z-index: 2; }
+.eqb-desk-ring path { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.eqb-desk-ring [data-part='hole'] { fill: rgb(27 43 51 / 0.07); }
+.eqb-desk-ring [data-part='wire'] { stroke: var(--desk-metal); }
+.eqb-desk-ring [data-part='light'] { stroke: #dfe8ec; stroke-width: 0.8; stroke-linecap: round; }
+
+/* ── PDF 册 ── */
+.eqb-desk-object[data-object='booklet'] {
+  width: calc(108px * var(--desk-scale, 1));
+  height: calc(148px * var(--desk-scale, 1));
+}
+
+.eqb-desk-object[data-object='booklet'] .eqb-desk-face { padding: calc(20px * var(--desk-scale, 1)) 9px 0 17px; }
+
+.eqb-desk-object[data-object='booklet'] .eqb-desk-title {
+  font: 700 var(--eqb-font-size-xs)/1.4 var(--desk-serif);
+}
+
+.eqb-desk-object[data-object='booklet'] .eqb-desk-band {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(34px * var(--desk-scale, 1));
+  padding-left: 17px;
+  background: var(--eqb-color-border);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 500;
+  line-height: calc(34px * var(--desk-scale, 1));
+}
+
+.eqb-desk-staple {
+  position: absolute;
+  top: 23%;
+  left: 6px;
+  width: 2px;
+  height: 13px;
+  border-radius: var(--eqb-radius-pill);
+  background: var(--desk-metal-light);
+}
+
+.eqb-desk-staple + .eqb-desk-staple { top: 66%; }
+
+/* ── 耳机 ── */
+.eqb-desk-headphones {
+  display: block;
+  width: 78px;
+  height: 70px;
+  fill: none;
+}
+
+.eqb-desk-headphones [data-part='shadow'] { fill: var(--eqb-color-text); opacity: 0.07; }
+/* 耳垫朝里、背光，用深一档的石色：浅灰会和页面底色糊在一起，看着像缺了一块（Owner 2026-12-22）。 */
+.eqb-desk-headphones [data-part='band'] { stroke: #7f949e; stroke-linecap: round; stroke-width: 5; }
+.eqb-desk-headphones [data-part='light'] { stroke: #b9c8cf; stroke-linecap: round; stroke-width: 1.4; }
+.eqb-desk-headphones [data-part='cup'] { fill: #7f949e; }
+.eqb-desk-headphones [data-part='pad'] { fill: #4b606b; }
+
+/* ── 还没有的：只留一个浅印子 ── */
+.eqb-desk-object[data-empty] .eqb-desk-face {
+  border-color: transparent;
+  background: var(--eqb-color-desk);
+  box-shadow: none;
+}
+
+.eqb-desk-object[data-empty] .eqb-desk-face::after { display: none; }

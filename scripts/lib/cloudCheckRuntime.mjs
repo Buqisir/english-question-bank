@@ -60,6 +60,6 @@ export function ensureCheckTools({ cloud = process.env.CLAUDE_CODE_REMOTE === 't
   log(`\n本机缺检查要用的程序：${absent.join('、')}；正在装 ${packages.join('、')}`)
   install(packages)
   const still = missing()
-  log(still.length === 0 ? '已装好' : `没装上：${still.join('、')}。用到它们的检查会误红，要看 CI 的结果`)
+  log(still.length === 0 ? '已装好' : `没装上：${still.join('、')}。没有它们检查跑不起来，先手动装上`)
   return still
 }

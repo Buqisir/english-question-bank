@@ -418,6 +418,12 @@
   text-align: right;
 }
 
+/* 只有结束语、没有署名：照原卷靠左、缩进两格（applicationGivenLayout.mjs）。 */
+:is(.pi-writing-answer-bottom, .canonical-application-given-bottom)[data-given-align="left"] {
+  padding-left: 2em;
+  text-align: left;
+}
+
 :is(.ps-canonical-application-notice-line, .canonical-application-notice-line) {
   display: block;
   width: fit-content;

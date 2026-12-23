@@ -71,30 +71,15 @@ try {
   check('接着做：Enter 走站内跳转到草稿卷', page.url().includes('view=draft-paper'), page.url())
 
   // 2. 最近上新
-  await page.goto(rig.base + '/'); await page.locator('.concierge-paper-list').first().waitFor({ timeout: 30000 }); await settle(page, 1500)
-  const recent = page.locator('.concierge-paper-row[data-recent]').first()
-  if (await recent.count()) {
-    const hit = recent.locator('.concierge-paper-row-head > .eqb-row-hit')
-    await hit.focus()
+  await page.goto(rig.base + '/'); await page.locator('.home-row-list').first().waitFor({ timeout: 30000 }); await settle(page, 1500)
+  // 2026-12-23（BUB-623）起整行进整卷，不再展开；展开和题组行在下面浏览页看。
+  const recentHit = page.locator('[data-home-section="recent"] .eqb-row-hit').first()
+  if (await recentHit.count()) {
+    await recentHit.focus()
     const a = await active(page)
-    check('最近上新：整行目标是按钮，名字是年份 + 卷名，aria-expanded=false', a.tag === 'button' && a.expanded === 'false', a)
-    await page.keyboard.press('Tab'); const b = await active(page)
-    check('最近上新：下一站是「看整卷」（次要键分开到达）', /看整卷/.test(b.name), b)
-    await hit.focus(); await page.keyboard.press('Enter'); await settle(page, 1200)
-    check('最近上新：Enter 展开（is-expanded、aria-expanded=true）', await recent.evaluate((e) => e.classList.contains('is-expanded')) && (await hit.getAttribute('aria-expanded')) === 'true', null)
-    // 进题组行
-    const stops = []
-    for (let i = 0; i < 6; i += 1) { await page.keyboard.press('Tab'); stops.push(await active(page)) }
-    check('展开后 Tab：看整卷 → 题组行整行目标（链接）→「+」→「⋯」', stops, stops.map((s) => `${s.tag}:${s.name}`))
-    const groupHit = recent.locator('.concierge-group-row-line > .eqb-row-hit').first()
-    if (await groupHit.count()) {
-      const url0 = page.url()
-      await recent.locator('.concierge-group-row-line').first().locator('.concierge-group-row-menu-trigger').click(); await sleep(400)
-      check('点题组行的「⋯」不打开详情（只开菜单）', page.url() === url0 && (await page.locator('[role=menu]').count()) > 0, page.url())
-      await page.keyboard.press('Escape'); await sleep(200)
-      await groupHit.focus(); await page.keyboard.press('Enter'); await settle(page, 1500)
-      check('题组行整行目标按 Enter 去详情', page.url().includes('view=detail'), page.url())
-    }
+    check('最近上新：整行目标是链接', a.tag === 'a', a)
+    await page.keyboard.press('Enter'); await settle(page, 1500)
+    check('最近上新：Enter 进整卷', page.url().includes('view=paper-browse'), page.url())
   } else check('最近上新：首页没有这一块（数据不够）', false, null)
 
   // 3. 浏览页
@@ -107,6 +92,20 @@ try {
   check('浏览页卷行：Enter 展开', await bRow.evaluate((e) => e.classList.contains('is-expanded')), null)
   await page.keyboard.press(' '); await settle(page, 800)
   check('浏览页卷行：空格收起', !(await bRow.evaluate((e) => e.classList.contains('is-expanded'))), null)
+  await page.keyboard.press('Enter'); await settle(page, 1200)
+  // 进题组行
+  const stops = []
+  for (let i = 0; i < 6; i += 1) { await page.keyboard.press('Tab'); stops.push(await active(page)) }
+  check('展开后 Tab：看整卷 → 题组行整行目标（链接）→「+」→「⋯」', stops, stops.map((s) => `${s.tag}:${s.name}`))
+  const groupHit = bRow.locator('.concierge-group-row-line > .eqb-row-hit').first()
+  if (await groupHit.count()) {
+    const url0 = page.url()
+    await bRow.locator('.concierge-group-row-line').first().locator('.concierge-group-row-menu-trigger').click(); await sleep(400)
+    check('点题组行的「⋯」不打开详情（只开菜单）', page.url() === url0 && (await page.locator('[role=menu]').count()) > 0, page.url())
+    await page.keyboard.press('Escape'); await sleep(200)
+    await groupHit.focus(); await page.keyboard.press('Enter'); await settle(page, 1500)
+    check('题组行整行目标按 Enter 去详情', page.url().includes('view=detail'), page.url())
+  }
 
   // 4. 首页搜索结果
   await page.goto(rig.base + '/'); await settle(page, 1500)

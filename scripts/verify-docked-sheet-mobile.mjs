@@ -95,6 +95,9 @@ try {
 
   const cdp = await context.newCDPSession(page)
   const touchDrag = async (deltaY, { steps = 8, pauseMs = 16, holdMs = 0 } = {}) => {
+    // 面板第一次出现、换档都是走过去的（BUB-505）：等它停稳再量把手在哪，不然手指落在它刚离开的地方。
+    // 升到一半按住就跟手另有检查（verify-site-transitions 第 22 组）。
+    await sheet.evaluate(async node => { await Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => {}))) })
     const box = await page.locator('.eqb-docked-sheet-handle').boundingBox()
     const x = box.x + box.width / 2
     const y = box.y + box.height / 2

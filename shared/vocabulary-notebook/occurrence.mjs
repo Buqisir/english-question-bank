@@ -28,8 +28,11 @@ export function extractNotebookOccurrence(stream, start, end) {
   if (!word) throw fail('NOTEBOOK_NOT_A_WORD', '请选择一个完整的英文单词')
   const sentences = splitSentences(stream.text)
   const covered = sentences.filter((sentence) => sentence.end > word.start && sentence.start < word.end)
-  if (covered.length > 1) throw fail('NOTEBOOK_CROSSES_SENTENCE', '一次只能加入一个句子里的单词')
-  const sentence = covered[0] || { start: 0, end: stream.text.length, text: stream.text }
+  // U. S. 会被切成两句（BUB-617）：缩写跨到的几句合成一句。
+  if (covered.length > 1 && !word.abbreviation) throw fail('NOTEBOOK_CROSSES_SENTENCE', '一次只能加入一个句子里的单词')
+  const sentence = covered.length > 1
+    ? { start: covered[0].start, end: covered.at(-1).end, text: stream.text.slice(covered[0].start, covered.at(-1).end) }
+    : covered[0] || { start: 0, end: stream.text.length, text: stream.text }
   if (sentence.text.length > NOTEBOOK_SENTENCE_LIMIT) {
     throw fail('NOTEBOOK_SENTENCE_TOO_LONG', '这句话太长，不能加入生词本', 413)
   }

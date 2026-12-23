@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Backpack, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
+import { Armchair, ArrowLeft, DictionaryLookup, PaperCheck, LogOut, Pencil, Settings } from '../icons'
 import { Button } from '../shared-ui/Button.tsx'
+import { Menu, type MenuEntry } from '../shared-ui/Menu.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
 import { backLabel, readBackOrigin } from './backOrigin.ts'
 import { pageColumnProps, type PageWidth } from '../shared-ui/pageColumnProps.ts'
@@ -58,6 +59,9 @@ export type AppTopbarNav = {
 const MY_SPACE_SECTION: ReadonlySet<NonNullable<AppTopbarNav['currentNav']>> = new Set([
   'my-space', 'my-space-section', 'vocabulary-notebook', 'vocabulary-review', 'listening-notebooks',
 ])
+
+/** 手机上子页标题最长几个字还和「个人空间」「獭獭词典」的字一起放得下（390 宽）；更长的让位给标题，导航只留图标。 */
+const PHONE_TITLE_MAX = 5
 
 /** 顶栏对齐的版心档：全站固定宽档 1200（D3，BUB-499），换页时顶栏不横移。 */
 const TOPBAR_COLUMN: PageWidth = 'wide'
@@ -204,10 +208,23 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
     )
   }
 
+  // 手机上导航写全名（BUB-523，Owner 2026-12-23 同意）：放得下的页才写——首页，和标题短、自己不往顶栏塞控件的子页。
+  // 卷面页（整卷、草稿卷）和长标题的页把地方让给标题，导航照旧只留图标。
+  const phoneLabels = !props.actionsSlot && (variant === 'home' || (props.pageWidth !== undefined && (props.pageTitle ?? '').length <= PHONE_TITLE_MAX))
+  // 手机：管理、试卷审核、退出收进头像菜单，顶栏只留两个人人都用的入口。
+  const accountItems: MenuEntry[] = [
+    ...(props.onOpenOpsReview ? [{ key: 'review', label: '试卷审核', icon: <PaperCheck size={16} />, onSelect: props.onOpenOpsReview }] : []),
+    ...(props.showAdmin && props.onToggleAdmin
+      ? [{ key: 'admin', label: props.adminActive ? '退出管理' : '管理', icon: <Settings size={16} />, onSelect: props.onToggleAdmin }] : []),
+    { key: 'logout', label: '退出登录', description: props.user?.username, icon: <LogOut size={16} />, onSelect: props.onLogout },
+  ]
+
+  const topbarClass = variant === 'home' ? 'topbar' : 'topbar topbar-sub'
   return (
-    <header {...(props.pageWidth
-      ? pageColumnProps(TOPBAR_COLUMN, variant === 'home' ? 'topbar' : 'topbar topbar-sub')
-      : { className: variant === 'home' ? 'topbar' : 'topbar topbar-sub' })}>
+    <header {...(props.pageWidth ? pageColumnProps(TOPBAR_COLUMN, topbarClass) : { className: topbarClass })}
+      data-phone-labels={phoneLabels || undefined}
+      // 标题和亮着的导航同名（獭獭词典）：手机上只留导航那一个。
+      data-phone-title-repeats={(phoneLabels && props.currentNav === 'dictionary' && props.pageTitle === '獭獭词典') || undefined}>
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
           <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={back.onClick}>
@@ -296,6 +313,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {/* 「管理」只在首页出现，放在导航最左（全站过渡一期 BUB-499）：离开首页它消失时，右边的键不跟着横移。 */}
         {props.showAdmin && props.onToggleAdmin && (
           <Button
+            className="topbar-desk-only"
             size={navSize}
             icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
             onClick={props.onToggleAdmin}
@@ -307,7 +325,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {(props.onOpenMySpace || inMySpace) && (
           <Button
             size={navSize}
-            icon={<Backpack size={16} variant={inMySpace ? 'fill' : 'line'} />}
+            icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
             onClick={props.onOpenMySpace}
             aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
           >
@@ -325,16 +343,23 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
           </Button>
         )}
         {props.onOpenOpsReview && (
-          <Button size={navSize} icon={<PaperCheck size={16} />} onClick={props.onOpenOpsReview}>
+          <Button className="topbar-desk-only" size={navSize} icon={<PaperCheck size={16} />} onClick={props.onOpenOpsReview}>
             试卷审核
           </Button>
         )}
         {props.user && (
           <span className="topbar-user-group">
             {/* BRAND.md §7 第 105 条：默认头像是獭獭，不再用深薄荷底的首字母。 */}
-            <span className="topbar-avatar" aria-hidden="true" />
+            <span className="topbar-avatar topbar-desk-only" aria-hidden="true" />
             <span className="topbar-username">{props.user.username}</span>
-            <Button size={navSize} icon={<LogOut size={16} />} onClick={props.onLogout}>
+            <span className="topbar-phone-only">
+              <Menu label="账号" items={accountItems} renderTrigger={(trigger) => (
+                <button type="button" {...trigger} className="topbar-avatar-button" aria-label={`账号：${props.user?.username ?? ''}`}>
+                  <span className="topbar-avatar" aria-hidden="true" />
+                </button>
+              )} />
+            </span>
+            <Button className="topbar-desk-only" size={navSize} icon={<LogOut size={16} />} onClick={props.onLogout}>
               退出
             </Button>
           </span>

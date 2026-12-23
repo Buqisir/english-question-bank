@@ -1,18 +1,10 @@
 /* 小海湾整页（人文关怀 K1）。颜色、间距只用 tokens.css 和桌面色阶变量，行沿用个人空间首页的排法。 */
-.cove-body { display: grid; gap: 16px; }
-.cove-list-column { display: grid; gap: 16px; min-width: 0; }
-.cove-body[data-scene='false'] .cove-list-column { max-width: 560px; }
+.cove-lists { display: grid; gap: 28px; margin-top: 8px; }
+.cove-lists > section { align-content: start; display: grid; gap: 8px; min-width: 0; }
 
 @media (min-width: 960px) {
-  .cove-body[data-scene='true'] {
-    align-items: start;
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
+  .cove-lists { gap: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.cove-scene-slot { min-width: 0; }
-
-.cove-list-section { display: grid; gap: 8px; }
 
 .cove-list-title {
   color: var(--desk-muted);
@@ -26,15 +18,15 @@
   color: var(--desk-ink);
   display: grid;
   gap: 12px;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   text-align: left;
 }
 
 .cove-line-figure {
   display: grid;
-  height: 36px;
+  height: 44px;
   place-items: center;
-  width: 36px;
+  width: 44px;
 }
 
 .cove-line-text {
@@ -55,19 +47,4 @@
   overflow-wrap: anywhere;
 }
 
-/* 画面下面那一句：今天的天气和来访，或点中的名字（画面 aria-hidden，这句给读屏）。 */
-.cove-scene-caption {
-  color: var(--desk-muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 8px 0 0;
-  min-height: 3.2em;
-}
-
-.cove-scene-caption b { color: var(--desk-ink); font-weight: 500; }
-.cove-scene-caption i {
-  color: var(--desk-ink);
-  font-family: 'EQB Termes', Georgia, 'Times New Roman', serif;
-  font-size: 15px;
-  font-style: normal;
-}
+.cove-older { justify-self: start; }

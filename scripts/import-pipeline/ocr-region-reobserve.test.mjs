@@ -142,15 +142,14 @@ test('formal compile auto-crops a figure between non-divisible region OCR word b
       else symlinkSync(path.join(import.meta.dirname, entry.name), target)
     }
     const json = (file, value) => writeFileSync(file, `${JSON.stringify(value)}\n`)
-    // --pages reads the source inventory but intentionally does not rasterize/stage
-    // PDF evidence; the real-source replay supplies that independent coverage.
-    writeFileSync(path.join(paperDir, 'source.pdf'), '%PDF-1.4\n')
     json(path.join(paperDir, 'universal-source-manifest.json'), {
       documents: [{ documentId: 'answers', role: 'question_source', path: 'source.pdf', pageCount: 1 }],
     })
     const imagePath = path.join(work, 'page.png')
     execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black',
       '-draw', 'rectangle 150,260 180,270', imagePath])
+    // --pages stages no PDF evidence, but the figure frame is checked against the page itself (BUB-635).
+    execFileSync('magick', [imagePath, path.join(paperDir, 'source.pdf')])
     const words = [
       { number: 1, text: 'Header', conf: 90, line: '1:1:1', box: { left: 20, top: 10, width: 40, height: 10 } },
       { number: 2, text: 'Figure', conf: 90, line: '1:1:2', box: { left: 150, top: 260, width: 30, height: 10 } },

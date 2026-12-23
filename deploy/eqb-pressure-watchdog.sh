@@ -30,10 +30,16 @@ main_pid=${2:-}
 
 pressure_file() {
   if [[ -n ${EQB_PRESSURE_WATCHDOG_FILE:-} ]]; then printf '%s' "$EQB_PRESSURE_WATCHDOG_FILE"; return; fi
-  local line
+  # The unit's cgroup, read from the main process: with Delegate=/DelegateSubgroup= (BUB-553) the
+  # main process sits in eqb.service/main and this ExecStartPost watcher in another subgroup, so
+  # neither /proc/self nor the main leaf alone is the whole unit. Strip the delegated subgroup.
+  local line cgroup
   while IFS= read -r line; do
-    [[ $line == 0::* ]] && { printf '/sys/fs/cgroup%s/memory.pressure' "${line#0::}"; return; }
-  done < /proc/self/cgroup
+    [[ $line == 0::* ]] && { cgroup=${line#0::}; break; }
+  done < "${EQB_PRESSURE_WATCHDOG_PROC:-/proc}/$main_pid/cgroup"
+  [[ -n ${cgroup:-} ]] || return
+  [[ $cgroup == */eqb.service/* ]] && cgroup=${cgroup%%/eqb.service/*}/eqb.service
+  printf '/sys/fs/cgroup%s/memory.pressure' "$cgroup"
 }
 
 case $mode in
@@ -41,6 +47,7 @@ case $mode in
     setsid "$BASH" "$0" run "$main_pid" < /dev/null &
     exit 0 ;;
   run) ;;
+  pressure-file) pressure_file; echo; exit 0 ;;  # for scripts/verify-launch-deploy.mjs
   *) echo "usage: $0 start|run <MAINPID>" >&2; exit 0 ;;
 esac
 

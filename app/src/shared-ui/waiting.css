@@ -135,3 +135,24 @@
   gap: var(--eqb-space-3);
   padding-left: var(--eqb-space-5);
 }
+
+/* ── 一列行的灰块（RowListSkeleton.tsx） ─────────────────── */
+
+.eqb-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-3);
+}
+
+.eqb-skeleton-row-title {
+  display: grid;
+  flex: 1;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+}
+
+/* 一处等待里有几块灰块（上面一块板、下面一张列表）：块和块之间的距离照真页面。 */
+.eqb-skeleton-stack {
+  display: grid;
+  gap: var(--eqb-space-4);
+}

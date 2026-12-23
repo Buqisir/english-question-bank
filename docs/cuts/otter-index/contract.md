@@ -172,6 +172,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 查词：点词、听力原文、查词框、词条页和生词本查不到 `w:` 词条时退到这里（`otter.findFallbackId`、`server/paper-dictionary/extraEntryCards.mjs`，BUB-595），直接读部署里的 JSON，不查侧库。词性、音标换成词典写法；没有例句、频次和本文义。`name: true` 的不标「超纲」；带重音的写法去掉重音找 `x:`（Galápagos）；短语连写成的一个词给那个短语（anymore → any more）。以这个词开头的短语优先于靠去尾猜出的超纲词（according 不给 accord）。`x:` 撤掉、词升成 `w:` 后，旧 id 给正式词条，生词本下次列表时改挂。
 - 连字符词（BUB-595）：双击只选中一段时查整个词（`wordToken.mjs` 的 `wordAtSelection`，数字开头的 10-minute 也算词）；整词没有词条时逐段给，查得到的（含超纲）给链接，查不到的照原样写，一段都查不到才说「暂未加入」（前缀词 anti- 这类例外：前缀本身有解释，照出）；句中大写又查不到的（James、Beijing）说「可能是人名或地名」，句首大写和全大写缩写照旧。
 - 缩写（BUB-595）：`shared/paper-dictionary/contractions.mjs`（数据 `data/contractions.json`）拆成几个词逐个给链接，一种以上的读法都列；不立缩写词条。名词所有格仍归名词。
+- 字母缩写和序数词：`shared/paper-dictionary/abbreviations.mjs`（封闭的表 `data/abbreviations.json`）认 a.m.、U. S.、D.C.、10 am 的 am、No. 9、CO₂、LED，点其中任何一段都算点了整个缩写；有词条的给词条，没有的、词条和普通词同形的（U.S. 和 us）只出释义卡。数字后面的单位连数字一起认（2.5 m、£520m）；这类和 20th 只有释义，不给「加入生词本」。这一处的出现行挂在别的词条上（am → be、LED → lead）时查词和生词本都不用它；出现行和统计不变。20th、1980s 由 `numberCompound.mjs` 的 `numeralSenses` 现算。
 - 两个词条共用的词形（lives、leaves、ad、ads、bases、lain，BUB-595）：`otter.sharedForm` 先给一个，另一个写「也可能是」；lives、leaves 按前后的词分名词动词（`sharedForms.mjs`）。w:bee 的 been、w:ski 的 skies 是标错的词形，查词不认（`WRONG_FORMS`）；匹配器还认，下一次全卷重建时从词条里删。
 - `stray_word.lemma`：服务每轮对账给 lemma 为空的游离词补原形（每轮最多 5000 个词形），新卷在下一轮补上。
 
@@ -199,6 +200,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 推前快照（Owner 2026-12-20 定）：用 `sqlite3 .backup` 打到数据盘 `/srv/eqb-paper-storage/otter-snapshots/`，文件名 `otter-pre-<事由>-<UTC 时间>.sqlite`。这个目录只留最近 2 份。每打一份新快照，先对要留的两份跑 `PRAGMA integrity_check`，都是 ok 再删掉更早的（连同 -shm/-wal）。打之前先确认数据盘剩余空间够放一份（约 1.8 GB）。
 - 一次性迁移：没有 key 表、但 meta 的 `matcher_version` 正好等于当前词条摘要时，直接写 key 表，并把各卷的 matcher_version 改成算法版本，不重建，日志 `match keys written for N entries; M papers kept, no rebuild`。
 - 听力原文切句的输入版本 `OTTER_LISTENING_INPUT_VERSION` 取自 `shared/listening-sentences/lineWraps.mjs` 的 `LINE_WRAP_RULE_VERSION`（服务端合并句规则，BUB-478）。改合并规则的人在那里加一，只重建有 `block_kind='transcript'` 块的卷。BUB-478 的合并在 12-11 06:10 PT 那次全量重建前已上线，生产索引已经是合并后的句子，所以首版不重建。meta 里还没有这个值的库，直接记下当前版本，不重建。
+- 原文里印着的题号（`[6] Sorry…`，BUB-638，全库 3 份福州卷）：页面、题本和解析 PDF 读出时去掉（`shared/listening-sentences/printedQuestionMarks.mjs`），索引仍存带题号的句子，不为它重建。按索引句子取连读标注时用 `readForPaper(paperId, { printedMarks: true })`，偏移才对得上。
 - 名词所有格（`otter-match-4`，BUB-562）：先查整个词；查不到、又是名词所有格（`author's`、`students'`，直弯撇号都认）时按去尾后的词查，位置只盖名词。`it's`、`that's`、`let's` 等缩写和代词由 `shared/paper-dictionary/nounPossessive.mjs` 的封闭表挡住，不去尾；没有词条的（人名等）仍按原样进游离词。点词时整词选区（带 `'s`）按去尾后的结尾对出现行。改这张表要升 `OTTER_MATCHER_VERSION`。
 - 语法填空含空句的输入版本 `OTTER_GRAMMAR_FILL_INPUT_VERSION` = otterMatch 的 `GRAMMAR_FILL_GAP_RULE`（12-19 起 `gap-tokens-1`）。语法填空题组（groupId 含 grammar-fill）里带空的句子，空（`__56__`、`57.____`）和括号提示词（`(be)`）处断开，其余词照常匹配，短语不跨空；不带空的句子和完形、七选五不受影响。改这条规则的人在那里改版本，只重建有 grammar-fill 题组的卷（全量重建的规矩照 §8.1：一天一次、避开 PT 2:30–4:30）。meta 里没有这个值时：库里已有 entry_match_key（生产的老库）就重建，没有（新建或直接全量建的库）直接记下当前版本。
 - 测试：`scripts/verify-otter-incremental.mjs` 用仓库里的真实样卷，覆盖新增短语、改变体、删词条、短语压在单词上、同文两卷、迁移、暂停开关、算法版本和听力版本。每种情况都和按新词条全量重建的结果逐表逐行比对。

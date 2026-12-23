@@ -5,6 +5,7 @@ import type { GrammarFillBlankAnalysisView } from './grammarFillAnalysisSurfaceA
 import { ROLE_LABELS } from './grammarFillAnalysisSurfaceAdapter.ts'
 import { LectureEvidenceQuote, LectureOptionCards } from './LectureOptionCards.tsx'
 import { ButtonLink } from '../../shared-ui/Button.tsx'
+import { useGrammarBankOpen } from '../grammar-points/useGrammarBankOpen.ts'
 
 /** 「同考点的空」：去找题页的语法考点视图，停在这个空的考点和判断路线上（语法单空题库入口一）。 */
 function sameFacetHref(facetKey: string, route: string | null) {
@@ -31,6 +32,7 @@ export function GrammarFillAnalysisPanel({
   activeEvidenceId,
   onSelectEvidence,
 }: GrammarFillAnalysisPanelProps): ReactNode {
+  const bankOpen = useGrammarBankOpen(analysis !== null)
   if (!hasActiveQuestion) {
     return <div className="pi-ps-analysis-empty"><p>选一道题看讲评</p></div>
   }
@@ -86,9 +88,11 @@ export function GrammarFillAnalysisPanel({
           ),
         }]}
       />
-      <div className="pi-gf-same-facet">
-        <ButtonLink href={sameFacetHref(analysis.facetKey, analysis.route)} size="sm">同考点的空</ButtonLink>
-      </div>
+      {bankOpen && (
+        <div className="pi-gf-same-facet">
+          <ButtonLink href={sameFacetHref(analysis.facetKey, analysis.route)} size="sm">同考点的空</ButtonLink>
+        </div>
+      )}
     </div>
   )
 }

@@ -50,6 +50,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
+| `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
 
 ### 独立做题（BUB-624）
@@ -84,6 +85,11 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 `scripts/search-phrases/check-authored.mjs` 退改一次。`submit` 把两份清理、取并集后按画像哈希写成 `fast/search-phrases-v1.json`，
 送生产后上传侧库；缺了或不合格只告警，不挡送审，之后回补。画像改过的组下次 `finish` 会再派 worker 补写。
 
+`finish` 按卷名和 paperId 判断模拟卷该不该进找题页的「特色分类」（BUB-570），有结果就在 next.json 排一条「特色分类」judgement：
+卷名写明的，把 paperId 加进 `shared/paper-series/paper-series-v1.json` 对应那一项；只有迹象的（南开、康德的卷名多半不写校名）对照原卷确认，
+确认不了的不写标签、不猜，一批卷攒成一次列给 Owner，不要一卷问一次；没答复前照常送审。改完跑 `node scripts/verify-paper-series.mjs`，和本次导题的其他仓库改动一起提交；标签随下一次推 main 上线。
+几张卷并行导题时，由主 Agent 最后统一加，避免同时改一个文件。不挡送审。
+
 `finish` 在检索 metadata 之后算相似篇章向量（本机模型，写 `fast/similar-vectors-v1.json`）。没装依赖时只告警：
 `npm ci --prefix scripts/similar` 后重跑 `finish`（首次下载约 600 MB；没改的组直接复用，不重算）。送生产时 `submit` 也会就地补算。送生产前必须有当前版本的向量文件；送生产后脚本自动上传，失败只告警；本机预览不上传。
 
@@ -115,7 +121,11 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
   2. 找不到原文：书信、邮件按题干拟「Dear 收信人,」和「Yours,」「Li Hua」；题干写明题目的印题目。
   3. 题干也定不下来的，留空并列给 Owner 定，不自己编。
   来源由命令记：原文、按题干拟的、Owner 给的（带出处）。卷面、PDF、答题卡都不印「未收录」这类说明。
-  应用文题干第一段只有题号（如「72.」）时，页面和 PDF 会自动跳过这一段，不用改源稿，也不要用空段顶替。
+- 应用文框里印了几行时，每行印在横线上面还是下面要和原页一致（BUB-615，起因是 5 份卷的「Thank you!」被放到称呼下面）：
+  导题按行与行之间的空档分上下，分不出的才按文字猜。`after-proofread` 发现放错、或几行粘成一项，当场停单（质检规则 G2）。
+  打开原页逐行写角色：`writing-given-places.mjs <paperDir> --roles "salutation,closing" --reason "<原页怎么印的>" --write`。
+  日记的日期可能本来就印在上面（大连 2025-07），照原页，不要一律往下挪。
+- 应用文题干第一段只有题号（如「72.」）时，页面和 PDF 会自动跳过这一段，不用改源稿，也不要用空段顶替。
 - 每个 CLI 门禁保留，不编辑产物绕门禁。
 
 ## 4. 交付（本机）
@@ -162,7 +172,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
     新三款核查有「要看」的，看过页图（`fast/pack-check/sheet.png`，走查时查的在 `fast/walk/<修订>/block-pdf/sheet.png`）后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
-  - 有图的卷要有 `signals/figure-decisions.json`（题图重截和图形块接进导题后由那一步写；每张图查过四边没裁掉画面才写 `edgesChecked: true`，没写按缺算；`figureBlockDigest` 要和线上那个图形块一致），找题页系列要等 BUB-570 上线；在那之前这两项照实报缺，
+  - 有图的卷要有 `signals/figure-decisions.json`（`after-proofread` 重截题图后写，加了图形块要重跑 verify；每张图查过四边没裁掉画面才写 `edgesChecked: true`，没写按缺算；`figureBlockDigest` 要和线上那个图形块一致），「系列」看 `shared/paper-series/paper-series-v1.json`，没归也没写明不属于的报缺。
     不要为了过关写假结论。
   - 「解析」一项只证明每组都有解析文件，页面显不显示由走查看。`repair.mjs` 软发布后会自动重查，缺的照上面自动补传。
 - 已上线的卷改讲评仍用 `lecture-redo.mjs`（[云端讲评](../../../docs/agents/cloud-lecture-review.md)），会出新一版。

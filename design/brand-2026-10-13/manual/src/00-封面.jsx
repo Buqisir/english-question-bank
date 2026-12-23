@@ -3,7 +3,7 @@
     <div style={{ backgroundColor: '#F2FAF6', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', position: 'relative', WebkitFontSmoothing: 'antialiased' }}>
       <div style={{ backgroundImage: 'url(../../illustration/promo/promo-wide-art.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', height: '840px', left: '0px', position: 'absolute', top: '292px', width: '1600px' }} />
       <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '28px', left: '112px', position: 'absolute', top: '120px', width: 'max-content' }}>
-        <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '56px', width: '87px' }} />
+        <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '56px', width: '74px' }} />
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '88px', fontWeight: 700, letterSpacing: '0.04em', lineHeight: '120%' }}>
           视觉规范手册
         </div>
@@ -12,7 +12,7 @@
         </div>
         <div style={{ boxSizing: 'border-box', paddingTop: '24px' }}>
           <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '15px', lineHeight: '160%', whiteSpace: 'pre-wrap' }}>
-            草案 0.11 · 2026-11-22 · Owner 与 Droid 共写<br />工作名「獭石」、日常叫法「獭石题库」和口号已定，商标没确认；字标是第二轮草稿；条文以仓库里的 BRAND.md 为准
+            草案 0.15 · 2026-12-23 · Owner 与 Droid 共写<br />工作名「獭石」、日常叫法「獭石题库」和口号已定，商标没确认；字标是第二轮草稿；条文以仓库里的 BRAND.md 为准
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@
 .gp-nav { grid-area: nav; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-bottom: var(--eqb-space-5); }
 .gp-items { grid-area: items; min-width: 0; padding-bottom: var(--eqb-space-5); }
 .gp-actions { grid-area: actions; }
+.gp-blocked { grid-column: 1 / -1; }
 
 .gp-nav-title { margin: 0 0 var(--eqb-space-4); font-size: var(--eqb-font-size-lg); font-weight: 600; color: var(--eqb-color-text-strong); }
 .gp-nav-title span { display: block; margin-top: 2px; font-size: var(--eqb-font-size-sm); font-weight: 400; color: var(--eqb-color-text-muted); }
@@ -27,7 +28,6 @@
 .gp-drill-group-title span { font-weight: 400; font-variant-numeric: tabular-nums; }
 .gp-drill-row { display: flex; align-items: center; gap: var(--eqb-space-2); font-size: var(--eqb-font-size-md, 16px); }
 .gp-drill-name { flex: 1; min-width: 0; color: var(--eqb-color-text); }
-.gp-drill-chevron { color: var(--eqb-color-text-muted); font-size: 20px; line-height: 1; }
 .gp-count { color: var(--eqb-color-text-muted); font-variant-numeric: tabular-nums; }
 
 /* 路径标题：前面几层弱色小字，最后一层是标题。 */
@@ -142,9 +142,7 @@
   .gp-nav { display: none; }
   .gp-drill { display: block; grid-area: items; padding-bottom: var(--eqb-space-5); }
   .gp-page:not([data-phone-screen='items']) .gp-items { display: none; }
-  .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none;
-    /* 右缘淡出：提示还能往右滑。 */
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .gp-route-chips { display: flex; gap: var(--eqb-space-2); overflow-x: auto; margin: var(--eqb-space-3) calc(-1 * var(--eqb-space-4)) 0; padding: 0 var(--eqb-space-4) 2px; scrollbar-width: none; }
   .gp-route-chips > * { flex: none; }
   .gp-desk-only { display: none; }
   .gp-phone-only { display: inline-flex; }

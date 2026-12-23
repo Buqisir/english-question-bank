@@ -3,9 +3,9 @@
     <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: '1132px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', paddingBottom: '44px', paddingInline: '96px', paddingTop: '48px', WebkitFontSmoothing: 'antialiased', width: '1600px' }}>
       <div style={{ alignItems: 'center', borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBottom: '16px' }}>
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
-          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
+          <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '32px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.11
+            视觉规范手册 · 草案 0.15
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -99,7 +99,7 @@
                 用在哪
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                对象本身就是卷子、纸、书，而且只在第一次出现的空态，64px 高。例子：生词本「在试卷中选中单词，点击加入生词本」。页签里的空态和错误页不配。
+                64px 高，留给介绍页和宣传里说纸、卷、书的地方。界面里的空白页 2026-12-22 起改用獭獭的场景图（第 133 条，12 页），原语小图不再进空白页。
               </div>
             </div>
             <div style={{ borderBottomColor: '#E3E8DF', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '20px', paddingBlock: '14px' }}>
@@ -145,10 +145,10 @@
               </div>
             </div>
             <div style={{ alignItems: 'center', backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '150px', justifyContent: 'center' }}>
-              <div style={{ backgroundImage: 'url(../../mascot/states/half-searching.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '124px', width: '86px' }} />
+              <div style={{ backgroundImage: 'url(../../../../app/public/brand/scenes/still/mistakes.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '224px 140px', boxSizing: 'border-box', flexShrink: 0, height: '140px', width: '224px' }} />
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              原来只在状态插画里当道具、用墨（旧 01 空闲那块，已停用）。2026-11-14 定松开（第 106 条）：石头可以用到空态和装饰，改用石色、石面（06 页），画法见 09b 页。图是半身「找题中」手里的圆石。界面不加品牌点。
+              原来只在状态插画里当道具、用墨（旧 01 空闲那块，已停用）。2026-11-14 定松开（第 106 条）：石头可以用到空态和装饰，改用石色、石面（06 页），画法见 09b 页。图是错题空白页里掀开的石头（12 页）。界面不加品牌点。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
@@ -158,20 +158,15 @@
               </div>
               <div style={{ borderColor: '#D5DACF', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  提案 · 例外见第 58 条
-                </div>
-              </div>
-              <div style={{ backgroundColor: '#E9ECE6', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', paddingInline: '7px' }}>
-                <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  图已停用 · 第 114 条
+                  场景图里的已定 · 第 133 条
                 </div>
               </div>
             </div>
-            <div style={{ alignItems: 'center', opacity: '0.4', backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '150px', justifyContent: 'center' }}>
-              <div style={{ backgroundImage: 'url(../../illustration/kelp-canopy.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '130px', width: '136px' }} />
+            <div style={{ alignItems: 'center', backgroundColor: '#F1F5F7', borderRadius: '12px', boxShadow: '#E3E8DF 0px 0px 0px 1px inset', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '150px', justifyContent: 'center' }}>
+              <div style={{ backgroundImage: 'url(../../../../app/public/brand/scenes/still/done.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '224px 140px', boxSizing: 'border-box', flexShrink: 0, height: '140px', width: '224px' }} />
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              只用一两条细弧线暗示，不画写实水面。原来唯一的例外是林冠透光：一块深薄荷平涂的水，上沿平直就是水面。这张第 114 条起停用、以后重做，在那之前没有画实水面的例外。
+              獭獭漂着的时候，身下一片浅雾薄荷，上面两三道细弧，不画写实的水面（第 133 条）。其余地方只用一两条细弧暗示。林冠透光中图和宣传大图用整块深薄荷平涂的水（18、20 页）。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '14px' }}>
@@ -203,7 +198,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §3.4、§1.6 · DESIGN.md §5 公认形法 · 第 54、55、58、106、112、114 条 · 文件 illustration/spot-paper.svg、kelp.svg、kelp-small.svg、kelp-canopy.svg
+          出处：BRAND.md §3.4、§1.6 · DESIGN.md §5 公认形法 · 第 54、55、58、106、112、114、133 条 · 文件 illustration/spot-paper.svg、kelp.svg、kelp-small.svg，app/public/brand/scenes/
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           09

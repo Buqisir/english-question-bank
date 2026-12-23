@@ -1,20 +1,18 @@
 // 听写单播放器（BUB-483）：提示音 → 句子放 N 遍（遍与遍之间停一下）→ 留写的时间 → 下一句。
 // 音频是服务器剪好的一条：每句只剪第一遍，句前垫 0.5 s 静音；第二遍由这里再放一次。
-// 苹果设备起播提前量用 sentenceLeadSeconds(audio)（精听播放器同一个值，按音轨取：MP3 0.2 s、AAC 0.17 s），提前的那一点落在垫的静音里。
+// 放一段、换音轨、断网、句首提前量都交给录音播放模块（paper-browse/clipPlayer.ts）；提前量最多 0.2 s，落在垫的静音里。
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import { sentenceLeadSeconds } from '../paper-browse/sentencePlayback'
-import type { DictationPlayItem } from './api'
+import { clipPlayer, type ClipPlayer } from '../paper-browse/clipPlayer'
+import type { DictationPlay, DictationPlayItem } from './api'
 
-/** 服务器在每句前垫的静音（server/listening-dictation/audio.mjs DICTATION_AUDIO_PAD）。提前量不越过它。 */
-const PAD_SECONDS = 0.5
 const BETWEEN_PASSES_MS = 1500
 const CUE_MS = 160
 const CUE_SETTLE_MS = 450
 
 export type GapChoice = 'auto' | '8' | '12' | '16'
 export type RunnerSettings = { passes: 1 | 2 | 3; gap: GapChoice; rate: 1 | 0.8 }
-/** heard：只放一句（学生点句号）放完了，停在这一句。 */
-export type RunnerPhase = 'idle' | 'cue' | 'playing' | 'between' | 'writing' | 'paused' | 'heard' | 'done'
+/** heard：只放一句（学生点句号）放完了，停在这一句。failed：录音放不出来，停在这一句等人再按。 */
+export type RunnerPhase = 'idle' | 'cue' | 'playing' | 'between' | 'writing' | 'paused' | 'failed' | 'heard' | 'done'
 export type RunnerState = {
   phase: RunnerPhase
   /** 当前句在 items 里的下标。 */
@@ -25,6 +23,8 @@ export type RunnerState = {
   remaining: number
   /** 只放一句、不往下走（学生页点句号、课堂「再听一遍」）。 */
   single: boolean
+  /** 正在放这一句，但录音还没下来（只在 playing 时有）。 */
+  buffering: boolean
 }
 
 const SETTINGS_KEY = 'eqb-listening-dictation-settings-v1'
@@ -54,6 +54,7 @@ export function writingSeconds(item: DictationPlayItem, gap: GapChoice, rate: nu
 }
 
 class Aborted extends Error {}
+class PlaybackFailed extends Error {}
 
 function sleep(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -65,9 +66,10 @@ function sleep(ms: number, signal: AbortSignal) {
 
 export class DictationRunner {
   readonly audio: HTMLAudioElement
+  private readonly clip: ClipPlayer
   items: DictationPlayItem[] = []
   settings: RunnerSettings
-  private state: RunnerState = { phase: 'idle', index: 0, pass: 1, remaining: 0, single: false }
+  private state: RunnerState = { phase: 'idle', index: 0, pass: 1, remaining: 0, single: false, buffering: false }
   private listeners = new Set<() => void>()
   private controller: AbortController | null = null
   private context: AudioContext | null = null
@@ -76,7 +78,18 @@ export class DictationRunner {
 
   constructor(audio: HTMLAudioElement, settings: RunnerSettings) {
     this.audio = audio
+    this.clip = clipPlayer(audio)
+    this.clip.subscribe(() => {
+      const buffering = this.state.phase === 'playing' && this.clip.getState().phase === 'buffering'
+      if (buffering !== this.state.buffering) this.set({ buffering })
+    })
     this.settings = settings
+  }
+
+  /** 暂停后从媒体键、耳机恢复：等于按「接着放」。别的时候（留写、放完了）不让它自己往下放。 */
+  private onOutsidePlay = () => {
+    if (isHalted(this.state.phase)) this.resume()
+    else this.audio.pause()
   }
 
   subscribe = (listener: () => void) => {
@@ -93,6 +106,10 @@ export class DictationRunner {
 
   setItems(items: DictationPlayItem[]) {
     this.items = items
+  }
+
+  setSource(source: DictationPlay['audio']) {
+    this.clip.setSource(source)
   }
 
   setSettings(settings: RunnerSettings) {
@@ -132,16 +149,16 @@ export class DictationRunner {
     const controller = this.begin()
     void this.passOnce(index, controller.signal)
       .then(() => this.set({ phase: 'paused', single: false }))
-      .catch(error => { if (!(error instanceof Aborted)) this.set({ phase: 'paused' }) })
+      .catch(error => this.fail(error))
   }
 
   pause() {
-    if (this.state.phase === 'idle' || this.state.phase === 'done' || this.state.phase === 'paused' || this.state.phase === 'heard') return
+    if (!isRunning(this.state.phase)) return
     this.resumeRemaining = this.state.phase === 'writing' ? this.state.remaining : 0
     this.stop('paused')
   }
 
-  /** 暂停后接着放：停在留写里就接着数，停在放音里就从这句第一遍重放。 */
+  /** 暂停或没放出来之后接着放：停在留写里就接着数，停在放音里就从这句第一遍重放。 */
   resume() {
     const { index, single } = this.state
     if (this.resumeRemaining > 0 && !single) {
@@ -158,7 +175,7 @@ export class DictationRunner {
 
   go(index: number) {
     if (index < 0 || index >= this.items.length) return
-    const wasRunning = ['cue', 'playing', 'between', 'writing'].includes(this.state.phase) && !this.state.single
+    const wasRunning = isRunning(this.state.phase) && !this.state.single
     this.stop('paused')
     this.resumeRemaining = 0
     this.set({ index, pass: 1, remaining: 0, single: false })
@@ -167,6 +184,7 @@ export class DictationRunner {
 
   dispose() {
     this.stop('idle')
+    this.clip.dispose()
     void this.context?.close().catch(() => {})
     this.context = null
   }
@@ -175,6 +193,9 @@ export class DictationRunner {
     this.controller?.abort()
     const controller = new AbortController()
     this.controller = controller
+    // 在这里接而不在构造里：React 严格模式会给同一个 <audio> 多造一个用不上的 runner。
+    this.clip.onOutsidePlay = this.onOutsidePlay
+    this.clip.pause()
     this.audio.playbackRate = this.settings.rate
     // 提示音要在点按这一下里建好 AudioContext，苹果设备才肯出声。
     if (!this.context && typeof AudioContext !== 'undefined') {
@@ -186,31 +207,23 @@ export class DictationRunner {
   }
 
   private unlocked = false
-  /**
-   * iOS Safari 只认点按那一下里的 play()：真正放音要等 0.45 s 提示音之后，已经不在点按里了。
-   * 第一次点按时先静音 play 一下再停，把这个 audio 解锁；解锁回来时如果已经在放句子了就不去停它。
-   */
+  /** 真正放音要等 0.45 s 提示音之后，已经不在点按里了：第一次点按时先给 iOS Safari 解锁。 */
   private unlockAudio() {
     if (this.unlocked) return
     this.unlocked = true
-    const audio = this.audio
-    audio.muted = true
-    audio.play().then(() => {
-      if (this.state.phase === 'cue') audio.pause()
-    }, () => { this.unlocked = false }).finally(() => { audio.muted = false })
+    void this.clip.unlock().then(ok => { this.unlocked = ok })
   }
 
   private stop(phase: RunnerPhase) {
     this.controller?.abort()
     this.controller = null
-    this.audio.pause()
-    this.set({ phase, remaining: phase === 'paused' ? this.state.remaining : 0 })
+    this.clip.pause()
+    this.set({ phase, buffering: false, remaining: phase === 'paused' ? this.state.remaining : 0 })
   }
 
   private fail(error: unknown) {
     if (error instanceof Aborted) return
-    this.audio.pause()
-    this.set({ phase: 'paused' })
+    this.set({ phase: error instanceof PlaybackFailed ? 'failed' : 'paused', buffering: false })
   }
 
   private run(index: number, single: boolean) {
@@ -266,51 +279,23 @@ export class DictationRunner {
     await sleep(CUE_SETTLE_MS, signal)
   }
 
-  /** 放一遍：从句首（减提前量，不越过垫的静音）放到句末。句末用逐帧看 currentTime，比 timeupdate 准。 */
-  private passOnce(index: number, signal: AbortSignal) {
-    const item = this.items[index]
-    const start = item.start ?? 0
-    const end = item.end ?? 0
-    const audio = this.audio
-    this.set({ index, phase: 'playing' })
-    return new Promise<void>((resolve, reject) => {
-      let frame = 0
-      let done = false
-      // 跳转还没生效时 currentTime 还是上一遍的句末：先看到它回到句末之前，再开始等句末（WebKit 上跳转是异步的）。
-      let arrived = false
-      const finish = (error?: Error) => {
-        if (done) return
-        done = true
-        window.cancelAnimationFrame(frame)
-        audio.removeEventListener('ended', onEnded)
-        audio.removeEventListener('timeupdate', check)
-        audio.pause()
-        if (error) reject(error)
-        else resolve()
-      }
-      const onEnded = () => finish()
-      function check() {
-        if (audio.currentTime < end - 0.05) arrived = true
-        else if (arrived && audio.currentTime >= end) finish()
-      }
-      const watch = () => {
-        check()
-        if (!done) frame = window.requestAnimationFrame(watch)
-      }
-      signal.addEventListener('abort', () => finish(new Aborted()), { once: true })
-      audio.addEventListener('ended', onEnded)
-      // rAF 在后台或节流时会停，timeupdate 兜底（约 4 次/秒，多放的一点落在下一句前垫的静音里）。
-      audio.addEventListener('timeupdate', check)
-      audio.currentTime = Math.max(0, start - Math.min(sentenceLeadSeconds(audio), PAD_SECONDS))
-      audio.playbackRate = this.settings.rate
-      audio.muted = false
-      frame = window.requestAnimationFrame(watch)
-      audio.play().catch(error => finish(error instanceof Error ? error : new Error(String(error))))
-    })
+  private async passOnce(index: number, signal: AbortSignal) {
+    const { start = 0, end = 0 } = this.items[index]
+    this.set({ index, phase: 'playing', buffering: false })
+    const result = await this.clip.play({ start, end })
+    if (signal.aborted) throw new Aborted()
+    if (result === 'failed') throw new PlaybackFailed()
+    // 不是我们停的：拔耳机、来电话、浏览器不让出声。停在这一句，等人再按。
+    if (result === 'stopped') throw new Error('stopped')
   }
 }
 
-/** 播放区那一行状态字。 */
+const RUNNING_PHASES: ReadonlySet<RunnerPhase> = new Set(['cue', 'playing', 'between', 'writing'])
+/** 正在走（放着、等下一遍、留写）：主键是「暂停」。 */
+export const isRunning = (phase: RunnerPhase) => RUNNING_PHASES.has(phase)
+/** 停在半路，主键是「接着放」。 */
+export const isHalted = (phase: RunnerPhase) => phase === 'paused' || phase === 'failed'
+
 /**
  * 播放区那一行状态字。留写时不出秒数（DESIGN.md §9 关怀：不放倒计时），快到下一句前约 2 秒预告「下一句」。
  * student：学生页（默认一句一句听）。
@@ -320,19 +305,23 @@ export function phaseText(state: RunnerState, settings: RunnerSettings, item: Di
   switch (state.phase) {
     case 'idle': return student ? '点句号听那一句，写好了再听下一句' : '点「开始」，听到提示音后开始放'
     case 'cue': return '注意听'
-    case 'playing': return settings.passes > 1 ? `第 ${state.pass} 遍` : '正在放'
+    case 'playing':
+      if (state.buffering) return '正在缓冲'
+      return settings.passes > 1 ? `第 ${state.pass} 遍` : '正在放'
     case 'between': return `马上放第 ${state.pass + 1} 遍`
     case 'writing': return state.remaining > 0 && state.remaining <= 2 ? '下一句' : '请写'
     case 'paused': return '已暂停'
+    case 'failed': return `录音没放出来，检查网络后点「${student && state.single ? '听这一句' : '接着放'}」`
     case 'heard': return '写好了点「下一句」'
     case 'done': return '全部放完了'
   }
 }
 
-export function useDictationRunner(audio: HTMLAudioElement | null, items: DictationPlayItem[]) {
+export function useDictationRunner(audio: HTMLAudioElement | null, items: DictationPlayItem[], source: DictationPlay['audio'] | undefined) {
   const runner = useMemo(() => (audio ? new DictationRunner(audio, readRunnerSettings()) : null), [audio])
   useEffect(() => () => runner?.dispose(), [runner])
   useEffect(() => { runner?.setItems(items) }, [runner, items])
+  useEffect(() => { if (source) runner?.setSource(source) }, [runner, source])
   const state = useSyncExternalStore(
     runner?.subscribe ?? noopSubscribe,
     runner?.getState ?? idleState,
@@ -340,6 +329,6 @@ export function useDictationRunner(audio: HTMLAudioElement | null, items: Dictat
   return { runner, state }
 }
 
-const IDLE: RunnerState = { phase: 'idle', index: 0, pass: 1, remaining: 0, single: false }
+const IDLE: RunnerState = { phase: 'idle', index: 0, pass: 1, remaining: 0, single: false, buffering: false }
 const idleState = () => IDLE
 const noopSubscribe = () => () => {}
