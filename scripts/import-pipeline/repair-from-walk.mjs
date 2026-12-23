@@ -15,7 +15,6 @@ import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '.
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject } from '../../server/paper-import/listeningReview.mjs'
-import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
@@ -37,7 +36,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { LINE_RESTORE_RULE, planLineRestore } from './lib-line-restore.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
-import { MATERIALIZATION_FILE, mergeAnswerCorrections, pdfPages, planLectureSync, softPublish } from './repair.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
@@ -168,15 +167,6 @@ export function authoredSearchMetadata(sidecar) {
 }
 
 // --- projection helpers ------------------------------------------------------------------------
-
-// Papers sealed before source references named their producer (v1–v5) replay as v17 through the sealed
-// receipt only. A changed bundle is a new admission, so it must name that version (BUB-597).
-function unversionedReferences(directory) {
-  const file = path.join(directory, SOURCE_REFERENCES_FILE)
-  const sidecar = existsSync(file) ? readJson(file) : null
-  return sidecar && !Object.hasOwn(sidecar, 'producerVersion') && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
-    ? sidecar : null
-}
 
 // Paragraph texts as the sealed canonical paper shows them.
 function passageParagraphs(directory) {
@@ -407,8 +397,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   if (changes.length || joins.length || givensAdded || restored.length) {
     // 3. Rebind candidate-bound sidecars.
-    const legacy = unversionedReferences(bundle)
-    if (legacy) writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...legacy, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
+    const legacy = nameReferencesProducer(bundle)
     const oldIdentity = candidateIdentity(sealed)
     identity = candidateIdentity(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])

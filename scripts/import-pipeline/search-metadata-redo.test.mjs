@@ -72,6 +72,17 @@ test('X1 accepts a one-word spelling fix and refuses larger rewrites', () => {
   ok(reviewedTextEdits(review('They recieve letters.'), finding('They recieve letters.', [{ before: 'recieve', after: 'receive' }], 'typo')).reason, 'needs a Chinese reason')
 })
 
+test('X1 swaps a wrongly printed word only with the Owner approval, one word for one word', () => {
+  const swap = (edits, extra) => { const f = finding('why experiences overweight belongings', edits, '原卷用错词'); Object.assign(f.detail, extra); return reviewedTextEdits(review('why experiences overweight belongings'), f) }
+  const edits = [{ before: 'overweight', after: 'outweigh' }]
+  ok(swap(edits).reason, 'needs the Owner')
+  ok(swap(edits, { ownerRef: ' ' }).reason, 'a blank approval is none')
+  const done = swap(edits, { ownerRef: 'cmsg_x' })
+  equal(done.edits?.[0].category, 'spelling')
+  match(done.edits[0].reason, /cmsg_x/u)
+  ok(swap([{ before: 'overweight', after: 'are heavier than' }], { ownerRef: 'cmsg_x' }).reason, 'one word only')
+})
+
 test('X1 matches whole words, never inside another word', () => {
   const result = reviewedTextEdits(review('I saw that a owl.'), finding('I saw that a owl.', [{ before: 'a', after: 'an' }]))
   equal(result.edits?.[0].start, 'I saw that '.length)

@@ -10,6 +10,8 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
@@ -63,6 +65,22 @@ export function validateRepairRequest(request) {
     }
   }
   return request
+}
+
+// Papers sealed before source references named their producer (v1–v5) replay as v17 through the sealed
+// receipt only. A changed bundle is a new admission, so it must name that version (BUB-597).
+export function unversionedReferences(directory) {
+  const file = path.join(directory, SOURCE_REFERENCES_FILE)
+  const sidecar = existsSync(file) ? readJson(file) : null
+  return sidecar && !Object.hasOwn(sidecar, 'producerVersion') && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
+    ? sidecar : null
+}
+
+export function nameReferencesProducer(bundle) {
+  const sidecar = unversionedReferences(bundle)
+  if (!sidecar) return false
+  writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...sidecar, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
+  return true
 }
 
 export function mergeAnswerCorrections(existing, { paperId, sourceDigest, items }) {
@@ -296,6 +314,7 @@ function apply(work) {
       lectureFiles.push(name)
     }
 
+    const referencesNamed = nameReferencesProducer(bundle)
     // Changed answers invalidate every print input, so the products are rebuilt from scratch.
     const before = Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
       .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
@@ -306,7 +325,7 @@ function apply(work) {
 
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles])
+    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
     const isMutable = file => mutable.has(file) || file.startsWith('products/')
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
