@@ -577,6 +577,14 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (senseId !== answer.pick) rehomed += 1
     rows.push(agentRow(item, senseId.split('#')[0], senseId))
   }
+  // 选项按题同进同出，出包时已按短语拿掉单词，这里不再拆开它。
+  const { inside } = splitInsidePhrase(rows.filter(row => row.rowClass !== 'cloze-option'), loadJudgedPhraseSpans(new Set(rows.map(row => row.paperId))))
+  if (inside.length) {
+    const drop = new Set(inside)
+    rows.splice(0, rows.length, ...rows.filter(row => !drop.has(row)))
+    say(`短语已判成义项、里面的单词行不写：${inside.length} 处（${path.join(dir, 'inside-phrase.ndjson')}）`)
+  }
+  writeLines(path.join(dir, 'inside-phrase.ndjson'), inside)
   writeLines(path.join(dir, 'withdrawn.ndjson'), withdrawn)
   if (rehomed || withdrawn.length) say(`撤下的义项（sense-moves）：改写成去处 ${rehomed} 处，没有去处、不写的 ${withdrawn.filter(row => row.reason === 'movedNull').length} 处，去处不在候选里、不写的 ${withdrawn.filter(row => row.reason === 'movedNoCandidate').length} 处`)
   // 超出额度的答案存进 deferred.ndjson，下次用同一目录 apply 时不必重判。
@@ -895,7 +903,8 @@ async function daily({ max = 20, maxRows = 5000, maxAuto = maxRows, fill = false
   const doneSince = option(process.argv, '--skip-done-since', null)
   if (doneSince !== null && Number.isNaN(Date.parse(doneSince))) throw new Error(`--skip-done-since ${doneSince} 不是合法时间（要 ISO，如 2026-12-21T15:58:00Z）`)
   const resume = doneSince ? resumePoint(readLines(path.join(LIBRARY, 'queue-read-ledger.ndjson')), [
-    ...readLines(path.join(LIBRARY, 'paper-done.ndjson')), ...(HOLD_WRITES ? readLines(path.join(LIBRARY, 'paper-held.ndjson')) : [])], doneSince)
+    ...doneAfterRelease([...readLines(path.join(LIBRARY, 'paper-done.ndjson')), ...(HOLD_WRITES ? readLines(path.join(LIBRARY, 'paper-held.ndjson')) : [])],
+      readLines(autoSweptFile))], doneSince)
     : { finished: new Set(), unfinished: [] }
   if (doneSince) say(`跳过 ${resume.finished.size} 份 ${doneSince} 之后写完的卷；读了没写完、这次重读的 ${resume.unfinished.length} 份${resume.unfinished.length ? `：${resume.unfinished.join('、')}` : ''}`)
   const todo = ordered.filter(paper => !swept.has(paper.paperId) && !resume.finished.has(paper.paperId) && (!TIER || paper.tier === TIER)).slice(0, max)
@@ -1225,6 +1234,29 @@ export function autoSweptPapers(lines, papers = [], now = Date.now()) {
     .filter(paperId => !(indexedAt.get(paperId) > Date.parse(latest.get(paperId).at))))
 }
 
+// 短语误配放回的卷：放回时间晚于「写完」的，那条「写完」不算数，这份卷要再读一遍（集中判的 --skip-done-since 也听它）。
+export const PHRASE_NONE_RELEASE = 'phrase-none'
+export function doneAfterRelease(doneLines, sweptLines) {
+  const released = new Map()
+  for (const line of sweptLines) {
+    if (line.reason === PHRASE_NONE_RELEASE && !(released.get(line.paperId) >= line.at)) released.set(line.paperId, line.at)
+  }
+  return doneLines.filter(line => !(released.get(line.paperId) > line.at))
+}
+// 总表检查：短语已判误配、里面的实词还待判又没写原因的处，应当一处没有。reasonOf(row) 回这一处的原因，没有就回空。
+export function unexplainedPhraseWords(skipLines, pending, reasonOf) {
+  const key = line => `${line.paperId}|${line.blockKey}|${line.sentence}`
+  const spans = new Map()
+  for (const line of skipLines) if (line.pick === 'NONE') spans.set(key(line), [...spans.get(key(line)) ?? [], line])
+  return pending.filter(row => (spans.get(key(row)) ?? []).some(span => span.start <= row.start && row.end <= span.end
+    && span.end - span.start > row.end - row.start) && !reasonOf(row))
+}
+// 反过来：短语已判成义项的，里面固定词的单词行不再写（和出题包同一条规则）。返回能写的和拿掉的。
+export function splitInsidePhrase(rows, spans) {
+  const inside = row => insideJudgedPhrase({ ...row, entries: [{ entryId: row.entryId }] }, spans)
+  return { keep: rows.filter(row => !inside(row)), inside: rows.filter(inside) }
+}
+
 // 短语题包（phrases 出的，目录里有 summary.json 的 papers）apply 后：整份卷的短语行都在题包里、且都有答案的，记为已扫过。
 // 写回出问题（大批拒收）或有答案因额度留在 deferred.ndjson 时，不记已扫过，下次照常读这些卷。
 export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomplete = false } = {}) {
@@ -1241,6 +1273,10 @@ export function markPhraseSwept(dir, packet, answers, { dryRun = false, incomple
       ...anchorOf(item) })
   })
   if (skip.length) appendFileSync(path.join(LIBRARY, 'phrase-skip.ndjson'), skip.join('\n') + '\n')
+  // 短语判成误配，里面挂起的实词要回到待判：放回这些卷，下次 daily 重读（指导验收 12-22；漏了这步，2,336 处一直没人判）。
+  const released = [...new Set(answers.filter(answer => answer.pick === 'NONE').map(answer => byIdx.get(answer.idx).paperId))]
+  if (released.length) appendFileSync(path.join(LIBRARY, 'auto-swept.ndjson'), released
+    .map(paperId => JSON.stringify({ at: new Date().toISOString(), paperId, release: true, reason: PHRASE_NONE_RELEASE })).join('\n') + '\n')
   if (incomplete) return
   const answered = new Set(answers.map(answer => answer.idx))
   const at = new Date().toISOString()
