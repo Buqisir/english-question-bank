@@ -66,6 +66,7 @@ export async function snapshot({ root = HERE, corpus = null } = {}) {
   const { buildPaperVocabulary } = await load('server/paper-dictionary/paperVocabulary.mjs')
   const { difficultyLexicon, passageDifficulty } = await load('server/paper-dictionary/otterInsights.mjs')
   const { createIndexMatcher, readMatchEntries } = await load('server/paper-dictionary/otterIndexer.mjs')
+  const { createStrayLemmatizer, fillStrayLemmas } = await load('server/paper-dictionary/extraEntries.mjs')
   const { splitSentences } = await load('shared/paper-selection/segmentation.mjs')
   const { analyzeSentence, knownAt, loadData } = await load('scripts/unit-pack/lib.mjs')
   const { lemmas } = JSON.parse(readFileSync(path.join(root, 'shared/paper-dictionary/data/ecdict-lemmas.json'), 'utf8'))
@@ -87,6 +88,7 @@ export async function snapshot({ root = HERE, corpus = null } = {}) {
       indexPaper(index, { ...paper, versionName: 'v1', publicationDigest: 'sha256:local', visibility: 'public' },
         { match, matcherVersion: 'off-syllabus', recompute: false })
     }
+    fillStrayLemmas(index, createStrayLemmatizer(entries)) // 和生产一样按原形数（emphasized → emphasize）
     for (const { paperId } of papers) {
       const occurrences = index.listPaperOccurrences(paperId, { viewer })
       const strays = occurrences.strays ?? index.listPaperStrays(paperId, { viewer }) ?? []

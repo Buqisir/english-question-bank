@@ -123,7 +123,8 @@ const GLOSS_AFTER = /^\s*[（(][^）)]{0,24}\p{Script=Han}/u
 
 // 句首大写、归为超纲的写法是不是专名：没有 x: 词条，或 x: 词条标了 name（Beijing、Shakespeare、Mars；BUB-596 起
 // 专名也有释义，有没有词条不再说明它是不是普通词）。原词的词条优先于还原后的词形（Mars 不看 mar）。
-const isNameOrUnlisted = (extra, fold, lemma) => {
+const isNameOrUnlisted = ({ extra, entries }, fold, lemma) => {
+  if (entries.has(`w:${fold}`) || entries.has(`w:${lemma || fold}`)) return false // 升成词条的超纲词，x: 那条已撤
   const entry = extra[`x:${fold}`] ?? extra[`x:${lemma || fold}`]
   return !entry || entry.name === true
 }
@@ -189,7 +190,7 @@ export function analyzeSentence(text, data, known, { target = null } = {}) {
     if (isTarget(start, end)) status = 'target'
     else if (/\p{N}/u.test(fold) || !/\p{Script=Latin}/u.test(fold) || /\p{N}/u.test(chars[start - 1] ?? '') || fold.length === 1) status = 'known' // 40th 的 th、£520m 的 m、e. g.
     else if (inCapitalRun(start) && !capital) status = 'proper'
-    else if (capital && (!firstWordAt.has(start) || inCapitalRun(start) || (result.kind === 'offList' && isNameOrUnlisted(data.extra, fold, result.lemma)))) status = 'proper'
+    else if (capital && (!firstWordAt.has(start) || inCapitalRun(start) || (result.kind === 'offList' && isNameOrUnlisted(data, fold, result.lemma)))) status = 'proper'
     else if (known.forms.has(fold) || known.headwords.has(fold)) status = 'known'
     else if (glossedAt(end)) status = 'glossed'
     else if (['contraction', 'inflection'].includes(result.kind) && result.base && known.entries.has(result.base)) status = 'known'

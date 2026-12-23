@@ -44,7 +44,7 @@ const FALSE_SPLITS = new Set(['moderate', 'restrain', 'restraint', 'revenue', 'r
   'carpet', 'season', 'install', 'persevere', 'permission', 'portray', 'zoological', 'passionate', 'agent', 'reliance',
   'reliant', 'frantic', 'imperial', 'cohesion', 'microbial', 'biometric', 'invasive', 'insidious', 'irrational', 'nonrational', 'chant', 'ingenious', 'rebellious', 'saltpeter', 'herring', 'penny', 'outlet', 'siren',
   'outage', 'heredity', 'tonic', 'tonal', 'barren', 'earring', 'notion', 'notation', 'kitten', 'winery', 'coherent', 'manic',
-  'explanation', 'wed', 'pottery', 'lottery', 'funeral', 'subside', 'tentative', 'excitable', 'excitability', 'predator', 'disposable', 'holistic'])
+  'explanation', 'wed', 'pottery', 'lottery', 'funeral', 'subside', 'tentative', 'excitable', 'excitability', 'predator', 'disposable', 'holistic', 'tyrant'])
 // 这些后缀词干太短时多半是巧合（pottery → pot、lottery → lot、forage → for）。
 const MIN_STEM = { age: 5, ary: 5, ty: 5, ify: 4, iate: 6, th: 7, ian: 4 }
 // 词根加这些后缀正好是课标词，词根就算已知（课标说明第 6 条的反向：表里列了 arrangement，没列 arrange）。
