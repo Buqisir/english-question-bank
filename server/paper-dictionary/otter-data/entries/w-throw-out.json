@@ -37,6 +37,18 @@
         "throws",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "arm",
+          "arms",
+          "leg",
+          "legs",
+          "hand",
+          "hands"
+        ]
+      }
     ]
   },
   "ipa": {

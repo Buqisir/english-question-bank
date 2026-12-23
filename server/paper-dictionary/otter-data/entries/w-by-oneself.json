@@ -32,6 +32,14 @@
         "by",
         "yourselves"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "or",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

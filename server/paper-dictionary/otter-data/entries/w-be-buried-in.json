@@ -17,6 +17,19 @@
         "buried",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "ground",
+          "soil",
+          "earth",
+          "sand",
+          "snow",
+          "mud",
+          "grave"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -33,6 +33,25 @@
         "the",
         "door"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "to",
+          "for"
+        ],
+        "notNear": [
+          "room",
+          "bedroom",
+          "house",
+          "apartment",
+          "flat",
+          "office",
+          "car",
+          "me",
+          "him"
+        ]
+      }
     ]
   },
   "ipa": {
