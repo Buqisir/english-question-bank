@@ -59,6 +59,12 @@ export class ClipPlayer {
   private range: ClipRange | null = null
   /** 想放：按了播放、还没放完也没按暂停。换音轨后接不接着放只看它。 */
   private wanted = false
+  private unlocking = false
+  /**
+   * 不是这里让它出声的：媒体键、耳机、来电结束后系统自己接着放。那时没有句末，会一直放进下一句，
+   * 有流程的调用处在这里把它接回来。
+   */
+  onOutsidePlay: (() => void) | null = null
   private settle: ((result: ClipResult) => void) | null = null
   /** 每次 audio.play() 一个号：换了音轨、停过再放之后，上一次 play() 的失败不算数。 */
   private attempt = 0
@@ -126,6 +132,7 @@ export class ClipPlayer {
     this.attach()
     const { audio } = this
     if (this.audio.error || this.needsLoad) this.reload()
+    this.unlocking = true
     audio.muted = true
     try {
       await audio.play()
@@ -134,6 +141,7 @@ export class ClipPlayer {
     } catch {
       return false
     } finally {
+      this.unlocking = false
       audio.muted = false
     }
   }
@@ -269,6 +277,11 @@ export class ClipPlayer {
     this.arrived = true
   }
 
+  private onPlay = () => {
+    if (this.wanted || this.unlocking || this.audio.paused) return
+    this.onOutsidePlay?.()
+  }
+
   private onPause = () => {
     // 放到录音末尾也会先来一个 pause，留给 ended。自己停的已经收过场，停了又放的 paused 是 false。
     if (this.wanted && this.audio.paused && !this.audio.ended) this.halt('stopped')
@@ -284,6 +297,8 @@ export class ClipPlayer {
 
   private onPlaying = () => {
     if (!this.wanted) return
+    // 从 0 秒放起时浏览器可能不报 seeked。
+    if (!this.audio.seeking) this.seekingTo = null
     this.clearTimers()
     this.set('playing')
   }
@@ -333,6 +348,7 @@ export class ClipPlayer {
     ['error', this.onError],
     ['loadedmetadata', this.onLoadedMetadata],
     ['seeked', this.onSeeked],
+    ['play', this.onPlay],
     ['pause', this.onPause],
     ['ended', this.onEnded],
     ['waiting', this.onWaiting],

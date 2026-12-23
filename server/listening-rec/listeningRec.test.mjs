@@ -652,6 +652,29 @@ test('BUB-506: the snapshot is built in the background and a stale one keeps ser
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
+test('BUB-632: a publish that lands while a doomed rebuild runs still gets the newest snapshot', async () => {
+  const { root, labelsDir } = fixture()
+  try {
+    let reads = 0
+    let failFirst
+    const store = createListeningRecLabelStore({
+      paperAssetsDir: path.join(root, 'assets'), labelsDir, warn: () => {}, sliceMs: 0,
+      runWithReader: async action => {
+        reads += 1
+        if (reads === 1) await new Promise((_, reject) => { failFirst = reject })
+        return action()
+      },
+    })
+    const first = store.refresh()
+    const second = store.refresh()
+    failFirst(new Error('disk hiccup'))
+    const [a, b] = await Promise.all([first, second])
+    assert.equal(reads, 2)
+    assert.equal(b?.materials.length, 7)
+    assert.equal(a, b)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 test('BUB-632: publishing several papers in a row rebuilds one snapshot at a time and ends on the newest', async () => {
   const { root, labelsDir } = fixture()
   try {
