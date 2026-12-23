@@ -1,11 +1,12 @@
 import { MAX_WORD_UTF16 } from './constants.mjs'
 
-const WORD = /^[A-Za-z]+(?:['’-][A-Za-z]+)*['’]?$/u
+// 字母认带重音的（café、résumé、Galápagos）。
+const WORD = /^\p{Script=Latin}+(?:['’-]\p{Script=Latin}+)*['’]?$/u
 // 带连字符的词可以有数字段（10-minute、19th-century、3D-printed、COVID-19），起码一段有字母。
-const HYPHENATED = /^(?=.*[A-Za-z])[A-Za-z\d]+(?:['’][A-Za-z]+)*(?:-[A-Za-z\d]+(?:['’][A-Za-z]+)*)+['’]?$/u
+const HYPHENATED = /^(?=.*\p{Script=Latin})[\p{Script=Latin}\d]+(?:['’]\p{Script=Latin}+)*(?:-[\p{Script=Latin}\d]+(?:['’]\p{Script=Latin}+)*)+['’]?$/u
 
 function isLetter(char) {
-  return char >= 'A' && char <= 'Z' || char >= 'a' && char <= 'z'
+  return /^\p{Script=Latin}$/u.test(char ?? '')
 }
 
 function isDigit(char) {

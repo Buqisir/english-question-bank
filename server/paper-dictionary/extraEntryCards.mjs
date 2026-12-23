@@ -46,7 +46,7 @@ function cardOf(entryId, data, version) {
   if (!senses.length) return null
   const ipa = { uk: extraIpa(data.phonetic), us: null }
   const audio = { uk: null, us: null }
-  return { entryId, version, headword: data.headword, kind: 'word', lists: [], variants: [], forms: [], ipa, audio,
+  return { entryId, version, headword: data.headword, kind: 'word', ...(data.name ? { properName: true } : {}), lists: [], variants: [], forms: [], ipa, audio,
     pronunciations: [{ pronunciationId, ipa, audio }], counts: none, senses }
 }
 
@@ -66,9 +66,11 @@ export function createExtraEntryCards({ doc, lemmas, breakdowns = {} }) {
   }
   function findId(surface) {
     const word = String(surface ?? '').normalize('NFC').trim().toLowerCase().replace(/[‘’]/gu, "'").replace(/[‐‑]/gu, '-')
-    if (!/^[a-z][a-z'-]*$/u.test(word)) return null
-    const base = nounPossessiveBase(word)
-    return formsOf(word) ?? (base ? formsOf(base) : null)
+    // 编号只收 a–z：résumé、Galápagos 去掉重音再找。
+    const plain = word.normalize('NFD').replace(/\p{M}/gu, '')
+    if (!/^[a-z][a-z'-]*$/u.test(plain)) return null
+    const base = nounPossessiveBase(plain)
+    return formsOf(plain) ?? (base ? formsOf(base) : null)
   }
   return { size: Object.keys(entries).length, findId,
     entryById: id => Object.hasOwn(entries, id) ? cardOf(id, entries[id], doc.version) : null }

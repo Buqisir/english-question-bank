@@ -1542,7 +1542,7 @@ evilRuntime.close()
       && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
     for (const [surface, expected] of [
       ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['colleagues', 'x:colleague'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
-      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['stock', 'x:stock'],
+      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['Mars', 'x:mars'], ['stock', 'x:stock'],
       ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
       ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
     ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))
@@ -1551,10 +1551,15 @@ evilRuntime.close()
     check('the word forms two entries share are the known ones, each answers with one entry and names the other',
       dict.sharedFormKeys().join(' ') === 'ad ads bases lain leaves lives', dict.sharedFormKeys().join(' '))
     check('been and skies belong to be and sky only', dict.findId('been') === 'w:be' && dict.findId('skies') === 'w:sky')
+    check('country and place names are flagged so the card does not call them 超纲', dict.entryById('x:beijing')?.properName === true
+      && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:cognitive').properName === undefined)
+    const accented = 'a café in the Galápagos'
+    check('letters with accents belong to the word', classifyCompleteEnglishWord(accented, 2, 6)?.surface === 'café' && classifyCompleteEnglishWord(accented, 2, 5) === null
+      && classifyCompleteEnglishWord(accented, 14, 23)?.surface === 'Galápagos' && classifyCompleteEnglishWord('读word书', 1, 5)?.surface === 'word')
     const searched = query => { const hit = dict.searchAll(query, null); return hit && [hit.entryId, ...hit.alternatives.map(item => item.entryId)].join(' ') }
     check('the search box finds extra entries, a phrase starting with the word goes to the alternatives, listed words are untouched',
       searched('cognitive') === 'x:cognitive' && searched('colleagues') === 'x:colleague' && searched('agony') === 'x:agony w:agony-aunt'
-      && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
+      && searched('anymore') === 'w:any-more' && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
       && dict.search('cognitive', null) === null, JSON.stringify(['cognitive', 'agony', 'value'].map(searched)))
     check('a stored extra id whose word got its own entry answers with that entry; an unknown one with nothing',
       dict.entryById('x:value')?.entryId === 'w:value' && dict.entryById('x:value').redirectedFrom === 'x:value' && dict.entryById('x:zzxqy') === null)
@@ -1605,7 +1610,7 @@ evilRuntime.close()
     const pieces = async word => (await get('breakdown', { w: word })).parsed?.parts?.map(part => `${part.text}${part.entryId ? '*' : part.kind === 'prefix' ? '~' : ''}`).join('+') ?? null
     for (const [word, expected] of [
       ['visa-free', 'visa*+free*'], ['self-esteem', 'self~+esteem*'], ['10-gram', '10+gram*'], ['hunter-gatherer', 'hunter*+gatherer'],
-      ['Stratford-upon-Avon', 'stratford+upon*+avon'], ['bird’s-eye', "bird's*+eye*"], ['hunter-gatherer’s', 'hunter*+gatherer'], ['Hanley-Dafoe', null], ['COVID-19', null],
+      ['Stratford-upon-Avon', 'stratford*+upon*+avon'], ['bird’s-eye', "bird's*+eye*"], ['hunter-gatherer’s', 'hunter*+gatherer'], ['Hanley-Dafoe', null], ['COVID-19', null],
     ]) check(`the pieces of “${word}” are ${expected}`, await pieces(word) === expected, await pieces(word))
     extraRuntime.close()
   }

@@ -514,6 +514,10 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   // 靠去尾还原的超纲词条要让着以这个词开头的短语（according 是 according to，不是 accord）。
   function findFallbackId(surface, db) {
     if (/\s/u.test(String(surface ?? '').trim())) return null
+    // anymore、login 是短语词条连写成一个词：整词查就给这个短语。
+    const joined = findId(surface)
+    if (joined && searchById.get(joined)?.kind === 'phrase'
+      && headwordOf.get(joined).toLowerCase().replace(/[^a-z]/gu, '') === String(surface).trim().toLowerCase()) return joined
     const own = extras.findId(surface)
     const hit = search(surface, db, findId)
     if (hit && !hit.alternatives.length && searchById.get(hit.entryId)?.kind === 'word') return hit.entryId
@@ -546,8 +550,9 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   /** 查词框：短语只是以这个词开头（agony → agony aunt）时，超纲词条在前，短语放「也可能是」。 */
   function searchAll(surface, db) {
     const hit = search(surface, db, findId)
-    const id = findId(surface) ? null : findFallbackId(surface, db)
-    if (!isExtraEntryId(id)) return hit
+    const id = findFallbackId(surface, db)
+    if (!hit && id) return { entryId: id, alternatives: [] }
+    if (!isExtraEntryId(id) || findId(surface)) return hit
     return { entryId: id, alternatives: hit ? [{ entryId: hit.entryId, headword: headwordOf.get(hit.entryId) }, ...hit.alternatives].slice(0, 5) : [] }
   }
   return {
