@@ -798,6 +798,23 @@ try {
   console.log('ok option rows go out four together or not at all; short rows keep their class')
 }
 
+// 短语和里面的单词（指导验收 2026-12-22）：短语判误配 → 单词回到待判、卷重读；短语判成义项 → 单词行不写。
+{
+  const { doneAfterRelease, unexplainedPhraseWords, splitInsidePhrase, judgedPhraseSpans, autoSweptPapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const done = [{ paperId: 'a', at: '2026-12-22T01:00:00Z' }, { paperId: 'b', at: '2026-12-22T03:00:00Z' }, { paperId: 'c', at: '2026-12-22T01:00:00Z' }]
+  const release = [{ paperId: 'a', at: '2026-12-22T02:00:00Z', release: true, reason: 'phrase-none' },
+    { paperId: 'b', at: '2026-12-22T02:00:00Z', release: true, reason: 'phrase-none' }, { paperId: 'c', at: '2026-12-22T02:00:00Z', release: true }]
+  assert.deepEqual(doneAfterRelease(done, release).map(line => line.paperId), ['b', 'c'], 'a paper released after it was written is read again')
+  assert.deepEqual([...autoSweptPapers([{ paperId: 'a', at: '2026-12-22T01:00:00Z' }, release[0]], [], Date.parse('2026-12-22T04:00:00Z'))], [])
+  const at = (start, end) => ({ paperId: 'p', blockKey: 'b', sentence: 1, start, end })
+  const skip = [{ ...at(0, 7), pick: 'NONE' }, { ...at(20, 27), pick: 'UNSURE' }]
+  assert.deepEqual(unexplainedPhraseWords(skip, [at(0, 4), at(5, 7), at(10, 12), at(20, 24)], row => row.start === 5 ? 'proper-name' : null), [at(0, 4)])
+  const spans = judgedPhraseSpans({ phraseIds: new Set(['w:take-up']), ledgerLines: [{ paperId: 'p', entryId: 'w:take-up', senseId: 'w:take-up#s1', anchor: at(0, 7) }] })
+  const rows = [{ ...at(0, 4), entryId: 'w:take' }, { ...at(10, 14), entryId: 'w:take' }]
+  assert.deepEqual(splitInsidePhrase(rows, spans), { keep: [rows[1]], inside: [rows[0]] })
+  console.log('ok a misfit phrase releases its words; words inside a judged phrase are not written')
+}
+
 // 写回硬检查：提交了却 0 接受、或拒收 > 5% 就失败，带上服务端 reason 计数。
 {
   const { writeBackProblem } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
