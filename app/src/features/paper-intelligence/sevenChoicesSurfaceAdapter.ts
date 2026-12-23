@@ -1,4 +1,5 @@
 import { canonicalGroupBlocks, joinedParagraphId, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
+import { findQuoteRange } from '../../../../shared/paper-selection/indexText.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
@@ -397,10 +398,19 @@ function buildChainViews(input: {
 
     const blankParagraphId = joinedParagraphId(paragraphs, item.contextEvidence.paragraphId) || undefined
 
+    // 线索不在空所在的那一段时，全篇只有一处才标；有几处就说不准是哪一处，不标（BUB-633）。
+    // 排在本段的线索后面，本段标哪里、引线连哪里都不变。
+    const elsewhere: SevenChoicesHighlightRange[] = []
+    const findElsewhere = (kind: 'signal' | 'topic', index: number, text: string, unresolved: string) => {
+      const range = blankParagraphId ? findOnlyTextRange(textMap, text) : null
+      if (range) elsewhere.push({ id: `${questionId}-${kind}-${index + 1}-1`, questionId, kind, text, range })
+      else unresolvedClues.push(unresolved)
+    }
+
     for (const [signalIndex, signal] of contextSignals.entries()) {
       const ranges = findAllTextRanges(textMap, signal.signalText, blankParagraphId)
       if (ranges.length === 0) {
-        unresolvedClues.push(`mechanism:${signal.signalText}`)
+        findElsewhere('signal', signalIndex, signal.signalText, `mechanism:${signal.signalText}`)
       }
       ranges.forEach((range, rangeIndex) => {
         leftHighlights.push({
@@ -416,7 +426,7 @@ function buildChainViews(input: {
     for (const [clueIndex, clue] of (item.topicClues ?? []).entries()) {
       const ranges = findAllTextRanges(textMap, clue, blankParagraphId)
       if (ranges.length === 0) {
-        unresolvedClues.push(`topic:${clue}`)
+        findElsewhere('topic', clueIndex, clue, `topic:${clue}`)
       }
       ranges.forEach((range, rangeIndex) => {
         leftHighlights.push({
@@ -445,6 +455,7 @@ function buildChainViews(input: {
         unresolvedClues.push(`contextEvidence:${fallbackText}`)
       }
     }
+    leftHighlights.push(...elsewhere)
 
     return [{
       questionId,
@@ -494,7 +505,25 @@ function findAllTextRanges(textMap: PaperTextMap, needle: string, paragraphId?: 
       }
     }
   }
+  if (ranges.length > 0) return ranges
+  // 没有一字不差的，再认注释括号写法不同的（卷面「word (中文)」，解析「word（中文）」，BUB-633）。
+  for (const { id, text } of paragraphs.flatMap((paragraph) => paragraph.sentences)) {
+    const range = findQuoteRange(text, trimmed)
+    if (range) ranges.push({ sentenceId: id, start: range[0], end: range[1] })
+  }
   return ranges
+}
+
+/** 整篇里唯一的一处（按整词算），没有或不止一处都返回 null。 */
+function findOnlyTextRange(textMap: PaperTextMap, needle: string): PaperTextRange | null {
+  const wordChar = /[\p{L}\p{N}]/u
+  const sentences = new Map(textMap.paragraphs.flatMap((paragraph) => paragraph.sentences).map(({ id, text }) => [id, text]))
+  const ranges = findAllTextRanges(textMap, needle).filter(({ sentenceId, start, end }) => {
+    const text = sentences.get(sentenceId) ?? ''
+    return !(wordChar.test(text[start - 1] ?? '') && wordChar.test(text[start]))
+      && !(wordChar.test(text[end] ?? '') && wordChar.test(text[end - 1]))
+  })
+  return ranges.length === 1 ? ranges[0] : null
 }
 
 function findBlankRange(

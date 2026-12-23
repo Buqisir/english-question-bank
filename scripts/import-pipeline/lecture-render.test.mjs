@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { assertLecturesRender, unrenderableLectures } from './lib-lecture-render.mjs'
 import { buildClozeAnalysisSurfaceModel } from '../../app/src/features/paper-intelligence/clozeAnalysisSurfaceAdapter.ts'
+import { buildPaperAssetSurfaceModel } from '../../app/src/features/paper-intelligence/paperAssetSurfaceAdapter.ts'
 import { buildSevenChoicesSurfaceModel } from '../../app/src/features/paper-intelligence/sevenChoicesSurfaceAdapter.ts'
 import { resolveCanonicalAuthority } from '../../shared/paper-canonical/authority.mjs'
 import { compileCanonicalPaper } from '../../shared/paper-canonical/compiler.mjs'
@@ -79,4 +80,37 @@ test('a seven-choices clue filed under the half it was joined from keeps its hig
   const [chain] = surface(analysis).chains
   assert.deepEqual(chain.unresolvedClues, [])
   assert.ok(chain.leftHighlights.length > 0)
+
+  // BUB-633: a clue outside the blank's paragraph is marked when the passage has it once, and left alone when it has it twice.
+  const texts = surface(analysis).surfaceData.textMap.paragraphs.map(paragraph => ({ id: paragraph.id, text: paragraph.sentences.map(({ text }) => text).join(' ') }))
+  const all = ` ${texts.map(({ text }) => text).join(' ')} `
+  const count = word => all.split(new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, 'u')).length - 1
+  const blankParagraph = first.nodeId
+  const outside = texts.filter(({ id }) => id !== blankParagraph).flatMap(({ text }) => text.match(/(?<![\p{L}\p{N}])[a-z]{3,}(?![\p{L}\p{N}])/gu) ?? [])
+    .filter(word => !texts.find(({ id }) => id === blankParagraph).text.includes(word))
+  const once = outside.find(word => count(word) === 1)
+  const twice = outside.find(word => count(word) > 1)
+  assert.ok(once && twice)
+  analysis.questions[questionId].topicClues = [once, twice, clue]
+  const [far] = surface(analysis).chains
+  assert.deepEqual(far.unresolvedClues, [`topic:${twice}`])
+  assert.deepEqual([far.leftHighlights[0].text, far.leftHighlights.at(-1).text], [clue, once], "the blank's own paragraph stays first")
+})
+
+test('a reading quote over a sentence break is still listed, and one the passage lacks is not', () => {
+  const [groupId, questionId, paragraphId] = ['group:p:reading-a', 'q:21', 'p:1']
+  const quotes = ['educator E. D. Hirsch wrote', 'He was right. Nobody listened.', 'He was wrong.']
+  const model = buildPaperAssetSurfaceModel({ groupId,
+    asset: { schemaVersion: 'paper-asset-v1', paper: { paperId: 'p' }, sources: {}, answerKey: { answers: { [questionId]: { answer: 'A' } } }, content: {
+      groups: { [groupId]: { groupId, groupType: 'reading', title: 'Reading A', questionIds: [questionId],
+        passage: { paragraphs: [{ paragraphId, text: 'In 2000, educator E. D. Hirsch wrote an essay. He was right. Nobody listened.' }] } } },
+      questions: { [questionId]: { questionId, questionNo: 21, stem: 'Who?', options: [{ label: 'A', text: 'Hirsch' }, { label: 'B', text: 'Bob' }] } } } },
+    analysis: { schemaVersion: 'reading-choice-analysis-v1', paperId: 'p', groups: {}, questions: { [questionId]: { optionAnalysis: [
+      { label: 'A', status: 'correct', evidence: quotes.map(quote => ({ paragraphId, quote, role: 'primary' })) },
+      { label: 'B', status: 'wrong', trapEvidence: [{ paragraphId, quote: quotes[1], role: 'trap' }] }] } } } })
+  const view = model.analysisByQuestionId[questionId]
+  assert.deepEqual(view.supportEvidenceRows.map(({ quote }) => quote), quotes.slice(0, 2))
+  assert.deepEqual(view.options[1].trapEvidenceRows.map(({ quote }) => quote), [quotes[1]])
+  assert.equal(model.evidenceKindById[view.supportEvidenceId], 'support')
+  assert.ok(model.surfaceData.evidence.every(({ range }) => range))
 })
