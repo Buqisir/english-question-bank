@@ -15,13 +15,15 @@ import { REPORT_COLUMNS, passageLabel, reportSections } from './vocabReportModel
  * 只用共享组件（Table、ChipToggle、InfoButton、Notice、EmptyState），页面自己只排版。
  */
 
-function StatRow({ label, status, stat }: { label: string; status: VocabReportStatus; stat: VocabReportStat }) {
+type Columns = typeof REPORT_COLUMNS
+
+function StatRow({ label, status, stat, columns }: { label: string; columns: Columns; status: VocabReportStatus; stat: VocabReportStat }) {
   return (
     <tr>
       <th scope="row">{label}</th>
       {status === 'ready'
-        ? REPORT_COLUMNS.map(column => <td key={column.key}>{stat.pct[column.key].toFixed(1)}%</td>)
-        : <td className="paper-report-waiting" colSpan={REPORT_COLUMNS.length}>还有 {stat.pendingWords} 个词没核，先不出占比</td>}
+        ? columns.map(column => <td key={column.key}>{stat.pct[column.key].toFixed(1)}%</td>)
+        : <td className="paper-report-waiting" colSpan={columns.length}>还有 {stat.pendingWords} 个词没核，先不出占比</td>}
       <td>{stat.avgSentence?.toFixed(1) ?? '—'}</td>
       <td>{stat.longest ?? '—'}</td>
       <td>{stat.fk?.toFixed(1) ?? '—'}</td>
@@ -53,17 +55,20 @@ export function PaperVocabReportView({ paperId, version }: { paperId: string; ve
   if (!current) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={320} /><Skeleton height={64} /></>} />
   if (!report || !passages.length) return <EmptyState otter="otter-sit">这份卷还没核过词汇，稍后再来看</EmptyState>
   const pendingSenses = shown ? passages.find(passage => passage.groupId === shown)!.stat.pendingSenses : report.paper.stat.pendingSenses
+  const waiting = [report.paper, ...passages].some(item => item.status === 'ready' && item.stat.pct.pending > 0)
+  const columns = waiting ? REPORT_COLUMNS : REPORT_COLUMNS.filter(column => column.key !== 'pending')
+  const sensesNote = pendingSenses > 0 && <p className="paper-report-note">熟词生义还有 {pendingSenses} 处没核。</p>
   return (
     <div className="paper-report">
       <Table className="paper-report-table" aria-label="每篇的词汇占比和句长" stickyFirstColumn>
         <thead><tr>
           <th scope="col">篇</th>
-          {REPORT_COLUMNS.map(column => <th key={column.key} scope="col">{column.label}</th>)}
+          {columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}
           <th scope="col">平均句长</th><th scope="col">最长一句</th><th scope="col">FK 年级</th>
         </tr></thead>
         <tbody>
-          <StatRow label="整卷" status={report.paper.status} stat={report.paper.stat} />
-          {passages.map(passage => <StatRow key={passage.groupId} label={passageLabel(passage.groupId)} status={passage.status} stat={passage.stat} />)}
+          <StatRow label="整卷" columns={columns} status={report.paper.status} stat={report.paper.stat} />
+          {passages.map(passage => <StatRow key={passage.groupId} columns={columns} label={passageLabel(passage.groupId)} status={passage.status} stat={passage.stat} />)}
         </tbody>
       </Table>
       <p className="paper-report-note">按出现次数算，每行合计 100%。句长单位是词。
@@ -91,9 +96,10 @@ export function PaperVocabReportView({ paperId, version }: { paperId: string; ve
                 {item.base && <span lang="en" className="paper-report-base">{item.base}</span>}
                 {!shown && <span className="paper-report-place">{item.places.join('、')}</span>}
               </li>)}</ul>}
+          {section.key === 'senses' && sensesNote}
         </section>
       ))}
-      {pendingSenses > 0 && <p className="paper-report-note">熟词生义还有 {pendingSenses} 处没核。</p>}
+      {!sections.some(section => section.key === 'senses') && sensesNote}
     </div>
   )
 }

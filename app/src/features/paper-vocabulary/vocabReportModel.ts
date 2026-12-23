@@ -2,13 +2,14 @@ import type { VocabReportClass, VocabReportPassage } from '../../services/paperD
 
 // 词汇报告页的纯函数（BUB-634）。
 
-/** 六项合计 100%：核完的篇最多还剩 2% 没核，也单列，数才对得上。 */
+/** 六项合计 100%：核完的篇最多还剩 2% 没核，也单列，数才对得上（都核完就不出这一列）。
+ * 超纲、派生排在前面：手机一屏只放得下四列。 */
 export const REPORT_COLUMNS: { key: VocabReportClass; label: string }[] = [
-  { key: 'junior', label: '初中' },
-  { key: 'senior', label: '高中' },
-  { key: 'derived', label: '派生合成' },
-  { key: 'explained', label: '注释定义' },
   { key: 'off', label: '超纲' },
+  { key: 'derived', label: '派生合成' },
+  { key: 'senior', label: '高中' },
+  { key: 'junior', label: '初中' },
+  { key: 'explained', label: '注释定义' },
   { key: 'pending', label: '待核' },
 ]
 
