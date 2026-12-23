@@ -2,7 +2,7 @@
 
 第 039 批 = 「画满所有义项」圈三第八批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 038 的下 374 个，逐条判能不能画（已判 346 个：A 259 / B 69 / N 18；N 不配图；另有 28 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 7 条画面、补 5 条。
 
-统计：一个人 76 / 多人 145 / 只有手 43 / 无人 64（无人或只有手 32.6%）。
+统计：一个人 75 / 多人 145 / 只有手 43 / 无人 65（无人或只有手 32.9%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -319,7 +319,7 @@
 | 311 | work through | 短语 按步骤处理；逐项做完 | She worked through the pile of dirty dishes. | 新写已批 | person | home | At a sink a woman washes one plate, clean plates in a long rack on one side and only three dirty ones left on the other. |
 | 312 | worry | n. 让人发愁的事 | The leaking roof is a big worry. | 新写已批 | people | home | In an attic a couple with a lamp looks up at a row of drips between the beams, pots and bowls all over the floor. |
 | 313 | worse for wear | 短语 用旧了的；因劳累或折腾而状态变差的 | My suitcase came back the worse for wear. | 新写已批 | none | travel | On an airport belt a dented suitcase with one wheel, a torn corner and a rope tied round it rides between two smart new cases. |
-| 314 | worthy | adj. 值得获得……的 | His beard is worthy of a prize. | 新写已批 | person | public | On a stage at a village fair an old man stands with a beard in nine thick braids that reach his knees, a ribbon in each. |
+| 314 | worthy | adj. 值得获得……的 | This cabbage is worthy of a prize. | 新写已批 | none | nature | A single cabbage as big as a wheelbarrow sits in the wheelbarrow in a vegetable garden, its outer leaves hanging down over both sides, and a cat beside the wheel looks up at it. |
 | 315 | wound | v. 伤害感情 | It wounded her to find her gift in the bin. | 新写已批 | person | home | In a kitchen a woman with one hand on her chest looks down at a trash can from which a long hand-knitted scarf hangs out. |
 | 316 | write sth out | 短语 把内容完整或明确地写下来 | Grandma wrote the recipe out for me. | 新写已批 | hands | home | An old hand with a ring fills a card with neat wavy lines, a bowl of flour and two eggs beside it. |
 | 317 | wrong | adj. 不道德的 | It is wrong to cheat in a test. | 新写已批 | people | school | In an exam room a boy stretches his neck to look at the sheet of the girl in front, and she covers it with her arm. |
