@@ -1655,7 +1655,7 @@ evilRuntime.close()
       await pick('am', plainStream)]
     check('abbreviations on the paper answer by the table, not by the letters',
       morning.otter?.entryId === 'w:a.m.' && america.otter === null && america.leadSenseId === undefined
-      && lamp.status === 'not-found' && !lamp.otter && century.status === 'not-found' && !century.otter && be.otter?.entryId === 'w:be',
+      && lamp.otter?.entryId === 'w:led' && century.status === 'not-found' && !century.otter && be.otter?.entryId === 'w:be',
       JSON.stringify([morning, america, lamp, century].map(hit => [hit.status, hit.otter?.entryId, hit.leadSenseId])))
     const get = async (route, query) => {
       const response = createResponse()

@@ -1174,6 +1174,12 @@
    "note": ""
   },
   {
+   "gaokaoEntryId": "gaokao-frequency-0315-again",
+   "teachingSense": "再",
+   "pick": "s1",
+   "note": ""
+  },
+  {
    "gaokaoEntryId": "gaokao-frequency-0320-explain",
    "teachingSense": "说明",
    "pick": "s1",
@@ -1279,6 +1285,12 @@
    "gaokaoEntryId": "gaokao-frequency-0345-practise-practice",
    "teachingSense": "实践",
    "pick": "s5",
+   "note": ""
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0347-speak",
+   "teachingSense": "说话",
+   "pick": "s3",
    "note": ""
   },
   {

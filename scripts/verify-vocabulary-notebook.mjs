@@ -753,7 +753,7 @@ const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
 check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
   extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:abhorrent')?.gloss.text.startsWith('令人憎恨的')
   && extraWords.find(item => item.wordKey === 'x:accordion')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
-// 缩写（BUB-595 收尾）：10 am 收成 a.m.，LED 收成 LED 自己，不收成 be、lead；再读一次也不改挂。
+// 缩写（BUB-595 收尾）：10 am 收成 a.m.，LED 收成 LED 自己的词条，不收成 be、lead；再读一次也不改挂。
 {
   const text = 'From 10 am the LED lamps are on. Trade in the U. S. and China grew 2.5 m in length.'
   papers.set('paper-short', paperFixture({ paperId: 'paper-short', body: text }))
@@ -768,8 +768,8 @@ check('words without an entry are kept by the extra entry, with its gloss; a wor
   short.listWords('local', {}, { viewer })
   const kept = short.listWords('local', {}, { viewer }).items
   check('an abbreviation is kept as itself, not as the word its letters spell; its gloss is the one on the card',
-    kept.map(item => item.wordKey).sort().join() === 'surface:2.5 m,surface:led,surface:u. s.,w:a.m.'
-    && kept.find(item => item.headword === 'LED')?.gloss.text === '发光二极管（light-emitting diode）'
+    kept.map(item => item.wordKey).sort().join() === 'surface:2.5 m,surface:u. s.,w:a.m.,w:led'
+    && kept.find(item => item.headword === 'LED')?.gloss.text === '发光二极管；LED 灯'
     && kept.find(item => item.headword === 'U. S.')?.gloss.text === '美国（United States）', JSON.stringify(kept.map(item => [item.wordKey, item.gloss])))
   const contexts = (await short.listPaper('local', 'paper-short', { viewer })).revisions[0].groups.flatMap(group => group.entries).flatMap(entry => entry.contexts)
   check('U. S., which the splitter cuts in two, is found again where it was saved', contexts.length === 4 && contexts.every(context => context.alignment === 'exact'),
