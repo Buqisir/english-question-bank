@@ -19,6 +19,7 @@ import { ButtonLink } from '../../shared-ui/Button.tsx'
 import {
   DeskCopybook, DeskHeadphones, DeskNotebook, DeskPaperStack, DeskPdfBooklet, DeskSheet, DeskWordCards,
 } from '../../shared-ui/deskObjects/DeskObjects.tsx'
+import { calendarWeather } from '../../shared-ui/cove/ecology.ts'
 import { deskLayers } from '../../shared-ui/deskObjects/layers.ts'
 import { mistakesHref } from '../listening-notebook/mistakesRoute'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
@@ -288,13 +289,13 @@ function ShelfSection({ items }: { items: ShelfItem[] }): ReactNode {
 
 // ── 窗外：小海湾 ──
 
-// 页顶总是白天：夜里裁成这一窄条只剩一片灰（2026-12-22 截图比过）；真的早晚在小海湾页里看。
+// 页顶天气和小海湾页一样，但总是白天：夜里裁成这一窄条只剩一片灰（2026-12-22 截图比过）；真的早晚在小海湾页里看。
 
 function CoveWindow({ cove, onOpen }: { cove: NonNullable<MySpaceOverview['cove']>; onOpen: () => void }): ReactNode {
   return (
     <a className="my-space-window" href={href.cove} onClick={follow(onOpen)} aria-label={copy.cove}>
       <Suspense fallback={null}>
-        <CoveFieldStrip className="my-space-window-scene" model={cove} />
+        <CoveFieldStrip className="my-space-window-scene" model={cove} weather={calendarWeather(cove.today, 'day')} />
       </Suspense>
       <span className="my-space-window-name">{copy.cove}<ChevronRight size={14} /></span>
     </a>

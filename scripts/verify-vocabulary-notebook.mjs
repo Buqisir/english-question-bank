@@ -147,6 +147,9 @@ const viewer = { staff: false, answers: false }
 
 const first = await runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
 const again = await runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-approach'))
+let savedPlace = null
+await runtime.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'mutation-place'), { onSaved: place => { savedPlace = place } })
+check('a save hands back the passage it came from (cove finds)', savedPlace?.groupId && savedPlace.text().includes('approach') && savedPlace.entryIds() instanceof Set)
 const second = await runtime.add('local', v1Body('reading-a/body', secondAt, secondAt + 8, 'approach', 'mutation-second'))
 const otherPassage = await runtime.add('local', v1Body('reading-b/body', 8, 16, 'approach', 'mutation-b'))
 const otherPaper = await runtime.add('local', v1Body('reading-a/body', 6, 14, 'approach', 'mutation-paper-b', 'paper-b'))

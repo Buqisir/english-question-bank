@@ -17,6 +17,7 @@ import {
   FIRST_VISIT_STONE,
   coveOverview,
   grantKeepsakeWithContext,
+  grantReturn,
   grantStudyDay,
   hasFirstVisitStone,
   keepsakeEligible,
@@ -144,6 +145,7 @@ export function createMySpaceRoutes() {
           console.warn(`[keepsakes] first-visit probe skipped: ${error?.message ?? error}`)
         }
         if (!has) grantKeepsakeWithContext(context, learnerId, FIRST_VISIT_STONE, { timeZone })
+        else grantReturn(context, request, learnerId)
       })
       const listening = context.session?.accountKind !== 'import_agent'
       const labelSnapshot = timeServerPhase('overview_labels', () => context.listeningRecLabelStore?.getSnapshot() ?? null)
@@ -194,6 +196,7 @@ export function createMySpaceRoutes() {
       response.setHeader('cache-control', 'private, no-store')
       const userId = context.resolveDataUserId(context)
       const timeZone = requestTimeZone(request)
+      grantReturn(context, request, userId)
       const bank = openBankSafely(context)
       const db = context.openUserDatabase({ readOnly: true })
       try {
