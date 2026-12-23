@@ -14,6 +14,7 @@
 - 词表标记（2026-12-10 起；**仅在 git 词条，不在 otter.sqlite**，`entry` 表不同步这两列，消费方从 git 词条读）：
   - `lists`：高中课标附录 2，`"3000"`（2017 年版 2020 修订）/ `"3100"`（2025 修订）。「课标词」只看它；已知词口径见本节最后一条。
   - `yiwuLists`：义务教育课标（2022 年版）附录 3，三级 1,600 词 `["yw2022-3"]`，其中二级 505 词 `["yw2022-3", "yw2022-2"]`。紧跟在 `lists` 后；由 `scripts/paper-dictionary/yiwu-lists.mjs` 按 `data/vocabulary/yiwu-2022-lists-v1.json` 写入，`--check` 核对。x / y 形式（actor / actress）两个词条都打。
+  - 初中课本词表不写进词条：`data/vocabulary/pep-junior-lists-v1.json`（人教版旧 5 册、新 6 册，5,272 条，逐条带 `entryIds`、中文释义、黑体、单元）按 `entryId` 查，由 `scripts/paper-dictionary/pep-junior-lists.mjs` 生成；`--check` 只在指向的词条不存在时报错，新词条能接上只提示。写进 `textbookLists` 会参与匹配、要重配全部卷，所以不写。
   - `textbookLists`：不在课标表、但人教版 2019 教材黑体的词，`["pep-2019"]`（beg、due、disappointment、nutritional、framework）。
   - `curriculumRoot: true`：课标只收了派生词、没收词根的词（contribute ← contribution 等 18 个，BUB-518 Owner 12-16 批升词条）。进匹配索引；已知词口径算已知（strayWord stray-6，同升词条前的 rootOfListed）；看板层级 `root`（只进「全部」，不归超纲）。otter.sqlite 的 `entry.lists_json` 用标记 `curriculum-root` 带出这一档。
   - `indexTier: 'derived' | 'compound' | 'opaque'`：由课标词派生、合成的常用词升的词条（carefully、wildlife；opaque 是拆了看不出意思的 participant），338 卷里真题≥1 卷或总≥5 卷的约 1,430 个（BUB-518 Owner 12-17 批，存储线程定字段）。进匹配索引；三档都算已知（stray-7，规划线程 12-17 定）；看板层级 `derived`（只进「全部」）；词条卡不挂标签。`entry.lists_json` 用标记 `curriculum-derived`。`derivedFrom`（词根 entryId）和 `morphology`（构词行：parts / phrase / related）只供显示，匹配器不读。拆词表 rootOf 那 17 个照旧标 `curriculumRoot`。生成脚本 `scripts/paper-dictionary/word-breakdown/promote-entries.mjs`。

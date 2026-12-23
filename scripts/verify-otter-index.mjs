@@ -451,6 +451,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     }
   }
   execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
+  execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/pep-junior-lists.mjs'), '--check'], { stdio: 'pipe' })
   // The server reads and builds the same entries and matcher in slices.
   let pauses = 0
   const sliced = await readMatchEntriesAsync(path.resolve(import.meta.dirname, '..'), { pause: async () => { pauses++ }, sliceMs: 0 })
@@ -663,7 +664,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     matchKeysFor(new Map([['w:that-is', bare]])).get('w:that-is').fp, 'pattern.followedBy changes the fingerprint')
   verifyMatcherFieldsFingerprinted(real)
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
-  console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
+  console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list, junior textbook lists match the entries')
 }
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-index-')))
