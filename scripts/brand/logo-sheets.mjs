@@ -36,7 +36,7 @@ const row = (name, a, b, dark) => `<div class="b ${dark ? 'k' : 'w'}" style="pad
 const pick = (f16, f32, v, n, dark) => row(n, `${img(f16, 16, 'px')}${img(f32, f32.includes('head') ? 32 : 32, 'px')}`, `${img(v, 16)}${img(v, 24)}${img(v, 40)}`, dark)
 const small = `<div style="width:539px;height:400px;padding:16px"><h2>小尺寸 · 左边普通屏小图，右边矢量</h2><div style="display:grid;gap:8px">
 ${[['图形标志', V, ''], ['标志 · 墨底', V, 'k'], ['墨色单色', K, '']].map(([n, v, k]) => row(n, v === V ? img('logo/mint/mark-32.png', 24, 'px') : '', `${img(v, 24)}${img(v, 32)}${img(v, 40)}`, k)).join('')}${pick('mascot/small/otter-head-16.svg', 'mascot/small/otter-head-32.svg', 'mascot/otter-head.svg', '行内小头像')}${row('App 图标', `${img('mascot/small/app-icon-16.svg', 16)}${img('mascot/small/app-icon-32.svg', 32)}`, `${img('mascot/app-icon.svg', 16)}${img('mascot/app-icon.svg', 24)}${img('mascot/app-icon.svg', 40)}`)}</div></div>`
-const b = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined })
+const b = await chromium.launch({ channel: 'chromium' })
 try {
   const p = await (await b.newContext({ deviceScaleFactor: 2, viewport: { width: 600, height: 640 } })).newPage()
   const tmp = path.join(process.env.TMPDIR || '/tmp', `logo-sheets-${process.pid}.html`)
