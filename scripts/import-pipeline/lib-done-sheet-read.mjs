@@ -1,0 +1,134 @@
+// Facts for one paper's done sheet (lib-done-sheet.mjs): what is online now, and what its work
+// directory records. Read-only. One paper per run, about twenty small requests one after another;
+// never loop this over the bank (project rule: no bulk iteration of production APIs).
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import path from 'node:path'
+import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
+import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, PROFILED } from './lib-done-sheet.mjs'
+import { readBlindSolve } from './lib-blind-solve.mjs'
+import { blindSolveSources } from './lib-blind-solve-import.mjs'
+
+const root = path.resolve(import.meta.dirname, '../..')
+const SERIES_FILE = path.join(root, 'shared/paper-series/paper-series-v1.json')
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const message = error => String(error?.message || error).split('\n')[0]
+
+// The walk account (owner role) sees staff-only versions and every read below.
+export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https://eqbank.cc', username = process.env.EQB_WALK_USERNAME || 'agent-cloud',
+  password = process.env.EQBANK_AGENT_CLOUD_PASSWORD, request = fetch } = {}) {
+  if (!password) throw new Error('这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）')
+  const login = await request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },
+    body: JSON.stringify({ username, password }), signal: AbortSignal.timeout(60_000) })
+  if (!login.ok) throw new Error(`走查账号登录失败：HTTP ${login.status}`)
+  const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
+  return async (target, headers = {}) => {
+    const response = await request(`${origin}${target}`, { headers: { cookie, ...headers }, signal: AbortSignal.timeout(120_000) })
+    if (headers.range) { await response.body?.cancel(); return { status: response.status } }
+    // A paper with figures comes back as multipart: the JSON part plus the picture bytes.
+    if (response.headers.get('content-type')?.startsWith('multipart/')) return { status: response.status, body: JSON.parse(await (await response.formData()).get('meta')) }
+    return { status: response.status, body: await response.json().catch(() => null) }
+  }
+}
+
+const groupTypeOf = file => Object.keys(ANALYSIS_FILES).find(type => ANALYSIS_FILES[type][0] === file)
+
+export async function readOnline(paperId, get) {
+  // Every read ends as facts or as { unread: why }; one failed read never hides the others.
+  const read = async (target, pick, { absent } = {}) => {
+    try {
+      const { status, body } = await get(target)
+      if (status === 404 && absent) return absent(body)
+      if (status !== 200 || !body) return { unread: `HTTP ${status}` }
+      return pick(body)
+    } catch (error) { return { unread: message(error) } }
+  }
+  const id = encodeURIComponent(paperId)
+  const open = await read(`/api/paper-browse/open?paperId=${id}`, body => body, { absent: () => ({ unread: '线上没有这份卷' }) })
+  if (open.unread) return open
+  const { asset, consumption, assetBase, productReview, pdfInventory } = open
+  if (!asset?.content?.groups) return { unread: '线上没有这份卷的题' }
+  if (productReview?.status !== 'ok') return { unread: '服务器没给出线上这一版的修订号' }
+  const audio = consumption.listeningAudio ?? null
+  const number = questionId => Number(/(\d+)$/u.exec(questionId)?.[1])
+  const groups = Object.entries(asset.content.groups).map(([groupId, group]) => ({ groupId, groupType: group.groupType,
+    questionIds: group.questionIds ?? [], questionNumbers: (group.questionIds ?? []).map(number) }))
+  const online = {
+    version: open.version, revisionId: productReview.detail.published?.revisionId ?? null, latestRevisionId: productReview.detail.latest?.id ?? null,
+    publicationDigest: open.publicationDigest, groups, audio,
+    media: (consumption.mediaArtifacts ?? []).map(({ mediaId, sha256, displayVariant }) => ({ mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256 })),
+    pdfs: pdfInventory?.status === 'ok' ? { editions: pdfInventory.inventory.editions, analysisAvailable: Boolean(pdfInventory.inventory.analysisAvailable) }
+      : { unread: pdfInventory?.error?.message ?? 'PDF 清单读不出来' },
+    analyses: {},
+  }
+  const files = new Map(groups.filter(({ groupType }) => ANALYSIS_FILES[groupType]).map(({ groupType }) => ANALYSIS_FILES[groupType]))
+  for (const [file, collection] of files) {
+    online.analyses[file] = await read(`${assetBase}/analyses/${file}`, body => {
+      if (groupTypeOf(file) === 'listening') online.transcripts = Object.fromEntries(Object.entries(body.materials ?? {}).map(([id, material]) => [id, {
+        text: Boolean(material.transcript), summary: Boolean(material.summaryZh?.trim()), sentences: material.sentences?.length ?? 0,
+        timed: (material.sentences ?? []).filter(({ passes }) => passes?.some(({ start, end }) => end > start)).length }]))
+      return Object.keys(body[collection] ?? {})
+    }, { absent: () => null })
+  }
+  online.pack = await read(`/api/import-agent-reviews/papers/${id}/pdf-upgrade-pack`, ({ source, pack }) =>
+    ({ publicationDigest: source.publicationDigest, status: pack?.status ?? null, pageCounts: pack?.pageCounts ?? null }))
+  online.phrases = await read(`/api/search-phrases/${id}`, ({ groups: stored, missing }) => ({ groups: stored, missing }),
+    { absent: () => ({ groups: {}, missing: groups.filter(({ groupType }) => PROFILED.has(groupType)).map(({ groupId }) => groupId), absent: true }) })
+  const pending = kind => read(`/api/similar-vectors/pending?paperId=${id}${kind}`, ({ items }) => ({ items }))
+  online.vectors = { passage: await pending(''), listening: audio ? await pending('&kind=listening') : { items: [] } }
+  online.senses = await read(`/api/paper-dictionary/sense-queue/${id}?limit=1`, ({ paper, items, nextCursor }) =>
+    ({ indexed: true, versionName: paper.versionName, pending: items.length > 0 || Boolean(nextCursor) }), { absent: () => ({ indexed: false }) })
+  online.grammarQc = await read(`/api/grammar-single-blank/qc-queue?paperId=${id}`, ({ paper }) => paper ?? { unread: '服务器还没有按卷查质检的接口' })
+  if (audio) {
+    online.speech = await read(`/api/listening-connected-speech?paperId=${id}`, ({ segments, dropped }) => ({ segments: Object.keys(segments), dropped }))
+    online.labels = await read(`/api/listening-rec-labels/${id}`, ({ questions, missing }) => ({ questions, missing }))
+    online.renditions = {}
+    for (const [rendition, file] of [['opus24', 'playback-opus24.webm'], ['aac32', 'playback-aac32.m4a']]) {
+      try {
+        const { status } = await get(`${assetBase}/listening/${file}`, { range: 'bytes=0-0' })
+        online.renditions[rendition] = [200, 206].includes(status) ? true : status === 404 ? null : { unread: `HTTP ${status}` }
+      } catch (error) { online.renditions[rendition] = { unread: message(error) } }
+    }
+  }
+  return online
+}
+
+export function readDoneDecisions(fast) {
+  const file = path.join(fast, DONE_DECISIONS_FILE)
+  if (!existsSync(file)) return {}
+  const decisions = readJson(file)
+  if (decisions.schemaVersion !== DONE_DECISIONS_SCHEMA) throw new Error(`完工结论格式不认识：${file}`)
+  return decisions
+}
+
+export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile = SERIES_FILE, sources = blindSolveSources }) {
+  const read = action => { try { return action() } catch (error) { return { unread: message(error) } } }
+  const here = existsSync(paperDir)
+  const away = { unread: '这台机器上没有这份卷的导题目录' }
+  return {
+    figures: here ? read(() => { const file = path.join(paperDir, 'signals/figure-decisions.json'); return existsSync(file) ? readJson(file) : null }) : away,
+    blindSolve: here ? read(() => {
+      const { state, waitingOwner } = readBlindSolve(paperDir, sources(paperDir))
+      return { state, required: Boolean(blindSolveRequired), waitingOwner: waitingOwner.map(({ number }) => number) }
+    }) : away,
+    doubts: here ? read(() => readDoubts(paperDir, work)) : away,
+    decisions: readDoneDecisions(fast),
+    series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
+    walks: read(() => readWalks(fast)),
+  }
+}
+
+// Every place the import left as 存疑: the proofreaders' and the text review's.
+function readDoubts(paperDir, work) {
+  const notes = readJson(path.join(work, 'proofread-input.json')).correctionNotes.filter(({ kind }) => kind === 'uncertain')
+  const targets = readJson(path.join(paperDir, SPELLING_REVIEW_FILE)).targets.filter(({ decision }) => decision === 'uncertain')
+  return [...notes.map(({ itemId, sourceText, reason }) => ({ id: `校对 ${itemId}`, text: sourceText, reason })),
+    ...targets.map(({ jsonPointer, before, note }) => ({ id: `文字复核 ${jsonPointer}`, text: before, reason: note }))]
+}
+
+// Newest first; the report itself names the revision the page opened.
+function readWalks(fast) {
+  const dir = path.join(fast, 'walk')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).map(name => path.join(dir, name, 'walk-findings.json')).filter(existsSync)
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs).map(readJson)
+}

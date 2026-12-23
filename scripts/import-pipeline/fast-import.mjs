@@ -81,6 +81,8 @@ import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGiv
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
+import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
+import { onlineSession, readLocal, readOnline } from './lib-done-sheet-read.mjs'
 import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -2930,7 +2932,52 @@ async function walkSoftPublished(ctx) {
     ? `走查通过（${revisionId}）：这张卷自身没有不合格项（全站代码问题 ${counts.codeTicket} 条另行修）。${report}。转正由 Owner 决定。`
     : `走查不合格，交 Owner（${revisionId}，返修 ${rounds.length} 轮后）：挡发布 ${result.blockers} 条，排版失败 ${result.layoutFailures} 条；`
       + `待返修 ${counts.repair} 条，交 Owner ${counts.owner} 条，全站代码单 ${counts.codeTicket} 条。清单 ${rel(walk.findings)}，${report}`)
-  paperDone = true
+  // BUB-626: the walk stands either way; what is still open is named by the sheet and its command.
+  try { if (await doneCheck(ctx)) paperDone = true } catch (error) {
+    say(`⚠ 完工单没有出成，这份卷不算导完：${tail(error.message, 3)}`)
+    setNext(nextFeed, doneCheckCommand(ctx))
+  }
+}
+
+const doneCheckCommand = ctx => `node scripts/import-pipeline/fast-import.mjs done-check ${ctx.paperId}`
+
+// The missing pieces that need no writer, each uploaded the way the import itself does it.
+const DONE_FIXES = {
+  vectors: ['检索向量', ctx => { ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() } }],
+  phrases: ['搜法', uploadSearchPhrases],
+  speech: ['连读标注', async ctx => { await connectedSpeech(ctx); await uploadConnectedSpeech(ctx) }],
+  labels: ['听力推荐标签', uploadRecLabels],
+  renditions: ['省流量音轨', uploadListeningOpus],
+  pdfPack: ['新三款 PDF', (ctx, revisionId) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, revisionId) }],
+}
+
+// BUB-626: one paper's done sheet from what is online now. What a script can fill is filled once,
+// then everything is read again. Returns whether nothing is 缺 or 过期.
+async function doneCheck(ctx, { fix = true } = {}) {
+  const get = await onlineSession(target.local ? {} : { origin: target.origin })
+  const file = path.join(ctx.fast, DONE_SHEET_FILE)
+  const published = ctx.state.steps['soft-publish']?.result
+  const read = async () => buildDoneSheet({ paperId: ctx.paperId,
+    ownerPromotes: published?.status === 'owner_promotes' ? ctx.state.data.softPublishRevisionId : null,
+    local: readLocal({ paperDir: ctx.paperDir, work: ctx.work, fast: ctx.fast, blindSolveRequired: ctx.state.data.blindSolve }),
+    online: await readOnline(ctx.paperId, get) }, existsSync(file) ? readJson(file) : null)
+  let sheet = await read()
+  const fixes = doneSheetFixes(sheet)
+  if (fixes.length && fix && target.local) say(`这几样能自动补，但现在绑的是本机 Review，没有补：${fixes.map(name => DONE_FIXES[name][0]).join('、')}`)
+  else if (fixes.length && fix) {
+    for (const name of fixes) {
+      say(`完工单补一次：${DONE_FIXES[name][0]}`)
+      try { await DONE_FIXES[name][1](ctx, sheet.online.revisionId) } catch (error) { say(`⚠ ${DONE_FIXES[name][0]}没补上：${tail(error.message, 3)}`) }
+    }
+    save(ctx)
+    sheet = await read()
+  }
+  writeJson(file, sheet)
+  const table = path.join(ctx.fast, 'done-sheet.md')
+  writeFileSync(table, doneSheetTable(sheet))
+  say(`${doneSheetTable(sheet)}\n完工单：${path.relative(root, table)}`)
+  if (!sheet.complete) setNext(nextFeed, doneCheckCommand(ctx))
+  return sheet.complete
 }
 
 function status(ctx) {
@@ -3508,7 +3555,7 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
 }
 
 // asr-extra prints JSON for pipes and listening-redo has its own flow; neither writes next.json.
-const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'walk', 'lecture'])
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'walk', 'lecture', 'done-check'])
 
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
@@ -3585,10 +3632,15 @@ async function runCommandBody(ctx, command, args) {
   else if (command === 'report') await report(ctx, args)
   else if (command === 'soft-publish') await softPublish(ctx)
   else if (command === 'walk') await walkSoftPublished(ctx)
+  else if (command === 'done-check') {
+    if (args.some(arg => arg !== '--no-fix')) fail('Usage: fast-import.mjs done-check <paperId> [--no-fix]')
+    if (!await doneCheck(ctx, { fix: !args.includes('--no-fix') })) fail('完工单有缺或过期的项，这份卷不算导完')
+    paperDone = true
+  }
   else if (command === 'lecture') await lecture(ctx)
   else if (command === 'status') status(ctx)
   else if (command === 'asr-extra') await asrExtra(ctx, args)
-  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|walk|lecture|status|asr-extra> <paperId> …')
+  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|walk|done-check|lecture|status|asr-extra> <paperId> …')
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try {
@@ -3596,7 +3648,7 @@ if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try 
   if (command === 'reopen' && args.length) fail('Usage: fast-import.mjs reopen <paperId>')
   const run = () => runCommand(command, paperId, args)
   const writesState = ['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'reopen',
-    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'lecture', 'asr-extra'].includes(command)
+    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'done-check', 'lecture', 'asr-extra'].includes(command)
   if (!writesState && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
     fail(`${command} 不接受 --redo-from`)
   }
