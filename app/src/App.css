@@ -87,6 +87,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  /* 长标题在手机上收成省略号，不把顶栏撑宽（做课件）。 */
+  min-width: 0;
 }
 
 .topbar-brand-mark {
@@ -184,6 +186,8 @@
 }
 
 .topbar-sub .topbar-brand-title {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 13px;
   /* 子页的主角是卷子：站名退成弱墨 500，卷名（.topbar-page-title）升成墨色。
      Owner 2026-09-15：「英语题库工作台 · 卷名」原本站名粗黑、卷名灰，主次倒了。 */
@@ -2741,10 +2745,22 @@ p.concierge-empty {
    接着做 (the teacher's own trail) → 最近上新 → 今天翻到. Section labels are
    structure, not content, so they stay on the 13px compact step in weak ink;
    the rows carry the weight. Between sections 32px (挖空法: 块内紧、块间空). */
+/* 首页改版（2026-12-23）：宽屏「接着做」「最近上新」左右并排、等高起头，「今天翻到」在下面占满一行；
+   只有一段时那一段占满。窄屏上下排。行的写法见 ConciergeHomeSections.tsx。 */
 .home-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .home-sections:has(> [data-home-section='continue']):has(> [data-home-section='recent']) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-sections > [data-home-section='daily'] {
+    grid-column: 1 / -1;
+  }
 }
 
 .home-section {
@@ -2760,6 +2776,21 @@ p.concierge-empty {
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.02em;
+  color: var(--desk-muted);
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-section-date {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
   color: var(--desk-muted);
 }
 
@@ -2806,14 +2837,6 @@ p.concierge-empty {
   min-width: 0;
 }
 
-.home-row-title-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
 .home-row-title {
   font-size: 14px;
   font-weight: 500;
@@ -2823,15 +2846,17 @@ p.concierge-empty {
   text-overflow: ellipsis;
 }
 
-.home-row-meta {
-  flex: 0 0 auto;
-  font-size: 13px;
+.home-row-year {
+  margin-left: 8px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--desk-muted);
-  white-space: nowrap;
 }
 
 .home-row-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
   line-height: 1.5;
   color: var(--desk-muted);
@@ -2873,6 +2898,13 @@ p.concierge-empty {
 @media (max-width: 640px) {
   .home-row-time {
     display: none;
+  }
+  /* 手机一行放不下：标题最多两行，第二行（出处、话题）还是一行截断，不顶到箭头。 */
+  .home-row--no-icon .home-row-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
   }
 }
 
@@ -3247,6 +3279,12 @@ p.concierge-empty {
   box-shadow: none;
   color: var(--eqb-color-text-muted);
   opacity: 0.8;
+}
+
+/* 首页「接着做」第一行就是这份草稿卷，不再浮一个一样的键；手机上它还会压住列表。搜索结果、浏览、详情页照旧。
+ * 首页没有草稿卷内容时这个键本来点不动，也不出。 */
+.app-shell:has(.home-sections) .eqb-button.basket-chip[data-size] {
+  display: none;
 }
 
 @media (max-width: 640px) {
@@ -3848,66 +3886,6 @@ p.concierge-empty {
   justify-content: flex-end;
 }
 
-/* 首页是归来 (2026-09-15) — home additions sit on the same 48px row as
-   browse rows (DESIGN Rows: 14/500 title, 13px weak year prefix on home). */
-.concierge-paper-row[data-recent] .concierge-paper-row-head {
-  align-items: center;
-}
-
-/* Same 16px icon + 12px gap as .home-row so titles across the three home
-   cards share one x. */
-.concierge-paper-row[data-recent] .concierge-paper-anchor {
-  align-items: center;
-  gap: 12px;
-}
-
-.concierge-paper-row-head[data-fluid-hover-active] .home-row-icon {
-  color: var(--desk-ink);
-}
-
-/* 原来是一个 <button>，2026-11-15 起是一行字（展开键是整行目标）。inline-block 照原来按钮的排法，像素不变。 */
-.concierge-recent-title {
-  display: inline-block;
-  color: var(--desk-ink);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.concierge-recent-year {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--desk-muted);
-}
-
-.concierge-recent-date {
-  font-size: 12px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  color: var(--desk-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  /* 覆盖：本条 (0,3,0) 盖过 row.css .eqb-row[data-padding='home'] (0,2,0) 的 12 / 16，窄屏首页卷行照原来 16 / 14。 */
-  .concierge-paper-row[data-recent] .concierge-paper-row-head {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    padding: 16px 14px;
-  }
-  .concierge-paper-row[data-recent] .concierge-paper-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .concierge-recent-date { margin-right: auto; }
-}
-
 .concierge-row-chevron {
   color: var(--desk-muted);
   display: grid;
@@ -4312,10 +4290,13 @@ p.concierge-empty {
 
 /* Quiet icon button — only shows danger color on hover. */
 
-/* Phones: the fixed draft-paper chip must not cover the last list row,
-   and filter chips get a finger-sized target. */
+/* 右下角浮着草稿卷键的页，底部多留一截：滚到底时最后一行的键（详情页相似篇章的「加入草稿卷」）不被它压住。 */
+.app-shell.home-mode-ai:has(.basket-chip):not(:has(.home-sections)) {
+  padding-bottom: 72px;
+}
+
 @media (max-width: 640px) {
-  .app-shell:has(.basket-chip) {
+  .app-shell:has(.basket-chip):not(:has(.home-sections)) {
     padding-bottom: 72px;
   }
 }
@@ -4399,8 +4380,8 @@ p.concierge-empty {
 
 /* 首页浏览卷行（2026-12-07 Owner 定 C 版）：桌面一卷一行，卷名和代表主题并排；窄屏回成两行。
  * 行高、内衬走共享 Row 的 dense 档（row.css）。 */
-.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
-.concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-title-line { flex: 0 0 auto; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+.concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
 .concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
 .concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
 .concierge-paper-indraft[data-at='title'] { display: none; }
@@ -4412,5 +4393,5 @@ p.concierge-empty {
   .concierge-paper-indraft[data-at='actions'] { display: none; }
   .concierge-paper-usedby[data-at='title'] { display: inline; }
   .concierge-paper-usedby[data-at='actions'] { display: none; }
-  .concierge-paper-row[data-variant='feed']:not([data-recent]) .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
+  .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
 }

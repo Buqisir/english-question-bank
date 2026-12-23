@@ -529,6 +529,9 @@ async function checkClassicScrollbars(origin) {
     // 量 html 盒子宽：没有滚动条时 Chrome 的 clientWidth 不扣留出的槽。
     const gutter = await page.evaluate(() => ({ gutter: innerWidth - document.documentElement.getBoundingClientRect().width, overflow: document.documentElement.scrollHeight > innerHeight }))
     check(label('不满一屏时也先留好滚动条的槽'), !gutter.overflow && gutter.gutter > 0, JSON.stringify(gutter))
+    // 首页三段的行只跳转、不展开（2026-12-23）；展开卷行在浏览页量。
+    await page.goto(`${origin}/?view=browse`, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(600)
     const tracks = { topbar: 'header.topbar', stage: '.concierge-stage', chip: '.basket-chip' }
     const xOnly = (run, name) => run.after.every(f => !f.o[name] || !run.base.o[name] || (f.o[name].x === run.base.o[name].x && f.o[name].w === run.base.o[name].w))
     for (const step of ['展开', '收起']) {
@@ -537,9 +540,9 @@ async function checkClassicScrollbars(origin) {
       await page.mouse.click(box.x + 160, box.y + box.height / 2)
       const run = await collect(page, 1300)
       const crossed = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)
-      if (step === '展开') check(label('首页展开卷行：页面从不满一屏变成超过一屏'), crossed, await page.evaluate(() => `page ${document.documentElement.scrollHeight}px, window ${innerHeight}px`))
+      if (step === '展开') check(label('浏览页展开卷行：页面从不满一屏变成超过一屏'), crossed, await page.evaluate(() => `page ${document.documentElement.scrollHeight}px, window ${innerHeight}px`))
       for (const name of ['topbar', 'stage', 'chip']) {
-        check(label(`首页${step}卷行：${name} 横向每一帧不动`), xOnly(run, name), describe(run, name))
+        check(label(`浏览页${step}卷行：${name} 横向每一帧不动`), xOnly(run, name), describe(run, name))
       }
       await page.waitForTimeout(300)
     }
@@ -553,7 +556,7 @@ async function checkClassicScrollbars(origin) {
     check(label('短页 → 长页（首页 → 浏览全部）：顶栏横向每一帧不动'), long && xOnly(run, 'topbar'), `long ${long} ${describe(run, 'topbar')}`)
 
     await page.goto(`${origin}/`, { waitUntil: 'networkidle' })
-    await page.locator('.concierge-open-paper').first().click()
+    await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
     await page.locator('.paper-browse-content').waitFor()
     await page.waitForTimeout(1500)
     await arm(page, { sheet: '.paper-browse-zoom', panel: '.paper-browse-lecture-panel' })
@@ -647,7 +650,7 @@ async function main() {
       ;({ run, runs, respond, tries } = await quickest(label('首页 → 整卷'), async () => {
         await fresh('/')
         await arm(page, { topbar: 'header.topbar', main: 'main:not([data-page-shell-placeholder])' })
-        await page.locator('.concierge-open-paper').first().click()
+        await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
         const run = await collect(page, 2500)
         return { run, respond: firstResponse(run, 'main') }
       }))
@@ -696,13 +699,13 @@ async function main() {
       check(label('浏览页点筛选：第一张卷行上沿不动'), run.after.every(f => f.o.row && f.o.row.y === run.base.o.row.y), describe(run, 'row'))
       check(label('浏览页点筛选：列表上沿不动'), run.after.every(f => f.o.list && f.o.list.y === run.base.o.list.y), describe(run, 'list'))
 
-      // 6. 首页展开卷行
-      await fresh('/')
+      // 6. 浏览页展开卷行
+      await fresh('/?view=browse')
       await arm(page, { row: '.concierge-paper-row' })
       await page.locator('.concierge-paper-row button.eqb-row-hit[aria-expanded]').first().click()
       run = await collect(page, 1200)
-      check(label('首页展开卷行：被点的行上沿不动'), run.after.every(f => f.o.row && f.o.row.y === run.base.o.row.y), describe(run, 'row'))
-      check(label('首页展开卷行：页面不自己滚'), run.after.every(f => f.sy === run.base.sy), `scrollY ${run.base.sy} → ${run.after.at(-1)?.sy}`)
+      check(label('浏览页展开卷行：被点的行上沿不动'), run.after.every(f => f.o.row && f.o.row.y === run.base.o.row.y), describe(run, 'row'))
+      check(label('浏览页展开卷行：页面不自己滚'), run.after.every(f => f.sy === run.base.sy), `scrollY ${run.base.sy} → ${run.after.at(-1)?.sy}`)
 
       // 7. 连点只算最后一下
       await fresh('/')
@@ -715,7 +718,7 @@ async function main() {
         && await page.locator('main:not([data-page-shell-placeholder])').count() > 0, page.url())
 
       // 8. 后退回到原来的滚动位置（卷行展开后页面才够长；电脑上演示题库只有一套卷，换矮窗口才滚得动）
-      await fresh('/')
+      await fresh('/?view=browse')
       if (mode === 'desk') await page.setViewportSize({ width: 1440, height: 520 })
       await page.locator('.concierge-paper-row button.eqb-row-hit[aria-expanded]').first().click()
       await page.waitForTimeout(300)
@@ -880,7 +883,7 @@ async function main() {
         ;({ run, runs, respond, tries } = await quickest(label('讲评栏打开'), async () => {
           await fresh('/')
           await page.setViewportSize({ width: 1470, height: 801 })
-          await page.locator('.concierge-open-paper').first().click()
+          await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
           await page.locator('.paper-browse-content').waitFor()
           await page.waitForTimeout(1500)
           const cpu = await mainThreadCpu(page)

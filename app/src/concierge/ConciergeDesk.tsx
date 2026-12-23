@@ -24,7 +24,8 @@ import { topicLeaf } from './passageText.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { pickClarificationLine, pickResultsNoticeLine } from './clarificationCopy.ts'
 import { buildDefaultFeed, buildRecentFeed } from './defaultFeed.ts'
-import { HomeContinueSection, HomeDailyPassage } from './ConciergeHomeSections.tsx'
+import { useGrammarBankOpen } from '../features/grammar-points/useGrammarBankOpen.ts'
+import { HomeContinueSection, HomeDailyPassage, HomeRecentPapers } from './ConciergeHomeSections.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
@@ -763,7 +764,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // 年份行和卷行依次淡入。挂上时库已经在手（从别处切回来）不演；之后筛选、展开、翻年份都不演（once）。
   const [feedColdStart] = useState(() => dataLoading)
   const feedRef = useRef<HTMLDivElement>(null)
-  useRowReveal(feedRef, '.concierge-feed-year-head, .concierge-paper-list > li', feedColdStart && showFeed, { once: true })
+  useRowReveal(feedRef, '.concierge-feed-year-head, .concierge-paper-list > li, .home-section', feedColdStart && showFeed, { once: true })
+  const grammarBankOpen = useGrammarBankOpen(filters.groupType === 'grammar_cloze')
   // AI 找题等过 10 秒，提示行多说一句（DESIGN §5「放在哪」：要等好几秒的事）。
   const searchSlow = useSlowWait(state.kind === 'loading')
 
@@ -995,8 +997,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           </ul>
         )}
 
-      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达。 */}
-      {!dataLoading && filters.groupType === 'grammar_cloze' && (state.kind === 'empty' || state.kind === 'results') && (
+      {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达；题库没开放时不出（useGrammarBankOpen）。 */}
+      {!dataLoading && grammarBankOpen && (state.kind === 'empty' || state.kind === 'results') && (
         <p className="concierge-grammar-points-link">
           <ButtonLink href="/?view=grammar-points" size="sm" tone="strong">语法填空 · 按考点挑单空小题</ButtonLink>
         </p>
@@ -1299,33 +1301,13 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                   onOpenDraftPaper={onOpenDraftPaper}
                 />
               )}
-              {homeRecentFeed.length > 0 && (
-                <section className="home-section" aria-label="最近上新">
-                  <h2 className="concierge-feed-label home-section-label">最近上新</h2>
-                  <RowList className="concierge-paper-list" itemSelector=".concierge-paper-row-head" hitArea={paperRowHitArea}>
-                    {homeRecentFeed.map((paper) => (
-                      <li key={paper.key}>
-                        <ConciergePaperRow
-                          paper={paper}
-                          variant="feed"
-                          recentAddition
-                          expanded={expandedPaperKey === paper.key}
-                          onTogglePaper={togglePaper}
-                          onOpenDetail={stableOpenDetail}
-                          onOpenPaperBrowse={onOpenPaperBrowse}
-                          onPaperBrowseIntent={onPaperBrowseIntent}
-                          questionGroupById={questionGroupById}
-                          topicFrequency={topicFrequency}
-                          expandedSimilarGroupId={expandedSimilarGroupId}
-                          similarPassagesRequest={similarPassagesRequest}
-                          onToggleSimilar={rowCallbacks.onToggleSimilar}
-                          onRetrySimilar={rowCallbacks.onRetrySimilar}
-                          onRefreshSimilar={rowCallbacks.onRefreshSimilar}
-                        />
-                      </li>
-                    ))}
-                  </RowList>
-                </section>
+              {homeRecentFeed.length > 0 && onOpenPaperBrowse && (
+                <HomeRecentPapers
+                  papers={homeRecentFeed}
+                  topicFrequency={topicFrequency}
+                  onOpenPaperBrowse={onOpenPaperBrowse}
+                  onPaperBrowseIntent={onPaperBrowseIntent}
+                />
               )}
               {onOpenDetail && (
                 <HomeDailyPassage questionGroups={questionGroups} onOpenDetail={onOpenDetail} />
