@@ -351,7 +351,7 @@ for (const [senseId, marks] of promoteMarks) {
   for (const mark of marks) if (mark.slot !== 'rotation' || mark.styleVersion !== 3) problems.push({ kind: 'promote-not-v3-rotation', senseId, mark })
 }
 for (const row of rows.values()) {
-  const reviewed = row.image?.display ? undefined : reviewPromote.get(row.senseId)
+  const reviewed = row.image?.display && row.image.style !== 'koboyo-icon' ? undefined : reviewPromote.get(row.senseId)
   const pick = row.rotation?.find((image) => reviewed ? image.file === reviewed : image.promotesToPrimary)
   if (reviewed && !pick) problems.push({ kind: 'review-promote-missing', senseId: row.senseId, file: reviewed })
   if (!pick) {
