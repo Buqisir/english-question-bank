@@ -16,6 +16,14 @@
         "put",
         "in",
         "place"
+      ],
+      [
+        "put",
+        {
+          "slot": "sth"
+        },
+        "in",
+        "place"
       ]
     ]
   },
@@ -41,7 +49,7 @@
     {
       "senseId": "w:put-in-place#s1",
       "pos": "短语",
-      "glossZh": "建立（制度）；落实（措施）",
+      "glossZh": "建立并落实（制度、规定、措施）",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [

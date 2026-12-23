@@ -3,8 +3,25 @@
   "headword": "skilful",
   "kind": "word",
   "lists": [],
-  "indexTier": "offSyllabus",
-  "variants": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:skill",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "skill",
+        "kind": "base",
+        "entryId": "w:skill"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "skillful"
+  ],
   "ipa": {
     "uk": "/ˈskɪlfəl/",
     "us": "/ˈskɪlfəl/"
@@ -52,6 +69,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

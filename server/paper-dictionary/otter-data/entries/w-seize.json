@@ -65,7 +65,7 @@
     {
       "senseId": "w:seize#s1",
       "pos": "v.",
-      "glossZh": "抓住机会",
+      "glossZh": "抓住（机会、瞬间、要点等）",
       "pronunciationId": "w:seize#p-main",
       "origin": "gaokao",
       "counts": {
@@ -352,19 +352,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:seize#s-new-e3499a3551a83e20",
-      "pos": "v.",
-      "glossZh": "捕捉；领会（瞬间、要点）",
-      "pronunciationId": "w:seize#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -373,6 +360,6 @@
       "reason": "烹饪专门义"
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-23"
 }

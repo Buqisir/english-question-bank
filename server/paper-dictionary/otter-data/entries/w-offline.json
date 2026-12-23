@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "off-line"
+  ],
   "ipa": {
     "uk": "/ɒfˈlaɪn/",
     "us": "/ɔːfˈlaɪn/"
@@ -40,7 +42,7 @@
     {
       "senseId": "w:offline#s1",
       "pos": "adj.",
-      "glossZh": "未联网的",
+      "glossZh": "未联网的；脱机的",
       "pronunciationId": "w:offline#p-main",
       "origin": "dictionary",
       "counts": {
@@ -65,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

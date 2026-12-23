@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "ground-breaking"
+  ],
   "ipa": {
     "uk": "/ˈɡraʊndbreɪkɪŋ/",
     "us": "/ˈɡraʊndbreɪkɪŋ/"
@@ -72,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

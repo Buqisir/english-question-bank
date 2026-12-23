@@ -50,6 +50,9 @@
       ]
     }
   ],
+  "relatedPhrases": [
+    "w:data-set"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0

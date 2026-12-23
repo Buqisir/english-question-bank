@@ -73,6 +73,42 @@
     },
     "w:behavioral": {
       "to": "w:behavioural"
+    },
+    "w:traveler": {
+      "to": "w:traveller"
+    },
+    "w:skillful": {
+      "to": "w:skilful"
+    },
+    "w:backwards": {
+      "to": "w:backward"
+    },
+    "w:film-maker": {
+      "to": "w:filmmaker"
+    },
+    "w:ground-breaking": {
+      "to": "w:groundbreaking"
+    },
+    "w:non-profit": {
+      "to": "w:nonprofit"
+    },
+    "w:non-stop": {
+      "to": "w:nonstop"
+    },
+    "w:long-time": {
+      "to": "w:longtime"
+    },
+    "w:off-line": {
+      "to": "w:offline"
+    },
+    "w:south-east": {
+      "to": "w:southeast"
+    },
+    "w:center-stage": {
+      "to": "w:centre-stage"
+    },
+    "w:put-sth-in-place": {
+      "to": "w:put-in-place"
     }
   }
 }

@@ -59,6 +59,18 @@
     "w:little-ones#s1": "w:little-one#s1",
     "w:left-over#s1": "w:leave-over#s-new-9585b1987caacb22",
     "w:colorful#s1": "w:colourful#s1", "w:colorful#s2": "w:colourful#s2",
+    "w:traveler#s1": "w:traveller#s1",
+    "w:skillful#s1": "w:skilful#s1",
+    "w:backwards#s1": "w:backward#s1",
+    "w:film-maker#s1": "w:filmmaker#s1",
+    "w:ground-breaking#s1": "w:groundbreaking#s2",
+    "w:non-profit#s1": "w:nonprofit#s1",
+    "w:non-stop#s1": "w:nonstop#s2", "w:non-stop#s2": "w:nonstop#s1",
+    "w:long-time#s1": "w:longtime#s1",
+    "w:off-line#s1": "w:offline#s1",
+    "w:south-east#s1": "w:southeast#s1", "w:south-east#s2": "w:southeast#s2", "w:south-east#s3": "w:southeast#s3",
+    "w:center-stage#s1": "w:centre-stage#s1", "w:center-stage#s2": "w:centre-stage#s1",
+    "w:put-sth-in-place#s1": "w:put-in-place#s1",
     "w:behavioral#s1": "w:behavioural#s1"
   }
 }

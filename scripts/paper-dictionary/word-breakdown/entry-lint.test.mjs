@@ -29,11 +29,23 @@ test('each rule catches the error it was written for', () => {
   const colourful = { entryId: 'w:colourful', headword: 'colourful', kind: 'word', indexTier: 'derived' }
   const colorful = { entryId: 'w:colorful', headword: 'colorful', kind: 'word', indexTier: 'opaque' }
   assert.deepEqual(spellingVariantPairs([colourful, colorful]), [['w:colourful', 'w:colorful']])
-  assert.deepEqual(spellingVariantPairs([{ ...colourful, variants: ['colorful'] }, colorful]), [])
+  // 挂了变体也不够：两条都还在，判义就可能挂到旧的那条上。
+  assert.deepEqual(spellingVariantPairs([{ ...colourful, variants: ['colorful'] }, colorful]), [['w:colourful', 'w:colorful']])
   assert.deepEqual(spellingVariantPairs([colourful, colorful], new Set(['w:colorful'])), [])
+  const pair = (a, b, kind = 'word') => [{ entryId: `w:${a}`, headword: a, kind: 'word' }, { entryId: `w:${b}`, headword: b, kind }]
+  for (const [a, b] of [['traveller', 'traveler'], ['skilful', 'skillful'], ['non-stop', 'nonstop'], ['backward', 'backwards'], ['centre', 'center'], ['organise', 'organize'], ['grey', 'gray']]) {
+    assert.equal(spellingVariantPairs(pair(a, b)).length, 1, `${a}/${b}`)
+  }
+  for (const [a, b] of [['later', 'latter'], ['desert', 'dessert'], ['for', 'four'], ['need', 'net'], ['advice', 'advise']]) assert.deepEqual(spellingVariantPairs(pair(a, b)), [], `${a}/${b}`)
+  // 带空格的短语和单词：互相指了才放行。
+  const [cellphone, cell] = pair('cellphone', 'cell phone', 'phrase')
+  assert.equal(spellingVariantPairs([cellphone, cell]).length, 1)
+  assert.equal(spellingVariantPairs([{ ...cellphone, relatedPhrases: [cell.entryId] }, cell]).length, 1)
+  assert.deepEqual(spellingVariantPairs([{ ...cellphone, relatedPhrases: [cell.entryId] }, { ...cell, relatedPhrases: [cellphone.entryId] }]), [])
+  assert.deepEqual(spellingVariantPairs(pair('check', 'cheque')), [])
 })
 
-test('every committed promoted entry passes, and no British/American twin stands unmerged', () => {
+test('every committed promoted entry passes, and no two spellings of one word stand unmerged', () => {
   const entries = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
   const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8')).redirects))
   const promoted = entries.filter(item => item.indexTier && !redirected.has(item.entryId))

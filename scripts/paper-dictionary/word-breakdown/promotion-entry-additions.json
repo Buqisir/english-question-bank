@@ -6,6 +6,11 @@
     "afterschool"
    ]
   },
+  "w:backward": {
+   "variants": [
+    "backwards"
+   ]
+  },
   "w:bath": {
    "forms": [
     {
@@ -272,6 +277,19 @@
     }
    ]
   },
+  "w:filmmaker": {
+   "variants": [
+    "film-maker"
+   ],
+   "forms": [
+    {
+     "form": "film-makers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
   "w:firsthand": {
    "variants": [
     "first-hand"
@@ -285,6 +303,11 @@
   "w:goodbye": {
    "variants": [
     "good-bye"
+   ]
+  },
+  "w:groundbreaking": {
+   "variants": [
+    "ground-breaking"
    ]
   },
   "w:halfway": {
@@ -449,6 +472,11 @@
     "longstanding"
    ]
   },
+  "w:longtime": {
+   "variants": [
+    "long-time"
+   ]
+  },
   "w:lunchtime": {
    "variants": [
     "lunch-time"
@@ -533,6 +561,16 @@
     }
    ]
   },
+  "w:nonprofit": {
+   "variants": [
+    "non-profit"
+   ]
+  },
+  "w:nonstop": {
+   "variants": [
+    "non-stop"
+   ]
+  },
   "w:northeast": {
    "variants": [
     "north-east"
@@ -541,6 +579,11 @@
   "w:northeastern": {
    "variants": [
     "north-eastern"
+   ]
+  },
+  "w:offline": {
+   "variants": [
+    "off-line"
    ]
   },
   "w:on-site": {
@@ -804,6 +847,11 @@
     "second-hand"
    ]
   },
+  "w:skilful": {
+   "variants": [
+    "skillful"
+   ]
+  },
   "w:socialize": {
    "variants": [
     "socialise"
@@ -830,6 +878,11 @@
       "past"
      ]
     }
+   ]
+  },
+  "w:southeast": {
+   "variants": [
+    "south-east"
    ]
   },
   "w:specialize": {
@@ -961,6 +1014,19 @@
    "forms": [
     {
      "form": "to-dos",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:traveller": {
+   "variants": [
+    "traveler"
+   ],
+   "forms": [
+    {
+     "form": "travelers",
      "tags": [
       "plural"
      ]
