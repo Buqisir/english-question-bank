@@ -221,7 +221,7 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   assert('Add-to-draft comes from DraftAddContext (App provides it), not an onAdd prop',
     !/onAdd\s*:/.test(deskSource) && appProvidesDraftAdd, '')
   assert('Desk receives state, live hits and paper results from retrieval',
-    /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey\s*\}\s*=\s*retrieval/.test(deskSource), '')
+    /const\s*\{\s*intent,\s*state,\s*liveHits,\s*paperResults,\s*expandedPaperKey,\s*pickedView,\s*passageLimit\s*\}\s*=\s*retrieval/.test(deskSource), '')
   // similar-entrypoints (E3): triggerSimilar retired along with the whole
   // text-search-fill 找类似 flow — Desk no longer destructures it.
   // 全站过渡二期（BUB-500）：togglePaper 改名接过来，外面包一层先 armFlip（走位记位置）再开合。
@@ -308,6 +308,11 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   for (const member of ['setIntent', 'submit', 'togglePaper', 'reset']) {
     assert(`actions contains ${member}`, new RegExp(`\\b${member}\\s*:`).test(actionsDecl), `actions decl:\n${actionsDecl}`)
   }
+
+  // 看法和摊开的篇数跟着这次搜索走，不跟着卡片：加入草稿卷、进详情再回来都不能回到默认（2026-12-23 审查）。
+  assert('results view and passage count live in the hook and only a new search clears them',
+    /const clearExpansion = useCallback\(\(\) => \{[^}]*setPickedView\(null\)[^}]*setPassageLimit\(PASSAGE_PAGE_SIZE\)/.test(hookSource)
+      && (hookSource.match(/setPickedView\(null\)/g) || []).length === 1 && !/useState[^\n]*(?:pickedView|passageLimit)|\[(?:pickedView|passageLimit),/.test(deskSource), '')
 
   // Both retrieval + actions are stabilized via useMemo.
   assert('retrieval is built with useMemo<ConciergeRetrievalView>',

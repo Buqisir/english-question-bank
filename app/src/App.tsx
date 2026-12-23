@@ -1729,8 +1729,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     )
   }
 
-  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。入口放开前只藏首页入口，直接打开地址仍可进：只读本人的数据，不泄露。
-  if (view === 'my-space' && route.spaceSection === 'cove') {
+  // 小海湾整页（人文关怀 K1）：画（K2）+ 按日期的清单。Owner 2026-12-22：第一版先只给他看；别人直接打开这个地址时出个人空间首页。
+  if (view === 'my-space' && route.spaceSection === 'cove' && isOwnerView) {
     return (
       <Suspense fallback={routeFallback}>
         <CovePage
@@ -1744,7 +1744,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }
 
   // 个人空间首页（第一期）：没有分区时是三层首页；PDF 文件柜（files）和听力题本（listening-notebooks）是它下面的子页。
-  if (view === 'my-space' && !route.spaceSection) {
+  if (view === 'my-space' && (!route.spaceSection || route.spaceSection === 'cove')) {
     return (
       <PageShellBoundary fallback={pageFallback}>
         <MySpaceHome

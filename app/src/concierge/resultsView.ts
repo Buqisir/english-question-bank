@@ -10,6 +10,9 @@ import type { PaperResult } from './aggregatePaperResults.ts'
 
 export type ResultsView = 'passages' | 'papers'
 
+/** 按篇章看时一批多少篇。 */
+export const PASSAGE_PAGE_SIZE = 20
+
 const WHOLE_PAPER_COVERAGE = 0.8
 
 export function defaultResultsView(results: readonly PaperResult[], questionGroups: readonly QuestionGroupCard[]): ResultsView {
