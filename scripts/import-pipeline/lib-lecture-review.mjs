@@ -64,15 +64,17 @@ export function advanceLectureReview({ directory, reviewers, drafts }) {
     })
     if (undecided.length) return { action: 'decide', findings: undecided, file }
     const adopted = findings.filter(({ id }) => decided.get(id).decision === 'adopt')
-    const unfixed = adopted.filter(({ group }) => drafts[group] === open.groups[group])
-    if (unfixed.length) return { action: 'fix', findings: unfixed }
+    // Two findings on one group: a changed draft alone does not say that both were fixed.
+    const unfixed = adopted.filter(({ id, group }) => drafts[group] === open.groups[group] || !decided.get(id).changed?.trim?.())
+    if (unfixed.length) return { action: 'fix', findings: unfixed, file }
     const fixedGroups = new Set(adopted.map(({ group }) => group))
     for (const [group, digest] of Object.entries(open.groups)) {
       // An adopted fix needs no second review (cloud-lecture-review.md); any other change does.
       if (drafts[group] === digest || fixedGroups.has(group)) state.accepted[group] = drafts[group]
     }
     open.closed = true
-    open.findings = findings.map(finding => ({ ...finding, decision: decided.get(finding.id).decision, reason: decided.get(finding.id).reason }))
+    open.findings = findings.map(finding => ({ ...finding, decision: decided.get(finding.id).decision, reason: decided.get(finding.id).reason,
+      ...(decided.get(finding.id).decision === 'adopt' ? { changed: decided.get(finding.id).changed } : {}) }))
     saveLectureReview(directory, state)
   }
   const pending = groups.filter(group => state.accepted[group] !== drafts[group])

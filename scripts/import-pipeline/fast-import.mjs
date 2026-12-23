@@ -2597,9 +2597,9 @@ async function lecture(ctx) {
   const listed = (Array.isArray(review.findings) ? review.findings : []).map(({ id, group, question, problem }) => `- ${id} ${group} 第 ${question ?? '?'} 题：${problem}`).join('\n')
   if (review.action === 'decide') {
     throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
-      format: '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…" }] }' })
+      format: '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…", "changed": "采纳的写：草稿里改了哪句、改成什么" }] }' })
   }
-  if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿：\n${listed}`, { resume, drafts: groups.map(({ draft }) => rel(draft)) })
+  if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(({ draft }) => rel(draft)) })
   const { bundleDigest } = readJson(path.join(ready, 'merge-receipt.json'))
   if (ctx.state.data.lectureInspected !== bundleDigest) {
     ctx.state.data.lectureInspected = bundleDigest
@@ -2780,9 +2780,18 @@ async function softPublish(ctx) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs walk ${ctx.paperId}`)
 }
 
-// The three new PDFs (BUB-524) belong to one online version, so they follow every version this flow
-// puts online: the soft publish, and the last revision of the walk-repair loop. Warn only.
+// Whether this flow may build the three new PDFs by itself. Off unless EQB_AUTO_PDF_PACK=1: until
+// BUB-553 C is accepted, PDFs are built 0:00-2:30 PT only (2026-12-23, some 180 repaired papers were
+// about to build theirs by day). Only the first version ever online, even when on: a repaired version's pack
+// starts active, which would put back a pack the PDF thread had held; that thread builds those.
+export function autoPdfPack(state, revisionId, env = process.env) {
+  return env.EQB_AUTO_PDF_PACK === '1' && Boolean(revisionId) && state.data.softPublishRevisionId === revisionId
+    && state.steps['soft-publish']?.result?.versionName === 'v1'
+}
+
+// The three new PDFs (BUB-524) belong to one online version. Warn only.
 async function buildPdfUpgradePack(ctx, revisionId) {
+  if (!autoPdfPack(ctx.state, revisionId)) return
   const command = `node scripts/import-pipeline/pdf-upgrade-pack.mjs ${ctx.paperId}`
   if (ctx.state.data.pdfUpgradePack?.ok && ctx.state.data.pdfUpgradePack.revisionId === revisionId) return
   const record = fields => {
@@ -3054,7 +3063,7 @@ async function doneCheck(ctx, { fix = true } = {}) {
     local: readLocal({ paperDir: ctx.paperDir, work: ctx.work, fast: ctx.fast, blindSolveRequired: ctx.state.data.blindSolve }),
     online: online = await readOnline(ctx.paperId, get) }, existsSync(file) ? readJson(file) : null)
   let sheet = await read()
-  const fixes = doneSheetFixes(sheet)
+  const fixes = doneSheetFixes(sheet).filter(name => name !== 'pdfPack' || autoPdfPack(ctx.state, online.revisionId))
   if (fixes.length && fix && target.local) say(`这几样能自动补，但现在绑的是本机 Review，没有补：${fixes.map(name => DONE_FIXES[name][0]).join('、')}`)
   else if (fixes.length && fix) {
     for (const name of fixes) {
