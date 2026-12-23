@@ -9,8 +9,10 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { planCleanPicture } from './lib-clean-picture.mjs'
 import { cleanPictures } from './repair-from-walk.mjs'
 
-// One black page, 100 x 100 points: whatever is erased turns white.
-const pdf = execFileSync('magick', ['-size', '100x100', 'xc:black', '-density', '72', 'pdf:-'])
+// A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
+const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
+  '-draw', 'rectangle 180,182 200,196', ...more, '-density', '288', 'pdf:-'])
+const pdf = draw([])
 const box = (x, y, width, height) => ({ x, y, width, height })
 const word = (text, x, y, width) => ({ text, region: box(x, y, width, 0.05) })
 const paper = (more = []) => ({
@@ -32,8 +34,8 @@ test('only the mark is painted over, on a display version; the source crop stays
   equal(validDisplayVariant(media.displayVariant), true)
   deepStrictEqual([media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, sha256(bytes), 'page-crop'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
-  // 400 px a page: the mark spans 24..104 by 40..60 of the crop; the label 「English」 below it stays.
-  deepStrictEqual([white(bytes, 26, 50), white(bytes, 100, 50), white(bytes, 115, 50), white(bytes, 105, 110), white(bytes, 80, 20)], [true, true, false, false, false])
+  // 400 px a page, the crop starts at 80: the logo at 4..14 and the label stay, the mark at 21..102 goes.
+  deepStrictEqual([white(bytes, 22, 50), white(bytes, 60, 50), white(bytes, 101, 50), white(bytes, 9, 50), white(bytes, 110, 110)], [true, true, true, false, false])
   match(basis, /盖掉的标记：微信 公众 号 IAI English$/u)
   deepStrictEqual(sources.materialization, paper().materialization)
 })
@@ -55,7 +57,11 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   const sources = paper()
   sources.evidence.documents[0].pages[0].observations.splice(0, 5)
   match(run({ eraseMark: true }, sources).reason, /没有 OCR 读出来的公众号标记/u)
-  match(run({ eraseMark: true }, paper([word('Close', 0.3, 0.33, 0.05)])).reason, /会伤到：Close/u)
+  match(run({ eraseMark: true }, paper([word('Close', 0.3, 0.31, 0.05)])).reason, /会伤到：Close/u)
+  const joined = draw(['-draw', 'rectangle 40,128 110,132'])
+  const drawn = { ...paper(), sourceBytes: () => joined }
+  drawn.materialization.documents[0].sha256 = sha256(joined)
+  match(run({ eraseMark: true }, drawn).reason, /连着图上别的东西/u)
   match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
   const quoted = paper()
   quoted.materialization.media[0].textRegions = [{}]

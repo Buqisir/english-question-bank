@@ -9,7 +9,12 @@ import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs
 
 export const CLEAN_PICTURE_RULE = 'V2.clean-picture'
 const DENSITY = 288
-const MARGIN = 0.003
+// OCR boxes may sit inside the ink of a wide Han character, so each side moves out until it meets
+// white paper, at most this share of the page width.
+const REACH = 0.01
+// White needed to stop: strokes inside one character stand close sideways, a table rule stands close below.
+const SIDE_GAP = 4
+const LINE_GAP = 1
 // The mark as printed: 「微信公众号 IAI English」, or 「IAI English」 alone.
 const MARK = /(?:(?:微信)?公众号)?IAIEnglish|(?:微信)?公众号/gu
 const valid = box => box && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(box[key]) && box[key] >= 0)
@@ -41,6 +46,24 @@ function markRuns(observations) {
   return runs.filter(run => !runs.some(other => other.length > run.length && run.every(entry => other.includes(entry))))
 }
 
+const inPixels = ([x1, y1, x2, y2]) => ({ x: x1, y: y1, width: x2 - x1, height: y2 - y1 })
+
+// Moves each side of the words' box out to the first stretch of white; null when none is near.
+function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach }) {
+  const white = (x, y) => x < 0 || y < 0 || x >= width || y >= height || gray[y * width + x] > 200
+  const line = (from, to, test) => { for (let at = from; at <= to; at += 1) if (!test(at)) return false; return true }
+  const walk = (edge, step, room, clear) => {
+    for (let moved = 0; moved <= reach; moved += 1) {
+      if (line(1, room, gap => clear(edge + step * (moved + gap)))) return edge + step * moved
+    }
+    return null
+  }
+  const left = walk(x1, -1, SIDE_GAP, x => line(y1, y2, y => white(x, y))), right = walk(x2, 1, SIDE_GAP, x => line(y1, y2, y => white(x, y)))
+  if (left === null || right === null) return null
+  const top = walk(y1, -1, LINE_GAP, y => line(left, right, x => white(x, y))), bottom = walk(y2, 1, LINE_GAP, y => line(left, right, x => white(x, y)))
+  return top === null || bottom === null ? null : { x: left, y: top, width: right - left, height: bottom - top }
+}
+
 /** detail: { mediaId, reason, region?, added?, dropped?, eraseMark? }; region as shares of the page. */
 export function planCleanPicture({ materialization, evidence, sourceBytes }, finding) {
   const { mediaId, reason, region, added = [], dropped = [], eraseMark = false } = finding.detail ?? {}
@@ -65,16 +88,6 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
 
   const runs = eraseMark ? markRuns(observations.filter(entry => overlaps(entry.region, crop))) : []
   if (eraseMark && !runs.length) return { reason: '图里没有 OCR 读出来的公众号标记，盖不准，交人工' }
-  // A little room around the words, less where another line stands close.
-  const boxes = runs.map(run => {
-    const { x, y, width, height } = unionRegion(run)
-    const grown = room => ({ x: x - MARGIN, y: y - room, width: width + 2 * MARGIN, height: height + 2 * room })
-    const free = room => observations.every(entry => run.includes(entry) || !overlaps(entry.region, grown(room)))
-    return { run, box: grown([MARGIN, MARGIN / 2, MARGIN / 4].find(free) ?? 0) }
-  })
-  const touched = boxes.flatMap(({ run, box }) => observations.filter(entry => !run.includes(entry) && overlaps(entry.region, box)))
-  if (touched.length) return { reason: `标记贴着别的字，盖掉会伤到：${texts(touched).join(' ')}` }
-
   const document = next.documents.find(entry => entry.documentId === documentId)
   const pdfBytes = new Uint8Array(sourceBytes(document))
   if (sha256(pdfBytes) !== document.sha256) return { reason: '原卷 PDF 和材料里登记的不同' }
@@ -82,10 +95,22 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
   const pixels = ({ x, y, width, height }) => [[x - crop.x, crop.width, raster.pixelWidth], [y - crop.y, crop.height, raster.pixelHeight],
     [x + width - crop.x, crop.width, raster.pixelWidth], [y + height - crop.y, crop.height, raster.pixelHeight]]
     .map(([offset, size, count]) => Math.round(offset / size * count))
+  const boxes = []
+  if (runs.length) {
+    const gray = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: raster.bytes, maxBuffer: 200 * 1024 * 1024 })
+    const reach = Math.round(REACH / crop.width * raster.pixelWidth)
+    for (const run of runs) {
+      const box = whiteEdges(pixels(unionRegion(run)), { gray, width: raster.pixelWidth, height: raster.pixelHeight, reach })
+      if (!box) return { reason: `标记「${texts(run).join(' ')}」连着图上别的东西，盖不准，交人工` }
+      const hit = observations.filter(entry => !run.includes(entry) && holds(box, { region: inPixels(pixels(entry.region)) }))
+      if (hit.length) return { reason: `标记贴着别的字，盖掉会伤到：${texts(hit).join(' ')}` }
+      boxes.push(box)
+    }
+  }
   const bytes = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-alpha', 'off', '-fill', 'white',
-    ...boxes.flatMap(({ box }) => { const [x1, y1, x2, y2] = pixels(box); return ['-draw', `rectangle ${x1},${y1} ${x2},${y2}`] }),
+    ...boxes.flatMap(({ x, y, width, height }) => ['-draw', `rectangle ${x},${y} ${x + width},${y + height}`]),
     '-colorspace', 'sRGB', '-define', 'png:exclude-chunks=tEXt,zTXt,iTXt,tIME', 'png24:-'], { input: raster.bytes, maxBuffer: 50 * 1024 * 1024 })
-  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes.map(({ box }) => box)]).slice(7, 15)}.png`
+  const path = `materialization/media/${mediaId.replaceAll(':', '__')}--clean-${digestJson([crop, boxes]).slice(7, 15)}.png`
   media.displayVariant = { path, sha256: sha256(bytes), byteLength: bytes.byteLength, generator: 'page-crop', textCheck: 'verified' }
   // A wider cut keeps the printed size of the drawing.
   if (region && media.presentation?.widthRatio) {
