@@ -189,6 +189,18 @@ try {
       [{ env: { ...base.env, MENU_VERIFY_BASELINE_REF: 'x' } }, ['环境变量', '环境变量 MENU_VERIFY_BASELINE_REF']]]) {
       assert.deepEqual(changes({ ...base, ...change }), named)
     }
+    const container = (port, session, more = {}) => candidateInputs({ ...base, env: {
+      HTTPS_PROXY: `http://127.0.0.1:${port}`, npm_config_https_proxy: `http://127.0.0.1:${port}/`, CLOUDSDK_PROXY_PORT: `${port}`,
+      JAVA_TOOL_OPTIONS: `-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=${port}`, PATH: `/root/.claude/rm-guard/${session}/refuse:/root/.claude/rm-guard/${session}:/n24/bin:/bin`, ...more } })
+    const before = container(41001, 'a1')
+    const remote = (port) => candidateInputs({ ...base, env: { HTTPS_PROXY: `http://proxy.example:${port}` } })
+    assert.deepEqual(changedInputs(remote(41001), remote(39002)), ['环境变量', '环境变量 HTTPS_PROXY'], 'only a proxy on this machine')
+    assert.deepEqual(changedInputs(container(41001, 'a1', { EQB_ID: '141001' }), container(39002, 'a1', { EQB_ID: '139002' })), ['环境变量', '环境变量 EQB_ID'], 'whole numbers only')
+    const after = (more) => changedInputs(before, container(39002, 'b2', more))
+    assert.deepEqual(after(), [], 'a container that slept has another proxy port and session directory')
+    for (const [more, name] of [[{ HTTPS_PROXY: 'http://proxy.example:41001' }, 'HTTPS_PROXY'], [{ HTTPS_PROXY: '' }, 'HTTPS_PROXY'],
+      [{ JAVA_TOOL_OPTIONS: '-Xmx1g -Dhttps.proxyPort=39002' }, 'JAVA_TOOL_OPTIONS'], [{ PATH: '/n22/bin:/bin' }, 'PATH'], [{ PATH: '/bin:/n24/bin' }, 'PATH'],
+      [{ PATH: '/repo/.claude/worktrees/w/bin:/n24/bin:/bin' }, 'PATH'], [{ EQB_PORT: '39002' }, 'EQB_PORT']]) assert.deepEqual(after(more), ['环境变量', `环境变量 ${name}`])
     assert.ok(!JSON.stringify(inputs).includes('secret'))
     put('data/logs/run.log', 'two')
     put('app/dist/index.html', 'one')
