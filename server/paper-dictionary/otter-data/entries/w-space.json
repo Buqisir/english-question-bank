@@ -589,6 +589,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:space#s-new-0d7a7b8f347ee773",
+      "pos": "n.",
+      "glossZh": "（棋盘上的）格子",
+      "pronunciationId": "w:space#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -597,8 +610,8 @@
       "reason": "专名或罕见用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

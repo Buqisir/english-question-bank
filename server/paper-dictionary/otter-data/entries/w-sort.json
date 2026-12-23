@@ -220,6 +220,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:sort#s-new-6c457ab50578725d",
+      "pos": "adj.",
+      "form": "sorted",
+      "glossZh": "安排妥当的；解决了的",
+      "pronunciationId": "w:sort#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -228,8 +242,8 @@
       "reason": "历史义、专门义或地区用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

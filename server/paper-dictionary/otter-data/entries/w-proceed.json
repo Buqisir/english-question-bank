@@ -161,6 +161,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:proceed#s-new-71dec84fe53ad24b",
+      "pos": "n.",
+      "form": "proceeds",
+      "glossZh": "收益；所得款项",
+      "pronunciationId": "w:proceed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -173,6 +187,6 @@
       "reason": "历史教育用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

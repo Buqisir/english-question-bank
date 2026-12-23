@@ -242,6 +242,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:answer#s-new-68aab04a4dc1e509",
+      "pos": "v.",
+      "glossZh": "接（电话）；应（门）",
+      "pronunciationId": "w:answer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -250,8 +263,8 @@
       "reason": "法律专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

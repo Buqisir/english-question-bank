@@ -127,6 +127,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:lot#s-new-a1b0aa8d8cb9c74d",
+      "pos": "n.",
+      "form": "lots",
+      "glossZh": "许多；大量",
+      "pronunciationId": "w:lot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -135,8 +149,8 @@
       "reason": "专名或专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

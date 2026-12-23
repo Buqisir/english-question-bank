@@ -2984,6 +2984,260 @@
     },
     "swap": "擦果汁的是「清洁剂」，不是「干洗店」；取大衣去的是「干洗店」，不是「清洁剂」"
    }
+  },
+  "w:accommodate": {
+   "s1/s4": {
+    "examples": {
+     "w:accommodate#s1": "He soon accommodated himself to the cold.",
+     "w:accommodate#s4": "The school tries to accommodate every student’s needs."
+    },
+    "swap": "需要是被满足，不是「使需要适应」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:accommodate#s2": "The hall can accommodate 300 guests.",
+     "w:accommodate#s4": "The school tries to accommodate every student’s needs."
+    },
+    "swap": "礼堂装得下客人，不是「满足客人」；需要也不能「装得下」"
+   }
+  },
+  "w:biological": {
+   "s1/s3": {
+    "examples": {
+     "w:biological#s1": "She is doing biological research.",
+     "w:biological#s3": "He never met his biological mother."
+    },
+    "swap": "「生物学的母亲」读不通，说的是血缘"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:biological#s2": "Everyone has a biological clock.",
+     "w:biological#s3": "He never met his biological mother."
+    },
+    "swap": "生物钟说身体，不能说「亲生的钟」"
+   }
+  },
+  "w:broadly": {
+   "s1/s3": {
+    "examples": {
+     "w:broadly#s1": "She smiled broadly at us.",
+     "w:broadly#s3": "The idea is now broadly accepted."
+    },
+    "swap": "「开怀地接受」不是原意"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:broadly#s2": "Broadly speaking, the plan worked.",
+     "w:broadly#s3": "The idea is now broadly accepted."
+    },
+    "swap": "说的是接受的人多，不是说得笼统"
+   }
+  },
+  "w:counter": {
+   "s1/s5": {
+    "examples": {
+     "w:counter#s1": "He put a red counter on the board.",
+     "w:counter#s5": "The counter shows how many people have entered."
+    },
+    "swap": "筹码不会显示人数"
+   },
+   "s2/s5": {
+    "examples": {
+     "w:counter#s2": "Please pay at the counter.",
+     "w:counter#s5": "The counter shows how many people have entered."
+    },
+    "swap": "柜台不会显示人数"
+   }
+  },
+  "w:distribute": {
+   "s1/s3": {
+    "examples": {
+     "w:distribute#s1": "Volunteers distributed food to the families.",
+     "w:distribute#s3": "The weight is evenly distributed over the four wheels."
+    },
+    "swap": "重量不是分发给轮子的"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:distribute#s2": "The leaflets were distributed in the street.",
+     "w:distribute#s3": "The weight is evenly distributed over the four wheels."
+    },
+    "swap": "重量不能「发放」"
+   }
+  },
+  "w:expression": {
+   "s1/s4": {
+    "examples": {
+     "w:expression#s1": "Dance is a form of expression.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "基因表达是起作用、合成产物，不是表露想法"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:expression#s2": "“Break a leg” is a common expression.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "不是措辞"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:expression#s3": "She had a puzzled expression on her face.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "不是脸上的神情"
+   }
+  },
+  "w:heady": {
+   "s1/s3": {
+    "examples": {
+     "w:heady#s1": "The flowers gave off a heady smell.",
+     "w:heady#s3": "Children asked heady questions about time and space."
+    },
+    "swap": "问题难懂，不是气味醉人"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:heady#s2": "Those were the heady days of early success.",
+     "w:heady#s3": "Children asked heady questions about time and space."
+    },
+    "swap": "问题费脑筋，不是令人振奋"
+   }
+  },
+  "w:negatively": {
+   "s1/s3": {
+    "examples": {
+     "w:negatively#s1": "Lack of sleep affects us negatively.",
+     "w:negatively#s3": "Sleep is negatively related to stress."
+    },
+    "swap": "说的是一个升一个降，不是坏影响"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:negatively#s2": "He answered negatively.",
+     "w:negatively#s3": "Sleep is negatively related to stress."
+    },
+    "swap": "数据之间没有「否定」"
+   }
+  },
+  "w:positively": {
+   "s1/s3": {
+    "examples": {
+     "w:positively#s1": "Try to think positively.",
+     "w:positively#s3": "Reading time is positively related to test scores."
+    },
+    "swap": "说的是同升同降，不是心态积极"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:positively#s2": "She answered positively.",
+     "w:positively#s3": "Reading time is positively related to test scores."
+    },
+    "swap": "数据之间没有「肯定」"
+   }
+  },
+  "w:recommendation": {
+   "s1/s4": {
+    "examples": {
+     "w:recommendation#s1": "The restaurant was her recommendation.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "on her recommendation 说举荐这件事，不是被推荐的东西"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:recommendation#s2": "My teacher wrote me a recommendation for college.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "不是一封信"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:recommendation#s3": "The report makes three recommendations on safety.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "不是报告里的建议条目"
+   }
+  },
+  "w:reflective": {
+   "s1/s3": {
+    "examples": {
+     "w:reflective#s1": "Cyclists wear reflective jackets.",
+     "w:reflective#s3": "The essay is reflective of his own childhood."
+    },
+    "swap": "文章不会反光"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reflective#s2": "He was in a reflective mood.",
+     "w:reflective#s3": "The essay is reflective of his own childhood."
+    },
+    "swap": "reflective of 后面跟被反映的事，不是人在沉思"
+   }
+  },
+  "w:reproduce": {
+   "s1/s3": {
+    "examples": {
+     "w:reproduce#s1": "The painting was reproduced on a card.",
+     "w:reproduce#s3": "Other labs could not reproduce the result."
+    },
+    "swap": "实验结果是再做出来，不是复印"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reproduce#s2": "Rabbits reproduce quickly.",
+     "w:reproduce#s3": "Other labs could not reproduce the result."
+    },
+    "swap": "不是生育后代"
+   }
+  },
+  "w:reviewer": {
+   "s1/s3": {
+    "examples": {
+     "w:reviewer#s1": "A newspaper reviewer praised the novel.",
+     "w:reviewer#s3": "Two reviewers checked the paper before it was published."
+    },
+    "swap": "审论文的不是给报刊写评论的"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reviewer#s2": "The film reviewer gave it four stars.",
+     "w:reviewer#s3": "Two reviewers checked the paper before it was published."
+    },
+    "swap": "审论文的不评艺术作品"
+   }
+  },
+  "w:sharpen": {
+   "s1/s3": {
+    "examples": {
+     "w:sharpen#s1": "He sharpened the knife.",
+     "w:sharpen#s3": "The course will sharpen your thinking skills."
+    },
+    "swap": "能力不能磨出刀刃"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:sharpen#s2": "The curve sharpens near the bridge.",
+     "w:sharpen#s3": "The course will sharpen your thinking skills."
+    },
+    "swap": "这里有人去提高能力，不是自己变尖"
+   }
+  },
+  "w:simply": {
+   "s1/s3": {
+    "examples": {
+     "w:simply#s1": "She explained it simply.",
+     "w:simply#s3": "The view was simply wonderful."
+    },
+    "swap": "「简单地美妙」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:simply#s2": "I simply wanted to help.",
+     "w:simply#s3": "The view was simply wonderful."
+    },
+    "swap": "「只是美妙」把称赞说成了贬低"
+   }
   }
  },
  "pending": {

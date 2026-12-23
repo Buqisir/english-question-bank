@@ -77,9 +77,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:broadly#s3",
+      "pos": "adv.",
+      "glossZh": "广泛地；普遍地",
+      "pronunciationId": "w:broadly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

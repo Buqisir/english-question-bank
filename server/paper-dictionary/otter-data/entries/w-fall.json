@@ -790,6 +790,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:fall#s-new-87a64f1b37f3a85e",
+      "pos": "v.",
+      "glossZh": "属于；落在（某个范围）",
+      "pronunciationId": "w:fall#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -798,8 +811,8 @@
       "reason": "历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

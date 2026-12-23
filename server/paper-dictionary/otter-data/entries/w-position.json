@@ -472,6 +472,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:position#s-new-166c5e2e60daefad",
+      "pos": "n.",
+      "form": "positioning",
+      "glossZh": "定位；确定位置",
+      "pronunciationId": "w:position#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -484,6 +498,6 @@
       "reason": "电子专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

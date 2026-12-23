@@ -584,6 +584,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:home#s-new-ee19156b2d4c50bb",
+      "pos": "n.",
+      "glossZh": "……的所在地；发源地",
+      "pronunciationId": "w:home#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -592,8 +605,8 @@
       "reason": "游戏专门义或按键名称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

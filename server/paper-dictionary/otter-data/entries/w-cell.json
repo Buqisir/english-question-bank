@@ -221,6 +221,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:cell#s-new-bea67c5510f55ca7",
+      "pos": "n.",
+      "glossZh": "手机（cell phone 的简称）",
+      "pronunciationId": "w:cell#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -229,8 +242,8 @@
       "reason": "专名或行业专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false
 }

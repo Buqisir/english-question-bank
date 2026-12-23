@@ -227,11 +227,25 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:glue#s-new-e4f4b56631dea57e",
+      "pos": "adj.",
+      "form": "glued",
+      "glossZh": "（眼睛）紧盯着的；离不开的",
+      "pronunciationId": "w:glue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "mock",
   "folded": false
 }

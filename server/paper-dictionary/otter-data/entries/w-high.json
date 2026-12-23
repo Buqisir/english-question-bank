@@ -401,6 +401,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:high#s-new-44cd390356348c76",
+      "pos": "n.",
+      "glossZh": "高气压；高压区",
+      "pronunciationId": "w:high#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -409,8 +422,8 @@
       "reason": "地理、语音或航海专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

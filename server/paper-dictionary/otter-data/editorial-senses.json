@@ -1500,5 +1500,215 @@
     "senseId": "w:visit#s-new-0c0891fb71d7dda5",
     "pos": "adj.",
     "glossZh": "来访的；（球队）客队的"
+  },
+  "w:answer#s-new-68aab04a4dc1e509": {
+    "entryId": "w:answer",
+    "senseId": "w:answer#s-new-68aab04a4dc1e509",
+    "pos": "v.",
+    "glossZh": "接（电话）；应（门）"
+  },
+  "w:bury#s-new-46033cb3354f3421": {
+    "entryId": "w:bury",
+    "senseId": "w:bury#s-new-46033cb3354f3421",
+    "pos": "v.",
+    "glossZh": "使埋头于；使沉浸于"
+  },
+  "w:cell#s-new-bea67c5510f55ca7": {
+    "entryId": "w:cell",
+    "senseId": "w:cell#s-new-bea67c5510f55ca7",
+    "pos": "n.",
+    "glossZh": "手机（cell phone 的简称）"
+  },
+  "w:dive#s-new-3548505f82307f6f": {
+    "entryId": "w:dive",
+    "senseId": "w:dive#s-new-3548505f82307f6f",
+    "pos": "v.",
+    "glossZh": "投入；一头扎进（某事）"
+  },
+  "w:do#s-new-112c6951d266f86e": {
+    "entryId": "w:do",
+    "senseId": "w:do#s-new-112c6951d266f86e",
+    "pos": "v.",
+    "glossZh": "以（某速度）行驶"
+  },
+  "w:down#s-new-f742bbda76e18de3": {
+    "entryId": "w:down",
+    "senseId": "w:down#s-new-f742bbda76e18de3",
+    "pos": "adj.",
+    "glossZh": "（机器、系统）停止运转的"
+  },
+  "w:eye#s-new-0c805580abfc79c6": {
+    "entryId": "w:eye",
+    "senseId": "w:eye#s-new-0c805580abfc79c6",
+    "pos": "v.",
+    "glossZh": "盯上；想得到"
+  },
+  "w:fall#s-new-87a64f1b37f3a85e": {
+    "entryId": "w:fall",
+    "senseId": "w:fall#s-new-87a64f1b37f3a85e",
+    "pos": "v.",
+    "glossZh": "属于；落在（某个范围）"
+  },
+  "w:glue#s-new-e4f4b56631dea57e": {
+    "entryId": "w:glue",
+    "senseId": "w:glue#s-new-e4f4b56631dea57e",
+    "pos": "adj.",
+    "glossZh": "（眼睛）紧盯着的；离不开的"
+  },
+  "w:go#s-new-112c6951d266f86e": {
+    "entryId": "w:go",
+    "senseId": "w:go#s-new-112c6951d266f86e",
+    "pos": "v.",
+    "glossZh": "以（某速度）行驶"
+  },
+  "w:high#s-new-44cd390356348c76": {
+    "entryId": "w:high",
+    "senseId": "w:high#s-new-44cd390356348c76",
+    "pos": "n.",
+    "glossZh": "高气压；高压区"
+  },
+  "w:home#s-new-ee19156b2d4c50bb": {
+    "entryId": "w:home",
+    "senseId": "w:home#s-new-ee19156b2d4c50bb",
+    "pos": "n.",
+    "glossZh": "……的所在地；发源地"
+  },
+  "w:juice#s-new-d2fc1b24f203b1fc": {
+    "entryId": "w:juice",
+    "senseId": "w:juice#s-new-d2fc1b24f203b1fc",
+    "pos": "n.",
+    "glossZh": "（肉等的）汁"
+  },
+  "w:lot#s-new-a1b0aa8d8cb9c74d": {
+    "entryId": "w:lot",
+    "senseId": "w:lot#s-new-a1b0aa8d8cb9c74d",
+    "pos": "n.",
+    "glossZh": "许多；大量"
+  },
+  "w:move#s-new-3c2cf37148914edb": {
+    "entryId": "w:move",
+    "senseId": "w:move#s-new-3c2cf37148914edb",
+    "pos": "v.",
+    "glossZh": "改期；改到（另一时间）"
+  },
+  "w:place#s-new-a99b7b9c1d9ee500": {
+    "entryId": "w:place",
+    "senseId": "w:place#s-new-a99b7b9c1d9ee500",
+    "pos": "v.",
+    "glossZh": "把（信任、价值等）寄托在……上"
+  },
+  "w:play#s-new-43376d861da7faa7": {
+    "entryId": "w:play",
+    "senseId": "w:play#s-new-43376d861da7faa7",
+    "pos": "n.",
+    "glossZh": "（比赛中的）一次进攻；战术配合"
+  },
+  "w:position#s-new-166c5e2e60daefad": {
+    "entryId": "w:position",
+    "senseId": "w:position#s-new-166c5e2e60daefad",
+    "pos": "n.",
+    "glossZh": "定位；确定位置"
+  },
+  "w:practice#s-new-1e2275bd016c45a4": {
+    "entryId": "w:practice",
+    "senseId": "w:practice#s-new-1e2275bd016c45a4",
+    "pos": "adj.",
+    "glossZh": "熟练的"
+  },
+  "w:proceed#s-new-71dec84fe53ad24b": {
+    "entryId": "w:proceed",
+    "senseId": "w:proceed#s-new-71dec84fe53ad24b",
+    "pos": "n.",
+    "glossZh": "收益；所得款项"
+  },
+  "w:programme#s-new-8785cfdba53b15a8": {
+    "entryId": "w:programme",
+    "senseId": "w:programme#s-new-8785cfdba53b15a8",
+    "pos": "n.",
+    "glossZh": "（滑冰等的）整套表演动作"
+  },
+  "w:refer#s-new-7b4af4ee6afe3878": {
+    "entryId": "w:refer",
+    "senseId": "w:refer#s-new-7b4af4ee6afe3878",
+    "pos": "v.",
+    "glossZh": "提到；指的是"
+  },
+  "w:reference#s-new-6d35cba6387d54d1": {
+    "entryId": "w:reference",
+    "senseId": "w:reference#s-new-6d35cba6387d54d1",
+    "pos": "n.",
+    "glossZh": "（预订等的）编号；查询号"
+  },
+  "w:say#s-new-c0507dfd9c8574a3": {
+    "entryId": "w:say",
+    "senseId": "w:say#s-new-c0507dfd9c8574a3",
+    "pos": "adj.",
+    "glossZh": "上述的；刚提到的"
+  },
+  "w:see#s-new-aec8a914e2d2685a": {
+    "entryId": "w:see",
+    "senseId": "w:see#s-new-aec8a914e2d2685a",
+    "pos": "v.",
+    "glossZh": "设想；想象（某种情形）"
+  },
+  "w:seize#s-new-e3499a3551a83e20": {
+    "entryId": "w:seize",
+    "senseId": "w:seize#s-new-e3499a3551a83e20",
+    "pos": "v.",
+    "glossZh": "捕捉；领会（瞬间、要点）"
+  },
+  "w:setting#s-new-443cbc4b898b82e0": {
+    "entryId": "w:setting",
+    "senseId": "w:setting#s-new-443cbc4b898b82e0",
+    "pos": "n.",
+    "glossZh": "（一副）餐具"
+  },
+  "w:shake#s-new-acfcca2c5963661b": {
+    "entryId": "w:shake",
+    "senseId": "w:shake#s-new-acfcca2c5963661b",
+    "pos": "v.",
+    "glossZh": "摆脱（情绪、念头）"
+  },
+  "w:sharp#s-new-b06b206dc625f2b8": {
+    "entryId": "w:sharp",
+    "senseId": "w:sharp#s-new-b06b206dc625f2b8",
+    "pos": "adj.",
+    "glossZh": "（动作）干脆利落的"
+  },
+  "w:show#s-new-797c6607f47c00ef": {
+    "entryId": "w:show",
+    "senseId": "w:show#s-new-797c6607f47c00ef",
+    "pos": "v.",
+    "glossZh": "显露出来；看得出来"
+  },
+  "w:sort#s-new-6c457ab50578725d": {
+    "entryId": "w:sort",
+    "senseId": "w:sort#s-new-6c457ab50578725d",
+    "pos": "adj.",
+    "glossZh": "安排妥当的；解决了的"
+  },
+  "w:space#s-new-0d7a7b8f347ee773": {
+    "entryId": "w:space",
+    "senseId": "w:space#s-new-0d7a7b8f347ee773",
+    "pos": "n.",
+    "glossZh": "（棋盘上的）格子"
+  },
+  "w:station#s-new-a9bbaf980479d23c": {
+    "entryId": "w:station",
+    "senseId": "w:station#s-new-a9bbaf980479d23c",
+    "pos": "n.",
+    "glossZh": "空间站（space station）"
+  },
+  "w:watch#s-new-35264cb5846545aa": {
+    "entryId": "w:watch",
+    "senseId": "w:watch#s-new-35264cb5846545aa",
+    "pos": "v.",
+    "glossZh": "留意；控制（饮食、体重）"
+  },
+  "w:year#s-new-a99d8d424888e00e": {
+    "entryId": "w:year",
+    "senseId": "w:year#s-new-a99d8d424888e00e",
+    "pos": "n.",
+    "glossZh": "年级；同一届学生"
   }
 }

@@ -236,6 +236,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:bury#s-new-46033cb3354f3421",
+      "pos": "v.",
+      "glossZh": "使埋头于；使沉浸于",
+      "pronunciationId": "w:bury#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -244,8 +257,8 @@
       "reason": "体育用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "mock",
   "folded": false,
   "relatedPhrases": [

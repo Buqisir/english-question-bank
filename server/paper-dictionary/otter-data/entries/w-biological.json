@@ -62,9 +62,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:biological#s3",
+      "pos": "adj.",
+      "glossZh": "亲生的；有血缘关系的",
+      "pronunciationId": "w:biological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }
