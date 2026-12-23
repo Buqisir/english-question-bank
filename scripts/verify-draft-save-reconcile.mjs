@@ -340,6 +340,12 @@ async function reconcile(s, name, fate, readable) {
     }
   } else {
     await s.verifyButton.waitFor()
+    // 底部那条不许被操作面板顶到顶栏上去。
+    const toast = s.page.locator('.draft-fail-toast[data-visible="true"]')
+    await toast.waitFor()
+    await s.page.waitForTimeout(400)
+    const box = await toast.boundingBox()
+    assert.ok(box.y > 120 && box.y + box.height <= s.page.viewportSize().height, `底部提示在 ${Math.round(box.y)}`)
     assert.deepEqual([await s.status(), await edit.screen(s), await s.failures()], ['待核实', edit.after, []], '说不准时不说没成功')
     if (shotsDir) await s.page.screenshot({ path: path.join(shotsDir, `待核实-${name}-${s.page.viewportSize().width}.png`) })
     s.readable = true
@@ -582,7 +588,7 @@ await check('点提示条撤销移除被拒绝，提示条收了以后，键盘�
   s.fate = 'refused'
   await s.undo.click()
   await settledAt(s, 'g1 g3 g4', '保存失败')
-  await s.undo.waitFor()
+  await s.page.locator('.draft-undo-toast[data-visible="true"]').filter({ hasText: '撤销移除没成功' }).getByRole('button', { name: '重试', exact: true }).waitFor()
   s.fate = 'ok'
   await undoKey(s)
   await settledAt(s, 'g1 g2 g3 g4', '已保存')
@@ -599,6 +605,197 @@ await check('「撤销替换」没送到：「重试」撤成了，还能重做'
   await redoKey(s)
   await settledAt(s, 'g1 candidate g3 g4', '已保存')
 })
+// 拒绝回来得快、那一组还在收拢：放回来以后不能接着收，不然它没了高度，字和后一组叠在一起。
+await check('移除被拒绝时那一组还在收拢：放回来的高度和原来一样', async (s) => {
+  const height = () => s.page.locator('iframe:not(.draft-preview-loader):not(.draft-preview-leaving)').first().contentFrame()
+    .locator('section.question-group[data-group-id="g3"]').first().evaluate((el) => el.getBoundingClientRect().height)
+  const before = await height()
+  assert.ok(before > 0)
+  for (const delay of [40, 120, 200]) {
+    s.fate = 'refused'
+    s.delay = delay
+    await s.select('g3')
+    await s.press('移除')
+    await settledAt(s, 'g1 g2 g3 g4', '保存失败')
+    await s.page.waitForTimeout(700)
+    assert.equal(await height(), before, `${delay} 毫秒时被拒绝`)
+  }
+})
+// 底部那条停多久：没有键的 8 秒后收（没有关闭键），带「重试」「核实」的等着老师按。
+const failToast = (s) => s.page.locator('.draft-fail-toast[data-visible="true"]')
+await check('没有键的失败提示 8 秒后收，顶栏那句还在', async (s) => {
+  s.fate = 'refused'
+  await s.select('g2')
+  await s.press('移除')
+  await failToast(s).filter({ hasText: '移除题组没成功' }).waitFor()
+  assert.equal(await failToast(s).getByRole('button').count(), 0)
+  await s.page.waitForTimeout(6500)
+  assert.equal(await failToast(s).count(), 1, '6.5 秒时还在')
+  await s.page.waitForTimeout(3000)
+  assert.equal(await failToast(s).count(), 0, '9.5 秒时已经收了')
+  await s.waitStatus('保存失败')
+  assert.ok((await s.failures()).some((text) => text.includes('移除题组没成功')), '顶栏那句还在')
+}, PHONE)
+await check('带「重试」的失败提示 10 秒后还在', async (s) => {
+  await EDITS.换篇.prepare(s)
+  s.fate = 'undelivered'
+  await EDITS.换篇.act(s)
+  const retry = failToast(s).getByRole('button', { name: '重试', exact: true })
+  await retry.waitFor()
+  await s.page.waitForTimeout(10000)
+  assert.equal(await retry.count(), 1)
+})
+await check('前面移出的还等着撤销：「待核实」10 秒后还在，核实完「撤销」回来', async (s) => {
+  await s.select('g2')
+  await s.press('移除')
+  await s.waitStatus('已保存')
+  await s.undo.waitFor()
+  s.fate = 'lost'
+  s.readable = false
+  await s.select('g3')
+  await s.press('移除')
+  const verify = failToast(s).getByRole('button', { name: '核实', exact: true })
+  await verify.waitFor()
+  await s.page.waitForTimeout(10000)
+  assert.equal(await verify.count(), 1)
+  s.fate = 'ok'
+  s.readable = true
+  await verify.click()
+  await s.undo.waitFor()
+  await settledAt(s, 'g1 g4', '已保存')
+  await s.undo.click()
+  await settledAt(s, 'g1 g2 g3 g4', '已保存')
+})
+// 「重试」只管没放回的那一组；别的移出的留在「撤销」里。
+const retryUndo = (s) => s.page.locator('.draft-undo-toast[data-visible="true"]').filter({ hasText: '撤销移除没成功' }).getByRole('button', { name: '重试', exact: true })
+await check('撤销移除还在路上又移除另一组：撤销没成，「重试」只放回撤销的那一组', async (s) => {
+  await s.select('g2')
+  await s.press('移除')
+  await s.waitStatus('已保存')
+  s.fate = 'refused'
+  s.delay = 900
+  await s.undo.click()
+  await s.wrote(2)
+  s.fate = 'ok'
+  s.delay = 200
+  await s.select('g4')
+  await s.press('移除')
+  await settledAt(s, 'g1 g3', '保存失败')
+  await retryUndo(s).click()
+  await settledAt(s, 'g1 g2 g3', '已保存')
+  await s.undo.click()
+  await settledAt(s, 'g1 g2 g3 g4', '已保存')
+})
+await check('卷子又变动过，底部的「重试」按下去说一声，不是没反应', async (s) => {
+  s.fate = 'undelivered'
+  s.delay = 900
+  await s.select('g2')
+  await s.press('下移')
+  await s.wrote(1)
+  s.fate = 'lost'
+  await s.select('g4')
+  await s.press('前置分页')
+  // 等前置分页也有了结果：回信丢了，重新读卷才知道存上了。
+  await s.wrote(2)
+  await s.page.waitForTimeout(1500)
+  await settledAt(s, 'g1 g2 g3 g4', '保存失败')
+  s.fate = 'ok'
+  const sent = s.writes.length
+  // 焦点原来在页面下方：键没了以后焦点还回去，页面不跟着跳。
+  await s.page.evaluate(() => {
+    const low = document.createElement('button')
+    low.id = 'low'
+    low.style.cssText = 'display:block;margin-top:3000px'
+    document.body.append(low)
+    low.focus()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  })
+  await failToast(s).getByRole('button', { name: '重试', exact: true }).click()
+  await failToast(s).filter({ hasText: '草稿卷已变动，没有重试。' }).waitFor()
+  await s.page.waitForTimeout(300)
+  assert.deepEqual(await s.page.evaluate(() => [document.activeElement.id, scrollY]), ['low', 0])
+  assert.deepEqual([s.writes.length - sent, await failToast(s).getByRole('button').count()], [0, 0])
+  await s.page.mouse.move(5, 5)
+  await s.page.waitForTimeout(9000)
+  assert.equal(await failToast(s).count(), 0, '说完就收')
+})
+// 点过的键没了，焦点跟着没了：提示照样按时收，不能当成老师还停在上面。
+await check('核实后知道没存上：没有键的提示照样收，前面移出的「撤销」回来', async (s) => {
+  await s.select('g2')
+  await s.press('移除')
+  await s.waitStatus('已保存')
+  await s.undo.waitFor()
+  s.fate = 'undelivered'
+  s.readable = false
+  await s.select('g3')
+  await s.press('移除')
+  const verify = failToast(s).getByRole('button', { name: '核实', exact: true })
+  await verify.waitFor()
+  s.readable = true
+  await verify.click()
+  await s.page.mouse.move(5, 5)
+  await failToast(s).filter({ hasText: '移除题组没成功' }).waitFor()
+  await s.page.waitForTimeout(7500)
+  assert.equal(await failToast(s).count(), 0)
+  await s.undo.waitFor()
+})
+await check('点完「撤销」鼠标还在动：下一条提示照样按时收', async (s) => {
+  await s.select('g2')
+  await s.press('移除')
+  await s.waitStatus('已保存')
+  await s.undo.waitFor()
+  await s.page.waitForTimeout(400)
+  const box = await s.undo.boundingBox()
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await s.page.mouse.move(x, y)
+  await s.page.mouse.down()
+  await s.page.mouse.up()
+  for (let i = 1; i <= 5; i += 1) await s.page.mouse.move(x - i, y)
+  await settledAt(s, 'g1 g2 g3 g4', '已保存')
+  await s.select('g2')
+  await s.press('移除')
+  await s.undo.waitFor()
+  await s.page.mouse.move(5, 5)
+  await s.page.waitForTimeout(9500)
+  assert.equal(await s.undo.count(), 0)
+})
+// 滚到下面时顶栏在屏幕外：没存上、待核实，底部都要说一句，而且整条在屏幕里。
+for (const [name, edit] of Object.entries(EDITS)) {
+  if (edit.failed) continue
+  await check(`滚到下面，${name}没存上、待核实：底部看得见`, async (s) => {
+    await edit.prepare(s)
+    const down = () => s.page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+    const seen = async (pattern) => {
+      const toast = s.page.locator('.eqb-toast[data-visible="true"]').filter({ hasText: pattern })
+      await toast.waitFor()
+      await s.page.waitForTimeout(400)
+      assert.equal(await toast.count(), 1, '底部只有一条')
+      const { y, height } = await toast.boundingBox()
+      assert.ok(y > 0 && y + height <= s.page.viewportSize().height, '整条在屏幕里')
+      return toast
+    }
+    s.fate = 'refused'
+    await edit.act(s)
+    await down()
+    await seen(/没成功|没排成/)
+    if (edit.keepsText) return
+    // 再按一下：清掉旧的。撤销移除、撤销换篇的入口在上一次里用掉了，只查没存上。
+    if (name.startsWith('撤销') || name.startsWith('换篇')) return
+    s.fate = 'lost'
+    s.readable = false
+    s.delay = 300
+    if (name === '移动' || name === '移除' || name === '前置分页') await s.select(name === '前置分页' ? 'g3' : 'g2')
+    await s.page.waitForTimeout(name === '纸张' ? 900 : 100)
+    await edit.act(s)
+    const toast = await seen(/待核实/)
+    s.readable = true
+    await down()
+    await toast.getByRole('button', { name: '核实', exact: true }).click()
+    await s.waitStatus('已保存')
+    await s.page.waitForTimeout(400)
+    assert.equal(await s.page.locator('.eqb-toast[data-visible="true"]').filter({ hasText: /没成功|没排成|待核实/ }).count(), 0)
+  })
+}
 // 手机每做一步底部出「已…… · 撤销」：没存上就收回，不和「没成功」对着说。
 for (const [name, act] of [['前置分页', (s) => s.press('前置分页')], ['移动', (s) => s.press('下移')], ['移除', (s) => s.press('移除')]]) {
   await check(`手机 ${name}被拒绝：底部不留「已……」`, async (s) => {

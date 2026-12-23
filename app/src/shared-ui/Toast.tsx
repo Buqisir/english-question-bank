@@ -144,6 +144,17 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
       setFocused(false)
     }
   }
+  // 点过的键没了（同一条换成没有键的话）：键带着焦点和鼠标一起走，提示又变窄，blur、pointerleave 都不一定来。
+  // 当成都离开了重新算，不然计时一直停着。
+  const hasAction = Boolean(action)
+  const [hadAction, setHadAction] = useState(hasAction)
+  if (hadAction !== hasAction) {
+    setHadAction(hasAction)
+    if (!hasAction) {
+      setHovered(false)
+      setFocused(false)
+    }
+  }
   const paused = hovered || focused
   const remainingRef = useRef(duration ?? 0)
   useEffect(() => {
@@ -162,15 +173,20 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
   // 焦点：记下进提示之前在哪里，关掉时（Esc、点了撤销以后提示消失）回去。
   const toastRef = useRef<HTMLDivElement | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
-  const returnFocus = () => {
+  const returnFocus = (options?: FocusOptions) => {
     const target = returnFocusRef.current
     returnFocusRef.current = null
-    if (target && target.isConnected) target.focus()
+    if (target && target.isConnected) target.focus(options)
   }
   useEffect(() => {
     if (open) return
     if (toastRef.current && toastRef.current.contains(document.activeElement)) returnFocus()
   }, [open])
+
+  // 点过的键没了，焦点跟着没了：也还回去。
+  useEffect(() => {
+    if (open && !hasAction && document.activeElement === document.body) returnFocus({ preventScroll: true })
+  }, [open, hasAction])
 
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
     const from = event.relatedTarget
@@ -180,6 +196,8 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
     setFocused(false)
+    // 焦点自己去了别处（不是切走窗口）：不再归还，免得以后把它抢回来。
+    if (!event.currentTarget.contains(document.activeElement)) returnFocusRef.current = null
   }
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape' || !open) return

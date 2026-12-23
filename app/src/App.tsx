@@ -40,7 +40,7 @@ import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
-import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
+import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper } from './services/draftPapers'
 import { Button } from './shared-ui/Button.tsx'
 import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -59,6 +59,8 @@ import { notifyPaperPublicationChange, onPaperPublicationChange } from './featur
 import { ApiError, onProtectedAccessDenied } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
+import { settleDraftWrite } from './features/draft-paper/settleDraftWrite.ts'
+import { writeOutcome } from './features/shared/writeOutcome.ts'
 
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
@@ -910,29 +912,26 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   async function addToCurrentDraft(groupId: string, assertSession: () => void, observeCurrent = onDraftChanged,
     detailVisit?: { scope: string } | null) {
     const revision = draftRevisionRef.current
-    try {
-      const result = await addGroupToCurrentDraftPaperRequest(groupId)
-      assertSession()
-      return result
-    } catch (error) {
-      assertSession()
-      if (!isUncertainDraftWrite(error)) throw error
-      const current = detailVisit ? await readDetailCurrentDraft(detailVisit, revision)
-        : await fetchCurrentDraftPaper(false).catch(() => null)
-      assertSession()
-      if (!current) {
-        if (!detailVisit) observeCurrent(undefined)
-        else if (detailVisitRef.current === detailVisit) {
-          setSimilarCards(state => state?.scope === detailVisit.scope ? { ...state, awaitingSummary: true } : state)
-        }
-        throw error
-      }
-      if (!current.items.some(item => item.groupId === groupId)) {
-        if (!detailVisit) observeCurrent(current)
-        throw error
-      }
-      return { draftPaper: current, addedItemId: null }
+    const result = await settleDraftWrite({
+      send: () => addGroupToCurrentDraftPaperRequest(groupId),
+      read: async () => {
+        assertSession()
+        return detailVisit ? readDetailCurrentDraft(detailVisit, revision) : fetchCurrentDraftPaper(false)
+      },
+      landed: (current) => current.items.some(item => item.groupId === groupId),
+      refusedMeansStale: false,
+    })
+    assertSession()
+    if (result.status === 'sent') return result.value
+    // 读回来的分不清是不是这一次加的，不给「撤回」。
+    if (result.status === 'landed') return { draftPaper: result.draft, addedItemId: null }
+    if (!detailVisit) {
+      if (result.status === 'unknown') observeCurrent(undefined)
+      else if (result.draft) observeCurrent(result.draft)
+    } else if (result.status === 'unknown' && detailVisitRef.current === detailVisit) {
+      setSimilarCards(state => state?.scope === detailVisit.scope ? { ...state, awaitingSummary: true } : state)
     }
+    throw result.error
   }
 
   function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
@@ -941,7 +940,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return queueDraftWrite(async (assertSession) => {
       const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession, undefined, detailVisit).catch(error => {
         assertSession()
-        if (error instanceof ApiError && error.status >= 400 && error.status < 500 && !isUncertainDraftWrite(error)) {
+        if (writeOutcome(error) === 'refused') {
           if (dataRouteRef.current.paperOpenUrl) reconcileCurrentDraftAfterWrites()
         }
         throw error
@@ -963,17 +962,18 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       if (currentIdentity.id !== draftPaperId || currentIdentity.generation !== queuedIdentity.generation) {
         throw new Error('当前草稿卷已变更，无法撤回')
       }
-      let removed: DraftPaper | undefined
-      try {
-        removed = (await deleteDraftPaperItem(draftPaperId, itemId)).draftPaper
-      } catch (error) {
-        assertSession()
-        if (!(isDraftItemAlreadyGone(error) || isUncertainDraftWrite(error))) throw error
-        const latest = await fetchDraftPaper(draftPaperId).catch(() => null)
-        if (latest && !latest.items.some(item => item.id === itemId)) removed = latest
-        else if (!isDraftItemAlreadyGone(error)) throw error
-      }
+      const result = await settleDraftWrite({
+        send: async () => (await deleteDraftPaperItem(draftPaperId, itemId)).draftPaper,
+        read: async () => {
+          assertSession()
+          return fetchDraftPaper(draftPaperId)
+        },
+        landed: (draft) => !draft.items.some(item => item.id === itemId),
+      })
       assertSession()
+      // 服务器说那一条已经不在了，就是撤回了；读没读到都算。
+      if ((result.status === 'failed' || result.status === 'unknown') && !isDraftItemAlreadyGone(result.error)) throw result.error
+      const removed = result.status === 'sent' ? result.value : result.status === 'landed' ? result.draft : undefined
       onDraftChanged(removed)
     })
   }

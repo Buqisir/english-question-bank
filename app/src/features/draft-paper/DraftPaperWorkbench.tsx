@@ -33,7 +33,6 @@ import {
   fetchDraftPaper,
   fetchDraftPaperPagination,
   fetchDraftPapers,
-  isUncertainDraftWrite,
   migrateAssemblyBasketToDraftPaper,
   patchDraftPaperItem,
   restoreDraftPaperItem,
@@ -56,6 +55,7 @@ import { fetchSimilarPassages, sendSimilarPassageFeedback, similarFeedbackFields
 import { describeError, errorCopy, isChineseReason, isDraftItemAlreadyGone, notFoundSubject } from '../shared/errorCopy'
 import { ApiError } from '../../services/httpClient.ts'
 import { useToastPresence } from '../shared/useToastPresence.ts'
+import { writeOutcome } from '../shared/writeOutcome.ts'
 import { SimilarRecipeInfo, similarPassagesRecipeSummary, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
 import { DraftPaperSwapDrawer } from './DraftPaperRail'
 import { DraftAddPanel } from './DraftAddPanel'
@@ -195,7 +195,10 @@ type OrderFailure = { keys: readonly string[]; base: RetryBase }
 type RetryBase = { fingerprint: string }
 type HistoryReplay = { direction: 'undo' | 'redo'; step: DraftHistoryStep }
 type SaveAction = { label: string; run: () => void }
-type SayFailure = (line: string | null, action?: SaveAction | null) => void
+// lines 顶栏下那几句；action 顶栏下的键；toast 底部那条（只说最后一句）。
+type SaveFailure = { lines: string[]; action: SaveAction | null; toast: { at: number; text: string; action: SaveAction | null } | null }
+// line 为 null：别处已经说了。toastAction 底部那条的键，不给就和顶栏一样；false 是底部不说。
+type SayFailure = (line: string | null, action?: SaveAction | null, toastAction?: SaveAction | false | null) => void
 
 function layoutShape(items: readonly DraftPaperItem[]): LayoutShape {
   return items.map((item) => ({ groupId: item.groupId, pageBreakBefore: Boolean(item.pageBreakBefore) }))
@@ -1242,11 +1245,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const shownDraft = useMemo(() => draftPaper && applyEdits(draftPaper, pendingEdits), [draftPaper, pendingEdits])
   const saving = session.at(draftGeneration, { runWrite: runDraftWrite, onDraftChanged })
   const workbenchShellRef = useRef<HTMLDivElement>(null)
-  // 排序没存上时底部那条「没排成，已恢复 · 重试」（BUB-467）：不自己消失；这次失败一被别的动作接过去就收掉。
-  const [orderFailToast, setOrderFailToast] = useState<{ at: number; text: string; problem: OrderFailure } | null>(null)
+  // 没存上、待核实时底部那条（排序的从 BUB-467 起就有，BUB-628 起每种改动都有）：顶栏不跟着滚，
+  // 老师滚到下面时只有这里看得见。带键的不自己消失；老师再按一下就收掉。
+  const [failToast, setFailToast] = useState<{ at: number; text: string; action: SaveAction | null } | null>(null)
+  // 撤销移除没存上：「题组已移出」那条改说没成功，按「重试」再放一次没放回的那几组（keys）。
+  const [restoreFailure, setRestoreFailure] = useState<{ line: string; keys: string[] } | null>(null)
   const [saveAction, setSaveAction] = useState<SaveAction | null>(null)
   // 老师上一次按下以来没存上的（顶栏那几句和「重试」），下一次按下才清。
-  const saveFailureRef = useRef<{ lines: string[]; action: SaveAction | null } | null>(null)
+  const saveFailureRef = useRef<SaveFailure | null>(null)
   const retryBasesRef = useRef<RetryBase[]>([])
   const revertingRef = useRef(false)
   // Each successful load owns a generation, including A → B → A. A switch
@@ -1450,7 +1456,6 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const [formFlipWiden, setFormFlipWiden] = useState(0)
   // 纸型乐观更新：点下就按新纸型拼版（shownDraft），保存在后台排队；没存上换回去并用底部提示说。
   const printFormPending = pendingEdits.some((edit) => edit.kind === 'printForm')
-  const [formFailToast, setFormFailToast] = useState<{ text: string; at: number } | null>(null)
   // 第 3 步「两拍」：第二拍要落到哪一组（见 planLanding）；落地后闪一下的那一组；第一拍压到 60% 的组（挪、换）。
   // 第 4 步：页轨的一面一面（和选中框一起量），目录浮层开没开、是不是键盘（/）开的。
   const [railFaces, setRailFaces] = useState<RailFace[]>([])
@@ -1509,7 +1514,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const removalAnchorRef = useRef<{ groupId: string; top: number } | null>(null)
   // 原地收拢：哪一页（文档）上收了哪几组；收拢走到哪一刻（换新页要等到它）；下一次删是不是键盘做的（不动）；
   // 收过以后换页那一下的交叉淡变放软到 160ms。
-  const collapsedRef = useRef<{ doc: Document | null; ids: Set<string> }>({ doc: null, ids: new Set() })
+  const collapsedRef = useRef<{ doc: Document | null; ids: Map<string, object> }>({ doc: null, ids: new Map() })
   const collapseUntilRef = useRef(0)
   // 选中框位置最近一次量的时间（performance.now()），收拢收尾时判断量到的是不是收完以后的位置。
   const geometryMeasuredAtRef = useRef(0)
@@ -1565,7 +1570,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     zoomTravelHandleRef.current?.travel.finish()
     zoomTravelRef.current = null
     zoomReturnRef.current = null
-    setOrderFailToast(null)
+    setFailToast(null)
+    setRestoreFailure(null)
     swapCandidateRequestRef.current += 1
     setRemovedItems([])
     setReplaceUndoSnapshot(null)
@@ -2036,10 +2042,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // 撤销删时那一组放回来：去掉行内样式，直接恢复（新卷面随后就到）。
   function collapseRemovedGroups(doc: Document, removed: ReadonlySet<string>) {
     const record = collapsedRef.current
-    if (record.doc !== doc) collapsedRef.current = { doc, ids: new Set() }
+    if (record.doc !== doc) collapsedRef.current = { doc, ids: new Map() }
     const done = collapsedRef.current.ids
     const blocksOf = (id: string) => Array.from(doc.querySelectorAll<HTMLElement>(`[data-group-id="${CSS.escape(id)}"]`))
-    const back = [...done].filter((id) => !removed.has(id))
+    const back = [...done.keys()].filter((id) => !removed.has(id))
     // 没移除成、又没有新卷面来换：放回来把后面的组往下推了，选中框要重新量，不然圈着的是另一组。
     if (back.length > 0) setMeasureVersion((version) => version + 1)
     for (const id of back) {
@@ -2051,16 +2057,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     if (fresh.length === 0) return
     const instant = instantRemovalRef.current || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
     instantRemovalRef.current = false
-    const blocks = fresh.flatMap((id) => { done.add(id); return blocksOf(id) })
+    const run = {}
+    const blocks = fresh.flatMap((id) => { done.set(id, run); return blocksOf(id).map((el) => ({ id, el })) })
     // 高度由脚本逐帧收（不用 CSS 过渡）：同一帧里收完一点、马上量下一组、挪选中框，框和字一起走，不慢一拍。
     // 透明度照旧用 CSS 过渡。每一块从现在的高度、外边距、内边距收到 0。
     const sides = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom'] as const
-    const from = blocks.map((el) => {
+    const from = blocks.map(({ id, el }) => {
       const style = doc.defaultView?.getComputedStyle(el)
-      return { el, height: el.getBoundingClientRect().height, sides: sides.map((side) => Number.parseFloat(style?.[side] ?? '0') || 0) }
+      return { id, el, height: el.getBoundingClientRect().height, sides: sides.map((side) => Number.parseFloat(style?.[side] ?? '0') || 0) }
     })
     const apply = (progress: number) => {
       for (const block of from) {
+        // 收到一半又放回来的（没移除成、撤销了）：不再收，不然它的高度变成 0，字和后一组叠在一起。
+        if (done.get(block.id) !== run) continue
         block.el.style.height = `${block.height * (1 - progress)}px`
         sides.forEach((side, index) => { block.el.style[side] = `${block.sides[index] * (1 - progress)}px` })
       }
@@ -3388,8 +3397,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       return
     }
     const line = rolledBackLine(error)
-    say(line)
-    setOrderFailToast({ at: Date.now(), text: line, problem: { keys, base: retryBase(draft) } })
+    const problem = { keys, base: retryBase(draft) }
+    say(line, null, { label: '重试', run: () => retryOrder(problem) })
   }
 
   function retryOrder({ keys, base }: OrderFailure) {
@@ -3416,7 +3425,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     clearReplaceUndo()
     saveFailureRef.current = null
     retryBasesRef.current = []
-    setOrderFailToast(null)
+    setFailToast(null)
+    setRestoreFailure(null)
     setSaveAction(null)
     setSaveStatus('saving')
     setSaveError('')
@@ -3497,15 +3507,18 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         if (result.status === 'unknown') {
           setSaveStatus('error')
           setSaveError(`${name}的保存结果待核实`)
-          setSaveAction({ label: '核实保存结果', run: () => void session.verify() })
+          const verify = () => void session.verify()
+          setSaveAction({ label: '核实保存结果', run: verify })
+          setFailToast({ at: Date.now(), text: `${name}的保存结果待核实`, action: { label: '核实', run: verify } })
           return
         }
         followNames(result.previous, result.draft)
         const earlier = saveFailureRef.current
-        const say: SayFailure = (line, action = null) => {
+        const say: SayFailure = (line, action = null, toastAction = action) => {
           saveFailureRef.current = line === null ? earlier : {
             lines: [...(earlier?.lines ?? []).filter((one) => one !== line), line],
             action: action ?? earlier?.action ?? null,
+            toast: toastAction === false ? earlier?.toast ?? null : { at: Date.now(), text: line, action: toastAction },
           }
           showSaveState()
         }
@@ -3535,16 +3548,22 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSaveStatus(failure ? 'error' : session.getState().pending.length || typedTitleRef.current !== null ? 'saving' : 'saved')
     setSaveError(failure?.lines.join('；') ?? '')
     setSaveAction(failure?.action ?? null)
+    setFailToast(failure?.toast ?? null)
   }
 
-  // 「重试」照着哪一份卷子来的。后面自己又存上别的，跟着往前挪；别处改过就对不上，不重试。
+  // 「重试」照着哪一份卷子来的。后面自己又存上别的，跟着往前挪；别处改过就对不上，不重试，说一声。
   function retryBase(draft: DraftPaper) {
     const base = { fingerprint: draftEditFingerprint(draft) }
     retryBasesRef.current.push(base)
     return base
   }
   function canRetry(base: RetryBase) {
-    return Boolean(session.confirmed) && isCurrentDraft() && draftEditFingerprint(session.confirmed!) === base.fingerprint
+    if (!session.confirmed || !isCurrentDraft()) return false
+    if (draftEditFingerprint(session.confirmed) === base.fingerprint) return true
+    const line = '草稿卷已变动，没有重试。'
+    saveFailureRef.current = { lines: [...(saveFailureRef.current?.lines ?? []).filter((one) => one !== line), line], action: null, toast: { at: Date.now(), text: line, action: null } }
+    showSaveState()
+    return false
   }
 
   function setPrintForm(nextForm: DraftPrintForm) {
@@ -3571,9 +3590,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     setSpareRest(true)
     const name = nextForm === 'a3' ? 'A3' : 'A4'
     submitEdit({ kind: 'printForm', value: nextForm }, '纸张', `换成 ${name}`, {
-      // 没存上：已经换回去了，底部提示说为什么。后面又点过纸型的，眼前是后点的那个，不提。
-      failed: (line) => {
-        if (!session.getState().pending.some((edit) => edit.kind === 'printForm')) setFormFailToast({ text: line, at: Date.now() })
+      // 没存上：已经换回去了，底部提示说为什么。后面又点过纸型的，眼前是后点的那个，底部不提。
+      failed: (line, _result, say) => {
+        if (session.getState().pending.some((edit) => edit.kind === 'printForm')) say(line, null, false)
       },
     })
   }
@@ -3958,8 +3977,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // animate=false：⌘Z 撤销的，落地不滚动画、不闪。
   // onlyLatest：撤销栈一步一步撤（⌘Z、顶栏撤销键）时只放回最近移出的那一组，提示条上剩下的几组留着；
   // 点提示条上的「撤销」照旧一次全部放回（Owner 2026-12-06），撤销栈里对应的几步一起挪到重做栈。
-  function undoDelete(animate = true, onlyLatest = false): boolean {
-    const offered = removedItems.filter((entry) => entry.generation === draftGeneration)
+  // only：没放回去的那几组，「重试」只管它们；撤销还在路上时又移出的别的组，留着等「撤销」。
+  function undoDelete(animate = true, onlyLatest = false, only?: readonly string[]): boolean {
+    const all = removedItems.filter((entry) => entry.generation === draftGeneration)
+    const offered = only ? all.filter((entry) => only.includes(entry.groupId)) : all
     const latest = offered.at(-1)
     if (!latest || !canEditLayout()) return false
     const steps = replayingHistoryRef.current ? [] : history.takeRemovals(offered.map((entry) => entry.groupId))
@@ -3969,11 +3990,11 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     planLanding(latest.groupId, animate)
     planUndoFocus(latest.groupId)
     railFlip.arm()
-    // 只放回最近一组时，提示条接着显示前面移出的那几组。
-    setRemovedItems(onlyLatest ? offered.slice(0, -1) : [])
     // 后移出的先放：每一组记的是它被移出时的位置，倒着放回去正好是原来的顺序。删还在路上也照样收下，排在它后面。
     // 中途没放回就停下，还没放回的都回到提示里。
     const batch = onlyLatest ? [latest] : [...offered].reverse()
+    // 只放回一部分时，提示条接着显示其余那几组。
+    setRemovedItems(all.filter((entry) => !batch.includes(entry)))
     for (const entry of batch) {
       submitEdit({ kind: 'restore', key: entry.groupId, orderIndex: entry.orderIndex, pageBreakBefore: entry.pageBreakBefore, item: entry.item }, '撤销移除', '撤销移除', {
         chain: batch,
@@ -3983,6 +4004,10 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           if (pendingFocusRef.current?.kind === 'undo') pendingFocusRef.current = null
           railFlip.arm()
           offerUndo(entry)
+        },
+        failed: (line, _result, say) => {
+          say(line, null, false)
+          setRestoreFailure({ line, keys: batch.slice(batch.indexOf(entry)).map(({ groupId }) => groupId) })
         },
       })
     }
@@ -4103,7 +4128,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           handleSwapCollapse()
           return
         }
-        if (!isUncertainDraftWrite(error)) return
+        if (writeOutcome(error) === 'refused') return
         const base = retryBase(draft)
         say(line, { label: '重试', run: () => {
           if (!canRetry(base)) return
@@ -4195,6 +4220,9 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
       let reach = 0
       // 槽位本身可以是 0 高（视图条的槽是 sticky 0 高、条往上挪出来），连它的直接子元素一起量。
       for (const bar of bars) {
+        // 手机操作面板拉满时上面放不下，再抬就盖住顶栏、出了屏幕：不抬，压在面板最下面那一截上。
+        const { height, top } = bar.getBoundingClientRect()
+        if (height > 0 && top < 120) continue
         for (const part of [bar, ...bar.children]) {
           const box = part.getBoundingClientRect()
           // 只算贴着视口底的条（底边离视口底不到 100px）；滚到纸中间、条还在别处时不抬。
@@ -5129,13 +5157,17 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
           类名 draft-undo-toast 留作脚本挂钩。 */}
       {/* C8 (trust-cracks) — 措辞：题组仍在题库里，撤销只是撤回本卷的移出动作，不说「删除」。 */}
       <Toast
-        message={removedItem ? (removedItems.length > 1 ? `已移出 ${removedItems.length} 组` : '题组已移出') : null}
+        // 后一笔没存上时先让它说，说完这条再回来：前面移出的还撤得到。
+        message={removedItem && !failToast ? restoreFailure?.line ?? (removedItems.length > 1 ? `已移出 ${removedItems.length} 组` : '题组已移出') : null}
         token={removedItem}
-        kind="undo"
-        duration={8000}
+        kind={restoreFailure ? 'error' : 'undo'}
+        duration={restoreFailure ? null : 8000}
         className="draft-undo-toast"
-        action={{ label: '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => undoDelete() }}
-        onClose={() => setRemovedItems([])}
+        action={{ label: restoreFailure ? '重试' : '撤销', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => undoDelete(true, false, restoreFailure?.keys) }}
+        onClose={() => {
+          setRemovedItems([])
+          setRestoreFailure(null)
+        }}
       />
       {/* BUB-376 第 3 步：排版没成功、已退回卷面上那一版。不自己消失（Owner 2026-12-06），「重试」再做一遍。 */}
       <Toast
@@ -5147,29 +5179,26 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
         action={rollbackToast?.reverted ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: retryRolledBack } : undefined}
         onClose={() => setRollbackToast(null)}
       />
-      {/* 排序没存上（BUB-467）：整批退回，「重试」按原来那次再排一遍；不自己消失。 */}
+      {/* 没存上：说哪一笔、为什么，能重试的给「重试」；待核实的给「核实」。带键的不自己消失，
+          没有键的 8 秒收；前面移出的还等着「撤销」时说 6 秒就让回去（待核实的除外）。收了顶栏那句还在。 */}
       <Toast
-        message={orderFailToast?.text ?? null}
-        token={orderFailToast?.at}
+        message={failToast?.text ?? null}
+        token={failToast?.at}
         kind="error"
-        duration={null}
-        className="draft-undo-toast draft-order-fail-toast"
-        action={orderFailToast ? { label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: () => {
-          const problem = orderFailToast.problem
-          setOrderFailToast(null)
-          retryOrder(problem)
-        } } : undefined}
-        onClose={() => setOrderFailToast(null)}
+        duration={failToast?.action?.label === '核实' ? null : removedItem ? 6000 : failToast?.action ? null : 8000}
+        className="draft-undo-toast draft-fail-toast"
+        action={failToast?.action ? {
+          label: failToast.action.label,
+          icon: failToast.action.label === '重试' ? <RotateCcw size={16} aria-hidden="true" /> : undefined,
+          onClick: failToast.action.run,
+        } : undefined}
+        onClose={() => {
+          setFailToast(null)
+          // 收掉了，后一笔存上时不再冒出来；顶栏那句还在。
+          if (saveFailureRef.current) saveFailureRef.current.toast = null
+        }}
       />
       {/* 手机：每做一步的「已下移 阅读 B · 撤销」（BUB-467，见 recordHistory）。点撤销 = 撤销栈退一步。 */}
-      <Toast
-        message={formFailToast?.text ?? null}
-        token={formFailToast?.at}
-        kind="error"
-        duration={6000}
-        className="draft-undo-toast draft-form-fail-toast"
-        onClose={() => setFormFailToast(null)}
-      />
       <Toast
         message={stepToast?.text ?? null}
         token={stepToast?.at}

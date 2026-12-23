@@ -419,7 +419,7 @@ async function orderFailureScenario(mode) {
       if (mode !== 'unverified') assert.deepEqual(await order(), ['A-1', 'A-2'], 'restore the last confirmed sidebar order')
       else {
         assert.deepEqual(await order(), ['A-2', 'A-1'], 'an unverified order stays on screen')
-        assert.equal(await page.locator('.draft-order-fail-toast[data-visible="true"]').count(), 0, 'an unverified order is not called failed')
+        assert.equal(await page.locator('.draft-fail-toast[data-visible="true"]').filter({ hasText: '没排成' }).count(), 0, 'an unverified order is not called failed')
         assert.equal(patches.length, 1)
         await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
         await page.getByRole('button', { name: '重试', exact: true }).waitFor()
@@ -495,7 +495,7 @@ async function replacementReceiptScenario(mode) {
       await recheck.click()
     }
     if (mode === 'changed') {
-      await page.getByText('草稿卷已变动，已显示当前内容。', { exact: true }).waitFor()
+      await page.locator('.draft-fail-toast[data-visible="true"]').getByText('草稿卷已变动，已显示当前内容。', { exact: true }).waitFor()
       assert.equal(await undo.count(), 0, 'candidate alone is insufficient to reconstruct undo')
       assert.equal(writes.length, 1)
     } else {
