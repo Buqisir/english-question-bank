@@ -19,7 +19,7 @@ const defer = () => { let resolve, reject; const promise = new Promise((a, b) =>
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 const draft = (id, title = id, extra = {}) => ({ id, title, items: [], ...extra })
 // 假服务器：每份草稿两组，写入照服务器的规矩落库。net(op) 决定这一次的命运：
-// ok 正常；lost 存上了但没有回信；undelivered 没送到；refused 400 没动；gone 404 没动；down 读不到（只用于读）。
+// ok 正常；lost 存上了但没有回信；undelivered 没送到；refused 400 没动；gone 404 没动；down 读不到（只用于读）；ended 发到一半退出登录。
 function fakeServer(net = () => 'ok') {
   const item = (id, n) => ({ id: `${id}-item-${n}`, groupId: `${id}-g${n}`, orderIndex: n, pageBreakBefore: false })
   const drafts = new Map(['A', 'B', 'C'].map((id) => [id, { id, title: `Draft ${id}`, studentLabel: null, printForm: 'a4', items: [item(id, 1), item(id, 2)] }]))
@@ -28,6 +28,7 @@ function fakeServer(net = () => 'ok') {
     const fate = net(op)
     calls.push(op)
     await settle()
+    if (fate === 'ended') throw new DOMException('ended', 'AbortError')
     if (fate === 'refused') throw Object.assign(new Error('400'), { status: 400 })
     if (fate === 'gone') throw Object.assign(new Error('404'), { status: 404 })
     if (fate === 'undelivered' || fate === 'down') throw Object.assign(new Error('network'), { status: 0 })
@@ -426,6 +427,22 @@ try {
     await settle()
     assert.deepEqual([log, session.getState().pending.length, session.getState().layoutSaves], [[], 0, 0])
   })
+  for (const [name, { edit }] of Object.entries(EDITS)) {
+    await check(`${name}: a login session that ends mid-request is not an error and is not re-read`, async () => {
+      const server = fakeServer((op) => (op === 'read' ? 'ok' : 'ended'))
+      const session = await sessionOn(server)
+      const before = structuredClone(session.confirmed)
+      const log = []
+      viewOf(session).submit(edit, { started: () => log.push('started'), finished: () => log.push('finished') })
+      await session.settled('A')
+      await settle()
+      const { draft: shown, pending, layoutSaves, uncertain } = session.getState()
+      assert.deepEqual(log, ['started'])
+      assert.deepEqual(server.calls.filter((op) => op === 'read'), [])
+      assert.deepEqual([pending.length, layoutSaves, uncertain], [0, 0, false])
+      assert.deepEqual([shown, session.shown], [before, before])
+    })
+  }
 
   // ——换草稿——
   await check('after a switch the write in flight lands and tells the app but leaves the new draft alone; queued ones are not sent', async () => {
