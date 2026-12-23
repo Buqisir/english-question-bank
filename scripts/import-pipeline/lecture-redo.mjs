@@ -150,6 +150,15 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   return { group: key, sourceGroup: { groupKey: key, material }, authoritativeAnswers, outputContract }
 }
 
+// Which pictures the group shows, by content: a re-cropped or redrawn picture keeps its mediaId, and a
+// lecture written on the old one has to be written again.
+export function lecturePictures(source, media = []) {
+  const ids = new Set()
+  JSON.stringify(source, (key, value) => { if (key === 'mediaId' && typeof value === 'string') ids.add(value); return value })
+  return media.filter(({ mediaId }) => ids.has(mediaId)).map(({ mediaId, sha256, displayVariant, figureBlock }) => ({
+    mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256, figureBlockDigest: figureBlock ? digestJson(figureBlock) : null }))
+}
+
 // `skipped` is the INDEX.md line; `withoutContract` is the same groups as data (BUB-625: the import
 // report and the done sheet must show them with the reason, never leave them out).
 export function buildLectureRequests(sealed, projection) {
@@ -161,7 +170,8 @@ export function buildLectureRequests(sealed, projection) {
     const numbers = source.questions.map(question => question.canonicalNumber)
     const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
     if (descriptor) {
-      requested.push({ ...descriptor, request: buildLectureGroupRequest(projection, source, order + 1, descriptor.key), numbers })
+      requested.push({ ...descriptor, numbers,
+        request: { ...buildLectureGroupRequest(projection, source, order + 1, descriptor.key), pictures: lecturePictures(source, materialization.media) } })
     } else {
       skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
       withoutContract.push({ slotId: source.slotId, numbers, reason: '这种题型没有讲评合同，写不了解析' })

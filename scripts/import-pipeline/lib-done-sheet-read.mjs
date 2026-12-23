@@ -3,6 +3,7 @@
 // never loop this over the bank (project rule: no bulk iteration of production APIs).
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
@@ -59,6 +60,18 @@ export function expireDoneSheet(fast, reason) {
   if (existsSync(file)) writeFileSync(file, `${JSON.stringify({ ...readJson(file), complete: false, done: false, unchecked: reason }, null, 2)}\n`)
 }
 
+// The page's media table carries the picture bytes; a figure block sits on the figure that shows it.
+function figureBlocksOnline(consumption) {
+  const blocks = new Map()
+  const look = value => {
+    if (!value || typeof value !== 'object') return
+    if (value.figureBlock && value.mediaId) blocks.set(value.mediaId, digestJson(value.figureBlock))
+    for (const child of Object.values(value)) look(child)
+  }
+  look(consumption.projectedOccurrences ?? consumption)
+  return blocks
+}
+
 export async function readOnline(paperId, get) {
   // Every read ends as facts or as { unread: why }; one failed read never hides the others.
   const read = async (target, pick, { absent } = {}) => {
@@ -79,10 +92,12 @@ export async function readOnline(paperId, get) {
   const number = questionId => Number(/(\d+)$/u.exec(questionId)?.[1])
   const groups = Object.entries(asset.content.groups).map(([groupId, group]) => ({ groupId, groupType: group.groupType,
     questionIds: group.questionIds ?? [], questionNumbers: (group.questionIds ?? []).map(number) }))
+  const blocks = figureBlocksOnline(consumption)
   const online = {
     version: open.version, ...revisions(productReview), assetBase,
     publicationDigest: open.publicationDigest, groups, audio,
-    media: (consumption.mediaArtifacts ?? []).map(({ mediaId, sha256, displayVariant }) => ({ mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256 })),
+    media: (consumption.mediaArtifacts ?? []).map(({ mediaId, sha256, displayVariant }) => ({ mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256,
+      figureBlockDigest: blocks.get(mediaId) ?? null })),
     pdfs: pdfInventory?.status === 'ok' ? { editions: pdfInventory.inventory.editions, analysisAvailable: Boolean(pdfInventory.inventory.analysisAvailable) }
       : { unread: pdfInventory?.error?.message ?? 'PDF 清单读不出来' },
     analyses: {},

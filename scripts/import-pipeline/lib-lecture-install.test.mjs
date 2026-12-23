@@ -10,7 +10,7 @@ import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/p
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
-import { buildLectureRequests } from './lecture-redo.mjs'
+import { buildLectureRequests, lecturePictures } from './lecture-redo.mjs'
 import { carryLectureDrafts, expectedLectures, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures } from './lib-lecture-install.mjs'
 import { reviewManifest } from './review.mjs'
 import { assertLecturesInstalled, groupsSolversMissed, groupsWaitingOwner, lecturePrompt } from './fast-import.mjs'
@@ -140,19 +140,22 @@ test('merged lectures are installed before submit and every gap blocks the submi
 test('a redo keeps the drafts of unchanged groups only', t => {
   const temp = mkdtempSync(path.join(tmpdir(), 'lecture-carry-'))
   t.after(() => rmSync(temp, { recursive: true, force: true }))
-  const make = (name, revision, answers) => {
+  const picture = sha => lecturePictures({ blocks: [{ kind: 'figure', mediaId: 'm1' }] }, [{ mediaId: 'm1', sha256: 'a', displayVariant: { sha256: sha } }, { mediaId: 'other', sha256: 'z' }])
+  assert.deepEqual(picture('b'), [{ mediaId: 'm1', sha256: 'a', shownSha256: 'b', figureBlockDigest: null }])
+  const make = (name, revision, answers, pictures) => {
     const directory = path.join(temp, name)
     mkdirSync(path.join(directory, 'requests'), { recursive: true })
     mkdirSync(path.join(directory, 'drafts'))
     for (const [group, answer] of Object.entries(answers)) write(path.join(directory, 'requests', `${group}.request.json`), {
       group, baseRevisionId: revision, draftPath: path.join(directory, 'drafts', `${group}-${revision}.json`),
-      sourceGroup: { groupKey: group, material: { paper: { sourceHash: revision }, group: { groupId: group } } }, authoritativeAnswers: { q: answer }, outputContract: 'v1' })
+      sourceGroup: { groupKey: group, material: { paper: { sourceHash: revision }, group: { groupId: group } } }, authoritativeAnswers: { q: answer }, ...(group === 'reading' ? { pictures } : {}), outputContract: 'v1' })
     return directory
   }
-  const previous = make('old', 'rev-old', { cloze: 'A', grammar: 'went' })
+  const previous = make('old', 'rev-old', { cloze: 'A', grammar: 'went', reading: 'B' }, picture('b'))
   write(path.join(previous, 'drafts/cloze-rev-old.json'), { kept: true })
   write(path.join(previous, 'drafts/grammar-rev-old.json'), { kept: false })
-  const work = make('new', 'rev-new', { cloze: 'A', grammar: 'gone' })
+  write(path.join(previous, 'drafts/reading-rev-old.json'), { kept: false })
+  const work = make('new', 'rev-new', { cloze: 'A', grammar: 'gone', reading: 'B' }, picture('c'))
   assert.deepEqual(carryLectureDrafts({ previous, work }), ['cloze'])
   assert.deepEqual(read(path.join(work, 'drafts/cloze-rev-new.json')), { kept: true })
   assert.equal(existsSync(path.join(work, 'drafts/grammar-rev-new.json')), false)

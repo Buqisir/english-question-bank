@@ -105,7 +105,7 @@ const ROUTES = [
   ['D5.', 5, 'code-ticket'],
   ['D', 5, 'owner'],
   // What the Agent saw on the screenshots: V1 this paper, V2 the same on every paper.
-  ['V2.', 5, 'code-ticket'],
+  ['V2.look-site', 5, 'code-ticket'],
   ['V1.look-paper', 8, 'source-check'],
   ['V', 8, 'owner'],
   ['P20.', 5, 'owner'], // the new three PDFs of this paper: disable that pack or build it again

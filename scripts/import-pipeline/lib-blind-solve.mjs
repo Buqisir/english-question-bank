@@ -56,10 +56,10 @@ function blockLines(block, blanks, images) {
 const pick = options => options.map(({ label, text }) => ({ label, text }))
 
 // One entry per material: `asked` is all the solver sees, the rest stays with the program.
-// `images(mediaId)` gives a path the solver can open, or null; the key uses the picture's own digest.
+// `images(mediaId)` gives a path the solver can open, or null; the key uses the digest of the picture shown.
 export function blindSolveGroups(materialization, { images = () => null } = {}) {
   const groups = []
-  const media = new Map((materialization.media ?? []).map(item => [item.mediaId, item.sha256]))
+  const media = new Map((materialization.media ?? []).map(item => [item.mediaId, item.displayVariant?.sha256 ?? item.sha256]))
   const add = (groupId, section, text, options, questions, pictures = []) => {
     const asked = { section, text, ...(options ? { options } : {}), questions }
     groups.push({ groupId, asked, key: digestJson({ asked: { ...asked, text: text.replace(/\[图[：（][^\]]*\]/gu, '[图]') },
