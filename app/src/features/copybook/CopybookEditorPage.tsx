@@ -19,7 +19,7 @@ import { Menu } from '../../shared-ui/Menu.tsx'
 import { TextAreaField, TextField } from '../../shared-ui/Field.tsx'
 import { OptionSelectField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
-import { Toast } from '../../shared-ui/Toast.tsx'
+import { Toast, type ToastKind } from '../../shared-ui/Toast.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
 import { fetchQuestionGroups } from '../../services/questionGroups.ts'
 import { listVocabularyStudents, type VocabularyStudentDto } from '../../services/vocabulary.ts'
@@ -164,7 +164,7 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   /** 还在读旧字帖时没有：那时什么都不存。 */
   const [saver, setSaver] = useState<CopybookSaver | null>(() => documentId ? null : newCopybookSaver())
   const [kept, setKept] = useState(false)
-  const [toast, setToast] = useState<{ message: string; kind: 'success' | 'info' | 'error'; token: number } | null>(null)
+  const [toast, setToast] = useState<{ message: string; kind: ToastKind; token: number; undo?: () => void } | null>(null)
   const [printing, setPrinting] = useState(false)
   const [sheetSnap, setSheetSnap] = useState<DockedSheetSnap>(preset && !preset.groupId ? 'half' : 'peek')
   const [sheetPanel, setSheetPanel] = useState<'style' | 'source'>(preset ? 'source' : 'style')
@@ -259,15 +259,26 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
     latest.current = updated
     setRecipe(updated)
     saver.autosave.change(updated)
+    // 又改了：再撤销会连新改的一起丢，那个键收掉。
+    setToast(current => current?.undo ? null : current)
   }, [saver, loadState])
   const restoreKept = () => {
     const id = saver?.autosave.getState().ref?.id
-    const restored = saver && id ? takeKeptCopy(saver, id) : null
+    const before = latest.current
+    const taken = saver && id ? takeKeptCopy(saver, id) : null
     setKept(false)
-    if (!restored) return
-    latest.current = restored
-    setRecipe(restored)
-    setSelectedId(restored.blocks[0]?.id ?? null)
+    if (!taken) return
+    const show = (next: CopybookRecipe) => {
+      latest.current = next
+      setRecipe(next)
+      setSelectedId(next.blocks[0]?.id ?? null)
+    }
+    show(taken.recipe)
+    setToast({ message: '已换成那一份', kind: 'undo', token: Date.now(), undo: () => {
+      show(before)
+      saver?.autosave.change(before)
+      setKept(taken.putBack())
+    } })
   }
 
   const selected = recipe.blocks.find(block => block.id === selectedId) ?? null
@@ -520,7 +531,8 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
         message={toast?.message ?? null}
         token={toast?.token}
         kind={toast?.kind ?? 'info'}
-        duration={toast?.kind === 'error' ? 6000 : 3000}
+        duration={toast?.kind === 'error' ? 6000 : toast?.undo ? 5000 : 3000}
+        action={toast?.undo ? { label: '撤销', onClick: () => { toast.undo?.(); setToast(null) } } : undefined}
         onClose={() => setToast(null)}
       />
     </div>

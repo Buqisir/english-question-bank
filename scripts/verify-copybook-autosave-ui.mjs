@@ -12,14 +12,17 @@ import { createCopybookBlock, defaultCopybookRecipe } from '../shared/copybook/c
 
 const root = path.resolve(import.meta.dirname, '..')
 const baseline = process.env.BASELINE_REF, shots = process.env.SHOTS
-const old = new Map(baseline ? ['services/copybook.ts', 'services/copybookShelf.ts', 'services/createOnce.ts',
-  'features/copybook/CopybookEditorPage.tsx', 'features/my-space/CopybookShelfPage.tsx'].map(file => [path.join(root, 'app/src', file),
-  execFileSync('git', ['show', `${baseline}:app/src/${file}`], { cwd: root, encoding: 'utf8' })]) : [])
+const old = new Map()
+for (const file of baseline ? ['services/copybook.ts', 'services/copybookShelf.ts', 'services/createOnce.ts', 'services/copybookSaver.ts',
+  'services/copybookLocalCopies.ts', 'features/copybook/CopybookEditorPage.tsx', 'features/my-space/CopybookShelfPage.tsx'] : []) {
+  try { old.set(path.join(root, 'app/src', file), execFileSync('git', ['show', `${baseline}:app/src/${file}`], { cwd: root, encoding: 'utf8', stdio: 'pipe' })) } catch { /* 那一版还没有这个文件。 */ }
+}
 const tests = new Map()
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 async function api(req, res) {
   const state = tests.get(/\bt=(\d+)/.exec(req.headers.cookie ?? '')?.[1])
+  const user = /\bu=(\w+)/.exec(req.headers.cookie ?? '')?.[1] ?? 'u1'
   const url = req.originalUrl.split('?')[0], method = req.method
   const chunks = []
   for await (const chunk of req) chunks.push(chunk)
@@ -35,9 +38,12 @@ async function api(req, res) {
   const body = JSON.parse(Buffer.concat(chunks)), requestId = req.headers['idempotency-key']
   const fate = state.fates.shift() ?? 'ok'
   await wait(state.latency)
+  if (state.expired) return json({ error: '登录过期', code: 'x' }, 401)
   if (method === 'POST') {
+    const owner = req.headers['x-eqb-owner']
+    if (owner && owner !== user) return json({ error: '换人了', code: 'workshop_owner_changed' }, 409)
     const before = requestId && state.requests.get(requestId)
-    const document = before ? state.docs.get(before) : state.add(body)
+    const document = before ? state.docs.get(before) : state.add(body, user)
     if (requestId) state.requests.set(requestId, document.id)
     state.log.push(`POST ${body.title}${before ? '（同一份）' : ''}`)
     return fate === 'lost' ? req.socket.destroy() : json({ document, ...(before && { replayed: true }) })
@@ -66,8 +72,17 @@ const server = await createServer({ root: path.join(root, 'app'), cacheDir, logL
         import { CopybookShelfPage } from '/src/features/my-space/CopybookShelfPage.tsx';
         import * as local from '/src/services/copybookLocalCopies.ts';
         const h = React.createElement, noop = () => {}, query = new URLSearchParams(location.search);
-        local.setCopybookUser(query.get('user') || 'u1');
         window.signOut = async () => { await local.finishCopybookSaves(); local.signOutCopybooks() };
+        // 和真的 App 一样：换人时整个重挂，layout effect 里才说现在是谁。
+        function Gate() {
+          const [user, setUser] = React.useState(query.get('user') || 'u1');
+          window.switchUser = setUser;
+          return h(Session, { key: user, user });
+        }
+        function Session({ user }) {
+          React.useLayoutEffect(() => { local.setCopybookUser(user) }, [user]);
+          return h(App);
+        }
         function App() {
           const [view, setView] = React.useState({ page: query.get('page') || 'editor', id: query.get('id') });
           const go = next => { setView(next); history.replaceState(null, '', location.pathname + '?' + new URLSearchParams({ page: next.page, ...(next.id && { id: next.id }), user: query.get('user') || 'u1' })) };
@@ -77,7 +92,7 @@ const server = await createServer({ root: path.join(root, 'app'), cacheDir, logL
             ? h(CopybookEditorPage, { documentId: view.id, shellNav, onBack: () => go({ page: 'shelf' }), onDocumentCreated: id => go({ page: 'editor', id }) })
             : h(CopybookShelfPage, { shellNav, onBack: noop, onOpenHome: noop, onOpenCopybook: id => go({ page: 'editor', id }), onNewCopybook: () => go({ page: 'editor', id: null }) });
         }
-        createRoot(document.getElementById('root')).render(h(App));
+        createRoot(document.getElementById('root')).render(h(React.StrictMode, null, h(Gate)));
       </script>`))
     })
   },
@@ -91,9 +106,9 @@ let count = 0
 async function setup(options = {}) {
   const key = String(++count)
   const state = { docs: new Map(), requests: new Map(), fates: [], latency: 60, log: [],
-    add(body) {
+    add(body, user = 'u1') {
       const id = `doc-${state.docs.size + 1}`
-      state.docs.set(id, { id, tool: 'copybook', title: body.title, recipe: body.recipe, revision: 1, updatedAt: '2026-12-23T00:00:00.000Z' })
+      state.docs.set(id, { id, tool: 'copybook', title: body.title, recipe: body.recipe, revision: 1, updatedAt: '2026-12-23T00:00:00.000Z', user })
       return state.docs.get(id)
     } }
   tests.set(key, state)
@@ -212,7 +227,7 @@ const cases = {
     await t.context.setOffline(true); await rename(t.view, '乙'); await t.view.getByText('没保存上').waitFor()
     await t.context.setOffline(false); await saved(t.view); assert.deepEqual(t.titles(), ['乙']); await quiet(t.view); return t
   },
-  async '关掉后别处改过：先看别处的，本机那份留着，点了才换'() {
+  async '关掉后别处改过：先看别处的，本机那份留着，点了才换，换了能撤销'() {
     for (const [name, options] of Object.entries({ 电脑: {}, 手机: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } })) {
       const t = await editing({ ...options, deviceScaleFactor: 2 })
       await t.context.setOffline(true); await rename(t.view, '本机改的'); await wait(1000); await t.leave(); await t.context.setOffline(false)
@@ -220,7 +235,12 @@ const cases = {
       await named(await t.open({ id: 'doc-1' }), '别处改的'); await t.view.getByText(KEPT).waitFor()
       if (shots) { await wait(600); await t.view.screenshot({ path: path.join(shots, `别处改过-${name}.png`) }) }
       await rename(t.view, '接着改'); await saved(t.view); await t.view.reload(); await named(t.view, '接着改')
-      await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '本机改的'); await saved(t.view)
+      await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '本机改的')
+      if (shots) { await wait(500); await t.view.screenshot({ path: path.join(shots, `换完可撤销-${name}.png`) }) }
+      await until('换的存上了', () => t.titles()[0] === '本机改的')
+      await t.view.getByRole('button', { name: '撤销', exact: true }).click(); await named(t.view, '接着改'); await until('撤销存上了', () => t.titles()[0] === '接着改')
+      assert.equal((await t.local()).length, 1, '撤销后那一份还留着')
+      await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '本机改的'); await until('又换了', () => t.titles()[0] === '本机改的'); await saved(t.view)
       assert.deepEqual([t.titles(), await t.local()], [['本机改的'], []])
       if (name === '手机') return t
       await t.context.close()
@@ -231,6 +251,39 @@ const cases = {
     await t.context.setOffline(true); await rename(t.view, '我的'); await wait(1000); await t.leave(); await t.context.setOffline(false)
     await t.open({ page: 'shelf', user: 'u2' }); await wait(800); assert.deepEqual(t.titles(), []); await t.view.close()
     await t.open({ page: 'shelf' }); await listed(t.view, '我的').waitFor(); return t
+  },
+  async '登录过期后换了人：上一个人的新字帖不进他的账号，本人再来还在'() {
+    const t = await setup(); t.state.expired = true
+    await t.open({}); await rename(t.view, '我的'); await t.view.getByText('没保存上').waitFor()
+    t.state.expired = false; await t.context.addCookies([{ name: 'u', value: 'u2', url: origin }])
+    await t.leave(); await wait(300); assert.deepEqual(t.titles(), [])
+    await t.context.addCookies([{ name: 'u', value: 'u1', url: origin }])
+    await t.open({ page: 'shelf' }); await listed(t.view, '我的').waitFor()
+    assert.equal(t.state.docs.get('doc-1').user, 'u1'); return t
+  },
+  async '不刷新就换了人：新写的记在新来的人名下'() {
+    const t = await setup(); await t.open({}); await t.view.locator('.copybook-page').first().waitFor()
+    await t.context.addCookies([{ name: 'u', value: 'u2', url: origin }]); await t.view.evaluate(() => window.switchUser('u2'))
+    await t.context.setOffline(true); await rename(t.view, '第二个人的'); await wait(1000); await t.leave(); await t.context.setOffline(false)
+    await t.open({ page: 'shelf', user: 'u2' }); await listed(t.view, '第二个人的').waitFor()
+    assert.equal(t.state.docs.get('doc-1').user, 'u2'); return t
+  },
+  async '切后台留过旧内容，回来又改、马上返回：列表补建时不拿旧的盖新的'() {
+    const t = await setup(); await t.open({})
+    await t.context.setOffline(true); await rename(t.view, '旧的'); await wait(1000)
+    await t.view.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState })
+    await wait(300); assert.equal((await t.local()).length, 1)
+    await rename(t.view, '新的'); await t.context.setOffline(false); await t.view.evaluate(() => window.go({ page: 'shelf' }))
+    await listed(t.view, '新的').waitFor(); await wait(1000)
+    assert.deepEqual([t.titles(), await t.local()], [['新的'], []]); return t
+  },
+  async '两个窗口断网改同一份：后关的不盖掉先关的'() {
+    const t = await editing(); const first = t.view
+    await t.open({ id: 'doc-1' }); await saved(t.view); const second = t.view
+    await t.context.setOffline(true); await rename(first, '窗口一'); await rename(second, '窗口二'); await wait(1000)
+    t.view = first; await t.leave(); t.view = second; await t.leave(); await t.context.setOffline(false)
+    await named(await t.open({ id: 'doc-1' }), '窗口二'); await saved(t.view); await t.view.getByText(KEPT).waitFor()
+    await t.view.getByRole('button', { name: '换成那一份' }).click(); await named(t.view, '窗口一'); return t
   },
   async '退出登录：先存完，再清掉本机的'() {
     const t = await editing()
