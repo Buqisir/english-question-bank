@@ -1,0 +1,101 @@
+/* 真题区间条（RangeStrip.tsx）。颜色、字号、间距只用 tokens.css 里的变量。 */
+.eqb-range {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  color: var(--eqb-color-text);
+  font-variant-numeric: tabular-nums;
+}
+.eqb-range-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--eqb-space-2); min-height: 22px; }
+.eqb-range-value { font-size: var(--eqb-font-size-sm); font-weight: 600; white-space: nowrap; }
+.eqb-range-value small { margin-inline-start: var(--eqb-space-1); font-size: var(--eqb-font-size-control); font-weight: 400; color: var(--eqb-color-text-muted); }
+.eqb-range-value small[data-tight] { margin-inline-start: 0; }
+.eqb-range-tag { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); white-space: nowrap; }
+.eqb-range-tag[data-clear] { font-weight: 700; color: var(--eqb-color-text); }
+
+.eqb-range-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 132px;
+  height: 18px;
+  /* 记号半宽 6，条两头各让出这一截，数停在边上也不出格。 */
+  --range-room: calc(100% - 12px);
+}
+.eqb-range-track::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 2px;
+  background: var(--eqb-color-border-subtle);
+}
+.eqb-range-all, .eqb-range-most { position: absolute; top: 4px; height: 10px; }
+.eqb-range-all {
+  left: calc(6px + var(--range-min) * var(--range-room));
+  width: calc((var(--range-max) - var(--range-min)) * var(--range-room));
+  border-radius: 3px;
+  background: var(--eqb-color-border);
+}
+.eqb-range-most {
+  left: calc(6px + var(--range-p10) * var(--range-room));
+  width: calc((var(--range-p90) - var(--range-p10)) * var(--range-room));
+  background: var(--eqb-color-border-strong);
+}
+.eqb-range-mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--eqb-radius-circle);
+  background: var(--eqb-color-action);
+}
+.eqb-range-track > .eqb-range-mark {
+  position: absolute;
+  top: 9px;
+  left: calc(6px + var(--range-at) * var(--range-room));
+  translate: -50% -50%;
+}
+/* 略微出界：空心圈。 */
+.eqb-range-mark:is([data-side='over'], [data-side='under']):not([data-clear]) {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--eqb-color-text-muted);
+  background: var(--eqb-color-paper);
+}
+/* 明显出界：橙三角，尖头朝着出界的方向。 */
+.eqb-range-mark[data-clear] {
+  width: 10px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--eqb-color-warning);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.eqb-range-mark[data-clear][data-side='under'] { clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.eqb-range-ends { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); white-space: nowrap; }
+
+.eqb-range[data-size='lg'] .eqb-range-head { display: contents; }
+.eqb-range[data-size='lg'] .eqb-range-value { font-size: var(--eqb-font-size-xl); line-height: 1.35; }
+.eqb-range[data-size='lg'] .eqb-range-track { max-width: 150px; }
+.eqb-range[data-size='lg'] .eqb-range-tag { order: 1; }
+
+.eqb-range-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-1) var(--eqb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--eqb-font-size-xs);
+  color: var(--eqb-color-text-muted);
+}
+.eqb-range-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.eqb-range-swatch { width: 14px; height: 10px; border-radius: 2px; background: var(--eqb-color-border); }
+.eqb-range-swatch[data-part='most'] { background: var(--eqb-color-border-strong); }
+
+@media print { .eqb-range, .eqb-range-legend { print-color-adjust: exact; } }
+@media (forced-colors: active) {
+  .eqb-range-all, .eqb-range-swatch { border: 1px solid CanvasText; }
+  .eqb-range-mark { forced-color-adjust: none; background: CanvasText; }
+  .eqb-range-mark:not([data-clear], [data-side='in']) { background: Canvas; border-color: CanvasText; }
+}

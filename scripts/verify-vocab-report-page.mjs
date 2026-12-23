@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// verify-resource: browser-render
+// 词汇报告页（BUB-634）和它的两个共享组件（RangeStrip 真题区间条、SegmentBar 分段色条）。防住的错误：
+// 读屏念不出「多少词、真题从几到几、超出几词」；从「本篇词汇」进来没展开那一篇；点词的链接跳不回原句；
+// 没核完的篇出了占比；手机横向滚动、出界太多时没收起；打印超过一张 A4，或放不下时没写「还有 N 处见网页」。
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { createServer } from '../app/node_modules/vite/dist/node/index.js'
+
+const app = fileURLToPath(new URL('../app/', import.meta.url))
+const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
+
+const FAMILIES = ['reading-a', 'reading-b', 'reading-c', 'reading-d', 'seven-choices', 'cloze', 'grammar-fill', 'writing-continuation']
+const pct = { junior: 85, senior: 7.5, derived: 5, explained: 1.5, off: 1, pending: 0 }
+const range = { min: 267, p10: 280, p90: 330, max: 344, papers: 20 }
+const at = (value, place) => ({ value, ...range, ...place })
+const over = (value, gap, clear) => at(value, { side: 'over', gap, clear })
+const passages = FAMILIES.map(family => ({
+  groupId: `group:p:${family}`, family, status: family === 'cloze' ? 'partial' : 'ready',
+  stat: { counted: 300, pct, pendingWords: family === 'cloze' ? 14 : 0, pendingSenses: 0, avgSentence: 18.2, fk: 9.6, unfamiliar: 30, words: 417, choices: family.startsWith('reading') ? { count: 16, words: 80, average: 5 } : null },
+  blocks: [{ paragraphId: `${family}-1`, blockHash: 'x' }],
+  tokens: [{ block: 0, start: 40, end: 46, word: 'rotted', nth: 0, sentence: 2, sentenceStart: 30, class: 'off', colour: 'red', why: 'judged' }],
+  senses: Array.from({ length: 30 }, (_, n) => ({ block: 0, start: 4, end: 7, word: `word${n}`, nth: 0, sentence: 1, sentenceStart: 0, senseId: `w:${family}${n}#s1`, by: 'pep-junior-old', here: '某个比较长的意思，占一行还多一点', taught: '课本里的意思', quote: ['…the ', ' was…'] })),
+  ...(family === 'reading-c' ? { questions: [{ number: 28, lengths: [4, 5, 6, 19] }] } : {}),
+}))
+const slots = Object.fromEntries(FAMILIES.map(family => [family, { words: at(300, { side: 'in' }) }]))
+slots['reading-c'] = { words: over(417, 73, true), choices: over(9, 1, false), sentence: over(30, 9, true), derived: at(5, { side: 'in' }), off: over(3, 1.2, true) }
+for (const family of ['reading-a', 'reading-b', 'reading-d', 'cloze']) slots[family].words = over(350, 6, false)
+delete slots['writing-continuation'].words
+const report = {
+  schema: 'x', rulesVersion: 1, paperId: 'paper-fixture', versionName: 'v1',
+  paper: { status: 'ready', reviewed: true, stat: { ...passages[0].stat, unfamiliar: 240, readingLoad: 1880 } }, passages,
+  compare: { basis: { from: 2021, to: 2026, papers: 24, self: false }, total: 33, inside: 25, peers: { low: 20, high: 21, least: 18, papers: 20 }, paper: { load: over(1880, 205, true) }, slots, senses: 27.5 },
+}
+
+const vite = await createServer({ root: app, configFile: `${app}vite.config.ts`, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } })
+let browser
+try {
+  await vite.listen()
+  const origin = `http://127.0.0.1:${vite.httpServer.address().port}`
+  browser = await chromium.launch({ channel: 'chromium' })
+  const pageErrors = []
+  const open = async (viewport, query) => {
+    const page = await (await browser.newContext({ viewport })).newPage()
+    page.on('pageerror', error => pageErrors.push(String(error)))
+    await page.route('**/api/**', route => {
+      const { pathname } = new URL(route.request().url())
+      if (pathname === '/api/auth/me') return route.fulfill({ json: { authRequired: true, user: { id: 'student', username: '演示学生', role: 'member' } } })
+      if (pathname.endsWith('/vocab-report')) return route.fulfill({ json: report })
+      return route.fulfill({ status: 404, json: {} })
+    })
+    await page.goto(`${origin}/?view=paper-vocabulary&paperId=paper-fixture&version=v1&tab=report${query}`)
+    await page.locator('.paper-report').waitFor()
+    return page
+  }
+
+  // 1. 从「本篇词汇」进来：那一篇开着、别的收着；读屏念得出完整的一句。
+  const page = await open({ width: 1470, height: 801 }, '&passage=reading-c')
+  const row = page.locator('[data-family="reading-c"]')
+  assert.equal(await page.locator('.paper-report-toggle[aria-expanded="true"]').count(), 1, 'only the asked passage is open')
+  assert.equal(await row.locator('.paper-report-toggle').getAttribute('aria-expanded'), 'true')
+  const spoken = await row.locator('.eqb-range > .visually-hidden').allTextContents()
+  assert.ok(spoken.includes('原文词数 417 词，真题 267 到 344，超出 73 词'), `spoken range: ${spoken.join(' | ')}`)
+  assert.equal(await row.locator('.paper-report-row .eqb-range-mark[data-side="over"][data-clear]').count(), 2, 'clear marks are triangles')
+  assert.match(await row.locator('.eqb-segment-bar').first().getAttribute('aria-label') ?? '', /初中 85.*超纲 1/)
+  const lead = await page.locator('.paper-report-conclusion').innerText()
+  assert.match(lead, /33 项里 25 项在真题区间内/)
+  assert.match(lead, /通常 33 项里 20–21 项在区间内，最少的一份 18 项/)
+  assert.match(lead, /2021–2026 年 24 份真题/)
+
+  // 2. 点词的链接带齐「哪一段、第几句、句内从几到几」。
+  const link = new URL(await row.locator('.paper-report-words[data-kind="off"] a').first().getAttribute('href'), origin).searchParams
+  assert.deepEqual(['view', 'paperId', 'version', 'focusGroupId', 'focusParagraphId', 'focusSentence', 'focusStart', 'focusEnd', 'focusWord'].map(key => link.get(key)),
+    ['paper-browse', 'paper-fixture', 'v1', 'group:p:reading-c', 'reading-c-1', '2', '10', '16', 'rotted'])
+
+  // 3. 没核完的篇不出占比；没录全正文的篇给数、不比。
+  assert.match(await page.locator('[data-family="cloze"]').innerText(), /还有 14 个词没核，先不出占比/)
+  assert.doesNotMatch(await page.locator('[data-family="cloze"]').innerText(), /%/)
+  assert.match(await page.locator('[data-family="writing-continuation"]').innerText(), /正文没录全，先不比/)
+
+  // 4. 开合写进地址，刷新、返回都还在。
+  await row.locator('.paper-report-toggle').click()
+  assert.equal(new URL(page.url()).searchParams.get('passage'), null)
+  await page.locator('[data-family="cloze"] .paper-report-toggle').click()
+  assert.equal(new URL(page.url()).searchParams.get('passage'), 'cloze')
+
+  // 5. 打印：一张 A4；熟词生义放不下就省尾巴，并写明还有几处。
+  await page.getByRole('button', { name: '打印 A4' }).waitFor()
+  await page.emulateMedia({ media: 'print' })
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
+  assert.equal(pdf.match(/\/Type\s*\/Page\b/gu)?.length, 1, 'prints on one page')
+  const sheet = await page.locator('.paper-report-sheet').evaluate(node => ({
+    fits: node.scrollHeight <= node.clientHeight, wide: node.getBoundingClientRect().width <= 188 * 96 / 25.4 + 1,
+    shown: node.querySelectorAll('[data-sense]:not([hidden])').length, more: node.querySelector('[data-more]').textContent }))
+  assert.ok(sheet.fits && sheet.wide && sheet.shown > 0, `sheet: ${JSON.stringify(sheet)}`)
+  assert.equal(sheet.more, `还有 ${240 - sheet.shown} 处见网页`)
+
+  // 6. 手机：不横向滚动；出界超过 6 条，略微出界的先收成一行，点得开。
+  const phone = await open({ width: 390, height: 844 }, '')
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll')
+  const fold = phone.getByRole('button', { name: '略微出界 5 项' })
+  assert.equal(await fold.getAttribute('aria-expanded'), 'false')
+  await fold.click()
+  await phone.getByText('原文词数 350 词，超出真题区间 6 词').first().waitFor()
+  assert.deepEqual(pageErrors, [])
+  console.log('ok: 词汇报告页：读屏、展开、跳回原句、没核完、A4 一页、手机')
+} finally {
+  await browser?.close()
+  await vite.close()
+}

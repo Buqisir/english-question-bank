@@ -186,6 +186,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   合同说由服务器补的字段（`fitSummary`、`correctFit.reason`）用 `deriveSevenChoicesLegacyFields`、
   `deriveClozeLegacyFields` 补，不要手写。草稿目录里只放草稿，中间文件放 `fast/lecture/raw/`。
   首次实跑：太原 2025 二模 9 组约 10 分钟写完（三个子代理各三组），复核无实质错误、采纳两处措辞，软发布 v3。
+- 导的是真题（新高考、浙江、几省联考）时，转正、词典判完词以后更新一次词汇报告的真题区间：`node scripts/paper-dictionary/vocab-report/update-reference.mjs --index <otter.sqlite>` 先看哪一项变了，确认不是漏表格、缺正文造成的，再加 `--write`，随下一次推 main 提交（规则见 `docs/cuts/otter-index/contract.md` 第 9 节）。
 - 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）、`fast/walk/<revision>/summary.md` 和完工单 `fast/done-sheet.md`。
   走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。去向写「返修线程对原卷改」的（看截图报出的单卷问题）自动返修改不了，
   由返修线程对着原卷改完再走查；原卷本身也看不清、或要取舍的，才列给 Owner。

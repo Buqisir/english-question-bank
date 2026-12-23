@@ -137,6 +137,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   const [picked, setPicked] = useState<ReadonlyMap<string, boolean>>(new Map())
   // 词表 / 词汇报告（BUB-634）：写进地址，从卷面菜单能直接打开报告，刷新也还在。
   const [tab, setTab] = useState<'words' | 'report'>(() => new URLSearchParams(window.location.search).get('tab') === 'report' ? 'report' : 'words')
+  const [reportReady, setReportReady] = useState(false)
   const clipboard = useClipboardCopy()
   const printBlocked = useMemo(() => inAppBrowser(), [])
 
@@ -186,7 +187,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   function openTab(next: 'words' | 'report') {
     const url = new URL(window.location.href)
     if (next === 'report') url.searchParams.set('tab', next)
-    else url.searchParams.delete('tab')
+    else { url.searchParams.delete('tab'); url.searchParams.delete('passage') }
     window.history.replaceState(window.history.state, '', url)
     setTab(next)
   }
@@ -211,13 +212,15 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
   return (
     <div className="app-shell paper-vocabulary-shell">
       <AppTopbar {...shellNav} variant="sub" pageTitle="本卷词汇" onBack={onBack} pageWidth="standard" />
-      <main {...pageColumnProps('standard', 'paper-vocabulary-page')} data-print-mode={printMode}>
+      <main {...pageColumnProps('standard', 'paper-vocabulary-page')} data-print-mode={tab === 'report' ? 'report' : printMode}>
         <header className="paper-vocabulary-title">
           <h1>{title}<span>本卷词汇{data && tab === 'words' ? ` ${items.length} 词` : ''}</span></h1>
           <SegmentedField className="paper-vocabulary-tab" label="看什么" hideLabel size="sm" value={tab}
             options={[{ value: 'words', label: '词表' }, { value: 'report', label: '词汇报告' }]} onChange={openTab} />
+          {tab === 'report' && reportReady && !printBlocked && <Button tone="strong" className="paper-vocabulary-print" onClick={() => window.print()}>打印 A4</Button>}
         </header>
-        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} />}
+        {tab === 'report' && <PaperVocabReportView paperId={paperId} version={version} title={title} onReady={setReportReady} />}
+        {tab === 'report' && reportReady && printBlocked && <Notice kind="info">这个应用里不能打印，用系统浏览器打开再打印</Notice>}
         {tab === 'words' && <>
         {pending && <SkeletonGate pending label="正在整理本卷词汇" skeleton={<>
           <Skeleton height={28} width="60%" /><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} />

@@ -111,32 +111,7 @@
 .paper-vocabulary-body .otter-source { min-height: 0; height: auto; padding: 0; vertical-align: baseline; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 
 .paper-vocabulary-tab { justify-self: start; }
-
-/* 词汇报告（PaperVocabReportView）。 */
-.paper-report { display: grid; gap: var(--eqb-space-3); min-width: 0; }
-.paper-report > * { min-width: 0; }
-.paper-report-table :is(th, td):not(:first-child) { text-align: right; white-space: nowrap; }
-.paper-report-table th:first-child { white-space: nowrap; }
-.paper-report-table .paper-report-waiting { text-align: left !important; color: var(--eqb-color-text-muted); }
-.paper-report-note { margin: 0; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
-.paper-report-words {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: var(--eqb-space-2) var(--eqb-space-5);
-}
-.paper-report-words li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--eqb-space-2); min-width: 0; }
-.paper-report-word, .paper-report-senses dt { font: 600 var(--eqb-font-size-md)/1.4 var(--pv-serif); color: var(--eqb-color-text-strong); overflow-wrap: anywhere; }
-.paper-report-words[data-kind='off'] .paper-report-word { color: var(--eqb-color-danger-text); }
-.paper-report-words[data-kind='late'] .paper-report-word { color: var(--eqb-color-warning-text); }
-.paper-report-base { font-family: var(--pv-serif); color: var(--eqb-color-text-secondary); }
-.paper-report-base::before { content: '← '; color: var(--eqb-color-text-muted); }
-.paper-report-place { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
-.paper-report-senses { margin: 0; display: grid; grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); gap: var(--eqb-space-2) var(--eqb-space-4); font-size: var(--eqb-font-size-sm); }
-.paper-report-senses dt, .paper-report-senses dd { margin: 0; }
-.paper-report-senses .paper-report-place { margin-inline-start: var(--eqb-space-2); }
+.paper-vocabulary-title .paper-vocabulary-print { justify-self: end; margin-top: calc(var(--eqb-space-1) * -1 - 32px); }
 
 .paper-vocabulary-print-head,
 .paper-vocabulary-recall,

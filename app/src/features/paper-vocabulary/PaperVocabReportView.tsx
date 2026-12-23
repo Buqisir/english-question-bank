@@ -1,42 +1,272 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import { ChipToggle } from '../../shared-ui/Chip'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { ChevronDown } from '../../icons'
+import { Button } from '../../shared-ui/Button'
 import { EmptyState } from '../../shared-ui/EmptyState'
+import { armFlip } from '../../shared-ui/flip.ts'
+import { Fold } from '../../shared-ui/Fold'
+import { FoldSection } from '../../shared-ui/FoldSection'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { RangeStrip, RangeStripLegend } from '../../shared-ui/RangeStrip'
+import { SegmentBar, SegmentBarLegend } from '../../shared-ui/SegmentBar'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { Table } from '../../shared-ui/Table'
-import { fetchPaperVocabReport, type PaperVocabReport, type VocabReportStat, type VocabReportStatus } from '../../services/paperDictionary'
+import { Surface } from '../../shared-ui/Surface'
+import { fetchPaperVocabReport, type PaperVocabReport, type VocabCompareItem, type VocabMetric, type VocabReportPassage } from '../../services/paperDictionary'
 import { errorText } from '../shared/errorCopy.ts'
 import { baseRelation } from '../paper-browse/selection/vocabMarks.ts'
-import { REPORT_COLUMNS, passageLabel, reportSections } from './vocabReportModel'
+import './paperVocabReport.css'
+import { METRICS, legendSegments, metricValue, outOfRange, outText, passageLabel, reportSections, segmentsOf, yearsText, type OutItem, type ReportItem, type ReportSection } from './vocabReportModel'
 
 /**
- * 词汇报告（BUB-634 第三步）：整卷和每篇各占一行，下面按类列词。
- * 只摆事实，不写难不难：占比、句长、超纲词、派生词由哪个词构成、熟词生义。待核太多的篇不出比例。
- * 只用共享组件（Table、ChipToggle、InfoButton、Notice、EmptyState），页面自己只排版。
+ * 词汇报告（BUB-634，版式 Owner 2026-12-23 定）。次序：结论 → 整卷几个大数字 → 每篇一行 → 点开看这一篇的词，点词跳回原句。
+ * 只摆事实：同一题位的真题从多少到多少，这一份在哪里；不打总分，不说规不规范。界线、分档、参照哪几份卷都由接口给。
+ * 打印出来是另排的一张 A4（ReportPrintSheet），屏幕上看不见。
  */
 
-type Columns = typeof REPORT_COLUMNS
+const ROW_METRICS: VocabMetric[] = ['words', 'choices', 'sentence']
+/** 出界的超过这么多条，手机上略微出界的先收起。 */
+const FOLD_SLIGHT_AFTER = 6
+const DERIVED_SHOWN = 10
+const isNarrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 
-function StatRow({ label, status, stat, columns }: { label: string; columns: Columns; status: VocabReportStatus; stat: VocabReportStat }) {
+function Metric({ metric, passage, item, unit = true, size, label }: { metric: VocabMetric; passage: Pick<VocabReportPassage, 'status' | 'stat'>; item?: VocabCompareItem; unit?: boolean; size?: 'lg'; label?: string }) {
+  const value = metricValue(passage, metric)
+  const view = METRICS[metric]
+  if (value === null) return <span className="paper-report-none">{metric === 'derived' || metric === 'off' ? '词还没核完' : <><span aria-hidden="true">—</span><span className="visually-hidden">{view.label}：没有</span></>}</span>
+  return <RangeStrip label={label ?? view.label} value={value} digits={view.digits} unit={view.unit} hideUnit={!unit && view.unit !== '%'} gapUnit={view.gapUnit ?? view.unit} range={item} place={item} size={size} />
+}
+
+/** 正文词数远少于真题：多半是表格、海报没录进来，数照给，不比。 */
+function TextGap({ report: { compare }, passage }: { report: PaperVocabReport; passage: VocabReportPassage }) {
+  return compare?.slots[passage.family] && !compare.slots[passage.family].words ? <span className="paper-report-small">正文没录全，先不比</span> : null
+}
+
+function OutList({ title, items }: { title?: string; items: OutItem[] }) {
   return (
-    <tr>
-      <th scope="row">{label}</th>
-      {status === 'ready'
-        ? columns.map(column => <td key={column.key}>{stat.pct[column.key].toFixed(1)}%</td>)
-        : <td className="paper-report-waiting" colSpan={columns.length}>还有 {stat.pendingWords} 个词没核，先不出占比</td>}
-      <td>{stat.avgSentence?.toFixed(1) ?? '—'}</td>
-      <td>{stat.longest ?? '—'}</td>
-      <td>{stat.fk?.toFixed(1) ?? '—'}</td>
-    </tr>
+    <div>
+      {title && <h3>{title}<span>{items.length}</span></h3>}
+      <ul>{items.map(out => <li key={out.key}>
+        <i className="eqb-range-mark" data-side={out.item.side} data-clear={out.item.clear ? '' : undefined} aria-hidden="true" />
+        <span><b>{out.place}</b> {outText(out)}</span>
+      </li>)}</ul>
+    </div>
   )
 }
 
-export function PaperVocabReportView({ paperId, version }: { paperId: string; version: string | null }) {
+function Conclusion({ report, foldable = false }: { report: PaperVocabReport; foldable?: boolean }) {
+  const { compare } = report
+  const { clear, slight } = useMemo(() => outOfRange(report), [report])
+  const [narrow] = useState(isNarrow)
+  if (!compare) return <p className="paper-report-edge">还没有同类的真题可以比，只列出这一份的数。</p>
+  const { peers, basis } = compare
+  return <>
+    <p className="paper-report-lead"><b>{compare.total}</b> 项里 <b>{compare.inside}</b> 项在真题区间内</p>
+    {peers && <p className="paper-report-peers">真题互相比，通常 {compare.total} 项里 {peers.low === peers.high ? peers.low : `${peers.low}–${peers.high}`} 项在区间内，最少的一份 {peers.least} 项</p>}
+    {clear.length + slight.length > 0 && <div className="paper-report-outs">
+      {clear.length > 0 && <OutList title="明显出界" items={clear} />}
+      {slight.length > 0 && (foldable && narrow && clear.length + slight.length > FOLD_SLIGHT_AFTER
+        ? <FoldSection summaryClassName="paper-report-fold" summary={open => <>略微出界 {slight.length} 项<ChevronDown size={16} aria-hidden="true" data-open={open ? '' : undefined} /></>}><OutList items={slight} /></FoldSection>
+        : <OutList title="略微出界" items={slight} />)}
+    </div>}
+    <p className="paper-report-edge">只说篇幅和用词，不说设问和答案质量。真题区间：{yearsText(basis)}{basis.self ? '其余' : ''} {basis.papers} 份真题在同一题位的最低到最高。</p>
+  </>
+}
+
+function Tiles({ report }: { report: PaperVocabReport }) {
+  const { compare, paper } = report
+  const load = paper.stat.readingLoad
+  return (
+    <dl className="paper-report-tiles">
+      <div><dt>四篇阅读总词数</dt><dd>{load ? <RangeStrip size="lg" label="四篇阅读总词数" value={load} unit="词" range={compare?.paper.load} place={compare?.paper.load} /> : <span className="paper-report-none">没有四篇阅读</span>}</dd></div>
+      {([['sentence', '整卷平均句长'], ['derived', '派生合成占比'], ['off', '超纲占比']] as const).map(([metric, label]) => (
+        <div key={metric}><dt>{label}</dt><dd><Metric size="lg" metric={metric} label={label} passage={paper} item={compare?.paper[metric]} /></dd></div>
+      ))}
+      <div><dt>熟词生义</dt><dd>{paper.status === 'ready'
+        ? <><span className="paper-report-number">{paper.stat.unfamiliar}<small>处</small></span>{compare?.senses !== undefined && <span className="paper-report-small">真题平均 {compare.senses} 处</span>}</>
+        : <span className="paper-report-none">词还没核完</span>}</dd></div>
+    </dl>
+  )
+}
+
+function Composition({ passage }: { passage: VocabReportPassage }) {
+  if (passage.status !== 'ready') return <div className="paper-report-mix"><SegmentBar label="词汇构成" segments={[]} /><span className="paper-report-small">还有 {passage.stat.pendingWords} 个词没核，先不出占比</span></div>
+  const { senior, derived, off } = passage.stat.pct
+  return (
+    <div className="paper-report-mix">
+      <SegmentBar label="词汇构成" segments={segmentsOf(passage.stat)} />
+      <span className="paper-report-small paper-report-shares" aria-hidden="true"><span>高中 {senior.toFixed(1)}%</span><span>派生 {derived.toFixed(1)}%</span><span data-off={off > 0 ? '' : undefined}>超纲 {off.toFixed(1)}%</span></span>
+    </div>
+  )
+}
+
+function WordSource({ item }: { item: ReportItem }) {
+  if (!item.base) return null
+  return baseRelation(item.word, item.base) === 'kin'
+    ? <span className="paper-report-base">和 <span lang="en">{item.base}</span> 同族</span>
+    : <span className="paper-report-base"><span aria-hidden="true">← </span><span className="visually-hidden">来自 </span><span lang="en">{item.base}</span></span>
+}
+
+function WordSection({ section, pendingSenses }: { section: ReportSection; pendingSenses: number }) {
+  const [all, setAll] = useState(false)
+  const items = section.key === 'derived' && !all && section.items.length > DERIVED_SHOWN + 2 ? section.items.slice(0, DERIVED_SHOWN) : section.items
+  return (
+    <section className="paper-report-section">
+      <h3>{section.label}<span>{section.count}</span></h3>
+      {section.key === 'senses'
+        ? <ul className="paper-report-senses">{items.map(item => <li key={item.key}>
+            <a href={item.href} lang="en">{item.word}</a>
+            <span>{item.here}</span>
+            {item.taught && <small>{item.taught}</small>}
+            {item.quote && <q lang="en">{item.quote[0]}<mark>{item.word}</mark>{item.quote[1]}</q>}
+          </li>)}</ul>
+        : <ul className="paper-report-words" data-kind={section.key}>
+            {items.map(item => <li key={item.key}><a href={item.href} lang="en">{item.word}</a><WordSource item={item} /></li>)}
+            {items.length < section.items.length && <li><Button tone="subtle" size="sm" onClick={() => setAll(true)}>还有 {section.items.length - items.length} 个</Button></li>}
+          </ul>}
+      {section.key === 'senses' && pendingSenses > 0 && <p className="paper-report-small">还有 {pendingSenses} 处的意思没核</p>}
+    </section>
+  )
+}
+
+/** 每道题四个选项各几个词：单个特别长的选项在这里看得见。真题区间是整篇的平均，单道题不拿去比（真题里也常有一道题高出一截）。 */
+function QuestionChoices({ passage }: { passage: VocabReportPassage }) {
+  if (!passage.questions?.length) return null
+  return (
+    <section className="paper-report-section">
+      <h3>每道题的选项词数</h3>
+      <ul className="paper-report-questions">{passage.questions.map(({ number, lengths }, at) => {
+        const average = lengths.reduce((sum, length) => sum + length, 0) / lengths.length
+        return <li key={number ?? at}>
+          <b>{number ? `第 ${number} 题` : `第 ${at + 1} 小题`}</b>
+          <span className="paper-report-columns" aria-hidden="true">{lengths.map((length, option) => <span key={option}>
+            <i style={{ height: Math.min(54, length * 3) }} />{'ABCDEFG'[option]}<small>{length}</small>
+          </span>)}</span>
+          <span className="visually-hidden">选项各 {lengths.join('、')} 词</span>
+          <span className="paper-report-small">平均 {average.toFixed(1)}</span>
+        </li>
+      })}</ul>
+    </section>
+  )
+}
+
+function PassageDetail({ passage, report, version }: { passage: VocabReportPassage; report: PaperVocabReport; version: string | null }) {
+  const compared = report.compare?.slots[passage.family]
+  const sections = useMemo(() => reportSections({ paperId: report.paperId, version }, [passage]), [passage, report.paperId, version])
+  return (
+    <div className="paper-report-detail">
+      <dl className="paper-report-metrics">
+        <div><dt>FK（参考）</dt><dd className="paper-report-fk">{passage.stat.fk?.toFixed(1) ?? '—'}</dd></div>
+        {(['derived', 'off'] as const).map(metric => <div key={metric}><dt>{METRICS[metric].label}</dt><dd><Metric metric={metric} passage={passage} item={compared?.[metric]} /></dd></div>)}
+      </dl>
+      {sections.map(section => <WordSection key={section.key} section={section} pendingSenses={passage.stat.pendingSenses} />)}
+      <QuestionChoices passage={passage} />
+    </div>
+  )
+}
+
+function PassageRow({ passage, report, version, open, onToggle }: { passage: VocabReportPassage; report: PaperVocabReport; version: string | null; open: boolean; onToggle: () => void }) {
+  const rowRef = useRef<HTMLLIElement>(null)
+  const id = useId()
+  const compared = report.compare?.slots[passage.family]
+  const toggle = (event: MouseEvent) => {
+    if (rowRef.current) armFlip({ origins: [rowRef.current], instant: event.detail === 0, exit: open })
+    onToggle()
+  }
+  return (
+    <li ref={rowRef} className="paper-report-passage" data-family={passage.family}>
+      <div className="paper-report-row">
+        <button type="button" className="paper-report-toggle" aria-expanded={open} aria-controls={id} onClick={toggle}>
+          {passageLabel(passage.family)}<ChevronDown size={16} aria-hidden="true" data-open={open ? '' : undefined} />
+        </button>
+        <Composition passage={passage} />
+        {ROW_METRICS.map(metric => <div key={metric} className="paper-report-cell">
+          <span className="paper-report-cell-label" aria-hidden="true">{METRICS[metric].label}</span>
+          <Metric metric={metric} passage={passage} item={compared?.[metric]} unit={false} />
+          {metric === 'words' && <TextGap report={report} passage={passage} />}
+        </div>)}
+      </div>
+      <Fold open={open} id={id}><PassageDetail passage={passage} report={report} version={version} /></Fold>
+    </li>
+  )
+}
+
+const shortPlace = (place: string) => place.replace(/^阅读 |填空$|^读后/gu, '')
+const today = () => new Date().toLocaleDateString('sv')
+
+/**
+ * 打印的那一张 A4：表头、结论、大数字、每篇一行（多两列占比和 FK）、超纲词、熟词生义。
+ * 平时按 A4 的宽在屏幕外排好、量好：放不下时从熟词生义的尾巴省，写「还有 N 处见网页」，不缩字。
+ */
+function ReportPrintSheet({ title, report, passages }: { title: string; report: PaperVocabReport; passages: VocabReportPassage[] }) {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const sections = useMemo(() => reportSections({ paperId: report.paperId, version: null }, passages), [passages, report.paperId])
+  const off = sections.find(section => section.key === 'off')
+  const senses = sections.find(section => section.key === 'senses')
+  const total = senses?.items.length ?? 0
+  const [fit, setFit] = useState(total)
+  useLayoutEffect(() => {
+    let live = true
+    const measure = () => {
+      const sheet = sheetRef.current
+      if (!live || !sheet) return
+      const items = [...sheet.querySelectorAll<HTMLElement>('[data-sense]')]
+      const more = sheet.querySelector<HTMLElement>('[data-more]')
+      const fits = (count: number) => {
+        items.forEach((item, at) => { item.hidden = at >= count })
+        if (more) more.hidden = count >= items.length
+        return sheet.scrollHeight <= sheet.clientHeight
+      }
+      let low = 0
+      let high = items.length
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2)
+        if (fits(middle)) low = middle
+        else high = middle - 1
+      }
+      fits(low)
+      setFit(low)
+    }
+    measure()
+    void document.fonts?.ready.then(measure)
+    return () => { live = false }
+  }, [report, total])
+  const { compare } = report
+  return (
+    <div className="paper-report-print" aria-hidden="true" inert>
+      <div className="paper-report-sheet" ref={sheetRef}>
+        <header><strong>{title}</strong><span>词汇报告</span><span>獭石 · {today()}{compare && ` · 真题依据 ${yearsText(compare.basis)}`}</span></header>
+        <Conclusion report={report} />
+        <Tiles report={report} />
+        <table>
+          <thead><tr><th>篇</th><th>词汇构成</th>{([...ROW_METRICS, 'derived', 'off'] as VocabMetric[]).map(metric => <th key={metric}>{METRICS[metric].label}</th>)}</tr></thead>
+          <tbody>{passages.map(passage => <tr key={passage.groupId}>
+            <th>{passageLabel(passage.family)}</th>
+            <td><SegmentBar label="词汇构成" segments={passage.status === 'ready' ? segmentsOf(passage.stat) : []} /></td>
+            {([...ROW_METRICS, 'derived', 'off'] as VocabMetric[]).map(metric => <td key={metric}>
+              <Metric metric={metric} passage={passage} unit={false} item={compare?.slots[passage.family]?.[metric]} />
+              {metric === 'words' && <TextGap report={report} passage={passage} />}
+              {metric === 'sentence' && passage.stat.fk !== null && <span className="paper-report-print-fk">FK {passage.stat.fk.toFixed(1)}</span>}
+            </td>)}
+          </tr>)}</tbody>
+        </table>
+        <div className="paper-report-legends"><SegmentBarLegend segments={legendSegments(false)} /><RangeStripLegend /></div>
+        {off && <><h3>超纲词<span>{off.count}</span></h3><p className="paper-report-print-off">{off.items.map(item => <span key={item.key}><b lang="en">{item.word}</b> {item.places.map(shortPlace).join('、')}</span>)}</p></>}
+        {senses && <><h3>熟词生义<span>{senses.count} 处</span></h3>
+          <ul className="paper-report-print-senses">{senses.items.map(item => <li key={item.key} data-sense=""><b lang="en">{item.word}</b> {item.here} <span>{item.places.map(shortPlace).join('、')}</span></li>)}</ul>
+          <p className="paper-report-small" data-more="">还有 {senses.items.slice(fit).reduce((sum, item) => sum + item.spots, 0)} 处见网页</p></>}
+      </div>
+    </div>
+  )
+}
+
+export function PaperVocabReportView({ paperId, version, title, onReady }: { paperId: string; version: string | null; title: string; onReady?: (ready: boolean) => void }) {
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${paperId}|${version ?? ''}|${attempt}`
   const [result, setResult] = useState<{ key: string; data?: PaperVocabReport | null; error?: string }>({ key: '' })
-  const [picked, setPicked] = useState<string | null>(null)
+  // 点开的是哪一篇写进地址：从卷面「⋯ 本篇词汇」直接到这一篇，跳回卷子再返回也还开着。
+  const [opened, setOpened] = useState(() => new URLSearchParams(window.location.search).get('passage'))
+  const listRef = useRef<HTMLOListElement>(null)
+  const arrived = useRef(opened)
   useEffect(() => {
     const controller = new AbortController()
     fetchPaperVocabReport(paperId, version, controller.signal)
@@ -49,60 +279,47 @@ export function PaperVocabReportView({ paperId, version }: { paperId: string; ve
   const current = result.key === requestKey ? result : null
   const report = current?.data
   const passages = useMemo(() => report?.passages.filter(passage => passage.status !== 'none') ?? [], [report])
-  const shown = picked && passages.some(passage => passage.groupId === picked) ? picked : null
-  const sections = useMemo(() => reportSections(shown ? passages.filter(passage => passage.groupId === shown) : passages), [passages, shown])
+  const ready = passages.length > 0
+  useEffect(() => {
+    onReady?.(ready)
+    return () => onReady?.(false)
+  }, [onReady, ready])
+  useEffect(() => {
+    if (!ready || !arrived.current) return
+    listRef.current?.querySelector(`[data-family="${CSS.escape(arrived.current)}"]`)?.scrollIntoView({ block: 'start' })
+    arrived.current = null
+  }, [ready])
 
   if (current?.error) return <Notice kind="error" action={{ label: '重试', onClick: () => setAttempt(n => n + 1) }}>{current.error}</Notice>
-  if (!current) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={320} /><Skeleton height={64} /></>} />
-  if (!report || !passages.length) return <EmptyState otter="otter-sit">这份卷还没核过词汇，稍后再来看</EmptyState>
-  const pendingSenses = shown ? passages.find(passage => passage.groupId === shown)!.stat.pendingSenses : report.paper.stat.pendingSenses
-  const waiting = [report.paper, ...passages].some(item => item.status === 'ready' && item.stat.pct.pending > 0)
-  const columns = waiting ? REPORT_COLUMNS : REPORT_COLUMNS.filter(column => column.key !== 'pending')
-  const sensesNote = pendingSenses > 0 && <p className="paper-report-note">熟词生义还有 {pendingSenses} 处没核。</p>
-  return (
+  if (!current) return <SkeletonGate pending label="正在整理词汇报告" skeleton={<><Skeleton height={180} /><Skeleton height={120} /><Skeleton height={320} /></>} />
+  if (!report || !ready) return <EmptyState otter="otter-sit">这份卷还没核过词汇，稍后再来看</EmptyState>
+
+  const toggle = (family: string) => {
+    const next = opened === family ? null : family
+    const url = new URL(window.location.href)
+    if (next) url.searchParams.set('passage', next)
+    else url.searchParams.delete('passage')
+    window.history.replaceState(window.history.state, '', url)
+    setOpened(next)
+  }
+  const waiting = passages.some(passage => passage.status === 'ready' && passage.stat.pct.pending > 0)
+  return <>
     <div className="paper-report">
-      <Table className="paper-report-table" aria-label="每篇的词汇占比和句长" stickyFirstColumn>
-        <thead><tr>
-          <th scope="col">篇</th>
-          {columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}
-          <th scope="col">平均句长</th><th scope="col">最长一句</th><th scope="col">FK 年级</th>
-        </tr></thead>
-        <tbody>
-          <StatRow label="整卷" columns={columns} status={report.paper.status} stat={report.paper.stat} />
-          {passages.map(passage => <StatRow key={passage.groupId} columns={columns} label={passageLabel(passage.groupId)} status={passage.status} stat={passage.stat} />)}
-        </tbody>
-      </Table>
-      <p className="paper-report-note">按出现次数算，每行合计 100%。句长单位是词。
-        <InfoButton question="这些数怎么算？" topic="词汇报告的算法">
-          初中词按 2022 义教课标，高中词按课标 3000 和 3100。只在 3100 词表的词，还有由它们派生的词，都算在「高中」这一列，下面标黄另列。派生、合成词由课标词加词缀或拼合而成。有中文注释、文中写明意思的词单列。两版词表都没有、也不属于前面几类的，算超纲。人名、网址、缩写不算。只看正文，不算听力、题干和选项。FK 年级按句长和单词音节数估算，大约相当于英语母语学生几年级能读，只供参考。
-        </InfoButton>
-      </p>
-      <div className="paper-vocabulary-filters" role="group" aria-label="按篇看词">
-        <ChipToggle pressed={!shown} onClick={() => setPicked(null)}>整卷</ChipToggle>
-        {passages.map(passage => <ChipToggle key={passage.groupId} pressed={shown === passage.groupId}
-          onClick={() => setPicked(passage.groupId)}>{passageLabel(passage.groupId)}</ChipToggle>)}
+      <Surface padding="md" className="paper-report-conclusion"><Conclusion report={report} foldable /></Surface>
+      <Surface><Tiles report={report} /></Surface>
+      <div className="paper-report-legends">
+        <div><b>词汇构成</b><SegmentBarLegend segments={legendSegments(waiting)} />
+          <InfoButton question="这些数怎么算？" topic="词汇报告的算法">
+            初中词按 2022 义教课标，高中词按课标 3000 和 3100，由它们加词缀或拼合成的算派生合成；两版都没有、文中也没解释的算超纲。人名、网址、缩写不进占比，但算进词数；四篇阅读总词数含题干和选项。FK 按句长和音节估算，约等于英语母语学生几年级能读，只供参考。
+          </InfoButton></div>
+        {report.compare && <div><b>真题区间</b><RangeStripLegend /></div>}
       </div>
-      {sections.length === 0 && <EmptyState otter="otter-sit">这一篇没有要列的词</EmptyState>}
-      {sections.map(section => (
-        <section key={section.key} className="paper-vocabulary-section">
-          <h2>{section.label}<span>{section.items.length}</span></h2>
-          {section.key === 'senses'
-            ? <dl className="paper-report-senses">{section.items.map(item => <Fragment key={item.key}>
-                <dt lang="en">{item.word}</dt>
-                <dd>{item.here}{item.taught && <span className="paper-vocabulary-textbook">（{item.taught}）</span>}
-                  {!shown && <span className="paper-report-place">{item.places.join('、')}</span>}</dd>
-              </Fragment>)}</dl>
-            : <ul className="paper-report-words" data-kind={section.key}>{section.items.map(item => <li key={item.key}>
-                <span lang="en" className="paper-report-word">{item.word}</span>
-                {item.base && (baseRelation(item.word, item.base) === 'kin'
-                  ? <span className="paper-report-place">和{section.key === 'derived' ? '课标词' : ''} <span lang="en">{item.base}</span> 同族</span>
-                  : <span lang="en" className="paper-report-base">{item.base}</span>)}
-                {!shown && <span className="paper-report-place">{item.places.join('、')}</span>}
-              </li>)}</ul>}
-          {section.key === 'senses' && sensesNote}
-        </section>
-      ))}
-      {!sections.some(section => section.key === 'senses') && sensesNote}
+      <Surface>
+        <div className="paper-report-row paper-report-headings" aria-hidden="true"><span>篇</span><span>词汇构成</span>{ROW_METRICS.map(metric => <span key={metric}>{METRICS[metric].label}</span>)}</div>
+        <ol className="paper-report-passages" ref={listRef}>{passages.map(passage => <PassageRow key={passage.groupId} passage={passage} report={report} version={version}
+          open={opened === passage.family} onToggle={() => toggle(passage.family)} />)}</ol>
+      </Surface>
     </div>
-  )
+    <ReportPrintSheet title={title} report={report} passages={passages} />
+  </>
 }

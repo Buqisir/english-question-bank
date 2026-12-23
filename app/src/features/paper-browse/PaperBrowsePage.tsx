@@ -412,6 +412,10 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
 }
 
 /** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
+// 词汇报告里有的篇：四篇阅读、七选五、完形、语法填空、读后续写（同 server/paper-dictionary/vocabReport.mjs 的 reportFamilyOf）。
+const VOCAB_REPORT_FAMILY = /:(?:reading[.-][a-d]|(?:reading\.)?seven-choices|(?:language\.)?(?:cloze|grammar-fill)|writing[.-]continuation)$/u
+const reportFamily = (groupId: string) => groupId.split(':').at(-1)!.replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
+
 function vocabMarksDescription(report: PaperVocabReport | null | undefined, failed: boolean): string {
   if (failed) return '没读到这份卷的词汇报告，再点一次重试'
   if (report === null || report?.paper.status === 'none') return '这份卷还没核过词汇'
@@ -6048,7 +6052,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           <Menu
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
-            items={[{
+            items={[...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
+              key: 'vocabulary',
+              label: '本篇词汇',
+              icon: <BookOpen size={16} aria-hidden="true" />,
+              href: `${vocabularyHref}&tab=report&passage=${reportFamily(activeDockGroup.groupId)}`,
+            }] : []), {
               key: 'rate',
               label: '评价这篇',
               icon: <Star size={16} aria-hidden="true" />,

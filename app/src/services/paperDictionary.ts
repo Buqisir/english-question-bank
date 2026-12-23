@@ -404,7 +404,8 @@ export async function fetchPaperVocabulary(paperId: string, version: string | nu
 
 // 词汇报告（BUB-634，契约第 9 节）：归类比例、标色、句长、熟词生义。
 export type VocabReportClass = 'junior' | 'senior' | 'derived' | 'explained' | 'off' | 'pending'
-type VocabReportSpot = { block: number; start: number; end: number; word: string; nth: number | null }
+/** 位置：第几段、段内码位；sentence、sentenceStart 是第几句和这句从段内哪里起，跳回卷面用。 */
+export type VocabReportSpot = { block: number; start: number; end: number; word: string; nth: number | null; sentence?: number; sentenceStart?: number }
 export type VocabReportStat = {
   counted: number
   counts: Record<VocabReportClass, number>
@@ -417,21 +418,48 @@ export type VocabReportStat = {
   longest: number | null
   fk: number | null
   unfamiliar: number
+  /** 英文词数，人名也算（counted 是归了类的词，两个数不一样）。整卷没有这一项。 */
+  words?: number
+  /** 阅读、七选五的选项；没录全是 null。 */
+  choices?: { count: number; words: number; average: number } | null
+  /** 只有整卷有：四篇阅读的正文、题干、选项一共多少词。 */
+  readingLoad?: number | null
+}
+/** 一个数和同题位真题比（server/paper-dictionary/vocabReference.mjs 定界线和分档）。 */
+export type VocabCompareItem = { value: number; min: number; p10: number; p90: number; max: number; papers: number }
+  & ({ side: 'in' } | { side: 'over' | 'under'; gap: number; clear: boolean })
+export type VocabMetric = 'words' | 'choices' | 'sentence' | 'derived' | 'off'
+export type VocabReportCompare = {
+  basis: { from: number; to: number; papers: number; self: boolean }
+  total: number
+  inside: number
+  /** 真题互相比，同样这几项通常几项在区间内。 */
+  peers: { low: number; high: number; least: number; papers: number } | null
+  paper: Partial<Record<'load' | 'sentence' | 'derived' | 'off', VocabCompareItem>>
+  slots: Record<string, Partial<Record<VocabMetric, VocabCompareItem>>>
+  /** 真题平均几处熟词生义。 */
+  senses?: number
 }
 export type VocabReportStatus = 'ready' | 'partial' | 'none'
 export type VocabReportPassage = {
   groupId: string
+  /** reading-a、seven-choices、cloze……，和 compare.slots 的键一样。 */
+  family: string
   status: VocabReportStatus
   stat: VocabReportStat
   blocks: { paragraphId: string }[]
   tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
-  senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null })[]
+  senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null; quote?: [string, string] })[]
+  /** 每道阅读题四个选项各几个词。 */
+  questions?: { number: number | null; lengths: number[] }[]
 }
 export type PaperVocabReport = {
   paperId: string
   versionName: string
   paper: { status: VocabReportStatus; stat: VocabReportStat }
   passages: VocabReportPassage[]
+  /** 没有同类真题可比时为 null。 */
+  compare: VocabReportCompare | null
 }
 
 /** 没登录、没建索引、版本对不上都当没有报告（null）：标色和身份行只是不出现。 */

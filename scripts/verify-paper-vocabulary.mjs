@@ -27,7 +27,7 @@ function check(name, condition, details = '') {
   const text = 'The rotted lip ran, scholars rather blurry.'
   const source = { streams: [{ streamId: 's', text, leaves: [{ kind: 'paragraph', id: 'b1', start: 0, end: text.length }] }] }
   const spot = word => ({ block: 0, start: 0, end: 0, word, nth: 0 })
-  const passage = (status, groupId = 'group:p:reading-a') => ({ groupId, status, blocks: [{ paragraphId: 'b1' }],
+  const passage = (status, family = 'reading-a') => ({ groupId: `group:p:${family}`, family, status, blocks: [{ paragraphId: 'b1' }],
     tokens: [{ ...spot('rotted'), class: 'off', colour: 'red' }, { ...spot('lip'), class: 'senior', colour: 'yellow' },
       { ...spot('scholars'), class: 'derived', base: 'school' }, { ...spot('rather'), class: 'senior' }, { ...spot('blurry'), class: 'pending' }],
     senses: [{ ...spot('ran'), senseId: 'w:run#s14', by: 'dictionary', here: '刊登', taught: '奔跑' }, { ...spot('rather'), senseId: 'w:rather#s2', by: 'pep-senior-2019', taught: null }] })
@@ -51,9 +51,9 @@ function check(name, condition, details = '') {
   check('report: no textbook gloss, no quote', at('rather', 'w:rather#s2').line === '熟词生义，和人教课本教的意思不同')
   const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
   check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)
-  const sections = reportSections([passage('ready'), passage('ready', 'group:p:reading-b')])
-  check('report: sections in order, one row per word', sections.map(section => section.key).join() === 'off,late,senses,derived' && sections[0].items.length === 1 && sections[0].items[0].places.join() === '阅读 A,阅读 B')
-  check('report: a partial passage lists no coloured words', reportSections([passage('partial')]).map(section => section.key).join() === 'senses,derived')
+  const sections = reportSections({ paperId: 'p', version: null }, [passage('ready'), passage('ready', 'reading-b')])
+  check('report: sections in order, one row per word', sections.map(section => section.key).join() === 'off,late,senses,derived' && sections[0].items.length === 1 && sections[0].items[0].places.join() === '阅读 A,阅读 B' && sections[0].items[0].spots === 2)
+  check('report: a partial passage lists no coloured words', reportSections({ paperId: 'p', version: null }, [passage('partial')]).map(section => section.key).join() === 'senses,derived')
 }
 
 const entries = new Map(Object.entries({
