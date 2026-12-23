@@ -97,8 +97,8 @@ test('compile stops on a narrow frame; the reason counts for that exact box only
 test('decisions keep the agreed fields, and a low scan or an unapproved redraw is never final', () => {
   const figure = { mediaId: 'm', page: 1, use: 'content', method: 'recut', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: 'b', edgesChecked: true, edgeReason: null }
   const status = change => figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [{ ...figure, ...change }] }).figures[0].status
-  deepStrictEqual([status({}), status({ sourcePpi: 143, shownPpi: 143 }), status({ method: 'redraw' }), status({ method: 'redraw', ownerRef: 'card' }), status({ method: 'keep', shownPpi: null })],
-    ['final', 'waiting-owner', 'waiting-owner', 'final', 'pending'])
+  deepStrictEqual([status({}), status({ sourcePpi: 143, shownPpi: 143 }), status({ method: 'redraw' }), status({ markErased: true }), status({ method: 'keep', shownPpi: null })],
+    ['final', 'waiting-owner', 'waiting-owner', 'waiting-owner', 'pending'])
   const decisions = figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [figure] })
   deepStrictEqual(Object.keys(decisions), ['schemaVersion', 'paperId', 'sourceDigest', 'candidateDigest', 'checkedAt', 'figures', 'replaced'])
   deepStrictEqual(Object.keys(decisions.figures[0]), ['mediaId', 'page', 'use', 'method', 'status', 'sourcePpi', 'shownPpi', 'originalSha256', 'shownSha256',
@@ -111,6 +111,37 @@ test('decisions keep the agreed fields, and a low scan or an unapproved redraw i
   const placed = execFileSync('magick', ['-size', '300x300', 'xc:white', '-fill', 'black', '-draw', 'rectangle 60,60 240,240', '-density', '96', '-page', '595x842+100+300', 'pdf:-'])
   const inner = planFigureRecut(paper(box(0.22, 0.42, 0.28, 0.2), {}, placed)).figures[0]
   equal(inner.shownPpi < 200, true, JSON.stringify(inner))
+})
+
+test('an approval is a message of the Owner about this very picture', () => {
+  const ownerRef = `cmsg_${'A1'.repeat(20)}（12-23 点卡）`
+  const figure = { mediaId: 'm', page: 1, use: 'content', method: 'redraw', textCheck: 'verified', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: 'b', edgesChecked: true, edgeReason: null }
+  const decided = (change, entry = {}) => figureDecisions({ paperId: 'p', figures: [{ ...figure, ...change }],
+    ownerRefs: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId: 'm', shownSha256: 'b', ownerRef, ...entry }] } }).figures[0]
+  const { status, textChecked, ownerRef: kept, markErased } = decided({})
+  deepStrictEqual([status, textChecked, kept, markErased], ['final', true, ownerRef, undefined])
+  deepStrictEqual([decided({ textCheck: null }).textChecked, decided({}, { shownSha256: 'old' }).status, decided({}, { mediaId: 'n' }).ownerRef], [false, 'waiting-owner', null])
+  const erased = decided({ method: 'recut', markErased: true })
+  deepStrictEqual([erased.status, erased.markErased, erased.textChecked], ['final', true, true])
+  throws(() => decided({}, { ownerRef: '协调说 Owner 同意了' }), /Owner 本人那条消息/u)
+})
+
+test('the edges of an approved picture are measured too, unless its range is unknown', () => {
+  const png = size => execFileSync('magick', ['-size', size, 'xc:gray', 'png:-'])
+  const variant = { path: 'materialization/media/x.png', sha256: 'sha256:x', generator: 'page-crop', textCheck: 'verified' }
+  const mark = { regionId: 'r', text: '公众号', region: box(0.2, 0.2, 0.1, 0.05) }
+  const look = (region, size, { observations = [], generator = 'page-crop', edgeReason } = {}) => planFigureRecut({ ...paper(region, { displayVariant: { ...variant, generator } }),
+    evidence: { documents: [{ documentId: 'q', pages: [{ page: 1, observations }] }] }, readFile: () => png(size), edgeReason }).figures[0]
+  equal(look(WHOLE, '800x800').edgesChecked, true)
+  const wider = look(WHOLE, '900x800')
+  equal(wider.edgesChecked, false)
+  match(wider.edgeReason, /量不出边线/u)
+  const cut = look(NARROW, '560x800')
+  equal(cut.edgesChecked, false)
+  match(cut.edgeReason, /右边 \d+%还接着画/u)
+  equal(look(NARROW, '560x800', { edgeReason: () => '右边是另一张图' }).edgesChecked, true)
+  const marked = { observations: [mark] }
+  deepStrictEqual([look(WHOLE, '800x800', marked), look(WHOLE, '800x800', { ...marked, generator: 'codex-cli' }), look(WHOLE, '800x800')].map(figure => figure.markErased), [true, false, false])
 })
 
 test('four figures make two sheets, and no working files stay', t => {

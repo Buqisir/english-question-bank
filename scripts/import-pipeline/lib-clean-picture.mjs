@@ -60,6 +60,12 @@ function markRuns(observations) {
   return runs.filter(run => !runs.some(other => other.length > run.length && run.every(entry => other.includes(entry))))
 }
 
+/** Whether OCR read a publisher's mark inside this frame of the page. */
+export function frameHoldsMark(evidence, { documentId, page, region }) {
+  const observations = evidence.documents.find(entry => entry.documentId === documentId)?.pages.find(entry => entry.page === page)?.observations ?? []
+  return markRuns(observations.filter(entry => overlaps(entry.region, region))).length > 0
+}
+
 // The pictures placed on a page, largest first: resolution, and printed size in inches.
 export function pagePictures(pdfBytes, page) {
   const poppler = (tool, ...flags) => execFileSync(tool, [...flags, '-f', String(page), '-l', String(page), '-'], { input: pdfBytes, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 })

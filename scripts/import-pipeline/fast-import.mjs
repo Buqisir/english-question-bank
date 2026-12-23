@@ -56,7 +56,7 @@ import { writePendingDeclarations } from './pending-declarations.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { edgeExcused, edgeStopMessage } from './lib-figure-edges.mjs'
-import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, contentFigures, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, contentFigures, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
@@ -1062,9 +1062,10 @@ async function recutFigures(ctx, args) {
 function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
   const cut = ctx.state.steps['figure-recut']
   if (!cut?.finishedAt || finishedPaper(ctx)) return
+  const ownerRefs = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
   writeJson(path.join(ctx.paperDir, FIGURE_DECISIONS_FILE), figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
     checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
-    media: readJson(materializationPath(ctx)).media }))
+    media: readJson(materializationPath(ctx)).media, ownerRefs: existsSync(ownerRefs) ? readJson(ownerRefs) : null }))
 }
 
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later

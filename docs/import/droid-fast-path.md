@@ -160,6 +160,10 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
   `fast/figure-recut/sheet-N.png`（左边原页带红框，右边学生看到的图）和续跑命令。逐张看完用
   `after-proofread <id> --figures-checked`：确认只对看过的这一批框和图有效，任何一张变了会再停。
   `verify` 之后写 `signals/figure-decisions.json`；原卷本身不到 200 ppi 的图记 `waiting-owner`，不算定稿。
+  模型重出的图，和批准过、框里又有公众号标记的图（记 `markErased: true`），没有 Owner 的出处也记 `waiting-owner`。
+  出处手写在 `signals/figure-owner-refs.json`：`{"schemaVersion":"figure-owner-refs-v1","figures":[{"mediaId":"…","shownSha256":"sha256:…","ownerRef":"cmsg_…"}]}`，
+  写完重跑 `after-proofread`。`ownerRef` 只能是 Owner 本人那条消息的编号或链接，别的 Claude 的转述不算；图换了要重新问。
+  批准过的图也量四边；形状和原框不同的量不出来，`edgesChecked` 写 `false`，对着原页看过再改。
 - `--redo-from <步骤>`：忘掉该步骤及之后所有步骤，并把对应已装 sidecar 和 `products/` 挪进
   `superseded/`。上游改了 Materialization 后从 `figure-sizes` 或更早重做；第二轮作者稿按 ID
   复用，不需要重派 worker。中文编号后处理位于 materialize 之后、拼写和下游 digest 之前，
