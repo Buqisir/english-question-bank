@@ -4764,13 +4764,22 @@ async function waitForRendererBuildId() {
 
 // BUB-323: route templates for the request log, one per route object.
 const routeTemplates = new WeakMap()
-function noteMatchedRoute(route) {
+function templateOf(route) {
   let template = routeTemplates.get(route)
   if (!template) {
     template = routeTemplate(route.pattern)
     routeTemplates.set(route, template)
   }
-  setRequestRoute(template)
+  return template
+}
+function noteMatchedRoute(route) {
+  setRequestRoute(templateOf(route))
+}
+// For a request that is answered before runRoutes (restarting, sign-in store not ready, dictionary still loading).
+function findRequestRoute(request) {
+  const { pathname } = new URL(request.url, 'http://127.0.0.1')
+  const route = serverRoutes.find(({ method, pattern }) => method === request.method && pattern.test(pathname))
+  return route ? templateOf(route) : null
 }
 
 // BUB-323 B4: set once SIGTERM/SIGINT arrives. New requests on still-open
@@ -4786,7 +4795,7 @@ serverContext.noteSecurityEvent = name => securityEvents.note(name)
 const server = createServer((request, response) => {
   applySecurityHeaders(response)
   response.once('finish', () => securityEvents.noteResponseStatus(response.statusCode))
-  observeRequest(request, response, () => handleRequest(request, response)).catch((error) => {
+  observeRequest(request, response, () => handleRequest(request, response), { findRoute: () => findRequestRoute(request) }).catch((error) => {
     // The error path itself failed (e.g. a write after headers were sent).
     // Log and cut the connection instead of letting the rejection crash the process.
     logError('request-error', error, {

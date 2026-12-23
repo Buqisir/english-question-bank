@@ -107,6 +107,27 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const port = server.address().port
 const stopMonitor = startEventLoopMonitor({ thresholdMs: 200, intervalMs: 50 })
 
+{
+  // The route is looked up only for a request that no route handled.
+  let looked = 0
+  const gate = createServer((request, response) => observeRequest(request, response, async () => {
+    if (request.url === '/routed') setRequestRoute('/routed')
+    response.statusCode = 503
+    response.end()
+  }, { findRoute: () => { looked += 1; if (request.url === '/boom') throw new Error('no'); return request.url === '/none' ? null : '/gated/:p' } }))
+  await new Promise(resolve => gate.listen(0, '127.0.0.1', resolve))
+  const seen = {}
+  for (const url of ['/gated/raw-id', '/routed', '/none', '/boom']) {
+    const reply = await fetch(`http://127.0.0.1:${gate.address().port}${url}`)
+    await sleep(20)
+    seen[url] = lines.map(parse).find(entry => entry?.reqId === reply.headers.get('x-request-id'))?.route
+  }
+  gate.closeAllConnections(); gate.close()
+  assert('B. a request answered before the router is logged under its route template', seen['/gated/raw-id'] === '/gated/:p', JSON.stringify(seen))
+  assert('B. a routed request keeps its route and costs no lookup; an unknown or failing one stays unmatched',
+    seen['/routed'] === '/routed' && seen['/none'] === 'unmatched' && seen['/boom'] === 'unmatched' && looked === 3, JSON.stringify({ seen, looked }))
+}
+
 const posted = await fetch(`http://127.0.0.1:${port}/api/things/abc?token=SECRET_QUERY_TOKEN`, {
   method: 'POST',
   headers: { cookie: 'eqb_session=SECRET_COOKIE_VALUE', authorization: 'Bearer SECRET_BEARER_TOKEN' },
@@ -505,6 +526,15 @@ try {
     broken.status === 500 && errorLine && /Database not found/.test(errorLine.error) && /at /.test(errorLine.stack || ''),
     JSON.stringify(errorLine))
 
+  // Right after a start the dictionary may still be loading (the gate answers 503 after 2 s) or be ready (the route
+  // answers). Either way the line names the route, never the word asked for or the raw path.
+  const early = await fetch(`${base}/api/paper-dictionary/lookup?w=SECRETWORD`, { method: 'POST', body: '{}' })
+  await early.arrayBuffer()
+  await sleep(100)
+  const earlyLine = allOut().find(entry => entry.reqId === early.headers.get('x-request-id'))
+  assert(`F. a dictionary request right after the start is logged under its route (${early.status})`,
+    earlyLine?.route === '/api/paper-dictionary/lookup' && earlyLine.status === early.status && earlyLine.ms >= 0, JSON.stringify(earlyLine))
+
   // SIGTERM with a request in flight: it finishes, then the process exits 0.
   const socket = connect(apiPort, '127.0.0.1')
   await new Promise(resolve => socket.once('connect', resolve))
@@ -516,10 +546,15 @@ try {
   child.kill('SIGTERM')
   await sleep(700)
   assert('F. after SIGTERM the process waits for the in-flight request', child.exitCode === null && child.signalCode === null)
-  socket.write(body.slice(5))
+  // A second request on the same connection, while the server is on its way out: 503 before the router.
+  socket.write(`${body.slice(5)}POST /api/paper-dictionary/sense-annotations?q=SECRETWORD HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n`)
   const result = await Promise.race([exited, sleep(10_000).then(() => null)])
   assert('F. the in-flight request still got its answer', /^HTTP\/1\.1 \d{3}/.test(reply), reply.slice(0, 80))
   assert('F. then the process exits 0', result?.code === 0, JSON.stringify(result))
+  const refused = allOut().find(entry => entry.ev === 'req' && entry.status === 503 && entry.route !== '/api/paper-dictionary/lookup')
+  assert('F. a 503 sent before the router is logged with its method, route template and time',
+    refused?.method === 'POST' && refused.route === '/api/paper-dictionary/sense-annotations' && refused.ms >= 0, JSON.stringify(refused))
+  assert('F. the log never holds the raw address', !out.includes('SECRETWORD') && !err.includes('SECRETWORD'))
   const signalLine = allOut().find(entry => entry.ev === 'process-signal')
   const exitLine = allOut().find(entry => entry.ev === 'process-exit')
   assert('F. the log shows the restart came from SIGTERM (signal before exit, no crash line)',
