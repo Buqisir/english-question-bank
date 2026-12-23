@@ -973,5 +973,60 @@
     "seq": 205,
     "outputFile": "otter-product--s3--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "otter-primary--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-prince--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 206,
+    "outputFile": "otter-profile--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 207,
+    "outputFile": "otter-programme--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 208,
+    "outputFile": "otter-project--s3--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-princess--s1--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 204,
+    "outputFile": "otter-proceed--s3--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-print-out--s2--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-print--s10--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-private--s6--b043--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 211,
+    "outputFile": "otter-pronounce--s2--b043--v3.svg",
+    "note": ""
   }
 ]
