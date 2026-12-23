@@ -549,7 +549,6 @@
 {"senseId":"w:translation#s1","headword":"translation","root":"w:translate","affix":"ion","decision":"borrow","from":"w:translate#s1","code":"Y","reason":"-ion 只改词性或加方式、程度，意思就是 translate 的「翻译」"},
 {"senseId":"w:translator#s1","headword":"translator","root":"w:translate","affix":"or","decision":"borrow","from":"w:translate#s1","code":"P","reason":"-or 指做这件事的人或东西，translate「翻译」的图里就有它"},
 {"senseId":"w:transportation#s1","headword":"transportation","root":"w:transport","affix":"ation","decision":"borrow","from":"w:transport#s4","code":"Y","reason":"-ation 只改词性或加方式、程度，意思就是 transport 的「交通运输」"},
-{"senseId":"w:traveler#s1","headword":"traveler","root":"w:travel","affix":"er","decision":"borrow","from":"w:travel#s1","code":"P","reason":"-er 指做这件事的人或东西，travel「旅行」的图里就有它"},
 {"senseId":"w:traveller#s1","headword":"traveller","root":"w:travel","affix":"er","decision":"borrow","from":"w:travel#s1","code":"P","reason":"-er 指做这件事的人或东西，travel「旅行」的图里就有它"},
 {"senseId":"w:troublesome#s1","headword":"troublesome","root":"w:trouble","affix":"some","decision":"borrow","from":"w:trouble#s1","code":"Y","reason":"-some 只改词性或加方式、程度，意思就是 trouble 的「困境」"},
 {"senseId":"w:trucker#s1","headword":"trucker","root":"w:truck","affix":"er","decision":"no","code":"F","reason":"是个具体的人或东西，truck 的图里没有它，要单独画"},

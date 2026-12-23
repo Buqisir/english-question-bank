@@ -5,7 +5,8 @@
 //   ipaTruncated 记音只剩前半截（mispronunciation /ˈmɪsprə/、filmmaker /ˈfɪlm/）
 //   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored）
 //   oddDegree    -ed/-less/-ful/-ing 形容词带 -er/-est（beloveder、cheerfuller、worthlesser）
-//   spellingPair 英美拼写两个都立了词条、互相不挂变体（colourful/colorful；规矩同 e-mail→email、labour→labor）
+//   spellingPair 同一个词两种写法各有词条：英美拼写、连字符要并成一个（colourful/colorful、non-stop/nonstop），
+//                一个带空格的短语、一个单词（cell phone/cellphone）留两条、互相指。对全部词条查
 //   senseOrder   同一词性里义项不按来源词典顺序（id 编号）排、又没在 promotion-sense-order.json 登记理由（empower 授权/赋能）；
 //                生成器按来源顺序编 id，显示顺序要改只能走登记，id 不动
 //   causativePair 同一词条两条 v. 释义只差「使」字（使变深／变深）：写成一条「（使）……」。这条对全部单词词条查
@@ -58,26 +59,39 @@ export function lintPromotedEntry(entry, { senseOrder = {} } = {}) {
   return problems
 }
 
-// 英美拼写成对：只看词尾或词中常见的几种写法，两边都是单词词条才算。
-const PAIRS = [['our', 'or'], ['isation', 'ization'], ['ise', 'ize'], ['ised', 'ized'], ['ising', 'izing'], ['yse', 'yze'], ['ogue', 'og']]
-const TAIL_PAIRS = [['tre', 'ter']]
+// 同一个词两种写法各有词条（英美拼写、连字符、空格）。写法归一后相同就算一对，对全部词条查：
+//   同是单词或同是短语 → 要并成一个（entry-redirects.json）；一个单词一个短语 → 匹配器两套认法，留两条，relatedPhrases 互相指。
+// 确实不是一个词的、约好以后再并的，写进 SPELLING_EXCEPTIONS，带理由。
+export const SPELLING_EXCEPTIONS = {
+  'w:check/w:cheque': '支票只是 check 的一个意思，cheque 单独立',
+  'w:drag-on/w:dragon': '两个词，凑巧同字母',
+  'w:in-sight/w:insight': '两个词，凑巧同字母',
+  'w:disc/w:disk': '约好并进 disc；动到背词卡，等 BUB-566 上 main 后做',
+}
+const SPELLING_RULES = [
+  [/[\s'’-]/gu, ''], [/(?<=..)our/gu, 'or'], [/is(?=(?:e[ds]?|ing|ations?|ers?)$)/u, 'iz'], [/ys(?=(?:e[ds]?|ing)$)/u, 'yz'],
+  [/ogue(?=s?$)/u, 'og'], [/tre/gu, 'ter'], [/ll(?=(?:er|ed|ing|or|ful|ment)s?$)/u, 'l'], [/wards$/u, 'ward'],
+  [/grey/gu, 'gray'], [/disk/gu, 'disc'], [/cheque/gu, 'check'], [/programme/gu, 'program'], [/(?<=.)[ao]e(?=.{2})/gu, 'e'],
+  [/ence$/u, 'ense'], [/mould/gu, 'mold'], [/plough/gu, 'plow'], [/sceptic/gu, 'skeptic'], [/judgement/gu, 'judgment'], [/ageing/gu, 'aging'],
+]
+const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase())
 
-export function spellingVariantPairs(entries, redirected = new Set()) {
-  const byWord = new Map()
-  for (const entry of entries) if (entry.kind === 'word' && !redirected.has(entry.entryId)) byWord.set(entry.headword.toLowerCase(), entry)
-  const listed = (a, b) => (a.variants ?? []).some(v => v.toLowerCase() === b.headword.toLowerCase())
+export function spellingVariantPairs(entries, redirected = new Set(), exceptions = SPELLING_EXCEPTIONS) {
+  const byKey = new Map()
+  for (const entry of entries) {
+    if (redirected.has(entry.entryId)) continue
+    const key = spellingKey(entry.headword)
+    byKey.set(key, [...byKey.get(key) ?? [], entry])
+  }
+  const linked = (a, b) => a.kind !== b.kind && a.relatedPhrases?.includes(b.entryId) && b.relatedPhrases?.includes(a.entryId)
   const found = []
-  for (const [word, entry] of byWord) {
-    if (!entry.indexTier) continue
-    const candidates = new Set()
-    for (const [uk, us] of PAIRS) {
-      for (let at = word.indexOf(uk); at >= 0; at = word.indexOf(uk, at + 1)) candidates.add(word.slice(0, at) + us + word.slice(at + uk.length))
-    }
-    for (const [uk, us] of TAIL_PAIRS) if (word.endsWith(uk)) candidates.add(word.slice(0, -uk.length) + us)
-    for (const other of candidates) {
-      const twin = byWord.get(other)
-      if (twin && twin !== entry && !listed(entry, twin) && !listed(twin, entry)) found.push([entry.entryId, twin.entryId])
-    }
+  for (const group of byKey.values()) {
+    group.forEach((a, at) => {
+      for (const b of group.slice(at + 1)) {
+        const pair = [a.entryId, b.entryId]
+        if (!linked(a, b) && !exceptions[[...pair].sort().join('/')]) found.push(pair)
+      }
+    })
   }
   return found
 }

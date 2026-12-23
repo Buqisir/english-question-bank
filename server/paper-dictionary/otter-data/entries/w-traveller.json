@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "traveler"
+  ],
   "ipa": {
     "uk": "/ˈtrævlə/",
     "us": "/ˈtrævlər/"
@@ -48,6 +50,12 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "travelers",
+      "tags": [
+        "plural"
+      ]
     }
   ],
   "counts": {
@@ -62,7 +70,7 @@
     {
       "senseId": "w:traveller#s1",
       "pos": "n.",
-      "glossZh": "旅行者",
+      "glossZh": "旅行者；旅客",
       "pronunciationId": "w:traveller#p-main",
       "origin": "dictionary",
       "counts": {
@@ -74,6 +82,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

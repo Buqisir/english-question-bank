@@ -497,7 +497,7 @@
     {
       "senseId": "w:place#s8",
       "pos": "v.",
-      "glossZh": "施加（要求）",
+      "glossZh": "把（要求、信任、重视等）放在……上",
       "pronunciationId": "w:place#p-main",
       "origin": "gaokao",
       "counts": {
@@ -613,19 +613,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:place#s-new-a99b7b9c1d9ee500",
-      "pos": "v.",
-      "glossZh": "把（信任、价值等）寄托在……上",
-      "pronunciationId": "w:place#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -634,7 +621,7 @@
       "reason": "固定专名"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,

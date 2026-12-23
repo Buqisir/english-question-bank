@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "film-maker"
+  ],
   "ipa": {
     "uk": "/ˈfɪlmmeɪkə/",
     "us": "/ˈfɪlmmeɪkər/"
@@ -33,6 +35,12 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "film-makers",
+      "tags": [
+        "plural"
+      ]
     }
   ],
   "counts": {
@@ -47,7 +55,7 @@
     {
       "senseId": "w:filmmaker#s1",
       "pos": "n.",
-      "glossZh": "电影创作者",
+      "glossZh": "电影制作人；电影创作者",
       "pronunciationId": "w:filmmaker#p-main",
       "origin": "dictionary",
       "counts": {
@@ -59,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

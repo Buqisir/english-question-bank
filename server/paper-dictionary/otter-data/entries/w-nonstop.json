@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "non-stop"
+  ],
   "ipa": {
     "uk": "/ˌnɒnˈstɒp/",
     "us": "/ˌnɑːnˈstɑːp/"
@@ -68,7 +70,7 @@
     {
       "senseId": "w:nonstop#s2",
       "pos": "adj.",
-      "glossZh": "不停的；连续的",
+      "glossZh": "不停的；连续的；直达的",
       "pronunciationId": "w:nonstop#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +82,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

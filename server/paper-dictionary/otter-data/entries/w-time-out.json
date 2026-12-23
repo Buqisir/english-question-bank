@@ -122,6 +122,9 @@
     }
   ],
   "droppedSenses": [],
+  "relatedPhrases": [
+    "w:timeout"
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
