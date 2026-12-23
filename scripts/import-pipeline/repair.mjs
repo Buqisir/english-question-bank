@@ -17,6 +17,7 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
+import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
@@ -314,6 +315,8 @@ function apply(work) {
       lectureFiles.push(name)
     }
 
+    // Grammar answer forms (done / doing) in the search metadata follow the corrected answers.
+    const metadataReplayed = replaySearchMetadata(bundle)
     const referencesNamed = nameReferencesProducer(bundle)
     // Changed answers invalidate every print input, so the products are rebuilt from scratch.
     const before = Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
@@ -325,7 +328,8 @@ function apply(work) {
 
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
+    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : []),
+      ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
     const isMutable = file => mutable.has(file) || file.startsWith('products/')
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)

@@ -21,7 +21,6 @@ import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../.
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
-import { finalizePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
@@ -41,6 +40,7 @@ import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
+import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
@@ -159,24 +159,6 @@ export function textFindingFixed(finding, changes) {
     const near = normalize(change.oldText.slice(Math.max(0, edit.start - 4), edit.start + edit.before.length + 4))
     return near.length >= 6 && excerpt.includes(near)
   }))
-}
-
-const SEARCH_METADATA_FILE = 'public-search-metadata-v1.json'
-const pick = (object, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(object, key)).map(key => [key, object[key]]))
-const AUTHORED_QUESTION_KEYS = {
-  reading: ['questionId', 'similarityProfile'],
-  'seven-choices': ['questionId', 'positionFacet', 'roleFacet', 'primaryMechanismFacet'],
-  cloze: ['questionId', 'pos', 'signatureFacet'],
-  'grammar-fill': ['questionId', 'facetKey', 'role', 'similarityProfile', 'contextParagraphIds'],
-}
-// The writer's fields of a finalized sidecar (keywords/gist from the summary writer ride along).
-export function authoredSearchMetadata(sidecar) {
-  return { groups: sidecar.groups.map(group => {
-    const metadata = group.metadata ?? {}
-    const keys = AUTHORED_QUESTION_KEYS[group.family]
-    return { ...pick(group, ['groupId', 'family', 'topicLabels', 'genre', 'keywords', 'gist']),
-      metadata: keys ? { ...pick(metadata, ['slot']), questions: (metadata.questions ?? []).map(question => pick(question, keys)) } : metadata }
-  }) }
 }
 
 // --- projection helpers ------------------------------------------------------------------------
@@ -442,16 +424,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
   }
   // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
-  // (a dash that splits "neuroplasticity-the" adds a word). Nothing authored changes.
-  if ((changes.length || joins.length || givensAdded || restored.length) && existsSync(path.join(bundle, SEARCH_METADATA_FILE))) {
-    const file = path.join(bundle, SEARCH_METADATA_FILE)
-    const bytes = readFileSync(file, 'utf8')
-    const loaded = loadNck1ReviewSource(bundle)
-    const { candidate } = importLocalReviewCandidate(bundle, loaded)
-    const text = `${stableStringify(finalizePublicSearchMetadata({ authored: authoredSearchMetadata(JSON.parse(bytes)),
-      materialization: loaded.materialization, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest }))}\n`
-    if (text !== bytes) { writeFileSync(file, text); reboundFiles.add(SEARCH_METADATA_FILE) }
-  }
+  // (a dash that splits "neuroplasticity-the" adds a word) and the corrected answers. Nothing authored changes.
+  if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false

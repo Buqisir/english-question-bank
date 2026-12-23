@@ -18,6 +18,8 @@ import {
   validatePublicSearchMetadata,
   validateAuthoredPublicSearchMetadata,
 } from '../server/paper-import-ai/publicSearchMetadata.mjs'
+import { searchMetadataIssue } from '../server/import-review/revisionProjection.mjs'
+import { replayedSearchMetadata } from './import-pipeline/lib-search-metadata-replay.mjs'
 import { ensureSearchMetadata } from './import-pipeline/search-metadata-check.mjs'
 import { buildNck1CompatibilityPackage } from '../server/import-review/revisionProjection.mjs'
 import { stableStringify } from '../shared/paper-canonical/stable.mjs'
@@ -500,6 +502,32 @@ for (const conversion of [false, true]) {
   assert.deepEqual(roundtrip.groups[0].metadata.questions[0].derived, { form: 'doing', similarityForm: 'doing' })
   assert.equal(roundtrip.groups[0].metadata.questions[0].role, conversion ? null : 'appositive')
   assert.equal(stableStringify(sample.input.materialization), before, 'preparation/finalization preserve synthetic authority')
+
+  // An Owner answer correction moves the derived form with it; the official key stays as sealed.
+  const official = { ...JSON.parse(stableStringify(sample.input.materialization)), listening: {} }
+  const corrected = replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: { corrections: [
+    { questionId: roundtrip.groups[0].metadata.questions[0].questionId, correctedAnswer: 'assisting' }] } })
+  assert.deepEqual(corrected, completed, 'same form: nothing changes')
+  official.answers[0].value = 'help'
+  assert.deepEqual(replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: { corrections: [
+    { questionId: official.answers[0].questionId, correctedAnswer: 'helping' }] } }), completed, 'the corrected answer decides the form')
+  assert.throws(() => replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: null }))
+  if (!conversion) {
+    // The server takes the corrected form, still takes a version sealed with the official form, and nothing else.
+    official.answers[0].value = 'helped'
+    const loaded = { materialization: official, answerCorrections: { corrections: [{ questionId: official.answers[0].questionId, correctedAnswer: 'helping' }] } }
+    const withForm = form => {
+      const sidecar = structuredClone(roundtrip)
+      Object.assign(sidecar.groups[0].metadata.questions[0], { role: 'attributive',
+        similarityProfile: { route: 'attributive-participle', features: [] }, derived: { form, similarityForm: form } })
+      return searchMetadataIssue({ ...sample.input, sidecar, loaded })
+    }
+    assert.equal(withForm('doing'), null)
+    assert.equal(withForm('done'), null)
+    assert.equal(withForm('to-do')?.code, 'PUBLIC_METADATA_GRAMMAR_DERIVED_INVALID')
+    loaded.answerCorrections = null
+    assert.equal(withForm('doing')?.code, 'PUBLIC_METADATA_GRAMMAR_DERIVED_INVALID')
+  }
 
   for (const answer of ['not helping', 'helping / assisting', 'helping/not helping', '  HELPING / not   helping  ']) {
     const valid = appositiveCase(`appositive-supported-form-${conversion}`, { conversion, answer })

@@ -51,11 +51,13 @@ import {
   reviewBundleFilePathsForProjection,
   resolveReviewFile,
   retainedCandidateBinding,
+  searchMetadataIssue,
   validateAgentOcrCorrectionSidecar,
   withRetainedReviewEvidence,
 } from '../../server/import-review/revisionProjection.mjs'
 import { compileNck1MaterializationCandidatePreview, importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { validateInlineBlankTextBoundaries } from '../../shared/paper-canonical/inlineBlankBoundaries.mjs'
+import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { buildPreprocessingReport } from '../../server/paper-import/preprocessingReport.mjs'
 import {
   prepareSpellingReview,
@@ -79,7 +81,6 @@ import {
 import {
   finalizePublicSearchMetadata,
   preparePublicSearchMetadataRequest,
-  validatePublicSearchMetadata,
 } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { publishUniversalNck1Import } from '../../server/paper-import/publisher.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -1753,7 +1754,7 @@ function finalizeSearchMetadata(paperId) {
   const authored = requiredJson(path.resolve(input), 'authored search metadata')
   const sidecar = finalizePublicSearchMetadata({
     authored,
-    materialization: loaded.materialization,
+    materialization: projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections),
     sourceDigest: candidate.source.sha256,
     candidateDigest: candidate.candidateDigest,
   })
@@ -1767,8 +1768,8 @@ function verifySearchMetadata(paperId) {
   const { loaded, candidate } = summaryCandidate(paperDir)
   const filePath = path.join(paperDir, 'public-search-metadata-v1.json')
   const sidecar = requiredJson(filePath, 'public-search-metadata-v1.json')
-  const issues = validatePublicSearchMetadata({ sidecar, materialization: loaded.materialization, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest })
-  if (issues.length) fail(`${issues[0].code}: ${issues[0].message}`)
+  const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest })
+  if (issue) fail(`${issue.code}: ${issue.message}`)
   console.log(JSON.stringify({ paperId, publicSearchMetadataDigest: sha256(readFileSync(filePath)), groups: sidecar.groups.length, status: 'search_metadata_verified' }, null, 2))
 }
 

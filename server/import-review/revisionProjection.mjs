@@ -122,6 +122,15 @@ function loadParagraphSummaries(rootDir, loaded, sourceDigest, candidateDigest) 
   return { sidecar, bytes, digest: sha256(bytes) }
 }
 
+// Answer forms follow the corrected answers; versions sealed before 2026-12-23 followed the official ones.
+export function searchMetadataIssue({ sidecar, loaded, sourceDigest, candidateDigest }) {
+  const check = materialization => validatePublicSearchMetadata({ sidecar, materialization, sourceDigest, candidateDigest })[0] ?? null
+  const issue = check(projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections))
+  if (!issue || !loaded.answerCorrections || check(loaded.materialization)) return issue
+  console.warn(`${loaded.materialization.paperId}: search metadata still follows the official answers: ${issue.message}`)
+  return null
+}
+
 function loadPublicSearchMetadata(rootDir, loaded, sourceDigest, candidateDigest) {
   const filePath = resolveReviewFile(rootDir, PUBLIC_SEARCH_METADATA_FILE_NAME)
   if (!existsSync(filePath)) {
@@ -131,7 +140,7 @@ function loadPublicSearchMetadata(rootDir, loaded, sourceDigest, candidateDigest
   const bytes = readFileSync(filePath)
   try {
     const sidecar = JSON.parse(bytes.toString('utf8'))
-    const [issue] = validatePublicSearchMetadata({ sidecar, materialization: loaded.materialization, sourceDigest, candidateDigest })
+    const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest, candidateDigest })
     if (issue) throw new Error(`${issue.code}: ${issue.message}`)
     return { sidecar, bytes, digest: sha256(bytes) }
   } catch (error) {
