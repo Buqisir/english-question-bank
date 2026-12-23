@@ -837,6 +837,17 @@
      530
     ]
    ]
+  },
+  {
+   "file": "otter-silver--s3--b036--v3.svg",
+   "senseId": "w:silver#s3",
+   "color": "#B9C4CE",
+   "seeds": [
+    [
+     571,
+     300
+    ]
+   ]
   }
  ]
 }

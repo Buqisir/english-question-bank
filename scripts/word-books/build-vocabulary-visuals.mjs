@@ -111,6 +111,8 @@ for (const row of readJson('data/vocabulary/word-books/sense-alignment-v1.json')
 for (const row of readJson('data/vocabulary/word-books/vocab-same-meaning-v1.json').rows) {
   const group = taughtGroups.get(row.entryId)?.find((x) => x.teachingSense === row.teachingSense)
   if (!group) throw new Error(`vocab-same-meaning-v1.json：${row.entryId} 没有教学义「${row.teachingSense}」`)
+  // replaces：对照表指错的那个义项，从这个意思里去掉（great 伟大的 不是「程度大的」）。
+  if (row.replaces) group.delete(row.replaces)
   group.add(row.senseId)
 }
 const assetRows = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row]))
