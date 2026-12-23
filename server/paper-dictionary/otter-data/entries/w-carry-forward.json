@@ -33,6 +33,19 @@
         },
         "forward"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "us",
+          "them",
+          ":name"
+        ]
+      }
     ]
   },
   "ipa": {

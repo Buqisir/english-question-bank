@@ -28,6 +28,15 @@
         "plays",
         "at"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place",
+          "home",
+          ":name"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -52,6 +52,12 @@
         ],
         "notAfter": [
           "time"
+        ],
+        "notNear": [
+          "ship",
+          "farm",
+          "farms",
+          "ground"
         ]
       }
     ]

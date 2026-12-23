@@ -46,6 +46,13 @@
           "steps",
           "piece",
           "part"
+        ],
+        "notSentence": [
+          "prey",
+          "shell",
+          "shells",
+          "nut",
+          "nuts"
         ]
       }
     ]
