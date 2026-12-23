@@ -1750,7 +1750,7 @@ async function main() {
       await page.waitForTimeout(300)
       const target = await page.evaluate(() => { const max = document.documentElement.scrollHeight - innerHeight; scrollTo(0, Math.min(200, max)); return Math.round(scrollY) })
       await page.waitForTimeout(200)
-      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
+      await page.locator('.concierge-open-paper').first().click()
       await page.locator('.paper-browse-content').first().waitFor()
       await page.goBack()
       await page.waitForTimeout(1500)
@@ -1792,7 +1792,7 @@ async function main() {
         }
         requestAnimationFrame(tick)
       })
-      await page.locator('[data-home-section="recent"] .eqb-row-hit').first().click()
+      await page.locator('.concierge-open-paper').first().click()
       await page.locator('.paper-browse-content').first().waitFor()
       await page.waitForTimeout(200)
       const { paperFrames, paperTimes } = await page.evaluate(() => ({ paperFrames: window.__paperFrames, paperTimes: window.__paperTimes }))
