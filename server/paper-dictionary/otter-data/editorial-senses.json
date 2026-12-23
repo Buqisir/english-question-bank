@@ -1734,5 +1734,52 @@
     "senseId": "w:open-up#s-new-266731dcbd359b61",
     "pos": "短语",
     "glossZh": "（opening-up）（国家、市场）对外开放"
+  },
+  "w:bring#s-new-d612767c9d320823": {
+    "entryId": "w:bring",
+    "senseId": "w:bring#s-new-d612767c9d320823",
+    "pos": "v.",
+    "glossZh": "使达到（某个数量、水平）",
+    "note": "bring the total to 100。"
+  },
+  "w:concern#s-new-22ba386f04b2116c": {
+    "entryId": "w:concern",
+    "senseId": "w:concern#s-new-22ba386f04b2116c",
+    "pos": "adj.",
+    "glossZh": "令人担忧的",
+    "note": "用 concerning：something concerning。"
+  },
+  "w:cut#s-new-f663ccbb0536ffd3": {
+    "entryId": "w:cut",
+    "senseId": "w:cut#s-new-f663ccbb0536ffd3",
+    "pos": "v.",
+    "glossZh": "切断（电、水等的供应）"
+  },
+  "w:give#s-new-9ba3fe6059b391f1": {
+    "entryId": "w:give",
+    "senseId": "w:give#s-new-9ba3fe6059b391f1",
+    "pos": "n.",
+    "glossZh": "理所当然的事",
+    "note": "用 given：It is a given。"
+  },
+  "w:much#s-new-cb511b22370301db": {
+    "entryId": "w:much",
+    "senseId": "w:much#s-new-cb511b22370301db",
+    "pos": "adv.",
+    "glossZh": "大致；几乎",
+    "note": "much the same、in much the same way。"
+  },
+  "w:pass#s-new-20a89c63d911bb5d": {
+    "entryId": "w:pass",
+    "senseId": "w:pass#s-new-20a89c63d911bb5d",
+    "pos": "n.",
+    "glossZh": "去世（委婉说法）",
+    "note": "用 passing：his passing。"
+  },
+  "w:point#s-new-97a863acca111afa": {
+    "entryId": "w:point",
+    "senseId": "w:point#s-new-97a863acca111afa",
+    "pos": "v.",
+    "glossZh": "绷直（脚尖）"
   }
 }

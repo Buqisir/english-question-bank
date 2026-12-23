@@ -683,11 +683,26 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:pass#s-new-20a89c63d911bb5d",
+      "pos": "n.",
+      "form": "passing",
+      "glossZh": "去世（委婉说法）",
+      "pronunciationId": "w:pass#p-main",
+      "note": "用 passing：his passing。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

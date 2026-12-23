@@ -375,6 +375,21 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:concern#s-new-22ba386f04b2116c",
+      "pos": "adj.",
+      "form": "concerning",
+      "glossZh": "令人担忧的",
+      "pronunciationId": "w:concern#p-main",
+      "note": "用 concerning：something concerning。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -383,6 +398,6 @@
       "reason": "编程专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

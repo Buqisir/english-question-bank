@@ -630,9 +630,15 @@
      "pos": "v.",
      "zh": "做出、给予（某个动作，与动作名词连用）",
      "note": "give a smile、give sb a hug、give it a try。"
+    },
+    {
+     "pos": "n.",
+     "zh": "理所当然的事",
+     "form": "given",
+     "note": "用 given：It is a given。"
     }
    ],
-   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）"
+   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）；缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
   },
   "take": {
    "add": [
@@ -2520,6 +2526,78 @@
     "w:offence#s1": "冒犯；违法行为；（比赛中的）进攻"
    },
    "reason": "BUB-596：offense 是 offence 的美式写法，并进来；补比赛里的「进攻」"
+  },
+  "concern": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "令人担忧的",
+     "form": "concerning",
+     "note": "用 concerning：something concerning。"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "pass": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "去世（委婉说法）",
+     "form": "passing",
+     "note": "用 passing：his passing。"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "much": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "大致；几乎",
+     "note": "much the same、in much the same way。"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "cut": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "切断（电、水等的供应）"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "bring": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "使达到（某个数量、水平）",
+     "note": "bring the total to 100。"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "point": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "绷直（脚尖）"
+    }
+   ],
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "living": {
+   "gloss": {
+    "w:living#s4": "生活；生活方式"
+   },
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
+  },
+  "hit": {
+   "gloss": {
+    "w:hit#s7": "突然强烈地影响；（念头）突然出现"
+   },
+   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
   }
  }
 }
