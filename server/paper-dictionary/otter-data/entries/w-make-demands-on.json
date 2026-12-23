@@ -29,7 +29,27 @@
       "on": [
         "upon"
       ]
-    }
+    },
+    "contexts": [
+      {
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "weekend",
+          "weekends"
+        ],
+        "notNear": [
+          "phone",
+          "telephone",
+          "hold"
+        ]
+      }
+    ]
   },
   "ipa": {
     "uk": null,

@@ -7,7 +7,7 @@
    "entryId": "w:amaze",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 37,
     "base": 0
    },
    "senses": [
@@ -19,7 +19,7 @@
    "entryId": "w:astonish",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 8,
     "base": 0
    },
    "senses": [
@@ -31,7 +31,7 @@
    "entryId": "w:astonish",
    "label": "-ing 形式",
    "judged": {
-    "own": 0,
+    "own": 12,
     "base": 0
    },
    "senses": [
@@ -71,7 +71,7 @@
    "label": "过去式和过去分词",
    "judged": {
     "own": 0,
-    "base": 0
+    "base": 4
    },
    "senses": [
     "w:bear#s4",
@@ -84,7 +84,7 @@
    "entryId": "w:bore",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 51,
     "base": 0
    },
    "senses": [
@@ -122,7 +122,7 @@
    "entryId": "w:confuse",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 62,
     "base": 0
    },
    "senses": [
@@ -209,7 +209,7 @@
    "entryId": "w:displease",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 3,
     "base": 0
    },
    "senses": [
@@ -233,7 +233,7 @@
    "entryId": "w:entitle",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 4,
     "base": 0
    },
    "senses": [
@@ -288,8 +288,8 @@
    "entryId": "w:frighten",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
-    "base": 0
+    "own": 24,
+    "base": 3
    },
    "senses": [
     "w:frighten#s1"
@@ -629,7 +629,7 @@
    "entryId": "w:standardize",
    "label": "过去式和过去分词",
    "judged": {
-    "own": 0,
+    "own": 10,
     "base": 0
    },
    "senses": [

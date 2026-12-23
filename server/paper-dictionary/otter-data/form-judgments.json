@@ -1,7 +1,16 @@
 {
  "version": 1,
- "note": "生产词典索引一次只读计数（2026-12-21 20:07 PT，已判义的行）：词形 → 义项 → 次数。用来决定 found 这类词先列原形还是本词条，build-form-bases.mjs 读它；要更新就重数一次替换。",
+ "note": "生产词典索引一次只读计数（2026-12-21 20:07 PT，已判义的行）：词形 → 义项 → 次数。用来决定 found 这类词先列原形还是本词条，build-form-bases.mjs 读它；要更新就重数一次替换；BUB-569 第二笔新增的 10 个词形取自 2026-12-22 18:33 PT 的快照。",
  "forms": {
+  "amazed": {
+   "w:amazed#s1": 37
+  },
+  "astonished": {
+   "w:astonished#s1": 8
+  },
+  "astonishing": {
+   "w:astonishing#s1": 12
+  },
   "being": {
    "w:be#s2": 6,
    "w:be#s6": 99,
@@ -15,6 +24,15 @@
    "w:bite#s1": 1,
    "w:bite#s6": 2
   },
+  "bore": {
+   "w:bear#s2": 1,
+   "w:bear#s4": 1,
+   "w:bear#s5": 1,
+   "w:bear#s9": 1
+  },
+  "bored": {
+   "w:bored#s1": 51
+  },
   "building": {
    "w:build#s1": 21,
    "w:build#s2": 28,
@@ -24,6 +42,10 @@
   },
   "classified": {
    "w:classify#s1": 1
+  },
+  "confused": {
+   "w:confused#s1": 61,
+   "w:confused#s2": 1
   },
   "crowded": {
    "w:crowd#s2": 2,
@@ -48,9 +70,15 @@
   "discouraging": {
    "w:discouraging#s1": 2
   },
+  "displeased": {
+   "w:displeased#s1": 3
+  },
   "endangered": {
    "w:endangered#s1": 34,
    "w:endangered#s2": 2
+  },
+  "entitled": {
+   "w:entitled#s1": 4
   },
   "feeling": {
    "w:feel#s1": 90,
@@ -83,6 +111,10 @@
    "w:found#s7": 24,
    "w:found#s8": 9,
    "w:found#s9": 27
+  },
+  "frightened": {
+   "w:frightened#s1": 24,
+   "w:frightened#s2": 3
   },
   "gifted": {
    "w:gift#s4": 1,
@@ -258,6 +290,9 @@
   "specialized": {
    "w:specialize#s2": 1,
    "w:specialized#s1": 7
+  },
+  "standardized": {
+   "w:standardized#s1": 10
   },
   "surrounding": {
    "w:surround#s1": 2,

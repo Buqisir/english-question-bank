@@ -14,6 +14,24 @@
         "leafy",
         "greens"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "vegetable",
+          "vegetables",
+          "salad",
+          "salads",
+          "plant",
+          "plants",
+          "leaf",
+          "leaves",
+          "tree",
+          "trees",
+          "color",
+          "colour"
+        ]
+      }
     ]
   },
   "ipa": {

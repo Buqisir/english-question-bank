@@ -72,7 +72,11 @@
           "this",
           "that",
           "done",
-          "mistake"
+          "mistake",
+          "choice",
+          "choices",
+          "option",
+          "options"
         ]
       },
       {
@@ -124,7 +128,11 @@
           "this",
           "that",
           "done",
-          "mistake"
+          "mistake",
+          "choice",
+          "choices",
+          "option",
+          "options"
         ]
       },
       {
@@ -185,7 +193,9 @@
           "done",
           "mistake",
           "choice",
-          "option"
+          "option",
+          "choices",
+          "options"
         ]
       },
       {
