@@ -490,8 +490,10 @@ const BOUND_BY_NAME = new Set([WRITING_GIVENS_REVIEW_FILE])
 // The two listening records judge the recording against listening text, which these repairs never touch
 // (writeSource proves it), so they are rebound: the instruction correction, and the source decision
 // inside the materialization. So are the tables made from pictures earlier (`ocrReclassification`)
-// and the joins inside the materialization, whose proof the compiler runs again on the new text.
-const rebindConfirmation = (materialization, confirmationSha256) => ({ ...materialization,
+// and the joins and in-image option labels inside the materialization, whose proof the compiler runs
+// again on the new text.
+const rebindConfirmation = (materialization, confirmationSha256, confirmationDigest) => ({ ...materialization,
+  ...(materialization.inImageOptionLabels ? { inImageOptionLabels: materialization.inImageOptionLabels.map(decision => ({ ...decision, confirmationDigest })) } : {}),
   ...(materialization.listeningSourceDecision ? { listeningSourceDecision: { ...materialization.listeningSourceDecision, confirmationSha256 } } : {}),
   ...(materialization.paragraphJoins ? { paragraphJoins: materialization.paragraphJoins.map(join => (Object.hasOwn(join, 'confirmationSha256') ? { ...join, confirmationSha256 } : join)) } : {}) })
 // `confirmationKept`: a repair that leaves the confirmed text alone.
@@ -502,7 +504,7 @@ function boundToSource(bundle, { confirmationKept = false } = {}) {
   const bound = jsonFiles(bundle).filter(file => !own.has(file) && !file.startsWith('signals/')).filter(file => {
     let text = readFileSync(path.join(bundle, file), 'utf8')
     if (file === MATERIALIZATION_FILE) {
-      const own = rebindConfirmation(JSON.parse(text), null)
+      const own = rebindConfirmation(JSON.parse(text), null, null)
       for (const visual of own.sourceCoverage?.visuals ?? []) delete visual.ocrReclassification
       text = JSON.stringify(own)
     }
@@ -524,7 +526,7 @@ function writeSource(bundle, { materialization, confirmation, review }) {
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   if (confirmation) bindTables(materialization, confirmation)
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
-  const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256) : materialization)
+  const materializationSha256 = write(MATERIALIZATION_FILE, confirmation ? rebindConfirmation(materialization, confirmationSha256, digestJson(confirmation)) : materialization)
   if (existsSync(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE))) {
     write(LISTENING_INSTRUCTION_CORRECTION_FILE, { ...readJson(path.join(bundle, LISTENING_INSTRUCTION_CORRECTION_FILE)), materializationSha256 })
   }
