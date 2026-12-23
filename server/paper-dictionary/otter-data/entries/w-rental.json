@@ -88,8 +88,22 @@
     {
       "senseId": "w:rental#s3",
       "pos": "adj.",
-      "glossZh": "与租金有关的",
+      "glossZh": "租赁（业务）的；与租金有关的",
       "pronunciationId": "w:rental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:rental#s4",
+      "pos": "n.",
+      "glossZh": "租赁",
+      "pronunciationId": "w:rental#p-main",
+      "note": "bike rental。",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -100,6 +114,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

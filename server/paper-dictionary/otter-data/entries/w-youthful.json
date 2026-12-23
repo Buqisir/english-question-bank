@@ -68,7 +68,7 @@
     {
       "senseId": "w:youthful#s2",
       "pos": "adj.",
-      "glossZh": "充满青春活力的",
+      "glossZh": "年轻人的；充满青春活力的",
       "pronunciationId": "w:youthful#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

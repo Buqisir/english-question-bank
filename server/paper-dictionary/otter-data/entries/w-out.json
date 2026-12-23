@@ -923,6 +923,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:out#s-new-bf317ad55c4b8a78",
+      "pos": "adv.",
+      "glossZh": "（因伤等）不能上场；缺席",
+      "pronunciationId": "w:out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -931,8 +944,8 @@
       "reason": "语境不足或独立词头"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

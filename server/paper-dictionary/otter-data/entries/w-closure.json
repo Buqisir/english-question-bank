@@ -84,9 +84,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:closure#s3",
+      "pos": "n.",
+      "glossZh": "关闭；停止开放",
+      "pronunciationId": "w:closure#p-main",
+      "note": "road closures。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

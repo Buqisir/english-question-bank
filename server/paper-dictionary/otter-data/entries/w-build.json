@@ -223,6 +223,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:build#s-new-ad1ee565f9cd6653",
+      "pos": "v.",
+      "glossZh": "（情绪、力量等）逐渐增强",
+      "pronunciationId": "w:build#p-main",
+      "note": "The tension built.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -231,8 +245,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

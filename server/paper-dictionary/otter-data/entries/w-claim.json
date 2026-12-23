@@ -261,6 +261,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:claim#s-new-c492c616659b3515",
+      "pos": "v.",
+      "glossZh": "夺得（奖项、胜利等）",
+      "pronunciationId": "w:claim#p-main",
+      "note": "claim the title。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -269,8 +283,8 @@
       "reason": "特定土地制度用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false
 }

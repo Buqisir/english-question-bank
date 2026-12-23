@@ -528,6 +528,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:love#s-new-279dabc2e0e13fa2",
+      "pos": "n.",
+      "glossZh": "亲爱的（称呼）",
+      "pronunciationId": "w:love#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -536,8 +549,8 @@
       "reason": "专门用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

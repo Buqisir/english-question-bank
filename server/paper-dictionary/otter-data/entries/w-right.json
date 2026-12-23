@@ -732,6 +732,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:right#s-new-a611d876bd1c96b4",
+      "pos": "int.",
+      "glossZh": "好的；对；好，那么（应答，或引出下文）",
+      "pronunciationId": "w:right#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -740,8 +753,8 @@
       "reason": "仅见专名 right whale 等"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

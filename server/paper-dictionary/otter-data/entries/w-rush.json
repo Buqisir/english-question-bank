@@ -417,6 +417,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:rush#s-new-558858499693c3f7",
+      "pos": "n.",
+      "glossZh": "（上下班等的）高峰时段",
+      "pronunciationId": "w:rush#p-main",
+      "note": "the morning rush。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -425,8 +439,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

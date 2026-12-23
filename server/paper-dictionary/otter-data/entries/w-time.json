@@ -461,6 +461,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:time#s-new-be4130c83b16eed9",
+      "pos": "n.",
+      "glossZh": "时间（指不断流逝的时间）",
+      "pronunciationId": "w:time#p-main",
+      "note": "time flies；travel back in time。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -469,8 +483,8 @@
       "reason": "特定场景用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

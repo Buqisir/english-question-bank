@@ -131,7 +131,7 @@
     {
       "senseId": "w:strong#s2",
       "pos": "adj.",
-      "glossZh": "强烈的",
+      "glossZh": "强烈的；（酸、碱等）强的",
       "pronunciationId": "w:strong#p-main",
       "origin": "gaokao",
       "counts": {
@@ -413,8 +413,8 @@
       "reason": "语法、化学术语或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:go-strong",
     "w:strong-suit"

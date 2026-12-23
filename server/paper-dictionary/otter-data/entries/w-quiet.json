@@ -162,7 +162,7 @@
     {
       "senseId": "w:quiet#s2",
       "pos": "adj.",
-      "glossZh": "（地方、时段）安静的；清静的",
+      "glossZh": "（地方、时段、内心）安静的；平静的",
       "pronunciationId": "w:quiet#p-main",
       "origin": "gaokao",
       "counts": {
@@ -494,7 +494,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,

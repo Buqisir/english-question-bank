@@ -679,6 +679,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:form#s-new-8df9cd7a41ef6f52",
+      "pos": "v.",
+      "glossZh": "塑造；影响……的成长",
+      "pronunciationId": "w:form#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -687,8 +700,8 @@
       "reason": "专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:in-the-form-of",
     "w:take-form"

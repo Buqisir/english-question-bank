@@ -366,6 +366,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:life#s-new-f19190f6353bd1b7",
+      "pos": "n.",
+      "glossZh": "生气；活力",
+      "pronunciationId": "w:life#p-main",
+      "note": "full of life；bring new life to。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -374,8 +388,8 @@
       "reason": "行业或专名用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

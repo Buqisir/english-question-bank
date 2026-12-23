@@ -541,6 +541,34 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-a03453db56573629",
+      "pos": "adv.",
+      "glossZh": "（数目、年龄）及以上",
+      "pronunciationId": "w:up#p-main",
+      "note": "aged 12 and up。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-01ae2a766ba3edac",
+      "pos": "adj.",
+      "glossZh": "轮到（某人）的",
+      "pronunciationId": "w:up#p-main",
+      "note": "You’re up next.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -549,8 +577,8 @@
       "reason": "专门用法或同形缩写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

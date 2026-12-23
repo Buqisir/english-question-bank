@@ -827,6 +827,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:follow#s-new-59cc485ccee97201",
+      "pos": "v.",
+      "glossZh": "追求；听从（梦想、内心等）",
+      "pronunciationId": "w:follow#p-main",
+      "note": "follow your dream / heart。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -835,8 +849,8 @@
       "reason": "常作 follow-through，单独作名词罕见"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

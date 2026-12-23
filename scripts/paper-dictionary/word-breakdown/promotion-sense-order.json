@@ -788,7 +788,7 @@
   },
   "selective": {
    "gloss": {
-    "w:selective#s1": "选择性的；慎重挑选的；挑剔的"
+    "w:selective#s1": "选择性的；只针对一部分的；慎重挑选的；挑剔的"
    },
    "reason": "BUB-569：释义写窄了，按试卷用法改宽（规划 12-21 验收）"
   },
@@ -1110,6 +1110,598 @@
     }
    ],
    "reason": "BUB-596：卷里有这个用法，词条只有别的词性，补变形时一起补义"
+  },
+  "normalize": {
+   "gloss": {
+    "w:normalize#s1": "使恢复正常；使常态化；使被视为正常"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "recovery": {
+   "gloss": {
+    "w:recovery#s3": "（经济、种群、灾后等的）恢复；回升"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "youthful": {
+   "gloss": {
+    "w:youthful#s2": "年轻人的；充满青春活力的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "sideline": {
+   "gloss": {
+    "w:sideline#s3": "使不能上场；使靠边站"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "water": {
+   "gloss": {
+    "w:water#s4": "流泪；流口水"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "universal": {
+   "gloss": {
+    "w:universal#s1": "全体共有的；通用的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "widely": {
+   "gloss": {
+    "w:widely#s1": "广泛地；遍及各地；（间隔）很大地"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "quiet": {
+   "gloss": {
+    "w:quiet#s2": "（地方、时段、内心）安静的；平静的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "strong": {
+   "gloss": {
+    "w:strong#s2": "强烈的；（酸、碱等）强的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "rental": {
+   "gloss": {
+    "w:rental#s3": "租赁（业务）的；与租金有关的"
+   },
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）",
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "租赁",
+     "note": "bike rental。"
+    }
+   ]
+  },
+  "breakdown": {
+   "gloss": {
+    "w:breakdown#s3": "（关系、系统、精神的）崩溃"
+   },
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）",
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "分解；降解",
+     "note": "the breakdown of waste。"
+    }
+   ]
+  },
+  "sweet": {
+   "gloss": {
+    "w:sweet#s2": "可爱的；体贴的，贴心的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "fresh": {
+   "gloss": {
+    "w:fresh#s1": "新近出现的；新的，未用过的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "expansive": {
+   "gloss": {
+    "w:expansive#s1": "广阔的；广泛的；（姿势）舒展的"
+   },
+   "reason": "BUB-608：释义写窄了，按试卷用法改宽（规划 12-22 定）"
+  },
+  "time": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "时间（指不断流逝的时间）",
+     "note": "time flies；travel back in time。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "so": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "那么（用在句首，引出话题或问题）",
+     "note": "So, how was your trip?"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "right": {
+   "add": [
+    {
+     "pos": "int.",
+     "zh": "好的；对；好，那么（应答，或引出下文）"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "look": {
+   "add": [
+    {
+     "pos": "int.",
+     "zh": "听着；喂（引起对方注意）",
+     "note": "Look, I really need your help."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "there": {
+   "add": [
+    {
+     "pos": "int.",
+     "zh": "好了；瞧",
+     "note": "There! That’s much better."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "again": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "再说一遍（用在问句末，请对方重复）",
+     "note": "What was your name again?"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "love": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "亲爱的（称呼）"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "have": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "使处于（某种状态）",
+     "note": "have it ready；have it all worked out。"
+    },
+    {
+     "pos": "v.",
+     "zh": "邀请……来做客；接待",
+     "note": "Thank you for having me."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "speak": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "说话；口语；演讲",
+     "form": "speaking",
+     "note": "public speaking。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "hopefully": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "满怀希望地"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "drag": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "（时间、事情）过得很慢；拖拉地持续",
+     "note": "drag on。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "reach": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "伸手去够；伸（手）",
+     "note": "reach for the phone；reach into the bag。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "accessible": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "容易得到的；可使用的",
+     "note": "accessible to everyone。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "up": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "（数目、年龄）及以上",
+     "note": "aged 12 and up。"
+    },
+    {
+     "pos": "adj.",
+     "zh": "轮到（某人）的",
+     "note": "You’re up next."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "production": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "（影视、戏剧等的）作品；演出",
+     "note": "a stage production。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "consideration": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "体贴；关心",
+     "note": "show consideration for others。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "engage": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "与……交往互动；接触",
+     "note": "engage with sb/sth。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "engagement": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "交往；接触",
+     "note": "engagement with the outside world。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "terribly": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "很差地；糟糕地"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "couple": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "两个；几个",
+     "note": "a couple feet of snow；the last couple of years。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "closure": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "关闭；停止开放",
+     "note": "road closures。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "advance": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "预先的",
+     "note": "advance booking。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "renew": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "续借；续期；延长……的有效期",
+     "note": "renew a library book。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "out": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "（因伤等）不能上场；缺席"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "drop": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "让……（中途）下车；开车把……送到",
+     "note": "drop me here；drop sb off。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "rush": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "（上下班等的）高峰时段",
+     "note": "the morning rush。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "connection": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "转乘的车次或航班；换乘",
+     "note": "miss a connection。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "set": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "给（头发）做造型",
+     "note": "set one’s hair。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "citation": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "嘉奖；表彰"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "form": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "塑造；影响……的成长"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "brain": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "聪明人"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "arrival": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "新到的人或货物",
+     "note": "new arrivals。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "narrowly": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "仔细地；密切地",
+     "note": "watch sb narrowly。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "overtime": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "加时赛"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "claim": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "夺得（奖项、胜利等）",
+     "note": "claim the title。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "build": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "（情绪、力量等）逐渐增强",
+     "note": "The tension built."
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "takeaway": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "要点；值得记住的收获",
+     "note": "key takeaways。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "distinction": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "优异；荣誉"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "follow": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "追求；听从（梦想、内心等）",
+     "note": "follow your dream / heart。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "functional": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "功能的；功能性的"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "life": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "生气；活力",
+     "note": "full of life；bring new life to。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "strength": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "实力",
+     "note": "economic strength。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "wild": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "惊人的；不可思议的"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "virtually": {
+   "add": [
+    {
+     "pos": "adv.",
+     "zh": "在线上；通过网络",
+     "note": "meet virtually。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "wear": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "面带（某种表情）",
+     "note": "wear a smile。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "far": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "更多的；进一步的（further）",
+     "form": "further",
+     "note": "further research。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "punishment": {
+   "add": [
+    {
+     "pos": "n.",
+     "zh": "猛烈的损耗；粗暴对待"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "lost": {
+   "add": [
+    {
+     "pos": "adj.",
+     "zh": "沉浸于……的；入神的",
+     "note": "lost in a book。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
+  },
+  "bathe": {
+   "add": [
+    {
+     "pos": "v.",
+     "zh": "（使）沐浴在（光线）中；笼罩",
+     "note": "bathed in sunlight。"
+    },
+    {
+     "pos": "v.",
+     "zh": "浸泡；浸洗",
+     "note": "bathe the wound。"
+    }
+   ],
+   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
   }
  }
 }

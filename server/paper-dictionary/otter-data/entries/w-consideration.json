@@ -84,9 +84,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:consideration#s3",
+      "pos": "n.",
+      "glossZh": "体贴；关心",
+      "pronunciationId": "w:consideration#p-main",
+      "note": "show consideration for others。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

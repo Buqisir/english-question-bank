@@ -87,9 +87,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:arrival#s3",
+      "pos": "n.",
+      "glossZh": "新到的人或货物",
+      "pronunciationId": "w:arrival#p-main",
+      "note": "new arrivals。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

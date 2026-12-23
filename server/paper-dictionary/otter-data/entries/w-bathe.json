@@ -74,9 +74,37 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:bathe#s2",
+      "pos": "v.",
+      "glossZh": "（使）沐浴在（光线）中；笼罩",
+      "pronunciationId": "w:bathe#p-main",
+      "note": "bathed in sunlight。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bathe#s3",
+      "pos": "v.",
+      "glossZh": "浸泡；浸洗",
+      "pronunciationId": "w:bathe#p-main",
+      "note": "bathe the wound。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

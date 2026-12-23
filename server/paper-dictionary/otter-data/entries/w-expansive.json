@@ -41,7 +41,7 @@
     {
       "senseId": "w:expansive#s1",
       "pos": "adj.",
-      "glossZh": "广阔的；广泛的",
+      "glossZh": "广阔的；广泛的；（姿势）舒展的",
       "pronunciationId": "w:expansive#p-main",
       "origin": "dictionary",
       "counts": {
@@ -53,6 +53,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

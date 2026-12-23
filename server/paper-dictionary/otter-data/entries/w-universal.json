@@ -40,7 +40,7 @@
     {
       "senseId": "w:universal#s1",
       "pos": "adj.",
-      "glossZh": "全体共有的",
+      "glossZh": "全体共有的；通用的",
       "pronunciationId": "w:universal#p-main",
       "origin": "dictionary",
       "counts": {
@@ -65,6 +65,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

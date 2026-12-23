@@ -114,11 +114,25 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:again#s-new-86c432c35eac81dc",
+      "pos": "adv.",
+      "glossZh": "再说一遍（用在问句末，请对方重复）",
+      "pronunciationId": "w:again#p-main",
+      "note": "What was your name again?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:again-and-again",
     "w:all-over-again",

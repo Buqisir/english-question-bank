@@ -517,6 +517,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:reach#s-new-559b11eee2acf339",
+      "pos": "v.",
+      "glossZh": "伸手去够；伸（手）",
+      "pronunciationId": "w:reach#p-main",
+      "note": "reach for the phone；reach into the bag。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -529,8 +543,8 @@
       "reason": "大写同形缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

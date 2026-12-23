@@ -277,6 +277,20 @@
       "origin": "dictionary",
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:wear#s-new-db07d31ffb854cff",
+      "pos": "v.",
+      "glossZh": "面带（某种表情）",
+      "pronunciationId": "w:wear#p-main",
+      "note": "wear a smile。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -285,8 +299,8 @@
       "reason": "旧拼法、航海用法或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-20",
+  "version": 5,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:wear-down",
     "w:wear-in",

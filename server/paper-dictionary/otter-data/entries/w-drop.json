@@ -604,6 +604,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:drop#s-new-f33f69d1d409fe63",
+      "pos": "v.",
+      "glossZh": "让……（中途）下车；开车把……送到",
+      "pronunciationId": "w:drop#p-main",
+      "note": "drop me here；drop sb off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -612,8 +626,8 @@
       "reason": "各领域专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

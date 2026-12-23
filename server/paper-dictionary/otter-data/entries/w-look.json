@@ -649,6 +649,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:look#s-new-022dd619517ce332",
+      "pos": "int.",
+      "glossZh": "听着；喂（引起对方注意）",
+      "pronunciationId": "w:look#p-main",
+      "note": "Look, I really need your help.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -657,8 +671,8 @@
       "reason": "专门用法或本批无明确例证"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

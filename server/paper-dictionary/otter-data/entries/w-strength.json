@@ -366,6 +366,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:strength#s-new-fcb105a0047bae17",
+      "pos": "n.",
+      "glossZh": "实力",
+      "pronunciationId": "w:strength#p-main",
+      "note": "economic strength。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -374,8 +388,8 @@
       "reason": "专业义或罕用义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

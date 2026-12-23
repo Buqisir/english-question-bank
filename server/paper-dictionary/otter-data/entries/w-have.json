@@ -552,6 +552,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:have#s-new-ee938e315188e592",
+      "pos": "v.",
+      "glossZh": "使处于（某种状态）",
+      "pronunciationId": "w:have#p-main",
+      "note": "have it ready；have it all worked out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:have#s-new-4a46428b6d82e716",
+      "pos": "v.",
+      "glossZh": "邀请……来做客；接待",
+      "pronunciationId": "w:have#p-main",
+      "note": "Thank you for having me.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -564,8 +592,8 @@
       "reason": "地域、专门或低频用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

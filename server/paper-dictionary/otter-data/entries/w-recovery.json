@@ -88,7 +88,7 @@
     {
       "senseId": "w:recovery#s3",
       "pos": "n.",
-      "glossZh": "经济回升",
+      "glossZh": "（经济、种群、灾后等的）恢复；回升",
       "pronunciationId": "w:recovery#p-main",
       "origin": "dictionary",
       "counts": {
@@ -100,6 +100,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

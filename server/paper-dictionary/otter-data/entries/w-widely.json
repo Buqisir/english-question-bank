@@ -55,7 +55,7 @@
     {
       "senseId": "w:widely#s1",
       "pos": "adv.",
-      "glossZh": "广泛地；遍及各地",
+      "glossZh": "广泛地；遍及各地；（间隔）很大地",
       "pronunciationId": "w:widely#p-main",
       "origin": "dictionary",
       "counts": {
@@ -80,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

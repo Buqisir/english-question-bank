@@ -1072,6 +1072,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:set#s-new-6f29f4f178c934e4",
+      "pos": "v.",
+      "glossZh": "给（头发）做造型",
+      "pronunciationId": "w:set#p-main",
+      "note": "set one’s hair。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1080,8 +1094,8 @@
       "reason": "工艺专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-22",
+  "version": 6,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

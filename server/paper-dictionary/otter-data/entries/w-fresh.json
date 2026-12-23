@@ -58,7 +58,7 @@
     {
       "senseId": "w:fresh#s1",
       "pos": "adj.",
-      "glossZh": "新近出现的",
+      "glossZh": "新近出现的；新的，未用过的",
       "pronunciationId": "w:fresh#p-main",
       "origin": "gaokao",
       "counts": {
@@ -413,8 +413,8 @@
       "reason": "行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -308,6 +308,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:wild#s-new-09abff77cbc71449",
+      "pos": "adj.",
+      "glossZh": "惊人的；不可思议的",
+      "pronunciationId": "w:wild#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -316,8 +329,8 @@
       "reason": "专名，相关命中留空"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:go-wild",
     "w:run-wild",
