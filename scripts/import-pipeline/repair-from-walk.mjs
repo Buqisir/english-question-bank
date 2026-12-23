@@ -46,6 +46,9 @@ const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
 const NOT_YET = {
+  'T2.hyphen-joined-dash': '是破折号还是并列省略缺空格要看句意：对照原卷后用 X1 写明改法（rain – your / nano- and）',
+  'T2.hyphen-joined-dash-suspect': '疑似破折号或多余连字符：对照原卷和句意后用 X1 写明改法，合法复合词不改',
+  'T3.space-after-hyphen': '复合词去空格还是改成破折号要看句意：对照原卷后用 X1 写明改法',
   L: '这条听力规则还没有确定的自动修法',
   G1: '写作框缺的给定内容要照原卷（含答题卡）补；题干写明的题目、收信人和 Owner 给的文字能补（detail.promptTitle / letterTo / ownerParts + ownerRef）',
   W12: '标题排版是结构改动，这一版返修命令还不做',
@@ -87,7 +90,7 @@ export function classifyFindings(report) {
     else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
     else {
-      const reason = NOT_YET[ruleId.split('.')[0]] ?? NOT_YET[ruleId[0]] ?? '这条规则还没有确定的自动修法'
+      const reason = NOT_YET[ruleId] ?? NOT_YET[ruleId.split('.')[0]] ?? NOT_YET[ruleId[0]] ?? '这条规则还没有确定的自动修法'
       skipped.push({ key: finding.key, reason })
     }
   }

@@ -7,10 +7,21 @@
 //   level: 'fail' (排版失败 or worse) | 'candidate' (an Agent or the Owner decides).
 // index/length are UTF-16 offsets into the checked text.
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v1'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v2'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
+
+// BUB-597: retyped source papers print a dash as a bare hyphen with a space on one side or none
+// (「rain-your umbrella」, 「boy -his」). No compound word ends in one of these words, so a single
+// hyphen before one is a dash (「nano-and microplastic」 lacks a space instead; both are wrong).
+const DASH_BEFORE = 'and|but|nor|(?<!what-|as-)if|unless|although|though|because|which|whose|where|when|while|including|especially|perhaps|he|she|we|they|your|his|her|their|our|this|that|these|those|the|a|had|has|was|were|should|would|could|not|sure|again'
+const CONTRACTION = '(?:I|you|he|she|it|we|they|that|there)’(?:s|m|d|ll|re|ve)'
+// Second parts of compounds whose first part is a plural (hands-on, decades-long, values-driven).
+const AFTER_PLURAL = 'on|off|up|by|old|long|free|only|based|focused|driven|related|oriented|style|type|wide|mad|loving|productivity|injury|old-fashioned'
+// Not inside a longer compound (state-of-the-art), an address or a name such as Barcelona-Real.
+const WORD_START = `(?<![${LATIN}0-9’'./@_-])`
+const WORD_END = `(?![${LATIN}0-9’'/@_-]|\\.[${LATIN}])`
 
 // Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
 // it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
@@ -21,6 +32,18 @@ const TEXT_RULES = [
     message: '直撇号或直单引号，金样用 ’ ‘' },
   { id: 'T2.hyphen-as-dash', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?;:”’]) -{1,2} (?=[${LATIN}0-9“‘])|(?<=[${LATIN}])--(?=[${LATIN}])`, 'gu'),
     message: '连字符当破折号，金样破折号是「 – 」' },
+  { id: 'T2.hyphen-joined-dash', level: 'fail',
+    pattern: new RegExp(`(?<=${WORD_START}[${LATIN}][${LATIN}’]+)-(?=(?:(?:${DASH_BEFORE})|${CONTRACTION})${WORD_END})|(?<=${WORD_START}(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten))-(?=(?:and|or|to)${WORD_END})|(?<=）|[${CJK}]\\)) ?-{1,2} (?=[${LATIN}])`, 'gu'),
+    message: '连字符和虚词粘在一起：多半是破折号「 – 」印成了连字符，或并列省略（nano- and）缺空格' },
+  { id: 'T2.hyphen-joined-dash-suspect', level: 'candidate',
+    // A space only before the hyphen, a hyphen right after a closing mark, a plural before the
+    // hyphen, or an article or 「is」 before it (「the-sea」): a person decides from the sentence.
+    pattern: new RegExp(`(?<=[${LATIN}]{2}) -(?=[${LATIN}]{2})|(?<=[!?”])- ?(?=[${LATIN}“](?!tyle\\b|ype\\b|ike\\b))|(?<=${WORD_START}[${LATIN}]{3,}[^aiosu\\W\\d_]s)-(?=(?!(?:${AFTER_PLURAL})\\b)[a-z]+${WORD_END})|(?<=${WORD_START}(?:[Tt]he|an|is))-(?=[${LATIN}]+${WORD_END})|(?<=[a-z]-is)-(?=now\\b)|(?<=${WORD_START}(?!either)[${LATIN}]{3,})-(?=or${WORD_END})`, 'gu'),
+    message: '疑似破折号印成了连字符，或词间多了连字符，对照原卷和句意' },
+  { id: 'T3.space-after-hyphen', level: 'fail',
+    // 「high- and low-skill」 is a suspended compound and keeps its space.
+    pattern: new RegExp(`(?<=[${LATIN}])- (?=(?!(?:and|or|to|nor|but|versus|vs|through)\\b)[${LATIN}])`, 'gu'),
+    message: '连字符后多空格：复合词应连写（self-fulfilling）；句意是插入语时改成破折号「 – 」' },
   { id: 'T2.em-dash-in-english', level: 'fail', pattern: new RegExp(`(?<=[${LATIN},.!?”’]) ?— ?(?=[${LATIN}“‘]|\\s*$)`, 'gmu'),
     message: '英文里用了 em-dash，金样是前后各一空格的 en-dash「 – 」' },
   { id: 'T2.en-dash-spacing', level: 'fail', pattern: new RegExp(`(?<=[${LATIN}])–|–(?=[${LATIN}])`, 'gu'),

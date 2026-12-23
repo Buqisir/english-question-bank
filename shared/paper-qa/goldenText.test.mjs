@@ -23,6 +23,29 @@ test('hyphen, double hyphen and em dash used as a dash fail; compounds and range
   assert.deepEqual(checkGoldenText('中文注释——破折号不查'), [])
 })
 
+test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; real compounds pass', () => {
+  for (const text of ['This is real rain-your umbrella may protect you', 'fur-unless you understand', 'The town-the capital',
+    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'nano-and microplastic', '10-to 12-year-olds',
+    'for one-to three-year-olds', 'a stall (摊位)-- and hit a tree']) {
+    assert.deepEqual(ids(checkGoldenText(text)), ['T2.hyphen-joined-dash'], text)
+  }
+  for (const text of ['The little boy -his name', 'the “bear capital”-the town', 'Figure It Out!-Playing with Math', 'you help?- Emma',
+    'their wild ancestors-wolves', 'critical functions-like turn signals', 'links the-sea and health', 'Change an-Attitude', 'purposeful-or at least']) {
+    const found = checkGoldenText(text)
+    assert.deepEqual(found.map(({ ruleId, level }) => [ruleId, level]), [['T2.hyphen-joined-dash-suspect', 'candidate']], text)
+  }
+  for (const text of ['a self- fulfilling prophecy', 'tug-of- war', 'a T- shirt', 'use words- not fists']) {
+    assert.deepEqual(ids(checkGoldenText(text)), ['T3.space-after-hyphen'], text)
+  }
+  for (const text of ['high- and low-skill users', '16- to 21-year-olds', 'one- or two-word answers', 'wind- and storm-resistant',
+    'state-of-the-art hands-on work', 'decades-long, values-driven, points-based', 'passers-by and runners-up', 'an either-or choice', 'a what-if story',
+    'a human-like, sought-after must-have', 'a straight-A student', 'words ending -o are nouns', 'D.C.-area writers', 'a jack-o’-lantern',
+    'a rent-a-car desk', 'a “win-win”-style deal', 'Barcelona-Real Madrid', 'the Myers-Briggs test', 'a glow-in-the-dark toy',
+    'visit www.a.org/the-sea', 'thank-you notes', 'a know-it-all', 'the self-\nfulfilling prophecy']) {
+    assert.deepEqual(ids(checkGoldenText(text)).filter((id) => /hyphen/u.test(id)), [], text)
+  }
+})
+
 test('missing space after English punctuation fails; abbreviations and decimals pass', () => {
   assert.deepEqual(ids(checkGoldenText('visualize,sketch and plan')), ['T3.no-space-after-punctuation'])
   assert.deepEqual(ids(checkGoldenText('thesaurus (同义词词典).I use it')), ['T3.no-space-after-punctuation'])

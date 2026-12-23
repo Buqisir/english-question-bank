@@ -75,3 +75,18 @@ test('X1 matches whole words, never inside another word', () => {
   const result = reviewedTextEdits(review('I saw that a owl.'), finding('I saw that a owl.', [{ before: 'a', after: 'an' }]))
   equal(result.edits?.[0].start, 'I saw that '.length)
 })
+
+test('X1 edits marks in listening options and model essays only when named exactly', () => {
+  const at = (jsonPointer, text) => ({ targets: [{ jsonPointer, before: text, corrections: [] }] })
+  const hyphen = (jsonPointer, more = {}) => ({ detail: { context: 'in a fast- changing world', reason: '复合词连写',
+    edits: [{ before: 'fast- changing', after: 'fast-changing' }], ...(jsonPointer ? { jsonPointer } : {}), ...more } })
+  const option = '/listening/questions/3/options/1/text'
+  const essay = '/groups/7/writingTask/officialModelAnswer'
+  const text = 'We live in a fast- changing world.'
+  equal(reviewedTextEdits(at(option, text), hyphen(option)).edits?.[0].category, 'source_mark')
+  ok(reviewedTextEdits(at(option, text), hyphen()).reason, 'an option needs its pointer')
+  ok(reviewedTextEdits(at(essay, text), hyphen(essay)).reason, 'an essay needs the Owner')
+  equal(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x' })).edits?.length, 1)
+  ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')
+  for (const pointer of ['/listening/transcript/0/text', '/answers/3/value']) ok(reviewedTextEdits(at(pointer, text), hyphen(pointer)).reason)
+})
