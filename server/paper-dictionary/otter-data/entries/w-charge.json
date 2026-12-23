@@ -512,6 +512,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:charge#s-new-f40458c6ca408b62",
+      "pos": "n.",
+      "glossZh": "负责；掌管",
+      "pronunciationId": "w:charge#p-main",
+      "note": "in charge of、take charge。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -520,8 +534,8 @@
       "reason": "行业或历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

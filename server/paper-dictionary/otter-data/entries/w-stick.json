@@ -454,6 +454,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:stick#s-new-87001707955f10d7",
+      "pos": "v.",
+      "glossZh": "坚持；遵守（和 to 连用）",
+      "pronunciationId": "w:stick#p-main",
+      "note": "stick to the plan。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -462,7 +476,7 @@
       "reason": "旧行业义或游戏专义"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,

@@ -216,6 +216,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:deal#s-new-5c07c70abca55ba7",
+      "pos": "v.",
+      "glossZh": "处理；应对（和 with 连用）",
+      "pronunciationId": "w:deal#p-main",
+      "note": "deal with a problem。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -224,8 +238,8 @@
       "reason": "木材专门用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

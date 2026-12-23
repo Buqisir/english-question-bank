@@ -259,6 +259,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:weigh#s-new-b14f0a6ee5dc1bca",
+      "pos": "v.",
+      "glossZh": "使担忧；压在心头（和 on、down 连用）",
+      "pronunciationId": "w:weigh#p-main",
+      "note": "weigh on her mind。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -267,8 +281,8 @@
       "reason": "专名或航海用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
