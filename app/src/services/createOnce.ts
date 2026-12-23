@@ -21,6 +21,18 @@ export function newIntent(): string {
   return crypto.randomUUID()
 }
 
+/** 这次「想建」现在用的编号；还没有就先定下来。关网页时记在本机，下次打开接着用。 */
+export function requestIdFor(intentKey: string): string {
+  const request = held.get(intentKey) ?? { id: crypto.randomUUID(), uncertain: false }
+  held.set(intentKey, request)
+  return request.id
+}
+
+/** 接着用上次记下的编号；上次到没到服务器说不准。 */
+export function adoptRequestId(intentKey: string, id: string) {
+  held.set(intentKey, { id, uncertain: true })
+}
+
 export async function createOnce<T>(intentKey: string, send: (requestId: string) => Promise<T>,
   { notDone }: { notDone?: readonly string[] } = {}): Promise<T> {
   const request = held.get(intentKey) ?? { id: crypto.randomUUID(), uncertain: false }

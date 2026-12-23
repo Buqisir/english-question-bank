@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // BUB-630 新建防重，真浏览器、真页面，接口是假的（按服务器的规矩认编号）。七处新建，各走两种丢法：
 //   丢一次：点一下，回信丢了，页面自己补发，人看到的是成功，服务器上只有一份。
-//   丢两次：点一下没成，再点一次成了，服务器上还是只有一份。
+//   丢两次：点一下没成，再点一次成了，服务器上还是只有一份。新字帖有自动保存，不用人再点，这里改成中途又改了名字。
 // BASELINE_REF=<提交> 用那一版的前端跑，旧代码应当红。
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
@@ -13,12 +15,14 @@ import { defaultCopybookRecipe } from '../shared/copybook/copybookRecipe.mjs'
 const root = path.resolve(import.meta.dirname, '..')
 const baseline = process.env.BASELINE_REF
 const sources = ['services/copybook.ts', 'services/copybookShelf.ts', 'services/draftPapers.ts', 'services/mySpace.ts',
-  'features/copybook/CopybookEditorPage.tsx', 'features/listening-notebook/api.ts',
+  'features/copybook/CopybookEditorPage.tsx', 'features/my-space/CopybookShelfPage.tsx', 'features/listening-notebook/api.ts',
   'features/listening-notebook/AddNotebookDialog.tsx', 'features/listening-notebook/NotebookCollection.tsx'].map(file => `app/src/${file}`)
 const old = new Map(baseline ? sources.map(file => [path.join(root, file),
   execFileSync('git', ['show', `${baseline}:${file}`], { cwd: root, encoding: 'utf8' })]) : [])
 const page = '/create-once-test'
-const server = await createServer({ root: path.join(root, 'app'), logLevel: 'error', server: { port: 0, host: '127.0.0.1' }, plugins: [{
+// 自己的依赖缓存：几个页面检查同时跑、共用一份时会互相作废，页面打不开。
+const cacheDir = mkdtempSync(path.join(tmpdir(), 'eqb-create-once-'))
+const server = await createServer({ root: path.join(root, 'app'), cacheDir, logLevel: 'error', server: { port: 0, host: '127.0.0.1' }, plugins: [{
   name: 'create-once-test', enforce: 'pre', load: id => old.get(id),
   configureServer(vite) {
     vite.middlewares.use(page, async (req, res, next) => {
@@ -99,9 +103,12 @@ const flows = {
     failed: view => view.getByRole('dialog').getByText(/到个人空间没成功|没连上/).first().waitFor(), done: view => view.getByText(/已保存到个人空间/).first().waitFor() },
 }
 
+let warm = false
 async function run(name, flow, losses) {
   const view = await browser.newPage({ viewport: { width: 1470, height: 801 } })
-  view.setDefaultTimeout(10_000)
+  // 头一个要等 Vite 编好依赖，机器忙时十秒不够。
+  view.setDefaultTimeout(warm ? 10_000 : 60_000)
+  warm = true
   const errors = [], made = [], byRequest = new Map()
   view.on('pageerror', error => errors.push(error.message))
   const drafts = new Map([['A', draft('A', '原卷')]])
@@ -140,7 +147,7 @@ async function run(name, flow, losses) {
   try {
     await view.goto(`${origin}${page}?page=${flow.page}`)
     await flow.start(view)
-    if (losses > 1 || baseline) { await flow.failed(view); await (flow.again ?? flow.start)(view) }
+    if (losses > 1 || baseline) { if (baseline || name !== '新字帖') await flow.failed(view); await (flow.again ?? flow.start)(view) }
     await flow.done(view)
     assert.equal(made.length, 1, `服务器上有 ${made.length} 份`)
     flow.check?.(made)
@@ -164,4 +171,5 @@ try {
 } finally {
   await browser.close()
   await server.close()
+  rmSync(cacheDir, { recursive: true, force: true })
 }
