@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "root": "papers",
+  "papers": [
+    {"group": "dev", "file": "26.3山东东营高三一模英语试卷.docx", "sha256": "ccc6c15c93b1e58764d89e3ba21b24fc35ac9b792cc3176f94b1bbe4bedfe9b3"},
+    {"group": "dev", "file": "26.3山东德州高三一模英语试卷.docx", "sha256": "af9f794bbacc9f795f3c59867c6e9488adb1331d29d3d041b895a18553befc01"},
+    {"group": "dev", "file": "26.3山东济宁高三一模英语试卷.docx", "sha256": "4c6107346c8914d8beae5b4a4efc6e5979a833d7eb0cd851185e4408c0aa1591"},
+    {"group": "dev", "file": "26.3山东淄博高三一模英语试卷.docx", "sha256": "82336e5aae78efb48ee8b5772c8c81489855e9f87efe2312a21e975984afb1a8"},
+    {"group": "dev", "file": "26.3山东滨州高三一模英语试卷.docx", "sha256": "1cbbc0c7482d3635c3a9998b2eee22d1c0e9d6244ed7fa0ffbfb1c412629e422"},
+    {"group": "dev", "file": "26.3山东烟台高三一模英语试卷.docx", "sha256": "d57a37f0a1fa42dd1f08b96bb41af88a21aa2aa7e2467a4ee4146e653e12f404"},
+    {"group": "dev", "file": "26.3山东菏泽高三一模英语试卷.docx", "sha256": "a8b4931bf5ac899167aa81b41058b27142ac7d416f54bd8634706c2404727e26"},
+    {"group": "dev", "file": "26.3山东青岛高三一模英语试卷.docx", "sha256": "28290460bd2ca6311787ce4e8e0876eaee4721e570cf68a319346e9e9d72d830"},
+    {"group": "dev", "file": "26.3广东广州高三一模英语试卷.docx", "sha256": "bf5945157b4dd1232eff7765f5d614e412ebeb11e04ffd72ce1c942df90ad37f"},
+    {"group": "dev", "file": "26.3广东深圳高三一模英语试卷.docx", "sha256": "0e114693e913d29d07bdcbbbf5ff5f2da8e412714dd770b0a2a596692ff5ffd9"},
+    {"group": "dev", "file": "26.3安徽江南十校高三开学考英语试卷.docx", "sha256": "61fb5afdde78728b1b31c8ace6565cc9890289ef88b19f28f02e0949c906bdce"},
+    {"group": "dev", "file": "26.3四川成都石室中学高三二诊英语试卷.docx", "sha256": "78c481e7f620756159639bb882c4027a118b1acd8780261a4d972c500953b81e"},
+    {"group": "regression", "file": "26.3江苏七校高三联考英语试卷.docx", "sha256": "11c67090e6739966f5bee488268a4f4d6d632c3ad71a195917cbd3d6e8bde7fe"},
+    {"group": "regression", "file": "26.3江苏苏锡常镇四市高三一模英语试卷.docx", "sha256": "a9af49f10fe4984c9dbec57e0adbb6c37ef9ec6256c9c019d9d48546c29adf26"},
+    {"group": "regression", "file": "26.3河北唐山高三一模英语试卷.docx", "sha256": "c4d8952d628ae466aacda6a4e2c630da3a7c8d85b1ee928e6ceddcbb488defbb"},
+    {"group": "regression", "file": "26.3河北石家庄高三质检一英语试卷.docx", "sha256": "0937f42ce66c86218caf6db90a2b435245073d5af78e86041c6672c0abcffc8f"},
+    {"group": "blind1", "file": "26.3浙江宁波十校高三联考英语试卷.docx", "sha256": "ee10da8737ae32597eb41334a325119efc249c8f36ae5645d36565075768d08a"},
+    {"group": "blind1", "file": "26.3福建泉州高三质检英语试卷.docx", "sha256": "57b773a2595296d176aaa3e2a0f03f8b655a8e6f2340c9e20f1098a053dc4f05"},
+    {"group": "blind2", "file": "26.3福建福州高三质量检测英语试卷.docx", "sha256": "63998de48af45f56c22ad5ddc5b77df6249c0e9a348a8bbef5884f2e49314be0"},
+    {"group": "blind2", "file": "26.3重庆市南开中学高三第六次质量检测英语试卷.docx", "sha256": "e36fc322264fe81807e93d6c35f78640eee999d45def99b327d892ad55329df3"}
+  ]
+}

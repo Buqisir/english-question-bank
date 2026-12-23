@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "selection_seed": "stress-gold-v1",
+  "frozen_before_evaluation": true,
+  "required_passages": 12,
+  "unassigned_replacement_slots": 3,
+  "assignments": [
+    {"group": "red_team", "paper_id": "paper-2021-ii", "group_id": "group-2021-ii-reading-b", "passage": "B", "status": "awaiting_teacher", "labels": {}},
+    {"group": "red_team", "paper_id": "paper-zj-2026-jan", "group_id": "group-zj-2026-jan-reading-a", "passage": "A", "status": "awaiting_teacher", "labels": {}},
+    {"group": "red_team", "paper_id": "paper-2026-i", "group_id": "group-2026-i-reading-b", "passage": "B", "status": "awaiting_teacher", "labels": {}},
+    {"group": "red_team", "paper_id": "paper-2025-i", "group_id": "group-2025-i-reading-c", "passage": "C", "status": "awaiting_teacher", "labels": {}},
+    {"group": "red_team", "paper_id": "paper-zj-2025-jan", "group_id": "group-zj-2025-jan-reading-a", "passage": "A", "status": "awaiting_teacher", "labels": {}},
+    {"group": "red_team", "paper_id": "paper-zj-2025-jan", "group_id": "group-zj-2025-jan-reading-c", "passage": "C", "status": "awaiting_teacher", "labels": {}},
+
+    {"group": "blind2", "paper_id": "paper-2022-ii", "group_id": "group-2022-ii-reading-b", "passage": "B", "status": "awaiting_teacher", "labels": {}},
+    {"group": "blind2", "paper_id": "paper-2022-ii", "group_id": "group-2022-ii-reading-d", "passage": "D", "status": "awaiting_teacher", "labels": {}},
+    {"group": "blind2", "paper_id": "paper-2024-jia", "group_id": "group-2024-jia-reading-b", "passage": "B", "status": "awaiting_teacher", "labels": {}}
+  ],
+  "replacement_selected_before_reserve_exposure": true,
+  "retired_assignments": [
+    {"group": "blind1", "paper_id": "paper-2024-i", "group_id": "group-2024-i-reading-c", "passage": "C", "status": "retired_after_batch_burn", "labels": {}},
+    {"group": "blind1", "paper_id": "paper-zj-2024-jan", "group_id": "group-zj-2024-jan-reading-c", "passage": "C", "status": "retired_after_batch_burn", "labels": {}},
+    {"group": "blind1", "paper_id": "paper-2021-i", "group_id": "group-2021-i-reading-c", "passage": "C", "status": "retired_after_batch_burn", "labels": {}},
+    {"group": "reserve", "paper_id": "paper-2023-jia", "group_id": "group-2023-jia-reading-b", "passage": "B", "status": "retired_after_batch_burn", "labels": {}},
+    {"group": "reserve", "paper_id": "paper-2021-jia", "group_id": "group-2021-jia-reading-d", "passage": "D", "status": "retired_after_batch_burn", "labels": {}},
+    {"group": "reserve", "paper_id": "paper-2023-i", "group_id": "group-2023-i-reading-a", "passage": "A", "status": "retired_after_batch_burn", "labels": {}}
+  ]
+}

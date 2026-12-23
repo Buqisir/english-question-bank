@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-24T02:20:38.721568+00:00",
+  "summary": {
+    "total": 44,
+    "fixed": 20,
+    "open_algorithm": 0,
+    "open_upstream_out_of_scope": 24,
+    "open_source_or_upstream_out_of_scope": 24
+  },
+  "failures": [
+    {
+      "id": "RULE-001",
+      "stage": "red_team_adversarial",
+      "classification": "rule_defect",
+      "minimal_case": "The World Health Organization (WHO) met today.",
+      "failure": "uppercase acronym was swallowed by the lowercase curriculum homograph who",
+      "fix": "explicit full-form evidence now overrides only the matching uppercase occurrence",
+      "regression_test": "test_explicit_acronym_expansion_beats_lowercase_curriculum_homograph",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-002",
+      "stage": "red_team_adversarial",
+      "classification": "rule_defect",
+      "minimal_case": "Glorp\\nmeans a tiny tool.",
+      "failure": "layout newline split an otherwise direct definition",
+      "fix": "only a newline immediately before an explicit defining verb is normalized to whitespace",
+      "regression_test": "test_layout_newline_inside_direct_definition_is_safe_whitespace",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-001",
+      "stage": "harness_review",
+      "classification": "process_defect",
+      "minimal_case": "ALLOW:books -> unexplained_oov",
+      "failure": "AI finalizer could not recover a false script allowance",
+      "fix": "ALLOW:<word> reverse-audit targets and script_allowance_overrides were added",
+      "regression_test": "test_allowed_hit_audit_can_recover_a_false_script_allowance",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-002",
+      "stage": "sealed_gate_review",
+      "classification": "process_defect",
+      "minimal_case": "run blind1 twice before recording pass or burn",
+      "failure": "the first gate implementation did not record exposure and allowed repeated viewing",
+      "fix": "sealed evaluation now appends an expose event and reserve replacements preserve stage order",
+      "regression_test": "test_sealed_evaluation_records_one_exposure_event",
+      "status": "fixed"
+    },
+    {
+      "id": "ADAPTER-001",
+      "stage": "json_adapter",
+      "classification": "coverage_gap",
+      "minimal_case": "sevenChoices optionBank and writing continuationStarters",
+      "failure": "the initial adapter only extracted reading groups",
+      "fix": "explicit student-visible routes now cover reading, sevenChoices, cloze, grammarFill, and writing",
+      "regression_test": "test_student_visible_adapter_covers_nonreading_group_shapes",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-003",
+      "stage": "red_team_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "facilities- perfect; redirected-so; there-not",
+      "failure": "ASCII clause dashes were normalized or auto-allowed as reliable compounds",
+      "fix": "horizontal rejoin now requires an existing multi-part boundary and clause-link parts block auto allowance",
+      "regression_test": "test_ascii_dash_clause_seams_are_not_auto_allowed_compounds",
+      "status": "fixed"
+    },
+    {
+      "id": "ADAPTER-002",
+      "stage": "red_team_dual_ai",
+      "classification": "coverage_gap",
+      "minimal_case": "[表: fig-paper-reading-a-table-1] Los Angeles Rams",
+      "failure": "non-student table resource identifiers entered lexical scanning",
+      "fix": "the explicit leading table-resource marker is removed while visible table text is retained",
+      "regression_test": "test_table_resource_marker_is_not_student_visible_vocabulary",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-004",
+      "stage": "red_team_dual_ai",
+      "classification": "data_boundary_defect",
+      "minimal_case": "car-centric",
+      "failure": "centric was treated as a trusted transparent component through family expansion",
+      "fix": "centric remains auditable but cannot support structural auto allowance",
+      "regression_test": "test_untrusted_hyphen_component_stays_in_ai_review",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-005",
+      "stage": "red_team_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "What do the underlined words \"embark on\" mean in Paragraph 7?",
+      "failure": "plural words and multiword guessing targets were not exempted",
+      "fix": "guessing-question grammar now accepts word/words and phrase/phrases and captures all quoted target tokens",
+      "regression_test": "test_plural_words_guessing_question_exempts_all_quoted_target_words",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-006",
+      "stage": "red_team_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "who'd",
+      "failure": "a regular contraction stayed raw OOV",
+      "fix": "who'd was added to the explicit contraction set",
+      "regression_test": "test_who_d_is_a_regular_contraction",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-007",
+      "stage": "red_team_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "gunshot",
+      "failure": "closed-compound search invented gun + hot through an internal inflection boundary",
+      "fix": "closed compounds require exact internal curriculum components after whole-word inflection repair",
+      "regression_test": "test_closed_compound_does_not_invent_inflected_internal_boundary",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-008",
+      "stage": "blind1_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "Holistic medicine-combining treatments can help.",
+      "failure": "a confirmed source punctuation seam was auto-allowed as a hyphen compound",
+      "fix": "the evidence-bound surface form is blocked without changing the general opaque-compound policy",
+      "regression_test": "test_confirmed_ascii_seam_is_blocked_without_banning_opaque_compounds",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-003",
+      "stage": "sealed_gate_review",
+      "classification": "process_defect",
+      "minimal_case": "rerun a burned blind batch after a rule fix",
+      "failure": "the sealed evaluator had no protected route for converting a burned batch into regression evidence",
+      "fix": "--burned-as-regression now requires an existing burn event and never appends a new exposure event",
+      "regression_test": "test_burned_sealed_batch_can_only_rerun_as_regression",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-004",
+      "stage": "red_team_dual_ai",
+      "classification": "teacher_workload_defect",
+      "minimal_case": "oaks routed as both P6 and OOV:oaks",
+      "failure": "one surface word could create two AI decisions and two teacher tasks",
+      "fix": "a candidate primary route now suppresses the duplicate raw-OOV target",
+      "regression_test": "test_candidate_word_is_not_duplicated_as_a_second_oov_teacher_task",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-005",
+      "stage": "red_team_dual_ai",
+      "classification": "authority_boundary_defect",
+      "minimal_case": "ALLOW:hands-on after an existing teacher approval",
+      "failure": "the AI reverse audit could reopen an already approved teacher event",
+      "fix": "teacher-approved lexical and derivational allowances are excluded from AI reverse-audit targets",
+      "regression_test": "test_teacher_approved_allowance_is_not_reopened_by_ai_audit",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-006",
+      "stage": "freeze_review",
+      "classification": "process_defect",
+      "minimal_case": "an audit bound to the screening bytes but not to CLASSIFICATION.md",
+      "failure": "two reviewers could silently use different or stale AI review instructions",
+      "fix": "screening and both audit artifacts now bind to the same review-policy SHA-256",
+      "regression_test": "test_audit_must_bind_to_frozen_review_policy",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-007",
+      "stage": "red_team_dual_ai",
+      "classification": "metrics_defect",
+      "minimal_case": "source_token_fusion counted as an algorithm rule defect",
+      "failure": "consensus source pollution could incorrectly burn an otherwise stable algorithm batch",
+      "fix": "source-data defects and algorithm rule defects now have separate counts and report sections",
+      "regression_test": "test_consensus_source_defect_is_not_counted_as_algorithm_rule_defect",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-009",
+      "stage": "reserve_dual_ai",
+      "classification": "rule_defect",
+      "minimal_case": "Which is closest in meaning to \"a dab hand\" in paragraph 1?",
+      "failure": "a quoted guessing phrase without the word underlined leaked dab into raw OOV",
+      "fix": "the explicit closest-in-meaning stem now exempts every token in its quoted target phrase",
+      "regression_test": "test_closest_in_meaning_question_exempts_quoted_phrase_without_underlined",
+      "status": "fixed"
+    },
+    {
+      "id": "RULE-010",
+      "stage": "red_team_dual_ai",
+      "classification": "context_rule_defect",
+      "minimal_case": "pod（豆荚） followed later by pods",
+      "failure": "a reliable inflection of the explicitly glossed target was treated as a new unexplained word",
+      "fix": "Chinese gloss evidence now follows only reliable inflections of the exact target, never derivations or neighboring words",
+      "regression_test": "test_chinese_annotation_covers_only_reliable_inflections_of_target",
+      "status": "fixed"
+    },
+    {
+      "id": "PIPE-008",
+      "stage": "dual_ai_merge",
+      "classification": "teacher_workload_defect",
+      "minimal_case": "cellshydrogen was both a consensus source fusion and a teacher vocabulary boundary",
+      "failure": "confirmed source corruption could still create a teacher vocabulary task",
+      "fix": "consensus source-data issues are routed only to source QA and removed from lexical teacher tasks",
+      "regression_test": "test_consensus_source_pollution_does_not_create_teacher_vocabulary_task",
+      "status": "fixed"
+    },
+    {
+      "id": "UPSTREAM-paper-2023-yi-21",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2023-yi",
+      "json_pointer": "/content/questions/q-2023-yi-023/stem",
+      "added_tokens": [
+        "b"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2023-yi-22",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2023-yi",
+      "json_pointer": "/content/questions/q-2023-yi-027/stem",
+      "added_tokens": [
+        "c"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2023-yi-23",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2023-yi",
+      "json_pointer": "/content/questions/q-2023-yi-031/stem",
+      "added_tokens": [
+        "d"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2022-i-24",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2022-i",
+      "json_pointer": "/content/questions/q-2022-i-023/stem",
+      "added_tokens": [
+        "b"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2022-i-25",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2022-i",
+      "json_pointer": "/content/questions/q-2022-i-027/stem",
+      "added_tokens": [
+        "c"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2022-i-26",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2022-i",
+      "json_pointer": "/content/questions/q-2022-i-031/stem",
+      "added_tokens": [
+        "d"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2021-ii-27",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2021-ii",
+      "json_pointer": "/content/questions/q-2021-ii-023/stem",
+      "added_tokens": [
+        "b"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2021-ii-28",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2021-ii",
+      "json_pointer": "/content/questions/q-2021-ii-027/stem",
+      "added_tokens": [
+        "c"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "UPSTREAM-paper-2021-ii-29",
+      "stage": "raw_to_paper_asset",
+      "classification": "upstream_import_fidelity",
+      "paper_id": "paper-2021-ii",
+      "json_pointer": "/content/questions/q-2021-ii-031/stem",
+      "added_tokens": [
+        "d"
+      ],
+      "dropped_tokens": [
+        "a"
+      ],
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "SOURCE-paper-2024-ii-30",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2024-ii",
+      "passage": "D",
+      "type": "source_punctuation_seam",
+      "word": "ai-the",
+      "reviewer_reasons": {
+        "A": "破折号丢失形成词内连字符",
+        "B": "ASCII 连字符实际承担破折号边界"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2023-yi-31",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2023-yi",
+      "passage": "B",
+      "type": "source_spelling",
+      "word": "suset",
+      "reviewer_reasons": {
+        "A": "sunset 缺少字母 n",
+        "B": "题目将 sunset 拼成 suset"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2026-i-32",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2026-i",
+      "passage": "A",
+      "type": "source_punctuation_seam",
+      "word": "redirected-so",
+      "reviewer_reasons": {
+        "A": "破折号丢失形成词内连字符",
+        "B": "ASCII 连字符实际承担破折号边界"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2026-i-33",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2026-i",
+      "passage": "B",
+      "type": "source_punctuation_seam",
+      "word": "there-not",
+      "reviewer_reasons": {
+        "A": "破折号丢失形成词内连字符",
+        "B": "ASCII 连字符实际承担破折号边界"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2021-ii-34",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2021-ii",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "sessionfelt",
+      "reviewer_reasons": {
+        "A": "session 与标题 Felt 黏连",
+        "B": "session 与 Felt 栏目标题黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-35",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "ammonialiquid",
+      "reviewer_reasons": {
+        "A": "ammonia 与标题 Liquid 黏连",
+        "B": "ammonia 与 Liquid 黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-36",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "batteriesbatteries",
+      "reviewer_reasons": {
+        "A": "标题与正文首词黏连",
+        "B": "相邻栏目词 Batteries 重复黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-37",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "cellshydrogen",
+      "reviewer_reasons": {
+        "A": "cells 与标题 Hydrogen 黏连",
+        "B": "cells 与 Hydrogen 黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-38",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "electricitysome",
+      "reviewer_reasons": {
+        "A": "标题与正文首词黏连",
+        "B": "Electricity 与 Some 黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-39",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "hydrocarbonsthe",
+      "reviewer_reasons": {
+        "A": "hydrocarbons 与 The 黏连",
+        "B": "hydrocarbons 与 The 黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-2025-i-40",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "hydrogenfuel",
+      "reviewer_reasons": {
+        "A": "Hydrogen 与 fuel 缺空格",
+        "B": "Hydrogen 与 fuel 黏连"
+      }
+    },
+    {
+      "id": "SOURCE-paper-zj-2025-jan-41",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-zj-2025-jan",
+      "passage": "C",
+      "type": "source_spelling",
+      "word": "wil",
+      "reviewer_reasons": {
+        "A": "WILD 缺少末字母 D",
+        "B": "标题选项中的 wild 缺少 d"
+      }
+    },
+    {
+      "id": "SOURCE-paper-zj-2026-jan-42",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-zj-2026-jan",
+      "passage": "C",
+      "type": "source_token_fusion",
+      "word": "along",
+      "reviewer_reasons": {
+        "A": "A long 被黏连为 Along",
+        "B": "A long 被黏连为 Along"
+      }
+    },
+    {
+      "id": "SOURCE-paper-960d0f8d-43",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-960d0f8d",
+      "passage": "B",
+      "type": "source_token_fusion",
+      "word": "aliterary",
+      "reviewer_reasons": {
+        "A": "A 与 Literary 缺少空格",
+        "B": "题目标题中的 A 与 Literary 缺少分隔。"
+      }
+    },
+    {
+      "id": "SOURCE-paper-960d0f8d-44",
+      "stage": "dual_ai_source_audit",
+      "classification": "source_asset_quality",
+      "status": "open_out_of_scope",
+      "paper": "paper-960d0f8d",
+      "passage": "D",
+      "type": "source_punctuation_seam",
+      "word": "disruptions-are",
+      "reviewer_reasons": {
+        "A": "破折号丢失形成词内连字符",
+        "B": "句间破折号被误录为无空格 ASCII 连字符。"
+      }
+    }
+  ]
+}

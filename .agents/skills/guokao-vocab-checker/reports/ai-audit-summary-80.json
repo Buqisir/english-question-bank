@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "profile": "3000",
+  "evaluation_artifact": "evaluation-80-final.json",
+  "evaluation_artifact_sha256": "6a952740729d1c2e299dd625627b9cda4212a7e055480ecfa018c2de5c08aa7a",
+  "passages_reviewed": 80,
+  "ai_confirmation_unique_words": 680,
+  "possible_teacher_unique_words": 39,
+  "possible_teacher_resolution": {
+    "allow_current": [
+      "comedic",
+      "eyesores",
+      "inescapable",
+      "invasive",
+      "outsized",
+      "outweighs",
+      "overdrive",
+      "overemphasis",
+      "overhunting",
+      "overlook",
+      "overlooked",
+      "overshadow",
+      "overspending",
+      "overstated",
+      "overstates",
+      "overuse",
+      "overweight",
+      "rebellious",
+      "restlessness",
+      "supercharge",
+      "supercritical",
+      "sustainably",
+      "undercut",
+      "undercutting",
+      "underestimate",
+      "underestimated",
+      "undergraduate",
+      "undergraduates",
+      "unreachable"
+    ],
+    "unexplained_oov": [
+      "discarded",
+      "formants",
+      "inhabited",
+      "inhabiting",
+      "install",
+      "inventory",
+      "linen",
+      "listless",
+      "supervision"
+    ],
+    "teacher_boundary": [
+      {
+        "word": "portable",
+        "reason": "port is curricular but the carry sense needed for port + -able may not be transparently available to students"
+      }
+    ]
+  },
+  "teacher_boundary_occurrences": 1,
+  "teacher_boundary_passages": 1,
+  "teacher_boundary_median_per_passage": 0,
+  "persistent_events_written": 0
+}

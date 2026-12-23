@@ -1,0 +1,260 @@
+{
+  "date": "2026-10-02",
+  "status": "usable_with_ai_audit",
+  "profile": "3000",
+  "reviewer_model": "gpt-6.1-sol",
+  "reviewer_reasoning_effort": "high",
+  "unit_tests": {
+    "passed": 178,
+    "failed": 0
+  },
+  "adversarial_tests": {
+    "total": 120,
+    "passed": 120,
+    "failed": 0,
+    "categories": {
+      "morphology": {
+        "total": 24,
+        "passed": 24
+      },
+      "word_formation": {
+        "total": 24,
+        "passed": 24
+      },
+      "context": {
+        "total": 24,
+        "passed": 24
+      },
+      "ocr_cleanup": {
+        "total": 16,
+        "passed": 16
+      },
+      "profile_evolution": {
+        "total": 16,
+        "passed": 16
+      },
+      "json_boundary": {
+        "total": 16,
+        "passed": 16
+      }
+    }
+  },
+  "regression": [
+    {
+      "suite": "historical-80",
+      "passages": 80,
+      "tokens": 32997,
+      "classification_differences": []
+    },
+    {
+      "suite": "red-team",
+      "passages": 32,
+      "tokens": 12492,
+      "classification_differences": []
+    },
+    {
+      "suite": "burned-blind1",
+      "passages": 16,
+      "tokens": 6105,
+      "classification_differences": []
+    },
+    {
+      "suite": "burned-reserve",
+      "passages": 16,
+      "tokens": 6172,
+      "classification_differences": []
+    }
+  ],
+  "asset_screenings": [
+    {
+      "paper_id": "paper-2024-ii",
+      "source_path": "app/public/paper-assets/paper-2024-ii/latest/paper-asset.json",
+      "source_sha256": "6728f9c56f4f6956246c67eff7f31a07cb2622ef7bfaf974706aff5ec2f79c3a",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2674,
+      "raw_oov_occurrences": 14,
+      "review_candidates": 78,
+      "seconds": 24.07
+    },
+    {
+      "paper_id": "paper-2023-yi",
+      "source_path": "app/public/paper-assets/paper-2023-yi/latest/paper-asset.json",
+      "source_sha256": "2e8c36e2d2fdc336ea3925c264b1884f1d367d7138ceadebfc05ed6d47767ddb",
+      "groups": 7,
+      "units": 213,
+      "supplemental_units": 9,
+      "tokens": 2326,
+      "raw_oov_occurrences": 34,
+      "review_candidates": 70,
+      "seconds": 24.78
+    },
+    {
+      "paper_id": "paper-2022-i",
+      "source_path": "app/public/paper-assets/paper-2022-i/latest/paper-asset.json",
+      "source_sha256": "16a08b962f4d2e0d9bc5c32d8636073f5fef900d01710a8d060e4de0ae10e7ef",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2714,
+      "raw_oov_occurrences": 29,
+      "review_candidates": 52,
+      "seconds": 23.66
+    },
+    {
+      "paper_id": "paper-2026-i",
+      "source_path": "app/public/paper-assets/paper-2026-i/latest/paper-asset.json",
+      "source_sha256": "fe7feb2cc9554b00bbab96a7d4fe5e499513c564c28e6c314e0373e29b2ca7bf",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2836,
+      "raw_oov_occurrences": 28,
+      "review_candidates": 90,
+      "seconds": 24.27
+    },
+    {
+      "paper_id": "paper-2021-ii",
+      "source_path": "app/public/paper-assets/paper-2021-ii/latest/paper-asset.json",
+      "source_sha256": "350d3f9024e4e816d8c60a0e0ff9f0796254c6a8f77bc2dc22679f1f6d0119e1",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2597,
+      "raw_oov_occurrences": 27,
+      "review_candidates": 70,
+      "seconds": 23.64
+    },
+    {
+      "paper_id": "paper-2025-i",
+      "source_path": "app/public/paper-assets/paper-2025-i/latest/paper-asset.json",
+      "source_sha256": "77bf44921521aed4b407ea7ff8129ece9c5a48fcf6459fdcdc1a3e49b6479615",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2760,
+      "raw_oov_occurrences": 52,
+      "review_candidates": 60,
+      "seconds": 24.43
+    },
+    {
+      "paper_id": "paper-zj-2025-jan",
+      "source_path": "app/public/paper-assets/paper-zj-2025-jan/latest/paper-asset.json",
+      "source_sha256": "7d9333604ae4ecc3f5a79d45dd6cae65c7041fc522a3874bddc0f388ca30bedd",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2734,
+      "raw_oov_occurrences": 23,
+      "review_candidates": 48,
+      "seconds": 23.73
+    },
+    {
+      "paper_id": "paper-zj-2026-jan",
+      "source_path": "app/public/paper-assets/paper-zj-2026-jan/latest/paper-asset.json",
+      "source_sha256": "aca1cf9a2022179134bf39e301632c9b2b3d5ec95186d96656a70611c4a77a3c",
+      "groups": 9,
+      "units": 199,
+      "supplemental_units": 18,
+      "tokens": 2718,
+      "raw_oov_occurrences": 40,
+      "review_candidates": 63,
+      "seconds": 23.81
+    }
+  ],
+  "final_audits": [
+    {
+      "material": "2024",
+      "scope": "all student-visible content actually provided; see verification report",
+      "workflow_stage": "paper_ai_audited",
+      "summary": {
+        "groups": 9,
+        "units": 199,
+        "supplemental_units": 18,
+        "tokens": 2674,
+        "raw_oov_occurrences": 14,
+        "review_candidates": 78,
+        "final_unexplained_oov_occurrences": 4,
+        "teacher_boundary_occurrences": 0,
+        "source_issue_occurrences": 1
+      },
+      "final_sha256": "a8afdc1c3189c36b2ec330054479d94972e7e3b02957a78f033ed93312d5f06e",
+      "artifact": "papers"
+    },
+    {
+      "material": "2023",
+      "scope": "all student-visible content actually provided; see verification report",
+      "workflow_stage": "paper_ai_audited",
+      "summary": {
+        "groups": 7,
+        "units": 213,
+        "supplemental_units": 9,
+        "tokens": 2326,
+        "raw_oov_occurrences": 34,
+        "review_candidates": 70,
+        "final_unexplained_oov_occurrences": 22,
+        "teacher_boundary_occurrences": 0,
+        "source_issue_occurrences": 1
+      },
+      "final_sha256": "ab66cc347fe860605c4780def9bcef50177812bb8498d7548378b4ce7c91c049",
+      "artifact": "papers"
+    },
+    {
+      "material": "guangdong",
+      "scope": "all student-visible content actually provided; see verification report",
+      "workflow_stage": "paper_ai_audited",
+      "summary": {
+        "groups": 9,
+        "units": 171,
+        "supplemental_units": 20,
+        "tokens": 2775,
+        "raw_oov_occurrences": 32,
+        "review_candidates": 54,
+        "final_unexplained_oov_occurrences": 21,
+        "teacher_boundary_occurrences": 0,
+        "source_issue_occurrences": 6
+      },
+      "final_sha256": "d5dd8afebfb1cb97b82952abafc4fc6927374a323f4d7b4b9cf704716fbe4008",
+      "artifact": "papers"
+    },
+    {
+      "material": "hunan",
+      "scope": "all student-visible content actually provided; see verification report",
+      "workflow_stage": "paper_ai_audited",
+      "summary": {
+        "groups": 19,
+        "units": 231,
+        "supplemental_units": 0,
+        "tokens": 3292,
+        "raw_oov_occurrences": 85,
+        "review_candidates": 98,
+        "final_unexplained_oov_occurrences": 79,
+        "teacher_boundary_occurrences": 1,
+        "source_issue_occurrences": 1
+      },
+      "final_sha256": "3bcbd4342584896ba37e4efe648188bd3609c26afc499aa3e09195c1c2b26d61",
+      "artifact": "papers"
+    },
+    {
+      "material": "wuhan-ab",
+      "scope": "reading A/B only",
+      "workflow_stage": "paper_ai_audited",
+      "summary": {
+        "groups": 2,
+        "units": 39,
+        "supplemental_units": 2,
+        "tokens": 710,
+        "raw_oov_occurrences": 13,
+        "review_candidates": 16,
+        "final_unexplained_oov_occurrences": 9,
+        "teacher_boundary_occurrences": 0,
+        "source_issue_occurrences": 0
+      },
+      "final_sha256": "f1311cd3268ac6635928c8945ccfbe8a12b8aea16e5542d40613adca89416a96",
+      "artifact": "papers"
+    }
+  ],
+  "protected_inputs_unchanged": true,
+  "teacher_gold_accuracy_measured": false
+}

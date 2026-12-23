@@ -1,0 +1,2174 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "morphology-regular-plural",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "books",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "books"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "morphology-possessive",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The child's book.",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "child's"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "morphology-comparative",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "happier",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "happier"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "morphology-irregular-plural",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "children",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "children"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "morphology-false-comparative-flatter",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "They flatter people.",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "flatter"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [],
+      "ruling": "2026-10-07: comparative allowed by rule when MorphyNet CMPR attests the pair (flatter<-flat)."
+    },
+    {
+      "id": "morphology-portable-teacher-rejected",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "portable",
+          "expect": {
+            "oov": {
+              "contains": [
+                "portable"
+              ],
+              "excludes": []
+            },
+            "review": {
+              "contains": [],
+              "excludes": [
+                "portable"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "reject_derived",
+          "profile": "3000",
+          "word": "portable",
+          "root": "port"
+        }
+      ]
+    },
+    {
+      "id": "morphology-discouraged-reviewed-family",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "discouraged",
+          "expect": {
+            "review": {
+              "contains": [
+                "discouraged"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "morphology-donors-remains-oov",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "donors",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "donors"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [],
+      "ruling": "2026-10-07: WFF-curated don family attests donors<-donor<-donation<-donate; auto-allow."
+    },
+    {
+      "id": "morphology-malfunctions-without-prefix-event",
+      "category": "morphology",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "malfunctions",
+          "expect": {
+            "review": {
+              "contains": [
+                "malfunctions"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-closed-headline",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "headline",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "headline"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [],
+      "ruling": "2026-10-07: curated-attested closed compound (head+line) auto-allows."
+    },
+    {
+      "id": "word_formation-hyphen-self-described",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "self-described",
+          "expect": {
+            "ai_candidates": {
+              "contains": [
+                "self-described"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-hyphen-nut-free",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "nut-free",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "nut-free"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-hyphen-garbage-site-turned-park",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "garbage-site-turned-park",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "garbage-site-turned-park"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-untrusted-sperm-whale",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "sperm-whale",
+          "expect": {
+            "review": {
+              "contains": [
+                "sperm-whale"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-proper-sherlock",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Sherlock Holmes arrived.",
+          "expect": {
+            "review": {
+              "contains": [
+                "sherlock"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-app-unapproved",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Open the app.",
+          "expect": {
+            "review": {
+              "contains": [
+                "app"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-ai-unapproved",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "AI changed the task.",
+          "expect": {
+            "review": {
+              "contains": [
+                "ai"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-uk-based",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A UK-based group.",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "uk-based"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-nasa-expanded",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The National Aeronautics and Space Administration (NASA) runs the lab.",
+          "expect": {
+            "semantic": {
+              "contains": [
+                "nasa"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "word_formation-stem-unexpanded",
+      "category": "word_formation",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "STEM learning helps.",
+          "expect": {
+            "review": {
+              "contains": [
+                "stem"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-inline-gloss",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A pedestrian（行人）waited.",
+          "expect": {
+            "annotated": {
+              "contains": [
+                "pedestrian"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-linked-gloss",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A pedestrian waited.\npedestrian: 行人",
+          "expect": {
+            "annotated": {
+              "contains": [
+                "pedestrian"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-gloss-binds-nearest",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A glorp pedestrian（行人）waited.",
+          "expect": {
+            "annotated": {
+              "contains": [
+                "pedestrian"
+              ],
+              "excludes": []
+            },
+            "oov": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-portable-inline-gloss",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A portable（便携的）device.",
+          "expect": {
+            "annotated": {
+              "contains": [
+                "portable"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "reject_derived",
+          "profile": "3000",
+          "word": "portable",
+          "root": "port"
+        }
+      ]
+    },
+    {
+      "id": "context-direct-means",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Glorp means a tiny tool.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-direct-refers",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Glorp refers to a tiny tool.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-direct-defined-as",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Glorp is defined as a tiny tool.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-relative-definition-review",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A glorp, which is a tiny tool, helps us.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-appositive-review",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A glorp, a tiny tool, helps us.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-inference-not-definition",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The glorp moved quietly through the forest.",
+          "expect": {
+            "oov": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-dash-contrast",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Gothic architecture — but the visit is short.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "architecture"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-comma-new-subject",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "When light hits a pixel, the film heats up.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "pixel"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-comma-list",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The report mentions wildfires, simulations, an app, and storms.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "simulations"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-describes-role",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A caregiver describes a toy to a child.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "caregiver"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-guess-stifle",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Digital writing programs stifle originality.\nWhat does the underlined word “stifle” probably mean?",
+          "expect": {
+            "guessing": {
+              "contains": [
+                "stifle"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-not-guess-without-question",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A zorbax appeared.",
+          "expect": {
+            "oov": {
+              "contains": [
+                "zorbax"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-distant-gloss-not-bound",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A glorp appeared. The note（说明）followed.",
+          "expect": {
+            "oov": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-ascii-hint-not-chinese-gloss",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A glorp (wear) appeared.",
+          "expect": {
+            "annotated": {
+              "contains": [],
+              "excludes": [
+                "glorp"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-explicit-acronym-expansion",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The World Health Organization (WHO) met today.",
+          "expect": {
+            "semantic": {
+              "contains": [
+                "who"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-definition-after-newline",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Glorp\nmeans a tiny tool.",
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-example-is-not-definition",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "Tools such as zorbax can help.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "zorbax"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "context-ordinary-parenthetical",
+      "category": "context",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A zorbax (small and red) appeared.",
+          "expect": {
+            "annotated": {
+              "contains": [],
+              "excludes": [
+                "zorbax"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-ordinal-hyphen",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A 17th-century building.",
+          "expect": {
+            "review": {
+              "contains": [],
+              "excludes": [
+                "th-century"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-crossline-hyphen",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "A well-\ndocumented case.",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "well-documented"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-triple-dash",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The design---but not the cost---changed.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "design"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-em-dash",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The design — but not the cost — changed.",
+          "expect": {
+            "definitions": {
+              "contains": [],
+              "excludes": [
+                "design"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-curly-possessive",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The child’s book.",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "child's"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-fullwidth-punctuation",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "The student，who waited，left。",
+          "expect": {
+            "oov": {
+              "contains": [],
+              "excludes": [
+                "student，who"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-ascii-search-to",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "search-to",
+          "expect": {
+            "allowed": {
+              "contains": [],
+              "excludes": [
+                "search-to"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-ascii-it-a",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "it-a",
+          "expect": {
+            "allowed": {
+              "contains": [],
+              "excludes": [
+                "it-a"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "ocr_cleanup-ocr-typo",
+      "category": "ocr_cleanup",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "intellingence",
+          "expect": {
+            "allowed": {
+              "contains": [],
+              "excludes": [
+                "intellingence"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "profile_evolution-alert-order",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "alert",
+          "expect": {
+            "oov": {
+              "contains": [
+                "alert"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "alert",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "alert"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3000",
+          "text": "alert",
+          "expect": {
+            "oov": {
+              "contains": [
+                "alert"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "profile_evolution-selves-profiles",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "selves",
+          "expect": {
+            "oov": {
+              "contains": [
+                "selves"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "selves",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "selves"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "profile_evolution-vocal-both",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "vocal",
+          "expect": {
+            "oov": {
+              "contains": [
+                "vocal"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "vocal",
+          "expect": {
+            "oov": {
+              "contains": [
+                "vocal"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": []
+    },
+    {
+      "id": "profile_evolution-approve-derived-scoped",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "irate",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "irate"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "irate",
+          "expect": {
+            "allowed": {
+              "contains": [],
+              "excludes": [
+                "irate"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_derived",
+          "profile": "3000",
+          "word": "irate",
+          "root": "eat"
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-compound-scoped",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "self-described",
+          "expect": {
+            "teacher_allowed": {
+              "contains": [
+                "self-described"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "self-described",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "self-described"
+              ],
+              "excludes": []
+            },
+            "teacher_allowed": {
+              "contains": [],
+              "excludes": [
+                "self-described"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_compound",
+          "profile": "3000",
+          "word": "self-described",
+          "parts": [
+            "self",
+            "describe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-abbreviation-scoped",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "appt",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "appt"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "appt",
+          "expect": {
+            "oov": {
+              "contains": [
+                "appt"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_abbreviation",
+          "profile": "3000",
+          "word": "appt",
+          "expansion": "appointment"
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-prefix-scoped",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "malfunctions",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "malfunctions"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "malfunctions",
+          "expect": {
+            "allowed": {
+              "contains": [],
+              "excludes": [
+                "malfunctions"
+              ]
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_prefix",
+          "profile": "3000",
+          "affix": "mal"
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-prefix-does-not-cover-malice",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "malice",
+          "expect": {
+            "oov": {
+              "contains": [
+                "malice"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_prefix",
+          "profile": "3000",
+          "affix": "mal"
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approved-inflection",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3000",
+          "text": "donors",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "donors"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_derived",
+          "profile": "3000",
+          "word": "donor",
+          "root": "donate"
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-compound-call-order",
+      "category": "profile_evolution",
+      "runs": [
+        {
+          "profile": "3100",
+          "text": "handshake",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "handshake"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3000",
+          "text": "handshake",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "handshake"
+              ],
+              "excludes": []
+            }
+          }
+        },
+        {
+          "profile": "3100",
+          "text": "handshake",
+          "expect": {
+            "allowed": {
+              "contains": [
+                "handshake"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ],
+      "setup_events": [
+        {
+          "action": "approve_compound",
+          "profile": "3000",
+          "word": "handshake",
+          "parts": [
+            "hand",
+            "shake"
+          ]
+        }
+      ],
+      "ruling": "2026-10-07: handshake auto-allows in both profiles via curated compound attestation; the approve_compound event remains idempotent."
+    },
+    {
+      "id": "json_boundary-passage-visible",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "zorbax"
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "oov": {
+              "contains": [],
+              "excludes": [
+                "answerleak",
+                "analysisleak",
+                "sourceleak",
+                "titleleak",
+                "layoutleak",
+                "blockleak",
+                "unreferencedleak"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-stem-visible",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A student reads."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "Why zorbax?",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "oov": {
+              "contains": [
+                "zorbax"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-option-visible",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A student reads."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": [
+                    {
+                      "label": "A",
+                      "text": "A zorbax."
+                    }
+                  ]
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "oov": {
+              "contains": [
+                "zorbax"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-inline-gloss-preserved",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A pedestrian（行人）waited."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "annotated": {
+              "contains": [
+                "pedestrian"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-definition-preserved",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "Glorp means a tiny tool."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "review": {
+              "contains": [
+                "glorp"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-guessing-across-fields",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A zorbax appeared."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "What does the underlined word zorbax probably mean?",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "guessing": {
+              "contains": [
+                "zorbax"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-portable-policy",
+      "category": "json_boundary",
+      "setup_events": [
+        {
+          "action": "reject_derived",
+          "profile": "3000",
+          "word": "portable",
+          "root": "port"
+        }
+      ],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A portable device."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "oov": {
+              "contains": [
+                "portable"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-hyphen-preserved",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "A well-documented case."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "allowed": {
+              "contains": [
+                "well-documented"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-proper-name-not-leak",
+      "category": "json_boundary",
+      "setup_events": [],
+      "runs": [
+        {
+          "kind": "paper_asset",
+          "profile": "3000",
+          "asset": {
+            "schemaVersion": "paper-asset-v1",
+            "paper": {
+              "paperId": "paper-test",
+              "title": "titleleak"
+            },
+            "sources": {
+              "note": "sourceleak"
+            },
+            "layoutTree": {
+              "parts": [
+                {
+                  "title": "layoutleak"
+                }
+              ]
+            },
+            "content": {
+              "blocks": [
+                {
+                  "type": "instruction",
+                  "text": "blockleak"
+                }
+              ],
+              "groups": {
+                "group-test-reading-a": {
+                  "groupId": "group-test-reading-a",
+                  "groupType": "reading",
+                  "title": "A",
+                  "questionIds": [
+                    "q-test-021"
+                  ],
+                  "passage": {
+                    "paragraphs": [
+                      {
+                        "paragraphId": "p1",
+                        "text": "Sherlock Holmes arrived."
+                      }
+                    ]
+                  }
+                }
+              },
+              "questions": {
+                "q-test-021": {
+                  "questionId": "q-test-021",
+                  "questionNo": 21,
+                  "groupId": "group-test-reading-a",
+                  "stem": "",
+                  "options": []
+                },
+                "q-unreferenced": {
+                  "questionId": "q-unreferenced",
+                  "questionNo": 99,
+                  "groupId": "group-other",
+                  "stem": "unreferencedleak",
+                  "options": []
+                }
+              }
+            },
+            "answerKey": {
+              "answers": {
+                "q-test-021": "answerleak"
+              }
+            },
+            "analysis": {
+              "meta": "analysisleak",
+              "groups": []
+            }
+          },
+          "expect": {
+            "review": {
+              "contains": [
+                "sherlock"
+              ],
+              "excludes": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1596 @@
+{
+  "schema_version": 1,
+  "reviewer_id": "B",
+  "profile": "3000",
+  "source_artifact_sha256": "9ffb8eaee84817ca1458b13c2b43938feebf090c5cabf1fbc9d3f63e1fe35f43",
+  "passages": [
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "A",
+      "material_hash": "b0069b8e4dcc6f23d478156abab096e3e8a71aa3b28897c677d486d45dce7782",
+      "decisions": [
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "该词位于作品标题中，作为标题组成部分可本文放行。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P19",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P20",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P21",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P22",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P23",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P24",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P25",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P26",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P27",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "down+load+-able 构词透明，语境义为可下载的。"
+        },
+        {
+          "target": "OOV:tom",
+          "outcome": "allow_current",
+          "reason": "人物名，真实语境中明确指 Tom Sawyer。"
+        },
+        {
+          "target": "OOV:graveyard",
+          "outcome": "allow_current",
+          "reason": "grave+yard 构词透明，语境义为墓地。"
+        },
+        {
+          "target": "OOV:mcmath",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_name_typo",
+          "word": "tumer",
+          "reason": "同一材料后文为 Turner，专名拼写不一致。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "B",
+      "material_hash": "6b005aeb522584dcb1f9f5acaba9515a20b1005b0905193a35d1b1db0bdb3993",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "OOV:mini",
+          "outcome": "unexplained_oov",
+          "reason": "独立修饰词并非可靠缩写，材料未注释或定义。"
+        },
+        {
+          "target": "OOV:audition",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定复数 auditions；题干单数未解释。"
+        }
+      ],
+      "allowed_hit_findings": [
+        {
+          "target": "ALLOW:cheesy",
+          "outcome": "unexplained_oov",
+          "reason": "语境义为俗套、低质，不能由 cheese+-y 可靠推出。"
+        }
+      ],
+      "rule_defects": [
+        {
+          "type": "opaque_derivation_false_allow",
+          "word": "cheesy",
+          "reason": "通用 -y 派生放行未校验语境中的词汇化义。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "C",
+      "material_hash": "560e22b0692638cdafb2b33ea94da51d37df37967ee4cc40899d304f87f7d19a",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:hail",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释、明确定义或可靠构词依据。"
+        },
+        {
+          "target": "OOV:doswell",
+          "outcome": "allow_current",
+          "reason": "真实语境中的研究者姓氏。"
+        },
+        {
+          "target": "OOV:hailstones",
+          "outcome": "unexplained_oov",
+          "reason": "hail 本身未解释；形成过程不构成词义定义。"
+        },
+        {
+          "target": "OOV:hailstorms",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定单数 hailstorm；复数未解释。"
+        },
+        {
+          "target": "OOV:krauss",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:stienwand",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "D",
+      "material_hash": "118dd55ba904effece5573eb918e8779aaa764b913b8f1a4308171137d5fbedd",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "grown+up 的复数形式在标题中指成年人，语境义明确。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:tempting",
+          "outcome": "unexplained_oov",
+          "reason": "材料未注释或定义 tempt 词族，不能仅凭词尾放行。"
+        },
+        {
+          "target": "OOV:junk",
+          "outcome": "unexplained_oov",
+          "reason": "junk food 的语境未提供该词明确定义。"
+        },
+        {
+          "target": "OOV:marshmallows",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定单数 marshmallow；复数出现未解释。"
+        },
+        {
+          "target": "OOV:temptation",
+          "outcome": "unexplained_oov",
+          "reason": "材料未注释或定义 tempt 词族。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "A",
+      "material_hash": "00abbb6b883433cc8003543b7c911e2ec191de84da12b0206c103adb11146912",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "全大写来自栏目标题；up+coming 构词透明，并非缩写。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:pm",
+          "outcome": "allow_current",
+          "reason": "时间表达中的固定缩写，语境明确。"
+        },
+        {
+          "target": "OOV:ecosystem",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:ridges",
+          "outcome": "unexplained_oov",
+          "reason": "专名中的单数 Ridge 不能覆盖正文普通名词复数。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "B",
+      "material_hash": "6f76dbdb4ccb0a9f52e9f465f57039a5ca0f79dd53389cf4c139ccf3000a5466",
+      "decisions": [
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "D1",
+          "outcome": "definition_method",
+          "reason": "后接说明直接解释该疗法结合传统治疗与针灸等方法。"
+        },
+        {
+          "target": "OOV:veterinarian",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定复数 veterinarians；单数出现未解释。"
+        },
+        {
+          "target": "OOV:coworkers",
+          "outcome": "allow_current",
+          "reason": "co+worker 的规则复数，构词与语境义透明。"
+        },
+        {
+          "target": "OOV:farber",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:he'll",
+          "outcome": "allow_current",
+          "reason": "he will 的固定英语缩写形式，语境明确。"
+        }
+      ],
+      "allowed_hit_findings": [
+        {
+          "target": "ALLOW:medicine-combining",
+          "outcome": "unexplained_oov",
+          "reason": "连字符在原文中充当说明分隔符，并非合法结构复合词。"
+        }
+      ],
+      "rule_defects": [
+        {
+          "type": "source_punctuation_join",
+          "word": "medicine-combining",
+          "reason": "说明分隔符误写为无空格连字符，形成伪复合词。"
+        },
+        {
+          "type": "contraction_false_oov",
+          "word": "he'll",
+          "reason": "固定人称加 will 缩写未被结构规则识别。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "C",
+      "material_hash": "8f74b3ce2b33b92a78315406e782a767bc6236af96d3cb0997b935b0ab1ae51d",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "OOV:onscreen",
+          "outcome": "allow_current",
+          "reason": "on+screen 构词透明，语境义为屏幕上的。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "D",
+      "material_hash": "d02ccdc1de9e9c88abbb1aae559dde01a858d7440f3f048ae8e46c8782d2244c",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "OOV:biodiversity",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:biased",
+          "outcome": "definition_method",
+          "reason": "紧接的并列说明明确解释为偏向特定地区、时期和物种。"
+        },
+        {
+          "target": "OOV:uploaded",
+          "outcome": "allow_current",
+          "reason": "up+load+-ed 构词透明，语境义明确。"
+        },
+        {
+          "target": "OOV:biases",
+          "outcome": "definition_method",
+          "reason": "正文已用明确并列说明建立 bias 词义，复数名词承接同义。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "A",
+      "material_hash": "4d356fd349715b92f96bf367ca7f28df5e6915f97d033d40931a3869dc50250a",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:hostels",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定单数 hostel；复数多处未解释。"
+        },
+        {
+          "target": "OOV:crawls",
+          "outcome": "unexplained_oov",
+          "reason": "bar crawls 为词汇化搭配，材料未注释或定义。"
+        },
+        {
+          "target": "OOV:euros",
+          "outcome": "unexplained_oov",
+          "reason": "货币普通名词，材料未注释或定义。"
+        },
+        {
+          "target": "OOV:furnishings",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:karaoke",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:rome",
+          "outcome": "allow_current",
+          "reason": "真实语境中的城市名。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "B",
+      "material_hash": "9392c770102c1d6ff621d1aab910db4656917e488dfd692cbb9f1d06075eaced",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:onstage",
+          "outcome": "allow_current",
+          "reason": "on+stage 构词透明，语境义明确。"
+        }
+      ],
+      "allowed_hit_findings": [
+        {
+          "target": "ALLOW:up-and-coming",
+          "outcome": "unexplained_oov",
+          "reason": "语境义为有前途的，属于词汇化习语，不能按组成词字面放行。"
+        }
+      ],
+      "rule_defects": [
+        {
+          "type": "lexicalized_compound_false_allow",
+          "word": "up-and-coming",
+          "reason": "结构复合规则放行了词义不透明的固定习语。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "C",
+      "material_hash": "53a92641d3d9e452d77d3b1819aeb37dfd599ea5fe24c1833b3763fae95e7cce",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:acres",
+          "outcome": "unexplained_oov",
+          "reason": "面积单位普通名词，材料未注释或定义。"
+        },
+        {
+          "target": "OOV:decimatea",
+          "outcome": "allow_current",
+          "reason": "源文将猜词题目标 decimate 与冠词 a 黏连，不是独立词。"
+        },
+        {
+          "target": "OOV:ding",
+          "outcome": "allow_current",
+          "reason": "引号中的人物昵称，属于专名。"
+        },
+        {
+          "target": "OOV:lowa",
+          "outcome": "allow_current",
+          "reason": "源文把地名 Iowa 的大写 I 误作小写 l，仍可识别为专名。"
+        },
+        {
+          "target": "OOV:sportsmen",
+          "outcome": "allow_current",
+          "reason": "sports+men 构词透明，语境义为运动狩猎者。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_join_typo",
+          "word": "decimatea",
+          "reason": "猜词题目标 decimate 与冠词 a 在源文中黏连。"
+        },
+        {
+          "type": "source_spelling_typo",
+          "word": "lowa",
+          "reason": "地名 Iowa 的大写 I 被误录为小写 l。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "D",
+      "material_hash": "ebfe61dd32e16c19e2933395ea54940e27fbd76bf1f7130934670232527510c3",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "固定缩写或编号，语境明确。"
+        },
+        {
+          "target": "OOV:makeup",
+          "outcome": "definition_method",
+          "reason": "后接 such as 明列 character、motivation 等组成，词义被直接解释。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "A",
+      "material_hash": "bbb916289a240a3f5e9182e2136e050c151b519650e298ebf4ec8b4ac6a7a6ba",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P19",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P20",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P21",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P22",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P23",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P24",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P25",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P26",
+          "outcome": "unexplained_oov",
+          "reason": "标题中的普通名词，非专名，且材料未注释或定义。"
+        },
+        {
+          "target": "P27",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P28",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P29",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P30",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P31",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:monuments",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:tunisia",
+          "outcome": "allow_current",
+          "reason": "真实语境中的国家名。"
+        },
+        {
+          "target": "OOV:architecture",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:enrich",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:ori",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:picturesque",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:ronald",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:sacred",
+          "outcome": "unexplained_oov",
+          "reason": "正文普通形容词用法非专名，且未注释或定义。"
+        },
+        {
+          "target": "OOV:soltes",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:thorp",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:uique",
+          "outcome": "allow_current",
+          "reason": "源文为 unique 的拼写缺字，非独立词汇目标。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_name_typo",
+          "word": "hangzbou's",
+          "reason": "地名 Hangzhou 在源文中误拼。"
+        },
+        {
+          "type": "source_spelling_typo",
+          "word": "uique",
+          "reason": "unique 在源文中缺少字母 n。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "B",
+      "material_hash": "1bfccbe55b9f5bb848ab32c4364cb787bdc0d93d4982a73ce664a6df88eeb561",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "固定缩写或编号，语境明确。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:digitalized",
+          "outcome": "allow_current",
+          "reason": "digital+-ize+-ed 构词透明，且语境说明数字图像制作过程。"
+        },
+        {
+          "target": "OOV:ape",
+          "outcome": "unexplained_oov",
+          "reason": "中文注释只绑定复数 apes；单数出现未解释。"
+        },
+        {
+          "target": "OOV:fur",
+          "outcome": "unexplained_oov",
+          "reason": "复合修饰语中的词根本身未注释或定义。"
+        },
+        {
+          "target": "OOV:graphics",
+          "outcome": "unexplained_oov",
+          "reason": "computer graphics 为术语搭配，材料未解释该词。"
+        },
+        {
+          "target": "OOV:realisticlooking",
+          "outcome": "allow_current",
+          "reason": "源文漏掉分隔符，原意为透明复合 realistic-looking。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_join_typo",
+          "word": "realisticlooking",
+          "reason": "源文漏掉 realistic-looking 的分隔符。"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "C",
+      "material_hash": "4f5e2da809bb0d23563ab147c8475ec14ca5a32650df962325358beb725a40c0",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C6",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "OOV:rita",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:floated",
+          "outcome": "unexplained_oov",
+          "reason": "float the idea 为词汇化义，不能由字面构词可靠推出。"
+        },
+        {
+          "target": "OOV:kathryn",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:nick",
+          "outcome": "allow_current",
+          "reason": "真实语境中的人名。"
+        },
+        {
+          "target": "OOV:upstairs",
+          "outcome": "allow_current",
+          "reason": "up+stairs 构词透明，语境义明确。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "D",
+      "material_hash": "3f0d8e41106c44907cf1103ba727b11fa595141d31cd583caefcaab8883deac3",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "组成词可识别，复合结构与语境义透明。"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P4",
+          "outcome": "unexplained_oov",
+          "reason": "选项标题中的普通学术形容词，非专名且未解释。"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "high+land+-er 构词透明，标题中指高地居民。"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "re+model+-ed 构词透明，标题中指被重新塑造。"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "真实语境中为专名、作品标题或机构名组成部分。"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "world 的规则所有格，标题大写不改变词义。"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根与前后缀关系可靠，语境义透明。"
+        },
+        {
+          "target": "OOV:evolution",
+          "outcome": "unexplained_oov",
+          "reason": "正文举例但未给出该词的明确定义。"
+        },
+        {
+          "target": "OOV:jubilado",
+          "outcome": "allow_current",
+          "reason": "真实语境中的研究者姓氏。"
+        },
+        {
+          "target": "OOV:altitudes",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:evolved",
+          "outcome": "unexplained_oov",
+          "reason": "evolve 词根未注释或定义，不能仅凭词尾放行。"
+        },
+        {
+          "target": "OOV:genetics",
+          "outcome": "unexplained_oov",
+          "reason": "材料未给出中文注释或明确定义。"
+        },
+        {
+          "target": "OOV:ilardo",
+          "outcome": "allow_current",
+          "reason": "真实语境中的研究者姓氏。"
+        },
+        {
+          "target": "OOV:seadwelling",
+          "outcome": "allow_current",
+          "reason": "源文漏掉连字符，原意为透明复合 sea-dwelling。"
+        },
+        {
+          "target": "OOV:shellfish",
+          "outcome": "allow_current",
+          "reason": "shell+fish 构词透明，语境义明确。"
+        },
+        {
+          "target": "OOV:spearfishing",
+          "outcome": "allow_current",
+          "reason": "spear+fishing 构词透明，语境义明确。"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_join_typo",
+          "word": "seadwelling",
+          "reason": "源文漏掉 sea-dwelling 的连字符。"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passages": 16,
+    "candidate_decisions": 201,
+    "oov_decisions": 70,
+    "allowed_hit_findings": 3,
+    "teacher_boundaries": 0,
+    "rule_defects": 11
+  }
+}

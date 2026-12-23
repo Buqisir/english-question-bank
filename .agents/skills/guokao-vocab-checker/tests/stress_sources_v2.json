@@ -1,0 +1,192 @@
+{
+  "schema_version": 2,
+  "selection_seed": "guokao-vocab-stress-v2",
+  "sealed_gate": true,
+  "gold_freeze_required": true,
+  "gold_assignments_file": "stress_gold_assignments_v2.json",
+  "prior_sources_file": "stress_sources.json",
+  "allowed_v1_overlap_groups": ["blind2"],
+  "required_passages_by_group": {
+    "reserve2": 16,
+    "blind2": 16,
+    "reserve3": 16
+  },
+  "root": "app/public/paper-assets",
+  "papers": [
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2023-ii",
+      "source_type": "paper_asset",
+      "file": "paper-2023-ii/latest/paper-asset.json",
+      "sha256": "d4b0c04d2ea861faeeb8f59ef67a89fe7462377950f14bfbe28d3f8f79f53efc",
+      "passage_group_ids": [
+        "group-2023-ii-reading-a",
+        "group-2023-ii-reading-b",
+        "group-2023-ii-reading-c",
+        "group-2023-ii-reading-d"
+      ]
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "source_type": "paper_asset",
+      "file": "paper-2022-jia/latest/paper-asset.json",
+      "sha256": "81dbec136ea23853a301ca11340b47ed3a5c20ce7514c186d66c47d35db89cd2",
+      "passage_group_ids": [
+        "group-2022-jia-reading-a",
+        "group-2022-jia-reading-b",
+        "group-2022-jia-reading-c",
+        "group-2022-jia-reading-d"
+      ]
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "source_type": "paper_asset",
+      "file": "paper-2021-yi/latest/paper-asset.json",
+      "sha256": "ee1e91a3337a7681c9c9bb1f4d449880332e940965fc237074b4de93c0f7e7de",
+      "passage_group_ids": [
+        "group-2021-yi-reading-a",
+        "group-2021-yi-reading-b",
+        "group-2021-yi-reading-c",
+        "group-2021-yi-reading-d"
+      ]
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "source_type": "paper_asset",
+      "file": "paper-zj-2023-jan/latest/paper-asset.json",
+      "sha256": "15013d3fc7d3c5b107dad2703af3e5aef39f4b91d10d79734b77f7d831c47a4e",
+      "passage_group_ids": [
+        "group-zj-2023-jan-reading-a",
+        "group-zj-2023-jan-reading-b",
+        "group-zj-2023-jan-reading-c",
+        "group-zj-2023-jan-reading-d"
+      ]
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2024-jia",
+      "source_type": "paper_asset",
+      "file": "paper-2024-jia/latest/paper-asset.json",
+      "sha256": "172adb09041279b207640f79e1d461b8670267fc676355f8290f998382d845d8",
+      "passage_group_ids": [
+        "group-2024-jia-reading-a",
+        "group-2024-jia-reading-b",
+        "group-2024-jia-reading-c",
+        "group-2024-jia-reading-d"
+      ]
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2025-ii",
+      "source_type": "paper_asset",
+      "file": "paper-2025-ii/latest/paper-asset.json",
+      "sha256": "26a7297ec2be5c8d73dc0bc3f6419e982aa320b506851e0bbaeee91b14d82ddb",
+      "passage_group_ids": [
+        "group-2025-ii-reading-a",
+        "group-2025-ii-reading-b",
+        "group-2025-ii-reading-c",
+        "group-2025-ii-reading-d"
+      ]
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "source_type": "paper_asset",
+      "file": "paper-2022-ii/latest/paper-asset.json",
+      "sha256": "23385841243dd485394635351c98be315ce3086e3d7a7e4a93465cdf0e9f60a9",
+      "passage_group_ids": [
+        "group-2022-ii-reading-a",
+        "group-2022-ii-reading-b",
+        "group-2022-ii-reading-c",
+        "group-2022-ii-reading-d"
+      ]
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "source_type": "paper_asset",
+      "file": "paper-2020-i/latest/paper-asset.json",
+      "sha256": "598fdfd3e57f39d6244238c7d0a28383ff2fd2e522acb03f4ea9a1bd414c2cd7",
+      "passage_group_ids": [
+        "group-2020-i-reading-a",
+        "group-2020-i-reading-b",
+        "group-2020-i-reading-c",
+        "group-2020-i-reading-d"
+      ]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-2020-ii",
+      "source_type": "paper_asset",
+      "file": "paper-2020-ii/latest/paper-asset.json",
+      "sha256": "72c218482cea3825ef2d8156b4088fd69d08081e0e14bbb74b365bcaecfff93b",
+      "passage_group_ids": [
+        "group-2020-ii-reading-a",
+        "group-2020-ii-reading-b",
+        "group-2020-ii-reading-c",
+        "group-2020-ii-reading-d"
+      ]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-2020-jia",
+      "source_type": "paper_asset",
+      "file": "paper-2020-jia/latest/paper-asset.json",
+      "sha256": "920624a8e769316d80ebccd0d9a707c067fdf6c43b85a5aaa4bb8740179f2e54",
+      "passage_group_ids": [
+        "group-2020-jia-reading-a",
+        "group-2020-jia-reading-b",
+        "group-2020-jia-reading-c",
+        "group-2020-jia-reading-d"
+      ]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-2022-yi",
+      "source_type": "paper_asset",
+      "file": "paper-2022-yi/latest/paper-asset.json",
+      "sha256": "c48a46caadd60b3f4de855ae7ac72cace8e85adc8480c5b5ef8d1a62e3a4cf38",
+      "passage_group_ids": [
+        "group-2022-yi-reading-a",
+        "group-2022-yi-reading-b",
+        "group-2022-yi-reading-c",
+        "group-2022-yi-reading-d"
+      ]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2022-jan",
+      "source_type": "paper_asset",
+      "file": "paper-zj-2022-jan/latest/paper-asset.json",
+      "sha256": "76b0e999063eb3007a1916e88c497d961b4f02906b8ca5d4636811430475ece1",
+      "passage_group_ids": ["group-zj-2022-jan-reading-a"]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2022-jun",
+      "source_type": "paper_asset",
+      "file": "paper-zj-2022-jun/latest/paper-asset.json",
+      "sha256": "929159382b2f3fc3c398487b45d9563223d792486ab6fd8bee70217afdaa586c",
+      "passage_group_ids": ["group-zj-2022-jun-reading-b"]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2021-jun",
+      "source_type": "paper_asset",
+      "file": "paper-zj-2021-jun/latest/paper-asset.json",
+      "sha256": "d4f6f71a4d08d3fbe9d753caf9be1048ba0b04c05af480279b256fc858226580",
+      "passage_group_ids": ["group-zj-2021-jun-reading-c"]
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2021-jan",
+      "source_type": "paper_asset",
+      "file": "paper-zj-2021-jan/latest/paper-asset.json",
+      "sha256": "c45b857db5afdffc1e2936b711b775fb2bb4e13b1bcb9cd7bcdb4b32912ca4f4",
+      "passage_group_ids": ["group-zj-2021-jan-reading-a"]
+    }
+  ]
+}

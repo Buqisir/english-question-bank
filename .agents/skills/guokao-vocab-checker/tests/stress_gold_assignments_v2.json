@@ -1,0 +1,469 @@
+{
+  "schema_version": 2,
+  "selection_seed_template": "stress-gold-v2|batch|paperId|letter",
+  "selection_method": "sha256_ascending_max_two_per_paper_take_six",
+  "frozen_before_vocabulary_evaluation": true,
+  "required_passages": 12,
+  "gold_passages_per_valid_batch": 6,
+  "initial_batches": [
+    "reserve2",
+    "blind2"
+  ],
+  "assignments": [
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2023-ii",
+      "group_id": "group-2023-ii-reading-b",
+      "passage": "B",
+      "rank_sha256": "a371e3e6ffd289b18d7a5172259c944fb5b3f6e427b939c7a907591cafd5c74a",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2023-ii",
+      "group_id": "group-2023-ii-reading-c",
+      "passage": "C",
+      "rank_sha256": "b791db4b36c3b5845490f9613e6ac04d0491703d81b164a29546200bbd0842c7",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "group_id": "group-zj-2023-jan-reading-d",
+      "passage": "D",
+      "rank_sha256": "bfb74b35ae2701eb1240af7c1d326b8a5fe5ae3005c4d71f8e006c3be72c869d",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-2023-ii",
+      "group_id": "group-2023-ii-reading-d",
+      "passage": "D",
+      "rank_sha256": "d1573e31b2c245ec5bd739770fb4de93809cf9f37f5358a56afe0d77e3668a18",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "group_id": "group-zj-2023-jan-reading-b",
+      "passage": "B",
+      "rank_sha256": "d8dd22dd71339dba9bb2383ff0463e91e3af09a173c4d176f0d7c53ba04f2db9",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "group_id": "group-zj-2023-jan-reading-a",
+      "passage": "A",
+      "rank_sha256": "e48e1fd2bd6cfe1aa7f0eaf5d2876eaf6f1ee41977081f3ca136a058c502a80c",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "group_id": "group-2020-i-reading-c",
+      "passage": "C",
+      "rank_sha256": "5cfcd0b334f197132a6b53ad87f71b6aa3121cce3f1c98843ce63a94451e6b36",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-b",
+      "passage": "B",
+      "rank_sha256": "7acdb035ea98d0879cad5787605b7aab8463c843565a4cf177d2ea835a648097",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2025-ii",
+      "group_id": "group-2025-ii-reading-a",
+      "passage": "A",
+      "rank_sha256": "8bdebe46c40b23283c77f4f44bcdb2f55716e56479007c3603fc9a2325635dfb",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-d",
+      "passage": "D",
+      "rank_sha256": "a513ecf4e9e973edaaa5acfb7640bb5d3785fbe36662e47cc7318de1a49d7c63",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2025-ii",
+      "group_id": "group-2025-ii-reading-d",
+      "passage": "D",
+      "rank_sha256": "c886ce32c673673dbd6e09fd62d0b856dc65a6a319591cc38af567d9b144d68b",
+      "status": "awaiting_teacher",
+      "labels": {}
+    },
+    {
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "group_id": "group-2020-i-reading-b",
+      "passage": "B",
+      "rank_sha256": "dd8c3b1cebdf3e8064f87be4697660c7b61181ab6497f7d75b8b4569c21ea0be",
+      "status": "awaiting_teacher",
+      "labels": {}
+    }
+  ],
+  "replacement_assignments": [
+    {
+      "group": "reserve3",
+      "paper_id": "paper-2020-ii",
+      "group_id": "group-2020-ii-reading-d",
+      "passage": "D",
+      "rank_sha256": "408baeac9e2b2f54b5c9e2bcb067e3616e2d3f878794cca02cf9b0bef5333c5a",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-2020-ii",
+      "group_id": "group-2020-ii-reading-c",
+      "passage": "C",
+      "rank_sha256": "57ba290ce764d538e5e179cf45831239a6b8b590eb52d2e0462f8c2fe05171be",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2021-jun",
+      "group_id": "group-zj-2021-jun-reading-c",
+      "passage": "C",
+      "rank_sha256": "7e3cff57b93ec8e754354fa1715beaca58f7f77756f9f384fc5bb8e70f22f540",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2022-jun",
+      "group_id": "group-zj-2022-jun-reading-b",
+      "passage": "B",
+      "rank_sha256": "bb29b3bfc7840664b207fa773f6a8df5f60873ac6bb0fa6e303946562ec48b2e",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2022-jan",
+      "group_id": "group-zj-2022-jan-reading-a",
+      "passage": "A",
+      "rank_sha256": "dcd11a8d87223c57e5c30aa2c5de7c97323319fda68348d41ef58e94f3f78bbe",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    },
+    {
+      "group": "reserve3",
+      "paper_id": "paper-zj-2021-jan",
+      "group_id": "group-zj-2021-jan-reading-a",
+      "passage": "A",
+      "rank_sha256": "e535b2436a89664b288609e938d10a3bae2187684779d5c3d018528a37438adb",
+      "status": "dormant_unlabeled",
+      "labels": {}
+    }
+  ],
+  "retired_assignments": [
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "group_id": "group-2021-yi-reading-c",
+      "passage": "C",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-d",
+      "passage": "D",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-c",
+      "passage": "C",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2024-jia",
+      "group_id": "group-2024-jia-reading-a",
+      "passage": "A",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve3",
+      "paper_id": "paper-2022-yi",
+      "group_id": "group-2022-yi-reading-a",
+      "passage": "A",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve3",
+      "paper_id": "paper-2020-jia",
+      "group_id": "group-2020-jia-reading-d",
+      "passage": "D",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve3",
+      "paper_id": "paper-2020-jia",
+      "group_id": "group-2020-jia-reading-a",
+      "passage": "A",
+      "status": "retired_curriculum_mismatch_3000"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "group_id": "group-2021-yi-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "group_id": "group-2021-yi-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "group_id": "group-zj-2023-jan-reading-c",
+      "passage": "C",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "reserve2",
+      "paper_id": "paper-2023-ii",
+      "group_id": "group-2023-ii-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2024-jia",
+      "group_id": "group-2024-jia-reading-d",
+      "passage": "D",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2024-jia",
+      "group_id": "group-2024-jia-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-c",
+      "passage": "C",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "group_id": "group-2020-i-reading-d",
+      "passage": "D",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2025-ii",
+      "group_id": "group-2025-ii-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 2,
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "group_id": "group-2020-i-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-2021-ii",
+      "group_id": "group-2021-ii-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-zj-2026-jan",
+      "group_id": "group-zj-2026-jan-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-2026-i",
+      "group_id": "group-2026-i-reading-b",
+      "passage": "B",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-2025-i",
+      "group_id": "group-2025-i-reading-c",
+      "passage": "C",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-zj-2025-jan",
+      "group_id": "group-zj-2025-jan-reading-a",
+      "passage": "A",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "red_team",
+      "paper_id": "paper-zj-2025-jan",
+      "group_id": "group-zj-2025-jan-reading-c",
+      "passage": "C",
+      "status": "retired_results_exposed_before_teacher_labels"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-b",
+      "passage": "B",
+      "status": "retired_v1_three_per_stage_policy"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-d",
+      "passage": "D",
+      "status": "retired_v1_three_per_stage_policy"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind2",
+      "paper_id": "paper-2024-jia",
+      "group_id": "group-2024-jia-reading-b",
+      "passage": "B",
+      "status": "retired_v1_three_per_stage_policy_reselected_in_v2"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind1",
+      "paper_id": "paper-2024-i",
+      "group_id": "group-2024-i-reading-c",
+      "passage": "C",
+      "status": "retired_after_batch_burn"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind1",
+      "paper_id": "paper-zj-2024-jan",
+      "group_id": "group-zj-2024-jan-reading-c",
+      "passage": "C",
+      "status": "retired_after_batch_burn"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "blind1",
+      "paper_id": "paper-2021-i",
+      "group_id": "group-2021-i-reading-c",
+      "passage": "C",
+      "status": "retired_after_batch_burn"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "reserve",
+      "paper_id": "paper-2023-jia",
+      "group_id": "group-2023-jia-reading-b",
+      "passage": "B",
+      "status": "retired_after_batch_burn"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "reserve",
+      "paper_id": "paper-2021-jia",
+      "group_id": "group-2021-jia-reading-d",
+      "passage": "D",
+      "status": "retired_after_batch_burn"
+    },
+    {
+      "source_assignment_version": 1,
+      "group": "reserve",
+      "paper_id": "paper-2023-i",
+      "group_id": "group-2023-i-reading-a",
+      "passage": "A",
+      "status": "retired_after_batch_burn"
+    }
+  ],
+  "reselection_note": "2026-08-24: v2初始12篇因在构词QA展示中曝光而全部退役；按原 selection_method 顺延重选（排除已曝光槽位，每卷最多两篇）。reserve3休眠槽未曝光，保持不变。 2026-08-24(二次): 甲/乙卷不属3000课标适用卷，全部金标准槽位改为仅从新课标卷选取；reserve2 对齐篇目恰余6篇，该批次每卷上限放宽为3。金标准产生方式变更为双模型独立预标一致项自动接受+教师裁决分歧项，验收报告须注明。",
+  "selection_constraints": {
+    "curriculum_profile": "3000",
+    "excluded_papers_curriculum_mismatch": [
+      "paper-2020-jia",
+      "paper-2021-yi",
+      "paper-2022-jia",
+      "paper-2022-yi",
+      "paper-2024-jia"
+    ],
+    "per_paper_cap": {
+      "reserve2": 3,
+      "blind2": 2,
+      "reserve3": 2
+    },
+    "note": "金标准仅用新课标卷；上限在对齐篇目不足时按批次放宽到3并在此记录。"
+  }
+}

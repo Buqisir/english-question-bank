@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-08-24T01:48:58.907680+00:00",
+  "freeze_label": "post-blind1-fix-pre-reserve-v1",
+  "default_profile": "3000",
+  "legacy_profile": "3100",
+  "pre_stress_existing_test_count": 82,
+  "algorithm": [
+    {
+      "path": "scripts/check.py",
+      "sha256": "cffd7ff7fa9452be1c2d05f9e50131e8defec30ce68b862851de6b93c7f43f1c",
+      "bytes": 71848
+    },
+    {
+      "path": "scripts/evolution.py",
+      "sha256": "6330002720f12042cf597e781b8fe362bd04fca2388c6ea6b69301cc971f400c",
+      "bytes": 9531
+    },
+    {
+      "path": "scripts/finalize_review.py",
+      "sha256": "bd5b8b1218033e14e9c1fecb2f099ec7303795a94fa07c18721534094f436be4",
+      "bytes": 6868
+    },
+    {
+      "path": "scripts/review.py",
+      "sha256": "9fd61b828181a5cca1149ae1525ff54bf971557b722874fa1e325982c6249894",
+      "bytes": 6113
+    },
+    {
+      "path": "data/curriculum_3000.json",
+      "sha256": "96aa0c57e6707e12274fc1fd57cd15fd0b593e2ed2b978676063bda2660e99fc",
+      "bytes": 499148
+    },
+    {
+      "path": "data/derivation_additions_v1_reviewed.json",
+      "sha256": "e5e684193e05a5297661c2b3d21894741d24f8f375ecc83236f6bd1b937e54f0",
+      "bytes": 1694
+    },
+    {
+      "path": "data/evolution_events.jsonl",
+      "sha256": "1842347d896ffb1d67dfd80077e29857b4817ac9a5d53d6f7e2216c03e92fed1",
+      "bytes": 12130
+    },
+    {
+      "path": "data/word_families_3000.json",
+      "sha256": "da3f249c60b99145d72ebf943f3edd1a97600d94812004b42c919c6f456fc65b",
+      "bytes": 3391513
+    },
+    {
+      "path": "data/word_families.json",
+      "sha256": "4f52e4cb48e30f9a8df2c4391a8550abde91b81d1de904fe9d7d3ded96ee342d",
+      "bytes": 3542564
+    },
+    {
+      "path": "references/CLASSIFICATION.md",
+      "sha256": "6c1c74ae16267334d79387e54250ebddd3a5d21426c6ccaa70be9007f3665ee1",
+      "bytes": 4287
+    }
+  ],
+  "stress_harness": [
+    {
+      "path": "scripts/evaluate_corpus.py",
+      "sha256": "898ecffd164b39e487cd1852745361f7e6f13909567ef7f1edccda848eb9341e",
+      "bytes": 17146
+    },
+    {
+      "path": "scripts/build_adversarial_cases.py",
+      "sha256": "7319fb4073c2bf6fe117444a46f67f26d73461f39648f8b7d8cb627698bf2cca",
+      "bytes": 22155
+    },
+    {
+      "path": "scripts/run_adversarial.py",
+      "sha256": "a47ba2463b84bb3981c22fc1611ab8457ceb8b3203d39b929281188c3d2d1ee8",
+      "bytes": 5221
+    },
+    {
+      "path": "scripts/merge_ai_audits.py",
+      "sha256": "0e27c35fc39a4569ecb5f871b34eddc65f042d23ca1ee05a67397cb3653c6faa",
+      "bytes": 14683
+    },
+    {
+      "path": "scripts/stress_gate.py",
+      "sha256": "4a6b625e3a506e75165f563c0cb98ddc6e22761a26ee7085a920721a45016ed3",
+      "bytes": 6618
+    },
+    {
+      "path": "scripts/check_import_fidelity.py",
+      "sha256": "071024439e3241f65f70ceb5679d4a6f04019b1e08b9fa8d7edc061dd9736484",
+      "bytes": 8248
+    },
+    {
+      "path": "scripts/build_stress_artifacts.py",
+      "sha256": "905b0ba0aab5bf935cf08f269981b4f7dbeb51062a2d0b450cd7ae32e43c8fe3",
+      "bytes": 16154
+    },
+    {
+      "path": "scripts/export_teacher_gold_packet.py",
+      "sha256": "c3a9f29f0246b93ef6ae0d2abaa6ba2e1a76f6e1e058253727ad44fc4b8f8aee",
+      "bytes": 3458
+    },
+    {
+      "path": "tests/adversarial_cases.json",
+      "sha256": "140d5ddcdee1af81377dd5992d3d508132b4e083f91e16198c9fa2e4adbb4ad2",
+      "bytes": 86982
+    },
+    {
+      "path": "tests/stress_failure_registry.json",
+      "sha256": "9e4ddd3c1ee1c741a54ea4d32a069101b9c71cc6bb15f0d0ecd13e707b4c3eee",
+      "bytes": 8289
+    },
+    {
+      "path": "tests/stress_fidelity_sources.json",
+      "sha256": "d2179a756c2ffd7c130127205ffb596400548136c4b64a10fafd367fcd7ffd52",
+      "bytes": 3871
+    },
+    {
+      "path": "tests/stress_sources.json",
+      "sha256": "84afcb6d5e6b5cc0c6bce61f1502b2876bb5445ef2e14fa2518427cb02f32e44",
+      "bytes": 4483
+    },
+    {
+      "path": "tests/stress_gold_assignments.json",
+      "sha256": "8c77e8feaed8aa8dfd6b266fdef124154d7fb4669c597995c5def769a78c4d5a",
+      "bytes": 2574
+    },
+    {
+      "path": "references/EVALUATION.md",
+      "sha256": "173ec07c42d9d222d701480c3754b0fb49b54d7f99a00e732afa6d131ccf019d",
+      "bytes": 5986
+    }
+  ],
+  "tests": [
+    {
+      "path": "tests/test_checker.py",
+      "sha256": "d42f57ac0cb7ecd8d001d7a1714e9e8c24c7c5b428f7874d557dcaedde8e422f",
+      "bytes": 46820
+    },
+    {
+      "path": "tests/test_evaluation.py",
+      "sha256": "f29d6fdcfbacc9501c6a23131a00ec774c09c7eed591f6288916c86c2f5be2ae",
+      "bytes": 1539
+    },
+    {
+      "path": "tests/test_expansion.py",
+      "sha256": "6440c813c692f9b6b9313abefaff010e9f3770303c2b288d63e8a836c50de487",
+      "bytes": 1991
+    },
+    {
+      "path": "tests/test_finalize_review.py",
+      "sha256": "b35afcfb6ba02c74c5dbe1f8a806c63417d6f68e1145f1c3dfd146c5d7526242",
+      "bytes": 4303
+    },
+    {
+      "path": "tests/test_import_fidelity.py",
+      "sha256": "24c362ed4f5961e40566e756d90b183c9a11d064f28627f52170b16e6f1414ba",
+      "bytes": 2139
+    },
+    {
+      "path": "tests/test_merge_ai_audits.py",
+      "sha256": "7b562315ee7103a68dc2ced6458d272e148bc57a76228af6c74c1d72ce50d90d",
+      "bytes": 7093
+    },
+    {
+      "path": "tests/test_stress_evaluation.py",
+      "sha256": "b88a88cd93f1b4445f9b4757564d03a5bba9ede748b6babb81688fa96db552e5",
+      "bytes": 22375
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-03",
+  "scope": "Corrections to exact automatic word-family links, not whole-word approvals or exclusions. Entries distinguish dictionary evidence from explicit Owner relation decisions. Curriculum matches and independent valid paths retain priority.",
+  "entries": [
+    {
+      "word": "ablative",
+      "previous_head": "able",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/ablative",
+          "evidence": "The second entry relates ablative to ablation/ablate. Neither adjective is a form of able."
+        }
+      ]
+    },
+    {
+      "word": "barite",
+      "previous_head": "bare",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/barite",
+          "evidence": "Barite is a mineral term associated with barytes, not a derivative of bare."
+        }
+      ]
+    },
+    {
+      "word": "amative",
+      "previous_head": "be",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/amative",
+          "evidence": "Amative is a love adjective. The entry lists amativeness and explains amative via amare/amativus, not the English be/am paradigm."
+        }
+      ]
+    },
+    {
+      "word": "amativeness",
+      "previous_head": "be",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/amative",
+          "evidence": "Amative is a love adjective. The entry lists amativeness and explains amative via amare/amativus, not the English be/am paradigm."
+        }
+      ]
+    },
+    {
+      "word": "coral",
+      "previous_head": "core",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/coral",
+          "evidence": "Coral is a noun borrowed via Latin corallium, not core + -al; no valid intermediate in the core family was identified."
+        }
+      ]
+    },
+    {
+      "word": "dais",
+      "previous_head": "day",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/dais",
+          "evidence": "Dais is a platform noun. Its immediate historical source is Anglo-French deis/dais, not day with a suffix."
+        }
+      ]
+    },
+    {
+      "word": "dyed",
+      "previous_head": "death",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/dyed",
+          "evidence": "Merriam-Webster redirects dyed to dye and lists its verb forms. It is not a death/die inflection."
+        }
+      ]
+    },
+    {
+      "word": "din",
+      "previous_head": "dine",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/din",
+          "evidence": "Din is the noise noun/verb, from Old English dyne; it is not a variation of dine/dining."
+        }
+      ]
+    },
+    {
+      "word": "donee",
+      "previous_head": "do",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": [
+        "donate",
+        "donor",
+        "donee"
+      ],
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/donee",
+          "evidence": "Donee is the recipient counterpart to donor, not a person who does something."
+        },
+        {
+          "url": "https://www.ldoceonline.com/dictionary/donate",
+          "evidence": "Longman donate explicitly cross-refers to donor in its modern definition; donate is independent curriculum in both profiles."
+        },
+        {
+          "url": "https://www.collinsdictionary.com/us/dictionary/english/donee",
+          "evidence": "Collins explicitly gives English donor + -ee for donee; the replacement is specific to this documented relationship."
+        }
+      ]
+    },
+    {
+      "word": "faction",
+      "previous_head": "face",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/faction",
+          "evidence": "Faction is the group noun with its own -al/-ally derivatives and Latin factio/facere source. It is not a member of face."
+        }
+      ]
+    },
+    {
+      "word": "fib",
+      "previous_head": "fibre",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/fib",
+          "evidence": "Fib is a lie noun/verb and is not fibre/fiber. A possible fable shortening is separately noted as an unconfirmed alternate."
+        }
+      ]
+    },
+    {
+      "word": "fibbing",
+      "previous_head": "fibre",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/fib",
+          "evidence": "Fib is a lie noun/verb and is not fibre/fiber. A possible fable shortening is separately noted as an unconfirmed alternate."
+        }
+      ]
+    },
+    {
+      "word": "hum",
+      "previous_head": "humour",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/hum",
+          "evidence": "Hum is the sound verb, independently inflecting to humming; it is not a form of humour/humor."
+        }
+      ]
+    },
+    {
+      "word": "humming",
+      "previous_head": "humour",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/hum",
+          "evidence": "Hum is the sound verb, independently inflecting to humming; it is not a form of humour/humor."
+        }
+      ]
+    },
+    {
+      "word": "illegibility",
+      "previous_head": "legal",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/illegible",
+          "evidence": "Merriam-Webster defines illegible using legible and lists illegibility/illegibly. It is not the negative adjective of legal."
+        }
+      ]
+    },
+    {
+      "word": "illegible",
+      "previous_head": "legal",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/illegible",
+          "evidence": "Merriam-Webster defines illegible using legible and lists illegibility/illegibly. It is not the negative adjective of legal."
+        }
+      ]
+    },
+    {
+      "word": "illegibly",
+      "previous_head": "legal",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/illegible",
+          "evidence": "Merriam-Webster defines illegible using legible and lists illegibility/illegibly. It is not the negative adjective of legal."
+        }
+      ]
+    },
+    {
+      "word": "minion",
+      "previous_head": "i",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/minion",
+          "evidence": "Minion is not a form of I or mine; its entry relates it to French mignon, not the mining verb."
+        }
+      ]
+    },
+    {
+      "word": "notion",
+      "previous_head": "note",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/notion",
+          "evidence": "Notion is a concept noun from Latin notio/noscere, not note + -ion. Notional/notions depend on notion, not note."
+        }
+      ]
+    },
+    {
+      "word": "notional",
+      "previous_head": "note",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/notion",
+          "evidence": "Notion is a concept noun from Latin notio/noscere, not note + -ion. Notional/notions depend on notion, not note."
+        }
+      ]
+    },
+    {
+      "word": "notions",
+      "previous_head": "note",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/notion",
+          "evidence": "Notion is a concept noun from Latin notio/noscere, not note + -ion. Notional/notions depend on notion, not note."
+        }
+      ]
+    },
+    {
+      "word": "offing",
+      "previous_head": "of",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": [
+        "off",
+        "offing"
+      ],
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/offing",
+          "evidence": "Offing has a documented off verb participle. The of edge is wrong, while independently allowed off supports the same spelling."
+        }
+      ]
+    },
+    {
+      "word": "pare",
+      "previous_head": "parent",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/paring",
+          "evidence": "Paring is explicitly the present participle of pare. Pare is not an inflection or modern derivative of parent."
+        }
+      ]
+    },
+    {
+      "word": "parer",
+      "previous_head": "parent",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/paring",
+          "evidence": "Paring is explicitly the present participle of pare. Pare is not an inflection or modern derivative of parent."
+        }
+      ]
+    },
+    {
+      "word": "paring",
+      "previous_head": "parent",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/paring",
+          "evidence": "Paring is explicitly the present participle of pare. Pare is not an inflection or modern derivative of parent."
+        }
+      ]
+    },
+    {
+      "word": "provenance",
+      "previous_head": "proof",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/provenance",
+          "evidence": "Provenance is an origin/source noun from French provenir, not a derivation of the proof/prove paradigm."
+        }
+      ]
+    },
+    {
+      "word": "pry",
+      "previous_head": "prior",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": [
+        "prize",
+        "pry"
+      ],
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/pry",
+          "evidence": "Pry is documented as a back-formation of the English prize verb. Prior is not its base; independently allowed prize supplies an alternate."
+        }
+      ]
+    },
+    {
+      "word": "prying",
+      "previous_head": "prior",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": [
+        "prize",
+        "pry",
+        "prying"
+      ],
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/pry",
+          "evidence": "Pry is documented as a back-formation of the English prize verb. Prior is not its base; independently allowed prize supplies an alternate."
+        }
+      ]
+    },
+    {
+      "word": "shoal",
+      "previous_head": "shoe",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/shoal",
+          "evidence": "Shoal has shallow/group senses and its own verb inflections; no shoe-derived member explains it."
+        }
+      ]
+    },
+    {
+      "word": "shiite",
+      "previous_head": "shy",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/shiite",
+          "evidence": "Shiite relates to Shia. It is not shy + -ite; this establishes the mistaken edge but does not decide contextual proper-name allowance."
+        }
+      ]
+    },
+    {
+      "word": "status",
+      "previous_head": "statue",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.ldoceonline.com/dictionary/status",
+          "evidence": "Longman treats status as a noun of standing/condition, not an inflection or derivation of statue."
+        },
+        {
+          "url": "https://www.ldoceonline.com/dictionary/statue",
+          "evidence": "Longman statue has plural statues. Its etymon is statua; the status noun is separate."
+        }
+      ]
+    },
+    {
+      "word": "wee",
+      "previous_head": "west",
+      "previous_source": "catvar",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/wee",
+          "evidence": "Wee is the size adjective; its documented form history runs through we/wǣge, not west."
+        }
+      ]
+    },
+    {
+      "word": "first",
+      "previous_head": "fire",
+      "previous_source": "catvar",
+      "profiles": [
+        "3100"
+      ],
+      "replacement_path": null,
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/first",
+          "evidence": "First is the basic ordinal. The fire link is wrong; the ordinal allowance must be retained independently."
+        }
+      ]
+    },
+    {
+      "word": "culinary",
+      "previous_head": "cuisine",
+      "previous_source": "deriv-expansion-v1",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "review_authority": "owner_confirmed_relation_exclusion",
+      "reviewed_on": "2026-10-03",
+      "reason": "Owner explicitly rejected cuisine/culinary as a coverage relationship. Dictionary history had not established a modern derivational link; this exclusion records the Owner decision, not a claim that dictionary silence proves unrelatedness.",
+      "sources": [
+        {
+          "url": "https://www.merriam-webster.com/dictionary/culinary",
+          "evidence": "词源是Latin culinarius / culina；该页未建立与现代英语cuisine的派生或词族关系。"
+        },
+        {
+          "url": "https://www.merriam-webster.com/dictionary/cuisine",
+          "evidence": "cuisine经法语来自Late Latin coquina；两者语义相关，追溯历史不等于已证明当前构词关系。"
+        }
+      ]
+    },
+    {
+      "word": "depict",
+      "previous_head": "picture",
+      "previous_source": "deriv-expansion-v1",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "review_authority": "owner_confirmed_relation_exclusion",
+      "reviewed_on": "2026-10-03",
+      "reason": "Owner explicitly rejected picture/depict as a coverage relationship. WFF see-also and hidden indexing do not establish the asserted derivation.",
+      "sources": [
+        {
+          "url": "https://www.teachingenglish.org.uk/professional-development/teachers/planning-lessons-and-courses/articles/word-family-framework",
+          "evidence": "只将真实同族成员关系作直接证据；headWord hidden索引及see also交叉引用单独记录，不冒充同一可见词族。"
+        },
+        {
+          "url": "https://www.oxfordlearnersdictionaries.com/us/definition/english/depict",
+          "evidence": "解释词义及拉丁来源，未独立给出picture→depict的现代英语构词链。"
+        }
+      ]
+    },
+    {
+      "word": "oral",
+      "previous_head": "mouth",
+      "previous_source": "deriv-expansion-v1",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": null,
+      "review_authority": "owner_confirmed_relation_exclusion",
+      "reviewed_on": "2026-10-03",
+      "reason": "Owner excludes different-root lexical suppletion from derivational coverage; mouth/oral is the checked example. Other independent allowances remain possible.",
+      "sources": [
+        {
+          "url": "https://euralex.org/wp-content/themes/euralex/proceedings/Euralex%202004/109_2004_V3_Christina%20SANCHEZ_Are%20English%20Words%20Loners_An%20inquiry%20into%20the%20Motivation%20and%20Word%20Family.pdf",
+          "evidence": "讨论mouth与oral不共享形式成分；不能把语义对应直接写成mouth加后缀。"
+        },
+        {
+          "url": "https://turan-edu.uz/media/books/2026/01/26/Ginzburg_A_course_in_English_lexicology.pdf",
+          "evidence": "Ginzburg等教材将mouth/oral列为lexical suppletion例子，并明确讨论不同词根和不同来源；本轮已核对原PDF及页图。其广义词族定义不等于本skill认可的构词覆盖。"
+        }
+      ]
+    },
+    {
+      "word": "scholastic",
+      "previous_head": "school",
+      "previous_source": "deriv-expansion-v1",
+      "profiles": [
+        "3000",
+        "3100"
+      ],
+      "replacement_path": [
+        "scholarship",
+        "scholar",
+        "scholastic"
+      ],
+      "reviewed_on": "2026-10-03",
+      "reason": "Use the independently verified scholarship family path. This replaces the runtime coverage reason without asserting that school/scholastic has been disproved. Scholarship is a curriculum member in both profiles.",
+      "sources": [
+        {
+          "url": "https://www.teachingenglish.org.uk/professional-development/teachers/planning-lessons-and-courses/articles/word-family-framework",
+          "data_url": "https://494f9c0dda672f79b2ee-6b9e395a7343d6a0b8b7ac609388ce35.ssl.cf1.rackcdn.com/wff/xml/words.xml",
+          "locator": "Visible scholar section: scholar, scholarship, scholarly, scholastic.",
+          "evidence": "The British Council WFF scholar family explicitly includes scholarship and scholastic; scholarship supplies the independent curriculum anchor."
+        }
+      ]
+    }
+  ]
+}

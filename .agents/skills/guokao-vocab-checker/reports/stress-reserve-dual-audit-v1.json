@@ -1,0 +1,4172 @@
+{
+  "schema_version": 1,
+  "workflow_stage": "dual_ai_audited",
+  "profile": "3000",
+  "audit_policy_sha256": "6c1c74ae16267334d79387e54250ebddd3a5d21426c6ccaa70be9007f3665ee1",
+  "source_artifact_sha256": "7f3f493afcba049952572fac3d52345b3a97b6bf1ece1cbbcfc8b7c3ec7a3cdb",
+  "reviewers": [
+    "A",
+    "B"
+  ],
+  "summary": {
+    "passages": 16,
+    "final_unexplained_oov": 106,
+    "teacher_boundary": 19,
+    "teacher_boundary_median": 0.0,
+    "teacher_boundary_p95": 6.0,
+    "script_allowance_overrides": 0,
+    "audit_disagreements": 19,
+    "rule_defects": 1,
+    "source_data_defects": 2,
+    "rule_defect_disagreements": 0,
+    "source_defect_disagreements": 3
+  },
+  "rule_defects": [
+    {
+      "paper": "paper-2023-jia",
+      "passage": "B",
+      "type": "algorithm_false_oov",
+      "word": "dab",
+      "reviewer_reasons": {
+        "A": "猜词题目标短语成分仍进入 OOV",
+        "B": "猜词题短语 a dab hand 未被识别，dab 泄漏进原始 OOV。"
+      }
+    }
+  ],
+  "source_data_defects": [
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "B",
+      "type": "source_token_fusion",
+      "word": "aliterary",
+      "reviewer_reasons": {
+        "A": "A 与 Literary 缺少空格",
+        "B": "题目标题中的 A 与 Literary 缺少分隔。"
+      }
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "D",
+      "type": "source_punctuation_seam",
+      "word": "disruptions-are",
+      "reviewer_reasons": {
+        "A": "破折号丢失形成词内连字符",
+        "B": "句间破折号被误录为无空格 ASCII 连字符。"
+      }
+    }
+  ],
+  "rule_defect_disagreements": [],
+  "source_defect_disagreements": [
+    {
+      "paper": "paper-2023-jia",
+      "passage": "A",
+      "type": "source_token_split",
+      "word": "bo. lan",
+      "reason": "餐厅名 Bo.lan 被空格拆分",
+      "reviewer": "A"
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "A",
+      "type": "source_token_fusion",
+      "word": "navigatortm",
+      "reason": "产品名与商标标记 TM 黏连",
+      "reviewer": "A"
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "D",
+      "type": "source_punctuation_seam",
+      "word": "ders一energy",
+      "reason": "缩写后的说明破折号被误录为汉字横画。",
+      "reviewer": "B"
+    }
+  ],
+  "passages": [
+    {
+      "paper": "paper-2023-jia",
+      "passage": "A",
+      "material_hash": "6bfcb8417c6eaed00b8a0bc68551febfeb49fc97933f75b6287e49c14b31e040",
+      "counts": {
+        "tokens": 323,
+        "final_unexplained_oov": 4,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "colleagues",
+          "count": 1
+        },
+        {
+          "word": "colonial",
+          "count": 2
+        },
+        {
+          "word": "twist",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P6",
+          "word": "asia's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "bangkok",
+          "count": 5,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "bangkok's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:bo",
+          "word": "bo",
+          "count": 3,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "餐厅专名 Bo.lan 的组成",
+            "B": "餐厅专名 Bo. lan 的组成部分。"
+          }
+        },
+        {
+          "target": "OOV:candlelit",
+          "word": "candlelit",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "candle 与 lit 的合成义透明",
+            "B": "candle+lit 构词与晚餐语境义透明。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "david",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "gaggan",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P9",
+          "word": "ian",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "issaya",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P10",
+          "word": "kittichai's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:lan",
+          "word": "lan",
+          "count": 3,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "餐厅专名 Bo.lan 的组成",
+            "B": "餐厅专名 Bo. lan 的组成部分。"
+          }
+        },
+        {
+          "target": "P11",
+          "word": "metropolitan",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P12",
+          "word": "michelin",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "nahm",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "siamese",
+          "count": 4,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P13",
+          "word": "thompson",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2023-jia",
+      "passage": "B",
+      "material_hash": "a2791399a398942ff4c3284c65b976e2652b055e990008a1a9f7af2a339835e0",
+      "counts": {
+        "tokens": 400,
+        "final_unexplained_oov": 4,
+        "teacher_boundary": 1
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "backbreaking",
+          "count": 1
+        },
+        {
+          "word": "deposit",
+          "count": 2
+        },
+        {
+          "word": "splitting",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P3",
+          "word": "bolton",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:dab",
+          "word": "dab",
+          "count": 2,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "属于猜词题目标短语 a dab hand",
+            "B": "完整短语 a dab hand 是本题明确猜词目标，应命题豁免。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "derek",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "lloyd",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:roommate",
+          "word": "roommate",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "room 与 mate 的合成义透明",
+            "B": "room+mate 构词与合租语境义透明。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "terri",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "terri's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "wandsworth",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [
+        {
+          "target": "A1",
+          "word": "diy",
+          "count": 6,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "括号明确给出 do-it-yourself 全称",
+            "B": "正文紧邻给出 DIY 的完整形式 do-it-yourself。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "A1",
+          "word": "diy",
+          "count": 6,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "括号明确给出 do-it-yourself 全称",
+            "B": "正文紧邻给出 DIY 的完整形式 do-it-yourself。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-2023-jia",
+      "passage": "C",
+      "material_hash": "387e4530876d7bb90e542d5628eaa57ff84bb08ae4ff4d8ce2e7fce82fa32e30",
+      "counts": {
+        "tokens": 422,
+        "final_unexplained_oov": 1,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "frames",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P5",
+          "word": "baudrillard",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "eric",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "foucault",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "gaarder",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P9",
+          "word": "gaarder's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "jostein",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P10",
+          "word": "nietzsche",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P11",
+          "word": "schopenhauer",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "socrates",
+          "count": 4,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P12",
+          "word": "sophie's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P13",
+          "word": "thoreau",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "weiner",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "weiner's",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2023-jia",
+      "passage": "D",
+      "material_hash": "69c28aa7ec1622540fb7e36625c2cdaf880070bf642454bb55888e4e9bf6bd9f",
+      "counts": {
+        "tokens": 426,
+        "final_unexplained_oov": 2,
+        "teacher_boundary": 5
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "psyche",
+          "count": 1
+        },
+        {
+          "word": "rough",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P1",
+          "word": "americans",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "attractant-free",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C3",
+          "word": "attractants",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "attract 加 ant 的吸引物义与语境一致",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C4",
+          "word": "campsites",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "chris",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C5",
+          "word": "comeback",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "europeans",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "james",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "jonkel",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C6",
+          "word": "lawsuits",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C7",
+          "word": "longtime",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "missoula",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "D2",
+          "word": "reoccupying",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "re 加 occupy 加 ing 的再次占据义透明",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "rockies",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "servheen",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "A1",
+          "word": "u.s.",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "U.S. 为固定国家缩写，语境明确。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "wildlife",
+          "count": 2,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P9",
+          "word": "yellowstone",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [
+        {
+          "target": "OOV:delist",
+          "word": "delist",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "de 加 list 的移出名单义透明",
+            "B": "定义性从句明确说明其会解除法律保护并允许捕猎。"
+          }
+        },
+        {
+          "target": "OOV:delisting",
+          "word": "delisting",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "de 加 list 的移出名单义透明",
+            "B": "同一处定义性从句明确说明解除列名后的法律后果。"
+          }
+        },
+        {
+          "target": "S1",
+          "word": "grizzlies",
+          "count": 15,
+          "kind": "semantic",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "关系从句只给体型特征，未定义物种词",
+            "B": "正文将 grizzlies 明确作为 grizzly bears，并给出体型等说明。"
+          }
+        },
+        {
+          "target": "OOV:grizzly",
+          "word": "grizzly",
+          "count": 6,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "开篇明确标明为 bear 的种类并给出体型说明。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "overturned",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "“判决推翻”义非透明派生且未解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "OOV:delist",
+          "word": "delist",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "de 加 list 的移出名单义透明",
+            "B": "定义性从句明确说明其会解除法律保护并允许捕猎。"
+          }
+        },
+        {
+          "target": "OOV:delisting",
+          "word": "delisting",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "de 加 list 的移出名单义透明",
+            "B": "同一处定义性从句明确说明解除列名后的法律后果。"
+          }
+        },
+        {
+          "target": "S1",
+          "word": "grizzlies",
+          "count": 15,
+          "kind": "semantic",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "关系从句只给体型特征，未定义物种词",
+            "B": "正文将 grizzlies 明确作为 grizzly bears，并给出体型等说明。"
+          }
+        },
+        {
+          "target": "OOV:grizzly",
+          "word": "grizzly",
+          "count": 6,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "开篇明确标明为 bear 的种类并给出体型说明。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "overturned",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "“判决推翻”义非透明派生且未解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-2023-i",
+      "passage": "A",
+      "material_hash": "7e967d150e1dfcf6c53924bfcbc93a113ebf838a443dffdafb559eff3176b294",
+      "counts": {
+        "tokens": 247,
+        "final_unexplained_oov": 0,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [],
+      "ai_allowed_current_words": [
+        {
+          "target": "P2",
+          "word": "amsterdam",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "brewery",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "Heineken Brewery 专名中的组成部分。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "dam",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "gooyer",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "heineken",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "macbike",
+          "count": 4,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:pm",
+          "word": "pm",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "通行时间缩写",
+            "B": "时间表达中的固定缩写。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "rijksmuseum",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "windmill",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "Gooyer Windmill 专名组成部分，wind+mill 亦构词透明。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2023-i",
+      "passage": "B",
+      "material_hash": "9710b16d425ed0cd6126de2d96276e450c8db8590e8cfc54f5aca4dbfada4a21",
+      "counts": {
+        "tokens": 442,
+        "final_unexplained_oov": 2,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "ecosystem",
+          "count": 2
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P4",
+          "word": "burlington",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "eco-machine",
+          "count": 4,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "fiberglass",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "fuzhou",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "john",
+          "count": 9,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "john's",
+          "count": 5,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C3",
+          "word": "self-repair",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C4",
+          "word": "southeast",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "todd",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2023-i",
+      "passage": "C",
+      "material_hash": "a0abf0112ddee234d435342e4f786337f2754378fdec1b091548828f7a946abe",
+      "counts": {
+        "tokens": 398,
+        "final_unexplained_oov": 6,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "cultivating",
+          "count": 1
+        },
+        {
+          "word": "minimalism",
+          "count": 4
+        },
+        {
+          "word": "minimalist",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "D1",
+          "word": "intolerable",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "lifestyle",
+          "count": 3,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "toolbox",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2023-i",
+      "passage": "D",
+      "material_hash": "ade27ff9fb612ab67c9b87b588bbbf25363e59fe73850186aca7577289d1bcaf",
+      "counts": {
+        "tokens": 421,
+        "final_unexplained_oov": 0,
+        "teacher_boundary": 1
+      },
+      "final_unexplained_oov_words": [],
+      "ai_allowed_current_words": [
+        {
+          "target": "P2",
+          "word": "francis",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "galton",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "galton's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "joaquin",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "navajas",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "overestimate",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D2",
+          "word": "underestimate",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D3",
+          "word": "underestimates",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D4",
+          "word": "underlying",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [
+        {
+          "target": "OOV:correlated",
+          "word": "correlated",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "并列的 dependent 及前文 independent 对照直接给出关系义。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "OOV:correlated",
+          "word": "correlated",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "并列的 dependent 及前文 independent 对照直接给出关系义。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "A",
+      "material_hash": "1d55e953985293ff34b2b3eb74d88301de57e0184c0686e680b799e9772021ac",
+      "counts": {
+        "tokens": 367,
+        "final_unexplained_oov": 14,
+        "teacher_boundary": 3
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "accessory",
+          "count": 1
+        },
+        {
+          "word": "code",
+          "count": 4
+        },
+        {
+          "word": "forth",
+          "count": 1
+        },
+        {
+          "word": "frames",
+          "count": 2
+        },
+        {
+          "word": "glare",
+          "count": 2
+        },
+        {
+          "word": "lens",
+          "count": 2
+        },
+        {
+          "word": "optics",
+          "count": 1
+        },
+        {
+          "word": "versus",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "OOV:com",
+          "word": "com",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "网站域名后缀",
+            "B": "网站域名 Stauer.com 的固定后缀。"
+          }
+        },
+        {
+          "target": "A1",
+          "word": "ens",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "促销代码中的固定字母标识，不是词汇目标。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "eyesight",
+          "count": 2,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C3",
+          "word": "hotline",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "jet",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "A2",
+          "word": "nasa",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "NASA 为通用机构缩写，语境明确。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "nasa's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "navigatortm",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中的商品型号名称。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "propulsion",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "stauer",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C4",
+          "word": "sunglass",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "sunglasses",
+          "count": 4,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "sunglasses",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "标题式大写的普通复合词，sun+glasses 构词可靠。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "trilenium",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "A3",
+          "word": "uv",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "UV 为通用 ultraviolet 缩写。"
+          }
+        },
+        {
+          "target": "A4",
+          "word": "uva",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "UVA 为固定紫外线波段缩写。"
+          }
+        },
+        {
+          "target": "A5",
+          "word": "uvb",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为通行缩写、编号或标识",
+            "B": "UVB 为固定紫外线波段缩写。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [
+        {
+          "target": "D3",
+          "word": "overlook",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "overlook 的“忽略”义未获解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "refund",
+          "count": 2,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "refund 的退款义非 re 与 fund 直接可推",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "OOV:upgrade",
+          "word": "upgrade",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "up+grade 构词与“升级型号”的选项语境义透明。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "D3",
+          "word": "overlook",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "overlook 的“忽略”义未获解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "refund",
+          "count": 2,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "refund 的退款义非 re 与 fund 直接可推",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "OOV:upgrade",
+          "word": "upgrade",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "up+grade 构词与“升级型号”的选项语境义透明。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "B",
+      "material_hash": "8b9d1935292c12031ddaccb9a712f91218cb3b52c81240c061b7a743c2974a1f",
+      "counts": {
+        "tokens": 458,
+        "final_unexplained_oov": 10,
+        "teacher_boundary": 2
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "afield",
+          "count": 1
+        },
+        {
+          "word": "dilemma",
+          "count": 1
+        },
+        {
+          "word": "dilemmas",
+          "count": 1
+        },
+        {
+          "word": "ethical",
+          "count": 1
+        },
+        {
+          "word": "executive",
+          "count": 1
+        },
+        {
+          "word": "extracurriculars",
+          "count": 1
+        },
+        {
+          "word": "faint",
+          "count": 1
+        },
+        {
+          "word": "milestone",
+          "count": 1
+        },
+        {
+          "word": "revival",
+          "count": 2
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P6",
+          "word": "aliterary",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "源文把 A 与 Literary 黏连",
+            "B": "源文将 A 与 Literary 黏连，不是独立词。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "chestnut",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "学校专名 Springside Chestnut Hill 的组成部分。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "entrepreneurial",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "机构专名 Center for Entrepreneurial Leadership 的组成部分。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "gellhorn",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P9",
+          "word": "glassman",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P10",
+          "word": "greenberg",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P11",
+          "word": "greenberg's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:griffy",
+          "word": "griffy",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "人物名",
+            "B": "真实语境中的人名。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "headfirst",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P12",
+          "word": "headlines",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "题目标题中的刊物/栏目名称组成部分。"
+          }
+        },
+        {
+          "target": "P13",
+          "word": "jenny",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:kickstarted",
+          "word": "kickstarted",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "kick 加 start 加 ed 的启动义与语境一致",
+            "B": "kick+start+-ed 构词与“发起刊物”的语境义透明。"
+          }
+        },
+        {
+          "target": "C3",
+          "word": "large-scale",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C6",
+          "word": "newsroom",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P14",
+          "word": "philadelphia",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C7",
+          "word": "pre-k",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "sch's",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "已明确展开的学校缩写 SCH 的规则所有格。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "schoolers",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "school+-er 的复数，语境中指不同学段学生。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "spark",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "学生刊物名称。"
+          }
+        },
+        {
+          "target": "P15",
+          "word": "springside",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:storytelling",
+          "word": "storytelling",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "story 与 telling 的合成义透明",
+            "B": "story+telling 构词透明。"
+          }
+        },
+        {
+          "target": "P16",
+          "word": "swarthmore",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "torch",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "学生刊物名称。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "whitman",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P17",
+          "word": "whitman's",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P18",
+          "word": "zoe",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [
+        {
+          "word": "cel",
+          "count": 3,
+          "pattern_id": "explicit_abbreviation_expansion",
+          "definition_source": "detected",
+          "expansion": "Center for Entrepreneurial Leadership"
+        }
+      ],
+      "teacher_boundary_items": [
+        {
+          "target": "C4",
+          "word": "layout",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "layout 的版面义非 lay 与 out 直接可推",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "overseen",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "overseen 的“监督”义未获解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "C4",
+          "word": "layout",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "layout 的版面义非 lay 与 out 直接可推",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "overseen",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "overseen 的“监督”义未获解释",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "C",
+      "material_hash": "07d0d8d05027d3c18199a589b6a4fe2e9351837fc4660c894e5cfb7ddf7812b5",
+      "counts": {
+        "tokens": 452,
+        "final_unexplained_oov": 24,
+        "teacher_boundary": 1
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "agentic",
+          "count": 1
+        },
+        {
+          "word": "artisanal",
+          "count": 1
+        },
+        {
+          "word": "biased",
+          "count": 1
+        },
+        {
+          "word": "brand",
+          "count": 1
+        },
+        {
+          "word": "brands",
+          "count": 1
+        },
+        {
+          "word": "browsing",
+          "count": 1
+        },
+        {
+          "word": "charming",
+          "count": 1
+        },
+        {
+          "word": "chatbot",
+          "count": 3
+        },
+        {
+          "word": "chatbot-makers",
+          "count": 1
+        },
+        {
+          "word": "chatbots",
+          "count": 5
+        },
+        {
+          "word": "disrupt",
+          "count": 1
+        },
+        {
+          "word": "embrace",
+          "count": 1
+        },
+        {
+          "word": "mall",
+          "count": 1
+        },
+        {
+          "word": "meanwhile",
+          "count": 1
+        },
+        {
+          "word": "merchants",
+          "count": 1
+        },
+        {
+          "word": "soak",
+          "count": 1
+        },
+        {
+          "word": "upends",
+          "count": 1
+        },
+        {
+          "word": "vacuum",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "OOV:amazon",
+          "word": "amazon",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "公司专名",
+            "B": "真实语境中的公司名。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "americans",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "bornstein",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:bots",
+          "word": "bots",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "robot 的通行截短形式",
+            "B": "chatbots 的固定短称，前文指代明确。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "chatgpt",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中的产品名称 ChatGPT。"
+          }
+        },
+        {
+          "target": "C3",
+          "word": "daydream",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "真实语境中的 AI 工具品牌名。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "e-commerce",
+          "count": 2,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "etsy",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "gemini",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中的产品名称 Gemini。"
+          }
+        },
+        {
+          "target": "OOV:google",
+          "word": "google",
+          "count": 2,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "公司专名",
+            "B": "真实语境中的公司名。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "julie",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C5",
+          "word": "marketplace",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C7",
+          "word": "offline",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "openai",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中的机构名称 OpenAI。"
+          }
+        },
+        {
+          "target": "D1",
+          "word": "regain",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "D2",
+          "word": "reshaping",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "shopify",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C8",
+          "word": "shortlist",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "C9",
+          "word": "so-called",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P9",
+          "word": "walmart",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [
+        {
+          "target": "C4",
+          "word": "downside",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "downside 的缺点义非成分直接可推",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "C4",
+          "word": "downside",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "downside 的缺点义非成分直接可推",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-960d0f8d",
+      "passage": "D",
+      "material_hash": "57ec04057bc3db278a310c331a887ebac8688e48b3fbc2c59e220649ad7653a8",
+      "counts": {
+        "tokens": 487,
+        "final_unexplained_oov": 12,
+        "teacher_boundary": 6
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "dispatch",
+          "count": 1
+        },
+        {
+          "word": "enroll",
+          "count": 1
+        },
+        {
+          "word": "inject",
+          "count": 1
+        },
+        {
+          "word": "install",
+          "count": 1
+        },
+        {
+          "word": "installed",
+          "count": 1
+        },
+        {
+          "word": "regulatory",
+          "count": 1
+        },
+        {
+          "word": "scaled",
+          "count": 1
+        },
+        {
+          "word": "skyrocketing",
+          "count": 1
+        },
+        {
+          "word": "thermostats",
+          "count": 2
+        },
+        {
+          "word": "transmission",
+          "count": 1
+        },
+        {
+          "word": "utilities",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P3",
+          "word": "charitable",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "Pew Charitable Trusts 机构专名组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "disruptions-are",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "源文破折号丢失形成 disruptions-are 接缝",
+            "B": "源文用 ASCII 连字符误代破折号，实际为 disruptions 后接 are。"
+          }
+        },
+        {
+          "target": "OOV:lawmaking",
+          "word": "lawmaking",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "law 与 making 的合成义透明",
+            "B": "law+making 构词透明。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "pew",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "utility-scale",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ],
+      "final_definition_method_words": [
+        {
+          "target": "OOV:adequacy",
+          "word": "adequacy",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "definition_method",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "definition_method"
+          },
+          "reviewer_reasons": {
+            "A": "a term...refer to 明确给出含义",
+            "B": "正文用 refers to 明确解释为电网始终供应足够电力的能力。"
+          }
+        }
+      ],
+      "teacher_boundary_items": [
+        {
+          "target": "A2",
+          "word": "der",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称 distributed energy resources 后括号给出 DERs",
+            "B": "正文明确给出 distributed energy resources (DERs)。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "ders",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称后括号明确给出复数缩写 DERs",
+            "B": "已明确展开的缩写 DER 的规则复数。"
+          }
+        },
+        {
+          "target": "OOV:steadier",
+          "word": "steadier",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "steady 的规则比较级，形式与语境义透明。"
+          }
+        },
+        {
+          "target": "OOV:thereby",
+          "word": "thereby",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "unexplained_oov"
+          },
+          "reviewer_reasons": {
+            "A": "there 与 by 的“由此”关系透明",
+            "B": "材料未给出紧邻中文注释、明确定义或可靠构词依据。"
+          }
+        },
+        {
+          "target": "A1",
+          "word": "vpp",
+          "count": 6,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称 Virtual power plants 后括号给出 VPPs",
+            "B": "正文明确给出 Virtual power plants (VPPs)。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "vpps",
+          "count": 4,
+          "kind": "proper",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称后括号明确给出复数缩写 VPPs",
+            "B": "已明确展开的缩写 VPP 的规则复数。"
+          }
+        }
+      ],
+      "script_allowance_overrides": [],
+      "audit_disagreements": [
+        {
+          "target": "A2",
+          "word": "der",
+          "count": 1,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称 distributed energy resources 后括号给出 DERs",
+            "B": "正文明确给出 distributed energy resources (DERs)。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "ders",
+          "count": 3,
+          "kind": "proper",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称后括号明确给出复数缩写 DERs",
+            "B": "已明确展开的缩写 DER 的规则复数。"
+          }
+        },
+        {
+          "target": "OOV:steadier",
+          "word": "steadier",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "unexplained_oov",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "真实上下文未给出邻接注释或明确定义",
+            "B": "steady 的规则比较级，形式与语境义透明。"
+          }
+        },
+        {
+          "target": "OOV:thereby",
+          "word": "thereby",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "unexplained_oov"
+          },
+          "reviewer_reasons": {
+            "A": "there 与 by 的“由此”关系透明",
+            "B": "材料未给出紧邻中文注释、明确定义或可靠构词依据。"
+          }
+        },
+        {
+          "target": "A1",
+          "word": "vpp",
+          "count": 6,
+          "kind": "abbreviation",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称 Virtual power plants 后括号给出 VPPs",
+            "B": "正文明确给出 Virtual power plants (VPPs)。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "vpps",
+          "count": 4,
+          "kind": "proper",
+          "outcome": "teacher_boundary",
+          "agreement": false,
+          "reviewer_outcomes": {
+            "A": "definition_method",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "全称后括号明确给出复数缩写 VPPs",
+            "B": "已明确展开的缩写 VPP 的规则复数。"
+          }
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-jia",
+      "passage": "A",
+      "material_hash": "2aaede5fef69cd35bbc6a3a7becfee818394d73ea6f57c1d7030e9abbcb2826b",
+      "counts": {
+        "tokens": 132,
+        "final_unexplained_oov": 1,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "biography",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P2",
+          "word": "charlie",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "OOV:mike",
+          "word": "mike",
+          "count": 1,
+          "kind": "raw_oov",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "人物名",
+            "B": "真实语境中的人名。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "shepherd",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "showcase",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "smith",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "waite",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2021-jia",
+      "passage": "B",
+      "material_hash": "fad5785cbeb0232e0c2a9db18f99589cdac079e9357fed3a7b9d74f32ca98241",
+      "counts": {
+        "tokens": 367,
+        "final_unexplained_oov": 17,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "breed",
+          "count": 1
+        },
+        {
+          "word": "calves",
+          "count": 1
+        },
+        {
+          "word": "controversial",
+          "count": 1
+        },
+        {
+          "word": "delighted",
+          "count": 2
+        },
+        {
+          "word": "rhino",
+          "count": 9
+        },
+        {
+          "word": "rhinos",
+          "count": 3
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "D1",
+          "word": "dislikes",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "P2",
+          "word": "kisima",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "lympne",
+          "count": 5,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "paul",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "solio",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "wildlife",
+          "count": 2,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2021-jia",
+      "passage": "C",
+      "material_hash": "a4a6bd9ed828f3326bccb55dace6ad17ac631c7f077933dc967c873552ec97d7",
+      "counts": {
+        "tokens": 437,
+        "final_unexplained_oov": 4,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "baggy",
+          "count": 1
+        },
+        {
+          "word": "beloved",
+          "count": 1
+        },
+        {
+          "word": "convey",
+          "count": 1
+        },
+        {
+          "word": "glances",
+          "count": 1
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P2",
+          "word": "angeles",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "D2",
+          "word": "disagreements",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "P3",
+          "word": "heathrow",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P4",
+          "word": "londoners",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P5",
+          "word": "los",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "rail-thin",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        },
+        {
+          "target": "D3",
+          "word": "relive",
+          "count": 1,
+          "kind": "derived",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "词根词缀关系与上下文义一致",
+            "B": "词根、词缀形式及语境义均透明。"
+          }
+        },
+        {
+          "target": "C2",
+          "word": "southbank",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "真实语境中的伦敦地点 Southbank。"
+          }
+        },
+        {
+          "target": "P1",
+          "word": "southbank",
+          "count": 2,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P6",
+          "word": "thames",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P7",
+          "word": "toby",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "P8",
+          "word": "washington",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    },
+    {
+      "paper": "paper-2021-jia",
+      "passage": "D",
+      "material_hash": "ba524fb7e49a4d463cc26dc8ac19fe957fe88d618c2101fb0200e8c420fa22e1",
+      "counts": {
+        "tokens": 393,
+        "final_unexplained_oov": 5,
+        "teacher_boundary": 0
+      },
+      "final_unexplained_oov_words": [
+        {
+          "word": "alike",
+          "count": 1
+        },
+        {
+          "word": "victors",
+          "count": 4
+        }
+      ],
+      "ai_allowed_current_words": [
+        {
+          "target": "P2",
+          "word": "einstein",
+          "count": 1,
+          "kind": "proper",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "语境为专名或专名组成",
+            "B": "真实语境中为人名、地名、机构名、品牌或作品标题组成部分。"
+          }
+        },
+        {
+          "target": "C1",
+          "word": "humankind",
+          "count": 1,
+          "kind": "compound",
+          "outcome": "allow_current",
+          "agreement": true,
+          "reviewer_outcomes": {
+            "A": "allow_current",
+            "B": "allow_current"
+          },
+          "reviewer_reasons": {
+            "A": "构词成分与上下文义可靠",
+            "B": "组成成分均有独立依据，复合结构可在当前材料放行。"
+          }
+        }
+      ],
+      "final_definition_method_words": [],
+      "teacher_boundary_items": [],
+      "script_allowance_overrides": [],
+      "audit_disagreements": []
+    }
+  ]
+}

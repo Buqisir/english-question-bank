@@ -1,0 +1,2296 @@
+{
+  "schema_version": 1,
+  "reviewer_id": "B",
+  "profile": "3000",
+  "audit_policy_sha256": "b4df010283e9c6f56b68ee52db27c085e1e32ff40dedc4a7e077892ce9046ad9",
+  "source_artifact_sha256": "b222c72217fbb4c25ca8483207566e4a56c63d8ae46d35b73dfbcff293d26837",
+  "passages": [
+    {
+      "paper": "paper-2024-ii",
+      "passage": "A",
+      "material_hash": "a83c88fdb2a1d6f225740636386d8bf142e2e6af085e61adb6951967c536662e",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "hill+walking 拆分唯一且成分可靠"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:breathtaking",
+          "outcome": "allow_current",
+          "reason": "breath+taking 拆分唯一；非字面义不推翻闭合合成"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-ii",
+      "passage": "B",
+      "material_hash": "cdb295779b84a55277eebb2f5a787553b40fd5e1e58c3bb799202cbceec1a76e",
+      "decisions": [
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "全称后明确给出 BART 缩写"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-ii",
+      "passage": "C",
+      "material_hash": "a649f236f762a04e5a5b37cb8274da18c2f094a6e921e30fbe4bd27394d8c234",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "全称后括号明确给出 BMF"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:bmf's",
+          "outcome": "allow_current",
+          "reason": "明确全称缩写 BMF 的所有格词形"
+        },
+        {
+          "target": "OOV:pesticides",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-ii",
+      "passage": "D",
+      "material_hash": "0190aac4deee1915e94330a208e89165bbdaa213c2b2b3afe143796f77c979ec",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "unexplained_oov",
+          "reason": "head+y 与本文抽象义不透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "原文连字符代破折号形成的接缝"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为 Campbell 的所有格"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:forthcoming",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:regulation",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:regulations",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:sidelined",
+          "outcome": "allow_current",
+          "reason": "side+line 拆分唯一；非字面义不推翻闭合合成"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_punctuation_seam",
+          "word": "ai-the",
+          "reason": "ASCII 连字符实际承担破折号边界"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2023-yi",
+      "passage": "A",
+      "material_hash": "b02c6f8b60300e50f3d30cb14119ee392428606277c813cdfa605e2a706efab9",
+      "decisions": [
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名 Barry"
+        },
+        {
+          "target": "OOV:de",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名中的连接词"
+        },
+        {
+          "target": "OOV:practitioners",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:slaves",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:spite",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2023-yi",
+      "passage": "B",
+      "material_hash": "9c6f936fcdce8f27e91233e13d10dfe6ae539cdc47f5512763d102edaba30cbc",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:frame",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:suset",
+          "outcome": "allow_current",
+          "reason": "题目把 sunset 误拼为 suset"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_spelling",
+          "word": "suset",
+          "reason": "题目将 sunset 拼成 suset"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2023-yi",
+      "passage": "C",
+      "material_hash": "4fb83752f430fe5ca0c61df595a7d2603d7681068908c5f7c470e72f366dac7b",
+      "decisions": [
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:authentic",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:chips",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2023-yi",
+      "passage": "D",
+      "material_hash": "dc0b378b879baf2bf7ca08d9fc0421e14e3ca338b0b1ee6ad36021cbdd652a2e",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:twisted",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:deliberately",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:gunshot",
+          "outcome": "allow_current",
+          "reason": "gun+shot 拆分唯一且成分可靠"
+        },
+        {
+          "target": "OOV:privilege",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:victors",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:voyage",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2022-i",
+      "passage": "A",
+      "material_hash": "d52caf74bb3c17549de8d9a44c3137758663fbb3e7cbe01c40d34483d7227c84",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "unexplained_oov",
+          "reason": "标题大写，实际是未解释普通词"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2022-i",
+      "passage": "B",
+      "material_hash": "b73f9a6283e960e50e8d71618bfe40560877c9130d97a04571ca038efeb3b6d9",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "上下文可确认为缩写或标签"
+        },
+        {
+          "target": "A2",
+          "outcome": "allow_current",
+          "reason": "上下文可确认为缩写或标签"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:rotted",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:rotten",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2022-i",
+      "passage": "C",
+      "material_hash": "7b5dce844ee1f252821ea75da21fed6c94b275b2776adfa9244e3a3d19500257",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:dementia",
+          "outcome": "definition_method",
+          "reason": "同位语明确说明为严重脑部疾病"
+        },
+        {
+          "target": "OOV:lynn",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名"
+        },
+        {
+          "target": "OOV:wendy",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2022-i",
+      "passage": "D",
+      "material_hash": "1601dabedec65e6bb709e5c64becd18cca54ef10a9d5dd7ca67456eaf31fce31",
+      "decisions": [
+        {
+          "target": "S1",
+          "outcome": "definition_method",
+          "reason": "后文明确说明发音部位和形成方式"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "OOV:evolution",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:evolved",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:lip",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:lips",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2026-i",
+      "passage": "A",
+      "material_hash": "8b30e9408032214a774335e26b6b4bc2d532d729609b86d6c9d040ec286e79f8",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为酒店品牌名"
+        },
+        {
+          "target": "C2",
+          "outcome": "unexplained_oov",
+          "reason": "coded 成分无课标或本文依据"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "原文连字符代破折号形成的接缝"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:upcoming",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_punctuation_seam",
+          "word": "redirected-so",
+          "reason": "ASCII 连字符实际承担破折号边界"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2026-i",
+      "passage": "B",
+      "material_hash": "5dcab5c0bbb1a65ceeb4b1aaa86b409d5bf560b84e3b46451df5a01a23331bfb",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "原文连字符代破折号形成的接缝"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_punctuation_seam",
+          "word": "there-not",
+          "reason": "ASCII 连字符实际承担破折号边界"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2026-i",
+      "passage": "C",
+      "material_hash": "7ced9c84192f1314b868d4baa6beaf1e8430a99c6a2cc197903113cdd57bcc92",
+      "decisions": [
+        {
+          "target": "S1",
+          "outcome": "unexplained_oov",
+          "reason": "仅与 oaks 并列，未明确定义"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "centric 属 centre 显式词族，构词可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "isoprene 已在正文定义，producing 可靠"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:isoprene",
+          "outcome": "definition_method",
+          "reason": "明确称为树木产生的化学物质"
+        },
+        {
+          "target": "OOV:airborne",
+          "outcome": "allow_current",
+          "reason": "air+borne 拆分唯一且成分可靠"
+        },
+        {
+          "target": "OOV:longstanding",
+          "outcome": "allow_current",
+          "reason": "long+standing 拆分唯一且成分可靠"
+        },
+        {
+          "target": "OOV:nitrogen",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:oxides",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2026-i",
+      "passage": "D",
+      "material_hash": "51ce884f650f862cf6fa233aa3cb313b6592b4376d7819cf98a9072a16f4991d",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "unexplained_oov",
+          "reason": "transcendent 未解释，举例不构成定义"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:handmade",
+          "outcome": "allow_current",
+          "reason": "hand+made 拆分唯一且成分可靠"
+        },
+        {
+          "target": "OOV:transformative",
+          "outcome": "allow_current",
+          "reason": "transform 词根与 -ative 派生透明"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-ii",
+      "passage": "A",
+      "material_hash": "62432dc4e03c3fb9c21e5162fa3d2005386758b7cd71d735dce4df8e45cebbfe",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:anniversary",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:middletonlodge",
+          "outcome": "allow_current",
+          "reason": "邮件域名对应 Middleton Lodge 专名"
+        },
+        {
+          "target": "OOV:sessionfelt",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "sessionfelt",
+          "reason": "session 与 Felt 栏目标题黏连"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-ii",
+      "passage": "B",
+      "material_hash": "9ad95cf7f47ac2abcb079b328945b084dd765f84fd12c59aa7714d05fce671b5",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-ii",
+      "passage": "C",
+      "material_hash": "935a30babd86d1c1f49ccbe37a76662d2708f5e4fb72a461e0fae77a74a51310",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:downgraded",
+          "outcome": "allow_current",
+          "reason": "down+grade 拆分唯一且词形可靠"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-ii",
+      "passage": "D",
+      "material_hash": "79ade94f52e4cca24f2a7f35d18afa308921e0e8dfc8d681259d8524b1112454",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:grazing",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:salah",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名"
+        },
+        {
+          "target": "OOV:vice",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2025-i",
+      "passage": "A",
+      "material_hash": "bd02e41cce0b284f8abe173cf764e7b4875e41dd5c6090d0a942b77a41f7467b",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "unexplained_oov",
+          "reason": "栏目大写，实际是未解释普通词"
+        },
+        {
+          "target": "OOV:decarbonize",
+          "outcome": "allow_current",
+          "reason": "de+carbon+ize 的形式和语义透明"
+        },
+        {
+          "target": "OOV:ammonia",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:ammonialiquid",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "OOV:automobiles",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:aviation",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:cellshydrogen",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "OOV:hydrocarbons",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:hydrocarbonsthe",
+          "outcome": "allow_current",
+          "reason": "原文栏目边界缺失造成词语黏连"
+        },
+        {
+          "target": "OOV:rails",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:sector",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "batteriesbatteries",
+          "reason": "相邻栏目词 Batteries 重复黏连"
+        },
+        {
+          "type": "source_token_fusion",
+          "word": "electricitysome",
+          "reason": "Electricity 与 Some 黏连"
+        },
+        {
+          "type": "source_token_fusion",
+          "word": "hydrogenfuel",
+          "reason": "Hydrogen 与 fuel 黏连"
+        },
+        {
+          "type": "source_token_fusion",
+          "word": "ammonialiquid",
+          "reason": "ammonia 与 Liquid 黏连"
+        },
+        {
+          "type": "source_token_fusion",
+          "word": "cellshydrogen",
+          "reason": "cells 与 Hydrogen 黏连"
+        },
+        {
+          "type": "source_token_fusion",
+          "word": "hydrocarbonsthe",
+          "reason": "hydrocarbons 与 The 黏连"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2025-i",
+      "passage": "B",
+      "material_hash": "85b70e15e736e28b574b3f4ccab570acdc8375044c660bbc847a6f8da8c9d798",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "unexplained_oov",
+          "reason": "narrative 成分无课标或本文依据"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2025-i",
+      "passage": "C",
+      "material_hash": "e503d008700b0b67745156b55dfc533f9de6a6cc69000f26e5abb16f8a02d592",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:te",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名中的连接词"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2025-i",
+      "passage": "D",
+      "material_hash": "b73feeece9181448b5b03cdbcc3e054123115c405c7e9b2c0ac5a98ca1978028",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:microplastics",
+          "outcome": "allow_current",
+          "reason": "micro+plastics 构词形式和语义透明"
+        },
+        {
+          "target": "OOV:calcium",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:microplastic",
+          "outcome": "allow_current",
+          "reason": "micro+plastic 构词形式和语义透明"
+        },
+        {
+          "target": "OOV:milligrams",
+          "outcome": "allow_current",
+          "reason": "milli+gram 为可靠公制单位构词"
+        },
+        {
+          "target": "OOV:chloride",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:polyethylene",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:polypropylene",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:polystyrene",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:upgrading",
+          "outcome": "allow_current",
+          "reason": "up+grade 拆分唯一且词形可靠"
+        },
+        {
+          "target": "OOV:vinyl",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2025-jan",
+      "passage": "A",
+      "material_hash": "c7b015d5f45dcc8caf0ce127168711b701a2e2bce422e4025e35b82b6bf48a2a",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "OOV:notification",
+          "outcome": "allow_current",
+          "reason": "notify 与 -ication 的派生义透明"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2025-jan",
+      "passage": "B",
+      "material_hash": "73094e67d5f727895c557efd46d3afca7a6f0b93e4b342d324d411915d165082",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_split",
+          "word": "re",
+          "reason": "they’re 被错误拆开"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2025-jan",
+      "passage": "C",
+      "material_hash": "b79db4708a5e6925854e663e9871183c4f6809a7b4fee6143a026c1117024403",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "罗马数字 II 为章节标签"
+        },
+        {
+          "target": "A2",
+          "outcome": "allow_current",
+          "reason": "标题选项把 wild 误拼为 WIL"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "OOV:matrix",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:biodiversity",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:ecosystem",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:minimal",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:plantsman",
+          "outcome": "allow_current",
+          "reason": "plant+man 拆分唯一；非字面义不推翻闭合合成"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_spelling",
+          "word": "wil",
+          "reason": "标题选项中的 wild 缺少 d"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2025-jan",
+      "passage": "D",
+      "material_hash": "17a01ce6bdfcab6d9a2c80775f8dc21f78f381df69f8fac07c5ce459cb0d797e",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "stereotype 已由双向注释屈折确认，另一成分可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "OOV:anthropomorphized",
+          "outcome": "unexplained_oov",
+          "reason": "annotated anthropomorphism 不能跨派生覆盖"
+        },
+        {
+          "target": "OOV:martin's",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名所有格"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2026-jan",
+      "passage": "A",
+      "material_hash": "58c153f06c4879f7d0893d1ba3eb19d62da86e348bd46c8af5e1f9547d435104",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C4",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C6",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "同词已由 art+work 可靠闭合合成确认"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "unexplained_oov",
+          "reason": "栏目大写，实际是未解释普通词"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "submission 为 submit 显式词族"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "time+line 拆分唯一且成分可靠"
+        },
+        {
+          "target": "OOV:con",
+          "outcome": "allow_current",
+          "reason": "contract 被错误拆开的前半部分"
+        },
+        {
+          "target": "OOV:conjunction",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:graphic",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:tract",
+          "outcome": "allow_current",
+          "reason": "contract 被错误拆开的后半部分"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_split",
+          "word": "con",
+          "reason": "contract 被错误拆开"
+        },
+        {
+          "type": "source_token_split",
+          "word": "tract",
+          "reason": "contract 被错误拆开"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2026-jan",
+      "passage": "B",
+      "material_hash": "f8cea2d9cd9f78c58e888de5535503d05383e35796ee73bcc5e9fed8620411c8",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2026-jan",
+      "passage": "C",
+      "material_hash": "1f1916481184a4bcc9171bb427c3955efe006d8db7f1a11825858403e1599ce2",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "拆分唯一且成分可靠；非字面义不推翻"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "OOV:shabnam",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名"
+        },
+        {
+          "target": "OOV:suspicious",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "along",
+          "reason": "A long 被黏连为 Along"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2026-jan",
+      "passage": "D",
+      "material_hash": "cbe6b7dcbe7c2861d3ee828abc24134902b44e54ffee64dc1009e0a4041ee1af",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "A1",
+          "outcome": "definition_method",
+          "reason": "破折号后明确说明软件用途"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "上下文明确为人名、地名或命名实体"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "课标词根与派生形式、语义透明"
+        },
+        {
+          "target": "OOV:phenotypes",
+          "outcome": "definition_method",
+          "reason": "破折号后列明根系物理特征"
+        },
+        {
+          "target": "OOV:dioxide",
+          "outcome": "unexplained_oov",
+          "reason": "语境无相邻注释或明确定义"
+        },
+        {
+          "target": "OOV:optimizing",
+          "outcome": "unexplained_oov",
+          "reason": "annotated optimization 不能跨派生覆盖"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    }
+  ],
+  "summary": {
+    "passages": 32,
+    "candidate_decisions": 297,
+    "oov_decisions": 83,
+    "allowed_hit_findings": 0,
+    "teacher_boundaries": 0,
+    "rule_defects": 16
+  }
+}
+

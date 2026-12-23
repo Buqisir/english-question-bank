@@ -1,0 +1,1116 @@
+{
+ "meta": {
+  "profile": "3100",
+  "source_pdf": "普通高中英语课程标准日常修订版（2017年版2025年修订）.pdf",
+  "source_pdf_sha256": "4d2d0f33e511dc0d239d2cdc53fe16f38a107afde9bd1ae557cec9ce7bb1bba0",
+  "pages": [
+   133,
+   134,
+   135
+  ],
+  "rows": 56
+ },
+ "rows": [
+  {
+   "name_zh": "阿富汗",
+   "headword": "Afghanistan",
+   "names": [
+    "Afghanistan"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Afghan"
+   ],
+   "adjectives": [
+    "Afghan"
+   ],
+   "members": [
+    "Afghanistan",
+    "Afghan"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "阿尔及利亚",
+   "headword": "Algeria",
+   "names": [
+    "Algeria"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Algerian"
+   ],
+   "adjectives": [
+    "Algerian"
+   ],
+   "members": [
+    "Algeria",
+    "Algerian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "阿根",
+   "headword": "Argentina",
+   "names": [
+    "Argentina"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Argentinian"
+   ],
+   "adjectives": [
+    "Argentinian"
+   ],
+   "members": [
+    "Argentina",
+    "Argentinian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "澳大利亚",
+   "headword": "Australia",
+   "names": [
+    "Australia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Australian"
+   ],
+   "adjectives": [
+    "Australian"
+   ],
+   "members": [
+    "Australia",
+    "Australian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "奥地利",
+   "headword": "Austria",
+   "names": [
+    "Austria"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Austrian"
+   ],
+   "adjectives": [
+    "Austrian"
+   ],
+   "members": [
+    "Austria",
+    "Austrian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "比利时",
+   "headword": "Belgium",
+   "names": [
+    "Belgium"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Belgian"
+   ],
+   "adjectives": [
+    "Belgian"
+   ],
+   "members": [
+    "Belgium",
+    "Belgian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "巴西",
+   "headword": "Brazil",
+   "names": [
+    "Brazil"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Brazilian"
+   ],
+   "adjectives": [
+    "Brazilian"
+   ],
+   "members": [
+    "Brazil",
+    "Brazilian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "加拿大",
+   "headword": "Canada",
+   "names": [
+    "Canada"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Canadian"
+   ],
+   "adjectives": [
+    "Canadian"
+   ],
+   "members": [
+    "Canada",
+    "Canadian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "中国",
+   "headword": "China",
+   "names": [
+    "China"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Chinese"
+   ],
+   "adjectives": [
+    "Chinese"
+   ],
+   "members": [
+    "China",
+    "Chinese"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "哥伦比亚",
+   "headword": "Colombia",
+   "names": [
+    "Colombia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Colombian"
+   ],
+   "adjectives": [
+    "Colombian"
+   ],
+   "members": [
+    "Colombia",
+    "Colombian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "古巴",
+   "headword": "Cuba",
+   "names": [
+    "Cuba"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Cuban"
+   ],
+   "adjectives": [
+    "Cuban"
+   ],
+   "members": [
+    "Cuba",
+    "Cuban"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "丹麦",
+   "headword": "Denmark",
+   "names": [
+    "Denmark"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Dane"
+   ],
+   "adjectives": [
+    "Danish"
+   ],
+   "members": [
+    "Denmark",
+    "Dane",
+    "Danish"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "朝鲜",
+   "headword": "Democratic People's Republic of Korea",
+   "names": [
+    "Democratic People's Republic of Korea"
+   ],
+   "abbreviations": [
+    "DPRK"
+   ],
+   "persons": [
+    "Korean"
+   ],
+   "adjectives": [
+    "Korean"
+   ],
+   "members": [
+    "Democratic People's Republic of Korea",
+    "Democratic",
+    "People's",
+    "Republic",
+    "of",
+    "Korea",
+    "Korean"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "埃及",
+   "headword": "Egypt",
+   "names": [
+    "Egypt"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Egyptian"
+   ],
+   "adjectives": [
+    "Egyptian"
+   ],
+   "members": [
+    "Egypt",
+    "Egyptian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "芬兰",
+   "headword": "Finland",
+   "names": [
+    "Finland"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Finn"
+   ],
+   "adjectives": [
+    "Finnish"
+   ],
+   "members": [
+    "Finland",
+    "Finn",
+    "Finnish"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "法国",
+   "headword": "France",
+   "names": [
+    "France"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Frenchman",
+    "Frenchwoman"
+   ],
+   "adjectives": [
+    "French"
+   ],
+   "members": [
+    "France",
+    "Frenchman",
+    "Frenchwoman",
+    "French"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "德国",
+   "headword": "Germany",
+   "names": [
+    "Germany"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "German"
+   ],
+   "adjectives": [
+    "German"
+   ],
+   "members": [
+    "Germany",
+    "German"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "希腊",
+   "headword": "Greece",
+   "names": [
+    "Greece"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Greek"
+   ],
+   "adjectives": [
+    "Greek"
+   ],
+   "members": [
+    "Greece",
+    "Greek"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "匈牙利",
+   "headword": "Hungary",
+   "names": [
+    "Hungary"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Hungarian"
+   ],
+   "adjectives": [
+    "Hungarian"
+   ],
+   "members": [
+    "Hungary",
+    "Hungarian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "印度",
+   "headword": "India",
+   "names": [
+    "India"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Indian"
+   ],
+   "adjectives": [
+    "Indian"
+   ],
+   "members": [
+    "India",
+    "Indian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "印度尼西亚",
+   "headword": "Indonesia",
+   "names": [
+    "Indonesia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Indonesian"
+   ],
+   "adjectives": [
+    "Indonesian"
+   ],
+   "members": [
+    "Indonesia",
+    "Indonesian"
+   ],
+   "page": 133
+  },
+  {
+   "name_zh": "伊朗",
+   "headword": "Iran",
+   "names": [
+    "Iran"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Iranian"
+   ],
+   "adjectives": [
+    "Iranian"
+   ],
+   "members": [
+    "Iran",
+    "Iranian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "伊拉克",
+   "headword": "Iraq",
+   "names": [
+    "Iraq"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Iraqi"
+   ],
+   "adjectives": [
+    "Iraqi"
+   ],
+   "members": [
+    "Iraq",
+    "Iraqi"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "爱尔兰",
+   "headword": "Ireland",
+   "names": [
+    "Ireland"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Irish"
+   ],
+   "adjectives": [
+    "Irish"
+   ],
+   "members": [
+    "Ireland",
+    "Irish"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "以色列",
+   "headword": "Israel",
+   "names": [
+    "Israel"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Israeli"
+   ],
+   "adjectives": [
+    "Israeli"
+   ],
+   "members": [
+    "Israel",
+    "Israeli"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "意大利",
+   "headword": "Italy",
+   "names": [
+    "Italy"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Italian"
+   ],
+   "adjectives": [
+    "Italian"
+   ],
+   "members": [
+    "Italy",
+    "Italian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "日本",
+   "headword": "Japan",
+   "names": [
+    "Japan"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Japanese"
+   ],
+   "adjectives": [
+    "Japanese"
+   ],
+   "members": [
+    "Japan",
+    "Japanese"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "约旦",
+   "headword": "Jordan",
+   "names": [
+    "Jordan"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Jordanian"
+   ],
+   "adjectives": [
+    "Jordanian"
+   ],
+   "members": [
+    "Jordan",
+    "Jordanian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "肯尼亚",
+   "headword": "Kenya",
+   "names": [
+    "Kenya"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Kenyan"
+   ],
+   "adjectives": [
+    "Kenyan"
+   ],
+   "members": [
+    "Kenya",
+    "Kenyan"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "科威特",
+   "headword": "Kuwait",
+   "names": [
+    "Kuwait"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Kuwaiti"
+   ],
+   "adjectives": [
+    "Kuwaiti"
+   ],
+   "members": [
+    "Kuwait",
+    "Kuwaiti"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "黎巴嫩",
+   "headword": "Lebanon",
+   "names": [
+    "Lebanon"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Lebanese"
+   ],
+   "adjectives": [
+    "Lebanese"
+   ],
+   "members": [
+    "Lebanon",
+    "Lebanese"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "卢森堡",
+   "headword": "Luxembourg",
+   "names": [
+    "Luxembourg"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Luxembourger"
+   ],
+   "adjectives": [
+    "Luxembourg"
+   ],
+   "members": [
+    "Luxembourg",
+    "Luxembourger"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "马来西亚",
+   "headword": "Malaysia",
+   "names": [
+    "Malaysia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Malaysian"
+   ],
+   "adjectives": [
+    "Malaysian"
+   ],
+   "members": [
+    "Malaysia",
+    "Malaysian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "墨西哥",
+   "headword": "Mexico",
+   "names": [
+    "Mexico"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Mexican"
+   ],
+   "adjectives": [
+    "Mexican"
+   ],
+   "members": [
+    "Mexico",
+    "Mexican"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "缅甸",
+   "headword": "Myanmar",
+   "names": [
+    "Myanmar"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Burmese"
+   ],
+   "adjectives": [
+    "Burmese"
+   ],
+   "members": [
+    "Myanmar",
+    "Burmese"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "荷兰",
+   "headword": "Netherlands",
+   "names": [
+    "Netherlands"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Dutch"
+   ],
+   "adjectives": [
+    "Dutch"
+   ],
+   "members": [
+    "Netherlands",
+    "Dutch"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "新西兰",
+   "headword": "New Zealand",
+   "names": [
+    "New Zealand"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "New Zealander"
+   ],
+   "adjectives": [
+    "New Zealand"
+   ],
+   "members": [
+    "New Zealand",
+    "New",
+    "Zealand",
+    "Zealander"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "挪威",
+   "headword": "Norway",
+   "names": [
+    "Norway"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Norwegian"
+   ],
+   "adjectives": [
+    "Norwegian"
+   ],
+   "members": [
+    "Norway",
+    "Norwegian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "巴基斯坦",
+   "headword": "Pakistan",
+   "names": [
+    "Pakistan"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Pakistani"
+   ],
+   "adjectives": [
+    "Pakistani"
+   ],
+   "members": [
+    "Pakistan",
+    "Pakistani"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "巴拿马",
+   "headword": "Panama",
+   "names": [
+    "Panama"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Panamanian"
+   ],
+   "adjectives": [
+    "Panamanian"
+   ],
+   "members": [
+    "Panama",
+    "Panamanian"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "菲律宾",
+   "headword": "Philippines",
+   "names": [
+    "Philippines"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Filipino"
+   ],
+   "adjectives": [
+    "Philippine"
+   ],
+   "members": [
+    "Philippines",
+    "Filipino",
+    "Philippine"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "波兰",
+   "headword": "Poland",
+   "names": [
+    "Poland"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Polish"
+   ],
+   "adjectives": [
+    "Polish"
+   ],
+   "members": [
+    "Poland",
+    "Polish"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "葡萄牙",
+   "headword": "Portugal",
+   "names": [
+    "Portugal"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Portuguese"
+   ],
+   "adjectives": [
+    "Portuguese"
+   ],
+   "members": [
+    "Portugal",
+    "Portuguese"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "韩国",
+   "headword": "Republic of Korea",
+   "names": [
+    "Republic of Korea"
+   ],
+   "abbreviations": [
+    "ROK"
+   ],
+   "persons": [
+    "Korean"
+   ],
+   "adjectives": [
+    "Korean"
+   ],
+   "members": [
+    "Republic of Korea",
+    "Republic",
+    "of",
+    "Korea",
+    "Korean"
+   ],
+   "page": 134
+  },
+  {
+   "name_zh": "俄罗斯",
+   "headword": "Russia",
+   "names": [
+    "Russia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Russian"
+   ],
+   "adjectives": [
+    "Russian"
+   ],
+   "members": [
+    "Russia",
+    "Russian"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "沙特阿拉伯",
+   "headword": "Saudi Arabia",
+   "names": [
+    "Saudi Arabia"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Saudi Arabian"
+   ],
+   "adjectives": [
+    "Saudi Arabian"
+   ],
+   "members": [
+    "Saudi Arabia",
+    "Saudi",
+    "Arabia",
+    "Arabian"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "新加坡",
+   "headword": "Singapore",
+   "names": [
+    "Singapore"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Singaporean"
+   ],
+   "adjectives": [
+    "Singaporean"
+   ],
+   "members": [
+    "Singapore",
+    "Singaporean"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "南非",
+   "headword": "South Africa",
+   "names": [
+    "South Africa"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "South African"
+   ],
+   "adjectives": [
+    "South African"
+   ],
+   "members": [
+    "South Africa",
+    "South",
+    "Africa",
+    "African"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "西班牙",
+   "headword": "Spain",
+   "names": [
+    "Spain"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Spaniard"
+   ],
+   "adjectives": [
+    "Spanish"
+   ],
+   "members": [
+    "Spain",
+    "Spaniard",
+    "Spanish"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "瑞典",
+   "headword": "Sweden",
+   "names": [
+    "Sweden"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Swedish"
+   ],
+   "adjectives": [
+    "Swedish"
+   ],
+   "members": [
+    "Sweden",
+    "Swedish"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "瑞士",
+   "headword": "Switzerland",
+   "names": [
+    "Switzerland"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Swiss"
+   ],
+   "adjectives": [
+    "Swiss"
+   ],
+   "members": [
+    "Switzerland",
+    "Swiss"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "泰国",
+   "headword": "Thailand",
+   "names": [
+    "Thailand"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Thai"
+   ],
+   "adjectives": [
+    "Thai"
+   ],
+   "members": [
+    "Thailand",
+    "Thai"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "土耳其",
+   "headword": "Türkiye",
+   "names": [
+    "Türkiye"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Turk"
+   ],
+   "adjectives": [
+    "Turkish"
+   ],
+   "members": [
+    "Türkiye",
+    "Turk",
+    "Turkish"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "英国",
+   "headword": "the United Kingdom",
+   "names": [
+    "the United Kingdom"
+   ],
+   "abbreviations": [
+    "UK"
+   ],
+   "persons": [
+    "Briton"
+   ],
+   "adjectives": [
+    "British"
+   ],
+   "members": [
+    "the United Kingdom",
+    "United",
+    "Kingdom",
+    "Briton",
+    "British"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "美国",
+   "headword": "the United States of America",
+   "names": [
+    "the United States of America"
+   ],
+   "abbreviations": [
+    "USA"
+   ],
+   "persons": [
+    "American"
+   ],
+   "adjectives": [
+    "American"
+   ],
+   "members": [
+    "the United States of America",
+    "United",
+    "States",
+    "of",
+    "America",
+    "American"
+   ],
+   "page": 135
+  },
+  {
+   "name_zh": "越南",
+   "headword": "Vietnam",
+   "names": [
+    "Vietnam"
+   ],
+   "abbreviations": [],
+   "persons": [
+    "Vietnamese"
+   ],
+   "adjectives": [
+    "Vietnamese"
+   ],
+   "members": [
+    "Vietnam",
+    "Vietnamese"
+   ],
+   "page": 135
+  }
+ ]
+}

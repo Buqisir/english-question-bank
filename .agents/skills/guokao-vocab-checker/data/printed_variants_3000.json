@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "profile": "3000",
+  "source_pdf": "4.普通高中英语课程标准（2017年版2020年修订）词汇.pdf",
+  "source_pdf_sha256": "9b41d5ea9ff71678b10ce30af3c29d1a24b33043ca8e52f5cdcac9ebc0628f7c",
+  "extracted_with": "pdftotext -layout; verified against the printed appendix lines",
+  "note": "The 3000 pipeline already represents most printed variants as curriculum members. Only 'PE (physical education)' prints an expansion that no family member covers; its direction (PE as headword, the expansion in parentheses) matches the 3100 PE line."
+ },
+ "entries": [
+  {
+   "line": "PE (physical education)",
+   "page": 36,
+   "headword": "PE",
+   "variants": [
+    "physical education"
+   ]
+  }
+ ]
+}

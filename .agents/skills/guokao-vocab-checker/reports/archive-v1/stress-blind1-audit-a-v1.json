@@ -1,0 +1,1591 @@
+{
+  "schema_version": 1,
+  "reviewer_id": "A",
+  "profile": "3000",
+  "source_artifact_sha256": "9ffb8eaee84817ca1458b13c2b43938feebf090c5cabf1fbc9d3f63e1fe35f43",
+  "passages": [
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "A",
+      "material_hash": "b0069b8e4dcc6f23d478156abab096e3e8a71aa3b28897c677d486d45dce7782",
+      "decisions": [
+        {
+          "target": "C2",
+          "outcome": "unexplained_oov",
+          "reason": "stomping 词义未由构词或上下文解释"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "语境为作品标题组成"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P19",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P20",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P21",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P22",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P23",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P24",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P25",
+          "outcome": "allow_current",
+          "reason": "语境为人名，虽源文与后文 Turner 不一致"
+        },
+        {
+          "target": "P26",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P27",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "OOV:tom",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:graveyard",
+          "outcome": "allow_current",
+          "reason": "grave 与 yard 的合成义在语境中可靠"
+        },
+        {
+          "target": "OOV:mcmath",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_spelling",
+          "word": "tumer",
+          "reason": "同一人物在后文写作 Turner"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "B",
+      "material_hash": "6b005aeb522584dcb1f9f5acaba9515a20b1005b0905193a35d1b1db0bdb3993",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "unexplained_oov",
+          "reason": "landlady 义项并非 land 与 lady 的直接合成"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "OOV:mini",
+          "outcome": "allow_current",
+          "reason": "mini 表“小型”的通行构词用法"
+        },
+        {
+          "target": "OOV:audition",
+          "outcome": "unexplained_oov",
+          "reason": "仅复数 auditions 有邻接中文注释，单数选项未解释"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_spelling",
+          "word": "then",
+          "reason": "此处语义应为 there"
+        },
+        {
+          "type": "source_inflection",
+          "word": "turn",
+          "reason": "被动结构中应为 turned"
+        }
+      ]
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "C",
+      "material_hash": "560e22b0692638cdafb2b33ea94da51d37df37967ee4cc40899d304f87f7d19a",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:hail",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:doswell",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:hailstones",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:hailstorms",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:krauss",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:stienwand",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-zj-2024-jan",
+      "passage": "D",
+      "material_hash": "118dd55ba904effece5573eb918e8779aaa764b913b8f1a4308171137d5fbedd",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:tempting",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:junk",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:marshmallows",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:temptation",
+          "outcome": "unexplained_oov",
+          "reason": "该词形未获邻接注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "A",
+      "material_hash": "00abbb6b883433cc8003543b7c911e2ec191de84da12b0206c103adb11146912",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "A1",
+          "outcome": "unexplained_oov",
+          "reason": "全大写仅因栏目标题，upcoming 未获解释"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:pm",
+          "outcome": "allow_current",
+          "reason": "语境为通行时间缩写"
+        },
+        {
+          "target": "OOV:ecosystem",
+          "outcome": "unexplained_oov",
+          "reason": "选项中的普通术语未获解释"
+        },
+        {
+          "target": "OOV:ridges",
+          "outcome": "unexplained_oov",
+          "reason": "小写普通名词未获解释"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "B",
+      "material_hash": "6f76dbdb4ccb0a9f52e9f465f57039a5ca0f79dd53389cf4c139ccf3000a5466",
+      "decisions": [
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "D1",
+          "outcome": "definition_method",
+          "reason": "引号后紧接传统疗法与针灸等组合的明确定义"
+        },
+        {
+          "target": "OOV:veterinarian",
+          "outcome": "unexplained_oov",
+          "reason": "仅 veterinarians 有邻接中文注释，单数未解释"
+        },
+        {
+          "target": "OOV:coworkers",
+          "outcome": "allow_current",
+          "reason": "co 加 worker 和复数构词可靠"
+        },
+        {
+          "target": "OOV:farber",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:he'll",
+          "outcome": "allow_current",
+          "reason": "he will 的通行缩写"
+        }
+      ],
+      "allowed_hit_findings": [
+        {
+          "target": "ALLOW:medicine-combining",
+          "outcome": "unexplained_oov",
+          "reason": "源文标点缝被当作复合词，不能静默放行"
+        }
+      ],
+      "rule_defects": [
+        {
+          "type": "source_punctuation_seam",
+          "word": "medicine-combining",
+          "reason": "解释性破折号缝被保存成词内连字符"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "C",
+      "material_hash": "8f74b3ce2b33b92a78315406e782a767bc6236af96d3cb0997b935b0ab1ae51d",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "unexplained_oov",
+          "reason": "选项中的抽象义未由 light 加 ly 可靠推出"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "OOV:onscreen",
+          "outcome": "allow_current",
+          "reason": "on 与 screen 的方位合成义可靠"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2024-i",
+      "passage": "D",
+      "material_hash": "d02ccdc1de9e9c88abbb1aae559dde01a858d7440f3f048ae8e46c8782d2244c",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "unexplained_oov",
+          "reason": "outdated 的“不再适用”义未获解释"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "OOV:biodiversity",
+          "outcome": "unexplained_oov",
+          "reason": "专业术语未获注释或定义"
+        },
+        {
+          "target": "OOV:biased",
+          "outcome": "unexplained_oov",
+          "reason": "仅 bias 原形有邻接中文注释"
+        },
+        {
+          "target": "OOV:uploaded",
+          "outcome": "allow_current",
+          "reason": "up 加 load 加 ed 构词与语境一致"
+        },
+        {
+          "target": "OOV:biases",
+          "outcome": "unexplained_oov",
+          "reason": "该变化词形未获邻接注释"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "A",
+      "material_hash": "4d356fd349715b92f96bf367ca7f28df5e6915f97d033d40931a3869dc50250a",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:hostels",
+          "outcome": "unexplained_oov",
+          "reason": "该普通词未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:crawls",
+          "outcome": "unexplained_oov",
+          "reason": "该普通词未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:euros",
+          "outcome": "unexplained_oov",
+          "reason": "该普通词未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:furnishings",
+          "outcome": "unexplained_oov",
+          "reason": "该普通词未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:karaoke",
+          "outcome": "unexplained_oov",
+          "reason": "该普通词未获邻接注释或明确定义"
+        },
+        {
+          "target": "OOV:rome",
+          "outcome": "allow_current",
+          "reason": "语境为城市名"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "B",
+      "material_hash": "9392c770102c1d6ff621d1aab910db4656917e488dfd692cbb9f1d06075eaced",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:onstage",
+          "outcome": "allow_current",
+          "reason": "on 与 stage 的方位合成义可靠"
+        }
+      ],
+      "allowed_hit_findings": [
+        {
+          "target": "ALLOW:up-and-coming",
+          "outcome": "unexplained_oov",
+          "reason": "“有前途”是固定搭配义，非成分直接可推"
+        }
+      ],
+      "rule_defects": [
+        {
+          "type": "structural_compound_semantic_gate",
+          "word": "up-and-coming",
+          "reason": "结构放行未拦截非透明固定搭配义"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "C",
+      "material_hash": "53a92641d3d9e452d77d3b1819aeb37dfd599ea5fe24c1833b3763fae95e7cce",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:acres",
+          "outcome": "unexplained_oov",
+          "reason": "面积单位未获解释"
+        },
+        {
+          "target": "OOV:decimatea",
+          "outcome": "allow_current",
+          "reason": "源文把猜词目标 decimate 与冠词 a 黏连"
+        },
+        {
+          "target": "OOV:ding",
+          "outcome": "allow_current",
+          "reason": "语境为人物别名"
+        },
+        {
+          "target": "OOV:lowa",
+          "outcome": "allow_current",
+          "reason": "语境为地名 Iowa 的源文拼写误差"
+        },
+        {
+          "target": "OOV:sportsmen",
+          "outcome": "allow_current",
+          "reason": "sports 与 men 的合成义在狩猎语境中可靠"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "decimatea",
+          "reason": "decimate 与冠词 a 黏连"
+        },
+        {
+          "type": "source_spelling",
+          "word": "lowa",
+          "reason": "地名 Iowa 的首字母被写成小写 l"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2021-i",
+      "passage": "D",
+      "material_hash": "ebfe61dd32e16c19e2933395ea54940e27fbd76bf1f7130934670232527510c3",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "D3",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "语境为通行缩写或编号"
+        },
+        {
+          "target": "OOV:makeup",
+          "outcome": "unexplained_oov",
+          "reason": "makeup 的“构成特质”义不是成分直接合成"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "A",
+      "material_hash": "bbb916289a240a3f5e9182e2136e050c151b519650e298ebf4ec8b4ac6a7a6ba",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P15",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P16",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P17",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P18",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P19",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P20",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P21",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P22",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P23",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P24",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P25",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P26",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P27",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P28",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P29",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P30",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P31",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:monuments",
+          "outcome": "unexplained_oov",
+          "reason": "普通名词未获注释或定义"
+        },
+        {
+          "target": "OOV:tunisia",
+          "outcome": "allow_current",
+          "reason": "语境为国家名"
+        },
+        {
+          "target": "OOV:architecture",
+          "outcome": "unexplained_oov",
+          "reason": "普通名词未获注释或定义"
+        },
+        {
+          "target": "OOV:enrich",
+          "outcome": "allow_current",
+          "reason": "en 加 rich 的使动构词与语境一致"
+        },
+        {
+          "target": "OOV:ori",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:picturesque",
+          "outcome": "unexplained_oov",
+          "reason": "形容词未获注释或定义"
+        },
+        {
+          "target": "OOV:ronald",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:sacred",
+          "outcome": "unexplained_oov",
+          "reason": "小写普通义项未获解释"
+        },
+        {
+          "target": "OOV:soltes",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:thorp",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:uique",
+          "outcome": "allow_current",
+          "reason": "源文为 unique 的拼写误差"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_spelling",
+          "word": "hangzbou's",
+          "reason": "地名 Hangzhou's 拼写错误"
+        },
+        {
+          "type": "source_spelling",
+          "word": "uique",
+          "reason": "unique 缺少字母 n"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "B",
+      "material_hash": "1bfccbe55b9f5bb848ab32c4364cb787bdc0d93d4982a73ce664a6df88eeb561",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "unexplained_oov",
+          "reason": "复合词包含未解释的 fur，不能整体放行"
+        },
+        {
+          "target": "A1",
+          "outcome": "allow_current",
+          "reason": "语境为通行缩写或编号"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:digitalized",
+          "outcome": "allow_current",
+          "reason": "digital 加 ize 加 ed 构词与语境一致"
+        },
+        {
+          "target": "OOV:ape",
+          "outcome": "unexplained_oov",
+          "reason": "仅另一处复数 apes 有邻接中文注释"
+        },
+        {
+          "target": "OOV:fur",
+          "outcome": "unexplained_oov",
+          "reason": "普通名词未获注释或定义"
+        },
+        {
+          "target": "OOV:graphics",
+          "outcome": "unexplained_oov",
+          "reason": "计算机术语未获注释或定义"
+        },
+        {
+          "target": "OOV:realisticlooking",
+          "outcome": "allow_current",
+          "reason": "源文漏分隔，意为 realistic-looking"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "realisticlooking",
+          "reason": "realistic 与 looking 缺少连字符"
+        }
+      ]
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "C",
+      "material_hash": "4f5e2da809bb0d23563ab147c8475ec14ca5a32650df962325358beb725a40c0",
+      "decisions": [
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "D2",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C3",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C4",
+          "outcome": "unexplained_oov",
+          "reason": "standpoint 的“观点”义不是成分直接合成"
+        },
+        {
+          "target": "C5",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C6",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "OOV:rita",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:floated",
+          "outcome": "unexplained_oov",
+          "reason": "float the idea 的提出义未获解释"
+        },
+        {
+          "target": "OOV:kathryn",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:nick",
+          "outcome": "allow_current",
+          "reason": "语境为人物名"
+        },
+        {
+          "target": "OOV:upstairs",
+          "outcome": "allow_current",
+          "reason": "up 与 stairs 的方位合成义可靠"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": []
+    },
+    {
+      "paper": "paper-2020-bing",
+      "passage": "D",
+      "material_hash": "3f0d8e41106c44907cf1103ba727b11fa595141d31cd583caefcaab8883deac3",
+      "decisions": [
+        {
+          "target": "C1",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "C2",
+          "outcome": "allow_current",
+          "reason": "成分关系与上下文义可靠"
+        },
+        {
+          "target": "P1",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P2",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P3",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P4",
+          "outcome": "unexplained_oov",
+          "reason": "题目标题中的普通词 genetic 不是专名且未解释"
+        },
+        {
+          "target": "P5",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P6",
+          "outcome": "allow_current",
+          "reason": "highland 加 er 和复数构词与语境一致"
+        },
+        {
+          "target": "P7",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P8",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P9",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P10",
+          "outcome": "allow_current",
+          "reason": "re 加 model 加 ed 构词与语境一致"
+        },
+        {
+          "target": "P11",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P12",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P13",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "P14",
+          "outcome": "allow_current",
+          "reason": "语境为专名或专名组成"
+        },
+        {
+          "target": "D1",
+          "outcome": "allow_current",
+          "reason": "词根词缀关系与上下文义一致"
+        },
+        {
+          "target": "OOV:evolution",
+          "outcome": "unexplained_oov",
+          "reason": "该普通或专业词未获注释或明确定义"
+        },
+        {
+          "target": "OOV:jubilado",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:altitudes",
+          "outcome": "unexplained_oov",
+          "reason": "该普通或专业词未获注释或明确定义"
+        },
+        {
+          "target": "OOV:evolved",
+          "outcome": "unexplained_oov",
+          "reason": "该普通或专业词未获注释或明确定义"
+        },
+        {
+          "target": "OOV:genetics",
+          "outcome": "unexplained_oov",
+          "reason": "该普通或专业词未获注释或明确定义"
+        },
+        {
+          "target": "OOV:ilardo",
+          "outcome": "allow_current",
+          "reason": "语境为人物姓氏"
+        },
+        {
+          "target": "OOV:seadwelling",
+          "outcome": "allow_current",
+          "reason": "源文漏分隔，意为 sea-dwelling"
+        },
+        {
+          "target": "OOV:shellfish",
+          "outcome": "allow_current",
+          "reason": "shell 与 fish 的合成义可靠"
+        },
+        {
+          "target": "OOV:spearfishing",
+          "outcome": "unexplained_oov",
+          "reason": "该普通或专业词未获注释或明确定义"
+        }
+      ],
+      "allowed_hit_findings": [],
+      "rule_defects": [
+        {
+          "type": "source_token_fusion",
+          "word": "seadwelling",
+          "reason": "sea 与 dwelling 缺少连字符"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "passages": 16,
+    "candidate_decisions": 201,
+    "oov_decisions": 70,
+    "allowed_hit_findings": 2,
+    "teacher_boundaries": 0,
+    "rule_defects": 11
+  }
+}
+

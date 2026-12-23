@@ -1,0 +1,2140 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-24T07:07:07.039537+00:00",
+  "summary": {
+    "total": 120,
+    "passed": 120,
+    "failed": 0,
+    "categories": {
+      "morphology": {
+        "total": 24,
+        "passed": 24
+      },
+      "word_formation": {
+        "total": 24,
+        "passed": 24
+      },
+      "context": {
+        "total": 24,
+        "passed": 24
+      },
+      "ocr_cleanup": {
+        "total": 16,
+        "passed": 16
+      },
+      "profile_evolution": {
+        "total": 16,
+        "passed": 16
+      },
+      "json_boundary": {
+        "total": 16,
+        "passed": 16
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "morphology-regular-plural",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6e317bcd6839e8877395411b47b2b89d2bae7ccb05f78cee32bcdf76b5294265",
+          "actual": {
+            "allowed": [
+              "books"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-regular-past",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "2c158582949f34c9ef03daee0949fda374fcaa77dff2af611c96a027fbd30832",
+          "actual": {
+            "allowed": [
+              "walked"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-regular-ing",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "dd5ace9e018dbd62336cbe039916ad7c817d0e9bc9934f70d67f3ff75544da88",
+          "actual": {
+            "allowed": [
+              "working"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-third-person",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "05e269377de2d3d5c10cde9e9f6ef45c7f027b878a6f2c66d4fd220142d4890d",
+          "actual": {
+            "allowed": [
+              "sings"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-possessive",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6ba6791813db9f007a58d854c3f721ee1a25b5011c3b00f9eea276ed80c8e548",
+          "actual": {
+            "allowed": [
+              "book",
+              "child's",
+              "the"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-plural-possessive",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d53785895f2f49481457c1435e47a5144f1f5146a3f3d49fe94ec63a56d146aa",
+          "actual": {
+            "allowed": [
+              "desks",
+              "students",
+              "the"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-comparative",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "51763d5f598f02ad4cce40851ab626a3448e248743476af0948079586f1eb3f3",
+          "actual": {
+            "allowed": [
+              "happier"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-superlative",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "90191e4114b0c17d567493bcebb2e30bd67a8c5a87c1b050ed6edc355de1c827",
+          "actual": {
+            "allowed": [
+              "biggest"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-irregular-past",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "bd7e83102fa3e6aa125f3b4c7d6fb561871f02c476cee0ee3fe26c8afe7f3058",
+          "actual": {
+            "allowed": [
+              "went"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-irregular-plural",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "10910087de24bfcabe854fda62b5023a61fe531705043b9979fdf00f12c4c0ec",
+          "actual": {
+            "allowed": [
+              "children"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-false-comparative-flatter",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e2248c2fba1097dba3b8b5761547acc49f02da7515e6a0439762edb6db73fa83",
+          "actual": {
+            "allowed": [
+              "people",
+              "they"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-false-root-carnation",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "b1e1798527df281f68ba3d83a11c28b2b7933bd4a49bed72894e4e7874f79309",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-short-split-template",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "5cde0f1298f41f7d1c8b907a36992a7a513225a2615bd6e307bf1a9149b06b40",
+          "actual": {
+            "oov": [
+              "template"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-short-split-comply",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3a55a1b23f2710974cdceea261f36e577363bc73a4a47e7e4edc5288ba932bf3",
+          "actual": {
+            "oov": [
+              "comply"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-selves-3000",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "cd234c6148a544c2e7dcd92273db87bd04d318082ab80bed740c52e9afcdefe5",
+          "actual": {
+            "oov": [
+              "selves"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-lips-3000",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e54a06c66c3afeee88d7bcb756d12bd0f10e20f0ea5022d3fcb032a6c0c4dc49",
+          "actual": {
+            "oov": [
+              "lips"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-vocal-not-voice",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "96a6b83f147c7d8b9c4ff8d74e77686bb8fd44f50b129fbab8c629e73abee0b4",
+          "actual": {
+            "oov": [
+              "vocal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-vocalizations",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "afd78eb524399ce34bd4a8f4ab1916c2547b672d0ec001a0df7a574427d3bcb8",
+          "actual": {
+            "oov": [
+              "vocalizations"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-simulations",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "2ecccc72807cb18c2d5754ef0e34fa766d727654d9701fa208307faf27fb1505",
+          "actual": {
+            "oov": [
+              "simulations"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-portable-teacher-rejected",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "01e782826ae5182220bd6158f883d01ceb1bce659dc020e7c511f802a9aa7737",
+          "actual": {
+            "oov": [
+              "portable"
+            ],
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-discouraged-reviewed-family",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "8ce7e2b418ef5e8b4d1ff4ab6753d9ae0ecda4e9f2ad181a0bd30b0680b82120",
+          "actual": {
+            "review": [
+              "discouraged"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-donors-remains-oov",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "f89efe2da18c4763f23b00347953b6bbec3974cff948894426878526fd5fe7cc",
+          "actual": {
+            "oov": [
+              "donors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-malfunctions-without-prefix-event",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e6e17b79192138e7d80a173e1f59c7c59dd2074aa59c68d9abfd437208301fd0",
+          "actual": {
+            "review": [
+              "malfunctions"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "morphology-indifferent-ai-route",
+      "category": "morphology",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "37825ceb9b7e3e1d5bb68eeaef90d85495b14f6b973454f2c65a46e3ec71a7cf",
+          "actual": {
+            "review": [
+              "indifferent"
+            ],
+            "teacher_candidates": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-closed-headline",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "25b1ed9615a0b6b815b41ac501794a61d86176d5927190e1718cbe9b54e14506",
+          "actual": {
+            "ai_candidates": [
+              "headline"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-closed-wildfire",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "fee5861463a2d43deeebb159cc3aaeaaa4a4f4507b625d365076890e208a01c3",
+          "actual": {
+            "ai_candidates": [
+              "wildfire"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-closed-brainchild",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "fd870f8616826fdb4825f771df541e7a523046b19430a4a8d5ebbc4e98b2db5c",
+          "actual": {
+            "ai_candidates": [
+              "brainchild"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-closed-mindset",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "43ceba0faa50b1cabfa127ef35e443f6ed7848b10cdeef509606e40ce0afabdd",
+          "actual": {
+            "ai_candidates": [
+              "mindset"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-closed-handshake",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "dfff30d188055f20aaa1610f29102805528465bbad91709ded764e8899f5ad2b",
+          "actual": {
+            "ai_candidates": [
+              "handshake"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-self-described",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "265c7c868aa35277a6db6a924fe17b392daedf67033bca72cb28ec3666eedd4a",
+          "actual": {
+            "ai_candidates": [
+              "self-described"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-mind-blowing",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3a9b9afc8e688dd8ad02ab6d13be805747a28d40d8167507f5e284b1c2ea7508",
+          "actual": {
+            "allowed": [
+              "mind-blowing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-high-risk",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "946e88ec490ee0a97dcab9fc99540b43c74e10f2f4ec49496e4afa66fef2f62e",
+          "actual": {
+            "allowed": [
+              "high-risk"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-long-term",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3252503ad6ced2e6d0c846aa71791a36fb61db57da53e42e75fc327e8c0dd39a",
+          "actual": {
+            "allowed": [
+              "long-term"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-nut-free",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "ea6ac2008d25c1e8091104065e3d136e1281daa7109360c34530f4c79d13c47d",
+          "actual": {
+            "allowed": [
+              "nut-free"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-professional-quality",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6fd6a121e35421e8096cf9387fd7e1eb29d63efc4d38384d9fc353b7fed1c030",
+          "actual": {
+            "allowed": [
+              "professional-quality"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-device-independent",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "de8fb3449ed748bcf94d36513085fb71a877eeabf53c72121811ef160f2638cf",
+          "actual": {
+            "allowed": [
+              "device-independent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-garbage-site-turned-park",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "acc7b39e3c132126237bdbc496fae00b899df4a53474833ea58cf9cc8854cc7f",
+          "actual": {
+            "allowed": [
+              "garbage-site-turned-park"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-fail-safe",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d35396d34540cece73ab7d21d2c6ca846c81e675dcc0e92642103bffcfcfcc9a",
+          "actual": {
+            "allowed": [
+              "fail-safe"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-ready-made",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "666356c1a7c2d51ae5fab68883d8b48dde71aabbe8ea336ee51d0a1a4bf532b1",
+          "actual": {
+            "allowed": [
+              "ready-made"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-hyphen-well-documented",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "48b982af0a098b95f73db0583517b9a5efd0f17fb20239c37a4e14c8beaba7b3",
+          "actual": {
+            "allowed": [
+              "well-documented"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-untrusted-sperm-whale",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "36723e08256cb64d233d1de58555ebcc5683919efabf1b181f9045be0564a98d",
+          "actual": {
+            "review": [
+              "sperm-whale"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-untrusted-higher-pitched",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "2dde438d7abd946830cc78408cc8d693b958badf62b5acef02eab9c16b504338",
+          "actual": {
+            "review": [
+              "higher-pitched"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-proper-sherlock",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6a1eb79e1bed00e2c8bfdbb6b83207968a714d0130abf3fa6c70aecc737638f0",
+          "actual": {
+            "review": [
+              "holmes",
+              "sherlock"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-app-unapproved",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "36f35ea9d00cdb79b2ad8027f20e7c9e611500a84bc8b537b06fb1a658fde44f",
+          "actual": {
+            "review": [
+              "app"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-ai-unapproved",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "339bcd653c22408c3c2b4f56451109cf7240f7512e19a81dbb2c765242324f34",
+          "actual": {
+            "review": [
+              "ai"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-uk-based",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6263f498dd3c72c0296157adc607a90ceb283a8378336518d25576f33f0982e9",
+          "actual": {
+            "allowed": [
+              "a",
+              "group",
+              "uk-based"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-nasa-expanded",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "042456cdbe5d3a2d6c06bddaca60e2abaaf62f9933dd1aa871163c2bbfa917c2",
+          "actual": {
+            "semantic": [
+              "nasa"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "word_formation-stem-unexpanded",
+      "category": "word_formation",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d4c89cff94abc2608d0a825407895e44f9c417527fb3c48e3ad0a26427426018",
+          "actual": {
+            "review": [
+              "stem"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-inline-gloss",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "23f1661d608c7c091c0ad49daea6873df16a85e4ad5db4a953c4d74a8e242100",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-linked-gloss",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d7760bd8aae1c50525dc3e9f0d27caa80119825a731ddd648c5d1381be36413e",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-gloss-binds-nearest",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "b43062de10568069d4edef4bdf3552d8da9e5d787f268bc726307ea586bb92fa",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ],
+            "oov": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-portable-inline-gloss",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d0c5bb2d01fdb5e3b8c20574afc107380db0b73b5df6c1d5ed16616b6803ee18",
+          "actual": {
+            "annotated": [
+              "portable"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-direct-means",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "bdf6f2e28a24955599ba290f57789c608b02e01551a30dfa433e7e2b13d9217b",
+          "actual": {
+            "definitions": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-direct-refers",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "754c03e7cb3325e1c3411067d172b96cb1321ff022a97bfa0ae9900c0217d68d",
+          "actual": {
+            "definitions": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-direct-defined-as",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "5b165fb02f19303d566ec3b59d813527f5ecc46d3e1ff43dd90148438d13954f",
+          "actual": {
+            "definitions": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-relative-definition-review",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "d151158ec50059683db9fd085ab1bd5492f6dbe53f6e75802f546fd4313190da",
+          "actual": {
+            "review": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-appositive-review",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "de7cb55d537100d0481fcec7899314adb99901d233127d39f24d2fac81d0d829",
+          "actual": {
+            "review": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-inference-not-definition",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "433753beafc8dd9364d829056e96d626747ffac6248e236aab0ca15181c5b57b",
+          "actual": {
+            "oov": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-dash-contrast",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "ea56b54585b81d02a4097be81972d20dedabe1cc5ec8fce27ba22836f708aba5",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-comma-new-subject",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "2f3a8f18a39e3889766e27ce7727845991dd1cdb248eb1f8be01dd72534b0a19",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-comma-list",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "5b3a64bc1a4af87d517015745f0b55f8374bd7915b2e3cceb29d3454222f8e8f",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-describes-role",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3a51777e6c70c8f20abeee8909e45a4e9c6c2f279ac3ff391c64a01c49ee3d54",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-guess-stifle",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e4e481527842062d8a7dfc73ed3c2c743138e552b41b3a5c080b46a69187b4c0",
+          "actual": {
+            "guessing": [
+              "stifle"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-guess-zorbax",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "cd6513feda3e5eba72978fcba708432fcba061b610115c3ab909619210770bce",
+          "actual": {
+            "guessing": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-not-guess-without-question",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "b0d7f664acd772c48886ee535c9af09dc17f0a1c28d227c562a5d44669c5a248",
+          "actual": {
+            "oov": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-distant-gloss-not-bound",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "8345cc435b46fc9f06b4b341596d194b6c9a2c5f68edfb3571e9ea7c0e77f685",
+          "actual": {
+            "oov": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-ascii-hint-not-chinese-gloss",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "bb057437c0978cbcdc831c0c342853f2e35fbef4c664e50c2bac95bc40ddc712",
+          "actual": {
+            "annotated": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-explicit-acronym-expansion",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "5439a7397f8da603c9112c957ea796d9c9a2a4dc8ad6748a9e18b69eb48a949c",
+          "actual": {
+            "semantic": [
+              "who"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-definition-after-newline",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "bdf6f2e28a24955599ba290f57789c608b02e01551a30dfa433e7e2b13d9217b",
+          "actual": {
+            "definitions": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-fullwidth-gloss",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "dad2812096ca4614c7675b9674debfa950b597ed02a0339ec90d93014c267918",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-example-is-not-definition",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "7888f39f05c64aa8682fee59c7b0d6ffa062ee46fc110ae371e8397152ef2fc0",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "context-ordinary-parenthetical",
+      "category": "context",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "baf736346ef4ee6265a88e2b984d7ae497f3ff9f3d3bcdc58d81a11ac09436a5",
+          "actual": {
+            "annotated": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ordinal-hyphen",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "60d6ed339105d4dfb193c1826de509aa9951263c1e97f622d60eff3878613a9f",
+          "actual": {
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-crossline-hyphen",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "f1f99a85c2197e5c13ccbe65e47250b498307e044ba15e8d5df793c4944c14c7",
+          "actual": {
+            "allowed": [
+              "a",
+              "case",
+              "well-documented"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-triple-dash",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "4f7694e747f970a488e0e4e0e24d13446ba3753f11e1e80277f603c82af20844",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-em-dash",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "121367bd7e45c8f1aa7c340bef93484850bc01b6c05958bfcfa1d7a9faae9a64",
+          "actual": {
+            "definitions": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-curly-possessive",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6ba6791813db9f007a58d854c3f721ee1a25b5011c3b00f9eea276ed80c8e548",
+          "actual": {
+            "allowed": [
+              "book",
+              "child's",
+              "the"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-straight-possessive",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6ba6791813db9f007a58d854c3f721ee1a25b5011c3b00f9eea276ed80c8e548",
+          "actual": {
+            "allowed": [
+              "book",
+              "child's",
+              "the"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-cjk-parenthesis",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "23f1661d608c7c091c0ad49daea6873df16a85e4ad5db4a953c4d74a8e242100",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-fullwidth-punctuation",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "83755a5cae94d77e56fb7e455c8108998269033a68571a9f58d4a32dffe53447",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ascii-search-to",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "185379c231b616c97a68670c0d0a1f9d9a5f60623115c8d2fe4da5d0eb461376",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ascii-it-a",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "87e47ab52edba593240fc62c098a4d24f22c0d774608690351082249a1d217fb",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ascii-types-letters",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "832ffa7e290ad315bfdc86e11dfdcc5b48176fd4bc30c60ce9be600f23bf7165",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ascii-symbols-pushes",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3efcff6b86d2ffac9a1750e4b5f8d1981e12624c7e711def06b46f8f8634784f",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-orphan-th-century",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "26a4be5cea97cf997ab8c18ca48cd091eff609990a280d1eb62dacb4cd4e335d",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-option-labels",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "58273fb1ab2a737bae2be5f29c14bcb47930e8c8ff37b47064d39c684994f6c7",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-dotted-abbreviations",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6e732bb928a6893224c518cc904afa48d7fdfd48e2d088649b602914bc4e4a20",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ocr_cleanup-ocr-typo",
+      "category": "ocr_cleanup",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "a61013ad95b3e4cb73525a9b8dac8024038feff9c0c2306f5627e47c8be9132f",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-alert-order",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "df905058dd67a409fef81480e81e4736572b0edb4d7fb987c695cd07e260ec81",
+          "actual": {
+            "oov": [
+              "alert"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "df905058dd67a409fef81480e81e4736572b0edb4d7fb987c695cd07e260ec81",
+          "actual": {
+            "allowed": [
+              "alert"
+            ]
+          }
+        },
+        {
+          "profile": "3000",
+          "material_hash": "df905058dd67a409fef81480e81e4736572b0edb4d7fb987c695cd07e260ec81",
+          "actual": {
+            "oov": [
+              "alert"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-selves-profiles",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "cd234c6148a544c2e7dcd92273db87bd04d318082ab80bed740c52e9afcdefe5",
+          "actual": {
+            "oov": [
+              "selves"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "cd234c6148a544c2e7dcd92273db87bd04d318082ab80bed740c52e9afcdefe5",
+          "actual": {
+            "allowed": [
+              "selves"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-lips-profiles",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e54a06c66c3afeee88d7bcb756d12bd0f10e20f0ea5022d3fcb032a6c0c4dc49",
+          "actual": {
+            "oov": [
+              "lips"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "e54a06c66c3afeee88d7bcb756d12bd0f10e20f0ea5022d3fcb032a6c0c4dc49",
+          "actual": {
+            "allowed": [
+              "lips"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-vocal-both",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "96a6b83f147c7d8b9c4ff8d74e77686bb8fd44f50b129fbab8c629e73abee0b4",
+          "actual": {
+            "oov": [
+              "vocal"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "96a6b83f147c7d8b9c4ff8d74e77686bb8fd44f50b129fbab8c629e73abee0b4",
+          "actual": {
+            "oov": [
+              "vocal"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-derived-scoped",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6fce3d32537be818693f98bc4f36494795313e753d84bc6574b41d718ee28be5",
+          "actual": {
+            "allowed": [
+              "irate"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "6fce3d32537be818693f98bc4f36494795313e753d84bc6574b41d718ee28be5",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-reject-derived",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "a99252febc5d1aeba6fdf27705416b2bbaee1f64a3036ac35cc10d4131a40e4f",
+          "actual": {
+            "oov": [
+              "cornish"
+            ],
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-compound-scoped",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "265c7c868aa35277a6db6a924fe17b392daedf67033bca72cb28ec3666eedd4a",
+          "actual": {
+            "allowed": [
+              "self-described"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "265c7c868aa35277a6db6a924fe17b392daedf67033bca72cb28ec3666eedd4a",
+          "actual": {
+            "review": [
+              "self-described"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-reject-compound",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "3a9b9afc8e688dd8ad02ab6d13be805747a28d40d8167507f5e284b1c2ea7508",
+          "actual": {
+            "oov": [
+              "mind-blowing"
+            ],
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-abbreviation-scoped",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "4a4e10c4d73bd3ae7ed31c786b0c1adfe4f6fd3b415d9a00d03868d9176016ad",
+          "actual": {
+            "allowed": [
+              "appt"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "4a4e10c4d73bd3ae7ed31c786b0c1adfe4f6fd3b415d9a00d03868d9176016ad",
+          "actual": {
+            "oov": [
+              "appt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-reject-abbreviation",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "a172cedcae47474b615c54d510a5d84a8dea3032e958587430b413538be3f333",
+          "actual": {
+            "oov": [
+              "app"
+            ],
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-prefix-scoped",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "e6e17b79192138e7d80a173e1f59c7c59dd2074aa59c68d9abfd437208301fd0",
+          "actual": {
+            "allowed": [
+              "malfunctions"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "e6e17b79192138e7d80a173e1f59c7c59dd2074aa59c68d9abfd437208301fd0",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-prefix-does-not-cover-malice",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "959e0952d86d5a76fccdf73147881788df6e9ffa2a040a659e02679adacdbf37",
+          "actual": {
+            "oov": [
+              "malice"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approve-portable-exact",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "01e782826ae5182220bd6158f883d01ceb1bce659dc020e7c511f802a9aa7737",
+          "actual": {
+            "allowed": [
+              "portable"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-reject-portable-exact",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "01e782826ae5182220bd6158f883d01ceb1bce659dc020e7c511f802a9aa7737",
+          "actual": {
+            "oov": [
+              "portable"
+            ],
+            "review": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-approved-inflection",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "f89efe2da18c4763f23b00347953b6bbec3974cff948894426878526fd5fe7cc",
+          "actual": {
+            "allowed": [
+              "donors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "profile_evolution-compound-call-order",
+      "category": "profile_evolution",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3100",
+          "material_hash": "dfff30d188055f20aaa1610f29102805528465bbad91709ded764e8899f5ad2b",
+          "actual": {
+            "allowed": []
+          }
+        },
+        {
+          "profile": "3000",
+          "material_hash": "dfff30d188055f20aaa1610f29102805528465bbad91709ded764e8899f5ad2b",
+          "actual": {
+            "allowed": [
+              "handshake"
+            ]
+          }
+        },
+        {
+          "profile": "3100",
+          "material_hash": "dfff30d188055f20aaa1610f29102805528465bbad91709ded764e8899f5ad2b",
+          "actual": {
+            "allowed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-passage-visible",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "8a9d0f97c9303e5ced8befb48d22a27380d803f6bb57a3f6a7380f21d38c74d6",
+          "actual": {
+            "oov": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-stem-visible",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "ad62bd560ef9a5c811c8a09df62198b31a91e7ea9b64c32265ca89c57e901793",
+          "actual": {
+            "oov": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-option-visible",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "53e77fb7b800cbadf24b619d854b4631edc3231d5f08f3ead503539fbb887c38",
+          "actual": {
+            "oov": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-answer-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-analysis-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-source-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-title-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-layout-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-block-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-unreferenced-question-excluded",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "64d9c1077f32610ecedfdde62ab582cbd0d58934fde9ac8588a7400051aa2afb",
+          "actual": {
+            "oov": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-inline-gloss-preserved",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "23f1661d608c7c091c0ad49daea6873df16a85e4ad5db4a953c4d74a8e242100",
+          "actual": {
+            "annotated": [
+              "pedestrian"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-definition-preserved",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "bdf6f2e28a24955599ba290f57789c608b02e01551a30dfa433e7e2b13d9217b",
+          "actual": {
+            "definitions": [
+              "glorp"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-guessing-across-fields",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "73881720bed9d8fa6dcd487ee323c91f7bbc4ac1e45fff038e7be09a996c8e2e",
+          "actual": {
+            "guessing": [
+              "zorbax"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-portable-policy",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "8a50ecc077c5e55c1439b50b1569a5035b0d90d22c8dcc2691b728c92ca1dc2d",
+          "actual": {
+            "oov": [
+              "portable"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-hyphen-preserved",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "655e843bfaa87663443ebfe576df592527dfb52e51a2e90b7c7460004753058b",
+          "actual": {
+            "allowed": [
+              "a",
+              "case",
+              "well-documented"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "json_boundary-proper-name-not-leak",
+      "category": "json_boundary",
+      "passed": true,
+      "failures": [],
+      "runs": [
+        {
+          "profile": "3000",
+          "material_hash": "6a1eb79e1bed00e2c8bfdbb6b83207968a714d0130abf3fa6c70aecc737638f0",
+          "actual": {
+            "review": [
+              "holmes",
+              "sherlock"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

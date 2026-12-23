@@ -1,0 +1,223 @@
+{
+ "meta": {
+  "profile": "3100",
+  "source_pdf": "普通高中英语课程标准日常修订版（2017年版2025年修订）词汇.pdf",
+  "source_pdf_sha256": "57b9aa1f1409a344d490384f2d150cd7c802445e842e80a94ed43d7dd1d3d489",
+  "extracted_with": "pdftotext -layout; verified against the printed appendix lines",
+  "note": "Each row reproduces a printed headword and every variant printed in its parentheses, including '=' expansions, comma-separated variants and title punctuation. Direction follows the printed line exactly."
+ },
+ "entries": [
+  {
+   "line": "ad (=advertisement)",
+   "page": 2,
+   "headword": "ad",
+   "variants": [
+    "advertisement"
+   ]
+  },
+  {
+   "line": "AI (=artificial intelligence)",
+   "page": 3,
+   "headword": "AI",
+   "variants": [
+    "artificial intelligence"
+   ]
+  },
+  {
+   "line": "app (=application)",
+   "page": 4,
+   "headword": "app",
+   "variants": [
+    "application"
+   ]
+  },
+  {
+   "line": "BCE (Before the Common Era)**",
+   "page": 6,
+   "headword": "BCE",
+   "variants": [
+    "Before the Common Era"
+   ]
+  },
+  {
+   "line": "be (am, are, is)",
+   "page": 6,
+   "headword": "be",
+   "variants": [
+    "am",
+    "are",
+    "is"
+   ]
+  },
+  {
+   "line": "bike (=bicycle)",
+   "page": 6,
+   "headword": "bike",
+   "variants": [
+    "bicycle"
+   ]
+  },
+  {
+   "line": "CE (Common Era)**",
+   "page": 6,
+   "headword": "CE",
+   "variants": [
+    "Common Era"
+   ]
+  },
+  {
+   "line": "exam (=examination)",
+   "page": 19,
+   "headword": "exam",
+   "variants": [
+    "examination"
+   ]
+  },
+  {
+   "line": "fridge (=refrigerator)",
+   "page": 22,
+   "headword": "fridge",
+   "variants": [
+    "refrigerator"
+   ]
+  },
+  {
+   "line": "gramme (gram)**",
+   "page": 24,
+   "headword": "gramme",
+   "variants": [
+    "gram"
+   ]
+  },
+  {
+   "line": "grandmother (grandma)",
+   "page": 24,
+   "headword": "grandmother",
+   "variants": [
+    "grandma"
+   ]
+  },
+  {
+   "line": "gym (=gymnasium)",
+   "page": 24,
+   "headword": "gym",
+   "variants": [
+    "gymnasium"
+   ]
+  },
+  {
+   "line": "lab (=laboratory)",
+   "page": 29,
+   "headword": "lab",
+   "variants": [
+    "laboratory"
+   ]
+  },
+  {
+   "line": "kilo (=kilogram)",
+   "page": 29,
+   "headword": "kilo",
+   "variants": [
+    "kilogram"
+   ]
+  },
+  {
+   "line": "kilometre (kilometer)",
+   "page": 29,
+   "headword": "kilometre",
+   "variants": [
+    "kilometer"
+   ]
+  },
+  {
+   "line": "maths (=mathematics, math)",
+   "page": 32,
+   "headword": "maths",
+   "variants": [
+    "mathematics",
+    "math"
+   ]
+  },
+  {
+   "line": "mother (mum, mom)",
+   "page": 33,
+   "headword": "mother",
+   "variants": [
+    "mum",
+    "mom"
+   ]
+  },
+  {
+   "line": "Mr (Mr.)",
+   "page": 34,
+   "headword": "Mr",
+   "variants": [
+    "Mr."
+   ]
+  },
+  {
+   "line": "Mrs (Mrs.)",
+   "page": 34,
+   "headword": "Mrs",
+   "variants": [
+    "Mrs."
+   ]
+  },
+  {
+   "line": "Ms (Ms.)",
+   "page": 34,
+   "headword": "Ms",
+   "variants": [
+    "Ms."
+   ]
+  },
+  {
+   "line": "PE (=physical education)",
+   "page": 37,
+   "headword": "PE",
+   "variants": [
+    "physical education"
+   ]
+  },
+  {
+   "line": "photo (=photograph)",
+   "page": 38,
+   "headword": "photo",
+   "variants": [
+    "photograph"
+   ]
+  },
+  {
+   "line": "programme (program)",
+   "page": 40,
+   "headword": "programme",
+   "variants": [
+    "program"
+   ]
+  },
+  {
+   "line": "theatre (theater)",
+   "page": 51,
+   "headword": "theatre",
+   "variants": [
+    "theater"
+   ]
+  },
+  {
+   "line": "tofu (bean curd)",
+   "page": 52,
+   "headword": "tofu",
+   "variants": [
+    "bean curd"
+   ]
+  },
+  {
+   "line": "TV (=television)",
+   "page": 53,
+   "headword": "TV",
+   "variants": [
+    "television"
+   ]
+  }
+ ]
+}

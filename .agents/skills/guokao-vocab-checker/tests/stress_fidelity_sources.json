@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "asset_root": "app/public/paper-assets",
+  "pairs": [
+    {
+      "paper_id": "paper-2024-ii",
+      "raw_path": "papers/2024年新课标Ⅱ卷-答案版.docx",
+      "raw_sha256": "57c0ffc8f176fb8f8ca824608c67fd661c15842d11064442e00ba709c62504b7",
+      "asset_file": "paper-2024-ii/latest/paper-asset.json",
+      "asset_sha256": "6728f9c56f4f6956246c67eff7f31a07cb2622ef7bfaf974706aff5ec2f79c3a"
+    },
+    {
+      "paper_id": "paper-2023-yi",
+      "raw_path": "papers/2023年全国乙卷-答案版.docx",
+      "raw_sha256": "a725c864ca048d0cf886e1fd1217a044a688af318d8a911b1e709dd1e58cac4f",
+      "asset_file": "paper-2023-yi/latest/paper-asset.json",
+      "asset_sha256": "2e8c36e2d2fdc336ea3925c264b1884f1d367d7138ceadebfc05ed6d47767ddb"
+    },
+    {
+      "paper_id": "paper-2022-i",
+      "raw_path": "papers/2022年新课标I-答案版.docx",
+      "raw_sha256": "efd4d8c1257a89dab74f2cad19a7a28f60c4e700ea1414dd661bd1a319fbac68",
+      "asset_file": "paper-2022-i/latest/paper-asset.json",
+      "asset_sha256": "16a08b962f4d2e0d9bc5c32d8636073f5fef900d01710a8d060e4de0ae10e7ef"
+    },
+    {
+      "paper_id": "paper-2021-ii",
+      "raw_path": "papers/2021年新课标II卷-答案版.docx",
+      "raw_sha256": "8cf6623dcedc44af8cfde16fafca42a29b60c7b06ebf2eff5fc61545fdf05278",
+      "asset_file": "paper-2021-ii/latest/paper-asset.json",
+      "asset_sha256": "350d3f9024e4e816d8c60a0e0ff9f0796254c6a8f77bc2dc22679f1f6d0119e1"
+    },
+    {
+      "paper_id": "paper-2025-i",
+      "raw_path": "papers/2025年新课标I卷-答案版.docx",
+      "raw_sha256": "33a93bfa4af0ebab48ae7aaef036a44b7004fff6ea2b90f2814ed12dee01b047",
+      "asset_file": "paper-2025-i/latest/paper-asset.json",
+      "asset_sha256": "77bf44921521aed4b407ea7ff8129ece9c5a48fcf6459fdcdc1a3e49b6479615"
+    },
+    {
+      "paper_id": "paper-2024-i",
+      "raw_path": "papers/2024年新课标Ⅰ卷-答案版.docx",
+      "raw_sha256": "ad26ff39e1d8a0cd34de1a52e0836bb6f6e3888ad5f6c8be843c4f5ce015d55a",
+      "asset_file": "paper-2024-i/latest/paper-asset.json",
+      "asset_sha256": "b706d2ef636074432152c4de77f0433a46d4e6d46baaa13ae7a7ef416b773fbd"
+    },
+    {
+      "paper_id": "paper-2021-i",
+      "raw_path": "papers/2021年新课标Ⅰ卷-答案版.docx",
+      "raw_sha256": "f0a4cef8571ca1ec5e8fb4cfc0d801506ca983c7852a2fc0bbabde05ef7ca385",
+      "asset_file": "paper-2021-i/latest/paper-asset.json",
+      "asset_sha256": "4c23fcc029812dddf4ecc262a9a05e8ecb1b600ae0934886c9bc9acae071d18d"
+    },
+    {
+      "paper_id": "paper-2025-ii",
+      "raw_path": "papers/2025年新课标Ⅱ卷-答案版.docx",
+      "raw_sha256": "8f69042d114cf90601c818d1178d895c69213ad2667cb432e4e2f06e4d59e6c2",
+      "asset_file": "paper-2025-ii/latest/paper-asset.json",
+      "asset_sha256": "26a7297ec2be5c8d73dc0bc3f6419e982aa320b506851e0bbaeee91b14d82ddb"
+    }
+  ]
+}

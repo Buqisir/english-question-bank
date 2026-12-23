@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "selection_seed": "guokao-vocab-stress-v1",
+  "sealed_gate": true,
+  "root": "app/public/paper-assets",
+  "papers": [
+    {"group": "red_team", "paper_id": "paper-2024-ii", "source_type": "paper_asset", "file": "paper-2024-ii/latest/paper-asset.json", "sha256": "6728f9c56f4f6956246c67eff7f31a07cb2622ef7bfaf974706aff5ec2f79c3a"},
+    {"group": "red_team", "paper_id": "paper-2023-yi", "source_type": "paper_asset", "file": "paper-2023-yi/latest/paper-asset.json", "sha256": "2e8c36e2d2fdc336ea3925c264b1884f1d367d7138ceadebfc05ed6d47767ddb"},
+    {"group": "red_team", "paper_id": "paper-2022-i", "source_type": "paper_asset", "file": "paper-2022-i/latest/paper-asset.json", "sha256": "16a08b962f4d2e0d9bc5c32d8636073f5fef900d01710a8d060e4de0ae10e7ef"},
+    {"group": "red_team", "paper_id": "paper-2026-i", "source_type": "paper_asset", "file": "paper-2026-i/latest/paper-asset.json", "sha256": "fe7feb2cc9554b00bbab96a7d4fe5e499513c564c28e6c314e0373e29b2ca7bf"},
+    {"group": "red_team", "paper_id": "paper-2021-ii", "source_type": "paper_asset", "file": "paper-2021-ii/latest/paper-asset.json", "sha256": "350d3f9024e4e816d8c60a0e0ff9f0796254c6a8f77bc2dc22679f1f6d0119e1"},
+    {"group": "red_team", "paper_id": "paper-2025-i", "source_type": "paper_asset", "file": "paper-2025-i/latest/paper-asset.json", "sha256": "77bf44921521aed4b407ea7ff8129ece9c5a48fcf6459fdcdc1a3e49b6479615"},
+    {"group": "red_team", "paper_id": "paper-zj-2025-jan", "source_type": "paper_asset", "file": "paper-zj-2025-jan/latest/paper-asset.json", "sha256": "7d9333604ae4ecc3f5a79d45dd6cae65c7041fc522a3874bddc0f388ca30bedd"},
+    {"group": "red_team", "paper_id": "paper-zj-2026-jan", "source_type": "paper_asset", "file": "paper-zj-2026-jan/latest/paper-asset.json", "sha256": "aca1cf9a2022179134bf39e301632c9b2b3d5ec95186d96656a70611c4a77a3c"},
+
+    {"group": "blind1", "paper_id": "paper-zj-2024-jan", "source_type": "paper_asset", "file": "paper-zj-2024-jan/latest/paper-asset.json", "sha256": "9e7cff02e83f8b001c295de93d591cc01821e00beb658fd8baf91823c2a78f57"},
+    {"group": "blind1", "paper_id": "paper-2024-i", "source_type": "paper_asset", "file": "paper-2024-i/latest/paper-asset.json", "sha256": "b706d2ef636074432152c4de77f0433a46d4e6d46baaa13ae7a7ef416b773fbd"},
+    {"group": "blind1", "paper_id": "paper-2021-i", "source_type": "paper_asset", "file": "paper-2021-i/latest/paper-asset.json", "sha256": "4c23fcc029812dddf4ecc262a9a05e8ecb1b600ae0934886c9bc9acae071d18d"},
+    {"group": "blind1", "paper_id": "paper-2020-bing", "source_type": "paper_asset", "file": "paper-2020-bing/latest/paper-asset.json", "sha256": "31a752e5971070b30218480b3e83c64c6205df18d121ac30015201e621c78f1f"},
+
+    {"group": "blind2", "paper_id": "paper-2024-jia", "source_type": "paper_asset", "file": "paper-2024-jia/latest/paper-asset.json", "sha256": "172adb09041279b207640f79e1d461b8670267fc676355f8290f998382d845d8"},
+    {"group": "blind2", "paper_id": "paper-2025-ii", "source_type": "paper_asset", "file": "paper-2025-ii/latest/paper-asset.json", "sha256": "26a7297ec2be5c8d73dc0bc3f6419e982aa320b506851e0bbaeee91b14d82ddb"},
+    {"group": "blind2", "paper_id": "paper-2022-ii", "source_type": "paper_asset", "file": "paper-2022-ii/latest/paper-asset.json", "sha256": "23385841243dd485394635351c98be315ce3086e3d7a7e4a93465cdf0e9f60a9"},
+    {"group": "blind2", "paper_id": "paper-2020-i", "source_type": "paper_asset", "file": "paper-2020-i/latest/paper-asset.json", "sha256": "598fdfd3e57f39d6244238c7d0a28383ff2fd2e522acb03f4ea9a1bd414c2cd7"},
+
+    {"group": "reserve", "paper_id": "paper-2023-jia", "source_type": "paper_asset", "file": "paper-2023-jia/latest/paper-asset.json", "sha256": "939760dd347950a8cd335601c5c66299d23cb9190b2a945e8d3edab25d706344"},
+    {"group": "reserve", "paper_id": "paper-2023-i", "source_type": "paper_asset", "file": "paper-2023-i/latest/paper-asset.json", "sha256": "ebf76c5a60ca91d660a9421be25604497f58a704aa04fb236f0bd8f1b288f1cf"},
+    {"group": "reserve", "paper_id": "paper-960d0f8d", "source_type": "paper_asset", "file": "paper-960d0f8d/latest/paper-asset.json", "sha256": "2578eb70e069c6d39a6d92bbc5254a8c23ed08b152287c2c80167d2121df2a14"},
+    {"group": "reserve", "paper_id": "paper-2021-jia", "source_type": "paper_asset", "file": "paper-2021-jia/latest/paper-asset.json", "sha256": "d41a386b0cfec3940afb9841106718099d94c079b9e963f4d9170815845104f3"}
+  ]
+}

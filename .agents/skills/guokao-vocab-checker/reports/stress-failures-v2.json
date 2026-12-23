@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-08-24T02:59:12.396374+00:00",
+  "prior_round": {
+    "artifact": "stress-failures-v1.json",
+    "sha256": "a8421a7b870349e9456eed2765e5f7eb5b78550439d8f6c2a4ca6a79caaa1b5e",
+    "summary": {
+      "total": 44,
+      "fixed": 20,
+      "open_algorithm": 0,
+      "open_upstream_out_of_scope": 24,
+      "open_source_or_upstream_out_of_scope": 24
+    }
+  },
+  "summary": {
+    "new_open_algorithm": 0,
+    "new_open_source_out_of_scope": 7,
+    "new_fixed": 0
+  },
+  "failures": [
+    {
+      "id": "V2-SOURCE-001",
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "group_id": "group-2021-yi-reading-a",
+      "json_pointer": "/content/questions/q-2021-yi-023/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? B",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-002",
+      "group": "reserve2",
+      "paper_id": "paper-2021-yi",
+      "group_id": "group-2021-yi-reading-b",
+      "json_pointer": "/content/questions/q-2021-yi-027/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? C",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-003",
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-a",
+      "json_pointer": "/content/questions/q-2022-jia-023/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? B",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-004",
+      "group": "reserve2",
+      "paper_id": "paper-zj-2023-jan",
+      "group_id": "group-zj-2023-jan-reading-c",
+      "json_pointer": "/content/questions/q-zj-2023-jan-031/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? D",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-005",
+      "group": "reserve2",
+      "paper_id": "paper-2022-jia",
+      "group_id": "group-2022-jia-reading-b",
+      "json_pointer": "/content/questions/q-2022-jia-027/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? C",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-006",
+      "group": "blind2",
+      "paper_id": "paper-2022-ii",
+      "group_id": "group-2022-ii-reading-c",
+      "json_pointer": "/content/questions/q-2022-ii-031/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? D",
+      "status": "open_out_of_scope"
+    },
+    {
+      "id": "V2-SOURCE-007",
+      "group": "blind2",
+      "paper_id": "paper-2020-i",
+      "group_id": "group-2020-i-reading-a",
+      "json_pointer": "/content/questions/q-2020-i-023/stem",
+      "issue": "question_stem_has_trailing_answer_label",
+      "observed_suffix": "? B",
+      "status": "open_out_of_scope"
+    }
+  ]
+}
