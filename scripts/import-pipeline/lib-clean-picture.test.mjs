@@ -6,7 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { planCleanPicture } from './lib-clean-picture.mjs'
+import { pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
 import { cleanPictures } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
@@ -38,6 +38,16 @@ test('only the mark is painted over, on a display version; the source crop stays
   deepStrictEqual([white(bytes, 22, 50), white(bytes, 60, 50), white(bytes, 101, 50), white(bytes, 9, 50), white(bytes, 110, 110)], [true, true, true, false, false])
   match(basis, /盖掉的标记：微信 公众 号 IAI English$/u)
   deepStrictEqual(sources.materialization, paper().materialization)
+})
+
+test('a cut takes the resolution of the scan on its page, and never replaces a redrawn picture', () => {
+  const scan = density => execFileSync('magick', ['-size', '400x400', 'xc:white', '-density', String(density), 'pdf:-'])
+  deepStrictEqual([pageDensity(pdf, 1), pageDensity(scan(344), 1), pageDensity(scan(900), 1)], [288, 344, 600])
+  const whole = run({ region: box(0.2, 0.2, 0.4, 0.4) })
+  equal(whole.materialization.media[0].presentation.widthRatio, 0.5)
+  const redrawn = paper()
+  redrawn.materialization.media[0].displayVariant = { generator: 'codex-cli' }
+  match(run({ region: box(0.2, 0.2, 0.4, 0.4) }, redrawn).reason, /重画版/u)
 })
 
 test('a wider cut keeps the printed size, and names what it brings in or leaves out', () => {
