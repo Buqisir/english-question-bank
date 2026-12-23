@@ -1753,5 +1753,15 @@
     "seq": 343,
     "outputFile": "otter-roll--s18--b043--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 351,
+    "outputFile": "otter-round--s6--b043--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 342,
+    "outputFile": "otter-roll-in--s2--b043--v3.svg",
+    "note": "换构图"
   }
 ]
