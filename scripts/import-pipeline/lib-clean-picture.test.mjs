@@ -62,6 +62,13 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   const drawn = { ...paper(), sourceBytes: () => joined }
   drawn.materialization.documents[0].sha256 = sha256(joined)
   match(run({ eraseMark: true }, drawn).reason, /连着图上别的东西/u)
+  // Ink OCR did not read: a block between two words of the mark, a rule right below it, a tinted ground.
+  const printed = (bytes, sources = paper()) => { sources.materialization.documents[0].sha256 = sha256(bytes); return { ...sources, sourceBytes: () => bytes } }
+  const apart = paper()
+  for (const [index, x] of [[3, 0.45], [4, 0.49]]) apart.evidence.documents[0].pages[0].observations[index].region.x = x
+  match(run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 150,120 176,140']), apart)).reason, /隔得太开/u)
+  match(run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 82,141 230,143']))).reason, /连着图上别的东西/u)
+  match(run({ eraseMark: true }, printed(draw(['-fill', 'rgb(255,230,150)', '-draw', 'rectangle 80,80 240,240', '-fill', 'black', '-draw', 'rectangle 101,122 182,138']))).reason, /连着图上别的东西/u)
   match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
   const quoted = paper()
   quoted.materialization.media[0].textRegions = [{}]

@@ -15,6 +15,8 @@ const REACH = 0.01
 // White needed to stop: strokes inside one character stand close sideways, a table rule stands close below.
 const SIDE_GAP = 4
 const LINE_GAP = 1
+// Darker than this is ink or a tinted background; a white box on either would show.
+const PAPER = 240
 // The mark as printed: 「微信公众号 IAI English」, or 「IAI English」 alone.
 const MARK = /(?:(?:微信)?公众号)?IAIEnglish|(?:微信)?公众号/gu
 const valid = box => box && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(box[key]) && box[key] >= 0)
@@ -50,7 +52,7 @@ const inPixels = ([x1, y1, x2, y2]) => ({ x: x1, y: y1, width: x2 - x1, height: 
 
 // Moves each side of the words' box out to the first stretch of white; null when none is near.
 function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach }) {
-  const white = (x, y) => x < 0 || y < 0 || x >= width || y >= height || gray[y * width + x] > 200
+  const white = (x, y) => x < 0 || y < 0 || x >= width || y >= height || gray[y * width + x] > PAPER
   const line = (from, to, test) => { for (let at = from; at <= to; at += 1) if (!test(at)) return false; return true }
   const walk = (edge, step, room, clear) => {
     for (let moved = 0; moved <= reach; moved += 1) {
@@ -61,7 +63,10 @@ function whiteEdges([x1, y1, x2, y2], { gray, width, height, reach }) {
   const left = walk(x1, -1, SIDE_GAP, x => line(y1, y2, y => white(x, y))), right = walk(x2, 1, SIDE_GAP, x => line(y1, y2, y => white(x, y)))
   if (left === null || right === null) return null
   const top = walk(y1, -1, LINE_GAP, y => line(left, right, x => white(x, y))), bottom = walk(y2, 1, LINE_GAP, y => line(left, right, x => white(x, y)))
-  return top === null || bottom === null ? null : { x: left, y: top, width: right - left, height: bottom - top }
+  if (top === null || bottom === null) return null
+  // The rows above and below were not known when the sides were walked: a rule running through shows here.
+  if (!line(top - 1, bottom + 1, y => white(left - 1, y) && white(right + 1, y))) return null
+  return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
 /** detail: { mediaId, reason, region?, added?, dropped?, eraseMark? }; region as shares of the page. */
@@ -100,6 +105,9 @@ export function planCleanPicture({ materialization, evidence, sourceBytes }, fin
     const gray = execFileSync('magick', ['png:-', '-background', 'white', '-alpha', 'remove', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { input: raster.bytes, maxBuffer: 200 * 1024 * 1024 })
     const reach = Math.round(REACH / crop.width * raster.pixelWidth)
     for (const run of runs) {
+      // Something OCR did not read may stand in a wide gap between two words of the mark.
+      const words = run.map(entry => pixels(entry.region))
+      if (words.some(([x1], index) => index && x1 - words[index - 1][2] > words[index - 1][3] - words[index - 1][1])) return { reason: `标记「${texts(run).join(' ')}」中间隔得太开，可能夹着别的东西，交人工` }
       const box = whiteEdges(pixels(unionRegion(run)), { gray, width: raster.pixelWidth, height: raster.pixelHeight, reach })
       if (!box) return { reason: `标记「${texts(run).join(' ')}」连着图上别的东西，盖不准，交人工` }
       const hit = observations.filter(entry => !run.includes(entry) && holds(box, { region: inPixels(pixels(entry.region)) }))
