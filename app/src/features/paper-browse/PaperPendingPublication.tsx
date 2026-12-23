@@ -50,7 +50,15 @@ type RollbackResult = { status?: string; reason?: string; reservationRetained?: 
 
 // 回滚、转正、撤回没成时都走这里（BUB-630）：只有服务端明确说「没动」（writeOutcome 答 refused）才说公开版没变、可重试；
 // 其他失败（结果未知、5xx、响应丢失）一律按结果待核对处理，不让 Owner 重试，并让别处存着的旧卷面作废。
+// 例外：发布槽位正被占着（BUSY）时，这次确实没动手，但占着的可能正是上一次丢了回信的那次，说「公开版没变」没有依据；
+// 也按待核对处理，编号用服务器带回来的那个（占着槽位的操作），不用这次点击自己的。
+const SLOT_BUSY_CODE = 'IMPORT_REVIEW_PROMOTION_BUSY'
+
 function failedState(paperId: string, failure: unknown, operationId?: string): PromoteState {
+  if (failure instanceof ReviewRequestError && failure.code === SLOT_BUSY_CODE) {
+    notifyPaperPublicationChange(paperId)
+    return { kind: 'unknown', operationId: failure.operationId }
+  }
   if (writeOutcome(failure, { notDone: PUBLICATION_NOT_DONE_CODES }) === 'refused') {
     return { kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) }
   }
