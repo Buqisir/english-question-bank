@@ -16,7 +16,8 @@ import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 // BUB-600：nomatch 13 → 10，beaten 50 → 53，合计没变。多出来的是「动词 + 宾语 + out」接替 out of（pulled a photograph out of his bag、
 // cut a section out of），和 push it down 接替 down to，共 7 处；同时找回 4 处（on time、by myself、in order）。
 // 逐行看完再收紧后 beaten 53 → 42；落在更长短语里的 64 → 67，多的 3 处是 each other 让给 cancel each other out。
-const MAX_INSIDE = 67
+// BUB-596 立固定复合词后 67 → 69：real estate 两处让给 real estate agent（w:estate-agent 的写法）。
+const MAX_INSIDE = 69
 const MAX = { nomatch: 10, beaten: 42 }
 // BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
 // 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
