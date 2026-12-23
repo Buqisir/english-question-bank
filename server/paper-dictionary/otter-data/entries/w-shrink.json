@@ -1,0 +1,105 @@
+{
+  "entryId": "w:shrink",
+  "headword": "shrink",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃrɪŋk/",
+    "us": "/ˈʃrɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shrink#p-main",
+      "ipa": {
+        "uk": "/ˈʃrɪŋk/",
+        "us": "/ˈʃrɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shrinks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shrinking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shrank",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "shrunk",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "shrunken",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shrink#s1",
+      "pos": "v.",
+      "glossZh": "缩小；收缩",
+      "pronunciationId": "w:shrink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shrink#s2",
+      "pos": "v.",
+      "glossZh": "退缩",
+      "pronunciationId": "w:shrink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:bubble",
+  "headword": "bubble",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʌbl/",
+    "us": "/ˈbʌbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bubble#p-main",
+      "ipa": {
+        "uk": "/ˈbʌbl/",
+        "us": "/ˈbʌbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bubbles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bubbling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bubbled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bubble#s1",
+      "pos": "n.",
+      "glossZh": "泡；气泡",
+      "pronunciationId": "w:bubble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bubble#s2",
+      "pos": "v.",
+      "glossZh": "冒泡；（情绪）涌起",
+      "pronunciationId": "w:bubble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

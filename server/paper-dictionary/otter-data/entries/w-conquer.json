@@ -1,0 +1,82 @@
+{
+  "entryId": "w:conquer",
+  "headword": "conquer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒŋkə/",
+    "us": "/ˈkɑːŋkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conquer#p-main",
+      "ipa": {
+        "uk": "/ˈkɒŋkə/",
+        "us": "/ˈkɑːŋkər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "conquers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "conquering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "conquered",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conquer#s1",
+      "pos": "v.",
+      "glossZh": "征服；战胜",
+      "pronunciationId": "w:conquer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

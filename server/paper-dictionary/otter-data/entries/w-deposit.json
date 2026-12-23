@@ -1,0 +1,106 @@
+{
+  "entryId": "w:deposit",
+  "headword": "deposit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈpɒzɪt/",
+    "us": "/dɪˈpɑːzɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deposit#p-main",
+      "ipa": {
+        "uk": "/dɪˈpɒzɪt/",
+        "us": "/dɪˈpɑːzɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "deposits",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "depositing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "deposited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deposit#s1",
+      "pos": "n.",
+      "glossZh": "押金；定金；存款",
+      "pronunciationId": "w:deposit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deposit#s2",
+      "pos": "n.",
+      "glossZh": "沉积物；矿床",
+      "pronunciationId": "w:deposit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deposit#s3",
+      "pos": "v.",
+      "glossZh": "存放；存（钱）；使沉积",
+      "pronunciationId": "w:deposit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

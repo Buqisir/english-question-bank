@@ -1,0 +1,57 @@
+{
+  "entryId": "w:hibernation",
+  "headword": "hibernation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪbəːˈneɪʃən/",
+    "us": "/ˌhaɪbərˈneɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hibernation#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪbəːˈneɪʃən/",
+        "us": "/ˌhaɪbərˈneɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hibernation#s1",
+      "pos": "n.",
+      "glossZh": "冬眠",
+      "pronunciationId": "w:hibernation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

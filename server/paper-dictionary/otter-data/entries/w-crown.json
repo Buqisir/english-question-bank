@@ -1,0 +1,106 @@
+{
+  "entryId": "w:crown",
+  "headword": "crown",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kraʊn/",
+    "us": "/kraʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crown#p-main",
+      "ipa": {
+        "uk": "/kraʊn/",
+        "us": "/kraʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "crowns",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "crowning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crowned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crown#s1",
+      "pos": "n.",
+      "glossZh": "王冠；花冠",
+      "pronunciationId": "w:crown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crown#s2",
+      "pos": "n.",
+      "glossZh": "牙冠",
+      "pronunciationId": "w:crown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crown#s3",
+      "pos": "v.",
+      "glossZh": "位于……顶部；为……加冕",
+      "pronunciationId": "w:crown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

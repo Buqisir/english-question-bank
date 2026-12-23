@@ -1,0 +1,93 @@
+{
+  "entryId": "w:thumb",
+  "headword": "thumb",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/θʌm/",
+    "us": "/θʌm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thumb#p-main",
+      "ipa": {
+        "uk": "/θʌm/",
+        "us": "/θʌm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thumbs",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "thumbing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "thumbed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thumb#s1",
+      "pos": "n.",
+      "glossZh": "拇指（green thumb 园艺才能）",
+      "pronunciationId": "w:thumb#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:thumb#s2",
+      "pos": "v.",
+      "glossZh": "（thumb through）翻阅",
+      "pronunciationId": "w:thumb#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

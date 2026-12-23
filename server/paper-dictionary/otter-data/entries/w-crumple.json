@@ -1,0 +1,82 @@
+{
+  "entryId": "w:crumple",
+  "headword": "crumple",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkrʌmpl/",
+    "us": "/ˈkrʌmpl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crumple#p-main",
+      "ipa": {
+        "uk": "/ˈkrʌmpl/",
+        "us": "/ˈkrʌmpl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "crumpled",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "crumpling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crumples",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crumple#s1",
+      "pos": "v.",
+      "glossZh": "弄皱；揉成一团",
+      "pronunciationId": "w:crumple#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

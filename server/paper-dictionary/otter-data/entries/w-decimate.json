@@ -1,0 +1,82 @@
+{
+  "entryId": "w:decimate",
+  "headword": "decimate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdesɪmeɪt/",
+    "us": "/ˈdesɪmeɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decimate#p-main",
+      "ipa": {
+        "uk": "/ˈdesɪmeɪt/",
+        "us": "/ˈdesɪmeɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "decimated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "decimating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decimates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decimate#s1",
+      "pos": "v.",
+      "glossZh": "大量毁灭；严重破坏",
+      "pronunciationId": "w:decimate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

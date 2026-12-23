@@ -1,0 +1,70 @@
+{
+  "entryId": "w:tornado",
+  "headword": "tornado",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/tɔːˈneɪdəʊ/",
+    "us": "/tɔːrˈneɪdoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tornado#p-main",
+      "ipa": {
+        "uk": "/tɔːˈneɪdəʊ/",
+        "us": "/tɔːrˈneɪdoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tornadoes",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "tornados",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tornado#s1",
+      "pos": "n.",
+      "glossZh": "龙卷风",
+      "pronunciationId": "w:tornado#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

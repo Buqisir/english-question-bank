@@ -1,0 +1,93 @@
+{
+  "entryId": "w:sting",
+  "headword": "sting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/stɪŋ/",
+    "us": "/stɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sting#p-main",
+      "ipa": {
+        "uk": "/stɪŋ/",
+        "us": "/stɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stings",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "stinging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stung",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sting#s1",
+      "pos": "v.",
+      "glossZh": "刺；蜇；（使）刺痛",
+      "pronunciationId": "w:sting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sting#s2",
+      "pos": "n.",
+      "glossZh": "刺；蜇伤；刺痛",
+      "pronunciationId": "w:sting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

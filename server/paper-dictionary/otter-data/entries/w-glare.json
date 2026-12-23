@@ -1,0 +1,106 @@
+{
+  "entryId": "w:glare",
+  "headword": "glare",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡleə/",
+    "us": "/ɡleər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:glare#p-main",
+      "ipa": {
+        "uk": "/ɡleə/",
+        "us": "/ɡleər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "glares",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "glaring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "glared",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:glare#s1",
+      "pos": "v.",
+      "glossZh": "怒视",
+      "pronunciationId": "w:glare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:glare#s2",
+      "pos": "v.",
+      "glossZh": "发出刺眼的光",
+      "pronunciationId": "w:glare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:glare#s3",
+      "pos": "n.",
+      "glossZh": "刺眼的光；怒视",
+      "pronunciationId": "w:glare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

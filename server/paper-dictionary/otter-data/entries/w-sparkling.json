@@ -1,0 +1,57 @@
+{
+  "entryId": "w:sparkling",
+  "headword": "sparkling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɑːklɪŋ/",
+    "us": "/ˈspɑːrklɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sparkling#p-main",
+      "ipa": {
+        "uk": "/ˈspɑːklɪŋ/",
+        "us": "/ˈspɑːrklɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sparkling#s1",
+      "pos": "adj.",
+      "glossZh": "闪闪发光的；（饮料）起泡的",
+      "pronunciationId": "w:sparkling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

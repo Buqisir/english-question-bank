@@ -1,0 +1,79 @@
+{
+  "entryId": "w:browse",
+  "headword": "browse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/braʊz/",
+    "us": "/braʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:browse#p-main",
+      "ipa": {
+        "uk": "/braʊz/",
+        "us": "/braʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "browses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "browsing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "browsed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:browse#s1",
+      "pos": "v.",
+      "glossZh": "浏览；随便看看",
+      "pronunciationId": "w:browse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

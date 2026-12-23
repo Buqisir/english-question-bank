@@ -1,0 +1,93 @@
+{
+  "entryId": "w:patrol",
+  "headword": "patrol",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈtrəʊl/",
+    "us": "/pəˈtroʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:patrol#p-main",
+      "ipa": {
+        "uk": "/pəˈtrəʊl/",
+        "us": "/pəˈtroʊl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "patrols",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "patrolling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "patrolled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:patrol#s1",
+      "pos": "v.",
+      "glossZh": "巡逻",
+      "pronunciationId": "w:patrol#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:patrol#s2",
+      "pos": "n.",
+      "glossZh": "巡逻；巡逻队",
+      "pronunciationId": "w:patrol#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

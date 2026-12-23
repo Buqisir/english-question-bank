@@ -1,0 +1,93 @@
+{
+  "entryId": "w:giggle",
+  "headword": "giggle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡɪɡl/",
+    "us": "/ˈɡɪɡl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:giggle#p-main",
+      "ipa": {
+        "uk": "/ˈɡɪɡl/",
+        "us": "/ˈɡɪɡl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "giggles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "giggling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "giggled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:giggle#s1",
+      "pos": "v.",
+      "glossZh": "咯咯地笑；傻笑",
+      "pronunciationId": "w:giggle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:giggle#s2",
+      "pos": "n.",
+      "glossZh": "咯咯的笑声",
+      "pronunciationId": "w:giggle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

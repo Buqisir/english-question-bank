@@ -1,0 +1,107 @@
+{
+  "entryId": "w:coordinate",
+  "headword": "coordinate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəʊˈɔːdɪnɪt/",
+    "us": "/koʊˈɔːrdənɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:coordinate#p-main",
+      "ipa": {
+        "uk": "/kəʊˈɔːdɪnɪt/",
+        "us": "/koʊˈɔːrdənɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:coordinate#p-verb",
+      "ipa": {
+        "uk": "/kəʊˈɔːdɪˌneɪt/",
+        "us": "/koʊˈɔːrdəˌneɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "coordinates",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "coordinating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "coordinated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:coordinate#s1",
+      "pos": "v.",
+      "glossZh": "协调；使相配合",
+      "pronunciationId": "w:coordinate#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:coordinate#s2",
+      "pos": "n.",
+      "glossZh": "（常复数）坐标",
+      "pronunciationId": "w:coordinate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

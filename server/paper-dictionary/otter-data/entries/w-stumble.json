@@ -1,0 +1,105 @@
+{
+  "entryId": "w:stumble",
+  "headword": "stumble",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstʌmbəl/",
+    "us": "/ˈstʌmbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stumble#p-main",
+      "ipa": {
+        "uk": "/ˈstʌmbəl/",
+        "us": "/ˈstʌmbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stumbles",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stumbling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stumbled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stumble#s1",
+      "pos": "v.",
+      "glossZh": "绊倒",
+      "pronunciationId": "w:stumble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stumble#s2",
+      "pos": "v.",
+      "glossZh": "结结巴巴地说",
+      "pronunciationId": "w:stumble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stumble#s3",
+      "pos": "v.",
+      "glossZh": "偶然遇到（stumble upon）",
+      "pronunciationId": "w:stumble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

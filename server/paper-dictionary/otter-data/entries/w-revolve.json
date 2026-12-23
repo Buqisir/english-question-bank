@@ -1,0 +1,79 @@
+{
+  "entryId": "w:revolve",
+  "headword": "revolve",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈvɒlv/",
+    "us": "/rɪˈvɑːlv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:revolve#p-main",
+      "ipa": {
+        "uk": "/rɪˈvɒlv/",
+        "us": "/rɪˈvɑːlv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "revolves",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "revolving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "revolved",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:revolve#s1",
+      "pos": "v.",
+      "glossZh": "旋转；围绕（revolve around 以……为中心）",
+      "pronunciationId": "w:revolve#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

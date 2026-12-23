@@ -1,0 +1,106 @@
+{
+  "entryId": "w:extract",
+  "headword": "extract",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈstrækt/",
+    "us": "/ɪkˈstrækt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:extract#p-main",
+      "ipa": {
+        "uk": "/ɪkˈstrækt/",
+        "us": "/ɪkˈstrækt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "extracts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "extracting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "extracted",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:extract#s1",
+      "pos": "v.",
+      "glossZh": "提取；取出",
+      "pronunciationId": "w:extract#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:extract#s2",
+      "pos": "v.",
+      "glossZh": "摘录",
+      "pronunciationId": "w:extract#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:extract#s3",
+      "pos": "n.",
+      "glossZh": "提取物；摘录",
+      "pronunciationId": "w:extract#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

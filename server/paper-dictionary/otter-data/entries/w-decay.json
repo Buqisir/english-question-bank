@@ -1,0 +1,93 @@
+{
+  "entryId": "w:decay",
+  "headword": "decay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈkeɪ/",
+    "us": "/diːˈkeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decay#p-main",
+      "ipa": {
+        "uk": "/dɪˈkeɪ/",
+        "us": "/diːˈkeɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "decays",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "decaying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decayed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decay#s1",
+      "pos": "v.",
+      "glossZh": "腐烂；衰败",
+      "pronunciationId": "w:decay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:decay#s2",
+      "pos": "n.",
+      "glossZh": "腐烂；衰败；破损",
+      "pronunciationId": "w:decay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

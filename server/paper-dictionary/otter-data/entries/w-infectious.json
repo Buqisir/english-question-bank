@@ -1,0 +1,57 @@
+{
+  "entryId": "w:infectious",
+  "headword": "infectious",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈfekʃəs/",
+    "us": "/ɪnˈfekʃəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:infectious#p-main",
+      "ipa": {
+        "uk": "/ɪnˈfekʃəs/",
+        "us": "/ɪnˈfekʃəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:infectious#s1",
+      "pos": "adj.",
+      "glossZh": "传染的；有感染力的",
+      "pronunciationId": "w:infectious#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

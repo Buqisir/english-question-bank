@@ -1,0 +1,93 @@
+{
+  "entryId": "w:chirp",
+  "headword": "chirp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/tʃɜːp/",
+    "us": "/tʃərp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chirp#p-main",
+      "ipa": {
+        "uk": "/tʃɜːp/",
+        "us": "/tʃərp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "chirps",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "chirping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "chirped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chirp#s1",
+      "pos": "v.",
+      "glossZh": "（鸟、虫）鸣叫",
+      "pronunciationId": "w:chirp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:chirp#s2",
+      "pos": "n.",
+      "glossZh": "啁啾声；唧唧声",
+      "pronunciationId": "w:chirp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

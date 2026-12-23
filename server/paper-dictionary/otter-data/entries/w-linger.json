@@ -1,0 +1,79 @@
+{
+  "entryId": "w:linger",
+  "headword": "linger",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɪŋɡə/",
+    "us": "/ˈlɪŋɡər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:linger#p-main",
+      "ipa": {
+        "uk": "/ˈlɪŋɡə/",
+        "us": "/ˈlɪŋɡər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lingers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lingering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lingered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:linger#s1",
+      "pos": "v.",
+      "glossZh": "逗留；徘徊；久久不散",
+      "pronunciationId": "w:linger#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

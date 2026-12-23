@@ -1,0 +1,70 @@
+{
+  "entryId": "w:canvas",
+  "headword": "canvas",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkænvəs/",
+    "us": "/ˈkænvəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:canvas#p-main",
+      "ipa": {
+        "uk": "/ˈkænvəs/",
+        "us": "/ˈkænvəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "canvases",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "canvasses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:canvas#s1",
+      "pos": "n.",
+      "glossZh": "帆布；画布；油画",
+      "pronunciationId": "w:canvas#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

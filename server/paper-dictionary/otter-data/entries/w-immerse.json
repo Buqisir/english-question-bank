@@ -1,0 +1,79 @@
+{
+  "entryId": "w:immerse",
+  "headword": "immerse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈmɜːs/",
+    "us": "/ɪˈmɜːrs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:immerse#p-main",
+      "ipa": {
+        "uk": "/ɪˈmɜːs/",
+        "us": "/ɪˈmɜːrs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "immerses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "immersing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "immersed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:immerse#s1",
+      "pos": "v.",
+      "glossZh": "使沉浸；使专心于",
+      "pronunciationId": "w:immerse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,102 @@
+{
+  "entryId": "w:optimize",
+  "headword": "optimize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "optimise"
+  ],
+  "ipa": {
+    "uk": "/ˈɒptɪmaɪz/",
+    "us": "/ˈɑːptɪmaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:optimize#p-main",
+      "ipa": {
+        "uk": "/ˈɒptɪmaɪz/",
+        "us": "/ˈɑːptɪmaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "optimizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "optimizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "optimized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "optimised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "optimising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "optimises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:optimize#s1",
+      "pos": "v.",
+      "glossZh": "优化；充分利用",
+      "pronunciationId": "w:optimize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:soak",
+  "headword": "soak",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/səʊk/",
+    "us": "/soʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:soak#p-main",
+      "ipa": {
+        "uk": "/səʊk/",
+        "us": "/soʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "soaks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "soaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "soaked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:soak#s1",
+      "pos": "v.",
+      "glossZh": "浸泡；湿透（soak up 吸收；尽情享受）",
+      "pronunciationId": "w:soak#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

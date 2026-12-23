@@ -1,0 +1,79 @@
+{
+  "entryId": "w:forage",
+  "headword": "forage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɒrɪdʒ/",
+    "us": "/ˈforɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:forage#p-main",
+      "ipa": {
+        "uk": "/ˈfɒrɪdʒ/",
+        "us": "/ˈforɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "forages",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "foraging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "foraged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:forage#s1",
+      "pos": "v.",
+      "glossZh": "（动物）觅食；四处搜寻",
+      "pronunciationId": "w:forage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

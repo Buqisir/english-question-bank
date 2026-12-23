@@ -1,0 +1,70 @@
+{
+  "entryId": "w:circular",
+  "headword": "circular",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːkjələ/",
+    "us": "/ˈsɜːrkjələr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:circular#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːkjələ/",
+        "us": "/ˈsɜːrkjələr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:circular#s1",
+      "pos": "adj.",
+      "glossZh": "圆形的；环形的",
+      "pronunciationId": "w:circular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:circular#s2",
+      "pos": "adj.",
+      "glossZh": "循环的",
+      "pronunciationId": "w:circular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

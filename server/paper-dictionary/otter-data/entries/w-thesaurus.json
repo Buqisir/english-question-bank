@@ -1,0 +1,70 @@
+{
+  "entryId": "w:thesaurus",
+  "headword": "thesaurus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/θɪˈsɔːrəs/",
+    "us": "/θɪˈsɔːrəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thesaurus#p-main",
+      "ipa": {
+        "uk": "/θɪˈsɔːrəs/",
+        "us": "/θɪˈsɔːrəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thesauri",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "thesauruses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thesaurus#s1",
+      "pos": "n.",
+      "glossZh": "同义词词典",
+      "pronunciationId": "w:thesaurus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

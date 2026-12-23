@@ -1,0 +1,93 @@
+{
+  "entryId": "w:shrug",
+  "headword": "shrug",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃrʌɡ/",
+    "us": "/ʃrʌɡ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shrug#p-main",
+      "ipa": {
+        "uk": "/ʃrʌɡ/",
+        "us": "/ʃrʌɡ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shrugs",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shrugging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shrugged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shrug#s1",
+      "pos": "v.",
+      "glossZh": "耸肩",
+      "pronunciationId": "w:shrug#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:shrug#s2",
+      "pos": "n.",
+      "glossZh": "耸肩",
+      "pronunciationId": "w:shrug#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

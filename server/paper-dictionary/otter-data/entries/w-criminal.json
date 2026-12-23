@@ -1,0 +1,77 @@
+{
+  "entryId": "w:criminal",
+  "headword": "criminal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkrɪmɪnəl/",
+    "us": "/ˈkrɪmɪnəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:criminal#p-main",
+      "ipa": {
+        "uk": "/ˈkrɪmɪnəl/",
+        "us": "/ˈkrɪmɪnəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "criminals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:criminal#s1",
+      "pos": "n.",
+      "glossZh": "罪犯",
+      "pronunciationId": "w:criminal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:criminal#s2",
+      "pos": "adj.",
+      "glossZh": "犯罪的；刑事的",
+      "pronunciationId": "w:criminal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

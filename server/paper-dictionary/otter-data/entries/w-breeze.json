@@ -1,0 +1,106 @@
+{
+  "entryId": "w:breeze",
+  "headword": "breeze",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/briːz/",
+    "us": "/briːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breeze#p-main",
+      "ipa": {
+        "uk": "/briːz/",
+        "us": "/briːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "breezes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "breezing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "breezed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breeze#s1",
+      "pos": "n.",
+      "glossZh": "微风",
+      "pronunciationId": "w:breeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breeze#s2",
+      "pos": "n.",
+      "glossZh": "轻而易举的事",
+      "pronunciationId": "w:breeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:breeze#s3",
+      "pos": "v.",
+      "glossZh": "轻快地走；轻松通过",
+      "pronunciationId": "w:breeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

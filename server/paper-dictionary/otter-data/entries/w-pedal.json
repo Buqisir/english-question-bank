@@ -1,0 +1,114 @@
+{
+  "entryId": "w:pedal",
+  "headword": "pedal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpedl/",
+    "us": "/ˈpedl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pedal#p-main",
+      "ipa": {
+        "uk": "/ˈpedl/",
+        "us": "/ˈpedl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "pedals",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "pedaling",
+      "tags": [
+        "US",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "pedalling",
+      "tags": [
+        "UK",
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "pedaled",
+      "tags": [
+        "US",
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "pedalled",
+      "tags": [
+        "UK",
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pedal#s1",
+      "pos": "n.",
+      "glossZh": "踏板",
+      "pronunciationId": "w:pedal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pedal#s2",
+      "pos": "v.",
+      "glossZh": "骑（自行车）；踩踏板",
+      "pronunciationId": "w:pedal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

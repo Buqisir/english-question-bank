@@ -1,0 +1,79 @@
+{
+  "entryId": "w:commemorate",
+  "headword": "commemorate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈmeməˌreɪt/",
+    "us": "/kəˈmeməˌreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:commemorate#p-main",
+      "ipa": {
+        "uk": "/kəˈmeməˌreɪt/",
+        "us": "/kəˈmeməˌreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "commemorates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "commemorating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "commemorated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:commemorate#s1",
+      "pos": "v.",
+      "glossZh": "纪念",
+      "pronunciationId": "w:commemorate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

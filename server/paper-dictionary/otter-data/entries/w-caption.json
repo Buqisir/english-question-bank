@@ -1,0 +1,93 @@
+{
+  "entryId": "w:caption",
+  "headword": "caption",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæpʃən/",
+    "us": "/ˈkæpʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:caption#p-main",
+      "ipa": {
+        "uk": "/ˈkæpʃən/",
+        "us": "/ˈkæpʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "captions",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "captioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "captioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:caption#s1",
+      "pos": "n.",
+      "glossZh": "（图片的）说明文字；字幕",
+      "pronunciationId": "w:caption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:caption#s2",
+      "pos": "v.",
+      "glossZh": "给……加说明文字（或字幕）",
+      "pronunciationId": "w:caption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

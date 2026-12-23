@@ -1,0 +1,93 @@
+{
+  "entryId": "w:stutter",
+  "headword": "stutter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstʌtə/",
+    "us": "/ˈstʌtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stutter#p-main",
+      "ipa": {
+        "uk": "/ˈstʌtə/",
+        "us": "/ˈstʌtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stutters",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stuttering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stuttered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stutter#s1",
+      "pos": "v.",
+      "glossZh": "结巴；口吃",
+      "pronunciationId": "w:stutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stutter#s2",
+      "pos": "n.",
+      "glossZh": "口吃",
+      "pronunciationId": "w:stutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

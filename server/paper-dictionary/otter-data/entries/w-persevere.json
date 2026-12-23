@@ -1,0 +1,79 @@
+{
+  "entryId": "w:persevere",
+  "headword": "persevere",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɜːsəˈvɪə/",
+    "us": "/ˌpɜːrsəˈviːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:persevere#p-main",
+      "ipa": {
+        "uk": "/ˌpɜːsəˈvɪə/",
+        "us": "/ˌpɜːrsəˈviːr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "perseveres",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "persevering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "persevered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:persevere#s1",
+      "pos": "v.",
+      "glossZh": "坚持不懈",
+      "pronunciationId": "w:persevere#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

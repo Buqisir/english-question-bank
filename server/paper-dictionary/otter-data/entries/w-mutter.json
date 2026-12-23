@@ -1,0 +1,93 @@
+{
+  "entryId": "w:mutter",
+  "headword": "mutter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌtə/",
+    "us": "/ˈmʌtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mutter#p-main",
+      "ipa": {
+        "uk": "/ˈmʌtə/",
+        "us": "/ˈmʌtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mutters",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "muttering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "muttered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mutter#s1",
+      "pos": "v.",
+      "glossZh": "小声嘀咕；咕哝",
+      "pronunciationId": "w:mutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mutter#s2",
+      "pos": "n.",
+      "glossZh": "嘀咕声",
+      "pronunciationId": "w:mutter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

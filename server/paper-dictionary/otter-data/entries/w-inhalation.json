@@ -1,0 +1,57 @@
+{
+  "entryId": "w:inhalation",
+  "headword": "inhalation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnhəˈleɪʃən/",
+    "us": "/ˌɪnhəˈleɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inhalation#p-main",
+      "ipa": {
+        "uk": "/ˌɪnhəˈleɪʃən/",
+        "us": "/ˌɪnhəˈleɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inhalation#s1",
+      "pos": "n.",
+      "glossZh": "吸入；吸气",
+      "pronunciationId": "w:inhalation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:transmit",
+  "headword": "transmit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/trænzˈmɪt/",
+    "us": "/trænzˈmɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transmit#p-main",
+      "ipa": {
+        "uk": "/trænzˈmɪt/",
+        "us": "/trænzˈmɪt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "transmits",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "transmitting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "transmitted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transmit#s1",
+      "pos": "v.",
+      "glossZh": "传送；传播",
+      "pronunciationId": "w:transmit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

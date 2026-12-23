@@ -1,0 +1,77 @@
+{
+  "entryId": "w:bilingual",
+  "headword": "bilingual",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/baɪˈlɪŋɡwəl/",
+    "us": "/baɪˈlɪŋɡwəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bilingual#p-main",
+      "ipa": {
+        "uk": "/baɪˈlɪŋɡwəl/",
+        "us": "/baɪˈlɪŋɡwəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bilinguals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bilingual#s1",
+      "pos": "adj.",
+      "glossZh": "双语的",
+      "pronunciationId": "w:bilingual#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bilingual#s2",
+      "pos": "n.",
+      "glossZh": "会说两种语言的人",
+      "pronunciationId": "w:bilingual#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

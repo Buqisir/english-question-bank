@@ -1,0 +1,82 @@
+{
+  "entryId": "w:impose",
+  "headword": "impose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpəʊz/",
+    "us": "/ɪmˈpoʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:impose#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpəʊz/",
+        "us": "/ɪmˈpoʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "imposes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "imposing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "imposed",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:impose#s1",
+      "pos": "v.",
+      "glossZh": "把……强加于；推行",
+      "pronunciationId": "w:impose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

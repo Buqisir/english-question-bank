@@ -1,0 +1,57 @@
+{
+  "entryId": "w:picturesque",
+  "headword": "picturesque",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɪktʃəˈresk/",
+    "us": "/ˌpɪktʃəˈresk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:picturesque#p-main",
+      "ipa": {
+        "uk": "/ˌpɪktʃəˈresk/",
+        "us": "/ˌpɪktʃəˈresk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:picturesque#s1",
+      "pos": "adj.",
+      "glossZh": "风景如画的",
+      "pronunciationId": "w:picturesque#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -2258,6 +2258,700 @@
     },
     "swap": "前者说的是只有特定的人能得到，后者说的是不让别人加入，互换后读不通。"
    }
+  },
+  "w:distressed": {
+   "s1/s2": {
+    "examples": {
+     "w:distressed#s1": "She looked distressed at the news.",
+     "w:distressed#s2": "He wore distressed jeans."
+    },
+    "swap": "前者说的是人的心情，后者说的是衣物的样子，互换后读不通。"
+   }
+  },
+  "w:diner": {
+   "s1/s2": {
+    "examples": {
+     "w:diner#s1": "The diners enjoyed the soup.",
+     "w:diner#s2": "We ate at a roadside diner."
+    },
+    "swap": "前者说的是人，后者说的是地方，互换后读不通。"
+   }
+  },
+  "w:snap": {
+   "s1/s2": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s2": "The branch snapped in the wind."
+    },
+    "swap": "前者说的是照相，后者说的是断开，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s3": "\"Go away!\" he snapped."
+    },
+    "swap": "前者说的是照相，后者说的是说话很凶，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:snap#s2": "The branch snapped in the wind.",
+     "w:snap#s3": "\"Go away!\" he snapped."
+    },
+    "swap": "前者说的是断开，后者说的是说话很凶，互换后读不通。"
+   }
+  },
+  "w:shrink": {
+   "s1/s2": {
+    "examples": {
+     "w:shrink#s1": "The village is shrinking.",
+     "w:shrink#s2": "She did not shrink from the fight."
+    },
+    "swap": "前者说的是变小，后者说的是因害怕往后缩，互换后读不通。"
+   }
+  },
+  "w:pin": {
+   "s1/s2": {
+    "examples": {
+     "w:pin#s1": "She fixed the cloth with a pin.",
+     "w:pin#s2": "He dropped a pin on the map."
+    },
+    "swap": "前者说的是小针，后者说的是地图上的点，互换后读不通。"
+   }
+  },
+  "w:stumble": {
+   "s1/s2": {
+    "examples": {
+     "w:stumble#s1": "He stumbled over a stone.",
+     "w:stumble#s2": "She stumbled over her words."
+    },
+    "swap": "前者说的是脚下不稳，后者说的是说话不顺，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:stumble#s1": "He stumbled over a stone.",
+     "w:stumble#s3": "I stumbled upon an old book."
+    },
+    "swap": "前者说的是脚下不稳，后者说的是碰巧发现，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:stumble#s2": "She stumbled over her words.",
+     "w:stumble#s3": "I stumbled upon an old book."
+    },
+    "swap": "前者说的是说话不顺，后者说的是碰巧发现，互换后读不通。"
+   }
+  },
+  "w:graphic": {
+   "s1/s2": {
+    "examples": {
+     "w:graphic#s1": "He studies graphic design.",
+     "w:graphic#s2": "She gave a graphic account of the war."
+    },
+    "swap": "前者说的是和图画有关，后者说的是描写得很具体，互换后读不通。"
+   }
+  },
+  "w:torch": {
+   "s1/s2": {
+    "examples": {
+     "w:torch#s1": "They lit a torch with fire.",
+     "w:torch#s2": "Turn on the torch and look inside."
+    },
+    "swap": "前者说的是烧着的，后者说的是用电的，互换后读不通。"
+   }
+  },
+  "w:shuttle": {
+   "s2/s3": {
+    "examples": {
+     "w:shuttle#s2": "A shuttle runs between the hotel and the airport.",
+     "w:shuttle#s3": "The space shuttle returned to Earth."
+    },
+    "swap": "前者说的是来回跑的车，后者说的是上太空的，互换后读不通。"
+   }
+  },
+  "w:premium": {
+   "s2/s3": {
+    "examples": {
+     "w:premium#s2": "He pays a yearly insurance premium.",
+     "w:premium#s3": "Buyers pay a premium for organic food."
+    },
+    "swap": "前者说的是保险的钱，后者说的是多出来的钱，互换后读不通。"
+   }
+  },
+  "w:hint": {
+   "s1/s2": {
+    "examples": {
+     "w:hint#s1": "He gave me a hint about the answer.",
+     "w:hint#s2": "There was a hint of a smile on her face."
+    },
+    "swap": "前者说的是给的线索，后者说的是一点点，互换后读不通。"
+   }
+  },
+  "w:crown": {
+   "s1/s2": {
+    "examples": {
+     "w:crown#s1": "The queen wore a crown.",
+     "w:crown#s2": "The dentist put a crown on his tooth."
+    },
+    "swap": "前者说的是戴在头上的，后者说的是牙上的，互换后读不通。"
+   }
+  },
+  "w:crane": {
+   "s1/s2": {
+    "examples": {
+     "w:crane#s1": "The crane lifted the steel.",
+     "w:crane#s2": "A crane stood in the water."
+    },
+    "swap": "前者说的是机器，后者说的是鸟，互换后读不通。"
+   }
+  },
+  "w:jet": {
+   "s1/s2": {
+    "examples": {
+     "w:jet#s1": "He flew in a private jet.",
+     "w:jet#s2": "A jet of water hit the wall."
+    },
+    "swap": "前者是飞机，后者是喷出的水或气，互换后都读不通。"
+   }
+  },
+  "w:palm": {
+   "s1/s2": {
+    "examples": {
+     "w:palm#s1": "He held the coin in his palm.",
+     "w:palm#s2": "Palms grow along the beach."
+    },
+    "swap": "前者说的是手的部分，后者说的是树，互换后读不通。"
+   }
+  },
+  "w:animated": {
+   "s1/s2": {
+    "examples": {
+     "w:animated#s1": "We watched an animated film.",
+     "w:animated#s2": "They had an animated talk."
+    },
+    "swap": "前者说的是片子类型，后者说的是说话有劲，互换后读不通。"
+   }
+  },
+  "w:shed": {
+   "s1/s2": {
+    "examples": {
+     "w:shed#s1": "The lamp shed a soft light.",
+     "w:shed#s2": "The dog sheds hair in summer."
+    },
+    "swap": "前者说的是照出光（shed light on 阐明），后者说的是掉下来，互换后读不通。"
+   }
+  },
+  "w:ounce": {
+   "s1/s2": {
+    "examples": {
+     "w:ounce#s1": "Add an ounce of butter.",
+     "w:ounce#s2": "He used every ounce of strength."
+    },
+    "swap": "前者说的是一个重量单位，后者说的是很小的一份，互换后读不通。"
+   }
+  },
+  "w:bold": {
+   "s1/s2": {
+    "examples": {
+     "w:bold#s1": "She made a bold decision.",
+     "w:bold#s2": "The poster uses bold colors."
+    },
+    "swap": "前者说的是人或做法，后者说的是颜色、线条，互换后读不通。"
+   }
+  },
+  "w:outlet": {
+   "s1/s2": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s2": "The brand opened a new outlet."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是商店，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s3": "Plug the lamp into the outlet."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是墙上的插孔或出水口，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是报纸、电视台这类机构，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:outlet#s2": "The brand opened a new outlet.",
+     "w:outlet#s3": "Plug the lamp into the outlet."
+    },
+    "swap": "前者说的是商店，后者说的是墙上的插孔或出水口，互换后读不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:outlet#s2": "The brand opened a new outlet.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是商店，后者说的是报纸、电视台这类机构，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:outlet#s3": "Plug the lamp into the outlet.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是墙上的插孔或出水口，后者说的是报纸、电视台这类机构，互换后读不通。"
+   }
+  },
+  "w:cabin": {
+   "s1/s2": {
+    "examples": {
+     "w:cabin#s1": "They stayed in a cabin in the woods.",
+     "w:cabin#s2": "Passengers left the cabin quickly."
+    },
+    "swap": "前者说的是房子，后者说的是机舱、船舱，互换后读不通。"
+   }
+  },
+  "w:breeze": {
+   "s1/s2": {
+    "examples": {
+     "w:breeze#s1": "A cool breeze came from the sea.",
+     "w:breeze#s2": "The test was a breeze."
+    },
+    "swap": "前者说的是风，后者说的是事情很容易，互换后读不通。"
+   }
+  },
+  "w:deposit": {
+   "s1/s2": {
+    "examples": {
+     "w:deposit#s1": "We paid a deposit on the flat.",
+     "w:deposit#s2": "Rich deposits of iron lie underground."
+    },
+    "swap": "前者说的是钱，后者说的是地下积起来的东西，互换后读不通。"
+   }
+  },
+  "w:circular": {
+   "s1/s2": {
+    "examples": {
+     "w:circular#s1": "They sat at a circular table.",
+     "w:circular#s2": "The city wants a circular economy."
+    },
+    "swap": "前者说的是形状，后者说的是东西反复利用，互换后读不通。"
+   }
+  },
+  "w:assemble": {
+   "s1/s2": {
+    "examples": {
+     "w:assemble#s1": "He assembled the desk by himself.",
+     "w:assemble#s2": "The students assembled in the hall."
+    },
+    "swap": "前者说的是把零件拼起来，后者说的是人聚到一起，互换后读不通。"
+   }
+  },
+  "w:extract": {
+   "s1/s2": {
+    "examples": {
+     "w:extract#s1": "They extract oil from the seeds.",
+     "w:extract#s2": "He extracted a passage from the novel."
+    },
+    "swap": "前者说的是把物质取出来，后者说的是把文字摘出来，互换后读不通。"
+   }
+  },
+  "w:clip": {
+   "s1/s2": {
+    "examples": {
+     "w:clip#s1": "We watched a clip from the film.",
+     "w:clip#s2": "She put a clip in her hair."
+    },
+    "swap": "前者说的是一小段内容，后者说的是夹东西的用具，互换后读不通。"
+   }
+  },
+  "w:hardware": {
+   "s1/s2": {
+    "examples": {
+     "w:hardware#s1": "The new hardware runs faster.",
+     "w:hardware#s2": "He bought nails at the hardware store."
+    },
+    "swap": "前者说的是电脑设备，后者说的是钉子、工具，互换后读不通。"
+   }
+  },
+  "w:monarch": {
+   "s1/s2": {
+    "examples": {
+     "w:monarch#s1": "The monarch ruled for forty years.",
+     "w:monarch#s2": "A monarch landed on the flower."
+    },
+    "swap": "前者说的是人，后者说的是蝴蝶，互换后读不通。"
+   }
+  },
+  "w:hustle": {
+   "s1/s2": {
+    "examples": {
+     "w:hustle#s1": "He left the hustle of the city.",
+     "w:hustle#s2": "Her weekend hustle is selling cakes."
+    },
+    "swap": "前者说的是热闹忙乱的样子，后者说的是一份副业，互换后读不通。"
+   }
+  },
+  "w:vacuum": {
+   "s1/s2": {
+    "examples": {
+     "w:vacuum#s1": "Sound cannot travel through a vacuum.",
+     "w:vacuum#s2": "The vacuum is in the closet."
+    },
+    "swap": "前者说的是没有空气的空间，后者说的是打扫的机器，互换后读不通。"
+   }
+  },
+  "w:illuminate": {
+   "s1/s2": {
+    "examples": {
+     "w:illuminate#s1": "Lamps illuminated the street.",
+     "w:illuminate#s2": "The book illuminates his ideas."
+    },
+    "swap": "前者说的是用光照，后者说的是把道理讲清楚，互换后读不通。"
+   }
+  },
+  "w:horn": {
+   "s1/s2": {
+    "examples": {
+     "w:horn#s1": "The deer has long horns.",
+     "w:horn#s2": "The driver sounded his horn."
+    },
+    "swap": "前者说的是长在头上的，后者说的是车上发声的，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:horn#s1": "The deer has long horns.",
+     "w:horn#s3": "She plays the horn in a band."
+    },
+    "swap": "前者说的是长在头上的，后者说的是乐器，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:horn#s2": "The driver sounded his horn.",
+     "w:horn#s3": "She plays the horn in a band."
+    },
+    "swap": "前者说的是车上发声的，后者说的是乐器，互换后读不通。"
+   }
+  },
+  "w:booth": {
+   "s1/s2": {
+    "examples": {
+     "w:booth#s1": "He called from a phone booth.",
+     "w:booth#s2": "We set up a booth at the fair."
+    },
+    "swap": "前者说的是打电话、投票的小间，后者说的是卖东西、展览的地方，互换后读不通。"
+   }
+  },
+  "w:acquisition": {
+   "s1/s2": {
+    "examples": {
+     "w:acquisition#s1": "The acquisition of language takes years.",
+     "w:acquisition#s2": "The painting is the museum's latest acquisition."
+    },
+    "swap": "前者说的是学到、得到的过程，后者说的是买进来的东西，互换后读不通。"
+   }
+  },
+  "w:inject": {
+   "s1/s2": {
+    "examples": {
+     "w:inject#s1": "The nurse injected the medicine.",
+     "w:inject#s2": "New players injected energy into the team."
+    },
+    "swap": "前者说的是用针打进去，后者说的是带来活力、资金等，互换后读不通。"
+   }
+  },
+  "w:inheritance": {
+   "s1/s2": {
+    "examples": {
+     "w:inheritance#s1": "The house was part of her inheritance.",
+     "w:inheritance#s2": "The inheritance of folk songs matters."
+    },
+    "swap": "前者说的是得到的财物，后者说的是一代传一代，互换后读不通。"
+   }
+  },
+  "w:dense": {
+   "s1/s2": {
+    "examples": {
+     "w:dense#s1": "They walked through a dense forest.",
+     "w:dense#s2": "Gold is a dense metal."
+    },
+    "swap": "前者说的是东西挨得很紧，后者说的是同样大小更重，互换后读不通。"
+   }
+  },
+  "w:commission": {
+   "s1/s2": {
+    "examples": {
+     "w:commission#s1": "The commission met on Monday.",
+     "w:commission#s2": "He earns a commission on each sale."
+    },
+    "swap": "前者说的是一群负责某事的人，后者说的是钱或委托的活儿，互换后读不通。"
+   }
+  },
+  "w:array": {
+   "s1/s2": {
+    "examples": {
+     "w:array#s1": "The shop sells an array of cheeses.",
+     "w:array#s2": "The panels form a large array on the roof."
+    },
+    "swap": "前者说的是东西种类多，后者说的是排成行列的一组设备，互换后读不通。"
+   }
+  },
+  "w:blaze": {
+   "s2/s3": {
+    "examples": {
+     "w:blaze#s2": "The fire blazed all night.",
+     "w:blaze#s3": "A sports car blazed past us."
+    },
+    "swap": "前者说的是火或光很亮，后者说的是跑得飞快，互换后读不通。"
+   }
+  },
+  "w:thesis": {
+   "s1/s2": {
+    "examples": {
+     "w:thesis#s1": "She wrote her thesis on birds.",
+     "w:thesis#s2": "The first paragraph states the thesis."
+    },
+    "swap": "前者说的是写成的文章，后者说的是要证明的看法，互换后读不通。"
+   }
+  },
+  "w:convert": {
+   "s1/s2": {
+    "examples": {
+     "w:convert#s1": "The machine converts heat into power.",
+     "w:convert#s2": "He was converted to the new faith."
+    },
+    "swap": "前者说的是把东西变成别的，后者说的是人的信仰变了，互换后读不通。"
+   }
+  },
+  "w:impulse": {
+   "s1/s2": {
+    "examples": {
+     "w:impulse#s1": "She bought the hat on impulse.",
+     "w:impulse#s2": "Nerves carry impulses to the brain."
+    },
+    "swap": "前者说的是人的念头，后者说的是体内或电路里的信号，互换后读不通。"
+   }
+  },
+  "w:limb": {
+   "s1/s2": {
+    "examples": {
+     "w:limb#s1": "He broke a limb in the fall.",
+     "w:limb#s2": "A bird sat on a limb of the oak."
+    },
+    "swap": "前者说的是人和动物的，后者说的是树上的，互换后读不通。"
+   }
+  },
+  "w:exploit": {
+   "s1/s2": {
+    "examples": {
+     "w:exploit#s1": "The country exploits its wind power.",
+     "w:exploit#s2": "The factory exploited its workers."
+    },
+    "swap": "前者说的是把资源用起来，后者说的是占别人便宜，互换后读不通。"
+   }
+  },
+  "w:icon": {
+   "s1/s2": {
+    "examples": {
+     "w:icon#s1": "The singer became a youth icon.",
+     "w:icon#s2": "Click the icon on the screen."
+    },
+    "swap": "前者说的是人或物受人崇拜，后者说的是屏幕上的小图，互换后读不通。"
+   }
+  },
+  "w:faculty": {
+   "s1/s2": {
+    "examples": {
+     "w:faculty#s1": "The faculty met the new students.",
+     "w:faculty#s2": "Sight is one of our faculties."
+    },
+    "swap": "前者说的是学校里的人或部门，后者说的是人的本领，互换后读不通。"
+   }
+  },
+  "w:dribble": {
+   "s1/s2": {
+    "examples": {
+     "w:dribble#s1": "He dribbled past two players.",
+     "w:dribble#s2": "Milk dribbled down his chin."
+    },
+    "swap": "前者说的是踢球、打球，后者说的是液体慢慢流，互换后读不通。"
+   }
+  },
+  "w:betray": {
+   "s1/s2": {
+    "examples": {
+     "w:betray#s1": "He betrayed his best friend.",
+     "w:betray#s2": "Her voice betrayed her fear."
+    },
+    "swap": "前者说的是对不起别人，后者说的是不小心露出感情，互换后读不通。"
+   }
+  },
+  "w:tin": {
+   "s1/s2": {
+    "examples": {
+     "w:tin#s1": "She keeps biscuits in a tin.",
+     "w:tin#s2": "The toy was made of tin."
+    },
+    "swap": "前者说的是装东西的盒子，后者说的是金属，互换后读不通。"
+   }
+  },
+  "w:soar": {
+   "s1/s2": {
+    "examples": {
+     "w:soar#s1": "Prices soared last year.",
+     "w:soar#s2": "An eagle soared above us."
+    },
+    "swap": "前者说的是数量、价格，后者说的是飞起来、高兴起来，互换后读不通。"
+   }
+  },
+  "w:glare": {
+   "s1/s2": {
+    "examples": {
+     "w:glare#s1": "She glared at the rude man.",
+     "w:glare#s2": "The sun glared down on us."
+    },
+    "swap": "前者说的是生气地看，后者说的是光线太强，互换后读不通。"
+   }
+  },
+  "w:asset": {
+   "s1/s2": {
+    "examples": {
+     "w:asset#s1": "The company sold its assets.",
+     "w:asset#s2": "Patience is an asset for a teacher."
+    },
+    "swap": "前者说的是财产，后者说的是有用的长处，互换后读不通。"
+   }
+  },
+  "w:gulf": {
+   "s1/s2": {
+    "examples": {
+     "w:gulf#s1": "Ships crossed the gulf.",
+     "w:gulf#s2": "The gulf between rich and poor grew."
+    },
+    "swap": "前者说的是一片海，后者说的是人和人之间的差距，互换后读不通。"
+   }
+  },
+  "w:sophisticated": {
+   "s1/s2": {
+    "examples": {
+     "w:sophisticated#s1": "The lab has sophisticated machines.",
+     "w:sophisticated#s2": "She is a sophisticated traveler."
+    },
+    "swap": "前者说的是机器、方法，后者说的是人有阅历，互换后读不通。"
+   }
+  },
+  "w:hook": {
+   "s1/s2": {
+    "examples": {
+     "w:hook#s1": "He hung his coat on a hook.",
+     "w:hook#s2": "The song has a catchy hook."
+    },
+    "swap": "前者说的是钩东西的，后者说的是音乐里的，互换后读不通。"
+   }
+  },
+  "w:suite": {
+   "s1/s2": {
+    "examples": {
+     "w:suite#s1": "They booked a hotel suite.",
+     "w:suite#s2": "The app is part of a software suite."
+    },
+    "swap": "前者说的是房间，后者说的是成套的东西，互换后读不通。"
+   }
+  },
+  "w:bachelor": {
+   "s1/s2": {
+    "examples": {
+     "w:bachelor#s1": "He is a Bachelor of Arts.",
+     "w:bachelor#s2": "He was a bachelor until he was forty."
+    },
+    "swap": "前者说的是学位，后者说的是没结婚的男子，互换后读不通。"
+   }
+  },
+  "w:calf": {
+   "s1/s2": {
+    "examples": {
+     "w:calf#s1": "The cow stood beside her calf.",
+     "w:calf#s2": "He hurt his calf while running."
+    },
+    "swap": "前者说的是动物，后者说的是腿的一部分，互换后读不通。"
+   }
+  },
+  "w:terminal": {
+   "s1/s2": {
+    "examples": {
+     "w:terminal#s1": "The bus stops at the airport terminal.",
+     "w:terminal#s2": "Connect the wire to the battery terminal."
+    },
+    "swap": "前者说的是乘车乘机的地方，后者说的是电器上的，互换后读不通。"
+   }
+  },
+  "w:bid": {
+   "s1/s2": {
+    "examples": {
+     "w:bid#s1": "He bid ten dollars for the lamp.",
+     "w:bid#s2": "She bid farewell to her friends."
+    },
+    "swap": "前者说的是说愿付多少钱，后者说的是告别，互换后读不通。"
+   }
+  },
+  "w:gobble": {
+   "s1/s2": {
+    "examples": {
+     "w:gobble#s1": "He gobbled the cake in seconds.",
+     "w:gobble#s2": "The turkey gobbled loudly."
+    },
+    "swap": "前者说的是吃东西，后者说的是火鸡发声，互换后读不通。"
+   }
+  },
+  "w:suck": {
+   "s1/s2": {
+    "examples": {
+     "w:suck#s1": "The baby sucked his thumb.",
+     "w:suck#s2": "I suck at dancing."
+    },
+    "swap": "前者说的是用嘴吸，后者说的是做得差，互换后读不通。"
+   }
+  },
+  "w:execution": {
+   "s1/s2": {
+    "examples": {
+     "w:execution#s1": "The execution of the plan went well.",
+     "w:execution#s2": "The king ordered his execution."
+    },
+    "swap": "前者说的是把计划做出来，后者说的是把人处死，互换后读不通。"
+   }
+  },
+  "w:acute": {
+   "s1/s2": {
+    "examples": {
+     "w:acute#s1": "The town has an acute water shortage.",
+     "w:acute#s2": "He had an acute illness."
+    },
+    "swap": "前者说的是问题的程度，后者说的是病来得突然，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:acute#s1": "The town has an acute water shortage.",
+     "w:acute#s3": "Dogs have an acute sense of smell."
+    },
+    "swap": "前者说的是问题的程度，后者说的是感觉灵敏，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:acute#s2": "He had an acute illness.",
+     "w:acute#s3": "Dogs have an acute sense of smell."
+    },
+    "swap": "前者说的是病来得突然，后者说的是感觉灵敏，互换后读不通。"
+   }
+  },
+  "w:stake": {
+   "s1/s2": {
+    "examples": {
+     "w:stake#s1": "The stakes are high in this game.",
+     "w:stake#s2": "Tie the plant to a stake."
+    },
+    "swap": "前者说的是可能的得失，后者说的是插在地里的，互换后读不通。"
+   }
   }
  },
  "pending": {

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:embark",
+  "headword": "embark",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbɑːk/",
+    "us": "/ɪmˈbɑːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:embark#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbɑːk/",
+        "us": "/ɪmˈbɑːrk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "embarks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "embarking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "embarked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:embark#s1",
+      "pos": "v.",
+      "glossZh": "开始；着手（embark on）",
+      "pronunciationId": "w:embark#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

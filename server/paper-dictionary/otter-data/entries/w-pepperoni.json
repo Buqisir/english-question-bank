@@ -1,0 +1,64 @@
+{
+  "entryId": "w:pepperoni",
+  "headword": "pepperoni",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpepəˈrəʊni/",
+    "us": "/ˌpepəˈroʊni/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pepperoni#p-main",
+      "ipa": {
+        "uk": "/ˌpepəˈrəʊni/",
+        "us": "/ˌpepəˈroʊni/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pepperonis",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pepperoni#s1",
+      "pos": "n.",
+      "glossZh": "意大利辣香肠",
+      "pronunciationId": "w:pepperoni#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,96 @@
+{
+  "entryId": "w:minus",
+  "headword": "minus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪnəs/",
+    "us": "/ˈmaɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:minus#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪnəs/",
+        "us": "/ˈmaɪnəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "minuses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "minusses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:minus#s1",
+      "pos": "prep.",
+      "glossZh": "减；零下",
+      "pronunciationId": "w:minus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:minus#s2",
+      "pos": "n.",
+      "glossZh": "减号；（成绩）减",
+      "pronunciationId": "w:minus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:minus#s3",
+      "pos": "adj.",
+      "glossZh": "负的",
+      "pronunciationId": "w:minus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

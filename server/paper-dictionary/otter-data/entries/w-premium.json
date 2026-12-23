@@ -1,0 +1,96 @@
+{
+  "entryId": "w:premium",
+  "headword": "premium",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpriːmiːəm/",
+    "us": "/ˈpriːmiːəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:premium#p-main",
+      "ipa": {
+        "uk": "/ˈpriːmiːəm/",
+        "us": "/ˈpriːmiːəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "premiums",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "premia",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:premium#s1",
+      "pos": "adj.",
+      "glossZh": "优质的；高端的",
+      "pronunciationId": "w:premium#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:premium#s2",
+      "pos": "n.",
+      "glossZh": "保险费",
+      "pronunciationId": "w:premium#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:premium#s3",
+      "pos": "n.",
+      "glossZh": "额外费用；溢价",
+      "pronunciationId": "w:premium#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

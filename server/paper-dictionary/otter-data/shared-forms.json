@@ -30,6 +30,10 @@
       "w:bit",
       "w:bite"
     ],
+    "blazing": [
+      "w:blazing",
+      "w:blaze"
+    ],
     "blessing": [
       "w:blessing",
       "w:bless"
@@ -50,13 +54,25 @@
       "w:breeding",
       "w:breed"
     ],
+    "budding": [
+      "w:budding",
+      "w:bud"
+    ],
     "building": [
       "w:building",
       "w:build"
     ],
+    "bustling": [
+      "w:bustling",
+      "w:bustle"
+    ],
     "captivated": [
       "w:captivated",
       "w:captivate"
+    ],
+    "certified": [
+      "w:certified",
+      "w:certify"
     ],
     "classified": [
       "w:classified",
@@ -70,9 +86,21 @@
       "w:confused",
       "w:confuse"
     ],
+    "coordinated": [
+      "w:coordinated",
+      "w:coordinate"
+    ],
+    "crested": [
+      "w:crested",
+      "w:crest"
+    ],
     "crowded": [
       "w:crowded",
       "w:crowd"
+    ],
+    "crumpled": [
+      "w:crumpled",
+      "w:crumple"
     ],
     "cutting": [
       "w:cutting",
@@ -85,6 +113,14 @@
     "deepening": [
       "w:deepening",
       "w:deepen"
+    ],
+    "designated": [
+      "w:designated",
+      "w:designate"
+    ],
+    "dining": [
+      "w:dining",
+      "w:dine"
     ],
     "disabled": [
       "w:disabled",
@@ -105,6 +141,14 @@
     "displeased": [
       "w:displeased",
       "w:displease"
+    ],
+    "distressed": [
+      "w:distressed",
+      "w:distress"
+    ],
+    "divorced": [
+      "w:divorced",
+      "w:divorce"
     ],
     "drawing": [
       "w:drawing",
@@ -134,6 +178,10 @@
       "w:found",
       "w:find"
     ],
+    "fragmented": [
+      "w:fragmented",
+      "w:fragment"
+    ],
     "frightened": [
       "w:frightened",
       "w:frighten"
@@ -149,6 +197,10 @@
     "glowing": [
       "w:glowing",
       "w:glow"
+    ],
+    "grilled": [
+      "w:grilled",
+      "w:grill"
     ],
     "housing": [
       "w:housing",
@@ -210,6 +262,10 @@
       "w:multitasking",
       "w:multitask"
     ],
+    "nourishing": [
+      "w:nourishing",
+      "w:nourish"
+    ],
     "painting": [
       "w:painting",
       "w:paint"
@@ -221,6 +277,14 @@
     "personalized": [
       "w:personalized",
       "w:personalize"
+    ],
+    "prescribed": [
+      "w:prescribed",
+      "w:prescribe"
+    ],
+    "prolonged": [
+      "w:prolonged",
+      "w:prolong"
     ],
     "rating": [
       "w:rating",
@@ -246,6 +310,10 @@
       "w:saying",
       "w:say"
     ],
+    "scolding": [
+      "w:scolding",
+      "w:scold"
+    ],
     "scrolling": [
       "w:scrolling",
       "w:scroll"
@@ -266,9 +334,21 @@
       "w:softening",
       "w:soften"
     ],
+    "sparkling": [
+      "w:sparkling",
+      "w:sparkle"
+    ],
     "specialized": [
       "w:specialized",
       "w:specialize"
+    ],
+    "staggering": [
+      "w:staggering",
+      "w:stagger"
+    ],
+    "stained": [
+      "w:stained",
+      "w:stain"
     ],
     "standardized": [
       "w:standardized",
@@ -277,6 +357,10 @@
     "stocking": [
       "w:stocking",
       "w:stock"
+    ],
+    "stranded": [
+      "w:stranded",
+      "w:strand"
     ],
     "stunning": [
       "w:stunning",
@@ -297,6 +381,10 @@
     "swimming": [
       "w:swimming",
       "w:swim"
+    ],
+    "tangled": [
+      "w:tangled",
+      "w:tangle"
     ],
     "thinking": [
       "w:thinking",

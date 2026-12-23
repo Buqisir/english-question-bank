@@ -1,0 +1,70 @@
+{
+  "entryId": "w:hertz",
+  "headword": "hertz",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/hɜːts/",
+    "us": "/hɜːrts/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hertz#p-main",
+      "ipa": {
+        "uk": "/hɜːts/",
+        "us": "/hɜːrts/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hertzes",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "hertz",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hertz#s1",
+      "pos": "n.",
+      "glossZh": "赫兹（频率单位）",
+      "pronunciationId": "w:hertz#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

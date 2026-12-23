@@ -1,0 +1,99 @@
+{
+  "entryId": "w:grill",
+  "headword": "grill",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡrɪl/",
+    "us": "/ɡrɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grill#p-main",
+      "ipa": {
+        "uk": "/ɡrɪl/",
+        "us": "/ɡrɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "grills",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "grillz",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "grilling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "grilled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grill#s1",
+      "pos": "v.",
+      "glossZh": "（在烤架上）烧烤",
+      "pronunciationId": "w:grill#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:grill#s2",
+      "pos": "n.",
+      "glossZh": "烤架；烧烤餐馆",
+      "pronunciationId": "w:grill#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

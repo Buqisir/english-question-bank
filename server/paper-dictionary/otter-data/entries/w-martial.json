@@ -1,0 +1,57 @@
+{
+  "entryId": "w:martial",
+  "headword": "martial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːʃəl/",
+    "us": "/ˈmɑːrʃəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:martial#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːʃəl/",
+        "us": "/ˈmɑːrʃəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:martial#s1",
+      "pos": "adj.",
+      "glossZh": "军事的；战争的（martial arts 武术）",
+      "pronunciationId": "w:martial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:chant",
+  "headword": "chant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/tʃɑːnt/",
+    "us": "/tʃænt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chant#p-main",
+      "ipa": {
+        "uk": "/tʃɑːnt/",
+        "us": "/tʃænt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "chants",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "chanting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "chanted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chant#s1",
+      "pos": "v.",
+      "glossZh": "反复喊；吟唱",
+      "pronunciationId": "w:chant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:chant#s2",
+      "pos": "n.",
+      "glossZh": "反复喊的话；吟唱的歌",
+      "pronunciationId": "w:chant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}
