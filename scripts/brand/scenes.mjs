@@ -105,19 +105,21 @@ for (const name of Object.keys(S)) {
   else write(name, S[name](false))
 }
 
-// 致谢小卡（ThanksMoment，72px 高）：半身，两爪把东西托在胸前递过来。东西在 #held 里，由 thanksMoment.css 让它从爪子后面升起来
+// 致谢小卡（ThanksMoment，72px 高）：正面半身，看着你，两爪从两边捧住东西递过来（Owner 2026-12-22：「能不能对着屏幕，对着用户呢」）。
+// 身子、东西、爪子分三层：东西在 #held 里夹在中间，由 thanksMoment.css 让它从爪子后面升起来
 const FIVE = i => (-90 + 72 * i) * Math.PI / 180
+const ring = (r, f) => [0, 1, 2, 3, 4].map(i => f((r * Math.cos(FIVE(i))).toFixed(1), (r * Math.sin(FIVE(i))).toFixed(1))).join('')
 const HELD = {
-  scallop: `<g transform="translate(556 500)"><path d="${fan(128)}" fill="${C.slate}"/><path d="${ribs(34, 107, .09, .11)}" fill="${C.stone}"/><path d="M-34-12C-22-17 22-17 34-12L27 10C14 14-14 14-27 10Z" fill="${C.deep}"/></g>`,
-  flower: `<path d="M566 402C570 440 566 470 556 510" fill="none" stroke="${C.slate}" stroke-width="15" stroke-linecap="round"/><g transform="translate(566 372)">${[`${C.slate}" r="48.5`, '#fff" r="35.5'].map(q => [0, 1, 2, 3, 4].map(i => `<circle cx="${(56 * Math.cos(FIVE(i))).toFixed(1)}" cy="${(56 * Math.sin(FIVE(i))).toFixed(1)}" fill="${q}"/>`).join('')).join('')}<circle r="52" fill="#fff"/><circle r="26" fill="${C.stone}"/></g>`,
-  starfish: `<g transform="translate(566 412) rotate(8) scale(.92)"><path d="M${Array.from({ length: 10 }, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 52 : 104; return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}` }).join('L')}Z" fill="${C.stone}" stroke="${C.stone}" stroke-width="42" stroke-linejoin="round"/><g fill="${C.slate}"><circle r="13"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${(58 * Math.cos(FIVE(i))).toFixed(1)}" cy="${(58 * Math.sin(FIVE(i))).toFixed(1)}" r="10"/>`).join('')}</g></g>`,
+  scallop: `<g transform="translate(355 838) scale(1.42 1.86)"><path d="${fan(150)}" fill="${C.slate}"/><path d="${ribs(40, 124, .07, .09)}" fill="${C.mist}"/><path d="M-34-12C-22-17 22-17 34-12L27 10C14 14-14 14-27 10Z" fill="${C.deep}"/></g>`,
+  flower: `<path d="M355 640V880" fill="none" stroke="${C.slate}" stroke-width="26" stroke-linecap="round"/><path d="M355 826C300 832 246 800 232 736C300 730 352 764 355 826ZM355 826C410 832 464 800 478 736C410 730 358 764 355 826Z" fill="${C.slate}"/><g transform="translate(355 584) scale(1.6)">${ring(58, (x, y) => `<circle cx="${x}" cy="${y}" r="50" fill="${C.slate}"/>`)}${ring(58, (x, y) => `<circle cx="${x}" cy="${y}" r="36" fill="#fff"/>`)}<circle r="54" fill="#fff"/><circle r="24" fill="${C.slate}"/></g>`,
+  starfish: `<g transform="translate(355 664) scale(1.62)"><path d="M${Array.from({ length: 10 }, (_, k) => { const a = (-90 + 36 * k) * Math.PI / 180, r = k % 2 ? 52 : 104; return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}` }).join('L')}Z" fill="${C.slate}" stroke="${C.slate}" stroke-width="42" stroke-linejoin="round"/><g fill="${C.mist}"><circle r="15"/>${ring(48, (x, y) => `<circle cx="${x}" cy="${y}" r="10"/>`)}${ring(84, (x, y) => `<circle cx="${x}" cy="${y}" r="8"/>`)}</g></g>`,
 }
 const THANKS = path.join(ROOT, 'app/src/shared-ui/thanks')
+// 内联进网页，剪裁的编号要和别的图错开
+const layer = id => fs.readFileSync(D + id + '.svg', 'utf8').replace(/<\/?svg[^>]*>/g, '').replaceAll('givec', 'eqb-thanks-body')
 for (const [name, held] of Object.entries(HELD)) {
-  uid = 90 // 内联进网页，剪裁的编号和别的图错开
-  const b = body('offer')
-  const farEar = `<ellipse cx="508" cy="130" rx="31" ry="34" fill="${C.mint}"/><path d="M539 124C542 146 532 160 512 166C524 152 516 134 539 124Z" fill="${C.dark}"/>`
-  fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), still(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 700 734"><path d="M0 730C0 706 26 698 60 700Q90 692 120 700T180 700T240 700T300 700T360 700T420 700T480 700T540 700T600 700C650 698 674 708 674 724C674 742 640 748 600 748H70C24 748 0 746 0 730Z" fill="${C.pale}"/><g clip-path="url(#eqb-thanks-waterline)">${farEar}${b.s}</g><clipPath id="eqb-thanks-waterline"><path d="M0 0H690V712H0Z"/></clipPath><g id="held">${held}</g>${front(b, 'n', [[404, 462], [450, 452], [486, 460], [508, 475], [521, 492], [518, 506], [500, 520], [440, 536], [404, 536]])}</svg>`) + '\n')
+  const water = `<path d="M4 912C4 888 30 880 64 882Q94 874 124 882T184 882T244 882T304 882T364 882T424 882T484 882T544 882T604 882L646 882C680 880 706 890 706 906C706 924 672 930 632 930H74C28 930 4 928 4 912Z" fill="${C.pale}"/>`
+  fs.writeFileSync(path.join(THANKS, `otter-${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 710 926"><clipPath id="eqb-thanks-waterline"><path d="M0 0H710V912H0Z"/></clipPath><g clip-path="url(#eqb-thanks-waterline)">${layer('give')}<g id="held">${held}</g>${layer('give-paws')}</g>${water}</svg>\n`)
 }
 
 // 登录页：往下潜的一只（LoginPage 内联，画布和原来一样大，位置和摆动都在 LoginPage.css）
