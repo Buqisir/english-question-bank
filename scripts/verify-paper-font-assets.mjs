@@ -11,6 +11,7 @@ import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.m
 import { closeChromiumPool, withChromiumPage } from '../server/draft-paper/chromiumPool.mjs'
 import { assertPaperFontsLoaded, embeddedPaperFontCss, PAPER_FONT_RENDER_ORIGIN, withEmbeddedPaperFonts, withRendererPaperFonts } from '../server/paper-fonts.mjs'
 import { paperFontFaces, paperFontStack, paperSubSupUnicodeRange } from '../shared/papersurface/paperFonts.mjs'
+import { viteDepsUrl } from './lib/viteDepsUrl.mjs'
 import { createServer as createViteServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const root = new URL('../app/public/fonts/paper/', import.meta.url)
@@ -309,8 +310,8 @@ vite.middlewares.use('/__font-gate', async (_request, response) => {
     p{margin:0}
     #provider-cover li::before{font-family:var(--qa-marker-face,'EQB Termes')}
   </style><div id="root"></div><script type="module">
-    import React from '/node_modules/.vite/deps/react.js';
-    import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
+    import React from '${viteDepsUrl(vite)}/react.js';
+    import ReactDOM from '${viteDepsUrl(vite)}/react-dom_client.js';
     import {PaperFontGate, VerifiedPaperFontScope} from '/src/shared-ui/papersurface/PaperFontGate.tsx';
     import {ensurePaperFontRuns, paperFontRunReady, paperFontsReady, requiredPaperFontRuns} from '/src/shared-ui/papersurface/paperFontLoader.ts';
     import {useLecturePaperFonts} from '/src/features/paper-browse/useLecturePaperFonts.ts';

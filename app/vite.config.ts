@@ -8,6 +8,9 @@ const apiPort = Number(process.env.QUESTION_BANK_API_PORT || 8787)
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Set per check by scripts/lib/verificationCommandRunner.mjs, so checks running together do not
+  // rebuild each other's dependencies (BUB-659). Unset for `npm run dev`: Vite's own default.
+  cacheDir: process.env.EQB_VITE_CACHE_DIR || undefined,
   // tailwindcss() 只编课件台编辑器那一份样式（app/src/features/deck/openmaic/deck-editor.css，
   // source(none) + 只扫 @openmaic 两个包）；别的 CSS 里没有 Tailwind 指令，产物不变（BUB-473）。
   plugins: [paperContractBrowserPlugin(import.meta.dirname), react(), tailwindcss()],

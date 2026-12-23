@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium } from '../app/node_modules/playwright/index.mjs'
+import { viteDepsUrl } from './lib/viteDepsUrl.mjs'
 import { createDraftPaperRoutes } from '../server/draft-paper/draftPaperRoutes.mjs'
 
 // draft-paper-v2 step 1: the draft print-pdf route takes { product } and
@@ -35,6 +36,7 @@ for (const body of [{ edition: 'largeNoListening' }, { versionType: 'student', p
 const server = await createServer({ root: new URL('../app', import.meta.url).pathname, server: { host: '127.0.0.1', port: 5198, strictPort: true } })
 await server.listen()
 const origin = `http://127.0.0.1:${server.httpServer.address().port}`
+const viteDeps = viteDepsUrl(server)
 const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--disable-features=LocalNetworkAccessChecks'] })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })
@@ -61,8 +63,8 @@ try {
     <script type="module">
       import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window);
       window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true;
-      const {default:React}=await import('/node_modules/.vite/deps/react.js');
-      const {default:{createRoot}}=await import('/node_modules/.vite/deps/react-dom_client.js');
+      const {default:React}=await import('${viteDeps}/react.js');
+      const {default:{createRoot}}=await import('${viteDeps}/react-dom_client.js');
       const {DraftPaperWorkbench}=await import('/src/features/draft-paper/DraftPaperWorkbench.tsx');
       await import('/src/App.css');
       createRoot(document.getElementById('root')).render(React.createElement(DraftPaperWorkbench,{draftPaperId:'qa',onBackToWorkbench:()=>{},shellNav:{user:{username:'QA'},onLogout:()=>{}},questionGroupById:new Map()}));
@@ -133,8 +135,8 @@ try {
       <script type="module">
         import RefreshRuntime from '/@react-refresh'; RefreshRuntime.injectIntoGlobalHook(window);
         window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true;
-        const {default:React}=await import('/node_modules/.vite/deps/react.js');
-        const {default:{createRoot}}=await import('/node_modules/.vite/deps/react-dom_client.js');
+        const {default:React}=await import('${viteDeps}/react.js');
+        const {default:{createRoot}}=await import('${viteDeps}/react-dom_client.js');
         const {DraftPaperWorkbench}=await import('/src/features/draft-paper/DraftPaperWorkbench.tsx');
         await import('/src/App.css');
         const root=createRoot(document.getElementById('root'));

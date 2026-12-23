@@ -396,12 +396,8 @@ for (const versionType of ['student', 'teacher']) {
 
 async function verifyActualScreenAndPdf() {
   const vite = await import('../app/node_modules/vite/dist/node/index.js')
-  // Its own dependency cache: another check started meanwhile with different Vite settings rebuilds
-  // app/node_modules/.vite, and this page then gets 504 (Outdated Optimize Dep) and stays blank.
-  const cacheDir = mkdtempSync(path.join(tmpdir(), 'eqb-media-derivation-vite-'))
   const viteServer = await vite.createServer({
     root: path.resolve('app'),
-    cacheDir,
     server: { host: '127.0.0.1', port: 0 },
   })
   await viteServer.listen()
@@ -498,7 +494,6 @@ async function verifyActualScreenAndPdf() {
   } finally {
     await browser.close()
     await viteServer.close()
-    rmSync(cacheDir, { recursive: true, force: true })
   }
 }
 
