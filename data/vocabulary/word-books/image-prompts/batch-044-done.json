@@ -963,5 +963,65 @@
     "seq": 196,
     "outputFile": "otter-star--s6--b044--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "otter-start-on--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-start-sth-off--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 187,
+    "outputFile": "otter-stand-to--s1--b044--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 194,
+    "outputFile": "otter-stand--s17--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-start-up--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-stay-on--s1--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 205,
+    "outputFile": "otter-steal--s3--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-start--s12--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-state--s7--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-station--s11--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 206,
+    "outputFile": "otter-step-away-from--s2--b044--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 208,
+    "outputFile": "otter-step--s11--b044--v3.svg",
+    "note": ""
   }
 ]

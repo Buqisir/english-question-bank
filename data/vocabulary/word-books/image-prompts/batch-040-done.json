@@ -918,5 +918,80 @@
     "seq": 189,
     "outputFile": "otter-buy--s6--b040--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 185,
+    "outputFile": "otter-buy-in--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 186,
+    "outputFile": "otter-buy-one-get-one-free--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 187,
+    "outputFile": "otter-buy--s3--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 190,
+    "outputFile": "otter-by--s6--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 191,
+    "outputFile": "otter-calculate--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 193,
+    "outputFile": "otter-call-back--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 194,
+    "outputFile": "otter-call-for-help--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 195,
+    "outputFile": "otter-call-in--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 196,
+    "outputFile": "otter-call-it-a-day--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 188,
+    "outputFile": "otter-buy--s5--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 192,
+    "outputFile": "otter-call-a-stop-to--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-call--s16--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-camp-out--s1--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-campaign--s2--b040--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-cancel-out--s1--b040--v3.svg",
+    "note": ""
   }
 ]

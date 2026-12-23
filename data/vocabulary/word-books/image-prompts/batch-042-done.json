@@ -923,5 +923,90 @@
     "seq": 190,
     "outputFile": "otter-lay--s13--b042--v3.svg",
     "note": ""
+  },
+  {
+    "seq": 174,
+    "outputFile": "otter-knock--s7--b042--v3.svg",
+    "note": "换构图"
+  },
+  {
+    "seq": 184,
+    "outputFile": "otter-large--s3--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 189,
+    "outputFile": "otter-lay-sth-out--s3--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 191,
+    "outputFile": "otter-lazy--s2--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 192,
+    "outputFile": "otter-leader--s3--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 182,
+    "outputFile": "otter-lantern--s2--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 193,
+    "outputFile": "otter-leadership--s3--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 198,
+    "outputFile": "otter-lean--s8--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 194,
+    "outputFile": "otter-leading-question--s1--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 195,
+    "outputFile": "otter-leak--s4--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 196,
+    "outputFile": "otter-leak--s5--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 197,
+    "outputFile": "otter-lean--s5--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 199,
+    "outputFile": "otter-leap--s2--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 200,
+    "outputFile": "otter-least--s7--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 201,
+    "outputFile": "otter-least--s8--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 202,
+    "outputFile": "otter-leave-behind--s2--b042--v3.svg",
+    "note": ""
+  },
+  {
+    "seq": 203,
+    "outputFile": "otter-leave-behind--s5--b042--v3.svg",
+    "note": ""
   }
 ]
