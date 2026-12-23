@@ -288,6 +288,8 @@ for (const [raw, visible, hint] of [
   ['__36__', '36', null],
   ['__36__ (go)', '36(go)', 'go'],
   ['36._____(go)', '36(go)', 'go'],
+  // Brackets of the passage itself after a blank without a hint (南开 2026 二模 39).
+  ['__36__ (in a city)', '36 (in a city)', null],
 ]) {
   const sourceText = `😀 feedback(反馈)${raw} To err（犯错）is human. repeat repeat.`
   const displayText = `😀 feedback (反馈)${visible} To err (犯错) is human. repeat repeat.`
