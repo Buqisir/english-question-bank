@@ -1,0 +1,171 @@
+import { sourceMarksAttr } from './sourceMarks.mjs'
+
+// 一个构件里几段文字连成一句时的分隔，例如「Retail (零售): 3% / Packaging: 5%」。
+export const FIGURE_PARAGRAPH_JOIN = ' / '
+
+// 图形块画成什么样只在这里定一次：卷面（React）和打印（HTML 字符串）都从这棵树来。
+// 节点 = { tag, attrs, style, children }，只用两边都认的属性名。
+// 屏幕比打印多三样：构件编号（给高亮和引线用）、小图的描边高亮层、手机上下排用的连线。
+
+const node = (tag, attrs = {}, children = [], style) => ({ tag, attrs, children, ...(style ? { style } : {}) })
+const round = value => String(Math.round(value * 1000) / 1000)
+const linePath = points => points.map(([x, y], index) => `${index ? 'L' : 'M'}${round(x)} ${round(y)}`).join('')
+const outlinePath = points => `${linePath(points)}Z`
+
+function arrowHead([fromX, fromY], [x, y], size) {
+  const angle = Math.atan2(y - fromY, x - fromX)
+  const wing = turn => [x - size * Math.cos(angle + turn), y - size * Math.sin(angle + turn)]
+  return outlinePath([[x, y], wing(0.45), wing(-0.45)])
+}
+
+function lineNodes(part, fontSize, interactive) {
+  const { points, arrow } = part
+  const heads = [
+    ...(arrow === 'end' || arrow === 'both' ? [arrowHead(points.at(-2), points.at(-1), fontSize * 0.6)] : []),
+    ...(arrow === 'start' || arrow === 'both' ? [arrowHead(points[1], points[0], fontSize * 0.6)] : []),
+  ]
+  return node('g', { class: 'figure-block-line', ...(interactive && part.label ? { 'data-canonical-figure-region-id': part.id } : {}) }, [
+    node('path', { d: linePath(points) }),
+    ...heads.map(d => node('path', { class: 'figure-block-arrow', d })),
+  ])
+}
+
+const latin = paragraph => {
+  const words = paragraph.runs.map(run => run.text).join('')
+  return (words.match(/[A-Za-z]/g) ?? []).length > (words.match(/\p{Script=Han}/gu) ?? []).length
+}
+
+function paragraphNodes(part) {
+  return part.paragraphs.map(paragraph => node('span', {
+    class: 'figure-block-paragraph', 'data-figure-paragraph': '', ...(paragraph.indent ? { 'data-indent': '' } : {}),
+    ...(latin(paragraph) ? { 'data-latin': '' } : {}),
+  }, paragraph.runs.map(run => {
+    const marks = sourceMarksAttr(run.marks)
+    return node('span', marks ? { 'data-source-marks': marks } : {}, [run.text])
+  })))
+}
+
+function drawingNode(part, { interactive, idPrefix, imageHref, canvas }) {
+  const box = part.kind === 'path' ? part.viewBox : { width: part.crop.w, height: part.crop.h }
+  const whole = [[0, 0], [box.width, 0], [box.width, box.height], [0, box.height]]
+  const ink = part.kind === 'path' ? part.layers.at(-1).d : null
+  // 高亮：只有线条自己发亮，再加这一处的外框。平时看不见。
+  const highlight = (attrs, outline, clipId) => node('g', attrs, [
+    ...(ink ? [
+      node('clipPath', { id: clipId }, [node('path', { d: outlinePath(outline) })]),
+      node('path', { class: 'figure-block-halo', d: ink }, [], { clipPath: `url(#${clipId})` }),
+    ] : []),
+  ])
+  const areas = interactive ? (part.areas ?? []).flatMap(area => [
+    node('path', { class: 'figure-block-area', d: outlinePath(area.outline), 'data-canonical-figure-region-id': area.id }),
+    highlight({}, area.outline, `${idPrefix}-${area.id}`),
+  ]) : []
+  return node('svg', {
+    class: 'figure-block-drawing', viewBox: `0 0 ${round(box.width)} ${round(box.height)}`, role: 'img', 'aria-label': part.label,
+  }, [
+    ...(interactive ? [highlight({ class: 'figure-block-whole' }, whole, `${idPrefix}-${part.id}`)] : []),
+    ...(part.kind === 'path'
+      ? part.layers.map(layer => node('path', { d: layer.d, fill: layer.fill }))
+      : [node('image', { href: imageHref, x: round(-part.crop.x), y: round(-part.crop.y),
+        width: round(canvas.width), height: round(canvas.height), preserveAspectRatio: 'none' })]),
+    ...areas,
+  ])
+}
+
+// 交叉斜线花边的底纹：40em 见方，盖得住任何一个框，超出的裁掉。
+const WEAVE = Array.from({ length: 160 }, (_, index) => index - 79)
+  .map(step => `M${step} 0l80 80M${step + 79} 0l-80 80`).join('')
+const crossWeave = () => node('span', { class: 'figure-block-weave', 'aria-hidden': 'true' }, [
+  node('svg', { viewBox: '0 0 80 80' }, [node('path', { d: WEAVE })], { strokeWidth: '0.12' }),
+])
+
+// 只有一行字的框，上下排时裹着字；大框占满一行，左右两边对齐。
+const hugs = part => part.kind === 'text' || (part.paragraphs?.length === 1
+  && part.paragraphs[0].runs.map(run => run.text).join('').length <= 32)
+
+/** 图形块的渲染树。
+ * interactive：屏幕上用，带构件编号和高亮层；打印不带。
+ * width：打印和屏幕各自的版心宽度写法（CSS 值），由调用处给。 */
+export function figureBlockTree(block, { interactive = false, layout = 'wide', idPrefix = 'figure', imageHref = '', width } = {}) {
+  const { canvas, fontSize, parts, stack } = block
+  const byId = new Map(parts.map(part => [part.id, part]))
+  const lines = parts.filter(part => part.kind === 'line')
+  const linked = (a, b) => lines.some(line => (line.from === a && line.to === b) || (line.from === b && line.to === a))
+
+  const partNode = (part, joined) => {
+    const { rect } = part
+    const drawing = part.kind === 'path' || part.kind === 'image'
+    const body = drawing ? drawingNode(part, { interactive, idPrefix, imageHref, canvas })
+      : node('span', { class: 'figure-block-words' }, part.paragraphs ? paragraphNodes(part) : [])
+    return node('span', {
+      class: 'figure-block-part',
+      'data-figure-part': part.kind,
+      ...(part.kind === 'box' ? { 'data-figure-border': part.border ?? 'single', 'data-figure-shape': part.shape ?? 'rect' } : {}),
+      ...(!drawing && part.align === 'left' ? { 'data-figure-align': 'left' } : {}),
+      ...(!drawing && !hugs(part) ? { 'data-figure-full': '' } : {}),
+      ...(joined ? { 'data-figure-joined': '' } : {}),
+      ...(interactive && (part.paragraphs || part.label) ? { 'data-canonical-figure-region-id': part.id } : {}),
+    }, [...(part.border === 'cross' ? [crossWeave()] : []), body], {
+      '--x': `${round(rect.x / canvas.width * 100)}%`,
+      '--y': `${round(rect.y / canvas.height * 100)}%`,
+      '--w': `${round(rect.w / canvas.width * 100)}%`,
+      '--h': `${round(rect.h / canvas.height * 100)}%`,
+      ...(part.lineHeight ? { '--leading': String(part.lineHeight) } : {}),
+    })
+  }
+
+  const members = entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part]
+  const items = stack.map((entry, index) => {
+    const above = index ? members(stack[index - 1]) : []
+    const own = members(entry)
+    const joined = above.length === 1 && own.every(id => linked(above[0], id))
+    const wrapper = attrs => node('span', { class: 'figure-block-group', ...attrs }, own.map(id => partNode(byId.get(id), false)))
+    if (typeof entry === 'string') return partNode(byId.get(entry), joined)
+    if (entry.row) {
+      const drawing = own.map(id => ['path', 'image'].includes(byId.get(id).kind))
+      return node('span', {
+        class: 'figure-block-group', 'data-figure-row': '',
+        ...(entry.framed ? { 'data-figure-framed': '' } : {}), ...(joined ? { 'data-figure-joined': '' } : {}),
+      }, own.map(id => partNode(byId.get(id), false)), {
+        '--columns': drawing.map(isDrawing => isDrawing && drawing.includes(false) ? '26%' : 'minmax(0, 1fr)').join(' '),
+      })
+    }
+    // 上一排各格之间有空隙，起点往里收一点，正好落在那一格的两个角上。
+    const at = above.indexOf(entry.fan), seam = 1.9
+    const left = at / above.length * 100 + (at ? seam : 0)
+    const right = (at + 1) / above.length * 100 - (at < above.length - 1 ? seam : 0)
+    const fan = wrapper({ 'data-figure-fan': '' })
+    fan.children.unshift(node('svg', { class: 'figure-block-fan', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+      [node('path', { d: `M${round(left)} 0L0 45V100M${round(right)} 0L100 45V100` })]))
+    return fan
+  })
+
+  return node('div', { class: 'figure-block', 'data-figure-layout': layout }, [
+    node('div', { class: 'figure-block-sheet' }, [
+      ...(lines.length ? [node('svg', {
+        class: 'figure-block-lines', viewBox: `0 0 ${round(canvas.width)} ${round(canvas.height)}`, 'aria-hidden': 'true',
+      }, lines.map(line => lineNodes(line, fontSize, interactive)), { strokeWidth: round(fontSize * 0.08) })] : []),
+      ...items,
+    ]),
+  ], {
+    '--ratio': `${round(canvas.width)} / ${round(canvas.height)}`,
+    '--type': `${round(fontSize / canvas.width * 100)}cqw`,
+    ...(width ? { '--figure-block-width': width } : {}),
+  })
+}
+
+const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const cssName = name => name.startsWith('--') ? name : name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)
+
+/** The same tree as an HTML string, for print. */
+export function figureBlockHtml(tree) {
+  if (typeof tree === 'string') return escape(tree)
+  const attrs = Object.entries(tree.attrs).map(([name, value]) => ` ${name}="${escape(value)}"`).join('')
+  const style = tree.style ? ` style="${escape(Object.entries(tree.style).map(([name, value]) => `${cssName(name)}:${value}`).join(';'))}"` : ''
+  return `<${tree.tag}${attrs}${style}>${tree.children.map(figureBlockHtml).join('')}</${tree.tag}>`
+}
+
+/** Every word a block paints, for font subsetting. */
+export function figureBlockRuns(block) {
+  return block.parts.flatMap(part => (part.paragraphs ?? []).flatMap(paragraph => paragraph.runs))
+}

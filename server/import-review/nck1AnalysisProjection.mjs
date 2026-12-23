@@ -25,6 +25,7 @@ import {
   continuationAnalysisV3ShapeProblems,
 } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { figureBlockParts } from '../../shared/paper-canonical/figureBlock.mjs'
 import { effectiveParagraphJoins } from '../paper-import/paragraphJoinReview.mjs'
 import {
   LEGACY_NCK1_ANALYSIS_PROFILE,
@@ -168,11 +169,12 @@ export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, 
     title: materializationGroup.slotId,
     order,
     ...(materializationGroup.blocks.some(block => block.kind === 'figure'
-      && media.some(item => item.mediaId === block.mediaId && item.textRegions)) ? {
+      && media.some(item => item.mediaId === block.mediaId && (item.textRegions || item.figureBlock))) ? {
       figures: materializationGroup.blocks.filter(block => block.kind === 'figure')
         .flatMap(block => {
-          const item = media.find(item => item.mediaId === block.mediaId && item.textRegions)
-          return item ? [{ figureId: block.blockId, mediaId: item.mediaId, textRegions: structuredClone(item.textRegions) }] : []
+          const item = media.find(item => item.mediaId === block.mediaId && (item.textRegions || item.figureBlock))
+          return item ? [{ figureId: block.blockId, mediaId: item.mediaId, ...(item.figureBlock
+            ? { figureParts: figureBlockParts(item.figureBlock) } : { textRegions: structuredClone(item.textRegions) }) }] : []
         }),
     } : {}),
     paragraphs: (group.passage?.paragraphs || []).map((paragraph) => ({

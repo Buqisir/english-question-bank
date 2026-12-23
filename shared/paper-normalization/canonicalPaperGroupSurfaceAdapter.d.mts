@@ -114,6 +114,43 @@ export type CanonicalFigureTextRegion = {
   readonly box: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 }
 
+export type CanonicalFigureBlockRect = { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+export type CanonicalFigureBlockParagraph = {
+  readonly indent?: true
+  readonly runs: ReadonlyArray<{ readonly text: string; readonly marks?: ReadonlyArray<'bold' | 'italic' | 'underline'> }>
+}
+export type CanonicalFigureBlockArea = {
+  readonly id: string
+  readonly label: string
+  readonly outline: ReadonlyArray<readonly [number, number]>
+}
+type FigureBlockWords = {
+  readonly rect: CanonicalFigureBlockRect
+  readonly align?: 'center' | 'left'
+  readonly lineHeight?: number
+}
+export type CanonicalFigureBlockPart =
+  | { readonly id: string; readonly kind: 'line'; readonly points: ReadonlyArray<readonly [number, number]>
+    readonly from?: string; readonly to?: string; readonly arrow?: 'start' | 'end' | 'both'; readonly label?: string }
+  | FigureBlockWords & { readonly id: string; readonly kind: 'text'; readonly paragraphs: ReadonlyArray<CanonicalFigureBlockParagraph> }
+  | FigureBlockWords & { readonly id: string; readonly kind: 'box'; readonly paragraphs?: ReadonlyArray<CanonicalFigureBlockParagraph>
+    readonly label?: string; readonly shape?: 'rect' | 'rounded'; readonly border?: 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }
+  | { readonly id: string; readonly kind: 'path'; readonly rect: CanonicalFigureBlockRect
+    readonly viewBox: { readonly width: number; readonly height: number }
+    readonly layers: ReadonlyArray<{ readonly d: string; readonly fill: string }>
+    readonly label: string; readonly areas?: ReadonlyArray<CanonicalFigureBlockArea> }
+  | { readonly id: string; readonly kind: 'image'; readonly rect: CanonicalFigureBlockRect; readonly crop: CanonicalFigureBlockRect
+    readonly label: string; readonly areas?: ReadonlyArray<CanonicalFigureBlockArea> }
+
+/** 图形块（docs/architecture/figure-block.md）：一张卷面图拆成的一批有编号的构件。 */
+export type CanonicalFigureBlock = {
+  readonly schemaVersion: 'figure-block-v1'
+  readonly canvas: { readonly width: number; readonly height: number }
+  readonly fontSize: number
+  readonly parts: ReadonlyArray<CanonicalFigureBlockPart>
+  readonly stack: ReadonlyArray<string | { readonly row: ReadonlyArray<string>; readonly framed?: true } | { readonly fan: string; readonly part: string }>
+}
+
 export type CanonicalFigureDisplayVariant = {
   readonly path: string
   readonly sha256: string
@@ -139,6 +176,7 @@ export type CanonicalReadingSurfaceFigureBlock = {
     readonly presentation?: CanonicalMediaPresentation
     readonly displayVariant?: CanonicalFigureDisplayVariant
     readonly textRegions?: ReadonlyArray<CanonicalFigureTextRegion>
+    readonly figureBlock?: CanonicalFigureBlock
   }
   readonly mediaArtifact: {
     readonly mimeType: string

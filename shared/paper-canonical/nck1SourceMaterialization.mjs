@@ -1,7 +1,7 @@
 import zhejiang from '../../standards/paper-canonical/profiles/zhejiang-legacy-v17.json' with { type: 'json' }
 import national from '../../standards/paper-canonical/profiles/national-legacy-v6.json' with { type: 'json' }
 import zhejiangV16 from '../../standards/paper-canonical/profiles/zhejiang-legacy-v16.json' with { type: 'json' }
-import { validFigureTextRegions, validDisplayVariant, validTableColumnWidths, validTableMarks } from './richContent.mjs'
+import { validFigureTables, validDisplayVariant, validTableColumnWidths, validTableMarks } from './richContent.mjs'
 import { resolveInImageOptionLabels } from './inImageOptionLabels.mjs'
 import { resolveCrossPageParagraphJoins } from './crossPageParagraphJoin.mjs'
 import { LISTENING_SOURCE_DECISION_VERSION_V2, printedVocabularyNoteStart, validateListeningSourceDecision } from './listeningSourceDecision.mjs'
@@ -236,7 +236,7 @@ function validateCellContent(content, path, mediaReferences, issues) {
       && nonEmptyString(item.mediaId)
       && typeof item.alt === 'string'
     ) {
-      mediaReferences.push({ mediaId: item.mediaId, path: `${itemPath}.mediaId` })
+      mediaReferences.push({ mediaId: item.mediaId, path: `${itemPath}.mediaId`, pictureOnly: true })
       continue
     }
     issues.push(issue('MATERIALIZATION_TABLE_CELL_CONTENT_INVALID', itemPath, 'Table cell content may only be non-empty text or an identified media_ref with alt text'))
@@ -482,6 +482,7 @@ function validateQuestion(question, expectedNumber, family, path, documents, ids
         question.options.forEach((option, index) => figureReferences.push({
           mediaId: option.figure.mediaId,
           path: `${path}.options[${index}].figure`,
+          pictureOnly: true,
         }))
       }
     } else {
@@ -920,9 +921,9 @@ function validateMedia(media, documents, mediaReferences, schemaVersion, issues)
     const path = `$.media[${index}]`
     if (
       !isRecordValue(item)
-      || !exactKeys(item, [...mediaKeys, ...(Object.hasOwn(item, 'displayVariant') ? ['displayVariant'] : []), ...(Object.hasOwn(item, 'textRegions') ? ['textRegions'] : [])])
+      || !exactKeys(item, [...mediaKeys, ...(Object.hasOwn(item, 'displayVariant') ? ['displayVariant'] : []), ...(Object.hasOwn(item, 'textRegions') ? ['textRegions'] : []), ...(Object.hasOwn(item, 'figureBlock') ? ['figureBlock'] : [])])
       || (Object.hasOwn(item, 'displayVariant') && (item.kind !== 'figure' || item.usage !== 'content' || !validDisplayVariant(item.displayVariant)))
-      || (Object.hasOwn(item, 'textRegions') && (item.kind !== 'figure' || item.usage !== 'content' || !validFigureTextRegions(item.textRegions)))
+      || (['textRegions', 'figureBlock'].some(key => Object.hasOwn(item, key)) && (item.kind !== 'figure' || item.usage !== 'content' || !validFigureTables(item)))
       || !nonEmptyString(item.mediaId)
       || byId.has(item.mediaId)
       || !['content', 'visual_proof'].includes(item.usage)
@@ -1008,6 +1009,9 @@ function validateMedia(media, documents, mediaReferences, schemaVersion, issues)
     const item = byId.get(reference.mediaId)
     if (!item || item.usage !== 'content') {
       issues.push(issue('MATERIALIZATION_MEDIA_UNRESOLVED', reference.path, 'Content media reference must resolve to one content media item'))
+    }
+    if (reference.pictureOnly && item?.figureBlock) {
+      issues.push(issue('MATERIALIZATION_FIGURE_BLOCK_UNSUPPORTED_PLACE', reference.path, 'A picture inside a table cell or used as an option cannot be a figure block'))
     }
     referenceCounts.set(
       reference.mediaId,
