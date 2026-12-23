@@ -213,7 +213,7 @@ export function useConciergeDesk(input: UseConciergeDeskInput): UseConciergeDesk
           query: trimmed,
           source: outcome.source === 'server' ? 'server' : 'local',
           hits: outcome.hits,
-          relaxed: outcome.source === 'server' ? outcome.hints.relaxed : undefined,
+          relaxed: outcome.source === 'server' ? outcome.hints?.relaxed : undefined,
           weak: outcome.source === 'fallback' && outcome.allWeak,
         })
         if (locateWasReady && outcome.hits.length === 0) {
