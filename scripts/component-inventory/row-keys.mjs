@@ -71,7 +71,7 @@ try {
   check('接着做：Enter 走站内跳转到草稿卷', page.url().includes('view=draft-paper'), page.url())
 
   // 2. 最近上新
-  await page.goto(rig.base + '/'); await page.locator('.concierge-paper-list').first().waitFor({ timeout: 30000 }); await settle(page, 1500)
+  await page.goto(rig.base + '/'); await page.locator('.home-row-list').first().waitFor({ timeout: 30000 }); await settle(page, 1500)
   const recent = page.locator('.concierge-paper-row[data-recent]').first()
   if (await recent.count()) {
     const hit = recent.locator('.concierge-paper-row-head > .eqb-row-hit')
