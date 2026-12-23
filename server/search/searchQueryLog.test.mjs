@@ -65,12 +65,13 @@ test('bad entries are refused', () => {
     { event: 'opened', searchId: id(1), visit: id(9), paperId: 'paper-a', rank: 2 })
 })
 
-test('internal accounts are marked staff', () => {
+test('Owner and agent accounts are marked apart from members', () => {
   assert.equal(searchLogAccountType({ role: 'member', accountKind: 'human', accountType: 'teacher' }), 'teacher')
   assert.equal(searchLogAccountType({ role: 'member', accountKind: 'human', accountType: 'student' }), 'student')
-  assert.equal(searchLogAccountType({ role: 'owner', accountKind: 'human', accountType: 'teacher' }), 'staff')
-  assert.equal(searchLogAccountType({ role: 'member', accountKind: 'import_agent', accountType: null }), 'staff')
-  assert.equal(searchLogAccountType(null), 'staff')
+  assert.equal(searchLogAccountType({ role: 'owner', accountKind: 'human', accountType: 'teacher', username: 'boss' }), 'owner')
+  assert.equal(searchLogAccountType({ role: 'owner', accountKind: 'human', accountType: 'teacher', username: 'agent-cloud' }), 'agent')
+  assert.equal(searchLogAccountType({ role: 'member', accountKind: 'import_agent', accountType: null }), 'agent')
+  assert.equal(searchLogAccountType(null), 'agent')
 })
 
 test('the route needs a login, limits the rate, and writes no account; files older than 180 days go', () => withDir(async dir => {
@@ -155,7 +156,7 @@ test('a failing sender never reaches the search page', t => {
   trail.opened('g1')
 })
 
-test('the export sorts searches into three piles and leaves staff out', () => withDir(async dir => {
+test('the export sorts searches into three piles and leaves Owner and agents out', () => withDir(async dir => {
   const at = minute => new Date(Date.UTC(2026, 11, 24, 10, minute)).toISOString()
   const search = (n, minute, query, extra = {}) => ({ time: at(minute), accountType: 'teacher', event: 'search', searchId: id(n), visit: id(90),
     query, queryLength: query.length, hits: 5, source: 'server', relaxed: [], topGroupIds: [], ...extra })
@@ -163,7 +164,7 @@ test('the export sorts searches into three piles and leaves staff out', () => wi
     search(1, 0, '外卖小哥'), search(2, 2, '快递员 职业'),
     { time: at(3), accountType: 'teacher', event: 'opened', searchId: id(2), visit: id(90), groupId: 'g7', rank: 2 },
     search(3, 4, '量子菠萝', { hits: 0, visit: id(91) }), search(4, 5, ' 量子菠萝 ', { hits: 0, visit: id(92) }),
-    search(5, 6, '内部试搜', { accountType: 'staff', hits: 0 }),
+    search(5, 6, '自动搜索', { accountType: 'agent', hits: 0 }), search(9, 6, '真人试搜', { accountType: 'owner', hits: 0 }),
     { ...search(6, 7, ''), query: undefined, pasted: true, queryLength: 300 },
     search(7, 30, '太久以前', { visit: id(93) }), search(8, 45, '别的话题', { visit: id(93) }),
     { time: at(46), accountType: 'teacher', event: 'added', searchId: id(8), visit: id(93), groupId: 'g8', rank: 1 },
@@ -176,7 +177,8 @@ test('the export sorts searches into three piles and leaves staff out', () => wi
   assert.deepEqual(result.notOpened.map(row => row.query).sort(), ['外卖小哥', '太久以前'].sort())
   assert.deepEqual(result.reworded, [{ from: '外卖小哥', fromHits: 5, to: '快递员 职业', chosen: [{ event: 'opened', groupId: 'g7', rank: 2 }] }])
   assert.deepEqual([result.summary.searches, result.summary.pasted, result.summary.distinctQueries, result.summary.allByAccountType],
-    [7, 1, 5, { teacher: 7, staff: 1 }])
+    [7, 1, 5, { teacher: 7, agent: 1, owner: 1 }])
+  assert.deepEqual(analyzeSearchLog(entries, { types: ['owner'] }).noResult.map(row => row.query), ['真人试搜'])
   assert.equal(analyzeSearchLog(entries, { since: '2026-12-25' }).summary.searches, 0)
   assert.equal(pacificDay('2026-12-24T07:59:00Z'), '2026-12-23')
 

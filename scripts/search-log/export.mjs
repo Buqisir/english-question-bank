@@ -3,7 +3,7 @@
 //     [--types teacher] [--limit 200] [--json]
 // 只用 node 自带模块，所以也能经 stdin 送上去跑（node --input-type=module - --dir … < export.mjs）。日期按加州时间算。
 //
-// 默认只看老师（--types teacher,student,staff 可加）。分三堆：
+// 默认只看老师（--types teacher,student,owner,agent 可加）。分三堆：
 //   noResult      没结果
 //   notOpened     有结果，但没点开也没加入。中键或按住修饰键开新标签的记不到，也会落在这一堆
 //   reworded      这次没点，10 分钟内在同一次打开的页面里换了说法，后面那次点到了：原说法 → 想要的篇章。
@@ -96,7 +96,7 @@ function main() {
   } })
   for (const key of ['since', 'until']) if (values[key] && !/^\d{4}-\d{2}-\d{2}$/.test(values[key])) throw new Error(`--${key} 要写成 2026-12-24`)
   const types = values.types.split(',')
-  if (types.some(type => !['teacher', 'student', 'staff'].includes(type))) throw new Error('--types 只能是 teacher、student、staff')
+  if (types.some(type => !['teacher', 'student', 'owner', 'agent'].includes(type))) throw new Error('--types 只能是 teacher、student、owner、agent')
   const limit = Number(values.limit)
   if (!Number.isInteger(limit) || limit < 1) throw new Error('--limit 要是正整数')
   const { entries, badLines } = readSearchLog(values.dir)
