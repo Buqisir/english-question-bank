@@ -5,6 +5,8 @@
 // - a snapshot of a WAL-mode database is one self-contained file (no -wal/-shm);
 // - restore removes a stale -journal/-wal/-shm left by an interrupted candidate,
 //   which SQLite would otherwise replay onto the restored file.
+// Shorter downtime (BUB-609): an unchanged database backs up to the same bytes, so its
+// snapshot is not checked twice; WAL files are told apart by their header.
 // Disk cleanup (2026-12-10): old snapshot directories are pruned to the newest three,
 // never while a transaction state file is pending, and nothing else is touched.
 import { execFileSync } from 'node:child_process'
@@ -19,7 +21,7 @@ const NAMES = ['question-bank.sqlite', 'user-data.sqlite', 'import-ops.sqlite']
 
 export async function verifyControllerDatabaseFiles({ assert, section }) {
   section('D8 controller database files (real SQLite)')
-  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots, pruneDatabaseSnapshots } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
+  const { sha256File, snapshotDatabases, restoreDatabaseSnapshots, pruneDatabaseSnapshots, databaseUsesWal } = DATABASE_FILE_OPERATIONS_FOR_VERIFICATION
   const root = mkdtempSync(path.join(tmpdir(), 'eqb-controller-db-'))
   try {
     const big = path.join(root, 'big.bin')
@@ -63,6 +65,26 @@ export async function verifyControllerDatabaseFiles({ assert, section }) {
     assert(leftovers.length === 0, `WAL-mode snapshots leave no sidecar files (${leftovers.map(f => path.basename(f)).join(', ') || 'none'})`)
     assert(NAMES.every(name => snapshots[name].digest === createHash('sha256')
       .update(readFileSync(path.join(snapshotsDirectory, name))).digest('hex')), 'recorded digests match snapshot bytes')
+
+    // BUB-609: a copy whose bytes were already checked is not checked again.
+    const verified = Object.fromEntries(NAMES.map(name => [name, snapshots[name].digest]))
+    const checked = []
+    const recording = { ...dependencies, runSystem(command, args, options) {
+      if (command === '/usr/bin/node') checked.push(path.basename(args.at(-2)))
+      return dependencies.runSystem(command, args, options)
+    } }
+    const again = snapshotDatabases(config, recording, path.join(root, 'snapshots-again'), verified)
+    assert(checked.length === 0 && NAMES.every(name => again[name].digest === verified[name]),
+      `two backups of an unchanged database have the same bytes, so the second skips the check (checked: ${checked.join(', ') || 'none'})`)
+    const writer = new DatabaseSync(path.join(data, 'import-ops.sqlite'))
+    writer.exec("UPDATE t SET v = 'before:import-ops.sqlite' || ''; CREATE TABLE late (v TEXT); DROP TABLE late")
+    writer.close()
+    snapshotDatabases(config, recording, path.join(root, 'snapshots-late'), verified)
+    assert(checked.join() === 'import-ops.sqlite', `only the database written since is checked again (${checked.join(', ')})`)
+    assert(databaseUsesWal(path.join(data, 'import-ops.sqlite')), 'a WAL database is recognised by its file header')
+    const rollbackMode = path.join(root, 'rollback-mode.sqlite')
+    new DatabaseSync(rollbackMode).exec('CREATE TABLE t (v TEXT)')
+    assert(!databaseUsesWal(rollbackMode) && !databaseUsesWal(empty), 'a rollback-journal database or an empty file is not')
 
     // An interrupted candidate: the live file changed and stale sidecars remain.
     for (const name of NAMES) {

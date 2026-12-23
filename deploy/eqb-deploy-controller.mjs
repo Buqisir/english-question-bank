@@ -969,6 +969,40 @@ function verifySqliteDatabase(dependencies, filePath, { immutable = false } = {}
   return true
 }
 
+// BUB-609 (2026-12-22): checking import-ops (2.1 GB) takes about 45 s, and three of those
+// checks made up most of the 194 s a reviewed-persistence deploy kept traffic closed. The
+// full copies made before the stop are now checked both as copied and after the target
+// release has migrated them; the live import-ops file is checked once, after traffic
+// reopens. That check is a long read, and only WAL readers never block writers, so any
+// other journal mode keeps the checks inside the closed window.
+const DEFERRED_CHECK_DATABASE = 'import-ops.sqlite'
+
+function databaseUsesWal(filePath) {
+  const header = Buffer.alloc(20)
+  const descriptor = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW)
+  try {
+    if (readSync(descriptor, header, 0, header.length, 0) !== header.length) return false
+  } finally {
+    closeSync(descriptor)
+  }
+  // File format: bytes 18 and 19 are the write and read versions; 2 means WAL.
+  return header.toString('latin1', 0, 16) === 'SQLite format 3\0' && header[18] === 2 && header[19] === 2
+}
+
+function verifyLiveDatabases(config, dependencies) {
+  let deferred = false
+  for (const { name, filePath } of databasePaths(config)) {
+    if (name === DEFERRED_CHECK_DATABASE && databaseUsesWal(filePath)) deferred = true
+    else verifySqliteDatabase(dependencies, filePath)
+  }
+  return deferred
+}
+
+function verifyDeferredDatabase(config, dependencies) {
+  const { filePath } = databasePaths(config).find(({ name }) => name === DEFERRED_CHECK_DATABASE)
+  verifySqliteDatabase(dependencies, filePath)
+}
+
 // The snapshot must be one self-contained file: copyFileSync/restore and the digest
 // see only the main file. Readers of a WAL-mode backup leave an empty -wal and a
 // -shm behind; a non-empty -wal would mean the copy is incomplete.
@@ -988,7 +1022,9 @@ function removeSnapshotSidecars(snapshot) {
   }
 }
 
-function snapshotDatabases(config, dependencies, directory) {
+// `verifiedDigests` names copies that already passed the check. The same bytes give the same
+// result, so only a file that has changed since is checked again.
+function snapshotDatabases(config, dependencies, directory, verifiedDigests = {}) {
   ensureDirectory(directory, 0o700)
   const snapshots = {}
   for (const { name, filePath } of databasePaths(config)) {
@@ -1010,8 +1046,11 @@ function snapshotDatabases(config, dependencies, directory) {
     chmodSync(snapshot, 0o600)
     chownSync(snapshot, config.controllerUid, config.controllerGid)
     const snapshotState = assertRegularPrivateDatabase(snapshot)
-    verifySqliteDatabase(dependencies, snapshot, { immutable: true })
-    removeSnapshotSidecars(snapshot)
+    const digest = sha256File(snapshot)
+    if (digest !== verifiedDigests[name]) {
+      verifySqliteDatabase(dependencies, snapshot, { immutable: true })
+      removeSnapshotSidecars(snapshot)
+    }
     const descriptor = openSync(
       snapshot,
       fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW,
@@ -1022,7 +1061,7 @@ function snapshotDatabases(config, dependencies, directory) {
       closeSync(descriptor)
     }
     snapshots[name] = {
-      digest: sha256File(snapshot),
+      digest,
       gid: before.gid,
       mode: before.mode & 0o7777,
       path: snapshot,
@@ -1108,6 +1147,7 @@ function pruneDatabaseSnapshotsAfterTransaction(stateRoot) {
 // Exposed for scripts/lib/verifyControllerDatabaseFiles.mjs only: real SQLite files,
 // real hashing, no production wiring.
 export const DATABASE_FILE_OPERATIONS_FOR_VERIFICATION = Object.freeze({
+  databaseUsesWal,
   sha256File,
   snapshotDatabases,
   restoreDatabaseSnapshots,
@@ -1278,10 +1318,11 @@ function restart(config, dependencies) {
 // Exercise startup ensures on disposable online copies, never on live databases.
 // A private network makes the health port independent of the serving release;
 // the mount sandbox allows writes only to this preparation directory.
-function checkCandidate(config, dependencies, sha) {
+// Returns the digests of the copies as taken, all of which passed the integrity check.
+function checkCandidate(config, dependencies, sha, { verifyMigrated = false } = {}) {
   const directory = mkdtempSync(path.join(config.root, 'releases', '.candidate-health-'))
   try {
-    snapshotDatabases(config, dependencies, directory)
+    const copies = snapshotDatabases(config, dependencies, directory)
     dependencies.chown(directory, config.runtimeUser, config.runtimeUser)
     const release = readReleaseMarker(config, sha).directory
     const script = `
@@ -1325,6 +1366,14 @@ function checkCandidate(config, dependencies, sha) {
       'PATH=/usr/local/bin:/usr/bin:/bin', 'NODE_ENV=production',
       '/usr/bin/node', '--input-type=module', '-e', script, directory,
     ], { timeout: 90_000, stdio: 'ignore' })
+    if (verifyMigrated) {
+      try {
+        for (const { name } of databasePaths(config)) verifySqliteDatabase(dependencies, path.join(directory, name))
+      } catch {
+        throw controllerFailure('CANDIDATE_DATABASE_CHECK_FAILED', 'Migrated database copy failed its integrity check')
+      }
+    }
+    return Object.fromEntries(Object.entries(copies).map(([name, copy]) => [name, copy.digest]))
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
@@ -1584,6 +1633,10 @@ async function recoverReviewedPersistence(config, dependencies, statePath, expec
     const targetHealthy = currentReleaseSha(config) === state.targetSha
       && await healthCheck(config, dependencies)
     failureCode = targetHealthy ? null : 'POST_TRAFFIC_MANUAL_RECOVERY_REQUIRED'
+    if (targetHealthy) {
+      // The interruption may have come before, or been, the deferred check.
+      try { verifyDeferredDatabase(config, dependencies) } catch { failureCode = 'POST_TRAFFIC_DATABASE_CHECK_FAILED' }
+    }
   } else {
     try {
       serviceAction(config, dependencies, 'stop', config.caddyService)
@@ -1692,7 +1745,7 @@ async function deployReviewedPersistence(
       throw controllerFailure('REVIEWED_PERSISTENCE_DIFF_MISMATCH', 'Protected diff is not the reviewed diff')
     }
     staged = prepareRelease(config, dependencies, targetSha).staged
-    checkCandidate(config, dependencies, targetSha)
+    const verifiedDigests = checkCandidate(config, dependencies, targetSha, { verifyMigrated: true })
     if (fetchMain(config, dependencies) !== targetSha) {
       throw controllerFailure('MAIN_CHANGED', 'GitHub main changed while preparing release')
     }
@@ -1714,7 +1767,7 @@ async function deployReviewedPersistence(
     phase = 'STOP_APP'
     serviceAction(config, dependencies, 'stop', config.service)
     phase = 'SNAPSHOT_DATABASES'
-    snapshots = snapshotDatabases(config, dependencies, path.join(stateRoot, `snapshots-${randomUUID()}`))
+    snapshots = snapshotDatabases(config, dependencies, path.join(stateRoot, `snapshots-${randomUUID()}`), verifiedDigests)
     state = { ...state, snapshots }
     phase = 'SAVE_SNAPSHOTS'
     writeMaintenanceState(statePath, state)
@@ -1728,7 +1781,7 @@ async function deployReviewedPersistence(
     if (!await localHealthCheck(config, dependencies)) {
       throw controllerFailure('LOCAL_MIGRATION_HEALTH_FAILED', 'Candidate failed local migration health')
     }
-    for (const { filePath } of databasePaths(config)) verifySqliteDatabase(dependencies, filePath)
+    verifyLiveDatabases(config, dependencies)
 
     phase = 'SECOND_START'
     serviceAction(config, dependencies, 'stop', config.service)
@@ -1736,7 +1789,7 @@ async function deployReviewedPersistence(
     if (!await localHealthCheck(config, dependencies)) {
       throw controllerFailure('MIGRATION_IDEMPOTENCY_FAILED', 'Candidate failed second-start health')
     }
-    for (const { filePath } of databasePaths(config)) verifySqliteDatabase(dependencies, filePath)
+    const checkDeferred = verifyLiveDatabases(config, dependencies)
 
     trafficReopened = true
     state = { ...state, trafficReopened }
@@ -1746,6 +1799,11 @@ async function deployReviewedPersistence(
     if (!await healthCheck(config, dependencies)) {
       throw controllerFailure('POST_TRAFFIC_HEALTH_FAILED', 'Candidate failed after traffic reopened')
     }
+    // Users may have written since: a failure here keeps the site up, reports the deploy as
+    // failed and leaves the state file, which blocks every later deploy until a person
+    // looks. It never restores the snapshot.
+    phase = 'POST_TRAFFIC_DATABASE_CHECK'
+    if (checkDeferred) verifyDeferredDatabase(config, dependencies)
   } catch (error) {
     failureCode = error.controllerFailureCode || `${phase}_FAILED`
     if (state && !trafficReopened) {
