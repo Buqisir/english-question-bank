@@ -2,7 +2,7 @@
 
 第 038 批 = 「画满所有义项」圈三第七批（BUB-544）：高考没考过、只在模拟卷考过 2 次以上、还没有图的义项，按模拟卷次数从多到少取接着 037 的下 400 个，逐条判能不能画（已判 371 个：A 227 / B 107 / N 37；N 不配图；另有 29 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见换 6 条画面、补 7 条；mature 待合并撤下。
 
-统计：一个人 88 / 多人 142 / 只有手 25 / 无人 79（无人或只有手 31.1%）。
+统计：一个人 89 / 多人 141 / 只有手 25 / 无人 79（无人或只有手 31.1%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -241,7 +241,7 @@
 | 233 | level the playing field | 短语 消除原有的劣势；创造公平竞争条件 | A small ramp leveled the playing field for him. | 新写已批 | people | sport | In a bowling hall a boy in a wheelchair rolls his ball down a small metal ramp, and his friends beside the lane cheer. |
 | 234 | level | v. 消除差距；使平等 | One late goal leveled the score. | 新写已批 | people | sport | In front of a goal a ball lies in the net, half the players jump into one another's arms and the other half hold their heads. |
 | 235 | lie around | 短语 闲躺着；无所事事地待着 | He just lies around all summer. | 新写已批 | person | home | In a messy room at bright noon a teenage boy in pajamas hangs over a sofa with one hand in a bag of chips, dust on his football boots. |
-| 236 | life is too short | 短语 人生苦短，别把时间耗在不值得的事上 | Life is too short for boring shoes. | 新写已批 | people | public | In a shoe shop an old lady kicks a pair of plain flat shoes aside and dances before the mirror in glittering boots. |
+| 236 | life is too short | 短语 人生苦短，别把时间耗在不值得的事上 | Life is too short for boring shoes. | 新写已批 | person | public | In a shoe shop a pair of plain flat shoes lies kicked over on the floor, and an old lady, seen only from the waist down in a long skirt and glittering boots, dances before a low mirror. |
 | 237 | lift | v. 起飞；发射升空（lift off） | The rocket lifted off at sunrise. | 新写已批 | none | travel | Over a flat coast a tall rocket rises from its tower on a pillar of fire, and thick smoke rolls out over the ground. |
 | 238 | lift | v. 解除（限制） | The town lifted the ban on street music. | 新写已批 | people | public | On a square an official unhooks a chain from a small stage, and musicians with a drum, a violin and a tuba hurry onto it. |
 | 239 | light | adj. 心情轻松的；无忧的 | She felt light after the last exam. | 新写已批 | person | school | Out of a school door a girl skips down the steps with a wide smile and throws her schoolbag up in the air. |
@@ -283,7 +283,7 @@
 | 276 | means | n. 经济能力；财力 | He lives far beyond his means. | 新写已批 | person | home | Before a tiny house with a leaking roof a man polishes a very long shiny car. |
 | 277 | meet with | 短语 与……会面；与……商谈 | The mayor met with the farmers in a barn. | 新写已批 | people | nature | In a barn a man with a chain of office sits on a hay bale among a ring of farmers and writes in a notebook as one of them speaks. |
 | 278 | meet | v. 迎上（某人的目光）；与……对视 | Their eyes met across the crowded train. | 新写已批 | people | travel | In a train car full of people who look at their phones a young man and a young woman far apart look straight at each other. |
-| 279 | meet | n. 体育比赛 | She won two races at the swim meet. | 新写已批 | people | sport | At an indoor pool swimmers dive from blocks in every lane, parents fill the benches, and a girl with two medals wraps herself in a towel. |
+| 279 | meet | n. 体育比赛 | She won two races at the swim meet. | 新写已批 | people | sport | Seen from high above an indoor pool, one swimmer in each lane races for the wall, only heads, caps and splashes showing, and rows of parents fill the benches along the side. |
 | 280 | memorial | n. 纪念物 | People leave flowers at the memorial every May. | 新写已批 | people | public | In a park a long low stone wall is lined with bunches of flowers and small candles, and an old man lays one more rose and bows his head. |
 | 281 | mention | n. 提及 | At the mention of a bath, the dog hid. | 新写已批 | people | home | A mother with a towel says something to her son, and behind them only a dog's tail sticks out from under the bed. |
 | 282 | menu | n. 可供选用的一系列事物 | The camp offers a full menu of activities. | 新写已批 | people | nature | At a lake camp children paddle boats, shoot at straw boards, climb a net, paint and bake bread, all in one wide view. |
