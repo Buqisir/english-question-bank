@@ -173,7 +173,7 @@ export function WordReviewPage({
   } else if (card && gloss) {
     const glossLine = (
       <>
-        <span lang={gloss.lang}>{gloss.text}</span>
+        <span lang={gloss.lang}>{card.pos ? <><i className="word-review-pos" lang={/^[a-z]/u.test(card.pos) ? 'en' : undefined}>{card.pos}</i> </> : null}{gloss.text}</span>
         {gloss.fallback ? <span className="word-review-lang-tag">{gloss.lang}</span> : null}
       </>
     )

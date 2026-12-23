@@ -123,6 +123,8 @@ export function createWordReviewRuntime({
   openUserDatabase,
   // 出处只存卷号和题组号，出卡时换成卷名和题型（BUB-646）。
   sourceNames = createSourceNames(),
+  // (word, occurrence, viewer) → { pos, text }：生词本取释义的那一个函数。卡上只有编号，出卡时才取，词典改了释义旧卡跟着变。
+  glossOf = null,
   now: clock = () => new Date(),
   scheduler = createScheduler(),
   dictationScheduler = createScheduler(DICTATION_SCHEDULER_OVERRIDES),
@@ -148,28 +150,30 @@ export function createWordReviewRuntime({
     return { glossLangs, dailyNew: row.daily_new, dailyReviewMax: row.daily_review_max, autoFromNotebook: Boolean(row.auto_from_notebook) }
   }
 
+  /** 这一处的词性和释义。没接词典时（测试）用收词记录里存的。 */
+  const glossAt = (word, place, viewer) => (glossOf ? glossOf(word, place, viewer) : null) ?? { pos: null, text: place.gloss_zh || null }
+
   /** 生词本里每一处原句一张卡：缺的补上，生词本里删掉的跟着删。 */
-  function syncNotebook(store, db, userId, prefs, nowIso) {
+  function syncNotebook(store, db, userId, prefs, nowIso, viewer) {
     if (!prefs.autoFromNotebook) return { added: 0, removed: 0 }
     // 生词本 v2（词 + 出处，main 9aad6964 起）：出处 id 沿用旧语境 id，卡的来源键不变。
-    const contexts = db.prepare(`
-      SELECT o.id, o.paper_id, o.version_name, o.source_revision, o.group_id, o.block_id, o.paragraph_id, o.question_id,
-             o.sentence, o.start_cp, o.end_cp, o.block_hash, o.anchor_status, o.legacy_selection_start, o.surface,
-             o.sentence_text, o.sentence_digest, o.gloss_zh, o.sense_id,
-             w.word_key AS lexical_key, w.entry_id, w.headword, w.pronunciation_json
-      FROM vocabulary_notebook_occurrences o
-      JOIN vocabulary_notebook_words w ON w.id = o.word_id AND w.user_id = o.user_id
-      WHERE o.user_id = ? AND o.deleted_at IS NULL AND w.deleted_at IS NULL
-    `).all(userId)
+    const words = new Map(db.prepare('SELECT * FROM vocabulary_notebook_words WHERE user_id = ? AND deleted_at IS NULL').all(userId).map((word) => [word.id, word]))
+    const contexts = db.prepare('SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND deleted_at IS NULL').all(userId)
     const existing = store.cardSourceIds(userId, 'self', 'notebook')
     let added = 0
     db.exec('BEGIN')
     try {
       for (const row of contexts) {
+        const word = words.get(row.word_id)
+        if (!word) continue
         const known = existing.delete(row.id)
+        // 两本词典都没有释义的词不进复习：卡背是空的，没法判断记没记住。补了词条下次自动进来；已有的卡先收起，进度留着。
+        const answerable = Boolean(glossAt(word, row, viewer).text)
+        if (known) store.setSuspended(userId, 'self', 'notebook', row.id, !answerable, nowIso)
+        if (!answerable) continue
         const range = targetInSentence(row)
         if (!range) continue
-        const context = { ...row, selection_start: range.start, selection_end: range.end }
+        const context = { ...row, lexical_key: word.word_key, entry_id: word.entry_id, headword: word.headword, pronunciation_json: word.pronunciation_json, selection_start: range.start, selection_end: range.end }
         const card = {
           id: randomUUID(),
           userId,
@@ -214,7 +218,16 @@ export function createWordReviewRuntime({
     }
   }
 
-  function cardDto(row, at) {
+  function glossOfCard(db, row, viewer) {
+    if (row.source_kind === 'notebook') {
+      const place = db.prepare('SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND id = ?').get(row.user_id, row.source_id)
+      const word = place && db.prepare('SELECT * FROM vocabulary_notebook_words WHERE user_id = ? AND id = ?').get(row.user_id, place.word_id)
+      if (word) return glossAt(word, place, viewer)
+    }
+    return { pos: null, text: row.gloss_zh || null }
+  }
+
+  function cardDto(row, at, gloss) {
     const card = cardStateFromRow(row)
     const preview = schedulerFor(row).repeat(card, at)
     const anchor = JSON.parse(row.anchor_json)
@@ -226,7 +239,8 @@ export function createWordReviewRuntime({
       sentence: row.sentence_text,
       target: { start: row.target_start, end: row.target_end },
       source: { label: row.source_kind === 'notebook' ? sourceNames.sourceLabel(anchor) : row.source_label, kind: row.source_kind, anchor },
-      glosses: row.gloss_zh ? { 'zh-Hans': row.gloss_zh } : {},
+      pos: gloss.pos,
+      glosses: gloss.text ? { 'zh-Hans': gloss.text } : {},
       isNew: row.state === 0,
       next: {
         again: intervalLabel(at, preview[Rating.Again].card.due),
@@ -268,13 +282,13 @@ export function createWordReviewRuntime({
       })
     },
 
-    queue(userId, { learner: rawLearner, timeZone, sources = 'word' } = {}) {
+    queue(userId, { learner: rawLearner, timeZone, sources = 'word', viewer = null } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()
       const nowIso = at.toISOString()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
-        syncNotebook(store, db, userId, prefs, nowIso)
+        syncNotebook(store, db, userId, prefs, nowIso, viewer)
         const dayStart = startOfLocalDay(at, timeZone)
         const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
         // 上限按复习对象一天算，单词和听写共用；取卡时按页面筛来源。
@@ -284,7 +298,9 @@ export function createWordReviewRuntime({
         return {
           asOf: nowIso,
           prefs,
-          cards: dedupeSiblings([...due, ...fresh]).map((row) => cardDto(row, at)),
+          cards: dedupeSiblings([...due, ...fresh]).map((row) => ({ row, gloss: glossOfCard(db, row, viewer) }))
+            .filter(({ row, gloss }) => row.source_kind !== 'notebook' || gloss.text)
+            .map(({ row, gloss }) => cardDto(row, at, gloss)),
         }
       })
     },
@@ -327,12 +343,12 @@ export function createWordReviewRuntime({
     },
 
     /** sync: false：这个请求里刚同步过生词（个人空间首页先算今日听力），不再写一遍库。 */
-    summary(userId, { learner: rawLearner, timeZone, sources = 'word', sync = true } = {}) {
+    summary(userId, { learner: rawLearner, timeZone, sources = 'word', sync = true, viewer = null } = {}) {
       const learner = parseLearner(rawLearner)
       const at = clock()
       return withStore((store, db) => {
         const prefs = readPrefs(store, userId, learner)
-        if (sync) syncNotebook(store, db, userId, prefs, at.toISOString())
+        if (sync) syncNotebook(store, db, userId, prefs, at.toISOString(), viewer)
         const kinds = sources === 'listening' ? LISTENING_SOURCE_KINDS : WORD_SOURCE_KINDS
         const dayStart = startOfLocalDay(at, timeZone)
         const counts = store.counts(userId, learner, at.toISOString(), kinds)

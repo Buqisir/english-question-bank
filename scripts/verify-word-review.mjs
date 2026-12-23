@@ -173,7 +173,7 @@ check('listening dictation cards share the schedule but stay off the word page',
 check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
 check('cards follow later notebook changes (late gloss, renamed headword) without touching the schedule', (() => {
   const db = openUserDatabase()
-  addContextIn(db, 'u4', 0, 'late', 'A late gloss arrives after the card.', 'late', null)
+  addContextIn(db, 'u4', 0, 'late', 'A late gloss arrives after the card.', 'late', '早的义')
   db.close()
   const before = runtime.queue('u4', {}).cards[0]
   runtime.answer('u4', { answers: [{ clientMutationId: 'u4-a', cardId: before.id, rating: 'good', reviewedAt: now.toISOString() }] })
@@ -184,7 +184,7 @@ check('cards follow later notebook changes (late gloss, renamed headword) withou
   edit.close()
   runtime.summary('u4', {})
   const after = openUserDatabase().prepare('SELECT gloss_zh, headword, lexical_key, reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
-  return Object.keys(before.glosses).length === 0 && after.gloss_zh === '迟到的义' && after.headword === 'latest'
+  return before.glosses['zh-Hans'] === '早的义' && after.gloss_zh === '迟到的义' && after.headword === 'latest'
     && after.lexical_key === 'lemma:latest' && after.reps === fsrsBefore.reps && after.stability === fsrsBefore.stability && after.due === fsrsBefore.due
     && runtime.masteryByEntryIds('u4', ['lemma:latest']).get('lemma:latest') === 'learning'
 })())
@@ -206,9 +206,9 @@ check('a split phrase (pick ... up) gets a card covering the whole span', (() =>
   db.prepare(`INSERT INTO vocabulary_notebook_words (id, user_id, word_key, entry_id, kind, headword, pronunciation_json, created_at, updated_at, last_added_at)
     VALUES ('e-u6-0', 'u6', 'p:pick-up', 'p:pick-up', 'phrase', 'pick up', '[]', '2026-12-01', '2026-12-01', '2026-12-01')`).run()
   db.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, paper_title, group_id, group_label, block_id, sentence,
-    start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, anchor_status, policy_version, created_at, updated_at)
+    start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, gloss_zh, anchor_status, policy_version, created_at, updated_at)
     VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-gaokao-2024-ii', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
-      'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
+      '捡起', 'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
   db.close()
   const card = runtime.queue('u6', {}).cards[0]
   return card && card.sentence.slice(card.target.start, card.target.end) === 'pick it up'
