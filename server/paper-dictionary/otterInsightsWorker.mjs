@@ -179,6 +179,7 @@ async function answer({ id, op, args = {}, sentAt = null }) {
     else if (op === 'precompute') value = await profiled(() => engine.precompute(longIndexNow(), args))
     else if (op === 'heard') value = engine.heard(indexNow(), args)
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
+    else if (op === 'vocabReport') value = await engine.vocabReport(indexNow(), args, { pause: drainQuick })
     else if (op === 'collocations') value = engine.collocations(null, args)
     else if (op === 'coOptions') value = engine.coOptions(null, args)
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()

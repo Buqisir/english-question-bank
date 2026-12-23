@@ -518,6 +518,7 @@ const registry = {
   'scripts/verify-otter-frozen-bands.mjs',
   'scripts/verify-otter-insights.mjs',
   'scripts/verify-otter-insights-worker.mjs',
+  'scripts/verify-vocab-report.mjs',
   'scripts/verify-vocabulary-notebook.mjs',
   'scripts/verify-word-review.mjs',
   'scripts/verify-word-review-client.mjs',

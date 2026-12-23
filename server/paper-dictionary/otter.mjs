@@ -10,6 +10,7 @@ import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './ot
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
+import { wordPartsOf } from './otterEntryProjection.mjs'
 import { createExtraEntryCards, isExtraEntryId } from './extraEntryCards.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
@@ -268,8 +269,9 @@ function createOtterBuilder(rootDir) {
     // yiwuLists：词典第二档的已知词口径要它（worker 从这份拿词条投影，不再自己读词条目录）。
     // curriculumRoot：课标只收了派生词的词根（BUB-518），看板分档和已知词口径要它。
     // indexTier：由课标词派生、合成的常用词（BUB-518 12-17），同样进看板分档和已知词口径。
+    const wordParts = wordPartsOf(parsed)
     searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists, yiwuLists, curriculumRoot: curriculumRoot === true,
-      ...indexTier ? { indexTier } : {},
+      ...indexTier ? { indexTier } : {}, ...wordParts ? { wordParts } : {},
       positions: new Set(senses.map(sense => sense.pos)) })
     for (const sense of senses) {
       for (const { source } of sense.examples) {
