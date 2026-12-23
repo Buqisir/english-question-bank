@@ -1,8 +1,8 @@
-# 词图第 042 批（共 342 张，画风 v3）
+# 词图第 042 批（共 341 张，画风 v3）
 
 第 042 批 = 「画满所有义项」圈三第十一批（BUB-544）：高考没考过、只在模拟卷考过 1 次、还没有图的义项，按模拟卷次数从多到少取接着 041 的下 400 个，逐条判能不能画（已判 358 个：A 291 / B 51 / N 16；N 不配图；另有 42 个先不画：词头是变形的（found、saying 之类）、与兄弟义项太近的，等词典线程定去留；短语和词头同义、对方已有图的，登记时共用那张图）。例句先挑真题里短而完整、好画的原句（exam-sentence），否则新写（new-owner-approved；Owner 12-19 19:38 PT 定以后新写句都算已批）。图挂义项 otterSenseId，画好就是这个义项的主图。画风 v3；draw.people（none/hands/person/people）和 draw.sceneCategory 按 BUB-545 imageTags 取值，不要给 none/hands 加人。每条都有 draw.clue：图里靠哪样东西或动作看出这个义项，原样写在 draw.scene 里，画时务必画清楚。本批一次写完（cluesReady=true），可以直接开画。12-22：按指导意见改 8 条、补 3 条。
 
-统计：一个人 50 / 多人 183 / 只有手 36 / 无人 73（无人或只有手 31.9%）。
+统计：一个人 50 / 多人 182 / 只有手 36 / 无人 73（无人或只有手 32.0%）。
 
 | # | 词 | 义项 | 例句 | 来源 | 人 | 场景 | 画面 |
 |---|---|---|---|---|---|---|---|
@@ -88,7 +88,6 @@
 | 80 | hot | 短语 畅销（sell like hot cakes） | The paper kites sold like hot cakes. | 新写已批 | none | street | At a seaside stall row after row of hooks is empty, one last paper kite hangs in the corner, and a tin on the counter overflows with coins. |
 | 81 | house | n. 公司；商号 | She works for a big fashion house. | 新写已批 | people | work | In a tall studio a woman with pins in her mouth fits a long gown on a model, and rows of dressed dummies stand behind. |
 | 82 | house | n. 议院 | The House voted on the new law. | 新写已批 | people | public | In a great round hall with rising rows of benches half of the men and women in suits stand up with raised hands. |
-| 83 | how about doing sth | 短语 做某事怎么样？要不要做某事？ | How about making pizza tonight? | 新写已批 | people | home | In a kitchen a father spins a flat round of dough on one finger, and two children jump up from the sofa. |
 | 84 | how are things | 短语 最近怎么样？近来还顺利吗？ | "How are things?" he called over the fence. | 新写已批 | people | home | Between two gardens a man with a watering can waves over the fence, and a woman on her knees among cabbages looks up and smiles. |
 | 85 | how come | 短语 为什么？怎么会……？ | How come your shoes are different? | 新写已批 | people | travel | On a bus a girl stares down at the feet of a man in a suit, one in a shiny shoe and one in a fluffy slipper. |
 | 86 | how far | 短语 达到什么程度；有多大进展 | How far have you got with the wall? | 新写已批 | none | home | In a garden a brick wall is only knee-high, and a cat sleeps on the big pile of unused bricks beside a dry bucket and a trowel. |
