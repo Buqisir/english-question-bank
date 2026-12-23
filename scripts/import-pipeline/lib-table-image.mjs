@@ -47,8 +47,8 @@ function rewriteRegion(next, { evidence, documents, summaries }, finding) {
   if ([mediaId, block.blockId].some(id => quoted.includes(JSON.stringify(id)))) return { reason: '讲评引用了这张图，交人工' }
 
   const items = region.itemIds.map(id => page.orderedItems.find(item => item.itemId === id))
-  const observed = new Map(evidence.documents.find(entry => entry.documentId === documentId)
-    .pages.find(entry => entry.page === pageNumber).observations.map(entry => [entry.observationId, entry.text]))
+  const sealed = evidence.documents.find(entry => entry.documentId === documentId).pages.find(entry => entry.page === pageNumber)
+  const observed = new Map(sealed.observations.map(entry => [entry.observationId, entry.text]))
   const written = tokens(rows.flatMap(row => row.cells.map(cellText)).join('\n'))
   const confirmed = tokens(items.map(item => item.text).join('\n'))
   const read = tokens(items.flatMap(item => item.observationIds.map(id => observed.get(id))).join('\n'))
@@ -73,7 +73,9 @@ function rewriteRegion(next, { evidence, documents, summaries }, finding) {
   page.orderedItems = page.orderedItems.filter(item => !gone.has(item.itemId))
   region.itemIds = [kept.itemId]
   for (const other of page.visualClassifications) if (gone.has(other.afterItemId)) other.afterItemId = kept.itemId
-  return { place: { groupIndex, blockIndex, block, mediaId, visual, declaration: { regionId: region.regionId, rows: placed, merges,
+  // The whole sealed region: a picture may have been trimmed at the top, a table never is.
+  const source = { ...block.source, region: structuredClone(sealed.regions.find(entry => entry.regionId === region.regionId).region) }
+  return { place: { groupIndex, blockIndex, blockId: block.blockId, source, mediaId, visualId: visual.visualId, declaration: { regionId: region.regionId, rows: placed, merges,
     basis: [`原卷第 ${pageNumber} 页：${reason}`, added.length && `照原页补的字：${added.join(' ')}`,
       dropped.length && `不属于表格的字：${dropped.join(' ')}`].filter(Boolean).join('；'),
     ...(columnWidths ? { columnWidths } : {}) } } }
@@ -109,8 +111,8 @@ export function planTableImages({ materialization, confirmation, review, ...cont
   for (const table of tables) {
     const { block, declaration } = buildTable(table, next.confirmation)
     next.materialization.groups[table.groupIndex].blocks[table.blockIndex] = block
-    Object.assign(next.materialization.sourceCoverage.visuals.find(entry => entry.visualId === table.visual.visualId),
-      { disposition: 'semantic_table', targetId: block.blockId, ocrReclassification: declaration })
+    Object.assign(next.materialization.sourceCoverage.visuals.find(entry => entry.visualId === table.visualId),
+      { disposition: 'semantic_table', targetId: block.blockId, region: structuredClone(block.source.region), ocrReclassification: declaration })
     next.materialization.media = next.materialization.media.filter(entry => entry.mediaId !== table.mediaId)
   }
   // Cells are new review targets; every other target keeps its decision.
@@ -122,7 +124,7 @@ export function planTableImages({ materialization, confirmation, review, ...cont
   return { next, tables, refused }
 }
 
-function buildTable({ block, declaration }, confirmation) {
+function buildTable({ blockId, source, declaration }, confirmation) {
   const sealed = { ...declaration, confirmationDigest: digestJson(confirmation) }
-  return { declaration: sealed, block: buildOcrVisualTable({ declaration: sealed, confirmation, source: block.source, blockId: block.blockId }) }
+  return { declaration: sealed, block: buildOcrVisualTable({ declaration: sealed, confirmation, source, blockId }) }
 }
