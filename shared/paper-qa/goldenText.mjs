@@ -26,7 +26,7 @@ const WORD_START = `(?<![${LATIN}0-9’'./@_-])`
 const WORD_END = `(?![${LATIN}0-9’'/@_-]|\\.[${LATIN}])`
 
 // Pairs and spots the hyphen patterns must leave alone: set phrases, a stutter in a dialogue
-// (「We-we」), a name (「Kim Ji-a」), a compound wrapped after an earlier hyphen (「forget-⏎me-not」),
+// (「We-we」), a compound wrapped after an earlier hyphen (「forget-⏎me-not」),
 // a grade (「a B- average」), and a suffix or letter under discussion (「words ending -ing」).
 const HYPHEN_PAIR_OK = new Set(['what-if', 'as-if', 'why-not', 'he-she', 'either-or'])
 function hyphenIsFine(text, match) {
@@ -36,7 +36,6 @@ function hyphenIsFine(text, match) {
   const right = /^-+ ?([A-Za-z’]+)/u.exec(text.slice(at, at + 40))?.[1] ?? ''
   const pair = `${left}-${right}`.toLowerCase()
   if (/^(i|we|he|she|they|you|it|the|a|well|no|yes)-\1$/u.test(pair) || HYPHEN_PAIR_OK.has(pair)) return true
-  if (right === 'a' && /[A-Z][a-z]+ [A-Z][a-z]+$/u.test(leftText)) return true
   if (/-\n[A-Za-z]+$/u.test(leftText)) return true
   if (/^[A-F]$/u.test(left) && text[at + 1] === ' ') return true
   return / $/u.test(leftText) && /^(?:an?|the|with|in|ending|suffix|and|or)$/iu.test(left)
@@ -138,7 +137,10 @@ export function checkGoldenText(text, { rendered = true, pairQuotes = true } = {
         || match[0].split(' ').every((word) => /^[A-Z]/u.test(word)))) continue
       if (/hyphen-joined|after-hyphen/u.test(rule.id) && hyphenIsFine(value, match)) continue
       const length = Math.max(1, match[0].length)
-      findings.push({ ruleId: rule.id, level: rule.level, index: match.index, length,
+      // 「Ji-a」 may be a name: a person decides. 「New York-a city」 stays a dash.
+      const maybeName = rule.id === 'T2.hyphen-joined-dash' && /(?<![A-Za-z])[A-Z][a-z]{1,2}$/u.test(value.slice(0, match.index))
+        && /^-a\b/u.test(value.slice(match.index))
+      findings.push({ ruleId: maybeName ? `${rule.id}-suspect` : rule.id, level: maybeName ? 'candidate' : rule.level, index: match.index, length,
         excerpt: excerptAt(value, match.index, length), message: rule.message })
     }
   }

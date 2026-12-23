@@ -13,7 +13,10 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject } from '../../server/paper-import/listeningReview.mjs'
+import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
+import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
@@ -27,7 +30,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparato
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
-  syncLectureParagraphs,
+  syncLectureParagraphs, syncListeningText,
 } from './lib-text-repair.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -42,6 +45,8 @@ export const WALK_FINDINGS_VERSION = 'walk-findings-v1'
 const REVIEW_FILE = 'spelling-review-v1.json'
 const SUMMARIES_FILE = 'paragraph-summaries-v1.json'
 // Passage text runs; stems and options are not passage paragraphs.
+const TRANSCRIPT_TARGET = /^\/listening\/transcript\/(\d+)\/text$/u
+const LISTENING_EVIDENCE = /^listening-review-evidence\//u
 const PASSAGE_TARGET = /^\/groups\/\d+\/blocks\/\d+\/content\/\d+\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
@@ -156,9 +161,20 @@ export function authoredSearchMetadata(sidecar) {
 
 // --- projection helpers ------------------------------------------------------------------------
 
+// Papers sealed before source references named their producer (v1–v5) replay as v17 through the sealed
+// receipt only. A changed bundle is a new admission, so it must name that version (BUB-597).
+function unversionedReferences(directory) {
+  const file = path.join(directory, SOURCE_REFERENCES_FILE)
+  const sidecar = existsSync(file) ? readJson(file) : null
+  return sidecar && !Object.hasOwn(sidecar, 'producerVersion') && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
+    ? sidecar : null
+}
+
 // Paragraph texts as the sealed canonical paper shows them.
 function passageParagraphs(directory) {
-  const projection = buildLocalReviewProjection(directory, { requireAnalyses: true })
+  const projection = unversionedReferences(directory)
+    ? buildNck1SealedReviewProjection(directory, hydratedEvidenceBase(directory).revision, { requireAnalyses: true })
+    : buildLocalReviewProjection(directory, { requireAnalyses: true })
   const paragraphs = new Map()
   for (const group of Object.values(projection.paperAsset.content.groups ?? {})) {
     for (const paragraph of group.passage?.paragraphs ?? []) paragraphs.set(paragraph.paragraphId, paragraph.text)
@@ -184,6 +200,16 @@ export function paragraphChangesFor(paragraphs, changes) {
     next.set(id, text.replace(change.oldText, () => change.newText))
   }
   return [...next].map(([paragraphId, newText]) => ({ paragraphId, oldText: paragraphs.get(paragraphId), newText }))
+}
+
+// The one run that differs between two versions of a text.
+export function textSplice(oldText, newText) {
+  let start = 0
+  while (start < oldText.length && oldText[start] === newText[start]) start++
+  let tail = 0
+  while (tail < Math.min(oldText.length, newText.length) - start
+    && oldText[oldText.length - 1 - tail] === newText[newText.length - 1 - tail]) tail++
+  return { start, before: oldText.slice(start, oldText.length - tail), after: newText.slice(start, newText.length - tail), oldText, newText }
 }
 
 function candidateIdentity(directory) {
@@ -309,6 +335,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   let identity = null
   let policyUpgraded = false
+  let transcriptChanged = false
   let reboundFiles = new Set()
   if (changes.length || joins.length) {
     next.reviewedAt = new Date().toISOString()
@@ -337,16 +364,31 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
         }
       }
     }
+    const segments = JSON.parse(materializationBytes).listening?.transcript ?? []
+    const lecture = documents['analysis-listening.json']
+    for (const change of changes) {
+      const segment = segments[TRANSCRIPT_TARGET.exec(change.jsonPointer)?.[1]]
+      if (!segment) continue
+      transcriptChanged = true
+      for (let step = 1; lecture && step < change.steps.length; step++) {
+        unresolved.push(...syncListeningText(lecture, segment.segmentId, textSplice(change.steps[step - 1], change.steps[step])))
+      }
+    }
+    if (transcriptChanged && plan.listening.length) fail('同一轮不能既改听力原文又重切录音，请分两轮')
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
   }
   if (changes.length || joins.length || givensAdded) {
     // 3. Rebind candidate-bound sidecars.
+    const legacy = unversionedReferences(bundle)
+    if (legacy) writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...legacy, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
     const oldIdentity = candidateIdentity(sealed)
     identity = candidateIdentity(bundle)
     const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
     const rebound = []
-    reboundFiles = new Set()
-    for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
+    reboundFiles = new Set(legacy ? [SOURCE_REFERENCES_FILE] : [])
+    // Retained navigation keeps the finalized evidence byte for byte.
+    const rebindable = name => !NOT_REBOUND.test(name) && !(transcriptChanged && (LISTENING_EVIDENCE.test(name) || name === LISTENING_REVIEW_FILE))
+    for (const file of jsonFiles(bundle).filter(rebindable)) {
       const bytes = readFileSync(path.join(bundle, file), 'utf8')
       const text = rebindDigests(bytes, pairs)
       if (text !== bytes) {
@@ -357,7 +399,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     }
     // Files that record another rebound file's hash (listening review → its rule evidence).
     const hashPairs = reboundHashPairs(rebound)
-    for (const file of jsonFiles(bundle).filter(name => !NOT_REBOUND.test(name))) {
+    for (const file of jsonFiles(bundle).filter(rebindable)) {
       const bytes = readFileSync(path.join(bundle, file), 'utf8')
       const text = rebindDigests(bytes, hashPairs)
       if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
@@ -377,6 +419,13 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
+  if (transcriptChanged && existsSync(path.join(bundle, LISTENING_REVIEW_FILE))) {
+    const file = path.join(bundle, LISTENING_REVIEW_FILE)
+    const loaded = loadNck1ReviewSource(bundle)
+    const { candidate } = importLocalReviewCandidate(bundle, loaded)
+    writeFileSync(file, jsonText({ ...readJson(file), subject: listeningReviewSubject(loaded, candidate), method: RETAINED_LISTENING_NAVIGATION }))
+    listeningChanged = true
+  }
   if (plan.listening.length) {
     const transcript = loadNck1ReviewSource(bundle).materialization.listening?.transcript ?? []
     const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })

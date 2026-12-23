@@ -25,7 +25,7 @@ test('hyphen, double hyphen and em dash used as a dash fail; compounds and range
 
 test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; real compounds pass', () => {
   for (const text of ['This is real rain-your umbrella may protect you', 'fur-unless you understand', 'The town-the capital',
-    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'moved to London-a city he loved', 'nano-and microplastic', '10-to 12-year-olds',
+    'I won’t read it this weekend-I’ll bring it', 'normal-and in some areas', 'moved to London-a city he loved', 'He moved to New York-a city he loved', 'nano-and microplastic', '10-to 12-year-olds',
     'for one-to three-year-olds', 'a stall (摊位)-- and hit a tree']) {
     assert.deepEqual(ids(checkGoldenText(text)), ['T2.hyphen-joined-dash'], text)
   }
@@ -44,7 +44,7 @@ test('BUB-597: a dash printed as a joined or half-spaced hyphen is reported; rea
     'a rent-a-car desk', 'a “win-win”-style deal', 'Barcelona-Real Madrid', 'the Myers-Briggs test', 'a glow-in-the-dark toy',
     'visit www.a.org/the-sea', 'thank-you notes', 'a know-it-all', 'the self-\nfulfilling prophecy',
     'We-we should go', 'I- I don’t know', 'first- then second-year pupils', 'long- rather than short-term', 'two- by four-inch boards',
-    'a B- average', 'nouns, an -a ending', 'all words ending -ing', 'why-not', 'Kim Ji-a', 'a forget-\nme-not']) {
+    'a B- average', 'nouns, an -a ending', 'all words ending -ing', 'why-not', 'a forget-\nme-not']) {
     assert.deepEqual(ids(checkGoldenText(text)).filter((id) => /hyphen/u.test(id)), [], text)
   }
 })
@@ -156,4 +156,12 @@ test('2023 four provinces: a doubled place name and a quote split with its parag
   assert.equal(check('I saw the the dog.').filter((f) => f.ruleId === 'T7.doubled-word').length, 1)
   const paragraphs = ['He said, “Within 10 years, the towns where', 'they are will change.” Others agreed.', 'A “lonely quote.']
   assert.deepEqual(unbalancedQuotesByParagraph(paragraphs).map((f) => f.paragraphIndex), [2])
+})
+
+test('a hyphen before a may be a name after one short capitalized syllable, and a dash after any other word', () => {
+  const rules = (text) => checkGoldenText(text).map((f) => f.ruleId)
+  assert.deepEqual(rules('and Ji-a Kim said so'), ['T2.hyphen-joined-dash-suspect'])
+  for (const text of ['In London-a city he loved', 'He met Tom Smith-a teacher', 'He lived in New York-a city he loved']) {
+    assert.deepEqual(rules(text), ['T2.hyphen-joined-dash'], text)
+  }
 })

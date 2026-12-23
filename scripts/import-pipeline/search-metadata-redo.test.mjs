@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { reviewedTextEdits } from './lib-text-repair.mjs'
+import { reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
@@ -76,7 +76,7 @@ test('X1 matches whole words, never inside another word', () => {
   equal(result.edits?.[0].start, 'I saw that '.length)
 })
 
-test('X1 edits marks in listening options and model essays only when named exactly', () => {
+test('X1 edits hyphens in listening text and model essays only when named exactly', () => {
   const at = (jsonPointer, text) => ({ targets: [{ jsonPointer, before: text, corrections: [] }] })
   const hyphen = (jsonPointer, more = {}) => ({ detail: { context: 'in a fast- changing world', reason: '复合词连写',
     edits: [{ before: 'fast- changing', after: 'fast-changing' }], ...(jsonPointer ? { jsonPointer } : {}), ...more } })
@@ -91,5 +91,30 @@ test('X1 edits marks in listening options and model essays only when named exact
     ok(reviewedTextEdits(at(option, `They ${before} late.`), { detail: { context: `They ${before} late.`, jsonPointer: option, reason: '原卷错字', edits: [{ before, after }] } }).reason, before)
   }
   ok(reviewedTextEdits(at(essay, text), hyphen(essay, { ownerRef: 'cmsg_x', edits: [{ before: 'fast', after: 'fact' }] })).reason, 'marks only')
-  for (const pointer of ['/listening/transcript/0/text', '/answers/3/value']) ok(reviewedTextEdits(at(pointer, text), hyphen(pointer)).reason)
+  const transcript = '/listening/transcript/0/text'
+  equal(reviewedTextEdits(at(transcript, text), hyphen(transcript)).edits?.length, 1)
+  ok(reviewedTextEdits(at(transcript, text), hyphen()).reason, 'a transcript needs its pointer')
+  ok(reviewedTextEdits(at('/answers/3/value', text), hyphen('/answers/3/value')).reason)
+})
+
+test('a mark edit in a transcript moves sentence ranges and quotes with it', () => {
+  const oldText = 'Come this weekend-I’ll cook. See you.'
+  const newText = 'Come this weekend – I’ll cook. See you.'
+  const lecture = () => ({
+    materials: { t2: { transcript: oldText, questionIds: ['q2', 'q3'], sentences: [
+      { id: 't2:1', en: 'Come this weekend-I’ll cook.', zh: '来吧。', utf16Start: 0, utf16End: 28 },
+      { id: 't2:2', en: 'See you.', zh: '再见。', utf16Start: 29, utf16End: 37 }] } },
+    questions: { q2: { evidence: { quote: 'this weekend-I’ll cook' } }, q3: { evidence: { quote: 'See you.' } } },
+  })
+  const splice = { start: oldText.indexOf('-'), before: '-', after: ' – ', oldText, newText }
+  const moved = lecture()
+  deepStrictEqual(syncListeningText(moved, 't2', splice), [])
+  equal(moved.materials.t2.transcript, newText)
+  for (const sentence of moved.materials.t2.sentences) equal(newText.slice(sentence.utf16Start, sentence.utf16End), sentence.en)
+  deepStrictEqual(moved.materials.t2.sentences.map(sentence => sentence.zh), ['来吧。', '再见。'])
+  equal(moved.questions.q2.evidence.quote, 'this weekend – I’ll cook')
+  const stale = lecture()
+  stale.materials.t2.transcript = 'Another text.'
+  equal(syncListeningText(stale, 't2', splice).length, 1, 'another transcript stops the repair')
+  deepStrictEqual(syncListeningText({ materials: {} }, 't9', splice), [])
 })
