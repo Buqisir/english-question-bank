@@ -84,13 +84,16 @@ test('the batch keeps a walk that did not finish for the next run', () => {
 })
 
 test('a walk starts from the version a separate repair put online', () => {
-  const steps = { 'walk-repair-1': { result: { revisionId: 'rev-1' } } }
+  const steps = { walk: { result: { revisionId: 'rev-0' } }, 'walk-repair-1': { result: { fromRevisionId: 'rev-0', revisionId: 'rev-1', softPublished: true } } }
   const start = (revisionId, latestRevisionId = revisionId) => walkStart({ published: 'rev-0', steps, online: { revisionId, latestRevisionId } })
   assert.equal(start('rev-9'), 'rev-9')
   assert.equal(start('rev-0'), 'rev-0')
   assert.equal(start('rev-1'), 'rev-0', 'its own repair: the finished rounds are reused')
   assert.equal(start('rev-old', 'rev-0'), 'rev-0', 'an older version online is not what was published')
-  assert.equal(walkStart({ published: 'rev-0', steps, online: {} }), 'rev-0')
+  // rev-9 came from a separate repair; the walk from it published rev-10.
+  const later = { walk: { result: { revisionId: 'rev-9' } }, 'walk-repair-1': { result: { fromRevisionId: 'rev-9', revisionId: 'rev-10', softPublished: true } } }
+  assert.equal(walkStart({ published: 'rev-0', steps: later, online: { revisionId: 'rev-10', latestRevisionId: 'rev-10' } }), 'rev-9')
+  assert.equal(walkStart({ published: 'rev-20', steps: later, online: { revisionId: 'rev-20', latestRevisionId: 'rev-20' } }), 'rev-20')
 })
 
 test('a fill sends only pending groups written for the online text, and marks only the same sentences', () => {
