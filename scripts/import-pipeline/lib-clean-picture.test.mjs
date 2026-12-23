@@ -7,7 +7,7 @@ import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
-import { cleanPictures } from './repair-from-walk.mjs'
+import { cleanPictures, rebindConfirmation } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
 const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
@@ -29,20 +29,26 @@ const white = (bytes, x, y) => /white|255/u.test(execFileSync('magick', ['png:-'
 
 test('only the mark is painted over, on a display version; the source crop stays (BUB-616)', () => {
   const sources = paper()
-  const { materialization, bytes, path: file, basis } = run({ eraseMark: true }, sources)
+  const { materialization, bytes, path: file, basis } = run({ eraseMark: true, ownerRef: 'card' }, sources)
   const [media] = materialization.media
   equal(validDisplayVariant(media.displayVariant), true)
   deepStrictEqual([media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, sha256(bytes), 'page-crop'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
   // 400 px a page, the crop starts at 80: the logo at 4..14 and the label stay, the mark at 21..102 goes.
   deepStrictEqual([white(bytes, 22, 50), white(bytes, 60, 50), white(bytes, 101, 50), white(bytes, 9, 50), white(bytes, 110, 110)], [true, true, true, false, false])
-  match(basis, /盖掉的标记：微信 公众 号 IAI English$/u)
+  match(basis, /盖掉的标记：微信 公众 号 IAI English（Owner 批准：card）$/u)
   deepStrictEqual(sources.materialization, paper().materialization)
 })
 
 test('a cut takes the resolution of the scan on its page, and never replaces a redrawn picture', () => {
   const scan = density => execFileSync('magick', ['-size', '400x400', 'xc:white', '-density', String(density), 'pdf:-'])
   deepStrictEqual([pageDensity(pdf, 1), pageDensity(scan(344), 1), pageDensity(scan(900), 1)], [288, 344, 600])
+  // A small picture on a page of vectors says nothing about the page.
+  const icon = execFileSync('magick', ['-size', '100x100', 'xc:black', '-density', '90', '-page', '595x842+50+50', 'pdf:-'])
+  equal(pageDensity(icon, 1), 300)
+  const fine = paper()
+  fine.materialization.media[0].extraction.density = 576
+  match(execFileSync('magick', ['png:-', '-format', '%w', 'info:'], { input: run({ region: box(0.2, 0.2, 0.4, 0.4) }, fine).bytes, encoding: 'utf8' }), /^320$/u)
   const whole = run({ region: box(0.2, 0.2, 0.4, 0.4) })
   equal(whole.materialization.media[0].presentation.widthRatio, 0.5)
   const redrawn = paper()
@@ -66,25 +72,31 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
   match(run({}).reason, /没写明/u)
   const sources = paper()
   sources.evidence.documents[0].pages[0].observations.splice(0, 5)
-  match(run({ eraseMark: true }, sources).reason, /没有 OCR 读出来的公众号标记/u)
-  match(run({ eraseMark: true }, paper([word('Close', 0.3, 0.31, 0.05)])).reason, /会伤到：Close/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, sources).reason, /没有 OCR 读出来的公众号标记/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, paper([word('Close', 0.3, 0.31, 0.05)])).reason, /会伤到：Close/u)
   const joined = draw(['-draw', 'rectangle 40,128 110,132'])
   const drawn = { ...paper(), sourceBytes: () => joined }
   drawn.materialization.documents[0].sha256 = sha256(joined)
-  match(run({ eraseMark: true }, drawn).reason, /连着图上别的东西/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, drawn).reason, /连着图上别的东西/u)
   // Ink OCR did not read: a block between two words of the mark, a rule right below it, a tinted ground.
   const printed = (bytes, sources = paper()) => { sources.materialization.documents[0].sha256 = sha256(bytes); return { ...sources, sourceBytes: () => bytes } }
   const apart = paper()
   for (const [index, x] of [[3, 0.45], [4, 0.49]]) apart.evidence.documents[0].pages[0].observations[index].region.x = x
-  match(run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 150,120 176,140']), apart)).reason, /隔得太开/u)
-  match(run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 82,141 230,143']))).reason, /连着图上别的东西/u)
-  match(run({ eraseMark: true }, printed(draw(['-fill', 'rgb(255,230,150)', '-draw', 'rectangle 80,80 240,240', '-fill', 'black', '-draw', 'rectangle 101,122 182,138']))).reason, /连着图上别的东西/u)
-  match(run({ eraseMark: true }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, printed(draw(['-draw', 'rectangle 150,120 176,140']), apart)).reason, /隔得太开/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, printed(draw(['-draw', 'rectangle 82,141 230,143']))).reason, /连着图上别的东西/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, printed(draw(['-fill', 'rgb(255,230,150)', '-draw', 'rectangle 80,80 240,240', '-fill', 'black', '-draw', 'rectangle 101,122 182,138']))).reason, /连着图上别的东西/u)
+  match(run({ eraseMark: true, ownerRef: 'card' }, { ...paper(), sourceBytes: () => Buffer.from('x') }).reason, /登记的不同/u)
   // One word's OCR box touches the rule below; the mark goes and the rule stays.
   const tall = paper()
   tall.evidence.documents[0].pages[0].observations[2].region.height = 0.0625
-  const ruled = run({ eraseMark: true }, printed(draw(['-draw', 'rectangle 82,145 230,147']), tall))
+  const ruled = run({ eraseMark: true, ownerRef: 'card' }, printed(draw(['-draw', 'rectangle 82,145 230,147']), tall))
   deepStrictEqual([ruled.reason, white(ruled.bytes, 60, 50), white(ruled.bytes, 60, 66)], [undefined, true, false])
+  // Two words a little lower, with white between them and the rest: one box cannot take them all.
+  const uneven = paper()
+  for (const index of [3, 4]) uneven.evidence.documents[0].pages[0].observations[index].region.y = 0.345
+  match(run({ eraseMark: true, ownerRef: 'card' }, printed(execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 101,122 142,134',
+    '-draw', 'rectangle 148,144 182,156', '-density', '288', 'pdf:-']), uneven)).reason, /盖不全/u)
+  match(run({ eraseMark: true }).reason, /detail\.ownerRef/u)
   const quoted = paper()
   quoted.materialization.media[0].textRegions = [{}]
   match(run({ region: box(0.15, 0.2, 0.5, 0.4) }, quoted).reason, /按位置/u)
@@ -100,7 +112,7 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     writeFileSync(at('source/q.pdf'), pdf)
     for (const [file, value] of [[materializationFile, sources.materialization], [confirmationFile, { documents: [] }],
       ['materialization/nck1-ocr-source-evidence-v1.json', sources.evidence], ['spelling-review-v1.json', { targets: [] }]]) writeFileSync(at(file), JSON.stringify(value))
-    const finding = { key: 'k', detail: { ...detail, eraseMark: true } }
+    const finding = { key: 'k', detail: { ...detail, eraseMark: true, ownerRef: 'card' } }
     const fixed = [], skipped = []
     const [entry] = cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped })
     deepStrictEqual([fixed, skipped, existsSync(at(entry.added[0]))], [['k'], [], true])
@@ -110,4 +122,9 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     rmSync(at(confirmationFile))
     equal(cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped }).length, 0)
   } finally { rmSync(directory, { recursive: true, force: true }) }
+})
+
+test('option labels read from a picture follow the new text; version 2 is left for a person', () => {
+  const labels = ['reading-in-image-option-labels-v1', 'reading-in-image-option-labels-v2'].map(schemaVersion => ({ schemaVersion, confirmationDigest: 'old' }))
+  deepStrictEqual(rebindConfirmation({ inImageOptionLabels: labels }, 's', 'new').inImageOptionLabels.map(entry => entry.confirmationDigest), ['new', 'old'])
 })

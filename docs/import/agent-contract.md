@@ -62,6 +62,7 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 已有人工核对过的重画版的图不再重截。只想变清楚的，`region` 照抄这张图原来的范围。
 盖标记是「禁止擦水印」的例外：Owner 2026-12-23 批准了泉州 2025-09、九五 2026-10、县域 2025-12、嵊州 2025-12 v2 各一张图；
 别的图要盖，先给 Owner 看前后对照，点头了再用 `eraseMark`。
+用 `eraseMark` 必须在 `ownerRef` 写明 Owner 点头的依据，没有就拒收。
 
 ## Current isolated rehearsal agreement
 

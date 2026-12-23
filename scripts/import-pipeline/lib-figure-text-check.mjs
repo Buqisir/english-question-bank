@@ -20,7 +20,7 @@ export function figureTextProblems({ words, pixels, pageWidth, pageHeight }) {
   const count = (text.match(/[A-Za-z0-9]+/gu) ?? []).length
   return [
     FOOTER.test(tight) && { excusable: false, message: '图里带进了原卷页脚，请缩小 figureRegion' },
-    (MARK.test(tight) || MARK.test(text)) && { excusable: true, message: '图里带着别的公众号的标记，请缩小 figureRegion；标记在图中间的，发布前用 V2.clean-picture 去掉' },
+    (MARK.test(tight) || MARK.test(text)) && { excusable: true, message: '图里带着别的公众号的标记，请缩小 figureRegion；标记在图中间的先报 Owner，不要自己盖' },
     count >= MIN_WORDS && pixels.width / pageWidth >= MIN_WIDTH
       && count / (pixels.width / pageWidth * pixels.height / pageHeight) >= MIN_PAGE_WORDS
       && { excusable: true, message: '图又宽、字又多，像是表格或整段文字：表格录成表格，文字录成正文' },
