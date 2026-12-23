@@ -541,7 +541,7 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
     const refused = plan.pictures.filter(entry => entry.detail?.mediaId === finding.detail?.mediaId).length > 1 ? '同一张图写了两条，合成一条'
       : ![EVIDENCE_FILE, CONFIRMATION_FILE].every(file => existsSync(at(file))) ? '这份卷没有封存 OCR 证据，证明不了图里的字' : boundToSource(bundle, { confirmationKept: true })
     const planned = refused ? { reason: refused } : planCleanPicture({ materialization: read(MATERIALIZATION_FILE), evidence: read(EVIDENCE_FILE),
-      sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)) }, finding)
+      sourceBytes: document => readFileSync(at(`source/${document.documentId}.pdf`)), redrawnBytes: file => readFileSync(file) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
     writeFileSync(at(planned.path), planned.bytes)
     writeSource(bundle, { materialization: planned.materialization, confirmation: null, review: read(REVIEW_FILE) })
