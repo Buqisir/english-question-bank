@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
@@ -117,4 +118,31 @@ test('a mark edit in a transcript moves sentence ranges and quotes with it', () 
   stale.materials.t2.transcript = 'Another text.'
   equal(syncListeningText(stale, 't2', splice).length, 1, 'another transcript stops the repair')
   deepStrictEqual(syncListeningText({ materials: {} }, 't9', splice), [])
+  const cut = lecture()
+  cut.questions.q2.evidence.quote = 'this weekend-I’ll stay'
+  deepStrictEqual(syncListeningText(cut, 't2', splice), ['q2'], 'a quote that is not in the text stops the repair')
+  const twice = lecture()
+  twice.materials.t2.transcript += ' Oh, this weekend-I’ll cook'
+  deepStrictEqual(syncListeningText(twice, 't2', splice), ['q2'], 'an edited quote that occurs twice stops the repair')
+  // The lecture text already carries a listening edit before the mark.
+  const edited = lecture()
+  edited.materials.t2.transcript = oldText.replace('Come', 'Comes')
+  edited.materials.t2.sentences = []
+  deepStrictEqual(syncListeningText(edited, 't2', splice), [])
+  equal(edited.materials.t2.transcript, newText.replace('Come', 'Comes'))
+})
+
+test('two marks in one transcript follow step by step', () => {
+  const steps = ['We came-the rain stopped-it was late.', 'We came – the rain stopped-it was late.', 'We came – the rain stopped – it was late.']
+  const lecture = { materials: { t1: { transcript: steps[0], questionIds: [], sentences: [{ id: 't1:1', en: steps[0], utf16Start: 0, utf16End: steps[0].length }] } }, questions: {} }
+  for (let step = 1; step < steps.length; step++) deepStrictEqual(syncListeningText(lecture, 't1', textSplice(steps[step - 1], steps[step])), [])
+  equal(lecture.materials.t1.transcript, steps[2])
+  deepStrictEqual(lecture.materials.t1.sentences[0], { id: 't1:1', en: steps[2], utf16Start: 0, utf16End: steps[2].length })
+})
+
+test('page-wide mark rules leave listening transcripts alone', () => {
+  const target = jsonPointer => ({ jsonPointer, before: 'I don\'t know,he said', corrections: [], decision: 'unchanged' })
+  const review = { schemaVersion: 'spelling-review-v5', targets: [target('/listening/transcript/0/text'), target('/groups/0/blocks/0/content/0/text')] }
+  const { changes } = planReviewTextEdits(review, new Set(['T1.straight-apostrophe', 'T3.no-space-after-punctuation']))
+  deepStrictEqual(changes.map(change => change.jsonPointer), ['/groups/0/blocks/0/content/0/text'])
 })

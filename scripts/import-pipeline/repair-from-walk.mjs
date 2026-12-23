@@ -374,7 +374,14 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
         unresolved.push(...syncListeningText(lecture, segment.segmentId, textSplice(change.steps[step - 1], change.steps[step])))
       }
     }
-    if (transcriptChanged && plan.listening.length) fail('同一轮不能既改听力原文又重切录音，请分两轮')
+    // Retained navigation cannot be re-cut later, so the cut comes first.
+    if (transcriptChanged && plan.listening.length) fail('同一轮不能既改听力原文又重切录音：先重切录音，下一轮再改原文')
+    if (transcriptChanged && lecture && !unresolved.length) {
+      for (const { segmentId, text } of loadNck1ReviewSource(bundle).materialization.listening.transcript) {
+        const material = lecture.materials?.[segmentId]
+        if (material && material.transcript !== text) unresolved.push(`${segmentId} 的讲评原文与改后的源稿不同`)
+      }
+    }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
   }
   if (changes.length || joins.length || givensAdded) {

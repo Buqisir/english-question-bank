@@ -87,8 +87,11 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
   const changes = []
   for (const target of next.targets) {
     if (/^\/answers\//u.test(target.jsonPointer)) continue
-    const proposed = [...goldenFixes(target.before, rules), ...markFixes(target.before, rules),
-      ...(extraEdits.get(target.jsonPointer) ?? [])]
+    const extra = extraEdits.get(target.jsonPointer) ?? []
+    // A transcript takes only edits a person pointed at (X1): no page-wide rule rewrites what was heard.
+    const proposed = (/^\/listening\/transcript\//u.test(target.jsonPointer)
+      ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE)
+      : [...goldenFixes(target.before, rules), ...markFixes(target.before, rules), ...extra])
       .sort((a, b) => a.start - b.start)
     const kept = []
     for (const edit of proposed) {
@@ -414,30 +417,42 @@ export function rebindDigests(text, replacements) {
 
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
 // text and UTF-16 range, and the quoted evidence. All of them follow the same splice, translations stay.
-export function syncListeningText(analysis, segmentId, { start, before, after, oldText, newText }) {
+// The lecture text also carries the listening edits (sport → sports), so offsets may differ from the
+// reviewed run: the splice is found by the words around it, which must occur once.
+export function syncListeningText(analysis, segmentId, { start, before, after, oldText }) {
   const material = analysis?.materials?.[segmentId]
   if (!material) return []
-  if (material.transcript !== oldText) return [`${segmentId} 的原文与封存源稿不同`]
-  const unresolved = []
-  const end = start + before.length
+  const text = material.transcript
+  const contextStart = Math.max(0, start - 12)
+  const context = oldText.slice(contextStart, start + before.length + 12)
+  const found = text.indexOf(context)
+  if (found < 0 || text.indexOf(context, found + 1) >= 0) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
+  const at = found + start - contextStart
+  const end = at + before.length
+  const next = text.slice(0, at) + after + text.slice(end)
   const shift = after.length - before.length
+  const unresolved = []
   // A quote or sentence that starts or ends inside the edited words has no exact new range.
-  const move = (from, to) => to <= start ? [from, to] : from >= end ? [from + shift, to + shift]
-    : from <= start && to >= end ? [from, to + shift] : null
+  const move = (from, to) => to <= at ? [from, to] : from >= end ? [from + shift, to + shift]
+    : from <= at && to >= end ? [from, to + shift] : null
   for (const sentence of material.sentences ?? []) {
-    const moved = oldText.slice(sentence.utf16Start, sentence.utf16End) === sentence.en
+    const moved = text.slice(sentence.utf16Start, sentence.utf16End) === sentence.en
       ? move(sentence.utf16Start, sentence.utf16End) : null
     if (!moved) { unresolved.push(sentence.id); continue }
-    Object.assign(sentence, { en: newText.slice(...moved), utf16Start: moved[0], utf16End: moved[1] })
+    Object.assign(sentence, { en: next.slice(...moved), utf16Start: moved[0], utf16End: moved[1] })
   }
   for (const id of material.questionIds ?? []) {
     const evidence = analysis.questions?.[id]?.evidence
-    if (!evidence?.quote || newText.includes(evidence.quote)) continue
-    const from = oldText.indexOf(evidence.quote)
-    const moved = from >= 0 && oldText.indexOf(evidence.quote, from + 1) < 0 ? move(from, from + evidence.quote.length) : null
+    const quote = evidence?.quote
+    if (!quote) continue
+    const places = []
+    for (let from = text.indexOf(quote); from >= 0; from = text.indexOf(quote, from + 1)) places.push(from)
+    if (places.length && places.every(from => from + quote.length <= at || from >= end)) continue
+    // Which of two equal quotes was meant is unknown once the edit touches one of them.
+    const moved = places.length === 1 ? move(places[0], places[0] + quote.length) : null
     if (!moved) { unresolved.push(id); continue }
-    evidence.quote = newText.slice(...moved)
+    evidence.quote = next.slice(...moved)
   }
-  material.transcript = newText
+  material.transcript = next
   return unresolved
 }
