@@ -45,6 +45,7 @@ import { CLOZE_OPTION, isClozeOption, optionPhraseGloss } from '../../shared/pap
 import { isVerbSense, pastTenseOnly, senseFitsForm } from '../../shared/paper-dictionary/formSense.mjs'
 import { fillSenseExamples } from './senseExamples.mjs'
 import { createWordBreakdowns } from './wordBreakdown.mjs'
+import { isExtraEntryId } from './extraEntryCards.mjs'
 import { paperVocabularyViewer } from './paperVocabulary.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from './gaokao.mjs'
 import { buildSenseCandidates, createSensePickAdapter } from './sensePick.mjs'
@@ -432,10 +433,14 @@ export function createPaperDictionaryRuntime({
       ? slice.selectedText.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : ''
     const literalId = literalText && literalText.length <= MAX_WORD_UTF16
       ? otter?.searchId?.(literalText, dictionary().db) ?? null : null
-    const entry = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
+    const listed = primary?.entry ?? match?.entry ?? (found?.kind === 'phrase' ? null : found)
       ?? (literalId ? otter.entryById(literalId) : null)
-    // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形。
+    // 没有词条的词退到超纲词条（cognitive，BUB-595）：只给释义，没有本文义。
+    const fallbackId = word && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
+    const entry = listed ?? (fallbackId ? otter.entryById(fallbackId) : null)
+    // 排查用（前端不显示）：词条从哪来。side-rows 底座的行、git-rows git 分片的行、literal 按选中字面、surface 按词形、extra 超纲词条。
     const lookupSource = !entry ? null
+      : isExtraEntryId(entry.entryId) ? 'extra'
       : primary || match?.entry === entry ? (side ? 'side-rows' : 'git-rows')
         : literalId && entry.entryId === literalId && !word ? 'literal' : 'surface'
     // 预制短语索引没收到这一处时，现场比对紧跟着的短语（Sprang up → spring up）。
@@ -539,6 +544,8 @@ export function createPaperDictionaryRuntime({
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
   async function withRelatedPhrases(entry, { forPassages = false, context = null } = {}) {
     if (!entry) return null
+    // 超纲词条（x:）没有例句、出现行和频次，直接给。
+    if (isExtraEntryId(entry.entryId)) return entry
     // 例句出处：撤下的卷不出例句；当前读者打不开的卷（生产里没有、或软发布而不是员工）例句照出，
     // 出处只给文字不给链接（linkable: false）。规划线程 2026-12-11 定（BUB-479）。
     const viewSenses = list => list.map(sense => ({
@@ -592,7 +599,8 @@ export function createPaperDictionaryRuntime({
     admitEntry(context, userId)
     const found = entryId
       ? entryId.length <= MAX_WORD_UTF16 && requireOtter().entryById(entryId)
-      : surface && surface.length <= MAX_WORD_UTF16 && requireOtter().find(surface)
+      : surface && surface.length <= MAX_WORD_UTF16
+        && (requireOtter().find(surface) ?? otter.entryById(otter.findFallbackId?.(surface, dictionary().db) ?? ''))
     return withRelatedPhrases(found, { context })
   }
 
@@ -717,7 +725,7 @@ export function createPaperDictionaryRuntime({
 
   function search({ surface, context, userId }) {
     admitEntry(context, userId)
-    return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().search(surface, dictionary().db) : null
+    return surface && surface.length <= MAX_WORD_UTF16 ? requireOtter().searchAll(surface, dictionary().db) : null
   }
 
   function senseRecordFromReply(reply) {

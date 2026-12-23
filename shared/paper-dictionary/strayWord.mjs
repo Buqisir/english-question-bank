@@ -62,6 +62,22 @@ const TIGHT_PREFIXES = new Set(['ex', 'in', 'im', 'il', 'ir', 'co', 'de', 'en', 
 const PREFIXES = ['un', 'dis', 'in', 'im', 'il', 'ir', 're', 'non', 'over', 'under', 'mis', 'pre', 'post', 'inter',
   'multi', 'self', 'co', 'anti', 'sub', 'super', 'out', 'up', 'down', 'ex', 'semi', 'mid', 'tele', 'micro', 'bio', 'en', 'eco', 'de', 'trans', 'e-', 'by', 'auto']
 
+// 要拿去拆的原形：ECDICT 有原形就只用原形（revenues 不能按 re + venues 拆）；没有就试去掉 s / es / ies / ed / ing
+// （influencers、pedestrianised 这类派生词的屈折形词形表没收），最后才用原词。
+// 查词退到超纲词条（server/paper-dictionary/extraEntryCards.mjs）也用这一份还原。
+export function plainFormsOf(word, lemmas) {
+  if (Object.hasOwn(lemmas, word)) return [lemmas[word]]
+  const out = []
+  const tries = [[/ies$/u, 'y'], [/ied$/u, 'y'], [/([^s])s$/u, '$1'], [/(?:ss|sh|ch|x)es$/u, m => m.slice(0, -2)],
+    [/ed$/u, 'e'], [/ed$/u, ''], [/ing$/u, 'e'], [/ing$/u, '']]
+  for (const [pattern, replacement] of tries) {
+    if (!pattern.test(word)) continue
+    const stem = word.replace(pattern, replacement)
+    if (stem.length >= 4 && !out.includes(stem)) out.push(stem)
+  }
+  return [...out, word]
+}
+
 export function createStrayClassifier({ known, lemmas = {} }) {
   // knownWordForms 附带的 entryId → 有没有动词词形（过去式、分词、三单）；没带就不查（老调用方）。
   // 只看「有复数或比较级、却没有动词词形」的词条（income 有 incomes），一个词形都没有的（entitle）不算数据缺。
@@ -138,20 +154,7 @@ export function createStrayClassifier({ known, lemmas = {} }) {
     return null
   }
 
-  // 要拿去拆的原形：ECDICT 有原形就只用原形（revenues 不能按 re + venues 拆）；没有就试去掉 s / es / ies / ed / ing
-  // （influencers、pedestrianised 这类派生词的屈折形词形表没收），最后才用原词。
-  function plainForms(word) {
-    if (Object.hasOwn(lemmas, word)) return [lemmas[word]]
-    const out = []
-    const tries = [[/ies$/u, 'y'], [/ied$/u, 'y'], [/([^s])s$/u, '$1'], [/(?:ss|sh|ch|x)es$/u, m => m.slice(0, -2)],
-      [/ed$/u, 'e'], [/ed$/u, ''], [/ing$/u, 'e'], [/ing$/u, '']]
-    for (const [pattern, replacement] of tries) {
-      if (!pattern.test(word)) continue
-      const stem = word.replace(pattern, replacement)
-      if (stem.length >= 4 && !out.includes(stem)) out.push(stem)
-    }
-    return [...out, word]
-  }
+  const plainForms = word => plainFormsOf(word, lemmas)
 
   // 连字符合成词的每一段也按 classify 的规矩拆（computer-assisted 不能拆出 as）。
   function partBase(part) {

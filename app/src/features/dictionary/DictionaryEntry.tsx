@@ -8,7 +8,7 @@ import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, fetchOtterSenseExamples, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
+import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
@@ -82,7 +82,7 @@ export function DictionaryEntry(props: EntryProps) {
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
   const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
   const Title = word ? 'h1' : 'h2'
-  const title = entry?.headword ?? (word?.startsWith('w:') ? null : word) ?? quick?.surface
+  const title = entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface
   const returnInHistory = Boolean(returnHref && window.history.state?.otterFromSelection)
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export function DictionaryEntry(props: EntryProps) {
   }, [redirectedFrom, word])
 
   // 没例句的义项：词条先出来，再去生产词典索引里补一句（失败或没就绪就保持只列义项）。
-  const missingSenseIds = full && entry ? [
+  const missingSenseIds = full && entry && !isExtraEntry(entry) ? [
     ...entry.senses.filter(s => !s.folded && s.origin !== 'dictionary'),
     ...entry.senses.filter(s => s.folded),
   ].filter(s => !s.examples.length).slice(0, FILL_SENSE_LIMIT).map(s => s.senseId).join(',') : ''
@@ -268,7 +268,7 @@ export function DictionaryEntry(props: EntryProps) {
       {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}
       {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
       {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
-      {!quick && entry === null && (word && !word.startsWith('w:')
+      {!quick && entry === null && (word && !isEntryId(word)
         ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
         : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
@@ -295,7 +295,7 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       ))}
       {!formBase?.first && baseSection}
-      {full && entry && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
       {full && relatedPhrases.length > 0 && (
         <section aria-label="相关短语" className="otter-senses">
           <h3>相关短语</h3>
@@ -312,7 +312,7 @@ export function DictionaryEntry(props: EntryProps) {
           </Button>}
         </section>
       )}
-      {full && entry && !isPhrase && <WordInsights entryId={entry.entryId} />}
+      {full && entry && !isPhrase && !isExtraEntry(entry) && <WordInsights entryId={entry.entryId} />}
     </div>
   )
 }

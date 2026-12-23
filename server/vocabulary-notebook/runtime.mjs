@@ -16,6 +16,7 @@ import {
 } from '../../shared/vocabulary-notebook/constants.mjs'
 import { buildSenseCandidates } from '../paper-dictionary/sensePick.mjs'
 import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
+import { isExtraEntryId } from '../paper-dictionary/extraEntryCards.mjs'
 import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
@@ -380,7 +381,8 @@ export function createVocabularyNotebookRuntime({
       if (match?.entry) return { word: wordFromOtterEntry(match.entry), senseId: match.senseId ?? null, senseSource: 'legacy' }
     }
     if (otter) {
-      const id = otter.findId(surface)
+      // 没有词条的词退到超纲词条（x:，BUB-595），和词卡同一条。
+      const id = otter.findId(surface) ?? otter.findFallbackId?.(surface)
       const entry = id ? otter.entryById(id) : null
       if (entry) return { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
     }
@@ -804,11 +806,13 @@ export function createVocabularyNotebookRuntime({
     const targets = []
     for (const row of rows) {
       if (isEntryKey(row.word_key)) {
-        const entry = row.entry_id && redirects.isRedirected(row.entry_id) ? otter.entryById(row.entry_id) : null
+        // 超纲词条升成了正式词条（x:foo → w:foo）和被并的词条一样，改挂到现在的词条。
+        const entry = row.entry_id && (redirects.isRedirected(row.entry_id) || isExtraEntryId(row.entry_id)) ? otter.entryById(row.entry_id) : null
         if (entry?.redirectedFrom) targets.push({ row, word: wordFromOtterEntry(entry), redirect: true })
         continue
       }
       const id = otter.findId(row.headword) ?? otter.findId(row.word_key.replace(/^(?:lemma|surface):/u, ''))
+        ?? otter.findFallbackId?.(row.headword)
       const entry = id ? otter.entryById(id) : null
       if (entry) targets.push({ row, word: wordFromOtterEntry(entry) })
     }

@@ -7,6 +7,7 @@ import { buildSelectionSourceFromConsumption } from '../../../../../shared/paper
 import type { WholePaperConsumption } from '../../paper-intelligence/canonicalConsumptionClient.ts'
 import {
   fetchPaperDictionaryStatus,
+  isExtraEntry,
   requestPaperDictionaryLookup,
   requestPaperDictionarySense,
   type OtterEntry,
@@ -735,6 +736,7 @@ export function usePaperSelectionTranslation({
 
   useEffect(() => {
     if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass
+      || (dictionaryResult.otter && isExtraEntry(dictionaryResult.otter))
       || (!dictionaryResult.otter && !dictionaryResult.entries.length)) return undefined
     scheduleSense(snapshot, dictionaryResult.otter)
     return () => clearSenseTimer()

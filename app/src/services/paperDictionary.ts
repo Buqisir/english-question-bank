@@ -187,8 +187,13 @@ export async function retryOnceWhenWarming(send: () => Promise<Response>, signal
   return send()
 }
 
+/** 是词条编号（w: 正式词条、x: 超纲词条），不是单词本身。 */
+export const isEntryId = (word: string) => /^[wx]:/u.test(word)
+/** 超纲词条（BUB-595）：只有音标和释义，没有例句、出处、频次。 */
+export const isExtraEntry = (entry: Pick<OtterEntry, 'entryId'>) => entry.entryId.startsWith('x:')
+
 export async function fetchOtterEntry(word: string, signal: AbortSignal): Promise<OtterEntry | null> {
-  const params = new URLSearchParams({ [word.startsWith('w:') ? 'id' : 'w']: word })
+  const params = new URLSearchParams({ [isEntryId(word) ? 'id' : 'w']: word })
   const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/entry?${params}`, { signal }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)

@@ -9,6 +9,7 @@ import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './ot
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
+import { createExtraEntryCards, isExtraEntryId } from './extraEntryCards.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
 
@@ -125,6 +126,10 @@ const commonWordsOf = vocabulary => new Set((vocabulary?.entries ?? []).flatMap(
 
 const otterDataDir = rootDir => path.join(rootDir, 'server', 'paper-dictionary', 'otter-data')
 
+// 超纲词条和还原用的词形表（BUB-595）；词形表随代码部署，按本模块的位置找。没有超纲词条文件就不用词形表。
+const extraFile = dir => path.join(dir, 'extra-entries.json')
+const LEMMA_FILE = path.join(import.meta.dirname, '../../shared/paper-dictionary/data/ecdict-lemmas.json')
+
 function entryFileNames(entriesDir) {
   return readOptional(() => readdirSync(entriesDir), []).filter(name => name.endsWith('.json')).sort()
 }
@@ -135,7 +140,9 @@ export function openOtterDictionary(rootDir) {
   for (const name of entryFileNames(build.entriesDir)) build.add(name, JSON.parse(readFileSync(path.join(build.entriesDir, name), 'utf8')))
   const index = readOptional(() => JSON.parse(readFileSync(path.join(dir, 'occurrences', 'index.json'), 'utf8')), {})
   const vocabulary = readOptional(() => JSON.parse(readFileSync(path.join(rootDir, OTTER_VOCABULARY_FILE), 'utf8')), { entries: [] })
-  return build.finish(index, vocabulary)
+  const doc = readOptional(() => JSON.parse(readFileSync(extraFile(dir), 'utf8')), null)
+  const extras = createExtraEntryCards({ doc, lemmas: doc ? JSON.parse(readFileSync(LEMMA_FILE, 'utf8')).lemmas : {} })
+  return build.finish(index, vocabulary, null, extras)
 }
 
 // Each file takes four trips through the event loop (open, stat, read, close). While index builds
@@ -193,13 +200,23 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
     endSlice()
   }
   rest()
-  const [indexText, vocabularyText] = await Promise.all([
+  const [indexText, vocabularyText, extraText] = await Promise.all([
     optionalText(path.join(dir, 'occurrences', 'index.json')), optionalText(path.join(rootDir, OTTER_VOCABULARY_FILE)),
+    optionalText(extraFile(dir)),
   ])
+  const lemmaText = extraText === null ? null : await readFile(LEMMA_FILE, 'utf8')
   await pause()
   sliceStart = performance.now()
   const index = indexText === null ? {} : JSON.parse(indexText)
   const vocabulary = vocabularyText === null ? { entries: [] } : JSON.parse(vocabularyText)
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const doc = extraText === null ? null : JSON.parse(extraText)
+  endSlice()
+  await pause()
+  sliceStart = performance.now()
+  const extras = createExtraEntryCards({ doc, lemmas: lemmaText === null ? {} : JSON.parse(lemmaText).lemmas })
   endSlice()
   await pause()
   sliceStart = performance.now()
@@ -217,7 +234,7 @@ export async function openOtterDictionaryAsync(rootDir, { sliceMs = 5, pause = (
   endSlice()
   await pause()
   sliceStart = performance.now()
-  const dictionary = build.finish(index, vocabulary, search)
+  const dictionary = build.finish(index, vocabulary, search, extras)
   endSlice()
   stats.ms = performance.now() - started
   return dictionary
@@ -263,14 +280,14 @@ function createOtterBuilder(rootDir) {
     const senseEntry = senseEntryOf(parsed)
     if (senseEntry) senseEntries.set(senseEntry.entryId, senseEntry)
   }
-  return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null) => finishOtterDictionary({
+  return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionary({
     rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries,
-    index, vocabulary, search,
+    index, vocabulary, search, extras,
   }) }
 }
 
 function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
-  paperTitles, senseEntries, index, vocabulary, search: builtSearch }) {
+  paperTitles, senseEntries, index, vocabulary, search: builtSearch, extras }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
@@ -428,12 +445,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   }
   // 被并的旧词条 id 给保留词条，带 redirectedFrom（BUB-512）：词条页、在卷子里、生词本读的都是保留词条。
   function entryById(entryId) {
+    if (isExtraEntryId(entryId)) return extraEntryById(entryId)
     const kept = redirects.get(entryId)
     if (kept) {
       const entry = fileEntry(kept)
       return entry ? { ...entry, redirectedFrom: entryId } : null
     }
     return fileEntry(entryId)
+  }
+  // 超纲词条升成正式词条后 x: 那条就从数据里撤了：旧链接、生词本里存的 x: id 给正式词条，和被并的旧词条一样带 redirectedFrom。
+  function extraEntryById(entryId) {
+    const extra = extras.entryById(entryId)
+    if (extra) return extra
+    const promoted = findId(entryId.slice(2))
+    const entry = promoted ? fileEntry(promoted) : null
+    return entry ? { ...entry, redirectedFrom: entryId } : null
   }
   // 词条文件本身（被并的旧词条也照读）：git 出处分片里旧词条的行要用它自己的写法定位。
   function fileEntry(entryId) {
@@ -470,6 +496,23 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     const id = own || base === null ? own : rawFindId(base)
     return id ? keptId(id) : id
   }
+  // 词条、词形都查不到时退到哪（BUB-595）：词头或变体只是写法不同的词条（checkup → check-up），再到超纲词条（cognitive）。
+  // 靠去尾还原的超纲词条要让着以这个词开头的短语（according 是 according to，不是 accord）。
+  function findFallbackId(surface, db) {
+    if (/\s/u.test(String(surface ?? '').trim())) return null
+    const own = extras.findId(surface)
+    const hit = search(surface, db, findId)
+    if (hit && !hit.alternatives.length && searchById.get(hit.entryId)?.kind === 'word') return hit.entryId
+    if (!own || !hit) return own
+    return own === `x:${normalizeSearch(surface)}` ? own : null
+  }
+  /** 查词框：短语只是以这个词开头（agony → agony aunt）时，超纲词条在前，短语放「也可能是」。 */
+  function searchAll(surface, db) {
+    const hit = search(surface, db, findId)
+    const id = findId(surface) ? null : findFallbackId(surface, db)
+    if (!isExtraEntryId(id)) return hit
+    return { entryId: id, alternatives: hit ? [{ entryId: hit.entryId, headword: headwordOf.get(hit.entryId) }, ...hit.alternatives].slice(0, 5) : [] }
+  }
   return {
     available: files.size > 0,
     phrasesAvailable,
@@ -487,6 +530,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     judgedSense,
     findId,
     paperRows,
+    findFallbackId,
+    searchAll,
     search: (surface, db) => search(surface, db, findId),
     searchId: (surface, db) => search(surface, db, findId)?.entryId ?? null,
     find: surface => entryById(findId(surface)),

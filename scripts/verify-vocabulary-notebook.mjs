@@ -643,6 +643,28 @@ check('one relink log line, no user id in it', relinkLog.length === 1 && relinkL
   && !relinkLog[0].includes('local'), relinkLog.join('\n'))
 currentOtter = otter
 
+// BUB-595: a word without an entry is kept by its extra entry (x:), with that gloss, in any form; once the word gets
+// its own entry the saved word moves there.
+const extraBody = 'Cognitive skills matter. Our colleagues left. A colleague stayed.'
+papers.set('paper-extra', paperFixture({ paperId: 'paper-extra', body: extraBody }))
+currentOtter = missingOtter
+const extraRuntime = makeRuntime('extra.sqlite', { getOtterDictionary: () => currentOtter })
+const extraAdd = (word, mutation) => extraRuntime.add('local', v1Body('reading-a/body', extraBody.indexOf(word), extraBody.indexOf(word) + word.length, word, mutation, 'paper-extra'))
+await extraAdd('colleagues', 'mutation-extra-old')
+currentOtter = otter
+const extraAt = extraBody.lastIndexOf('colleague')
+await extraRuntime.add('local', v1Body('reading-a/body', extraAt, extraAt + 9, 'colleague', 'mutation-extra-new', 'paper-extra'))
+await extraAdd('Cognitive', 'mutation-extra-cog')
+const extraWords = extraRuntime.listWords('local', {}, { viewer }).items
+check('words without an entry are kept by the extra entry, with its gloss; a word saved before joins it',
+  extraWords.length === 2 && extraWords.find(item => item.wordKey === 'x:cognitive')?.gloss.text === '认知的；认识的'
+  && extraWords.find(item => item.wordKey === 'x:colleague')?.occurrenceCount === 2, JSON.stringify(extraWords.map(item => [item.wordKey, item.occurrenceCount, item.gloss])))
+currentOtter = { ...otter, entryById: id => id === 'x:colleague' ? { ...approach, redirectedFrom: id } : otter.entryById(id) }
+const promoted = extraRuntime.listWords('local', {}, { viewer }).items
+check('a word saved by an extra entry moves to its own entry once there is one', promoted.some(item => item.wordKey === 'w:approach' && item.occurrenceCount === 2)
+  && !promoted.some(item => item.wordKey === 'x:colleague'), JSON.stringify(promoted.map(item => item.wordKey)))
+currentOtter = otter
+
 // ---- enrichment uses the dictionary gloss, translation keeps its switch -------------------------------
 
 const enrichRuntime = makeRuntime('enrich.sqlite')

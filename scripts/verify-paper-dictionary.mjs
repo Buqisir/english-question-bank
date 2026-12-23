@@ -33,7 +33,8 @@ import { installOtterPhraseFixture, laterText, officeText, takeOffText, source a
 import { sourcePartsOfInlines, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
 import { isClozeOption } from '../shared/paper-selection/clozeOption.mjs'
 import { selectionSpans } from '../server/paper-dictionary/sideLookup.mjs'
-import { isStemExample, openOtterDictionary, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
+import { extraIpa } from '../server/paper-dictionary/extraEntryCards.mjs'
+import { isStemExample, openOtterDictionary, openOtterDictionaryAsync, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
@@ -1507,6 +1508,66 @@ evilRuntime.close()
   ]) {
     check(`Otter search without the offline lexicon: ${query}`, dict.searchId(query) === expected)
   }
+  {
+    // 没有词条的词退到超纲词条（BUB-595）：词形还原、写法、让着谁、接口都在这里。
+    const extraDoc = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json'), 'utf8'))
+    const extraIds = Object.keys(extraDoc.entries)
+    const cards = extraIds.map(id => dict.entryById(id))
+    const usedPos = new Set(['n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'pron.', 'num.', 'interj.', 'aux.', '前缀', ''])
+    check(`all ${extraIds.length} extra entries make a card: own headword, a gloss, the dictionary's part-of-speech names, no example or count`,
+      extraIds.length > 9000 && cards.every((card, at) => card?.entryId === extraIds[at] && card.headword && card.senses.length
+        && card.senses.every(sense => usedPos.has(sense.pos) && sense.glossZh && !/^\[[计医化]\]/u.test(sense.glossZh) && !sense.examples.length)
+        && card.lists.length === 0 && card.counts.gaokao + card.counts.mock === 0),
+      JSON.stringify(cards.find(card => !card?.senses.every(sense => usedPos.has(sense.pos)))))
+    const shown = cards.map(card => card.pronunciations[0].ipa.uk).filter(Boolean)
+    check('extra entry IPA is written like the dictionary (no ECDICT look-alike letters or marks)',
+      shown.length > 9300 && shown.every(ipa => /^\/[^әєε:'.,;^@?\\]+\/$/u.test(ipa)) && extraIpa("ә'nælәsis") === '/əˈnæləsɪs/'
+      && extraIpa("kәn'v\\\\:tә(r)") === '/kənˈvɜːtə(r)/' && extraIpa("dai'lju:ʃәn, di'l-") === '/daɪˈljuːʃən/' && extraIpa('-fitʃә') === null, shown.length)
+    for (const [surface, expected] of [
+      ['cognitive', 'x:cognitive'], ['Cognitive', 'x:cognitive'], ['colleagues', 'x:colleague'], ['mentor’s', 'x:mentor'], ['mentors’', 'x:mentor'],
+      ['podcasts', 'x:podcast'], ['checkup', 'w:check-up'], ['stock', 'x:stock'],
+      ['according', null], ['been', null], ['don’t', null], ['it’s', null], ['cognitive skills', null], ['zzxqy', null], ['', null],
+    ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))
+    const searched = query => { const hit = dict.searchAll(query, null); return hit && [hit.entryId, ...hit.alternatives.map(item => item.entryId)].join(' ') }
+    check('the search box finds extra entries, a phrase starting with the word goes to the alternatives, listed words are untouched',
+      searched('cognitive') === 'x:cognitive' && searched('colleagues') === 'x:colleague' && searched('agony') === 'x:agony w:agony-aunt'
+      && searched('according') === 'w:according-to' && searched('value') === JSON.parse(JSON.stringify(dict.search('value', null).entryId))
+      && dict.search('cognitive', null) === null, JSON.stringify(['cognitive', 'agony', 'value'].map(searched)))
+    check('a stored extra id whose word got its own entry answers with that entry; an unknown one with nothing',
+      dict.entryById('x:value')?.entryId === 'w:value' && dict.entryById('x:value').redirectedFrom === 'x:value' && dict.entryById('x:zzxqy') === null)
+    const loaded = await openOtterDictionaryAsync(rootDir)
+    check('the asynchronous open carries the same extra entries',
+      JSON.stringify(loaded.entryById('x:cognitive')) === JSON.stringify(dict.entryById('x:cognitive')) && loaded.findFallbackId('colleagues') === 'x:colleague')
+
+    const extraText = 'Cognitive skills matter, and she gave colleagues advice.'
+    const extraSource = { paperId: 'paper-extra', sourceRevision: 'rev-extra', streams: [
+      { streamId: 'g/body', text: extraText, role: 'passage-body', groupId: 'g', flow: true, leaves: [{ kind: 'paragraph', id: 'p', start: 0, end: extraText.length }] },
+      { streamId: 'g/option', text: 'cognitive', role: 'option', groupId: 'g', optionClass: 'cloze-option', leaves: [{ kind: 'option', id: 'q1:A', start: 0, end: 9 }] }] }
+    const extraRuntime = createPaperDictionaryRuntime({ rootDir, loadSource: () => extraSource,
+      env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: path.join(temp, 'missing-legacy.sqlite'), QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173' } })
+    const extraContext = { ...context, paperDictionary: extraRuntime }
+    const pick = async (selectedText, stream = extraSource.streams[0]) => (await lookup({ schemaVersion: 'paper-dictionary-request-v1',
+      paperId: extraSource.paperId, sourceRevision: extraSource.sourceRevision, segments: [{ streamId: stream.streamId,
+        start: stream.text.indexOf(selectedText), end: stream.text.indexOf(selectedText) + selectedText.length, selectedText }] }, extraContext)).parsed
+    const [cognitive, colleagues, gave, option] = [await pick('Cognitive'), await pick('colleagues'), await pick('gave'), await pick('cognitive', extraSource.streams[1])]
+    check('a word on the paper without an entry answers with the extra entry and no in-text sense; a listed word is untouched',
+      cognitive.status === 'found' && cognitive.lookupSource === 'extra' && cognitive.otter.senses[0].glossZh === '认知的；认识的' && cognitive.otterSenseId === null
+      && colleagues.otter?.entryId === 'x:colleague' && gave.otter?.entryId === 'w:give' && gave.lookupSource === 'surface', JSON.stringify(cognitive))
+    check('an option word answers with the same extra entry and no lead sense', option.optionClass === 'cloze-option' && option.leadSenseId === null
+      && JSON.stringify(option.otter) === JSON.stringify(cognitive.otter))
+    const get = async (route, query) => {
+      const response = createResponse()
+      await routeBy('GET', `/api/paper-dictionary/${route}`).handle({ response, url: new URL(`http://x/api/paper-dictionary/${route}?${new URLSearchParams(query)}`), context: extraContext })
+      return response
+    }
+    const byId = await get('entry', { id: 'x:cognitive' })
+    const byWord = await get('entry', { w: 'colleagues' })
+    const found = await get('search', { w: 'cognitive' })
+    check('the entry and search endpoints serve extra entries by id and by word',
+      byId.parsed.headword === 'cognitive' && byWord.parsed.entryId === 'x:colleague' && found.parsed.entryId === 'x:cognitive'
+      && (await get('entry', { id: 'x:zzxqy' })).statusCode === 404 && (await get('entry', { w: 'zzxqy' })).statusCode === 404)
+    extraRuntime.close()
+  }
   const lookupDueTo = (example, text = example.text) => {
     const { paperId, groupId, locator } = example.source
     const start = text.indexOf('due to')
@@ -1899,6 +1960,11 @@ async function verifyBrowser() {
     check('a phrase link from an option opens the entry without an in-text sense; from a passage with it',
       !(await phraseHref('experienced', false, { optionClass: 'cloze-option', leadSenseId: null })).includes('wordSense')
       && (await phraseHref('experienced', true, {})).includes('wordSense='))
+    // 超纲词条（BUB-595）：同一张卡，标「超纲」，没有「本文」，不去问本文义。
+    const cognitiveCard = await optionCard('cognitive', openOtterDictionary(rootDir).entryById('x:cognitive'), null, { otterSenseId: null })
+    check('an extra entry uses the usual card: 超纲, IPA, part of speech and gloss, no 本文 and no sense call',
+      ['超纲', '/ˈkɒɡnɪtɪv/', 'adj.', '认知的；认识的', '完整词条'].every(text => cognitiveCard.text.includes(text))
+      && !cognitiveCard.text.includes('本文') && cognitiveCard.senseCalls === 0, JSON.stringify(cognitiveCard))
     check('the same sense outside an option is still marked 本文',
       (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))
 
