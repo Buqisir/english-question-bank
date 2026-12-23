@@ -1,0 +1,79 @@
+{
+  "entryId": "w:homeland",
+  "headword": "homeland",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "home",
+        "kind": "part",
+        "entryId": "w:home"
+      },
+      {
+        "text": "land",
+        "kind": "part",
+        "entryId": "w:land"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhəʊmˌlænd/",
+    "us": "/ˈhoʊmˌlænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:homeland#p-main",
+      "ipa": {
+        "uk": "/ˈhəʊmˌlænd/",
+        "us": "/ˈhoʊmˌlænd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "homelands",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:homeland#s1",
+      "pos": "n.",
+      "glossZh": "祖国；家乡",
+      "pronunciationId": "w:homeland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

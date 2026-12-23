@@ -1,0 +1,79 @@
+{
+  "entryId": "w:bathhouse",
+  "headword": "bathhouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "bath",
+        "kind": "part",
+        "entryId": "w:bath"
+      },
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɑːθhaʊs/",
+    "us": "/ˈbæθhaʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bathhouse#p-main",
+      "ipa": {
+        "uk": "/ˈbɑːθhaʊs/",
+        "us": "/ˈbæθhaʊs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bathhouses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bathhouse#s1",
+      "pos": "n.",
+      "glossZh": "澡堂；公共浴室",
+      "pronunciationId": "w:bathhouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

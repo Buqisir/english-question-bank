@@ -1,0 +1,79 @@
+{
+  "entryId": "w:battlefield",
+  "headword": "battlefield",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "battle",
+        "kind": "part",
+        "entryId": "w:battle"
+      },
+      {
+        "text": "field",
+        "kind": "part",
+        "entryId": "w:field"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbætəlˌfiːld/",
+    "us": "/ˈbætəlˌfiːld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:battlefield#p-main",
+      "ipa": {
+        "uk": "/ˈbætəlˌfiːld/",
+        "us": "/ˈbætəlˌfiːld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "battlefields",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:battlefield#s1",
+      "pos": "n.",
+      "glossZh": "战场",
+      "pronunciationId": "w:battlefield#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

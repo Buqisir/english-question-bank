@@ -18,6 +18,10 @@
       "w:astonishing",
       "w:astonish"
     ],
+    "authorized": [
+      "w:authorized",
+      "w:authorize"
+    ],
     "automated": [
       "w:automated",
       "w:automate"
@@ -74,6 +78,14 @@
       "w:captivated",
       "w:captivate"
     ],
+    "carving": [
+      "w:carving",
+      "w:carve"
+    ],
+    "centred": [
+      "w:centred",
+      "w:centre"
+    ],
     "certified": [
       "w:certified",
       "w:certify"
@@ -85,6 +97,14 @@
     "cleaner": [
       "w:cleaner",
       "w:clean"
+    ],
+    "coating": [
+      "w:coating",
+      "w:coat"
+    ],
+    "commoner": [
+      "w:commoner",
+      "w:common"
     ],
     "complicated": [
       "w:complicated",
@@ -125,6 +145,10 @@
     "dazzling": [
       "w:dazzling",
       "w:dazzle"
+    ],
+    "deafening": [
+      "w:deafening",
+      "w:deafen"
     ],
     "deepening": [
       "w:deepening",
@@ -190,6 +214,10 @@
       "w:feeling",
       "w:feel"
     ],
+    "filling": [
+      "w:filling",
+      "w:fill"
+    ],
     "finding": [
       "w:finding",
       "w:find"
@@ -242,6 +270,10 @@
       "w:limited",
       "w:limit"
     ],
+    "listing": [
+      "w:listing",
+      "w:list"
+    ],
     "living": [
       "w:living",
       "w:live"
@@ -257,6 +289,10 @@
     "manufacturing": [
       "w:manufacturing",
       "w:manufacture"
+    ],
+    "marking": [
+      "w:marking",
+      "w:mark"
     ],
     "meaning": [
       "w:meaning",
@@ -647,8 +683,14 @@
     "ads": [
       "w:ad"
     ],
+    "dropping": [
+      "w:drop"
+    ],
     "felt": [
       "w:feel"
+    ],
+    "happening": [
+      "w:happen"
     ],
     "led": [
       "w:lead"
@@ -665,6 +707,10 @@
       "w:analyse",
       "w:analysis"
     ],
+    "authorised": [
+      "w:authorize",
+      "w:authorized"
+    ],
     "bases": [
       "w:base",
       "w:basis"
@@ -680,6 +726,10 @@
     "bathing": [
       "w:bath",
       "w:bathe"
+    ],
+    "centered": [
+      "w:centre",
+      "w:centred"
     ],
     "diagnoses": [
       "w:diagnose",

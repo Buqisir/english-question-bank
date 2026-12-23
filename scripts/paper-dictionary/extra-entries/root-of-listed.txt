@@ -1,7 +1,6 @@
 # 分类器 rootOfListed 能命中的全部词根（词根 课标词条），人工逐个看过。verify-stray-word 比对这份清单：
 # 新命中先人工看：对的加进来，不对的加进 strayWord.mjs 的 FALSE_ROOTS。
 administrate w:administration
-adore w:adorable
 avail w:available
 confer w:conference
 confide w:confidence
@@ -9,9 +8,7 @@ constitute w:constitution
 discriminate w:discrimination
 elevate w:elevator
 emote w:emotion
-infect w:infection
 insure w:insurance
-migrate w:migration
 opine w:opinion
 populate w:population
 profess w:profession

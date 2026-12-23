@@ -1,0 +1,85 @@
+{
+  "entryId": "w:airy",
+  "headword": "airy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:air",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "air",
+        "kind": "base",
+        "entryId": "w:air"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeəri/",
+    "us": "/ˈeəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:airy#p-main",
+      "ipa": {
+        "uk": "/ˈeəri/",
+        "us": "/ˈeəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "airier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "airiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:airy#s1",
+      "pos": "adj.",
+      "glossZh": "通风的；宽敞明亮的",
+      "pronunciationId": "w:airy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

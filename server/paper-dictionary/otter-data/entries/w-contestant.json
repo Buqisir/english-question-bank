@@ -1,0 +1,79 @@
+{
+  "entryId": "w:contestant",
+  "headword": "contestant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:contest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "contest",
+        "kind": "base",
+        "entryId": "w:contest"
+      },
+      {
+        "text": "ant",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtestənt/",
+    "us": "/kənˈtestənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:contestant#p-main",
+      "ipa": {
+        "uk": "/kənˈtestənt/",
+        "us": "/kənˈtestənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "contestants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:contestant#s1",
+      "pos": "n.",
+      "glossZh": "参赛者；选手",
+      "pronunciationId": "w:contestant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

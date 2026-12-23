@@ -1,0 +1,57 @@
+{
+  "entryId": "w:insured",
+  "headword": "insured",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈʃʊəd/",
+    "us": "/ɪnˈʃʊərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insured#p-main",
+      "ipa": {
+        "uk": "/ɪnˈʃʊəd/",
+        "us": "/ɪnˈʃʊərd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insured#s1",
+      "pos": "adj.",
+      "glossZh": "投过保的；有保险的",
+      "pronunciationId": "w:insured#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

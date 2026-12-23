@@ -1,0 +1,100 @@
+{
+  "entryId": "w:collectible",
+  "headword": "collectible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:collect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "collect",
+        "kind": "base",
+        "entryId": "w:collect"
+      },
+      {
+        "text": "ible",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "collectable"
+  ],
+  "ipa": {
+    "uk": "/kəˈlektɪbəl/",
+    "us": "/kəˈlektɪbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:collectible#p-main",
+      "ipa": {
+        "uk": "/kəˈlektɪbəl/",
+        "us": "/kəˈlektɪbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "collectibles",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "collectables",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:collectible#s1",
+      "pos": "n.",
+      "glossZh": "收藏品",
+      "pronunciationId": "w:collectible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:collectible#s2",
+      "pos": "adj.",
+      "glossZh": "值得收藏的",
+      "pronunciationId": "w:collectible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:long-running",
+  "headword": "long-running",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      },
+      {
+        "text": "running",
+        "kind": "part",
+        "entryId": "w:run"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɒŋ ˈrʌnɪŋ/",
+    "us": "/ˌlɔːŋ ˈrʌnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:long-running#p-main",
+      "ipa": {
+        "uk": "/ˌlɒŋ ˈrʌnɪŋ/",
+        "us": "/ˌlɔːŋ ˈrʌnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:long-running#s1",
+      "pos": "adj.",
+      "glossZh": "持续时间长的；长期上演的",
+      "pronunciationId": "w:long-running#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-23"
+}

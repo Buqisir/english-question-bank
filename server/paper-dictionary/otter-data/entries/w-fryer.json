@@ -1,0 +1,79 @@
+{
+  "entryId": "w:fryer",
+  "headword": "fryer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fry",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fry",
+        "kind": "base",
+        "entryId": "w:fry"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfraɪə/",
+    "us": "/ˈfraɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fryer#p-main",
+      "ipa": {
+        "uk": "/ˈfraɪə/",
+        "us": "/ˈfraɪər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fryers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fryer#s1",
+      "pos": "n.",
+      "glossZh": "炸锅",
+      "pronunciationId": "w:fryer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

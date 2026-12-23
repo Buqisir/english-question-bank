@@ -1,0 +1,72 @@
+{
+  "entryId": "w:extraordinarily",
+  "headword": "extraordinarily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:extraordinary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "extraordinary",
+        "kind": "base",
+        "entryId": "w:extraordinary"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈstrɔːdnrəli/",
+    "us": "/ɪkˌstrɔːrdəˈnerəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:extraordinarily#p-main",
+      "ipa": {
+        "uk": "/ɪkˈstrɔːdnrəli/",
+        "us": "/ɪkˌstrɔːrdəˈnerəli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:extraordinarily#s1",
+      "pos": "adv.",
+      "glossZh": "非常；格外",
+      "pronunciationId": "w:extraordinarily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

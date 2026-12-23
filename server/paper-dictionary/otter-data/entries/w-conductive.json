@@ -1,0 +1,72 @@
+{
+  "entryId": "w:conductive",
+  "headword": "conductive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conduct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "conduct",
+        "kind": "base",
+        "entryId": "w:conduct"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈdʌktɪv/",
+    "us": "/kənˈdʌktɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conductive#p-main",
+      "ipa": {
+        "uk": "/kənˈdʌktɪv/",
+        "us": "/kənˈdʌktɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conductive#s1",
+      "pos": "adj.",
+      "glossZh": "导电的；导热的",
+      "pronunciationId": "w:conductive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

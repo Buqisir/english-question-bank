@@ -554,6 +554,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:write#s-new-4b71b6e6b1cada83",
+      "pos": "n.",
+      "form": "writing",
+      "glossZh": "写作；写作技能",
+      "pronunciationId": "w:write#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -562,8 +576,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "relatedPhrases": [
     "w:write-down",
     "w:write-off",

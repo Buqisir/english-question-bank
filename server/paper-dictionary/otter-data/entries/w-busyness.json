@@ -1,0 +1,72 @@
+{
+  "entryId": "w:busyness",
+  "headword": "busyness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:busy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "busy",
+        "kind": "base",
+        "entryId": "w:busy"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɪzɪnəs/",
+    "us": "/ˈbɪzɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:busyness#p-main",
+      "ipa": {
+        "uk": "/ˈbɪzɪnəs/",
+        "us": "/ˈbɪzɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:busyness#s1",
+      "pos": "n.",
+      "glossZh": "忙碌",
+      "pronunciationId": "w:busyness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

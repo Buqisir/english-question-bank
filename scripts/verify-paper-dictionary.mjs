@@ -1598,13 +1598,13 @@ evilRuntime.close()
     for (const [surface, expected] of [
       ['abhorrent', 'x:abhorrent'], ['Abhorrent', 'x:abhorrent'], ['accordions', 'x:accordion'], ['abalone’s', 'x:abalone'], ['abalones’', 'x:abalone'],
       ['accolades', 'x:accolade'], ['checkup', 'w:check-up'], ['anymore', 'w:any-more'], ['Galápagos', 'x:galapagos'], ['Beijing', 'x:beijing'], ['lamé', null], ['Mars', 'x:mars'], ['acronym', 'x:acronym'],
-      ['barbed', null], ['deformed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
+      ['barbed', null], ['demeaning', null], ['deranged', null], ['gaping', null], ['hallowed', null],
       ['according', null], ['been', 'w:be'], ['don’t', null], ['it’s', null], ['abhorrent skills', null], ['zzxqy', null], ['', null],
     ]) check(`without an entry, "${surface}" falls back to ${expected}`, dict.findFallbackId(surface, null) === expected, dict.findFallbackId(surface, null))
     check('a leading part of speech or subject tag inside an ECDICT gloss is dropped', cards.every(card => card.senses.every(sense =>
       !/^(?:vt|vi|v|n|a|ad|adv|adj)\.\s*\S/u.test(sense.glossZh) && !/^\[(?:农|微|乐|汽车)\]/u.test(sense.glossZh))))
     check('the word forms two entries share are the known ones, each answers with one entry and names the other',
-      dict.sharedFormKeys().join(' ') === 'ad ads analyses bases bathed bathes bathing diagnoses leaves lives sunburnt', dict.sharedFormKeys().join(' '))
+      dict.sharedFormKeys().join(' ') === 'ad ads analyses authorised bases bathed bathes bathing centered diagnoses leaves lives sunburnt', dict.sharedFormKeys().join(' '))
     check('been and skies belong to be and sky only', dict.findId('been') === 'w:be' && dict.findId('skies') === 'w:sky')
     check('country and place names are flagged so the card does not call them 超纲', dict.entryById('x:beijing')?.properName === true
       && dict.entryById('x:beijing').headword === 'Beijing' && dict.entryById('x:abhorrent').properName === undefined)

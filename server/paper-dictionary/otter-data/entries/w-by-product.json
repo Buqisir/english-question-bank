@@ -1,0 +1,87 @@
+{
+  "entryId": "w:by-product",
+  "headword": "by-product",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:product",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "by",
+        "kind": "prefix"
+      },
+      {
+        "text": "product",
+        "kind": "base",
+        "entryId": "w:product"
+      }
+    ]
+  },
+  "variants": [
+    "byproduct"
+  ],
+  "ipa": {
+    "uk": "/ˈbaɪ prɒdʌkt/",
+    "us": "/ˈbaɪ prɑːdʌkt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:by-product#p-main",
+      "ipa": {
+        "uk": "/ˈbaɪ prɒdʌkt/",
+        "us": "/ˈbaɪ prɑːdʌkt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "by-products",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "byproducts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:by-product#s1",
+      "pos": "n.",
+      "glossZh": "副产品",
+      "pronunciationId": "w:by-product#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

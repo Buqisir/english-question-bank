@@ -1,0 +1,57 @@
+{
+  "entryId": "w:ecologically",
+  "headword": "ecologically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌiːkəˈlɒdʒɪkli/",
+    "us": "/ˌiːkəˈlɑːdʒɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecologically#p-main",
+      "ipa": {
+        "uk": "/ˌiːkəˈlɒdʒɪkli/",
+        "us": "/ˌiːkəˈlɑːdʒɪkli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecologically#s1",
+      "pos": "adv.",
+      "glossZh": "在生态上",
+      "pronunciationId": "w:ecologically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

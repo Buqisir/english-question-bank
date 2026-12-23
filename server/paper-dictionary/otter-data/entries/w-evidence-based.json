@@ -1,0 +1,72 @@
+{
+  "entryId": "w:evidence-based",
+  "headword": "evidence-based",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "evidence",
+        "kind": "part",
+        "entryId": "w:evidence"
+      },
+      {
+        "text": "based",
+        "kind": "part",
+        "entryId": "w:base"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈevɪdəns beɪst/",
+    "us": "/ˈevɪdəns beɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:evidence-based#p-main",
+      "ipa": {
+        "uk": "/ˈevɪdəns beɪst/",
+        "us": "/ˈevɪdəns beɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:evidence-based#s1",
+      "pos": "adj.",
+      "glossZh": "有证据支持的；循证的",
+      "pronunciationId": "w:evidence-based#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

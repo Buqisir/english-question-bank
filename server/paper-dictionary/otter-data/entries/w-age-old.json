@@ -1,0 +1,72 @@
+{
+  "entryId": "w:age-old",
+  "headword": "age-old",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "age",
+        "kind": "part",
+        "entryId": "w:age"
+      },
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌeɪdʒ ˈəʊld/",
+    "us": "/ˌeɪdʒ ˈoʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:age-old#p-main",
+      "ipa": {
+        "uk": "/ˌeɪdʒ ˈəʊld/",
+        "us": "/ˌeɪdʒ ˈoʊld/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:age-old#s1",
+      "pos": "adj.",
+      "glossZh": "古老的；由来已久的",
+      "pronunciationId": "w:age-old#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

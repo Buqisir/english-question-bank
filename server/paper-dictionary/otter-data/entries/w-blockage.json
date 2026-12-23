@@ -1,0 +1,82 @@
+{
+  "entryId": "w:blockage",
+  "headword": "blockage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:block",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "block",
+        "kind": "base",
+        "entryId": "w:block"
+      },
+      {
+        "text": "age",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈblɒkɪdʒ/",
+    "us": "/ˈblɑːkɪdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blockage#p-main",
+      "ipa": {
+        "uk": "/ˈblɒkɪdʒ/",
+        "us": "/ˈblɑːkɪdʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "blockages",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blockage#s1",
+      "pos": "n.",
+      "glossZh": "堵塞；阻塞物",
+      "pronunciationId": "w:blockage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

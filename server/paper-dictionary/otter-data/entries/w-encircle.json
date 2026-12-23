@@ -1,0 +1,94 @@
+{
+  "entryId": "w:encircle",
+  "headword": "encircle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:circle",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "circle",
+        "kind": "base",
+        "entryId": "w:circle"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈsɜːkl/",
+    "us": "/ɪnˈsɜːrkl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:encircle#p-main",
+      "ipa": {
+        "uk": "/ɪnˈsɜːkl/",
+        "us": "/ɪnˈsɜːrkl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "encircled",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "encircling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "encircles",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:encircle#s1",
+      "pos": "v.",
+      "glossZh": "环绕；包围",
+      "pronunciationId": "w:encircle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

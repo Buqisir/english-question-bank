@@ -1,0 +1,77 @@
+{
+  "entryId": "w:end-of-life",
+  "headword": "end-of-life",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "end",
+        "kind": "part",
+        "entryId": "w:end"
+      },
+      {
+        "text": "of",
+        "kind": "part",
+        "entryId": "w:of"
+      },
+      {
+        "text": "life",
+        "kind": "part",
+        "entryId": "w:life"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌend ˈəv laɪf/",
+    "us": "/ˌend ˈəv laɪf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:end-of-life#p-main",
+      "ipa": {
+        "uk": "/ˌend ˈəv laɪf/",
+        "us": "/ˌend ˈəv laɪf/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:end-of-life#s1",
+      "pos": "adj.",
+      "glossZh": "（产品）报废的；临终的",
+      "pronunciationId": "w:end-of-life#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

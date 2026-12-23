@@ -1,0 +1,79 @@
+{
+  "entryId": "w:carving",
+  "headword": "carving",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:carve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "carve",
+        "kind": "base",
+        "entryId": "w:carve"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɑːvɪŋ/",
+    "us": "/ˈkɑːrvɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:carving#p-main",
+      "ipa": {
+        "uk": "/ˈkɑːvɪŋ/",
+        "us": "/ˈkɑːrvɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "carvings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:carving#s1",
+      "pos": "n.",
+      "glossZh": "雕刻品；雕刻",
+      "pronunciationId": "w:carving#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

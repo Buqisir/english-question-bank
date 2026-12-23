@@ -1,0 +1,75 @@
+{
+  "entryId": "w:advisable",
+  "headword": "advisable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:advise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "advise",
+        "kind": "base",
+        "entryId": "w:advise"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ədˈvaɪzəbl/",
+    "us": "/ədˈvaɪzəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:advisable#p-main",
+      "ipa": {
+        "uk": "/ədˈvaɪzəbl/",
+        "us": "/ədˈvaɪzəbl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:advisable#s1",
+      "pos": "adj.",
+      "glossZh": "明智的；可取的",
+      "pronunciationId": "w:advisable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

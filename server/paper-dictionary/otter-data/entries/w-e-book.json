@@ -1,0 +1,79 @@
+{
+  "entryId": "w:e-book",
+  "headword": "e-book",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:book",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "e",
+        "kind": "prefix"
+      },
+      {
+        "text": "book",
+        "kind": "base",
+        "entryId": "w:book"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiː bʊk/",
+    "us": "/ˈiː bʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:e-book#p-main",
+      "ipa": {
+        "uk": "/ˈiː bʊk/",
+        "us": "/ˈiː bʊk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "e-books",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:e-book#s1",
+      "pos": "n.",
+      "glossZh": "电子书",
+      "pronunciationId": "w:e-book#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

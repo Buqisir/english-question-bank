@@ -1,0 +1,79 @@
+{
+  "entryId": "w:boater",
+  "headword": "boater",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:boat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "boat",
+        "kind": "base",
+        "entryId": "w:boat"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbəʊtə/",
+    "us": "/ˈboʊtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:boater#p-main",
+      "ipa": {
+        "uk": "/ˈbəʊtə/",
+        "us": "/ˈboʊtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "boaters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:boater#s1",
+      "pos": "n.",
+      "glossZh": "划船者；驾船者",
+      "pronunciationId": "w:boater#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

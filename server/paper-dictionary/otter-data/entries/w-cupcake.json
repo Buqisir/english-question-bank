@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cupcake",
+  "headword": "cupcake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cup",
+        "kind": "part",
+        "entryId": "w:cup"
+      },
+      {
+        "text": "cake",
+        "kind": "part",
+        "entryId": "w:cake"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌpkeɪk/",
+    "us": "/ˈkʌpkeɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cupcake#p-main",
+      "ipa": {
+        "uk": "/ˈkʌpkeɪk/",
+        "us": "/ˈkʌpkeɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cupcakes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cupcake#s1",
+      "pos": "n.",
+      "glossZh": "纸杯蛋糕",
+      "pronunciationId": "w:cupcake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

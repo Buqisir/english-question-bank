@@ -1,0 +1,72 @@
+{
+  "entryId": "w:conditional",
+  "headword": "conditional",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:condition",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "condition",
+        "kind": "base",
+        "entryId": "w:condition"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈdɪʃənəl/",
+    "us": "/kənˈdɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conditional#p-main",
+      "ipa": {
+        "uk": "/kənˈdɪʃənəl/",
+        "us": "/kənˈdɪʃənəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conditional#s1",
+      "pos": "adj.",
+      "glossZh": "有条件的",
+      "pronunciationId": "w:conditional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

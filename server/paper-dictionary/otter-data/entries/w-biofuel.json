@@ -1,0 +1,79 @@
+{
+  "entryId": "w:biofuel",
+  "headword": "biofuel",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fuel",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bio",
+        "kind": "prefix"
+      },
+      {
+        "text": "fuel",
+        "kind": "base",
+        "entryId": "w:fuel"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbaɪəʊfjuːəl/",
+    "us": "/ˈbaɪoʊfjuːəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:biofuel#p-main",
+      "ipa": {
+        "uk": "/ˈbaɪəʊfjuːəl/",
+        "us": "/ˈbaɪoʊfjuːəl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "biofuels",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:biofuel#s1",
+      "pos": "n.",
+      "glossZh": "生物燃料",
+      "pronunciationId": "w:biofuel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

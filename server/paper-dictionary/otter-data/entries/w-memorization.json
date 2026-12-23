@@ -1,0 +1,74 @@
+{
+  "entryId": "w:memorization",
+  "headword": "memorization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:memorize",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "memorize",
+        "kind": "base",
+        "entryId": "w:memorize"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "memorisation"
+  ],
+  "ipa": {
+    "uk": "/ˌmeməraɪˈzeɪʃn/",
+    "us": "/ˌmemərəˈzeɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:memorization#p-main",
+      "ipa": {
+        "uk": "/ˌmeməraɪˈzeɪʃn/",
+        "us": "/ˌmemərəˈzeɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:memorization#s1",
+      "pos": "n.",
+      "glossZh": "记忆；背诵",
+      "pronunciationId": "w:memorization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

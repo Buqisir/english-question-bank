@@ -1,0 +1,72 @@
+{
+  "entryId": "w:needlework",
+  "headword": "needlework",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "needle",
+        "kind": "part",
+        "entryId": "w:needle"
+      },
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈniːdlwɜːk/",
+    "us": "/ˈniːdlwɜːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:needlework#p-main",
+      "ipa": {
+        "uk": "/ˈniːdlwɜːk/",
+        "us": "/ˈniːdlwɜːrk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:needlework#s1",
+      "pos": "n.",
+      "glossZh": "针线活；刺绣",
+      "pronunciationId": "w:needlework#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,86 @@
+{
+  "entryId": "w:migrate",
+  "headword": "migrate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:migration",
+      "headword": "migration"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/maɪˈɡreɪt/",
+    "us": "/maɪˈɡreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:migrate#p-main",
+      "ipa": {
+        "uk": "/maɪˈɡreɪt/",
+        "us": "/maɪˈɡreɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "migrates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "migrating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "migrated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:migrate#s1",
+      "pos": "v.",
+      "glossZh": "迁徙；迁移",
+      "pronunciationId": "w:migrate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

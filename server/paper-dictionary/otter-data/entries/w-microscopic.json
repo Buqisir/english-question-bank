@@ -1,0 +1,72 @@
+{
+  "entryId": "w:microscopic",
+  "headword": "microscopic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:microscope",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "microscope",
+        "kind": "base",
+        "entryId": "w:microscope"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmaɪkrəˈskɑːpɪk/",
+    "us": "/ˌmaɪkrəˈskɑːpɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:microscopic#p-main",
+      "ipa": {
+        "uk": "/ˌmaɪkrəˈskɑːpɪk/",
+        "us": "/ˌmaɪkrəˈskɑːpɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:microscopic#s1",
+      "pos": "adj.",
+      "glossZh": "极小的；显微镜下的",
+      "pronunciationId": "w:microscopic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

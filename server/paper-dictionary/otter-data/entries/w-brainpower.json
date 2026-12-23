@@ -1,0 +1,72 @@
+{
+  "entryId": "w:brainpower",
+  "headword": "brainpower",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "brain",
+        "kind": "part",
+        "entryId": "w:brain"
+      },
+      {
+        "text": "power",
+        "kind": "part",
+        "entryId": "w:power"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪnpaʊə/",
+    "us": "/ˈbreɪnpaʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brainpower#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪnpaʊə/",
+        "us": "/ˈbreɪnpaʊər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brainpower#s1",
+      "pos": "n.",
+      "glossZh": "脑力；智力",
+      "pronunciationId": "w:brainpower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,64 @@
+{
+  "entryId": "w:aftermath",
+  "headword": "aftermath",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːftəˌmæθ/",
+    "us": "/ˈæftərˌmæθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:aftermath#p-main",
+      "ipa": {
+        "uk": "/ˈɑːftəˌmæθ/",
+        "us": "/ˈæftərˌmæθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "aftermaths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:aftermath#s1",
+      "pos": "n.",
+      "glossZh": "（灾难等的）余波；后果",
+      "pronunciationId": "w:aftermath#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

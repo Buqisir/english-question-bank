@@ -1,0 +1,94 @@
+{
+  "entryId": "w:disobey",
+  "headword": "disobey",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:obey",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "obey",
+        "kind": "base",
+        "entryId": "w:obey"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈbeɪ/",
+    "us": "/ˌdɪsəˈbeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disobey#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈbeɪ/",
+        "us": "/ˌdɪsəˈbeɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disobeys",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disobeying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disobeyed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disobey#s1",
+      "pos": "v.",
+      "glossZh": "不服从；违反",
+      "pronunciationId": "w:disobey#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

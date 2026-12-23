@@ -1,0 +1,94 @@
+{
+  "entryId": "w:co-found",
+  "headword": "co-found",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:found",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "found",
+        "kind": "base",
+        "entryId": "w:found"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkəʊ ˈfaʊnd/",
+    "us": "/ˌkoʊ ˈfaʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:co-found#p-main",
+      "ipa": {
+        "uk": "/ˌkəʊ ˈfaʊnd/",
+        "us": "/ˌkoʊ ˈfaʊnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "co-founded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "co-founding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "co-founds",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-found#s1",
+      "pos": "v.",
+      "glossZh": "共同创立",
+      "pronunciationId": "w:co-found#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

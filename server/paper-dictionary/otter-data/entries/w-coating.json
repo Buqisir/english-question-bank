@@ -1,0 +1,79 @@
+{
+  "entryId": "w:coating",
+  "headword": "coating",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:coat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "coat",
+        "kind": "base",
+        "entryId": "w:coat"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkəʊtɪŋ/",
+    "us": "/ˈkoʊtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:coating#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊtɪŋ/",
+        "us": "/ˈkoʊtɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "coatings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:coating#s1",
+      "pos": "n.",
+      "glossZh": "涂层；外层",
+      "pronunciationId": "w:coating#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

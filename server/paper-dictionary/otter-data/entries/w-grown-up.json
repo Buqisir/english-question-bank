@@ -1,0 +1,92 @@
+{
+  "entryId": "w:grown-up",
+  "headword": "grown-up",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "grown",
+        "kind": "part",
+        "entryId": "w:grow"
+      },
+      {
+        "text": "up",
+        "kind": "part",
+        "entryId": "w:up"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡrəʊn ʌp/",
+    "us": "/ˈɡroʊn ʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grown-up#p-main",
+      "ipa": {
+        "uk": "/ˈɡrəʊn ʌp/",
+        "us": "/ˈɡroʊn ʌp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "grown-ups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grown-up#s1",
+      "pos": "n.",
+      "glossZh": "成年人",
+      "pronunciationId": "w:grown-up#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:grown-up#s2",
+      "pos": "adj.",
+      "glossZh": "成熟的；成年的",
+      "pronunciationId": "w:grown-up#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

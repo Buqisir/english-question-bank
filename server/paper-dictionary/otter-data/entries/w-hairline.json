@@ -1,0 +1,92 @@
+{
+  "entryId": "w:hairline",
+  "headword": "hairline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hair",
+        "kind": "part",
+        "entryId": "w:hair"
+      },
+      {
+        "text": "line",
+        "kind": "part",
+        "entryId": "w:line"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈherˌlaɪn/",
+    "us": "/ˈherˌlaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hairline#p-main",
+      "ipa": {
+        "uk": "/ˈherˌlaɪn/",
+        "us": "/ˈherˌlaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hairlines",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hairline#s1",
+      "pos": "n.",
+      "glossZh": "发际线",
+      "pronunciationId": "w:hairline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hairline#s2",
+      "pos": "adj.",
+      "glossZh": "（裂缝）极细的",
+      "pronunciationId": "w:hairline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

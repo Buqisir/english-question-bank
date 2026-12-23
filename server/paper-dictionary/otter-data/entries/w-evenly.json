@@ -1,0 +1,72 @@
+{
+  "entryId": "w:evenly",
+  "headword": "evenly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:even",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "even",
+        "kind": "base",
+        "entryId": "w:even"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːvnli/",
+    "us": "/ˈiːvnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:evenly#p-main",
+      "ipa": {
+        "uk": "/ˈiːvnli/",
+        "us": "/ˈiːvnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:evenly#s1",
+      "pos": "adv.",
+      "glossZh": "均匀地；平均地",
+      "pronunciationId": "w:evenly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:downpour",
+  "headword": "downpour",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pour",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "down",
+        "kind": "prefix"
+      },
+      {
+        "text": "pour",
+        "kind": "base",
+        "entryId": "w:pour"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaʊnpɔː/",
+    "us": "/ˈdaʊnpɔːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:downpour#p-main",
+      "ipa": {
+        "uk": "/ˈdaʊnpɔː/",
+        "us": "/ˈdaʊnpɔːr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "downpours",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:downpour#s1",
+      "pos": "n.",
+      "glossZh": "倾盆大雨",
+      "pronunciationId": "w:downpour#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

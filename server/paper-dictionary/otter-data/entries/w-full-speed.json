@@ -1,0 +1,85 @@
+{
+  "entryId": "w:full-speed",
+  "headword": "full-speed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "full",
+        "kind": "part",
+        "entryId": "w:full"
+      },
+      {
+        "text": "speed",
+        "kind": "part",
+        "entryId": "w:speed"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfʊl ˈspiːd/",
+    "us": "/ˌfʊl ˈspiːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:full-speed#p-main",
+      "ipa": {
+        "uk": "/ˌfʊl ˈspiːd/",
+        "us": "/ˌfʊl ˈspiːd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:full-speed#s1",
+      "pos": "adv.",
+      "glossZh": "全速地",
+      "pronunciationId": "w:full-speed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:full-speed#s2",
+      "pos": "adj.",
+      "glossZh": "全速的",
+      "pronunciationId": "w:full-speed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

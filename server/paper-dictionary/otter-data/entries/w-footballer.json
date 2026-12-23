@@ -1,0 +1,79 @@
+{
+  "entryId": "w:footballer",
+  "headword": "footballer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:football",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "football",
+        "kind": "base",
+        "entryId": "w:football"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʊtbɔːlə/",
+    "us": "/ˈfʊtbɔːlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:footballer#p-main",
+      "ipa": {
+        "uk": "/ˈfʊtbɔːlə/",
+        "us": "/ˈfʊtbɔːlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "footballers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:footballer#s1",
+      "pos": "n.",
+      "glossZh": "足球运动员",
+      "pronunciationId": "w:footballer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

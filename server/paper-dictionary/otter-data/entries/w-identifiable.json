@@ -1,0 +1,72 @@
+{
+  "entryId": "w:identifiable",
+  "headword": "identifiable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:identify",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "identify",
+        "kind": "base",
+        "entryId": "w:identify"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/aɪˌdentɪˈfaɪəbl/",
+    "us": "/aɪˌdentɪˈfaɪəbl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:identifiable#p-main",
+      "ipa": {
+        "uk": "/aɪˌdentɪˈfaɪəbl/",
+        "us": "/aɪˌdentɪˈfaɪəbl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:identifiable#s1",
+      "pos": "adj.",
+      "glossZh": "可辨认的",
+      "pronunciationId": "w:identifiable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

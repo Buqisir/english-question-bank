@@ -1,0 +1,64 @@
+{
+  "entryId": "w:autopilot",
+  "headword": "autopilot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːtəʊˌpaɪlət/",
+    "us": "/ˈɔːtoʊˌpaɪlət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:autopilot#p-main",
+      "ipa": {
+        "uk": "/ˈɔːtəʊˌpaɪlət/",
+        "us": "/ˈɔːtoʊˌpaɪlət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "autopilots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:autopilot#s1",
+      "pos": "n.",
+      "glossZh": "自动驾驶仪；无意识的状态",
+      "pronunciationId": "w:autopilot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

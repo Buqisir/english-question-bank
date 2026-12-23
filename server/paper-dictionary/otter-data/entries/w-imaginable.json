@@ -1,0 +1,72 @@
+{
+  "entryId": "w:imaginable",
+  "headword": "imaginable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:imagine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "imagine",
+        "kind": "base",
+        "entryId": "w:imagine"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈmadʒɪnəbəl/",
+    "us": "/ɪˈmædʒɪnəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imaginable#p-main",
+      "ipa": {
+        "uk": "/ɪˈmadʒɪnəbəl/",
+        "us": "/ɪˈmædʒɪnəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imaginable#s1",
+      "pos": "adj.",
+      "glossZh": "可想象的；想得到的",
+      "pronunciationId": "w:imaginable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

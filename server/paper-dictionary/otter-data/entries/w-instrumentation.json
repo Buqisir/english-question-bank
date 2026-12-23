@@ -1,0 +1,85 @@
+{
+  "entryId": "w:instrumentation",
+  "headword": "instrumentation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:instrument",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "instrument",
+        "kind": "base",
+        "entryId": "w:instrument"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnstrəmenˈteɪʃn/",
+    "us": "/ˌɪnstrəmenˈteɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instrumentation#p-main",
+      "ipa": {
+        "uk": "/ˌɪnstrəmenˈteɪʃn/",
+        "us": "/ˌɪnstrəmenˈteɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instrumentation#s1",
+      "pos": "n.",
+      "glossZh": "（全套）仪器设备",
+      "pronunciationId": "w:instrumentation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:instrumentation#s2",
+      "pos": "n.",
+      "glossZh": "配器；器乐编配",
+      "pronunciationId": "w:instrumentation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

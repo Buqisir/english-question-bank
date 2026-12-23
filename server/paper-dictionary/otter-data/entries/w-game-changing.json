@@ -1,0 +1,72 @@
+{
+  "entryId": "w:game-changing",
+  "headword": "game-changing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "game",
+        "kind": "part",
+        "entryId": "w:game"
+      },
+      {
+        "text": "changing",
+        "kind": "part",
+        "entryId": "w:change"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡeɪm tʃeɪndʒɪŋ/",
+    "us": "/ˈɡeɪm tʃeɪndʒɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:game-changing#p-main",
+      "ipa": {
+        "uk": "/ˈɡeɪm tʃeɪndʒɪŋ/",
+        "us": "/ˈɡeɪm tʃeɪndʒɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:game-changing#s1",
+      "pos": "adj.",
+      "glossZh": "改变局面的；颠覆性的",
+      "pronunciationId": "w:game-changing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

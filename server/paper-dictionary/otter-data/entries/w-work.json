@@ -606,6 +606,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:work#s-new-aa37237d046aa443",
+      "pos": "adj.",
+      "form": "working",
+      "glossZh": "工作的；有工作的",
+      "pronunciationId": "w:work#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -614,8 +628,8 @@
       "reason": "专名或专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

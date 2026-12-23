@@ -1,0 +1,72 @@
+{
+  "entryId": "w:double-edged",
+  "headword": "double-edged",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "double",
+        "kind": "part",
+        "entryId": "w:double"
+      },
+      {
+        "text": "edged",
+        "kind": "part",
+        "entryId": "w:edge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdʌbl ˈedʒd/",
+    "us": "/ˌdʌbl ˈedʒd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:double-edged#p-main",
+      "ipa": {
+        "uk": "/ˌdʌbl ˈedʒd/",
+        "us": "/ˌdʌbl ˈedʒd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:double-edged#s1",
+      "pos": "adj.",
+      "glossZh": "双刃的；有利也有弊的",
+      "pronunciationId": "w:double-edged#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

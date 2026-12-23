@@ -1,0 +1,92 @@
+{
+  "entryId": "w:high-rise",
+  "headword": "high-rise",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "part",
+        "entryId": "w:high"
+      },
+      {
+        "text": "rise",
+        "kind": "part",
+        "entryId": "w:rise"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪ ˈraɪz/",
+    "us": "/ˌhaɪ ˈraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-rise#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ ˈraɪz/",
+        "us": "/ˌhaɪ ˈraɪz/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "high-rises",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-rise#s1",
+      "pos": "n.",
+      "glossZh": "高层建筑",
+      "pronunciationId": "w:high-rise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:high-rise#s2",
+      "pos": "adj.",
+      "glossZh": "高层的",
+      "pronunciationId": "w:high-rise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

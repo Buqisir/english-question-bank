@@ -1,0 +1,85 @@
+{
+  "entryId": "w:dog-walking",
+  "headword": "dog-walking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "dog",
+        "kind": "part",
+        "entryId": "w:dog"
+      },
+      {
+        "text": "walking",
+        "kind": "part",
+        "entryId": "w:walk"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɒɡ wɔːkɪŋ/",
+    "us": "/ˈdɔːɡ wɔːkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dog-walking#p-main",
+      "ipa": {
+        "uk": "/ˈdɒɡ wɔːkɪŋ/",
+        "us": "/ˈdɔːɡ wɔːkɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dog-walking#s1",
+      "pos": "n.",
+      "glossZh": "遛狗",
+      "pronunciationId": "w:dog-walking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dog-walking#s2",
+      "pos": "adj.",
+      "glossZh": "遛狗的",
+      "pronunciationId": "w:dog-walking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

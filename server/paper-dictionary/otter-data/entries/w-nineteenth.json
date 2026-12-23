@@ -1,0 +1,92 @@
+{
+  "entryId": "w:nineteenth",
+  "headword": "nineteenth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:nineteen",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "nineteen",
+        "kind": "base",
+        "entryId": "w:nineteen"
+      },
+      {
+        "text": "th",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnaɪnˈtiːnθ/",
+    "us": "/ˌnaɪnˈtiːnθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nineteenth#p-main",
+      "ipa": {
+        "uk": "/ˌnaɪnˈtiːnθ/",
+        "us": "/ˌnaɪnˈtiːnθ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nineteenths",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nineteenth#s1",
+      "pos": "adj.",
+      "glossZh": "第十九的",
+      "pronunciationId": "w:nineteenth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:nineteenth#s2",
+      "pos": "n.",
+      "glossZh": "第十九",
+      "pronunciationId": "w:nineteenth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

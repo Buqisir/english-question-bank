@@ -1,0 +1,90 @@
+{
+  "entryId": "w:head-to-head",
+  "headword": "head-to-head",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      },
+      {
+        "text": "to",
+        "kind": "part",
+        "entryId": "w:to"
+      },
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhed tu ˈhed/",
+    "us": "/ˌhed tu ˈhed/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:head-to-head#p-main",
+      "ipa": {
+        "uk": "/ˌhed tu ˈhed/",
+        "us": "/ˌhed tu ˈhed/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:head-to-head#s1",
+      "pos": "adj.",
+      "glossZh": "正面交锋的；一对一的",
+      "pronunciationId": "w:head-to-head#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:head-to-head#s2",
+      "pos": "adv.",
+      "glossZh": "正面交锋地",
+      "pronunciationId": "w:head-to-head#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

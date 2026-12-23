@@ -1,0 +1,72 @@
+{
+  "entryId": "w:childless",
+  "headword": "childless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:child",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "child",
+        "kind": "base",
+        "entryId": "w:child"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃaɪldləs/",
+    "us": "/ˈtʃaɪldləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:childless#p-main",
+      "ipa": {
+        "uk": "/ˈtʃaɪldləs/",
+        "us": "/ˈtʃaɪldləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:childless#s1",
+      "pos": "adj.",
+      "glossZh": "没有孩子的",
+      "pronunciationId": "w:childless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

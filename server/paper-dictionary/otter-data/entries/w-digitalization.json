@@ -1,0 +1,74 @@
+{
+  "entryId": "w:digitalization",
+  "headword": "digitalization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:digitalize",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "digitalize",
+        "kind": "base",
+        "entryId": "w:digitalize"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "digitalisation"
+  ],
+  "ipa": {
+    "uk": "/ˌdɪdʒɪtəlaɪˈzeɪʃn/",
+    "us": "/ˌdɪdʒɪtələˈzeɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:digitalization#p-main",
+      "ipa": {
+        "uk": "/ˌdɪdʒɪtəlaɪˈzeɪʃn/",
+        "us": "/ˌdɪdʒɪtələˈzeɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:digitalization#s1",
+      "pos": "n.",
+      "glossZh": "数字化",
+      "pronunciationId": "w:digitalization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

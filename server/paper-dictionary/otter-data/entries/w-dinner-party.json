@@ -1,0 +1,72 @@
+{
+  "entryId": "w:dinner-party",
+  "headword": "dinner-party",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "dinner",
+        "kind": "part",
+        "entryId": "w:dinner"
+      },
+      {
+        "text": "party",
+        "kind": "part",
+        "entryId": "w:party"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪnə ˈpɑːti/",
+    "us": "/ˌdɪnər ˈpɑːrti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dinner-party#p-main",
+      "ipa": {
+        "uk": "/ˌdɪnə ˈpɑːti/",
+        "us": "/ˌdɪnər ˈpɑːrti/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dinner-party#s1",
+      "pos": "adj.",
+      "glossZh": "晚宴的；聚餐的",
+      "pronunciationId": "w:dinner-party#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

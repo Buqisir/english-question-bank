@@ -1,0 +1,72 @@
+{
+  "entryId": "w:active-learning",
+  "headword": "active-learning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "active",
+        "kind": "part",
+        "entryId": "w:active"
+      },
+      {
+        "text": "learning",
+        "kind": "part",
+        "entryId": "w:learn"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌæktɪv ˈlɜːnɪŋ/",
+    "us": "/ˌæktɪv ˈlɜːrnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:active-learning#p-main",
+      "ipa": {
+        "uk": "/ˌæktɪv ˈlɜːnɪŋ/",
+        "us": "/ˌæktɪv ˈlɜːrnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:active-learning#s1",
+      "pos": "adj.",
+      "glossZh": "主动学习的",
+      "pronunciationId": "w:active-learning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

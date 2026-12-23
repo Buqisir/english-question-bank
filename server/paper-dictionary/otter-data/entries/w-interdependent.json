@@ -1,0 +1,72 @@
+{
+  "entryId": "w:interdependent",
+  "headword": "interdependent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dependent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "dependent",
+        "kind": "base",
+        "entryId": "w:dependent"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntədɪˈpendənt/",
+    "us": "/ˌɪntərdɪˈpendənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interdependent#p-main",
+      "ipa": {
+        "uk": "/ˌɪntədɪˈpendənt/",
+        "us": "/ˌɪntərdɪˈpendənt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interdependent#s1",
+      "pos": "adj.",
+      "glossZh": "相互依存的",
+      "pronunciationId": "w:interdependent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,85 @@
+{
+  "entryId": "w:fertilization",
+  "headword": "fertilization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fertile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fertile",
+        "kind": "base",
+        "entryId": "w:fertile"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "fertilisation"
+  ],
+  "ipa": {
+    "uk": "/ˌfɜːtəlaɪˈzeɪʃn/",
+    "us": "/ˌfɜːrtələˈzeɪʃn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fertilization#p-main",
+      "ipa": {
+        "uk": "/ˌfɜːtəlaɪˈzeɪʃn/",
+        "us": "/ˌfɜːrtələˈzeɪʃn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fertilisations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fertilization#s1",
+      "pos": "n.",
+      "glossZh": "施肥；受精",
+      "pronunciationId": "w:fertilization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

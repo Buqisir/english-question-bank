@@ -1,0 +1,59 @@
+{
+  "entryId": "w:high-tech",
+  "headword": "high-tech",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [
+    "hi-tech"
+  ],
+  "ipa": {
+    "uk": "/ˌhaɪ ˈtek/",
+    "us": "/ˌhaɪ ˈtek/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-tech#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ ˈtek/",
+        "us": "/ˌhaɪ ˈtek/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-tech#s1",
+      "pos": "adj.",
+      "glossZh": "高科技的",
+      "pronunciationId": "w:high-tech#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

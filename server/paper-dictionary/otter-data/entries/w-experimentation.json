@@ -1,0 +1,72 @@
+{
+  "entryId": "w:experimentation",
+  "headword": "experimentation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:experiment",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "experiment",
+        "kind": "base",
+        "entryId": "w:experiment"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˌsperɪmənˈteɪʃən/",
+    "us": "/ɪkˌsperəmənˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:experimentation#p-main",
+      "ipa": {
+        "uk": "/ɪkˌsperɪmənˈteɪʃən/",
+        "us": "/ɪkˌsperəmənˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:experimentation#s1",
+      "pos": "n.",
+      "glossZh": "实验；尝试",
+      "pronunciationId": "w:experimentation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:gameplay",
+  "headword": "gameplay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "game",
+        "kind": "part",
+        "entryId": "w:game"
+      },
+      {
+        "text": "play",
+        "kind": "part",
+        "entryId": "w:play"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡeɪmˌpleɪ/",
+    "us": "/ˈɡeɪmˌpleɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gameplay#p-main",
+      "ipa": {
+        "uk": "/ˈɡeɪmˌpleɪ/",
+        "us": "/ˈɡeɪmˌpleɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "gameplays",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gameplay#s1",
+      "pos": "n.",
+      "glossZh": "游戏玩法；游戏过程",
+      "pronunciationId": "w:gameplay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

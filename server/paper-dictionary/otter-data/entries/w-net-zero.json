@@ -1,0 +1,72 @@
+{
+  "entryId": "w:net-zero",
+  "headword": "net-zero",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "net",
+        "kind": "part",
+        "entryId": "w:net"
+      },
+      {
+        "text": "zero",
+        "kind": "part",
+        "entryId": "w:zero"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnet ˈzɪərəʊ/",
+    "us": "/ˌnet ˈzɪroʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:net-zero#p-main",
+      "ipa": {
+        "uk": "/ˌnet ˈzɪərəʊ/",
+        "us": "/ˌnet ˈzɪroʊ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:net-zero#s1",
+      "pos": "adj.",
+      "glossZh": "净零排放的",
+      "pronunciationId": "w:net-zero#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

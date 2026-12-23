@@ -1,0 +1,102 @@
+{
+  "entryId": "w:empathize",
+  "headword": "empathize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "empathise"
+  ],
+  "ipa": {
+    "uk": "/ˈempəˌθaɪz/",
+    "us": "/ˈempəˌθaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:empathize#p-main",
+      "ipa": {
+        "uk": "/ˈempəˌθaɪz/",
+        "us": "/ˈempəˌθaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "empathizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "empathizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "empathized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "empathising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "empathises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "empathised",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:empathize#s1",
+      "pos": "v.",
+      "glossZh": "有同感；共情",
+      "pronunciationId": "w:empathize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

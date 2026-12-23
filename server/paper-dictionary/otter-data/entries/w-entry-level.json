@@ -1,0 +1,72 @@
+{
+  "entryId": "w:entry-level",
+  "headword": "entry-level",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "entry",
+        "kind": "part",
+        "entryId": "w:entry"
+      },
+      {
+        "text": "level",
+        "kind": "part",
+        "entryId": "w:level"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈentri levl/",
+    "us": "/ˈentri levl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:entry-level#p-main",
+      "ipa": {
+        "uk": "/ˈentri levl/",
+        "us": "/ˈentri levl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:entry-level#s1",
+      "pos": "adj.",
+      "glossZh": "入门级的；初级的",
+      "pronunciationId": "w:entry-level#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}
