@@ -77,7 +77,7 @@ export function lectureItems({ analyses, groups, questions = {} }) {
         const raw = [...new Set(quotesOf(family, entry).filter((quote) => plain(quote)))]
         const quotes = [...new Set(raw.map(plain))]
         // targetText is the finished phrase the lecture puts together, not words copied from the paper.
-        const composed = new Set(raw.length && Array.isArray(entry.evidence) ? entry.evidence.map(({ targetText }) => targetText) : [])
+        const composed = new Set(raw.length && Array.isArray(entry.evidence) ? entry.evidence.filter(({ signalText, targetText }) => signalText !== targetText).map(({ targetText }) => targetText) : [])
         const absentQuotes = raw.filter((quote) => !composed.has(quote) && !onPaper(quote, paperText(groupId, group)))
         items.push({ family, groupId, questionId, blankId: entry.blankId ?? null, no: questions[questionId]?.questionNo ?? entry.blankNo ?? (Number(/(\d+)$/u.exec(questionId)?.[1]) || null),
           quotes, needsMark: quotes.length > 0, absentQuotes })

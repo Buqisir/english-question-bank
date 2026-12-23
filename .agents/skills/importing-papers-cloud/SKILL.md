@@ -149,7 +149,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   中途断掉也不会误发生产，但要记得换回。
 - 新三款 PDF 默认不自动出，完工单报「缺」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
   而且只对第一次上线的 v1；返修出的版本不自动出，由 PDF 线程按批补。C 验收前不要在生产上打开；新卷缺的，把卷号交给 PDF 夜间批量；
-  批量出完后对这批卷逐份重跑 `done-check`（它会顺带核查新出的三款，没核查或有问题都不算齐），都齐了批次汇总才算完。（2026-12-23 定：BUB-553 C 验收前白天不跑 PDF，当时约 180 份返修卷正要重发；
+  批量出完后对这批卷逐份重跑 `done-check`（它会顺带核查新出的三款，没核查、有问题、有「要看」的还没写结论，都不算齐），都齐了批次汇总才算完。（2026-12-23 定：BUB-553 C 验收前白天不跑 PDF，当时约 180 份返修卷正要重发；
   新版本出的包直接启用，会把扣住的卷，如武汉 2025-09，没经核查就放出来。）
 - 走查按部分写「跑成 / 没跑成 / 本卷不需要」（网页、手机、解析栏、PDF、新三款 PDF、答案、听力、Agent 看截图）。
   有一部分没跑成就不算通过，修好后重跑 `walk`。新三款还没出包写「还没有」，结论会点名，不算查过。
@@ -161,7 +161,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
-    新三款核查有「要看」的，看过页图后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
+    新三款核查有「要看」的，看过页图（`fast/pack-check/sheet.png`，走查时查的在 `fast/walk/<修订>/block-pdf/sheet.png`）后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
   - 有图的卷要有 `signals/figure-decisions.json`（题图重截和图形块接进导题后由那一步写），找题页系列要等 BUB-570 上线；在那之前这两项照实报缺，
     不要为了过关写假结论。
   - 「解析」一项只证明每组都有解析文件，页面显不显示由走查看。`repair.mjs` 软发布后会自动重查。

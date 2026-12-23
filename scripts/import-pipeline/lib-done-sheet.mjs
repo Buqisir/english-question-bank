@@ -144,7 +144,7 @@ function packCheckParts({ online: { pack, publicationDigest }, local: { packChec
   if (!checked.warnings.length) return [part(name, OK)]
   // A warning is for someone to look at the pages, so it stays open until they wrote what they saw.
   const seen = decisions.packWarnings?.find(({ packSha256, reason }) => packSha256 === pack.sha256 && reason)
-  return [seen ? part(name, OK, seen.reason) : part(name, MISSING, `要看：${list(checked.warnings)}。看完把结论写进 done-decisions.json 的 packWarnings，packSha256 是 ${pack.sha256}`)]
+  return [seen ? part(name, OK, `要看过：${list(checked.warnings)}。结论：${seen.reason}`, { show: true }) : part(name, MISSING, `要看：${list(checked.warnings)}。看完把结论写进 done-decisions.json 的 packWarnings，packSha256 是 ${pack.sha256}`)]
 }
 
 function listeningParts({ online, local }) {
@@ -326,7 +326,9 @@ function itemNote({ parts, status }) {
   // What a paper does without is always shown with its reason, so nobody takes it for forgotten.
   const without = parts.filter(entry => entry.status === NOT_NEEDED).map(entry => `${entry.name}（${NOT_NEEDED}：${entry.reason}）`)
   const fine = !open.length && status === OK ? parts.filter(entry => entry.status === OK) : []
-  return [...notes, ...(fine.length === 1 && fine[0].reason ? [fine[0].reason] : fine.length > 1 ? [`${fine.length} 样都在`] : []), ...without].join('；')
+  // A warning someone looked at stays readable once it is settled: the owner still has to hear of it.
+  const settled = parts.filter(entry => entry.show && entry.status === OK && fine.length !== 1).map(entry => `${entry.name}：${entry.reason}`)
+  return [...notes, ...settled, ...(fine.length === 1 && fine[0].reason ? [fine[0].reason] : fine.length > 1 ? [`${fine.length} 样都在`] : []), ...without].join('；')
 }
 
 const cell = text => String(text).replace(/\|/gu, '/').replace(/\s*\n\s*/gu, ' ')

@@ -118,8 +118,10 @@ test('new PDFs nobody checked, or built again since, are not done; done-check ch
   assert.deepEqual(await status([{ packSha256: 'pack-1', problems: ['第 1 页几乎是空的'], warnings: [] }]), [false, '有问题：第 1 页几乎是空的', ['packCheck']])
   assert.deepEqual(await status([{ packSha256: 'pack-1', problems: [], warnings: [] }]), [true, '', []])
   // A warning asks for a look; it is open until the look is written down for this very pack.
-  const warned = async packWarnings => partOf(await sheetOf(site, { local: { packChecks: [{ packSha256: 'pack-1', problems: [], warnings: ['退到 3 张 A3'] }], decisions: { ...local().decisions, packWarnings } } }), 'pdfs', '新三款核查').status
-  assert.deepEqual([await warned([]), await warned([{ packSha256: 'pack-0', reason: '看过' }]), await warned([{ packSha256: 'pack-1', reason: '看过，分页正常' }])], ['缺', '缺', '齐了'])
+  const warned = async packWarnings => sheetOf(site, { local: { packChecks: [{ packSha256: 'pack-1', problems: [], warnings: ['退到 3 张 A3'] }], decisions: { ...local().decisions, packWarnings } } })
+  const statusOf = async packWarnings => partOf(await warned(packWarnings), 'pdfs', '新三款核查').status
+  assert.deepEqual([await statusOf([]), await statusOf([{ packSha256: 'pack-0', reason: '看过' }]), await statusOf([{ packSha256: 'pack-1', reason: '看过，分页正常' }])], ['缺', '缺', '齐了'])
+  assert.match(doneSheetTable(await warned([{ packSha256: 'pack-1', reason: '看过，分页正常' }])), /退到 3 张 A3。结论：看过，分页正常/u)
 })
 
 test('after a repair the touched items are 过期 and the others stay 齐了', async () => {
