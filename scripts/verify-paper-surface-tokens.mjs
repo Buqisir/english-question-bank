@@ -472,9 +472,9 @@ const baseRef = (() => {
 
 const changed = safeGitDiffNames(`${baseRef}...HEAD`)
 
+// 这份名单是 2026-05 那一刀的范围。app 的依赖清单不在里面：别的功能要加依赖（BUB-639 的 web-vitals），
+// 而它登记进 CI（BUB-589）以后，会拦下每一次加依赖。
 const FORBIDDEN_PATHS = [
-  /^app\/package\.json$/,
-  /^app\/pnpm-lock\.yaml$/,
   /^package\.json$/,
   /^package-lock\.json$/,
   /^pnpm-lock\.yaml$/,

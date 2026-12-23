@@ -94,12 +94,12 @@ async function guestFlow(browser, base) {
   assert.equal(mine.length, 20, '一次打开最多 20 条')
   pass('抛出的错记一次；一次打开最多 20 条')
 
-  // 渲染时出错（接口给了缺录音的数据）：React 没接住的错也要记到，位置指到本站脚本。
+  // 渲染时出错（接口给了一条空的句子）：React 没接住的错也要记到，位置指到本站脚本。
   await page.unroute('**/api/public/listening-dictations/**')
-  await page.route('**/api/public/listening-dictations/**', route => route.fulfill({ json: { title: 'x', count: 1, items: [] } }))
+  await page.route('**/api/public/listening-dictations/**', route => route.fulfill({ json: { title: 'x', count: 1, items: [null], audio: { url: '/x.mp3', type: 'audio/mpeg' } } }))
   await page.goto(dictationUrl(base))
   const [render] = await waitForEntry('渲染出错', entry => entry.event === 'error' && entry.visit !== thrown.visit)
-  assert.match(render.at || '', /PublicListeningDictationPage\.tsx:\d+:\d+$/)
+  assert.match(render.at || '', /features\/listening-dictation\/\w+\.tsx?:\d+:\d+$/)
   pass('React 没接住的渲染报错记到了，带位置')
 
   await page.route('**/PublicListeningDictationPage.tsx*', route => route.abort())
