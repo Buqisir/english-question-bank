@@ -424,6 +424,7 @@ const registry = {
   'scripts/verify-paper-series.mjs',
   'scripts/verify-paper-region-raw-roundtrip.mjs',
   'scripts/verify-error-copy-mainline.mjs',
+  'scripts/verify-write-outcome.mjs',
   'scripts/verify-auth-gate.mjs',
   'scripts/verify-account-capabilities.mjs',
   'scripts/verify-capability-table.mjs',
