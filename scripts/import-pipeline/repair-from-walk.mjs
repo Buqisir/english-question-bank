@@ -235,8 +235,10 @@ export function carryEdits(texts, documents, changes) {
   const touched = new Set(changes.map(({ jsonPointer }) => Number(/^\/groups\/(\d+)\//u.exec(jsonPointer)?.[1])))
   for (const [index, group] of texts.entries()) {
     if (!touched.has(index) || !group.paragraphs) continue
-    const lectures = Object.fromEntries(group.lectures.map(name => [name, documents[name]]))
-    add(settleLectures(lectures, originals, { layouts: [joinedParagraphs(group.paragraphs, group.joins), group.paragraphs], questions: group.questions }))
+    const layouts = [joinedParagraphs(group.paragraphs, group.joins), group.paragraphs]
+    for (const name of group.lectures) {
+      add(settleLectures({ [name]: documents[name] }, originals, { layouts: layoutOf(documents[name], group.joins) === 'joined' ? layouts.toReversed() : layouts, questions: group.questions }))
+    }
   }
   return found
 }

@@ -485,6 +485,35 @@ test('words marked in a note that the edit cuts into two sentences stop the repa
   match(unresolved[0], /第 21 题.*不跨句/u)
 })
 
+test('a note that the submission check does not read never stops the repair', () => {
+  const { document, group, validate } = lectureFixtures().find(({ name }) => name === 'reading-b')
+  const lecture = structuredClone(document)
+  for (const item of Object.values(lecture.questions)) {
+    for (const located of item.locationParaphrases) if (located.sourceRole === 'stem' && located.relationType === 'locationCue') located.note = '见 [[第2段]]。'
+    for (const option of item.optionAnalysis) if (option.status === 'correct') option.trap = { ...option.trap, explanation: '见 [[第2段]]。' }
+  }
+  const index = group.paragraphs.length - 1
+  const { text } = group.paragraphs[index]
+  const newText = text.replace(/[a-z]{4,}/u, word => `${word.slice(0, 2)}x${word.slice(2)}`)
+  const documents = { lecture }
+  validate(structuredClone(lecture), group)
+  deepStrictEqual(carryEdits(passageTexts(group), documents, [editRun(index, text, newText)]).unresolved, [])
+  validate(documents.lecture, { ...group, paragraphs: group.paragraphs.map((entry, at) => (at === index ? { ...entry, text: newText } : entry)) })
+})
+
+test('a sentence of a joined paragraph that the edit cuts is reported as cut, in the layout its lecture reads', () => {
+  const halves = [{ id: 'p:1', text: 'She walked home, then' }, { id: 'p:2', text: 'she slept, and all was well.' }]
+  const joins = [{ fragments: [{ blockId: 'p:1' }, { blockId: 'p:2' }], space: () => ' ' }]
+  const group = { groupId: 'g', paragraphs: halves, questions: [{ id: 'q:21', stem: 'When did she sleep?', options: { A: 'Late.' } }] }
+  const quote = 'She walked home, then she slept, and all was well.'
+  const lecture = { questions: { 'q:21': { locateBy: 'stem', locationParaphrases: [{ sourceRole: 'stem', relationType: 'locationCue', sourceText: 'sleep', targetCue: 'slept', targetText: quote, targetParagraphId: 'p:1' }], optionAnalysis: [{ label: 'A', status: 'correct', evidence: [{ paragraphId: 'p:1', quote }] }] } } }
+  const texts = passageTexts(group)
+  texts[0].joins = joins
+  const { unresolved } = carryEdits(texts, { lecture }, [editRun(1, halves[1].text, 'she slept. And all was well.')])
+  equal(unresolved.length, 1)
+  match(unresolved[0], /第 21 题 定位句.*完整的一句/u)
+})
+
 test('a run of a table cell or a framed column is found by its place, though other cells read the same', () => {
   const run = text => [{ kind: 'text', text }]
   const source = { questions: [], blocks: [
