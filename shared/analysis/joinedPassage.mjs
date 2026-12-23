@@ -47,7 +47,7 @@ export function joinPassageParagraphs(paragraphs, canonicalBlocks) {
     .map(paragraph => joinedById.get(paragraph.paragraphId) ?? paragraph)
 }
 
-/** One group's blocks in a whole-paper Consumption Plan, or null when it does not render from Canonical. */
+/** One group's blocks in a whole-paper Consumption Plan, or null without a plan. A legacy selection throws, like the page. */
 export function canonicalGroupBlocks(consumption, familyContractId, groupId) {
   if (!consumption) return null
   const input = { consumption, familyContractId, groupId }
@@ -63,21 +63,20 @@ export function withJoinedPassage(group, canonicalBlocks) {
 }
 
 /**
- * The paragraph a source range addresses, with the range in that paragraph's own offsets, or null.
- * An analysis finished before its paragraph was joined may still address a half
- * (validatePassage in server/import-review/nck1AnalysisProjection.mjs admits both layouts).
+ * The paragraph a source range addresses, with the range in that paragraph's own offsets, or null when
+ * the passage has no such paragraph. An analysis finished before its paragraph was joined may still
+ * address a half (validatePassage in server/import-review/nck1AnalysisProjection.mjs admits both
+ * layouts). When the quote fits neither layout the range comes back as written, for the caller to reject.
  */
 export function resolvePassageRange(paragraphs, range) {
-  const holds = (text, start, end) => Array.from(text).slice(start, end).join('') === range.quote
-  const direct = paragraphs.find(item => (item.paragraphId ?? item.id) === range.paragraphId)
-  if (direct && holds(direct.text, range.start, range.end)) return { paragraph: direct, start: range.start, end: range.end }
-  for (const paragraph of paragraphs) {
-    const part = paragraph.parts?.find(item => item.paragraphId === range.paragraphId)
-    if (part && holds(part.text, range.start, range.end)) {
-      return { paragraph, start: part.start + range.start, end: part.start + range.end }
-    }
-  }
-  return direct ? { paragraph: direct, start: range.start, end: range.end } : null
+  const holds = text => Array.from(text).slice(range.start, range.end).join('') === range.quote
+  const candidates = paragraphs.flatMap(paragraph => [
+    ...((paragraph.paragraphId ?? paragraph.id) === range.paragraphId ? [{ paragraph, text: paragraph.text, offset: 0 }] : []),
+    ...(paragraph.parts ?? []).filter(part => part.paragraphId === range.paragraphId)
+      .map(part => ({ paragraph, text: part.text, offset: part.start })),
+  ])
+  const found = candidates.find(({ text }) => holds(text)) ?? candidates[0]
+  return found ? { paragraph: found.paragraph, start: found.offset + range.start, end: found.offset + range.end } : null
 }
 
 /** The paragraph a name in the analysis stands for: a half's id reads as the joined paragraph's. */

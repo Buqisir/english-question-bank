@@ -2,6 +2,8 @@
 // The page builds a group's lecture from three files (paper-asset.json, the analysis, the Canonical
 // consumption) and, when they disagree, shows no lecture at all. This runs the page's own adapters on
 // the bundle about to be uploaded, so such a lecture stops the submission instead of reaching the site.
+// The four objective families only: writing and listening lectures quote no passage offsets, and their
+// shape is already checked when the analysis is staged.
 import { selectConsumerGroupMode } from '../../shared/paper-canonical/consumerProjection.mjs'
 import { buildCanonicalReadingConsumptionSurfaceData } from '../../shared/paper-normalization/canonicalPaperGroupSurfaceAdapter.mjs'
 import { analysisCoversGroup } from '../../shared/analysis/analysisCoversGroup.mjs'

@@ -1,4 +1,4 @@
-import { canonicalGroupBlocks, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
+import { canonicalGroupBlocks, joinedParagraphId, withJoinedPassage } from '../../../../shared/analysis/joinedPassage.mjs'
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import {
   buildCanonicalConsumptionSurfaceData,
@@ -257,6 +257,7 @@ export function buildSevenChoicesSurfaceModel(
     try {
       chains = buildChainViews({
         analysis: enrichmentAnalysis,
+        paragraphs: group.passage?.paragraphs,
         questionOrder,
         textMap,
         optionTextByLabel: new Map(
@@ -374,6 +375,7 @@ function segmentSentencesForParagraph(
 
 function buildChainViews(input: {
   analysis: ReviewedSevenChoicesAnalysisV1
+  paragraphs: NonNullable<PaperContentGroup['passage']>['paragraphs'] | undefined
   questionOrder: ReadonlyArray<{
     questionId: string
     questionNo: string
@@ -381,7 +383,7 @@ function buildChainViews(input: {
   textMap: PaperTextMap
   optionTextByLabel: ReadonlyMap<string, string>
 }): SevenChoicesChainView[] {
-  const { analysis, questionOrder, textMap, optionTextByLabel } = input
+  const { analysis, paragraphs, questionOrder, textMap, optionTextByLabel } = input
 
   return questionOrder.flatMap(({ questionId, questionNo }, index): SevenChoicesChainView[] => {
     const item = analysis.questions[questionId]
@@ -393,7 +395,7 @@ function buildChainViews(input: {
     const unresolvedClues: string[] = []
     const leftHighlights: SevenChoicesHighlightRange[] = []
 
-    const blankParagraphId = item.contextEvidence.paragraphId || undefined
+    const blankParagraphId = joinedParagraphId(paragraphs, item.contextEvidence.paragraphId) || undefined
 
     for (const [signalIndex, signal] of contextSignals.entries()) {
       const ranges = findAllTextRanges(textMap, signal.signalText, blankParagraphId)
@@ -466,7 +468,7 @@ function buildChainViews(input: {
       optionSignals,
       allSignals: item.mechanismSignals ?? [],
       leftHighlights,
-      blankRange: findBlankRange(textMap, questionId, questionNo, item.contextEvidence.paragraphId) ?? findBlankRange(textMap, questionId, questionNo),
+      blankRange: findBlankRange(textMap, questionId, questionNo, blankParagraphId) ?? findBlankRange(textMap, questionId, questionNo),
       unresolvedClues,
     }]
   })
