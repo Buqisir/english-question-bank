@@ -25,7 +25,7 @@ import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mj
 import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
-import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
+import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits, rebindDigests,
@@ -713,6 +713,8 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       if (wrap.groupId) pair = wrap
     }
     if (!pair.groupId) { skipped.push({ key: finding.key, reason: pair.reason }); continue }
+    const { mainLine, reason: mainLineReason } = joinMainLine(finding)
+    if (mainLineReason) { skipped.push({ key: finding.key, reason: mainLineReason }); continue }
     pair.itemIds = pair.blockIds.map(itemOf)
     const [upper, lower] = pair.blockIds
     if ((inEarlier.has(upper) && !lastOf.has(upper)) || (inEarlier.has(lower) && !firstOf.has(lower))
@@ -721,7 +723,7 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
     }
     // The page and the phone report the same break: one join answers both.
     const twin = pairs.find(entry => entry.blockIds[1] === pair.blockIds[1])
-    if (twin) { twin.keys.push(finding.key); continue }
+    if (twin) { twin.keys.push(finding.key); twin.mainLine ??= mainLine; continue }
     // A line-end hyphen keeps its hyphen and joins with no space (「AI-generated」); one that
     // only breaks a word before a suffix goes to a person (Fable 2026-12-19, BUB-537).
     const hyphen = hyphenBreak(effectiveBlockText(bundle, sources.materialization, pair.blockIds[0]),
@@ -736,7 +738,8 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       continue
     }
     if (hyphen) pair.reason = `${pair.reason}（行末连字符保留：${hyphen.pair}）`
-    pairs.push({ ...pair, keys: [finding.key] })
+    if (mainLine) pair.reason = `${pair.reason}（完形主线压短：${mainLine.text}；审过：${mainLine.reviewedBy}）`
+    pairs.push({ ...pair, mainLine, keys: [finding.key] })
   }
   // An earlier join reads as one paragraph under its first block: its whole joined text.
   const textOf = blockId => effectiveBlockText(bundle, sources.materialization, blockId)

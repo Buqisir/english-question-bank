@@ -275,6 +275,17 @@ function perParagraphEntry(kept, dropped) {
   return keys.every(key => PER_PARAGRAPH_FIELDS.has(key) && (key === 'paragraphId' || (typeof kept[key] === 'string' && typeof dropped[key] === 'string')))
 }
 
+/** The reviewed shorter cloze main line of a join finding (BUB-551): { mainLine }, or { reason }. */
+export function joinMainLine(finding) {
+  const given = finding.detail?.mainLine
+  if (given === undefined) return { mainLine: null }
+  const filled = value => typeof value === 'string' && value.trim() === value && value !== ''
+  if (!Array.isArray(given?.from) || given.from.length !== 2 || !given.from.every(filled) || !filled(given.text) || !filled(given.reviewedBy)) {
+    return { reason: 'detail.mainLine 要写全 from（原来的上下两行）、text（压短后的一行）和 reviewedBy（谁审过）' }
+  }
+  return { mainLine: given }
+}
+
 /**
  * BUB-536: after a join the analysis sees one paragraph under the kept (upper) id, so every
  * lecture reference to the dropped (lower) half moves to the kept id. Ranges in the dropped half
@@ -282,7 +293,7 @@ function perParagraphEntry(kept, dropped) {
  * must still quote the joined text exactly. Per-paragraph entries (discourse summaries, completed
  * texts) merge into one. Returns { documents } or { reason } when a reference cannot be carried.
  */
-export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, droppedText }) {
+export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, droppedText, mainLine = null }) {
   const next = structuredClone(documents)
   const separator = joinSeparator(keptText, droppedText)
   const joined = `${keptText}${separator}${droppedText}`
@@ -387,6 +398,16 @@ export function remapLecturesForJoin(documents, { keptId, droppedId, keptText, d
   if (reason) return { reason }
   // A cloze main line is one short line per paragraph: two merged lines usually run past the
   // limit, and only a person can shorten them (Fable 12-20: no relaxed limit, no model step).
+  // A reviewed shorter line comes with the finding (BUB-551) and names the two lines it replaces.
+  if (mainLine) {
+    const lineOf = (group, paragraphId) => group?.mainLine?.paragraphs?.find?.(entry => entry?.paragraphId === paragraphId)
+    const [file, groupId] = Object.entries(documents).flatMap(([name, document]) => Object.entries(document?.groups ?? {})
+      .filter(([, group]) => lineOf(group, keptId) && lineOf(group, droppedId)).map(([id]) => [name, id]))[0] ?? []
+    if (!file) return { reason: '给了压短的完形主线，但这两段没有各自的主线行' }
+    const now = [keptId, droppedId].map(id => lineOf(documents[file].groups[groupId], id).text)
+    if (!same(now, mainLine.from)) return { reason: '给了压短的完形主线，但现在的两行和压短时看到的不一样，要重写' }
+    lineOf(next[file].groups[groupId], keptId).text = mainLine.text
+  }
   for (const [file, document] of Object.entries(next)) {
     for (const [groupId, group] of Object.entries(document?.groups ?? {})) {
       const line = group?.mainLine?.paragraphs?.find?.(entry => entry?.paragraphId === keptId)
@@ -424,7 +445,7 @@ export function chainJoinPairs(pairs, { position, textOf, documents }) {
       // A reference that cannot be carried exactly (a range whose quote no longer matches, a
       // paragraph whose runs cannot be read) still goes to the Owner.
       const remapped = upperText !== null && lowerText !== null
-        ? remapLecturesForJoin(lectures, { keptId: kept, droppedId: lower, keptText: upperText, droppedText: lowerText })
+        ? remapLecturesForJoin(lectures, { keptId: kept, droppedId: lower, keptText: upperText, droppedText: lowerText, mainLine: pair.mainLine })
         : { reason: '段落文字读不出来（有强调标记或拼写更正对不上），讲评偏移不自动改' }
       if (remapped.reason) {
         owner.push(...pair.keys.map(key => ({ key, reason: `讲评引用了下半段：${remapped.reason}，交 Owner` })))
