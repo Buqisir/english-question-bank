@@ -15,7 +15,7 @@
 // and recalibrates on a spill. Spec: Claude Doc「学生卷 PDF 按 A3 纸页数分档：
 // 正式改法」rev 27 and Linear BUB-524.
 import { applicationDrawingAreaPolicy } from '../../shared/paper-canonical/applicationDrawingArea.mjs'
-import { applyStudentProductLayout } from './studentProductPdf.mjs'
+import { applyStudentProductLayout, HEADING_FIGURE_FIX_CSS } from './studentProductPdf.mjs'
 import { applyPlannedGroupBreaks, inspectGroups } from './fixedPagePdfPlanner.mjs'
 import { withRendererPaperFonts } from '../paper-fonts.mjs'
 
@@ -76,13 +76,6 @@ const LISTENING_COMFORT = Object.freeze({ max: 19.5, min: 16 })
 
 // The same selector list the student product uses for its fixed leading.
 const LEADING_SELECTORS = `.section-header,.canonical-reading-body,.canonical-reading-title,.canonical-reading-subtitle,.canonical-reading-passage-letter,.canonical-reading-column-heading,.reading-meta-instruction,.canonical-reading-figure figcaption,.canonical-reading-table td,.canonical-reading-table th,.canonical-option-bank-region[data-canonical-bank-heading-state],[data-canonical-writing-chrome-role],.question-group .passage p,.question-group .stem,.question-group .canonical-options,.question-group .canonical-options > span,.question-group .options-inline,.question-group .question,.canonical-option-bank-item,.canonical-option-bank-heading,.canonical-application-prompt,.canonical-application-prompt > p,.canonical-continuation-material,.canonical-continuation-material > p,.canonical-application-given,.canonical-application-given p,.writing-starter-line,.canonical-listening-chrome,.canonical-listening-chrome :is(h2,h3,p,span,div),.canonical-listening-segment-cue,.options-grid--listening,.options-grid--listening > span,p,li,div,span`
-
-// The subtitle inside an atomic heading+figure pair carries break-after:avoid.
-// Paged.js then chains that avoid back through the passage letter and moves a
-// whole passage that fits to the next page, leaving page 1 with only the
-// title and「A」(hangzhou 2026-04 three-province paper at 15pt). The pair is
-// already unbreakable, so the inner avoid adds nothing; new products only.
-const BLOCK_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
 
 function planError(message, details = {}) {
   return Object.assign(new Error(message), { code: 'PAPER_BLOCK_PLAN_IMPOSSIBLE', status: 422, ...details })
@@ -179,7 +172,7 @@ function buildBlockHtml(parts, blocks, { isolated = false, extraCss = '' } = {})
   const inner = blocks.map((block, index) => units.slice(block.from, block.to + 1).map((unit, n) =>
     `<div class="pdf-block-unit" data-pdf-block="${index}" data-pdf-unit="${block.from + n}"${n === 0 && (index > 0 || opening !== head) ? ' data-pdf-planned-break' : ''}>${body.slice(unit.start, unit.end)}</div>`).join('')).join('')
   const lead = opening !== head ? '<div class="pdf-block-lead">&nbsp;</div>' : ''
-  const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${BLOCK_FIX_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
+  const css = `<style data-pdf-block-product="${BLOCK_PDF_PROFILE}">${HEADING_FIGURE_FIX_CSS}\n${leadingCss(blocks)}${extraCss}</style></head>`
   return applyPlannedGroupBreaks((opening + lead + inner + tail + closing).replace('</head>', css), [])
 }
 
