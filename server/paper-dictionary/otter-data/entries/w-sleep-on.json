@@ -28,6 +28,13 @@
         "slept",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {

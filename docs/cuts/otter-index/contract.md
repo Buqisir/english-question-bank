@@ -62,7 +62,7 @@
   - `is` / `notIs`：首词是（不是）其中之一。
   - `before` / `notBefore`、`after` / `notAfter`：前、后一个词是（不是）其中之一；中间隔一个副词时隔着看的那个词也算。
   - `inside`：首尾两词之间有其中之一（连固定词也看，narrow the gap 的 the）。`notInside`：夹在空位里的词都不是其中之一。`sentence` / `notSentence`：这一句里有（没有）其中之一。`near` / `notNear`：后面四个词里有（没有）其中之一。`next`：紧跟着的几个词是其中一串（`the next day`、`more than`，逐词对）；要认紧挨着的说法就用它，不要用 `near`（隔着词碰到就算，容易误放）。
-  - 词都写小写；前后文的四个键、`inside`、`notInside`、`near` 和 `notNear` 还认这些类：`:plural` 以 s 结尾的词形（分不出第三人称单数动词）、`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。
+  - 词都写小写；前后文的四个键、`inside`、`notInside`、`near` 和 `notNear` 还认这些类：`:plural` 以 s 结尾的词形（分不出第三人称单数动词）、`:edge` 句首句尾和标点（完形的空 `__37__` 也按标点算，语法填空的空不算）、`:det` 限定词和名词所有格、`:be`、`:ly`、`:num`、`:object` 后面像是又起一个名词短语（数词、this、that、makes 这类不算）、`:verb` 进索引的单词词条里有 -ing 变形的词头和变体（photograph 这类没进索引的动词不认）、`:name` 首字母大写。`after` / `notAfter` 还认 `:place`：限定词＋最多两个词＋地点名词（feeding on the ground、built on an old field），给末词是 on、in、by、at、又没有「在某处」这个义项的短语用；land、grass 不算地点（live on the land、feed on the grass 是真短语）。
   - 它进匹配指纹。`:verb` 和并列宾语看一个词是不是动词，所以单词自己的指纹里也有这一项，变了只重配含这个词头的卷。写法由 verify-otter-index 检查，拼错键或类会报错。
   - 谁来加：条件由做匹配规则的线程加，判义线程只报误配，不直接改词条。先把误配按用法归类，全库扫过同类再写。只有一两处、又分不出类的，不写条件，留给判义判「都不对」。
   - 新卷进来时怎么发现缺条件：每批判义完，把 Agent 判成「都不对」、标 phrase-misfit 的短语按词条汇总。同一个词条出现两处以上，或几个词条错法相同（后面接动词、是名词用法、in / on 后面接地点），就是缺一条条件。标 missing 的是词条缺义项，不归这里。

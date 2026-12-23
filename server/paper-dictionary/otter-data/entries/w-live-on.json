@@ -41,7 +41,8 @@
           "the",
           "its",
           "this",
-          "earth"
+          "earth",
+          ":place"
         ],
         "notNear": [
           "farm",
@@ -58,6 +59,11 @@
           "planet",
           "coast",
           "side"
+        ]
+      },
+      {
+        "next": [
+          "the land"
         ]
       }
     ]

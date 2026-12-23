@@ -55,6 +55,10 @@
           "ride",
           "walk",
           "adventure"
+        ],
+        "notAfter": [
+          ":place",
+          "campus"
         ]
       }
     ]

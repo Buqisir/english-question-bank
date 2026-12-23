@@ -22,6 +22,13 @@
         "setting",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -40,6 +40,9 @@
           "your",
           "our",
           "people"
+        ],
+        "notAfter": [
+          ":place"
         ]
       }
     ]

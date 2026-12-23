@@ -270,6 +270,12 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['Look it up.', 'w:look-up=Look it up'],
       ['The job was tiring but it did the job.', 'w:do-the-job=did the job'],
       ['Count me in!', 'w:count-in=Count me in'],
+      ['Sheep feed on the grass.', 'w:feed-on=feed on'],
+      ['Beetles feed on trees.', 'w:feed-on=feed on'],
+      ['They live on the land.', 'w:live-on=live on'],
+      ['The answer may lie in the field of history.', 'w:lie-in=lie in'],
+      ['The new law builds on the work of others.', 'w:build-on=builds on'],
+      ['The thieves broke into the house.', 'w:break-into=broke into'],
       // BUB-600 新词条
       ['The map goes far beyond that.', 'w:go-beyond=goes far beyond'],
       ['They arrived at a decision.', 'w:arrive-at=arrived at'],
@@ -458,6 +464,17 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We are working over the summer.', 'w:work-over'],
       ['He got there after walking over 10,000 steps.', 'w:walk-over'],
       ['comes to', 'w:come-to-do-sth'],
+      // on、in、by、at 后面是地点（:place）
+      ['Parrots are hurt when feeding on the ground.', 'w:feed-on'],
+      ['We can sleep on the floor.', 'w:sleep-on'],
+      ['The centre was built on an old sports field.', 'w:build-on'],
+      ['A knock came on my door.', 'w:come-on'],
+      ['They play at home.', 'w:play-at'],
+      ['She lay in bed all day.', 'w:lie-in'],
+      ['I saw a sign on the locked door.', 'w:sign-on'],
+      ['She worked on a cruise ship.', 'w:work-on-sth'],
+      ['It is hard prey to break into.', 'w:break-into'],
+      ['Let the current carry you forward.', 'w:carry-forward'],
       ['We arrived at the schoolhouse.', 'w:arrive-at'],
       ['It is in the way you hope.', 'w:be-in-the-way'],
       ['He came at dawn on Monday.', 'w:dawn-on'],
@@ -486,7 +503,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
           for (const [key, list] of Object.entries(rule)) {
             assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
             assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
-            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence'].includes(key) : word === fold(word) && !/\s/u.test(word),
+            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence'].includes(key) && (word !== ':place' || ['after', 'notAfter'].includes(key)) : word === fold(word) && !/\s/u.test(word),
               `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
           }
         }

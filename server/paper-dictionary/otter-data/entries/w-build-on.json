@@ -28,6 +28,13 @@
         "built",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {

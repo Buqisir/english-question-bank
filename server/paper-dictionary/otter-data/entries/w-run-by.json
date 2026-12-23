@@ -26,6 +26,13 @@
         "runs",
         "by"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {

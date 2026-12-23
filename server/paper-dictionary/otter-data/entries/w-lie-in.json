@@ -46,6 +46,13 @@
         "lays",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "bed"
+        ]
+      }
     ]
   },
   "ipa": {

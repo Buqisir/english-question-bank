@@ -15,6 +15,13 @@
         "sink",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -32,7 +32,8 @@
     "contexts": [
       {
         "notAfter": [
-          ":object"
+          ":object",
+          ":place"
         ],
         "notBefore": [
           ":det"

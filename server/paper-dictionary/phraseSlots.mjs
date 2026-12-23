@@ -210,14 +210,29 @@ const HYPHEN_NUMBER = /^(?:one|two|three|four|five|six|seven|eight|nine|ten|twen
 const NOT_PLURAL = words('his its is was has does this us always as less yes perhaps sometimes gives makes takes needs gets means')
 const DEMONSTRATIVE_AFTER = words('of in on at to for with by from about after')
 const NOT_A_NOUN_AFTER = words('that this two three four five six seven eight nine ten once twice makes helps gives means takes')
-export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name', ':plural']
+export const CONTEXT_CLASS_NAMES = [...Object.keys(CONTEXT_CLASSES), ':verb', ':name', ':plural', ':place']
+// :place（只用在 after / notAfter）：后面是「限定词 ＋ 最多两个词 ＋ 地点名词」，on、in、by、at 是普通介词（feeding on the ground、
+// played at the park）。要有限定词：feed on trees、work on campus life 不算；land、grass 不在里面（live on the land、feed on the grass 是真短语）。
+const PLACE_NOUN = words('ground floor beach sand street streets road river lake sea ocean mountain mountains hill hills forest woods park garden yard field fields '
+  + 'farm house room kitchen bathroom bed sofa couch chair table desk bench window door wall walls roof stage island islands city town village countryside '
+  + 'campus classroom school library museum hospital hotel restaurant shop store office building train bus plane car boat ship station airport platform '
+  + 'stairs steps corner sidewalk pavement path trail tree branch branches ice snow face head shoulder shoulders knees surface')
+const placeAfter = (items, at) => {
+  if (!DETERMINERS.has(items[at]?.word)) return false
+  for (let i = at + 1; i <= at + 3; i++) {
+    const word = items[i]?.word
+    if (PLACE_NOUN.has(word)) return true
+    if (!/^[\p{L}]/u.test(word ?? '') || NOT_IN_OBJECT.has(word)) return false
+  }
+  return false
+}
 const BE = words('be is are was were been being am')
 const CONTRACTED_BE = words("it's that's he's she's there's what's who's here's everything's everyone's something's one's let's")
 const ADVERBS = words('also now still not always already often just only even quite very so really never once all both too more right much long then '
   + 'today currently perhaps later')
 export const isAdverb = word => ADVERBS.has(word) || CONTEXT_CLASSES[':ly'](word)
 const QUESTION_WORD = words('what which how why when where who') // 句首大写，不是人名
-const listed = (list, item, forms) => list.some(name => name === ':verb' ? forms.verbs.has(item?.word)
+const listed = (list, item, forms) => list.some(name => name === ':place' ? false : name === ':verb' ? forms.verbs.has(item?.word)
   : name === ':plural' ? forms.sForms.has(item?.word) && !NOT_PLURAL.has(item.word) : name === ':det' && item?.relative ? false : name === ':name' ? Boolean(item?.capital) && !QUESTION_WORD.has(item.word) : name.startsWith(':') ? CONTEXT_CLASSES[name](item?.word) : name === item?.word)
 
 export function contextFits(contexts, items, fixed, forms) {
@@ -236,7 +251,8 @@ export function contextFits(contexts, items, fixed, forms) {
   const inside = items.slice(fixed[0], fixed.at(-1)).filter((_, i) => !fixed.includes(fixed[0] + i))
   return contexts.some(rule => (!rule.is || rule.is.includes(items[fixed[0]].word)) && !rule.notIs?.includes(items[fixed[0]].word)
     && (!rule.before || near(rule.before, before, beforeToo)) && !(rule.notBefore && near(rule.notBefore, before, beforeToo))
-    && (!rule.after || near(rule.after, items[at], afterToo)) && !(rule.notAfter && near(rule.notAfter, items[at], afterToo))
+    && (!rule.after || near(rule.after, items[at], afterToo) || (rule.after.includes(':place') && placeAfter(items, at)))
+    && !(rule.notAfter && (near(rule.notAfter, items[at], afterToo) || (rule.notAfter.includes(':place') && placeAfter(items, at))))
     && (!rule.inside || items.slice(fixed[0] + 1, fixed.at(-1)).some(item => listed(rule.inside, item, forms)))
     && !(rule.notInside && inside.some(item => listed(rule.notInside, item, forms)))
     && (!rule.next || rule.next.some(run => run.split(' ').every((word, i) => listed([word], items[at + i], forms))))

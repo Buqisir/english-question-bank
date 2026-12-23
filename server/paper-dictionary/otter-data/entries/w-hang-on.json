@@ -36,6 +36,9 @@
         ],
         "notBefore": [
           ":det"
+        ],
+        "notAfter": [
+          ":place"
         ]
       },
       {
@@ -53,6 +56,9 @@
           "tight",
           "tightly",
           "as"
+        ],
+        "notAfter": [
+          ":place"
         ]
       }
     ]
