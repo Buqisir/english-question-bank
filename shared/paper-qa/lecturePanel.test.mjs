@@ -66,7 +66,7 @@ test('a mark inside another word is not the quote', () => {
   assert.equal(judgeLectureClick({ needsMark: true, quotes: ['however'] }, { panel: 'shown', marked: true, marks: ['we'] }), 'elsewhere')
 })
 
-test('a quote found anywhere in the group is the page\'s marking problem (BUB-633); one the paper does not have is this paper\'s', () => {
+test('a quote found anywhere in the group is the page\'s marking problem; one the paper does not have is this paper\'s', () => {
   const passage = { paragraphs: [{ text: 'They think in patterns. Educator E. D.' }, { text: 'Hirsch（赫希） says the __41__ helps, ‘Ask me!’' }] }
   const evidence = (...quotes) => ({ optionAnalysis: [{ status: 'correct', evidence: quotes.map((quote) => ({ quote })) }] })
   const read = (entry) => lectureItems({ analyses: { 'reading-choice': { questions: { q1: entry } } }, groups: { g: { groupType: 'reading', questionIds: ['q1'], passage } }, questions: { q1: { questionNo: 1, stem: '' } } }).items[0]
@@ -74,6 +74,8 @@ test('a quote found anywhere in the group is the page\'s marking problem (BUB-63
   const found = read(evidence('patterns. Educator E. D. Hirsch (赫希) says', 'They think … the helps', 'Ask me'))
   assert.deepEqual(found.absentQuotes, [])
   assert.equal(judgeLectureClick(found, { panel: 'shown', marked: false }), 'unmarked')
+  const [unmarked] = judgeLecture([{ item: found, via: '题号', seen: { panel: 'shown', marked: false } }])
+  assert.deepEqual([unmarked.ruleId, /BUB-/u.test(unmarked.excerpt)], ['D4.evidence-not-highlighted', false], 'a new one is not filed under a closed ticket')
   assert.deepEqual(read(evidence('ink')).absentQuotes, ['ink'], 'part of a word is not the word')
   const wrong = read(evidence('They think in pictures.'))
   assert.deepEqual(wrong.absentQuotes, ['They think in pictures.'])
@@ -91,4 +93,20 @@ test('the finished phrase a cloze lecture puts together is not taken for a quote
 test('a listening lecture, whose evidence is one object, has no quotes to look for (南开 2026 二模)', () => {
   const [item] = lectureItems({ analyses: { listening: { questions: { q1: { evidence: { sentenceId: 's1' } } } } }, groups: { g: { groupType: 'listening', questionIds: ['q1'] } } }).items
   assert.deepEqual([item.needsMark, item.absentQuotes], [false, []])
+})
+
+test('七选五: a clue the page leaves unmarked on purpose is no missing mark (BUB-633)', () => {
+  const group = { groupType: 'sevenChoices', questionIds: ['q36'], optionBank: [{ text: 'Try new habits.' }],
+    passage: { paragraphs: [{ paragraphId: 'p1', text: '__36__ Habits grow slowly, and habits stay.' }, { paragraphId: 'p2', text: 'Good sleep helps. Good sleep heals. Walk daily.' }] } }
+  const read = (...topicClues) => lectureItems({ analyses: { 'seven-choices': { questions: { q36: { topicClues, contextEvidence: { paragraphId: 'p1' } } } } }, groups: { g: group } }).items[0]
+  const needs = (...clues) => read(...clues).needsMark
+  assert.equal(needs('Try new'), false, 'words of the option')
+  assert.equal(needs('Good sleep'), false, 'twice, both outside the blank\'s paragraph')
+  assert.equal(needs('Try new', 'Good sleep'), false)
+  assert.deepEqual(read('Try new', 'Good sleep').absentQuotes, [])
+  assert.equal(needs('Walk daily'), true, 'once in the passage')
+  assert.equal(needs('habits'), true, 'twice, but in the blank\'s own paragraph')
+  assert.equal(needs('Try new', 'Walk daily'), true, 'one clue that can be marked is enough')
+  assert.equal(judgeLectureClick(read('Try new'), { panel: 'shown', marked: false }), null)
+  assert.equal(judgeLectureClick(read('Walk daily'), { panel: 'shown', marked: false }), 'unmarked')
 })
