@@ -224,6 +224,7 @@ const registry = {
   'scripts/verify-paper-open-validation.mjs',
   ...storageScripts,
   'scripts/verify-import-pagination-ui.mjs',
+  'scripts/verify-publication-outcome-notices.mjs',
   'scripts/verify-universal-nck1-publish.mjs',
   'scripts/verify-paper-header-title.mjs',
   'scripts/verify-paper-cover-name.mjs',

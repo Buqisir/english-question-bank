@@ -3,6 +3,8 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { request, writeReview, ReviewRequestError } from '../ops-review/reviewClient.ts'
 import { notifyPaperPublicationChange } from './paperPublicationNotice.ts'
 import { errorText } from '../shared/errorCopy'
+import { writeOutcome } from '../shared/writeOutcome.ts'
+import { PUBLICATION_NOT_DONE_CODES } from '../ops-review/publicationNotDone.ts'
 
 // 已公开卷的新版待转正（docs/cuts/agent-soft-publish/spec.md S2/S3，Owner 2026-12-07）。
 // Agent 返修后送的新 Candidate 不动公开版；Owner 在整卷页顶上看到一条，点「看新版」进现有预览，
@@ -26,6 +28,7 @@ export type PendingPublication = {
 type PromoteState =
   | { kind: 'idle' } | { kind: 'armed' } | { kind: 'busy' }
   | { kind: 'done'; message: string } | { kind: 'error'; message: string }
+  | { kind: 'unknown'; operationId?: string }
 
 function paperUrl(paperId: string, reviewRevision?: string) {
   return `/?${new URLSearchParams({ view: 'paper-browse', paperId, ...(reviewRevision ? { reviewRevision } : {}) })}`
@@ -44,17 +47,27 @@ function blockedReason(state: PendingPublication) {
 }
 
 type RollbackResult = { status?: string; reason?: string; reservationRetained?: boolean }
-type RollbackState = PromoteState | { kind: 'unknown'; operationId: string }
 
-// 只有服务端明确说「没动」（入场前被拒、not_committed）才说公开版没变、可重试；
-// 其他失败（结果未知、5xx、响应丢失）一律按结果待核对处理，不让 Owner 重试。
-function rollbackUnchanged(failure: unknown) {
-  return failure instanceof ReviewRequestError && [400, 401, 403, 409].includes(failure.status ?? 0)
-    && !String(failure.code ?? '').endsWith('_UNKNOWN')
+// 回滚、转正、撤回没成时都走这里（BUB-630）：只有服务端明确说「没动」（writeOutcome 答 refused）才说公开版没变、可重试；
+// 其他失败（结果未知、5xx、响应丢失）一律按结果待核对处理，不让 Owner 重试，并让别处存着的旧卷面作废。
+function failedState(paperId: string, failure: unknown, operationId?: string): PromoteState {
+  if (writeOutcome(failure, { notDone: PUBLICATION_NOT_DONE_CODES }) === 'refused') {
+    return { kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) }
+  }
+  notifyPaperPublicationChange(paperId)
+  return { kind: 'unknown', operationId: operationId || (failure instanceof ReviewRequestError ? failure.operationId : undefined) }
+}
+
+function OutcomeUnknownNotice({ paperId, task, operationId }: { paperId: string; task: string; operationId?: string }) {
+  return <Notice kind="info" className="paper-review-notice"
+    detail={operationId ? `操作编号 ${operationId}，告诉 Agent 可以帮你查` : undefined}
+    action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>
+    {`${task}结果还在核对，先别重试，稍后刷新看公开版`}
+  </Notice>
 }
 
 function PaperRollback({ paperId, current, target }: { paperId: string; current: string; target: string }) {
-  const [state, setState] = useState<RollbackState>({ kind: 'idle' })
+  const [state, setState] = useState<PromoteState>({ kind: 'idle' })
   async function rollback() {
     if (state.kind === 'busy') return
     if (state.kind !== 'armed') { setState({ kind: 'armed' }); return }
@@ -77,14 +90,15 @@ function PaperRollback({ paperId, current, target }: { paperId: string; current:
         setState({ kind: 'unknown', operationId })
       }
     } catch (failure) {
-      if (!operationId || rollbackUnchanged(failure)) {
-        const precondition = failure instanceof ReviewRequestError && failure.status === 409 && !failure.code
-        setState({ kind: 'error', message: precondition ? `公开版已不是 ${current}，或目标版缺题组，刷新后再看`
-          : failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
-      } else {
-        notifyPaperPublicationChange(paperId)
-        setState({ kind: 'unknown', operationId })
+      if (!operationId) {
+        // 编号都没生成，请求没有发出去。
+        setState({ kind: 'error', message: errorText(failure) })
+        return
       }
+      const next = failedState(paperId, failure, operationId)
+      const precondition = failure instanceof ReviewRequestError && failure.status === 409 && !failure.code
+      setState(next.kind === 'error' && precondition
+        ? { kind: 'error', message: `公开版已不是 ${current}，或目标版缺题组，刷新后再看` } : next)
     }
   }
   if (state.kind === 'done') {
@@ -92,8 +106,7 @@ function PaperRollback({ paperId, current, target }: { paperId: string; current:
       action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>{state.message}</Notice>
   }
   if (state.kind === 'unknown') {
-    return <Notice kind="info" className="paper-review-notice" detail={`操作编号 ${state.operationId}，告诉 Agent 可以帮你查`}
-      action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>回滚结果还在核对，先别重试，稍后刷新看公开版</Notice>
+    return <OutcomeUnknownNotice paperId={paperId} task="回滚" operationId={state.operationId} />
   }
   if (state.kind === 'error') {
     return <Notice kind="error" className="paper-review-notice" detail={state.message}
@@ -106,7 +119,7 @@ function PaperRollback({ paperId, current, target }: { paperId: string; current:
   </Notice>
 }
 
-// 撤回只改一行数据库记录，成功与否是确定的：失败就是没动，可以重试。
+// 撤回在服务器上只改一行记录，但回信可能丢，改完后的收尾也可能报错，所以一样要分清「没成」和「说不准」。
 function PaperWithdraw({ paperId, current }: { paperId: string; current: string }) {
   // 从卷操作菜单进来就是已选好要撤回，这里只差一次确认。
   const [state, setState] = useState<PromoteState>({ kind: 'armed' })
@@ -119,13 +132,14 @@ function PaperWithdraw({ paperId, current }: { paperId: string; current: string 
       notifyPaperPublicationChange(paperId)
       setState({ kind: 'done', message: '已撤回，老师现在看不到这张卷' })
     } catch (failure) {
-      setState({ kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
+      setState(failedState(paperId, failure))
     }
   }
   if (state.kind === 'done') {
     return <Notice kind="success" className="paper-review-notice"
       action={{ label: '刷新', onClick: () => window.location.assign(paperUrl(paperId)) }}>{state.message}</Notice>
   }
+  if (state.kind === 'unknown') return <OutcomeUnknownNotice paperId={paperId} task="撤回" operationId={state.operationId} />
   if (state.kind === 'error') {
     return <Notice kind="error" className="paper-review-notice" detail={state.message}
       action={{ label: '重试撤回', onClick: () => setState({ kind: 'armed' }) }}>撤回没成功，公开版没变</Notice>
@@ -176,6 +190,7 @@ export function PaperPendingPublication({ paperId, reviewRevision, state, withdr
     return <Notice kind="success" className="paper-review-notice"
       action={{ label: '回到公开版', onClick: () => window.location.assign(paperUrl(paperId)) }}>{promote.message}</Notice>
   }
+  if (promote.kind === 'unknown') return <OutcomeUnknownNotice paperId={paperId} task="转正" operationId={promote.operationId} />
   const candidate = state?.pending ? state.candidate : null
   if (!state || !candidate) return rollback
 
@@ -208,7 +223,7 @@ export function PaperPendingPublication({ paperId, reviewRevision, state, withdr
         ? '已转正，公开页已换成这一版'
         : `转正请求已提交，稍后刷新公开页核实${result.operationId ? `。操作编号 ${result.operationId}` : ''}` })
     } catch (failure) {
-      setPromote({ kind: 'error', message: failure instanceof ReviewRequestError ? failure.message : errorText(failure) })
+      setPromote(failedState(paperId, failure))
     }
   }
 
