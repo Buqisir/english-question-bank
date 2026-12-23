@@ -319,7 +319,22 @@ try {
         if (Math.abs(box.x - 8.8) > 0.01 || Math.abs(box.width - 6.4) > 0.01) failures.push(`close-circle/${sample.size}: retain ① enlarged cross`)
         line.remove()
       }
-      // 查词 2026-12-10 起是拇指索引词典（Owner 定，顶栏「獭獭词典」不再和搜索撞），不再共用搜索的镜。
+      // 查词 2026-12-22 起是「在书里查」（Owner 选，BUB-598）：摊开的书 + 右下小放大镜；不共用搜索的镜，书在镜前断开留缝（G9）。
+      if (sample.name === 'dictionary-lookup') {
+        document.body.appendChild(line)
+        const lens = line.querySelector('circle')
+        const strokes = [...line.querySelectorAll('path')]
+        if (!lens || strokes.length !== 4) failures.push(`dictionary-lookup/${sample.size}: open book (3 strokes) + lens + handle`)
+        else {
+          let gap = Infinity
+          for (const path of strokes.slice(0, 3)) for (let i = 0; i <= 200; i++) {
+            const p = path.getPointAtLength(path.getTotalLength() * i / 200)
+            gap = Math.min(gap, Math.hypot(p.x - +lens.getAttribute('cx'), p.y - +lens.getAttribute('cy')) - +lens.getAttribute('r') - sample.stroke)
+          }
+          if (gap < 1.5 - (sample.stroke - 2.25) - 0.02) failures.push(`dictionary-lookup/${sample.size}: G9 — the book must break before the lens (${gap})`)
+        }
+        line.remove()
+      }
       if (['search', 'zoom-in', 'zoom-out', 'reading-analysis'].includes(sample.name)) {
         // 第 6 组：搜索、放大、缩小、阅读解析是同一只镜（G2 收 0.99 后），镜内符号不另设线宽。
         const lens = parse(sample.line).querySelector('circle')
