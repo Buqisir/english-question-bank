@@ -864,6 +864,24 @@ try {
   const whole = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
     send: async (_source, chunk) => ({ accepted: chunk.length, rejected: [] }) })
   assert.equal(whole.sent.length, 1200); assert.equal(whole.unsent.length, 0); assert.equal(whole.problem, null)
+  // 改判标记和规则版本号；被退回的行不进抽查账。
+  const { rejudgeOptions, annotationBody, acceptedRows } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+  const argv = (...rest) => ['node', 'sense-judge.mjs', ...rest]
+  assert.deepEqual(rejudgeOptions(argv('daily')), { allowRejudge: false, ruleVersion: null })
+  assert.deepEqual(rejudgeOptions(argv('apply', '/w', '--allow-rejudge', '--rule-version', 'agent-legacy-rejudge-1')), { allowRejudge: true, ruleVersion: 'agent-legacy-rejudge-1' })
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--allow-rejudge')), /--rule-version/, 'a rejudge must carry its own rule version')
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--allow-rejudge', '--rule-version', 'agent-v1')), /日常/)
+  assert.throws(() => rejudgeOptions(argv('daily', '--allow-rejudge', '--rule-version', 'agent-x-1')), /只能用在 apply/)
+  assert.throws(() => rejudgeOptions(argv('apply', '/w', '--rule-version')), /不对/)
+  const plain = annotationBody('agent', many.slice(0, 1))
+  assert.equal(plain.ruleVersion, 'agent-v1'); assert.equal('allowRejudge' in plain, false, 'ordinary writes never carry the flag')
+  const flagged = annotationBody('agent', many.slice(0, 1), { allowRejudge: true, ruleVersion: 'agent-legacy-rejudge-1' })
+  assert.deepEqual([flagged.ruleVersion, flagged.allowRejudge, flagged.rows.length], ['agent-legacy-rejudge-1', true, 1])
+  const spots = [1, 2, 3].map(start => ({ paperId: 'p', blockKey: 'b', sentence: 0, start, end: start + 1, blockHash: 'h', surface: 'x' }))
+  assert.deepEqual(acceptedRows(spots, [{ row: spots[1], reason: 'alreadyJudged' }]).map(row => row.start), [1, 3], 'refused rows are not booked')
+  const counted = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
+    send: async (_source, chunk) => ({ accepted: chunk.length, added: chunk.length - 2, rejudged: 1, same: 1, rejected: [] }) })
+  assert.deepEqual(counted.kinds, { added: 1194, rejudged: 3, same: 3 })
   let calls = 0
   const broken = await writeBackConcentrated('agent', many, { waitSlot: async () => {}, record: () => {}, pause: async () => {},
     send: async (_source, chunk) => { if (++calls === 2) throw Object.assign(new Error('HTTP 502'), { status: 502 }); return { accepted: chunk.length, rejected: [] } } })

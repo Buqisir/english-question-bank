@@ -4,6 +4,7 @@
 //
 //   sense-judge.mjs run <paperId> [--work DIR] [--dry-run]   取待判清单 → 近邻/单义项写回 → 出 Agent 题包
 //   sense-judge.mjs apply <work> [--max-rows M]                把 Agent 的答案写回（最多 M 处），并把新判的并进近邻样本库
+//         改判已有判断另要 --allow-rejudge --rule-version <名字>，先有 Owner 批准
 //   sense-judge.mjs daily [--max N] [--max-rows M] [--max-auto A]  逐份 run（一次一份，卷之间停 3 秒；最多 N 卷、写回 M 处，近邻+单义项最多 A 处）
 //   sense-judge.mjs review [--count 50] [--minority N] [--source neighbor|single-sense]  抽近邻（或单义项直判）判过的处出复核题包（不给出答案；少数义项至少 N 处）
 //   sense-judge.mjs review-apply <work>                        对比复核作答，不一致的出盲裁题包
@@ -32,6 +33,30 @@ const BASE = process.env.EQB_SENSE_BASE || 'https://eqbank.cc'
 const LIBRARY = process.env.OTTER_SENSE_LIBRARY || '/mnt/project-files/otter-dictionary/sense-library'
 const PYTHON = process.env.OTTER_SENSE_PYTHON || 'python3'
 const RULES = { neighbor: 'neighbor-d-v1', 'single-sense': 'single-sense-v1', agent: 'agent-v1' }
+// 改判（把已有判断换成另一个义项）要单独放行：接口默认退回 alreadyJudged，只有 apply --allow-rejudge 才带标记，
+// 而且必须同时给一个自己的规则版本号（--rule-version），改过的行才能整批找出来、整批恢复。
+export function rejudgeOptions(argv) {
+  const at = argv.indexOf('--rule-version')
+  const ruleVersion = at === -1 ? null : argv[at + 1]
+  const allowRejudge = argv.includes('--allow-rejudge')
+  if (at !== -1 && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ruleVersion ?? '')) throw new Error(`--rule-version ${ruleVersion ?? ''} 不对：小写字母、数字和连字符`)
+  if (allowRejudge && !ruleVersion) throw new Error('--allow-rejudge 要同时给 --rule-version')
+  if (allowRejudge && Object.values(RULES).includes(ruleVersion)) throw new Error(`改判不能用日常的规则版本号 ${ruleVersion}`)
+  if ((allowRejudge || ruleVersion) && argv[2] !== 'apply') throw new Error('--allow-rejudge 和 --rule-version 只能用在 apply')
+  return { allowRejudge, ruleVersion }
+}
+const REJUDGE = rejudgeOptions(process.argv)
+export const annotationBody = (source, rows, { allowRejudge, ruleVersion } = REJUDGE) => ({ source, ruleVersion: ruleVersion ?? RULES[source],
+  ...(allowRejudge ? { allowRejudge: true } : {}),
+  rows: rows.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+// 服务端真收下的行：发出去的减去被退回的。记抽查账、进样本库都只按它。
+export function acceptedRows(sent, rejected) {
+  const back = new Set(rejected.map(item => JSON.stringify(anchorOf(item.row))))
+  return sent.filter(row => !back.has(JSON.stringify(anchorOf(row))))
+}
+// 新写 / 改判 / 相同（接口 12-23 起分开回；旧接口不回就不加）。
+const WRITE_KINDS = ['added', 'rejudged', 'same']
+const addKinds = (into, result) => { for (const kind of WRITE_KINDS) if (Number.isInteger(result[kind])) into[kind] = (into[kind] ?? 0) + result[kind]; return into }
 const REVIEW_MIN_AGREEMENT = 0.95
 const REVIEW_MIN_MINORITY_AGREEMENT = 0.90
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -132,15 +157,16 @@ async function writeBack(source, rows, { dryRun }) {
   appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
     JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: rows.length }) + '\n')
   let accepted = 0
+  const kinds = {}
   const rejected = []
   for (let at = 0; at < rows.length; at += 1000) {
-    const result = await api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
-      rows: rows.slice(at, at + 1000).map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+    const result = await api('POST', '/api/paper-dictionary/sense-annotations', annotationBody(source, rows.slice(at, at + 1000)))
+    addKinds(kinds, result)
     accepted += result.accepted
     rejected.push(...result.rejected)
   }
   // 出问题也先返回：调用方记完账本、样本库（已被接受的行确实进了生产）再调 failWriteBack 抛错。
-  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected) }
+  return { accepted, rejected, kinds, problem: writeBackProblem(source, rows.length, accepted, rejected) }
 }
 
 const failWriteBack = result => {
@@ -402,7 +428,8 @@ async function writeAuto(paperId, queue, picks, { dryRun = false } = {}) {
     const rows = picks.filter(pick => pick.source === source)
     written[source] = await writeBack(source, rows, { dryRun })
     // 集中模式中途停下时只记真发出去的行；没发的留在待判里（这份卷不记已扫过，下次照常读）。
-    const sentRows = written[source].sent ?? rows
+    // 被退回的行没有写进去，不进抽查账（12-22 存储线程审查指出，以前会混进复核抽样）。
+    const sentRows = acceptedRows(written[source].sent ?? rows, written[source].rejected)
     // Ledger for the daily review sample (no sentence text: the review re-reads it from the queue file).
     if (!dryRun && !HOLD_WRITES && existsSync(LIBRARY)) {
       appendFileSync(path.join(LIBRARY, 'picks-ledger.ndjson'), sentRows.map(row => JSON.stringify({
@@ -598,9 +625,8 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
     if (lines.length) appendFileSync(ledger, lines.join('\n') + '\n')
   }
   const result = await writeBack('agent', rows, { dryRun })
-  const rejected = new Set(result.rejected.map(item => JSON.stringify(anchorOf(item.row))))
   // 集中模式中途停下（拒收或变慢）时，没发出去的答案放回 deferred.ndjson，不当成已写回记账、进样本库。
-  const accepted = (result.sent ?? rows).filter(row => !rejected.has(JSON.stringify(anchorOf(row))))
+  const accepted = acceptedRows(result.sent ?? rows, result.rejected)
   if (result.unsent?.length) {
     deferred.push(...result.unsent)
     writeLines(path.join(dir, 'deferred.ndjson'), deferred)
@@ -629,7 +655,9 @@ async function apply(dir, { dryRun = false, maxRows = 5000 } = {}) {
         { stdio: ['ignore', 'inherit', 'inherit'] })
     }
   }
-  say(`写回 ${result.accepted} 处，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
+  const { added, rejudged, same } = result.kinds ?? {}
+  const kindNote = added === undefined ? '' : `（新写 ${added}，改判 ${rejudged ?? 0}，相同 ${same ?? 0}）`
+  say(`写回 ${result.accepted} 处${kindNote}，拒收 ${result.rejected.length} 处，待补新义 ${newSenses.length} 处（${path.join(dir, 'new-senses.ndjson')}，交 Medium 复核）`)
   markPhraseSwept(dir, packet, answers, { dryRun, incomplete: Boolean(result.problem) || deferred.length > 0 })
   failWriteBack(result)
   return { accepted: result.accepted, rejected: result.rejected.length, newSenses: newSenses.length }
@@ -778,17 +806,17 @@ let slowWriteRetried = false
 // 返回 sent（真发出去的行）和 unsent（因拒收或变慢停下、没发的行）：调用方只按 sent 记 picks-ledger / 样本库，
 // unsent 留待下次。出问题也先返回、不抛（和每日模式同一原则：调用方记完账再 failWriteBack）。
 // send / waitSlot / record 可替换，检查里不连服务器、不碰账本、不等窗口。
-const sendChunk = (source, chunk) => api('POST', '/api/paper-dictionary/sense-annotations', { source, ruleVersion: RULES[source],
-  rows: chunk.map(row => ({ ...anchorOf(row), entryId: row.entryId, senseId: row.senseId })) })
+const sendChunk = (source, chunk) => api('POST', '/api/paper-dictionary/sense-annotations', annotationBody(source, chunk))
 const recordChunk = (source, chunk) => appendFileSync(path.join(LIBRARY, 'sent-ledger.ndjson'),
   JSON.stringify({ at: new Date().toISOString(), day: ptDay(), source, rows: chunk.length, concentrated: true }) + '\n')
 export async function writeBackConcentrated(source, rows,
   { send = sendChunk, waitSlot = waitWriteSlot, record = recordChunk, pause = sleep } = {}) {
   let accepted = 0
+  const kinds = {}
   const rejected = []
   const chunks = writeChunks(rows)
   const sent = []
-  const stopAt = (index, problem) => ({ accepted, rejected, problem, sent, unsent: chunks.slice(index + 1).flat() })
+  const stopAt = (index, problem) => ({ accepted, rejected, kinds, problem, sent, unsent: chunks.slice(index + 1).flat() })
   for (const [index, chunk] of chunks.entries()) {
     await waitSlot(chunk.length)
     record(source, chunk)
@@ -801,6 +829,7 @@ export async function writeBackConcentrated(source, rows,
       return { ...stopAt(index, error.message), unsent: chunks.slice(index).flat(), status: error.status }
     }
     accepted += result.accepted
+    addKinds(kinds, result)
     rejected.push(...result.rejected)
     sent.push(...chunk)
     const took = Date.now() - started
@@ -818,7 +847,7 @@ export async function writeBackConcentrated(source, rows,
       return stopAt(index, `单块写回用了 ${took} ms（> 15 秒），停`)
     }
   }
-  return { accepted, rejected, problem: writeBackProblem(source, rows.length, accepted, rejected), sent, unsent: [] }
+  return { accepted, rejected, kinds, problem: writeBackProblem(source, rows.length, accepted, rejected), sent, unsent: [] }
 }
 
 export const ptDay = (at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(at)
