@@ -48,6 +48,7 @@
 - `folder` / `folder-open`（Folders 同名）—— 分类浏览用的文件夹，当前站内还没有文件夹概念的图标。
 - `file-search`（Files `file-search`）—— 在文档里查找。
 - `notebook`（Notes `notebook`）—— 备课笔记一类的容器，和「一张卷」家族分开。
+- `note-card`（2026-12-23 加，不在原 57 个里）—— 阅读小卡的标记（BUB-647）：讲「文章里说的是什么」，和 `info-circle`（怎么用界面）、`notebook` 分开。
 
 ### 列表与表格（List / Business）
 

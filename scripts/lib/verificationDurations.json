@@ -358,6 +358,7 @@
   "scripts/verify-r2-trap-audit.mjs": 1.9,
   "scripts/verify-radius-family.mjs": 0,
   "scripts/verify-reading-analysis-retire.mjs": 0,
+  "scripts/verify-reading-cards.mjs": 9,
   "scripts/verify-reading-locate.mjs": 0.2,
   "scripts/verify-reading-stem-figures.mjs": 16.7,
   "scripts/verify-relay-json-format.mjs": 0,

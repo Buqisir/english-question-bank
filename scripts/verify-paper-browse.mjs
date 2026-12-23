@@ -1289,6 +1289,11 @@ assert(
   'missing the lectureOpen+sevenChoices enabled gate or the scrollerRef wiring',
 )
 assert(
+  '小卡标记晚到会把字往后挪：七选五线索色块跟着重量 (BUB-647)',
+  /layoutKey:\s*readingCards\.marks/.test(pageSrc),
+  'the clue blocks no longer re-measure when reading-card marks arrive',
+)
+assert(
   '七选五高亮覆盖层的渲染门控与 hook 的 enabled 同款 (panelGroupModel?.kind, not just marks.length) — avoids a stale-marks ghost overlay after switching to another 题组',
   /lectureOpen\s*&&\s*panelGroupModel\?\.kind\s*===\s*['"]sevenChoices['"]\s*&&\s*sevenChoiceOverlay\.marks\.length\s*>\s*0/.test(
     pageSrc,

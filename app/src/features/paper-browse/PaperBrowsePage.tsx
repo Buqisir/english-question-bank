@@ -248,6 +248,7 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { analysisCoversGroup, fetchLectureFile, LECTURE_UNRENDERABLE_TEXT, reportUnrenderableLecture } from './lectureAvailability.ts'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
+import { useReadingCards } from './reading-cards/useReadingCards'
 import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
 import { composePaperSheet, numberPaperSheet, projectPaperSliceAsset, type PaperSheetItem,
@@ -1875,6 +1876,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       }
     }
   }, [lectureSheetRaised, lectureSheetSnap])
+  // 阅读小卡（BUB-647）：正文里的标记和点开的卡。讲评没开、投屏里答案没显，都不露题目那句。
+  const readingCards = useReadingCards({
+    paperId,
+    source: paperSelection.source,
+    hostRef: scrollerRef,
+    enabled: !reviewRevision,
+    wordCardOpen: paperSelection.cardOpen,
+    projector: projectorActive,
+    questionIdOf: (groupId, questionNo) => asset?.content.groups[groupId]?.questionIds
+      .find(id => asset.content.questions[id]?.questionNo === questionNo) ?? null,
+    answerState: questionId => (!lectureOpen ? 'closed' : answerHidden(questionId) ? 'hidden' : 'shown'),
+    onOpenLecture: (groupId, questionId) => {
+      setLectureOpen(true)
+      setActiveAnchor(groupId)
+      selectLectureQuestion(groupId, questionId)
+    },
+    onOpen: paperSelection.closeDictionaryPanel,
+  })
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
   // 两个循环并存互抢滚动打 ping-pong）。
@@ -1951,7 +1970,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // CR should-fix（同 my-space 先例）：讲评栏开着时文档级 Esc 关闭并还焦
   // 到把手，补齐窄屏抽屉的模态语义。
   useEffect(() => {
-    if (!lectureOpen || dictionaryOpen) return
+    // 小卡开着时这一下 Esc 先关小卡。
+    if (!lectureOpen || dictionaryOpen || readingCards.cardOpen) return
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       // 投屏时 Esc 先退投屏、讲评留着；再按一次才关讲评。
@@ -1966,7 +1986,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [lectureOpen, dictionaryOpen, projectorActive])
+  }, [lectureOpen, dictionaryOpen, projectorActive, readingCards.cardOpen])
 
   useEffect(() => {
     if (lectureTargetRef.current === productTargetKey) return
@@ -3175,6 +3195,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     leftScrollerRef: scrollerRef,
     openQuestionIds: openSevenChoiceQuestionIds,
     chains: panelGroupModel?.kind === 'sevenChoices' ? panelGroupModel.model.chains : [],
+    layoutKey: readingCards.marks,
   })
 
   // 刀 2 修复轮 ③: 阅读跨栏证据动线的选中态 —— 只在讲评开+当前讲评栏目标
@@ -4728,6 +4749,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                   activeEvidenceId,
                   activeOptionLabel,
                 })}
+                {!readingWhole && readingCards.lectureEntries(groupId, activeQuestionId)}
               </>
             )}
           </SkeletonGate>
@@ -5792,6 +5814,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ) : renderQuietRail(dockedLecture)}
         </nav>
         {paperSelection.overlay}
+        {readingCards.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
           <VerifiedPaperFontScope>
           <div className="paper-browse-zoom" ref={lecturePaperRef}>
@@ -5869,7 +5892,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </aside>
         ))}
         {!paperSelection.dictionaryPanel && lectureSheet && (
-          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className="paper-browse-lecture-sheet"
+          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className={readingCards.sheetOpen ? 'paper-browse-lecture-sheet paper-browse-lecture-sheet--covered' : 'paper-browse-lecture-sheet'}
             hints={{ peek: lectureSelection ? '上拉看讲评' : '点卷面上的题看讲评' }}>
             <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>{renderLecturePanel()}</section>
           </DockedSheet>

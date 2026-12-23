@@ -1,0 +1,52 @@
+/* 小卡标记（CardMark.tsx，BUB-647）。尺寸用 em：跟着正文字号走，投屏、缩放、手机都不用另写。 */
+.eqb-card-mark {
+  position: relative;
+  padding-inline-end: 1.2em;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eqb-card-mark > .eqb-icon {
+  position: absolute;
+  inset-block-end: 0.12em;
+  inset-inline-end: 0.12em;
+  box-sizing: content-box;
+  width: 0.88em;
+  height: 0.88em;
+  padding: 0.08em;
+  border-radius: var(--eqb-radius-badge);
+}
+
+@media (hover: hover) {
+  .eqb-card-mark:hover {
+    color: var(--eqb-color-text);
+  }
+
+  .eqb-card-mark:hover > .eqb-icon {
+    background: var(--eqb-color-state-hover);
+  }
+}
+
+.eqb-card-mark[aria-expanded='true'] {
+  color: var(--eqb-color-text);
+}
+
+.eqb-card-mark[aria-expanded='true'] > .eqb-icon {
+  background: var(--eqb-color-state-selected);
+}
+
+/* data-quiet-focus：鼠标、手指关卡后还回来的焦点，不画框；按了键再画。 */
+.eqb-card-mark:not([data-quiet-focus]):focus-visible > .eqb-icon {
+  outline: 2px solid var(--eqb-color-accent);
+  outline-offset: 1px;
+}
+
+@media print {
+  .eqb-card-mark {
+    display: none;
+  }
+}

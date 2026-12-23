@@ -419,7 +419,7 @@ try {
     execFileSync(process.execPath, [join(root, 'design/icon-system-2026-09-15/measure-craft.mjs'), '--stroke', String(stroke), '--out', out], { stdio: 'pipe' })
     const { icons } = JSON.parse(await readFile(out, 'utf8'))
     assert.deepEqual(icons.map((icon) => `${icon.name}.tsx`).sort(), files.slice().sort(), 'measure every effective generated glyph exactly once')
-    assert.equal(icons.filter((icon) => icon.group === 'extended').length, 57)
+    assert.equal(icons.filter((icon) => icon.group === 'extended').length, 58)
     for (const icon of icons) {
       assert.equal(icon.stroke, stroke)
       // Copy is the G9 exemplar: the rear sheet stays open in front of the front sheet. The 1.5 floor holds at the
@@ -465,7 +465,7 @@ try {
       assert.ok(icon.gap === null || icon.gap >= gapFloor, `${icon.name}/${stroke}: gap ${icon.gap}`)
       assert.ok(icon.holes.filter((hole) => hole.area > 1).every((hole) => hole.width >= 2.25), `${icon.name}/${stroke}: narrow hole`)
     }
-    console.log(`PASS ${icons.length} unique measurements at stroke ${stroke}, including 57 extended; 18 repaired glyphs meet gap/hole floors`)
+    console.log(`PASS ${icons.length} unique measurements at stroke ${stroke}, including 58 extended; 18 repaired glyphs meet gap/hole floors`)
     console.log(`PASS copy in size tier ${stroke}: shared stroke tier and G9 gap preserved`)
   }
 } finally {

@@ -1,0 +1,142 @@
+// 整卷页的阅读小卡（BUB-647）：取卡、对位、把标记插进正文、开一张卡。规则见 DESIGN.md「小卡标记 CardMark」。
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { locateReadingCards, type ReadingCard } from '../../../../../shared/reading-cards/cards.mjs'
+import type { PaperSelectionSource } from '../../../../../shared/paper-selection/sourceProjection.mjs'
+import { NoteCard } from '../../../icons'
+import { fetchReadingCards } from '../../../services/readingCards.ts'
+import { Button } from '../../../shared-ui/Button.tsx'
+import { CardMark } from '../../../shared-ui/CardMark.tsx'
+import { bindCardMarkTouch, createCardMarkHost } from '../../../shared-ui/cardMarkHost.ts'
+import { focusCardAnchor } from './cardAnchor.ts'
+import { createCardMarkPlacement, type CardMarkSpot } from './cardMarkPlacement.ts'
+import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
+
+const NARROW = '(max-width: 640px)'
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(NARROW)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const narrowSnapshot = () => window.matchMedia(NARROW).matches
+
+const NO_CARDS: readonly ReadingCard[] = []
+type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean }
+
+export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpen, projector, questionIdOf, answerState, onOpenLecture, onOpen }: {
+  paperId: string
+  /** 选区来源：和查词同一份叶子，对位和它走。 */
+  source: PaperSelectionSource | null
+  hostRef: { current: HTMLElement | null }
+  enabled: boolean
+  /** 词卡（或译文、短语）开着：同时只开一张，小卡让开。 */
+  wordCardOpen: boolean
+  projector: boolean
+  questionIdOf: (groupId: string, questionNo: number) => string | null
+  answerState: (questionId: string | null) => ReadingCardAnswerState
+  onOpenLecture: (groupId: string, questionId: string) => void
+  /** 开卡时收掉词卡（同时只开一张）。 */
+  onOpen: () => void
+}) {
+  const [loaded, setLoaded] = useState<{ paperId: string; cards: readonly ReadingCard[] } | null>(null)
+  const [openCard, setOpenCard] = useState<OpenCard | null>(null)
+  if (wordCardOpen && openCard) setOpenCard(null)
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false)
+  const ready = enabled && Boolean(source)
+
+  // 卷面先出来再取卡，不和开卷抢。
+  useEffect(() => {
+    if (!ready || !paperId) return undefined
+    const controller = new AbortController()
+    void fetchReadingCards(paperId, controller.signal).then(cards => {
+      if (!controller.signal.aborted) setLoaded({ paperId, cards })
+    })
+    return () => controller.abort()
+  }, [paperId, ready])
+
+  const cards = ready && loaded?.paperId === paperId ? loaded.cards : NO_CARDS
+  const spots = useMemo<CardMarkSpot[]>(() => {
+    if (!source || !cards.length) return []
+    return locateReadingCards(source, cards).placed.map(placed => {
+      const stream = source.streams.find(item => item.streamId === placed.streamId)
+      const leaf = stream?.leaves.find(item => item.kind === placed.kind && item.id === placed.leafId)
+      return { placed, leafText: stream && leaf ? stream.text.slice(leaf.start, leaf.end) : '', host: createCardMarkHost() }
+    })
+  }, [cards, source])
+
+  // 冷加载时卷面容器自己也可能被换掉，每次渲染后认一遍。
+  const [paper, setPaper] = useState<HTMLElement | null>(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 就是要每次渲染后比一次；认到同一个就不再更新
+  useLayoutEffect(() => {
+    if (hostRef.current !== paper) setPaper(hostRef.current)
+  })
+
+  useLayoutEffect(() => {
+    if (!paper || !spots.length) return undefined
+    const placement = createCardMarkPlacement(paper, spots)
+    placement.sync()
+    // 微任务里跑，赶在画出来之前；自己插入引起的那次回调查一遍就返回。
+    const observer = new MutationObserver(() => {
+      placement.sync()
+      observer.takeRecords()
+    })
+    observer.observe(paper, { childList: true, characterData: true, subtree: true })
+    const unbindTouch = bindCardMarkTouch(paper)
+    return () => {
+      unbindTouch()
+      observer.disconnect()
+      placement.release()
+    }
+  }, [paper, spots])
+
+  const close = useCallback(() => setOpenCard(null), [])
+  // 换卷、换版本：开着的卡跟着收。
+  const shown = openCard && spots.some(spot => spot.placed.card === openCard.card) ? openCard : null
+  const toggle = (card: ReadingCard, anchor: HTMLElement, instant: boolean) => {
+    if (shown?.card === card && shown.anchor === anchor) {
+      setOpenCard(null)
+      return
+    }
+    window.getSelection()?.removeAllRanges()
+    onOpen()
+    setOpenCard({ card, anchor, instant })
+  }
+
+  const questionId = shown?.card.questionNo ? questionIdOf(shown.card.groupId, shown.card.questionNo) : null
+  const overlay: ReactNode = spots.length ? <>
+    {spots.map(({ placed: { card }, host }) => (
+      <CardMark key={card.id} host={host} label={`${card.category}：${card.title}`} open={shown?.anchor === host}
+        onToggle={({ keyboard }) => toggle(card, host, keyboard)} />
+    ))}
+    {shown && (
+      <ReadingCardView key={shown.card.id} card={shown.card} anchor={shown.anchor} narrow={narrow} projector={projector} instant={shown.instant}
+        answers={answerState(questionId)} onClose={close}
+        onOpenLecture={questionId ? keyboard => {
+          setOpenCard(null)
+          focusCardAnchor(shown.anchor, keyboard)
+          onOpenLecture(shown.card.groupId, questionId)
+        } : undefined} />
+    )}
+  </> : null
+
+  /** 讲评里这道题用到的小卡入口：点开的是同一张卡。 */
+  const lectureEntries = (groupId: string, activeQuestionId: string | null): ReactNode => {
+    if (!activeQuestionId) return null
+    const own = spots.map(spot => spot.placed.card).filter(card => card.groupId === groupId && card.questionNo !== null
+      && questionIdOf(groupId, card.questionNo) === activeQuestionId)
+    if (!own.length) return null
+    return (
+      <div className="reading-card-entries">
+        {own.map(card => (
+          <Button key={card.id} size="sm" icon={<NoteCard size={14} aria-hidden />} aria-haspopup="dialog"
+            aria-expanded={shown?.card === card && !shown.anchor.hasAttribute('data-card-mark')}
+            onClick={event => toggle(card, event.currentTarget, event.detail === 0)}>
+            {card.category}：{card.title}
+          </Button>
+        ))}
+      </div>
+    )
+  }
+
+  // marks：标记放上、换掉时才变；七选五线索色块按它重新量位置。
+  return { overlay, lectureEntries, marks: spots, cardOpen: Boolean(shown), sheetOpen: Boolean(shown) && narrow }
+}

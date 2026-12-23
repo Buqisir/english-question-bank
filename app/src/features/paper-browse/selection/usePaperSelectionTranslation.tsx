@@ -43,6 +43,7 @@ import { paperTextSize } from './sentence-analysis/paperTextSize'
 import { createSentenceAnalysisProvider, SentenceAnalysisRequestError } from './sentence-analysis/provider'
 import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resolveTarget'
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
+import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost'
 import './selectionOverlay.css'
 import './sentence-analysis/sentenceAnalysis.css'
 import { errorText } from '../../shared/errorCopy'
@@ -776,6 +777,8 @@ export function usePaperSelectionTranslation({
   useEffect(() => {
     const host = hostRef.current
     const onDown = (event: PointerEvent) => {
+      // 正文里的小卡标记不是字：按它不算开始选词，也不算点题。
+      if (event.target instanceof Element && event.target.closest(CARD_MARK_SELECTOR)) return
       lastInputRef.current = 'pointer'
       pointerKindRef.current = event.pointerType || 'mouse'
       gate.pointerDown(event)
@@ -1171,6 +1174,10 @@ export function usePaperSelectionTranslation({
       </aside>
     ) : null,
     closeDictionaryPanel: () => dismissSelection(),
+    /** 词卡、译文、工具条有一样开着。 */
+    cardOpen: phase !== 'idle',
+    /** 选区来源：小卡对位和查词用同一份叶子。 */
+    source,
     lectureFocusGate: gate,
     /** 卷面常驻标记（生词本已收词等）：卷面投影还没好时返回 null，调用方等 source 变了再画。 */
     paintAnchors: paintOnPaper,

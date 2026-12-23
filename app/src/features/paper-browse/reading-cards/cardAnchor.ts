@@ -1,0 +1,35 @@
+// 小卡和打开它的那个键（正文标记，或讲评里的入口）：关卡还焦点，手机上不让小卡盖住它。
+
+/**
+ * 把焦点还给打开小卡的键。用鼠标、手指关的不画焦点框（浏览器会把程序给的焦点当键盘焦点来画）；按了键再画。
+ */
+export function focusCardAnchor(anchor: HTMLElement, keyboard: boolean) {
+  if (!keyboard) {
+    const controller = new AbortController()
+    const clear = () => {
+      controller.abort()
+      anchor.removeAttribute('data-quiet-focus')
+    }
+    anchor.setAttribute('data-quiet-focus', '')
+    anchor.addEventListener('blur', clear, { signal: controller.signal })
+    document.addEventListener('keydown', clear, { capture: true, signal: controller.signal })
+  }
+  anchor.focus({ preventScroll: true })
+}
+
+/** 标记那一行和小卡上沿之间留的空。 */
+const GAP = 12
+
+/** 标记会被底部面板盖住时，把卷面往上滚到这一行刚好露出来。面板还在升，量的是它落定的高度。 */
+export function liftAboveSheet(anchor: HTMLElement, sheet: HTMLElement | null) {
+  const height = sheet?.offsetHeight ?? 0
+  const covered = anchor.getBoundingClientRect().bottom + GAP - (window.innerHeight - height)
+  if (!height || covered < 1) return
+  // 页面自己滚的，顶栏自动收起不要当成人在往下读（usePhoneChromeAutoHide）。
+  const page = anchor.closest<HTMLElement>('.paper-browse-page')
+  if (page) page.dataset.chromeSettleUntil = String(performance.now() + 600)
+  let scroller: HTMLElement | null = anchor.parentElement
+  while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  ;(scroller ?? window).scrollBy({ top: covered, behavior })
+}

@@ -22,8 +22,10 @@ export function useSevenChoicesPaperHighlights(args: {
   leftScrollerRef: RefObject<HTMLDivElement | null>
   openQuestionIds: string[]
   chains: SevenChoicesChainView[]
+  /** 正文里插进东西、字往后挪了（小卡标记晚到），换一个值就重新量一次。 */
+  layoutKey?: unknown
 }): SevenChoicesOverlayState {
-  const { enabled, leftScrollerRef, openQuestionIds, chains } = args
+  const { enabled, leftScrollerRef, openQuestionIds, chains, layoutKey } = args
   const [overlay, setOverlay] = useState<SevenChoicesOverlayState>({
     marks: [],
   })
@@ -91,7 +93,7 @@ export function useSevenChoicesPaperHighlights(args: {
       observer.disconnect()
       document.fonts.removeEventListener('loadingdone', schedule)
     }
-  }, [enabled, leftScrollerRef, openQuestionIds, chains])
+  }, [enabled, leftScrollerRef, openQuestionIds, chains, layoutKey])
 
   return overlay
 }
