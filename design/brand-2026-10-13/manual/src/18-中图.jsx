@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.13
+            视觉规范手册 · 草案 0.14
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -29,7 +29,7 @@
               </div>
               <div style={{ backgroundColor: '#E9ECE6', borderRadius: '4px', boxSizing: 'border-box', flexShrink: '0', paddingInline: '7px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Medium", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 500, lineHeight: '18px' }}>
-                  2026-11-16 重做 · 第 126、127 条
+                  2026-12-23 换新身体 · 第 136 条
                 </div>
               </div>
             </div>
@@ -38,20 +38,20 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            中图 240–480px，只给介绍页、宣传这类要讲产品在做什么的位置，不进工具界面。2026-11-16 三张重做：巨藻林、林冠透光用定稿素材原样拼成；潜水的姿势照图像生成的草图描，脸用头像母版。以后要别的林中场景，也先拼。
+            中图 240–480px，只给介绍页、宣传这类要讲产品在做什么的位置，不进工具界面。2026-12-23 三张里的獭獭都换成新身体，巨藻、水和光照 2026-11-16 那一版。以后要别的林中场景，也先拼。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', gap: '24px' }}>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0px', flexDirection: 'column', flexGrow: '1', gap: '10px' }}>
             <div style={{ alignItems: 'center', backgroundColor: '#F1F5F7', borderRadius: '12px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', gap: '56px', height: '320px', justifyContent: 'center' }}>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ backgroundImage: 'url(../../illustration/kelp-dive-2026-11-16.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: '0', height: '200px', width: '320px' }} />
+                <div style={{ backgroundImage: 'url(../../illustration/kelp-dive-2026-12-23.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: '0', height: '200px', width: '320px' }} />
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '16px', lineHeight: '24px' }}>
                   潜下去，摸到对的题
                 </div>
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ backgroundImage: 'url(../../illustration/kelp-forest-2026-11-16.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: '0', height: '200px', width: '320px' }} />
+                <div style={{ backgroundImage: 'url(../../illustration/kelp-forest-2026-12-23.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: '0', height: '200px', width: '320px' }} />
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Noto Serif SC", system-ui, sans-serif', fontSize: '16px', lineHeight: '24px' }}>
                   浮上来，抱着石头把好题收好
                 </div>
@@ -68,7 +68,7 @@
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '10px', width: '480px' }}>
             <div style={{ alignItems: 'center', backgroundColor: '#F1F5F7', borderRadius: '12px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', height: '320px', justifyContent: 'center' }}>
-              <div style={{ backgroundImage: 'url(../../illustration/kelp-canopy-2026-11-16.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: '0', height: '280px', width: '448px' }} />
+              <div style={{ backgroundImage: 'url(../../illustration/kelp-canopy-2026-12-23.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: '0', height: '280px', width: '448px' }} />
             </div>
             <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '8px' }}>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
@@ -105,15 +105,15 @@
                 单独用
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                巨藻林讲「收好」，潜水讲「找」。潜水的剪影像海豹，不单独做小图。
+                巨藻林讲「收好」，潜水讲「找」。两张都不缩到 240px 以下。
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: '10px' }}>
               <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '12px', fontWeight: 600, lineHeight: '18px' }}>
-                还没对齐
+                怎么并排
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-                两张的海獭大小和水面高度不一样，等真有介绍页再统一。
+                两张同一画布、同一把尺子，獭獭一样大；水面高度不一样，并排时按底边对齐。
               </div>
             </div>
           </div>
@@ -188,7 +188,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §5.2、§3.4、§1.1 · 第 55、56、58、114、126、127 条 · 文件 illustration/kelp-forest、kelp-dive、kelp-canopy-2026-11-16.svg
+          出处：BRAND.md §5.2、§3.4、§1.1 · 第 55、56、58、114、126、127、136 条 · 文件 illustration/kelp-forest、kelp-dive、kelp-canopy-2026-12-23.svg
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           18
