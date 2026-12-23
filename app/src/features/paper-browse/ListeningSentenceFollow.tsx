@@ -5,6 +5,7 @@ import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { Check } from '../../icons'
 import { PlaybackIcon } from '../../icons/MotionIcons'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
+import { clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
@@ -374,7 +375,7 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
     firstClick.current = null
     if (!before || !audio) return
     if (before.paused) audio.pause()
-    audio.currentTime = before.time
+    clipPlayer(audio).moveTo(before.time)
     setMarkHit(before.markHit)
   }
 
