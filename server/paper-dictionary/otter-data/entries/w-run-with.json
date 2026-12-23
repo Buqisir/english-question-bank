@@ -39,6 +39,13 @@
           "dogs",
           "teammates",
           "runners"
+        ],
+        "notSentence": [
+          "athletes",
+          "runners",
+          "marathon",
+          "marathons",
+          "jogging"
         ]
       }
     ]
@@ -53,8 +60,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "run with sb/sth",
   "senses": [
     {

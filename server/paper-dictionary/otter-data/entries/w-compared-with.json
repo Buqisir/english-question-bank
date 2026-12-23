@@ -32,8 +32,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 2,
-  "updatedAt": "2026-12-19",
+  "version": 3,
+  "updatedAt": "2026-12-23",
   "headword": "compared with",
   "senses": [
     {
@@ -142,6 +142,19 @@
         "gaokao": 2,
         "mock": 26
       }
+    },
+    {
+      "senseId": "w:compared-with#s-new-3d1ade1bf142fa99",
+      "pos": "短语",
+      "glossZh": "把……比作",
+      "note": "常用 compare A to B 的被动或分词：Life is often compared to a journey。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

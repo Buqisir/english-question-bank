@@ -26,14 +26,14 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-12-22",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "more than",
   "senses": [
     {
       "senseId": "w:more-than#s1",
       "pos": "短语",
-      "glossZh": "超过；比……多",
+      "glossZh": "超过；比……多；比……更",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],
@@ -47,7 +47,7 @@
     {
       "senseId": "w:more-than#s2",
       "pos": "短语",
-      "glossZh": "不仅仅（是）；不只是",
+      "glossZh": "不仅仅（是）；不只是；（后接形容词）非常",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

@@ -50,8 +50,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "build sth into sth",
   "senses": [
     {
@@ -162,6 +162,19 @@
         "gaokao": 0,
         "mock": 4
       }
+    },
+    {
+      "senseId": "w:build-into#s-new-7f2a24c7e6cb953b",
+      "pos": "短语",
+      "glossZh": "把……建成；把……发展成",
+      "note": "build the town into a tourist centre。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

@@ -33,6 +33,37 @@
         },
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":place"
+        ],
+        "notSentence": [
+          "mountain",
+          "mountains",
+          "hill",
+          "hills",
+          "cliff",
+          "slope",
+          "stairs",
+          "staircase",
+          "ladder",
+          "climb",
+          "climbed",
+          "climbing",
+          "trail"
+        ]
+      },
+      {
+        "after": [
+          ":object",
+          ":det"
+        ],
+        "notAfter": [
+          ":place"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -50,8 +81,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "start (sth) up",
   "senses": [
     {

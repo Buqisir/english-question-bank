@@ -54,8 +54,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-23",
   "headword": "bring (sb/sth) down",
   "senses": [
     {
@@ -188,7 +188,7 @@
     {
       "senseId": "w:bring-down#s3",
       "pos": "短语",
-      "glossZh": "从高处把……带下来",
+      "glossZh": "从高处把……带下来；把……带到某处",
       "origin": "dictionary",
       "folded": true,
       "legacySenseIds": [],

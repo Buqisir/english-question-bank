@@ -74,8 +74,8 @@
       "tags": []
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-15",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "headword": "take (sb/sth) in",
   "senses": [
     {
@@ -519,6 +519,19 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:take-in#s-new-2f5a5ade97ba2f23",
+      "pos": "短语",
+      "glossZh": "把……带进去；送去（检修等）",
+      "note": "take the car in for a service；She took me in to meet the team。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
