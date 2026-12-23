@@ -1,3 +1,4 @@
+import { createOnce, createRequestHeaders } from '../../services/createOnce.ts'
 import { apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
 import { isBrowserNetworkFailure } from '../shared/errorCopy'
 import type { DictationCause, DictationMissed, DictationMode } from '../../../../shared/listening-rec/dictation.mjs'
@@ -117,18 +118,21 @@ async function readResponse<T>(response: Response): Promise<T> {
   return result as T
 }
 
-async function request<T>(path = '', method = 'GET', body?: object): Promise<T> {
+async function request<T>(path = '', method = 'GET', body?: object, headers?: Record<string, string>): Promise<T> {
   return readResponse<T>(await apiFetchKeepingNetworkErrors(`/api/listening-notebooks${path}`, {
     method,
     cache: 'no-store',
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    ...(body && { headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }),
   }))
 }
 
 const notebookPath = (id: string) => `/${encodeURIComponent(id)}`
 const itemPath = (id: string, item: string) => `${notebookPath(id)}/items/${encodeURIComponent(item)}`
 export const listNotebooks = () => request<{ notebooks: Notebook[] }>()
-export const createNotebook = (name: string) => request<{ notebook: Notebook }>('', 'POST', { name: name.trim() })
+/** intent：打开这一次对话框的标记（newIntent()）。同一次打开、同一个名字，回信丢了再点也只建一本。 */
+export const createNotebook = (name: string, intent: string) => createOnce(
+  JSON.stringify(['listening-notebook', intent, name.trim()]),
+  requestId => request<{ notebook: Notebook }>('', 'POST', { name: name.trim() }, createRequestHeaders(requestId)))
 export const readNotebook = (id: string) =>
   request<{ notebook: Notebook & { shareId: string | null }; items: NotebookEntry[] }>(notebookPath(id))
 export const renameNotebook = (id: string, name: string) =>

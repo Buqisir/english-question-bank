@@ -34,6 +34,7 @@ import { COPYBOOK_FONTS } from '../../../../shared/copybook/copybookFonts.mjs'
 import {
   WorkshopConflictError, createCopybookDocument, downloadCopybookPdf, fetchCopybookDocument, saveCopybookDocument,
 } from '../../services/copybook.ts'
+import { newIntent } from '../../services/createOnce.ts'
 import { alignIndexes, wordCores } from '../../../../shared/copybook/copybookBankText.mjs'
 import {
   blockFieldsFromPreset, fetchPaperMaterials, freshPresetFor, primaryMaterials,
@@ -252,15 +253,19 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
   const pendingSave = useRef<number | null>(null)
   const saving = useRef(false)
   const queuedSave = useRef<CopybookRecipe | null>(null)
+  // 这次编辑新建字帖用的标记：首存没收到回信时，下一次存还是同一份，不多建。
+  const [createIntent] = useState(newIntent)
   const saveNow = useCallback(async function run(current: CopybookRecipe): Promise<void> {
     if (saving.current) { queuedSave.current = current; return }
     saving.current = true
     setSaveState('saving')
     try {
       if (!savedDoc.current) {
-        const created = await createCopybookDocument(current)
+        const { document: created, replayed } = await createCopybookDocument(current, createIntent)
         savedDoc.current = { id: created.id, revision: created.revision }
         onDocumentCreated(created.id)
+        // 拿回的是上一次建好的那份（那次的回信丢了），里面可能还是旧内容：接着把现在的存上去。
+        if (replayed) { queuedSave.current ??= current; return }
       } else {
         const saved = await saveCopybookDocument(savedDoc.current.id, current, savedDoc.current.revision)
         savedDoc.current = { id: saved.id, revision: saved.revision }
@@ -282,7 +287,7 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
       queuedSave.current = null
       if (next) void run(next)
     }
-  }, [onDocumentCreated, say])
+  }, [createIntent, onDocumentCreated, say])
 
   // While a saved copybook is still loading, nothing edits: an edit would start a new one.
   const change = useCallback((next: (current: CopybookRecipe) => CopybookRecipe) => {

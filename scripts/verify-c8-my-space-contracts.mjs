@@ -320,12 +320,14 @@ try {
     const raceFolder = mySpace.createMySpaceFolder(db, USER_ID, { name: '并发测试' })
     const filesBefore = readdirSync(filesRoot).sort().join(',')
     // Schedule the deletion on the second real connection after the first
-    // save's initial lookup and file write, immediately before its guarded INSERT.
+    // save's initial lookup and file write, immediately before its write transaction
+    // (from BEGIN IMMEDIATE on, the write lock keeps the deletion out).
     const saveConnection = {
-      prepare(sql) {
-        if (sql.includes('INSERT INTO my_space_artifacts')) mySpace.deleteMySpaceFolder(otherDb, USER_ID, raceFolder.id)
-        return db.prepare(sql)
+      exec(sql) {
+        if (sql === 'BEGIN IMMEDIATE') mySpace.deleteMySpaceFolder(otherDb, USER_ID, raceFolder.id)
+        db.exec(sql)
       },
+      prepare: (sql) => db.prepare(sql),
     }
     assert('deletion between save preflight and insert rejects the save', throwsMessage(
       () => mySpace.saveMySpaceArtifact(saveConnection, USER_ID, { ...saveOptions, folderId: raceFolder.id }), /文件夹不存在/,
@@ -351,6 +353,7 @@ try {
       && !otherDb.prepare('SELECT id FROM my_space_artifacts WHERE folder_id = ?').get(lockedFolder.id))
 
     const projectionFailure = {
+      exec: (sql) => db.exec(sql),
       prepare(sql) {
         if (sql.includes('PRAGMA table_info(draft_papers)')) throw new Error('test response projection failure')
         return db.prepare(sql)

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../../shared-ui/Dialog'
 import { SelectField, TextField } from '../../shared-ui/Field'
 import { Notice } from '../../shared-ui/Notice'
+import { newIntent } from '../../services/createOnce.ts'
 import { addNotebookItems, createNotebook, listNotebooks, NotebookError, notebookErrorCopy, validNotebookName, type AddQuestion, type Notebook, type NotebookEntry } from './api'
 import './listeningNotebook.css'
 
@@ -29,6 +30,7 @@ export function AddNotebookDialog({ selection, onClose, onAdded, defaultNotebook
   const [error, setError] = useState<unknown>(null)
   const [stale, setStale] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [intent] = useState(newIntent)
   const active = useRef(false)
 
   useLayoutEffect(() => {
@@ -64,7 +66,7 @@ export function AddNotebookDialog({ selection, onClose, onAdded, defaultNotebook
     try {
       let notebook = notebooks.find(item => item.id === target)
       if (!notebook) {
-        ({ notebook } = await createNotebook(name))
+        ({ notebook } = await createNotebook(name, intent))
         if (!active.current) return
         // A retry of the add uses the notebook already created by this submission.
         const created = notebook

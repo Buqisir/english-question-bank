@@ -1,4 +1,5 @@
 import { defineRoute } from '../router/index.mjs'
+import { createRequestId } from '../user-data/createRequests.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { createListeningNotebookProjection } from './projection.mjs'
 import { createNotebookShare, createPublicListeningNotebookRoutes } from './sharing.mjs'
@@ -54,7 +55,7 @@ function notebookRoute(method, path, handle, { json = false, status = 200, canon
       }
       // BUB-554: papers named only by the body are validated in the worker first.
       if (inputTargets) await prepareBodyCanonicalTargets(context, safeTargets(() => inputTargets(input)))
-      const result = await handle({ context, response, input, notebookId: match[1], itemId: match[2] })
+      const result = await handle({ context, request, response, input, notebookId: match[1], itemId: match[2] })
       context.sendJson(response, status, result)
     } catch (error) {
       if (response.destroyed) return
@@ -120,7 +121,9 @@ function route(method, path, handle, options) {
 export function createListeningNotebookRoutes() {
   return [
     route('GET', root, ({ store }) => ({ notebooks: store.list() })),
-    route('POST', root, ({ store, input }) => ({ notebook: store.create(notebookName(input)) }), { json: true, status: 201 }),
+    route('POST', root, ({ store, request, input }) => ({
+      notebook: store.create(notebookName(input), { requestId: createRequestId(request) }),
+    }), { json: true, status: 201 }),
     route('GET', notebookPath, ({ store, context, notebookId }) => {
       const { notebook, rows } = store.detail(notebookId)
       const projection = createListeningNotebookProjection(context)

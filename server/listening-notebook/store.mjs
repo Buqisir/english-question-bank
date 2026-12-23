@@ -1,5 +1,6 @@
 import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
+import { createOnce } from '../user-data/createRequests.mjs'
 
 export function ensureListeningNotebookDatabaseShape(db) {
   db.exec(`
@@ -140,12 +141,17 @@ export function listeningNotebookStore(db, userId) {
       if (!db.prepare('UPDATE listening_notebooks SET share_id = NULL WHERE id = ? AND user_id = ?')
         .run(id, userId).changes) throw notFound()
     },
-    create(name) {
-      const id = randomUUID()
-      const timestamp = new Date().toISOString()
-      db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-        .run(id, userId, name, timestamp, timestamp)
-      return { id, name, itemCount: 0, createdAt: timestamp, updatedAt: timestamp }
+    create(name, { requestId = null } = {}) {
+      return createOnce(db, { userId, requestId, kind: 'listening-notebook' }, {
+        create() {
+          const id = randomUUID()
+          const timestamp = new Date().toISOString()
+          db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+            .run(id, userId, name, timestamp, timestamp)
+          return { id, name, itemCount: 0, createdAt: timestamp, updatedAt: timestamp }
+        },
+        load: id => db.prepare(`${notebookSummaries} AND n.id = ?`).get(userId, id),
+      }).result
     },
     rename(id, name) {
       return transaction(db, 'BEGIN IMMEDIATE', () => {

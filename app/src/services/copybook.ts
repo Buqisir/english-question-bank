@@ -3,6 +3,7 @@
 // /api/workshop/pdf. The recipe is validated on both sides with
 // shared/copybook/copybookRecipe.mjs.
 import type { CopybookRecipe } from '../../../shared/copybook/copybookRecipe.mjs'
+import { createOnce, createRequestHeaders } from './createOnce.ts'
 import { directDownloadTarget, saveBlobToTarget } from './fileDownload.ts'
 import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue } from './httpClient.ts'
 
@@ -24,7 +25,7 @@ export class WorkshopConflictError extends Error {
   }
 }
 
-const json = (body: unknown): RequestInit => ({
+const json = (body: unknown) => ({
   body: JSON.stringify(body),
   headers: { 'content-type': 'application/json' },
 })
@@ -35,16 +36,29 @@ export async function fetchCopybookDocument(id: string): Promise<WorkshopDocumen
   return ((await response.json()) as { document: WorkshopDocument }).document
 }
 
-export async function createCopybookDocument(recipe: CopybookRecipe): Promise<WorkshopDocument> {
-  const response = await apiFetch(apiPath('/api/workshop/documents'), {
-    ...json({ tool: 'copybook', title: recipe.title.trim() || '字帖', recipe }),
-    method: 'POST',
+/**
+ * 新建一份字帖。intentKey 见 createOnce.ts。
+ * replayed：服务器给回的是上一次（回信丢了的那次）建好的，里面可能是当时的旧内容，调用方要接着把现在的内容存上去。
+ */
+export function createCopybookDocument(recipe: CopybookRecipe, intentKey: string): Promise<{ document: WorkshopDocument; replayed: boolean }> {
+  return createOnce(`copybook:${intentKey}`, async (requestId) => {
+    const { body, headers } = json({ tool: 'copybook', title: recipe.title.trim() || '字帖', recipe })
+    const response = await apiFetch(apiPath('/api/workshop/documents'), {
+      body, headers: { ...headers, ...createRequestHeaders(requestId) }, method: 'POST',
+    })
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const created = (await response.json()) as { document: WorkshopDocument; replayed?: boolean }
+    return { document: created.document, replayed: created.replayed === true }
   })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  return ((await response.json()) as { document: WorkshopDocument }).document
 }
 
+// 本页改过几次已有的字帖。复制的 intentKey 带上它：改过东西之后再点「复制」，是新的一次。
+let copybookEdits = 0
+export const copybookEditCount = () => copybookEdits
+export function noteCopybookEdit() { copybookEdits += 1 }
+
 export async function saveCopybookDocument(id: string, recipe: CopybookRecipe, baseRevision: number): Promise<WorkshopDocument> {
+  noteCopybookEdit()
   const response = await apiFetch(apiPath(`/api/workshop/documents/${encodeURIComponent(id)}`), {
     ...json({ title: recipe.title.trim() || '字帖', recipe, baseRevision }),
     method: 'PUT',
