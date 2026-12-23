@@ -90,7 +90,7 @@ async function navigate(page, target) {
 
 const reviewOnly = process.env.EQB_BUB356_REPRO
 async function scenario(name, arrange, verify, target = { version }) {
-  if (reviewOnly && (!name.startsWith('BUB-356 ')
+  if (reviewOnly && (!/^BUB-\d+ /.test(name)
     || (reviewOnly !== '1' && !reviewOnly.split(',').some(filter => name.includes(filter))))) return
   const context = await browser.newContext()
   const page = await context.newPage()
@@ -417,6 +417,62 @@ try {
     assert.deepEqual(setup.legacyReads, [])
     assert.deepEqual(calls, { auth: 1, open: 1, agent: 0 })
   }, { version, focusGroupId: groupId })
+
+  // 加入、撤回没收到「成了」的回信：重新读卷对一遍再说成没成，和草稿卷工作台同一套（BUB-628）。
+  for (const [name, lost] of [
+    ['a dropped connection', route => route.abort('connectionreset')],
+    ['a request timeout answer', route => route.fulfill({ status: 408, json: { error: 'timeout' } })],
+  ]) {
+    await scenario('BUB-628 draft add and undo are reconciled after ' + name, () => {
+      const setup = { items: [firstItem], stored: true, writes: [] }
+      return Object.assign(setup, {
+        auth: route => route.fulfill({ json: { authRequired: true, user: owner } }),
+        open: route => fixture(route, owner, 'Asset title', { ...initialData, pdfInventory: unavailable, productReview: reviewOk }),
+        async handle(route, url) {
+          const method = route.request().method()
+          if (!url.pathname.startsWith('/api/draft-papers/')) return false
+          if (method === 'GET') {
+            await route.fulfill({ json: url.searchParams.has('summary') ? { draftSummary: { id: draftId, count: setup.items.length } } : { draftPaper: draft(...setup.items) } })
+            return true
+          }
+          setup.writes.push(method)
+          const items = method === 'POST' ? [firstItem, addedItem] : [firstItem]
+          if (setup.stored) setup.items = items
+          if (setup.answer) await route.fulfill({ json: { draftPaper: draft(...items), addedItemId: addedItem.id } })
+          else await lost(route)
+          return true
+        },
+      })
+    }, async (page, calls, setup) => {
+      await ready(page, 'Scoped paper title')
+      const dock = page.locator('.paper-browse-group-dock')
+      const add = dock.getByRole('button', { name: '加入草稿卷', exact: true })
+      const undo = dock.getByRole('button', { name: '撤回', exact: true })
+      const count = (n) => page.waitForFunction((text) => document.querySelector('.paper-browse-group-dock-draft-full')?.textContent === text, `草稿卷（${n} 组）`)
+      // 没存上：说没成功，还能再点。
+      setup.stored = false
+      await add.click()
+      await page.getByText(/加入草稿卷没成功/).first().waitFor()
+      assert.deepEqual([setup.writes, await undo.count()], [['POST'], 0])
+      // 存上了：就是加入了，不说没成功。
+      setup.stored = true
+      await add.click()
+      await dock.getByRole('link', { name: '已加入，打开草稿卷' }).waitFor()
+      await count(2)
+      assert.equal(await page.getByText(/加入草稿卷没成功/).count(), 0)
+      // 撤回同理：正常加一次，再丢掉撤回的回信。
+      setup.items = [firstItem]
+      setup.answer = true
+      await page.reload()
+      await add.click()
+      await undo.waitFor()
+      setup.answer = false
+      await undo.click()
+      await add.waitFor()
+      await count(1)
+      assert.deepEqual(setup.writes, ['POST', 'POST', 'POST', 'DELETE'])
+    }, { version, focusGroupId: groupId })
+  }
 
   await scenario('open started during a draft write retains the confirmed count', () => {
     const writeStarted = deferred(), release = deferred()

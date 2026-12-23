@@ -1,7 +1,7 @@
 import type { DraftPaper, DraftPaperItem, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
 import { createOnce, createRequestHeaders } from './createOnce.ts'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
-import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
 import { draftEditFingerprint } from '../../../shared/draftEditFingerprint.mjs'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
@@ -64,10 +64,6 @@ function mergeBlockItems(draftPaper: DraftPaper): DraftPaper {
   })
   const items = [...draftPaper.items, ...blockItems].sort((a, b) => a.orderIndex - b.orderIndex)
   return { ...draftPaper, items, itemCount: items.length }
-}
-
-export function isUncertainDraftWrite(error: unknown): boolean {
-  return !(error instanceof ApiError) || error.status === 0 || error.status >= 500
 }
 
 export async function fetchDraftPapers(): Promise<DraftPaperSummary[]> {
