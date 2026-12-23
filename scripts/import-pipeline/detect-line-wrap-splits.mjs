@@ -56,7 +56,9 @@ export function exclusion(upper, lower, { afterStop = false } = {}) {
   // A colon that runs on in lowercase is one sentence; a list after a colon is not (BUB-605).
   if (!afterStop && /[:：]$/u.test(a) && !/^[a-z]/u.test(b)) return '上段以冒号结尾'
   const quoted = /^[“"‘']\s*(?:\p{L}|\d{1,2}\s)/u.test(b) && (afterStop || FUNCTION_WORD.test(a))
-  if (LIST_BRACKET.test(b) || !quoted && (!OPEN_BRACKET.test(b) && (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b))) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
+  // 「The judge ⏎ — her poetry circle regular — pronounced」: a dash that closes again is an aside, not a bullet.
+  const aside = /\p{L}$/u.test(a) && /^[–—]\s*[a-z][^–—]*[–—]\s*[a-z]/u.test(b)
+  if (LIST_BRACKET.test(b) || !quoted && !aside && (!OPEN_BRACKET.test(b) && (LIST_START.test(b) || /^[^\p{L}\p{N}]/u.test(b))) || /^[A-G]\s+\p{Lu}/u.test(b)) return '下段以项目符号、编号、选项字母或引号开头'
   if (LABEL_LINE.test(a) || LABEL_LINE.test(b)) return '通知类分行（Date:/Time: 等）'
   if (LETTER.test(a) || LETTER.test(b)) return '书信格式'
   if (a.length < 12) return '上段太短，像标题或署名'
