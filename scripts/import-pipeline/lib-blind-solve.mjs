@@ -31,6 +31,11 @@ function writeJson(file, value) {
 
 // ---------- the request ----------
 
+const pictureMark = image => `[图${image ? `：${image}` : '（未提供）'}]`
+// The same text without the picture's path, which depends on the machine and must not enter the key.
+const withoutPaths = asked => JSON.parse(JSON.stringify(asked), (_, value) =>
+  typeof value === 'string' ? value.replace(/\[图[：（][^\]]*\]/gu, '[图]') : value)
+
 function blockLines(block, blanks, images) {
   const inline = content => (content ?? []).map(item => {
     if (item.kind === 'text') return item.text
@@ -46,14 +51,15 @@ function blockLines(block, blanks, images) {
   if (block.kind === 'framed_columns') {
     return block.columns.flatMap(column => column.blocks.flatMap(child => blockLines(child, blanks, images)))
   }
-  if (block.kind === 'figure') {
-    const image = images(block.mediaId)
-    return [`[图${image ? `：${image}` : '（未提供）'}]${block.caption ? ` ${block.caption}` : ''}`]
-  }
+  if (block.kind === 'figure') return [`${pictureMark(images(block.mediaId))}${block.caption ? ` ${block.caption}` : ''}`]
   throw new Error(`独立做题：不认识的内容块 ${block.kind}`)
 }
 
-const pick = options => options.map(({ label, text }) => ({ label, text }))
+// A reading option is either words or one picture, never both.
+const pick = (options, images) => options.map(({ label, text, figure }) =>
+  ({ label, text: figure ? pictureMark(images(figure.mediaId)) : text }))
+const withStemFigures = ({ stem, stemFigures = [] }, images) =>
+  [stem, ...stemFigures.map(figure => pictureMark(images(figure.mediaId)))].filter(Boolean).join('\n')
 
 // One entry per material: `asked` is all the solver sees, the rest stays with the program.
 // `images(mediaId)` gives a path the solver can open, or null; the key uses the digest of the picture shown.
@@ -62,7 +68,7 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
   const media = new Map((materialization.media ?? []).map(item => [item.mediaId, item.displayVariant?.sha256 ?? item.sha256]))
   const add = (groupId, section, text, options, questions, pictures = []) => {
     const asked = { section, text, ...(options ? { options } : {}), questions }
-    groups.push({ groupId, asked, key: digestJson({ asked: { ...asked, text: text.replace(/\[图[：（][^\]]*\]/gu, '[图]') },
+    groups.push({ groupId, asked, key: digestJson({ asked: withoutPaths(asked),
       pictures: pictures.map(mediaId => media.get(mediaId) ?? null) }) })
   }
   const listening = materialization.listening
@@ -72,7 +78,7 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
       add(segment.segmentId, 'listening', segment.text, null, segment.questionNumbers.map(number => {
         const question = byNumber.get(number)
         if (!question) throw new Error(`独立做题：${segment.segmentId} 找不到第 ${number} 题`)
-        return { id: `L${number}`, stem: question.stem, options: pick(question.options) }
+        return { id: `L${number}`, stem: question.stem, options: pick(question.options, images) }
       }))
     }
   }
@@ -81,22 +87,26 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
     const blanks = new Map(group.questions.filter(question => question.blankId)
       .map(question => [question.blankId, question.canonicalNumber]))
     const pictures = []
-    const text = group.blocks.flatMap(block => blockLines(block, blanks, mediaId => {
+    const shown = mediaId => {
       pictures.push(mediaId)
       return images(mediaId)
-    })).join('\n')
+    }
+    const text = group.blocks.flatMap(block => blockLines(block, blanks, shown)).join('\n')
     for (const question of group.questions) {
       if (group.family !== 'reading' && !text.includes(`__${question.canonicalNumber}__`)) {
         throw new Error(`独立做题：正文里找不到第 ${question.canonicalNumber} 题的空`)
       }
     }
-    const bank = group.family === 'seven-choices' ? pick(group.optionBank) : null
-    add(group.groupId, group.family, text, bank, group.questions.map(question => ({
-      id: `Q${question.canonicalNumber}`,
-      ...(question.stem ? { stem: question.stem } : {}),
-      ...(question.options?.length && !bank ? { options: pick(question.options) } : {}),
-      ...(group.family === 'grammar-fill' && question.prompt ? { given: question.prompt } : {}),
-    })), pictures)
+    const bank = group.family === 'seven-choices' ? pick(group.optionBank, shown) : null
+    add(group.groupId, group.family, text, bank, group.questions.map(question => {
+      const stem = withStemFigures(question, shown)
+      return {
+        id: `Q${question.canonicalNumber}`,
+        ...(stem ? { stem } : {}),
+        ...(question.options?.length && !bank ? { options: pick(question.options, shown) } : {}),
+        ...(group.family === 'grammar-fill' && question.prompt ? { given: question.prompt } : {}),
+      }
+    }), pictures)
   }
   const ids = groups.flatMap(group => group.asked.questions.map(question => question.id))
   if (new Set(ids).size !== ids.length) throw new Error('独立做题：题号重复')
@@ -157,7 +167,7 @@ export function solveRequest(groups) {
 export function solvePrompt(requestFile, answersFile) {
   return [
     `先读 .agents/worker.md，再做一套高考英语题。题目全在 ${requestFile}：groups 里每组有 text（原文或录音稿，空写成 __题号__，图写成 [图：路径]）、questions 和选项；七选五的选项在组的 options。`,
-    '有图的组，做题前把每张图都打开看过；图里的字和数据也是题面。',
+    '图可能在原文、题干或选项里。有图的组，做题前把每张图都打开看过；图里的字和数据也是题面。',
     '只看这个文件和其中的图，自己做。不找答案，不开本卷的其他文件，不搜仓库，不联网，不跑 git。',
     '做法：逐题回原文找依据，再逐个排除别的选项。完形和七选五填完要通读，看上下文是否连贯、七选五有没有重复。',
     '语法填空：given 是括号里给的词，要用它的正确形式，必要时加助动词、不定冠词或 to；没有 given 的空一般填一个词（冠词、介词、连词、代词、引导词等）。只写你认为最标准的一个答案，不写斜杠和括号。填完把整句读一遍，核对时态、语态、主谓一致和单复数。',

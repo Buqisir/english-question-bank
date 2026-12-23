@@ -71,6 +71,25 @@ test('a re-cropped picture is a new question for the solver', () => {
   assert.deepEqual(before.map((key, index) => key === after[index]), before.map((_, index) => index !== 1))
 })
 
+test('pictures used as options or in a stem reach the solver, and a new one is a new question', () => {
+  const source = materialization()
+  const [question] = source.groups[0].questions
+  question.stemFigures = [{ kind: 'figure', mediaId: 'media:stem', caption: '' }]
+  question.options = [...'ABCD'].map(label => ({ label, figure: { mediaId: `media:${label}` } }))
+  source.media.push(...['stem', ...'ABCD'].map(name => ({ mediaId: `media:${name}`, sha256: `sha256:${name}` })))
+  const group = (value, images) => blindSolveGroups(value, { images })[1]
+  const [asked] = solveRequest([group(source, mediaId => `media/${mediaId.slice(6)}.png`)]).groups[0].questions
+  assert.equal(asked.stem, 'When does it open?\n[图：media/stem.png]')
+  assert.deepEqual(asked.options, [...'ABCD'].map(label => ({ label, text: `[图：media/${label}.png]` })))
+  const { key } = group(source, () => 'one/place.png')
+  assert.equal(group(source, () => 'another/place.png').key, key)
+  for (const name of ['media:stem', 'media:C']) {
+    const recut = structuredClone(source)
+    recut.media.find(({ mediaId }) => mediaId === name).displayVariant = { sha256: 'sha256:new' }
+    assert.notEqual(group(recut, () => 'one/place.png').key, key, name)
+  }
+})
+
 test('any answer, analysis or model-writing field or wording stops the request', () => {
   const clean = () => solveRequest(blindSolveGroups(materialization()))
   for (const spoil of [
