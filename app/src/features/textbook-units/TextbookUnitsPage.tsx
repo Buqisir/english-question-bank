@@ -18,7 +18,7 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { EmptyState } from '../../shared-ui/EmptyState'
 import { TextField } from '../../shared-ui/Field'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar'
@@ -32,6 +32,7 @@ import {
 import { groupHref, groupLabel, matchesAnswer, notedText, sentenceHref, sentencePieces, sourceLabel, wordGloss as gloss } from './sentence'
 import { resolvePracticeEntry, selectPracticeEntries, type PracticeType, type ResolvedPracticeEntry } from '../../../../shared/unit-pack/practice.mjs'
 import { listeningItemKey, useSentencePlayer } from './useSentencePlayer'
+import { ScrollRow } from '../../shared-ui/ScrollRow.tsx'
 import './textbookUnits.css'
 
 const TEXTBOOK_VIEW = 'textbook'
@@ -123,6 +124,7 @@ function Catalog({ units, onNavigate }: { units: UnitCatalogEntry[]; onNavigate:
                 </span>
                 {unit.structure && <span className="textbook-unit-structure" lang="en">{unit.structure}</span>}
                 <span className="textbook-unit-count">{unit.words} 词</span>
+                <RowChevron />
               </Row>
             ))}
           </RowList>
@@ -170,13 +172,13 @@ function UnitView({ unitKey, catalog, onNavigate, onDraftChanged, onOpenDraft }:
         <SkeletonGate pending={!pack} label="单元加载中" skeleton={<Skeleton height={320} />}>
           {pack && (
             <>
-              <div className="textbook-parts" role="group" aria-label="单元内容">
+              <ScrollRow className="textbook-parts" role="group" aria-label="单元内容">
                 {PARTS.map(value => (
                   <ChipToggle key={value} pressed={part === value} onClick={() => choose(value)}>
                     {PART_LABELS[value]}{value === 'words' && counts ? ` ${counts.words}` : ''}{value === 'listening' && counts?.listening ? ` ${counts.listening}` : ''}
                   </ChipToggle>
                 ))}
-              </div>
+              </ScrollRow>
               <section className="textbook-part" aria-label={PART_LABELS[part]}>
                 {part === 'words' && <WordsPart words={pack.words} />}
                 {part === 'practice' && <PracticePart pack={pack} />}
@@ -328,13 +330,13 @@ function PracticePart({ pack }: { pack: UnitPack }) {
   }, [pack, drill, round, shown])
   return (
     <div className="textbook-practice">
-      <div className="textbook-drills" role="group" aria-label="练法">
+      <ScrollRow className="textbook-drills" role="group" aria-label="练法">
         {(Object.keys(DRILL_LABELS) as PracticeType[]).map(value => (
           <ChipToggle key={value} pressed={drill === value} onClick={() => { if (value !== drill) setDrill(value) }}>
             {DRILL_LABELS[value]}
           </ChipToggle>
         ))}
-      </div>
+      </ScrollRow>
       {items.length === 0 && <p className="textbook-muted">这个单元暂时没有这种题。</p>}
       {items.length > 0 && (
         <ol className="textbook-drill-list" key={`${drill}-${round}`}>
@@ -487,6 +489,7 @@ function TopicsPart({ pack }: { pack: UnitPack }) {
                 <span className="textbook-topic-meta">
                   {typeof item.beyondWords === 'number' && <span className="textbook-muted">超出进度 {item.beyondWords} 词</span>}
                   {item.role === 'main' && <Chip>主推</Chip>}
+                  <RowChevron />
                 </span>
               </Row>
             ))}

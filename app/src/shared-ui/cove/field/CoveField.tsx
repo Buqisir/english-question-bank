@@ -29,7 +29,7 @@ export type CoveFieldProps = {
   since?: string | null
   /** 今天刚得的几株：种子从海上飘来落下。 */
   landing?: readonly string[]
-  /** 'YYYY-MM-DD' → 「12 月 10 日」。 */
+  /** 'YYYY-MM-DD' → 「12月10日」。 */
   formatDay: (day: string) => string
   ref?: Ref<CoveFieldHandle>
 }

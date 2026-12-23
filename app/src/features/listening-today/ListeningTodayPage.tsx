@@ -9,7 +9,7 @@ import { EmptyState } from '../../shared-ui/EmptyState'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { Row, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
@@ -107,6 +107,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
               {item.kind !== 'dictation' && <span className="notebook-muted listening-today-step-source">{materialLine(item)}</span>}
             </span>
             {done && <span className="listening-today-done"><Check size={16} />做完了</span>}
+            <RowChevron expanded={open === item.kind} />
           </Row>
         })}
       </RowList>}

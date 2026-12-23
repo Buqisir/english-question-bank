@@ -36,6 +36,8 @@
 import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react'
 import { FluidHoverList, type FluidHoverListProps } from '../components/FluidHoverList.tsx'
 import { surfaceProps } from './surfaceProps.ts'
+import { ChevronRight } from '../icons'
+import { DisclosureIcon } from '../icons/MotionIcons.tsx'
 import './row.css'
 
 export type RowPadding = 'paper' | 'dense' | 'home' | 'none'
@@ -145,4 +147,18 @@ export type RowTagTone = 'plain' | 'accent'
  */
 export function RowTag({ tone = 'plain', children }: { tone?: RowTagTone; children: ReactNode }) {
   return <span className="eqb-row-tag" data-tone={tone}>{children}</span>
+}
+
+/**
+ * 行尾箭头（BUB-523 第二组，Owner 2026-12-23 同意「能点的行都带箭头」）：看得出整行点得动。
+ * - 不传 expanded：去另一页，朝右「›」。行尾已经有自己的键（「⋯」「看整卷」）的行不加，免得看着像两个去处。
+ * - 传 expanded：在原地展开，朝下的箭头，开了翻上去。
+ * 装饰用，读屏名字在整行目标的 label、aria-expanded 里。
+ */
+export function RowChevron({ expanded }: { expanded?: boolean }) {
+  return (
+    <span className="eqb-row-chevron" aria-hidden="true">
+      {expanded === undefined ? <ChevronRight size={14} /> : <DisclosureIcon size={14} expanded={expanded} />}
+    </span>
+  )
 }

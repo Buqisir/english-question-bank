@@ -5,6 +5,7 @@ import { notifyPaperPublicationChange } from './paperPublicationNotice.ts'
 import { errorText } from '../shared/errorCopy'
 import { writeOutcome } from '../shared/writeOutcome.ts'
 import { PUBLICATION_NOT_DONE_CODES } from '../ops-review/publicationNotDone.ts'
+import { dayTimeLabel } from '../../domain/dateLabel.ts'
 
 // 已公开卷的新版待转正（docs/cuts/agent-soft-publish/spec.md S2/S3，Owner 2026-12-07）。
 // Agent 返修后送的新 Candidate 不动公开版；Owner 在整卷页顶上看到一条，点「看新版」进现有预览，
@@ -36,9 +37,8 @@ function paperUrl(paperId: string, reviewRevision?: string) {
 
 function finalizedText(finalizedAt: string | null) {
   if (!finalizedAt) return ''
-  const date = new Date(finalizedAt)
-  if (Number.isNaN(date.getTime())) return ''
-  return `，${date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })} 送审`
+  const time = dayTimeLabel(finalizedAt)
+  return time && `，${time} 送审`
 }
 
 function blockedReason(state: PendingPublication) {

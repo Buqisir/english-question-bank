@@ -62,10 +62,3 @@ export function compactPreview(text: string, maxLength = 88) {
 export function compactGroupMeta(groupType: GroupType, questionCount: number) {
   return `${groupTypeLabel[groupType]} · ${questionCount} 题`
 }
-
-export function formatSavedAt(value?: string) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString('zh-CN', { hour12: false })
-}

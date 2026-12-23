@@ -368,8 +368,7 @@
     justify-content: flex-end;
   }
 
-  .topbar-actions > .eqb-button .eqb-button-label,
-  .topbar-user-group > .eqb-button .eqb-button-label,
+  header.topbar:not([data-phone-labels]) .topbar-actions > .eqb-button .eqb-button-label,
   .topbar-back .eqb-button-label {
     position: absolute;
     width: 1px;
@@ -377,6 +376,27 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* 导航写全名、管理和退出收进头像菜单（BUB-523，Owner 2026-12-23 同意；哪些页写全名见 AppTopbar 的 phoneLabels）。
+   * 子页有标题时让出「獭石 ·」，标志留着。 */
+  .topbar-actions .topbar-desk-only {
+    display: none;
+  }
+
+  .topbar-actions .topbar-phone-only {
+    display: block;
+  }
+
+  .topbar-sub .topbar-brand-title:has(+ .topbar-page-sep),
+  .topbar-sub .topbar-brand-title + .topbar-page-sep,
+  .topbar-sub[data-phone-title-repeats] .topbar-page-title {
+    display: none;
+  }
+
+  /* 亮着的导航灰块不贴着头像。 */
+  .topbar-actions .topbar-user-group {
+    margin-inline-start: 4px;
   }
 
   header.topbar .topbar-actions:has(> .topbar-actions-page) {
@@ -394,6 +414,32 @@
   }
 }
 
+/* 360 宽的手机：子页连标志也让出来，标题才写得全。 */
+@media (max-width: 380px) {
+  .topbar-sub[data-phone-labels] .topbar-brand-mark:has(~ .topbar-page-title) {
+    display: none;
+  }
+}
+
+.topbar-phone-only {
+  display: none;
+}
+
+.topbar-avatar-button {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.topbar-avatar-button:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
 /* 首页顶栏触屏点击区只加高到 44（Owner 2026-11-20 定，DESIGN.md「触屏上旁边有空地的键」那条）：
  * 顶栏 48 高、一行，28 高的导航键上下有空地，透明 ::after 上下各伸 8，32×28 → 32×44，样子不变。
  * 不加宽：键和键之间只隔 4，往左右伸会盖到隔壁。子页顶栏（.topbar-sub，草稿卷那种两行的）不扩。
@@ -402,7 +448,8 @@
  * 只有页面塞了自己控件的（草稿卷，.topbar-actions-page，两行挤）仍不扩。 */
 @media (pointer: coarse) {
   header.topbar:not(.topbar-sub) .eqb-button[data-size='sm']::after,
-  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after {
+  header.topbar.topbar-sub:not(:has(.topbar-actions-page)) .eqb-button[data-size='sm']::after,
+  header.topbar:not(:has(.topbar-actions-page)) .topbar-avatar-button::after {
     content: '';
     position: absolute;
     inset: min(0px, calc(50% - var(--eqb-target-touch) / 2)) 0;
@@ -2938,19 +2985,6 @@ p.concierge-empty {
   font-weight: 500;
   color: var(--desk-ink);
   white-space: nowrap;
-}
-
-.home-row-chevron {
-  display: grid;
-  place-items: center;
-  color: var(--desk-muted);
-  transition: color var(--motion-state);
-}
-
-/* 悬停只变颜色，箭头不往右挪（Owner 2026-11-20：悬停是「状态」，不动位置）。 */
-.home-row[data-fluid-hover-active] .home-row-chevron,
-.home-row:has(> .eqb-row-hit:focus-visible) .home-row-chevron {
-  color: var(--desk-ink);
 }
 
 @media (max-width: 640px) {
