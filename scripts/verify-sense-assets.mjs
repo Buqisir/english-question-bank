@@ -137,7 +137,7 @@ for (const row of real.rows) {
     assert.ok(image.style && 'people' in image && 'scene' in image && image.tagSource, `${row.senseId} ${image.file} 缺第二版标签`)
     if (image.scene !== null) assert.ok(Object.hasOwn(real.scenes, image.scene), `${row.senseId} 场景类别 ${image.scene} 不在表头 scenes 里`)
   }
-  for (const image of row.rotation ?? []) assert.ok(image.tagSource === 'batch' && image.caption, `${row.senseId} 轮换图 ${image.file} 要有批次写的标签和例句`)
+  for (const image of row.rotation ?? []) assert.ok(['batch', 'reviewed'].includes(image.tagSource) && image.caption, `${row.senseId} 轮换图 ${image.file} 要有批次写的或看真图写的标签和例句`)
 }
 // 派生词借图：只借 derived-borrow-v1.json 里逐条写了 borrow 和理由的，图和词根那个义项是同一张。
 const derived = new Map(JSON.parse(readFileSync(new URL('../data/vocabulary/word-books/image-prompts/derived-borrow-v1.json', import.meta.url), 'utf8')).rows

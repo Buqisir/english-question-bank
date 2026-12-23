@@ -96,6 +96,11 @@ const otter = loadOtterEntries()
 const glossParts = (text) => String(text ?? '').replace(/[（(].*?[）)]|…+/gu, '').split(/[；，、;,/\s]+/u).map((x) => x.replace(/[的地]+$/u, '') || x).filter(Boolean)
 const sameGloss = (a, b, verb) => glossParts(a).some((x) => glossParts(b).some((y) => x === y || (x.length > 1 && y.includes(x)) || (y.length > 1 && x.includes(y))
   || (verb && x.length === 1 && y.length === 2 && y.startsWith(x))))
+// 换进来的图词性也要对得上：同词性，或教学义是名词、义项是形容词（混凝土 ← 混凝土制的），或去掉「的」一字不差（帮助 v. = 帮助 n.）。
+// 其余对上了中文、对不上词性的记在 group.loose：已经用着的图不动，但不拿它来换图，
+// 例如 spare 备用的 ← 备用品，button 纽扣 ← 扣上纽扣，live 现场直播的 ← 现场直播地（指导线程 12-22 PT）。
+const posOf = (sense) => new Set(String(sense?.pos ?? '').split(/[\s/、,，.]+/u).filter(Boolean))
+const wholeParts = (text) => String(text ?? '').replace(/[（(].*?[）)]|…+/gu, '').split(/[；，、;,/\s]+/u).map((x) => x.replace(/的$/u, '') || x).filter(Boolean)
 const teachingFile = new Map(readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries.map((e) => [`${e.entryId}|${e.teachingSense}`, e.asset?.path?.split('/').pop()]))
 const captionMoves = new Map(readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json').rows.filter((r) => r.action === 'move').map((r) => [`${r.senseId}|${r.file}`, r.to]))
 const taughtGroups = new Map()
@@ -103,9 +108,17 @@ for (const row of readJson('data/vocabulary/word-books/sense-alignment-v1.json')
   const group = new Set(row.senseId ? [row.senseId] : [])
   const moved = captionMoves.get(`${row.senseId}|${teachingFile.get(`${row.gaokaoEntryId}|${row.teachingSense}`)}`)
   if (moved) group.add(moved)
-  for (const sense of otter.get(row.entryId)?.senses ?? []) if (sameGloss(row.teachingSense, sense.glossZh, sense.pos?.startsWith('v'))) group.add(sense.senseId)
+  const senses = otter.get(row.entryId)?.senses ?? []
+  const taughtPos = posOf(senses.find((sense) => sense.senseId === row.senseId))
+  const loose = new Set()
+  for (const sense of senses) {
+    if (group.has(sense.senseId) || !sameGloss(row.teachingSense, sense.glossZh, sense.pos?.startsWith('v'))) continue
+    group.add(sense.senseId)
+    const samePos = !taughtPos.size || [...posOf(sense)].some((p) => taughtPos.has(p) || (p === 'adj' && taughtPos.has('n')))
+    if (!samePos && !wholeParts(row.teachingSense).some((x) => wholeParts(sense.glossZh).includes(x))) loose.add(sense.senseId)
+  }
   if (!taughtGroups.has(row.gaokaoEntryId)) taughtGroups.set(row.gaokaoEntryId, [])
-  taughtGroups.get(row.gaokaoEntryId).push(Object.assign(group, { teachingSense: row.teachingSense }))
+  taughtGroups.get(row.gaokaoEntryId).push(Object.assign(group, { teachingSense: row.teachingSense, loose }))
 }
 // 字面对不上、但逐条看过说的是一回事的（win 赢 / 获胜），算进 teachingSense 写的那个中文意思。
 for (const row of readJson('data/vocabulary/word-books/vocab-same-meaning-v1.json').rows) {
@@ -114,12 +127,13 @@ for (const row of readJson('data/vocabulary/word-books/vocab-same-meaning-v1.jso
   // replaces：对照表指错的那个义项，从这个意思里去掉（great 伟大的 不是「程度大的」）。
   if (row.replaces) group.delete(row.replaces)
   group.add(row.senseId)
+  group.loose.delete(row.senseId)
 }
 const assetRows = new Map(readJson('server/paper-dictionary/otter-data/sense-assets-v2.json').rows.map((row) => [row.senseId, row]))
 const shows = (image) => image?.display && image.wordBooks !== false && !image.conceptFrom && !image.derivedFrom && !image.sharedFrom
 /** 这组义项自己的图：主图在前、轮换图在后；动词先挑有人在做动作的那张；句子里词前面有 don't、never、not 的，画的常是反面（forget ← 记得锁门），排最后。v3Only=false 时也收第一批图和图标。 */
 function groupVisual(id, group, v3Only, current) {
-  const list = [...group].flatMap((senseId) => {
+  const list = [...group].filter((senseId) => !group.loose?.has(senseId)).flatMap((senseId) => {
     const row = assetRows.get(senseId)
     const verb = /v/u.test(otter.get(senseId.split('#')[0])?.senses.find((x) => x.senseId === senseId)?.pos ?? '')
     return row ? [{ image: row.image, caption: row.caption, verb, late: 0 }, ...(row.rotation ?? []).map((image) => ({ image, caption: image.caption, verb, late: 1 }))] : []
