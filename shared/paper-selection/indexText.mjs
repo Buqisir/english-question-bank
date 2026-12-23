@@ -89,13 +89,23 @@ export function findQuoteRange(text, quote) {
   if (!wanted) return null
   const exact = text.indexOf(wanted)
   if (exact >= 0) return [exact, exact + wanted.length]
+  return findQuoteRanges(text, wanted)[0] ?? null
+}
+
+/** 引文按 matchLiteral 认的写法在一块卷面文字里的每一处（互不重叠），判断「是不是只有一处」用。 */
+export function findQuoteRanges(text, quote) {
+  const wanted = quote.trim()
+  const ranges = []
+  if (!wanted) return ranges
   const brackets = glossBrackets(wanted)
   for (let at = 0; at < text.length; at += 1) {
     if (isSpace(text[at])) continue
     const hit = matchLiteral(wanted, brackets, text, at)
-    if (hit) return [at, hit.to]
+    if (!hit) continue
+    ranges.push([at, hit.to])
+    at = hit.to - 1
   }
-  return null
+  return ranges
 }
 
 /**

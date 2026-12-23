@@ -399,6 +399,8 @@ type QuotedEvidence = {
   id: string
   questionId: string
   kind: 'support' | 'trap'
+  /** The paragraph as the paper prints it: a half's id reads as the joined paragraph's. */
+  paragraphId: string
   /** null when the quote runs over a sentence break, so no single sentence holds it. */
   range: PaperTextRange | null
 }
@@ -419,7 +421,7 @@ function quotedEvidence(
     // 「U. S.」「E. D. Hirsch」 read as sentence ends, and some quotes are two sentences long (BUB-633).
     // The Canonical paper marks a quote by its words, so the lecture still lists it.
     if (!range && !paragraphs.some((paragraph) => paragraph.paragraphId === paragraphId && paragraph.text.includes(quote))) return
-    found.push({ id, questionId, kind, range })
+    found.push({ id, questionId, kind, paragraphId, range })
   }
   for (const questionId of group.questionIds) {
     const questionAnalysis = analysis.questions[questionId]
@@ -463,7 +465,7 @@ function buildAnalysisViews(
   evidence: QuotedEvidence[],
   figureEvidence: FigureTeachingEvidence[] = [],
 ): Record<string, PaperAssetQuestionAnalysisView> {
-  const evidenceIdSet = new Set(evidence.map((item) => item.id))
+  const paragraphIdByEvidenceId = new Map(evidence.map((item) => [item.id, item.paragraphId]))
 
   const out: Record<string, PaperAssetQuestionAnalysisView> = {}
   for (const questionId of group.questionIds) {
@@ -475,11 +477,12 @@ function buildAnalysisViews(
     const supportEvidenceRows: PaperAssetEvidenceRowView[] = (correct?.evidence ?? []).flatMap(
       (item, index) => {
         const evidenceId = `${questionId}-support-${index + 1}`
-        return evidenceIdSet.has(evidenceId)
+        const paragraphId = paragraphIdByEvidenceId.get(evidenceId)
+        return paragraphId !== undefined
           ? [{
               evidenceId,
               role: item.role,
-              paragraphId: item.paragraphId,
+              paragraphId,
               quote: item.quote,
             }]
           : []
@@ -504,11 +507,12 @@ function buildAnalysisViews(
         const trapEvidenceRows: PaperAssetEvidenceRowView[] = (row?.trapEvidence ?? []).flatMap(
           (item, index) => {
             const evidenceId = `${questionId}-trap-${option.label.toLowerCase()}-${index + 1}`
-            return evidenceIdSet.has(evidenceId)
+            const paragraphId = paragraphIdByEvidenceId.get(evidenceId)
+            return paragraphId !== undefined
               ? [{
                   evidenceId,
                   role: 'trap',
-                  paragraphId: item.paragraphId,
+                  paragraphId,
                   quote: item.quote,
                 }]
               : []

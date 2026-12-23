@@ -35,6 +35,9 @@ export function markTextRange(
     marks.push(mark)
   })
   if (!marks.length) return null
+  // 同一句的几段之间不留空，折行和没标时一样。
+  marks.slice(1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continued'))
+  marks.slice(0, -1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continues'))
   return () => {
     for (const mark of marks) {
       if (!mark.isConnected) continue
