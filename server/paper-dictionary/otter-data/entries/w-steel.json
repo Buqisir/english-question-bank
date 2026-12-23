@@ -35,6 +35,20 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "steeled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "steeling",
+      "tags": [
+        "participle",
+        "present"
+      ]
     }
   ],
   "counts": {
@@ -117,6 +131,19 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:steel#s-new-4ba866113ec20a30",
+      "pos": "v.",
+      "glossZh": "使（自己）下定决心；使坚强",
+      "pronunciationId": "w:steel#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -125,8 +152,8 @@
       "reason": "专名或罕见技术义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

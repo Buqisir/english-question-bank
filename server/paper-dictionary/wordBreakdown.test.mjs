@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { INDEX_TIERS } from './otterMatch.mjs'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -142,8 +143,7 @@ test('侧表里判不透明的词，查词卡都不显示拆解（真表）', as
   const real = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data/stray-glosses.json'), 'utf8'))
   const live = createWordBreakdowns({ entryById: id => ({ entryId: id, headword: id.slice(2) }), find: form => ({ entryId: `w:${form}`, headword: form, kind: 'word', senses: [] }) })
   const opaque = Object.entries(real.words).filter(([, row]) => row.transparent === false && row.status === 'active')
-  // 常见的不透明词 12-19 补漏批升了词条、撤出侧表，剩下的少了
-  assert.ok(opaque.length >= 3)
+  // 不透明的词陆续升了词条、撤出侧表，剩几个查几个
   for (const [lemma] of opaque) {
     const card = await live.lookup(lemma)
     assert.equal(card.parts, null, lemma)
@@ -171,7 +171,7 @@ test('正式词条和拆词表、侧表不重叠（真表；升了词条的词�
   assert.deepEqual(clash, [])
 })
 
-test('升了词条的派生词、合成词：indexTier 只取三档，构词行链到的词条都在，词形不和别的单词词条抢（真词条）', async () => {
+test('升了词条的派生词、合成词：indexTier 只取四档，构词行链到的词条都在，词形不和别的单词词条抢（真词条）', async () => {
   const { readFileSync, readdirSync } = await import('node:fs')
   const dir = path.join(import.meta.dirname, 'otter-data', 'entries')
   // 并进别的词条的源（entry-redirects.json）不参与匹配，不算抢词形。
@@ -180,7 +180,7 @@ test('升了词条的派生词、合成词：indexTier 只取三档，构词行�
   const problems = []
   // 同形词（deepen 的 deepening 又是 w:deepening）在 shared-forms.json 里登记了就行，由那边的检查管全。
   const shared = JSON.parse(readFileSync(path.join(import.meta.dirname, 'otter-data', 'shared-forms.json'), 'utf8'))
-  const registered = form => Object.hasOwn(shared.forms, form) || Object.hasOwn(shared.exclusive, form)
+  const registered = form => ['forms', 'exclusive', 'sole', 'contested'].some(table => Object.hasOwn(shared[table] ?? {}, form))
   const owners = new Map()
   for (const entry of entries.values()) {
     if (entry.kind === 'phrase') continue
@@ -191,7 +191,7 @@ test('升了词条的派生词、合成词：indexTier 只取三档，构词行�
   }
   for (const entry of entries.values()) {
     if (!('indexTier' in entry)) continue
-    if (!['derived', 'compound', 'opaque'].includes(entry.indexTier)) problems.push(`${entry.entryId} indexTier ${entry.indexTier}`)
+    if (!INDEX_TIERS.includes(entry.indexTier)) problems.push(`${entry.entryId} indexTier ${entry.indexTier}`)
     const links = [...entry.morphology?.parts ?? [], entry.morphology?.phrase, entry.morphology?.related, entry.derivedFrom && { entryId: entry.derivedFrom }]
     for (const link of links) if (link?.entryId && !entries.has(link.entryId)) problems.push(`${entry.entryId} 链到不存在的 ${link.entryId}`)
     for (const form of [entry.headword, ...(entry.forms ?? []).map(item => item.form)]) {

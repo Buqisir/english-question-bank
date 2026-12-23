@@ -1,0 +1,1064 @@
+{
+ "note": "给已有词条补写法和变形（BUB-596，338 份卷里点不到、判不了的）：连字符和英美拼写并进已有词条的 variants，漏掉的规则变形补进 forms。apply-entry-fixes 落到词条；认错的变形反过来写在 server/paper-dictionary/otter-entry-overrides.json 的 excludedForms。",
+ "entries": {
+  "w:after-school": {
+   "variants": [
+    "afterschool"
+   ]
+  },
+  "w:bath": {
+   "forms": [
+    {
+     "form": "bathes",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  "w:best-selling": {
+   "variants": [
+    "bestselling"
+   ]
+  },
+  "w:body-building": {
+   "variants": [
+    "bodybuilding"
+   ]
+  },
+  "w:breathtaking": {
+   "variants": [
+    "breath-taking"
+   ]
+  },
+  "w:carefree": {
+   "variants": [
+    "care-free"
+   ]
+  },
+  "w:cellphone": {
+   "forms": [
+    {
+     "form": "cellphones",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:centre": {
+   "forms": [
+    {
+     "form": "centred",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "centring",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:check-up": {
+   "variants": [
+    "checkup"
+   ],
+   "forms": [
+    {
+     "form": "checkups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:checkout": {
+   "variants": [
+    "check-out"
+   ]
+  },
+  "w:co-author": {
+   "variants": [
+    "coauthor"
+   ],
+   "forms": [
+    {
+     "form": "coauthors",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "coauthors",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "coauthoring",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "coauthored",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:co-pilot": {
+   "variants": [
+    "copilot"
+   ]
+  },
+  "w:co-worker": {
+   "variants": [
+    "coworker"
+   ],
+   "forms": [
+    {
+     "form": "coworkers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:coexist": {
+   "variants": [
+    "co-exist"
+   ],
+   "forms": [
+    {
+     "form": "co-exists",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "co-existing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "co-existed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:coexistence": {
+   "variants": [
+    "co-existence"
+   ]
+  },
+  "w:costly": {
+   "forms": [
+    {
+     "form": "costlier",
+     "tags": [
+      "comparative"
+     ]
+    },
+    {
+     "form": "costliest",
+     "tags": [
+      "superlative"
+     ]
+    }
+   ]
+  },
+  "w:deadly": {
+   "forms": [
+    {
+     "form": "deadlier",
+     "tags": [
+      "comparative"
+     ]
+    },
+    {
+     "form": "deadliest",
+     "tags": [
+      "superlative"
+     ]
+    }
+   ]
+  },
+  "w:downward": {
+   "variants": [
+    "downwards"
+   ]
+  },
+  "w:dumpling": {
+   "forms": [
+    {
+     "form": "dumplings",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:ecotourism": {
+   "variants": [
+    "eco-tourism"
+   ]
+  },
+  "w:email": {
+   "variants": [
+    "e-mail"
+   ],
+   "forms": [
+    {
+     "form": "e-mails",
+     "tags": [
+      "plural"
+     ]
+    },
+    {
+     "form": "e-mails",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "e-mailing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "e-mailed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:favorable": {
+   "variants": [
+    "favourable"
+   ]
+  },
+  "w:fertilizer": {
+   "variants": [
+    "fertiliser"
+   ],
+   "forms": [
+    {
+     "form": "fertilisers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:firsthand": {
+   "variants": [
+    "first-hand"
+   ]
+  },
+  "w:full-time": {
+   "variants": [
+    "fulltime"
+   ]
+  },
+  "w:goodbye": {
+   "variants": [
+    "good-bye"
+   ]
+  },
+  "w:halfway": {
+   "variants": [
+    "half-way"
+   ]
+  },
+  "w:hardworking": {
+   "variants": [
+    "hard-working"
+   ]
+  },
+  "w:healthcare": {
+   "variants": [
+    "health-care"
+   ]
+  },
+  "w:heartbreaking": {
+   "variants": [
+    "heart-breaking"
+   ]
+  },
+  "w:home-grown": {
+   "variants": [
+    "homegrown"
+   ]
+  },
+  "w:homemade": {
+   "variants": [
+    "home-made"
+   ]
+  },
+  "w:honorable": {
+   "variants": [
+    "honourable"
+   ]
+  },
+  "w:humanlike": {
+   "variants": [
+    "human-like"
+   ]
+  },
+  "w:internalise": {
+   "variants": [
+    "internalize"
+   ],
+   "forms": [
+    {
+     "form": "internalizes",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "internalizing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "internalized",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:judgment": {
+   "variants": [
+    "judgement"
+   ],
+   "forms": [
+    {
+     "form": "judgements",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:kick-start": {
+   "variants": [
+    "kickstart"
+   ],
+   "forms": [
+    {
+     "form": "kickstarts",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "kickstarting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "kickstarted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:leaf": {
+   "forms": [
+    {
+     "form": "leafed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "leafing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "leafs",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  "w:license": {
+   "variants": [
+    "licence"
+   ],
+   "forms": [
+    {
+     "form": "licences",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:lifecycle": {
+   "variants": [
+    "life-cycle"
+   ]
+  },
+  "w:lifelong": {
+   "variants": [
+    "life-long"
+   ]
+  },
+  "w:long-standing": {
+   "variants": [
+    "longstanding"
+   ]
+  },
+  "w:lunchtime": {
+   "variants": [
+    "lunch-time"
+   ]
+  },
+  "w:march": {
+   "forms": [
+    {
+     "form": "marched",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "marching",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:memorize": {
+   "variants": [
+    "memorise"
+   ],
+   "forms": [
+    {
+     "form": "memorises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "memorising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "memorised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:midterm": {
+   "variants": [
+    "mid-term"
+   ]
+  },
+  "w:mindset": {
+   "variants": [
+    "mind-set"
+   ]
+  },
+  "w:night-time": {
+   "variants": [
+    "nighttime"
+   ]
+  },
+  "w:non-fiction": {
+   "variants": [
+    "nonfiction"
+   ]
+  },
+  "w:non-reader": {
+   "variants": [
+    "nonreader"
+   ],
+   "forms": [
+    {
+     "form": "nonreaders",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:northeast": {
+   "variants": [
+    "north-east"
+   ]
+  },
+  "w:northeastern": {
+   "variants": [
+    "north-eastern"
+   ]
+  },
+  "w:on-site": {
+   "variants": [
+    "onsite"
+   ]
+  },
+  "w:organizer": {
+   "variants": [
+    "organiser"
+   ],
+   "forms": [
+    {
+     "form": "organisers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:personalize": {
+   "variants": [
+    "personalise"
+   ],
+   "forms": [
+    {
+     "form": "personalises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "personalising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "personalised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:prioritize": {
+   "variants": [
+    "prioritise"
+   ],
+   "forms": [
+    {
+     "form": "prioritises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "prioritising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "prioritised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:quiet": {
+   "forms": [
+    {
+     "form": "quieted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "quieting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:re-evaluate": {
+   "variants": [
+    "reevaluate"
+   ],
+   "forms": [
+    {
+     "form": "reevaluates",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "reevaluating",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "reevaluated",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:readjust": {
+   "variants": [
+    "re-adjust"
+   ],
+   "forms": [
+    {
+     "form": "re-adjusts",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "re-adjusting",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "re-adjusted",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:recyclable": {
+   "forms": [
+    {
+     "form": "recyclables",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:reframe": {
+   "forms": [
+    {
+     "form": "reframes",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    }
+   ]
+  },
+  "w:relive": {
+   "variants": [
+    "re-live"
+   ],
+   "forms": [
+    {
+     "form": "re-lives",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "re-living",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "re-lived",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:renewable": {
+   "forms": [
+    {
+     "form": "renewables",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:reread": {
+   "variants": [
+    "re-read"
+   ],
+   "forms": [
+    {
+     "form": "re-reads",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "re-reading",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:reuse": {
+   "variants": [
+    "re-use"
+   ],
+   "forms": [
+    {
+     "form": "re-uses",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "re-using",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "re-used",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:secondhand": {
+   "variants": [
+    "second-hand"
+   ]
+  },
+  "w:socialize": {
+   "variants": [
+    "socialise"
+   ],
+   "forms": [
+    {
+     "form": "socialises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "socialising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "socialised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:specialize": {
+   "variants": [
+    "specialise"
+   ],
+   "forms": [
+    {
+     "form": "specialises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "specialising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "specialised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:stand-alone": {
+   "variants": [
+    "standalone"
+   ]
+  },
+  "w:startup": {
+   "variants": [
+    "start-up"
+   ],
+   "forms": [
+    {
+     "form": "start-ups",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:steel": {
+   "forms": [
+    {
+     "form": "steeled",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "steeling",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:stomachache": {
+   "forms": [
+    {
+     "form": "stomachaches",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:storytelling": {
+   "variants": [
+    "story-telling"
+   ]
+  },
+  "w:team": {
+   "forms": [
+    {
+     "form": "teamed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "teaming",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:ten": {
+   "forms": [
+    {
+     "form": "tens",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:tense": {
+   "forms": [
+    {
+     "form": "tensed",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    },
+    {
+     "form": "tensing",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    }
+   ]
+  },
+  "w:to-do": {
+   "forms": [
+    {
+     "form": "to-dos",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:underserved": {
+   "variants": [
+    "under-served"
+   ]
+  },
+  "w:upward": {
+   "variants": [
+    "upwards"
+   ]
+  },
+  "w:visualize": {
+   "variants": [
+    "visualise"
+   ],
+   "forms": [
+    {
+     "form": "visualises",
+     "tags": [
+      "present",
+      "third-person"
+     ]
+    },
+    {
+     "form": "visualising",
+     "tags": [
+      "participle",
+      "present"
+     ]
+    },
+    {
+     "form": "visualised",
+     "tags": [
+      "participle",
+      "past"
+     ]
+    }
+   ]
+  },
+  "w:vital": {
+   "forms": [
+    {
+     "form": "vitals",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:wearable": {
+   "forms": [
+    {
+     "form": "wearables",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:well-being": {
+   "variants": [
+    "wellbeing"
+   ]
+  },
+  "w:widespread": {
+   "variants": [
+    "wide-spread"
+   ]
+  },
+  "w:year-long": {
+   "variants": [
+    "yearlong"
+   ]
+  },
+  "w:year-old": {
+   "forms": [
+    {
+     "form": "year-olds",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  },
+  "w:zookeeper": {
+   "forms": [
+    {
+     "form": "zookeepers",
+     "tags": [
+      "plural"
+     ]
+    }
+   ]
+  }
+ }
+}

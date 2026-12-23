@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "longstanding"
+  ],
   "ipa": {
     "uk": "/ˈlɒŋstædɪŋ/",
     "us": "/ˈlɑːŋstædɪŋ/"
@@ -70,6 +72,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

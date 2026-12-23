@@ -27,7 +27,14 @@
       }
     }
   ],
-  "forms": [],
+  "forms": [
+    {
+      "form": "renewables",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -62,9 +69,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:renewable#s3",
+      "pos": "n.",
+      "glossZh": "（复数）可再生能源",
+      "pronunciationId": "w:renewable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-21"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

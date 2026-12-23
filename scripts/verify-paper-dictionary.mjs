@@ -1576,7 +1576,7 @@ evilRuntime.close()
   }
   for (const [query, expected] of [
     ['ask Mary out', 'w:ask-out'], ['ask Mary Wrenfall out', 'w:ask-out'],
-    ['ask Quickly out', null], ['ask Licence out', null], ['ask Mary Quickly out', null],
+    ['ask Quickly out', null], ['ask Licence out', 'w:ask-out'], ['ask Mary Quickly out', null],
   ]) {
     check(`Otter search without the offline lexicon: ${query}`, dict.searchId(query) === expected)
   }

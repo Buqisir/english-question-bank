@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "internalize"
+  ],
   "ipa": {
     "uk": "/ɪnˈtɜːnəlaɪz/",
     "us": "/ɪnˈtɜːrnəlaɪz/"
@@ -63,6 +65,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "internalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "internalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "internalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -89,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

@@ -49,7 +49,14 @@
       ]
     }
   ],
-  "forms": [],
+  "forms": [
+    {
+      "form": "recyclables",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -71,9 +78,22 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:recyclable#s2",
+      "pos": "n.",
+      "glossZh": "可回收物",
+      "pronunciationId": "w:recyclable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

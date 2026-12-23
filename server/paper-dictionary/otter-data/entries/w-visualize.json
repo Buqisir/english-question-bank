@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "visualise"
+  ],
   "ipa": {
     "uk": "/ˈvɪʒʊəlaɪz/",
     "us": "/ˈvɪʒuəˌlaɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "visualises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "visualising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "visualised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

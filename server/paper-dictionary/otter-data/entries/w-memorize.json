@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "memorise"
+  ],
   "ipa": {
     "uk": "/ˈmeməˌraɪz/",
     "us": "/ˈmeməˌraɪz/"
@@ -48,6 +50,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "memorises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "memorising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "memorised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -74,6 +97,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

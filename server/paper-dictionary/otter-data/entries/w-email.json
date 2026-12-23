@@ -10,7 +10,9 @@
     "yw2022-3",
     "yw2022-2"
   ],
-  "variants": [],
+  "variants": [
+    "e-mail"
+  ],
   "ipa": {
     "uk": "/ˈiːmeɪl/",
     "us": "/ˈiːmeɪl/"
@@ -55,6 +57,26 @@
       "tags": [
         "participle",
         "present"
+      ]
+    },
+    {
+      "form": "e-mails",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "e-mailing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "e-mailed",
+      "tags": [
+        "participle",
+        "past"
       ]
     }
   ],
@@ -392,6 +414,6 @@
       "reason": "借词的同形义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

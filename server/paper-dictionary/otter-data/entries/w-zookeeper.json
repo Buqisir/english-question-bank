@@ -42,7 +42,14 @@
       }
     }
   ],
-  "forms": [],
+  "forms": [
+    {
+      "form": "zookeepers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -67,6 +74,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

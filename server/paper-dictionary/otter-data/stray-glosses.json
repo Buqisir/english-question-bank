@@ -1,5 +1,5 @@
 {
- "version": "stray-1-c05c9ccaf0c9",
+ "version": "stray-1-5a4154c4c1a3",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -164,37 +164,6 @@
    "batchId": "sg-sample-001",
    "status": "active"
   },
-  "first-hand": {
-   "forms": [
-    "first-hand"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "adv.",
-     "zh": "亲身；直接地",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2023-four-provinces-feb",
-       "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-b",
-       "sentence": "Toumi witnessed first-hand the destructive effect of desertification."
-      },
-      {
-       "paperId": "paper-gaokao-2023-national-b",
-       "groupId": "group:paper-gaokao-2023-national-b:reading-d",
-       "sentence": "When we consider contact (联系) between literate and non-literate societies such as these, all our first-hand accounts are necessarily twisted, only one half of a dialogue."
-      },
-      {
-       "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
-       "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
-       "sentence": "If you are eager to learn more about the British Council’s regular programs, you won’t want to miss the Saturday Open House, where you can learn first-hand about the British Council’s teaching methods and curriculum."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
   "first-time": {
    "forms": [
     "first-time"
@@ -219,37 +188,6 @@
        "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
        "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-a",
        "sentence": "• Be first-time applicants to YYGS; alumni (校友) of the program are not qualified to reapply."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "hard-working": {
-   "forms": [
-    "hard-working"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "adj.",
-     "zh": "勤劳的；努力工作的",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2025-eight-provinces-jan",
-       "groupId": "group:paper-gaokao-2025-eight-provinces-jan:grammar-fill",
-       "sentence": "As more and more foreigners start to study the Chinese language and experience Chinese culture, the world will have a better understanding of China and its rich history, its hard-working people, its development through ____, and its inclusiveness."
-      },
-      {
-       "paperId": "paper-mock-chongqing-bashu-2026-10-fifth",
-       "groupId": "group:paper-mock-chongqing-bashu-2026-10-fifth:cloze",
-       "sentence": "Dad was a hard-working man, but not ____ to the occasional clowning-around-for-a-laugh."
-      },
-      {
-       "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-       "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:writing-continuation",
-       "sentence": "Tom, a hard-working junior high school student, was buried in thick review books and exercise papers all day long."
       }
      ]
     }
@@ -312,37 +250,6 @@
        "paperId": "paper-mock-fujian-2026-01-first-quality-test",
        "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:cloze",
        "sentence": "At the fair, the high-tech projects were impressive."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "longstanding": {
-   "forms": [
-    "longstanding"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "adj.",
-     "zh": "长期存在的；由来已久的",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2026-i",
-       "groupId": "group:paper-gaokao-2026-i:reading-c",
-       "sentence": "In line with longstanding initiatives to expand its green spaces, New York City is planting tens of thousands of trees each year."
-      },
-      {
-       "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
-       "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:seven-choices",
-       "sentence": "When a friend invited me to a book club, I resisted the instinct (本能) to dismiss it despite my longstanding dislike of reading and went anyway."
-      },
-      {
-       "paperId": "paper-mock-shandong-jining-2026-03-first",
-       "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-b",
-       "sentence": "When a friend invited me to a book club, I resisted the urge to dismiss it, despite my longstanding dislike of reading due to dyslexia (阅读障碍症)."
       }
      ]
     }
@@ -527,37 +434,6 @@
        "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
        "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:writing-continuation",
        "sentence": "Lily stared at the wrinkled rejection letter from the national art competition, her watercolor phoenix (凤凰) lying untouched beside her."
-      }
-     ]
-    }
-   ],
-   "batchId": "sg-sample-001",
-   "status": "active"
-  },
-  "wellbeing": {
-   "forms": [
-    "wellbeing"
-   ],
-   "transparent": true,
-   "senses": [
-    {
-     "pos": "n.",
-     "zh": "幸福；健康安乐",
-     "anchors": [
-      {
-       "paperId": "paper-gaokao-2022-i",
-       "groupId": "group:paper-gaokao-2022-i:reading-c",
-       "sentence": "The project was dreamed up by a local charity (慈善组织) to reduce loneliness and improve elderly people’s wellbeing."
-      },
-      {
-       "paperId": "paper-gaokao-2023-national-b",
-       "groupId": "group:paper-gaokao-2023-national-b:seven-choices",
-       "sentence": "Indoor plants might look as if they just sit around not doing much, but in many ways they are the unsung heroes of the home. ____, but studies have shown that they can promote people’s wellbeing by improving their mood (心情), reducing stress and helping their memory."
-      },
-      {
-       "paperId": "paper-mock-2026-02-qingdao-gao2-first-term-final-english",
-       "groupId": "group:paper-mock-2026-02-qingdao-gao2-first-term-final-english:seven-choices",
-       "sentence": "Research shows that engaging with art in person improves wellbeing, which artists, philosophers and poets have long felt in their bones."
       }
      ]
     }

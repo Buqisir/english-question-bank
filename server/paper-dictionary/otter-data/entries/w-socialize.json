@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "socialise"
+  ],
   "ipa": {
     "uk": "/ˈsəʊʃəlaɪz/",
     "us": "/ˈsoʊʃəlaɪz/"
@@ -63,6 +65,27 @@
         "participle",
         "past"
       ]
+    },
+    {
+      "form": "socialises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "socialising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "socialised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -102,6 +125,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

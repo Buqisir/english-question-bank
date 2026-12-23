@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "nonreader"
+  ],
   "ipa": {
     "uk": "/ˌnɒn ˈriːdə/",
     "us": "/ˌnɑːn ˈriːdər/"
@@ -45,6 +47,12 @@
   "forms": [
     {
       "form": "non-readers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "nonreaders",
       "tags": [
         "plural"
       ]
@@ -74,6 +82,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

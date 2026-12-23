@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "start-up"
+  ],
   "ipa": {
     "uk": "/ˈstɑːtˌʌp/",
     "us": "/ˈstɑːrtˌʌp/"
@@ -30,6 +32,12 @@
   "forms": [
     {
       "form": "startups",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "start-ups",
       "tags": [
         "plural"
       ]
@@ -72,6 +80,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-22"
+  "version": 3,
+  "updatedAt": "2026-12-23"
 }

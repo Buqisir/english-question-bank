@@ -59,6 +59,13 @@
         "participle",
         "present"
       ]
+    },
+    {
+      "form": "reframes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -85,6 +92,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

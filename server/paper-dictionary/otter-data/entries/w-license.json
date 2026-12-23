@@ -6,7 +6,9 @@
     "3000",
     "3100"
   ],
-  "variants": [],
+  "variants": [
+    "licence"
+  ],
   "ipa": {
     "uk": "/ˈlaɪsns/",
     "us": "/ˈlaɪsns/"
@@ -51,6 +53,12 @@
       "tags": [
         "participle",
         "present"
+      ]
+    },
+    {
+      "form": "licences",
+      "tags": [
+        "plural"
       ]
     }
   ],
@@ -315,8 +323,8 @@
       "reason": "语言学术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false
 }

@@ -23,7 +23,9 @@
       "headword": "check (sb/sth) out"
     }
   },
-  "variants": [],
+  "variants": [
+    "check-out"
+  ],
   "ipa": {
     "uk": "/ˈtʃekˌaʊt/",
     "us": "/ˈtʃekˌaʊt/"
@@ -104,6 +106,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

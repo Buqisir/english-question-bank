@@ -44,6 +44,27 @@
       "tags": [
         "plural"
       ]
+    },
+    {
+      "form": "leafed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "leafing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "leafs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
     }
   ],
   "counts": {
@@ -152,6 +173,19 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:leaf#s-new-4042be5892b8c1c6",
+      "pos": "v.",
+      "glossZh": "翻阅（leaf through）",
+      "pronunciationId": "w:leaf#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -160,8 +194,8 @@
       "reason": "行业用法或专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-23",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

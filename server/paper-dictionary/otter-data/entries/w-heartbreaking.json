@@ -4,7 +4,9 @@
   "kind": "word",
   "lists": [],
   "indexTier": "opaque",
-  "variants": [],
+  "variants": [
+    "heart-breaking"
+  ],
   "ipa": {
     "uk": "/ˈhɑːtbreɪkɪŋ/",
     "us": "/ˈhɑːtbreɪkɪŋ/"
@@ -55,6 +57,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

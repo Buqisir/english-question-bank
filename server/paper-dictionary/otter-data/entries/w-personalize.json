@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "personalise"
+  ],
   "ipa": {
     "uk": "/ˈpɜːsənəlaɪz/",
     "us": "/ˈpɜːrsənəlaɪz/"
@@ -63,6 +65,27 @@
         "present",
         "third-person"
       ]
+    },
+    {
+      "form": "personalises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "personalising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "personalised",
+      "tags": [
+        "participle",
+        "past"
+      ]
     }
   ],
   "counts": {
@@ -89,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

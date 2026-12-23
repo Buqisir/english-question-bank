@@ -19,7 +19,9 @@
       }
     ]
   },
-  "variants": [],
+  "variants": [
+    "re-read"
+  ],
   "ipa": {
     "uk": "/riːˈriːd/",
     "us": "/riːˈriːd/"
@@ -53,6 +55,20 @@
     },
     {
       "form": "rereading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-reads",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-reading",
       "tags": [
         "participle",
         "present"
@@ -96,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }

@@ -42,7 +42,20 @@
       }
     }
   ],
-  "forms": [],
+  "forms": [
+    {
+      "form": "deadlier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "deadliest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
   "counts": {
     "gaokao": 0,
     "mock": 0
@@ -80,6 +93,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-18"
+  "version": 2,
+  "updatedAt": "2026-12-23"
 }
