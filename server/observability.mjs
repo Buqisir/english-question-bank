@@ -122,7 +122,7 @@ export function currentRequestSignal() {
 
 export function currentRequestFields() {
   const state = requestStore.getStore()
-  return state ? { reqId: state.id, route: state.route } : {}
+  return state ? { reqId: state.id, route: knownRoute(state) } : {}
 }
 
 export function currentRequestId() {
@@ -164,8 +164,17 @@ export function setRequestRoute(template) {
   const state = requestStore.getStore()
   if (!state) return
   state.route = template
-  const entry = inflight.get(state.id)
-  if (entry) entry.route = template
+}
+
+// A request answered before the router (a gate, a restart) or still waiting there has no route yet. Its template is
+// then looked up, so that a 503 tells a lookup from a write; the raw path never goes into the log.
+function knownRoute(state) {
+  if (!state.route && state.findRoute) {
+    const { findRoute } = state
+    state.findRoute = null // once
+    try { state.route = findRoute() ?? null } catch { /* stays without a name */ }
+  }
+  return state.route
 }
 
 function fallbackRoute(pathname) {
@@ -183,14 +192,15 @@ function chunkBytes(chunk, encoding) {
 /**
  * Wraps one request: assigns a request id (also sent as `x-request-id`), counts
  * response bytes and logs one `req` line when the response finishes or the
- * connection closes first (`aborted: true`).
+ * connection closes first (`aborted: true`). `findRoute` (optional) names the route of a request that
+ * no route handled (a gate, a static file, a 404), called at most once.
  */
-export function observeRequest(request, response, handler) {
+export function observeRequest(request, response, handler, { findRoute = null } = {}) {
   const id = newRequestId()
   const startedAt = performance.now()
   const method = request.method || '?'
   const pathname = String(request.url || '').split('?')[0]
-  const state = { id, route: null, controller: new AbortController() }
+  const state = { id, route: null, findRoute, controller: new AbortController() }
   let bytes = 0
   let logged = false
 
@@ -207,12 +217,12 @@ export function observeRequest(request, response, handler) {
     return end.call(this, chunk, encoding, ...rest)
   }
 
-  inflight.set(id, { method, route: null, startedAt })
+  inflight.set(id, { method, state, startedAt })
   const finish = aborted => {
     if (logged) return
     logged = true
     inflight.delete(id)
-    const route = state.route || fallbackRoute(pathname)
+    const route = knownRoute(state) || fallbackRoute(pathname)
     recentlyFinished.push({ id, method, route, endedAt: performance.now() })
     if (recentlyFinished.length > RECENT_FINISHED_MAX) recentlyFinished.shift()
     const ms = Math.round(performance.now() - startedAt)
@@ -240,7 +250,7 @@ export function observeRequest(request, response, handler) {
 export function inflightRequests() {
   const now = performance.now()
   return [...inflight].map(([id, entry]) => ({
-    reqId: id, method: entry.method, route: entry.route || 'unmatched', ageMs: Math.round(now - entry.startedAt),
+    reqId: id, method: entry.method, route: knownRoute(entry.state) || 'unmatched', ageMs: Math.round(now - entry.startedAt),
   }))
 }
 
