@@ -114,6 +114,7 @@ export async function runVerificationCommand(command, args, {
   abortSignal = null,
   stdout = (chunk) => process.stdout.write(chunk),
   stderr = (chunk) => process.stderr.write(chunk),
+  onSignal = () => {},
 } = {}) {
   if (abortSignal?.aborted) return signalExitCode(abortSignalName(abortSignal))
   const child = spawn(command, args, {
@@ -182,5 +183,6 @@ export async function runVerificationCommand(command, args, {
     stderr(`Unable to start ${command}: ${result.error.message}\n`)
     return 1
   }
+  if (result.signal) onSignal(result.signal)
   return result.code ?? signalExitCode(result.signal)
 }

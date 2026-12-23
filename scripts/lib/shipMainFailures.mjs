@@ -14,7 +14,8 @@ export const PASS_RECORD_HOURS = 6
 
 // ---- which assertion failed ----
 const FAILED = /^\s*(?:FAIL(?:ED)?\b|✗|✖|not ok\b|SHIP BLOCKED)/u
-const THROWN = /^\s*(?:[ℹ\w]+:? )?\w*Error(?: \[\w+\])?:/u
+// Playwright prints an uncaught error as "locator.click: Timeout …", with no "Error:" in front.
+const THROWN = /^\s*(?:(?:<[^>]+>\s*)?(?:[ℹ\w]+:? )?\w*Error(?: \[\w+\])?:|(?:page|locator|frame|browser|browserType|browserContext|elementHandle|jsHandle|keyboard|mouse|request|response|route|worker|apiRequestContext)\.\w+: )/u
 const COMPARED = /^\s*[+-]?\s*(?:actual|expected|operator)\b\s*:/u
 const plain = (text) => text.replace(/\u001b\[[0-9;]*m/gu, '')
 
@@ -22,13 +23,17 @@ const plain = (text) => text.replace(/\u001b\[[0-9;]*m/gu, '')
 // values). A check prints them where they happen, often long before its end. FAIL lines come
 // first: a server under test also logs errors that a check expects. `named` is false when only
 // such error lines were found, so the caller also shows the end of the output.
-export function failureLines(output, { maxLines = 40, maxChars = 600 } = {}) {
+export function failureLines(output, { maxLines = 40, maxChars = 600, maxDetails = 12 } = {}) {
   const picked = { failed: [], thrown: [] }
   let into = picked.thrown
   let details = 0
   for (const line of plain(output).split('\n')) {
-    if (FAILED.test(line)) { into = picked.failed; details = 12 }
-    else if (THROWN.test(line) && !(into === picked.failed && details > 0)) { into = picked.thrown; details = 12 }
+    if (FAILED.test(line)) { into = picked.failed; details = maxDetails }
+    else if (THROWN.test(line)) {
+      // Right under a FAIL line it is that assertion's reason, not a separate error.
+      if (into !== picked.failed || details === 0) into = picked.thrown
+      details = maxDetails
+    }
     else if (COMPARED.test(line)) details = Math.max(details, 1)
     else if (details > 0 && /^\s+\S|^[+-]/u.test(line) && !/^\s+at /u.test(line)) details -= 1
     else { if (line.trim() && !/^\s+at /u.test(line)) details = 0; continue }
@@ -37,6 +42,67 @@ export function failureLines(output, { maxLines = 40, maxChars = 600 } = {}) {
   const all = [...picked.failed, ...picked.thrown]
   const lines = all.length <= maxLines ? all : [...all.slice(0, maxLines), `…另有 ${all.length - maxLines} 行，看完整输出`]
   return { lines, named: picked.failed.length > 0 }
+}
+
+// ---- may a failure be put down to this machine because origin/main fails too ----
+// A check that never got to its assertions tested nothing, on either side: 43 of 78 checks failed
+// on a missing package here and on main, and were all let through (BUB-614, 2026-12-23).
+const NOT_RUN = [
+  [/Cannot find (?:package|module) \\?['"]?([^'"\\\s]+)|No module named \\?['"]?([^'"\\\s]+)|\bImportError: (.+)|No native build was found for (\S+)|(\S+ polyfill) not found/u, '缺包或模块', 'anywhere'],
+  [/(?:^|\n)(?:\/\S*\/)?(?:ba|da|z)?sh: (?:line )?(?:\d+: )?(\S+): (?:command )?not found/u, '缺程序', 'anywhere'],
+  [/heap out of memory/u, '内存不够', 'anywhere'],
+  [/spawn(?:Sync)? (\S+) (?:ENOENT|EACCES)|FileNotFoundError: \[Errno 2\] [^:\n]+: '([^'/.]+)'/u, '缺程序'],
+  [/Executable doesn't exist at (\S+)|Host system is missing (dependencies)|loading shared libraries: ([^:\s]+)|(\S+): cannot open shared object file/u, '缺浏览器或系统库'],
+  [/\bEADDRINUSE\b[^\n]*?(:\d+)?(?:\n|$)/u, '端口被占'],
+  [/\b(?:ENOSPC|EMFILE)\b/u, '磁盘或文件监听名额用完'],
+  [/\bERR_WORKER_OUT_OF_MEMORY\b|\bENOMEM\b/u, '内存不够'],
+  // The server the check talks to never came up; its own log, with the reason, is often not printed.
+  [/Timed out waiting for (https?:\S+)|\b(API|[Ss]erver) (?:did not (?:start|come up|become healthy)\b|startup timed out|exited (?:\d+:|before readiness))/u, '服务没起来'],
+]
+const PASSED = /^\s*(?:PASS(?:ED)?\b|✓|✔|ok\b)/u
+
+// Why the check did not really run, or null. A missing module, a missing program in a shell and a
+// full heap count wherever they are printed, except on a passing line: they often sit inside another
+// error's text. The rest count on failure lines only: a server under test may log them on purpose.
+export function notRun({ output, signal = null }) {
+  const text = plain(output)
+  const failure = failureLines(text, { maxLines: Infinity, maxDetails: Infinity, maxChars: Infinity }).lines.join('\n')
+  const unpassed = text.split('\n').filter((line) => !PASSED.test(line)).join('\n')
+  for (const [pattern, why, anywhere] of NOT_RUN) {
+    const found = pattern.exec(anywhere ? unpassed : failure)
+    if (found) return [why, found.slice(1).find(Boolean)].filter(Boolean).join(' ')
+  }
+  return signal ? `中途被 ${signal} 停掉` : null
+}
+
+// What failed, comparable between two trees and two runs: every failed line, its details, and every
+// error. Paths, ports, ids and measured times differ from run to run; other numbers tell two
+// assertions apart (390px and 1280px), so they stay.
+function failedAssertions(output) {
+  const { lines } = failureLines(output, { maxLines: Infinity, maxDetails: Infinity, maxChars: Infinity })
+  return new Set(lines.map((line) => line
+    .replace(/(?:file:\/\/)?\/[^\s'"`)]+/gu, '<path>')
+    .replace(/\d{4}-\d\d-\d\d[T ][\d:.]+Z?/gu, '#')
+    .replace(/(?<=\b(?:pid|port):? )\d+|(?<=(?:^|[\s\w.\]:]):)\d{2,5}\b/gu, '#')
+    .replace(/\d+(?:\.\d+)?(?=\s?(?:ms|s|秒|毫秒)\b)|\d+\.\d+/gu, '#')
+    .replace(/\b(?=[0-9a-f-]*\d)[0-9a-f-]{6,}\b|\d{5,}/gu, '#').trim())
+    .filter((line) => /[\p{L}\d]/u.test(line)))
+}
+
+// Whether main fails in the same way. Returns null when it does, otherwise why this failure blocks.
+export function whyNotExcused(here, onMain) {
+  const missing = notRun(here)
+  if (missing) return `没真的跑起来：${missing}`
+  if (!onMain) return '只在本分支失败'
+  const mainMissing = notRun(onMain)
+  if (mainMissing) return `main 上没跑起来（${mainMissing}），比不了`
+  const mine = failedAssertions(here.output)
+  if (mine.size === 0) return '没说是哪条断言失败，没法确认和 main 上是同一个问题'
+  // Another exit code: one of the two stopped at another point (13: an await that never settled).
+  if (here.status !== onMain.status) return `main 上也失败，但退出码不同（这里 ${here.status}，main ${onMain.status}）`
+  const theirs = failedAssertions(onMain.output)
+  const own = [...mine].filter((line) => !theirs.has(line))
+  return own.length === 0 ? null : `main 上也失败，但不是这条：${own[0].slice(0, 200)}`
 }
 
 // ---- rerun a timing check alone ----
@@ -98,7 +164,7 @@ const HASH_WHOLE_FILE_UP_TO = 1024 * 1024
 
 // The installer rewrites each of these on every install, by hand or not.
 const INSTALL_MARKERS = ['server/node_modules/.package-lock.json', 'app/node_modules/.modules.yaml', 'ops-mcp/node_modules/.package-lock.json']
-const STALE = { 'no-inputs': '缺锁文件', 'not-installed': '没装', 'no-stamp': '没有安装标记（手动装的？）', changed: '和锁文件或 Node 版本对不上' }
+const STALE = { 'no-inputs': '缺锁文件', 'not-installed': '没装', 'no-stamp': '没有安装标记（手动装的？）', changed: '和锁文件或 Node 版本对不上', incomplete: '缺包' }
 
 // Why this Node or these node_modules cannot give a result that means anything for the candidate;
 // each line says what to run. ship-main stops on it before the checks: run anyway, they took up to
