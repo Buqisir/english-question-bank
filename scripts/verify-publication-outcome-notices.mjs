@@ -48,7 +48,9 @@ const cases = [
     [task, '代理超时 504', route => route.fulfill({ status: 504, contentType: 'text/html', body: '<h1>504</h1>' }), unknown(task)],
     [task, '回信读到一半', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":' }), unknown(task)],
     [task, '服务器答待核实', answer(409, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', '发布结果待核实', { operationId }), unknown(task), '操作编号'],
-    [task, '被明确退回', answer(409, 'IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。'), refused(task), '发布服务正忙'],
+    [task, '被明确退回', answer(409, 'IMPORT_REVIEW_REVISION_CHANGED', '版本已变化，请刷新状态。'), refused(task), '版本已变化'],
+    // 占着发布槽位的可能正是上一次丢了回信的那次，不能说「没变」；编号是占着槽位的那个操作的。
+    [task, '发布槽位被占', answer(409, 'IMPORT_REVIEW_PROMOTION_BUSY', '发布服务正忙，请稍后刷新状态。', { operationId }), unknown(task), operationId],
   ]),
   ['转正', '服务器答 500 待确认', answer(500, 'IMPORT_REVIEW_PROMOTION_UNKNOWN', '发布结果待确认。请刷新状态核实。'), unknown('转正')],
   ['转正', '内存紧张', answer(503, 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', '服务器内存紧张，这次没有发布。请过几分钟再试。', { retryable: true }),
