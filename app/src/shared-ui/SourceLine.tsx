@@ -47,7 +47,8 @@ function FitBefore({ text, active }: { text: string; active: boolean }) {
     if (!outer || !inner) return undefined
     const fit = () => {
       inner.textContent = text
-      if (!active || inner.offsetWidth <= outer.clientWidth) return
+      // 窄栏里容器查询把这截改成行内（整句换行），行内元素量出来宽 0，不能拿来裁。
+      if (!active || getComputedStyle(outer).display === 'inline' || inner.offsetWidth <= outer.clientWidth) return
       // 词的起点（空白之后）。二分找能放下的最靠前的一个。
       const starts: number[] = []
       for (let i = 1; i < text.length; i += 1) if (/\s/.test(text[i - 1]) && !/\s/.test(text[i])) starts.push(i)

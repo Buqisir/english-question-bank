@@ -94,7 +94,7 @@
   .eqb-source-line[data-layout] .eqb-source-line-text { display: block; white-space: normal; }
   .eqb-source-line[data-layout] .eqb-source-line-before { display: inline; mask-image: none; }
   .eqb-source-line[data-layout] .eqb-source-line-after { mask-image: none; }
-  .eqb-source-line[data-layout] strong { padding-inline: 0; }
+  .eqb-source-line[data-layout] strong:is([data-gap-before], [data-gap-after]) { padding-inline: 0; }
   .eqb-source-line-source { justify-self: start; }
   /* 出处排在句子下面时整行都归它，卷名不必卡在 16em（手机上「完形…」看不出题型）。 */
   .eqb-source-line-source a.eqb-button,
