@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { lectureMentions, listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -84,6 +84,12 @@ test('X1 swaps a wrongly printed word only with the Owner approval, one word for
   ok(swap(longer).reason, 'more than one word needs the Owner')
   deepStrictEqual(swap(longer, { ownerRef: 'cmsg_x' }).edits.map(({ category, ownerRef }) => [category, ownerRef]), [['owner_edit', 'cmsg_x']])
   ok(swap([{ before: 'overweight', after: 'are __41__' }], { ownerRef: 'cmsg_x' }).reason, 'blanks stay')
+})
+
+test('a corrected word still standing in a lecture note is reported, marks and short words are not', () => {
+  const edit = (before, category = 'spelling') => ({ edits: [{ ruleId: 'X1.reviewed-text-edit', before, category }] })
+  const notes = { 'analysis-reading.json': { note: 'talk along：沿着；he is talking', summary: 'the study’ lead' } }
+  deepStrictEqual(lectureMentions(notes, [edit('talk'), edit('the'), edit('study’', 'source_mark'), edit('lead author')]), ['analysis-reading.json/note：talk'])
 })
 
 test('X1 matches whole words, never inside another word', () => {
