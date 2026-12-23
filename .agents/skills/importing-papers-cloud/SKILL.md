@@ -51,6 +51,19 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、Screen 截图），把看了什么记下，report 要用。 |
 
+### 独立做题（BUB-624）
+
+第二轮里标着「做题」的 worker 看不到官方答案，自己做听力、阅读、七选五、完形和语法填空。脚本拿它和生效答案比；
+不一样的题组由 `finish` 再排一个 `strong` worker 重做。两遍的 prompt 完全相同，派发时原样发，不加「上次有题不对」之类的话，也不给答案。
+
+两遍都和官方不同的题，送审前停单，让你逐题对照原卷图和答案页，在 `fast/blind-solve/decisions.json` 写 `verdict` 和 `reason`：
+
+- `transcription_error`：我们录错了题面或答案，回校对改正，改过的题组会重做。
+- `official_suspect`、`multiple_answers`：汇总给 Owner 定。本机预览照走，送生产要等他定完。
+- `solver_wrong`：官方答案说得通，做题人漏看或选了次优项。
+
+不自动改答案。Owner 定改的走答案更正；定不改的把他的原话写进该题的 `owner`。结果在 `signals/blind-solve.json`，report 会写实际数字。
+
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture`。
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。
 `lecture` 每次做下一段：准备请求并派写稿 → 合稿并目检解析 PDF → 传本机 Review。
