@@ -478,7 +478,8 @@ const betterHit = await lookupSaw('better')
 check('better keeps its own entry and good', betterHit.parsed.status === 'ambiguous'
   && betterHit.parsed.entries.map((entry) => entry.headword).sort().join('/') === 'better/good')
 const usHit = await lookupSaw('US')
-check('US does not collapse into us', usHit.parsed.status === 'found' && usHit.parsed.entries[0].headword === 'US')
+// US 由释义卡答（缩写表，BUB-617），旧词典也不查。
+check('US does not collapse into us', usHit.parsed.status === 'not-found' && usHit.parsed.entries.length === 0 && !usHit.parsed.otter)
 const childrenText = 'The children ran.'
 const childRuntime = createPaperDictionaryRuntime({
   rootDir: temp,
@@ -1587,6 +1588,16 @@ evilRuntime.close()
       && shareds[1].otter?.entryId === 'w:be' && !shareds[1].alternatives, JSON.stringify([shareds[0].otter?.entryId, shareds[0].alternatives, shareds[1].otter?.entryId]))
     check('an option word answers with the same extra entry and no lead sense', option.optionClass === 'cloze-option' && option.leadSenseId === null
       && JSON.stringify(option.otter) === JSON.stringify(cognitive.otter))
+    // 缩写和序数词（BUB-595 收尾）：10 am 不是 be，LED 不是 lead，U. S. 先给「美国」。
+    const shortStream = { ...extraSource.streams[0], streamId: 'g/short', text: 'From 10 am in the U. S. the LED lamps of the 20th century.' }
+    const plainStream = { ...extraSource.streams[0], streamId: 'g/plain', text: 'I am here.' }
+    extraSource.streams.push(shortStream, plainStream)
+    const [morning, america, lamp, century, be] = [await pick('am', shortStream), await pick('U. S.', shortStream), await pick('LED', shortStream), await pick('20th', shortStream),
+      await pick('am', plainStream)]
+    check('abbreviations on the paper answer by the table, not by the letters',
+      morning.otter?.entryId === 'w:a.m.' && america.otter === null && america.leadSenseId === undefined
+      && lamp.status === 'not-found' && !lamp.otter && century.status === 'not-found' && !century.otter && be.otter?.entryId === 'w:be',
+      JSON.stringify([morning, america, lamp, century].map(hit => [hit.status, hit.otter?.entryId, hit.leadSenseId])))
     const get = async (route, query) => {
       const response = createResponse()
       await routeBy('GET', `/api/paper-dictionary/${route}`).handle({ response, url: new URL(`http://x/api/paper-dictionary/${route}?${new URLSearchParams(query)}`), context: extraContext })
@@ -1605,6 +1616,12 @@ evilRuntime.close()
       const card = (await get('breakdown', { w: word })).parsed
       const got = card?.parts ? `${card.kind} ${[card.parts, ...(card.alsoParts ?? [])].map(read).join(' / ')}` : null
       check(`“${word}” is taken apart as ${expected}`, got === expected, got)
+    }
+    for (const [word, expected] of [['LED', '缩写 发光二极管（light-emitting diode）'], ['D. C.', '缩写 哥伦比亚特区（Washington, D.C. 指美国首都华盛顿；District of Columbia）'], ['CO₂', '缩写 二氧化碳（carbon dioxide）'], ['No.', '缩写 第……号（number）'],
+      ['U. S.', '缩写 美国（United States）'], ['2.5 m', '缩写 米（metre）'], ['£520m', '缩写 百万（million）'], ['20th', 'num. 第二十（twentieth）'], ['1980s', 'n. 20 世纪 80 年代']]) {
+      const card = (await get('breakdown', { w: word })).parsed
+      const got = card?.senses?.map(sense => `${sense.pos} ${sense.zh}`).join('；')
+      check(`“${word}” has a gloss card`, card?.kind === 'gloss' && !card.parts && got === expected, got)
     }
     // 连字符词逐段给（BUB-595）：* 有链接，~ 前缀，其余照原样写。
     const pieces = async word => (await get('breakdown', { w: word })).parsed?.parts?.map(part => `${part.text}${part.entryId ? '*' : part.kind === 'prefix' ? '~' : ''}`).join('+') ?? null

@@ -76,6 +76,14 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
   return clear
 }
 
+function paintRanges(api: NonNullable<ReturnType<typeof registry>>, name: string, ranges: readonly Range[]): () => void {
+  const highlight = new api.Highlight(...ranges)
+  api.highlights.set(name, highlight)
+  // 同名后来又画过一次的话，这个清除函数不动后来的那一份。
+  const registryWithGet = api.highlights as HighlightRegistry & { get?(name: string): unknown }
+  return () => { if (registryWithGet.get?.(name) === highlight) api.highlights.delete(name) }
+}
+
 /**
  * 共享高亮层：把一批锚点（形状同 FocusWordTarget，偏移按卷面写法）用一个具名高亮画在卷面上，不改 DOM，返回清除函数。
  * 给生词本「卷面已收词」（'notebook-mark'）等常驻标记用；样式写在 ::highlight(名字) 里（只支持颜色和 text-decoration）。
@@ -90,11 +98,46 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
     const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
     if (range) ranges.push(range)
   }
-  const highlight = new api.Highlight(...ranges)
-  api.highlights.set(name, highlight)
-  // 同名后来又画过一次的话，这个清除函数不动后来的那一份。
-  const registryWithGet = api.highlights as HighlightRegistry & { get?(name: string): unknown }
-  return () => { if (registryWithGet.get?.(name) === highlight) api.highlights.delete(name) }
+  return paintRanges(api, name, ranges)
+}
+
+export const LOOKUP_WORD_HIGHLIGHT = 'otter-lookup'
+
+/** 从选区往外数 count 个字，落在哪个文字节点；到了 root 的边上还不够就是 null。 */
+function stepOut(root: Node, node: Node, offset: number, count: number, back: boolean): { node: Node; offset: number } | null {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  walker.currentNode = node
+  let current: Node | null = node.nodeType === Node.TEXT_NODE ? node : null
+  let at = offset
+  let left = count
+  while (current) {
+    const room = back ? at : (current.textContent?.length ?? 0) - at
+    if (left <= room) return { node: current, offset: back ? at - left : at + left }
+    left -= room
+    current = back ? walker.previousNode() : walker.nextNode()
+    at = back ? current?.textContent?.length ?? 0 : 0
+  }
+  return null
+}
+
+/**
+ * 点词认出的词比选中的宽时（p. m. 只选中 m、two-week 只选中 week，BUB-617），把整个词标出来，返回清除函数。
+ * before、after：两头各多几个字。不动老师的选区；中间夹着别的东西、对不上原字时不画。
+ */
+export function paintLookupWord(range: Range, before: number, after: number, surface: string): (() => void) | null {
+  const api = registry()
+  if (!api || (before <= 0 && after <= 0)) return null
+  const root = range.commonAncestorContainer.parentElement?.closest('p, li, [data-paper-paragraph-id], [data-canonical-block-id]')
+    ?? range.commonAncestorContainer.parentElement
+  if (!root) return null
+  const from = stepOut(root, range.startContainer, range.startOffset, Math.max(0, before), true)
+  const to = stepOut(root, range.endContainer, range.endOffset, Math.max(0, after), false)
+  if (!from || !to) return null
+  const whole = document.createRange()
+  whole.setStart(from.node, from.offset)
+  whole.setEnd(to.node, to.offset)
+  if (whole.toString().trim() !== surface) return null
+  return paintRanges(api, LOOKUP_WORD_HIGHLIGHT, [whole])
 }
 
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */

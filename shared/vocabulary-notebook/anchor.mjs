@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { splitSentences } from '../paper-selection/segmentation.mjs'
 import { leafPieces } from '../paper-selection/indexText.mjs'
+import { classifyCompleteEnglishWord } from '../paper-dictionary/wordToken.mjs'
 import { codePointOffset, hashPhraseBlock, indexPhraseOccurrence } from '../paper-dictionary/phraseOccurrence.mjs'
 
 // Notebook anchors use the otter occurrence index's coordinates (docs/cuts/otter-index/contract.md §3):
@@ -65,6 +66,20 @@ export function blockSentences(text) {
   })
 }
 
+// The splitter cuts "in the U. S. and" after "U."; an abbreviation sits in the run of sentences it touches, numbered
+// by the first one (the index's numbering stays as it is). Runs start at `first` and grow one sentence at a time.
+function* sentenceRuns(text, sentences, first) {
+  for (let last = first; last < Math.min(sentences.length, first + 4); last += 1) {
+    yield last === first ? sentences[first]
+      : { ...sentences[first], text: text.slice(sentences[first].utf16Start, sentences[last].utf16End), utf16End: sentences[last].utf16End }
+  }
+}
+function runCovering(text, sentences, first, from, to) {
+  if (first < 0 || !classifyCompleteEnglishWord(text, from, to)?.abbreviation) return null
+  for (const run of sentenceRuns(text, sentences, first)) if (run.utf16End >= to) return run
+  return null
+}
+
 // Every block on the current screen source, keyed by group + block id.
 export function indexSourceBlocks(source) {
   const blocks = new Map()
@@ -98,7 +113,9 @@ export function anchorFromSelection(stream, start, end) {
   const text = stream.text.slice(leaf.start, leaf.end)
   const from = start - leaf.start
   const to = end - leaf.start
-  const sentence = blockSentences(text).find(item => item.utf16Start <= from && item.utf16End >= to)
+  const sentences = blockSentences(text)
+  const sentence = sentences.find(item => item.utf16Start <= from && item.utf16End >= to)
+    ?? runCovering(text, sentences, sentences.findLastIndex(item => item.utf16Start <= from), from, to)
   if (!sentence) throw fail('NOTEBOOK_CROSSES_SENTENCE', '一次只能加入一个句子里的单词')
   const span = indexPhraseOccurrence(text, { start: sentence.utf16Start, text: sentence.text }, [from, to])
   return {
@@ -141,10 +158,14 @@ export function sentenceRange(sentenceText, start, end) {
 // parts (phrases) are sentence-relative code point ranges inside [start, end].
 export function verifyAnchor(block, anchor) {
   const sentences = blockSentences(block.text)
-  const sentence = sentences[anchor.sentence - 1]
+  let sentence = sentences[anchor.sentence - 1]
   if (!sentence) throw fail('NOTEBOOK_ANCHOR_INVALID', '这一处在卷面上找不到，请刷新后再加入', 409)
   if (anchor.blockHash && anchor.blockHash !== hashPhraseBlock(block.text)) {
     throw fail('NOTEBOOK_SOURCE_MISMATCH', '卷子已经更新，请刷新后再加入', 409)
+  }
+  const rest = sentenceRange(block.text.slice(sentence.utf16Start), anchor.start, anchor.end)
+  if (rest && sentence.utf16Start + rest.end > sentence.utf16End) {
+    sentence = runCovering(block.text, sentences, anchor.sentence - 1, sentence.utf16Start + rest.start, sentence.utf16Start + rest.end) ?? sentence
   }
   const range = sentenceRange(sentence.text, anchor.start, anchor.end)
   if (!range) throw fail('NOTEBOOK_ANCHOR_INVALID', '这一处在卷面上找不到，请刷新后再加入', 409)
@@ -215,7 +236,9 @@ export function realign(blocks, stored) {
     const exact = placed(sentences[stored.sentence - 1], 'exact')
     if (exact) return exact
   }
-  const same = sentences.filter(sentence => sentence.text === stored.sentenceText)
+  const single = sentences.filter(sentence => sentence.text === stored.sentenceText)
+  const same = single.length || !block.text.includes(stored.sentenceText) ? single
+    : sentences.flatMap((_, first) => [...sentenceRuns(block.text, sentences, first)].filter(run => run.text === stored.sentenceText))
   if (same.length) {
     const nearest = same.reduce((best, item) => Math.abs(item.number - stored.sentence) < Math.abs(best.number - stored.sentence) ? item : best)
     const moved = placed(nearest, nearest.number === stored.sentence && hash === stored.blockHash ? 'exact' : 'moved')
