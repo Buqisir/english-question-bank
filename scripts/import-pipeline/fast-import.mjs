@@ -56,7 +56,7 @@ import { writePendingDeclarations } from './pending-declarations.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { edgeExcused, edgeStopMessage } from './lib-figure-edges.mjs'
-import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, contentFigures, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, applyOwnerRefs, contentFigures, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
@@ -1039,6 +1039,11 @@ async function recutFigures(ctx, args) {
     const resize = afterProofreadCommand(ctx, args, '--redo-from figure-sizes')
     throw new Stop(`题图在重截后又变了，要重截再看一遍：${resize}`, { resume: resize })
   }
+  // Cut before approved pictures were measured and asked about (2026-12-23).
+  if (cut.figures.some(figure => figure.method !== 'keep' && figure.markErased === undefined
+    && !ctx.state.data.figureCuts?.includes(figure.shownSha256))) {
+    throw new Stop(`有批准过的题图是旧版工具处理的，没量过边、没查过标记，要重做：${redo}`, { resume: redo })
+  }
   if (ctx.state.data.figuresChecked?.digest === digest) return
   // Only pictures an earlier run has shown can be confirmed.
   if (args.includes('--figures-checked') && ctx.state.data.figuresShown === digest) {
@@ -1060,12 +1065,23 @@ async function recutFigures(ctx, args) {
 
 // Read by the done sheet; bound to the verified Candidate like ai-answer-check.json.
 function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
+  const file = path.join(ctx.paperDir, FIGURE_DECISIONS_FILE)
+  const refsFile = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
+  let refs = null
+  if (existsSync(refsFile)) {
+    let problem
+    try { refs = readJson(refsFile); problem = figureOwnerRefsProblem(refs) } catch (error) { problem = `不是合法的 JSON：${error.message}` }
+    if (problem) throw new Stop(`${FIGURE_OWNER_REFS_FILE} 写得不对：${problem}`, { writeTo: path.relative(root, refsFile) })
+  }
   const cut = ctx.state.steps['figure-recut']
-  if (!cut?.finishedAt || finishedPaper(ctx)) return
-  const ownerRefs = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
-  writeJson(path.join(ctx.paperDir, FIGURE_DECISIONS_FILE), figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
-    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
-    media: readJson(materializationPath(ctx)).media, ownerRefs: existsSync(ownerRefs) ? readJson(ownerRefs) : null }))
+  // A finished paper keeps its decisions; only what was written by hand about the same pictures is added.
+  const finished = finishedPaper(ctx)
+  if (finished ? !refs || !existsSync(file) : !cut?.finishedAt) return
+  const decisions = finished ? readJson(file) : figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
+    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures, media: readJson(materializationPath(ctx)).media })
+  writeJson(file, refs ? applyOwnerRefs(decisions, refs) : decisions)
+  const unused = refs?.figures.filter(entry => !decisions.figures.some(figure => figure.mediaId === entry.mediaId && figure.shownSha256 === entry.shownSha256)) ?? []
+  if (unused.length) say(`${FIGURE_OWNER_REFS_FILE} 里这些和现在的图对不上，没有用（图换过就要重新问）：${unused.map(entry => entry.mediaId).join('、')}`)
 }
 
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { DRAWN_DENSITY, MAX_DENSITY, cleanPicturePath, frameHoldsMark, pagePictures, planCleanPicture, scanDensity } from './lib-clean-picture.mjs'
+import { DRAWN_DENSITY, MAX_DENSITY, cleanPicturePath, pageHoldsMark, pagePictures, planCleanPicture, scanDensity } from './lib-clean-picture.mjs'
 import { contextPicture, cutSides, edgeShares, grayPage } from './lib-figure-edges.mjs'
 
 export const FIGURE_DECISIONS_FILE = 'signals/figure-decisions.json'
@@ -16,8 +16,6 @@ const MIN_SHOWN_PPI = 200
 const FIGURES_PER_SHEET = 3
 // A picture smaller than this share of the frame is an icon in it, not the figure.
 const PICTURE_SHARE = 0.25
-// Rounding to whole pixels moves the shape of a small picture about this much.
-const SHAPE_SLACK = 0.02
 
 export const contentFigures = materialization => (materialization.media ?? []).filter(media => media.usage === 'content' && media.kind === 'figure')
 const shownSha256 = media => media.displayVariant?.sha256 ?? media.sha256
@@ -38,7 +36,15 @@ function sourcePpi(pdfBytes, { page, region }) {
   return large.length ? Math.round(Math.min(...large.map(({ x, y }) => Math.max(x, y)))) : null
 }
 
-const pictureSize = bytes => execFileSync('magick', ['-', '-format', '%w %h', 'info:'], { input: bytes, encoding: 'utf8' }).split(' ').map(Number)
+const pictureWidth = bytes => Number(execFileSync('magick', ['-', '-format', '%w', 'info:'], { input: bytes, encoding: 'utf8' }))
+
+// An approved cut keeps no record of its range. Painting over the mark in the frame of the figure again gives its name if that is what it is.
+function erasedInFrame({ materialization, evidence, pdfBytes, media: { mediaId, displayVariant } }) {
+  const plain = structuredClone(materialization)
+  delete plain.media.find(entry => entry.mediaId === mediaId).displayVariant
+  return planCleanPicture({ materialization: plain, evidence, sourceBytes: () => pdfBytes },
+    { detail: { mediaId, reason: '核对盖过标记的图', eraseMark: true, ownerRef: '-' } }).path === displayVariant.path
+}
 
 function figureUse(materialization, mediaId) {
   const holds = (node, test) => Boolean(node) && typeof node === 'object' && (test(node) || Object.values(node).some(child => holds(child, test)))
@@ -80,17 +86,13 @@ export function planFigureRecut({ materialization, evidence, sourceBytes, readFi
     figure.sourcePpi = sourcePpi(pdfBytes, extraction)
     if (approved) {
       figure.method = variant.generator === 'page-crop' ? 'recut' : 'redraw'
-      const [wide, high] = pictureSize(readFile(variant.path))
-      const paper = pagePictures(pdfBytes, page)
       // The approved range may be wider than the frame, so this can only read high for a cut.
-      const ppi = Math.round(wide / (region.width * paper.width))
-      // That range is not on record. A picture in the shape of the frame shows the frame; of any other, no edge is known.
-      const framed = Math.abs(wide / high / (region.width * paper.width / (region.height * paper.height)) - 1) <= SHAPE_SLACK
-      const excuse = cut && framed ? edgeReason(media) : null
-      figure.edgesChecked = framed && (!cut || Boolean(excuse))
-      figure.edgeReason = excuse ?? (!framed ? '批准的图和原框形状不同，范围没有记录，量不出边线，要人对着原页看' : cut ? `批准的图${cut}还接着画，要人对着原页看` : null)
-      // Whether a mark was painted over is not on record either, so a mark in the frame counts as one.
-      figure.markErased = variant.generator === 'page-crop' && frameHoldsMark(evidence, extraction)
+      const ppi = Math.round(pictureWidth(readFile(variant.path)) / (region.width * pagePictures(pdfBytes, page).width))
+      const erased = figure.method === 'recut' && erasedInFrame({ materialization, evidence, pdfBytes, media })
+      figure.edgesChecked = erased && !cut
+      figure.edgeReason = !erased ? '批准的图没有记下它在原页上的范围，量不出边线' : cut ? `批准的图${cut}还接着画` : null
+      // In another range nobody wrote down whether a mark was painted over, so any mark on the page asks for the source.
+      figure.markErased = figure.method === 'recut' && (erased || pageHoldsMark(evidence, extraction))
       figure.shownPpi = figure.method === 'recut' ? Math.min(ppi, figure.sourcePpi ?? ppi) : ppi
       continue
     }
@@ -135,42 +137,58 @@ export function writeFigureSheets({ materialization, sourceBytes, readFile, dire
   return names
 }
 
-// A message of the Owner, by its id, alone or in a link to it.
-const OWNER_MESSAGE = /\bcmsg_[A-Za-z0-9]{20,}\b/u
+// A message of the Owner: its id, or a link to it, and nothing else.
+const OWNER_MESSAGE = /^(?:https:\/\/claude\.ai\/\S*)?cmsg_[A-Za-z0-9]{20,}$/u
 
 /**
- * signals/figure-owner-refs.json, written by hand: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId, shownSha256, ownerRef }] }.
- * An approval stands for the exact picture the Owner saw, so another sha256 needs a new one.
+ * signals/figure-owner-refs.json, written by hand: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId, shownSha256, ownerRef?, edges? }] }.
+ * `ownerRef` is the Owner's message about this picture, `edges` what somebody saw on the source page where no edge could be measured.
+ * Both stand for the exact picture, so another sha256 needs them again. Returns what is wrong with the file, or null.
  */
-export function figureOwnerRef(file, { mediaId, shownSha256: shown }) {
-  if (!file) return null
-  if (file.schemaVersion !== 'figure-owner-refs-v1' || !Array.isArray(file.figures)) throw new Error(`${FIGURE_OWNER_REFS_FILE} 格式不对，要 schemaVersion: "figure-owner-refs-v1" 和 figures`)
-  const wrong = file.figures.find(entry => typeof entry?.ownerRef !== 'string' || !OWNER_MESSAGE.test(entry.ownerRef))
-  if (wrong) throw new Error(`${FIGURE_OWNER_REFS_FILE} 里 ${wrong?.mediaId} 的 ownerRef 要写 Owner 本人那条消息的编号（cmsg_…）或链接`)
-  return file.figures.find(entry => entry.mediaId === mediaId && entry.shownSha256 === shown)?.ownerRef ?? null
+export function figureOwnerRefsProblem(file) {
+  if (file?.schemaVersion !== 'figure-owner-refs-v1' || !Array.isArray(file.figures)) return '要写 schemaVersion: "figure-owner-refs-v1" 和 figures'
+  for (const [index, entry] of file.figures.entries()) {
+    const at = `第 ${index + 1} 条`
+    if (typeof entry?.mediaId !== 'string' || !/^sha256:[a-f0-9]{64}$/u.test(entry.shownSha256)) return `${at}要写 mediaId 和 shownSha256（sha256: 开头）`
+    if (entry.ownerRef === undefined && entry.edges === undefined) return `${at}没写 ownerRef，也没写 edges`
+    if (entry.ownerRef !== undefined && !OWNER_MESSAGE.test(entry.ownerRef)) return `${at}的 ownerRef 只写 Owner 本人那条消息的编号（cmsg_…）或链接`
+    if (entry.edges !== undefined && !/\p{Script=Han}/u.test(entry.edges)) return `${at}的 edges 要用中文写对着原页看到什么`
+  }
+  return null
 }
 
 function decide({ method, shownPpi, ownerRef, markErased, sourcePpi: source }) {
   if (method === 'figure-block') return ['final', '学生看到的是按原卷画的图形块，原图留底']
   if (method === 'keep') return ['pending', '这张图不是从原卷 PDF 截的，这一步量不出清晰度']
   if (method === 'redraw') return ownerRef ? ['final', '用的是模型重出的图'] : ['waiting-owner', '用了重画版，还没写 Owner 同意的出处']
-  if (markErased && !ownerRef) return ['waiting-owner', '图里有公众号标记，批准过的图可能盖过它，还没写 Owner 同意的出处']
+  if (markErased && !ownerRef) return ['waiting-owner', '这一页有公众号标记，批准过的图可能盖过它，还没写 Owner 同意的出处']
   if (shownPpi < MIN_SHOWN_PPI) return ['waiting-owner', `原卷这张图只有 ${source ?? shownPpi} ppi，重截到不了 ${MIN_SHOWN_PPI}，等 Owner 定要不要重出`]
   return ['final', `按原卷分辨率重截（${shownPpi} ppi），字和原卷同源`]
 }
 
+/** Decisions with what signals/figure-owner-refs.json says about the same pictures; the others stay as they are. */
+export function applyOwnerRefs(decisions, ownerRefs) {
+  return { ...decisions, figures: decisions.figures.map(figure => {
+    const entry = ownerRefs.figures.find(({ mediaId, shownSha256: shown }) => mediaId === figure.mediaId && shown === figure.shownSha256)
+    if (!entry) return figure
+    const ownerRef = entry.ownerRef ?? figure.ownerRef
+    const [status, reason] = decide({ ...figure, ownerRef })
+    const edges = entry.edges && !figure.edgesChecked ? `对着原页看过：${entry.edges}` : /；边线：(.*)$/su.exec(figure.reason)?.[1]
+    return { ...figure, status, edgesChecked: figure.edgesChecked || Boolean(entry.edges), reason: edges ? `${reason}；边线：${edges}` : reason, ownerRef }
+  }) }
+}
+
 /** signals/figure-decisions.json. The fields are agreed with the done sheet (BUB-626).
  *  Figure blocks are added after the cut, so they are read from `media` when this is written. */
-export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures, media = [], ownerRefs = null }) {
+export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures, media = [] }) {
   return { schemaVersion: 'figure-decisions-v1', paperId, sourceDigest, candidateDigest, checkedAt,
     figures: figures.map(({ mediaId, page, use, method: cut, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, textCheck = null, markErased = false, edgesChecked, edgeReason }) => {
       const block = media.find(entry => entry.mediaId === mediaId)?.figureBlock
       const method = block ? 'figure-block' : cut
-      const ownerRef = figureOwnerRef(ownerRefs, { mediaId, shownSha256: shown })
-      const [status, reason] = decide({ method, shownPpi, ownerRef, markErased, sourcePpi: source })
+      const [status, reason] = decide({ method, shownPpi, ownerRef: null, markErased, sourcePpi: source })
       return { mediaId, page, use, method, status, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, figureBlockDigest: block ? digestJson(block) : null,
         edgesChecked, textChecked: method === 'recut' || (method === 'redraw' && textCheck === 'verified'),
-        ...(markErased ? { markErased } : {}), reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef }
+        ...(markErased && !block ? { markErased } : {}), reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef: null }
     }),
     replaced: [] }
 }

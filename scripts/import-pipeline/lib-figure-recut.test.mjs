@@ -9,7 +9,7 @@ import { nextRepair, repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
 import { planCleanPicture } from './lib-clean-picture.mjs'
-import { FIGURES_LOOK, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, applyOwnerRefs, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 
 const box = (x, y, width, height) => ({ x, y, width, height })
 const fixtures = path.join(import.meta.dirname, 'fixtures/figure-edges')
@@ -114,34 +114,41 @@ test('decisions keep the agreed fields, and a low scan or an unapproved redraw i
 })
 
 test('an approval is a message of the Owner about this very picture', () => {
-  const ownerRef = `cmsg_${'A1'.repeat(20)}（12-23 点卡）`
-  const figure = { mediaId: 'm', page: 1, use: 'content', method: 'redraw', textCheck: 'verified', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: 'b', edgesChecked: true, edgeReason: null }
-  const decided = (change, entry = {}) => figureDecisions({ paperId: 'p', figures: [{ ...figure, ...change }],
-    ownerRefs: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId: 'm', shownSha256: 'b', ownerRef, ...entry }] } }).figures[0]
-  const { status, textChecked, ownerRef: kept, markErased } = decided({})
-  deepStrictEqual([status, textChecked, kept, markErased], ['final', true, ownerRef, undefined])
+  const ownerRef = `cmsg_${'A1'.repeat(20)}`, shown = `sha256:${'b'.repeat(64)}`
+  const figure = { mediaId: 'm', page: 1, use: 'content', method: 'redraw', textCheck: 'verified', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: shown, edgesChecked: false, edgeReason: '量不出' }
+  const refs = entry => ({ schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId: 'm', shownSha256: shown, ownerRef, ...entry }] })
+  const decided = (change, entry) => applyOwnerRefs(figureDecisions({ paperId: 'p', figures: [{ ...figure, ...change }] }), refs(entry)).figures[0]
+  const { status, textChecked, ownerRef: kept, markErased, edgesChecked } = decided({})
+  deepStrictEqual([status, textChecked, kept, markErased, edgesChecked], ['final', true, ownerRef, undefined, false])
   deepStrictEqual([decided({ textCheck: null }).textChecked, decided({}, { shownSha256: 'old' }).status, decided({}, { mediaId: 'n' }).ownerRef], [false, 'waiting-owner', null])
   const erased = decided({ method: 'recut', markErased: true })
   deepStrictEqual([erased.status, erased.markErased, erased.textChecked], ['final', true, true])
-  throws(() => decided({}, { ownerRef: '协调说 Owner 同意了' }), /Owner 本人那条消息/u)
+  // What somebody saw on the page counts for the edges, not for the Owner; writing it twice changes nothing.
+  const seen = decided({}, { ownerRef: undefined, edges: '四边都留白' })
+  deepStrictEqual([seen.status, seen.edgesChecked, /边线：对着原页看过：四边都留白$/u.test(seen.reason)], ['waiting-owner', true, true])
+  deepStrictEqual(applyOwnerRefs({ figures: [seen] }, refs({ ownerRef: undefined, edges: '四边都留白' })).figures[0], seen)
+  deepStrictEqual([refs(), refs({ ownerRef: `https://claude.ai/code/project/chan_1?thread=${ownerRef}` })].map(figureOwnerRefsProblem), [null, null])
+  for (const [file, problem] of [[refs({ ownerRef: `协调转述，见 ${ownerRef}` }), /Owner 本人那条消息/u], [refs({ shownSha256: 'b'.repeat(64) }), /sha256: 开头/u],
+    [refs({ ownerRef: undefined }), /也没写 edges/u], [{ ...refs(), figures: [null] }, /第 1 条/u], [{}, /schemaVersion/u]]) match(figureOwnerRefsProblem(file), problem)
 })
 
-test('the edges of an approved picture are measured too, unless its range is unknown', () => {
-  const png = size => execFileSync('magick', ['-size', size, 'xc:gray', 'png:-'])
-  const variant = { path: 'materialization/media/x.png', sha256: 'sha256:x', generator: 'page-crop', textCheck: 'verified' }
-  const mark = { regionId: 'r', text: '公众号', region: box(0.2, 0.2, 0.1, 0.05) }
-  const look = (region, size, { observations = [], generator = 'page-crop', edgeReason } = {}) => planFigureRecut({ ...paper(region, { displayVariant: { ...variant, generator } }),
-    evidence: { documents: [{ documentId: 'q', pages: [{ page: 1, observations }] }] }, readFile: () => png(size), edgeReason }).figures[0]
-  equal(look(WHOLE, '800x800').edgesChecked, true)
-  const wider = look(WHOLE, '900x800')
-  equal(wider.edgesChecked, false)
-  match(wider.edgeReason, /量不出边线/u)
-  const cut = look(NARROW, '560x800')
-  equal(cut.edgesChecked, false)
-  match(cut.edgeReason, /右边 \d+%还接着画/u)
-  equal(look(NARROW, '560x800', { edgeReason: () => '右边是另一张图' }).edgesChecked, true)
-  const marked = { observations: [mark] }
-  deepStrictEqual([look(WHOLE, '800x800', marked), look(WHOLE, '800x800', { ...marked, generator: 'codex-cli' }), look(WHOLE, '800x800')].map(figure => figure.markErased), [true, false, false])
+test('an approved cut has measured edges only in the known frame, and a mark on its page asks for the Owner', () => {
+  const mark = { regionId: 'r', text: '公众号', region: box(0.35, 0.68, 0.1, 0.03) }
+  const approve = (region, detail, marks = [mark], bytes = pdf) => {
+    const start = paper(region, {}, bytes)
+    start.evidence.documents[0].pages[0].observations = marks
+    const plan = planCleanPicture(start, { detail: { mediaId: 'media:p:1', reason: '人工批准', ownerRef: '-', ...detail } })
+    equal(plan.reason, undefined)
+    const { files, figures: [figure] } = planFigureRecut({ ...start, materialization: plan.materialization, readFile: () => plan.bytes })
+    const [decision] = figureDecisions({ paperId: 'p', figures: [figure] }).figures
+    return [files.length, decision.status, decision.edgesChecked, decision.markErased]
+  }
+  const around = box(0.15, 0.15, 0.6, 0.6)
+  // The mark painted over inside the frame: the range is known.
+  deepStrictEqual(approve(around, { eraseMark: true }), [0, 'waiting-owner', true, true])
+  // Widened in the same shape until it takes the mark in and paints it over.
+  deepStrictEqual(approve(WHOLE, { region: around, added: ['公众号'], eraseMark: true }), [0, 'waiting-owner', false, true])
+  deepStrictEqual(approve(WHOLE, { region: around }, []), [0, 'final', false, undefined])
 })
 
 test('four figures make two sheets, and no working files stay', t => {
@@ -216,6 +223,34 @@ test('after-proofread stops once for a look at the figures, and again when a fra
   deepStrictEqual([decisions.sourceDigest, decisions.candidateDigest, decisions.figures[0].status, decisions.figures[0].shownSha256],
     ['s', 'c', 'final', read(materializationFile).media[0].displayVariant.sha256])
   equal(run().status, 0)
+
+  // Hand-written approvals: a broken file stops, an entry about another picture is named, a finished paper still takes them.
+  const refsFile = path.join(paperDir, 'signals/figure-owner-refs.json'), decisionsFile = path.join(paperDir, 'signals/figure-decisions.json')
+  write(refsFile, '{')
+  const broken = run()
+  equal(broken.status, 2, broken.stderr)
+  match(broken.stderr, /figure-owner-refs\.json 写得不对/u)
+  const [shown] = decisions.figures
+  const ownerRef = `cmsg_${'A1'.repeat(20)}`
+  write(refsFile, { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId: shown.mediaId, shownSha256: shown.shownSha256, ownerRef }, { mediaId: 'media:old', shownSha256: shown.shownSha256, ownerRef }] })
+  const live = read(stateFile)
+  write(stateFile, { ...live, data: { ...live.data, status: 'local_ready' } })
+  write(decisionsFile, { ...decisions, figures: [{ ...shown, method: 'redraw', status: 'waiting-owner' }] })
+  const late = run()
+  equal(late.status, 0, late.stderr)
+  match(late.stdout + late.stderr, /对不上，没有用.*media:old/u)
+  deepStrictEqual([read(decisionsFile).figures[0].status, read(decisionsFile).figures[0].ownerRef], ['final', ownerRef])
+  rmSync(refsFile)
+
+  // An approved picture handled before it was measured and asked about.
+  const old = structuredClone(live)
+  delete old.steps['figure-recut'].result.figures[0].markErased
+  old.data.figureCuts = []
+  write(stateFile, old)
+  const unmeasured = run()
+  equal(unmeasured.status, 2, unmeasured.stderr)
+  match(unmeasured.stderr, /旧版工具处理的.*--redo-from figure-recut/u)
+  write(stateFile, live)
 
   const changed = read(materializationFile)
   changed.media[0].extraction.region.width = 0.51
