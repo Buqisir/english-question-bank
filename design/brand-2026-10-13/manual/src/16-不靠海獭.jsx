@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.12
+            视觉规范手册 · 草案 0.13
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', color: '#191D18', flexShrink: '0', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '14px', lineHeight: '180%', width: '620px' }}>
-            老师每天看的是界面，所以界面本身要认得出是这个产品。下面八样都在 DESIGN.md 里定义过，这本只要求它们和品牌底层一致，不重写数值。品牌色只出现在标志、头像、海獭和插画里；界面的动作色只有石板墨。<br />质感的规则已定（第 84、91 条）：「提议是轻的，决定是实的」和续稿六条，原文见 BRAND.md §5.5、DESIGN.md §5，这页放不下，不重写。
+            老师每天看的是界面，所以界面本身要认得出是这个产品。下面八样都在 DESIGN.md 里定义过，这本只要求它们和品牌底层一致，不重写数值。界面整体是灰阶，短动作用石板墨；雾薄荷每页最多一处，给最该点的主按钮（第 72 条）。<br />质感的规则已定（第 84、91 条）：「提议是轻的，决定是实的」和续稿六条，原文见 BRAND.md §5.5、DESIGN.md §5，这页放不下，不重写。
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', display: 'flex', flexWrap: 'wrap', gap: '24px' }}>
@@ -197,13 +197,13 @@
                 <div style={{ boxSizing: 'border-box', color: '#60665C', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '18px' }}>
                   找一篇讲环保的阅读
                 </div>
-                <div style={{ alignItems: 'center', backgroundColor: '#29424D', borderRadius: '50%', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '28px', justifyContent: 'center', width: '28px' }}>
-                  <div style={{ backgroundImage: 'url(assets/1B92JGMBTWN4F96M3D29BJ9W86.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '16px', width: '16px' }} />
+                <div style={{ alignItems: 'center', boxSizing: 'border-box', color: '#11957A', display: 'flex', flexShrink: 0, fontFamily: '"Inter", system-ui, sans-serif', fontSize: '17px', height: '28px', justifyContent: 'center', width: '28px' }}>
+                  ↵
                 </div>
               </div>
               <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '8px' }}>
-                <div style={{ alignItems: 'center', backgroundColor: '#29424D', borderRadius: '999px', boxSizing: 'border-box', display: 'flex', height: '28px', paddingInline: '12px' }}>
-                  <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '18px' }}>
+                <div style={{ alignItems: 'center', backgroundColor: '#DFE9EE', borderRadius: '999px', boxSizing: 'border-box', display: 'flex', height: '28px', paddingInline: '12px' }}>
+                  <div style={{ boxSizing: 'border-box', color: '#191D18', fontWeight: 600, fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '18px' }}>
                     真题
                   </div>
                 </div>
@@ -231,7 +231,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              界面唯一的动作色 #29424D，只给短动作：搜索提交、加入「+」、选中的筛选芯片、登录按钮。悬停变浅，不变深。
+              短动作的颜色 #29424D：加入「+」、登录按钮。选中的筛选项用灰底墨字；回车键用纯薄荷。悬停变浅，不变深。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '14px', width: '334px' }}>
@@ -278,7 +278,7 @@
               </div>
             </div>
             <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '175%' }}>
-              雾薄荷和深薄荷只出现在这四处，不当主按钮、选中态、焦点环或链接色，也不给卷子行上色。
+              雾薄荷和深薄荷只出现在这四处，外加每页一个雾薄荷主按钮；不当选中态、焦点环或链接色，也不给卷子行上色。
             </div>
           </div>
           <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '14px', width: '334px' }}>

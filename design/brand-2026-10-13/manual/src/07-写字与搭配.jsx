@@ -5,7 +5,7 @@
         <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
           <div style={{ backgroundImage: 'url(../../logo/mint/mark.svg)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: '100% 100%', boxSizing: 'border-box', flexShrink: 0, height: '20px', width: '31px' }} />
           <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
-            视觉规范手册 · 草案 0.12
+            视觉规范手册 · 草案 0.13
           </div>
         </div>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
@@ -225,10 +225,10 @@
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Semibold", "PingFang SC", system-ui, sans-serif', fontSize: '14px', fontWeight: 600, lineHeight: '170%' }}>
-                  雾薄荷只给品牌图形
+                  雾薄荷在界面里每页一处
                 </div>
                 <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                  标志、海獭、插画。不给按钮、选中态、焦点环和链接；界面的动作色只有石板墨。界面表面照 DESIGN.md 的 08 雾海色阶，两档浅色不做界面表面色。
+                  只给每页那个主按钮当底，配墨字 7.89（第 72 条）；细线小点用纯薄荷 #11957A。选中态、焦点环、链接都不用。两档浅色不做界面表面色。
                 </div>
               </div>
             </div>
@@ -292,7 +292,7 @@
                 <div style={{ backgroundColor: '#191D18', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                品牌色平涂。原语插画是雾薄荷纸、浅雾薄荷正文行、墨书签；深薄荷只给巨藻（加浅雾薄荷中脉）和宣传大图的水；林冠透光中图第 114 条起停用。雾色只在登录页这类雾海场景。
+                品牌色平涂。原语插画是雾薄荷纸、浅雾薄荷正文行、墨书签；深薄荷只给巨藻和宣传大图的水。雾色只在登录页的雾海，和个人空间桌上的物件（第 134 条）。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ borderColor: '#2C6E56', borderRadius: '4px', borderStyle: 'solid', borderWidth: '1px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -333,7 +333,7 @@
                 <div style={{ backgroundColor: '#29424D', borderRadius: '3px', boxSizing: 'border-box', flexShrink: 0, height: '14px', width: '14px' }} />
               </div>
               <div style={{ boxSizing: 'border-box', color: '#191D18', flexBasis: '0px', flexGrow: '1', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '13px', lineHeight: '170%' }}>
-                表面照 08 雾海色阶（页面 #F1F5F7），正文是墨，动作色只有石板墨。深薄荷就是现在的身份色，其余品牌色只在标志、海獭和插画里。
+                表面照 08 雾海色阶（页面 #F1F5F7），正文和短动作是墨。每页唯一的主按钮用雾薄荷底，深薄荷是头像的身份色。
               </div>
               <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'end', paddingTop: '2px', width: '72px' }}>
                 <div style={{ backgroundColor: '#2C6E56', borderRadius: '4px', boxSizing: 'border-box', paddingInline: '7px' }}>
@@ -388,7 +388,7 @@
       </div>
       <div style={{ alignItems: 'center', borderTopColor: '#E3E8DF', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingTop: '16px' }}>
         <div style={{ boxSizing: 'border-box', color: '#60665C', fontFamily: '"PingFangSC-Regular", "PingFang SC", system-ui, sans-serif', fontSize: '12px', lineHeight: '16px' }}>
-          出处：BRAND.md §1.5、§3.2 · 第 59、67、69、92、106、112–114 条 · 对比度按 WCAG 2.x 实测 · 色板页 evidence/palette-mint-2026-11-16.png（2026-11-16，第 124 条）
+          出处：BRAND.md §1.5、§3.2 · 第 59、67、69、72、92、106、112–114、134 条 · 对比度按 WCAG 2.x 实测 · 色板页 evidence/palette-mint-2026-11-16.png（2026-11-16，第 124 条）
         </div>
         <div style={{ boxSizing: 'border-box', color: '#191D18', fontFamily: '"Inter", system-ui, sans-serif', fontSize: '13px', fontWeight: 500, lineHeight: '16px' }}>
           07

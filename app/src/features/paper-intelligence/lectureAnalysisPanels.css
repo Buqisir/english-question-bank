@@ -187,7 +187,7 @@ button.pi-ps-analysis-option-row:focus-visible {
   padding: 0;
 }
 .pi-ps-analysis-no-line {
-  color: #6f6a62;
+  color: var(--paper-ink-muted);
   font-size: 0.8125rem;
   margin: 0.375rem 0 0;
 }
@@ -1076,7 +1076,7 @@ button.pi-ps-analysis-distractor--selected {
 }
 .pi-cloze-evidence-option-text {
   display: block;
-  color: #4b4035;
+  color: var(--paper-ink);
   font-size: 13px;
   line-height: 1.5;
 }
