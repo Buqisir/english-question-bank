@@ -1,7 +1,7 @@
 import { resolveFigureTextRegion } from '../../../shared/paper-canonical/richContent.mjs'
 import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText } from './blocks.mjs'
 import { answerData, answerOptionText, passageQuote, questionData } from './paper.mjs'
-import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
+import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, trimOuterQuotes, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
 import { hasReadingLocate, passageSentences, resolveReadingLocate, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
 import { isTableCell, passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
@@ -86,9 +86,6 @@ function dataLocate(entry, question, group, correct) {
   }).locate
 }
 
-const OPENING_QUOTE = /^[“"‘']/u
-const CLOSING_QUOTE = /[”"’']$/u
-
 function markedHtml(text, marks) {
   const cuts = [...new Set([0, text.length, ...marks.flatMap(mark => [mark.start, mark.end])])]
     .filter(cut => cut >= 0 && cut <= text.length).sort((left, right) => left - right)
@@ -142,15 +139,22 @@ function locateExcerpt(locate, group) {
     const answer = [locate.answer.paragraphId, answerSentences, answerIndices]
     for (const selection of first ? [target, answer] : [answer, target]) add(...selection)
   }
+  const cut = pieces.map(({ paragraphId, start, end }) => {
+    const paragraph = texts.get(paragraphId)
+    while (end > start && /\s/u.test(paragraph[end - 1])) end -= 1
+    return paragraph.slice(start, end)
+  })
+  const whole = cut.join(' ')
+  const outer = trimOuterQuotes(whole)
   let html = ''
   pieces.forEach((piece, position) => {
     const previous = pieces[position - 1]
     const joined = previous && previous.paragraphId === piece.paragraphId && previous.index + 1 === piece.index
     let { start, end } = piece
     const paragraph = texts.get(piece.paragraphId)
-    while (end > start && /\s/u.test(paragraph[end - 1])) end -= 1
-    if (position === 0) while (start < end && OPENING_QUOTE.test(paragraph[start])) start += 1
-    if (position === pieces.length - 1) while (end > start && CLOSING_QUOTE.test(paragraph[end - 1])) end -= 1
+    end = start + cut[position].length
+    if (position === 0) start += outer.start
+    if (position === pieces.length - 1) end -= whole.length - outer.end
     const marks = []
     if (piece.paragraphId === locate.paragraphId) marks.push({ kind: 'cue', start: locate.cue.start - start, end: locate.cue.end - start })
     if (piece.paragraphId === locate.answer.paragraphId) marks.push({ kind: 'answer', start: locate.answer.start - start, end: locate.answer.end - start })
