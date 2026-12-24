@@ -2268,9 +2268,10 @@ export const softPublishMemoryBusy = MEMORY_BUSY
 
 // Loaded on use: checks copy this file next to only its static imports.
 const prepareSearchPhrases = async (...args) => (await import('../search-phrases/after-publish.mjs')).prepareSearchPhrasesAfterPublish(...args)
+const checkReadingCards = async (...args) => (await import('../reading-cards/check-online.mjs')).checkReadingCardsAfterPublish(...args)
 
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
-  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases } = {}) {
+  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases, cards = checkReadingCards } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
@@ -2315,6 +2316,7 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     // phrases (4 Guangzhou papers, 32 groups). Warn only, and last, so that it stays in a tailed log.
     // A fresh directory each run: rerunning must not clear what the workers already wrote.
     await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
+    await cards(paperId)
   }
 }
 

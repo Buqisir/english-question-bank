@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util'
 import { validateReadingCards } from '../../server/reading-cards/store.mjs'
 import { passageFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
-import { findAnchor, locateReadingCards, READING_CARD_LEAF_KINDS, READING_CARDS_SCHEMA } from '../../shared/reading-cards/cards.mjs'
+import { findAnchor, locateReadingCards, READING_CARD_LEAF_KINDS, READING_CARDS_SCHEMA, readingCardSentenceHash } from '../../shared/reading-cards/cards.mjs'
 
 // 小卡表里的篇名 → 题组号的尾巴（reading.a / reading-a 两种写法都有）。
 const PASSAGES = {
@@ -49,6 +49,7 @@ export function buildPaperCards({ paperId, rows, source, conceptIds = {} }) {
     const conceptId = conceptIds[row.id] ?? row.id
     concepts[conceptId] = { category: row.category, title: row.title, concept: row.concept, sources: row.sources ?? [] }
     return [{ id: row.id, conceptId, groupId: leaf.groupId, leafKind: leaf.kind, textHash: passageFingerprint(leaf.text),
+      sentenceHash: readingCardSentenceHash(leaf.text, ...findAnchor(leaf.text, row.anchor)),
       anchor: row.anchor, nth: 0, here: row.here, questionNo: row.question ?? null, questionLine: row.questionLine ?? '',
       testsThis: row.flag === '考的就是它' }]
   })

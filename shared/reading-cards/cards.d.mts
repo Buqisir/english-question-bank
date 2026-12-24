@@ -6,12 +6,15 @@ export const READING_CARD_LEAF_KINDS: readonly string[]
 export type ReadingCard = {
   id: string; category: string; title: string; concept?: string; here?: string
   questionNo: number | null; questionLine?: string; testsThis: boolean
-  groupId: string; leafKind: string; textHash: string; anchor: string; nth: number
+  groupId: string; leafKind: string; textHash: string; sentenceHash?: string; anchor: string; nth: number
 }
 export type PlacedReadingCard<C = ReadingCard> = {
-  card: C; streamId: string; groupId: string; kind: string; leafId: string; leafStart: number; start: number; end: number
+  card: C; streamId: string; groupId: string; kind: string; leafId: string; leafStart: number; start: number; end: number; bySentence?: true
 }
 type Source = { streams: readonly { streamId: string; text: string; groupId: string | null
   leaves: Array<{ kind: string; id: string; start: number; end: number; sourceParts?: Array<{ id: string; start: number; end: number }> }> }[] }
 export function findAnchor(text: string, anchor: string, nth?: number): [number, number] | null
+export function sentenceRange(text: string, start: number, end: number): { start: number; end: number }
+export function readingCardSentenceHash(text: string, start: number, end: number): string | null
+export function sentenceHashAt(source: Source, placed: PlacedReadingCard): string | null
 export function locateReadingCards(source: Source, cards: readonly ReadingCard[]): { placed: PlacedReadingCard[]; missing: ReadingCard[] }

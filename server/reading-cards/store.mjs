@@ -2,7 +2,7 @@
 // 放法照连读标注：离线写好，按卷上传到侧库 <dir>/<paperId>.json，不进审卷包、不动封存清单、不进 git（含考题词句，仓库公开）。
 // 「这是什么」全站只存一份，在 <dir>/concepts.json；一卷只存「在这篇里」和位置。
 // 位置不在这里核对：页面按卷面真正显示的文字算指纹，对不上就不出（shared/reading-cards/cards.mjs）。
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
@@ -68,6 +68,7 @@ export function validateReadingCards(body, expectedPaperId = null) {
     if (typeof card.groupId !== 'string' || !GROUP_ID_PATTERN.test(card.groupId)) fail(`${card.id} 题组不对`)
     if (!READING_CARD_LEAF_KINDS.includes(card.leafKind)) fail(`${card.id} 位置类型 ${card.leafKind} 不认识`)
     if (typeof card.textHash !== 'string' || !HASH_PATTERN.test(card.textHash)) fail(`${card.id} 段落指纹不对`)
+    if (card.sentenceHash !== undefined && (typeof card.sentenceHash !== 'string' || !HASH_PATTERN.test(card.sentenceHash))) fail(`${card.id} 句子指纹不对`)
     if (!Number.isSafeInteger(card.nth) || card.nth < 0 || card.nth > 200) fail(`${card.id} 第几次出现不对`)
     const questionNo = card.questionNo ?? null
     if (questionNo !== null && (!Number.isSafeInteger(questionNo) || questionNo < 1 || questionNo > 200)) fail(`${card.id} 题号不对`)
@@ -75,6 +76,7 @@ export function validateReadingCards(body, expectedPaperId = null) {
     if (card.testsThis && questionNo === null) fail(`${card.id} 说考的就是它，却没写哪道题`)
     const clean = {
       id: card.id, conceptId: card.conceptId, groupId: card.groupId, leafKind: card.leafKind, textHash: card.textHash,
+      ...(card.sentenceHash ? { sentenceHash: card.sentenceHash } : {}),
       anchor: text(card.anchor, `${card.id} 词组`, 300), nth: card.nth, here: text(card.here, `${card.id} 在这篇里`, 600),
       questionNo, questionLine: text(card.questionLine ?? '', `${card.id} 题目那句`, 600, { empty: true }), testsThis: card.testsThis,
     }
@@ -152,7 +154,27 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
     })
   }
 
-  return { writePaper, readForPaper }
+  /** 存着的原样（含出处、共用条目编号），形状就是 PUT 的内容；没有存过返回 null。补写、换卡前留底用。 */
+  function readStored(paperId) {
+    if (!PAPER_ID_PATTERN.test(String(paperId || '')) || paperId === 'concepts') throw new ReadingCardsError('paperId 格式不对')
+    const file = path.join(dir, `${paperId}.json`)
+    if (!existsSync(file)) return null
+    const { document } = validateReadingCards(JSON.parse(readFileSync(file, 'utf8')), paperId)
+    const stored = readConcepts()
+    const used = [...new Set(document.cards.map(card => card.conceptId))].filter(id => Object.hasOwn(stored, id))
+    return { ...document, concepts: Object.fromEntries(used.map(id => [id, stored[id]])) }
+  }
+
+  /** 哪些卷有小卡：{ paperId, cards, withoutSentence }，withoutSentence 是没记下那句话的张数。0 张的不列。 */
+  function listPapers() {
+    if (!existsSync(dir)) return []
+    return readdirSync(dir).filter(name => name.endsWith('.json') && name !== CONCEPTS_FILE).sort().flatMap(name => {
+      const { cards } = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
+      return cards.length ? [{ paperId: name.slice(0, -'.json'.length), cards: cards.length, withoutSentence: cards.filter(card => !card.sentenceHash).length }] : []
+    })
+  }
+
+  return { writePaper, readForPaper, readStored, listPapers }
 }
 
 /** 发给页面的一张卡。 */

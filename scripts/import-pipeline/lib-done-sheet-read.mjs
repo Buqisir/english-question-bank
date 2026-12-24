@@ -52,6 +52,10 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
     importer ??= await onlineSession({ origin, username: name, password: secret, account: '导题账号', request, wait })
     return importer(target)
   }
+  get.put = async (target, body) => {
+    const response = await request(`${origin}${target}`, { method: 'PUT', headers: { cookie, origin, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) })
+    return { status: response.status, body: await response.json().catch(() => null) }
+  }
   return get
 }
 

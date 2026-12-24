@@ -4685,8 +4685,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || ((method === 'PUT' || method === 'GET') && /^\/api\/search-phrases\/[^/]+$/.test(pathname))
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
-    // Reading cards written offline (阅读小卡, BUB-647).
-    || (method === 'PUT' && /^\/api\/reading-cards\/[^/]+$/.test(pathname))
+    // Reading cards written offline (阅读小卡, BUB-647); read back as stored (BUB-694).
+    || ((method === 'PUT' || method === 'GET') && /^\/api\/reading-cards\/[^/]+$/.test(pathname))
     // Listening Opus renditions transcoded on the import machine (省流量音轨).
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).

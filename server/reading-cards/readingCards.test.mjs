@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { passageFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
-import { findAnchor, locateReadingCards, READING_CARDS_SCHEMA } from '../../shared/reading-cards/cards.mjs'
+import { findAnchor, locateReadingCards, READING_CARDS_SCHEMA, readingCardSentenceHash } from '../../shared/reading-cards/cards.mjs'
 import { createReadingCardsRoutes } from './routes.mjs'
 import { createReadingCardsStore, validateReadingCards, viewOf } from './store.mjs'
 
@@ -69,9 +69,49 @@ test('a paragraph joined after the card was written still matches by its origina
   assert.equal(joined.slice(found.placed[0].start, found.placed[0].end), 'on the same page')
 })
 
+test('after a repair a card follows its unchanged sentence, and only that', () => {
+  const text = 'Some laugh at him. But he’ll have the last laugh. He mixes Western medicine–combining both.'
+  const anchor = 'the last laugh'
+  const own = card({ anchor, textHash: passageFingerprint(text), sentenceHash: readingCardSentenceHash(text, ...findAnchor(text, anchor)) })
+  const seen = (paragraphs, overrides = {}) => {
+    const src = source(paragraphs)
+    const [hit] = locateReadingCards(src, [{ ...own, ...overrides }]).placed
+    return hit ? `${hit.leafId} ${src.streams[0].text.slice(hit.start, hit.end)}` : null
+  }
+  const repaired = text.replace('medicine–combining', 'medicine – combining')
+  assert.equal(seen([text]), 'block:0 the last laugh')
+  assert.equal(seen([repaired]), 'block:0 the last laugh', 'another sentence of the paragraph was repaired')
+  assert.equal(seen([repaired], { sentenceHash: undefined }), null, 'a card without the sentence is not guessed at')
+  assert.equal(seen(['New first paragraph.', repaired]), 'block:1 the last laugh', 'the paragraph moved')
+  assert.equal(seen([repaired.replace('But he’ll', 'But  he’ll')]), 'block:0 the last laugh', 'spacing is not wording')
+  assert.equal(seen(['He won the last laugh prize once.', repaired]), 'block:1 the last laugh', 'the phrase in another sentence is not this card')
+  // 返修最常改的几样，落在它自己那一句里也不掉。
+  const plain = 'First one. They called it a "last-ditch" effort - it worked. Then it ended'
+  const typo = { anchor: 'last-ditch', textHash: passageFingerprint(plain), sentenceHash: readingCardSentenceHash(plain, ...findAnchor(plain, 'last-ditch')) }
+  assert.equal(seen([plain.replace('"last-ditch"', '“last-ditch”').replace('First', 'The first')], typo), 'block:0 last-ditch”', 'straight quotes became curly')
+  assert.equal(seen([plain.replace(' - ', '—').replace('last-ditch', 'last–ditch').replace('First', 'The first')], typo), 'block:0 last–ditch"', 'hyphens became dashes')
+  assert.equal(seen([`${plain} here. ${text}`], typo), 'block:0 last-ditch"', 'two paragraphs joined into one')
+  assert.equal(seen([`${text} ${plain}`]), 'block:0 the last laugh', 'joined, the other half')
+  assert.equal(seen(['Now “do you live on a farm?” they ask.'], (text => ({ anchor: 'farm?"', sentenceHash: readingCardSentenceHash(text, ...findAnchor(text, 'farm?"')) }))('Now "do you live on a farm?" they ask')), 'block:0 farm?”', 'the mark stays after the closing punctuation')
+  assert.equal(seen([plain.replace('worked', 'failed')], typo), null, 'one word of the sentence changed')
+  const locate = paragraphs => locateReadingCards(source(paragraphs), [own]).placed[0].bySentence
+  assert.deepEqual([locate([text]), locate([repaired])], [undefined, true], 'the paragraph wins; following a sentence is marked')
+  // 反例：都不能自己跟过去。
+  assert.equal(seen([repaired.replace('But he’ll', 'But she’ll')]), null, 'the sentence itself was edited')
+  assert.equal(seen([repaired.replace('the last laugh', 'the final laugh')]), null, 'the phrase was edited')
+  assert.equal(seen([repaired, 'Again. But he’ll have the last laugh. Done.']), null, 'the sentence occurs twice')
+  assert.equal(seen([repaired], { groupId: 'group:other' }), null, 'another passage')
+  assert.equal(seen([repaired], { leafKind: 'option' }), null, 'another kind of place')
+  const twice = 'One. In all the last laugh is the last laugh. Two.'
+  assert.equal(seen([`${twice} Three.`], { anchor, sentenceHash: readingCardSentenceHash(twice, ...findAnchor(twice, anchor)) }), null, 'the phrase occurs twice in its sentence')
+})
+
 test('validation refuses bad cards and does not cap how many there are', () => {
   assert.throws(() => validateReadingCards(body(), 'paper-other'), /地址/)
   assert.throws(() => validateReadingCards(body({ cards: [card({ textHash: 'x' })] })), /指纹/)
+  assert.throws(() => validateReadingCards(body({ cards: [card({ sentenceHash: 'x' })] })), /句子指纹/)
+  assert.equal(validateReadingCards(body({ cards: [card({ sentenceHash: '0123456789abcdef' })] })).document.cards[0].sentenceHash, '0123456789abcdef')
+  assert.equal('sentenceHash' in validateReadingCards(body()).document.cards[0], false)
   assert.throws(() => validateReadingCards(body({ cards: [card(), card({ id: 'c-2' })] })), /同一处/)
   assert.throws(() => validateReadingCards(body({ cards: [card({ testsThis: true, questionNo: null, questionLine: '' })] })), /哪道题/)
   assert.throws(() => validateReadingCards(body({ concepts: { x: { ...concepts()['hard-water'], category: '跨学科' } } })), /类别/)
@@ -121,7 +161,7 @@ test('reading: no sources; answers only when the paper answers are readable; bro
 test('routes: only Owner and the import agent may upload; reading never errors for a paper without cards', async () => {
   const { root, store } = workspace()
   try {
-    const [get, put] = createReadingCardsRoutes()
+    const [get, list, stored, put] = createReadingCardsRoutes()
     const call = async (route, session, extra = {}) => {
       let sent
       await route.handle({ request: {}, response: { setHeader() {} }, match: [null, PAPER], url: new URL(`http://x/api/reading-cards?paperId=${PAPER}`),
@@ -131,8 +171,16 @@ test('routes: only Owner and the import agent may upload; reading never errors f
     assert.deepEqual(await call(get, { role: 'member', accountKind: 'human' }), { status: 200, value: { paperId: PAPER, cards: [] } })
     assert.equal((await call(put, { role: 'member', accountKind: 'human' })).status, 403)
     assert.equal((await call(put, null)).status, 403)
+    const agent = { role: 'member', accountKind: 'import_agent' }
+    for (const route of [list, stored]) assert.equal((await call(route, { role: 'member', accountKind: 'human' })).status, 403)
+    assert.equal((await call(stored, agent)).status, 404)
+    assert.deepEqual((await call(list, agent)).value, { papers: [] })
     assert.equal((await call(put, { role: 'member', accountKind: 'import_agent' })).status, 200)
     assert.equal((await call(put, { role: 'owner', accountKind: 'human' })).status, 200)
     assert.equal((await call(get, { role: 'member', accountKind: 'human' })).value.cards.length, 1)
+    // 读回的原样能直接再 PUT 回去：出处、共用条目编号都在，没用到的条目不带。
+    const kept = (await call(stored, agent)).value
+    assert.deepEqual(kept, { ...body(), concepts: { 'hard-water': concepts()['hard-water'] } })
+    assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }] })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

@@ -17,6 +17,7 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
+import { checkReadingCardsAfterPublish } from '../reading-cards/check-online.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
@@ -435,7 +436,7 @@ function apply(work) {
 }
 
 export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPublish, phrasesAfterPublish = prepareSearchPhrasesAfterPublish,
-  requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
+  cardsAfterPublish = checkReadingCardsAfterPublish, requireDependency = requireSimilarDependency, exec = execFileSync } = {}) {
   const request = readJson(path.join(work, 'request.json'))
   const upload = readUploadReceipt(path.join(work, 'upload-receipt.json'))
   const revisionId = upload?.revision?.id
@@ -473,6 +474,8 @@ export function softPublish(work, { fillAfterPublish = fillSimilarVectorsAfterPu
   if (fills) {
     recordVectors(fillAfterPublish(request.paperId) ?? null)
     phrasesAfterPublish(request.paperId, work)
+    // BUB-694: name the reading cards whose own sentence the repair changed (read-only, warn only).
+    cardsAfterPublish(request.paperId)
   } else if (outcome === 'skipped_owner_promotes') {
     recordVectors(vectorFillAfterOwnerPublish(request.paperId))
   }

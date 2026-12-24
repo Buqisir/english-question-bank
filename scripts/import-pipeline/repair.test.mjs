@@ -153,7 +153,7 @@ test('softPublish refuses before publishing without the vector dependency, and i
   try {
     writeFileSync(path.join(work, 'request.json'), JSON.stringify({ paperId }))
     writeFileSync(path.join(work, 'upload-receipt.json'), JSON.stringify({ revision: { id: 'rev-1' } }))
-    const run = (status, extra) => softPublish(work, { requireDependency: () => {}, phrasesAfterPublish: () => {},
+    const run = (status, extra) => softPublish(work, { requireDependency: () => {}, phrasesAfterPublish: () => {}, cardsAfterPublish: () => {},
       exec: (_node, args) => { equal(args.at(-1), '--fill-by-caller'); return JSON.stringify({ paperId, status }) }, ...extra })
     throws(() => run('published', { requireDependency: () => { throw new Error('没装向量依赖') }, exec: () => { throw new Error('published') } }), /没装向量依赖/u)
     equal(existsSync(receipt), false, 'nothing started, so the command can run again')

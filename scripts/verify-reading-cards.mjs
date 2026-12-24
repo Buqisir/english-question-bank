@@ -11,7 +11,8 @@ import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mj
 import { buildPaperCards, sharedConceptIds } from './reading-cards/build.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs')], { cwd: root, stdio: 'inherit' })
+const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs'),
+  path.join(root, 'scripts/reading-cards/check-online.test.mjs'), path.join(root, 'scripts/reading-cards/fill-sentences.test.mjs')], { cwd: root, stdio: 'inherit' })
 if (unit.status !== 0) process.exit(unit.status ?? 1)
 
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')

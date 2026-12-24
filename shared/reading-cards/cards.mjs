@@ -1,9 +1,10 @@
 // 阅读小卡（BUB-647）：一张卡钉在卷面哪一段的哪个词组后面。
 // 离线脚本（scripts/reading-cards/build.mjs）和整卷页用同一个函数算，所以两边一定一致。
 // 对位只认卷面真正显示的文字：叶子来自 shared/paper-selection/sourceProjection.mjs（印刷折行已合段，空写成题号），
-// 和点词、词汇标色是同一份。段落指纹对不上（卷子返修过）就不出这张卡，不去猜。
+// 和点词、词汇标色是同一份。段落指纹对不上（卷子返修过）时，再看词组所在的那句话（sentenceHash，BUB-694）：
+// 那句话还在、这一篇里只有一处，卡就跟着走，不用重新上传；那句话改了，或者有两处，就不出这张卡，不去猜。
 // 这个文件浏览器也用，不要引 node 模块。
-import { passageFingerprint } from '../content-fingerprint/fingerprint.mjs'
+import { normalizeContentText, passageFingerprint } from '../content-fingerprint/fingerprint.mjs'
 import { leafPieces } from '../paper-selection/indexText.mjs'
 
 export const READING_CARDS_SCHEMA = 'eqb-reading-cards-v1'
@@ -28,6 +29,64 @@ export function findAnchor(text, anchor, nth = 0) {
   return [from, from + what.length]
 }
 
+// 一句的止点：句末标点（带收尾的引号、括号）后面的空白。写死规则，不用 Intl.Segmenter：离线脚本和各家浏览器必须断得一样。
+// 在 Dr. 这类缩写后面也会断，只是比对的那一截短一点，两边照样一致。
+const SENTENCE_END = /[.!?][’”'"）)]*\s+/gu
+
+/** 盖住 [start, end) 的那句话（词组跨句就是那几句）：{ start, end }。 */
+export function sentenceRange(text, start, end) {
+  let from = 0
+  for (const found of text.matchAll(SENTENCE_END)) {
+    const at = found.index + found[0].length
+    if (at <= start) from = at
+    else if (at >= end) return { start: from, end: at }
+  }
+  return { start: from, end: text.length }
+}
+
+/**
+ * 一句话的指纹：只留字母和数字、不分大小写。返修多半只改引号、破折号和空格，用词没变就算同一句。
+ * 没有字母数字时是 null。
+ */
+export function readingCardSentenceHash(text, start, end) {
+  const range = sentenceRange(text, start, end)
+  return passageFingerprint(normalizeContentText(text.slice(range.start, range.end)).replace(/[^\p{L}\p{N}]+/gu, ''))
+}
+
+/** 一张已经对上位置的卡（locateReadingCards 的 placed）在卷面上那句话的指纹：给没记句子的旧卡补写用。 */
+export function sentenceHashAt(source, { streamId, leafId, leafStart, start, card }) {
+  const stream = source.streams.find(candidate => candidate.streamId === streamId)
+  const leaf = stream.leaves.find(candidate => candidate.id === leafId && candidate.start === leafStart)
+  const at = start - leafStart
+  return readingCardSentenceHash(stream.text.slice(leaf.start, leaf.end), at, at + card.anchor.length)
+}
+
+/** 词组在一段文字里的每一处，标点和空格的写法不论（词组里的连字符也可能被返修成破折号）。 */
+function looseAnchors(text, anchor) {
+  const letters = [...anchor.normalize('NFKC').matchAll(/[\p{L}\p{N}]/gu)].map(([letter]) => letter)
+  if (!letters.length) return []
+  // 词组末尾自己带的标点（「…farm?」「…(臭氧)」）也算进来，标记才落在它后面。
+  const tail = /[^\p{L}\p{N}]*$/u.exec(anchor)[0].length
+  return [...text.matchAll(new RegExp(`${letters.join('[^\\p{L}\\p{N}]*')}[^\\p{L}\\p{N}\\s]{0,${tail}}`, 'gu'))].map(found => [found.index, found.index + found[0].length])
+}
+
+/** 段落改过的卡：词组和它那句话在同一题组、同一种位置里只有一处时返回 { stream, leaf, range }，否则 null。 */
+function followSentence(source, card) {
+  if (!card.sentenceHash) return null
+  const hits = []
+  for (const stream of source.streams) {
+    if (stream.groupId !== card.groupId) continue
+    for (const leaf of stream.leaves) {
+      if (leaf.kind !== card.leafKind) continue
+      const text = stream.text.slice(leaf.start, leaf.end)
+      for (const range of looseAnchors(text, card.anchor)) {
+        if (readingCardSentenceHash(text, ...range) === card.sentenceHash) hits.push({ stream, leaf, range })
+      }
+    }
+  }
+  return hits.length === 1 ? hits[0] : null
+}
+
 /** 一个叶子能拿来对指纹的几块文字：整段；印刷折行合成的段再加合之前的各半段（导完卡以后才合段的卷也对得上）。 */
 function leafTexts(stream, leaf) {
   const whole = { start: leaf.start, text: stream.text.slice(leaf.start, leaf.end) }
@@ -36,6 +95,7 @@ function leafTexts(stream, leaf) {
 
 /**
  * 每张卡在卷面的位置：{ card, streamId, groupId, kind, leafId, leafStart, start, end }（stream 内 UTF-16）。
+ * 段落改过、靠那句话找回来的多一个 bySentence: true。
  * 对不上的卡放进 missing。一段里有几张都行，不设上限。
  */
 export function locateReadingCards(source, cards) {
@@ -46,25 +106,31 @@ export function locateReadingCards(source, cards) {
     if (!hashes.has(text)) hashes.set(text, passageFingerprint(text))
     return hashes.get(text)
   }
-  for (const card of cards) {
-    let hit = null
+  const place = (card, stream, leaf, text, textStart, range) => {
+    // 词组只写到词中间（hero / heroes）时，标记放到整个词后面，不把词切开；后面紧跟着收尾的双引号就放到引号后面。
+    const rest = /^[\p{L}\p{M}]*["”]?/u.exec(text.slice(range[1]))[0].length
+    return { card, streamId: stream.streamId, groupId: stream.groupId, kind: leaf.kind, leafId: leaf.id, leafStart: leaf.start,
+      start: textStart + range[0], end: textStart + range[1] + rest }
+  }
+  const byParagraph = card => {
     for (const stream of source.streams) {
       if (stream.groupId !== card.groupId) continue
       for (const leaf of stream.leaves) {
         if (leaf.kind !== card.leafKind) continue
         for (const piece of leafTexts(stream, leaf)) {
           const range = findAnchor(piece.text, card.anchor, card.nth)
-          if (!range || hashOf(piece.text) !== card.textHash) continue
-          // 词组只写到词中间（hero / heroes）时，标记放到整个词后面，不把词切开；后面紧跟着收尾的双引号就放到引号后面。
-          const rest = /^[\p{L}\p{M}]*["”]?/u.exec(piece.text.slice(range[1]))[0].length
-          hit = { card, streamId: stream.streamId, groupId: stream.groupId, kind: leaf.kind, leafId: leaf.id, leafStart: leaf.start,
-            start: piece.start + range[0], end: piece.start + range[1] + rest }
-          break
+          if (range && hashOf(piece.text) === card.textHash) return place(card, stream, leaf, piece.text, piece.start, range)
         }
-        if (hit) break
       }
-      if (hit) break
     }
+    return null
+  }
+  const bySentence = card => {
+    const hit = followSentence(source, card)
+    return hit && { ...place(card, hit.stream, hit.leaf, hit.stream.text.slice(hit.leaf.start, hit.leaf.end), hit.leaf.start, hit.range), bySentence: true }
+  }
+  for (const card of cards) {
+    const hit = byParagraph(card) ?? bySentence(card)
     if (hit) placed.push(hit)
     else missing.push(card)
   }
