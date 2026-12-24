@@ -2,9 +2,9 @@ export const READING_CARDS_SCHEMA: string
 export const READING_CARD_CONCEPTS_SCHEMA: string
 export const READING_CARD_KINDS: readonly string[]
 export const READING_CARD_LEAF_KINDS: readonly string[]
-/** 接口给页面的一张卡。testsThis 而且答案不能看时没有 concept、here；答案不能看时没有 questionLine。 */
+/** 接口给页面的一张卡。picture 是配图的编号，有解释时才可能有。testsThis 而且答案不能看时没有 concept、here、picture；答案不能看时没有 questionLine。 */
 export type ReadingCard = {
-  id: string; category: string; title: string; concept?: string; here?: string
+  id: string; category: string; title: string; concept?: string; here?: string; picture?: string
   questionNo: number | null; questionLine?: string; testsThis: boolean
   groupId: string; leafKind: string; textHash: string; sentenceHash?: string; anchor: string; nth: number
 }

@@ -9,6 +9,7 @@ import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import {
   READING_CARD_CONCEPTS_SCHEMA, READING_CARD_KINDS, READING_CARD_LEAF_KINDS, READING_CARDS_SCHEMA,
 } from '../../shared/reading-cards/cards.mjs'
+import { createPictures } from './pictures.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
@@ -18,6 +19,8 @@ const HASH_PATTERN = /^[0-9a-f]{16}$/
 const MAX_CARDS = 2000
 const OPTION_LEAF_KINDS = ['option', 'option-bank']
 const CONCEPTS_FILE = 'concepts.json'
+// 侧库里不是卷的文件，不能当 paperId。
+const OWN_NAMES = ['concepts', 'pictures', 'papers']
 
 export class ReadingCardsError extends Error {
   constructor(message, status = 400) {
@@ -52,7 +55,7 @@ export function validateReadingCards(body, expectedPaperId = null) {
   if (!isObject(body)) fail('不是 JSON 对象')
   if (body.schemaVersion !== READING_CARDS_SCHEMA) fail(`schemaVersion 应为 ${READING_CARDS_SCHEMA}`)
   const { paperId } = body
-  if (typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId) || paperId === 'concepts') fail('paperId 格式不对')
+  if (typeof paperId !== 'string' || !PAPER_ID_PATTERN.test(paperId) || OWN_NAMES.includes(paperId)) fail('paperId 格式不对')
   if (expectedPaperId && paperId !== expectedPaperId) fail('paperId 与地址不一致')
   if (!Array.isArray(body.cards) || body.cards.length > MAX_CARDS) fail('cards 应为数组')
   if (body.concepts !== undefined && !isObject(body.concepts)) fail('concepts 应为对象')
@@ -90,10 +93,10 @@ export function validateReadingCards(body, expectedPaperId = null) {
   return { document: { schemaVersion: READING_CARDS_SCHEMA, paperId, cards }, concepts, overwrite }
 }
 
-function writeAtomic(file, value) {
+function writeAtomic(file, text) {
   const temp = `${file}.tmp-${process.pid}-${Date.now()}`
   try {
-    writeFileSync(temp, `${JSON.stringify(value)}\n`)
+    writeFileSync(temp, text)
     renameSync(temp, file)
   } catch (error) {
     rmSync(temp, { force: true })
@@ -104,6 +107,8 @@ function writeAtomic(file, value) {
 /** @param {{ paperAssetsDir: string, dir: string, warn?: Function }} options */
 export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.warn }) {
   const conceptsFile = path.join(dir, CONCEPTS_FILE)
+  const writeJson = (file, value) => writeAtomic(file, `${JSON.stringify(value)}\n`)
+  const pictures = createPictures({ dir, writeAtomic, fail: (message, status) => { throw new ReadingCardsError(message, status) } })
 
   function readConcepts() {
     if (!existsSync(conceptsFile)) return {}
@@ -124,9 +129,19 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
     if (unknown.length) throw new ReadingCardsError(`共用条目不存在：${unknown.map(card => `${card.id} → ${card.conceptId}`).join('、')}`)
     mkdirSync(dir, { recursive: true })
     // 先写共用条目：中途断了，最多多几条没人用的，不会有卡指向空处。
-    if (!isDeepStrictEqual(stored, next)) writeAtomic(conceptsFile, { schemaVersion: READING_CARD_CONCEPTS_SCHEMA, concepts: next })
-    writeAtomic(path.join(dir, `${paperId}.json`), document)
+    if (!isDeepStrictEqual(stored, next)) writeJson(conceptsFile, { schemaVersion: READING_CARD_CONCEPTS_SCHEMA, concepts: next })
+    writeJson(path.join(dir, `${paperId}.json`), document)
     return { paperId, cards: document.cards.length, conceptsAdded: Object.keys(concepts).filter(id => !Object.hasOwn(stored, id)).length, conceptsChanged: changed.length }
+  }
+
+  /** 图坏了只是没有图，小卡照出。 */
+  function readPictures() {
+    try {
+      return pictures.readAll()
+    } catch (error) {
+      warn(`[reading-cards] 配图读不出来：${error.message}`)
+      return {}
+    }
   }
 
   /**
@@ -150,16 +165,17 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
       warn(`[reading-cards] 忽略 ${file}：${error.message}`)
       return []
     }
+    const drawn = readPictures()
     return document.cards.flatMap(card => {
       if (!answersReadable && OPTION_LEAF_KINDS.includes(card.leafKind)) return []
       const concept = Object.hasOwn(concepts, card.conceptId) ? concepts[card.conceptId] : null
-      return concept ? [viewOf(card, concept, answersReadable)] : []
+      return concept ? [viewOf(card, concept, answersReadable, Object.hasOwn(drawn, card.conceptId) ? drawn[card.conceptId] : null)] : []
     })
   }
 
   /** 存着的原样（含出处、共用条目编号），形状就是 PUT 的内容；没有存过返回 null。补写、换卡前留底用。 */
   function readStored(paperId) {
-    if (!PAPER_ID_PATTERN.test(String(paperId || '')) || paperId === 'concepts') throw new ReadingCardsError('paperId 格式不对')
+    if (!PAPER_ID_PATTERN.test(String(paperId || '')) || OWN_NAMES.includes(paperId)) throw new ReadingCardsError('paperId 格式不对')
     const file = path.join(dir, `${paperId}.json`)
     if (!existsSync(file)) return null
     const { document } = validateReadingCards(JSON.parse(readFileSync(file, 'utf8')), paperId)
@@ -171,21 +187,22 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
   /** 哪些卷有小卡：{ paperId, cards, withoutSentence }，withoutSentence 是没记下那句话的张数。0 张的不列。 */
   function listPapers() {
     if (!existsSync(dir)) return []
-    return readdirSync(dir).filter(name => name.endsWith('.json') && name !== CONCEPTS_FILE).sort().flatMap(name => {
+    return readdirSync(dir).filter(name => name.endsWith('.json') && !OWN_NAMES.includes(name.slice(0, -'.json'.length))).sort().flatMap(name => {
       const { cards } = JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
       return cards.length ? [{ paperId: name.slice(0, -'.json'.length), cards: cards.length, withoutSentence: cards.filter(card => !card.sentenceHash).length }] : []
     })
   }
 
-  return { writePaper, readForPaper, readStored, listPapers, readConcepts }
+  return { writePaper, readForPaper, readStored, listPapers, readConcepts,
+    listPictures: pictures.readAll, writePictures: body => pictures.write(body, readConcepts()), readPicture: pictures.read }
 }
 
 /** 发给页面的一张卡。 */
-export function viewOf(card, concept, answersReadable) {
+export function viewOf(card, concept, answersReadable, picture = null) {
   const { conceptId: _conceptId, here, questionLine, ...place } = card
   return {
     ...place, category: concept.category, title: concept.title,
-    ...(answersReadable || !card.testsThis ? { concept: concept.concept, here } : {}),
+    ...(answersReadable || !card.testsThis ? { concept: concept.concept, here, ...(picture ? { picture } : {}) } : {}),
     ...(answersReadable && questionLine ? { questionLine } : {}),
   }
 }
