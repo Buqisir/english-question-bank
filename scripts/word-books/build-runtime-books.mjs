@@ -46,6 +46,8 @@ export function usableExamSentence({ text, target, tier }, { notes = false } = {
 export function targetFits({ text, target }, { surface, spellings }) {
   const letter = (char) => /[\p{L}\p{N}]/u.test(char ?? '')
   const marked = text.slice(target.start, target.end)
+  // 台账把 a.m. 记成 a：只标出一个字母的，得就是这个词。
+  if (marked.length === 1 && !spellings.has(marked.toLowerCase())) return false
   return (surface ? marked === surface : spellings.has(marked.toLowerCase())) && !letter(text[target.start - 1]) && !letter(text[target.end])
 }
 
