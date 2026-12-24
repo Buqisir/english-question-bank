@@ -5,13 +5,16 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, readLectureReview, reviewerFile } from './lib-lecture-review.mjs'
+import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewPrompt, readLectureReview, reviewerFile } from './lib-lecture-review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const relative = file => path.relative(root, file)
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 
 export const LISTENING_LECTURE_GROUP = 'listening-unit'
+// Two readers for every paper, mock ones too: on one draft with 3 known errors, a single reader found
+// only 1 of them in 3 readings out of 5 (2026-12-24). Other lectures keep lectureReviewerCount.
+const LISTENING_REVIEWERS = 2
 const reviewDirectory = ctx => path.join(ctx.fast, 'listening-lecture-review')
 const draftFile = ctx => path.join(ctx.fast, 'listening-analysis-authored.json')
 
@@ -33,7 +36,7 @@ export function advanceListeningLectureReview(ctx) {
   const begun = readLectureReview(directory).rounds.length > 0
   if (!begun && (repairsOnlineVersion(ctx) || steps.push?.finishedAt || steps['local-preview']?.finishedAt)) return null
   if (!existsSync(draft)) return begun ? { action: 'missing' } : null
-  return advanceLectureReview({ directory, reviewers: lectureReviewerCount(ctx.paperId),
+  return advanceLectureReview({ directory, reviewers: LISTENING_REVIEWERS,
     drafts: { [LISTENING_LECTURE_GROUP]: listeningDraftDigest(draft) } })
 }
 
