@@ -91,7 +91,7 @@ test('papers without a new draft, and versions sealed or online before this revi
   assert.match(paper.stop().message, /讲解稿 .* 不见了/u, 'a begun review never passes without its draft')
 })
 
-test('the batch holds only this paper, before it takes the production lock', t => {
+test('the batch check blocks this one paper and does not pause the batch', t => {
   const paper = workspace(t)
   paper.save('讲解')
   paper.install()
