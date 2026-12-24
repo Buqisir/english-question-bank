@@ -64,9 +64,16 @@ test('older AI essays keep one paragraph per line after a given opening sentence
   assert.deepEqual(box, ['Should We Join?', 'Good morning, everyone.', 'First reason.', 'Second reason.', 'Thank you for listening!'])
 })
 
+const entry = (id, texts) => ({ referenceId: id, authority: 'source_reference',
+  paragraphs: texts.map((text, index) => ({ paragraphId: `${id}-${index}`, role: 'body', text })) })
+
+test('continuation: a source essay stored as two one-paragraph entries prints as one', () => {
+  const show = entries => render('continuation', [], [], { unofficialReferenceEssays: entries }).below
+  assert.deepEqual(show([entry('one', ['Para 1', 'First half.']), entry('two', ['Second half.'])]), ['参考范文', 'First half.', 'Second half.'])
+  assert.deepEqual(show([entry('one', ['A1.', 'A2.']), entry('two', ['B1.', 'B2.'])]), ['参考范文', 'A1.', 'A2.', '参考范文', 'B1.', 'B2.'])
+})
+
 test('a source essay stored both in the lecture and in the paper prints once below the box', () => {
-  const entry = (id, texts) => ({ referenceId: id, authority: 'source_reference',
-    paragraphs: texts.map((text, index) => ({ paragraphId: `${id}-${index}`, role: 'body', text })) })
   const { below } = render('application', [given('title', 'Notice')], [], { lectureSourceEssay: 'Notice\n\nSource  body.',
     unofficialReferenceEssays: [entry('same', ['Notice', 'Source body.']), entry('second', ['Another essay.'])] })
   assert.deepEqual(below, ['参考范文', 'Notice', 'Source  body.', '参考范文', 'Another essay.'])

@@ -257,6 +257,13 @@ function sameEssay(essay: UnofficialReferenceEssay, lectureSourceEssay: string |
     && collapseSpace(essay.paragraphs.map(paragraph => paragraph.text).join(' ')) === collapseSpace(lectureSourceEssay!)
 }
 
+/** 续写范文总是两段：整卷数据把两段各存成一篇时（2024 全国 I），合成一篇印。 */
+function joinSplitContinuation(essays: UnofficialReferenceEssay[]): UnofficialReferenceEssay[] {
+  const bodies = essays.map(essay => essay.paragraphs.filter(paragraph => continuationEssayDisplayText(paragraph.text).trim()))
+  const split = essays.length === 2 && essays[0].provenance === essays[1].provenance && bodies.every(body => body.length === 1)
+  return split ? [{ ...essays[0], paragraphs: bodies.flat() }] : essays
+}
+
 type AnswerBoxBlock = Extract<WritingPageModel['blocks'][number], { kind: 'answerBox' }>
 
 /**
@@ -301,7 +308,7 @@ function OtherEssaySpacer({ block, essay, isContinuation }: {
         </div>
       )}
       {block.givenBottom.length > 0 && (
-        <div className="pi-writing-answer-bottom">
+        <div className="pi-writing-answer-bottom" data-given-align={applicationClosingAlign(block.givenBottom) === 'left' ? 'left' : undefined}>
           {block.givenBottom.map((part, index) => (
             <p key={index} className="pi-writing-answer-given pi-writing-answer-given--tight pi-writing-essay-spacer" data-text={givenPlainText(part)} />
           ))}
@@ -657,7 +664,7 @@ function WritingPaperPageContent({
                     isContinuation={isContinuationWriting}
                   />
                 )}
-                {unofficialReferenceEssays?.filter(essay => !sameEssay(essay, lectureSourceEssay)).map(essay => (
+                {(isContinuationWriting ? joinSplitContinuation(unofficialReferenceEssays ?? []) : unofficialReferenceEssays)?.filter(essay => !sameEssay(essay, lectureSourceEssay)).map(essay => (
                   <SourceEssaySection
                     key={essay.referenceId}
                     label={essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}
