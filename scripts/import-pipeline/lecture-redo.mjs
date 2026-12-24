@@ -184,6 +184,8 @@ export function buildLectureGroupRequest(projection, source, order, key) {
     const { writingTaskId } = paperAsset.content.groups[source.groupId]
     material.writingTask = { ...paperAsset.content.writingTasks[writingTaskId] }
     const given = writingGivenLines(projection, source)
+    // A reviewed box replaces what the stored source says is in it (BUB-655).
+    if (projection.writingGivens?.some(({ groupId }) => groupId === source.groupId)) group.applicationGiven = given.length ? given : null
     if (key === 'application' && given.length) {
       const isBottom = item => ['closing', 'signature'].includes(item.role)
       material.writingTask.applicationGiven = {

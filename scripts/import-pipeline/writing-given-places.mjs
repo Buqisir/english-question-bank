@@ -27,13 +27,13 @@ function fail(message) {
 }
 
 // The page itself must say so: each line sits on the page right under the prompt line before it.
-function requirePromptPlace(group, lines, wanted) {
+export function requirePromptPlace(group, lines, wanted) {
   for (const [index, { blockId, line, text }] of lines.entries()) {
     if (wanted[index] !== 'prompt') continue
     if (line !== undefined) fail(`「${text}」和别的行粘成一段，只能整段放回题目`)
     const at = group.blocks.findIndex(block => block.blockId === blockId)
     const room = roomBetween(group.blocks[at - 1], group.blocks[at])
-    if (room === null || room >= WRITING_ROOM_LINES) fail(`「${text}」在原页上没有紧跟着题目`)
+    if (room === null || room < -0.5 || room >= WRITING_ROOM_LINES) fail(`「${text}」在原页上没有紧跟着题目`)
   }
 }
 

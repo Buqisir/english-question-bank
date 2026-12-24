@@ -11,7 +11,7 @@
 // source paragraph (and the line inside it) and never holds text. `role: 'prompt'` gives a whole source
 // paragraph back to the prompt when the original prints it there, above the writing room (BUB-655:
 // a vocabulary note after 注意 was stored as the box's title).
-import { givenPlacement, PROMPT_GIVENS, settledGivenText } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
+import { blockText, givenPlacement, PROMPT_GIVENS, settledGivenText } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
 import { exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 
 export const WRITING_GIVENS_REVIEW_FILE = 'writing-givens-review-v1.json'
@@ -152,6 +152,10 @@ function placeGivenLines(source, group, placed, observe, fail) {
   if ([...old.values()].includes(undefined)) fail('C3.box', 'a fixed-text part has no observation')
   source.observations = source.observations.filter(observation => ![...old.values()].includes(observation))
   const returned = placed.filter(({ role }) => role === PROMPT_LINE).map(({ blockId }) => blockId)
+  // What an answer box prints for the student is English: a title, 「Dear Smith,」, 「Li Hua」.
+  if (returned.some(blockId => !/\p{Script=Han}/u.test(blockText(blocks.get(blockId))))) {
+    fail('C5.prompt', 'only a line with Chinese in it can go back to the prompt; an English line belongs to the box')
+  }
   if (returned.length) {
     for (const block of group.content.blocks) if (returned.includes(block.nodeId)) delete block.role
     const prompt = new Set([...variant.promptBlockRefs, ...returned])

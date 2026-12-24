@@ -166,6 +166,9 @@ test('a prompt line stored in the box goes back to the prompt, whole and in its 
   rejects(() => rejected.verify([{ blockId: 'block:2', role: 'salutation' }, { blockId: 'block:3', role: 'prompt' }]), 'L2.prompt')
   rejects(() => rejected.verify([{ blockId: 'block:2', line: 0, role: 'prompt' }]), 'L1.shape')
   rejects(() => rejected.apply([{ blockId: 'block:2', role: 'prompt' }]), 'C4.lines')
+  for (const line of ['Dear Smith,', 'A Better Break Between Classes']) {
+    rejects(() => boxed([line], ['title']).apply([{ blockId: 'block:2', role: 'prompt' }]), 'C5.prompt')
+  }
 })
 
 test('several printed lines stored as one paragraph become one part each (嘉兴 2025-12)', () => {

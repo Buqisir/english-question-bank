@@ -220,13 +220,14 @@ function writingGivensIssues(materialization, writingGivens) {
     const review = writingGivens.find((entry) => entry.groupId === group.groupId)
     const givenRoles = [...(review?.placed ?? group.writingTask.givenSkeleton ?? []), ...(review?.givens ?? [])].map((part) => part.role)
     const places = placedGivens(group, review)
-    for (const finding of checkGivenPlaces(places)) {
+    // A line given back to the prompt is no longer the box's.
+    for (const finding of checkGivenPlaces(places.filter(({ role }) => role !== 'prompt'))) {
       issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
         message: `${finding.message}；按行的位置看应为：${finding.roles.join('、')}`, excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
     if (review?.placed) {
       issues.push({ key: issueKey({ ruleId: G2_RULE_ID, excerpt: `${group.groupId}:改位置` }), ruleId: G2_RULE_ID, level: 'info',
-        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role}：${part.text}`).join(' / ') || '框里没有给定内容', products: [{ product: 'data' }] })
+        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role === 'prompt' ? '移回题目' : part.role}：${part.text}`).join(' / '), products: [{ product: 'data' }] })
     }
     if (review?.givens) {
       const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
@@ -250,9 +251,7 @@ function placedGivens(group, review) {
   const givens = skeleton.map((part, index) => ({ text: part.text, role: part.role,
     source: blocks?.length === skeleton.length ? blocks[index].source : null }))
   const lines = givenLines(givens)
-  // A line given back to the prompt is no longer the box's.
-  return review?.placed?.length === lines.length
-    ? lines.map((line, index) => ({ ...line, role: review.placed[index].role })).filter(({ role }) => role !== 'prompt') : givens
+  return review?.placed?.length === lines.length ? lines.map((line, index) => ({ ...line, role: review.placed[index].role })) : givens
 }
 
 // The import asks at the first point where the answer can still go in cheaply: once the text is final
