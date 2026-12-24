@@ -366,8 +366,10 @@ export async function planFigureDrawings({ materialization, evidence, confirmati
   return { materialization: next, files, installed, looks, missing, waiting, refused }
 }
 
+// The letter the page prints beside an option's picture. A measured layout with letters of size 0 prints none:
+// there the letter belongs in the picture, and a drawing without it leaves the options unnamed (长郡 2025-10, 第 34 题).
 function optionLabel(node, mediaId) {
-  if (!node || typeof node !== 'object') return null
+  if (!node || typeof node !== 'object' || node.figureLayout?.intent?.labelFontSizePt === 0) return null
   if (node.figure?.mediaId === mediaId) return node.label ?? null
   for (const child of Object.values(node)) { const found = optionLabel(child, mediaId); if (found) return found }
   return null
