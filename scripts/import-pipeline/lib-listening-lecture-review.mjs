@@ -51,7 +51,7 @@ export function listeningLectureStop(ctx, review, { resume }) {
   }
   const draft = relative(draftFile(ctx))
   if (review.action === 'decide') {
-    return { message: `听力讲解的复核意见要逐条定采纳或不采纳，都写理由。有采纳的，把 ${draft} 的 analysis 改好、在该条写 changed，先运行 ${finish} 装上新稿；一条都不采纳就运行 ${resume}\n${findingLines(review.findings)}`,
+    return { message: `听力讲解的复核意见要逐条定采纳或不采纳，都写理由。先在草稿里找到它说的那句，找不到就不采纳（实测有过引错的意见）。有采纳的，把 ${draft} 的 analysis 改好、在该条写 changed，先运行 ${finish} 装上新稿；一条都不采纳就运行 ${resume}\n${findingLines(review.findings)}`,
       details: { resume, writeTo: relative(review.file), drafts: [draft], format: FINDING_DECISION_FORMAT } }
   }
   if (review.action === 'fix') {
