@@ -400,7 +400,7 @@ test('spelling variants count as the same answer; extra QC answers are accepted 
 })
 
 test('QC: equal answers are accepted, edge ones only recorded; context is kept only when it rules an equal answer out', async () => {
-  const { gradeRound, applyChallenge, applyVerify, applyReject, applyDecision, reopenContext, isContextConflict, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
+  const { gradeRound, applyChallenge, applyVerify, applyReject, applyDecision, applyRevision, fitsQuestionType, reopenContext, isContextConflict, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
   const stem = { before: 'He began ', hint: 'give', after: ' money.' }
   const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: ['', 'It was 1905. ', 'Long ago, he had nothing. It was 1905. '].map((added, expand) => ({ expand, stem: { ...stem, before: added + stem.before } })) }
   const grade = (state, a, b) => gradeRound(entry, state, [{ model: 'a', answer: a }, { model: 'b', answer: b }])
@@ -439,7 +439,8 @@ test('QC: equal answers are accepted, edge ones only recorded; context is kept o
   assert.deepEqual(result(applyDecision(entry, excluded, { note: '人定', expand: 0, status: 'ready', extraAnswers: ['giving', 'To give'] })), ['ready', 0, 'single', ['giving']])
   assert.throws(() => applyDecision(entry, excluded, { note: '人定', expand: 'passage', status: 'ready' }))
   const partly = verify(wider, { giving: 'equal', given: 'no' })
-  assert.deepEqual(result(verify(partly, { giving: 'equal' })), ['ready', 1, 'multi', ['giving']], '取剩得最少的最窄宽度')
+  const partly2 = verify(partly, { giving: 'equal' })
+  assert.deepEqual(result(partly2), ['ready', 1, 'multi', ['giving']], '取剩得最少的最窄宽度')
   const never = verify(verify(wider, { giving: 'equal', given: 'equal' }), { giving: 'equal', given: 'equal' })
   assert.deepEqual(result(never), ['ready', 0, 'single', ['giving', 'given']], '上文没用就退回本句')
   let many = challenge(right, ['x', 'y', 'z'])
@@ -450,16 +451,41 @@ test('QC: equal answers are accepted, edge ones only recorded; context is kept o
   const split = grade(initialState(entry), 'to give', 'gives')
   assert.deepEqual([split.phase, split.suspects], ['challenge', ['gives']])
   assert.deepEqual(result(verify(challenge(split, []), { gives: 'no' })), ['ready', 0, 'single', []], '题难不是信息不够')
-  const wrong = grade(initialState(entry), 'gives', 'gave')
+  // 都错：先核错答案。有一个也该给分就是单空；都不是才带上文。
+  const missed = grade(initialState(entry), 'gives', 'gave')
+  assert.deepEqual([missed.phase, missed.stage, missed.candidates], ['verify', 0, ['gives', 'gave']])
+  const loose = verify(missed, { gives: 'no', gave: 'equal' })
+  assert.deepEqual([loose.phase, loose.stage], ['challenge', 0])
+  const kept = challenge(loose, ['gave', 'given'])
+  assert.deepEqual(kept.candidates, ['given'], '核过的不再核')
+  const both = verify(kept, { given: 'no' })
+  assert.deepEqual([both.stage, both.candidates], [1, ['gave']], '先前的 equal 也带上文再核')
+  assert.deepEqual(result(verify(verify(both, { gave: 'equal' }), { gave: 'equal' })), ['ready', 0, 'single', ['gave']])
+  assert.deepEqual(challenge(loose, []).candidates, ['gave'])
+  const miss = (state, a, b) => verify(grade(state, a, b), { [a]: 'no', [b]: 'no' })
+  const wrong = miss(initialState(entry), 'gives', 'gave')
   assert.deepEqual([wrong.phase, wrong.stage], ['blind', 1])
   assert.deepEqual(result(challenge(grade(wrong, 'to give', 'to give'), [])), ['ready', 1, 'multi', []])
-  const lost = grade(grade(wrong, 'gives', 'gave'), 'gives', 'gave')
+  const lost = miss(miss(wrong, 'gives', 'gave'), 'gives', 'gave')
   assert.deepEqual([...result(lost), qcEntryOf(lost).note], ['review', 'passage', 'passage', [], 'both-wrong'])
   assert.equal(initialState({ ...entry, stages: [] }).done.expand, 'passage')
   assert.deepEqual(result(applyReject(never, '答案有错')), ['rejected', 0, 'rejected', []])
   // 没有提示词的空只填一个词：多个词的候选不算。
   const plain = { ...entry, answers: ['in'], stages: [{ expand: 0, stem: { ...stem, hint: null } }] }
-  assert.equal(applyChallenge(plain, right, { model: 'c', others: ['out of'] }).phase, 'done')
+  assert.equal(applyChallenge(plain, right, { model: 'c', others: ['out of', 'using', 'living'] }).phase, 'done')
+  assert.deepEqual(applyChallenge(plain, right, { model: 'c', others: ['including', 'himself', 'plus', 'ago'] }).candidates, ['including', 'himself', 'plus', 'ago'])
+  // 有提示词的不能自己加情态动词；will 算时态。标准答案本来就有情态动词的除外。
+  assert.equal(fitsQuestionType('can be shaped', 'shape', ['are shaped']), false)
+  assert.equal(fitsQuestionType('will be shaped', 'shape', ['are shaped']), true)
+  assert.equal(fitsQuestionType('could be shaped', 'shape', ['can be shaped']), true)
+
+  // 人看过后改档次，重新定案。
+  const revise = (state, answer, verdict) => applyRevision(entry, state, { answer, verdict, reason: '人定' })
+  assert.deepEqual(result(revise(never, 'giving', 'edge')), ['ready', 0, 'single', ['given']])
+  assert.deepEqual(result(revise(partly2, 'giving', 'edge')), ['ready', 1, 'multi', []])
+  assert.deepEqual(result(revise(challenge(right, []), 'giving', 'equal')), ['ready', 0, 'single', ['giving']])
+  assert.deepEqual(result(revise(applyDecision(entry, never, { note: '人定', expand: 0, status: 'ready', extraAnswers: ['giving', 'given'] }), 'giving', 'no')), ['ready', 0, 'single', ['given']])
+  assert.throws(() => revise(applyReject(never, '答案有错'), 'giving', 'equal'))
 
   const record = validateQcEntry(entry.fingerprint, qcEntryOf(never))
   assert.deepEqual([record.extraAnswers, record.alternatives[0].verdict, record.checkedBy], [['giving', 'given'], 'equal', 'a + b + c + d'])
