@@ -304,7 +304,9 @@ export async function agent(ctx, paper, label, role, prompt, outputs,
 }
 export function prepArgs(item) {
   declareFastListening({}, item.listening ?? null, item.audio)
-  return ['prep', item.paperId, ...(item.audio ? ['--audio', item.audio] : []),
+  // The batch hands its workers to Droid, which has no .claude/agents roles, so there is nothing to
+  // check: record general, and a cloud session that takes the paper over keeps to it (BUB-678).
+  return ['prep', item.paperId, '--general-workers', ...(item.audio ? ['--audio', item.audio] : []),
     ...(item.listening ? ['--listening', item.listening] : []), '--',
     '--paper-name', item.paperName, '--provenance', item.provenance.source,
     '--year', String(item.provenance.year), '--month', String(item.provenance.month),

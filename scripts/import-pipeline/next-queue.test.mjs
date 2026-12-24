@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -61,4 +61,18 @@ test('each dispatched kind names a role that exists; a paper without the record 
   assert.deepEqual(withAgent({ kind: 'judgement', worker: { kind: 'worker', round: 2 } }, 'light'),
     { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer' } })
   assert.deepEqual(withAgent({ kind: 'inspect' }, 'light'), { kind: 'inspect' })
+})
+
+test('--general-workers changes the recorded roles only until the proofreaders are handed out', () => {
+  const resolve = (fields) => resolveWorkerRoles({ generalAsked: false, initialized: false, dispatched: false, ...fields })
+  assert.equal(resolve({}), 'light')
+  assert.equal(resolve({ generalAsked: true }), 'general')
+  assert.equal(resolve({ recorded: 'light', generalAsked: true }), 'general')
+  assert.equal(resolve({ recorded: 'light', generalAsked: true, initialized: true }), 'general')
+  assert.throws(() => resolve({ recorded: 'light', generalAsked: true, initialized: true, dispatched: true }), /不能再改用 --general-workers/u)
+  // Leaving the flag out on a rerun never switches a paper back.
+  assert.equal(resolve({ recorded: 'general' }), 'general')
+  assert.equal(resolve({ recorded: 'general', generalAsked: true, initialized: true, dispatched: true }), 'general')
+  assert.equal(resolve({ recorded: 'light', initialized: true, dispatched: true }), 'light')
+  assert.equal(resolve({ initialized: true, dispatched: true }), 'general')
 })

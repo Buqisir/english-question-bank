@@ -38,6 +38,17 @@ export function proofreadTier(pages) {
 const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-reviewer' }
 const lightRole = ({ kind, round }) => kind === 'worker' ? (round === 1 ? 'import-proofreader' : 'import-writer') : LIGHT_ROLES[kind]
 
+// Which roles a `prep` run records. --general-workers can still change the record until the
+// proofreaders are handed out; after that a paper cannot switch, and asking for it is an error.
+// A paper started before the roles existed has no record and stays on general subagents.
+export function resolveWorkerRoles({ recorded, generalAsked, initialized, dispatched }) {
+  if (!generalAsked) return recorded ?? (initialized ? 'general' : 'light')
+  if (recorded === 'light' && dispatched) {
+    throw new Error('这份卷的校对已按轻装角色派出，不能再改用 --general-workers。去掉这个参数继续；角色认不到就换一个认得到的会话接着做')
+  }
+  return 'general'
+}
+
 // One paper uses one way of dispatching from start to end: `prep` records it, and a paper started
 // before the roles existed has no record and stays on general subagents.
 export function withAgent(item, workerRoles) {
