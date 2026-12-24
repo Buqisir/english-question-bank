@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { stampGrammarFillDerivedFields } from '../../server/paper-import-ai/analyzeGrammarFill.mjs'
+import { grammarFillReasonRoleConflicts } from '../../server/paper-import-ai/grammarFillReasonRole.mjs'
 import { finalizePublicSearchMetadata, validateAuthoredPublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -15,6 +16,7 @@ import { importLocalReviewCandidate } from './review.mjs'
 export const GRAMMAR_LABEL_RULE = 'K1.grammar-label'
 export const MISSING_METADATA_RULE = 'K2.search-metadata-missing'
 export const GRAMMAR_ANALYSIS_FILE = 'analysis-grammar.json'
+const ROUTES = new Map(JSON.parse(readFileSync(new URL('../../server/paper-import-ai/grammar-fill-similarity-v1.json', import.meta.url), 'utf8')).map(spec => [spec.facet_key, spec]))
 const DERIVED = ['tense', 'voice', 'agreementSensitive', 'form', 'similarityForm']
 
 const labelOf = item => (item ? { facetKey: item.facetKey, role: item.role ?? null, route: item.similarityProfile?.route ?? null, features: item.similarityProfile?.features ?? [] } : null)
@@ -23,6 +25,11 @@ const same = (left, right) => stableStringify(left) === stableStringify(right)
 const plain = label => (label ? { facetKey: label.facetKey, role: label.role, route: label.route, features: label.features } : null)
 const text = label => (label ? [label.facetKey.replace(/^grammar-fill\./u, ''), label.route, ...label.features].join(' / ') : '没有')
 const relabel = (item, to) => Object.assign(item, { facetKey: to.facetKey, role: to.role, similarityProfile: { ...item.similarityProfile, route: to.route, features: [...to.features] } })
+const knownLabel = ({ facetKey, role, route, features }) => {
+  const spec = ROUTES.get(facetKey)
+  return Boolean(spec?.routes.includes(route)) && features.every(feature => spec.features.includes(feature)) && new Set(features).size === features.length
+    && (facetKey === 'grammar-fill.given.verb.non-finite' ? typeof role === 'string' && route.startsWith(`${role}-`) : role === null)
+}
 const approvalProblem = detail => (typeof detail.reason !== 'string' || !/\p{Script=Han}/u.test(detail.reason) ? '改动要写中文理由'
   : typeof detail.ownerRef !== 'string' || !detail.ownerRef.trim() ? '改考点标签要写明 Owner 批准（detail.ownerRef）' : null)
 
@@ -34,6 +41,7 @@ const approvalProblem = detail => (typeof detail.reason !== 'string' || !/\p{Scr
 export function applyGrammarLabel({ sidecar, lecture, paperId, detail }) {
   const { q, from, to, lectureReason } = detail ?? {}
   if (!Number.isInteger(q) || !isLabel(to) || !isLabel(from?.metadata) || !(from.lecture === null || isLabel(from.lecture))) return { reason: '没写清题号、现有标签和改后标签' }
+  if (!knownLabel(to)) return { reason: `第 ${q} 题改后的标签 ${text(to)} 不在考点表里，或 role 和路线不配` }
   const problem = approvalProblem(detail)
   if (problem) return { reason: problem }
   const questionId = `question:${paperId}:${q}`
@@ -44,18 +52,23 @@ export function applyGrammarLabel({ sidecar, lecture, paperId, detail }) {
   for (const [where, item, expected] of [['检索元数据', items[0], from.metadata], ['讲评', blank, from.lecture]]) {
     if (!same(labelOf(item), plain(expected))) return { reason: `第 ${q} 题${where}现在的标签是 ${text(labelOf(item))}，不是清单写的 ${text(expected)}` }
   }
-  if (lectureReason && (!blank || !lectureReason.before || typeof lectureReason.after !== 'string' || blank.reason.split(lectureReason.before).length !== 2)) {
+  if (lectureReason && (!blank || !lectureReason.before || typeof lectureReason.after !== 'string'
+    || typeof blank.reason !== 'string' || blank.reason.split(lectureReason.before).length !== 2 || !blank.reason.replace(lectureReason.before, () => lectureReason.after).trim())) {
     return { reason: `第 ${q} 题讲评里要改的那句话对不上` }
   }
   const changed = { metadata: !same(labelOf(items[0]), plain(to)), lecture: Boolean(blank) && (!same(labelOf(blank), plain(to)) || Boolean(lectureReason)) }
   if (!changed.metadata && !changed.lecture) return { reason: `第 ${q} 题已经是改后的标签` }
+  // The words students read must name the same role as the label (the lecture gate has the same rule).
+  const reason = lectureReason ? blank.reason.replace(lectureReason.before, () => lectureReason.after) : blank?.reason
+  const [conflict] = changed.lecture ? grammarFillReasonRoleConflicts({ facetKey: to.facetKey, role: to.role, reason }) : []
+  if (conflict) return { reason: `第 ${q} 题讲评写着「${conflict.quote}」，和改后的标签 ${text(to)} 矛盾，先改讲解` }
   relabel(items[0], to)
   if (changed.lecture) {
     const stamped = Object.values(lecture.blanks).some(item => DERIVED.some(key => Object.hasOwn(item, key)))
     relabel(blank, to)
     for (const key of DERIVED) delete blank[key]
     if (stamped) stampGrammarFillDerivedFields({ blanks: { [questionId]: blank } })
-    if (lectureReason) blank.reason = blank.reason.replace(lectureReason.before, () => lectureReason.after)
+    if (lectureReason) blank.reason = reason
   }
   return { questionId, ...changed }
 }

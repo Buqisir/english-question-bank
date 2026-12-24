@@ -54,6 +54,9 @@ test('K1 leaves both sides alone when either label, the question or the approval
     [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: ADJECTIVE, ownerRef: '' }, /Owner 批准/u],
     [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE }, to: ADJECTIVE }, /没写清/u],
     [{ metadata: PARTICIPLE }, { from: { metadata: PARTICIPLE, lecture: PARTICIPLE }, to: ADJECTIVE, lectureReason: { before: '不在里面', after: '' } }, /那句话对不上/u],
+    [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: { ...ADJECTIVE, route: 'made-up' } }, /不在考点表里/u],
+    [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: { ...PARTICIPLE, role: 'adverbial' } }, /role 和路线不配/u],
+    [{ metadata: PARTICIPLE }, { from: { metadata: PARTICIPLE, lecture: PARTICIPLE }, to: ADJECTIVE, lectureReason: { before: '用现在分词形式的（demanding）。', after: '' } }, /那句话对不上/u],
     [{ metadata: ADJECTIVE, lecture: null }, { from: { metadata: ADJECTIVE, lecture: null }, to: ADJECTIVE }, /已经是改后的标签/u],
   ]
   for (const [setup, detail, reason] of cases) {
@@ -93,4 +96,14 @@ test('a first lecture takes the label list in the same revision, and a list that
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('a label whose role contradicts the reason students read is refused until the reason changes too', () => {
+  const ADVERBIAL = label('given.verb.non-finite', 'adverbial-active', 'adverbial')
+  const state = () => { const value = fixture({ metadata: ADVERBIAL, lecture: ADVERBIAL }); value.lecture.blanks[ID].reason = '分词短语在句中作状语。'; return value }
+  const detail = { from: { metadata: ADVERBIAL, lecture: ADVERBIAL }, to: PARTICIPLE }
+  const refused = state()
+  match(run(refused, detail).reason, /作状语.*矛盾/u)
+  deepStrictEqual(refused, state())
+  equal(run(state(), { ...detail, lectureReason: { before: '作状语', after: '作表语' } }).lecture, true)
 })
