@@ -7,6 +7,7 @@
 //   2. 找别的答案：给出标准答案，让一个模型列出别的也可能成立的答案；盲做做错的答案也算候选。
 //   3. 核别的答案，分三档：equal 同样该给分；edge 语法勉强通但不该给分；no 不对。edge 只记下，不影响唯一。
 //      有 equal 才向前带 1 句、2 句再核，取 equal 剩得最少的最窄宽度；比本句少才算上文有用，否则退回本句。
+//      带上文后要排除一个 equal，必须抄出新加的上文里和它冲突的原词（conflict）；抄不出、或本句里就有的，仍算 equal。
 //   定下的宽度上还剩的 equal 写进 extraAnswers，判分时算对；剩 3 个以上的标 review 给人看。
 // 只给本句是单空题（tier single），带上文是多空题（tier multi），留在原篇是 passage。
 // 每一轮作答、每个候选答案的档次和理由、模型名和切题规则版本都写进质检记录。
@@ -18,9 +19,11 @@
 //   qc.mjs grade     --queue q --state s --answers a --model A --answers2 b --model2 B      {"id","answer","facet"?}
 //   qc.mjs challenge --queue q --state s --out f.jsonl                         {"id","text","answers"}
 //   qc.mjs challenged --queue q --state s --answers a --model C                  {"id","others":[]}
-//   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates"}
-//   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","verdict","reason"}]}
+//   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates","added"?}，added 是带上文时新加的那几句
+//   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","verdict","reason","conflict"?}]}
+//   qc.mjs recheck   --queue q --state s                                       带上文后排除过 equal 的题，退回去重新核
 //   qc.mjs reject    --queue q --state s --answers a                           {"id","note"}，答案本身有错等，不进题库
+//   qc.mjs decide    --queue q --state s --answers a                           {"id","note","expand","status","extraAnswers":[]}，人看过后定的去向
 //   qc.mjs facets    --queue q --state s --out f.jsonl                         {"id","text"}，盲做时写的考点和现有标签不同的，交另一个模型重判
 //   qc.mjs label     --queue q --state s --out f.jsonl                         {"id","kind","text"}，细类里程序算不出的
 //   qc.mjs labelled  --queue q --state s --answers a --model E                 {"id","value"}
@@ -93,13 +96,49 @@ export function applyChallenge(entry, state, { model, others }) {
   return candidates.length ? { ...next, phase: 'verify' } : settle(entry, next)
 }
 
+const plain = text => String(text ?? '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()
+const contains = (text, quote) => {
+  const found = plain(text)
+  for (let at = found.indexOf(quote); at >= 0; at = found.indexOf(quote, at + 1)) {
+    if (!/[a-z0-9]/.test(found[at - 1] ?? '') && !/[a-z0-9]/.test(found[at + quote.length] ?? '')) return true
+  }
+  return false
+}
+
+/** 比开始核的宽度多带的那几句。 */
+export function addedContext(entry, state) {
+  const narrow = entry.stages[state.base].stem.before.trimStart()
+  const wide = entry.stages[state.stage].stem.before
+  const at = wide.lastIndexOf(narrow)
+  return at < 0 ? wide : wide.slice(0, at)
+}
+
+/** 抄来的词确实在新加的上文里，而且本句里没有。 */
+export function isContextConflict(entry, state, conflict) {
+  const quote = plain(conflict)
+  return Boolean(quote) && contains(addedContext(entry, state), quote) && !contains(blindText(entry.stages[state.base].stem), quote)
+}
+
+/** 带上文后排除过 equal 的题，退回到第一次带上文、重新核；别的题返回 null。 */
+export function reopenContext(entry, state) {
+  if (state.phase !== 'done' || state.base === null) return null
+  const start = entry.stages[state.base].expand
+  if (!state.alternatives.some(item => item.stage > start && item.verdict !== 'equal')) return null
+  const alternatives = state.alternatives.filter(item => item.stage === start)
+  return { ...state, phase: 'verify', stage: state.base + 1, alternatives, candidates: distinct(alternatives.filter(item => item.verdict === 'equal').map(item => item.answer)),
+    extraAnswers: [], note: null, done: null }
+}
+
 /** 核候选。有 equal 且还能带上文，就把这些 equal 放到下一宽度再核。漏判的候选不推进，返回 null。 */
 export function applyVerify(entry, state, { model, verdicts }) {
   const byAnswer = new Map((verdicts ?? []).map(verdict => [answerForm(verdict.answer), verdict]))
   const checked = state.candidates.map(answer => {
     const found = byAnswer.get(answerForm(answer))
-    return VERDICTS.includes(found?.verdict)
-      ? { stage: entry.stages[state.stage].expand, model, answer, verdict: found.verdict, reason: String(found.reason ?? '') } : null
+    if (!VERDICTS.includes(found?.verdict)) return null
+    const item = { stage: entry.stages[state.stage].expand, model, answer, verdict: found.verdict, reason: String(found.reason ?? '') }
+    if (state.stage === state.base || found.verdict === 'equal') return item
+    return isContextConflict(entry, state, found.conflict) ? { ...item, conflict: String(found.conflict).trim() }
+      : { ...item, verdict: 'equal', reason: `上文没有冲突的原词，仍算同样给分（原判 ${found.verdict}：${item.reason}）` }
   })
   if (checked.includes(null)) return null
   const next = { ...state, alternatives: [...state.alternatives, ...checked] }
@@ -110,6 +149,13 @@ export function applyVerify(entry, state, { model, verdicts }) {
 
 /** 答案本身有错之类，人定的不进题库。 */
 export const applyReject = (state, note) => ({ ...state, phase: 'done', candidates: [], extraAnswers: [], note, done: { status: 'rejected', expand: 0 } })
+
+/** 人看过后定的去向：出题的宽度、收下的答案。 */
+export function applyDecision(entry, state, { note, expand, status, extraAnswers = [] }) {
+  const stage = entry.stages.findIndex(item => item.expand === expand)
+  if (!note || !['ready', 'review'].includes(status) || expand !== 'passage' && stage < 0 || expand === 'passage' && status === 'ready') throw new Error(`${entry.fingerprint}：定的去向不完整`)
+  return { ...state, phase: 'done', stage: Math.max(stage, 0), candidates: [], extraAnswers: distinct(extraAnswers).filter(answer => answerMatchKind(answer, entry.answers) === null), note, done: { status, expand } }
+}
 
 export const tierOf = state => (state.done?.status === 'rejected' ? 'rejected' : state.done?.expand === 'passage' ? 'passage' : state.done?.expand === 0 ? 'single' : 'multi')
 
@@ -220,7 +266,8 @@ function main() {
   const TASKS = {
     blind: ['blind', entry => ({ text: textOf(entry) })],
     challenge: ['challenge', entry => ({ text: textOf(entry), answers: entry.answers })],
-    verify: ['verify', entry => ({ text: textOf(entry), answers: entry.answers, candidates: state[entry.fingerprint].candidates })],
+    verify: ['verify', entry => ({ text: textOf(entry), answers: entry.answers, candidates: state[entry.fingerprint].candidates,
+      ...(state[entry.fingerprint].stage > state[entry.fingerprint].base ? { added: addedContext(entry, state[entry.fingerprint]).trim() } : {}) })],
   }
   if (TASKS[command]) {
     const [phase, shape] = TASKS[command]
@@ -283,6 +330,26 @@ function main() {
     }
     save()
     console.log(JSON.stringify({ rejected: lines.length }))
+    return
+  }
+  if (command === 'decide') {
+    const lines = readLines(required('--answers'))
+    for (const line of lines) {
+      if (!byFingerprint.has(line.id)) fail(`${line.id}：不在清单里`)
+      state[line.id] = applyDecision(byFingerprint.get(line.id), state[line.id], line)
+    }
+    save()
+    console.log(JSON.stringify({ decided: lines.length }))
+    return
+  }
+  if (command === 'recheck') {
+    let reopened = 0
+    for (const entry of queue.items) {
+      const next = reopenContext(entry, state[entry.fingerprint])
+      if (next) { state[entry.fingerprint] = next; reopened += 1 }
+    }
+    save()
+    console.log(JSON.stringify({ reopened }))
     return
   }
   if (command === 'facets') {

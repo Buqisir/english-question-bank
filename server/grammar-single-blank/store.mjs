@@ -119,6 +119,8 @@ export function validateQcEntry(fingerprint, entry) {
       answer: String(item?.answer ?? '').slice(0, 80),
       verdict: oneOf(item?.verdict, ['equal', 'edge', 'no'], fail, 'alternatives.verdict'),
       reason: String(item?.reason ?? '').slice(0, 200),
+      // 带上文后排除它的凭据：新加的上文里和它冲突的原词。
+      ...(item?.conflict ? { conflict: String(item.conflict).slice(0, 200) } : {}),
     })) : [],
     // 细类里程序算不出、由质检标的三样（shared/grammar-single-blank/fine.mjs）。
     partner: oneOf(entry.partner, Object.keys(PREPOSITION_PARTNERS), fail, 'partner'),

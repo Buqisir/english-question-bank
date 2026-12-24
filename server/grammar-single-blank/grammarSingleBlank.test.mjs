@@ -400,12 +400,12 @@ test('spelling variants count as the same answer; extra QC answers are accepted 
 })
 
 test('QC: equal answers are accepted, edge ones only recorded; context is kept only when it rules an equal answer out', async () => {
-  const { gradeRound, applyChallenge, applyVerify, applyReject, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
+  const { gradeRound, applyChallenge, applyVerify, applyReject, applyDecision, reopenContext, isContextConflict, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
   const stem = { before: 'He began ', hint: 'give', after: ' money.' }
-  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [0, 1, 2].map(expand => ({ expand, stem })) }
+  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: ['', 'It was 1905. ', 'Long ago, he had nothing. It was 1905. '].map((added, expand) => ({ expand, stem: { ...stem, before: added + stem.before } })) }
   const grade = (state, a, b) => gradeRound(entry, state, [{ model: 'a', answer: a }, { model: 'b', answer: b }])
   const challenge = (state, others) => applyChallenge(entry, state, { model: 'c', others })
-  const verify = (state, verdicts) => applyVerify(entry, state, { model: 'd', verdicts: Object.entries(verdicts).map(([answer, verdict]) => ({ answer, verdict, reason: 'r' })) })
+  const verify = (state, verdicts, conflict = 'It was 1905') => applyVerify(entry, state, { model: 'd', verdicts: Object.entries(verdicts).map(([answer, verdict]) => ({ answer, verdict, reason: 'r', conflict })) })
   const result = state => { const { status, expand, tier, extraAnswers } = qcEntryOf(state); return [status, expand, tier, extraAnswers] }
 
   const right = grade(initialState(entry), 'to give', 'To  give')
@@ -421,6 +421,16 @@ test('QC: equal answers are accepted, edge ones only recorded; context is kept o
   assert.deepEqual([wider.phase, wider.stage, wider.candidates], ['verify', 1, ['giving', 'given']])
   assert.equal(qcEntryOf(wider), null)
   assert.deepEqual(result(verify(wider, { giving: 'no', given: 'edge' })), ['ready', 1, 'multi', []], '上文排除干净')
+  assert.deepEqual(result(verify(verify(wider, { giving: 'no', given: 'edge' }, '1906'), { giving: 'no', given: 'edge' }, 'began')), ['ready', 0, 'single', ['giving', 'given']], '抄的词不在上文里、或本句里就有，不算排除')
+  assert.equal(isContextConflict(entry, wider, 'it  WAS 1905'), true)
+  assert.equal(isContextConflict(entry, wider, 't was'), false, '要整词')
+  const excluded = verify(wider, { giving: 'no', given: 'edge' })
+  assert.equal(validateQcEntry(entry.fingerprint, qcEntryOf(excluded)).alternatives.at(-1).conflict, 'It was 1905')
+  const reopened = reopenContext(entry, excluded)
+  assert.deepEqual([reopened.phase, reopened.stage, reopened.candidates, reopened.alternatives.length], ['verify', 1, ['giving', 'given'], 2])
+  assert.equal(reopenContext(entry, challenge(right, [])), null)
+  assert.deepEqual(result(applyDecision(entry, excluded, { note: '人定', expand: 0, status: 'ready', extraAnswers: ['giving', 'To give'] })), ['ready', 0, 'single', ['giving']])
+  assert.throws(() => applyDecision(entry, excluded, { note: '人定', expand: 'passage', status: 'ready' }))
   const partly = verify(wider, { giving: 'equal', given: 'no' })
   assert.deepEqual(result(verify(partly, { giving: 'equal' })), ['ready', 1, 'multi', ['giving']], '取剩得最少的最窄宽度')
   const never = verify(verify(wider, { giving: 'equal', given: 'equal' }), { giving: 'equal', given: 'equal' })
