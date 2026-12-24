@@ -206,11 +206,64 @@ const overflow = root => [...root.querySelectorAll('.figure-block-part:not([data
 })
 
 const vite = await import('../app/node_modules/vite/dist/node/index.js')
-const server = await vite.createServer({ root: path.resolve('app'), server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
+// 一道题里放一张图：点题的回调记在 window.questionClicks。图上的字特意小，电脑上也不到 11px。
+const inQuestion = {
+  name: 'figure-in-question',
+  resolveId: id => id.endsWith('virtual:figure-in-question') ? '\0figure-in-question' : null,
+  load: id => id === '\0figure-in-question' ? `
+    import { createElement } from 'react'
+    import { createRoot } from 'react-dom/client'
+    import { FigureBlock } from '/src/shared-ui/papersurface/FigureBlock.tsx'
+    window.questionClicks = 0
+    const item = document.body.appendChild(document.createElement('div'))
+    item.id = 'question-with-figure'
+    createRoot(item).render(createElement('div', { onClick: () => { window.questionClicks += 1 } },
+      createElement(FigureBlock, { block: ${JSON.stringify({ ...blocks.chart, fontSize: 8 })}, widthRatio: 1, source: { src: 'data:,', width: 600 } })))
+  ` : null,
+}
+const server = await vite.createServer({ root: path.resolve('app'), plugins: [inQuestion], server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
 await server.listen()
 const playwright = await import('../app/node_modules/playwright/index.js')
 const browser = await playwright.default.chromium.launch({ headless: true, channel: 'chromium' })
 try {
+  // 题干里的图：开关弹层不算点题；电脑上字小也不给「放大看」；开着时转屏，弹层留着，关了不再自己出来。
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    const { consumption, groupId } = consumptionWith('chart')
+    await page.route('**/qa/canonical-reading-consumption.json', route => route.fulfill({ json: consumption }))
+    await page.goto(new URL(`canonical-reading-qa.html?groupId=${encodeURIComponent(groupId)}`, server.resolvedUrls.local[0]).href)
+    const item = page.locator('#question-with-figure')
+    const paperWidth = width => item.evaluate((node, value) => { node.style.width = `${value}px`; node.style.containerType = 'inline-size' }, width)
+    await page.addScriptTag({ type: 'module', url: '/@id/virtual:figure-in-question' })
+    await item.locator('.figure-block').waitFor()
+    await paperWidth(794)
+    await item.getByRole('button', { name: '看原图' }).waitFor()
+    assert.equal(await item.getByRole('button', { name: '放大看' }).count(), 0, 'no larger view on a wide screen')
+    for (const [button, title] of [['放大看', '放大看图'], ['看原图', '卷面原图']]) {
+      await paperWidth(318)
+      await item.getByRole('button', { name: button }).click()
+      const dialog = page.getByRole('dialog', { name: title })
+      await dialog.locator('.ps-figure-block-original').click()
+      await paperWidth(844)
+      if (button === '放大看') await item.getByRole('button', { name: button }).waitFor({ state: 'detached' })
+      await page.waitForTimeout(400)
+      assert(await dialog.isVisible(), `${title} stays when the phone is turned`)
+      await page.emulateMedia({ media: 'print' })
+      assert(!await dialog.isVisible(), `${title} is not printed`)
+      await page.emulateMedia({ media: 'screen' })
+      await dialog.getByRole('button', { name: '关闭' }).click()
+      await dialog.waitFor({ state: 'detached' })
+      assert(await item.evaluate(node => node.contains(document.activeElement)), `${title} gives the focus back`)
+      await paperWidth(318)
+      await item.getByRole('button', { name: button }).waitFor()
+      await page.waitForTimeout(400)
+      assert.equal(await page.getByRole('dialog').count(), 0, `${title} stays closed`)
+    }
+    assert.equal(await page.evaluate(() => window.questionClicks), 0, 'opening and closing a view is not a click on the question')
+    await item.locator('.figure-block').click()
+    assert.equal(await page.evaluate(() => window.questionClicks), 1)
+    await page.close()
+  }
   await Promise.all(Object.keys(blocks).map(async name => {
     const { consumption, groupId, mediaId } = consumptionWith(name)
     const block = blocks[name]
@@ -229,6 +282,7 @@ try {
     const plainWords = figure.locator(`[data-canonical-figure-region-id="${name === 'chart' ? 'town' : name === 'tree' ? 'supply' : block.parts.find(part => part.paragraphs).id}"] .figure-block-paragraph`).first()
     assert.equal(await plainWords.evaluate(node => getComputedStyle(node).color), await drawn.evaluate(node => getComputedStyle(node).color), `${name}: words keep the paper ink`)
     assert.equal(await drawn.getAttribute('data-figure-layout'), 'wide')
+    assert.equal(await figure.getByRole('button', { name: '放大看' }).count(), 0)
     assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a wide screen`)
     const size = await drawn.evaluate(root => { const { width, height } = root.getBoundingClientRect(); return width / height })
     assert(Math.abs(size - block.canvas.width / block.canvas.height) < 0.01)
@@ -305,7 +359,49 @@ try {
       await figure.getByRole('button', { name: '看原图' }).waitFor()
       assert.equal(await drawn.getAttribute('data-figure-layout'), 'wide')
       assert.equal(await figure.locator('[data-canonical-figure-region-id]').count(), ids.length)
-    } else await figure.locator('[data-figure-layout="stacked"]').waitFor()
+      // 放大看：同一张图连同高亮放大，先滑到标记处；抄的那份不带编号，关掉以后卷面照旧。
+      const marked = await drawn.evaluate(async root => {
+        const { markFigureQuote } = await import('/src/shared-ui/papersurface/markFigureQuote.ts')
+        window.releaseLarge = markFigureQuote(root.querySelector('[data-canonical-figure-region-id="note"]'), 'Survey', 'e9', 'trap')
+        return root.innerHTML
+      })
+      await page.setViewportSize({ width: 390, height: 844 })
+      const scrolled = await page.evaluate(() => scrollY)
+      await figure.getByRole('button', { name: '放大看' }).click()
+      const large = page.getByRole('dialog', { name: '放大看图' })
+      await large.locator('.figure-block mark').waitFor()
+      await page.waitForTimeout(300)
+      const seen = await large.evaluate(dialog => {
+        const scroller = dialog.querySelector('.ps-figure-block-original'), copy = dialog.querySelector('.figure-block')
+        const mark = dialog.querySelector('mark').getBoundingClientRect(), frame = scroller.getBoundingClientRect()
+        const ids = [...document.querySelectorAll('[id]')].map(node => node.id)
+        return {
+          clipped: [...dialog.querySelectorAll('.figure-block-halo')].every(halo => {
+            const id = /#([^"')]+)/.exec(halo.style.clipPath)?.[1]
+            return Boolean(id && copy.contains(document.getElementById(id)))
+          }) && dialog.querySelectorAll('.figure-block-halo').length > 0,
+          named: dialog.querySelectorAll('[data-canonical-figure-region-id], [data-paper-evidence-id], [data-paper-browse-evidence-line-anchor]').length,
+          repeated: ids.length - new Set(ids).size, slides: scroller.scrollWidth - scroller.clientWidth > 20, moved: scroller.scrollLeft > 0,
+          more: scroller.hasAttribute('data-fade-start'), markSeen: mark.left >= frame.left && mark.right <= frame.right,
+          type: Math.round(parseFloat(getComputedStyle(copy.querySelector('.figure-block-sheet')).fontSize)),
+        }
+      })
+      assert.deepEqual(seen, { clipped: true, named: 0, repeated: 0, slides: true, moved: true, more: true, markSeen: true, type: 16 })
+      await large.getByRole('button', { name: '关闭' }).click()
+      await large.waitFor({ state: 'detached' })
+      assert.equal(await drawn.evaluate(root => root.innerHTML), marked, 'the figure on the paper is untouched')
+      assert.equal(await page.evaluate(() => scrollY), scrolled)
+      await page.evaluate(() => window.releaseLarge())
+      // 没有标记时从左边开始看，右边淡出，看得出还有内容。
+      await figure.getByRole('button', { name: '放大看' }).click()
+      await large.locator('.ps-figure-block-original[data-fade-end]:not([data-fade-start])').waitFor()
+      await large.getByRole('button', { name: '关闭' }).click()
+      await large.waitFor({ state: 'detached' })
+      await page.setViewportSize({ width: 580, height: 844 })
+    } else {
+      await figure.locator('[data-figure-layout="stacked"]').waitFor()
+      assert.equal(await figure.getByRole('button', { name: '放大看' }).count(), 0)
+    }
     assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a phone`)
     if (name !== 'chart') {
     const inset = await drawn.locator('[data-figure-part="box"][data-figure-full] .figure-block-words').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).paddingLeft))
@@ -322,7 +418,7 @@ try {
 
     // 打印：占的地方和原图一样；没有编号、高亮层和按钮。
     const html = printHtml(consumption)
-    for (const screenOnly of ['data-canonical-figure-region-id', 'figure-block-halo"', 'figure-block-area"', '看原图']) {
+    for (const screenOnly of ['data-canonical-figure-region-id', 'figure-block-halo"', 'figure-block-area"', '看原图', '放大看']) {
       assert(!html.includes(screenOnly), `print must not carry ${screenOnly}`)
     }
     // 三款 PDF 会统一改正文的字号和行距，图里的字不能跟着变。
