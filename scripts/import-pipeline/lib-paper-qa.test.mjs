@@ -200,6 +200,17 @@ test('X7: a speaker label without words stops the import, and the lines after it
   assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level }) => [ruleId, level, routeOf(ruleId).route]), [['X7.empty-speaker', 'fail', 'source-check']])
 })
 
+test('X8: a space inside p.m., an address or an ellipsis of a listening script stops the import (BUB-700)', async () => {
+  const { spacedDots } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(spacedDots('It’s 2:00 p. m. now, from 10 a. m.\nW: Richard@ visiontech. co. uk. But . . . it is in the U. K.').map(found => found.trim()),
+    ['p. m.', 'a. m.', 'Richard@ visiontech.', 'co. uk', '. . .', 'U. K.'])
+  assert.deepEqual(spacedDots('At 2:00 p.m. M: mikelee@gilbert.com? See www.eqb.com. Come in. J. K. Rowling is here... I am. Me too. So what?'), [])
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'W: It’s 2:00 p. m. now.' }] } }
+  assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level }) => [ruleId, level, routeOf(ruleId).route]), [['X8.spaced-dots', 'fail', 'repair']])
+})
+
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
   const { writingGivensStop } = await import('./lib-paper-qa.mjs')
   const paper = (notice, skeleton = []) => ({ groups: [{ groupId: 'group:x:writing-application', family: 'application-writing',

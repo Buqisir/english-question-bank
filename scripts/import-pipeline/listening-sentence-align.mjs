@@ -292,7 +292,86 @@ function interpolateSentenceTimes(timings, bounds, reasons, pass) {
   }
 }
 
-function alignPass(source, sentences, sentenceStarts, bounds, words, reasons, pass) {
+// Both passes of one recording keep the same distance from word to word; a second performance drifts. The distance
+// has to hold for the whole passage before one pass may tell when a sentence of the other was said (BUB-700).
+const SAME_RECORDING_SECONDS = 0.35
+export function passShift(first, second) {
+  const shifts = first.flatMap((word, i) => word && second[i] ? [midpoint(second[i]) - midpoint(word)] : [])
+  if (shifts.length < 20) return null
+  const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
+  const shift = middle(shifts)
+  const steady = list => list.filter(value => Math.abs(value - shift) <= SAME_RECORDING_SECONDS).length >= list.length * 0.9
+  const third = Math.ceil(shifts.length / 3)
+  const parts = [shifts.slice(0, third), shifts.slice(third, -third), shifts.slice(-third)]
+  return steady(shifts) && parts.every(part => !part.length || Math.abs(middle(part) - shift) <= 0.15) ? shift : null
+}
+
+// The words an engine heard between two sentences, when they are this sentence in another spelling: "All right."
+// for "Alright.", "Sarah." for "Sara.", "there's" for "there is".
+const letters = text => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/^(?:er+m?|uh+|um+|ah+|hm+|mm+)$/u, 'uh')
+function likeness(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + Number(a[i - 1] !== b[j - 1])))
+    row = next
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length, 1)
+}
+function soundsWritten({ en }, words) {
+  const wanted = letters(en)
+  let best = null
+  for (let from = 0; from < words.length; from++) for (let to = from + 1, said = ''; to <= words.length; to++) {
+    said += letters(words[to - 1].token)
+    if (said.length > wanted.length * 1.5) break
+    const like = likeness(wanted, said)
+    if (like >= 0.7 && like > (best?.like ?? 0)) best = { like, start: words[from].startSeconds, end: words[to - 1].endSeconds }
+  }
+  return best
+}
+
+// A sentence the main reading did not match, from what is sealed: the other recognition of this pass, then the
+// same words in the other pass. `from` says which; what neither heard is left to interpolateSentenceTimes.
+function borrowSentenceTimes(passes, others, sentences, readings) {
+  const fits = (timings, i, { start, end }, bounds) => start < end
+    && start >= (timings.slice(0, i).findLast(item => item.start !== null)?.end ?? bounds.startSeconds) - 0.1
+    && end <= (timings.slice(i + 1).find(item => item.start !== null)?.start ?? bounds.endSeconds) + 0.1
+  const place = (timings, i, { start, end }, bounds, from) => {
+    const low = timings[i - 1]?.end ?? bounds.startSeconds, high = timings[i + 1]?.start ?? bounds.endSeconds
+    timings[i] = { ...timings[i], start: Math.max(start, low), end: Math.min(end, high), approx: true, from }
+  }
+  for (const [n, { timings, bounds }] of passes.entries()) for (const other of others) timings.forEach((timing, i) => {
+    const heard = other[n]?.timings[i]
+    if (timing.start === null && heard?.start != null && fits(timings, i, heard, bounds)) place(timings, i, heard, bounds, 'recognition')
+  })
+  for (const { timings, bounds } of passes) for (const words of readings) timings.forEach((timing, i) => {
+    if (timing.start !== null) return
+    const startSeconds = timings.slice(0, i).findLast(item => item.start !== null)?.end ?? bounds.startSeconds
+    const endSeconds = timings.slice(i + 1).find(item => item.start !== null)?.start ?? bounds.endSeconds
+    const heard = soundsWritten(sentences[i], wordsIn(words, { startSeconds, endSeconds }))
+    if (heard) place(timings, i, heard, bounds, 'recognition')
+  })
+  const shift = passes.length === 2 ? passShift(passes[0].matched, passes[1].matched) : null
+  const known = passes.map(({ timings }) => timings.map(timing => ({ ...timing })))
+  if (shift !== null) for (const [n, { timings, bounds }] of passes.entries()) timings.forEach((timing, i) => {
+    const said = known[1 - n][i]
+    if (timing.start !== null || said.start === null) return
+    const by = n ? shift : -shift, moved = { start: said.start + by, end: said.end + by }
+    // A word stretched over the missing sentence hides it: the neighbour goes back to where the other pass has it.
+    const before = timings.slice(0, i).findLastIndex(item => item.start !== null), after = timings.findIndex((item, j) => j > i && item.start !== null)
+    const at = (j, edge) => known[1 - n][j]?.[edge] == null ? null : known[1 - n][j][edge] + by
+    const opens = at(after, 'start'), closes = at(before, 'end')
+    if (opens !== null && timings[after].start < moved.end && opens >= moved.end - 0.1 && opens < timings[after].end - 0.3) timings[after] = { ...timings[after], start: Math.max(opens, moved.end) }
+    if (closes !== null && timings[before].end > moved.start && closes <= moved.start + 0.1 && closes > timings[before].start + 0.3) timings[before] = { ...timings[before], end: Math.min(closes, moved.start) }
+    if (fits(timings, i, moved, bounds)) place(timings, i, moved, bounds, 'reading')
+  })
+  // Engines end a short sentence up to half a second early; the silence before the next one is free to take.
+  for (const { timings, bounds } of passes) timings.forEach((timing, i) => {
+    if (timing.from) timing.end = Math.max(timing.end, Math.min(timing.end + 0.6, timings[i + 1]?.start ?? (i + 1 < timings.length ? timing.end : bounds.endSeconds)))
+  })
+}
+
+function matchPass(source, sentences, sentenceStarts, bounds, words, reasons, pass) {
   const { matched } = align(source, wordsIn(words, bounds), sentenceStarts)
   const matchRate = matched.filter(Boolean).length / Math.max(1, source.length)
   if (matchRate < 0.8) reasons.add(`pass ${pass}: match below 80%`)
@@ -319,13 +398,16 @@ function alignPass(source, sentences, sentenceStarts, bounds, words, reasons, pa
     }
     return { start, end, matchRate: sentenceRate, approx: timed.some(word => word.approx === true) }
   })
+  return { matchRate, matched, timings, bounds }
+}
+
+function finishPass({ timings, bounds }, reasons, pass) {
   interpolateSentenceTimes(timings, bounds, reasons, pass)
   for (const [i, timing] of timings.entries()) {
     if (timing.start === null || timing.end - timing.start >= 0.35) continue
     const end = Math.min(timing.start + 0.35, timings[i + 1]?.start ?? bounds.endSeconds)
     if (end - timing.start >= 0.35 - epsilon) timing.end = end
   }
-  return { matchRate, timings }
 }
 
 // One recognition may end the last word early, which cuts it off when that sentence plays alone. The clip's own
@@ -361,7 +443,7 @@ export function listeningSentenceTargets(document) {
   }))
 }
 
-function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid) {
+function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, borrow = false) {
   const { segmentId, materialId = material.id ?? segmentId } = material
   const source = []
   const sentenceStarts = new Set()
@@ -397,8 +479,15 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     }
     gaps?.push(...gapCandidates(source, sentenceStarts, bound, asr)
       .map(candidate => ({ materialId, segment: segmentId, pass, ...candidate })))
-    return alignPass(source, sentences, sentenceStarts, bound, words, reasons, pass)
+    return matchPass(source, sentences, sentenceStarts, bound, words, reasons, pass)
   })
+  if (borrow) {
+    const quiet = new Set()
+    borrowSentenceTimes(passes, [asr.apple, asr.whisper].filter(list => list.length && list !== words).map(list =>
+      bounds.map((bound, i) => matchPass(source, sentences, sentenceStarts, bound, list, quiet, i + 1))),
+    sentences, [words, asr.apple, asr.whisper])
+  }
+  passes.forEach((item, i) => finishPass(item, reasons, i + 1))
   const closing = passes.at(-1)?.timings.at(-1)
   const shortEnd = closing?.end
   if (closing?.start != null) closing.end = heardToTheEnd(closing.end, group?.boundaryJudgment?.end?.words?.at(-1), source.at(-1), bounds.at(-1))
@@ -419,20 +508,33 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     sentences: sentences.map(({ tokens, wordCount, ...sentence }, i) => ({ ...sentence,
       passes: passes.map(({ timings }) => {
         const { interpolated, ...timing } = timings[i]
-        if (reasons.size) return { ...timing, start: null, end: null }
+        if (reasons.size) return { ...timing, start: null, end: null, ...(interpolated || timing.start === null ? { lost: true } : {}) }
         return timings[i]
       }) })) }
 }
+
+// A sentence with an evenly split time: neither recognition matched it, in either reading.
+const isGuessed = ({ passes }) => passes.some(pass => pass.interpolated)
 
 export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false }) {
   const asr = readAsr(apple, whisper)
   const instructions = document.sourcePresentation?.instructions ?? document.sourceInstructions
   const candidates = collectGaps ? [] : null
   const segments = listeningSentenceTargets(document).map(target => {
-    const mixed = alignMaterial(target, review, instructions, asr, candidates)
-    if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
-    const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple)
-    return fallback.degraded ? mixed : fallback
+    const time = (gaps, borrow) => {
+      const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, borrow)
+      if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
+      const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, borrow)
+      return fallback.degraded ? mixed : fallback
+    }
+    const former = time(candidates, false)
+    if (!former.degraded && !former.sentences.some(isGuessed)) return former
+    const borrowed = time(null, true)
+    if (borrowed.degraded || former.degraded) return borrowed.degraded ? former : borrowed
+    // Papers sealed before BUB-700 keep the times they have (sentencesFollowAlignment in analyzeListening.mjs).
+    if (borrowed.passes.length !== former.passes.length || !borrowed.sentences.some(({ passes }) => passes.some(({ from }) => from))) return former
+    return { ...borrowed, passes: borrowed.passes.map((clip, n) => ({ ...clip,
+      former: { ...former.passes[n], times: former.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) } })) }
   })
   return { segments, candidates: candidates ?? [] }
 }

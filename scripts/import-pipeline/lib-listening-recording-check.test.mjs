@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
-import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256 } from './lib-listening-recording-check.mjs'
+import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256, untimedSentences } from './lib-listening-recording-check.mjs'
 import { holds, splitRepeats } from './listening-recording-check.mjs'
 
 // One engine's reading: a word every 0.4 s.
@@ -366,6 +366,33 @@ test('a new paper needs a record of this recording, this transcript and these cu
   writeRecord(record => ({ ...record, segments: record.segments.slice(0, 1) }))
   put('materialization/listening-audio/playback.mp3', 'audio')
   assert.deepEqual(codes(), ['MISSING b'])
+})
+
+test('a sentence nobody found in the recording stops the paper until its reason is written (BUB-700)', t => {
+  const { dir, put, materialization, review, record } = paper(t)
+  const [a] = materialization.listening.transcript
+  a.text = 'W: We can leave after lunch tomorrow. Right.'
+  a.instruction = '读一遍'
+  const said = 'We can leave after lunch tomorrow.'.split(' ').map((text, i) => ({ text, start: 5 + i * 0.4, end: 5.3 + i * 0.4 }))
+  const hear = runs => put('window.json', { startSeconds: 0, endSeconds: 110, result: { segments: [{ text: '', start: 0, end: 110, runs }] } })
+  put('listening-review-v1.json', { ...review, evidence: [{ path: 'window.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT' } }] })
+  const stored = record()
+  const readings = heard('We can leave after lunch tomorrow. Right.')
+  Object.assign(stored.segments[0], { readings, differences: [] })
+  const issues = () => { put(LISTENING_RECORDING_CHECK_FILE, stored); return recordingCheckIssues(dir, materialization).filter(({ segmentId }) => segmentId === 'a') }
+  hear([...said, { text: 'Right.', start: 9, end: 9.4 }])
+  assert.deepEqual(issues(), [])
+  hear(said)
+  const [{ code, message }, ...others] = issues()
+  assert.deepEqual([code, others.length], ['NO_REASON', 0])
+  assert.match(message, /逐句时间找不到：「Right\.」第1遍/u)
+  const [item] = untimedSentences(dir, materialization, ['a']).get('a')
+  stored.segments[0].differences = [{ ...item, reason: '听过，说得很轻' }]
+  assert.deepEqual(issues(), [])
+  // A time taken from the other reading that falls on silence was measured with the recording at hand, and stays open.
+  hear([...said, { text: 'Right.', start: 9, end: 9.4 }])
+  stored.segments[0].differences = [item]
+  assert.deepEqual(issues().map(entry => entry.code), ['NO_REASON'])
 })
 
 test('a new paper never goes out with a printed transcript, checked or not', t => {

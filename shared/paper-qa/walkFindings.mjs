@@ -108,6 +108,7 @@ const ROUTES = [
   ['X5.', 1, 'source-check'], // the recording tells who speaks
   ['X6.', 1, 'source-check'],
   ['X7.', 1, 'source-check'],
+  ['X8.', 1, 'repair'], // a space inside p.m., an address or an ellipsis
   ['E', 1, 'source-check'], // sample essays against the source (BUB-689)
   ['M1.', 1, 'source-check'], // a line under words no question asks about: a web link left in the passage
   ['LA', 1, 'source-check'], // listening translation and explanation (BUB-682): rewritten through lecture-redo

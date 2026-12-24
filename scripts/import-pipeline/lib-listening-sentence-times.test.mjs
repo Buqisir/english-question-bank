@@ -1,0 +1,91 @@
+// When a sentence is said, for sentences the main recognition did not match (BUB-700).
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { alignListeningSentences, listeningSentenceTargets, passShift } from './listening-sentence-align.mjs'
+
+const SCRIPT = ['Good evening, sir.', 'Can I help you?', 'I would like a quiet room for two nights please.', 'We have one on the third floor with a view of the lake.',
+  'That sounds lovely, and how much is it?', 'It is ninety dollars a night with breakfast.', 'Great.']
+const TEXT = SCRIPT.map((line, i) => `${i % 2 ? 'M' : 'W'}: ${line}`).join('\n')
+const DOCUMENT = { listening: { transcript: [{ segmentId: 's', text: TEXT, instruction: '读两遍', questionNumbers: [6] }] } }
+const END = 100
+const REVIEW = { groups: [{ segmentId: 's', playback: { startSeconds: 0, endSeconds: END }, occurrences: [{ startSeconds: 0, endSeconds: 45 }, { startSeconds: 45, endSeconds: END }] }] }
+// A word every 0.4 s, 1.5 s between sentences. `heard` maps a sentence to what the engine wrote; null: nothing.
+const reading = (from, heard = {}, drift = 0) => {
+  let at = from
+  return SCRIPT.flatMap((line, i) => {
+    const said = i in heard ? heard[i] : line
+    const start = at + i * drift
+    at += line.split(' ').length * 0.4 + 1.5
+    return said === null ? [] : said.split(' ').map((text, k) => ({ text, start: start + k * 0.4, end: start + k * 0.4 + 0.3 }))
+  })
+}
+const starts = from => { let at = from; return SCRIPT.map(line => { const start = at; at += line.split(' ').length * 0.4 + 1.5; return start }) }
+const window = (...readings) => ({ startSeconds: 0, endSeconds: END, segments: readings.map(runs => ({ start: runs[0].start, end: runs.at(-1).end, runs, words: runs })) })
+const align = (main, other = null) => alignListeningSentences({ document: DOCUMENT, review: REVIEW, apple: other ?? main, whisper: other ? [main] : [] }).segments[0]
+const time = ({ sentences }, i, n) => sentences[i].passes[n]
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.05, `${actual} ≠ ${expected}`)
+
+test('a sentence one recognition lost gets its time from the other one', () => {
+  const lost = window(reading(2, { 1: null }), reading(50, { 1: null }))
+  const found = align(lost, window(reading(2), reading(50)))
+  assert.equal(found.degraded, false)
+  for (const [n, from] of [[0, 2], [1, 50]]) {
+    assert.equal(time(found, 1, n).from, 'recognition')
+    near(time(found, 1, n).start, starts(from)[1])
+  }
+})
+
+test('the same words in another spelling are that sentence; other words are not', () => {
+  const spelled = align(window(reading(2, { 6: 'Greet.' }), reading(50, { 6: 'Greet.' })))
+  assert.deepEqual([0, 1].map(n => time(spelled, 6, n).from), ['recognition', 'recognition'])
+  const different = align(window(reading(2, { 1: 'Shut that door now' }), reading(50, { 1: 'Shut that door now' })))
+  assert.deepEqual([0, 1].map(n => time(different, 1, n).interpolated), [true, true])
+})
+
+test('one reading tells the time of the other when both are the same recording', () => {
+  const found = align(window(reading(2, { 0: null, 1: null }), reading(50)))
+  for (const i of [0, 1]) {
+    assert.equal(time(found, i, 0).from, 'reading')
+    near(time(found, i, 0).start, starts(2)[i])
+  }
+  assert.equal(found.sentences.some(({ passes }) => passes.some(pass => pass.interpolated)), false)
+})
+
+test('two performances tell each other nothing', () => {
+  // The second reading is slower: each sentence comes 0.4 s later than the one before it did.
+  const found = align(window(reading(2, { 1: null }), reading(50, {}, 0.4)))
+  assert.equal(time(found, 1, 0).interpolated, true)
+  const words = (from, drift) => Array.from({ length: 40 }, (_, i) => ({ startSeconds: from + i * (0.4 + drift), endSeconds: from + i * (0.4 + drift) + 0.3 }))
+  near(passShift(words(2, 0), words(50, 0)), 48)
+  assert.equal(passShift(words(2, 0), words(50, 0.02)), null)
+  assert.equal(passShift(words(2, 0).slice(0, 12), words(50, 0).slice(0, 12)), null, 'too few words to tell')
+})
+
+test('a sentence nobody says keeps an even share, marked, so the import can stop on it', () => {
+  const found = align(window(reading(2, { 1: null }), reading(50, { 1: null })))
+  assert.deepEqual([0, 1].map(n => time(found, 1, n).interpolated), [true, true])
+  assert.equal(found.passes[0].former, undefined)
+})
+
+test('papers sealed with the even share still pass; times nobody computed do not', () => {
+  const found = align(window(reading(2, { 0: null, 1: null }), reading(50)))
+  const stored = { segmentId: 's', transcript: TEXT, questionIds: [] }
+  const sentencesOf = segment => mergeListeningSentenceAnalysis({ materials: { s: stored }, questions: {} }, [segment]).materials.s.sentences
+  const now = sentencesOf(found)
+  const former = now.map((sentence, i) => ({ ...sentence, passes: found.passes.map(clip => ({ start: clip.former.times[i][0], end: clip.former.times[i][1] })) }))
+  assert.notDeepEqual(former, now)
+  const follows = sentences => sentencesFollowAlignment({ ...stored, sentences }, now, found.passes)
+  assert.deepEqual([follows(now), follows(former)], [true, true])
+  const moved = structuredClone(former)
+  moved[1].passes[0].start += 0.2
+  assert.equal(follows(moved), false)
+  // Half old, half new is no alignment either program made.
+  assert.equal(follows(former.with(1, now[1])), false)
+})
+
+test('a.m., p.m., addresses and web sites do not end a sentence', () => {
+  const split = text => listeningSentenceTargets({ listening: { transcript: [{ segmentId: 't', text }] } })[0].sentences.map(({ en }) => en)
+  assert.deepEqual(split('W: Open from 9:00 a.m. to 5:00 p.m. every day. Write to mike.lee@gilbert.co.uk or see www.gilbert.com for more. Bye.'),
+    ['Open from 9:00 a.m. to 5:00 p.m. every day.', 'Write to mike.lee@gilbert.co.uk or see www.gilbert.com for more.', 'Bye.'])
+})

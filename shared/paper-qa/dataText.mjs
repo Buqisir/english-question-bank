@@ -9,6 +9,7 @@
 //   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
 //   X7.empty-speaker: a speaker's label with no words, right before the next label.
 //   X6.turn-cut: a line of a dialogue that names no speaker follows one that ended: one person's words, cut.
+//   X8.spaced-dots: "p. m.", "co. uk", "U. K." or ". . ." in a listening script: the player ends a sentence at each dot.
 
 export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
 
@@ -95,6 +96,10 @@ const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.
  * same person's turn, cut where the page wrapped or turned. A cut in mid-sentence is joined on reading
  * (listening-sentences/lineWraps.mjs), and Chinese or marked notes belong to X1.
  */
+// Initials of a person ("J. K. Rowling") are printed with a space and stay.
+const SPACED_DOTS = /\b[ap]\.\s+m\b\.?|\bU\.\s+[KS]\b\.?|\S*@\s+\S+|\S+\.\s+(?:com|co|org|net|edu|gov)\b\S*(?:\s+uk\b)?|\b(?:com|co|org|net|edu|gov)\.\s+(?:uk|cn|au)\b|\.(?:[ \t]+\.)+/giu
+export const spacedDots = (text) => [...String(text ?? '').matchAll(SPACED_DOTS)].map(([found]) => found.replace(/\s+/gu, ' '))
+
 export function cutTurns(text) {
   const lines = String(text ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
   if (lines.filter((line) => LABELLED.test(line)).length < 2) return []

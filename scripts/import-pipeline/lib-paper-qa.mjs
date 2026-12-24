@@ -9,7 +9,7 @@
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
 // run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2),
-// spliced text (X1–X7) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
+// spliced text (X1–X8) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
 // the same data rules over the published library.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,7 @@ import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
-import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, emptySpeakers } from '../../shared/paper-qa/dataText.mjs'
+import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, spacedDots, emptySpeakers } from '../../shared/paper-qa/dataText.mjs'
 import { STRAY_UNDERLINE_RULE } from './lib-stray-underline.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
@@ -197,7 +197,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   }
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...spacedDotIssues(materialization), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
     ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
@@ -210,6 +210,13 @@ function pageMarkIssues(materialization, pageMarks) {
   return (materialization?.listening?.transcript || []).flatMap((segment) => [...new Set(pageMarksIn(segment.text, pageMarks))]
     .map((line) => dataIssue('X4.page-mark', 'fail', segment.segmentId, line,
       `听力原文（${segment.segmentId}）里夹了一行每页页首都有的字，是页眉或页边标记，不是录音里的话；对照原卷删掉`)))
+}
+
+// X8 (BUB-700)
+function spacedDotIssues(materialization) {
+  return (materialization?.listening?.transcript || []).flatMap((segment) => [...new Set(spacedDots(segment.text))]
+    .map((found) => dataIssue('X8.spaced-dots', 'fail', segment.segmentId, found,
+      `听力原文（${segment.segmentId}）里「${found}」中间多了空格，点句子播放时会从点号处断开；去掉空格`)))
 }
 
 // X5 (BUB-682's 38 真题): a wrong W or M prints and reads as the other person.
