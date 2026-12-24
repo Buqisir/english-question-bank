@@ -575,3 +575,9 @@ test('a lecture that carries the printed essay follows a correction; a raw or fo
   followPrintedEssays(documents, { a: 'I saw the cat.' }, {})
   deepStrictEqual(documents['analysis-application.json'], {})
 })
+
+test('BUB-686: a page added by moving a heading is not a reflow of the repair', async () => {
+  const { reflowedPages } = await import('./repair-from-walk.mjs')
+  deepStrictEqual(reflowedPages({ 'largeComplete.pdf': 10, 'economy8.pdf': 8 }, { largeComplete: 9 }), { 'largeComplete.pdf': 9, 'economy8.pdf': 8 })
+  deepStrictEqual(reflowedPages({ 'economy8.pdf': 8 }), { 'economy8.pdf': 8 })
+})

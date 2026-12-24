@@ -12,7 +12,7 @@ import { buildLocalReviewProjection, hydratedEvidenceBase } from './review.mjs'
 import { renderReviewFixedEdition, renderReviewPdfProduct } from '../../server/import-review/reviewPagination.mjs'
 import { PRODUCT_MANIFEST, productInputDigest, readFrozenProducts } from '../../server/paper-import/frozenProducts.mjs'
 import { ABSENT_BY_EXAM_DESIGN, ANALYSIS_PDF_EDITION, NO_LISTENING_PRODUCT_SCHEMA, productFiles, sourceProductEditions } from '../../server/paper-import/pdfProductSet.mjs'
-import { PAPER_PAGINATION_PLAN_FILE_NAME, productPageLimitsForPlan } from '../../server/paper-import/paginationPlan.mjs'
+import { PAPER_PAGINATION_PLAN_FILE_NAME, productPageLimitsForPlan, validatePaperPaginationPlan } from '../../server/paper-import/paginationPlan.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalysisRenderer.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
@@ -43,9 +43,12 @@ async function renderProduct(projection, edition, output) {
   writeFileSync(output, result.pdfBytes, { flag: 'wx' })
   // Not a manifest fact: freeze() reports it apart, so a repair knows which saved plan to revise.
   if (result.strandedHeadingGroupIds?.length) strandedEditions.add(edition)
+  // An edition without a saved plan moves its headings while planning: a repair compares pages before that.
+  if (result.pageCountBeforeHeadings) pagesBeforeHeadings[edition] = result.pageCountBeforeHeadings
   return { sha256: sha256(result.pdfBytes), byteLength: result.pdfBytes.length, pageCount: result.pageCount }
 }
 const strandedEditions = new Set()
+const pagesBeforeHeadings = {}
 
 // BUB-686: revise the saved plan of the named editions so that no section heading stays
 // alone at the foot of a page. Writes pagination-plan.json only; the caller freezes again.
@@ -66,7 +69,12 @@ async function reviseHeadingPlans([dirFlag, dir, editionsFlag, editions]) {
     report.revised.push({ edition, pageCount: result.pageCount, breakSlotIds: plan.editions[edition].breakSlotIds,
       answerBoxHeightsMm: { before, after: result.layout.answerBoxHeightsMm } })
   }
-  if (report.revised.length) writeFileSync(path.join(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME), `${stableStringify(plan)}\n`)
+  if (report.revised.length) {
+    const valid = validatePaperPaginationPlan(plan, { paperId: projection.paperId, sourceDigest: projection.sourceDigest,
+      candidateDigest: projection.candidateDigest, slotBindings: projection.paginationSlotBindings,
+      sourceHasListening: projection.paginationSlotBindings.some(slot => slot.familyContractId === 'listening') })
+    writeFileSync(path.join(rootDir, PAPER_PAGINATION_PLAN_FILE_NAME), `${stableStringify(valid)}\n`)
+  }
   console.log(JSON.stringify(report))
 }
 
@@ -80,7 +88,8 @@ async function renderOne([edition, dirFlag, dir, outputFlag, output, digestFlag,
   if (!selectedEditions(projection, listeningCount).includes(edition)) throw new Error(usage)
   if (renderBinding(rootDir, projection) !== inputDigest) throw new Error('生成期间输入改变')
   const rendered = await renderProduct(projection, edition, output)
-  console.log(JSON.stringify({ ...rendered, ...(strandedEditions.has(edition) ? { strandedHeadings: true } : {}) }))
+  console.log(JSON.stringify({ ...rendered, ...(strandedEditions.has(edition) ? { strandedHeadings: true } : {}),
+    ...(pagesBeforeHeadings[edition] ? { pageCountBeforeHeadings: pagesBeforeHeadings[edition] } : {}) }))
 }
 
 function renderInChild(rootDir, edition, output, inputDigest) {
@@ -95,8 +104,9 @@ function renderInChild(rootDir, edition, output, inputDigest) {
     child.on('close', (code) => {
       if (code !== 0) reject(new Error(`${edition}: ${stderr.trim() || `exit ${code}`}`))
       else {
-        const { strandedHeadings, ...rendered } = JSON.parse(stdout.trim().split('\n').pop())
+        const { strandedHeadings, pageCountBeforeHeadings, ...rendered } = JSON.parse(stdout.trim().split('\n').pop())
         if (strandedHeadings) strandedEditions.add(edition)
+        if (pageCountBeforeHeadings) pagesBeforeHeadings[edition] = pageCountBeforeHeadings
         resolve(rendered)
       }
     })
@@ -186,6 +196,7 @@ async function freeze(args) {
   if (!existsSync(previousDir)) rmdirSync(staging)
   console.log(JSON.stringify({ status: 'local_products_frozen', paperId: projection.paperId, files,
     ...(strandedEditions.size ? { strandedHeadingEditions: selectedFiles.map(file => path.basename(file.path, '.pdf')).filter(edition => strandedEditions.has(edition)) } : {}),
+    ...(Object.keys(pagesBeforeHeadings).length ? { pagesBeforeHeadings } : {}),
     review: 'not_submitted', publication: null }))
 }
 

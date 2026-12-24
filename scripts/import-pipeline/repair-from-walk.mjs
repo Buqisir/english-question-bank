@@ -1324,7 +1324,10 @@ function freezeWithReplan(bundle) {
       { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
     if (run.stdout) process.stdout.write(run.stdout)
     if (run.stderr) process.stderr.write(run.stderr)
-    if (run.status === 0) return { replanned, strandedHeadings: lastJson(run.stdout).strandedHeadingEditions ?? [] }
+    if (run.status === 0) {
+      const { strandedHeadingEditions = [], pagesBeforeHeadings = {} } = lastJson(run.stdout)
+      return { replanned, strandedHeadings: strandedHeadingEditions, pagesBeforeHeadings }
+    }
     const edition = unplannableEdition(run.stderr ?? '')
     const planFile = path.join(bundle, PAPER_PAGINATION_PLAN_FILE_NAME)
     const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
@@ -1354,6 +1357,10 @@ function moveStrandedHeadings(bundle, editions) {
   return report
 }
 
+// Page counts of a freeze as they were before any heading moved.
+export const reflowedPages = (pages, pagesBeforeHeadings = {}) => Object.fromEntries(Object.entries(pages)
+  .map(([name, count]) => [name, pagesBeforeHeadings[name.replace(/\.pdf$/u, '')] ?? count]))
+
 function freezeAndCheck({ bundle, sealed, base, applied }) {
   const listPdfs = () => Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
     .map(name => [name, pdfPages(path.join(bundle, 'products', name))]))
@@ -1362,9 +1369,9 @@ function freezeAndCheck({ bundle, sealed, base, applied }) {
   const metadataOnly = applied.labels.length > 0 && !applied.lectureFiles.length && !applied.changes.length && !applied.joins.length
     && !applied.answerItems.length && !applied.givensAdded && !applied.listeningChanged && !applied.restored.length
   if (!metadataOnly) rmSync(path.join(bundle, 'products'), { recursive: true })
-  const { replanned, strandedHeadings } = metadataOnly ? { replanned: [], strandedHeadings: [] } : freezeWithReplan(bundle)
+  const { replanned, strandedHeadings, pagesBeforeHeadings } = metadataOnly ? { replanned: [], strandedHeadings: [] } : freezeWithReplan(bundle)
   // Page counts are compared before headings move: that step may add a page within the limit.
-  const reflowed = listPdfs()
+  const reflowed = reflowedPages(listPdfs(), pagesBeforeHeadings)
   const headings = strandedHeadings.length ? moveStrandedHeadings(bundle, strandedHeadings) : null
   const after = listPdfs()
   // The receipt says so when the freeze dropped an old listening-only lecture PDF.

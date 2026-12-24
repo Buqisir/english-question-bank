@@ -88,6 +88,21 @@ const geometry = source => ({
   const stuck = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout, plannedBreakGroupIds: [], keepHeadings: true, render: paper(0) })
   assert.deepEqual([stuck.plannedBreakGroupIds, stuck.pageCount, stuck.layout, stuck.strandedHeadingGroupIds], [[], 8, layout, ['cloze']],
     'over the page limit the original layout stands and names its heading')
+  assert.equal(revised.pageCountBeforeHeadings, 8, 'a repair compares page counts from before the move')
+  const slow = await renderExplicitStudentProductPdf(readingHtml, { ...options, layout, plannedBreakGroupIds: [], keepHeadings: true, render: async source => {
+    if (hasBreak(source, 'cloze')) throw Object.assign(new Error('slow'), { code: 'RENDER_TIMEOUT' })
+    return paper(65)(source)
+  } })
+  assert.deepEqual([slow.pageCount, slow.strandedHeadingGroupIds], [8, ['cloze']], 'a slow extra render keeps the layout in hand')
+  // A nine-page economy plan may not lift its cover, even where that alone would fit.
+  const profiles = new Set()
+  await renderExplicitStudentProductPdf(readingHtml, { edition: 'economy8', economyPageLimit: 9, keepHeadings: true, plannedBreakGroupIds: [],
+    layout: { ...layout, profile: 'student-friendly-economy-v2', fontSizePt: 10.5 }, render: async source => {
+      profiles.add(source.match(/data-pdf-student-product="([^"]+)"/)[1])
+      const result = await paper(65)(source)
+      return { ...result, pageCount: hasBreak(source, 'cloze') ? 10 : 9 }
+    } })
+  assert.deepEqual([...profiles], ['student-friendly-economy-v2'])
 }
 
 // Atomic split recovery is a single legal group-break retry per profile.

@@ -412,17 +412,28 @@ export async function keepHeadingsWithText(html, planned, { edition, render, eco
       return null
     }
   }
-  const lifted = planned.layout.figureLayout === 'natural' && planned.layout.profile !== coverLiftProfile
+  // A saved nine- or ten-page economy plan admits only the economy profile.
+  const mayLift = !(edition === 'economy8' && economyPageLimit >= 9)
+  const lifted = mayLift && planned.layout.figureLayout === 'natural' && planned.layout.profile !== coverLiftProfile
     ? { ...planned.layout, profile: coverLiftProfile } : null
-  const kept = await whole(planned.layout) || (lifted && await whole(lifted))
-    || await squeeze(planned.layout) || (lifted && await squeeze(lifted))
+  let kept = null
+  try {
+    kept = await whole(planned.layout) || (lifted && await whole(lifted))
+      || await squeeze(planned.layout) || (lifted && await squeeze(lifted))
+  } catch (error) {
+    // The layout in hand already fits; a slow extra render must not lose it.
+    if (error.name !== 'TimeoutError' && error.code !== 'RENDER_TIMEOUT') throw error
+  }
   if (kept) {
     const breaks = kept.fit.plannedBreakGroupIds
-    const { fit, layout } = await restoreAnswerSpace(kept.fit, kept.layout, { measure, accept, canMeasure })
+    let { fit, layout } = kept
+    try { ({ fit, layout } = await restoreAnswerSpace(fit, layout, { measure, accept, canMeasure })) } catch (error) {
+      if (error.name !== 'TimeoutError' && error.code !== 'RENDER_TIMEOUT') throw error
+    }
     const { searchedCandidates: _count, ...summarized } = await searchFixedPagePdf(applyStudentProductLayout(html, layout, edition), {
       ...policy, natural: fit, renderLimit: 1, render, balanceWhitespace: policy.atMost, requiredBreakGroupIds: breaks })
     return { ...planned, ...summarized, plannedBreakGroupIds: breaks, layout: structuredClone(layout),
-      ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
+      pageCountBeforeHeadings: planned.pageCount, ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
   }
   return { ...planned, strandedHeadingGroupIds: stranded, ...mergeAttempts(planned, { searchedCandidates, timing: timed.timing }) }
 }

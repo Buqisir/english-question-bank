@@ -92,6 +92,7 @@ test('BUB-686: a section heading left alone at a page foot is reported; with its
   assert.deepEqual(found(part, section, instruction, 'A', 'The village lies in a deep valley.', 'Few people visit it.'), [])
   // A writing task is Chinese too: its prompt under the heading is the text itself.
   assert.deepEqual(found('第四部分 写作（共两节，满分 40 分）', '第一节（满分 15 分）', '假定你是李华，你校英语报正在征稿，请你写一篇短文投稿。'), [])
+  assert.deepEqual(found('第一节（满分 15 分）', '根据下面的提示，用英语写一封信。'), [])
   // The last page has nothing after it.
   assert.deepEqual(checkPdfLayout(parseBboxLayout(rows(part))), [])
 })
