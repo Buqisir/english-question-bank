@@ -31,7 +31,7 @@ import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, need
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
-import { connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
@@ -1796,14 +1796,15 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         writeUploadReceipt(resultFile, result)
         return result
       }
+      const listening = [sealed, bundle].map(directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME))
+      const heard = listening.every(file => existsSync(file)) ? listening.map(readJson) : null
+      if (heard) assertTranslationsKept(...heard)
       // A changed transcript or cut is compared with the recording again; reasons stay in the work folder.
       const compared = await refreshRecordingCheck({ paperDir: bundle, work: directory, base: hydratedEvidenceBase(bundle), log: line => console.error(line) })
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
       const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
-      const listening = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
-      const relabel = [sealed, bundle].every(directory => existsSync(listening(directory)))
-        ? connectedSpeechToRelabel(readJson(listening(sealed)), readJson(listening(bundle))) : []
+      const relabel = heard ? connectedSpeechToRelabel(...heard) : []
       if (relabel.length) result.relabelConnectedSpeech = relabel
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,

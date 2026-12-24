@@ -17,7 +17,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeWithReplan } from './lib-freeze-replan.mjs'
 import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
-import { connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { hydratedEvidenceBase, hydrateReviewRevision, prepareReviewPush, reviewCandidate,
@@ -191,6 +191,8 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(path.join(work, 'alignment.json'), aligned)
   const changedSegments = new Set(newEdits.map(({ segmentId }) => segmentId))
   const untranslated = refreshAnalysis(bundle, loaded.materialization, aligned, changedSegments, speakerSegments, analysis)
+  const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  if (existsSync(listeningIn(bundle))) assertTranslationsKept(readJson(listeningIn(sealed)), readJson(listeningIn(bundle)))
   // Beside the work folder, which each run starts empty: reasons and what the engines heard are kept.
   const checkDir = `${work}.recording-check`
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
@@ -216,11 +218,10 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   if (!subject.ok) throw new Error(`本地 finalize 无法封存：${subject.reasonCode}`)
   writeJson(path.join(work, 'manifest.json'), manifest)
   if (untranslated.length) {
-    console.error(`这 ${untranslated.length} 句没有译文（旧译文对不上新原文的已清空），请通过 --analysis 补上，整段译文也要一起核对：\n${
+    console.error(`这 ${untranslated.length} 句线上本来就没有逐句译文，可以通过 --analysis 补上，整段译文也要一起核对：\n${
       untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
   }
   // Every segment's times are worked out again, so more than the edited ones can be here.
-  const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
   const relabelConnectedSpeech = existsSync(listeningIn(bundle)) ? connectedSpeechToRelabel(readJson(listeningIn(sealed)), readJson(listeningIn(bundle))) : []
   writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,

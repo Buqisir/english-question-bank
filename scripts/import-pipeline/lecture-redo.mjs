@@ -25,7 +25,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
-import { connectedSpeechToRelabel, editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel, editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
@@ -391,8 +391,10 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
       merged.push(SEARCH_METADATA_FILE)
     }
     const listeningAt = directory => path.join(directory, NCK1_LISTENING_STAGED_ANALYSIS.path)
-    const relabelConnectedSpeech = merged.includes(NCK1_LISTENING_STAGED_ANALYSIS.path)
-      ? connectedSpeechToRelabel(existsSync(listeningAt(sealed)) ? readJson(listeningAt(sealed)) : null, readJson(listeningAt(bundle))) : []
+    const listeningBefore = existsSync(listeningAt(sealed)) ? readJson(listeningAt(sealed)) : null
+    const listeningAfter = merged.includes(NCK1_LISTENING_STAGED_ANALYSIS.path) ? readJson(listeningAt(bundle)) : listeningBefore
+    assertTranslationsKept(listeningBefore, listeningAfter)
+    const relabelConnectedSpeech = connectedSpeechToRelabel(listeningBefore, listeningAfter)
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
       resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
