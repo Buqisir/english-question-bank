@@ -96,7 +96,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
         </p>}
       </div>
       {/* 练着的时候不出：听写对照那里自己会说，中途冒一行也会把正在写的往下推。 */}
-      {unsent > 0 && !open && <p className="notebook-muted" role="status">还有 {unsent} 条作答没传上，联网后自动补传</p>}
+      {unsent > 0 && !open && <p className="notebook-muted" role="status">还有 {unsent} 条学习记录没传上，联网后自动补传</p>}
       </div>
       {!userId && <Notice kind="info">登录后可以做今日听力</Notice>}
       <SkeletonGate pending={Boolean(userId) && !today && !problem} label="正在挑今天的材料" skeleton={<RowListSkeleton detail />}>
