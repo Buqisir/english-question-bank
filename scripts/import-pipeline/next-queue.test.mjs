@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -59,25 +59,44 @@ test('each dispatched kind names a role that exists; a paper without the record 
   }
   for (const recorded of ['general', undefined]) for (const item of items) assert.equal(withAgent(item, recorded).agent, 'general-purpose')
   // Measured worse in the light role, so it never uses it.
-  assert.equal(withAgent({ kind: 'worker', round: 2, work: 'listening-analysis' }, 'light').agent, 'general-purpose')
+  assert.ok(WORKER_TIERS['listening-analysis'])
+  assert.equal(withAgent(round2Item({ kind: 'listening-analysis' }), 'light').agent, 'general-purpose')
+  assert.equal(withAgent(round2Item({ kind: 'summaries' }), 'light').agent, 'import-writer')
   // A stop can carry the worker it asks for; the orchestrator's own items name no agent.
   assert.deepEqual(withAgent({ kind: 'judgement', worker: { kind: 'worker', round: 2 } }, 'light'),
     { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer' } })
   assert.deepEqual(withAgent({ kind: 'inspect' }, 'light'), { kind: 'inspect' })
 })
 
-test('--general-workers changes the recorded roles only until the proofreaders are handed out', () => {
-  const resolve = (fields) => resolveWorkerRoles({ generalAsked: false, initialized: false, dispatched: false, ...fields })
+test('--general-workers takes a whole paper or one kind of work back to general subagents', () => {
+  assert.equal(askedWorkerRoles(['--audio', 'a.mp3']), null)
+  assert.equal(askedWorkerRoles(['--general-workers']), 'general')
+  assert.equal(askedWorkerRoles(['--general-workers', '--audio', 'a.mp3']), 'general')
+  assert.equal(askedWorkerRoles(['--general-workers', '校对']), 'light-except-proofread')
+  assert.equal(askedWorkerRoles(['--general-workers', '讲评，校对']), 'light-except-proofread+lecture')
+  assert.throws(() => askedWorkerRoles(['--general-workers', '摘要']), /只收「校对」「讲评」/u)
+  const agents = (roles) => [{ kind: 'worker', round: 1 }, { kind: 'worker', round: 2 }, { kind: 'lecture' }, { kind: 'lecture-review' }]
+    .map(item => withAgent(item, roles).agent)
+  assert.deepEqual(agents('light-except-proofread'), ['general-purpose', 'import-writer', 'import-writer', 'import-reviewer'])
+  assert.deepEqual(agents('light-except-lecture'), ['import-proofreader', 'import-writer', 'general-purpose', 'import-reviewer'])
+  assert.deepEqual(agents('light-except-proofread+lecture'), ['general-purpose', 'import-writer', 'general-purpose', 'import-reviewer'])
+})
+
+test('the recorded roles change only until the proofreaders are handed out', () => {
+  const resolve = (fields) => resolveWorkerRoles({ asked: null, initialized: false, dispatched: false, ...fields })
+  const handedOut = { initialized: true, dispatched: true }
   assert.equal(resolve({}), 'light')
-  assert.equal(resolve({ generalAsked: true }), 'general')
-  assert.equal(resolve({ recorded: 'light', generalAsked: true }), 'general')
-  assert.equal(resolve({ recorded: 'light', generalAsked: true, initialized: true }), 'general')
-  assert.throws(() => resolve({ recorded: 'light', generalAsked: true, initialized: true, dispatched: true }), /不能再改用 --general-workers/u)
+  assert.equal(resolve({ asked: 'general' }), 'general')
+  assert.equal(resolve({ recorded: 'light', asked: 'light-except-lecture', initialized: true }), 'light-except-lecture')
+  assert.throws(() => resolve({ recorded: 'light', asked: 'general', ...handedOut }), /不能再改成 general/u)
+  assert.throws(() => resolve({ recorded: 'general', asked: 'light-except-lecture', ...handedOut }), /不能再改成/u)
   // Leaving the flag out on a rerun never switches a paper back.
   assert.equal(resolve({ recorded: 'general' }), 'general')
-  assert.equal(resolve({ recorded: 'general', generalAsked: true, initialized: true, dispatched: true }), 'general')
-  assert.equal(resolve({ recorded: 'light', initialized: true, dispatched: true }), 'light')
-  assert.equal(resolve({ initialized: true, dispatched: true }), 'general')
+  assert.equal(resolve({ recorded: 'general', asked: 'general', ...handedOut }), 'general')
+  assert.equal(resolve({ recorded: 'light', ...handedOut }), 'light')
+  // A paper handed out before the roles existed has no record.
+  assert.equal(resolve(handedOut), 'general')
+  assert.throws(() => resolve({ asked: 'light-except-lecture', ...handedOut }), /不能再改成/u)
 })
 
 test('prep records the roles and next.json repeats them', (t) => {
@@ -92,6 +111,7 @@ test('prep records the roles and next.json repeats them', (t) => {
     return [read('state.json').data.workerRoles, read('next.json').workerRoles]
   }
   assert.deepEqual(prep(), ['light', 'light'])
+  assert.deepEqual(prep('--general-workers', '讲评'), ['light-except-lecture', 'light-except-lecture'])
   assert.deepEqual(prep('--general-workers'), ['general', 'general'])
   assert.deepEqual(prep(), ['general', 'general'])
 })

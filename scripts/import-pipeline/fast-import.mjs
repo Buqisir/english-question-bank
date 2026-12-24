@@ -6,7 +6,7 @@
 // existing CLI gates in dependency order, overlaps independent machine work, and stops where an
 // agent judgement is required. Finished steps are skipped on rerun.
 //
-//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers] [-- <universal-nck1 init args>]
+//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [-- <universal-nck1 init args>]
 //   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
@@ -77,7 +77,7 @@ import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/lis
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
-import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
@@ -457,7 +457,7 @@ async function prep(ctx, args) {
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
   // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
-  const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, generalAsked: own.includes('--general-workers'),
+  const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, asked: askedWorkerRoles(own),
     initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
   if (roles !== ctx.state.data.workerRoles) {
     ctx.state.data.workerRoles = roles
@@ -1034,7 +1034,7 @@ async function afterProofread(ctx, args) {
   say(`\n第二轮：并行派发 ${prompts.length + (solver ? 1 : 0)} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
     say(`\n--- ${label}\n${prompt}`)
-    enqueue(nextFeed, { kind: 'worker', round: 2, work: kind, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
+    enqueue(nextFeed, round2Item({ kind, label, outputs: outputs.map(file => path.relative(root, file)), prompt }))
   }
   if (solver) {
     say(`\n--- ${solver.label}\n${solver.prompt}`)
