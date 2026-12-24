@@ -9,7 +9,7 @@ import type { QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
 import { ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import type { ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
-import type { DictationCauseInfo, DictationSave } from './api'
+import type { SaveDictation } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 import { DictationPanel } from './DictationPanel'
 import { useTextWordLookup } from '../dictionary/useTextWordLookup'
@@ -51,7 +51,7 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
   onCloseDictation: () => void
   onDictationCompared: (compared: boolean) => void
   onSnap: (snap: DockedSheetSnap) => void
-  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+  saveDictation?: SaveDictation
 }) {
   const { answers, selected, dictating, dictationCompared, snap, reviewedSentence } = state
   const answered = answers.some(answer => answer.checked)

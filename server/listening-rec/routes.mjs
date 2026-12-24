@@ -16,6 +16,7 @@ import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { prepareBodyCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
+import { assertStudyOwner } from '../auth/requestOwner.mjs'
 import { createListeningNotebookProjection } from '../listening-notebook/projection.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { STEM_TYPES, TRAP_HINTS, TRAP_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
@@ -115,7 +116,10 @@ function userRoute(method, pattern, handle, { json = false, canonicalTargets = n
       return
     }
     try {
-      if (method !== 'GET') assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin })
+      if (method !== 'GET') {
+        assertSameOrigin(request, { publicOrigin: context.paperTranslation?.config?.publicOrigin })
+        assertStudyOwner(request, context)
+      }
       let input
       if (json) {
         assertJsonContentType(request)
@@ -253,7 +257,12 @@ function saveDictation({ context, input }) {
   const dictation = dictationInput(input)
   const cause = dictationCause({ missed: dictation.missed, unknown: dictation.unknown, isKnown: knownWord() })
   const { labelOf, labelsVersion } = labelsOf(context)
-  const id = withUserDb(context, false, (db, userId) => recordDictation(db, userId, { ...dictation, cause }, new Date().toISOString(), { labelOf, labelsVersion }))
+  const id = withUserDb(context, false, (db, userId) => {
+    // 对照后点「不认识」用同一个 clientId 再存一次，改的是同一条。先前那次有没有传到、断没断过网都一样。
+    const saved = dictation.clientId ? db.prepare('SELECT id, source_asset_version AS sourceAssetVersion FROM listening_dictations WHERE user_id = ? AND client_id = ?')
+      .get(userId, dictation.clientId) : null
+    return recordDictation(db, userId, { ...dictation, ...saved, cause }, new Date().toISOString(), { labelOf, labelsVersion })
+  })
   return { id, cause: { id: cause, label: DICTATION_CAUSES[cause], hint: DICTATION_CAUSE_HINTS[cause] } }
 }
 

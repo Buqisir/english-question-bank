@@ -220,7 +220,8 @@ export type MistakeItem = Source & {
 export type DictationCauseInfo = { id: DictationCause; label: string; hint: string }
 
 export type DictationSave = {
-  id?: string
+  /** 一次对照一个；之后改「不认识」用同一个。 */
+  clientId: string
   paperId: string
   questionId: string
   sourceAssetVersion: number
@@ -229,31 +230,21 @@ export type DictationSave = {
   correct: number
   missed: DictationMissed[]
   unknown: string[]
-  /** 客户端 id：重发同一条只记一次（outbox.ts 自动加）。 */
-  clientId?: string
-  occurredAt?: string
-  /** 听写的是哪一句：第一次对照后把这句放进复习排程（今日听力的到期听写）。 */
+  /** 听写的是哪一句：对照后把这句放进复习排程（今日听力的到期听写）。 */
   sentenceId?: string
+  /** 那一句的原文：补发时卷子可能重新发布过，服务器按它认出是不是同一句。 */
+  sentenceText?: string
   /** 这一句是在哪次练习（核对那次的 session）里听写的；没核对过就不带。 */
   sessionId?: string
 }
 
-/** 听写证据句对照后记一笔；带 id 时改那一笔（对照后再点「不认识」的词）。服务器按高考词表判错因。 */
-export async function saveDictation({ sentenceId, ...dictation }: DictationSave) {
-  const saved = await readResponse<{ id: string; cause: DictationCauseInfo }>(await apiFetchKeepingNetworkErrors('/api/listening-dictations', {
-    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dictation),
-  }))
-  // 第一次对照后（不是改「不认识」）把这句放进复习；失败不影响听写本身。
-  if (sentenceId && !dictation.id) void addDictationCard({ paperId: dictation.paperId, questionId: dictation.questionId, sentenceId }).catch(() => {})
-  return saved
-}
+/** saved 的 cause 是 null：由另一个标签页代发，错因没拿到。pending：已记在本机，发到后还会来一次 saved。 */
+export type DictationSaveState =
+  | { status: 'saved'; cause: DictationCauseInfo | null }
+  | { status: 'pending' }
+  | { status: 'rejected' }
 
-/** 听写过的证据句进复习排程（和单词复习同一个 FSRS 队列，今日听力每天取 2 句）。同一句只建一次。 */
-export async function addDictationCard(sentence: { paperId: string; questionId: string; sentenceId: string }) {
-  return readResponse<{ added: number; available: boolean }>(await apiFetchKeepingNetworkErrors('/api/listening-today/dictation-cards', {
-    method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sentence),
-  }))
-}
+export type SaveDictation = (dictation: DictationSave, onUpdate: (state: DictationSaveState) => void) => void
 
 export type MistakeGroup = { trap: { id: string; label: string; hint: string } | null; items: MistakeItem[] }
 

@@ -404,6 +404,8 @@
   "scripts/verify-source-reference-scoring-v4.mjs": 185.2,
   "scripts/verify-stray-word.mjs": 2.8,
   "scripts/verify-student-product-pdf.mjs": 9.8,
+  "scripts/verify-study-outbox-pages.mjs": 18,
+  "scripts/verify-study-outbox.mjs": 4.4,
   "scripts/verify-teaching-analysis-style.mjs": 0.4,
   "scripts/verify-topbar-back.mjs": 0.1,
   "scripts/verify-trailing-heading-guard.mjs": 0.1,

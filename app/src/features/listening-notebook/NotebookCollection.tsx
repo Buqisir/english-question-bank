@@ -19,7 +19,7 @@ import './listeningNotebook.css'
 
 type Edit = { kind: 'create'; intent: string } | { kind: 'rename' | 'delete'; notebook: Notebook }
 
-export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void }) {
+export function NotebookCollection({ userId, onOpen }: { userId: string; onOpen: (id: string) => void }) {
   const [notebooks, setNotebooks] = useState<Notebook[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -48,11 +48,11 @@ export function NotebookCollection({ onOpen }: { onOpen: (id: string) => void })
     const controller = new AbortController()
     readMistakes(controller.signal).then(result => setMistakes(result.total)).catch(() => {})
     // 今日听力（听力题本后续规划 E 部分）：放在我的错题上面；今天没东西可做或读不到就不出这一行。
-    readToday(controller.signal).then(result => setToday(result.total ? result : null)).catch(() => {})
+    readToday(userId, controller.signal).then(result => setToday(result.total ? result : null)).catch(() => {})
     // 连着听只放核对过的材料；一题都没核对过就不出这个键。
     readAttemptedKeys(controller.signal).then(keys => setCanReplay(keys.size > 0)).catch(() => {})
     return () => controller.abort()
-  }, [])
+  }, [userId])
 
   function openEdit(next: Edit, trigger: HTMLElement | null) {
     returnFocus.current = () => trigger?.isConnected ? trigger : heading.current

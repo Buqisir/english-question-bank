@@ -10,19 +10,19 @@ import { ReviewCard } from '../../shared-ui/ReviewCard.tsx'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton.tsx'
 import { ArrowLeft, ArrowUp, ArrowDown, ChevronRight } from '../../icons'
 import {
+  answerReviewCard,
   fetchWordReviewQueue,
-  flushWordReviewAnswers,
-  queueWordReviewAnswer,
   type IntervalLabel,
   type WordReviewCard,
 } from '../../services/wordReview.ts'
+import { useUnsentCount } from '../../services/studyOutbox.ts'
 import './wordReview.css'
 
 /**
  * 单词复习（线程「做学生复习和多语言释义」，Owner 2026-12-10 定样式）。
  * 一张卡 = 一个义项 + 一句真题原句。认读卡：正面原句、目标词加粗，翻面看本文义；
  * 填空卡：原句挖掉目标词、给本文义和首字母，翻面核对。只有「忘了」「记得」两个键（FSRS Again / Good）。
- * 键盘沿用过生词：空格翻面，↑ 记得，↓ 忘了。作答先进本地待传队列，断网也能做完。
+ * 键盘沿用过生词：空格翻面，↑ 记得，↓ 忘了。作答进学习记录待发箱，断网也能做完。
  * 释义现在只有中文；多语言释义进来后（第 4 步）再放语言菜单。
  */
 
@@ -49,12 +49,6 @@ function pickGloss(card: WordReviewCard) {
   }
   const [lang, text] = Object.entries(card.glosses)[0] ?? ['', '']
   return { text, lang, fallback: Boolean(lang) }
-}
-
-function newMutationId() {
-  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
 /** 照复习卡画：两行原句、一行出处。 */
@@ -84,27 +78,16 @@ export function WordReviewPage({
   const [position, setPosition] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [tally, setTally] = useState({ good: 0, again: 0 })
-  const [unsent, setUnsent] = useState(0)
+  const unsent = useUnsentCount(userId)
   const shownAt = useRef(0)
 
   const load = useCallback(() => {
-    setLoadError(false)
-    fetchWordReviewQueue()
+    fetchWordReviewQueue(userId)
       .then((result) => setCards(result.cards))
       .catch(() => setLoadError(true))
-  }, [])
-
-  useEffect(() => {
-    // 上次没传完的作答先补传，再拉今天的队列，免得刚答过的卡又出来。
-    if (initialCards) return
-    void flushWordReviewAnswers(userId).finally(load)
-  }, [initialCards, load, userId])
-
-  useEffect(() => {
-    const retry = () => { void flushWordReviewAnswers(userId).then(setUnsent) }
-    window.addEventListener('online', retry)
-    return () => window.removeEventListener('online', retry)
   }, [userId])
+
+  useEffect(() => { if (!initialCards) load() }, [initialCards, load])
 
   // 每换一张卡记一下出卡时间，作答时算用时。
   useEffect(() => { shownAt.current = Date.now() }, [position, cards])
@@ -115,15 +98,11 @@ export function WordReviewPage({
 
   const answer = useCallback((rating: 'good' | 'again') => {
     if (!card) return
-    const now = Date.now()
-    queueWordReviewAnswer(userId, {
-      clientMutationId: newMutationId(),
+    if (!initialCards) answerReviewCard(userId, {
       cardId: card.id,
       rating,
-      reviewedAt: new Date(now).toISOString(),
-      durationMs: shownAt.current ? Math.min(now - shownAt.current, 10 * 60 * 1000) : undefined,
+      durationMs: shownAt.current ? Math.min(Date.now() - shownAt.current, 10 * 60 * 1000) : undefined,
     })
-    if (!initialCards) void flushWordReviewAnswers(userId).then(setUnsent)
     setTally((current) => ({ ...current, [rating]: current[rating] + 1 }))
     setPosition((current) => current + 1)
     setFlipped(false)
@@ -151,7 +130,7 @@ export function WordReviewPage({
   if (waiting) {
     body = <SkeletonGate pending={pending} phase={waitPhase} label="正在读取今天要复习的词" skeleton={<ReviewCardSkeleton />} />
   } else if (loadError) {
-    body = <EmptyState scene="offline" role="alert" action={{ label: UI.retry, onClick: load }}>{UI.loadFailed}</EmptyState>
+    body = <EmptyState scene="offline" role="alert" action={{ label: UI.retry, onClick: () => { setLoadError(false); load() } }}>{UI.loadFailed}</EmptyState>
   } else if (total === 0) {
     body = <EmptyState scene="done" action={{ label: UI.backTo, onClick: onBack }}>{UI.empty}</EmptyState>
   } else if (finished) {
