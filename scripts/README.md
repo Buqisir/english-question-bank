@@ -13,6 +13,7 @@
 | `import-pipeline/lecture-render.test.mjs` | BUB-629：捕获合段跨过空格号的完形解析整组显示不出来、高亮落在别的词上，或「有解析但页面渲染不出来」没在送审前拦下（用太原 2025 二模完形的结构，字母已打码） |
 | `import-pipeline/lib-clean-picture.test.mjs` | BUB-616：捕获题图重截或换重画图时丢掉画面、浅色底或原卷文字，没有 Owner 依据就盖标记或换图，或印出的宽度算错 |
 | `import-pipeline/lib-figure-text-check.test.mjs` | BUB-616：捕获导题时表格、页脚或别人的公众号标记被截进题图却没有停下来问 |
+| `import-pipeline/lib-grammar-label.test.mjs` | BUB-663：捕获改考点标签时只改了检索元数据或讲评一边、现有标签对不上还照改、没写 Owner 批准也放行 |
 | `import-pipeline/lib-line-restore.test.mjs` | BUB-607：捕获校对时一行原文被上一行盖掉没有拦下，或返修补回了原卷没有的字 |
 | `import-pipeline/lib-table-image.test.mjs` | BUB-616：捕获截成图片的表格改回原生表格后，格子和原卷 OCR 对不上，或误改了不该改的图 |
 | `import-pipeline/repair-from-walk.test.mjs` | 捕获走查返修改动了字母或数字、覆盖已封存更正、讲评引文或偏移没跟着原文移动、选项句号按少数改，或换绑改到了不相关的摘要 |
