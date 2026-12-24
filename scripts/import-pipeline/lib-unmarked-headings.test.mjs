@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { checkUnmarkedHeadings } from './fast-import.mjs'
-import { glanceMessage, headingLikeLines, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
+import { glanceMessage, sentenceHeadsToGlanceAt, headingLikeLines, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
 
 const LONG = 'These museums are always free, or free on specific days of the week, so plan your visit around them and take a friend along.'
 const FULL = { x: 0.09, width: 0.82 }
@@ -114,4 +114,12 @@ test('the title of a cloze or grammar passage is named and never stops', () => {
   assert.deepEqual(unmarkedHeadings(grammar, []), [])
   assert.match(untitledFamilyMessage(grammar), /grammar-fill 第 2 页：Chinese Landscape Painting/u)
   assert.equal(untitledFamilyMessage(paper([line('Win Theatre Tokens'), line(LONG)])), '')
+})
+
+test('two short sentences standing above their own paragraphs are shown as possible heads, one is not', () => {
+  const heads = ['Eat healthy, exercise, and get enough rest.', '__38__.', 'Look for work-study opportunities.']
+  const passage = paper([line('How to Be Successful in College', { role: 'title' }), ...heads.flatMap(text => [line(text), line(LONG)])], { family: 'seven-choices', slot: 'seven-choices' })
+  assert.deepEqual(texts(sentenceHeadsToGlanceAt(passage, [])), heads)
+  assert.deepEqual(unmarkedHeadings(passage, []), [])
+  assert.deepEqual(sentenceHeadsToGlanceAt(paper([line(LONG), line('Trost thinks so.'), line(LONG)]), []), [])
 })
