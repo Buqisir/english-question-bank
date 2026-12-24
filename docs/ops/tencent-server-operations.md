@@ -192,6 +192,7 @@ for task in response["InvocationTaskSet"]:
 2. 所有差异都走 `Deploy` 的 `auto` 和 `production`，不再等 Owner 批准（Owner 2026-12-04 定）。发现受保护持久化路径时，计划脚本自动判定：判定偏向 `migration`：受保护差异的改动块及前后 8 行里出现建表改表、写数据的 SQL、schema 版本、`PRAGMA` 或 `.exec(` 的按 `migration`（先做数据库快照，上线后不能一键回退代码），其余按 `code-only`。手动选模式只能改得更严。计划绑定目标 SHA、生产基线和受保护持久化路径摘要，任一项变化就停止并重做计划。主机配置与稳定 launcher 走单独维护授权。 [根部署规则](../../AGENTS.md#owner-mac-deployment) · [Deploy workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/deploy.yml)
 3. 跟到部署 job 和控制器回执读回。`plan=success`、`deploy=skipped` 只在部署暂停时出现。核对目标 SHA、生产 SHA、`eqb` / `caddy` 状态和对外健康，再记录到对应 Linear。
 4. 需要且已授权紧邻上一版回退时，在 Actions 打开「回退到上一版」，输入 `ROLLBACK`。控制器依可信 activation 回执决定是否有可用 `previousSha`。迁移上线、历史不明或上一版 release/marker 缺失时该入口拒绝。成功默认开 `deploy-paused` issue，确认要恢复上线后关闭全部打开的暂停 issue，再手动跑 `auto` 或等下一次 main 全绿。关闭 issue 本身只解除 Actions 暂停。回退成功但暂停 issue 创建失败时，先补暂停 issue，保留原回执。 [回退 workflow](https://github.com/Buqisir/english-question-bank/actions/workflows/rollback.yml)
+5. 重启前控制器让服务器不接新的长任务，等手上的做完（BUB-677，Owner 2026-12-23 授权）：最多 5 分钟；有发布在跑就等到它结束，合计 16 分钟还没完，这次部署以 `PUBLICATION_STILL_RUNNING` 失败，什么都没改，等发布结束再重跑 Deploy。API 若在发布途中彻底起不来，这时直接重跑即可：新一轮读不到发布，很快就放行。结果看部署输出里的 `EQB_DEPLOY_YIELD`。要不等直接部署（会切断正在做的任务），在主机上 `touch /opt/eqb/deployments/yield-off`，用完删掉。回退也会等：急着回退、等不及发布结束时，先放这个文件再跑回退。
 
 ### Owner Mac 受限控制器备用
 

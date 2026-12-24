@@ -104,6 +104,7 @@ import {
 } from './lib/tencentTat.mjs'
 import {
   EQB_DEPLOY_CONTROLLER_VERSION,
+  PRODUCTION_CONFIG,
   EQB_DEPLOY_RECEIPT_SCHEMA_VERSION,
   HOST_CONFIGURATION_PATHS,
   PERSISTENCE_AUTHORITY_PATHS,
@@ -4446,6 +4447,113 @@ assert(fixedIdempotent.output.noOp && fixedIdempotent.exitCode === 0, 'same heal
 assert(fixedSuccess.state.buildCalls.length === 5, 'idempotent deployment does not rebuild an existing sealed release')
 assert(fixedSuccess.state.restarts.length === 1, 'idempotent deployment does not restart production')
 rmSync(fixedSuccess.root, { recursive: true, force: true })
+
+section('A deploy lets the long jobs in hand finish before the restart (BUB-677)')
+
+assert(PRODUCTION_CONFIG.yieldFile === '/run/eqb-deploy/yield.json'
+  && readFileSync(path.join(ROOT, 'server/deployYield.mjs'), 'utf8').includes(`DEPLOY_YIELD_FILE = '${PRODUCTION_CONFIG.yieldFile}'`),
+'controller and server name the same yield file')
+// `answer({ elapsedMs, id, polls })` plays the running server: [status, body], or null for no answer.
+async function deployWithLongJobs(answer, { migrate = false, options = {}, prepare = () => {} } = {}) {
+  const fixture = controllerFixture({ persistenceAuthorityChange: migrate, ...options })
+  fixture.config.yieldFile = path.join(fixture.root, 'run', 'yield.json')
+  fixture.state.yields = []
+  let clock = 0
+  let polls = 0
+  const { runSystem } = fixture.dependencies
+  const lease = () => (existsSync(fixture.config.yieldFile) ? JSON.parse(readFileSync(fixture.config.yieldFile, 'utf8')) : null)
+  fixture.dependencies.now = () => clock
+  fixture.dependencies.sleep = async ms => { clock += ms }
+  fixture.dependencies.runSystem = (command, args, runOptions) => {
+    if (command === '/usr/bin/curl' && args.at(-1).endsWith('/api/health/long-jobs')) {
+      const held = lease()
+      fixture.state.yields.push({ ...held, at: clock, mode: statSync(fixture.config.yieldFile).mode & 0o777, sha: fixture.currentSha() })
+      const reply = answer({ elapsedMs: clock, id: held.id, polls: polls++ })
+      if (!reply) throw new Error('fixture API does not answer')
+      return `${typeof reply[1] === 'string' ? reply[1] : JSON.stringify(reply[1])}\n${reply[0]}`
+    }
+    if (command === '/usr/bin/systemctl' && ['restart', 'stop'].includes(args[0])) {
+      fixture.state.stoppedAt ??= { clock, lease: lease() }
+    }
+    return runSystem(command, args, runOptions)
+  }
+  prepare(fixture)
+  const result = await runController({ originalCommand: migrate ? `deploy-reviewed-persistence ${newSha} ${deploymentChangedPathDigest(['server/api.mjs'])}` : `deploy ${newSha}`,
+    config: fixture.config, dependencies: fixture.dependencies })
+  const outcomes = fixture.state.pruningLogs.filter(line => line.startsWith('EQB_DEPLOY_YIELD ')).map(line => JSON.parse(line.slice(17)))
+  const run = path.join(fixture.root, 'run')
+  const left = existsSync(run) && statSync(run).isDirectory() ? readdirSync(run) : []
+  rmSync(fixture.root, { recursive: true, force: true })
+  return { fixture, result, outcomes, left, waitedMs: clock }
+}
+const running = (kind, untilMs) => ({ elapsedMs, id }) => [200, { yieldId: id, jobs: elapsedMs < untilMs ? [{ kind, ageMs: elapsedMs }] : [] }]
+
+for (const migrate of [false, true]) {
+  const label = migrate ? 'migration deploy' : 'ordinary deploy'
+  const { fixture, result, outcomes, left } = await deployWithLongJobs(running('publication', 8 * 60_000), { migrate })
+  const { yields, stoppedAt } = fixture.state
+  assert(result.exitCode === 0 && fixture.state.stoppedAt.clock >= 8 * 60_000, `${label} waits past 5 minutes for a publication, then restarts`)
+  assert(yields.every(item => item.sha === oldSha && item.mode === 0o644 && item.expiresAt > item.at), `${label} asks the old release, with a readable lease that never lapses while it waits`)
+  assert(stoppedAt.lease?.id === yields.at(-1).id, `${label} keeps the server yielding until it stops`)
+  assert(stoppedAt.lease?.expiresAt - stoppedAt.clock > 2.5 * 60_000, `${label} leaves a full lease for the steps before the restart`)
+  assert(outcomes.at(-1).outcome === 'idle' && left.length === 0, `${label} reports the wait and ends the request`)
+}
+{
+  const { fixture, result, outcomes } = await deployWithLongJobs(running('pdf-upgrade-pack', Infinity))
+  assert(result.exitCode === 0 && fixture.state.stoppedAt.clock >= 5 * 60_000 && fixture.state.stoppedAt.clock < 5.2 * 60_000
+    && outcomes[0].outcome === 'timed-out' && outcomes[0].jobs.join() === 'pdf-upgrade-pack', 'a PDF pack is waited for 5 minutes, then cut off')
+}
+for (const migrate of [false, true]) {
+  const { fixture, result, outcomes, left } = await deployWithLongJobs(running('publication', Infinity), { migrate })
+  assert(result.exitCode === 1 && result.output.failureCode === 'PUBLICATION_STILL_RUNNING' && !result.output.rolledBack
+    && fixture.state.restarts.length === 0 && !fixture.state.stoppedAt && left.length === 0
+    && outcomes[0].outcome === 'publication-still-running', `a publication alive after 16 minutes fails the ${migrate ? 'migration' : 'ordinary'} deploy with nothing changed`)
+}
+for (const [label, answer, outcome] of [
+  ['an older release (401)', () => [401, { error: 'auth_required' }], 'unsupported'],
+  ['an older release without users (404)', () => [404, { error: 'Not found' }], 'unsupported'],
+  ['a server that does not answer', () => null, 'unreachable'],
+  ['a server that does not see the request', () => [200, { yieldId: null, jobs: [{ kind: 'finalize' }] }], 'unreachable'],
+  ['an answer that is not JSON', () => [200, '<html>'], 'unreachable'],
+]) {
+  const { fixture, result, outcomes, left, waitedMs } = await deployWithLongJobs(answer)
+  assert(result.exitCode === 0 && fixture.state.restarts.join() === newSha && outcomes[0].outcome === outcome
+    && waitedMs < 10_000 && left.length === 0, `${label} is restarted as before`)
+}
+{
+  // The review of 2026-12-24: a stalled or restarted server must not get its publication cut off.
+  const publishing = running('publication', 4 * 60_000)
+  const stalled = await deployWithLongJobs(input => (input.polls > 1 && input.elapsedMs < 3 * 60_000 ? null : publishing(input)))
+  assert(stalled.result.exitCode === 0 && stalled.fixture.state.stoppedAt.clock >= 4 * 60_000 && stalled.outcomes[0].outcome === 'idle',
+    'a server that stops answering with a publication in hand is waited for')
+  const silent = await deployWithLongJobs(input => (input.polls > 1 ? null : publishing(input)))
+  assert(silent.result.output.failureCode === 'PUBLICATION_STILL_RUNNING' && silent.fixture.state.restarts.length === 0,
+    'one that never answers again fails the deploy with nothing changed')
+  let first
+  const restarted = await deployWithLongJobs(input => {
+    first ??= input.id
+    return input.elapsedMs >= 60_000 && input.id === first ? [200, { yieldId: null, jobs: [{ kind: 'publication' }] }] : publishing(input)
+  })
+  assert(restarted.result.exitCode === 0 && restarted.fixture.state.stoppedAt.clock >= 4 * 60_000
+    && restarted.fixture.state.yields.at(-1).requestedAt >= 60_000, 'a server that restarted while it was waited for is asked again')
+  let firstWait = true
+  const twice = await deployWithLongJobs(input => {
+    if (firstWait && input.elapsedMs >= 10 * 60_000) { firstWait = false; return [200, { yieldId: input.id, jobs: [] }] }
+    return running('publication', Infinity)(input)
+  }, { migrate: true })
+  assert(twice.result.output.failureCode === 'PUBLICATION_STILL_RUNNING' && twice.waitedMs < 17 * 60_000 && !twice.fixture.state.stoppedAt,
+    'the two waits of a migration deploy share one 16-minute limit')
+}
+{
+  const { fixture, result, outcomes } = await deployWithLongJobs(running('publication', Infinity),
+    { prepare: ({ root }) => writeFileSync(path.join(root, 'deployments', 'yield-off'), '') })
+  assert(result.exitCode === 0 && fixture.state.yields.length === 0 && outcomes[0].outcome === 'switched-off', 'the yield-off file deploys without waiting or asking')
+  const unwritable = await deployWithLongJobs(running('publication', Infinity),
+    { prepare: ({ root }) => writeFileSync(path.join(root, 'run'), 'not a directory') })
+  assert(unwritable.result.exitCode === 0 && unwritable.outcomes[0].outcome === 'failed', 'a yield file that cannot be written never stops a deploy')
+  const unhealthy = await deployWithLongJobs(running('finalize', 4_000), { options: { failCandidateHealth: true } })
+  assert(unhealthy.result.output.rolledBack && unhealthy.left.length === 0, 'a failed activation still ends the request')
+}
 
 const linkedDist = controllerFixture({ linkedDist: true })
 const linkedDistResult = await runController({

@@ -49,16 +49,34 @@ eqbank.cc, www.eqbank.cc {
 		-Server
 	}
 
+	# BUB-677 (Owner 2026-12-23 授权): an ordinary deploy restarts the API in about 6 s. Caddy holds
+	# each request until the API listens again instead of answering 502 at once: up to 30 s, enough
+	# for the old process to finish the renders it has in hand first. Only a connection that could not
+	# be opened is tried again, for any method, with the body intact. lb_retry_match matches nothing,
+	# so Caddy does not go on repeating a request already sent: a write is handled once, and a GET that
+	# brings the API down is not sent again each time it comes back (measured on v2.11.4).
 	handle /api/* {
-		reverse_proxy 127.0.0.1:8787
+		reverse_proxy 127.0.0.1:8787 {
+			lb_try_duration 30s
+			lb_try_interval 250ms
+			lb_retry_match method NONE
+		}
 	}
 
 	handle /paper-assets/* {
-		reverse_proxy 127.0.0.1:8787
+		reverse_proxy 127.0.0.1:8787 {
+			lb_try_duration 30s
+			lb_try_interval 250ms
+			lb_retry_match method NONE
+		}
 	}
 
 	handle /user-space/* {
-		reverse_proxy 127.0.0.1:8787
+		reverse_proxy 127.0.0.1:8787 {
+			lb_try_duration 30s
+			lb_try_interval 250ms
+			lb_retry_match method NONE
+		}
 	}
 
 	handle /ops {
