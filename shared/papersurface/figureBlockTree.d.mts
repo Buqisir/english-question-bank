@@ -3,6 +3,14 @@ import type { CanonicalFigureBlock } from '../paper-normalization/canonicalPaper
 export const FIGURE_PARAGRAPH_JOIN: string
 export const FIGURE_WHOLE: 'whole'
 export function figureContrast(a: string, b: string): number
+export function figureLinks(block: CanonicalFigureBlock): ReadonlyArray<null | {
+  readonly kind: 'link' | 'rail'
+  readonly at?: number
+  readonly last?: boolean
+  readonly into: ReadonlyArray<boolean>
+  readonly out: boolean
+  readonly lines: ReadonlyArray<string>
+}>
 export type FigureBlockNode = {
   readonly tag: string
   readonly attrs: Readonly<Record<string, string>>

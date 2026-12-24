@@ -21,12 +21,17 @@ function arrowHead([fromX, fromY], [x, y], size) {
 }
 
 function lineNodes(part, fontSize, interactive) {
-  const { points, arrow } = part
+  const { points, arrow, outline } = part
+  const named = interactive && part.label ? { 'data-canonical-figure-region-id': part.id } : {}
+  // 粗箭头、空心箭头按原图的外形画；points 和 arrow 只说明从哪到哪。
+  if (outline) return node('g', { class: 'figure-block-line', ...named }, [
+    node('path', { d: outlinePath(outline) }, [], part.fill ? { fill: part.fill } : undefined),
+  ])
   const heads = [
     ...(arrow === 'end' || arrow === 'both' ? [arrowHead(points.at(-2), points.at(-1), fontSize * 0.6)] : []),
     ...(arrow === 'start' || arrow === 'both' ? [arrowHead(points[1], points[0], fontSize * 0.6)] : []),
   ]
-  return node('g', { class: 'figure-block-line', ...(interactive && part.label ? { 'data-canonical-figure-region-id': part.id } : {}) }, [
+  return node('g', { class: 'figure-block-line', ...named }, [
     node('path', { d: linePath(points) }),
     ...heads.map(d => node('path', { class: 'figure-block-arrow', d })),
   ])
@@ -98,6 +103,48 @@ const crossWeave = () => node('span', { class: 'figure-block-weave', 'aria-hidde
 const hugs = part => part.kind === 'text' || (part.paragraphs?.length === 1
   && part.paragraphs[0].runs.map(run => run.text).join('').length <= 32)
 
+const members = entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part]
+
+/** 手机上下排时，stack 的每一项和它上面那一项怎么连（没有相连的线就是 null）。
+ * link：紧挨着，中间一小段线；rail：几个框都和同一个构件用箭头相连，左边共用一条竖线，at 是第几个、last 是不是最后一个。
+ * into / out：箭头指向自己（按 own 的先后）/ 指向上面那个构件。lines 是画到了的线的编号。 */
+export function figureLinks({ parts, stack }) {
+  if (stack === FIGURE_WHOLE) return []
+  const lines = parts.filter(part => part.kind === 'line')
+  const between = (hub, id) => {
+    const found = lines.filter(line => (line.from === hub && line.to === id) || (line.from === id && line.to === hub))
+    const points = target => found.some(({ arrow, from, to }) => arrow === 'both'
+      || (arrow === 'end' && to === target) || (arrow === 'start' && from === target))
+    return found.length ? { into: points(id), out: points(hub), lines: found.map(line => line.id) } : null
+  }
+  const links = stack.map((entry, index) => {
+    const above = index ? members(stack[index - 1]) : []
+    // 展开（fan）画的是拉开的两条线，没有箭头。
+    const own = above.length === 1 && !entry.fan ? members(entry).map(id => between(above[0], id)) : []
+    return own.length && own.every(Boolean)
+      ? { kind: 'link', into: own.map(link => link.into), out: own.some(link => link.out), lines: own.flatMap(link => link.lines) } : null
+  })
+  const arrowed = (hub, entry) => {
+    const link = typeof entry === 'string' ? between(hub, entry) : null
+    return link && (link.into || link.out) ? link : null
+  }
+  for (let first = 1; first < stack.length; first += 1) {
+    const hub = members(stack[first - 1])
+    const run = []
+    while (hub.length === 1) {
+      const next = stack[first + run.length], link = arrowed(hub[0], next)
+      if (!link || (run.length && between(stack[first + run.length - 1], next))) break
+      run.push(link)
+    }
+    if (run.length < 2) continue
+    run.forEach((link, at) => {
+      links[first + at] = { kind: 'rail', at, last: at === run.length - 1, into: [link.into], out: at === 0 && run.some(each => each.out), lines: link.lines }
+    })
+    first += run.length - 1
+  }
+  return links
+}
+
 /** 图形块的渲染树。
  * interactive：屏幕上用，带构件编号和高亮层；打印不带。
  * width：打印和屏幕各自的版心宽度写法（CSS 值），由调用处给。 */
@@ -105,12 +152,16 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
   const { canvas, fontSize, parts, stack } = block
   const byId = new Map(parts.map(part => [part.id, part]))
   const lines = parts.filter(part => part.kind === 'line')
-  const linked = (a, b) => lines.some(line => (line.from === a && line.to === b) || (line.from === b && line.to === a))
+  const links = figureLinks(block)
+  // 箭头只在手机上下排时画，别的画面不带这些节点。
+  const tips = (...pointing) => layout === 'stacked'
+    ? pointing.filter(Boolean).map(way => node('span', { class: 'figure-block-tip', 'data-figure-tip': way, 'aria-hidden': 'true' })) : []
+  const pointed = link => layout === 'stacked' && link && (link.out || link.into.some(Boolean)) ? { 'data-figure-pointed': '' } : {}
 
   const linesNode = drawn => node('svg', {
     class: 'figure-block-lines', viewBox: `0 0 ${round(canvas.width)} ${round(canvas.height)}`, 'aria-hidden': 'true',
   }, drawn.map(line => lineNodes(line, fontSize, interactive)), { strokeWidth: round(fontSize * 0.08) })
-  const partNode = (part, joined) => {
+  const partNode = (part, link, extra = []) => {
     const { rect } = part
     const drawing = part.kind === 'path' || part.kind === 'image'
     const body = drawing ? drawingNode(part, { interactive, idPrefix, imageHref, canvas })
@@ -123,9 +174,11 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
       ...(!drawing && !hugs(part) ? { 'data-figure-full': '' } : {}),
       ...(part.color && figureContrast(part.color, '#fff') < 3 ? { 'data-figure-light-ink': '' } : {}),
       ...(part.rotate ? { 'data-figure-turned': '' } : {}),
-      ...(joined ? { 'data-figure-joined': '' } : {}),
+      ...(link?.kind === 'link' ? { 'data-figure-joined': '' } : {}),
+      ...(link ? pointed(link) : {}),
+      ...(link?.kind === 'rail' && layout === 'stacked' ? { 'data-figure-rail': link.at === 0 ? 'first' : link.last ? 'last' : 'middle' } : {}),
       ...(interactive && (part.paragraphs || part.label) ? { 'data-canonical-figure-region-id': part.id } : {}),
-    }, [...(part.border === 'cross' ? [crossWeave()] : []), body], {
+    }, [...(part.border === 'cross' ? [crossWeave()] : []), body, ...extra], {
       '--x': `${round(rect.x / canvas.width * 100)}%`,
       '--y': `${round(rect.y / canvas.height * 100)}%`,
       '--w': `${round(rect.w / canvas.width * 100)}%`,
@@ -138,20 +191,20 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
     })
   }
 
-  const members = entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part]
   // 不拆的图没有上下顺序，按 parts 的先后画（线也在里面），先画的在下面。
   const items = stack === FIGURE_WHOLE ? [] : stack.map((entry, index) => {
     const above = index ? members(stack[index - 1]) : []
     const own = members(entry)
-    const joined = above.length === 1 && own.every(id => linked(above[0], id))
-    const wrapper = attrs => node('span', { class: 'figure-block-group', ...attrs }, own.map(id => partNode(byId.get(id), false)))
-    if (typeof entry === 'string') return partNode(byId.get(entry), joined)
+    const link = links[index]
+    const wrapper = attrs => node('span', { class: 'figure-block-group', ...attrs }, own.map(id => partNode(byId.get(id), null)))
+    if (typeof entry === 'string') return partNode(byId.get(entry), link,
+      link ? [...(link.at === 0 && layout === 'stacked' ? [node('span', { class: 'figure-block-elbow', 'aria-hidden': 'true' })] : []), ...tips(link.out && 'up', link.into[0] && (link.kind === 'rail' ? 'right' : 'down'))] : [])
     if (entry.row) {
       const drawing = own.map(id => ['path', 'image'].includes(byId.get(id).kind))
       return node('span', {
         class: 'figure-block-group', 'data-figure-row': '',
-        ...(entry.framed ? { 'data-figure-framed': '' } : {}), ...(joined ? { 'data-figure-joined': '' } : {}),
-      }, own.map(id => partNode(byId.get(id), false)), {
+        ...(entry.framed ? { 'data-figure-framed': '' } : {}), ...(link ? { 'data-figure-joined': '', ...pointed(link) } : {}),
+      }, [...own.map((id, at) => partNode(byId.get(id), null, link ? tips(link.into[at] && 'down') : [])), ...(link ? tips(link.out && 'up') : [])], {
         '--columns': drawing.map(isDrawing => isDrawing && drawing.includes(false) ? '26%' : 'minmax(0, 1fr)').join(' '),
       })
     }
@@ -169,7 +222,7 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
     class: 'figure-block', 'data-figure-layout': layout, ...(stack === FIGURE_WHOLE ? { 'data-figure-whole': '' } : {}),
   }, [
     node('div', { class: 'figure-block-sheet' }, [
-      ...(stack === FIGURE_WHOLE ? parts.map(part => part.kind === 'line' ? linesNode([part]) : partNode(part, false))
+      ...(stack === FIGURE_WHOLE ? parts.map(part => part.kind === 'line' ? linesNode([part]) : partNode(part, null))
         : [...(lines.length ? [linesNode(lines)] : []), ...items]),
     ]),
   ], {

@@ -3,7 +3,7 @@
 // 坐标一律用原图的像素坐标（canvas 的长宽比必须和原图一致），所以打印时占的地方不变。
 // 只收声明式数据，不收 SVG 或 HTML 源码。格式说明见 docs/architecture/figure-block.md。
 
-import { FIGURE_PARAGRAPH_JOIN, FIGURE_WHOLE, figureContrast } from '../papersurface/figureBlockTree.mjs'
+import { FIGURE_PARAGRAPH_JOIN, FIGURE_WHOLE, figureContrast, figureLinks } from '../papersurface/figureBlockTree.mjs'
 
 const VERSION = 'figure-block-v1'
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/
@@ -121,10 +121,18 @@ export function assertFigureBlock(block, media) {
     claim(part.id, where)
     byId.set(part.id, part)
     if (part.kind === 'line') {
-      keys(part, ['id', 'kind', 'points'], ['from', 'to', 'arrow', 'label'], where)
+      keys(part, ['id', 'kind', 'points'], ['from', 'to', 'arrow', 'label', 'outline', 'fill'], where)
       points(part.points, 2, width, height, `${where}.points`)
       if (Object.hasOwn(part, 'arrow') && !['start', 'end', 'both'].includes(part.arrow)) throw new Error(`${where}.arrow: unsupported`)
       if (Object.hasOwn(part, 'label')) text(part.label, `${where}.label`)
+      if (Object.hasOwn(part, 'outline')) {
+        points(part.outline, 3, width, height, `${where}.outline`)
+        if (!part.arrow) throw new Error(`${where}.outline: only for an arrow, say which end it points to`)
+      }
+      if (Object.hasOwn(part, 'fill')) {
+        colour(part.fill, `${where}.fill`)
+        if (!part.outline) throw new Error(`${where}.fill: only with an outline`)
+      }
       return
     }
     if (part.kind === 'box') {
@@ -215,6 +223,10 @@ export function assertFigureBlock(block, media) {
   })
   const missing = block.parts.find(part => part.kind !== 'line' && !seen.has(part.id))
   if (missing) throw new Error(`${at}.stack: ${missing.id} is not placed`)
+  // 手机上下排不照原位置画线：有箭头的线要能在相邻两项之间画出来，不然学生看不出先后。
+  const shown = new Set(figureLinks(block).flatMap(link => link?.lines ?? []))
+  const lost = block.parts.find(part => part.arrow && !shown.has(part.id))
+  if (lost) throw new Error(`${at}.stack: arrow ${lost.id} is lost on phones, name its two ends (from, to) and list them one right after the other (one part, then the part or the whole row it is tied to), or keep the picture whole`)
   return block
 }
 

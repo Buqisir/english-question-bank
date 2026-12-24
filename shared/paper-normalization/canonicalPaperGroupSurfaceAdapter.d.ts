@@ -135,7 +135,8 @@ type FigureBlockWords = {
 }
 export type CanonicalFigureBlockPart =
   | { readonly id: string; readonly kind: 'line'; readonly points: ReadonlyArray<readonly [number, number]>
-    readonly from?: string; readonly to?: string; readonly arrow?: 'start' | 'end' | 'both'; readonly label?: string }
+    readonly from?: string; readonly to?: string; readonly arrow?: 'start' | 'end' | 'both'; readonly label?: string
+    readonly outline?: ReadonlyArray<readonly [number, number]>; readonly fill?: string }
   | FigureBlockWords & { readonly id: string; readonly kind: 'text'; readonly paragraphs: ReadonlyArray<CanonicalFigureBlockParagraph> }
   | FigureBlockWords & { readonly id: string; readonly kind: 'box'; readonly paragraphs?: ReadonlyArray<CanonicalFigureBlockParagraph>
     readonly label?: string; readonly shape?: 'rect' | 'rounded'; readonly fill?: string; readonly border?: 'none' | 'single' | 'double' | 'hatch' | 'stripes' | 'cross' }

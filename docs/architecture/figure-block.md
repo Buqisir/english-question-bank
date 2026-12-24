@@ -2,7 +2,7 @@
 
 一张卷面图拆成一批有编号的构件（方框、文字、线、描线、图片），讲解按编号引用，能高亮、能引线、文字能标到词。
 代码：格式 `shared/paper-canonical/figureBlock.mjs`，画法 `shared/papersurface/figureBlockTree.mjs` + `figureBlock.css`，
-卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。四张样例在 `scripts/fixtures/figure-block/`，
+卷面组件 `app/src/shared-ui/papersurface/FigureBlock.tsx`。五张样例在 `scripts/fixtures/figure-block/`，
 防回归检查 `scripts/verify-figure-block.mjs`。
 
 ## 放在哪
@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | `box` | `rect`、`paragraphs` 或 `label`、`shape`（rect / rounded）、`border`（none / single / double / hatch / stripes / cross）、`fill`、字的几个键 | 有框的格子 |
 | `text` | `rect`、`paragraphs`、字的几个键 | 没有框的字 |
-| `line` | `points`、`from`、`to`、`arrow`（start / end / both）、`label` | 连线、箭头 |
+| `line` | `points`、`from`、`to`、`arrow`（start / end / both）、`outline`、`fill`、`label` | 连线、箭头 |
 | `path` | `rect`、`viewBox`、`layers: [{d, fill}]`、`label`、`areas` | 描成矢量的线条画；`d` 只收绝对坐标的 M、L、C、Z |
 | `image` | `rect`、`crop`、`label`、`areas` | 从同一张原图里截的一块（照片） |
 
@@ -30,6 +30,11 @@
   转角度时 `rect` 写转完以后占的那块地方，字以它的中心为轴，不折行；手机上下排时不转，字号也一律和正文一样。
 - `fill` 是框的底色。颜色只收 `#rgb` 和 `#rrggbb`。框里的字和底色对比度至少 3；原卷本来更低的，字色取看得清的最近一档，并在做图清单里说明。
 - 手机上下排以后，框外的字都落在白纸上：要上下排的图里，压在色块上的浅色字写进带 `fill` 的框，单独的浅色 `text` 会被拒收。
+- 箭头写成 `line` 加 `arrow`，不要画成 `path`，也不要用线一圈圈拼出来，不然手机上看不出方向。`points` 从 `from` 走到 `to`，`arrow: "end"` 指向 `to`。
+  粗箭头、空心箭头再写 `outline`（外形一圈的点，至少 3 个），电脑和 PDF 就照这个外形画；`fill` 是里面的颜色，不写就是空心。
+- 要上下排的图里，每条带箭头的线都要写 `from`、`to`，而且手机上画得出来，画不出来就拒收。画得出来的有三种：
+  上一项和下一项各是一个构件；上一项是一个构件，下一项是 `row`，每一格都和它相连；几个构件一个接一个排在它们共同用箭头连着的那个构件下面，彼此之间没有连线。
+  一行几格汇到下面一个、同一行里左右相连、`fan`，都画不了箭头，改顺序或整张不拆。
 - `border: "none"` 又没有字、没有底色的框拒收。
 - `paragraphs` 是 `[{ runs: [{ text, marks? }], indent? }]`，`marks` 收 bold、italic、underline。
 - `areas` 是图里的小部位：`{ id, label, outline: [[x, y], …] }`，和构件一样能被引用。
@@ -55,7 +60,9 @@
   同一张图连同此刻的高亮放大到字 16px，左右滑着看，有标记就先滑到标记处；开着时转屏也留着；放大的那份不带构件编号，引用和点题只认卷面上那一张。
 - 只有版心窄于 480px 才上下排；电脑上字小于 11px 的图仍按原位置摆，图下也有「看原图」。
 - 打印：没有编号、高亮、引线和按钮。没有图形块的卷，打印 HTML 一个字不变。
-- 手机上下排时连线不单独画。要让学生看到的依据，引用线两头的构件，不要只引用线。
+- 手机上下排时连线不照原位置画，相邻两项之间补一小段线；原图里那条线有箭头，这一小段也有，朝同一头。
+  几个框都用箭头连着上面同一个构件时，左边共用一条竖线。
+- 要让学生看到的依据，引用线两头的构件，不要只引用线。
 - 特别高的图和原图一样缩进一页。表格单元格里的图和当选项用的图（A–D 图片选项）不能用图形块，会被拒收。
 - 照片以外的小图从重截的清晰图描；灰影照轮廓画成一块均匀的浅灰，不要留斑点。
 - 花边、描线进 PDF 都要是矢量。带透明的渐变会被压成糊的位图，不要用。

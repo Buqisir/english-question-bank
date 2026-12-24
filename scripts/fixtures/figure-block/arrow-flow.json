@@ -1,0 +1,23 @@
+{"schemaVersion": "figure-block-v1", "canvas": {"width": 600, "height": 370}, "fontSize": 13,
+"parts": [
+{"id": "wash", "kind": "box", "rect": {"x": 10, "y": 10, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Wash and sort"}]}]},
+{"id": "melt", "kind": "box", "rect": {"x": 260, "y": 10, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Melt"}]}]},
+{"id": "spin", "kind": "box", "rect": {"x": 10, "y": 110, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Spin into yarn"}]}]},
+{"id": "mould", "kind": "box", "rect": {"x": 260, "y": 110, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Mould into parts"}]}]},
+{"id": "phone", "kind": "box", "rect": {"x": 200, "y": 210, "w": 180, "h": 60}, "paragraphs": [{"runs": [{"text": "Your phone"}]}]},
+{"id": "look", "kind": "box", "rect": {"x": 10, "y": 300, "w": 240, "h": 60}, "paragraphs": [{"runs": [{"text": "Look twice: a pop-up may hide who paid for it and what they want."}]}]},
+{"id": "ask", "kind": "box", "rect": {"x": 330, "y": 300, "w": 240, "h": 60}, "paragraphs": [{"runs": [{"text": "Ask what the message wants you to feel, and whether it is a fact."}]}]},
+{"id": "wait", "kind": "box", "rect": {"x": 430, "y": 210, "w": 160, "h": 60}, "paragraphs": [{"runs": [{"text": "Wait a day before you buy anything it shows you."}]}]},
+{"id": "shop", "kind": "box", "rect": {"x": 440, "y": 10, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Shop"}]}]},
+{"id": "return", "kind": "box", "rect": {"x": 440, "y": 110, "w": 150, "h": 50}, "paragraphs": [{"runs": [{"text": "Return desk"}]}]},
+{"id": "sign", "kind": "path", "rect": {"x": 20, "y": 190, "w": 60, "h": 60}, "viewBox": {"width": 60, "height": 60}, "layers": [{"d": "M30 2L58 56L2 56Z", "fill": "#222222"}, {"d": "M27 20L33 20L32 40L28 40Z", "fill": "#ffffff"}], "label": "警告标志"},
+{"id": "sign-phone", "kind": "line", "points": [[80, 225], [200, 225]], "from": "sign", "to": "phone", "arrow": "end"},
+{"id": "wash-melt", "kind": "line", "points": [[165, 35], [255, 35]], "from": "wash", "to": "melt", "arrow": "end", "outline": [[165, 28], [235, 28], [235, 18], [255, 35], [235, 52], [235, 42], [165, 42]], "fill": "#333333"},
+{"id": "melt-spin", "kind": "line", "points": [[300, 60], [85, 110]], "from": "melt", "to": "spin", "arrow": "end"},
+{"id": "melt-mould", "kind": "line", "points": [[335, 60], [335, 110]], "from": "melt", "to": "mould", "arrow": "both"},
+{"id": "look-phone", "kind": "line", "points": [[130, 300], [200, 250]], "from": "look", "to": "phone", "arrow": "end", "outline": [[126, 297], [190, 250], [186, 244], [202, 246], [198, 262], [194, 256], [130, 303]]},
+{"id": "phone-ask", "kind": "line", "points": [[380, 265], [450, 300]], "from": "phone", "to": "ask", "arrow": "start"},
+{"id": "phone-wait", "kind": "line", "points": [[380, 240], [430, 240]], "from": "phone", "to": "wait", "arrow": "both"},
+{"id": "return-shop", "kind": "line", "points": [[515, 110], [515, 60]], "from": "return", "to": "shop", "arrow": "end"}
+],
+"stack": ["wash", "melt", {"row": ["spin", "mould"]}, "phone", "sign", "look", "ask", "wait", "shop", "return"]}
