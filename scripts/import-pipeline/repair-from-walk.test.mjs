@@ -316,13 +316,13 @@ test('a file named by its first hash keeps its name when its content is rebound'
     `{"path":"${file}","sha256":"sha256:${after}"}`)
 })
 
-test('a re-cut after a script edit answers only the edge that moved, and stops when none did (BUB-682)', async () => {
+test('a re-cut after a script edit names every clip it moved, and answers only the edge a finding names (BUB-682)', async () => {
   const { movedClips } = await import('./repair-from-walk.mjs')
-  const review = (startSeconds, endSeconds) => ({ groups: [{ segmentId: 's7', playback: { startSeconds, endSeconds } }] })
+  const review = (...starts) => ({ groups: starts.map((startSeconds, i) => ({ segmentId: `s${i + 6}`, playback: { startSeconds, endSeconds: 641 } })) })
   const finding = ruleId => ({ key: ruleId, ruleId, detail: { segmentId: 's7' } })
-  const { fixed, skipped } = movedClips([finding('L1.x'), finding('L3.x')], review(521.4, 641), review(519.8, 641))
-  deepStrictEqual([fixed, skipped.map(({ key }) => key)], [['L1.x'], ['L3.x']])
-  throws(() => movedClips([finding('L3.x')], review(521.4, 641), review(519.8, 641)), /切点不用动/u)
+  const { fixed, skipped, moved } = movedClips([finding('L1.x'), finding('L3.x')], review(1.2, 521.4, 650), review(1.8, 519.8, 650))
+  deepStrictEqual([fixed, skipped.map(({ key }) => key), moved.map(({ segmentId }) => segmentId)], [['L1.x'], ['L3.x'], ['s6', 's7']])
+  deepStrictEqual(movedClips([finding('L3.x')], review(1.2, 521.4), review(1.2, 519.8)).fixed, [])
 })
 
 test('extending an earlier join keeps its no-space breaks and adds its own (BUB-605)', async () => {

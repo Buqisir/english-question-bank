@@ -10,7 +10,7 @@
 // Line geometry is the evidence, as in post-OCR paragraph recognition (arXiv 2101.12741).
 import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
-import { isTightBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { effectiveParagraphJoins, isTightBreak, needsJoinSpace } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { paragraphMention } from './lib-lecture-quotes.mjs'
 import { clozeTextUnits } from '../../server/paper-import-ai/clozeMainLine.mjs'
 
@@ -165,7 +165,7 @@ export function verifyParagraphJoin(sources, finding) {
   })
   if (pairs.length !== 1) return { reason: pairs.length ? '断开处在源稿里出现不止一次' : '源稿里没找到这两段相邻的段落' }
   const [{ group, a, b }] = pairs
-  const joined = (sources.materialization.paragraphJoins ?? []).flatMap(join => join.fragments?.map(fragment => fragment.blockId) ?? [])
+  const joined = effectiveParagraphJoins(sources.materialization, [], sources.confirmation).flatMap(join => join.fragments?.map(fragment => fragment.blockId) ?? [])
   if (joined.includes(b.block.blockId)) return { reason: '这两段已经合过' }
   if (joined.includes(a.block.blockId)) return { reason: '上段已经和更前一段合过，三页连续的段落这一版不合' }
   const [sa, sb] = [a.block.source, b.block.source]

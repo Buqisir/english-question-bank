@@ -67,7 +67,7 @@ function paper(t, { firstHead = 'Blazing', announced = false, pause = 0, method 
   const run = (startSeconds, segment = segmentId, copies = 1) => restoreLostReadings({ directory, loaded: { materialization }, subject,
     findings: Array.from({ length: copies }, () => ({ key: 'k', detail: { segmentId: segment, startSeconds } })) })
   const recut = () => restoreLostReadings({ directory, loaded: { materialization }, subject, findings: [], recut: new Set([segmentId]) })
-  return { directory, subject, run, recut }
+  return { directory, subject, run, recut, loaded: { materialization } }
 }
 
 test('the first reading comes back: one clip with both readings, times for each sentence, the old evidence name kept', t => {
@@ -135,4 +135,33 @@ test('a paper whose script changed after the cut takes the cut its rule gives fo
   writeRestored(directory, result)
   validateListeningReview(directory, JSON.parse(readFileSync(path.join(directory, 'listening-review-v1.json'), 'utf8')), subject, transcript)
   assert.throws(() => paper(t).recut(), /前面也多出一遍|切不出来/u)
+})
+
+test('a re-cut happens in a copy: what cannot be cut is skipped with its reason and leaves the paper as it was (BUB-682)', async t => {
+  const { recutEditedScript } = await import('./repair-from-walk.mjs')
+  const stored = ({ directory }) => readFileSync(path.join(directory, 'listening-review-v1.json'), 'utf8')
+  const start = { key: 'k', ruleId: 'L1.first-word-cut-off', detail: { segmentId } }
+  const run = (made, findings, unmatched = []) => {
+    const timed = []
+    const before = stored(made)
+    const result = recutEditedScript(made.directory, findings, { materials: {} }, { source: () => made,
+      time: (copy, lecture, ids) => { timed.push(...ids); lecture.timed = true; return unmatched } })
+    assert.equal(stored(made), before)
+    return { ...result, timed }
+  }
+  const good = paper(t, { firstHead: 'Bright' })
+  const done = run(good, [start])
+  assert.deepEqual([done.fixed, done.skipped, done.timed, done.lecture.timed], [['k'], [], [segmentId], true])
+  assert.deepEqual(done.moved, [{ segmentId, from: secondReading, to: done.restored.review.groups[0].playback }])
+  writeRestored(good.directory, done.restored)
+  validateListeningReview(good.directory, JSON.parse(stored(good)), good.subject, transcript)
+
+  // A misreport on a clip that already begins right, a finding with no segment, a reading that is lost, sentences that no longer match.
+  const refused = [run(good, [start]), run(good, [{ ...start, detail: {} }]), run(paper(t), [start]),
+    run(paper(t, { firstHead: 'Bright' }), [start], ['分句对不上'])]
+  for (const { restored, fixed, moved, skipped } of refused) {
+    assert.deepEqual([restored, fixed, moved, skipped.map(({ key }) => key)], [null, [], [], ['k']])
+    assert.ok(skipped[0].reason)
+  }
+  assert.match(refused[3].skipped[0].reason, /分句对不上/u)
 })
