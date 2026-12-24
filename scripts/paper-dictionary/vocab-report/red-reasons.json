@@ -357,6 +357,7 @@
     "glade": {"unrelated":["glad","gladly"]},
     "glare": {"unrelated":["glad"]},
     "glared": {"unrelated":["glad"]},
+    "glee": {"unrelated":["glance"]},
     "goose": {"unrelated":["good"]},
     "grad-student": {"root":["grade"],"unrelated":["gramme","grateful","greet","grey"],"part":["student"]},
     "granite": {"unrelated":["grand"]},
@@ -748,6 +749,7 @@
     "solely": {"unrelated":["sell"]},
     "soy": {"unrelated":["soil"]},
     "specimen": {"root":["special","specialist","specially"],"unrelated":["speed"]},
+    "specimens": {"root":["special"]},
     "specs": {"root":["special","specially"],"unrelated":["speed"]},
     "spider": {"unrelated":["spy"]},
     "spiders": {"unrelated":["spy"]},
@@ -803,6 +805,7 @@
     "tempting": {"unrelated":["temple"]},
     "tender": {"unrelated":["ten","tend","tent"]},
     "tenderly": {"unrelated":["tend"]},
+    "tentative": {"unrelated":["ten","tend","tent","tenth"]},
     "tentatively": {"unrelated":["tent"]},
     "thatched": {"unrelated":["that"]},
     "therapies": {"unrelated":["the"]},
@@ -901,6 +904,7 @@
     "worms": {"unrelated":["wear","word"]},
     "worship": {"unrelated":["wear","word","world"],"root":["worth"]},
     "yellow-clad": {"unrelated":["clay"],"part":["yellow"]},
+    "zoomed": {"unrelated":["zoo"]},
     "zoonotic": {"root":["zoo"]}
   }
 }
