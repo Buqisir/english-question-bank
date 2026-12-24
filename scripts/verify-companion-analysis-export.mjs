@@ -140,6 +140,7 @@ for (const [hasSource, hasAi, expected] of [
   assert.deepEqual(place(['“ Stop. ”'], '“ Stop. ”', [['“ ', '“'], [' ”', '”']]), [['“Stop.”'], []])
   assert.deepEqual(place(['wait , then'], 'wait , then', [[' ', '']]), [['wait, then'], []])
   assert.deepEqual(place(['one two three'], 'one \ntwo three', [['one ', 'One '], ['\ntwo', 'too']]), [['One too three'], []])
+  assert.deepEqual(place(['😀 Hi.', 'I saw teh cat.'], '😀 Hi.\nI saw teh cat.', [['teh', 'the']]), [['😀 Hi.', 'I saw the cat.'], []])
   assert.deepEqual(place(['He left.', 'She ran.'], 'He left.\nShe ran.', [['left.\nShe', 'left. she']]), [['He left.', 'She ran.'], [['p0', 'p1']]])
   const html = buildCompanionAnalysisHtml({ projection: { ...writingProjection, sourceReferences, reviewedEssays: reviewed } })
   assert.ok(html.includes('We sat in two seconds’ silence.') && html.includes('The class – if any – left.'))
