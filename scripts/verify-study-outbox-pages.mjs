@@ -164,7 +164,7 @@ async function listeningTodayOffline(browser, viewport, label) {
   const { state, open, context } = await world(browser, `today-${label}`, { viewport })
   const page = await open('today')
   await page.getByRole('button', { name: /听写/ }).first().click()
-  await page.locator('#listening-today-practice').locator('textarea,input').first().fill('Hello there my')
+  await page.locator('section.dictation').locator('textarea,input:not([type=checkbox]):not([type=radio])').first().fill('Hello there my')
   state.mode = 'offline'
   await page.getByRole('button', { name: '对照原句' }).click()
   await page.getByText('还没传上，联网后自动补传').first().waitFor()

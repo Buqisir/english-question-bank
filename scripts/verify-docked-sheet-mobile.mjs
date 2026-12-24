@@ -2,7 +2,7 @@
 // verify-resource: browser-render
 // Phone-size guard for the shared DockedSheet on the listening notebook page:
 // touch drags must finish (no stuck data-dragging), settle on the nearest snap,
-// show one player while pulled up from peek, and never cover 上一段/下一段.
+// show one player while pulled up from peek, keep 下一段 on screen in the lowest snap, and never cover the end of the lecture.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -88,10 +88,11 @@ try {
     return route.fulfill({ status: 404, json: {} })
   })
   await page.goto(`http://127.0.0.1:${port}/?view=listening-notebook&notebookId=nb-fixture`)
+  await page.getByRole('button', { name: /^(开始练|接着练)/ }).click()
   await page.getByRole('button', { name: /不作答/ }).click()
   const sheet = page.locator('.eqb-docked-sheet')
   await sheet.waitFor()
-  assert.equal(await sheet.getAttribute('data-snap'), 'half', 'review opens the sheet at half')
+  assert.equal(await sheet.getAttribute('data-snap'), 'peek', 'review opens the sheet at its lowest snap, the lecture stays readable')
 
   const cdp = await context.newCDPSession(page)
   const touchDrag = async (deltaY, { steps = 8, pauseMs = 16, holdMs = 0 } = {}) => {
@@ -130,6 +131,9 @@ try {
     assert.equal(state.snap, expected, `${label}: expected snap ${expected}`)
   }
 
+  await page.locator('.eqb-docked-sheet-handle').tap()
+  await settled('half', 'handle tap from peek')
+
   // 1 + 2: drags end cleanly and settle on the nearest snap.
   const during = await touchDrag(-200)
   assert.equal(during.dragging, true, 'a touch drag on the handle enters dragging state')
@@ -162,22 +166,19 @@ try {
   await page.locator('.eqb-docked-sheet-handle').tap()
   await settled('half', 'handle tap after interrupted settle')
 
-  // 4: 上一段/下一段 stay above the sheet at the bottom of the page.
-  for (const snap of ['half', 'peek']) {
-    if (snap === 'peek') {
-      await page.locator('.eqb-docked-sheet-close').tap()
-      await settled('peek', 'close button')
-    }
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await page.waitForTimeout(300)
-    const gap = await page.evaluate(() => {
-      const next = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === '下一段')
-      if (!next) return null
-      return document.querySelector('.eqb-docked-sheet').getBoundingClientRect().top - next.getBoundingClientRect().bottom
-    })
-    assert.notEqual(gap, null, `${snap}: 下一段 button not found`)
-    assert.ok(gap >= 0, `${snap}: 下一段 is covered by the sheet (gap ${Math.round(gap)}px)`)
-  }
+  // 4: 下一段 sits in the lowest snap of the sheet, and the end of the lecture is not covered by it.
+  await page.locator('.eqb-docked-sheet-close').tap()
+  await settled('peek', 'close button')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.waitForTimeout(300)
+  const bottom = await page.evaluate(() => {
+    const node = document.querySelector('.eqb-docked-sheet')
+    const next = [...node.querySelectorAll('button')].find(el => el.textContent.trim() === '下一段')?.getBoundingClientRect()
+    const last = [...document.querySelectorAll('.material-practice [data-result]')].at(-1)?.getBoundingClientRect()
+    return { next: next && { top: next.top, bottom: next.bottom }, last: last?.bottom, sheet: node.getBoundingClientRect().top, height: innerHeight }
+  })
+  assert.ok(bottom.next && bottom.next.top >= bottom.sheet && bottom.next.bottom <= bottom.height, '下一段 is on screen inside the lowest snap')
+  assert.ok(bottom.last <= bottom.sheet, `the last question is covered by the sheet (${Math.round(bottom.last - bottom.sheet)}px)`)
   assert.deepEqual(pageErrors, [], 'page has no runtime errors')
   console.log('docked sheet mobile checks passed')
 } finally {
