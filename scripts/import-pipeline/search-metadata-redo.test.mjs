@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { lectureMentions, listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
-import { textSplice } from './repair-from-walk.mjs'
+import { lectureFollows, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { assertOnlyReplacedFilesChanged, SEARCH_METADATA_FILE, sealedReboundManifestSha } from './search-metadata-redo.mjs'
@@ -153,6 +153,25 @@ test('a mark edit in a transcript moves sentence ranges and quotes with it', () 
   edited.materials.t2.sentences = []
   deepStrictEqual(syncListeningText(edited, 't2', splice), [])
   equal(edited.materials.t2.transcript, newText.replace('Come', 'Comes'))
+})
+
+test('the page-wide rules set quotes, apostrophes and times of a script its lecture can follow, and nothing else in it (BUB-679)', () => {
+  const rules = new Set(['T1.straight-apostrophe', 'T3.time-colon-spacing', 'T3.no-space-after-punctuation'])
+  const before = "W: I'm late,sorry. M: It's at 8 : 30. W: I'm off."
+  const after = 'W: I’m late,sorry. M: It’s at 8:30. W: I’m off.'
+  const review = { schemaVersion: 'source-text-review-v5', targets: [{ jsonPointer: '/listening/transcript/0/text', before, corrections: [], decision: 'keep' }] }
+  const plan = transcripts => planReviewTextEdits(review, rules, new Map(), transcripts && { transcripts }).changes
+  deepStrictEqual(plan(), [], 'left alone unless allowed')
+  const [change] = plan(() => true)
+  equal(change.newText, after)
+  const lecture = quote => ({ materials: { t1: { transcript: before, questionIds: ['q1'], sentences: [{ id: 't1:1', en: before, utf16Start: 0, utf16End: before.length }] } }, questions: { q1: { evidence: { quote } } } })
+  const follows = quote => lectureFollows({ review, rules, index: 0, segment: { segmentId: 't1' }, lecture: lecture(quote) })
+  // 「W: I'm」 stands twice; the place counts, not the words around it.
+  const moved = lecture("It's at 8 : 30")
+  for (let step = 1; step < change.steps.length; step++) deepStrictEqual(syncListeningText(moved, 't1', textSplice(change.steps[step - 1], change.steps[step])), [])
+  deepStrictEqual([moved.materials.t1.transcript, moved.materials.t1.sentences[0].en, moved.questions.q1.evidence.quote], [after, after, 'It’s at 8:30'])
+  equal(follows("It's at 8 : 30"), true)
+  equal(follows('words the script does not have'), false, 'that script waits, the rest of the paper is repaired')
 })
 
 test('two marks in one transcript follow step by step', () => {
