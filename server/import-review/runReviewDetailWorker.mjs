@@ -104,7 +104,7 @@ export async function runReviewDetailWorker(directory, revision, task = { kind: 
           if (message.error) reject(restoreFinalizeError(message.error))
           else {
             const bytes = message.bytes
-            resolve(deserialize(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)))
+            resolve({ ...deserialize(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)), packetBytes: bytes.byteLength })
           }
         } catch (error) { reject(error) }
       }

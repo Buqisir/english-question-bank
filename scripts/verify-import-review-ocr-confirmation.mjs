@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
+import { projectionDetailView } from '../server/import-review/reviewDetailView.mjs'
 import { runFinalizeWorker } from '../server/import-review/runFinalizeWorker.mjs'
 import {
   createImportReviewStore,
@@ -306,8 +307,8 @@ try {
   assert.equal(created.revision.reviewKind, 'ocr')
   uploadRevision(store, created, stagingRoot, manifest.files)
   const workerResult = await runFinalizeWorker(stagingRoot, created.revision)
-  assert.deepEqual(workerResult.projection, buildNck1OcrReviewProjection(stagingRoot),
-    'OCR worker projection preserves all fields and source image bytes')
+  assert.deepEqual(workerResult.detailView, projectionDetailView(buildNck1OcrReviewProjection(stagingRoot)),
+    'OCR worker detail view matches the synchronous projection')
   assert.deepEqual(workerResult.expectedFiles, ocrReviewBundleFilePaths(stagingRoot)
     .map(({ path, mediaType, role }) => `${path}\0${mediaType}\0${role}`).sort())
   const finalized = await store.finalizeUploadedRevision(created.revision.id)

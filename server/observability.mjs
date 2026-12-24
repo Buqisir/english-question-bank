@@ -70,6 +70,19 @@ export function logEvent(ev, fields = {}) {
   emit(process.stdout, ev, fields)
 }
 
+// BUB-662: what this process itself holds, in MB. `anon` is what the publication memory gate counts;
+// `external` is Buffers and other memory outside the V8 heap.
+// Never throws: it describes work that is already done.
+export function processMemoryMb() {
+  try {
+    const mb = bytes => Math.round(bytes / 1024 ** 2)
+    const { heapUsed, external } = process.memoryUsage()
+    const anonKb = process.platform === 'linux'
+      ? Number(/^RssAnon:\s+(\d+) kB$/m.exec(readFileSync('/proc/self/status', 'utf8'))[1]) : null
+    return { anon: anonKb === null ? null : Math.round(anonKb / 1024), heapUsed: mb(heapUsed), external: mb(external) }
+  } catch { return null }
+}
+
 export function errorFields(error) {
   if (!(error instanceof Error)) return { error: String(error) }
   return {
