@@ -390,7 +390,7 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     if (last && start <= last.end) last.end = Math.max(last.end, end)
     else places.push({ start, end })
   }
-  const found = [], late = new Set()
+  const found = []
   for (const { start, end } of places) {
     const inside = heard.map(reading => reading.changes.filter(change => change.start >= start && change.end <= end))
     const heardLists = inside.map((changes, i) => changes.flatMap(({ heardStart, heardEnd }) => heard[i].heard.words.slice(heardStart, heardEnd)))
@@ -446,9 +446,10 @@ export function compareWithRecording(group, readings, questions = new Set()) {
           : inside[i].length ? '（没听到）' : '（同原文）'])),
       before: excerpt(text, source, Math.max(0, start - 4), start), after: excerpt(text, source, end, Math.min(source.length, end + 4)),
       atSeconds: at.length ? Math.min(...at) : near ?? null }))
-    if (!kind) late.add(found.at(-1))
+    // Shown only for its print: a key of its own, or it would take the one a reason for the same words elsewhere hangs on.
+    if (!kind) found.at(-1).key += '-p'
   }
-  return withRepeats(found, late)
+  return withRepeats(found)
 }
 
 // The spot, not what the engines made of it: hearing it again must not lose the reason.
@@ -459,15 +460,13 @@ function difference({ segmentId, kind, written, extra = [], heard, before, after
     ...(atSeconds === null ? {} : { atSeconds: Math.round(atSeconds * 100) / 100 }) }
 }
 
-// The places in `late` are counted last: they came with a later rule, and must not take the key a written reason hangs on.
-function withRepeats(list, late = new Set()) {
-  const seen = new Map(), keys = new Map()
-  for (const item of [...list.filter(item => !late.has(item)), ...late]) {
+function withRepeats(list) {
+  const seen = new Map()
+  return list.map(item => {
     const times = (seen.get(item.key) ?? 0) + 1
     seen.set(item.key, times)
-    keys.set(item, times === 1 ? item.key : `${item.key}-${times}`)
-  }
-  return list.map(item => ({ ...item, key: keys.get(item) }))
+    return times === 1 ? item : { ...item, key: `${item.key}-${times}` }
+  })
 }
 
 const GAP_WORDS = 14
@@ -603,13 +602,17 @@ export function listeningBase(materialization, review, revisionId) {
     .map(group => [group.segmentId, { transcriptSha256: transcriptSha256(group), cut: cuts.get(group.segmentId) ?? null }])) }
 }
 
+// The Owner decides how a name is written (2026-12-24 7:14 AM PT); the check only stops.
+const HOLD = '：先扣着，列给 Owner 定；他点过头的范围（真题和重庆 2026-01）照题目写'
 export const describeDifference = item => {
   const heard = Object.entries(item.heard).map(([who, what]) => `${who}「${what}」`).join('，')
   const where = `${item.segmentId}${item.atSeconds === undefined ? '' : ` ${item.atSeconds} 秒`}`
   if (item.kind === 'mismatch') return `${where} [${item.key}] 识别和原文大范围对不上，先核对切点和段号`
+  const held = needsReason(item) && /和(?:录音| \d+ 次识别里的 \d+ 次)一样|两种写法都印了/u.test(item.printed ?? '')
+  const printed = item.printed ? `（${item.printed}${held ? HOLD : ''}）` : ''
   // The last words of a material that nobody hears are often cut off, not wrong (2023 新高考二 第 4 段).
   const cutOff = item.kind === 'unheard' && !item.after && Object.values(item.heard).every(what => what === '（没听到）')
-  return `${where} [${item.key}] …${item.before} 【${item.written || '（原文没有）'}】 ${item.after}…　${heard}${cutOff ? '（在段尾：先查切点是不是把末尾切掉了，别直接删）' : ''}${item.printed ? `（${item.printed}）` : ''}${item.kind === 'weak' ? '（只差弱读或同音，两遍没有都这样读，先不改）' : ''}`
+  return `${where} [${item.key}] …${item.before} 【${item.written || '（原文没有）'}】 ${item.after}…　${heard}${cutOff ? '（在段尾：先查切点是不是把末尾切掉了，别直接删）' : ''}${printed}${item.kind === 'weak' ? '（只差弱读或同音，两遍没有都这样读，先不改）' : ''}`
 }
 
 /**

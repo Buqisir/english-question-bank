@@ -169,7 +169,8 @@ test('a name the questions print the way it was heard stops, printed as written 
   assert.deepEqual(seen("W: Hello, this is Car's Commercial Cleaning. May I help you?", "Hello, this is Carl's Commercial Cleaning. May I help you?", asks('Car cleaning.', 'Car repair.')), [['unheard', '题目没印（开头有 Car，是不是人名请看题）']])
   assert.deepEqual(seen('W: Professor Brooks, I am Vicky Comore in your class.', 'Professor Brooks, I am Vicki Hillmore in your class.', [{ stem: 'What is Vicky doing?' }]), [['unheard', 'Vicky：题目印的是 Vicky，和原文一样；Comore：题目没印']])
   const [item] = judge(island, heard(monhegan), { questions: asks('On Monhegan Island.') })
-  assert.match(describeDifference(item), /题目印的是 Monhegan，和录音一样/u)
+  assert.match(describeDifference(item), /（题目印的是 Monhegan，和录音一样：先扣着，列给 Owner 定；他点过头的范围（真题和重庆 2026-01）照题目写）/u)
+  for (const options of [['On Mohegan Island.'], ['On an island.']]) assert.doesNotMatch(describeDifference(judge(island, heard(monhegan), { questions: asks(...options) })[0]), /先扣着/u)
   assert.equal(item.key, judge(island, heard(monhegan))[0].key, 'a reason stays with its spot')
   assert.equal('printed' in judge('W: The room was cold.', heard('The room was old.'))[0], false)
 })
@@ -179,7 +180,12 @@ test('a place found only by its print does not take the reason of the same words
   const repeated = heard(twice('Sadiq', 'Peter'), twice('Sadik', 'Tom')), sadik = `W: ${twice('Sadik', 'Sadik')}`
   const [{ key }] = judge(sadik, repeated)
   const both = judge(sadik, repeated, { questions: [{ stem: 'What did Sadiq do?' }], reasons: new Map([[key, '听过']]) })
-  assert.deepEqual(both.map(item => [item.key, item.kind, isOpen(item)]), [[`${key}-2`, 'disputed', true], [key, 'unheard', false]])
+  assert.deepEqual(both.map(item => [item.key, item.kind, isOpen(item)]), [[`${key}-p`, 'disputed', true], [key, 'unheard', false]])
+  const other = judge(sadik, repeated, { questions: [{ stem: 'What did Sadiq do?' }], reasons: new Map([[`${key}-p`, '听过']]) })
+  assert.deepEqual(other.map(isOpen), [false, true])
+  // Twice the same words, twice another key.
+  const twiceShown = judge(sadik, heard(twice('Sadiq', 'Sadiq'), twice('Sadik', 'Sadik')), { questions: [{ stem: 'What did Sadiq do?' }] })
+  assert.deepEqual(twiceShown.map(item => item.key), [`${key}-p`, `${key}-p-2`])
 })
 
 test('names that are common words, start a sentence or stand together are each found in the questions', () => {
