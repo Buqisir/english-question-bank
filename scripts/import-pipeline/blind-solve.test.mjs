@@ -241,6 +241,32 @@ test('tidying dashes, quotes or spacing keeps the attempts and the result; a rea
   assert.deepEqual(JSON.parse(readFileSync(state(write('The "old" museum - it opens at nine. every morning.')).need.request, 'utf8')).groups.map(group => group.section), ['reading'])
 }))
 
+test('a picture captured again under the same file name is asked again in both rounds', () => workspace(({ dir, state, answer }) => {
+  const missed = { ...CORRECT, Q21: 'B' }
+  const recaptured = digest => {
+    const source = materialization()
+    source.media[0].sha256 = digest
+    for (const entry of source.answers) entry.value = CORRECT[`Q${entry.canonicalNumber}`] ?? entry.value
+    return source
+  }
+  answer(state(recaptured('sha256:aa')).need, missed)
+  const again = state(recaptured('sha256:bb'))
+  assert.equal(again.need.round, 'first')
+  assert.deepEqual(JSON.parse(readFileSync(again.need.request, 'utf8')).groups.map(group => group.section), ['reading'])
+  answer(again.need, missed)
+  const second = state(recaptured('sha256:bb')).need
+  assert.equal(second.round, 'second')
+  answer(second)
+  assert.equal(state(recaptured('sha256:bb')).need, null)
+  const redo = state(recaptured('sha256:cc'))
+  assert.equal(redo.need.round, 'first')
+  assert.equal(redo.document.questions.find(({ id }) => id === 'Q21').status, 'unsolved')
+  // A request without keys proves nothing about its pictures.
+  answer(redo.need)
+  rmSync(path.join(dir, 'fast/request-keys.json'))
+  assert.equal(state(recaptured('sha256:cc')).need.round, 'first')
+}))
+
 test('files written under the exact text keep their attempts and the verdicts of the Owner', () => workspace(({ dir, state, answer }) => {
   const source = materialization()
   source.groups[1].blocks[1].content[0].text = 'Known – “famous” – characters '
