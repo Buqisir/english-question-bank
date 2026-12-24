@@ -200,6 +200,24 @@ const offReport = (() => {
   check('off list without a report keeps the old rule', words(null) === 'biodiversity,flurb,glorped,quoll,scholar,zibble', words(null))
   // came 挂在课标词根上、Bred 在句首大写，旧口径都不列；报告标红就列。zibble 有注释、quoll 是猜词题：正文和同组题干都不列。
   check('off list follows the report', words(reportOffSyllabus(judged, list, tables)) === 'bred,come,flurb,glorped,ridge,scholar', words(reportOffSyllabus(judged, list, tables)))
+  // 升了词条的超纲词（indexTier offSyllabus，BUB-596）和还是游离词时列得一样，次数也一样。第二句的两个词样卷里只有报告知道。
+  {
+    const heads = new Map([['zibble', 'zibble'], ['quoll', 'quoll'], ['flurbs', 'flurb'], ['glorped', 'glorped'], ['ridges', 'ridge'], ['Bred', 'bred'], ['scholars', 'scholar']])
+    const more = new Map([...entries, ...[...heads.values()].map(word => [`w:${word}`, { entryId: `w:${word}`, kind: 'word', headword: word, lists: [], indexTier: 'offSyllabus', forms: [], counts: {}, senses: [] }])])
+    const found = surface => [...heads].some(([form, word]) => form.toLowerCase() === surface || word === surface) ? `w:${[...heads].find(([form, word]) => form.toLowerCase() === surface || word === surface)[1]}` : findId(surface)
+    const blockOf = new Map(list.blocks.map(block => [block.blockKey, block]))
+    const lead = list.blocks[0].text.indexOf('Bred')
+    const inText = [...list.strays, ...['Bred', 'ridges'].map(surface => { const start = list.blocks[0].text.indexOf(surface) - lead
+      return { blockKey: 'q1', sentence: 2, sentenceStart: lead, start, end: start + surface.length, surface, fold: surface.toLowerCase() } })]
+    const rows = inText.map(item => { const block = blockOf.get(item.blockKey); return { ...row(`w:${heads.get(item.surface)}`, item.surface), ...item,
+      groupId: block.groupId, groupType: block.groupType, paragraphId: block.paragraphId ?? null, questionId: block.questionId ?? null, role: block.blockKind === 'stem' ? 'stem' : 'passage' } })
+    const table = (promotedRows, offSyllabus) => buildPaperVocabulary({ ...base, findId: promotedRows ? found : findId, entryById: id => (promotedRows ? more : entries).get(id) ?? null, facts: {}, offSyllabus,
+      occurrences: promotedRows ? { ...list, rows: [...list.rows, ...rows.filter(item => offSyllabus || item.sentence === 1)], strays: [] } : list }).items
+      .filter(item => item.categories.includes('outOfSyllabus')).map(item => `${item.headword}:${item.hits}`).sort().join()
+    const report = reportOffSyllabus(judged, list, tables)
+    check('promoted off-syllabus words follow the report like words without an entry', table(true, report) === table(false, report), `${table(true, report)} / ${table(false, report)}`)
+    check('and like the old rule without a report', table(true, null) === table(false, null), `${table(true, null)} / ${table(false, null)}`)
+  }
   check('a paper with no judged passage keeps the old rule', reportOffSyllabus({ ...judged, passages: judged.passages.slice(1) }, list, tables) === null)
   check('a report on another version or text is not used', reportOffSyllabus({ ...judged, versionName: 'v2' }, list, tables) === null
     && reportOffSyllabus(judged, { ...list, blocks: list.blocks.map(block => ({ ...block, blockHash: 'x' })) }, tables) === null)
