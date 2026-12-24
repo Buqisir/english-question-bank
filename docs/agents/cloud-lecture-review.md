@@ -56,6 +56,8 @@ node scripts/import-pipeline/lecture-redo.mjs merge --work "$work"
 pdftoppm -r 120 -png "$work/ready/bundle/products/analysis.pdf" "$work/analysis-page"
 ```
 
+旧听力解析的中文译文有个别错字（人名写错等）时，merge 加 `--listening-translation fix.json`，内容为 `{materialId, before, after, reason}`，一次只改一处中文，听力其余内容不变。逐句译文里也有同样的字时会拒绝；要和 `--only` 选中的别组草稿一起合，不能与重写的听力草稿同用。
+
 逐页核对题号、解析和排版。通过后只把 `drafts/` 目录提交到同一分支的 `drafts/` 下并推送（不推整个 work，不推 `ready/`）。分支推不上时推到自己的会话分支，在工单写明分支名。在工单回报改过的题组和检查结果。
 
 **3. 本地：合稿、双审、修订、送审**
