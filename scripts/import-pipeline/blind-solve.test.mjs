@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
 import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest } from './lib-blind-solve.mjs'
 import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
@@ -217,6 +218,58 @@ test('a text fix re-asks only the group it touched and drops the old verdict', (
   assert.deepEqual(JSON.parse(readFileSync(redo.request, 'utf8')).groups.map(group => group.section), ['reading'])
   answer(redo)
   assert.equal(state(fixed).need, null)
+}))
+
+test('tidying dashes, quotes or spacing keeps the attempts and the result; a real mark does not', () => workspace(({ dir, state, answer }) => {
+  const write = text => {
+    const source = materialization()
+    source.groups[0].blocks[0].content[0].text = text
+    for (const entry of source.answers) entry.value = CORRECT[`Q${entry.canonicalNumber}`] ?? entry.value
+    return source
+  }
+  const before = write('The "old" museum - it opens at nine , every morning.\nCome in.')
+  answer(state(before).need)
+  assert.equal(state(before).need, null)
+  const tidy = write('The “old” museum—it opens at nine, every  morning.\nCome in.')
+  assert.equal(readBlindSolve(dir, { materialization: tidy }).state, 'settled')
+  rmSync(path.join(dir, 'fast/attempts.json'))
+  assert.equal(state(tidy).need, null, 'the answers on disk still belong to the tidied text')
+  for (const text of ['The "old" museum - it opens at nine. every morning.\nCome in.', 'The "old" museum - it opens at nine , everymorning.\nCome in.',
+    'The "old" museum - it opens at nine , every morning. Come in.']) {
+    assert.equal(readBlindSolve(dir, { materialization: write(text) }).state, 'stale', text)
+  }
+  assert.deepEqual(JSON.parse(readFileSync(state(write('The "old" museum - it opens at nine. every morning.')).need.request, 'utf8')).groups.map(group => group.section), ['reading'])
+}))
+
+test('files written under the exact text keep their attempts and the verdicts of the Owner', () => workspace(({ dir, state, answer }) => {
+  const source = materialization()
+  source.groups[1].blocks[1].content[0].text = 'Known – “famous” – characters '
+  answer(state(source).need)
+  answer(state(source).need)
+  const fast = name => path.join(dir, 'fast', name)
+  const decisions = JSON.parse(readFileSync(state(source).need.file, 'utf8'))
+  for (const entry of decisions.questions) Object.assign(entry, { verdict: 'official_suspect', reason: '与题面不符', owner: 'Owner：不改' })
+  const attempts = JSON.parse(readFileSync(fast('attempts.json'), 'utf8'))
+  const groups = blindSolveGroups(source)
+  const { key, exactKey } = groups.find(group => group.groupId === 'g:grammar')
+  assert.notEqual(key, exactKey)
+  for (const round of Object.values(attempts)) {
+    round[exactKey] = round[key]
+    delete round[key]
+  }
+  for (const entry of decisions.questions) {
+    entry.binding = digestJson({ key: exactKey, effectiveAnswer: entry.effectiveAnswer, first: entry.first.answer, second: entry.second.answer })
+  }
+  writeFileSync(fast('attempts.json'), JSON.stringify(attempts))
+  writeFileSync(fast('decisions.json'), JSON.stringify(decisions))
+  for (const name of ['a', 'b']) rmSync(fast(name), { recursive: true })
+  const { need, document } = state(source)
+  assert.equal(need, null)
+  assert.deepEqual([document.status, document.questions.find(row => row.id === 'Q60').owner], ['settled', 'Owner：不改'])
+
+  const old = { ...document, contentDigest: digestJson({ groups: groups.map(group => group.exactKey), answers: document.questions.map(row => [row.id, row.effectiveAnswer]) }) }
+  writeFileSync(path.join(dir, BLIND_SOLVE_FILE), JSON.stringify(old))
+  assert.equal(readBlindSolve(dir, { materialization: source }).state, 'settled')
 }))
 
 test('a malformed answer file goes back to its writer', () => workspace(({ state, answer }) => {

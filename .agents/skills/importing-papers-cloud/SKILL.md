@@ -70,7 +70,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 两遍都和官方不同的题，送审前停单，让你逐题对照原卷图和答案页，在 `fast/blind-solve/decisions.json` 写 `verdict` 和 `reason`：
 
-- `transcription_error`：我们录错了题面或答案，回校对改正，改过的题组会重做。
+- `transcription_error`：我们录错了题面或答案，回校对改正，改过的题组会重做；只换破折号、连字符、引号写法或空格的不重做，改逗号、句号或分段照样重做。
 - `official_suspect`、`multiple_answers`：汇总给 Owner 定。本机预览照走，送生产要等他定完。
 - `solver_wrong`：官方答案说得通，做题人漏看或选了次优项。不拦送审，但 report 会逐题列出，写解析时要讲清为什么不选那个答案（`commonMistakes`）。
 
@@ -188,6 +188,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
     一批 50 份都会写「没导完」，真缺的看不出来）。做过但和线上版本对不上的仍算过期或缺。批次汇总按三项列出卷号，交给补的线程，补完逐份重跑 `done-check`。
     **转公开之前判义和新三款 PDF 必须补齐**；单空质检在单空题库打开前补齐。
   - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
+    音轨传过、只是线上开关没开的算齐，写明「已上传，线上开关还没开」；依据是本机 `fast/state.json` 的上传记录。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
     新三款核查有「要看」的，看过页图（`fast/pack-check/sheet.png`，走查时查的在 `fast/walk/<修订>/block-pdf/sheet.png`）后加 `"packWarnings":[{"packSha256":"…","reason":"看到什么"}]`（包重出后要重看；退到 3 张 A3 的还要列给 Owner）
