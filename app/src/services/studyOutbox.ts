@@ -133,13 +133,14 @@ function erase(key: string) {
 /** 发出去的这段时间里又改过（听写对照后点了「不认识」）的不动。 */
 const unchanged = (item: Stored) => readRaw(item.key) === item.raw
 
-function trim(userId: string, now = Date.now()) {
+/** 条数上限只在存新记录时用：旧键刚接过来可能超过它，要先发，不能先删。 */
+function trim(userId: string, maxItems: number, now = Date.now()) {
   const items = list(userId)
   const recent = items.filter(({ record }) => now - record.at <= STUDY_OUTBOX_MAX_AGE_MS)
-  const kept = new Set(recent.slice(-STUDY_OUTBOX_MAX_ITEMS))
+  const kept = new Set(recent.slice(-maxItems))
   const dropped = items.filter(item => !kept.has(item))
   for (const { key } of dropped) erase(key)
-  if (dropped.length) console.warn(`[study-outbox] 丢弃 ${dropped.length} 条超过 30 天或超出 ${STUDY_OUTBOX_MAX_ITEMS} 条的待发记录`)
+  if (dropped.length) console.warn(`[study-outbox] 丢弃 ${dropped.length} 条超过 30 天或超出 ${maxItems} 条的待发记录`)
 }
 
 let lastAt = 0
@@ -396,7 +397,7 @@ async function runRounds(userId: string) {
   do {
     runAgain.delete(userId)
     adoptLegacy()
-    trim(userId)
+    trim(userId, Infinity)
     if (list(userId).length) sent += await withLock(userId, () => sendAll(userId)).catch(() => 0)
   } while (runAgain.has(userId) && maySend(userId))
   running.delete(userId)
@@ -419,7 +420,7 @@ export function record<K extends Exclude<Kind, 'dictation-card'>>(userId: string
   const occurredAt = before && 'occurredAt' in before.body ? { occurredAt: before.body.occurredAt } : {}
   if (onState) waiters.set(key, onState)
   write({ id: `${kind}:${id}`, kind, userId, at: before?.at ?? nextAt(), tries: 0, body: { ...body, ...occurredAt } } as StudyRecord)
-  trim(userId)
+  trim(userId, STUDY_OUTBOX_MAX_ITEMS)
   notifyChange()
   void run(userId)
 }

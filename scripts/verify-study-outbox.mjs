@@ -261,6 +261,24 @@ try {
     assert.equal(store.has('eqb-word-review-outbox:alice'), false)
   })
 
+  await check('旧键接过来的合计超过 500 条：一条不少地发出去', async () => {
+    stopShell()
+    const now = Date.now()
+    const { warn } = console
+    const warned = []
+    console.warn = message => warned.push(message)
+    const queued = (kind, index) => ({ id: `${kind}:${index}`, kind, userId: 'alice', at: now - 60_000 + index, tries: 0,
+      body: kind === 'review' ? { clientMutationId: `${kind}${index}`, cardId: 'c1' } : { clientId: `${kind}${index}` } })
+    for (let index = 0; index < 200; index += 1) store.set(`eqb.study-outbox.v1|alice|dictation:${index}`, JSON.stringify(queued('dictation', index)))
+    store.set('eqb-word-review-outbox:alice', JSON.stringify(Array.from({ length: 500 }, (_, index) => ({ clientMutationId: `r${index}`, cardId: 'c1', rating: 'good', reviewedAt: new Date(now - 1000 + index).toISOString() }))))
+    try {
+      stopShell = box.startStudyOutbox('alice')
+      for (let wait = 0; wait < 100 && [...store.keys()].some(key => key.startsWith('eqb.study-outbox.v1|alice|')); wait += 1) await settle()
+    } finally { console.warn = warn }
+    assert.equal(sentTo('listening-dictation-results').length, 200)
+    assert.deepEqual(warned, [])
+  })
+
   await check('放了超过 30 天的不再试；认不出来的一条不碍着别的', async () => {
     const old = Date.now() - 31 * 24 * 60 * 60 * 1000
     store.set('eqb.study-outbox.v1|alice|review:old', JSON.stringify({ id: 'review:old', kind: 'review', userId: 'alice', at: old, tries: 9, body: { clientMutationId: 'old', cardId: 'c1' } }))
