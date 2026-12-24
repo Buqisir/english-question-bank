@@ -57,6 +57,10 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 识别问题（标题归属、分区、范文/评分归属、听力起止）默认由 Agent 对照原页，
 用现有声明通道处理：`source-reference-roles.json`（#646）、`listening-source` plan/apply、
 OCR 文本修订（#647）。缺失软项可留空并标注（#648）。
+范文的标签和正文印在同一行时（如「【答案】Dear Michael,」），`references` 会停下并给出要补的 `labelText`：
+只抄标签，后面的归正文首段；没有标签写 `""`；对过原页、整行都是标签就照抄整行。
+声明「Para 2」只为接着收同一篇范文时，写 `continuesSample: true`，不会另起一篇；真是另一篇写 `false`。
+范文标签里还像有正文、或范文以小写字母开头，数据检查 E1 会拦，对原页后再定；声明了范文却一篇没收进来，E3 会拦；材料化之后才改这两项，要从 `materialize` 重做，否则 E4 会拦（BUB-689）。
 导卷硬门是题文、题号、选项、官方答案及其与题号的对应、音频和图片。
 发现卷面或 PDF 显示错误、硬门失败时先诊断。导题中可修工具，按
 [根交付规则](../../AGENTS.md#ship-to-main)审查与交付。受保护文件照常执行审批。

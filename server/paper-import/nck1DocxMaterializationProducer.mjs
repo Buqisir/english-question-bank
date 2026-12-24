@@ -7,6 +7,7 @@ import { writingNoticeGroup, writingWordCount } from '../../shared/paper-canonic
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { classifyWritingGivens } from '../../shared/paper-qa/writingGivenRoles.mjs'
 import { WRITING_SAMPLE_LABEL } from './sourceReferenceWritingRules.mjs'
+import { sampleLabelPart } from './sourceReferenceRoleDeclarations.mjs'
 
 export const NCK1_DOCX_MATERIALIZATION_PRODUCER_VERSION =
   'nck1-docx-materialization-producer-v24'
@@ -1379,7 +1380,7 @@ function declaredWritingRanges(answerBody, declarations, answerDocumentId, issue
   }
   const find = entry => positions.get(entry) ?? -1
   const sample = taskType => {
-    const headings = declarations.filter(entry => entry.role === 'sample-heading' && entry.taskType === taskType)
+    const headings = declarations.filter(entry => entry.role === 'sample-heading' && entry.taskType === taskType && !entry.continuesSample)
     return headings.length === 1 ? find(headings[0]) : -1
   }
   const scoring = (taskType, from) => {
@@ -1406,19 +1407,34 @@ function officialWritingSamples(answerBody, answerDocumentId, issues, sampleRang
         }
         return null
       }
-      const scoringAt = scoring(taskType, heading + 1)
-      // Any other declared heading (the other task's sample/scoring start or
-      // commentary/not-writing material) also ends this task's essay range, and so do
-      // the explanations and the listening transcript printed after the samples.
-      const declaredEnd = (writingRoleDeclarations ?? [])
-        .filter(entry => !(entry.role === 'sample-heading' && entry.taskType === taskType))
-        .map(entry => find(entry)).filter(index => index > heading).sort((a, b) => a - b)[0]
-      const explanations = answerBody.findIndex((item, index) => index > heading && item.kind === 'paragraph'
-        && (ANSWER_EXPLANATION_TITLE.test(normalized(item.text)) || LISTENING_TRANSCRIPT_HEADING.test(normalized(item.text))
-          || LISTENING_TEXT_MARKER.test(normalized(item.text))))
-      const end = [scoringAt, declaredEnd, explanations].filter(index => index >= 0).sort((a, b) => a - b)[0] ?? answerBody.length
-      const items = answerBody.slice(heading + 1, end)
-        .filter(item => item.kind === 'paragraph' && normalized(item.text))
+      const rangeEnd = from => {
+        const scoringAt = scoring(taskType, from + 1)
+        // Any other declared heading (the other task's sample/scoring start or
+        // commentary/not-writing material) also ends this task's essay range, and so do
+        // the explanations and the listening transcript printed after the samples.
+        const declaredEnd = (writingRoleDeclarations ?? [])
+          .filter(entry => !(entry.role === 'sample-heading' && entry.taskType === taskType))
+          .map(entry => find(entry)).filter(index => index > from).sort((a, b) => a - b)[0]
+        const explanations = answerBody.findIndex((item, index) => index > from && item.kind === 'paragraph'
+          && (ANSWER_EXPLANATION_TITLE.test(normalized(item.text)) || LISTENING_TRANSCRIPT_HEADING.test(normalized(item.text))
+            || LISTENING_TEXT_MARKER.test(normalized(item.text))))
+        return [scoringAt, declaredEnd, explanations].filter(index => index >= 0).sort((a, b) => a - b)[0] ?? answerBody.length
+      }
+      const end = rangeEnd(heading)
+      const labelText = sampleLabelPart(writingRoleDeclarations.find(entry => find(entry) === heading))
+      // A declared later paragraph goes on with this essay after whatever was printed between.
+      const later = writingRoleDeclarations.filter(entry => entry.continuesSample && entry.taskType === taskType)
+        .map(entry => find(entry)).sort((a, b) => a - b)
+      const continued = later.filter(index => index >= end)
+        .map((from, index, all) => answerBody.slice(from, Math.min(rangeEnd(from), all[index + 1] ?? answerBody.length)))
+      // Chinese printed inside the essay up to there (a rubric nobody declared) is not the essay's.
+      if (later.length && [...answerBody.slice(heading + 1, Math.min(end, later.at(-1))), ...continued.slice(0, -1).flat()].some(item => item.kind === 'paragraph'
+        && /\p{Script=Han}/u.test(item.text) && !/[A-Za-z]/u.test(item.text))) {
+        addIssue(issues, 'NCK1_ANSWER_WRITING_SAMPLE_BOUNDARY_AMBIGUOUS', 'answers.writingSamples',
+          `Declared ${taskType} sample continues after Chinese text no declaration names`, sourceRef(answerDocumentId, answerBody[heading].sourceIndex))
+      }
+      const items = [...labelText === undefined ? [] : [{ ...answerBody[heading], text: answerBody[heading].text.slice(labelText.length) }],
+        ...answerBody.slice(heading + 1, end), ...continued.flat()].filter(item => item.kind === 'paragraph' && normalized(item.text))
       if (!items.length) {
         addIssue(issues, 'NCK1_ANSWER_WRITING_SAMPLE_BOUNDARY_AMBIGUOUS', 'answers.writingSamples',
           `Declared ${taskType} sample heading has no essay body before its scoring material`,

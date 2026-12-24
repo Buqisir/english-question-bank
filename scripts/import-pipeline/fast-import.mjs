@@ -2620,7 +2620,9 @@ function paperQaCheck(ctx) {
   else report = { ...report, dataSkipped: true }
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
     { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
-      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [] })
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [],
+      sourceReferences: existsSync(path.join(ctx.paperDir, 'source-references-v1.json')) ? readJson(path.join(ctx.paperDir, 'source-references-v1.json')) : null,
+      materialized: JSON.parse(Buffer.from(source.sourceInput.materializationBytes).toString()) })
   if (source && hasListening(ctx)) {
     report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))

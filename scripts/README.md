@@ -834,7 +834,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/ocr-region-reobserve.test.mjs` | 捕获局部重识别坐标换算错、和旧识别重叠，或能从请求里塞进文字 |
 | `import-pipeline/roster.test.mjs` | 捕获试卷名册把状态、考试年月排错，或把未知状态冒充审核通过 |
 | `import-pipeline/search-metadata-redo.test.mjs` | 捕获补搜索资料时改了别的文件，或没变的文件被重新审计 |
-| `import-pipeline/source-reference-roles.test.mjs` | 捕获源参考的角色声明没逐字引用原文，或样文标题下没抓到正文仍通过 |
+| `import-pipeline/source-reference-roles.test.mjs` | 捕获源参考的角色声明没逐字引用原文，样文标题下没抓到正文仍通过，或「【答案】」同一行的正文没拆出来 |
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
 | `paper-dictionary/dict-update/verify.mjs` | 捕获词典增量更新把旧标注挂到错的位置、漏卷，或改动了没变的词条 |
 | `verify-python-units.mjs` | 捕获语音识别占位锁、卷库去重、近邻判义按词形停用这三组 Python 单测退化（verify-ci 只跑 Node 文件，由它代跑） |

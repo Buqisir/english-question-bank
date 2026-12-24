@@ -1395,10 +1395,19 @@ export function buildSourceReferences(materialization, evidence, confirmation,
       }
       if (action !== 'body') continue
       const facts = factsFor(line)
+      // Essay text printed after its label keeps the place of that printed line.
+      const printed = line.printedLine ?? line
       if (step.openEntry) {
         entry = { kind: 'essays', referenceId: `source-ref-${short}-${entries.essays.length + 1}`, authority: 'source_reference',
           sourceLabel: null, labelSource: null, paragraphs: [] }
         entries.essays.push(entry)
+      }
+      if (step.continueEntry) {
+        // Close whatever was open first, or a rubric paragraph would run on into the essay.
+        flush()
+        entry = entries.essays.at(-1)
+        previous = null
+        previousLocation = null
       }
       const margin = { ...margins.get(line.page) }
       // A confirmed illustration narrows the available text line. A line
@@ -1422,8 +1431,8 @@ export function buildSourceReferences(materialization, evidence, confirmation,
         referenceContext: { entryKind: entry.kind,
           before: previous ? pageSource([lines[previous.sourceIndex]]) : null,
           after: pageSource([line]),
-          furnitureOnly: Boolean(previous && sourceOrder.get(line) > previous.sourceIndex
-            && lines.slice(previous.sourceIndex + 1, sourceOrder.get(line)).every(item => furniture.has(item))) },
+          furnitureOnly: Boolean(previous && sourceOrder.get(printed) > previous.sourceIndex
+            && lines.slice(previous.sourceIndex + 1, sourceOrder.get(printed)).every(item => furniture.has(item))) },
         location: { before: previousLocation,
           after: { documentId: answerDocument.documentId, page: line.page, itemId: line.itemId } },
       })
@@ -1435,7 +1444,7 @@ export function buildSourceReferences(materialization, evidence, confirmation,
       paragraph.lines.push(line)
       onWritingCapture?.({ itemId: line.itemId, task: taskType, kind: entry.kind })
       previous = { role: paragraph.role, right: line.right, page: line.page,
-        text: line.text, sourceIndex: sourceOrder.get(line), margin, columnMargin: columnMargins.get(line) }
+        text: line.text, sourceIndex: sourceOrder.get(printed), margin, columnMargin: columnMargins.get(line) }
       previousLocation = decision.location.after
     }
     if (section.awaitingSourceLabel) {

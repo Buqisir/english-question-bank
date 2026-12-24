@@ -7,6 +7,8 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSourceReferences, validateSourceReferences } from '../../server/paper-import/sourceReferences.mjs'
 import { assertSourceReferenceAdmission } from '../../server/paper-import/sourceReferenceAdmission.mjs'
 import { parseOfficialWritingSamples } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
+import { nck1OcrEvidenceDigest } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { sourceReferenceFiguresFixture } from '../../test-fixtures/paper-import/source-reference-figures-v3/fixture.mjs'
 
 function roleFixture(texts, { taskTypes = ['application', 'continuation'], declarations = [], regions = [], lastQuestion, bytes } = {}) {
   const observations = texts.map((text, i) => ({
@@ -225,4 +227,99 @@ test('admission accepts a sealed declaration artifact and rejects a forged one',
   forged.writingRoleDeclarations = [{ ...fixture.declarations[0], quote: 'tampered quote' }]
   assert.throws(() => assertSourceReferenceAdmission({ ...input, sidecar: forged }),
     err => err.code === 'SOURCE_REFERENCE_ROLE_DECLARATION_INVALID')
+})
+
+// BUB-689: 【答案】 and the essay's first words on one printed line.
+const sampleHeading = (quote, more = {}) => ({ itemId: 'i1', page: 1, quote, role: 'sample-heading', taskType: 'application', reason: 'fixture', ...more })
+
+test('a sample line with essay text on it, or a later paragraph, stops the import with the value to write', () => {
+  const read = (quote, more) => readWritingRoleEntries({ entries: [sampleHeading(quote, more)] })[0]
+  for (const [quote, labelText] of [
+    ['【答案】When it comes to ocean, its pollution is serious.', '【答案】'], ['【答案】Dear Michael,', '【答案】'], ['［答案］Dear Sam, hi', '［答案］'],
+    ['【答案】 参考范文：Dear Sam,', '【答案】 参考范文：'], ['【答案】参考范文Dear Sam, I', '【答案】参考范文'], ['参考范文（92词）：Dear Sam,', '参考范文（92词）：'],
+    ['One possible version: Dear Sam, I am glad.', 'One possible version: '], ['【答案】“Go!” he said.', '【答案】'], ['Dear Michael,', ''],
+  ]) {
+    assert.throws(() => read(quote), error => error.message.includes(`"labelText": ${JSON.stringify(labelText)}`), quote)
+    for (const checked of [labelText, quote]) assert.deepEqual(read(quote, { labelText: checked }), sampleHeading(quote, { labelText: checked }), quote)
+  }
+  for (const quote of ['Para 2', 'Paragraph 2:', '【答案】Para 2', 'Para 2 She ran']) {
+    assert.throws(() => read(quote), /"continuesSample": true/u, quote)
+    assert.equal(read(quote, { continuesSample: true }).continuesSample, true)
+  }
+  for (const quote of ['【答案】', '【答案】参考范文', 'One possible version:', 'Possible Version 2', '【答案】One Possible Version (92 words)', '【答案】Sample essay:',
+    '【参考范文】', '参考范文一（92词）', '范文A', '第二节【读后续写】（满分25分）', 'Paragraph 1:']) {
+    assert.deepEqual(read(quote), sampleHeading(quote), quote)
+  }
+})
+
+test('essay text on the label line opens the essay; a declared later paragraph continues it', () => {
+  const texts = ['第四部分 写作', '第一节', '【答案】Dear Sam, I am writing to tell you about our garden and all the', 'plants we grew there.', 'Yours,', 'Li Hua',
+    '第二节 读后续写', 'Early the next morning, I went out and looked at the garden for a', 'long time.', '【解析】', 'Para 2', 'We went home together after that.']
+  const names = { application: { at: 2, role: 'sample-heading', taskType: 'application' }, start: { at: 7, role: 'sample-heading', taskType: 'continuation' },
+    skip: { at: 9, role: 'commentary', taskType: 'continuation' }, later: { at: 10, role: 'sample-heading', taskType: 'continuation' } }
+  const fixture = roleFixture(texts)
+  const declare = more => validateWritingRoleDeclarations(Object.entries(names).map(([name, entry]) => ({
+    itemId: `i${entry.at}`, page: 1, quote: texts[entry.at], role: entry.role, taskType: entry.taskType, reason: 'fixture', ...more[name] })), fixture)
+  const essays = declarations => Object.fromEntries(buildSourceReferences(fixture.materialization, fixture.evidence, fixture.confirmation,
+    { writingRoleDeclarations: declarations }).groups.map(group => [group.taskType, group.essays.entries]))
+
+  const before = essays(declare({}))
+  assert.equal(before.application[0].sourceLabel, texts[2], 'a record without the new facts replays as it was sealed')
+  assert.equal(before.continuation.length, 2)
+
+  const after = essays(declare({ application: { labelText: '【答案】' }, start: { labelText: '' }, later: { continuesSample: true } }))
+  assert.equal(after.application[0].sourceLabel, '【答案】')
+  assert.equal(after.application[0].paragraphs[0].text, 'Dear Sam, I am writing to tell you about our garden and all the plants we grew there.')
+  assert.deepEqual(after.application[0].labelSource.locator.region, before.application[0].labelSource.locator.region)
+  assert.equal(after.application[0].paragraphs[0].source.locator.region.y, after.application[0].labelSource.locator.region.y, 'the body starts on the printed label line')
+  assert.equal(after.continuation.length, 1)
+  assert.equal(after.continuation[0].sourceLabel, null)
+  assert.equal(after.continuation[0].labelSource, null)
+  assert.match(after.continuation[0].paragraphs.map(item => item.text).join('|'), /^Early the next morning, .* long time\.\|Para 2\|?.*We went home together after that\.$/u)
+  assert.deepEqual(essays(declare({ application: { labelText: texts[2] }, later: { continuesSample: false } })), before, 'checked and left alone')
+  assert.throws(() => declare({ application: { labelText: 'Dear' } }), /labelText must be the leading label/u)
+  assert.throws(() => declare({ skip: { continuesSample: true } }), /continuesSample must be a boolean on a sample-heading/u)
+})
+
+test('a later paragraph after a rubric leaves the rubric out, in the references and in the official essay', () => {
+  const texts = ['第四部分 写作', '【参考范文】', 'Mia ran home fast.', '评分标准', '1. 第五档内容完整。', '2. 第四档内容较完整。', 'Para 2', 'She met her friend.']
+  const fixture = roleFixture(texts)
+  for (const index of [4, 5]) fixture.evidence.documents[0].pages[0].observations[index].region.width = 0.3
+  const entry = (at, role, more) => ({ itemId: `i${at}`, page: 1, quote: texts[at], role, taskType: 'continuation', reason: 'fixture', ...more })
+  const roles = [entry(1, 'sample-heading'), entry(3, 'scoring-heading'), entry(6, 'sample-heading', { continuesSample: true })]
+  const group = buildSourceReferences(fixture.materialization, fixture.evidence, fixture.confirmation,
+    { writingRoleDeclarations: validateWritingRoleDeclarations(roles, fixture) }).groups.find(item => item.taskType === 'continuation')
+  assert.equal(group.essays.entries.length, 1)
+  assert.equal(group.essays.entries[0].paragraphs.map(item => item.text).join(' '), 'Mia ran home fast. Para 2 She met her friend.')
+  assert.match(JSON.stringify(group.scoring), /第四档内容较完整/u)
+
+  const body = texts.map((text, index) => ({ kind: 'paragraph', itemId: `i${index}`, text, sourceIndex: { kind: 'page_region', documentId: 'answers', page: 1 } }))
+  const parse = declarations => { const issues = []; return [parseOfficialWritingSamples(body, 'answers', issues, declarations).continuation, issues.length] }
+  assert.deepEqual(parse(roles), ['Mia ran home fast.\nPara 2\nShe met her friend.', 0])
+  assert.equal(parse(roles.filter(item => item.role !== 'scoring-heading'))[1], 1, 'a rubric nobody declared is reported')
+})
+
+test('admission replays a split label line as its two parts, also when a figure hangs on that line', () => {
+  for (const [name, observation] of [['sample-heading', 'sample-heading'], ['item:0', 'word:0']]) {
+    const base = sourceReferenceFiguresFixture(undefined, { currentCapture: true })
+    const evidence = structuredClone(base.evidence)
+    const confirmation = structuredClone(base.confirmation)
+    const pageOf = record => record.documents.find(item => item.documentId === 'answers').pages[0]
+    const item = pageOf(confirmation).orderedItems.find(entry => entry.itemId.endsWith(name))
+    item.text = '【答案】Dear Sam, I am writing to you.'
+    pageOf(evidence).observations.find(entry => entry.observationId.endsWith(observation)).text = item.text
+    evidence.evidenceDigest = nck1OcrEvidenceDigest(evidence)
+    confirmation.evidenceDigest = evidence.evidenceDigest
+    const writingRoleDeclarations = validateWritingRoleDeclarations([{ itemId: item.itemId, page: 1, quote: item.text, role: 'sample-heading',
+      taskType: 'application', reason: 'fixture', labelText: '【答案】' }], { materialization: base.materialization, confirmation })
+    const { groups, schemaVersion } = buildSourceReferences(base.materialization, evidence, confirmation, { sourceDocuments: base.sourceDocuments, writingRoleDeclarations })
+    const at = groups[0].essays.entries.findIndex(essay => essay.sourceLabel === '【答案】')
+    assert.match(groups[0].essays.entries[at].paragraphs[0].text, /^Dear Sam, I am writing to you\./u)
+    const admit = sealed => assertSourceReferenceAdmission({ ...base, sidecar: { ...base.sourceReferences, groups: sealed, schemaVersion, writingRoleDeclarations },
+      sourceInput: { ...base.sourceInput, ocrSourceBytes: { evidenceBytes: Buffer.from(JSON.stringify(evidence)), confirmationBytes: Buffer.from(JSON.stringify(confirmation)) } } })
+    admit(groups)
+    const altered = structuredClone(groups)
+    altered[0].essays.entries[at].sourceLabel = item.text
+    assert.throws(() => admit(altered))
+  }
 })

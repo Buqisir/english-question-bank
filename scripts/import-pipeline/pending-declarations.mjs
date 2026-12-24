@@ -2,7 +2,7 @@ import { classifyWritingGivens } from '../../shared/paper-qa/writingGivenRoles.m
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { validateWritingRoleDeclarations } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
+import { readWritingRoleEntries, validateWritingRoleDeclarations } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
 import { sourceReferenceFigureIdentity } from '../../server/paper-import/sourceReferenceScoringScope.mjs'
 import { applyEssayTextCorrections, sourceReferenceBlocks } from '../../server/paper-import/sourceReferences.mjs'
 import { sourceReferenceCellContinuations } from '../../server/paper-import/sourceReferenceCellContinuation.mjs'
@@ -169,7 +169,7 @@ async function collectWriting({ ctx, materialization, evidence, confirmation, it
       taskType: entry.taskType ?? 'application', reason: '<原页依据>' }] })}\``, reason)
   for (const entry of (Array.isArray(roleFile) ? roleFile : roleFile?.entries ?? [])) {
     try {
-      roles.push(validateWritingRoleDeclarations([...roles, entry], { materialization, confirmation }).at(-1))
+      roles.push(validateWritingRoleDeclarations([...roles, ...readWritingRoleEntries([entry])], { materialization, confirmation }).at(-1))
     } catch (error) {
       role(items.get(entry.itemId) ?? entry, error.message, entry)
     }

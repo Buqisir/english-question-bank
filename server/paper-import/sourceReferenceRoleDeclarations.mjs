@@ -4,7 +4,13 @@
 // recognize: a bare 【参考范文】, a second 第一节/第二节 scoring pair, or a
 // typed "应用文 Sample Writing:" label. The artifact embeds a copy under
 // `writingRoleDeclarations` so replayed admission consumes the sealed record.
+//
+// A sample-heading may name two more facts (BUB-689). `labelText`: the line prints the label and the
+// essay's first words together; the label is this prefix ('' when the line has no label at all) and the
+// rest is body; the whole line means it was checked and is all label. `continuesSample`: the line (a "Para 2" after a skipped reprint) goes on with the essay
+// already open instead of starting another; false means it was checked and does start one. Records without them replay exactly as before.
 import { SOURCE_REFERENCE_ANSWER_ROLES } from './sourceReferenceWritingRules.mjs'
+import { essayTextStart, isLaterParagraphLabel } from '../../shared/paper-qa/sourceEssays.mjs'
 
 export const WRITING_ROLE_DECLARATIONS_SCHEMA_VERSION = 'source-reference-roles-v1'
 export const WRITING_ROLES = Object.freeze(['section-heading', 'sample-heading', 'scoring-heading', 'commentary', 'not-writing'])
@@ -23,7 +29,28 @@ export function readWritingRoleEntries(roleFile) {
     throw roleDeclarationError(`source-reference-roles.json 有 ${missing.length} 条没写对 taskType（应用文写 application，读后续写写 continuation；`
       + `not-writing 写它前面那篇范文的）：${missing.map(entry => `${entry.itemId}「${entry.quote}」`).join('，')}`)
   }
+  const undecided = Array.isArray(entries) ? entries.flatMap(entry => entry ? undecidedSampleHeading(entry) ?? [] : []) : []
+  if (undecided.length) {
+    throw roleDeclarationError(`source-reference-roles.json 有 ${undecided.length} 条范文标签要对原页补一项再重跑：${undecided.join('；')}`)
+  }
   return entries
+}
+
+// The file states both facts itself, so the sealed copy, the answer-book parser and the finish check all
+// read one record. The import only stops and proposes the value it reads off the line.
+function undecidedSampleHeading({ itemId, quote, role, labelText, continuesSample }) {
+  if (role !== 'sample-heading' || typeof quote !== 'string') return null
+  if (continuesSample === undefined && isLaterParagraphLabel(quote)) {
+    return `${itemId}「${quote}」：接着收上一篇范文写 "continuesSample": true，真是另一篇写 false`
+  }
+  const start = essayTextStart(quote)
+  if (continuesSample === true || labelText !== undefined || start < 0) return null
+  return `${itemId}「${quote}」：标签后面印着正文，写 "labelText": ${JSON.stringify(quote.slice(0, start))}（后面的归正文）；整行都是标签就照抄整行`
+}
+
+// The label part when the line also prints essay text; undefined when the whole line is the label.
+export function sampleLabelPart(declaration) {
+  return declaration?.labelText === declaration?.quote ? undefined : declaration?.labelText
 }
 
 // Validate the raw declaration list against the confirmed answer document and
@@ -82,6 +109,16 @@ export function validateWritingRoleDeclarations(input, { materialization, confir
     if (typeof reason !== 'string' || !/\S/u.test(reason)) {
       throw roleDeclarationError(`${where}.reason must describe the source basis`)
     }
+    const { labelText, continuesSample } = entry
+    if (labelText !== undefined && (role !== 'sample-heading' || typeof labelText !== 'string'
+      || !quote.startsWith(labelText) || (labelText !== quote && !/\S/u.test(quote.slice(labelText.length)))
+      || (labelText && !/\S/u.test(labelText)))) {
+      throw roleDeclarationError(`${where}.labelText must be the leading label of a sample-heading quote, or the whole quote`)
+    }
+    if (continuesSample !== undefined && (typeof continuesSample !== 'boolean' || role !== 'sample-heading'
+      || (continuesSample && labelText !== undefined))) {
+      throw roleDeclarationError(`${where}.continuesSample must be a boolean on a sample-heading, and true excludes labelText`)
+    }
     const previous = seen.get(itemId)
     if (previous) {
       const same = previous.role === role && previous.taskType === (taskType ?? null)
@@ -90,7 +127,8 @@ export function validateWritingRoleDeclarations(input, { materialization, confir
         : `${where} conflicts with the earlier ${previous.role} declaration for ${itemId}`)
     }
     seen.set(itemId, { role, taskType: taskType ?? null })
-    return { itemId, page, quote, role, taskType: taskType ?? null, reason }
+    return { itemId, page, quote, role, taskType: taskType ?? null, reason,
+      ...(labelText === undefined ? {} : { labelText }), ...(continuesSample === undefined ? {} : { continuesSample }) }
   })
 }
 

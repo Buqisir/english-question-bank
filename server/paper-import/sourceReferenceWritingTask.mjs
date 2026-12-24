@@ -17,7 +17,7 @@ import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION, assertSourceReferenceProducerVe
 import { wholeDocumentAbsenceSubject } from './sourceReferenceWholeDocumentAbsence.mjs'
 import { resolveAlternateAnswerScope } from './sourceReferenceAlternateAnswerScope.mjs'
 import { nck1ReferenceOcrSourceDocuments } from './nck1OcrSourceEvidence.mjs'
-import { validateWritingRoleDeclarations, resolveWritingRoleDeclarations, roleDeclarationError } from './sourceReferenceRoleDeclarations.mjs'
+import { validateWritingRoleDeclarations, resolveWritingRoleDeclarations, roleDeclarationError, sampleLabelPart } from './sourceReferenceRoleDeclarations.mjs'
 
 // Bind nested task/letter and capture role lookups to the same source semantics.
 function sourceReferenceLineRoles(producerVersion) {
@@ -696,9 +696,8 @@ export function sourceReferenceWritingLifecycle(lines, {
       if (!next || !firstLineRole('entry-label', factsFor(next))) appendLine(line)
       continue
     }
-    const declaredStart = declared && (declared.role === 'section-heading' || declared.role === 'sample-heading')
-      ? declared.taskType : null
-    const declaredSample = declared?.role === 'sample-heading'
+    const declaredSample = declared?.role === 'sample-heading' && !declared.continuesSample
+    const declaredStart = declaredSample || declared?.role === 'section-heading' ? declared.taskType : null
     const started = declaredStart ?? recognizedStart
     if (started) {
       // A later empty reprint immediately before listening supplies no new
@@ -1021,6 +1020,19 @@ function planReferenceCapture(section, factsFor, producerVersion, scoringScopes,
       explanationPause = explicitTitles
       continue
     }
+    if (declaredEntry?.continuesSample) {
+      const opened = steps.findLast(candidate => candidate.state.kind === 'essays' && candidate.state.capturing)
+      if (!opened) throw roleDeclarationError(`Declared continuesSample ${line.itemId} has no earlier essay to continue`)
+      if (capture.kind !== 'essays') capture.start('essays')
+      else capture.resume()
+      explanationPause = false
+      awaitingSourceLabel = false
+      hasEntry = true
+      labelItemId = opened.state.labelItemId
+      step.continueEntry = true
+      emit('body')
+      continue
+    }
     if ((!tableCell || declaredEntry) && (firstLineRole('entry-label', facts) || numberedSample || taskSample || stanceSample
       || continuationScoring || line === scoringPoints[0] || declaredEntry)) {
       const kind = continuationScoring || line === scoringPoints[0] ? 'scoring'
@@ -1043,8 +1055,21 @@ function planReferenceCapture(section, factsFor, producerVersion, scoringScopes,
       englishBodyAnchor = false
       if (kind === 'essays') awaitingSourceLabel = false
       hasEntry = true
-      labelItemId = line.itemId
-      emit('entry')
+      const labelText = sampleLabelPart(declaredEntry)
+      labelItemId = labelText === '' ? null : line.itemId
+      if (labelText === undefined) { emit('entry'); continue }
+      // OCR boxes the printed line as one region, so label and body both keep that source.
+      if (labelText) {
+        step.line = { ...line, text: labelText.trim() }
+        emit('entry')
+        steps.push({ line: { ...line, printedLine: line, text: line.text.slice(labelText.length).trimStart() }, action: 'body', reviews: [],
+          resetEntry: false, state: { ...step.state, action: 'body' } })
+      } else {
+        step.resetEntry = true
+        step.openEntry = true
+        emit('body')
+      }
+      englishBodyAnchor = true
       continue
     }
     if (matchesLineRole('writing.omission', facts, { inWriting: true, taskType })) {
@@ -1126,7 +1151,7 @@ function planReferenceCapture(section, factsFor, producerVersion, scoringScopes,
     if (declaration.role !== 'sample-heading') continue
     const step = steps.find(candidate => candidate.line.itemId === itemId)
     const captured = steps.some(candidate => candidate.action === 'body' && candidate.state.capturing
-      && candidate.state.kind === 'essays' && candidate.state.labelItemId === itemId)
+      && candidate.state.kind === 'essays' && (candidate.state.labelItemId === itemId || candidate.line.itemId === itemId))
     if (!step || !captured) {
       throw roleDeclarationError(`Declared sample-heading ${itemId} captured no essay body`)
     }

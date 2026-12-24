@@ -21,6 +21,7 @@ import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdg
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
 import { G2_RULE_ID, checkGivenPlaces, givenLines } from '../../shared/paper-qa/writingGivenRoles.mjs'
+import { E3_RULE_ID, E4_RULE_ID, checkSourceEssays } from '../../shared/paper-qa/sourceEssays.mjs'
 import { resolveWritingGivenBlocks } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
@@ -139,7 +140,7 @@ function wordSplitIssues(materialization, words) {
   return [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [] } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], sourceReferences = null, materialized = null } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -165,7 +166,20 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), writi
     }
   }
   return [...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words),
-    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten)]
+    ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten), ...sourceEssayIssues(sourceReferences, materialized)]
+}
+
+// E1–E4 (BUB-689): essay text kept inside its label, one essay stored as two, a declared essay dropped,
+// and the materialized essay left behind by a corrected declaration.
+// `materialized` is the materialization as written: the references keep the OCR words, so spelling corrections must stay out.
+function sourceEssayIssues(sourceReferences, materialized) {
+  const official = new Map((materialized?.groups ?? []).map((group) => [group.groupId, group.writingTask?.officialModelAnswer]))
+  return checkSourceEssays(sourceReferences, official).map((finding) => ({
+    key: issueKey({ ruleId: finding.ruleId, excerpt: `${finding.groupId}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
+    message: finding.ruleId === E4_RULE_ID ? `${finding.message}；从 materialize 重做，确认两边本来就该不同的记 source-as-is 写明依据`
+      : finding.ruleId === E3_RULE_ID ? `${finding.message}；看 references 输出的 review 里为什么放弃，修好再重跑`
+      : `${finding.message}；对原页，在 source-reference-roles.json 那一条里写 labelText（只抄标签）或 continuesSample，再从 materialize 重做；原卷就是这样印的，记 source-as-is 写明依据`,
+    excerpt: finding.excerpt, products: [{ product: 'data' }] }))
 }
 
 // O1 (BUB-607): proofreading wrote a neighbouring line over this one, so one line prints twice and
@@ -286,8 +300,8 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 只记了 source-as-is 的，处理完运行：${resume.decision}`
 }
 
-export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten } = {}) {
-  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten })
+export function withDataQa(report, materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, sourceReferences, materialized } = {}) {
+  const issues = dataQaIssues(materialization, { writingGivens, paragraphJoins, lineWraps, overwritten, sourceReferences, materialized })
   return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 

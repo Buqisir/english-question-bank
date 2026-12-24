@@ -198,3 +198,21 @@ test('G2 on the materialization: an ending printed below the writing room sits o
   assert.throws(() => requirePromptPlace(group, [{ ...line(4)[0], line: 0 }], ['prompt']), /粘成一段/)
   assert.throws(() => requirePromptPlace({ blocks: [group.blocks[5], group.blocks[4]] }, line(4), ['prompt']), /没有紧跟着题目/)
 })
+
+test('E1: an essay line kept inside its label blocks until fixed or decided (BUB-689)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const sourceReferences = { groups: [{ groupId: 'g', essays: { entries: [{ referenceId: 'r', sourceLabel: '【答案】Dear Michael,', paragraphs: [{ text: 'Good news!' }] }] } }] }
+  const issues = dataQaIssues({ groups: [], answers: [] }, { words: new Set(), sourceReferences })
+  assert.deepEqual(issues.map((issue) => [issue.ruleId, issue.level]), [['E1.essay-text-in-label', 'fail']])
+  assert.match(issues[0].message, /labelText/u)
+})
+
+test('E4 compares with the essay as materialized, not after spelling corrections (BUB-689)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const sourceReferences = { writingRoleDeclarations: [{ role: 'sample-heading', taskType: 'application', quote: '【答案】I am writting', labelText: '【答案】' }],
+    groups: [{ groupId: 'g', taskType: 'application', essays: { entries: [{ sourceLabel: '【答案】', paragraphs: [{ text: 'I am writting to you.' }] }] } }] }
+  const rules = (officialModelAnswer) => dataQaIssues({ groups: [], answers: [] }, { words: new Set(), sourceReferences,
+    materialized: { groups: [{ groupId: 'g', writingTask: { officialModelAnswer } }] } }).map((issue) => issue.ruleId)
+  assert.deepEqual(rules('I am writting\nto you.'), [])
+  assert.deepEqual(rules('to you.'), ['E4.official-essay-out-of-date'])
+})

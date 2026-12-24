@@ -9,7 +9,7 @@ import { resolveConfirmedNck1OcrEvidence, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION,
 import { assertSourceReferenceFigureReplay } from './sourceReferenceImages.mjs'
 import { SOURCE_REFERENCE_ANSWER_ROLES } from './sourceReferenceWritingRules.mjs'
 import { sourceReferenceEssayTaskStates, sourceReferenceWritingTaskHeading } from './sourceReferenceWritingTask.mjs'
-import { validateWritingRoleDeclarations, resolveWritingRoleDeclarations } from './sourceReferenceRoleDeclarations.mjs'
+import { validateWritingRoleDeclarations, resolveWritingRoleDeclarations, sampleLabelPart } from './sourceReferenceRoleDeclarations.mjs'
 import { wholeDocumentAbsenceSubject } from './sourceReferenceWholeDocumentAbsence.mjs'
 import { replaySourceReferenceCellContinuations, sourceReferenceCellContinuations } from './sourceReferenceCellContinuation.mjs'
 import { resolveAlternateAnswerScope, bindAlternateAnswerScope } from './sourceReferenceAlternateAnswerScope.mjs'
@@ -436,6 +436,7 @@ function assertSourceReferenceContent({
       }
     }
   }
+  const sealedRoles = new Map((sealedRoleDeclarations ?? []).map(entry => [entry.itemId, entry]))
   const texts = sidecar.groups.flatMap(group => ['essays', 'scoring'].flatMap(kind =>
     group[kind].entries.flatMap(entry => [
       ...(entry.sourceLabel === null ? [] : [{ text: entry.sourceLabel, source: entry.labelSource }]),
@@ -462,7 +463,12 @@ function assertSourceReferenceContent({
       && owner.task === text.group.taskType
       ? sourceReferenceWritingTaskHeading(surviving, 0, { producerVersion, inWriting: true }) : null
     let replayText = merged?.bare && merged.started === owner.task && merged.mergedLabel
-      ? merged.mergedLabel : surviving.map(item => item.text).join(' ')
+      ? merged.mergedLabel : surviving.map(item => {
+        // A line declared to print its label and essay text together replays as those two parts.
+        const labelText = text.kind === 'essays' ? sampleLabelPart(sealedRoles.get(item.itemId)) : undefined
+        return labelText === undefined ? item.text
+          : text.source === text.entry.labelSource ? labelText : item.text.slice(labelText.length)
+      }).join(' ')
     if (text.kind === 'essays' && text.paragraphId) replayText = correctedEssayText(replayText,
       essayTextCorrections.filter(correction => correction.paragraphId === text.paragraphId))
     if (fragments.some(fragment => !fragment.length) || new Set(surviving).size !== surviving.length
@@ -581,10 +587,12 @@ function assertSourceReferenceContent({
     }
     // An exact surviving item proves the paragraph and entry. Task ownership
     // comes from the confirmed headings, not the sidecar's declared grouping.
+    // On a line that prints its label and essay text together, the paragraph holds the text part.
+    const anchorText = reference.afterItem.text.slice(sampleLabelPart(sealedRoles.get(reference.afterItem.itemId))?.length ?? 0)
     const anchors = paragraphs.filter(item =>
       [item.paragraph.source, ...(item.paragraph.continuationSources ?? [])]
         .some(source => containsSource(source, reference.afterItem.source))
-      && normalize(item.paragraph.text).endsWith(normalize(reference.afterItem.text)))
+      && normalize(item.paragraph.text).endsWith(normalize(anchorText)))
     if (anchors.length !== 1 || anchors[0].entry !== entry || anchors[0].group !== group
       || anchors[0].paragraph.paragraphId !== figure.afterParagraphId) {
       reject('Figure has no exact unique surviving paragraph in its Writing Task and essay; cross-entry and before-first placement are unsupported')
