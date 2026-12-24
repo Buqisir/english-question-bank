@@ -34,13 +34,13 @@ const books = booksOf(Array.from({ length: 40 }, (_, i) => bookCard(i)))
 
 let seq = 0
 /** 一个学生：自己的库、生词本、复习。 */
-function student({ wordBooks = books } = {}) {
+function student({ wordBooks = books, missing = () => false } = {}) {
   const file = path.join(dir, `user-${seq += 1}.sqlite`)
   const open = ({ readOnly = false } = {}) => new DatabaseSync(file, { readOnly })
   const db = open()
   ensureVocabularyNotebookShape(db)
   const notebook = createVocabularyNotebookStore(db)
-  const glossOf = (_word, place) => ({ pos: 'v.', text: `义 ${place.sense_id}`, senseId: place.sense_id, pending: false })
+  const glossOf = (_word, place) => ({ pos: 'v.', text: missing(place.sense_id) ? null : `义 ${place.sense_id}`, senseId: place.sense_id, pending: false })
   const review = createWordReviewRuntime({ openUserDatabase: open, glossOf, glossesReady: () => true, now: () => now, wordBooks })
   review.summary('u')
   return {
@@ -474,6 +474,29 @@ check('词典把两个意思并成一个：两张词书卡并成一张，学得�
   assert.deepEqual(me.cards().map((card) => [card.id, card.stability]), [[a.id, 30]])
   assert.equal(me.logs()[0].card_id, a.id)
   assert.equal(me.answer({ cardId: b.id }, 'good').cardId, a.id, '按并掉的卡号答的还认得')
+})
+
+check('生词本里别的词的原句归到词书这张卡：两个词都算在学', () => {
+  const [from, to] = Object.entries(sensesMoved).find(([key, value]) => value && key.split('#')[0] !== value.split('#')[0] && !sensesMoved[value])
+  const [oldEntry, newEntry] = [from, to].map((id) => id.split('#')[0])
+  const card = { ...bookCard(0), senseKey: `sense:${to}`, senseId: to, entryId: newEntry }
+  const me = student({ wordBooks: booksOf([card]) })
+  me.collect(oldEntry.slice(2), from.split('#s')[1])
+  me.answer(card, 'good')
+  me.review.summary('u')
+  const mastery = me.review.masteryByEntryIds('u', [oldEntry, newEntry])
+  assert.deepEqual([mastery.get(oldEntry), mastery.get(newEntry)], ['learning', 'learning'])
+})
+
+check('自动收词关着、有的生词后来没了释义：首页的数还是和背词页一样', () => {
+  const me = student({ missing: (senseId) => senseId === lost })
+  let lost = null
+  for (let i = 10; i < 15; i += 1) me.collect(name(i))
+  me.session()
+  me.review.savePrefs('u', { autoFromNotebook: false, books: [] })
+  assert.equal(me.session().newWords.length, 5)
+  lost = `w:${name(10)}#s1`
+  assert.equal(me.session().newWords.length, 4)
 })
 
 check('退回旧版时并过的卡，换回来不能撤', () => {

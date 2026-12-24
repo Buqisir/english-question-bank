@@ -24,7 +24,7 @@ export const STUDY_OUTBOX_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 export const OPEN_MODE_USER = 'local'
 
 const REVIEW_BATCH = 100
-const REQUEST_TIMEOUT_MS = 30_000
+export const REQUEST_TIMEOUT_MS = 30_000
 /** 连着这么多条都是服务器出错，多半不是某一条的问题：这一轮先停。 */
 const MAX_FAILURES_IN_A_ROW = 5
 const RETRY_FIRST_MS = 15_000

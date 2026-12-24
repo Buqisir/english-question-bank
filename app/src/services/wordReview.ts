@@ -1,6 +1,6 @@
 import { apiFetchKeepingNetworkErrors, requestJson } from './httpClient.ts'
 import { randomId } from './randomId.ts'
-import { takeBackReview, flushStudyOutbox, OPEN_MODE_USER, pendingRecords, record, type ReviewAnswerMode, type ReviewRating } from './studyOutbox.ts'
+import { REQUEST_TIMEOUT_MS, takeBackReview, flushStudyOutbox, OPEN_MODE_USER, pendingRecords, record, type ReviewAnswerMode, type ReviewRating } from './studyOutbox.ts'
 
 // 单词复习接口（server/word-review）。作答进学习记录待发箱（studyOutbox.ts），断网也能做完今天的卡。
 
@@ -78,9 +78,12 @@ export function undoReviewAnswer(userId: string, clientMutationId: string): Prom
 }
 
 async function undoOnServer(userId: string, clientMutationId: string) {
+  // 撤销时待发箱停着等它，不能一直没有结果。
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   try {
     const response = await apiFetchKeepingNetworkErrors('/api/word-review/undo', {
-      method: 'POST', cache: 'no-store', body: JSON.stringify({ clientMutationId }),
+      method: 'POST', cache: 'no-store', signal: controller.signal, body: JSON.stringify({ clientMutationId }),
       headers: { 'Content-Type': 'application/json', ...(userId === OPEN_MODE_USER ? {} : { 'x-eqb-owner': userId }) },
     })
     const result = await response.json().catch(() => null) as { status?: string; code?: string } | null
@@ -88,5 +91,7 @@ async function undoOnServer(userId: string, clientMutationId: string) {
     return result?.code?.startsWith('WORD_REVIEW_UNDO_') ? 'refused' as const : 'failed' as const
   } catch {
     return 'failed' as const
+  } finally {
+    clearTimeout(timer)
   }
 }
