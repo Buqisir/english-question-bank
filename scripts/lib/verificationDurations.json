@@ -222,6 +222,7 @@
   "scripts/verify-listening-line-wraps.mjs": 0.1,
   "scripts/verify-listening-mistakes-route.mjs": 9.7,
   "scripts/verify-listening-notebook-progress.mjs": 7.8,
+  "scripts/verify-listening-phone.mjs": 10.2,
   "scripts/verify-listening-precision.mjs": 30.9,
   "scripts/verify-listening-rec.mjs": 9.9,
   "scripts/verify-listening-renditions.mjs": 0.8,

@@ -132,12 +132,12 @@ try {
     assert.ok(!before.includes(lines[1][1]), `${label}: no transcript before submit`)
     assert.ok(!before.includes('讲评：'), `${label}: no lecture before submit`)
     assert.equal(await page.getByRole('button', { name: /不作答/ }).count(), 0, `${label}: share page has no skip button`)
-    const check = page.getByRole('button', { name: '核对答案，看原文' })
+    const check = page.getByRole('button', { name: /^核对答案/ })
     assert.equal(await check.isDisabled(), true, `${label}: check is disabled until a choice is made`)
 
     // 2. Pick both questions of material 1 (one right, one wrong); first review fails, retry succeeds.
-    await page.getByRole('group', { name: /^1\./ }).getByText('B. A book.').click()
-    await page.getByRole('group', { name: /^2\./ }).getByText('C. A ticket.').click()
+    await page.getByRole('group', { name: /^1\./ }).getByRole('radio', { name: /A book/ }).check({ force: true })
+    await page.getByRole('group', { name: /^2\./ }).getByRole('radio', { name: /A ticket/ }).check({ force: true })
     failNextReview = true
     await check.click()
     await page.getByText('没取到答案，可以再核对一次。').waitFor()
@@ -156,11 +156,11 @@ try {
     if (deviceName === 'desktop') {
       await page.locator('.material-transcript').getByText(lines[1][1]).first().waitFor()
     } else {
-      assert.equal(await page.locator('.eqb-docked-sheet').getAttribute('data-snap'), 'half', `${label}: transcript sheet opens at half`)
+      assert.equal(await page.locator('.eqb-docked-sheet').getAttribute('data-snap'), 'peek', `${label}: transcript sheet opens at the lowest snap, the lecture on top stays readable`)
     }
 
     // 3. The second material is still locked.
-    await page.getByRole('button', { name: '下一段' }).click()
+    await page.getByRole('button', { name: '下一段', exact: true }).first().click()
     await page.locator('.material-practice[data-phase="answer"]').waitFor()
     assert.ok(!(await page.locator('main').innerText()).includes('正确答案'), `${label}: next material stays hidden`)
     await page.getByRole('button', { name: '上一段' }).click()
