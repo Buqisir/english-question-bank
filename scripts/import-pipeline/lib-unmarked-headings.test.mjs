@@ -26,6 +26,7 @@ test('a centred title printed as body text stops, with its page', () => {
   assert.deepEqual(found.map(({ text, place, page, centred }) => ({ text, place, page, centred })),
     [{ text: 'Harvard On-Campus Information Sessions & Tours', place: '篇名', page: 2, centred: true }])
   assert.match(unmarkedHeadingMessage(found), /reading-a 第 2 页 · 像篇名（居中）：Harvard/u)
+  assert.match(unmarkedHeadingMessage(found), /--redo-from subtitles-watermarks/u)
 })
 
 test('a centred line counts whatever it ends with', () => {

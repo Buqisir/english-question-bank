@@ -96,7 +96,7 @@ export function unmarkedHeadings(materialization, flags, { marked = true } = {})
 
 export function unmarkedHeadingMessage(lines) {
   return `这些行看着像篇名或小标题，还没有人说明是不是。请对照原页逐行定，写进 source-flags：是篇名写 titles，`
-    + `是小标题写 subtitles，都不是写 notHeadings（要带 reason）：\n${lines.map(({ groupId, page, text, place, centred }) =>
+    + `是小标题写 subtitles，都不是写 notHeadings（要带 reason）。写好后用 --redo-from subtitles-watermarks 重跑，不带它标不上，会对同样的行再停：\n${lines.map(({ groupId, page, text, place, centred }) =>
       `${groupId.split(':').at(-1)}${page ? ` 第 ${page} 页` : ''} · 像${place}${centred ? '（居中）' : ''}：${text}`).join('\n')}`
 }
 

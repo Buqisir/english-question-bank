@@ -20,7 +20,7 @@ test('only the role of the named line changes', () => {
   planned.materialization.groups[1].blocks[0].role = 'body'
   deepStrictEqual([planned.materialization, sources], [passage(), passage()])
   equal(planHeadingRole({ materialization: passage() }, finding('The Hall', 'subtitle')).change, 'body→subtitle')
-  equal(planHeadingRole({ materialization: paper([line('b1', 'Tokens', 'subtitle')]) }, finding('Tokens', 'title')).change, 'subtitle→title')
+  equal(planHeadingRole({ materialization: paper([line('b1', 'Tokens', 'subtitle'), line('b2', 'Body')]) }, finding('Tokens', 'title')).change, 'subtitle→title')
 })
 
 test('a line that cannot be told, or that may not be a head, is refused', () => {
@@ -34,6 +34,19 @@ test('a line that cannot be told, or that may not be a head, is refused', () => 
   for (const family of ['application-writing', 'grammar-fill', 'cloze']) match(refused(paper([line('b1', 'Notice')], family), finding('Notice', 'title')), /显示不出来/u)
   match(refused(paper([line('b1', 'One', 'title')]), finding('One', 'title')), /已经是/u)
   match(refused(passage(), finding('The Hall', 'subtitle'), new Set(['b2'])), /合成一段/u)
+  match(refused(paper([line('b1', 'One'), line('b2', 'Two')]), finding('Two', 'subtitle')), /最后一段/u)
+})
+
+test('a paper without an OCR confirmation is passed over, and the other findings go on', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'eqb-heading-role-'))
+  try {
+    const fixed = [], skipped = []
+    deepStrictEqual(markHeadings({ bundle: directory, plan: classifyFindings({ findings: [finding('The Hall', 'subtitle')] }), fixed, skipped }), [])
+    deepStrictEqual([fixed, skipped.map(({ key }) => key)], [[], ['The Hall']])
+    match(skipped[0].reason, /没有封存 OCR 确认稿/u)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
 
 test('the paper keeps its bindings, and a head loses its gist', () => {

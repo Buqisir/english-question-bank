@@ -87,7 +87,7 @@ const NOT_YET = {
   'T3.space-after-hyphen': '复合词去空格还是改成破折号要看句意：对照原卷后用 X1 写明改法',
   L: '这条听力规则还没有确定的自动修法',
   G1: '写作框缺的给定内容要照原卷（含答题卡）补；题干写明的题目、收信人和 Owner 给的文字能补（detail.promptTitle / letterTo / ownerParts + ownerRef）',
-  W12: '标题排版是结构改动，这一版返修命令还不做',
+  W12: '对照原页后用 S9.heading-role 写明是篇名还是小标题',
   S: '结构类问题，这一版返修命令还不做',
   // A placeholder group gist means the paper has no lecture; lecture-redo writes one (cloud skill §5.3).
   D1: '题组没有讲评，大意才是占位；按云端导题第 5 节第 3 步用 lecture-redo 补讲评',
@@ -827,7 +827,9 @@ export function cleanPictures({ bundle, plan, fixed, skipped }) {
 export function markHeadings({ bundle, plan, fixed, skipped }) {
   const marked = []
   for (const finding of plan.headings) {
-    const refused = boundToSource(bundle, { confirmationKept: true })
+    // A paper made from a Word file has no OCR confirmation, and writeSource binds its records to one.
+    const refused = existsSync(path.join(bundle, CONFIRMATION_FILE)) ? boundToSource(bundle, { confirmationKept: true })
+      : '这份卷没有封存 OCR 确认稿，这条返修还改不了，交人工'
     const planned = refused ? { reason: refused } : planHeadingRole({ materialization: readJson(path.join(bundle, MATERIALIZATION_FILE)),
       joined: new Set(joinedBlocks(bundle).flat()) }, finding)
     if (planned.reason) { skipped.push({ key: finding.key, reason: planned.reason }); continue }
