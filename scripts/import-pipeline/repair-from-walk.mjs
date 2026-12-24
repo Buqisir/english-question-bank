@@ -405,7 +405,8 @@ export function lectureFollows({ review, rules, index, segment, lecture }) {
   const only = { ...review, targets: review.targets.filter(({ jsonPointer }) => jsonPointer === `/listening/transcript/${index}/text`) }
   const copy = structuredClone(lecture)
   return planReviewTextEdits(only, rules, new Map(), undefined, { transcripts: () => true }).changes.every(({ steps }) =>
-    steps.slice(1).every((text, step) => !syncListeningText(copy, segment.segmentId, textSplice(steps[step], text)).length))
+    copy.materials[segment.segmentId].transcript === steps[0]
+    && steps.slice(1).every((text, step) => !syncListeningText(copy, segment.segmentId, textSplice(steps[step], text)).length))
 }
 
 // The one run that differs between two versions of a text.
@@ -562,11 +563,14 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
   const heard = JSON.parse(materializationBytes).listening?.transcript ?? []
+  // A changed script leaves its clips without automatic re-cuts and drops the linking marks of its sentences, so
+  // its marks are set only when the finding asks for it: `scripts: true`.
+  const scriptRules = new Set(plan.text.filter(finding => finding.scripts === true).map(finding => finding.ruleId))
   // Edits made against the recording sit at places in the script, and clips are cut against its words: such a
   // paper keeps the marks of its scripts for a later round. So does a script its lecture cannot follow.
-  const scriptsFree = !plan.listening.length && !plan.lostReadings.length && !cuts.length && !review.listeningEdits?.length && !review.listeningInsertions?.length
+  const scriptsFree = scriptRules.size > 0 && !plan.listening.length && !plan.lostReadings.length && !cuts.length && !review.listeningEdits?.length && !review.listeningInsertions?.length
   const { review: next, changes } = planReviewTextEdits(review, rules, extra, rules.size ? sourceEmphasis(bundle, materializationBytes) : undefined,
-    { transcripts: index => scriptsFree && lectureFollows({ review, rules, index, segment: heard[index], lecture: documents['analysis-listening.json'] }) })
+    { scriptRules, transcripts: index => scriptsFree && lectureFollows({ review, rules: scriptRules, index, segment: heard[index], lecture: documents['analysis-listening.json'] }) })
   const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
   if (changes.some(change => [...restoredTargets].some(target => change.jsonPointer === target || change.jsonPointer.startsWith(`${target}/`)))) fail('刚改回的行或表格同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).

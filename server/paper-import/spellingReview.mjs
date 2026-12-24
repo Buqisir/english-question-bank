@@ -72,7 +72,7 @@ function sameNumbers(before, after) {
   const dates = (text) => text.replace(MONTH_DAY_YEAR, '$1,$2')
   const numbers = (text) => JSON.stringify(dates(text).match(/[-+−±$£€¥]?\d+(?:[.,:]\d+)*(?:%|°[CF]?)?/gu) ?? [])
   // A clock time may lose the spaces around its colon (8 : 30); sealed reviews keep the plain comparison.
-  const times = (text) => text.replace(/\b(\d{1,2}) ?: ?(\d{2})\b/gu, '$1:$2')
+  const times = (text) => text.replace(/(?<![\d:.,$£€¥+−±-])([01]?\d|2[0-3]) ?: ?([0-5]\d)(?![:.,]?\d)/gu, '$1:$2')
   return numbers(before) === numbers(after) || numbers(times(before)) === numbers(times(after))
 }
 

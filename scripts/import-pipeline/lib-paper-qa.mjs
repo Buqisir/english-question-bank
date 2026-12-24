@@ -275,11 +275,13 @@ function passageShapeIssues(materialization, paragraphJoins) {
  */
 export function storedTextIssues(materialization) {
   const issues = new Map()
-  for (const text of new Set(enumerateSpellingTargets(materialization).map(({ before }) => before))) {
+  // A text stored twice (option text in two places) is one spot.
+  const places = new Map(enumerateSpellingTargets(materialization).toReversed().map(({ before, jsonPointer }) => [before, jsonPointer]))
+  for (const [text, at] of places) {
     for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkPaperGlyphs(text)]) {
       if (/^T[45]\./u.test(finding.ruleId)) continue
       const key = issueKey(finding, text)
-      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, products: [{ product: 'data' }] })
+      if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, at, products: [{ product: 'data' }] })
     }
   }
   return [...issues.values()]
