@@ -3,7 +3,8 @@
 // 真浏览器、真实整卷页，只有接口是假的。起因：服务器已经改了、只是回信丢了，屏幕却说「没成功，公开版没变」。
 // 可选参数：截图目录（给了就按电脑 1470×801 2 倍屏和手机各截一套）。
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium, devices } from '../app/node_modules/playwright/index.mjs'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
@@ -59,17 +60,22 @@ const cases = [
     refused('转正'), '发布核验尚未完成'],
 ]
 
-const server = await createServer({ root: path.join(root, 'app'), logLevel: 'error', server: { port: 0, host: '127.0.0.1' } })
+// 自己的依赖缓存：几个页面检查同时跑、共用一份时会互相作废，页面打不开。
+const cacheDir = mkdtempSync(path.join(tmpdir(), 'eqb-publication-notices-'))
+const server = await createServer({ root: path.join(root, 'app'), cacheDir, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } })
 await server.listen()
 const origin = `http://127.0.0.1:${server.httpServer.address().port}`
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 
+// 机器忙时整卷页要十几秒才打开：等它开好再点，不占点按的时限。
+const OPEN_MS = 60_000
+const firstButton = { 转正: '转正', 撤回: '更多发布操作', 回滚: '回滚' }
 async function run([task, name, reply, expected, detail], contextOptions, shotName) {
   const action = actions[task]
   const context = await browser.newContext(contextOptions)
   try {
     const page = await context.newPage()
-    page.setDefaultTimeout(15_000)
+    page.setDefaultTimeout(30_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     let writes = 0
@@ -89,7 +95,8 @@ async function run([task, name, reply, expected, detail], contextOptions, shotNa
       productReview: { status: 'ok', detail: { paperId, latest: { id: revisionId }, discussionThreadId: null, published: null } },
       consumption: { disposition: 'ready', paperId, sourceAssetVersion: 2, selections: [] } }))
     await page.goto(`${origin}/?${new URLSearchParams({ view: 'paper-browse', paperId,
-      ...(action.reviewRevision ? { reviewRevision: action.reviewRevision } : {}) })}`)
+      ...(action.reviewRevision ? { reviewRevision: action.reviewRevision } : {}) })}`, { timeout: OPEN_MS })
+    await page.getByRole('button', { name: firstButton[task], exact: true }).waitFor({ timeout: OPEN_MS })
     await page.evaluate(() => {
       window.publicationChanges = []
       window.addEventListener('eqb:paper-publication-change', event => window.publicationChanges.push(event.detail))
@@ -128,13 +135,14 @@ async function pool(jobs) {
   }))
 }
 try {
-  // 第一页单独跑，让 Vite 先把依赖编好。
-  await pool([[cases[0], desktop, shots && `电脑-${cases[0][0]}-${cases[0][1]}`]])
-  await pool(cases.slice(1).map(item => [item, desktop, shots && `电脑-${item[0]}-${item[1]}`]))
+  // 先开一次页面，让 Vite 把依赖编好（中途会自己刷新），不算在各项里；真有问题，后面各项会报。
+  await run(cases[0], desktop).catch(() => {})
+  await pool(cases.map(item => [item, desktop, shots && `电脑-${item[0]}-${item[1]}`]))
   if (shots) await pool(cases.map(item => [item, phone, `手机-${item[0]}-${item[1]}`]))
 } finally {
   await browser.close()
   await server.close()
+  rmSync(cacheDir, { recursive: true, force: true })
 }
 if (failures.length) { console.error(`FAIL ${failures.length}/${cases.length}\n${failures.join('\n')}`); process.exit(1) }
 console.log(`PASS 转正、撤回、回滚共 ${cases.length} 种回信，提示分得清「没成」和「说不准」`)
