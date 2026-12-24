@@ -1,0 +1,179 @@
+// Put back a reading that an old cut left out (BUB-674).
+//
+// Rules v8 and v9 took the first opening they could recognise as the start of the material. When the
+// opening of the first reading was misheard, the clip began at the second reading and students heard
+// the text once. Rule v10 refuses such a cut; this module repairs papers that already carry one.
+//
+// The finding names the start a person or Agent checked against the recording. Everything else is
+// replayed offline from the ASR the paper retains: no recognition runs, and no other segment moves.
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
+import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { LISTENING_RULE_EVIDENCE_VERSION, listeningNavigationGroup } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
+import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { LISTENING_REVIEW_FILE, reviewWords } from './lib-listening-repair.mjs'
+import { dropAnnouncements, edgeWords } from './listening-recut.mjs'
+import { listeningAsrTokens } from './lib-listening-segment-rule.mjs'
+import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { measureListeningSilence, segmentListening } from './listening-segment.mjs'
+
+export const LOST_READING_RULE = 'L4.first-reading-cut-off'
+const PLAYBACK = 'materialization/listening-audio/playback.mp3'
+const LOST = 'READING_BEFORE_FIRST_HEAD'
+// The validator accepts a boundary word at most this far inside the clip.
+const NEAREST_WORD_SECONDS = 1.5
+
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+
+function fail(message) { throw Object.assign(new Error(message), { code: 'LOST_READING_STOPPED' }) }
+
+// The validator reads "We'd better" as one expression with one time, so its run is cited, not the bare word.
+function citedRun(streams, word) {
+  const run = streams.find(stream => stream.path === word.evidencePath).tokens
+    .find(token => token.runStartSeconds <= word.startSeconds + 1e-6 && token.runEndSeconds >= word.endSeconds - 1e-6)
+  return run ? { text: run.rawRunText, startSeconds: run.runStartSeconds, endSeconds: run.runEndSeconds, evidencePath: word.evidencePath } : null
+}
+
+function wordsWithin(streams, playback) {
+  return streams.flatMap(stream => stream.words.map(word => ({ ...word, evidencePath: stream.path })))
+    .filter(word => word.startSeconds >= playback.startSeconds && word.endSeconds <= playback.endSeconds)
+    .sort((a, b) => a.startSeconds - b.startSeconds)
+}
+
+function judgment(streams, playback) {
+  const edges = edgeWords(wordsWithin(streams, playback), playback)
+  const first = edges && citedRun(streams, edges.firstWord), last = edges && citedRun(streams, edges.lastWord)
+  if (!first || !last) return null
+  return { start: { sourceText: first.text.trim(), words: [first] }, end: { sourceText: last.text.trim(), words: [last] } }
+}
+
+/**
+ * `loaded` is the bundle's effective source, `subject` the identity its listening review must carry.
+ * Returns the review to write, the evidence files to add and to drop, and the aligned sentences.
+ */
+export function restoreLostReadings({ directory, findings, loaded, subject }) {
+  const audio = path.join(directory, PLAYBACK)
+  const old = readJson(path.join(directory, LISTENING_REVIEW_FILE))
+  const transcript = loaded.materialization.listening.transcript
+  const notes = old.evidence.filter(item => item.kind === 'review_notes').map(item => readJson(path.join(directory, item.path)))
+    .find(record => record.schemaVersion === LISTENING_RULE_EVIDENCE_VERSION)
+  const output = mkdtempSync(path.join(tmpdir(), 'eqb-lost-reading-'))
+  try {
+    const result = segmentListening({ paperDir: directory, output, retainedReview: { directory, review: old },
+      request: { transcript, sourceInstructions: loaded.materialization.sourcePresentation?.instructions || [],
+        report: { ...old, subject } }, fuzzyAnchors: notes?.rule.fuzzyAnchorsEnabled })
+    const fresh = keepNames(result.attempt, readJson(result.review), old)
+    const machine = readJson(path.join(result.attempt, fresh.evidence.at(-1).path)).groups
+    const kept = new Set(fresh.evidence.map(item => item.path))
+    const streams = reviewWords(result.attempt, fresh).map(stream => ({ ...stream, tokens: listeningAsrTokens([{
+      ...readJson(path.join(result.attempt, stream.path)), ...fresh.evidence.find(item => item.path === stream.path).window }]).words }))
+    const silence = measureListeningSilence(audio, subject.durationSeconds)
+    if (silence.status !== 0) fail('录音静音检测失败')
+    const wanted = new Map(findings.map(finding => [finding.detail?.segmentId, finding]))
+    const groups = old.groups.map((group, index) => {
+      const finding = wanted.get(group.segmentId)
+      const found = machine.find(item => item.segmentId === group.segmentId)
+      if (finding) return restored({ group, previous: old.groups[index - 1], found, finding, streams, pauses: silence.pauses })
+      if (group.occurrences.some(occurrence => occurrence.evidencePaths.some(file => !kept.has(file)))) {
+        fail(`${group.segmentId} 引用的识别稿没能带进重放`)
+      }
+      return untouched({ group, found, streams })
+    })
+    for (const segmentId of wanted.keys()) if (!old.groups.some(group => group.segmentId === segmentId)) fail(`听力分段里没有 ${segmentId}`)
+    const review = { ...fresh, method: 'agent_asr_comparison', groups }
+    validateListeningReview(result.attempt, review, subject, transcript, audio)
+    const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(result.attempt, file)))
+    for (const segmentId of wanted.keys()) {
+      const segment = aligned.find(item => item.segment === segmentId)
+      if (segment.passes.length !== 2 || segment.passCount !== 2) fail(`${segmentId} 补回后仍对不出两遍`)
+    }
+    const added = fresh.evidence.map(item => ({ path: item.path, bytes: readFileSync(path.join(result.attempt, item.path)) }))
+    return { review, added, dropped: old.evidence.map(item => item.path).filter(file => !kept.has(file)), aligned }
+  } finally { rmSync(output, { recursive: true, force: true }) }
+}
+
+// A replay copies the retained recognition byte for byte under new names. The old names stay, because
+// corrections of the listening text cite them (`spelling-review-v1.json`).
+function keepNames(attempt, review, old) {
+  const left = [...old.evidence]
+  const names = review.evidence.flatMap(item => {
+    const index = left.findIndex(entry => entry.kind === item.kind && entry.sha256 === item.sha256)
+    return index < 0 ? [] : [[item.path, left.splice(index, 1)[0].path]]
+  })
+  const rename = text => names.reduce((value, [now, before]) => value.replaceAll(now, before), text)
+  for (const [now, before] of names) renameSync(path.join(attempt, now), path.join(attempt, before))
+  const rule = review.evidence.at(-1)
+  const bytes = Buffer.from(rename(readFileSync(path.join(attempt, rule.path), 'utf8')))
+  writeFileSync(path.join(attempt, rule.path), bytes)
+  const next = JSON.parse(rename(JSON.stringify(review)))
+  Object.assign(next.evidence.at(-1), { sha256: sha256(bytes), byteLength: bytes.length })
+  return next
+}
+
+// A segment the finding does not name keeps its cut; the new rule evidence only needs a reason for it.
+function untouched({ group, found, streams }) {
+  const { boundaryJudgment, ...rest } = group
+  const same = digestJson(listeningNavigationGroup(found)) === digestJson({ segmentId: group.segmentId,
+    questionNumbers: group.questionNumbers, decision: group.decision, playback: group.playback, occurrences: group.occurrences })
+  if (same) return rest
+  if (!group.playback) return group
+  // Newer cuts sit closer to the speech. Past the validator's one second the old edge comes in, never further out.
+  const near = (range, limit) => found.decision !== 'usable' ? range : { ...range,
+    startSeconds: Math.max(range.startSeconds, limit.startSeconds - 1), endSeconds: Math.min(range.endSeconds, limit.endSeconds + 1) }
+  const playback = near(group.playback, found.playback)
+  const occurrences = group.occurrences.map((occurrence, i) => near(occurrence, found.occurrences[i]?.playback ?? occurrence))
+  const basis = judgment(streams, playback)
+  if (!basis) fail(`${group.segmentId} 原切点的首末词在识别稿里对不上`)
+  return { ...rest, playback, occurrences, boundaryJudgment: basis }
+}
+
+function restored({ group, previous, found, finding, streams, pauses }) {
+  const { segmentId } = group
+  if (group.decision !== 'usable' || group.occurrences.length !== 1) fail(`${segmentId} 原来没有唯一的播放区间`)
+  if (!found.engineAttempts.concat(found).some(attempt => attempt.issues.includes(LOST))) fail(`${segmentId} 的识别稿里看不出前面还有一遍`)
+  const startSeconds = finding.detail.startSeconds
+  const from = group.playback.startSeconds
+  if (!Number.isFinite(startSeconds) || startSeconds >= from) fail(`${segmentId} 的新起点不早于原起点`)
+  if (startSeconds < (previous?.playback?.endSeconds ?? 0)) fail(`${segmentId} 的新起点压到上一段`)
+  if (!pauses.some(pause => pause.startSeconds <= startSeconds && startSeconds <= pause.endSeconds)) fail(`${segmentId} 的新起点不在安静处`)
+  const playback = { startSeconds, endSeconds: group.playback.endSeconds }
+  const words = wordsWithin(streams, playback)
+  const spoken = dropAnnouncements(words)
+  // "Text 6" inside the first seconds means the start sits before the announcement.
+  if (!words.length || spoken[0] !== words[0]) fail(`${segmentId} 的新起点后面先念的是题号`)
+  if (words[0].startSeconds - startSeconds > NEAREST_WORD_SECONDS) fail(`${segmentId} 的新起点离第一个识别词太远`)
+  const basis = judgment(streams, playback)
+  if (!basis) fail(`${segmentId} 新切点的首末词在识别稿里对不上`)
+  // Every stream that covers the whole clip, or the primary one.
+  const kept = streams.filter(stream => stream.words[0]?.startSeconds <= startSeconds
+    && stream.words.at(-1)?.endSeconds >= playback.endSeconds).map(stream => stream.path)
+  return { segmentId, questionNumbers: group.questionNumbers, decision: 'usable',
+    reason: `第一遍开头识别有误，原切点从第二遍开始；对照录音把起点从 ${from} 移到 ${startSeconds}，两遍都在播放区间内`,
+    limits: group.limits, playback,
+    occurrences: [{ ...playback, evidencePaths: kept.length ? kept : [streams[0].path] }], boundaryJudgment: basis }
+}
+
+/** The lecture's sentence times and translations for the restored segments only; `analysis` is changed in place. */
+export function timeRestoredSentences(analysis, aligned, findings) {
+  for (const { detail } of findings) {
+    const material = analysis.materials?.[detail.segmentId]
+    if (!material) continue
+    const draft = { questions: analysis.questions, materials: { [detail.segmentId]: material } }
+    const merged = mergeListeningSentenceAnalysis(draft, aligned, { materials: { [detail.segmentId]: {
+      sentences: Object.entries(detail.sentencesZh ?? {}).map(([id, zh]) => ({ id, zh })) } } }).materials[detail.segmentId]
+    analysis.materials[detail.segmentId] = merged
+  }
+}
+
+export function writeRestored(directory, { review, added, dropped }) {
+  for (const file of dropped) unlinkSync(path.join(directory, file))
+  const written = added.filter(item => !existsSync(path.join(directory, item.path)))
+  for (const { path: file, bytes } of written) {
+    mkdirSync(path.dirname(path.join(directory, file)), { recursive: true })
+    writeFileSync(path.join(directory, file), bytes, { flag: 'wx' })
+  }
+  writeFileSync(path.join(directory, LISTENING_REVIEW_FILE), `${JSON.stringify(review, null, 2)}\n`)
+  return [...dropped, ...written.map(item => item.path)]
+}
