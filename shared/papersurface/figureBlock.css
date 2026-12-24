@@ -30,6 +30,27 @@ figure[style*="max-height:none"] > .figure-block {
   --stroke: 0.08em;
 }
 
+/* 卷里的图常只有三四百像素宽，字才五到九像素，取整到整像素就看得出跳动、圆边被切平。
+   出 PDF 时里面按 8 倍大小排好，再缩回原大小；外面占的地方不变，字和线仍是矢量。
+   contain: size 让放大排的内容不算进分页。 */
+@media print {
+  .figure-block {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    contain: size layout;
+  }
+
+  .figure-block-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 800%;
+    font-size: calc(var(--type) * 8);
+    transform: scale(0.125);
+    transform-origin: 0 0;
+  }
+}
+
 .figure-block-lines {
   position: absolute;
   inset: 0;
@@ -98,6 +119,14 @@ figure[style*="max-height:none"] > .figure-block {
   display: block;
   color: var(--figure-ink, inherit);
   text-wrap: balance;
+}
+
+/* 浏览器把字的上高、下深和行距的一半都取整到整像素，小字会往上跑半个多像素。
+   这里照同样的取整算出差多少，挪回来（Termes 上高 0.683、下深 0.217，见 app/public/fonts/paper）。 */
+.figure-block-paragraph {
+  position: relative;
+  top: calc(var(--leading, 1.25) * 0.5em + 0.233em - round(0.683em, 1px)
+    - round(down, (var(--leading, 1.25) * 1em - round(0.683em, 1px) - round(0.217em, 1px)) / 2, 1px));
 }
 
 /* 不拆的图里，折行照原图：先排满一行，不匀行。 */
@@ -210,6 +239,11 @@ figure[style*="max-height:none"] > .figure-block {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* 描的画贴着自己的边时，那条边不能被取整切掉；照片要靠边裁，不放开。 */
+[data-figure-part="path"] > .figure-block-drawing {
+  overflow: visible;
 }
 
 .figure-block-drawing path {
