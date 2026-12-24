@@ -10,7 +10,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
 import { fetchGrammarBlankAnswers, type GrammarBlankFeedback, type GrammarBlankItem } from '../../services/grammarSingleBlank.ts'
 import { GrammarBlankStem } from './GrammarBlankStem.tsx'
-import { grammarFacetLabel, grammarRouteLabel, sourceLine } from './grammarPointsModel.ts'
+import { grammarAnswerFacetLabel, grammarAnswerRouteLabel, grammarFacetLabel, sourceLine } from './grammarPointsModel.ts'
 
 type Props = {
   open: boolean
@@ -31,9 +31,9 @@ function groupsByFacet(items: GrammarBlankItem[]) {
 }
 
 /** 答案下的小字一行：考点 · 路线 · 出处（不单列考点栏）。 */
-function answerMeta(item: GrammarBlankItem): string {
-  const route = item.route ? grammarRouteLabel(item.facetKey, item.route) : ''
-  return [grammarFacetLabel(item.facetKey), route, sourceLine(item)].filter(Boolean).join(' · ')
+function answerMeta(item: GrammarBlankItem, answers?: string[]): string {
+  const route = item.route ? grammarAnswerRouteLabel(item.facetKey, item.route, answers) : ''
+  return [grammarAnswerFacetLabel(item.facetKey, answers), route, sourceLine(item)].filter(Boolean).join(' · ')
 }
 
 export function GrammarSheetPreview({ open, items, onClose, onAddToDraft }: Props): ReactNode {
@@ -101,7 +101,7 @@ export function GrammarSheetPreview({ open, items, onClose, onAddToDraft }: Prop
                 <span className="gp-sheet-answer-no">{index + 1}.</span>
                 <strong lang="en">{entry ? entry.answers.join(' / ') : '…'}</strong>
                 {entry?.reason && <span className="gp-sheet-reason">{entry.reason}</span>}
-                <span className="gp-sheet-source">{answerMeta(item)}</span>
+                <span className="gp-sheet-source">{answerMeta(item, entry?.answers)}</span>
               </li>
             )
           })}

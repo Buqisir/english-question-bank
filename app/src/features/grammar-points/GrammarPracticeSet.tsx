@@ -10,7 +10,7 @@ import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
 import { checkGrammarBlank, type GrammarBlankCheck, type GrammarBlankItem } from '../../services/grammarSingleBlank.ts'
 import { GrammarBlankStem } from './GrammarBlankStem.tsx'
-import { grammarFacetLabel, grammarRouteLabel, sourceLine } from './grammarPointsModel.ts'
+import { grammarAnswerFacetLabel, grammarAnswerRouteLabel, sourceLine } from './grammarPointsModel.ts'
 
 /**
  * 一道题的几步（规划线程 12-10 定）：
@@ -40,7 +40,7 @@ function PointLine({ result }: { result: GrammarBlankCheck }) {
   return (
     <p className="gp-feedback-point">
       <span className="gp-feedback-label">考点</span>
-      {grammarFacetLabel(result.facetKey)}{result.route ? ` · ${grammarRouteLabel(result.facetKey, result.route)}` : ''}
+      {grammarAnswerFacetLabel(result.facetKey, result.answers)}{result.route ? ` · ${grammarAnswerRouteLabel(result.facetKey, result.route, result.answers)}` : ''}
     </p>
   )
 }

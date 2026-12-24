@@ -8,7 +8,7 @@
 // - 教师卷：每道题下面直接给答案和思考点；答案 PDF：按题号插在对应位置。
 // 空的画法直接用卷面语法填空的 .print-blank-unit[data-canonical-grammar-fill-unit] / .print-blank / .print-blank-hint。
 
-import { grammarFacetLabel, grammarRouteLabel } from '../../shared/grammar-single-blank/labels.mjs'
+import { grammarAnswerFacetLabel, grammarAnswerRouteLabel, grammarFacetLabel } from '../../shared/grammar-single-blank/labels.mjs'
 import { grammarSourceLine } from '../../shared/grammar-single-blank/sourceLine.mjs'
 import { UNIT_PRACTICE_ANSWER_CSS, UNIT_PRACTICE_PRINT_CSS, renderUnitPracticeQuestions, unitPracticeHeadingText } from './unitPracticePrint.mjs'
 import { UNIT_PRACTICE_KIND } from '../unit-pack/practice.mjs'
@@ -106,7 +106,7 @@ function answerText(item) {
 
 /** 答案下那行小字：考点 · 路线 · 出处。 */
 export function grammarAnswerMeta(item) {
-  return [grammarFacetLabel(item.facetKey), grammarRouteLabel(item.facetKey, item.route), grammarItemSourceLine(item)]
+  return [grammarAnswerFacetLabel(item.facetKey, item.answers), grammarAnswerRouteLabel(item.facetKey, item.route, item.answers), grammarItemSourceLine(item)]
     .filter(Boolean).join(' · ')
 }
 

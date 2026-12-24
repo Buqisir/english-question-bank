@@ -7,6 +7,8 @@
 // 2026-11-23). A detail the data does not settle is left out rather than
 // guessed; an unknown facet prints no line.
 
+import { isAdverbAnswer } from '../../../shared/grammar-single-blank/labels.mjs'
+
 const ROLE = {
   subject: '作主语', object: '作宾语', predicative: '作表语', attributive: '作定语', adverbial: '作状语',
   'object-complement': '作宾补', 'subject-complement': '作主补', appositive: '作同位语',
@@ -98,7 +100,6 @@ export function grammarTopic(blank, lead = '') {
   if (facet === 'no-hint.article') {
     return join('冠词', [/^the$/iu.test(String(blank.answer || '').trim()) ? '定冠词' : '不定冠词'])
   }
-  // 分类表里没有「无提示词的副词」，ago 只能归在介词这一支；它是副词，不能印成介词。
-  if (facet === 'no-hint.preposition') return /^ago$/iu.test(String(blank.answer || '').trim()) ? '副词' : '介词'
+  if (facet === 'no-hint.preposition') return isAdverbAnswer(blank.facetKey, blank.answer) ? '副词' : '介词'
   return CONNECTIVE[facet] || ''
 }
