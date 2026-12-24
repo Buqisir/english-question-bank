@@ -107,7 +107,7 @@ export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
   }
   if (without.length) unchecked.push(`D7 解析引文（${without.length} 组没有解析）`)
   return { unchecked, issues: issues.filter(({ level }) => level !== 'info')
-    .map(({ key, ruleId, level, excerpt, message, doubt }) => ({ ...(doubt ? { doubt } : {}), key, ruleId, level, excerpt: String(excerpt ?? '').replace(/\s+/gu, ' ').slice(0, 120), message })) }
+    .map(({ key, ruleId, level, excerpt, message, doubt, at }) => ({ ...(doubt ? { doubt } : {}), ...(at ? { at } : {}), key, ruleId, level, excerpt: String(excerpt ?? '').replace(/\s+/gu, ' ').slice(0, 120), message })) }
 }
 
 /**

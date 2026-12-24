@@ -5,12 +5,11 @@
 // The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
 import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
-import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
+import { SPACED_CLOCK_TIME, addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
 const LATIN = 'A-Za-z'
 const MARK_POLICIES = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
-const SPACED_TIME = String.raw`\b\d{1,2}(?: : ?|: )\d{2}\b`
 const WORD_LEFT = /[\p{L}\p{N}'’]+[)”’]?$/u
 const WORD_RIGHT = /^[(“‘]?[\p{L}\p{N}'’]+/u
 
@@ -30,8 +29,8 @@ const MARK_FIXERS = [
   ['T3.space-before-punctuation', new RegExp(`(?<=[${LATIN}]) +[.,;!?](?=\\s|$|[”’)])`, 'gmu'), mark => mark.trim(),
     '删去英文标点前多余的空格。'],
   ['T3.no-space-after-percent', new RegExp(`%(?=[${LATIN}])`, 'gu'), () => '% ', '% 后补一个空格。'],
-  // A correction must show a word: the one before the time, or the one after it when it opens the line.
-  ['T3.time-colon-spacing', new RegExp(`(?<![${LATIN}])[${LATIN}]+ ${SPACED_TIME}|(?<![${LATIN}\\d] ?)${SPACED_TIME} ?[${LATIN}]+`, 'gu'), time => time.replace(/ ?: ?/u, ':'),
+  // The correction takes that word in: it must hold a letter.
+  ['T3.time-colon-spacing', SPACED_CLOCK_TIME, time => time.replace(/ ?: ?/u, ':'),
     '时间冒号两侧不留空格。'],
   ['T3.bullet-spacing', /(?<=^|\s)[●•▪◆](?=\S)/gmu, mark => `${mark} `, '项目符号后补一个空格。'],
   ['T6.chinese-punctuation-in-english', new RegExp(`(?<=[${LATIN}])[，。；：？！](?= ?[${LATIN}])`, 'gu'),
@@ -92,18 +91,16 @@ export const effectiveText = target => {
 
 // Adds the fixes to a sealed review. Existing decisions are kept; a new edit that overlaps one is
 // dropped. Option-punctuation fixes come in as explicit edits (see optionPunctuationEdits).
-// `transcripts(index)`: whether these rules may set the marks of that listening transcript too.
-const TRANSCRIPT_RULES = new Set(['T1.straight-double-quote', 'T1.straight-apostrophe', 'T3.time-colon-spacing'])
-export function planReviewTextEdits(review, rules, extraEdits = new Map(), { transcripts = () => false } = {}) {
+// `transcripts(index)`: whether `scriptRules` may set the marks of that listening transcript too.
+export function planReviewTextEdits(review, rules, extraEdits = new Map(), { transcripts = () => false, scriptRules = rules } = {}) {
   const next = structuredClone(review)
   const changes = []
   for (const target of next.targets) {
     if (/^\/answers\//u.test(target.jsonPointer)) continue
     const extra = extraEdits.get(target.jsonPointer) ?? []
-    // No page-wide rule rewrites what was heard: a transcript takes the edits a person pointed at (X1), and
-    // rules that only set its quotes, apostrophes and clock times (BUB-679).
+    // A transcript takes the edits a person pointed at (X1), and the page-wide mark rules only when asked (BUB-679).
     const heard = /^\/listening\/transcript\/(\d+)\//u.exec(target.jsonPointer)
-    const own = !heard ? rules : transcripts(Number(heard[1])) ? TRANSCRIPT_RULES.intersection(rules) : new Set()
+    const own = !heard ? rules : transcripts(Number(heard[1])) ? scriptRules : new Set()
     const proposed = [...goldenFixes(target.before, own), ...markFixes(target.before, own), ...heard ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE) : extra]
       .sort((a, b) => a.start - b.start)
     const kept = []

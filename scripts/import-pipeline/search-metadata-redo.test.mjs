@@ -155,10 +155,10 @@ test('a mark edit in a transcript moves sentence ranges and quotes with it', () 
   equal(edited.materials.t2.transcript, newText.replace('Come', 'Comes'))
 })
 
-test('the page-wide rules set quotes, apostrophes and times of a script its lecture can follow, and nothing else in it (BUB-679)', () => {
+test('the page-wide mark rules set a script only when asked, and only one its lecture can follow (BUB-679)', () => {
   const rules = new Set(['T1.straight-apostrophe', 'T3.time-colon-spacing', 'T3.no-space-after-punctuation'])
   const before = "W: I'm late,sorry. M: It's at 8 : 30. W: I'm off."
-  const after = 'W: I’m late,sorry. M: It’s at 8:30. W: I’m off.'
+  const after = 'W: I’m late, sorry. M: It’s at 8:30. W: I’m off.'
   const review = { schemaVersion: 'source-text-review-v5', targets: [{ jsonPointer: '/listening/transcript/0/text', before, corrections: [], decision: 'keep' }] }
   const plan = transcripts => planReviewTextEdits(review, rules, new Map(), transcripts && { transcripts }).changes
   deepStrictEqual(plan(), [], 'left alone unless allowed')
@@ -171,6 +171,7 @@ test('the page-wide rules set quotes, apostrophes and times of a script its lect
   for (let step = 1; step < change.steps.length; step++) deepStrictEqual(syncListeningText(moved, 't1', textSplice(change.steps[step - 1], change.steps[step])), [])
   deepStrictEqual([moved.materials.t1.transcript, moved.materials.t1.sentences[0].en, moved.questions.q1.evidence.quote], [after, after, 'It’s at 8:30'])
   equal(follows("It's at 8 : 30"), true)
+  equal(lectureFollows({ review, rules, index: 0, segment: { segmentId: 't1' }, lecture: { materials: { t1: { ...lecture('').materials.t1, transcript: `${before} Yes.` } }, questions: {} } }), false)
   equal(follows('words the script does not have'), false, 'that script waits, the rest of the paper is repaired')
 })
 

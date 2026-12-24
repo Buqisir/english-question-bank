@@ -100,6 +100,12 @@ export function queuePlaces(queues) {
   return places
 }
 
+/** The part of the paper a finding stands in; a script and a model answer are repaired by other rules than the page. */
+const placeOf = ({ at = '', message }) => {
+  const [, part, index] = /^\/listening\/(transcript|questions)\/(\d+)/u.exec(at) ?? []
+  return part === 'transcript' ? `听力原文第 ${Number(index) + 1} 段` : part ? '听力题' : /officialModelAnswer/u.test(at) ? '范文' : at ? '题面' : /听力(?:第 \d+ 段的)?原文/u.test(message) ? '听力原文' : ''
+}
+
 const cell = value => String(value ?? '').replace(/[\t\r\n]+/gu, ' ')
 
 /** One list, paper by paper: must-fix first inside a paper, the papers with most must-fix first. */
@@ -117,9 +123,9 @@ export function libraryList({ reports, places = new Map(), rules = [] }) {
     }
   }
   const summary = [...byRule.values()].map(row => ({ ...row, papers: row.papers.size, route: routeOf(row.ruleId).route })).sort((a, b) => b.papers - a.papers)
-  const tsv = [['卷号', '版本', '规则', '级别', '归谁改', '已在哪张重发表', '位置和原文', '说明', '编号', '没查'].join('\t'),
+  const tsv = [['卷号', '版本', '规则', '级别', '归谁改', '已在哪张重发表', '原文', '说明', '编号', '没查', '位置'].join('\t'),
     ...papers.flatMap(({ paperId, version, queued, issues, unchecked }) => (issues.length || !unchecked.length ? issues : [{ ruleId: '', excerpt: '', message: '', key: '' }]).map(issue => [paperId, version, issue.ruleId, !issue.ruleId ? '没查全' : issue.level === 'fail' ? '须处理' : '提醒',
-      issue.ruleId && routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key, unchecked.join('、')].map(cell).join('\t')))].join('\n')
+      issue.ruleId && routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key, unchecked.join('、'), placeOf(issue)].map(cell).join('\t')))].join('\n')
   const dirty = papers.filter(({ issues }) => issues.length)
   const markdown = [`# 全库扫描`, '', `共 ${papers.length} 份；有须处理的 ${papers.filter(({ fails }) => fails).length} 份，只有提醒的 ${dirty.filter(({ fails }) => !fails).length} 份，没查全的 ${papers.filter(({ unchecked }) => unchecked.length).length} 份。PDF 版面和录音切点不在这里查。`,
     '', '| 规则 | 级别 | 处数 | 卷数 | 归谁改 |', '| --- | --- | --- | --- | --- |',

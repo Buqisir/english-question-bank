@@ -55,6 +55,7 @@ test('the scan lists findings and says what it could not check; a range picks up
 })
 
 test('one list, worst paper first, with the republish list each paper already stands on', () => {
+  assert.match(libraryList({ reports: [{ paperId: 'paper-a', version: 'v1', unchecked: [], issues: [{ key: 'k', ruleId: 'T1.straight-apostrophe', level: 'fail', excerpt: 'It\'s', message: 'm', at: '/listening/transcript/4/text' }] }] }).tsv, /听力原文第 5 段\n$/u)
   const issue = (ruleId, level) => ({ key: ruleId, ruleId, level, excerpt: 'a\tb', message: 'm' })
   const reports = [
     { paperId: 'paper-a', version: 'v1', issues: [issue('W8.paragraph-not-split', 'candidate')], unchecked: [] },
@@ -67,7 +68,7 @@ test('one list, worst paper first, with the republish list each paper already st
   assert.deepEqual(summary.map(({ ruleId, count, papers, route }) => [ruleId, count, papers, route]), [['W8.paragraph-not-split', 2, 2, 'repair'], ['X1.foreign-text', 1, 1, 'source-check']])
   const rows = tsv.trim().split('\n').slice(1).map(row => row.split('\t'))
   assert.deepEqual(rows.map(row => [row[0], row[2], row[5]]), [['paper-b', 'X1.foreign-text', '返修、补解析（已发）'], ['paper-b', 'W8.paragraph-not-split', '返修、补解析（已发）'], ['paper-a', 'W8.paragraph-not-split', '没排'], ['paper-c', '', '没排']])
-  assert.deepEqual([rows[3][3], rows[3].at(-1)], ['没查全', '全部'])
+  assert.deepEqual([rows[3][3], rows[3][9]], ['没查全', '全部'])
   assert.match(markdown, /没查全的卷[\s\S]*paper-c：全部/u)
   assert.equal(libraryList({ reports, rules: ['X'] }).summary.length, 1)
 })
