@@ -1,0 +1,112 @@
+// Chosen sentences of a stored listening explanation, changed without writing the whole again (BUB-682).
+// A draft written today must also explain every wrong option built from heard words; many stored ones do
+// not, so they cannot go through the draft route for one wrong word. Only the Chinese that explains the
+// recording can change: translations, summaries, reasons. One bad edit refuses them all.
+import { isDeepStrictEqual } from 'node:util'
+import { EN_TURN, turns, ZH_TURN } from '../../shared/paper-qa/listeningAnalysis.mjs'
+
+const FIELDS = ['target', 'field', 'before', 'after', 'reason']
+const text = value => typeof value === 'string' && value.trim() !== ''
+const own = (value, key) => value && Object.hasOwn(value, key) ? value[key] : undefined
+
+// Where a field lives: [holder, key]. Anything not listed here cannot be reached.
+function locate(analysis, target, field) {
+  const [name, key, more] = field.split('/')
+  if (more !== undefined) return []
+  const material = own(analysis.materials, target)
+  if (material) {
+    if (['translationZh', 'summaryZh'].includes(field)) return [material, field]
+    if (name === 'sentences') return [material.sentences?.find(({ id }) => id === key), 'zh']
+    return []
+  }
+  const question = own(analysis.questions, target)
+  if (!question) return []
+  if (['reasonZh', 'stemTranslationZh'].includes(field)) return [question, field]
+  if (name === 'optionTranslationsZh') return [question.optionTranslationsZh, key]
+  if (name === 'distractors') return [question.distractors?.find(({ label }) => label === key), 'explanationZh']
+  return []
+}
+
+const SPEAKERS = { M: '男', W: '女', Man: '男', Woman: '女' }
+
+const LABEL = '[男女](?:士|生|说|孩)?\\s*[\\d一二]?[:：]'
+const labels = translation => String(translation).match(new RegExp(LABEL, 'gu')) ?? []
+
+function sameTurns(material, before) {
+  const chinese = turns(material.translationZh, ZH_TURN)
+  const english = turns(material.transcript, EN_TURN)
+  // Old translations of a dialogue may run on in one paragraph; such a one keeps its shape and its speakers.
+  if (chinese.length < 2 || !english.every(({ speaker }) => speaker)) {
+    return chinese.length === turns(before, ZH_TURN).length && isDeepStrictEqual(labels(material.translationZh), labels(before))
+  }
+  return english.length === chinese.length && !chinese.some(turn => labels(turn.text).length) && english.every(({ speaker }, index) =>
+    !SPEAKERS[speaker] || SPEAKERS[speaker] === chinese[index].speaker.slice(0, 1))
+}
+
+// English as the reader sees it, with the figure before it (「50 dollars」), and whether a source says it word for word.
+const quotes = value => value.match(/(?:\p{Sc}?\d[\d:.,]*[%-]?\s?)?\p{Script=Latin}(?:[^\p{Script=Han}（）“”《》，。；：、？！\n]*[\p{Script=Latin}\d])?/gu) ?? []
+const says = (source, quote) => source.split(quote).some((left, index, parts) => index < parts.length - 1
+  && !/(?:[\p{Script=Latin}\d]|\p{Script=Latin}['’]|\d[,.:])$/u.test(left) && !/^(?:[\p{Script=Latin}\d]|['’]\p{Script=Latin})/u.test(parts[index + 1]))
+
+// The page shows the whole translation and one under each sentence; both must say the same.
+const flat = value => String(value).replace(new RegExp(`^\\s*${LABEL}`, 'gmu'), '').replace(/\s/gu, '')
+function bothCopies(before, after, edits) {
+  const sentences = before.sentences ?? []
+  if (!sentences.some(({ zh }) => zh)) return true
+  const same = ({ sentences: list, translationZh }) => list.every(({ zh }) => zh) && flat(list.map(({ zh }) => zh).join('')) === flat(translationZh)
+  if (same(after)) return true
+  if (same(before)) return false
+  // They already differ somewhere: then every change has to be made on both sides.
+  const side = whole => edits.filter(({ field }) => (field === 'translationZh') === whole).map(edit => JSON.stringify([edit.before, edit.after])).sort()
+  return isDeepStrictEqual(side(true), side(false))
+}
+
+/** `optionTexts` is { questionId: [stem, option texts] }, from the paper itself. */
+export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTexts) {
+  const stored = Buffer.from(bytes).toString('utf8')
+  const analysis = JSON.parse(stored)
+  if (Object.keys(rest).length || paperId !== analysis.paperId || !Array.isArray(edits) || !edits.length) {
+    throw new Error('听力讲解改动要写 paperId（和这份卷一致）和 edits 清单，别的不写')
+  }
+  // Written back in the same form, so that nothing but the edited strings differs in the file.
+  const form = [2, 1, 0].flatMap(indent => ['\n', ''].map(end => value => JSON.stringify(value, null, indent) + end))
+    .find(write => write(analysis) === stored)
+  if (!form) throw new Error('听力讲解文件不是标准写法，改完没法保证别处不变')
+  const fixed = structuredClone(analysis)
+  const problems = []
+  const fields = new Map()
+  edits.forEach((edit, index) => {
+    const refuse = message => problems.push(`第 ${index + 1} 处（${edit?.target ?? '?'} ${edit?.field ?? '?'}）：${message}`)
+    if (!isDeepStrictEqual(Object.keys(edit ?? {}).sort(), [...FIELDS].sort())
+      || FIELDS.some(field => field === 'after' ? typeof edit.after !== 'string' : !text(edit[field]))) return refuse(`只能有 ${FIELDS.join('、')} 五项，除 after 可以是空的，都要写`)
+    const { target, field, before, after } = edit
+    const [holder, key] = locate(fixed, target, field)
+    const value = own(holder, key)
+    if (typeof value !== 'string') return refuse('没有这个字段，或这个字段不能改')
+    const hits = value.split(before).length - 1
+    if (before === after || hits !== 1) return refuse(before === after ? '改前、改后相同' : `原句要正好出现一次，现有 ${hits} 次`)
+    const next = value.replace(before, () => after)
+    if (!text(next)) return refuse('改完是空的')
+    holder[key] = next
+    fields.set(`${target} ${field}`, edit)
+  })
+  for (const { target, field } of fields.values()) {
+    const [now, was] = [fixed, analysis].map(document => { const [holder, key] = locate(document, target, field); return holder[key] })
+    const material = own(fixed.materials, target) ?? fixed.materials[fixed.questions[target].segmentId]
+    const sources = [material.transcript, ...material.questionIds.flatMap(id => optionTexts[id] ?? [])].filter(text)
+    for (const quote of quotes(now).filter(quote => !quotes(was).includes(quote))) {
+      // 「选 B」 names an option; it is not a quotation.
+      if (!/^[A-H]$/u.test(quote) && !sources.some(source => says(source, quote))) problems.push(`${target} ${field}：英文「${quote}」在这段原文、题干和选项里找不到`)
+    }
+  }
+  for (const [segmentId, material] of Object.entries(fixed.materials)) {
+    const mine = edits.filter(edit => edit?.target === segmentId && /^(?:translationZh$|sentences\/)/u.test(edit.field))
+    const before = analysis.materials[segmentId]
+    if (!mine.length) continue
+    if (!sameTurns(material, before.translationZh)) problems.push(`${segmentId}：译文的行数或说话人和原文对不上`)
+    if (!bothCopies(before, material, mine)) problems.push(`${segmentId}：整段译文和逐句译文只改了一边，或改完两边还对不上；请一次改到两边相同`)
+  }
+  if (!problems.length && isDeepStrictEqual(fixed, analysis)) problems.push('几处改动互相抵消，改完和原来一样')
+  if (problems.length) throw new Error(`听力讲解一处也没改：\n${problems.join('\n')}`)
+  return { bytes: Buffer.from(form(fixed)), changes: edits.map(({ target, field, before, after }) => ({ target, field, before, after })) }
+}

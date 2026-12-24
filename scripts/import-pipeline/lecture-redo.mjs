@@ -25,6 +25,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
+import { editListeningTexts } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
@@ -343,8 +344,9 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
   if (existsSync(ready)) throw new Error('该工作目录已有通过 finalize 的合稿')
   const before = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
   const { requested, effective, aligned } = buildLectureRequests(sealed, before)
-  const drafts = draftsForMerge(work, base, requested, only)
   const listeningFix = translationFix === undefined ? undefined : readJson(translationFix)
+  // `--only ''` with corrections of the listening explanation: nothing else is rewritten.
+  const drafts = listeningFix && only === '' ? [] : draftsForMerge(work, base, requested, only)
   if (listeningFix !== undefined && drafts.some(({ key }) => key === NCK1_LISTENING_STAGED_ANALYSIS.key)) {
     throw new Error('听力讲评重写时直接改草稿，不用 --listening-translation')
   }
@@ -366,7 +368,13 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     const merged = drafts.map(({ output }) => output)
     if (listeningFix !== undefined) {
       const output = NCK1_LISTENING_STAGED_ANALYSIS.path
-      writeFileSync(path.join(bundle, output), fixListeningTranslation(readFileSync(path.join(sealed, output)), listeningFix))
+      const stored = readFileSync(path.join(sealed, output))
+      if (listeningFix?.edits) {
+        const { bytes, changes } = editListeningTexts(stored, listeningFix, Object.fromEntries(effective.listening.questions
+          .map(({ canonicalNumber, stem, options }) => [`question:listening:${canonicalNumber}`, [stem, ...options.map(option => option.text)]])))
+        writeFileSync(path.join(bundle, output), bytes)
+        for (const { target, field, before, after } of changes) console.warn(`${target} ${field}\n  - ${before}\n  + ${after}`)
+      } else writeFileSync(path.join(bundle, output), fixListeningTranslation(stored, listeningFix))
       merged.push(output)
     }
     if (labels) {

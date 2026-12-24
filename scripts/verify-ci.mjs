@@ -86,6 +86,7 @@ const storageScripts = [
   'scripts/import-pipeline/lib-structure-repair.test.mjs',
   'scripts/import-pipeline/lib-spliced-text.test.mjs',
   'scripts/import-pipeline/lib-listening-repair.test.mjs',
+  'scripts/import-pipeline/lib-listening-text-edits.test.mjs',
   'scripts/import-pipeline/lib-listening-lost-reading.test.mjs',
   'scripts/import-pipeline/backfill-listening-speakers.test.mjs',
   'server/import-review/agentHardPublish.test.mjs',

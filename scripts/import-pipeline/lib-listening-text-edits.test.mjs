@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { editListeningTexts } from './lib-listening-text-edits.mjs'
+
+const Q = 'question:listening:6'
+const analysis = {
+  schemaVersion: 'listening-analysis-v1', paperId: 'paper-x', materials: {
+    'listening-text-6': { segmentId: 'listening-text-6', questionIds: [Q], transcript: 'M: I am stressed.\nW: Take a walk.',
+      translationZh: '男：我很紧张。\n女：去散步。', summaryZh: '男士有压力，区分两人。',
+      sentences: [{ id: 's:1', en: 'I am stressed.', zh: '我很紧张。', utf16Start: 3, passes: [{ start: 1, end: 2 }] }, { id: 's:2', en: 'Take a walk.', zh: '去散步。' }] },
+    'listening-text-7': { segmentId: 'listening-text-7', questionIds: [], transcript: 'M: Hi.\nW: Bye.', translationZh: '“嗨。”〔注〕“再见。”', summaryZh: '打招呼。' },
+  }, questions: { [Q]: { questionId: Q, segmentId: 'listening-text-6', officialAnswer: 'A', evidence: { quote: 'Take a walk.' }, stemTranslationZh: '他怎么了？',
+    optionTranslationsZh: { A: '他紧张。' }, reasonZh: '女士说有压力，选 A。', distractors: [{ label: 'B', explanationZh: '没有说。' }] } },
+}
+const options = { [Q]: ['How is he?', 'He is stressed.', 'He is late.'] }
+const bytes = Buffer.from(`${JSON.stringify(analysis, null, 2)}\n`)
+const edit = (target, field, before, after) => ({ target, field, before, after, reason: '对过原文' })
+const run = (...edits) => editListeningTexts(bytes, { paperId: 'paper-x', edits }, options).bytes.toString()
+const T = 'listening-text-6'
+const both = [edit(T, 'translationZh', '我很紧张', '我压力很大'), edit(T, 'sentences/s:1', '我很紧张', '我压力很大')]
+
+test('several sentences change and every other byte stays', () => {
+  const after = run(...both, edit(T, 'summaryZh', '，区分两人', ''), edit(Q, 'reasonZh', '女士说有压力', '男士说有压力（stressed）'),
+    edit(Q, 'distractors/B', '没有说', '没有说迟到（late）'), edit(Q, 'optionTranslationsZh/A', '紧张', '压力大'), edit(Q, 'stemTranslationZh', '怎么了', '怎么样'))
+  const expected = bytes.toString().replaceAll('我很紧张', '我压力很大').replace('，区分两人', '').replace('女士说有压力', '男士说有压力（stressed）')
+    .replace('没有说', '没有说迟到（late）').replace('他紧张', '他压力大').replace('怎么了', '怎么样')
+  assert.equal(after, expected)
+})
+
+test('English text, answers, evidence and times cannot be reached', () => {
+  for (const [target, field, before] of [[T, 'transcript', 'walk'], [T, 'segmentId', 'text'], [T, 'questionIds', '6'], [T, 'sentences/s:1/en', 'stressed'], [T, 'sentences', '我'],
+    [Q, 'officialAnswer', 'A'], [Q, 'evidence', 'walk'], [Q, 'evidence/quote', 'walk'], [Q, 'distractors/C', '没有'], [Q, 'recLabels', 'x'], ['__proto__', 'summaryZh', 'x'], ['listening-text-9', 'summaryZh', '打']]) {
+    assert.throws(() => run(edit(target, field, before, '改')), /没有这个字段/u, `${target} ${field}`)
+  }
+})
+
+test('one bad edit refuses them all', () => {
+  assert.throws(() => run(...both, edit(Q, 'reasonZh', '没有这句', '改')), /一处也没改：\n第 3 处.*现有 0 次/u)
+  assert.throws(() => run(edit(T, 'summaryZh', '士', '人'), edit(Q, 'reasonZh', '，', '。。'), edit(T, 'translationZh', '。', '！')), /现有 2 次/u)
+  assert.throws(() => run(edit(Q, 'stemTranslationZh', '他怎么了？', '')), /空的/u)
+  assert.throws(() => run({ ...both[0], reason: '' }), /五项/u)
+  assert.throws(() => editListeningTexts(bytes, { paperId: 'paper-y', edits: both }, options), /paperId/u)
+  assert.throws(() => editListeningTexts(Buffer.from(bytes.toString().replace('": ', '" : ')), { paperId: 'paper-x', edits: both }, options), /标准写法/u)
+})
+
+test('quoted English must stand in the script or the question', () => {
+  assert.throws(() => run(edit(Q, 'reasonZh', '有压力', '有压力（very stressed）')), /「very stressed」/u)
+  run(edit(Q, 'reasonZh', '有压力', '有压力（I am stressed）'))
+})
+
+test('the turns of a translation follow the script, and both copies change together', () => {
+  assert.throws(() => run(edit(T, 'translationZh', '\n女：去散步。', '')), /行数或说话人/u)
+  assert.throws(() => run(edit(T, 'translationZh', '女：', '男：')), /行数或说话人/u)
+  assert.throws(() => run(edit(T, 'translationZh', '我很紧张', '我很紧张，女：你好')), /行数或说话人/u)
+  assert.throws(() => run(both[0]), /只改了一边/u)
+  assert.throws(() => run(both[1]), /只改了一边/u)
+  assert.match(run(edit('listening-text-7', 'translationZh', '〔注〕', '')), /“嗨。”“再见。”/u)
+})
+
+test('English pieced together from single words is refused', () => {
+  const walk = structuredClone(analysis)
+  walk.questions[Q].reasonZh = '去散步（Take a walk）。'
+  const tried = (before, after) => editListeningTexts(Buffer.from(JSON.stringify(walk)), { paperId: 'paper-x', edits: [edit(Q, 'reasonZh', before, after)] }, { [Q]: [null, 'He is stressed.'] })
+  assert.throws(() => tried('a walk', 'walk'), /「Take walk」/u)
+  assert.throws(() => tried('T', 'B'), /「Bake a walk」/u)
+  assert.throws(() => tried('Take a walk', 'tress'), /「tress」/u)
+  assert.throws(() => tried('Take a walk', 'ｈａｔｅ'), /「ｈａｔｅ」/u)
+  tried('去散步', '选 B，去散步')
+})
+
+test('a change on one side only is refused, whatever the two copies said before', () => {
+  assert.throws(() => run(edit(T, 'translationZh', '去散步。', '去散步。明天见。')), /只改了一边/u)
+  assert.throws(() => run(edit(T, 'sentences/s:2', '去散步', '散步')), /只改了一边/u)
+  const differ = structuredClone(analysis)
+  differ.materials[T].sentences[1].zh = ''
+  const tried = (...edits) => editListeningTexts(Buffer.from(JSON.stringify(differ)), { paperId: 'paper-x', edits }, options)
+  assert.throws(() => tried(both[0]), /只改了一边/u)
+  assert.throws(() => tried(both[1]), /只改了一边/u)
+  tried(...both)
+})
+
+test('two copies that differ can be brought together from either side', () => {
+  const tried = (change, ...edits) => {
+    const other = structuredClone(analysis)
+    change(other.materials[T])
+    return editListeningTexts(Buffer.from(JSON.stringify(other)), { paperId: 'paper-x', edits }, options)
+  }
+  tried(m => { m.translationZh += '\n注：人名沿用封存转写。' }, edit(T, 'translationZh', '\n注：人名沿用封存转写。', ''))
+  tried(m => { m.translationZh = '男：我很紧张。' }, edit(T, 'translationZh', '我很紧张。', '我很紧张。\n女：去散步。'))
+  tried(m => { m.sentences[1].zh = '去跑步。' }, edit(T, 'sentences/s:2', '跑步', '散步'))
+  assert.throws(() => tried(m => { m.sentences[1].zh = '去跑步。' }, edit(T, 'translationZh', '紧张', '焦虑')), /请一次改到两边相同/u)
+})
+
+test('figures and contractions belong to the English they stand with', () => {
+  const paid = structuredClone(analysis)
+  paid.materials[T].transcript = "M: It was 50 dollars.\nW: I can't go."
+  paid.questions[Q].reasonZh = '五十美元（50 dollars），去不了。'
+  const tried = (before, after) => editListeningTexts(Buffer.from(JSON.stringify(paid)), { paperId: 'paper-x', edits: [edit(Q, 'reasonZh', before, after)] }, options)
+  assert.throws(() => tried('50', '15'), /「15 dollars」/u)
+  assert.throws(() => tried('去不了', '去得了（I can）'), /「I can」/u)
+  tried('去不了', "去不了（I can't go）")
+  paid.materials[T].transcript = 'M: 1,500 dollars, 10% off.\nW: The 9:15 train.'
+  tried('去不了', '去不了（1,500 dollars，10% off，9:15 train）')
+  for (const wrong of ['500 dollars', '20% off', '15 train']) assert.throws(() => tried('去不了', `去不了（${wrong}）`), /找不到/u)
+})
+
+test('edits that undo each other are refused', () => {
+  const value = analysis.questions[Q].reasonZh
+  assert.throws(() => run(edit(Q, 'reasonZh', value, '甲乙。'), edit(Q, 'reasonZh', '甲乙。', value)), /互相抵消/u)
+})
+
+test('a translation that runs on keeps its speakers', () => {
+  const flat = structuredClone(analysis)
+  flat.materials['listening-text-7'].translationZh = '男：嗨。女：再见。'
+  const tried = (before, after) => editListeningTexts(Buffer.from(JSON.stringify(flat)), { paperId: 'paper-x', edits: [edit('listening-text-7', 'translationZh', before, after)] }, options)
+  assert.throws(() => tried('女：', '男：'), /行数或说话人/u)
+  assert.throws(() => tried('女：再见。', ''), /行数或说话人/u)
+  tried('嗨', '你好')
+})

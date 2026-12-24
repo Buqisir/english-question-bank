@@ -11,14 +11,14 @@ export const LISTENING_ANALYSIS_RULES_VERSION = 'listening-analysis-v1'
 const SHORT = 0.87
 const SHORT_FROM_WORDS = 40
 
-const EN_TURN = /^\s*(?:\(?Text \d+\)?\s*)?([A-Z][A-Za-z.’' ]{0,14})\s*[:：]/u
-const ZH_TURN = /^\s*([^\s:：，。？！“”]{1,8})\s*[:：]/u
+export const EN_TURN = /^\s*(?:\(?Text \d+\)?\s*)?([A-Z][A-Za-z.’' ]{0,14})\s*[:：]/u
+export const ZH_TURN = /^\s*([^\s:：，。？！“”]{1,8})\s*[:：]/u
 
 // Word lists and notes the book prints under a script (「★ 剑桥大学…」), and their translation.
 const BOOK_NOTE = /^\s*(?:[★◆※☆●]|(?:词语|单词|附)注)/u
 
 /** A printed line that opens without a speaker goes on with the turn above it; one line may hold two turns. */
-function turns(text, label) {
+export function turns(text, label) {
   const found = []
   const lines = String(text ?? '').replace(/(?<=[.!?。！？”"]) +(?=(?:[MW]|男|女)[:：])/gu, '\n').split('\n')
   for (const line of lines.filter(line => line.trim() && !BOOK_NOTE.test(line))) {
@@ -52,7 +52,10 @@ const SAID_AFTER = /（([A-Za-z][^（）]{4,})）(?:也|都|其实|只)?是(男�
 
 function swappedSpeakers(text, script) {
   const said = { M: '', W: '' }
-  for (const { speaker, text: line } of script) if (Object.hasOwn(said, speaker)) said[speaker] += spoken(line)
+  for (const { speaker, text: line } of script) {
+    const who = { Man: 'M', Woman: 'W' }[speaker] ?? speaker
+    if (Object.hasOwn(said, who)) said[who] += spoken(line)
+  }
   if (!said.M || !said.W) return []
   const claims = [...[...String(text ?? '').matchAll(SAID)].map(([excerpt, who, , quote]) => ({ excerpt, who, quote })),
     ...[...String(text ?? '').matchAll(SAID_AFTER)].map(([excerpt, quote, who]) => ({ excerpt, who, quote }))]
@@ -65,7 +68,7 @@ function swappedSpeakers(text, script) {
   }).map(({ excerpt }) => excerpt)
 }
 
-const NOTE = /(?:^|\n)\s*注[:：]|封存转写|原转写|转写此处|录音稿|印刷稿|录音此处|I卷同音频|用词存疑|(?<![\u4e00-\u9fff])转写/u
+const NOTE = /(?:^|\n)\s*注[:：]|封存|当前原稿|请求指定|原转写|转写此处|录音稿|印刷稿|录音此处|I卷同音频|用词存疑|(?<![\u4e00-\u9fff])转写/u
 
 /** Findings `{ ruleId, level, excerpt, message }`; all are candidates until the library's false reports are read. */
 export function checkListeningAnalysis(analysis) {

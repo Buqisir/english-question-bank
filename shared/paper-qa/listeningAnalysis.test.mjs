@@ -30,6 +30,10 @@ test('LA2: words given to the wrong speaker', () => {
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '赢两球（two goals）是男士说的。' }), ['LA2'])
 })
 
+test('LA2: Man and Woman are the same two speakers', () => {
+  assert.deepEqual(rules({ transcript: transcript.replaceAll('M:', 'Man:').replaceAll('W:', 'Woman:'), translationZh, reasonZh: '赢两球（two goals）是男士说的。' }), ['LA2'])
+})
+
 test('LA2: a name, a request to the other speaker and a phrase both say are no swap', () => {
   const named = { transcript: 'M: It was Mr. Cranston. I will win. Tell me why.\nW: Because I will win and I share your vision.', translationZh: '男：是克兰斯顿先生。我会赢。说说为什么。\n女：因为我会赢，我认同你们的愿景。' }
   assert.deepEqual(rules({ ...named, reasonZh: '女士提到克兰斯顿先生（Mr. Cranston）。女士说会赢（will win）。男士让女士说明愿景（share your vision）。' }), [])
@@ -46,4 +50,6 @@ test('LA2: a denied claim is no swap, and a sign in capitals does not stall the 
 test('LA3: a note on our own transcript, in the translation, the summary or the explanation', () => {
   assert.deepEqual(rules({ transcript, translationZh: `${translationZh}\n注：人名沿用封存转写。` }), ['LA3'])
   assert.deepEqual(rules({ transcript, translationZh, summaryZh: '两人聊天。原转写保留原有用词。', reasonZh: '选 A。转写中的 320 表示 3:20。' }), ['LA3', 'LA3'])
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '选 A。刊名沿用封存原文。' }), ['LA3'])
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '当前原稿标为女士所说，保留请求指定的官方答案 A。' }), ['LA3'])
 })
