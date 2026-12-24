@@ -2242,7 +2242,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     void (async () => {
       const [writing, listening] = await Promise.all([
         writingGroupIds.length
-          ? fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json`)
+          ? // ?essays=1：服务端读出时把原卷范文的整段接回来（BUB-667），换个地址避开旧的一年缓存。
+          fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json?essays=1`)
           : Promise.resolve(null),
         listeningGroupIds.length
           ? // ?sentences=4：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638、BUB-665），换个地址避开旧的一年缓存。

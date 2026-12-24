@@ -3325,7 +3325,7 @@ async function assertBrowserArtifacts() {
       await routePaperBrowseOpenScreen(page, () => ({ asset, consumption: zhejiangWritingConsumptions.screen,
         actorScope: { authMode: 'enforced', userId: owner.id, role: owner.role, accountKind: 'human' } }))
       await page.route('**/paper-assets/**/analyses/**', (route) => {
-        if (route.request().url().endsWith(
+        if (new URL(route.request().url()).pathname.endsWith(
           '/analyses/writing-analysis-v1.json',
         )) {
           analysisRequestCount += 1
@@ -3878,7 +3878,7 @@ async function assertBrowserArtifacts() {
           })
         })
         await page.route('**/paper-assets/**/analyses/**', (route) => {
-          if (route.request().url().endsWith(
+          if (new URL(route.request().url()).pathname.endsWith(
             '/analyses/writing-analysis-v1.json',
           )) {
             writingAnalysisRequestCount += 1
