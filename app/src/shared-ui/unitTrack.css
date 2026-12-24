@@ -1,0 +1,45 @@
+/* 进度格：没练过空、上次有错半格、上次全对实格。颜色只用一种墨，不用红。 */
+.unit-track {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.unit-track > i {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--eqb-radius-pill);
+  background: var(--eqb-color-border-strong);
+}
+
+.unit-track > i[data-mark]:not([data-mark='new'])::before {
+  position: absolute;
+  inset: 0;
+  background: var(--eqb-color-action);
+  content: '';
+}
+
+.unit-track > i[data-mark='wrong']::before {
+  inset-inline-end: 50%;
+}
+
+.unit-track > i[data-current] {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+/* 比例条：整条连着，有错那一截只填下半，和格子里的「半格」一个意思。 */
+.unit-track[data-form='share'] {
+  gap: 2px;
+}
+
+.unit-track[data-form='share'] > i {
+  flex: 1 1 0;
+  min-width: 5px;
+}
+
+.unit-track[data-form='share'] > i[data-mark='wrong']::before {
+  inset: 50% 0 0;
+}
