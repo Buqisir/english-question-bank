@@ -46,7 +46,11 @@ function clipElement(url: string) {
   return audio
 }
 
+// 每次播放一个号：同一句复用一个 <audio>，上一次 play() 迟到的失败不能停掉这一次。
+let attempt = 0
+
 function release() {
+  attempt += 1
   detach?.()
   detach = null
   if (!active) return
@@ -75,6 +79,7 @@ function playOnce(url: string, key: string, kept?: HTMLAudioElement): Promise<'p
     audio.src = url
   }
   active = audio
+  const mine = attempt
   setSnapshot({ key, state: 'waiting' })
   // 开播前的加载错误由 play() 的拒绝处理（可能还要换备用地址），这里不提前回到 idle，免得图标闪一下。
   let started = false
@@ -85,7 +90,8 @@ function playOnce(url: string, key: string, kept?: HTMLAudioElement): Promise<'p
     setSnapshot({ key, state })
   })
   return audio.play().then(() => 'played' as const, (error: unknown) => {
-    if (active === audio) release()
+    if (mine !== attempt) return 'aborted' as const
+    release()
     if (error instanceof DOMException && error.name === 'AbortError') return 'aborted' as const
     throw error
   })
@@ -119,15 +125,16 @@ export async function playDictionaryAudio(url: string, fallbackUrl?: string): Pr
 export async function playDictionaryClip(url: string, start: number, end: number, key: string): Promise<void> {
   const clipUrl = sentenceClipUrl(url, start, end)
   if (!clipUrl) throw new Error('暂无录音')
+  const clip = clipElement(clipUrl)
   try {
-    await playOnce(clipUrl, key, clipElement(clipUrl))
+    await playOnce(clipUrl, key, clip)
   } catch (error) {
-    // 又点了别的句子：那一句在放，不去抢。浏览器不让出声时换个地址也一样。
-    if (active || snapshot.key !== key || (error instanceof DOMException && error.name === 'NotAllowedError')) {
-      if (snapshot.key === key && !active) setSnapshot({ key, state: 'idle' })
+    // 走到这里的都是当前这一次（被后来的点击或停止顶掉的不抛错）。浏览器不让出声时换个地址也一样。
+    if (error instanceof DOMException && error.name === 'NotAllowedError') {
+      setSnapshot({ key, state: 'idle' })
       throw new Error('暂时无法播放', { cause: error })
     }
-    await playFromRecording(url, start, end, key)
+    await playFromRecording(url, start, end, key, clip)
   }
 }
 
@@ -138,24 +145,22 @@ export function prepareDictionaryClip(url: string, start: number, end: number) {
 }
 
 // 整卷录音里跳到这一句：媒体片段 #t=起,止 让浏览器从句首开始；再用 timeupdate 兜底在句尾停下。
-async function playFromRecording(url: string, start: number, end: number, key: string): Promise<void> {
+// 沿用点按时放过的那个 <audio>：iPhone 只让点按过的元素在之后再出声。
+async function playFromRecording(url: string, start: number, end: number, key: string, tapped: HTMLAudioElement): Promise<void> {
   const allowed = allowedClipUrl(url)
-  // playOnce 同步换上新的播放元素；就地记下它，别在等待之后再读全局 active（那时可能已是下一句）。
-  let audio: HTMLAudioElement | null = null
+  for (const [kept, element] of clips) if (element === tapped) clips.delete(kept)
+  tapped.src = `${allowed}#t=${start.toFixed(2)},${end.toFixed(2)}`
   let result: 'played' | 'aborted'
   try {
-    const pending = playOnce(`${allowed}#t=${start.toFixed(2)},${end.toFixed(2)}`, key)
-    audio = active
-    result = await pending
+    result = await playOnce(tapped.src, key, tapped)
   } catch (error) {
-    if (active === audio) setSnapshot({ key, state: 'idle' })
+    setSnapshot({ key, state: 'idle' })
     throw new Error('暂时无法播放', { cause: error })
   }
-  if (result !== 'played' || !audio || active !== audio) return
-  const clip = audio
+  if (result !== 'played' || active !== tapped) return
   const stopAtEnd = () => {
-    if (active !== clip) return clip.removeEventListener('timeupdate', stopAtEnd)
-    if (clip.currentTime >= end) stopDictionaryAudio()
+    if (active !== tapped) return tapped.removeEventListener('timeupdate', stopAtEnd)
+    if (tapped.currentTime >= end) stopDictionaryAudio()
   }
-  clip.addEventListener('timeupdate', stopAtEnd)
+  tapped.addEventListener('timeupdate', stopAtEnd)
 }
