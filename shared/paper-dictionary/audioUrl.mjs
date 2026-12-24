@@ -31,3 +31,9 @@ const PAPER_LISTENING_AUDIO = /^\/paper-assets\/(?!\.\.?\/)[A-Za-z0-9._:-]+\/(?:
 export function allowedClipUrl(value) {
   return typeof value === 'string' && value.length <= 512 && PAPER_LISTENING_AUDIO.test(value) ? value : null
 }
+
+// 只要其中一句（BUB-669）：服务器按 clip=起,止（秒）只发这几秒的 MP3（server/paper-import/mp3Clip.mjs），放完就停。
+export function sentenceClipUrl(value, start, end) {
+  const url = allowedClipUrl(value)
+  return url && start >= 0 && end > start ? `${url}?clip=${start.toFixed(3)},${end.toFixed(3)}` : null
+}

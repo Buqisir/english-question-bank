@@ -23,6 +23,27 @@ for (const file of ['source/listening-audio.mp3', 'materialization/listening-aud
 mkdirSync(path.join(version, 'products'), { recursive: true })
 writeFileSync(path.join(version, 'products/answerOnly.pdf'), '%PDF-1.4 private product')
 writeFileSync(path.join(version, 'products/manifest-v1.json'), '{}')
+// BUB-669: 定码率录音（同导题：96 kbps、24 kHz、单声道、Info 头），第 n 帧的内容就是 n。
+const frame = n => {
+  const frameBytes = Buffer.alloc(288, 0)
+  Buffer.from([0xff, 0xf3, 0xa4, 0xc4]).copy(frameBytes)
+  frameBytes.writeUInt32BE(n, 100)
+  return frameBytes
+}
+const recording = ({ tag = 'Info', delay = 1105, frames = 1000 } = {}) => {
+  const info = frame(0)
+  info.write(tag, 13, 'latin1')
+  info.writeUInt32BE(0xf, 17)
+  info[13 + 141] = delay >> 4
+  info[13 + 142] = (delay & 0xf) << 4
+  return Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2, 0, 0]), info, ...Array.from({ length: frames }, (_, n) => frame(n))])
+}
+const clipFile = (paper, content) => {
+  const dir = path.join(assets, paper, 'versions/v1/listening')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(path.join(dir, 'playback.mp3'), content)
+  return `/paper-assets/${paper}/versions/v1/listening/playback.mp3`
+}
 const server = createServer((request, response) => {
   if (request.url.startsWith('/paper-assets/paper-fixture/latest/')) {
     const resolved = resolveStaticPublicationPath(request.url, {
@@ -30,7 +51,8 @@ const server = createServer((request, response) => {
     }, assets)
     return sendPaperAssetStatic(request, response, resolved.urlPath, assets, resolved.cacheControl)
   }
-  sendPaperAssetStatic(request, response, request.url, assets)
+  // api.mjs 也只交路径，查询参数留在 request.url 里。
+  sendPaperAssetStatic(request, response, request.url.split('?')[0], assets)
 })
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${server.address().port}`
@@ -57,6 +79,31 @@ try {
     assert.equal(response.status, 416, range)
     assert.equal(response.headers.get('content-range'), 'bytes */10')
   }
+  // BUB-669: 只发一句。
+  const clipUrl = clipFile('paper-clip', recording())
+  const clip = await fetch(`${origin}${clipUrl}?clip=10.000,12.000`)
+  assert.equal(clip.status, 200)
+  assert.equal(clip.headers.get('content-type'), 'audio/mpeg')
+  const clipBytes = Buffer.from(await clip.arrayBuffer())
+  assert.equal(clipBytes.length % 288, 0)
+  const frameNumbers = Array.from({ length: clipBytes.length / 288 }, (_, n) => clipBytes.readUInt32BE(n * 288 + 100))
+  // 10 s = 240000 采样 + 编码器和解码器延迟 1634 → 第 419 帧，再往前带两帧；12 s 落在第 502 帧里。
+  assert.equal(frameNumbers[0], 417)
+  assert.equal(frameNumbers.at(-1), 502)
+  assert.deepEqual(frameNumbers, frameNumbers.map((_, n) => 417 + n))
+  const clipRange = await fetch(`${origin}${clipUrl}?clip=10.000,12.000`, { headers: { range: 'bytes=0-1' } })
+  assert.equal(clipRange.status, 206, 'iPhone asks for the first two bytes before playing')
+  assert.equal(clipRange.headers.get('content-range'), `bytes 0-1/${clipBytes.length}`)
+  assert.equal((await fetch(`${origin}${clipUrl}?clip=0.000,1.000`)).status, 200)
+  assert.equal((await (await fetch(`${origin}${clipUrl}?clip=23.000,40.000`)).arrayBuffer()).byteLength % 288, 0, 'stops at the end of the recording')
+  for (const bad of ['5,5', '6,5', '0,61', '-1,2', 'a,b', '1']) assert.equal((await fetch(`${origin}${clipUrl}?clip=${bad}`)).status, 400, bad)
+  assert.equal((await fetch(`${origin}${clipUrl}?clip=30,31`)).status, 422, 'past the end of the recording')
+  assert.equal((await fetch(`${origin}${audioUrl}?clip=1,2`)).status, 422, 'not an MP3 it can cut')
+  assert.equal((await fetch(`${origin}${clipFile('paper-vbr', recording({ tag: 'Xing' }))}?clip=1,2`)).status, 422, 'variable bit rate')
+  const spliced = recording()
+  spliced[spliced.length - 288 * 500 + 2] = 0x94
+  assert.equal((await fetch(`${origin}${clipFile('paper-spliced', spliced)}?clip=11,13`)).status, 422, 'bit rate changes inside the sentence')
+  assert.equal((await fetch(`${origin}/paper-assets/paper-clip/versions/v2/listening/playback.mp3?clip=1,2`)).status, 404)
   const head = await fetch(origin + audioUrl, { method: 'HEAD' })
   assert.equal(head.status, 200)
   assert.equal(head.headers.get('content-length'), '10')

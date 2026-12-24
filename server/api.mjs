@@ -4910,7 +4910,7 @@ async function handleRequest(request, response) {
           await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }]).catch(() => {})
           loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
-        sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
+        await sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
         return true
       }
 
