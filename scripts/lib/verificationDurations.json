@@ -386,6 +386,7 @@
   "scripts/verify-sentence-analysis-interaction.mjs": 0.6,
   "scripts/verify-sentence-analysis-server.mjs": 0.6,
   "scripts/verify-server-observability.mjs": 19.7,
+  "scripts/verify-server-routes-reachable.mjs": 1,
   "scripts/verify-shared-checkbox-action-bar.mjs": 4.5,
   "scripts/verify-shared-menu-scroll.mjs": 13.2,
   "scripts/verify-shared-workbench-primitives.mjs": 12.7,

@@ -91,7 +91,7 @@ try {
     for (const cardId of ['c1', 'bad', 'c3']) review.answerReviewCard('alice', { cardId, rating: 'good' })
     await settle()
     // 服务器整批退（旧服务器）：拆开一条一条发。
-    answer = request => JSON.stringify(request.body).includes('"bad"') ? json(400, { error: '作答不对' }) : ok(request)
+    answer = request => JSON.stringify(request.body).includes('"bad"') ? json(400, { error: '作答不对', code: 'WORD_REVIEW_REQUEST_INVALID' }) : ok(request)
     await reconnect()
     assert.equal(localKeys().length, 0)
     assert.deepEqual(sentTo('word-review/answers').filter(({ body }) => body.answers.length === 1).map(({ body }) => body.answers[0].cardId), ['c1', 'bad', 'c3'])
@@ -115,9 +115,10 @@ try {
     assert.ok(sentTo('listening-attempts').some(({ body }) => body.items[0].questionId === 'q2'))
   })
 
-  await check('校园网登录页、限流、登录过期都不算存上，也不丢', async () => {
+  await check('校园网登录页、限流、登录过期、数据库正忙、新旧版本交接都不算存上，也不丢', async () => {
     const replies = [() => new Response('<html>请登录校园网</html>', { status: 200 }), () => new Response('<html></html>', { status: 404 }),
-      () => json(401, { error: 'not_authenticated' }), () => json(429, { error: 'x' }), () => json(503, { error: 'x' })]
+      () => json(401, { error: 'not_authenticated' }), () => json(429, { error: 'x' }), () => json(503, { error: 'x' }),
+      () => json(409, { error: '数据库正忙，稍后重试。', code: 'DATABASE_BUSY', retryable: true }), () => json(404, { error: 'Not found' })]
     answer = offline
     listening.sendAttempts('alice', { items: [attempt('q1')] })
     await settle()
@@ -146,6 +147,28 @@ try {
     assert.deepEqual(posted.map(({ owner }) => owner), ['bob', 'alice'])
   })
 
+  await check('换账号时上一个人的请求还在路上：不耽误现在这个人的重试', async () => {
+    const { setTimeout: realSet, clearTimeout: realClear } = globalThis
+    const retries = new Set()
+    globalThis.setTimeout = (run, ms, ...rest) => { const id = realSet(run, ms, ...rest); if (ms === 15_000) retries.add(id); return id }
+    globalThis.clearTimeout = id => { retries.delete(id); realClear(id) }
+    try {
+      let release
+      answer = () => new Promise(resolve => { release = () => resolve(json(200, {})) })
+      review.answerReviewCard('alice', { cardId: 'c1', rating: 'good' })
+      await settle()
+      stopShell()
+      stopShell = box.startStudyOutbox('bob')
+      answer = offline
+      review.answerReviewCard('bob', { cardId: 'c2', rating: 'good' })
+      await settle()
+      assert.equal(retries.size, 1)
+      release()
+      await settle()
+      assert.equal(retries.size, 1)
+    } finally { Object.assign(globalThis, { setTimeout: realSet, clearTimeout: realClear }) }
+  })
+
   await check('别的标签页换了登录的人：服务器回 409，记录留着', async () => {
     answer = () => json(409, { code: 'study_owner_changed' })
     listening.sendAttempts('alice', { items: [attempt('q1')] })
@@ -161,7 +184,7 @@ try {
     await settle()
     answer = ok
     await reconnect()
-    assert.deepEqual(posted.map(({ url }) => url), ['/api/listening-attempts', '/api/listening-dictations', '/api/listening-today/dictation-cards'])
+    assert.deepEqual(posted.map(({ url }) => url), ['/api/listening-attempts', '/api/listening-dictation-results', '/api/listening-today/dictation-cards'])
     assert.ok(!('sentenceText' in posted[1].body))
     assert.deepEqual(posted[2].body, { paperId: 'p1', questionId: 'q1', sentenceId: 's1', sentenceText: 'Hello there my friend.' })
     assert.deepEqual(states, [{ status: 'pending' }, { status: 'saved', cause: null }])
@@ -191,8 +214,8 @@ try {
     answer = ok
     release()
     await settle()
-    assert.deepEqual(sentTo('listening-dictations').map(({ body }) => [body.clientId, body.unknown]), [['d3', ['friend']], ['d3', []]])
-    assert.equal(new Set(sentTo('listening-dictations').map(({ body }) => body.occurredAt)).size, 1, '听写时间是第一次对照的时间')
+    assert.deepEqual(sentTo('listening-dictation-results').map(({ body }) => [body.clientId, body.unknown]), [['d3', ['friend']], ['d3', []]])
+    assert.equal(new Set(sentTo('listening-dictation-results').map(({ body }) => body.occurredAt)).size, 1, '听写时间是第一次对照的时间')
     assert.equal(localKeys().length, 0)
   })
 
@@ -222,6 +245,29 @@ try {
     assert.deepEqual(sentTo('word-review/answers').map(({ body }) => body.answers[0].clientMutationId), ['m1'])
     assert.deepEqual([...store.keys()].filter(key => key.includes('outbox.v1') && !key.startsWith('eqb.study-outbox')), [])
     assert.equal(box.pendingRecords('bob').length, 1, '另一个人的也搬过来，等 TA 登录')
+  })
+
+  await check('本机满了：旧键先留着，发到以后不反复重发', async () => {
+    stopShell()
+    store.set('eqb-word-review-outbox:alice', JSON.stringify([{ clientMutationId: 'm9', cardId: 'c1', rating: 'good', reviewedAt: new Date().toISOString() }]))
+    const { setItem } = localStorage
+    localStorage.setItem = () => { throw new Error('QuotaExceededError') }
+    stopShell = box.startStudyOutbox('alice')
+    await settle()
+    localStorage.setItem = setItem
+    await reconnect()
+    await reconnect()
+    assert.equal(posted.length, 1)
+    assert.equal(store.has('eqb-word-review-outbox:alice'), false)
+  })
+
+  await check('放了超过 30 天的不再试；认不出来的一条不碍着别的', async () => {
+    const old = Date.now() - 31 * 24 * 60 * 60 * 1000
+    store.set('eqb.study-outbox.v1|alice|review:old', JSON.stringify({ id: 'review:old', kind: 'review', userId: 'alice', at: old, tries: 9, body: { clientMutationId: 'old', cardId: 'c1' } }))
+    store.set('eqb.study-outbox.v1|alice|attempts:odd', JSON.stringify({ id: 'attempts:odd', kind: 'attempts', userId: 'alice', at: Date.now(), tries: 0, body: {} }))
+    await reconnect()
+    assert.equal(posted.length, 0)
+    assert.deepEqual(box.pendingRecords('alice'), [])
   })
 
   await check('先补发再读：离线和刚失败过时不等', async () => {

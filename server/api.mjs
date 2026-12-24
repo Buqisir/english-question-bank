@@ -725,7 +725,7 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
 serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })
 
-const serverRoutes = [
+export const serverRoutes = [
   ...h1Routes,
   ...createHealthRoutes({
     openDatabase, openUserDatabase, authReadiness: () => authReadiness(),

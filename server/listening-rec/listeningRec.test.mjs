@@ -370,7 +370,7 @@ test('routes: label upload is owner only; recommendations need a signed-in human
       { origin: 'http://localhost:5173', 'content-type': 'application/json' })
     assert.equal(badMarked.status, 400, 'marked must be a boolean')
 
-    const post = (body, context = withDb) => call('POST', '/api/listening-dictations', body, context,
+    const post = (body, context = withDb) => call('POST', '/api/listening-dictation-results', body, context,
       { origin: 'http://localhost:5173', 'content-type': 'application/json' })
     const heard = { paperId: 'paper-b', questionId: 'question:listening:3', sourceAssetVersion: 1, mode: 'sentence', asked: 6, correct: 5,
       missed: [{ word: 'the', kind: 'function' }] }
@@ -390,7 +390,7 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.deepEqual({ ...db.prepare('SELECT COUNT(*) AS n, MAX(unknown_json) AS unknown FROM listening_dictations WHERE client_id = ?').get(clientId) },
       { n: 1, unknown: '["the"]' })
     // 别的标签页换了登录的人：旧标签页带着上一个人的编号来，不记到现在这个人名下。
-    const stranger = await call('POST', '/api/listening-dictations', { ...heard, clientId }, { ...withDb, session: { ...withDb.session, userId: 'u1' } },
+    const stranger = await call('POST', '/api/listening-dictation-results', { ...heard, clientId }, { ...withDb, session: { ...withDb.session, userId: 'u1' } },
       { origin: 'http://localhost:5173', 'content-type': 'application/json', 'x-eqb-owner': 'u2' })
     assert.deepEqual([stranger.status, stranger.payload.code], [409, 'study_owner_changed'])
     const withCause = await call('GET', '/api/listening-mistakes', null, withDb)
