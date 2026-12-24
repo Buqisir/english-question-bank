@@ -5,6 +5,7 @@ import {
   dropsUnmatchedOcrSourceEmphasis, nck1MaterializationAuthorityForInput, resolveDocxParagraphSelector,
   sourceOrderedParagraphEntries, sourceEmphasisParagraphParts,
 } from '../../server/paper-canonical/nck1MaterializationAdapter.mjs'
+import { isSourceMarkCorrection } from '../../server/paper-import/spellingReview.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { resolveOcrQuestionTextEmphasis } from '../../server/paper-canonical/ocrQuestionTextEmphasis.mjs'
 
@@ -108,4 +109,23 @@ export function crossesSourceEmphasis(correction, ranges) {
     if (start >= range.start && end <= range.end) return false
     return true
   })
+}
+
+/**
+ * 标点改动带着两边的词，其中一边的词有强调时整条就跨了强调边界（think—**you**）。
+ * 两边的词前后一样，去掉跨界那一边，只带另一边的词，改出来的字不变；两边都去不掉就返回 null。
+ */
+export function markEditClearOfEmphasis(correction, ranges) {
+  if (!crossesSourceEmphasis(correction, ranges)) return correction
+  const { start, before, after } = correction
+  const shortest = Math.min(before.length, after.length)
+  let head = 0
+  while (head < shortest && before[head] === after[head]) head += 1
+  let tail = 0
+  while (tail < shortest - head && before.at(-1 - tail) === after.at(-1 - tail)) tail += 1
+  return [
+    { start: start + head, before: before.slice(head), after: after.slice(head) },
+    { start, before: before.slice(0, before.length - tail), after: after.slice(0, after.length - tail) },
+  ].filter(edit => isSourceMarkCorrection(edit.before, edit.after) && !crossesSourceEmphasis(edit, ranges))
+    .map(edit => ({ ...correction, ...edit, category: 'source_mark' }))[0] ?? null
 }

@@ -38,6 +38,7 @@ import {
   syncListeningText, lectureMentions, listeningEditMoved,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
+import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
 import { carryLectureQuotes, carryOptionText, carryStemText, filledIn, settleLectures, standsIn, withOptionText } from './lib-lecture-quotes.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
@@ -545,7 +546,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     spellingProposals.push({ finding, proposal: { pointer: found.pointer, edits: proposed } })
   }
   const rules = new Set(plan.text.map(finding => finding.ruleId))
-  const { review: next, changes } = planReviewTextEdits(review, rules, extra)
+  const { review: next, changes } = planReviewTextEdits(review, rules, extra, rules.size ? sourceEmphasis(bundle, materializationBytes) : undefined)
   const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
   if (changes.some(change => [...restoredTargets].some(target => change.jsonPointer === target || change.jsonPointer.startsWith(`${target}/`)))) fail('刚改回的行或表格同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).
@@ -557,7 +558,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   for (const finding of plan.text) {
     if (textFindingFixed(finding, changes)) fixed.push(finding.key)
-    else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位' })
+    else skipped.push({ key: finding.key, reason: '源稿里没找到这一处，可能是渲染或分页造成，或者改动会碰到数字、括号、空位，或两边都有强调' })
   }
   let identity = null
   let policyUpgraded = false
@@ -716,6 +717,14 @@ export function followPrintedEssays(documents, before, after) {
 }
 
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+// Where the paper prints bold, italic or underlined words. A bundle whose source cannot be read this way
+// repairs as before: the review validator still refuses an edit that crosses a mark.
+function sourceEmphasis(bundle, materializationBytes) {
+  try {
+    return loadSpellingSourceEmphasis(bundle, { materialization: JSON.parse(materializationBytes), report: { materializationSha256: sha256(materializationBytes) } })
+  } catch { return undefined }
+}
+
 const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
   .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
 

@@ -135,7 +135,7 @@ console.log('PASS DOCX authority-bound v3/v4 admission, frozen v58/v66/v67 Candi
 // notes, rather than only duplicating the boundary predicate in a unit test.
 const autoFixture = makeSyntheticNck1DocxFixture({ transformXml: xml => xml
   .replace('A passage keeps one small promise.',
-    `😀 </w:t></w:r>${run('Bath', '<w:b/>')}<w:r><w:t xml:space="preserve"> — City.`)
+    `😀 </w:t></w:r>${run('Bath', '<w:b/>')}<w:r><w:t xml:space="preserve"> — </w:t></w:r>${run('City', '<w:b/>')}<w:r><w:t xml:space="preserve">.`)
   .replace('B passage keeps one small promise.',
     `😀 </w:t></w:r>${run('Bath', '<w:b/>')}<w:r><w:t xml:space="preserve"> — City. Plain — Text.`)
   .replace('C passage keeps one small promise.',
@@ -169,12 +169,13 @@ try {
   assert.equal(crossing.note, '跨强调边界，保留原排印')
   const mixed = targetFor('😀 Bath — City. Plain — Text.')
   assert.equal(mixed.decision, 'correct')
-  assert.equal(mixed.corrections.length, 1)
-  assert.equal(mixed.corrections[0].before, 'Plain — Text')
-  assert(mixed.note.includes('跨强调边界，保留原排印'))
+  // Bold on one side only: the edit takes the plain word, so the dash is still fixed (BUB-667).
+  assert.deepEqual(mixed.corrections.map(({ before, after, category }) => [before, after, category]),
+    [['— City', '– City', 'source_mark'], ['Plain — Text', 'Plain – Text', 'punctuation']])
+  assert(!mixed.note.includes('跨强调边界'))
   const insideOutside = targetFor('😀 Inside — Mark Outside — Text.')
   assert.equal(insideOutside.corrections.length, 2)
-  assert.equal(summary.skippedMechanical.length, 2)
+  assert.equal(summary.skippedMechanical.length, 1)
   assert.deepEqual(summary.crossingAgentCorrections, [])
   const effective = applySpellingReview(materializationBytes, new TextEncoder().encode(JSON.stringify(review)))
   const ranges = loadSpellingSourceEmphasis(autoDir, request)
@@ -212,7 +213,7 @@ try {
 } finally {
   rmSync(autoDir, { recursive: true, force: true })
 }
-console.log('PASS auto spelling: crossing mechanical edits skipped with unchanged note, mixed edits retained, inside/outside unchanged, UTF-16 coordinates, agent corrections retained and reported')
+console.log('PASS auto spelling: edits between two marked words skipped with a note, one-sided marks fixed from the plain side, inside/outside unchanged, UTF-16 coordinates, agent corrections retained and reported')
 
 const semanticFixture = makeSyntheticNck1DocxFixture({ transformXml: (xml) => xml.replace(
   'C passage keeps one small promise.',
