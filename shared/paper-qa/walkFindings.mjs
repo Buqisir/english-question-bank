@@ -107,6 +107,7 @@ const ROUTES = [
   ['X4.', 1, 'source-check'],
   ['X5.', 1, 'source-check'], // the recording tells who speaks
   ['X6.', 1, 'source-check'],
+  ['X7.', 1, 'source-check'],
   ['E', 1, 'source-check'], // sample essays against the source (BUB-689)
   ['LA', 1, 'source-check'], // listening translation and explanation (BUB-682): rewritten through lecture-redo
   ['F1.', 6, 'code-ticket'], // a character the paper fonts cannot draw

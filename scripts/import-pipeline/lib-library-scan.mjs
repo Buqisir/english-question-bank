@@ -95,13 +95,15 @@ function unstoredEssayIssues({ source, sourceReferences, confirmation }) {
   if (!sourceReferences) return []
   const NAMES = { application: '应用文', continuation: '读后续写' }
   const stored = new Map((source.groups ?? []).map(group => [group.groupId, group.writingTask?.officialModelAnswer?.trim()]))
-  const sourceless = sourceReferences.groups.filter(({ groupId, essays }) => stored.get(groupId) && !essays.entries.length).map(({ groupId, taskType }) => {
+  // An essay we wrote ourselves does not make up for the printed one.
+  const groups = sourceReferences.groups.map(group => ({ ...group, essays: { ...group.essays, entries: group.essays.entries.filter(({ provenance }) => provenance !== 'unofficial') } }))
+  const sourceless = groups.filter(({ groupId, essays }) => stored.get(groupId) && !essays.entries.length).map(({ groupId, taskType }) => {
     const excerpt = stored.get(groupId)
     return { key: issueKey({ ruleId: 'E6.essay-without-source', excerpt: `${taskType}:${excerpt}` }), ruleId: 'E6.essay-without-source', level: 'fail', excerpt,
       message: `${NAMES[taskType] ?? '写作'}存着范文，答案资料里却没有它的出处；对原页补上出处` }
   })
-  return !confirmation ? sourceless : [...sourceless, ...missingEssays({ groups: sourceReferences.groups, review: [] }, confirmation, source)
-    .filter(({ taskType, page }) => page && !stored.get(sourceReferences.groups.find(group => group.taskType === taskType).groupId))
+  return !confirmation ? sourceless : [...sourceless, ...missingEssays({ groups, review: [] }, confirmation, source)
+    .filter(({ taskType, page }) => page && !stored.get(groups.find(group => group.taskType === taskType).groupId))
     .map(({ taskType, page, text }) => ({ key: issueKey({ ruleId: 'E5.printed-essay-not-stored', excerpt: `${taskType}:${text}` }), ruleId: 'E5.printed-essay-not-stored', level: 'fail', excerpt: text,
       message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页印着成段英文；对原页，是范文就补收` }))]
 }

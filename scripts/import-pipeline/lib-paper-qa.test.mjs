@@ -163,13 +163,14 @@ test('the walk rules on stored text: options, long paragraphs, titles, seven cho
 
 test('X5: two turns in a row by the same speaker ask for a look, a talk by one person does not (BUB-679)', async () => {
   const { sameSpeakerTwice } = await import('../../shared/paper-qa/dataText.mjs')
-  assert.deepEqual(sameSpeakerTwice('M: Shall we eat?\nW: Look, we have time.\nW: Forget that. I know a place.'), ['W: Forget that. I know a place.'])
+  assert.deepEqual(sameSpeakerTwice('M: Shall we eat?\nW: Look, we have time.\nW: Forget that. I know a place.'), [{ before: 'W: Look, we have time.', line: 'W: Forget that. I know a place.' }])
   assert.deepEqual(sameSpeakerTwice('W: Yes, sure. M: Here I am in a balloon.\nW: When did you do that?'), [])
   assert.deepEqual(sameSpeakerTwice('W: She was 18.\nW: In 2021, she made an app.\nW: It helps.'), [])
-  assert.deepEqual(sameSpeakerTwice('M: Is there a shop?\nM: Yes, over there.'), ['M: Yes, over there.'])
+  assert.deepEqual(sameSpeakerTwice('M: Is there a shop?\nM: Yes, over there.'), [{ before: 'M: Is there a shop?', line: 'M: Yes, over there.' }])
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
   const [issue] = dataQaIssues({ groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Hi.\nM: Bye.\nW: Oh.' }] } }, { words: new Set() })
+  assert.equal(issue.excerpt, 'M: Hi. / M: Bye.')
   assert.deepEqual([issue.ruleId, issue.level, routeOf(issue.ruleId).route, routeOf('E1.essay-text-in-label').route],
     ['X5.same-speaker-twice', 'candidate', 'source-check', 'source-check'])
 })
@@ -187,6 +188,16 @@ test('X6: a dialogue line without a speaker after a finished one is a turn cut i
   const issues = dataQaIssues(paper, { words: new Set(), pageMarks: new Set(['Lee ee ee']) }).filter(({ ruleId }) => ruleId.startsWith('X6'))
   assert.deepEqual(issues.map(({ excerpt, level }) => [excerpt, level]), [['Well.', 'candidate']])
   assert.equal(routeOf('X6.turn-cut').route, 'source-check')
+})
+
+test('X7: a speaker label without words stops the import, and the lines after it are not called a cut turn (BUB-679)', async () => {
+  const { emptySpeakers } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(emptySpeakers('W: M: Daisy, it is due.\nW: What?'), ['W: M: Daisy, it is due. W: What?'])
+  assert.deepEqual(emptySpeakers('M:\nEveryone, welcome.\nM: At 6:30 p.m.\nW: From 9:00 a.m.'), [])
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M:\nW:\nWhat a great city!\nI like it.' }] } }
+  assert.deepEqual(dataQaIssues(paper, { words: new Set() }).map(({ ruleId, level }) => [ruleId, level, routeOf(ruleId).route]), [['X7.empty-speaker', 'fail', 'source-check']])
 })
 
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {

@@ -9,7 +9,7 @@
 // Candidates are listed for the Agent and never block. Listening edge rules (L1–L3) report under
 // product "listening" from the finish-time cache (lib-listening-edge-gate.mjs). Data rules (A1, shared/paper-qa/answerKey.mjs)
 // run on the effective materialization and report under product "data"; so do the paragraph splits (S1/S2),
-// spliced text (X1–X5) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
+// spliced text (X1–X7) and the text rules shared with the walk (W4, W8, W12, S4; BUB-679). scan-library.mjs runs
 // the same data rules over the published library.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,7 @@ import path from 'node:path'
 import { GOLDEN_TEXT_RULES_VERSION, checkGoldenText, checkParagraphSplits, checkSevenChoiceFill, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
-import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice } from '../../shared/paper-qa/dataText.mjs'
+import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, emptySpeakers } from '../../shared/paper-qa/dataText.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
 import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
@@ -213,12 +213,17 @@ function pageMarkIssues(materialization, pageMarks) {
 
 // X5 (BUB-682's 38 真题): a wrong W or M prints and reads as the other person.
 // X6 (BUB-679): the page prints one turn, the script shows two lines.
+// X7 (BUB-679): a label without words; until it is put right, X5 and X6 would point the wrong way in that segment.
 function speakerIssues(materialization, pageMarks) {
-  return (materialization?.listening?.transcript || []).flatMap((segment) => [...sameSpeakerTwice(segment.text)
-    .map((line) => dataIssue('X5.same-speaker-twice', 'candidate', segment.segmentId, line.slice(0, 80),
+  return (materialization?.listening?.transcript || []).flatMap((segment) => {
+    const empty = emptySpeakers(segment.text).map((line) => dataIssue('X7.empty-speaker', 'fail', segment.segmentId, line,
+      `听力原文（${segment.segmentId}）里有个说话人标签后面是空的，紧跟着又是一个标签；对原卷把标签放回各自那句，多出来的删掉`))
+    if (empty.length) return empty
+    return [...sameSpeakerTwice(segment.text).map(({ before, line }) => dataIssue('X5.same-speaker-twice', 'candidate', segment.segmentId, `${before.length > 40 ? `…${before.slice(-40)}` : before} / ${line.slice(0, 80)}`,
       `听力原文（${segment.segmentId}）里同一个说话人连着说了两轮；听录音看是不是标错了人，还是本来就是一个人分两行`)),
     ...cutTurns(segment.text).filter((line) => !pageMarks.has(line)).map((line) => dataIssue('X6.turn-cut', 'candidate', segment.segmentId, line.slice(0, 80),
-      `听力原文（${segment.segmentId}）里这一行没有说话人，上一行又已说完，多半是同一个人的话被拆成两行；对原卷核过就接回上一行`))])
+      `听力原文（${segment.segmentId}）里这一行没有说话人，上一行又已说完，多半是同一个人的话被拆成两行；对原卷核过就接回上一行，原卷自己另起一行的不用改`))]
+  })
 }
 
 // W4: the walk's rule, on the options as stored.
