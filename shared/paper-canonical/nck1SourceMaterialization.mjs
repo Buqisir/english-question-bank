@@ -1097,7 +1097,8 @@ function validateSourceCoverage(sourceCoverage, groups, media, documents, issues
     const visualKeys = visual?.region === undefined
       ? ['visualId', 'page', 'disposition', 'targetId']
       : ['visualId', 'page', 'region', 'disposition', 'targetId']
-    if (Object.hasOwn(visual || {}, 'ocrReclassification')) visualKeys.push('ocrReclassification')
+    const tableDeclarations = ['ocrReclassification', 'ocrTextTable'].filter(key => Object.hasOwn(visual || {}, key))
+    visualKeys.push(...tableDeclarations)
     if (
       !isRecordValue(visual)
       || !exactKeys(visual, visualKeys)
@@ -1108,8 +1109,8 @@ function validateSourceCoverage(sourceCoverage, groups, media, documents, issues
       || visual.page > (document?.pageCount || 0)
       || !['semantic_table', 'content_media', 'furniture',
         ...(allowStructuredAnswerRegion ? ['structured_answer_region'] : [])].includes(visual.disposition)
-      || (Object.hasOwn(visual, 'ocrReclassification')
-        && (visual.disposition !== 'semantic_table' || !isRecordValue(visual.ocrReclassification)))
+      || tableDeclarations.length > 1
+      || tableDeclarations.some(key => visual.disposition !== 'semantic_table' || !isRecordValue(visual[key]))
       || (visual.disposition === 'furniture'
         ? visual.targetId !== null
         : !nonEmptyString(visual.targetId))
