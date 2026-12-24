@@ -59,6 +59,11 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `detail` 写 `questionNo`、`officialAnswer`、`suggested`、`ownerRef`、`ownerAt`。只能去空格，一个字母也不能变；讲评里的答案、
 补全原文和引文自动跟着改，说明文字里还写着旧答案就停下。
 
+听力段原录音读两遍、片段只剩第二遍的（18 份卷，BUB-674），规则号写 `L4.first-reading-cut-off`，`detail` 写 `segmentId`、`startSeconds`
+（对照录音定的新起点：在安静处，在「Text 6」之后，离第一个识别词不超过 1.5 秒），有听力讲评的加 `sentencesZh`（`{ "listening-text-6:1": "这一句的译文" }`，
+编号按返修后的分句）。命令用卷里封存的识别稿离线重放切分规则，不重新识别；终点和别的段不动（老切点比新规则宽出 1 秒以上的，收到 1 秒），
+逐句时间按两遍重算。能和听力原文的改动同一轮做，不能和 `L1`–`L3` 同一轮。识别稿看不出前面还有一遍的拒收，要重新导听力。
+
 听力原文末尾错接了后面的答案解析（黄冈 2026-03 第 10 段），规则号写 `O2.transcript-tail`，`detail` 写 `segmentId`、
 `keepEnd`（录音最后几个词）、`translationKeepEnd`（译文保留到哪里）和中文 `reason`。先听录音、对原页。要删的每一行必须就是确认稿里
 紧接着的那几行，对不上就拒收；讲评里的原文、译文和分句跟着截断，切好的录音不动。
