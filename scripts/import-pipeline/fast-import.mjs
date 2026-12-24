@@ -44,7 +44,7 @@ import {
 import { ECONOMY_NINE_PAGE_OWNER_DATE, ECONOMY_NINE_PAGE_RULE, canRetryEconomyNinePages, importEconomyPageLimit, importLargePageLimits } from './lib-economy-page-allowance.mjs'
 import { LARGE_PAGE_LIMIT_AUTHORIZATION, EXTENDED_PAGE_LIMIT_AUTHORIZATION } from '../../server/paper-import/pdfPageLimits.mjs'
 import { trailingHeadingHints, trailingHeadingMessage } from './trailing-heading-guard.mjs'
-import { glanceMessage, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
+import { glanceMessage, sentenceHeadMessage, sentenceHeadsToGlanceAt, shortLinesToGlanceAt, untitledFamilyMessage, unmarkedHeadingMessage, unmarkedHeadings } from './lib-unmarked-headings.mjs'
 import { analysisPdfDigest, declareFastListening, fastProductSet } from './lib-fast-products.mjs'
 import { isVoidedUpload } from './lib-review-upload.mjs'
 import { assertImportSubmissionReady, paperSeriesIssue } from './lib-import-submit-gate.mjs'
@@ -1214,6 +1214,8 @@ export function checkUnmarkedHeadings(ctx, args) {
   const flags = readFlags(ctx)
   const glance = shortLinesToGlanceAt(materialization, flags)
   if (glance.length) say(glanceMessage(glance))
+  const sentences = sentenceHeadsToGlanceAt(materialization, flags)
+  if (sentences.length) say(sentenceHeadMessage(sentences))
   const untitled = untitledFamilyMessage(materialization)
   if (untitled) say(untitled)
   // A marking step that stopped wrote no role, so what it was told still counts as said.

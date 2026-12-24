@@ -83,6 +83,23 @@ export function shortLinesToGlanceAt(materialization, flags) {
     })
 }
 
+// "Eat healthy, exercise, and get enough rest." above its own paragraph, and at least one more like it in
+// the passage. Advice and signatures look the same, so these are shown too, never a stop.
+export function sentenceHeadsToGlanceAt(materialization, flags) {
+  const answered = notHeadings(flags)
+  const count = block => blockText(block).split(' ').length
+  return passages(materialization).flatMap(({ group, blocks, open }) => {
+    const heads = open.filter(block => {
+      const index = blocks.indexOf(block)
+      const before = blocks[index - 1]
+      return /^(?:__\d+__|[A-Z]).*\.$/u.test(blockText(block)) && count(block) <= 12
+        && blocks[index + 1] && count(blocks[index + 1]) > count(block) + 4
+        && (!before || before.role === 'title' || before.role === 'subtitle' || /[.!?…”’"')）]$/u.test(blockText(before)))
+    })
+    return heads.length < 2 ? [] : heads.filter(block => !answered.has(blockText(block))).map(block => lineOf(group, block, blocks))
+  })
+}
+
 const notHeadings = flags => new Set(array(flags).flatMap(flag => array(flag.notHeadings))
   .filter(entry => squash(entry?.reason)).map(entry => squash(entry.text)))
 
@@ -101,6 +118,9 @@ export function unmarkedHeadingMessage(lines) {
 }
 
 export const glanceMessage = lines => `这几篇已标小标题，另有 ${lines.length} 行短行没标，多半是地址、日期、票价，请对原页看一眼（不挡流程）：${
+  lines.map(({ groupId, page, text }) => `\n- ${groupId.split(':').at(-1)}${page ? ` 第 ${page} 页` : ''}：${text}`).join('')}`
+
+export const sentenceHeadMessage = lines => `这些短句句末有句号，单独成段，也可能是加粗的小标题，请对原页看一眼（不挡流程，是就写进 source-flags 的 subtitles）：${
   lines.map(({ groupId, page, text }) => `\n- ${groupId.split(':').at(-1)}${page ? ` 第 ${page} 页` : ''}：${text}`).join('')}`
 
 // Titles of cloze and grammar passages: named for the reader, nothing to mark yet.
