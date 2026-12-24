@@ -50,6 +50,7 @@ export function initialState(entry) {
 
 export const VERDICTS = ['equal', 'edge', 'no']
 const REVIEW_EQUALS = 3
+const MAX_CANDIDATES = 10 // 侧库一条最多收 10 个可接受答案
 
 const distinct = answers => [...new Map(answers.map(answer => [answerForm(answer), String(answer).trim()]).filter(([key]) => key)).values()]
 
@@ -87,7 +88,7 @@ const fitsQuestionType = (answer, hint) => (hint ? !ADDS_A_WORD.test(answer) : !
 export function applyChallenge(entry, state, { model, others }) {
   const hint = entry.stages[state.stage].stem.hint
   const candidates = distinct([...state.suspects, ...(others ?? [])])
-    .filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint))
+    .filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint)).slice(0, MAX_CANDIDATES)
   const next = { ...state, challenger: model, candidates }
   return candidates.length ? { ...next, phase: 'verify' } : settle(entry, next)
 }

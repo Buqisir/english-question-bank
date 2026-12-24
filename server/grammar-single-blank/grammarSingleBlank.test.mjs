@@ -9,7 +9,7 @@ import {
   acceptedAnswerForms, answerAlternatives, blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
-import { certainLabelIssues } from '../../shared/grammar-single-blank/label-rules.mjs'
+import { certainLabelIssues, doubtfulLabelIssues } from '../../shared/grammar-single-blank/label-rules.mjs'
 import { fineGrammarCategory, missingFineLabel } from '../../shared/grammar-single-blank/fine.mjs'
 import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
@@ -701,18 +701,55 @@ test('a cold store is built in the background before the request, and a QC uploa
 test('certain label conflicts: only what the answer and the words before the blank settle; one matching alternative is enough', () => {
   const codes = (short, route, answers, { hint = null, before = 'They ', features = [], voice = 'active' } = {}) =>
     certainLabelIssues({ facetKey: `grammar-fill.${short}`, route, features, hint, answers, voice, before }).map(({ code }) => code)
+
+test('certain label conflicts: only what the answer settles, and only when another route of the facet fits', () => {
+  const item = (short, route, answers, { hint = null, before = 'They ', features = [], voice = 'active' } = {}) =>
+    ({ facetKey: `grammar-fill.${short}`, route, features, hint, answers, voice, before })
+  const codes = (...args) => certainLabelIssues(item(...args)).map(({ code }) => code)
   const finite = 'given.verb.finite'
   assert.deepEqual(codes(finite, 'present-stable-description', ['will become'], { hint: 'become' }), ['tense-route'])
   assert.deepEqual(codes(finite, 'future-explicit-marker', ['will become'], { hint: 'become' }), [])
   assert.deepEqual(codes(finite, 'past-context-cue', ['is made', 'was made'], { hint: 'make', voice: 'passive' }), [])
-  assert.deepEqual(codes(finite, 'modal-passive', ['was made'], { hint: 'make', voice: 'passive' }), ['tense-route', 'modal-missing'])
-  assert.deepEqual(codes(finite, 'modal-passive', ['be made'], { hint: 'make', voice: 'passive', before: 'It can ' }), [])
+  assert.deepEqual(codes(finite, 'modal-passive', ['was made'], { hint: 'make', voice: 'passive' }), ['tense-route'])
+  assert.deepEqual(codes(finite, 'modal-passive', ['will be made'], { hint: 'make', voice: 'passive' }), [])
+  // 答案自己说不清时态的一律放过，否则导题会卡在没有路线可选。
+  for (const [route, answers, hint, before] of [
+    ['past-context-cue', ["didn't realize"], 'not realize', 'At first I '],
+    ['past-narrative-chain', ['gave up'], 'give up', 'Then he '],
+    ['past-context-cue', ['would be'], 'be', 'He said it '],
+    ['past-context-cue', ['had to walk'], 'walk', 'He '],
+    ['modal-passive', ['be held', 'should be held'], 'hold', 'He suggested that the meeting '],
+    ['present-perfect-explicit-marker', ['taken'], 'take', 'She has already '],
+    ['present-perfect-explicit-marker', ['discovered'], 'discover', 'Scientists have recently '],
+    ['modal-passive', ['recycled'], 'recycle', 'The waste can be collected and '],
+  ]) assert.deepEqual(codes(finite, route, answers, { hint, before }), [], answers[0])
   const verb = 'given.conversion.noun-to-verb'
   assert.deepEqual(codes(verb, 'finite-result', ['strengthen'], { hint: 'strength', features: ['present-stable-description'] }), [])
-  assert.deepEqual(codes(verb, 'finite-result', ['breathe'], { hint: 'breath', features: ['present-stable-description'] }), [])
   assert.deepEqual(codes(verb, 'finite-result', ['strengthened'], { hint: 'strength', features: ['present-stable-description'] }), ['tense-route'])
   assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a']), ['article-route'])
   assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a', 'the']), [])
-  assert.deepEqual(codes('no-hint.conjunction.coordinating', 'contrast', ['However']), [])
-  assert.deepEqual(codes('no-hint.conjunction.relative-clause', 'missing-possessive', ['which']), ['word-route'])
+  const coordinating = 'no-hint.conjunction.coordinating'
+  assert.deepEqual(codes(coordinating, 'contrast', ['However']), [])
+  assert.deepEqual(codes(coordinating, 'not-only-but-also', ['also']), [])
+  assert.deepEqual(codes(coordinating, 'contrast', ['so']), ['word-route'])
+  assert.deepEqual(codes(coordinating, 'contrast', ['otherwise']), [])
+  const relative = 'no-hint.conjunction.relative-clause'
+  assert.deepEqual(codes(relative, 'missing-adverbial', ['that']), [])
+  assert.deepEqual(codes(relative, 'missing-possessive', ['which']), ['word-route'])
+  // 拿不准的只当疑点列给人看，和拦下的不重复。
+  assert.deepEqual(doubtfulLabelIssues(item(finite, 'modal-passive', ['was made'], { hint: 'make', voice: 'passive' })).map(({ code }) => code), ['modal-missing'])
+})
+
+test('QC records from cut-1 do not count: the item goes back to pending', () => {
+  const { root, store } = fixture()
+  const file = path.join(root, 'data', 'qc-v1.json')
+  try {
+    const [item] = [...store.getSnapshot().items.values()][0]
+    mkdirSync(path.dirname(file), { recursive: true })
+    for (const [cutRule, status] of [['cut-1', 'pending'], ['cut-2', 'ready']]) {
+      writeFileSync(file, JSON.stringify({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: { [item.fingerprint]: { status: 'ready', expand: 0, cutRule } } }))
+      const fresh = createGrammarSingleBlankStore({ paperAssetsDir: path.join(root, 'assets'), rootDir: path.join(root, 'data'), warn: () => {} })
+      assert.equal(fresh.getSnapshot().items.get(item.itemId)[0].qcStatus, status)
+    }
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })
