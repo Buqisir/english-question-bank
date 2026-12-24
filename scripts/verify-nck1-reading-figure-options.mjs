@@ -193,14 +193,17 @@ for (const [extra, artifact] of [optionPicture, cellPicture].entries()) {
   const bytes = Buffer.concat([Buffer.from(artifact.encodedBytes, 'base64'), Buffer.from([extra])])
   artifact.displayVariant = { mimeType: artifact.mimeType, encodedBytes: bytes.toString('base64'), sha256: sha256(bytes) }
 }
-{
-  const print = printConsumption(sharp)
+const studentPrintHtml = (value) => {
+  const print = printConsumption(value)
   const payload = canonicalConsumptionPrintPayload(print, 'Synthetic figure-option paper')
-  const html = buildPrintHtml({
+  return buildPrintHtml({
     title: payload.title, versionType: 'student', printStyle: payload.printStyle,
     items: payload.items.map((item) => ({ detail: payload.details.get(item.questionGroupId), note: '', score: 0, sectionTitle: '' })),
     blocks: payload.blocks, questionNumberStart: 1, canonicalConsumption: print,
   })
+}
+{
+  const html = studentPrintHtml(sharp)
   const printed = mediaId => html.match(/<img [^>]*>/g).find(tag => tag.includes(`data-canonical-media-id="${mediaId}"`)).match(/src="([^"]*)"/)[1]
   assert.equal(printed(optionPicture.mediaId), source(optionPicture.displayVariant), 'The PDF must show the sharper option picture')
   assert.equal(printed(plainPicture.mediaId), source(plainPicture), 'An option without one keeps its picture')
@@ -285,7 +288,7 @@ try {
   if (artifacts) await page.locator('.ps-question').first().screenshot({ path: path.join(artifacts, 'figure-options-mobile.png') })
 
   // Tables in the same phone column: words stay whole, the table never outgrows the page.
-  async function measureTable(rows, width, { columnWidths, pictureBeside = 0, printed = false } = {}) {
+  async function measureTable(rows, width, { columnWidths, pictureBeside = 0, printed = false, pdf = false, olderFramed = false } = {}) {
     const changed = structuredClone(consumption)
     const occurrence = changed.selections[0].projectedOccurrences[0]
     const table = occurrence.content.blocks.find(({ kind }) => kind === 'table')
@@ -311,14 +314,27 @@ try {
     occurrence.blocks = structuredClone(occurrence.content.blocks)
     occurrence.anchors.contentNodeIds = [...occurrence.anchors.contentNodeIds.filter((id) => !old.has(id)), ...nodeIds()]
     const tablePage = await browser.newPage({ viewport: { width, height: 844 } })
-    await tablePage.route('**/qa/canonical-reading-consumption.json', (route) => route.fulfill({ json: changed }))
-    await tablePage.goto(url.href)
-    await tablePage.locator('.ps-canonical-reading-table').first().waitFor()
+    if (pdf) {
+      await tablePage.setContent(studentPrintHtml(changed))
+      // The text column of the A4 page; 24mm margins either side.
+      await tablePage.evaluate(() => { document.body.style.cssText = 'width:162mm;margin:0' })
+    } else {
+      await tablePage.route('**/qa/canonical-reading-consumption.json', (route) => route.fulfill({ json: changed }))
+      await tablePage.goto(url.href)
+    }
+    const tableAt = tablePage.locator(pdf ? '.canonical-reading-table' : '.ps-canonical-reading-table').first()
+    await tableAt.waitFor()
     // The harness mounts no paper policy; every current paper carries this one.
-    await tablePage.locator('.ps-surface').first().evaluate((surface) => { surface.dataset.canonicalRoleLayout = 'golden_reference_v1' })
+    // Older papers carry none, and may hold a table in one of two framed columns.
+    if (olderFramed) await tableAt.evaluate((table) => {
+      const columns = table.parentElement.appendChild(Object.assign(document.createElement('div'), { className: 'ps-canonical-reading-framed-columns' }))
+      columns.append(...[0, 1].map(() => Object.assign(document.createElement('div'), { className: 'ps-canonical-reading-framed-column' })))
+      columns.firstChild.append(table)
+    })
+    else await tablePage.locator(pdf ? '.canonical-reading' : '.ps-surface').first().evaluate((surface) => { surface.dataset.canonicalRoleLayout = 'golden_reference_v1' })
     await tablePage.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))))
-    if (printed) await tablePage.emulateMedia({ media: 'print' })
-    const measured = await tablePage.locator('.ps-canonical-reading-table').first().evaluate((table) => {
+    if (printed || pdf) await tablePage.emulateMedia({ media: 'print' })
+    const measured = await tableAt.evaluate((table) => {
       const broken = []
       const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT)
       for (let node; (node = walker.nextNode());) for (const word of node.data.matchAll(/\w+/g)) {
@@ -351,6 +367,18 @@ try {
   assert(pictureRow.over <= 0 && !pictureRow.broken.length, `Pictures side by side shrink before they widen the page: ${JSON.stringify(pictureRow)}`)
   assert(pictureCrowded.over <= 0 && pictureCrowded.picture > 0.14, `A picture in a crowded table stays visible: ${JSON.stringify(pictureCrowded)}`)
   assert.deepEqual([desktop.fit, desktop.layout, printed.layout], [null, 'fixed', 'fixed'], 'An A4-wide or printed table keeps the shares of its source')
+  // An A4 column, on a computer and in the PDF: whole words, unless they cannot fit side by side (BUB-697).
+  const shortBesideLong = [['Symposium', Array(12).fill('a talk on what the town has learned from its river').join(', ')], ['Efficiency', 'one line']]
+  const tooWide = [Array(6).fill('Internationalization'), Array(6).fill('one')]
+  // A row of long dashes is one word to the browser.
+  const dashes = [['Time', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ['9:00', ...Array(5).fill('—'.repeat(8))]]
+  const [screenWhole, pdfWhole, screenTight, pdfTight, screenDashes, pdfDashes, olderFramed] = await Promise.all([
+    measureTable(shortBesideLong, 1280), measureTable(shortBesideLong, 1280, { pdf: true }),
+    measureTable(tooWide, 1280), measureTable(tooWide, 1280, { pdf: true }),
+    measureTable(dashes, 1280), measureTable(dashes, 1280, { pdf: true }), measureTable(tooWide, 1280, { olderFramed: true })])
+  for (const [where, table] of Object.entries({ page: screenWhole, PDF: pdfWhole })) assert(table.over <= 1 && !table.broken.length, `A word stays whole beside long text on the ${where}: ${JSON.stringify(table)}`)
+  for (const [where, table] of Object.entries({ page: screenTight, PDF: pdfTight, 'older framed page': olderFramed })) assert(table.over <= 1 && table.broken.length, `Words too wide for the ${where} break and do not widen it: ${JSON.stringify(table)}`)
+  for (const [where, table] of Object.entries({ page: screenDashes, PDF: pdfDashes })) assert(table.over <= 1, `A row of long dashes does not widen the ${where}: ${JSON.stringify(table)}`)
   await page.emulateMedia({ media: 'print' })
   assert.notEqual(await page.locator('[data-canonical-figure-options]').evaluate((bank) => getComputedStyle(bank).display), 'flex', 'Printing from the browser keeps the printed row')
   await page.emulateMedia({ media: null })

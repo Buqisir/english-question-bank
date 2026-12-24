@@ -150,12 +150,19 @@
   border: 0;
   vertical-align: baseline;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 [data-canonical-role-layout="golden_reference_v1"]
   :is(.ps-canonical-reading-table, .canonical-reading-table) td {
   vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+/* `break-word` keeps words whole and lets a table grow past its column when they do not fit side
+   by side. tableWordFit.mjs finds those tables beforehand; only their words may break (BUB-697). */
+/* The second attribute lifts it over the two rules above; the phone rules (PaperSurface.css) come later and win. */
+:is(.ps-canonical-reading-table, .canonical-reading-table)[data-canonical-block-kind="table"][data-canonical-table-tight] td {
   overflow-wrap: anywhere;
 }
 

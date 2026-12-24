@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { tableWordsOverflow } from '../shared/papersurface/tableWordFit.mjs'
 import { assertPaperTextSelectable } from './lib/selectionCoverage.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -482,9 +483,13 @@ async function assertActualBrowserArtifacts() {
     ]) {
       await assert.rejects(renderPaginatedPaper(documentFor(content)), error => error.code === 'PAPER_LAYOUT_OVERFLOW')
     }
+    // The renderer marks a table whose words cannot stay whole in its column (BUB-697).
+    const longWord = 'W'.repeat(45)
+    const row = [longWord, '123'].map((text, columnStart) => ({ columnStart, columnSpan: 1, inlines: [{ text }] }))
+    assert(tableWordsOverflow({ columnCount: 2, rows: [{ cells: row }] }, { framed: true }))
     const specimen = documentFor(
       `<h2 class="section-header section-header--section">第二节 阅读下面关于跨文化数字素养与人工智能辅助学习长期影响的材料，完成下列各题（共20小题）</h2>`
-      + frame(`<table class="canonical-reading-table"><tbody><tr><td>${'W'.repeat(45)}</td><td>123</td></tr></tbody></table>`)
+      + frame(`<table class="canonical-reading-table" data-canonical-block-kind="table" data-canonical-table-tight=""><tbody><tr><td>${longWord}</td><td>123</td></tr></tbody></table>`)
       + `<div class="canonical-reading"><figure class="canonical-reading-figure" style="--canonical-media-width-ratio:1"><img src="data:image/svg+xml;base64,${svg}"><figcaption>A tall image must preserve its bottom and caption.</figcaption></figure></div>`,
     )
     await renderPaginatedPaper(specimen, { inspect: async paged => {
