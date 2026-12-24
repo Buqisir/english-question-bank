@@ -2,6 +2,7 @@ import { renderDiscourseStructure, renderFullTranslation, renderGroupHeading, re
 import { answerData, questionData } from './paper.mjs'
 import { array, escapeHtml, nonEmptyString } from './text.mjs'
 import { contextChainRows, hasSevenChoicesTeachingLines } from '../../paper-import-ai/sevenChoicesTeaching.mjs'
+import { startsLowerCase } from '../../../shared/analysis/readingProse.mjs'
 
 export { contextChainRows }
 
@@ -122,7 +123,6 @@ function renderUnaimedExtras(extraOptions, optionByLabel) {
 // the answers here, not doing the task. Places come back as HTML.
 const SENTENCE_BREAK = /(?<=[.!?。！？]["”’)]?)\s+(?=\S)/u
 const BULLET = /^[●•\u00b7]\s*/u
-const CONTINUES = /^[“"‘']?[a-z]/u
 
 function sevenPassageParts(group, restore) {
   const paragraphs = array(group?.passage?.paragraphs)
@@ -147,7 +147,7 @@ function sevenPassageParts(group, restore) {
     if (index === 0) {
       return shortLine(index) && !blankOnly(index) && !/[.!?。！？]["”’)]?$/u.test(texts[index]) ? 'title' : 'body'
     }
-    if (listed.has(index) || (marked ? !blankOnly(index) : CONTINUES.test(texts[index]))) return 'body'
+    if (listed.has(index) || (marked ? !blankOnly(index) : startsLowerCase(texts[index]))) return 'body'
     if (BULLET.test(texts[index]) && texts[index].length < 80) return 'subtitle'
     const next = texts[index + 1]
     if (next === undefined) return 'body'
@@ -176,7 +176,7 @@ function sevenPassageParts(group, restore) {
     }
     if (sections.length === 0) sections.push({ heading: '', count: 0 })
     const section = sections.at(-1)
-    if (section.count === 0 || !CONTINUES.test(texts[index])) section.count += 1
+    if (section.count === 0 || !startsLowerCase(texts[index])) section.count += 1
     sectionOf.set(id, { section, number: section.count })
   }
   return { headed: sections.some((section) => section.headed), sectionOf }
