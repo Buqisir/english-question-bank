@@ -273,7 +273,8 @@ for (const [title, expected] of [['2021 年普通高等学校招生全国统一�
 }
 check('an unknown paper or group never shows its id', createSourceNames().sourceLabel({ paperId: 'paper-mock-somewhere-2026-03', groupId: 'group-x-unknown' }) === '2026 模拟卷'
   && createSourceNames({ titleOf: () => { throw new Error('index closed') } }).paperName('paper-gaokao-2024-national-a') === '2024 全国甲卷' && groupName('') === '')
-for (const title of ['paper-mock-somewhere-2026-03', 'paper', '未命名试卷', '第三部分 语言运用（共两节，满分 30 分）', '第一节 阅读下列短文，从每题所给的选项中选出最佳选项', '阅读下面短文，在空白处填入适当的内容']) {
+for (const title of ['paper-mock-somewhere-2026-03', 'paper', '未命名试卷', '第三部分 语言运用（共两节，满分 30 分）', '第一节 阅读下列短文，从每题所给的选项中选出最佳选项', '阅读下面短文，在空白处填入适当的内容',
+  '第II卷 阅读', '第Ⅱ卷 阅读', '第 二 节 完形', '第六节', '听力部分', '完形填空', '语言知识运用']) {
   check(`a placeholder title is not shown (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') === '2026 模拟卷')
 }
 {
@@ -847,8 +848,11 @@ check('an otter word needs no model sense pick; the translation is still stored'
   shownOtter = null
   const loading = cards()
   const kept = database(file)()
-  check('while the dictionary is loading no card is put away', Object.keys(loading).length === 0
-    && kept.prepare("SELECT COUNT(*) AS n FROM word_review_cards WHERE suspended = 0").get().n === 4 + 2, JSON.stringify(Object.keys(loading)))
+  check('while the dictionary is loading no card is put away or brought back', Object.keys(loading).length === 0
+    && kept.prepare("SELECT COUNT(*) AS n FROM word_review_cards WHERE suspended = 0").get().n === 4, JSON.stringify(Object.keys(loading)))
+  const unsynced = review.summary('local', { viewer, sync: false })
+  check('while the dictionary is loading today’s count says what the queue gives: none', today() === 0 && unsynced.today === 0
+    && unsynced.total === 4, JSON.stringify([today(), unsynced]))
   kept.close()
   shownOtter = otter
   check('once the word has an entry it comes back into review', cards().thistle?.glosses['zh-Hans'] && cards().adopt && today() === 6)

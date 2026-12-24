@@ -235,6 +235,20 @@ check('mastery by word: a promoted card counts as known', (() => {
   return runtime.masteryByEntryIds('u1', [key]).get(key) === 'known'
 })())
 
+check('a card whose gloss cannot be read yet takes no place in the day and is not counted', (() => {
+  const db = openUserDatabase()
+  addContextIn(db, 'u7', 0, 'waiting', 'They are waiting outside.', 'waiting', null)
+  addContextIn(db, 'u7', 1, 'outside', 'They are waiting outside.', 'outside', null)
+  db.close()
+  const glossOf = word => (word.headword === 'waiting' ? { pos: null, text: null, unread: true } : { pos: 'adv.', text: '在外面' })
+  const partly = createWordReviewRuntime({ openUserDatabase, glossOf })
+  partly.savePrefs('u7', { glossLangs: ['zh-Hans'], dailyNew: 1, autoFromNotebook: true })
+  const cards = partly.queue('u7', {}).cards
+  const summary = partly.summary('u7', {})
+  return cards.length === 1 && cards[0].headword === 'outside' && summary.today === 1 && summary.total === 2
+    && partly.summary('u7', { sync: false }).today === 1
+})())
+
 if (failed) {
   console.log(`\n${failed} check(s) failed`)
   process.exit(1)
