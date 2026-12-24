@@ -584,6 +584,10 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.equal(grammarTopic(nonFinite, ''), '非谓语动词（作主语，to be done）')
   assert.equal(grammarTopic({ ...nonFinite, role: 'object' }, 'It is clear that we hope '), '非谓语动词（作宾语，to be done）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.conversion.noun-to-noun' }), '词形转换（名词加后缀）')
+  // attractive → unattractive printed as a suffix (BUB-655).
+  const adjective = { facetKey: 'grammar-fill.given.conversion.adjective-to-adjective' }
+  assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'negative-prefix' } }), '词形转换（形容词加否定前缀）')
+  assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'suffix-derivation' } }), '词形转换（形容词加后缀）')
   const unaligned = render('I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating often fails. It is cold.')
   assert.doesNotMatch(unaligned, /question-stem--en/u, 'texts that do not line up print no sentence')
   assert.match(unaligned, /R56/u)
