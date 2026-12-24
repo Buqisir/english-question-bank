@@ -49,8 +49,11 @@ function rangeOf(text, edge, { keep, note }) {
 }
 
 // What recognition made of a mark in the page margin (「Lee ee ee」 for a row of black squares) opens page after page.
-const isPageMark = (line, confirmation) => confirmation.documents.some(document =>
-  document.pages.filter(page => page.orderedItems[0]?.text.trim() === line).length >= 3)
+// `next` is the line of the text below it: on one of those pages it stands right under the mark.
+const isPageMark = (line, next, confirmation) => confirmation.documents.some(document => {
+  const tops = document.pages.map(page => page.orderedItems.slice(0, 2).flatMap(item => nonBlank(item.text)).map(entry => entry.trim())).filter(([top]) => top === line)
+  return tops.length >= 3 && tops.some(([, below]) => below === next)
+})
 
 function strings(value, out = []) {
   if (typeof value === 'string') out.push(value)
@@ -129,8 +132,6 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   if (!TARGET.test(jsonPointer ?? '')) return { reason: '只截听力原文和参考范文（jsonPointer）' }
   const essay = jsonPointer.startsWith('/groups/')
   if (!['start', 'end', ...(essay ? [] : ['inside'])].includes(edge) || !given(edge === 'inside' ? note : keep)) return { reason: '没给出截哪一头、保留到哪里（edge、keep）' }
-  const pageMark = edge === 'inside' && isPageMark(note, confirmation)
-  if (edge === 'inside' && !pageMark && !(NOTE.test(note) && HAN.test(note))) return { reason: '段中只删带中文的整个括注，或好几页页首都有的同一行（note）' }
   if (typeof reason !== 'string' || !HAN.test(reason)) return { reason: '改动要写中文理由' }
   if (essay && !given(ownerRef) && !given(coordinatorRef)) return { reason: '范文算答案，要写明谁批准（detail.ownerRef，或协调安排的 detail.coordinatorRef）' }
 
@@ -144,7 +145,10 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   const cut = rangeOf(text, edge, { keep, note })
   if (!cut || cut[0] === cut[1]) return { reason: '保留的字在原文里定不下唯一一处，或者没有要删的' }
   const [from, to] = cut
-  if (pageMark && text[from] !== '\n') return { reason: '页首的字要独占一行才删，交人工' }
+  if (edge === 'inside' && !(NOTE.test(note) && HAN.test(note))
+    && !(text[from] === '\n' && isPageMark(note, nonBlank(text.slice(to))[0]?.trim(), confirmation))) {
+    return { reason: '段中只删带中文的整个括注，或独占一行、好几页页首都有的那行字（note）' }
+  }
   const kept = without(text, cut)
   if (!kept.trim()) return { reason: '截完就空了，交人工' }
   const removed = nonBlank(text.slice(from, to)).map(line => line.trim())

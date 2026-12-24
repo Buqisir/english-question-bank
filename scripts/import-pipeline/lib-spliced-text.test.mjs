@@ -178,18 +178,24 @@ test('a mark or a note inside a line goes without the words around it', () => {
 
 test('a page mark read as a line of the talk goes only when it opens page after page', () => {
   const mark = 'Lee ee ee'
-  const marked = pages => {
-    const input = fixture([talk[0], mark, ...talk.slice(1)].join('\n'), spokenPointer)
-    input.confirmation.documents[0].pages.push(...Array.from({ length: pages }, () => ({ orderedItems: [{ text: mark }] })))
+  // The talk runs over a page break: its second line stands under the mark at the top of a page.
+  const marked = (pages, text = [talk[0], mark, ...talk.slice(1)].join('\n')) => {
+    const input = fixture(text, spokenPointer)
+    const top = lines => ({ orderedItems: lines.map(line => ({ text: line })) })
+    input.confirmation = { documents: [{ pages: [top([mark, '参考答案', talk[0]]), top([mark, ...talk.slice(1)]), ...Array.from({ length: pages - 2 }, () => top([mark, '别的']))] }] }
     return input
   }
   const detail = spoken({ edge: 'inside', note: mark })
   const planned = plan(marked(3), detail)
   deepStrictEqual([valueAt(planned, spokenPointer), planned.removed], [talk.join('\n'), [mark]])
   match(plan(marked(2), detail).reason, /好几页页首/u)
-  const inline = fixture(talk.join('\n').replace('the old mill', `the ${mark} old mill`), spokenPointer)
-  inline.confirmation = marked(3).confirmation
-  match(plan(inline, detail).reason, /独占一行/u)
+  match(plan(marked(3, talk.join('\n').replace('the old mill', `the ${mark} old mill`)), detail).reason, /独占一行/u)
+  // The same words between other lines are not that mark, nor are they when the page tops are in another document.
+  match(plan(marked(3, [...talk.slice(0, 2), mark, talk[2]].join('\n')), detail).reason, /好几页页首/u)
+  const elsewhere = marked(3)
+  const [own] = elsewhere.confirmation.documents
+  elsewhere.confirmation.documents = [{ pages: own.pages.splice(1, 1) }, { pages: [...own.pages, own.pages[1], own.pages[1]] }]
+  match(plan(elsewhere, detail).reason, /好几页页首/u)
 })
 
 test('a listening deletion that already covered the gloss keeps its share of the transcript', () => {
