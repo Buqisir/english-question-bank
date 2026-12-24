@@ -161,6 +161,19 @@ test('the walk rules on stored text: options, long paragraphs, titles, seven cho
     [['X4.page-mark', 'fail'], ['W8.paragraph-not-split', 'candidate']])
 })
 
+test('X5: two turns in a row by the same speaker ask for a look, a talk by one person does not (BUB-679)', async () => {
+  const { sameSpeakerTwice } = await import('../../shared/paper-qa/dataText.mjs')
+  assert.deepEqual(sameSpeakerTwice('M: Shall we eat?\nW: Look, we have time.\nW: Forget that. I know a place.'), ['W: Forget that. I know a place.'])
+  assert.deepEqual(sameSpeakerTwice('W: Yes, sure. M: Here I am in a balloon.\nW: When did you do that?'), [])
+  assert.deepEqual(sameSpeakerTwice('W: She was 18.\nW: In 2021, she made an app.\nW: It helps.'), [])
+  assert.deepEqual(sameSpeakerTwice('M: Is there a shop?\nM: Yes, over there.'), ['M: Yes, over there.'])
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
+  const [issue] = dataQaIssues({ groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Hi.\nM: Bye.\nW: Oh.' }] } }, { words: new Set() })
+  assert.deepEqual([issue.ruleId, issue.level, routeOf(issue.ruleId).route, routeOf('E1.essay-text-in-label').route],
+    ['X5.same-speaker-twice', 'candidate', 'source-check', 'source-check'])
+})
+
 test('the import stops before the Candidate digest until every promised given is in the box or decided (BUB-558)', async () => {
   const { writingGivensStop } = await import('./lib-paper-qa.mjs')
   const paper = (notice, skeleton = []) => ({ groups: [{ groupId: 'group:x:writing-application', family: 'application-writing',

@@ -105,6 +105,8 @@ const ROUTES = [
   ['X2.', 1, 'source-check'],
   ['X3.', 1, 'source-check'],
   ['X4.', 1, 'source-check'],
+  ['X5.', 1, 'source-check'], // the recording tells who speaks
+  ['E', 1, 'source-check'], // sample essays against the source (BUB-689)
   ['LA', 1, 'source-check'], // listening translation and explanation (BUB-682): rewritten through lecture-redo
   ['F1.', 6, 'code-ticket'], // a character the paper fonts cannot draw
   // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says

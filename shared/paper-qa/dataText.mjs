@@ -5,6 +5,7 @@
 //   W8.paragraph-not-split: one very long paragraph.
 //   W12.title-as-body: a passage opens with a line that reads like its title but is set as body text.
 //   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
+//   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
 
 export const DATA_TEXT_RULES_VERSION = 'data-text-rules-v1'
 
@@ -56,4 +57,21 @@ export function repeatedPageTops(confirmation) {
 
 export function pageMarksIn(text, marks) {
   return String(text ?? '').split('\n').map((line) => line.trim()).filter((line) => line && marks.has(line))
+}
+
+const SPEAKER = /(?:^|(?<=[.!?…”’)] ?))(M|W)\s*[:：]\s*/gmu
+
+/**
+ * Turns whose speaker is the one of the turn before, in a dialogue. Turns printed on one
+ * line count one by one. A person introduced and then asking the first question is right that way
+ * (2025 新高考 I 第 9 段), so this only asks for a look.
+ */
+export function sameSpeakerTwice(text) {
+  const script = String(text ?? '')
+  const turns = [...script.matchAll(SPEAKER)].map((match, index, all) => ({
+    who: match[1], line: script.slice(match.index, all[index + 1]?.index).trim(),
+  }))
+  // One letter only: a talk in many lines, or a two-line exchange with both sides marked alike (2026 浙江 1 月第 1 段).
+  if (new Set(turns.map((turn) => turn.who)).size < 2 && turns.length !== 2) return []
+  return turns.filter((turn, index) => index && turn.who === turns[index - 1].who).map((turn) => turn.line)
 }
