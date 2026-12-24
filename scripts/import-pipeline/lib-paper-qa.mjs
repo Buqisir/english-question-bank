@@ -217,9 +217,11 @@ function splicedTextIssues(materialization, listeningSegments) {
     texts.push({ where: `听力第 ${question.canonicalNumber} 题题干`, text: question.stem ?? '' })
     for (const option of question.options || []) texts.push({ where: `听力第 ${question.canonicalNumber} 题选项 ${option.label}`, text: option.text ?? '' })
   }
-  return checkSplicedText({ listening, samples, texts }).map((finding) => ({
+  const issues = checkSplicedText({ listening, samples, texts }).map((finding) => ({
     key: issueKey({ ruleId: finding.ruleId, excerpt: `${finding.where}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
-    message: `${finding.message}；对照原卷，多出来的删掉；原卷就这样印的写明原因`, excerpt: finding.excerpt, products: [{ product: 'data' }] }))
+    message: `${finding.message}；对照原卷，${finding.ruleId.startsWith('X3.') ? '看是哪一处多了内容，' : ''}多出来的删掉；原卷就这样印的写明原因`, excerpt: finding.excerpt, products: [{ product: 'data' }] }))
+  // Two spots in a very short text can share one excerpt.
+  return [...new Map(issues.map((issue) => [issue.key, issue])).values()]
 }
 
 // O1 (BUB-607): proofreading wrote a neighbouring line over this one, so one line prints twice and

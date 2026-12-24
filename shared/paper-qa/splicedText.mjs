@@ -8,13 +8,13 @@ export const SPLICED_TEXT_RULES_VERSION = 'paper-qa-spliced-text-v1'
 
 const HAN = /\p{Script=Han}/gu
 // Word glosses 「(摘录)」 and quoted Chinese names 「“萌趣小筑”」 are part of the English text.
-const GLOSS = /[(（][^()（）\n]{0,40}[)）]|(?<![A-Za-z])[“"'‘][^“”"'‘’\n]{0,20}[”"'’]/gu
+const GLOSS = /[(（][^()（）\n]{0,40}[)）]|[“"][^“”"\n]{0,20}[”"]|(?<![A-Za-z])['‘][^'‘’\n]{0,20}['’]/gu
 // 「（第20题为推断题）」「(同义替换，prevent...)」 look like glosses but are teaching notes.
 const NOTE = /[(（][^()（）\n]{0,80}(?:第\s*\d+\s*题|同义替换|推断题|主旨|细节题|解析|答案|本题|根据第)[^()（）\n]{0,80}[)）]/u
 // 「21-25 ABCDA」 and 「21. A 22. B 23. C」, not 「60-50 BCE」 or 「10-12 BAGS」.
 const ANSWER_ROW = /\d{1,2}\s*[-–—~～]\s*\d{1,2}[.．:：]?\s*(?!BCE\b)[A-G](?:\s?[A-G]){2,}\b|(?:\b\d{1,2}[.．、]\s*[A-G]\b[\s,，;；]*){3}/u
 const PLACEHOLDER = /【[^】\n]{0,40}】|\[(?=[^\]\n]{0,20}\p{Script=Han})[^\]\n]{2,20}\]/u
-const SAMPLE_LABEL = /^[\s【[]*(?:(?:参考)?(?:范文|示例|作文|样例)|(?:One )?Possible (?:Version|answer)|Sample|Version)\s*[一二三四五1-5]?(?![^\n]*(?:点评|解析|分析|点拨|评析))[^\n]{0,14}$/iu
+const SAMPLE_LABEL = /^[\s【[]*(?:(?:参考)?(?:范文|示例|作文|样例)|(?:One )?Possible (?:Version|answer)|Sample|Version)\s*[一二三四五1-5]?(?![^\n]*(?:点评|解析|分析|点拨|评析|评分|评价|标准|要点))[^\n]{0,14}$/iu
 // Chinese lines this short are glosses the brackets missed, not a spliced passage.
 const HAN_LINE = 4
 // 344 papers, 2026-12-23: the longest real transcripts are 520 characters (Text 1–5) and 1,570 (Text 6–10).

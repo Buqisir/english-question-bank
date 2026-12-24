@@ -216,7 +216,6 @@ test('E4 compares with the essay as materialized, not after spelling corrections
   assert.deepEqual(rules('I am writting\nto you.'), [])
   assert.deepEqual(rules('to you.'), ['E4.official-essay-out-of-date'])
 })
-})
 
 test('X1–X3 on the effective materialization: spliced text blocks submit and a decision clears it (BUB-673)', async () => {
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
