@@ -20,10 +20,25 @@ test('two boxes are one row only when they stand side by side', () => {
 test('a row in two boxes joins, and so does the row it wraps onto; a separate paragraph does not', () => {
   const [first, second, last, end] = blocks()
   const materialization = { groups: [{ groupId: 'g', blocks: [first, end, second, last] }] }
-  const ids = excerpt => verifySameRowSplit(materialization, { excerpt })?.blockIds ?? null
+  // Two paragraphs of the page open indented; the evidence is what the page frame is measured from.
+  const line = (x, right, y) => [x, right, y]
+  const page = opens => {
+    const lines = opens.flatMap((x, at) => [line(x, 0.91, 0.5 + at * 0.1), line(0.09, 0.91, 0.518 + at * 0.1)])
+    const observations = lines.map(([x, right, y], index) => ({ observationId: `o${index}`, region: { x, y, width: right - x, height: 0.012 } }))
+    const orderedItems = opens.map((_, at) => ({ itemId: `i${at}`, observationIds: [`o${at * 2}`, `o${at * 2 + 1}`] }))
+    const documents = key => [{ documentId: 'q', pages: [{ page: 3, ...key }] }]
+    return { evidence: { documents: documents({ observations }) }, confirmation: { documents: documents({ orderedItems }) } }
+  }
+  const ids = (excerpt, opens = [0.12, 0.12]) => verifySameRowSplit({ materialization, ...page(opens) }, { excerpt })?.blockIds ?? null
   assert.deepEqual(ids('believe it,”⏎it says,'), ['b1', 'b4'])
   assert.deepEqual(ids('“stop.”⏎As an influencer'), ['b4', 'b2'])
+  assert.equal(ids('“stop.”⏎As an influencer', [0.09, 0.09, 0.09]), null, 'a page without indents cannot tell a new paragraph from a wrapped line')
   assert.equal(ids('slices⏎bed,”'), null)
+  end.content[0].text = '1. 说明问题；'
+  assert.equal(ids('believe it,”⏎1. 说明问题；'), null, 'a list item of the task stays apart')
+  end.content[0].text = 'it says, “stop.” (福)'
+  assert.deepEqual(ids('believe it,”⏎it says,'), ['b1', 'b4'], 'an English line may carry a Chinese gloss')
+  end.content[0].text = 'it says, “stop.”'
   second.source.region.x = 0.12
   last.source.region.x = 0.09
   assert.equal(ids('“stop.”⏎As an influencer'), null, 'an indented line opens a paragraph')

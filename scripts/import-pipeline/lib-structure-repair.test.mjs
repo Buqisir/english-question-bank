@@ -82,6 +82,11 @@ test('a sentence that ends on the last full line of a page goes on when the next
   const run = (x, others) => verifyParagraphJoin(sources([upper, item(3, 'i2', 0.1, [[x, 'This', 'was', 'one.']]), ...others]), finding)
   deepStrictEqual(run(0.09, rest(0.2)).itemIds, ['i1', 'i2'])
   ok(/真分段/u.test(run(0.13, rest(0.2)).reason), 'an indented line opens a paragraph')
+  // One short line goes on only when it closes its own sentence: a heading, a greeting and a signature stay apart.
+  for (const line of [['Safety', 'First'], ['Dear', 'Sam,'], ['Yours,'], ['Li', 'Hua']]) {
+    const alone = verifyParagraphJoin(sources([upper, item(3, 'i2', 0.1, [[0.09, ...line]]), ...rest(0.2)]), { excerpt: `done. ⏎ ${line.join(' ')}` })
+    ok(/真分段/u.test(alone.reason), line.join(' '))
+  }
   const flush = rest(0.2).map((entry, index) => item(3, `q${index}`, 0.2 + index / 10, [[0.09, ...words], [0.09, ...words, 'zz']]))
   ok(/真分段/u.test(run(0.09, flush).reason), 'a page without indents shows nothing')
 })

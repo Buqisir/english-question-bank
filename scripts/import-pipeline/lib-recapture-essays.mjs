@@ -119,9 +119,11 @@ export function planRecapture({ materialization, confirmation, evidence, review,
     // null is the producer's own word for "not kept here"; the lecture then quotes the references. For a paper
     // whose source bytes must stay: 2023 新高考 I joins a paragraph across pages, and today's producer reads the
     // questions reprinted in its answer book as a second key, which that join may not carry.
-    if (finding.detail.sourceKept && stored == null) continue
+    // Several printed essays also stay there: the source field holds one essay, never two run together.
+    if (stored == null && (finding.detail.sourceKept || essays.length > 1)) continue
     // The raw field keeps one essay when the page prints several; only its own opening is put back.
-    const essay = essays.find(text => stored && flat(text).endsWith(flat(stored))) ?? (stored && essays.some(text => flat(stored).includes(flat(text))) ? stored : essays.join('\n'))
+    const essay = essays.find(text => stored && flat(text).endsWith(flat(stored))) ?? (stored && essays.some(text => flat(stored).includes(flat(text))) ? stored : essays.length === 1 ? essays[0] : null)
+    if (essay === null) return { reason: '原卷印了几篇范文，和源稿存的哪一篇都对不上，交人工' }
     const planned = restoreOfficialEssay(stored, target?.corrections ?? [], essay)
     if (!planned) continue
     if (planned.reason) return planned

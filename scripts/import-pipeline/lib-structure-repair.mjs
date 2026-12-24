@@ -21,7 +21,7 @@ const normalize = text => String(text ?? '').replace(/\s+/gu, '')
 const same = (a, b) => digestJson(a) === digestJson(b)
 const CJK = /\p{Script=Han}/u
 const CLOZE_MAIN_LINE_LIMIT = 30
-const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
+export const SENTENCE_END = /[.!?。！？]["”’)）]?$/u
 export const OPEN_END = /(?:,|(?:^|\s)(?:in|on|at|of|to|for|from|with|by|about|into|than|as|the|a|an|and|but|or|nor|so|that|which|who|whose|if|when|while|because|is|are|was|were|be|been|being|am|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|not|its|their|his|her|our|your|my))$/iu
 
 // Paragraph text as the page prints it: a blank shows its number.
@@ -190,7 +190,9 @@ export function verifyParagraphJoin(sources, finding) {
   const lines = lineStarts(itemB.observations)
   // A finished sentence can still end mid-paragraph at the foot of a page: the last line is full, every
   // paragraph of the next page opens with an indent, and this one starts at the margin (2020 浙江 7 月续写).
-  const midParagraph = fullLine && SENTENCE_END.test(textA) && frameB?.indented >= 2 && Math.abs(lines[0].x - frameB.left) <= INDENT
+  // A single short line must close its own sentence, so a heading, a greeting or a signature stays apart.
+  const carriesOn = lines.length > 1 || SENTENCE_END.test(textB) || Boolean(frameB && lines[0].right >= frameB.right - 0.03)
+  const midParagraph = fullLine && SENTENCE_END.test(textA) && frameB?.indented >= 2 && Math.abs(lines[0].x - frameB.left) <= INDENT && carriesOn
   if (!lower && !midParagraph) {
     // A capital start needs the upper half to run to the right margin with no sentence end,
     // so a title or a short last line is never taken for a broken paragraph.

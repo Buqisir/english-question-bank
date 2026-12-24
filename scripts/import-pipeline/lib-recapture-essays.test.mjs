@@ -45,6 +45,24 @@ test('an essay that was given up is added with its own review target', () => {
   assert.deepEqual(planned.review.targets.map(target => [target.jsonPointer, target.corrections]), [[POINTER, []]])
 })
 
+test('several printed essays are never run together in the source field, which holds one', () => {
+  const two = (...args) => args[3].writingRoleDeclarations?.length
+    ? { ...capture(...args), groups: [group(essay('范文一', 'When it comes to ocean, its pollution is serious.'), essay('范文二', 'Another essay about the sea.'))] } : capture(...args)
+  const empty = plan(input => {
+    input.materialization.groups[0].writingTask.officialModelAnswer = null
+    input.review.targets = []
+    input.sourceReferences.groups = [group()]
+  }, {}, (...args) => args[3].writingRoleDeclarations?.length ? two(...args) : { ...capture(...args), groups: [group()] })
+  assert.equal(empty.materialization.groups[0].writingTask.officialModelAnswer, null)
+  assert.equal(empty.sourceReferences.groups[0].essays.entries.length, 2)
+  assert.equal(plan(() => {}, {}, two).materialization.groups[0].writingTask.officialModelAnswer, 'When it comes to ocean,\nits pollution is serious.')
+  const other = plan(input => {
+    input.materialization.groups[0].writingTask.officialModelAnswer = 'Words of neither.'
+    input.review.targets[0] = { ...input.review.targets[0], before: 'Words of neither.', corrections: [] }
+  }, {}, two)
+  assert.match(other.reason ?? '没有拒收', /哪一篇都对不上/u)
+})
+
 const written = { referenceId: 'unofficial:1', provenance: 'unofficial', paragraphs: [{ paragraphId: 'u1', role: 'body', text: 'Our own sample.' }] }
 const ownEssay = (input, index) => {
   Object.assign(input.sourceReferences, { schemaVersion: 'source-references-v7', sourceSchemaVersion: 'source-references-v1' })

@@ -118,7 +118,9 @@ export function completeStagedDraft(key, draft, request) {
 // raw answer field, which can hold scoring rules or the next section of the answer sheet (BUB-655).
 export function withPrintedEssay(draft, request, printed = {}) {
   const essay = printed[request.sourceGroup.material.group?.groupId]
-  return request.authoritativeAnswers.officialModelAnswer && essay ? { ...draft, officialModelAnswer: essay } : null
+  const raw = request.authoritativeAnswers.officialModelAnswer
+  // null: the source field is empty but the sealed references hold the essay (BUB-693).
+  return essay && (raw || raw === null) ? { ...draft, officialModelAnswer: essay } : null
 }
 
 // A merged lecture used as the next draft already carries that essay; the staged checks know only the

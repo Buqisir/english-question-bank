@@ -2,7 +2,7 @@
 // the passage (巴蜀 2026-10: the end of the first line stood after the last paragraph), or stand right behind
 // the first as a paragraph of its own. The page boxes prove both: same page, same row, one right of the other.
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
-import { blockItem } from './lib-structure-repair.mjs'
+import { blockItem, pageFrame, SENTENCE_END } from './lib-structure-repair.mjs'
 
 export const MISPLACED_LINE_RULE = 'O7.misplaced-line'
 const squash = text => text.replace(/\s+/gu, '')
@@ -27,12 +27,20 @@ function wrapsUnder(blocks, index) {
   return box.source.region.x + box.source.region.width >= right - 0.01 && next.source.region.x <= left + 0.01 && drop > 0 && drop < box.source.region.height * 2.5
 }
 
+// After a finished sentence only a page that indents its paragraphs shows that the next line opens none.
+const indentsParagraphs = (sources, block) => !SENTENCE_END.test(squash(textOf(block))) || pageFrame(sources, block.source)?.indented >= 2
+
+// Chinese task notes 「注意：」「1. …」 are list items, whatever the layout says; an English line may carry a Chinese gloss.
+const inChinese = text => (text.match(/\p{Script=Han}/gu)?.length ?? 0) > (text.match(/[a-z]/giu)?.length ?? 0)
+
 /** The two neighbouring paragraphs an excerpt 「left⏎right」 names, when the page prints them on one row or as one wrapped line. */
-export function verifySameRowSplit(materialization, finding) {
+export function verifySameRowSplit(sources, finding) {
+  const { materialization } = sources
   const [left, right, ...rest] = String(finding.excerpt ?? '').split('⏎').map(squash)
   if (!left || !right || rest.length) return null
   const hits = materialization.groups.flatMap(group => group.blocks.slice(1).map((block, index) => ({ group, index, a: group.blocks[index], b: block })))
-    .filter(({ group, index, a, b }) => squash(textOf(a) ?? '').endsWith(left) && squash(textOf(b) ?? '').startsWith(right) && (sameRow(a, b) || wrapsUnder(group.blocks, index)))
+    .filter(({ a, b }) => ![a, b].some(block => block.role !== 'body' || inChinese(textOf(block) ?? '')))
+    .filter(({ group, index, a, b }) => squash(textOf(a) ?? '').endsWith(left) && squash(textOf(b) ?? '').startsWith(right) && (sameRow(a, b) || (wrapsUnder(group.blocks, index) && indentsParagraphs(sources, a))))
   if (hits.length !== 1) return null
   const [{ group, a, b }] = hits
   return { groupId: group.groupId, blockIds: [a.blockId, b.blockId], reason: `${sameRow(a, b) ? '同一印刷行被识别成两块' : '印满一行后顶格换行'}：「${textOf(a).slice(-24)}」接「${textOf(b).slice(0, 24)}」` }

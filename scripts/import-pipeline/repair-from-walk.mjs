@@ -825,7 +825,7 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
   // The answer book's essay is no part of the printed frame, so it may change under one (O6).
-  const framed = groups => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
+  const framed = (groups = []) => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
   if (givens) deepStrictEqual(framed(materialization.groups), framed(before.groups), '作文框给定内容绑着旧的正文，正文不能动')
   if (confirmation) bindTables(materialization, confirmation)
   const confirmationSha256 = confirmation ? write(CONFIRMATION_FILE, confirmation) : sha256(readFileSync(path.join(bundle, CONFIRMATION_FILE)))
@@ -1296,7 +1296,7 @@ function applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner 
       else skipped.push({ key: finding.key, reason: verdict.reason })
       continue
     }
-    let pair = verifySameRowSplit(sources.materialization, finding)
+    let pair = verifySameRowSplit(sources, finding)
       ?? (finding.ruleId === 'S2.line-wrap-split' ? verifyLineWrapSplit(detected, finding) : verifyParagraphJoin(sources, finding))
     if (!pair.groupId && finding.ruleId === 'S1.paragraph-split') {
       const wrap = verifyLineWrapSplit(detected, finding)

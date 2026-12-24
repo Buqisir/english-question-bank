@@ -127,7 +127,7 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
     }
     const digest = file => sha256(readFileSync(at(file)))
     const [materializationFile, , confirmationFile] = Object.keys(files)
-    for (const [file, value] of [['answer-corrections.json', { sourceDigest: digest(materializationFile) }], ['source-references-v1.json', { bound: digest(confirmationFile) }],
+    for (const [file, value] of [['source-references-v1.json', { bound: digest(confirmationFile) }],
       ['writing-givens-review-v1.json', {}]]) {
       write(file, value)
       const { restored, skipped } = run()
@@ -138,10 +138,13 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
     deepStrictEqual(read(materializationFile), sources.materialization, 'a skipped finding writes nothing')
     // The listening records judge text this repair does not touch: they follow the new bytes.
     write('listening-instruction-correction-v1.json', { materializationSha256: 'old', transcriptDigest: 't' })
+    // So do corrected answers: this repair never touches the answers they quote.
+    write('answer-corrections.json', { sourceDigest: digest(materializationFile), corrections: ['kept'] })
     write(materializationFile, { ...sources.materialization, listeningSourceDecision: { documentId: 'a', confirmationSha256: digest(confirmationFile) } })
     const { restored, fixed } = run()
     deepStrictEqual([restored.length, fixed], [1, ['k']])
     deepStrictEqual(read('listening-instruction-correction-v1.json'), { materializationSha256: digest(materializationFile), transcriptDigest: 't' })
+    deepStrictEqual(read('answer-corrections.json'), { sourceDigest: digest(materializationFile), corrections: ['kept'] })
     deepStrictEqual(read(materializationFile).listeningSourceDecision, { documentId: 'a', confirmationSha256: digest(confirmationFile) })
     equal(read('spelling-review-v1.json').materializationSha256, digest(materializationFile))
     const joins = read('paragraph-join-review-v1.json')

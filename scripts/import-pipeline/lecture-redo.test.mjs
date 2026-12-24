@@ -66,7 +66,9 @@ test('merge stores the printed essay in a writing lecture, only where the paper 
   const draft = { taskType: 'application' }
   deepStrictEqual(withPrintedEssay(draft, request('Essay.\n1. Marks'), { w: 'Essay.' }), { ...draft, officialModelAnswer: 'Essay.' })
   equal(withPrintedEssay(draft, request('Essay.'), { other: 'Essay.' }), null)
-  equal(withPrintedEssay(draft, request(null), { w: 'Essay.' }), null)
+  // BUB-693: an essay recaptured into the references alone is stored too; without one nothing is.
+  deepStrictEqual(withPrintedEssay(draft, request(null), { w: 'Essay.' }), { ...draft, officialModelAnswer: 'Essay.' })
+  equal(withPrintedEssay(draft, request(null), {}), null)
   equal(withPrintedEssay(draft, { sourceGroup: { material: {} }, authoritativeAnswers: {} }, { undefined: 'Essay.' }), null)
   deepStrictEqual(draft, { taskType: 'application' })
   // A merged lecture merges again; a text that is neither essay is left for the checks to refuse.
