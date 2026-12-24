@@ -2333,7 +2333,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   // relative to `.draft-paper-col` (its `position: relative` offset parent —
   // see DraftPaperWorkbench.css). iframeRect.top and colRect.top shift by the
   // same amount as the desk scrolls, so their difference is scroll-invariant
-  // (see the CSS comment on `.draft-group-actions`) — this is why the anchor
+  // — this is why the anchor
   // effect below only needs to recompute on preview-load/scale changes, never
   // on scroll.
   //
