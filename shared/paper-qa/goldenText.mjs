@@ -9,7 +9,7 @@
 
 import { looksLikeTitle } from './dataText.mjs'
 
-export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v4'
+export const GOLDEN_TEXT_RULES_VERSION = 'golden-text-rules-v5'
 
 const LATIN = 'A-Za-z'
 const CJK = '\\u3400-\\u9fff'
@@ -87,6 +87,11 @@ const TEXT_RULES = [
     // followed by a capitalized word after a period, or any letter after , ; ! ? counts.
     pattern: new RegExp(`(?<=[a-z)”’])[,;!?](?=[${LATIN}])|(?<=[a-z]{2}|[a-z${CJK}][)”’])\\.(?=[A-Z][a-z]|I\\b)`, 'gu'),
     message: '英文标点后缺空格' },
+  { id: 'T3.no-space-after-closing-quote', level: 'candidate',
+    // 「readers’understanding」, 「“Yes”she said」. No contraction has three letters after its mark but o’clock and
+    // the likes of Hawai’ian; a transcribed sound or a borrowed name may, so a person decides.
+    pattern: new RegExp(`(?<=[${LATIN}]{2})[’'](?!(?:ian|ians|all|clock)\\b)(?=[a-z]{3})|(?<=[${LATIN},.!?])”(?=[${LATIN}])`, 'gu'),
+    message: '疑似复数所有格或后引号后缺空格，例如「readers’understanding」' },
   { id: 'T3.space-inside-currency', level: 'fail', pattern: /(?<=[£$€¥]\d{1,6})\. (?=\d{2}\b)/gu,
     message: '金额小数点后多空格，例如「£9. 15」' },
   { id: 'T3.space-inside-thousands', level: 'candidate', pattern: /(?<=\b\d{1,3}), (?=\d{3}\b(?![,.]?\d))/gu,

@@ -173,3 +173,9 @@ test('a hyphen before a may be a name after one short capitalized syllable, and 
     assert.deepEqual(rules(text), ['T2.hyphen-joined-dash'], text)
   }
 })
+
+test('a word glued to a closing quote or a plural possessive is a reminder; contractions are not', () => {
+  const hits = text => checkGoldenText(text).filter(({ ruleId }) => ruleId === 'T3.no-space-after-closing-quote').map(({ level }) => level)
+  for (const text of ['enrich our readers’understanding of it', '“Yes”she said', '“Go on.”The man left', 'I don’tknow why']) assert.deepStrictEqual(hits(text), ['candidate'], text)
+  for (const text of ['readers’ understanding', 'they’ve said we’re late, o’clock, y’all, Hawai’ian', '“Yes” she said', 'the ‘90s and rock ’n’ roll', 'Li’s book, O’Neill’s']) assert.deepStrictEqual(hits(text), [], text)
+})
