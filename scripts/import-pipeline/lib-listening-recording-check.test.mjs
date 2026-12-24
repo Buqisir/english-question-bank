@@ -326,8 +326,10 @@ function paper(t) {
   const put = (name, value) => writeFileSync(path.join(dir, name), typeof value === 'string' ? value : JSON.stringify(value))
   const lines = { a: 'We can leave after lunch tomorrow.', b: 'The train was late again this morning.' }
   const materialization = { paperId: 'paper-x', listening: { questions: [], transcript: Object.entries(lines).map(([segmentId, line], i) =>
-    ({ segmentId, questionNumbers: [i + 1], text: `W: ${line}`, source: { documentId: 'recording-transcript' } })) } }
-  const review = { groups: Object.keys(lines).map((segmentId, i) => ({ segmentId, questionNumbers: [i + 1], decision: 'usable', playback: { startSeconds: i * 60, endSeconds: i * 60 + 50 } })) }
+    ({ segmentId, questionNumbers: [i + 1], text: `W: ${line}`, instruction: '读一遍', source: { documentId: 'recording-transcript' } })) } }
+  const runs = Object.values(lines).flatMap((line, i) => line.split(' ').map((text, k) => ({ text, start: i * 60 + 5 + k * 0.4, end: i * 60 + 5.3 + k * 0.4 })))
+  put('window.json', { startSeconds: 0, endSeconds: 120, result: { segments: [{ text: '', start: 0, end: 120, runs }] } })
+  const review = { evidence: [{ path: 'window.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT' } }], groups: Object.keys(lines).map((segmentId, i) => ({ segmentId, questionNumbers: [i + 1], decision: 'usable', playback: { startSeconds: i * 60, endSeconds: i * 60 + 50 } })) }
   put('materialization/listening-audio/playback.mp3', 'audio')
   put('listening-review-v1.json', review)
   const record = () => ({ schemaVersion: RECORDING_CHECK_SCHEMA, paperId: 'paper-x', audioSha256: sha256('audio'), segments: materialization.listening.transcript.map((group, i) => {
@@ -369,13 +371,11 @@ test('a new paper needs a record of this recording, this transcript and these cu
 })
 
 test('a sentence nobody found in the recording stops the paper until its reason is written (BUB-700)', t => {
-  const { dir, put, materialization, review, record } = paper(t)
+  const { dir, put, materialization, record } = paper(t)
   const [a] = materialization.listening.transcript
   a.text = 'W: We can leave after lunch tomorrow. Right.'
-  a.instruction = '读一遍'
   const said = 'We can leave after lunch tomorrow.'.split(' ').map((text, i) => ({ text, start: 5 + i * 0.4, end: 5.3 + i * 0.4 }))
   const hear = runs => put('window.json', { startSeconds: 0, endSeconds: 110, result: { segments: [{ text: '', start: 0, end: 110, runs }] } })
-  put('listening-review-v1.json', { ...review, evidence: [{ path: 'window.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT' } }] })
   const stored = record()
   const readings = heard('We can leave after lunch tomorrow. Right.')
   Object.assign(stored.segments[0], { readings, differences: [] })
@@ -393,6 +393,46 @@ test('a sentence nobody found in the recording stops the paper until its reason 
   hear([...said, { text: 'Right.', start: 9, end: 9.4 }])
   stored.segments[0].differences = [item]
   assert.deepEqual(issues().map(entry => entry.code), ['NO_REASON'])
+})
+
+test('a material without any sentence times is one difference with its cause (BUB-700)', t => {
+  const { put, materialization, writeRecord, codes, dir } = paper(t)
+  materialization.listening.transcript[0].instruction = '读两遍'
+  writeRecord()
+  assert.deepEqual(codes(), ['NO_REASON a'])
+  const [item, ...others] = untimedSentences(dir, materialization, ['a']).get('a')
+  assert.equal(others.length, 0)
+  assert.match(describeDifference(item), /整段没有逐句时间（pass boundaries unavailable）/u)
+  writeRecord(record => { record.segments[0].differences.push({ ...item, reason: '只读了一遍' }); return record })
+  assert.deepEqual(codes(), [])
+  put('window.json', { startSeconds: 0, endSeconds: 120, result: { segments: [] } })
+  assert.equal(untimedSentences(dir, materialization, ['b']).get('b').length, 1)
+})
+
+test('a repair answers for the sentence times of what it changed, and of what already carries a verdict (BUB-700)', t => {
+  const { put, materialization, review, record, codes } = paper(t)
+  const [a, b] = materialization.listening.transcript
+  b.text = 'W: The train was late again this morning. Right.'
+  const base = { revision: { id: REVISION, manifest: { files: [] } } }
+  put(LISTENING_BASE_FILE, listeningBase(materialization, review, REVISION))
+  a.text = 'W: We can leave after lunch tomorrow!'
+  const stored = record()
+  stored.segments[1].readings = heard('The train was late again this morning. Right.')
+  stored.segments[1].differences = []
+  put(LISTENING_RECORDING_CHECK_FILE, stored)
+  assert.deepEqual(codes(base), [], 'nobody touched b, and its old record says nothing of times')
+  assert.deepEqual(codes(), ['NO_REASON b'], 'a new paper answers for all')
+  b.text = 'W: The train was late again this morning! Right.'
+  stored.segments[1].transcriptSha256 = transcriptSha256(b)
+  put(LISTENING_RECORDING_CHECK_FILE, stored)
+  assert.deepEqual(codes(base), ['NO_REASON b'])
+})
+
+test('silence is what stays under -45 dB (BUB-700)', async () => {
+  const { silenceIn } = await import('./listening-recording-check.mjs')
+  const { LISTENING_SPEAKERS: { sampleRate } } = await import('./lib-listening-speakers.mjs')
+  const quiet = silenceIn(() => Float32Array.from({ length: sampleRate * 3 }, (_, i) => Math.sin(i) * (i > sampleRate && i < sampleRate * 1.3 ? 0.1 : 0.001)))
+  assert.deepEqual([quiet({ startSeconds: 0, endSeconds: 0.9 }), quiet({ startSeconds: 0.5, endSeconds: 2 })], [true, false])
 })
 
 test('a new paper never goes out with a printed transcript, checked or not', t => {

@@ -110,10 +110,10 @@ function pitchSamples(audio) {
 }
 
 // Louder than -45 dB for a tenth of a second is somebody speaking.
-function silenceIn(audio) {
+export function silenceIn(read) {
   let samples = null
   return ({ startSeconds, endSeconds }) => {
-    samples ??= pitchSamples(audio)
+    samples ??= read()
     const rate = LISTENING_SPEAKERS.sampleRate, size = Math.round(rate / 10)
     for (let from = Math.max(0, Math.round(startSeconds * rate)); from + size <= Math.min(samples.length, endSeconds * rate); from += size) {
       let sum = 0
@@ -243,7 +243,7 @@ export async function checkAgainstRecording({ paperDir, work, segmentIds = null,
   jobs.forEach(judge)
   // Other cuts than the paper's own have no sentence times.
   const untimed = cuts || !jobs.length ? new Map() : untimedSentences(paperDir, materialization, jobs.map(({ group }) => group.segmentId),
-    new Map(jobs.flatMap(({ reasons: given }) => [...given])), silenceIn(audio))
+    new Map(jobs.flatMap(({ reasons: given }) => [...given])), silenceIn(() => pitchSamples(audio)))
   for (const job of jobs) job.differences.push(...untimed.get(job.group.segmentId) ?? [])
 
   const segments = new Map(segmentIds ? kept : [])

@@ -318,6 +318,10 @@ function likeness(a, b) {
   }
   return 1 - row[b.length] / Math.max(a.length, b.length, 1)
 }
+// In a short sentence one other letter is another word ("Right." and "Night."); one more letter is a spelling ("Sara", "Sarah").
+const holdsLetters = (long, short) => { let at = 0; for (const letter of long) if (letter === short[at]) at++; return at === short.length }
+const sameSentence = (wanted, said) => wanted.length > 5 ? likeness(wanted, said) >= 0.7
+  : Math.abs(wanted.length - said.length) <= 1 && (wanted.length < said.length ? holdsLetters(said, wanted) : holdsLetters(wanted, said))
 function soundsWritten({ en }, words) {
   const wanted = letters(en)
   let best = null
@@ -325,7 +329,7 @@ function soundsWritten({ en }, words) {
     said += letters(words[to - 1].token)
     if (said.length > wanted.length * 1.5) break
     const like = likeness(wanted, said)
-    if (like >= 0.7 && like > (best?.like ?? 0)) best = { like, start: words[from].startSeconds, end: words[to - 1].endSeconds }
+    if (like > (best?.like ?? 0) && sameSentence(wanted, said)) best = { like, start: words[from].startSeconds, end: words[to - 1].endSeconds }
   }
   return best
 }
@@ -333,12 +337,20 @@ function soundsWritten({ en }, words) {
 // A sentence the main reading did not match, from what is sealed: the other recognition of this pass, then the
 // same words in the other pass. `from` says which; what neither heard is left to interpolateSentenceTimes.
 function borrowSentenceTimes(passes, others, sentences, readings) {
+  // After a pause an engine stretches the first word back over the silence, by up to a second; its end is right.
+  const spokenFrom = ({ start, end }) => {
+    const first = readings.flatMap(words => words.filter(word => Math.abs(word.startSeconds - start) < 0.02))
+      .sort((a, b) => a.endSeconds - b.endSeconds)[0]
+    return first ? Math.max(start, Math.min(first.endSeconds, end) - 0.4 - 0.07 * letters(first.token).length) : start
+  }
   const fits = (timings, i, { start, end }, bounds) => start < end
     && start >= (timings.slice(0, i).findLast(item => item.start !== null)?.end ?? bounds.startSeconds) - 0.1
     && end <= (timings.slice(i + 1).find(item => item.start !== null)?.start ?? bounds.endSeconds) + 0.1
   const place = (timings, i, { start, end }, bounds, from) => {
     const low = timings[i - 1]?.end ?? bounds.startSeconds, high = timings[i + 1]?.start ?? bounds.endSeconds
-    timings[i] = { ...timings[i], start: Math.max(start, low), end: Math.min(end, high), approx: true, from }
+    // An engine may write "100" and leave out the "A": without a stretched word, a short run-up costs nothing.
+    const said = from === 'reading' ? start : spokenFrom({ start, end })
+    timings[i] = { ...timings[i], start: Math.max(from === 'reading' || said > start ? said : start - 0.2, low), end: Math.min(end, high), approx: true, from }
   }
   for (const [n, { timings, bounds }] of passes.entries()) for (const other of others) timings.forEach((timing, i) => {
     const heard = other[n]?.timings[i]
@@ -356,18 +368,20 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   if (shift !== null) for (const [n, { timings, bounds }] of passes.entries()) timings.forEach((timing, i) => {
     const said = known[1 - n][i]
     if (timing.start !== null || said.start === null) return
-    const by = n ? shift : -shift, moved = { start: said.start + by, end: said.end + by }
+    const by = n ? shift : -shift, moved = { start: spokenFrom(said) + by, end: said.end + by }
     // A word stretched over the missing sentence hides it: the neighbour goes back to where the other pass has it.
     const before = timings.slice(0, i).findLastIndex(item => item.start !== null), after = timings.findIndex((item, j) => j > i && item.start !== null)
     const at = (j, edge) => known[1 - n][j]?.[edge] == null ? null : known[1 - n][j][edge] + by
+    const beside = [[before, timings[before]], [after, timings[after]]].filter(([j]) => j >= 0)
     const opens = at(after, 'start'), closes = at(before, 'end')
     if (opens !== null && timings[after].start < moved.end && opens >= moved.end - 0.1 && opens < timings[after].end - 0.3) timings[after] = { ...timings[after], start: Math.max(opens, moved.end) }
     if (closes !== null && timings[before].end > moved.start && closes <= moved.start + 0.1 && closes > timings[before].start + 0.3) timings[before] = { ...timings[before], end: Math.min(closes, moved.start) }
     if (fits(timings, i, moved, bounds)) place(timings, i, moved, bounds, 'reading')
+    else for (const [j, old] of beside) timings[j] = old
   })
-  // Engines end a short sentence up to half a second early; the silence before the next one is free to take.
+  // Engines end a short sentence up to 0.4 s early; the silence before the next one is free to take.
   for (const { timings, bounds } of passes) timings.forEach((timing, i) => {
-    if (timing.from) timing.end = Math.max(timing.end, Math.min(timing.end + 0.6, timings[i + 1]?.start ?? (i + 1 < timings.length ? timing.end : bounds.endSeconds)))
+    if (timing.from) timing.end = Math.max(timing.end, Math.min(timing.end + 0.4, timings[i + 1]?.start ?? (i + 1 < timings.length ? timing.end : bounds.endSeconds)))
   })
 }
 

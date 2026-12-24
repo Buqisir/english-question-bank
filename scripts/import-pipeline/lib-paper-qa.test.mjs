@@ -205,6 +205,7 @@ test('X8: a space inside p.m., an address or an ellipsis of a listening script s
   assert.deepEqual(spacedDots('It’s 2:00 p. m. now, from 10 a. m.\nW: Richard@ visiontech. co. uk. But . . . it is in the U. K.').map(found => found.trim()),
     ['p. m.', 'a. m.', 'Richard@ visiontech.', 'co. uk', '. . .', 'U. K.'])
   assert.deepEqual(spacedDots('At 2:00 p.m. M: mikelee@gilbert.com? See www.eqb.com. Come in. J. K. Rowling is here... I am. Me too. So what?'), [])
+  for (const text of ['W: Let’s go with Plan A.\nM: Good idea.', 'You need more vitamin A. M: Really?', 'Thank you. Co-workers often help.', 'Sales fell. Net profit rose.']) assert.deepEqual(spacedDots(text), [], text)
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
   const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'W: It’s 2:00 p. m. now.' }] } }

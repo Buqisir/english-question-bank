@@ -32,13 +32,23 @@ test('a sentence one recognition lost gets its time from the other one', () => {
   assert.equal(found.degraded, false)
   for (const [n, from] of [[0, 2], [1, 50]]) {
     assert.equal(time(found, 1, n).from, 'recognition')
-    near(time(found, 1, n).start, starts(from)[1])
+    near(time(found, 1, n).start, starts(from)[1] - 0.2)
   }
 })
 
+test('a first word stretched back over the pause does not take the silence with it', () => {
+  const stretched = from => reading(from).map((word, k) => k === 3 ? { ...word, start: word.start - 1 } : word)
+  assert.equal(stretched(2)[3].text, 'Can')
+  const found = align(window(reading(2, { 1: null }), reading(50, { 1: null })), window(stretched(2), stretched(50)))
+  const { start } = time(found, 1, 0)
+  assert.ok(start > starts(2)[1] - 0.4 && start <= starts(2)[1], `${start}`)
+})
+
 test('the same words in another spelling are that sentence; other words are not', () => {
-  const spelled = align(window(reading(2, { 6: 'Greet.' }), reading(50, { 6: 'Greet.' })))
+  const spelled = align(window(reading(2, { 6: 'Greatt.' }), reading(50, { 6: 'Greatt.' })))
   assert.deepEqual([0, 1].map(n => time(spelled, 6, n).from), ['recognition', 'recognition'])
+  const oneLetter = align(window(reading(2, { 6: 'Treat.' }), reading(50, { 6: 'Treat.' })))
+  assert.deepEqual([0, 1].map(n => time(oneLetter, 6, n).from), [undefined, undefined], 'one other letter in a short sentence is another word')
   const different = align(window(reading(2, { 1: 'Shut that door now' }), reading(50, { 1: 'Shut that door now' })))
   assert.deepEqual([0, 1].map(n => time(different, 1, n).interpolated), [true, true])
 })

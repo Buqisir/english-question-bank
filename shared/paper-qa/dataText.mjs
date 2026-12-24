@@ -97,7 +97,8 @@ const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.
  * (listening-sentences/lineWraps.mjs), and Chinese or marked notes belong to X1.
  */
 // Initials of a person ("J. K. Rowling") are printed with a space and stay.
-const SPACED_DOTS = /\b[ap]\.\s+m\b\.?|\bU\.\s+[KS]\b\.?|\S*@\s+\S+|\S+\.\s+(?:com|co|org|net|edu|gov)\b\S*(?:\s+uk\b)?|\b(?:com|co|org|net|edu|gov)\.\s+(?:uk|cn|au)\b|\.(?:[ \t]+\.)+/giu
+// "Plan A." before "M: Good idea." is a speaker's label, and "Net profit rose." a new sentence.
+const SPACED_DOTS = /\b(?:[ap]\.[ \t]+m|[AP]\.[ \t]+M|U\.[ \t]+[KS])\b(?![ \t]*[:：])\.?|\S*@[ \t]+\S+|\S+\.[ \t]+(?:com|co|org|net|edu|gov)\b(?!-)\S*(?:[ \t]+uk\b)?|\b(?:com|co|org|net|edu|gov)\.[ \t]+(?:uk|cn|au)\b|\.(?:[ \t]+\.)+/gu
 export const spacedDots = (text) => [...String(text ?? '').matchAll(SPACED_DOTS)].map(([found]) => found.replace(/\s+/gu, ' '))
 
 export function cutTurns(text) {
