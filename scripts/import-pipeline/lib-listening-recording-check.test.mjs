@@ -202,13 +202,14 @@ test('names that are common words, start a sentence or stand together are each f
     [marc, plain(mark), ask('Who was there?', 'Mark and Bill.')],
   ]) assert.deepEqual(all(text, said, questions).map(([stops, note]) => [stops, /^题目印的是 (?:Mark|Rose)，和录音一样（是不是人名请看题）$/u.test(note)]), [[true, true]], JSON.stringify(questions))
   assert.deepEqual(all(mark, plain(marc), ask('Mark is probably a ____.')), [[false, '题目没印（开头有 Mark，是不是人名请看题）']])
-  // Half of the readings with the printed name are enough, wherever it stands; one of four is not.
+  // Half of the readings with the printed name are enough, wherever it stands; one of four is a reminder.
   const half = '题目印的是 Sadiq，和 4 次识别里的 2 次一样'
   const help = 'W: Sadik, can you help me tonight?', stayed = 'W: They stayed on Mohegan Island three years ago.'
   assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?'), 2), [[true, half]])
-  assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?'), 1), [])
+  assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?'), 1), [[false, '题目印的是 Sadiq，和 4 次识别里的 1 次一样']])
+  assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?', 'Call Sadik.'), 1), [[false, '题目两种写法都印了：Sadik、Sadiq']])
   assert.equal(all(stayed, 'They stayed at Monhegan Island three years ago.', ask('Where?', 'On Monhegan Island.'), 2)[0][0], true)
-  assert.deepEqual(all('W: My American friend came to see me.', 'My America friend came to see me.', ask('What is America like?'), 1), [])
+  assert.deepEqual(all('W: My American friend came to see me.', 'My America friend came to see me.', ask('What is America like?'), 1).map(([stops]) => stops), [false])
 })
 
 test('a negation the transcript leaves out stops when one engine hears it', () => {

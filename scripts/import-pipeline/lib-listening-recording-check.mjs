@@ -421,14 +421,15 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     // What each reading has instead of which written words.
     const without = (list, others) => { const left = others.map(({ token }) => token); return list.filter(({ token }) => { const at = left.indexOf(token); if (at >= 0) left.splice(at, 1); return at < 0 }) }
     const pairs = namePairs(writtenLists.map((list, i) => without(list, heardLists[i])), heardLists.map((list, i) => inside[i].length ? without(list, writtenLists[i]) : null), text, heard)
-    // The questions print the name as it was heard: no matter of spelling any more, also when only half of the readings have it.
-    const misprinted = pairs.some(({ token, heard: said }) => [...said].some(([key, { times, alike }]) => alike && key !== token && questions.names?.has(key) && (kind || times * 2 >= heard.length)))
-    if (!kind && !misprinted) continue
+    // The questions print the name as it was heard: no matter of spelling any more, also when only half of the readings have it. Fewer are a reminder.
+    const asPrinted = pairs.flatMap(({ token, heard: said }) => [...said].filter(([key, { alike }]) => alike && key !== token && questions.names?.has(key)).map(([, { times }]) => times))
+    const misprinted = asPrinted.some(times => kind || times * 2 >= heard.length)
+    if (!kind && !asPrinted.length) continue
     const bad = source.slice(start, end).filter((_, i) => kinds[i])
     // Nothing is weak when one engine spells the name as written.
     const names = bad.length ? bad : source.slice(start, end)
     const beside = besideName(names, beyond.map((list, i) => inside[i].length ? list : null), questions)
-    const nameOnly = !misprinted && beside !== null && !missing(beside).length && !beyondEdge(beside, names.length).length
+    const nameOnly = !misprinted && (!kind || beside !== null && !missing(beside).length && !beyondEdge(beside, names.length).length)
     // Also when one engine misheard the word beside it.
     const weakWords = common.length > 0 && !edge.length && [...common, ...bad.map(({ token }) => token)].every(token => WEAK_WORDS.has(token))
     const weakOnly = weakWords || inside.every((changes, i) => changes.every(change =>
