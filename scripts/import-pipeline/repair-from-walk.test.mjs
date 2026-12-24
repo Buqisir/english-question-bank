@@ -303,7 +303,7 @@ test('an earlier join extended at both ends in one run keeps all its blocks (BUB
 })
 
 test('a freeze that found no fitting layout names its edition; other failures name none (BUB-551)', async () => {
-  const { unplannableEdition } = await import('./repair-from-walk.mjs')
+  const { unplannableEdition } = await import('./lib-freeze-replan.mjs')
   equal(unplannableEdition('largeNoListening: (node:1) ExperimentalWarning: SQLite\n未在有界搜索内找到合格的大字版；未删改正文或裁切答题框'), 'largeNoListening')
   equal(unplannableEdition('economy8: 未在有界搜索内找到合格的经济版'), 'economy8')
   equal(unplannableEdition('largeComplete: Error: 字体缺字'), null)

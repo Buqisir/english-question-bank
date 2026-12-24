@@ -7,7 +7,8 @@ import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { cleanPicturePath, pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
-import { cleanPictures, declaredPageLimits, freezeWithReplan, judgedPartChanged, planWithoutEdition, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
+import { freezeWithReplan, planWithoutEdition } from './lib-freeze-replan.mjs'
+import { cleanPictures, declaredPageLimits, judgedPartChanged, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
 const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
