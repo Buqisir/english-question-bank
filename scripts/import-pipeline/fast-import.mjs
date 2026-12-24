@@ -6,7 +6,7 @@
 // existing CLI gates in dependency order, overlaps independent machine work, and stops where an
 // agent judgement is required. Finished steps are skipped on rerun.
 //
-//   prep <paperId> [--audio <file>] [--proofreaders 7] [-- <universal-nck1 init args>]
+//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers] [-- <universal-nck1 init args>]
 //   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
@@ -456,6 +456,11 @@ async function prep(ctx, args) {
   // Validate before init writes anything; absence of audio is never a declaration.
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
+  // Recorded once, so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
+  if (!ctx.state.data.workerRoles) {
+    ctx.state.data.workerRoles = own.includes('--general-workers') || ctx.state.steps.init?.finishedAt ? 'general' : 'light'
+    save(ctx)
+  }
   await step(ctx, 'init', async () => {
     // Papers started before BUB-624 carry no flag; their later rework is not held for it.
     ctx.state.data.blindSolve = true
@@ -3951,7 +3956,7 @@ async function runCommand(command, paperId, args) {
   // next.json is advisory: a failure to write it must never change the command's outcome.
   const record = (fields) => {
     try {
-      writeNextFile(ctx.fast, { paperId, command, feed: nextFeed, ...fields })
+      writeNextFile(ctx.fast, { paperId, command, feed: nextFeed, workerRoles: ctx.state.data.workerRoles, ...fields })
       return true
     } catch (error) {
       console.error(`next.json 未写入：${error.message}`)

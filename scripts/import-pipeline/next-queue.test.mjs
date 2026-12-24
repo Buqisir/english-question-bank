@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -11,12 +11,13 @@ test('next.json carries the queue and the one next command', () => {
     const feed = createNextFeed()
     enqueue(feed, { kind: 'worker', round: 1, tier: WORKER_TIERS['ocr-proofread'], outputs: ['a.json'], prompt: 'p' })
     setNext(feed, 'node scripts/import-pipeline/fast-import.mjs after-proofread paper-x')
-    const file = writeNextFile(dir, { paperId: 'paper-x', command: 'prep', status: 'ready', feed, now: new Date('2026-12-07T11:00:00.123Z') })
+    const file = writeNextFile(dir, { paperId: 'paper-x', command: 'prep', status: 'ready', feed, workerRoles: 'light', now: new Date('2026-12-07T11:00:00.123Z') })
     const document = JSON.parse(readFileSync(file, 'utf8'))
     assert.equal(document.schemaVersion, NEXT_SCHEMA)
     assert.equal(document.writtenAt, '2026-12-07T11:00:00Z')
     assert.equal(document.queue.length, 1)
     assert.equal(document.queue[0].tier, 'small')
+    assert.equal(document.queue[0].agent, 'import-proofreader')
     assert.equal(proofreadTier(['question-source-1-p01', 'question-source-1-p02']), 'small')
     assert.equal(proofreadTier(['question-source-1-p08', 'official-answers-2-p01']), 'medium')
     assert.match(document.next, /after-proofread paper-x$/u)
@@ -42,4 +43,22 @@ test('done clears next; failed keeps the log path; unknown status and kindless i
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('each dispatched kind names a role that exists; a paper without the record stays on general subagents', () => {
+  const items = [{ kind: 'worker', round: 1 }, { kind: 'worker', round: 2 }, { kind: 'worker' }, { kind: 'lecture' }, { kind: 'lecture-review' }]
+  const roles = items.map(item => withAgent(item, 'light').agent)
+  assert.deepEqual(roles, ['import-proofreader', 'import-writer', 'import-writer', 'import-writer', 'import-reviewer'])
+  for (const role of roles) {
+    const text = readFileSync(new URL(`../../.claude/agents/${role}.md`, import.meta.url), 'utf8')
+    assert.match(text, new RegExp(`^name: ${role}$`, 'mu'))
+    // Without a tools line the role inherits every connector and the background comes back.
+    assert.match(text, /^tools: \S/mu)
+    assert.match(text, /\.agents\/worker\.md/u)
+  }
+  for (const recorded of ['general', undefined]) for (const item of items) assert.equal(withAgent(item, recorded).agent, 'general-purpose')
+  // A stop can carry the worker it asks for; the orchestrator's own items name no agent.
+  assert.deepEqual(withAgent({ kind: 'judgement', worker: { kind: 'worker', round: 2 } }, 'light'),
+    { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer' } })
+  assert.deepEqual(withAgent({ kind: 'inspect' }, 'light'), { kind: 'inspect' })
 })
