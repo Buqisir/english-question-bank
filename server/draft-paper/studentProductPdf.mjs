@@ -337,14 +337,32 @@ async function renderExplicitStudentProduct(html, {
 // unbreakable, so the inner avoid adds nothing.
 export const HEADING_FIGURE_FIX_CSS = '.canonical-reading-heading-figure>.canonical-reading-subtitle{break-after:auto!important;page-break-after:auto!important}'
 
-// Applied only once the ordinary pass finds no fitting page count, so every
-// layout that already fits keeps its CSS byte for byte (BUB-635).
-const retryWithHeadingFigureFix = run => async (html, options) => {
+const subtitleWithFigure = /class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle"/
+
+const mergeAttempts = (first, second) => {
+  const candidates = [...first.timing?.candidates ?? [], ...second.timing?.candidates ?? []]
+    .map((row, index) => ({ ...row, index: index + 1 }))
+  return { searchedCandidates: (first.searchedCandidates ?? 0) + (second.searchedCandidates ?? 0),
+    ...(candidates.length ? { timing: finishPaginationTiming({ candidates }) } : {}) }
+}
+
+// Applied only once the ordinary pass finds no fitting layout, so every
+// layout that already fits keeps its CSS byte for byte (BUB-635). A plan
+// chosen with the fix can overflow without it, so its replay also retries on
+// overflow. When the second pass fails too, whatever the reason, the first
+// verdict stands: the import's wider page limit depends on that code.
+const retryWithHeadingFigureFix = (run, codes) => async (html, options) => {
   try { return await run(html, options) } catch (error) {
-    if (error.code !== 'PAPER_FIXED_PAGE_IMPOSSIBLE' || !html.includes('class="canonical-reading-heading-figure"')) throw error
-    return run(html.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`), options)
+    if (!codes.includes(error.code) || !subtitleWithFigure.test(html)) throw error
+    try {
+      const result = await run(html.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`), options)
+      return { ...result, ...mergeAttempts(error, result) }
+    } catch (retryError) {
+      throw Object.assign(error, mergeAttempts(error, retryError), { cause: retryError })
+    }
   }
 }
 
-export const planStudentProductPdf = retryWithHeadingFigureFix(planStudentProduct)
-export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct)
+export const planStudentProductPdf = retryWithHeadingFigureFix(planStudentProduct, ['PAPER_FIXED_PAGE_IMPOSSIBLE'])
+export const renderExplicitStudentProductPdf = retryWithHeadingFigureFix(renderExplicitStudentProduct,
+  ['PAPER_FIXED_PAGE_IMPOSSIBLE', 'PAPER_LAYOUT_OVERFLOW'])
