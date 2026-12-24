@@ -28,7 +28,7 @@ const relabel = (item, to) => Object.assign(item, { facetKey: to.facetKey, role:
 const knownLabel = ({ facetKey, role, route, features }) => {
   const spec = ROUTES.get(facetKey)
   return Boolean(spec?.routes.includes(route)) && features.every(feature => spec.features.includes(feature)) && new Set(features).size === features.length
-    && (facetKey === 'grammar-fill.given.verb.non-finite' ? typeof role === 'string' && route.startsWith(`${role}-`) : role === null)
+    && (facetKey === 'grammar-fill.given.verb.non-finite' ? typeof role === 'string' && route.startsWith(`${role}-`) && !route.startsWith(`${role}-complement-`) : role === null)
 }
 const approvalProblem = detail => (typeof detail.reason !== 'string' || !/\p{Script=Han}/u.test(detail.reason) ? '改动要写中文理由'
   : typeof detail.ownerRef !== 'string' || !detail.ownerRef.trim() ? '改考点标签要写明 Owner 批准（detail.ownerRef）' : null)
@@ -61,6 +61,10 @@ export function applyGrammarLabel({ sidecar, lecture, paperId, detail }) {
   // The words students read must name the same role as the label (the lecture gate has the same rule).
   const reason = lectureReason ? blank.reason.replace(lectureReason.before, () => lectureReason.after) : blank?.reason
   const [conflict] = changed.lecture ? grammarFillReasonRoleConflicts({ facetKey: to.facetKey, role: to.role, reason }) : []
+  // The lecture contract is narrower than the metadata one here (analyzeGrammarFill.mjs).
+  if (changed.lecture && to.facetKey === 'grammar-fill.given.verb.non-finite' && to.route !== 'attributive-participle' && to.features.length) {
+    return { reason: `第 ${q} 题有讲评，非谓语里只有分词作定语能写 features` }
+  }
   if (conflict) return { reason: `第 ${q} 题讲评写着「${conflict.quote}」，和改后的标签 ${text(to)} 矛盾，先改讲解` }
   relabel(items[0], to)
   if (changed.lecture) {
