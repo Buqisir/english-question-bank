@@ -18,20 +18,21 @@ let now = START
 // 背面显示的释义：判过的用自己那一义，没判的先用词条第一义（和生词本 glossFor 一样）。
 let dictionaryReady = true
 const glossOf = (word, place) => {
+  if (!dictionaryReady && place.gloss_zh) return { pos: null, text: place.gloss_zh, senseId: null, pending: false }
   if (!dictionaryReady) return { pos: null, text: null, senseId: null, pending: true, unread: true }
   const senseId = place.sense_id ?? (word.entry_id ? `${word.entry_id}#s1` : null)
   return { pos: 'v.', text: `义 ${senseId}`, senseId, pending: !place.sense_id }
 }
-const review = createWordReviewRuntime({ openUserDatabase: open, glossOf, now: () => now, scheduler: createScheduler({ enable_fuzz: false }) })
+const review = createWordReviewRuntime({ openUserDatabase: open, glossOf, glossesReady: () => dictionaryReady, now: () => now, scheduler: createScheduler({ enable_fuzz: false }) })
 
 let seq = 0
-function add(user, headword, sentence, { entry = `w:${headword}`, wordKey = entry, sense = entry && `${entry}#s1`, block = `b${seq}` } = {}) {
+function add(user, headword, sentence, { entry = `w:${headword}`, wordKey = entry, sense = entry && `${entry}#s1`, block = `b${seq}`, gloss = null } = {}) {
   seq += 1
   const start = sentence.indexOf(headword)
   return notebook.addOccurrence(user, {
     clientMutationId: `add-${seq}`, digest: `d${seq}`, paperId: 'p1', sourceRevision: 'r1', paperTitle: '卷', groupId: 'g1', groupLabel: '阅读 A', groupOrder: 1,
     anchor: anchorAt(block, start, headword), sentenceText: sentence, sentenceDigest: `digest ${sentence}`, surface: headword,
-    senseId: sense, senseSource: sense && 'index', glossZh: null, word: { wordKey, entryId: entry, kind: 'word', headword, pronunciations: [] },
+    senseId: sense, senseSource: sense && 'index', glossZh: gloss, word: { wordKey, entryId: entry, kind: 'word', headword, pronunciations: [] },
   }).contextId
 }
 const anchorAt = (block, start, word) => ({ source: 'paper', groupId: 'g1', blockKind: 'paragraph', blockId: block, paragraphId: block, sentence: 1, sentenceStart: 0, start, end: start + word.length, blockHash: 'h' })
@@ -126,6 +127,33 @@ check('收了一处新的、删了旧的，中间没打开过复习页：进度�
   add('swap-c', 'gather', 'They gather food.', { sense: 'w:gather#s2' })
   notebook.deleteOccurrence('swap-c', old)
   assert.deepEqual(rows('swap-c').map(row => row.reps), [0], '另一个意思不沾这个意思的进度')
+})
+
+check('词典没加载好时先显示早先存的释义：不多出卡，也不删进度', () => {
+  add('stored', 'admire', 'They admire the view.')
+  const before = learn('stored')
+  add('stored', 'admire', 'I admire her.', { sense: null, gloss: '钦佩' })
+  rows('stored')
+  dictionaryReady = false
+  assert.equal(rows('stored').length, 1)
+  dictionaryReady = true
+  const old = add('stored2', 'admire', 'They admire the view.')
+  const card = learn('stored2')
+  add('stored2', 'admire', 'I admire her.', { sense: null, gloss: '钦佩' })
+  notebook.deleteOccurrence('stored2', old)
+  dictionaryReady = false
+  rows('stored2')
+  assert.equal(logs('stored2'), 3)
+  dictionaryReady = true
+  assert.deepEqual([rows('stored').map(progress), rows('stored2').map(progress)], [[progress(before)], [progress(card)]])
+})
+
+check('旧的一处挂在词条上、新收的挂在原形上，删了旧的：进度跟过去', () => {
+  const old = add('lemma', 'lead', 'They lead the way.')
+  const card = learn('lemma')
+  add('lemma', 'lead', 'We lead now.', { entry: null, wordKey: 'lemma:lead' })
+  notebook.deleteOccurrence('lemma', old)
+  assert.deepEqual(rows('lemma').map(progress), [progress(card)])
 })
 
 check('没判义的和判过的并存：背面一样的只出一张，进度并过去', () => {
