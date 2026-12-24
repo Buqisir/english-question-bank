@@ -57,6 +57,8 @@ test('K1 leaves both sides alone when either label, the question or the approval
     [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: { ...ADJECTIVE, route: 'made-up' } }, /不在考点表里/u],
     [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: { ...PARTICIPLE, role: 'adverbial' } }, /role 和路线不配/u],
     [{ metadata: PARTICIPLE }, { from: { metadata: PARTICIPLE, lecture: PARTICIPLE }, to: ADJECTIVE, lectureReason: { before: '用现在分词形式的（demanding）。', after: '' } }, /那句话对不上/u],
+    [{ metadata: PARTICIPLE, lecture: null }, { from: { metadata: PARTICIPLE, lecture: null }, to: label('given.verb.non-finite', 'subject-complement-linking', 'subject') }, /role 和路线不配/u],
+    [{ metadata: ADJECTIVE, lecture: ADJECTIVE }, { from: { metadata: ADJECTIVE, lecture: ADJECTIVE }, to: { ...PARTICIPLE, features: ['active-relation'] } }, /只有分词作定语/u],
     [{ metadata: ADJECTIVE, lecture: null }, { from: { metadata: ADJECTIVE, lecture: null }, to: ADJECTIVE }, /已经是改后的标签/u],
   ]
   for (const [setup, detail, reason] of cases) {
