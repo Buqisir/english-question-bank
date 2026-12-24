@@ -23,7 +23,9 @@ const has = (list, ...any) => any.some(word => list.includes(word))
 // 由名词变来、又看不出后缀的动词原形；以 -eed 结尾的也不是过去式。
 export const BARE_VERBS = new Set(['succeed', 'proceed', 'exceed', 'feed', 'bleed', 'breed', 'speed', 'need', 'heed', 'seed', 'weed', 'sell', 'believe', 'choose', 'live', 'prove', 'lose', 'breathe', 'think', 'speak', 'sing', 'fly', 'grow', 'give'])
 
-const BE_THEN_DOING = /^\s*(?:\([^)]*\)\s*)?(?:(?:not|now|still|also|just|always|already|currently|constantly|[a-z]+ly)\s+){0,2}[a-z]+ing\b/i
+// -ing 结尾但不是动词的常见词；building、swimming 两可的不列，误放一条比导题卡住好。
+const NOT_DOING = '(?:\\w*thing|during|king|spring|string|ring|wing|morning|evening|ceiling|sibling|darling|interesting|amazing|exciting|boring|surprising|confusing|tiring|willing|charming|outstanding|challenging)'
+const BE_THEN_DOING = new RegExp(`^\\s*(?:[（(][^)）]*[)）]\\s*)?(?:(?:not|now|no longer|still|also|just|always|already|often|even|then|both|all|currently|constantly|[a-z]+ly)\\s+){0,2}(?!${NOT_DOING}\\b)[a-z]+ing\\b`, 'i')
 
 /**
  * 答案只有一个 be、doing 印在空后面（are ____ now questioning）：可以是进行时，返回该时态；不是就返回 null。

@@ -48,12 +48,14 @@ function progressive(answer) {
   return '进行时'
 }
 
+const PROGRESSIVE_ROUTES = new Set(['present-progressive-current-action', 'past-progressive-background'])
 function finiteDetails(blank) {
   // 'other' is a modal before the verb (should be done) in all but one known
   // blank, an imperative; only the passive case is settled by the data.
   const tense = blank.tense === 'other'
     ? (blank.voice === 'passive' || blank.similarityProfile?.route === 'modal-passive' ? '情态动词后' : null)
-    : blank.tense === 'progressive' ? progressive(blank.answer) : TENSE[blank.tense]
+    // A lone be is stamped present / past; the route says the doing is printed after the blank.
+    : blank.tense === 'progressive' || PROGRESSIVE_ROUTES.has(blank.similarityProfile?.route) ? progressive(blank.answer) : TENSE[blank.tense]
   return [tense, blank.voice === 'passive' ? '被动' : null]
 }
 
