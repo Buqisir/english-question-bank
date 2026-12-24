@@ -1597,17 +1597,9 @@
  * unnamespaced `.pi-line-overlay` / `.pi-line-path` classes. The BASE
  * overlay/path/animation rules already come for free — `paperIntelligence.css`
  * (already imported above for the five解析面板) declares them unscoped
- * (paperIntelligence.css:623-712), so this page inherits the green dashed
- * line + draw-in animation without any duplication here.
+ * so this page inherits the green dashed line without any duplication here.
  *
- * What's missing: the support/trap stroke-color palette
- * (Issue #21-C3.6). That override ONLY exists scoped to
- * `.pi-ps-harness-shell` inside the Forbidden
- * `paperIntelligencePaperSurfaceHarness.css` (grep-confirmed — not present
- * in paperIntelligence.css). flow-panel 刀 3: moved to the shared
- * paperSurfaceLectureHighlights.css (@import at the top of this file) —
- * single source with the harness's `.pi-ps-harness-shell`-scoped copy,
- * hand-copy retired.
+ * support / trap 两种线色在 paperSurfaceLectureHighlights.css（本文件开头 @import）。
  */
 
 /* <1200px: 讲评栏离开文档流变成 `position:fixed` 抽屉，叠在卷面上而不是

@@ -385,6 +385,7 @@ const registry = {
   'scripts/verify-architecture-housekeeping.mjs',
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
+  'scripts/verify-unused-css.mjs',
   'scripts/verify-radius-family.mjs',
   'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
@@ -570,6 +571,7 @@ const uiScripts = [
   'scripts/verify-architecture-housekeeping.mjs',
   'scripts/verify-motion-tokens.mjs',
   'scripts/verify-lecture-panel-css.mjs',
+  'scripts/verify-unused-css.mjs',
   'scripts/verify-radius-family.mjs',
   'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
@@ -612,6 +614,7 @@ const securityScripts = [
   'scripts/verify-h11a-http-client.mjs',
   'scripts/verify-paper-translation-cache.mjs',
   'scripts/verify-paper-translation-routes.mjs',
+  'scripts/verify-unused-css.mjs',
 ]
 const uniqueRegistered = (scripts) => [...new Set(scripts)].filter(
   (script) => registry.scripts.includes(script),
@@ -645,6 +648,8 @@ const sentenceAnalysisScripts = uniqueRegistered([
   'scripts/verify-sentence-analysis-interaction.mjs',
   'scripts/verify-sentence-analysis-browser.mjs',
 ])
+// 删组件留下的样式在哪一档都可能出现（讲评面板算 paper 档），这条只要约 2 秒，两档都带上（BUB-670）。
+paperScripts.push('scripts/verify-unused-css.mjs')
 paperScripts.push(...sentenceAnalysisScripts.filter((script) => !paperScripts.includes(script)))
 // Full retains process/scheduler/policy metatests and the OCR responsiveness
 // diagnostic; ordinary feature work excludes them from the derived set, rather
@@ -673,6 +678,8 @@ const featureScripts = uniqueRegistered([
   'scripts/verify-listening-signal.mjs',
   // The shared HTTP client also remains covered for ordinary feature changes.
   'scripts/verify-h11a-http-client.mjs',
+  // Explicit because paper and security carry it too (BUB-670).
+  'scripts/verify-unused-css.mjs',
 ])
 const importPaperScripts = uniqueRegistered([
   'scripts/verify-import-pagination-qa.mjs',
