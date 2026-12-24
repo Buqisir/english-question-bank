@@ -21,7 +21,7 @@ import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../.
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
-import { mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
@@ -31,6 +31,7 @@ import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, need
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
+import { connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine, joinSeparator, mergeParagraphSummaries, verifyParagraphJoin, verifyParagraphNotSplit } from './lib-structure-repair.mjs'
 import { detect } from './detect-line-wrap-splits.mjs'
@@ -1800,6 +1801,10 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
       if (compared.open.length) fail(openMessage(compared.open, directory))
       applied.recordingChecked = compared.checked.length > 0
       const checked = freezeAndCheck({ bundle, sealed, base, applied, pageLimits })
+      const listening = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+      const relabel = [sealed, bundle].every(directory => existsSync(listening(directory)))
+        ? connectedSpeechToRelabel(readJson(listening(sealed)), readJson(listening(bundle))) : []
+      if (relabel.length) result.relabelConnectedSpeech = relabel
       writeFileSync(path.join(staging, 'manifest.json'), jsonText(checked.manifest))
       writeFileSync(path.join(staging, 'merge-receipt.json'), jsonText({ baseRevisionId: base.id,
         bundleDigest: checked.manifest.bundleDigest, merged: checked.changed, resolvesIssueIds: [] }))
@@ -1819,7 +1824,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
     await pushPreparedCandidate(directory)
   }
   const prepared = readJson(path.join(directory, 'ready', 'repair-receipt.json'))
-  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
+  Object.assign(result, { fixed: prepared.fixed, skipped: prepared.skipped, owner: prepared.owner, ...(prepared.relabelConnectedSpeech ? { relabelConnectedSpeech: prepared.relabelConnectedSpeech } : {}), joinedBreaks: joinedBreaksOf(prepared.joins), ...(prepared.lectureMentions ? { lectureMentions: prepared.lectureMentions } : {}) })
   const uploaded = readUploadReceipt(receipt)
   result.revisionId = uploaded.revision.id
   let published = readUploadReceipt(path.join(directory, 'soft-publish.json'))

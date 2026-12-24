@@ -25,7 +25,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
-import { editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
+import { connectedSpeechToRelabel, editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
@@ -390,6 +390,9 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
       for (const item of relabelled) console.warn(`考点标签按清单改：第 ${item.q} 题 ${item.written} → ${item.approved}`)
       merged.push(SEARCH_METADATA_FILE)
     }
+    const listeningAt = directory => path.join(directory, NCK1_LISTENING_STAGED_ANALYSIS.path)
+    const relabelConnectedSpeech = merged.includes(NCK1_LISTENING_STAGED_ANALYSIS.path)
+      ? connectedSpeechToRelabel(existsSync(listeningAt(sealed)) ? readJson(listeningAt(sealed)) : null, readJson(listeningAt(bundle))) : []
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
       resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
@@ -418,6 +421,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged,
       ...(listeningFix !== undefined ? { listeningTranslation: listeningFix } : {}),
+      ...(relabelConnectedSpeech.length ? { relabelConnectedSpeech } : {}),
       resolvesIssueIds: manifest.resolvesIssueIds || [] })
     writeFileSync(path.join(staging, 'INDEX.md'), [`# ${base.paperId} · ${base.id}`, '', '本次合入', '',
       ...merged.map(file => `- ${file}`), '', '[请求清单](../requests/INDEX.md)', ''].join('\n'))
@@ -426,7 +430,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     for (const { before, after: reviewed, paragraphIds } of after.reviewedEssays?.unplaced ?? []) {
       console.warn(`⚠ 参考范文仍印原稿：校对把「${before}」改成「${reviewed}」，但找不到唯一对应的段落（${paragraphIds.join('、')}）`)
     }
-    console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged,
+    console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged, relabelConnectedSpeech,
       hardGate: { ...hardGate(after), media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
       identicalToBase: true, pdfs: pdfs.map(({ path, sha256 }) => ({ path, sha256 })) }, null, 2))
   } finally {

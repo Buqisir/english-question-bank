@@ -3,6 +3,7 @@
 // not, so they cannot go through the draft route for one wrong word. Only the Chinese that explains the
 // recording can change: translations, summaries, reasons. One bad edit refuses them all.
 import { isDeepStrictEqual } from 'node:util'
+import { mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { EN_TURN, turns, ZH_TURN } from '../../shared/paper-qa/listeningAnalysis.mjs'
 
 // Written back in the same form, so that nothing but what was edited differs in the file.
@@ -74,26 +75,56 @@ function bothCopies(before, after, edits) {
 
 /**
  * The stored sentences with the times the aligner gives today (BUB-700): changing the Chinese alone would keep the old ones.
- * Only the times change, and only where the sentence is the same one; the file keeps its form.
+ * Only the times change. A segment whose sentences are not the aligner's own stops the merge: its times cannot be checked.
  */
 export function refreshSentenceTimes(bytes, aligned) {
   const stored = Buffer.from(bytes).toString('utf8')
   const analysis = JSON.parse(stored)
   const form = formOf(stored, analysis)
+  const said = sentences => sentences.map(({ id, en, speaker, utf16Start, utf16End, passes }) => [id, en, speaker ?? null, utf16Start, utf16End, passes?.length])
   const changes = []
-  for (const { segment, degraded, sentences } of aligned) {
-    if (degraded) continue
-    for (const sentence of own(analysis.materials, segment)?.sentences ?? []) {
-      const now = sentences.find(({ id, en, utf16Start, utf16End }) => id === sentence.id && en === sentence.en
-        && utf16Start === sentence.utf16Start && utf16End === sentence.utf16End)
-      const passes = now?.passes.map(({ start, end }) => ({ start, end }))
-      if (!passes || isDeepStrictEqual(passes, sentence.passes)) continue
+  const problems = []
+  const today = mergeListeningSentenceAnalysis(analysis, aligned)
+  for (const [segment, material] of Object.entries(analysis.materials)) {
+    const { sentences } = material
+    if (!sentences) continue
+    const now = aligned.find(entry => entry.segment === segment)
+    const generated = today.materials[segment].sentences
+    if (!generated || !isDeepStrictEqual(said(sentences), said(generated))) {
+      // An older split at the printed line ends stays while its times are today's.
+      const clips = (now?.passes ?? []).map(({ former: _, shortEndSeconds: _short, ...clip }) => clip)
+      if (!generated || !sentencesFollowAlignment(material, generated, clips)) {
+        problems.push(`${segment}：${generated ? '存着的分句和现在的分句不一样' : `现在对不出逐句时间（${now?.reasons?.join('、') || '没有这一段'}）`}`)
+      }
+      continue
+    }
+    sentences.forEach((sentence, index) => {
+      const { passes } = generated[index]
+      if (isDeepStrictEqual(passes, sentence.passes)) return
       changes.push({ segment, id: sentence.id, en: sentence.en, before: sentence.passes, after: passes })
       sentence.passes = passes
-    }
+    })
   }
+  if (problems.length) throw new Error(`逐句时间没法更新，听力讲解一处也没改：\n${problems.join('\n')}`)
   if (changes.length && !form) throw new Error('听力讲解文件不是标准写法，改时间没法保证别处不变')
   return { bytes: changes.length ? Buffer.from(form(analysis)) : bytes, changes }
+}
+
+/**
+ * Segments whose connected-speech marks no longer show: the store keeps a sentence's marks only while its text and its
+ * first reading's times stay (server/listening-connected-speech/store.mjs), and drops them without a word.
+ */
+export function connectedSpeechToRelabel(before, after) {
+  return Object.entries(after?.materials ?? {}).flatMap(([segment, { sentences = [] }]) => {
+    // No sentences any more: nothing to mark, but the old marks are gone all the same.
+    if (!sentences.length) return before?.materials?.[segment]?.sentences?.length ? [{ segment, sentences: [], unmarkable: true }] : []
+    const was = new Map((before?.materials?.[segment]?.sentences ?? []).map(sentence => [sentence.id, sentence]))
+    const moved = sentences.filter(({ id, en, passes }) => {
+      const old = was.get(id)
+      return !old || old.en !== en || ['start', 'end'].some(key => !(Math.abs(old.passes?.[0]?.[key] - passes?.[0]?.[key]) <= 0.005))
+    })
+    return moved.length ? [{ segment, sentences: moved.map(({ id }) => id) }] : []
+  })
 }
 
 /** `optionTexts` is { questionId: [stem, option texts] }, from the paper itself. */

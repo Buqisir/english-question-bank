@@ -17,6 +17,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeWithReplan } from './lib-freeze-replan.mjs'
 import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
+import { connectedSpeechToRelabel } from './lib-listening-text-edits.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { hydratedEvidenceBase, hydrateReviewRevision, prepareReviewPush, reviewCandidate,
@@ -218,9 +219,13 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
     console.error(`这 ${untranslated.length} 句没有译文（旧译文对不上新原文的已清空），请通过 --analysis 补上，整段译文也要一起核对：\n${
       untranslated.map(({ segmentId, id, en }) => `${segmentId} ${id} ${en}`).join('\n')}`)
   }
+  // Every segment's times are worked out again, so more than the edited ones can be here.
+  const listeningIn = directory => path.join(directory, LISTENING_STAGED_ANALYSIS_FILE_NAME)
+  const relabelConnectedSpeech = existsSync(listeningIn(bundle)) ? connectedSpeechToRelabel(readJson(listeningIn(sealed)), readJson(listeningIn(bundle))) : []
+  writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
   console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
-    untranslated, status: 'local_finalized' }, null, 2))
+    untranslated, relabelConnectedSpeech, status: 'local_finalized' }, null, 2))
 }
 
 async function main() {

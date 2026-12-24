@@ -57,7 +57,7 @@ node scripts/import-pipeline/lecture-redo.mjs merge --work "$work"
 pdftoppm -r 120 -png "$work/ready/bundle/products/analysis.pdf" "$work/analysis-page"
 ```
 
-旧听力解析的中文译文有个别错字（人名写错等）时，merge 加 `--listening-translation fix.json`，内容为 `{materialId, before, after, reason}`，一次只改一处中文，听力其余文字不变；逐句时间会按现在的对法更新，改了哪几句会印出来。逐句译文里也有同样的字时会拒绝；要改几处，或改讲解、大意、逐句译文、带英文的句子，写成 `{paperId, edits: [{target, field, before, after, reason}]}`：`target` 是段号（`listening-text-6`）或题号（`question:listening:9`），`field` 是 `translationZh`、`summaryZh`、`sentences/<句号>`、`reasonZh`、`stemTranslationZh`、`optionTranslationsZh/B` 或 `distractors/A`；有逐句译文的，整段和逐句要一起改到相同；原句在字段里要正好一处，引的英文要在原文或题面里，一处不合格就全不改；只改这些、没有别组草稿时加 `--only ''`；要和 `--only` 选中的别组草稿一起合，不能与重写的听力草稿同用。
+旧听力解析的中文译文有个别错字（人名写错等）时，merge 加 `--listening-translation fix.json`，内容为 `{materialId, before, after, reason}`，一次只改一处中文，听力其余文字不变；逐句时间会按现在的对法更新，改了哪几句会印出来，存着的分句和现在的对不上就停。回执的 `relabelConnectedSpeech` 列出文字或第一遍时间变了的段（`unmarkable` 是改完没有逐句、标不了的），发完要重跑这些段的连读标注，不然标注会悄悄不显示。逐句译文里也有同样的字时会拒绝；要改几处，或改讲解、大意、逐句译文、带英文的句子，写成 `{paperId, edits: [{target, field, before, after, reason}]}`：`target` 是段号（`listening-text-6`）或题号（`question:listening:9`），`field` 是 `translationZh`、`summaryZh`、`sentences/<句号>`、`reasonZh`、`stemTranslationZh`、`optionTranslationsZh/B` 或 `distractors/A`；有逐句译文的，整段和逐句要一起改到相同；原句在字段里要正好一处，引的英文要在原文或题面里，一处不合格就全不改；只改这些、没有别组草稿时加 `--only ''`；要和 `--only` 选中的别组草稿一起合，不能与重写的听力草稿同用。
 
 逐页核对题号、解析和排版。通过后只把 `drafts/` 目录提交到同一分支的 `drafts/` 下并推送（不推整个 work，不推 `ready/`）。分支推不上时推到自己的会话分支，在工单写明分支名。在工单回报改过的题组和检查结果。
 

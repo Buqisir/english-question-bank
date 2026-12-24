@@ -405,7 +405,7 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
     if (pushed && !(after && after.end - after.start >= 0.25 && after.end <= (timings[i + 2]?.start ?? bounds.endSeconds) + 0.1)) return
     if (!pushed && follows && follows.start === null) return
     timings[i] = { ...timing, start: Math.max(moved.start, timings[i - 1]?.end ?? bounds.startSeconds), end: moved.end, from: 'reading' }
-    if (pushed) timings[i + 1] = { ...follows, start: after.start, end: Math.min(after.end, timings[i + 2]?.start ?? bounds.endSeconds), approx: true }
+    if (pushed) timings[i + 1] = { ...follows, start: after.start, end: Math.min(after.end, timings[i + 2]?.start ?? bounds.endSeconds), approx: true, from: 'reading' }
   })
 }
 

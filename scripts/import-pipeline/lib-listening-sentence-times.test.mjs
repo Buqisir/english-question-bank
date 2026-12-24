@@ -88,7 +88,7 @@ test('a short sentence put on the silence before it goes with its neighbour to w
   const times = (first, second) => alignListeningSentences({ document, review: REVIEW, apple: window(first, second), whisper: [] }).segments[0].sentences.slice(1, 3).map(({ passes }) => passes)
   const wrong = times(said(2, false), said(50, true)), right = times(said(2, false), said(50, false))
   for (const i of [0, 1]) near(wrong[i][1].start, wrong[i][0].start + 48)
-  assert.equal(wrong[0][1].from, 'reading')
+  assert.deepEqual(wrong.map(passes => passes[1].from), ['reading', 'reading'], 'both are checked for silence')
   assert.equal(right[0][1].from, 'recognition', 'nothing moves where the passes agree')
 })
 

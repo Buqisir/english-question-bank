@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
+import { connectedSpeechToRelabel, editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 
 const Q = 'question:listening:6'
 const analysis = {
@@ -136,12 +136,37 @@ test('named speakers keep their turns', () => {
     edit(T, 'translationZh', '汤姆：', '安德：'), edit(T, 'translationZh', '安：', '汤姆：')] }, options), /行数或说话人/u)
 })
 
-test('changing the Chinese takes the times the aligner gives today, and only for the same sentence', () => {
-  const [first, second] = analysis.materials[T].sentences
-  const passes = [{ start: 1.4, end: 2, from: 'reading' }]
-  const aligned = (row, degraded) => [{ segment: T, degraded, sentences: [{ ...first, passes }, { ...second, utf16Start: 99, passes }].map(sentence => ({ ...sentence, ...row })) }]
-  const { bytes: fresh, changes } = refreshSentenceTimes(bytes, aligned())
-  assert.deepEqual(changes.map(({ id }) => id), ['s:1'])
-  assert.equal(fresh.toString(), bytes.toString().replace('"start": 1,', '"start": 1.4,'), 'nothing but the time differs')
-  for (const other of [aligned({}, true), aligned({ en: 'Else.' }), []]) assert.equal(refreshSentenceTimes(bytes, other).bytes, bytes)
+test('changing the Chinese takes the times the aligner gives today, and stops on sentences that are not the same', () => {
+  const row = (id, en, utf16Start, ...times) => ({ id, en, zh: '译。', speaker: 'M', utf16Start, utf16End: utf16Start + en.length, passes: times.map(start => ({ start, end: 5 })) })
+  const paper = (...sentences) => Buffer.from(JSON.stringify({ materials: { [T]: { segmentId: T, questionIds: [], transcript: 'M: I am\nlate.\nM: Bye.', sentences } }, questions: {} }, null, 2))
+  const aligned = (sentences, more) => [{ segment: T, sentences, passes: [{}], ...more }]
+  const stored = paper(row(`${T}:1`, 'I am late.', 3, 1), row(`${T}:2`, 'Bye.', 17, 3))
+  const now = [row(`${T}:1`, 'I am late.', 3, 1.4), row(`${T}:2`, 'Bye.', 17, 3)]
+  const { bytes: fresh, changes } = refreshSentenceTimes(stored, aligned(now))
+  assert.deepEqual(changes.map(({ id }) => id), [`${T}:1`])
+  assert.equal(fresh.toString(), stored.toString().replace('"start": 1,', '"start": 1.4,'), 'nothing but the time differs')
+  assert.equal(refreshSentenceTimes(fresh, aligned(now)).bytes, fresh)
+  for (const other of [{ en: 'Else.' }, { id: `${T}:9` }, { speaker: 'W' }, { utf16Start: 4 }, { passes: [...now[0].passes, ...now[0].passes] }]) {
+    assert.throws(() => refreshSentenceTimes(stored, aligned([{ ...now[0], ...other }, now[1]])), /一处也没改[^]*分句不一样/u)
+  }
+  assert.throws(() => refreshSentenceTimes(stored, aligned([now[0]])), /分句不一样/u)
+  assert.throws(() => refreshSentenceTimes(stored, aligned(now, { degraded: true, reasons: ['没找到'] })), /没找到/u)
+  assert.throws(() => refreshSentenceTimes(stored, []), /没有这一段/u)
+  // Split where the paper broke the line: kept while its times are today's, never half old and half new.
+  const wrapped = [row(`${T}:1`, 'I am', 3, 1), row(`${T}:2`, 'late.', 8, 2), row(`${T}:3`, 'Bye.', 17, 3)]
+  const whole = start => [{ ...row(`${T}:1`, 'I am\nlate.', 3, start) }, row(`${T}:2`, 'Bye.', 17, 3)]
+  const old = paper(...wrapped)
+  assert.equal(refreshSentenceTimes(old, aligned(whole(1))).bytes, old)
+  assert.throws(() => refreshSentenceTimes(old, aligned(whole(1.4), { passes: [{ former: { times: [[1, 5], [3, 5]] } }] })), /分句不一样/u)
+})
+
+test('a segment is named for new connected-speech marks when its words or its first reading move', () => {
+  const paper = (...sentences) => ({ materials: { [T]: { sentences } } })
+  const row = (en, start, second = 9) => ({ id: 's:1', en, passes: [{ start, end: 5 }, { start: second, end: 10 }] })
+  const named = after => connectedSpeechToRelabel(paper(row('Hi.', 1)), paper(after))
+  assert.deepEqual(named(row('Hi.', 1.004, 8)), [], 'the second reading carries no marks')
+  assert.deepEqual(named(row('Hi.', 1.4)), [{ segment: T, sentences: ['s:1'] }])
+  assert.deepEqual(named(row('Ho.', 1)), [{ segment: T, sentences: ['s:1'] }])
+  assert.deepEqual(connectedSpeechToRelabel(paper(row('Hi.', 1)), { materials: { [T]: {} } }), [{ segment: T, sentences: [], unmarkable: true }])
+  assert.deepEqual(connectedSpeechToRelabel(null, { materials: { [T]: {} } }), [])
 })
