@@ -1,6 +1,9 @@
-import { deepStrictEqual, equal, match } from 'node:assert/strict'
+import { deepStrictEqual, equal, match, throws } from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
-import { applyGrammarLabel, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
+import { applyGrammarLabel, GRAMMAR_LABEL_RULE, labelNewLecture, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
 import { classifyFindings } from './repair-from-walk.mjs'
 
 const PAPER = 'paper-fixture'
@@ -66,4 +69,28 @@ test('the walk routes both label rules to the repair', () => {
   const plan = classifyFindings({ findings })
   deepStrictEqual(plan.labels, findings)
   deepStrictEqual(plan.skipped, [])
+})
+
+test('a first lecture takes the label list in the same revision, and a list that does not fit stops the merge', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'grammar-label-'))
+  try {
+    const [bundle, sealed] = ['bundle', 'sealed'].map(name => path.join(root, name))
+    for (const directory of [bundle, sealed]) mkdirSync(directory)
+    const state = fixture({ metadata: PARTICIPLE })
+    const metadataFile = path.join(bundle, 'public-search-metadata-v1.json')
+    writeFileSync(path.join(bundle, 'analysis-grammar.json'), JSON.stringify(state.lecture))
+    writeFileSync(metadataFile, JSON.stringify(state.sidecar))
+    const detail = { q: 59, reason: '真正的形容词', ownerRef: 'cmsg_x', from: { metadata: PARTICIPLE, lecture: null }, to: ADJECTIVE }
+    const go = (change = {}, report = {}) => labelNewLecture({ bundle, sealed, paperId: PAPER,
+      report: { paperId: PAPER, findings: [{ ruleId: GRAMMAR_LABEL_RULE, detail: { ...detail, ...change } }], ...report } })
+    throws(() => go({}, { paperId: 'paper-other' }), /卷号或规则不符/u)
+    throws(() => go({ from: { metadata: PARTICIPLE, lecture: PARTICIPLE } }), /已有讲评/u)
+    throws(() => go({ from: { metadata: ADJECTIVE, lecture: null } }), /检索元数据现在的标签/u)
+    throws(() => go({ q: 60 }), /没有第 60 题/u)
+    equal(readFileSync(metadataFile, 'utf8'), JSON.stringify(state.sidecar), 'nothing is written when the list does not fit')
+    writeFileSync(path.join(sealed, 'analysis-grammar.json'), '{}')
+    throws(() => go(), /repair-from-walk/u)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

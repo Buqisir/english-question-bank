@@ -75,6 +75,7 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 没有讲评写 `null`）、改后标签 `to`、中文 `reason` 和 `ownerRef`。标签写全 `{ facetKey, role, route, features }`。两边一起改，任何一边现在的标签
 对不上就都不动并报出来；讲评里有一句话和新标签矛盾的，加 `lectureReason: { before, after }`。只有检索元数据变的，PDF 原样沿用。
 整份卷没有检索元数据的，用 `K2.search-metadata-missing`，`detail` 写 `authored`（整份人工写的元数据，过导题同一套校验）、`reason`、`ownerRef`。
+第一次给这份卷补语法填空讲评的，同一份清单用 `lecture-redo.mjs merge --labels FILE` 带上，讲评和检索元数据一次发完；讲评里写的标签和清单不同，以清单为准并打印出来。
 
 ## Current isolated rehearsal agreement
 
