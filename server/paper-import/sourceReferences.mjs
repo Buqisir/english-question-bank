@@ -134,6 +134,54 @@ export function applyEssayTextCorrections(groups, corrections = []) {
     corrections.filter(correction => correction.paragraphId === paragraph.paragraphId))
 }
 
+// Reviewed wording of the printed essays (BUB-655): spelling-review corrections bind
+// writingTask.officialModelAnswer, while the sidecar keeps each essay paragraph as OCR read it.
+// The two texts differ only in line breaks, so a paragraph found exactly once in the raw answer
+// takes the corrections inside it. `paragraphs` is {paragraphId: text} for the changed ones;
+// `unplaced` lists corrections whose old wording still stands in a paragraph we could not place.
+export function reviewedEssays({ sourceReferences, materialization, spellingReview }) {
+  const reviewed = {}
+  const unplaced = []
+  const compact = text => {
+    const offsets = [...text.matchAll(/\S/gu)].map(match => match.index)
+    return { text: text.replace(/\s/gu, ''), offsets }
+  }
+  for (const group of sourceReferences?.groups ?? []) {
+    const index = materialization.groups.findIndex(item => item.groupId === group.groupId)
+    const raw = materialization.groups[index]?.writingTask?.officialModelAnswer
+    const corrections = spellingReview?.targets.find(target =>
+      target.jsonPointer === `/groups/${index}/writingTask/officialModelAnswer`)?.corrections ?? []
+    if (typeof raw !== 'string' || !corrections.length) continue
+    const answer = compact(raw)
+    const placed = new Set()
+    const paragraphs = group.essays.entries.flatMap(sourceReferenceBlocks)
+      .flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : [])
+    for (const paragraph of paragraphs) {
+      const printed = compact(paragraph.text)
+      const at = printed.text ? answer.text.indexOf(printed.text) : -1
+      if (at < 0 || at !== answer.text.lastIndexOf(printed.text)) continue
+      let text = paragraph.text
+      for (const correction of corrections.toReversed()) {
+        const { start, before, after } = correction
+        const inside = answer.offsets.flatMap((offset, position) =>
+          offset >= start && offset < start + before.length ? [position - at] : [])
+        if (!inside.length || inside[0] < 0 || inside.at(-1) >= printed.offsets.length) continue
+        text = text.slice(0, printed.offsets[inside[0]]) + after + text.slice(printed.offsets[inside.at(-1)] + 1)
+        placed.add(correction)
+      }
+      if (text !== paragraph.text) reviewed[paragraph.paragraphId] = text
+    }
+    for (const correction of corrections) {
+      const wording = compact(correction.before).text
+      if (placed.has(correction) || !wording) continue
+      const standing = paragraphs.filter(paragraph => compact(paragraph.text).text.includes(wording))
+      if (standing.length) unplaced.push({ groupId: group.groupId, before: correction.before, after: correction.after,
+        paragraphIds: standing.map(paragraph => paragraph.paragraphId) })
+    }
+  }
+  return { paragraphs: reviewed, unplaced }
+}
+
 // The original source state/evidence and every source entry survive supplements.
 export function sourceReferenceSourceView(sidecar) {
   if (sidecar?.schemaVersion !== 'source-references-v7') return sidecar

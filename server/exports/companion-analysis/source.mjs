@@ -63,8 +63,15 @@ export const revisionGroupTitles = {
   'writing.continuation': '读后续写',
 }
 
+function reviewedEntry(entry, reviewed) {
+  const paragraph = item => Object.hasOwn(reviewed, item.paragraphId) ? { ...item, text: reviewed[item.paragraphId] } : item
+  return entry.blocks
+    ? { ...entry, blocks: entry.blocks.map(block => block.kind === 'paragraph' ? { ...block, paragraph: paragraph(block.paragraph) } : block) }
+    : { ...entry, paragraphs: entry.paragraphs.map(paragraph) }
+}
+
 export function revisionAnalysisSource(projection) {
-  const { paperAsset, analysisSidecars, consumption, materialization, sourceReferences, joinedAnalysisPassages } = projection
+  const { paperAsset, analysisSidecars, consumption, materialization, sourceReferences, reviewedEssays, joinedAnalysisPassages } = projection
   const nodes = array(consumption?.visibleStructure)
   const titles = new Map(nodes.filter(node => node.kind === 'instruction')
     .map(node => [node.instructionId, node.text]))
@@ -114,8 +121,9 @@ export function revisionAnalysisSource(projection) {
     paperAsset: { ...paperAsset, content: { ...paperAsset.content, groups }, answerKey: { ...paperAsset.answerKey, answers }, layoutTree: { parts } },
     analyses: Object.fromEntries(Object.entries(ANALYSIS_FILES)
       .map(([key, fileName]) => [key, analysisSidecars[fileName]])),
-    sourceReferencesByGroup: new Map(array(sourceReferences?.groups)
-      .map(group => [group.groupId, group])),
+    // The reviewed wording, not the raw OCR text the sidecar keeps as evidence.
+    sourceReferencesByGroup: new Map(array(sourceReferences?.groups).map(group => [group.groupId, { ...group,
+      essays: { ...group.essays, entries: array(group.essays?.entries).map(entry => reviewedEntry(entry, reviewedEssays?.paragraphs ?? {})) } }])),
     listeningSegmentOrder: new Map(array(materialization?.listening?.transcript)
       .map(({ segmentId }, index) => [segmentId, index + 1])),
     figuresByGroup: new Map(array(materialization?.groups).map(group => [group.groupId,

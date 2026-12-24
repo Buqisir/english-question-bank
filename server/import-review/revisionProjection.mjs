@@ -21,7 +21,7 @@ import { LISTENING_REVIEW_FILE, listeningReviewSubject, readListeningReview, rea
 import { alignReviewedListeningSentences } from '../../scripts/import-pipeline/listening-sentence-align.mjs'
 import {
   SOURCE_REFERENCES_FILE, hydrateSourceReferenceFigures, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles,
-  sourceReferenceFigures,
+  reviewedEssays, sourceReferenceFigures,
 } from '../paper-import/sourceReferences.mjs'
 import { figureFileReader, isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../paper-import/sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../paper-import/sourceReferenceSemantics.mjs'
@@ -2251,6 +2251,11 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     publicSearchMetadataDigest: publicSearchMetadata?.digest,
     // Consumers (review answer-only preview, JSON route) read the embedded view.
     sourceReferences: sourceReferences && hydrateSourceReferenceFigures(sourceReferences, readFigureFile),
+    ...(sourceReferences && loaded.sourceInput.spellingReviewBytes ? { reviewedEssays: reviewedEssays({
+      sourceReferences,
+      materialization: JSON.parse(new TextDecoder().decode(loaded.sourceInput.materializationBytes)),
+      spellingReview: JSON.parse(new TextDecoder().decode(loaded.sourceInput.spellingReviewBytes)),
+    }) } : {}),
     sourceReferencesBytes,
     sourceReferenceFigureFiles,
     sourceReferencesDigest: sourceReferencesBytes ? sha256(sourceReferencesBytes) : null,
