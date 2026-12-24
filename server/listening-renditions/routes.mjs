@@ -1,6 +1,7 @@
 // 听力省流量音轨上传：
 //   PUT /api/listening-renditions/:paperId/:renditionId   请求体是 WebM 原始字节（Owner 或导题 Agent 账号）
 // 绑定到「当前请求能看到的那一版卷子」的 playback：先软发布、再上传。服务器只校验，不转码。
+// 导题账号平时看不到仅 Owner 可见的卷；只有这个上传按 Owner 的眼光找卷（BUB-667），读取和播放照旧看不到。
 // 读取不走这里：音轨和 MP3 同目录，由 /paper-assets 静态路由按 playback sha 找侧库文件。
 import { pathPaperTarget } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { LISTENING_RENDITIONS, renditionMaxBytes } from '../../shared/listening-renditions/format.mjs'
@@ -9,6 +10,7 @@ import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
 import { validateRendition } from './store.mjs'
 
+const UPLOAD_PATH = /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 // 最长按 3 小时算的硬上限，具体上限按这份录音的时长在校验里再算。
 const UPLOAD_HARD_MAX_BYTES = renditionMaxBytes({ bitrate: 64_000 }, 3 * 3600)
@@ -150,6 +152,11 @@ function fallbackReporter({ now, log }) {
   }
 }
 
+/** 这个请求是不是导题账号在传音轨：是的话 api.mjs 按 Owner 可见的范围找卷。 */
+export function isAgentRenditionUpload(method, pathname, session) {
+  return method === 'PUT' && session?.accountKind === 'import_agent' && UPLOAD_PATH.test(pathname)
+}
+
 // BUB-554: the upload opens the paper's Screen consumption for its playback; declared
 // so a cold paper is validated in the worker first. Only callers the upload admits.
 function uploadTargets(input) {
@@ -161,7 +168,7 @@ function uploadTargets(input) {
 
 export function createListeningRenditionRoutes({ now = Date.now, log = logEvent } = {}) {
   return [
-    defineRoute('PUT', /^\/api\/listening-renditions\/([^/]+)\/([^/]+)$/, upload, { canonicalTargets: uploadTargets }),
+    defineRoute('PUT', UPLOAD_PATH, upload, { canonicalTargets: uploadTargets }),
     defineRoute('POST', /^\/api\/listening-renditions\/fallback$/, fallbackReporter({ now, log })),
   ]
 }
