@@ -1,6 +1,7 @@
 {
  "version": 1,
- "note": "原形是虚词（判义不逐处判，见 sense-judge/agent-skip-entries.json）的同形词：词条页原形一节列哪几个义项、各配哪一句，由「让獭獭词典做好背词的底子」定（being 12-23，BUB-599）。start、end 是词形在句里的位置，按字符数。 其余词形（found、thought）只写自动挑得不贴切的那个义项，别的义项照自动挑。",
+ "note": "原形是虚词（判义不逐处判，见 sense-judge/agent-skip-entries.json）的同形词：词条页原形一节列哪几个义项、各配哪一句，由「让獭獭词典做好背词的底子」定（being 12-23，BUB-599）。start、end 是词形在句里的位置，按字符数。 其余词形（found、thought）只写自动挑得不贴切的那个义项，别的义项照自动挑。baseFirst：新立、还没进过匹配的词头里，仍先列原形的（同一线程看卷子里的用法定，12-24，BUB-596）；词头判过、快照重取后按次数排，从名单里去掉。",
+ "baseFirst": ["cooler", "cutting", "drawing", "filling", "lighter", "listing", "marking", "rung", "signing", "smelt"],
  "forms": {
   "being": {
    "w:be#s6": {
@@ -32,6 +33,54 @@
     "start": 80,
     "end": 85,
     "text": "It was obvious that the internet would dramatically worsen the problem of there being far too much to read."
+   }
+  },
+  "cleaner": {
+   "w:clean#s2": {
+    "paper": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+    "title": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
+    "group": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-d",
+    "paragraph": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-d:5",
+    "sentence": 5,
+    "start": 69,
+    "end": 76,
+    "text": "Therefore, a truly sustainable transport system may require not only cleaner cars, but also greater use of public transport and a societal move toward fewer and shorter private vehicle trips."
+   }
+  },
+  "cooler": {
+   "w:cool#s1": {
+    "paper": "paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test",
+    "title": "2026年3月襄阳市高三年级统一调研测试英语试题卷",
+    "group": "group:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:reading-c",
+    "paragraph": "block:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:reading-c:4",
+    "sentence": 1,
+    "start": 19,
+    "end": 25,
+    "text": "However, moving to cooler water isn’t an option."
+   }
+  },
+  "cutting": {
+   "w:cut#s1": {
+    "paper": "paper-mock-zhejiang-hangzhou-2026-05-adaptability-test",
+    "title": "杭州第二中学2026年5月高三年级适应性检测英语学科试题卷",
+    "group": "group:paper-mock-zhejiang-hangzhou-2026-05-adaptability-test:listening.long-form",
+    "paragraph": "listening-text-6",
+    "sentence": 1,
+    "start": 13,
+    "end": 20,
+    "text": "I don’t mind cutting a few vegetables or something, but I’m less keen on doing the dishes."
+   }
+  },
+  "drawing": {
+   "w:draw#s1": {
+    "paper": "paper-mock-guangxi-nanning-2025-10-first-baseline-test",
+    "title": "南宁市2026届高中毕业班第一次摸底测试高三英语试题卷",
+    "group": "group:paper-mock-guangxi-nanning-2025-10-first-baseline-test:writing-continuation",
+    "paragraph": "block:paper-mock-guangxi-nanning-2025-10-first-baseline-test:writing-continuation:5",
+    "sentence": 2,
+    "start": 29,
+    "end": 36,
+    "text": "I ran to my room and started drawing in my sketchbook."
    }
   },
   "found": {
