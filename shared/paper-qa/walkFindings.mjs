@@ -131,7 +131,9 @@ export function routeOf(ruleId) {
 //   an ordinary T3 repair of the paper, not a code ticket.
 const PDF_SOURCES = new Set(['largeComplete', 'largeNoListening', 'economy8', 'answerOnly'])
 export function blankNumberSpacedExcerpt(excerpt) {
-  const spaced = [...String(excerpt ?? '').matchAll(/(\S*) +[.,;!?](?=\s|$)/gu)]
+  // The rule's own idea of a closing mark, 「45 !”」 included. A mark the excerpt starts with (「 . 49 , 」) lost
+  // the word before it to the cut; it has a finding of its own.
+  const spaced = [...String(excerpt ?? '').trimStart().replace(/^[.,;!?]\s/u, '').matchAll(/(\S*) +[.,;!?](?=\s|$|[”’)])/gu)]
   return spaced.length > 0 && spaced.every((match) => /^\d{1,3}$/u.test(match[1]))
 }
 function pdfBlankNumberSpacing(row) {
