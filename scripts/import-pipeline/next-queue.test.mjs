@@ -74,7 +74,13 @@ test('--general-workers takes a whole paper or one kind of work back to general 
   assert.equal(askedWorkerRoles(['--general-workers', '--audio', 'a.mp3']), 'general')
   assert.equal(askedWorkerRoles(['--general-workers', '校对']), 'light-except-proofread')
   assert.equal(askedWorkerRoles(['--general-workers', '讲评，校对']), 'light-except-proofread+lecture')
-  assert.throws(() => askedWorkerRoles(['--general-workers', '摘要']), /只收「校对」「讲评」/u)
+  for (const wrong of [['--general-workers', '摘要'], ['--general-workers', '校对', '讲评'], ['--general-workers=讲评'],
+    ['--general-workers', '校对', '--general-workers', '讲评']]) {
+    assert.throws(() => askedWorkerRoles(wrong), /只收「校对」「讲评」/u, wrong.join(' '))
+  }
+  for (const roles of ['light', 'light-except-lecture', 'light-except-proofread+lecture']) {
+    assert.equal(withAgent({ kind: 'worker', round: 2, work: 'listening-analysis' }, roles).agent, 'general-purpose')
+  }
   const agents = (roles) => [{ kind: 'worker', round: 1 }, { kind: 'worker', round: 2 }, { kind: 'lecture' }, { kind: 'lecture-review' }]
     .map(item => withAgent(item, roles).agent)
   assert.deepEqual(agents('light-except-proofread'), ['general-purpose', 'import-writer', 'import-writer', 'import-reviewer'])

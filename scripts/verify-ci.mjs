@@ -148,6 +148,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/lecture-redo.test.mjs',
   'scripts/import-pipeline/lib-lecture-install.test.mjs',
   'scripts/import-pipeline/lib-lecture-review.test.mjs',
+  'scripts/import-pipeline/lib-listening-lecture-review.test.mjs',
   'scripts/import-pipeline/lib-done-sheet.test.mjs',
   'scripts/import-pipeline/lib-source-compare.test.mjs',
   'scripts/paper-walk/look.test.mjs',

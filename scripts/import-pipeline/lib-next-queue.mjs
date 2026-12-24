@@ -49,11 +49,13 @@ const EXCEPT = 'light-except-'
 /** What `--general-workers [校对|讲评|校对,讲评]` asks to record; null when the flag is absent. */
 export function askedWorkerRoles(args) {
   const index = args.indexOf('--general-workers')
-  if (index === -1) return null
+  const written = args.filter(arg => /^--general-workers(?:=|$)/u.test(arg)).length
+  if (!written) return null
   const value = args[index + 1]
-  if (value === undefined || value.startsWith('--')) return 'general'
-  const names = value.split(/[,，]/u)
-  if (names.some(name => !GENERAL_KINDS.has(name))) throw new Error('--general-workers 只收「校对」「讲评」，两样都要写成「校对,讲评」；不带值就是整份卷用通用子代理')
+  if (written === 1 && index !== -1 && (value === undefined || value.startsWith('--'))) return 'general'
+  const names = value?.split(/[,，]/u) ?? []
+  const after = args[index + 2]
+  if (written > 1 || index === -1 || names.some(name => !GENERAL_KINDS.has(name)) || (after !== undefined && !after.startsWith('--'))) throw new Error('--general-workers 只收「校对」「讲评」，两样都要写成「校对,讲评」；不带值就是整份卷用通用子代理')
   return EXCEPT + [...GENERAL_KINDS].filter(([name]) => names.includes(name)).map(([, kind]) => kind).join('+')
 }
 
