@@ -1,23 +1,27 @@
 #!/usr/bin/env node
 // 语法单空题预制质检（预制环节用模型，运行时不调 AI；BUB-663，流程第二版，2026-12-23）。
 //
-// 每道题从「只给空所在的那一句」开始，在当前宽度上过三关：
-//   1. 盲做：两个模型只看片段，各做一遍，都做对才往下走（英美拼写变体算同一个答案）。
-//   2. 找别的答案：第三遍给出标准答案，让模型尽量列出别的也说得通的答案。盲做里做错过的答案也算候选。
-//   3. 核别的答案：另一个模型逐个判候选放进这段话是否也成立。一个都不成立，答案才算唯一。
-// 哪一关没过，就向前多带一句（最多两句，80 词以内），从盲做重来。
-//   只给一句就过 → 单空题（tier single）；带了上下文才过 → 多空题（tier multi）；到头还不过 → 只留在原篇（tier passage）。
-// 每一轮作答、每个候选答案的判断、模型名和切题规则版本都写进质检记录。
+// 每道题从「只给空所在的那一句」开始：
+//   1. 盲做：两个模型只看片段，各做一遍（英美拼写变体算同一个答案）。都做错才向前多带一句重来，到头还都错就只留在原篇。
+//      只有一个做错，是题难还是信息不够，由第 3 步核那个错答案来定。
+//   2. 找别的答案：给出标准答案，让一个模型列出别的也可能成立的答案；盲做做错的答案也算候选。
+//   3. 核别的答案，分三档：equal 同样该给分；edge 语法勉强通但不该给分；no 不对。edge 只记下，不影响唯一。
+//      有 equal 才向前带 1 句、2 句再核，取 equal 剩得最少的最窄宽度；比本句少才算上文有用，否则退回本句。
+//   定下的宽度上还剩的 equal 写进 extraAnswers，判分时算对；剩 3 个以上的标 review 给人看。
+// 只给本句是单空题（tier single），带上文是多空题（tier multi），留在原篇是 passage。
+// 每一轮作答、每个候选答案的档次和理由、模型名和切题规则版本都写进质检记录。
 //
 //   qc.mjs queue-local --assets <paper-assets 目录> --out queue.json [--all]
 //     本地卷现切清单；线上清单用 review.mjs grammar-blank-qc-queue --out queue.json（导题账号）。
 //   qc.mjs status    --queue q --state s                                       各阶段还剩多少
 //   qc.mjs blind     --queue q --state s --out f.jsonl                         {"id","text"}，两个模型做同一份
-//   qc.mjs grade     --queue q --state s --answers a --model A --answers2 b --model2 B      {"id","answer"}
+//   qc.mjs grade     --queue q --state s --answers a --model A --answers2 b --model2 B      {"id","answer","facet"?}
 //   qc.mjs challenge --queue q --state s --out f.jsonl                         {"id","text","answers"}
-//   qc.mjs challenged --queue q --state s --answers a --model C [--answers2 b --model2 D]  {"id","others":[]}
+//   qc.mjs challenged --queue q --state s --answers a --model C                  {"id","others":[]}
 //   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates"}
-//   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","valid","reason"}]}
+//   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","verdict","reason"}]}
+//   qc.mjs reject    --queue q --state s --answers a                           {"id","note"}，答案本身有错等，不进题库
+//   qc.mjs facets    --queue q --state s --out f.jsonl                         {"id","text"}，盲做时写的考点和现有标签不同的，交另一个模型重判
 //   qc.mjs label     --queue q --state s --out f.jsonl                         {"id","kind","text"}，细类里程序算不出的
 //   qc.mjs labelled  --queue q --state s --answers a --model E                 {"id","value"}
 //   qc.mjs summary   --queue q --state s --out summary.md [--sample 30 --seed 1]
@@ -40,60 +44,73 @@ export function blindText(stem) {
 
 /** 一道题的初始状态。一句就超长、没有可做宽度的，直接留在原篇。 */
 export function initialState(entry) {
-  const base = { stage: 0, phase: 'blind', rounds: [], suspects: [], candidates: [], alternatives: [], failures: [], labels: {}, done: null }
-  return entry.stages.length ? base : { ...base, phase: 'done', done: { status: 'review', expand: 'passage' } }
+  const base = { stage: 0, phase: 'blind', rounds: [], suspects: [], candidates: [], alternatives: [], labels: {}, facet: null, base: null, note: null, done: null }
+  return entry.stages.length ? base : { ...base, phase: 'done', note: 'over-80-words', done: { status: 'review', expand: 'passage' } }
 }
 
-/** 这一宽度没过：向前多带一句重来；到头了就只留在原篇。why：'blind' 有人做错，'not-unique' 别的答案也成立。 */
-function widen(entry, state, why) {
-  const failures = [...state.failures, { stage: entry.stages[state.stage].expand, why }]
-  if (state.stage + 1 < entry.stages.length) return { ...state, failures, candidates: [], phase: 'blind', stage: state.stage + 1 }
-  return { ...state, failures, candidates: [], phase: 'done', done: { status: 'review', expand: 'passage' } }
-}
-
-const pass = (entry, state) => ({ ...state, candidates: [], phase: 'done', done: { status: 'ready', expand: entry.stages[state.stage].expand } })
+export const VERDICTS = ['equal', 'edge', 'no']
+const REVIEW_EQUALS = 3
 
 const distinct = answers => [...new Map(answers.map(answer => [answerForm(answer), String(answer).trim()]).filter(([key]) => key)).values()]
 
-/** 判一轮盲做。picks = [{model, answer}, {model, answer}]：都对 → 找别的答案；否则带上文重来，做错的答案留着等下一宽度核。 */
-export function gradeRound(entry, state, picks) {
+/** 判一轮盲做。picks = [{model, answer}, {model, answer}]：都错 → 带上文重来；否则去找别的答案，做错的那个答案一起核。 */
+export function gradeRound(entry, state, picks, facet = null) {
   const round = picks.map(({ model, answer }) => {
     const match = answerMatchKind(answer, entry.answers)
     return { stage: entry.stages[state.stage].expand, model, answer: String(answer ?? ''), correct: match !== null, match }
   })
-  const suspects = distinct([...state.suspects, ...round.filter(pick => !pick.correct).map(pick => pick.answer)])
-  const next = { ...state, rounds: [...state.rounds, ...round], suspects }
-  return round.every(pick => pick.correct) ? { ...next, phase: 'challenge' } : widen(entry, next, 'blind')
+  const next = { ...state, facet: state.facet ?? facet, rounds: [...state.rounds, ...round], suspects: round.filter(pick => !pick.correct).map(pick => pick.answer) }
+  if (round.some(pick => pick.correct)) return { ...next, phase: 'challenge', base: state.stage }
+  if (state.stage + 1 < entry.stages.length) return { ...next, stage: state.stage + 1 }
+  return { ...next, phase: 'done', note: 'both-wrong', done: { status: 'review', expand: 'passage' } }
+}
+
+const equalsAt = (entry, state, stage) => distinct(state.alternatives.filter(item => item.stage === entry.stages[stage].expand && item.verdict === 'equal').map(item => item.answer))
+
+/** 从开始核的宽度到当前宽度，取 equal 剩得最少的最窄宽度，定案。 */
+function settle(entry, state) {
+  let best = state.base
+  for (let stage = state.base + 1; stage <= state.stage; stage += 1) {
+    if (equalsAt(entry, state, stage).length < equalsAt(entry, state, best).length) best = stage
+  }
+  const extraAnswers = equalsAt(entry, state, best)
+  const review = extraAnswers.length >= REVIEW_EQUALS
+  return { ...state, stage: best, candidates: [], extraAnswers, phase: 'done', note: review ? 'many-equals' : null,
+    done: { status: review ? 'review' : 'ready', expand: entry.stages[best].expand } }
 }
 
 // 题型要求：没有提示词只填一个词；有提示词只能写它的形式，能加的是助动词、be、to、more/most，不能另加关系词、连词、介词或主语。
 const ADDS_A_WORD = /^(?:which|that|who|whom|and|or|but|so|of|by|for|in|with|i|we|you|he|she|it|they|one)\s/i
 const fitsQuestionType = (answer, hint) => (hint ? !ADDS_A_WORD.test(answer) : !/\s/.test(answer))
 
-/** 记下别的答案候选。和标准答案一样的、不合题型要求的不算。一个候选都没有就是唯一。 */
+/** 记下别的答案候选。和标准答案一样的、不合题型要求的不算。一个候选都没有就定案。 */
 export function applyChallenge(entry, state, { model, others }) {
   const hint = entry.stages[state.stage].stem.hint
   const candidates = distinct([...state.suspects, ...(others ?? [])])
     .filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint))
   const next = { ...state, challenger: model, candidates }
-  return candidates.length ? { ...next, phase: 'verify' } : pass(entry, next)
+  return candidates.length ? { ...next, phase: 'verify' } : settle(entry, next)
 }
 
-/** 核候选：有一个成立就不唯一，带上文重来（成立的留到下一宽度再核）。漏判的候选不推进，返回 null。 */
+/** 核候选。有 equal 且还能带上文，就把这些 equal 放到下一宽度再核。漏判的候选不推进，返回 null。 */
 export function applyVerify(entry, state, { model, verdicts }) {
   const byAnswer = new Map((verdicts ?? []).map(verdict => [answerForm(verdict.answer), verdict]))
   const checked = state.candidates.map(answer => {
-    const verdict = byAnswer.get(answerForm(answer))
-    return verdict && typeof verdict.valid === 'boolean'
-      ? { stage: entry.stages[state.stage].expand, model, answer, valid: verdict.valid, reason: String(verdict.reason ?? '') } : null
+    const found = byAnswer.get(answerForm(answer))
+    return VERDICTS.includes(found?.verdict)
+      ? { stage: entry.stages[state.stage].expand, model, answer, verdict: found.verdict, reason: String(found.reason ?? '') } : null
   })
   if (checked.includes(null)) return null
-  const valid = checked.filter(item => item.valid)
-  const next = { ...state, alternatives: [...state.alternatives, ...checked], suspects: valid.map(item => item.answer) }
-  return valid.length ? widen(entry, next, 'not-unique') : pass(entry, next)
+  const next = { ...state, alternatives: [...state.alternatives, ...checked] }
+  const equals = checked.filter(item => item.verdict === 'equal').map(item => item.answer)
+  if (equals.length && state.stage + 1 < entry.stages.length) return { ...next, stage: state.stage + 1, candidates: equals }
+  return settle(entry, next)
 }
 
-export const tierOf = state => (state.done?.status !== 'ready' ? 'passage' : state.done.expand === 0 ? 'single' : 'multi')
+/** 答案本身有错之类，人定的不进题库。 */
+export const applyReject = (state, note) => ({ ...state, phase: 'done', candidates: [], extraAnswers: [], note, done: { status: 'rejected', expand: 0 } })
+
+export const tierOf = state => (state.done?.status === 'rejected' ? 'rejected' : state.done?.expand === 'passage' ? 'passage' : state.done?.expand === 0 ? 'single' : 'multi')
 
 /** 状态 → 写回侧库的一条质检记录；还没走完的不写。 */
 export function qcEntryOf(state, { at = new Date().toISOString() } = {}) {
@@ -106,15 +123,16 @@ export function qcEntryOf(state, { at = new Date().toISOString() } = {}) {
     tier: tierOf(state),
     rounds: state.rounds,
     alternatives: state.alternatives,
+    extraAnswers: state.extraAnswers ?? [],
     ...state.labels,
-    note: state.failures.map(({ stage, why }) => `${stage}:${why}`).join(', ') || null,
+    note: state.note,
     at,
   }
 }
 
 const count = values => values.reduce((all, value) => ({ ...all, [value]: (all[value] ?? 0) + 1 }), {})
 
-/** 小结：进度、单空 / 多空 / 留原篇、每个宽度没过的原因、第一轮每个模型的正确率。 */
+/** 小结：进度、单空 / 多空 / 留原篇、要人看的原因、核过的候选各档多少、第一轮每个模型的正确率。 */
 export function summarize(queue, state) {
   const states = queue.items.map(entry => state[entry.fingerprint])
   const done = states.filter(value => value.phase === 'done')
@@ -126,13 +144,14 @@ export function summarize(queue, state) {
       if (round.correct) firstRound[round.model].correct += 1
     }
   }
-  const tiers = count(done.map(tierOf))
   return {
     total: states.length,
     phases: count(states.map(value => value.phase)),
-    tiers,
-    passRate: done.length ? Math.round((((tiers.single ?? 0) + (tiers.multi ?? 0)) / done.length) * 1000) / 10 : null,
-    failuresByWidth: count(states.flatMap(value => value.failures.map(({ stage, why }) => `${stage}:${why}`))),
+    tiers: count(done.map(tierOf)),
+    statuses: count(done.map(value => value.done.status)),
+    notes: count(done.map(value => value.note).filter(Boolean)),
+    withExtraAnswers: done.filter(value => value.extraAnswers?.length).length,
+    verdicts: count(states.flatMap(value => value.alternatives.map(item => item.verdict))),
     firstRound,
   }
 }
@@ -161,16 +180,16 @@ function summaryMarkdown(queue, state) {
   const stats = summarize(queue, state)
   const lines = [`# 语法单空题质检小结（${CUT_RULE_VERSION}）`, '', '```json', JSON.stringify(stats, null, 1), '```']
   const size = Number(option('--sample') ?? 30)
-  for (const [tier, title] of [['single', '单空题'], ['multi', '多空题'], ['passage', '只留在原篇']]) {
+  for (const [tier, title] of [['single', '单空题'], ['multi', '多空题'], ['passage', '只留在原篇'], ['rejected', '不进题库']]) {
     const found = queue.items.filter(entry => state[entry.fingerprint].phase === 'done' && tierOf(state[entry.fingerprint]) === tier)
     const sample = seededShuffle(found, Number(option('--seed') ?? 1)).slice(0, size)
     lines.push('', `## ${title}：${found.length} 道，随机看 ${sample.length} 道`, '')
     sample.forEach((entry, index) => {
       const value = state[entry.fingerprint]
       const stage = entry.stages[value.stage]
-      const others = value.alternatives.filter(item => item.valid).map(item => `${item.answer}（带 ${item.stage} 句上文时成立：${item.reason}）`)
+      const edge = distinct(value.alternatives.filter(item => item.stage === value.done.expand && item.verdict === 'edge').map(item => item.answer))
       lines.push(`${index + 1}. ${stage ? blindText(stage.stem).replaceAll('\n', ' ⏎ ') : '（一句就超过 80 词）'}`,
-        `   - 答案：${entry.answers.join(' / ')}；${entry.fine ?? entry.route ?? '—'}${value.failures.length ? `；没过：${value.failures.map(item => `${item.stage}:${item.why}`).join('，')}` : ''}${others.length ? `；别的答案：${others.join('；')}` : ''}`)
+        `   - 答案：${entry.answers.join(' / ')}${value.extraAnswers?.length ? `；也判对：${value.extraAnswers.join(' / ')}` : ''}${edge.length ? `；勉强：${edge.join(' / ')}` : ''}；${entry.fine ?? entry.route ?? '—'}${value.note ? `；${value.note}` : ''}`)
     })
   }
   return `${lines.join('\n')}\n`
@@ -240,23 +259,39 @@ function main() {
   if (command === 'grade') {
     const models = [required('--model'), required('--model2')]
     if (models[0] === models[1]) fail('两个模型要不同')
-    const second = new Map(readLines(required('--answers2')).map(line => [line.id, line.answer]))
-    advance('blind', readLines(required('--answers')), (entry, value, { id, answer }) => (second.has(id)
-      ? gradeRound(entry, value, [{ model: models[0], answer }, { model: models[1], answer: second.get(id) }]) : null))
+    const second = new Map(readLines(required('--answers2')).map(line => [line.id, line]))
+    advance('blind', readLines(required('--answers')), (entry, value, { id, answer, facet }) => (second.has(id)
+      ? gradeRound(entry, value, [{ model: models[0], answer }, { model: models[1], answer: second.get(id).answer }], second.get(id).facet ?? facet ?? null) : null))
     return
   }
   if (command === 'challenged') {
     const model = required('--model')
-    // 两个模型都找时，两份并在一起核。
-    const models = option('--answers2') ? `${model} + ${required('--model2')}` : model
-    const second = new Map(option('--answers2') ? readLines(option('--answers2')).map(line => [line.id, line.others]) : [])
-    advance('challenge', readLines(required('--answers')), (entry, value, { id, others }) => (Array.isArray(others) && (!second.size || Array.isArray(second.get(id)))
-      ? applyChallenge(entry, value, { model: models, others: [...others, ...(second.get(id) ?? [])] }) : null))
+    advance('challenge', readLines(required('--answers')), (entry, value, { others }) => (Array.isArray(others) ? applyChallenge(entry, value, { model, others }) : null))
     return
   }
   if (command === 'verified') {
     const model = required('--model')
     advance('verify', readLines(required('--answers')), (entry, value, { verdicts }) => applyVerify(entry, value, { model, verdicts }))
+    return
+  }
+  if (command === 'reject') {
+    const lines = readLines(required('--answers'))
+    for (const { id, note } of lines) {
+      if (!byFingerprint.has(id) || !note) fail(`${id}：不在清单里或没写 note`)
+      state[id] = applyReject(state[id], note)
+    }
+    save()
+    console.log(JSON.stringify({ rejected: lines.length }))
+    return
+  }
+  if (command === 'facets') {
+    const lines = queue.items.filter(entry => state[entry.fingerprint].facet && `grammar-fill.${state[entry.fingerprint].facet.replace(/^grammar-fill\./, '')}` !== entry.facetKey
+      && state[entry.fingerprint].rounds.some(round => round.correct)).map(entry => {
+      const { before, hint, after } = entry.stages.at(-1).stem
+      return JSON.stringify({ id: entry.fingerprint, text: `${before}【${entry.answers[0]}】${hint ? ` (${hint})` : ''}${after}` })
+    })
+    writeFileSync(required('--out'), lines.map(line => `${line}\n`).join(''))
+    console.log(JSON.stringify({ facets: lines.length }))
     return
   }
   if (command === 'labelled') {

@@ -390,57 +390,63 @@ test('spelling variants count as the same answer; extra QC answers are accepted 
   assert.equal(answerMatchKind('fulfillment', ['fulfilment']), 'spelling')
   assert.equal(answerMatchKind('giving', ['to give']), null)
   const entry = validateQcEntry('0123456789abcdef', { status: 'ready', expand: 0, checkedBy: 'a + b', extraAnswers: [' giving ', 'giving'], tier: 'single',
-    rounds: [{ stage: 0, model: 'a', answer: 'giving', correct: false }], alternatives: [{ stage: 0, model: 'c', answer: 'giving', valid: true, reason: 'ok' }], partner: 'verb' })
+    rounds: [{ stage: 0, model: 'a', answer: 'giving', correct: false }], alternatives: [{ stage: 0, model: 'c', answer: 'giving', verdict: 'edge', reason: 'ok' }], partner: 'verb' })
   assert.deepEqual(entry.extraAnswers, ['giving'])
-  assert.deepEqual(entry.alternatives, [{ stage: 0, model: 'c', answer: 'giving', valid: true, reason: 'ok' }])
+  assert.deepEqual(entry.alternatives, [{ stage: 0, model: 'c', answer: 'giving', verdict: 'edge', reason: 'ok' }])
   assert.deepEqual([entry.partner, entry.joins, entry.position], ['verb', null, null])
   assert.throws(() => validateQcEntry('0123456789abcdef', { status: 'ready', checkedBy: 'a', partner: 'x' }), /partner/)
   assert.throws(() => validateQcEntry('0123456789abcdef', { status: 'ready', checkedBy: 'a', extraAnswers: 'giving' }), /extraAnswers/)
 })
 
-test('QC: both models right and no other answer holds → pass; otherwise one more sentence; still not → stays in the passage', async () => {
-  const { gradeRound, applyChallenge, applyVerify, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
+test('QC: equal answers are accepted, edge ones only recorded; context is kept only when it rules an equal answer out', async () => {
+  const { gradeRound, applyChallenge, applyVerify, applyReject, initialState, qcEntryOf, summarize } = await import('../../scripts/grammar-single-blank/qc.mjs')
   const stem = { before: 'He began ', hint: 'give', after: ' money.' }
-  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [{ expand: 0, stem }, { expand: 1, stem }] }
+  const entry = { fingerprint: '0123456789abcdef', answers: ['to give'], stages: [0, 1, 2].map(expand => ({ expand, stem })) }
   const grade = (state, a, b) => gradeRound(entry, state, [{ model: 'a', answer: a }, { model: 'b', answer: b }])
   const challenge = (state, others) => applyChallenge(entry, state, { model: 'c', others })
-  const verify = (state, ...verdicts) => applyVerify(entry, state, { model: 'd', verdicts: verdicts.map(([answer, valid]) => ({ answer, valid, reason: 'r' })) })
+  const verify = (state, verdicts) => applyVerify(entry, state, { model: 'd', verdicts: Object.entries(verdicts).map(([answer, verdict]) => ({ answer, verdict, reason: 'r' })) })
+  const result = state => { const { status, expand, tier, extraAnswers } = qcEntryOf(state); return [status, expand, tier, extraAnswers] }
 
-  // 一句就过：没有候选，或候选都不成立。
   const right = grade(initialState(entry), 'to give', 'To  give')
-  assert.equal(right.phase, 'challenge')
-  assert.deepEqual(challenge(right, ['To give']).done, { status: 'ready', expand: 0 })
+  assert.deepEqual(result(challenge(right, ['To give', 'which gives'])), ['ready', 0, 'single', []], '标准答案和另加关系词的不算候选')
   const asked = challenge(right, ['giving', 'given'])
   assert.deepEqual([asked.phase, asked.candidates], ['verify', ['giving', 'given']])
-  assert.equal(verify(asked, ['giving', false]), null, '漏判一个候选不推进')
-  const single = verify(asked, ['giving', false], ['given', false])
-  assert.equal(qcEntryOf(single).tier, 'single')
+  assert.equal(verify(asked, { giving: 'no' }), null, '漏判一个候选不推进')
+  assert.equal(verify(asked, { giving: 'no', given: 'maybe' }), null)
+  assert.deepEqual(result(verify(asked, { giving: 'edge', given: 'no' })), ['ready', 0, 'single', []], 'edge 不影响唯一')
 
-  // 别的答案也成立 → 带一句上文重来；上一轮成立的答案自动再核一遍。
-  const wider = verify(asked, ['giving', true], ['given', false])
-  assert.deepEqual([wider.phase, wider.stage, wider.suspects], ['blind', 1, ['giving']])
+  // 有 equal → 带上文再核，只带 equal 的那几个。
+  const wider = verify(asked, { giving: 'equal', given: 'equal' })
+  assert.deepEqual([wider.phase, wider.stage, wider.candidates], ['verify', 1, ['giving', 'given']])
   assert.equal(qcEntryOf(wider), null)
-  const again = challenge(grade(wider, 'to give', 'to give'), [])
-  assert.deepEqual(again.candidates, ['giving'])
-  const multi = verify(again, ['giving', false])
-  assert.deepEqual([qcEntryOf(multi).tier, qcEntryOf(multi).expand, qcEntryOf(multi).note], ['multi', 1, '0:not-unique'])
-  const never = verify(again, ['giving', true])
-  assert.deepEqual([qcEntryOf(never).tier, qcEntryOf(never).status, qcEntryOf(never).expand], ['passage', 'review', 'passage'])
+  assert.deepEqual(result(verify(wider, { giving: 'no', given: 'edge' })), ['ready', 1, 'multi', []], '上文排除干净')
+  const partly = verify(wider, { giving: 'equal', given: 'no' })
+  assert.deepEqual(result(verify(partly, { giving: 'equal' })), ['ready', 1, 'multi', ['giving']], '取剩得最少的最窄宽度')
+  const never = verify(verify(wider, { giving: 'equal', given: 'equal' }), { giving: 'equal', given: 'equal' })
+  assert.deepEqual(result(never), ['ready', 0, 'single', ['giving', 'given']], '上文没用就退回本句')
+  let many = challenge(right, ['x', 'y', 'z'])
+  for (let width = 0; width < 3; width += 1) many = verify(many, { x: 'equal', y: 'equal', z: 'equal' })
+  assert.deepEqual(result(many), ['review', 0, 'single', ['x', 'y', 'z']], '3 个以上给人看')
 
-  // 有一个做错 → 直接带上文，做错的答案到下一宽度也要核。
-  const wrong = grade(initialState(entry), 'to give', 'giving')
-  assert.deepEqual([wrong.phase, wrong.stage, wrong.suspects], ['blind', 1, ['giving']])
-  assert.equal(grade(wrong, 'gives', 'to give').done.expand, 'passage')
+  // 一个做错：错答案当候选核；都错：带上文，到头还都错就留在原篇。
+  const split = grade(initialState(entry), 'to give', 'gives')
+  assert.deepEqual([split.phase, split.suspects], ['challenge', ['gives']])
+  assert.deepEqual(result(verify(challenge(split, []), { gives: 'no' })), ['ready', 0, 'single', []], '题难不是信息不够')
+  const wrong = grade(initialState(entry), 'gives', 'gave')
+  assert.deepEqual([wrong.phase, wrong.stage], ['blind', 1])
+  assert.deepEqual(result(challenge(grade(wrong, 'to give', 'to give'), [])), ['ready', 1, 'multi', []])
+  const lost = grade(grade(wrong, 'gives', 'gave'), 'gives', 'gave')
+  assert.deepEqual([...result(lost), qcEntryOf(lost).note], ['review', 'passage', 'passage', [], 'both-wrong'])
   assert.equal(initialState({ ...entry, stages: [] }).done.expand, 'passage')
+  assert.deepEqual(result(applyReject(never, '答案有错')), ['rejected', 0, 'rejected', []])
   // 没有提示词的空只填一个词：多个词的候选不算。
   const plain = { ...entry, answers: ['in'], stages: [{ expand: 0, stem: { ...stem, hint: null } }] }
-  assert.equal(applyChallenge(plain, { ...right, stage: 0 }, { model: 'c', others: ['out of'] }).phase, 'done')
+  assert.equal(applyChallenge(plain, right, { model: 'c', others: ['out of'] }).phase, 'done')
 
-  const record = { ...qcEntryOf(single), partner: undefined }
-  assert.deepEqual(validateQcEntry(entry.fingerprint, record).alternatives.length, 2)
-  assert.equal(record.checkedBy, 'a + b + c + d')
-  const stats = summarize({ items: [entry, { ...entry, fingerprint: 'fedcba9876543210' }] }, { [entry.fingerprint]: single, fedcba9876543210: never })
-  assert.deepEqual([stats.tiers, stats.passRate, stats.failuresByWidth], [{ single: 1, passage: 1 }, 50, { '0:not-unique': 1, '1:not-unique': 1 }])
+  const record = validateQcEntry(entry.fingerprint, qcEntryOf(never))
+  assert.deepEqual([record.extraAnswers, record.alternatives[0].verdict, record.checkedBy], [['giving', 'given'], 'equal', 'a + b + c + d'])
+  const stats = summarize({ items: [entry, { ...entry, fingerprint: 'fedcba9876543210' }] }, { [entry.fingerprint]: never, fedcba9876543210: lost })
+  assert.deepEqual([stats.tiers, stats.notes, stats.withExtraAnswers], [{ single: 1, passage: 1 }, { 'both-wrong': 1 }, 1])
 })
 
 test('fine categories: computed from answer and hint, missing labels named, nothing guessed', () => {
