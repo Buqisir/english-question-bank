@@ -12,6 +12,7 @@ import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/pape
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { missingEssays } from './lib-essay-absence.mjs'
+import { SOURCE_REFERENCE_ANSWER_ROLES } from '../../server/paper-import/sourceReferenceWritingRules.mjs'
 import { dataQaIssues, issueKey, referenceTextIssues, storedTextIssues } from './lib-paper-qa.mjs'
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -88,6 +89,21 @@ export function readPublishedPaper(dir) {
     listeningSegments: playback?.segments ?? [] }
 }
 
+const letters = text => String(text ?? '').replace(/[^A-Za-z]/gu, '').toLowerCase()
+
+// An answer book often prints the questions again; the story to be continued is no essay (2020 浙江 7 月).
+// With one writing task, its section number says nothing: the old papers print 短文改错 as 第一节 and the essay as 第二节.
+function essayPages(confirmation, source, tasks) {
+  const answers = new Set(source.documents.filter(({ role }) => SOURCE_REFERENCE_ANSWER_ROLES.includes(role)).map(({ documentId }) => documentId))
+  const items = page => page.orderedItems ?? []
+  const documents = confirmation.documents ?? []
+  const asked = letters(documents.filter(({ documentId }) => !answers.has(documentId)).flatMap(({ pages }) => pages.flatMap(items)).map(({ text }) => text).join(''))
+  const reprint = ({ text }) => letters(text).length >= 20 && asked.includes(letters(text))
+  return { ...confirmation, documents: documents.filter(({ documentId }) => answers.has(documentId)).map(document => ({ ...document,
+    pages: document.pages.map(page => ({ ...page, orderedItems: items(page).filter(item => !reprint(item))
+      .map(item => tasks === 1 ? { ...item, text: item.text?.replace(/第[一二]节/u, '') } : item) })) })) }
+}
+
 // E5 (BUB-679): the import has stopped on this since BUB-691; papers sealed before it are looked over here, by the same test.
 // Only a stretch of English the answer book prints counts: a book that prints no essay is no fault.
 // E6: the task holds an essay the source references know nothing of, so nobody can say where it was printed.
@@ -102,10 +118,10 @@ function unstoredEssayIssues({ source, sourceReferences, confirmation }) {
     return { key: issueKey({ ruleId: 'E6.essay-without-source', excerpt: `${taskType}:${excerpt}` }), ruleId: 'E6.essay-without-source', level: 'fail', excerpt,
       message: `${NAMES[taskType] ?? '写作'}存着范文，答案资料里却没有它的出处；对原页补上出处，原页没印的不能当官方范文留着，先报指导线程` }
   })
-  return !confirmation ? sourceless : [...sourceless, ...missingEssays({ groups, review: [] }, confirmation, source)
+  return !confirmation ? sourceless : [...sourceless, ...missingEssays({ groups, review: [] }, essayPages(confirmation, source, groups.length), source)
     .filter(({ taskType, page }) => page && !stored.get(groups.find(group => group.taskType === taskType).groupId))
     .map(({ taskType, page, text }) => ({ key: issueKey({ ruleId: 'E5.printed-essay-not-stored', excerpt: `${taskType}:${text}` }), ruleId: 'E5.printed-essay-not-stored', level: 'fail', excerpt: text,
-      message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页起印着成段英文（短文改错的原文也会被指到，往后翻）；对原页，是范文就补收` }))]
+      message: `${NAMES[taskType]}没有收进范文，答案卷第 ${page} 页起印着成段英文；对原页，是范文就补收` }))]
 }
 
 /**

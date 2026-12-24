@@ -63,11 +63,11 @@ test('the scan lists findings and says what it could not check; a range picks up
 test('an older paper whose answer book prints an essay it never stored is listed, one that prints none is not; one stored without its source is (BUB-679)', t => {
   const root = mkdtempSync(path.join(tmpdir(), 'library-scan-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const paper = (id, lines, writingTask = {}, references = true, entries = []) => {
+  const paper = (id, lines, writingTask = {}, references = true, entries = [], asked = []) => {
     const dir = path.join(root, id, 'versions/v1')
-    const documents = [{ documentId: 'answers', role: 'official_answers' }]
+    const documents = [{ documentId: 'paper', role: 'question_paper' }, { documentId: 'answers', role: 'official_answers' }]
     write(path.join(dir, 'source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v4', documents, answers: [], groups: [{ groupId: 'w', family: 'application-writing', blocks: [], questions: [], writingTask: { taskType: 'application', prompt: '', ...writingTask } }] })
-    write(path.join(dir, 'source-evidence/c.bin'), { schemaVersion: 'nck1-ocr-source-confirmation-v2', documents: [{ documentId: 'answers', pages: [{ page: 7, orderedItems: lines.map((text, index) => ({ itemId: `i${index}`, text })) }] }] })
+    write(path.join(dir, 'source-evidence/c.bin'), { schemaVersion: 'nck1-ocr-source-confirmation-v2', documents: [{ documentId: 'paper', pages: [{ page: 1, orderedItems: asked.map(text => ({ text })) }] }, { documentId: 'answers', pages: [{ page: 7, orderedItems: lines.map((text, index) => ({ itemId: `i${index}`, text })) }] }] })
     if (references) write(path.join(dir, 'source-references-v1.json'), { groups: [{ groupId: 'w', taskType: 'application', essays: { entries }, scoring: { entries: [] } }] })
   }
   const essay = Array.from({ length: 5 }, () => 'He ran home fast and told his mother about the match he had won.')
@@ -77,10 +77,13 @@ test('an older paper whose answer book prints an essay it never stored is listed
   paper('paper-d', ['第四部分 写作', '评分标准'])
   paper('paper-e', ['第四部分 写作', '【答案】Dear Sam,', ...essay], {}, false)
   paper('paper-f', ['第四部分 写作', '【答案】Dear Sam,', ...essay], {}, true, [{ provenance: 'unofficial', paragraphs: [{ text: 'I like it.' }] }])
+  // The answer book prints the story of the question again, on other lines.
+  paper('paper-g', ['第四部分 写作', ...essay], {}, true, [], [essay.join(' ')])
+  paper('paper-h', ['第四部分 写作', '第一节 短文改错', '第二节 书面表达', ...essay])
   const { reports } = scanRange(root)
   const found = reports.map(({ issues, failed }) => [failed, issues.filter(({ ruleId }) => ruleId.startsWith('E')).map(({ ruleId, level, message }) => [ruleId, level, /第 7 页起/u.test(message)])])
   assert.deepEqual(reports.filter(({ unchecked }) => unchecked.some(entry => entry.startsWith('E5'))).map(({ paperId }) => paperId), ['paper-e'], 'what was not looked at is said')
-  assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E6.essay-without-source', 'fail', false]]], [undefined, []], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]]])
+  assert.deepEqual(found, [[undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E6.essay-without-source', 'fail', false]]], [undefined, []], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]], [undefined, []], [undefined, [['E5.printed-essay-not-stored', 'fail', true]]]])
 })
 
 test('one list, worst paper first, with the republish list each paper already stands on', () => {
