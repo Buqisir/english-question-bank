@@ -11,7 +11,8 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { pictureProblem } from '../../server/reading-cards/pictures.mjs'
 
-const BATCH = 20
+// 一次请求的大小，留在接口的 4 MB 以内。
+const BATCH_BYTES = 2_500_000
 const pictureId = svg => createHash('sha256').update(svg).digest('hex').slice(0, 32)
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const planFile = dir => path.join(dir, 'plan.json')
@@ -19,11 +20,16 @@ const ok = ({ status, body }, what) => {
   if (status !== 200 || !body) throw new Error(`${what}：HTTP ${status} ${body?.error ?? ''}`.trim())
   return body
 }
-const online = async get => ok(await get('/api/reading-cards/papers'), '读线上的共用条目')
+const online = async get => {
+  const body = ok(await get('/api/reading-cards/papers'), '读线上的共用条目')
+  if (!body.pictures) throw new Error('线上的配图表读不出来，先查服务器日志')
+  return body
+}
 
 /** 图和名单对到线上条目：entries 是要写的，absent 是线上还没有这个条目的图，problems 是图本身不行或两张图抢一个条目。 */
 export function matchPictures({ svgs, lists, concepts, pictures }) {
-  const alsoOn = new Map(lists.flat().map(item => [item.cardId, item.alsoOn ?? []]))
+  const alsoOn = new Map()
+  for (const { cardId, alsoOn: more = [] } of lists.flat()) alsoOn.set(cardId, [...alsoOn.get(cardId) ?? [], ...more])
   const entries = []
   const [absent, problems] = [[], []]
   const taken = new Map()
@@ -66,20 +72,27 @@ export async function plan({ dir, svgDirs, lists = [], get, log }) {
 }
 
 // 每个条目从 from 换成 to（null 是没有图）。线上两样都不是，就是别人动过，停下；已经是 to 的跳过，所以断了能接着跑。
-async function move({ dir, from, to, get, wait, log }) {
+async function move({ dir, from, to, get, wait, log, batchBytes = BATCH_BYTES }) {
   const entries = readJson(planFile(dir))
   const now = (await online(get)).pictures
   const moved = entries.filter(entry => entry[from] !== (now[entry.id] ?? null) && entry[to] !== (now[entry.id] ?? null))
   if (moved.length) throw new Error(`这些条目的图在计划以后被改过，没有写：${moved.map(entry => entry.id).join('、')}`)
   const todo = entries.filter(entry => entry[to] !== (now[entry.id] ?? null))
   const folder = to === 'picture' ? 'after' : 'before'
-  for (let at = 0; at < todo.length; at += BATCH) {
-    const batch = todo.slice(at, at + BATCH)
-    ok(await get.put('/api/reading-cards/pictures', {
-      pictures: Object.fromEntries(batch.filter(entry => entry[to]).map(entry => [entry.id, readFileSync(path.join(dir, folder, `${entry[to]}.svg`), 'utf8')])),
-      remove: batch.filter(entry => !entry[to]).map(entry => entry.id), overwrite: batch.filter(entry => entry[from] && entry[to]).map(entry => entry.id),
-    }), '写配图')
-    log(`已写 ${Math.min(at + BATCH, todo.length)}/${todo.length}`)
+  for (let at = 0; at < todo.length;) {
+    // from 写明换掉的是哪一张：核对以后别人又换过的，服务器会拒收。
+    const body = { pictures: {}, remove: [], from: {} }
+    for (let bytes = 0; at < todo.length; at += 1) {
+      const { id, [from]: old, [to]: next } = todo[at]
+      const svg = next && readFileSync(path.join(dir, folder, `${next}.svg`), 'utf8')
+      bytes += svg ? JSON.stringify(svg).length : 0
+      if (bytes > batchBytes && Object.keys(body.pictures).length) break
+      if (svg) body.pictures[id] = svg
+      else body.remove.push(id)
+      if (old) body.from[id] = old
+    }
+    ok(await get.put('/api/reading-cards/pictures', body), '写配图')
+    log(`已写 ${at}/${todo.length}`)
     await wait()
   }
   const back = (await online(get)).pictures

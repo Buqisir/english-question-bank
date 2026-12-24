@@ -19,17 +19,20 @@ const ATTRIBUTES = new Set(['xmlns', 'xmlns:c2pa', 'viewBox', 'width', 'height',
   'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'fill', 'fill-rule', 'fill-opacity', 'clip-rule', 'stroke', 'stroke-width',
   'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'preserveAspectRatio'])
 const NAMESPACES = { xmlns: 'http://www.w3.org/2000/svg', 'xmlns:c2pa': 'http://c2pa.org/manifest' }
-const TAG = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[\w:-]+\s*=\s*(?:"[^"<&]*"|'[^'<&]*'))*)\s*(\/?)>/uy
+const TAG = /<(\/?)([A-Za-z][\w:-]*)((?:[ \t\r\n]+[\w:-]+[ \t\r\n]*=[ \t\r\n]*(?:"[^"<&]*"|'[^'<&]*'))*)[ \t\r\n]*(\/?)>/uy
 const ATTRIBUTE = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gu
 
 /** 这张图哪里不对；没问题返回 null。 */
 export function pictureProblem(svg) {
   if (typeof svg !== 'string' || !svg) return '不是 SVG 文字'
   if (Buffer.byteLength(svg) > MAX_PICTURE_BYTES) return `超过 ${MAX_PICTURE_BYTES / 1000} KB`
+  // 浏览器读不了的字符，不许混进来；反斜杠能把 url( 写成别的样子。
+  if (/[^\t\r\n\x20-\x7e]|\\/u.test(svg)) return '有不该出现的字符'
   const start = /^\s*(?:<\?xml version="1\.0"(?: encoding="utf-8")?(?: standalone="(?:yes|no)")?\?>\s*)?/iu.exec(svg)[0].length
   const open = []
   let at = start
   let shapes = 0
+  let declared = false
   while (at < svg.length) {
     if (svg[at] !== '<') {
       const next = svg.indexOf('<', at)
@@ -55,6 +58,8 @@ export function pictureProblem(svg) {
         if (key in NAMESPACES ? value !== NAMESPACES[key] : /url\s*\(|:/iu.test(value)) return `<${name}> 的 ${key} 不许引用别处`
         seen.set(key, value)
       }
+      if (name === 'c2pa:manifest' && !declared) return '来源标记没声明 xmlns:c2pa'
+      if (name === 'svg') declared = seen.has('xmlns:c2pa')
       if (name === 'svg' && (seen.get('viewBox') !== '0 0 1024 512' || !seen.has('xmlns'))) return '画布应是 viewBox="0 0 1024 512"，并写明 xmlns'
       if (!PROVENANCE.has(name) && name !== 'svg' && name !== 'g') shapes += 1
       if (!selfClosing) open.push(name)
@@ -79,13 +84,13 @@ export function createPictures({ dir, writeAtomic, fail }) {
   }
 
   /**
-   * { pictures: { 条目编号: svg }, remove: [条目编号], overwrite: [条目编号] }。整批校验完才写，一张不对就都不写。
-   * 已经有别的图的条目，要在 overwrite 里点名才换。
+   * { pictures: { 条目编号: svg }, remove: [条目编号], from: { 条目编号: 指纹 } }。整批校验完才写，一张不对就都不写。
+   * from 写明要换掉、撤掉的是哪一张；没写就是以为还没有图。和存着的不一样就拒收，别人刚换的不会被盖掉。
    */
   function write(body, concepts) {
-    const { pictures = {}, remove = [], overwrite = [] } = body ?? {}
-    const lists = [remove, overwrite].every(list => Array.isArray(list) && list.every(id => typeof id === 'string'))
-    if (!pictures || typeof pictures !== 'object' || Array.isArray(pictures) || !lists) fail('配图的写法不对')
+    const { pictures = {}, remove = [], from = {} } = body ?? {}
+    const isMap = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+    if (!isMap(pictures) || !isMap(from) || !Array.isArray(remove) || remove.some(id => typeof id !== 'string')) fail('配图的写法不对')
     const entries = Object.entries(pictures)
     if (!entries.length && !remove.length) fail('没有要写的配图')
     if (entries.length > MAX_PICTURES) fail(`一次最多 ${MAX_PICTURES} 张`)
@@ -100,8 +105,8 @@ export function createPictures({ dir, writeAtomic, fail }) {
       return { id, svg, picture: createHash('sha256').update(svg).digest('hex').slice(0, 32) }
     })
     const changed = next.filter(({ id, picture }) => Object.hasOwn(stored, id) && stored[id] !== picture).map(({ id }) => id)
-    const refused = changed.filter(id => !overwrite.includes(id))
-    if (refused.length) fail(`已经有别的图：${refused.join('、')}。确认要换，把编号写进 overwrite`, 409)
+    const refused = [...changed, ...remove.filter(id => Object.hasOwn(stored, id))].filter(id => !Object.hasOwn(from, id) || from[id] !== stored[id])
+    if (refused.length) fail(`现在是别的图：${refused.join('、')}。确认要换或撤，在 from 里写明现在这张的编号`, 409)
     mkdirSync(path.join(dir, 'pictures'), { recursive: true })
     // 先写图再写表：中途断了，最多多几个没人用的文件。
     for (const { svg, picture } of next) if (!existsSync(fileOf(picture))) writeAtomic(fileOf(picture), svg)

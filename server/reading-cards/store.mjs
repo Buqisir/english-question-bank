@@ -134,13 +134,13 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
     return { paperId, cards: document.cards.length, conceptsAdded: Object.keys(concepts).filter(id => !Object.hasOwn(stored, id)).length, conceptsChanged: changed.length }
   }
 
-  /** 图坏了只是没有图，小卡照出。 */
-  function readPictures() {
+  /** 图的那张表坏了只是没有图，小卡照出；返回 null。 */
+  function listPictures() {
     try {
       return pictures.readAll()
     } catch (error) {
       warn(`[reading-cards] 配图读不出来：${error.message}`)
-      return {}
+      return null
     }
   }
 
@@ -165,7 +165,7 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
       warn(`[reading-cards] 忽略 ${file}：${error.message}`)
       return []
     }
-    const drawn = readPictures()
+    const drawn = listPictures() ?? {}
     return document.cards.flatMap(card => {
       if (!answersReadable && OPTION_LEAF_KINDS.includes(card.leafKind)) return []
       const concept = Object.hasOwn(concepts, card.conceptId) ? concepts[card.conceptId] : null
@@ -194,7 +194,7 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
   }
 
   return { writePaper, readForPaper, readStored, listPapers, readConcepts,
-    listPictures: pictures.readAll, writePictures: body => pictures.write(body, readConcepts()), readPicture: pictures.read }
+    listPictures, writePictures: body => pictures.write(body, readConcepts()), readPicture: pictures.read }
 }
 
 /** 发给页面的一张卡。 */
