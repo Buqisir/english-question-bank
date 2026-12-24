@@ -334,7 +334,8 @@ test('spaces around the colon of a clock time go, with one finding for the whole
   const fixed = text => effectiveText(planReviewTextEdits({ schemaVersion: 'source-text-review-v5', targets: [target('/groups/0/blocks/0/content/0/text', text)] }, new Set(['T3.time-colon-spacing'])).review.targets[0])
   equal(fixed('From 10: 30 to 11 : 30, then at 9 :15.'), 'From 10:30 to 11:30, then at 9:15.')
   equal(fixed('10: 30 a.m. to 11: 00 a.m.'), '10:30 a.m. to 11:00 a.m.')
-  for (const text of ['from 8: 300 to 8:30', 'Chapter 3: 10 Ways', 'Day 1: 30 minutes', 'won 21 : 15', 'at 10:30: 45 people', 'at 99: 88', 'It costs £5: 30 pm']) {
+  for (const text of ['from 8: 300 to 8:30', 'Chapter 3: 10 Ways', 'Day 1: 30 minutes', 'won 21 : 15', 'at 10:30: 45 people', 'at 99: 88', 'It costs £5: 30 pm',
+    'Day 1: 10 a.m. Meet at the gate.', 'June 3: 11 am – 4 pm', 'Tour 2: 12 p.m.', 'Session 1: 10 o’clock', 'Day 1: 10: 30 a.m. Meet', 'June 3: 10 : 30 a.m.']) {
     equal(fixed(text), text)
     deepStrictEqual(checkGoldenText(text).filter(({ ruleId }) => ruleId.startsWith('T3.time')), [], 'and the check does not report it')
   }
