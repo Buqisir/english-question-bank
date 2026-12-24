@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, fstatSync, openSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { listeningAnalysisForReading } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
+import { analysisWithEdges } from '../listening-edges/rule.mjs'
 import { writingAnalysisForReading } from '../../shared/writing/essayParagraphs.mjs'
 import path from 'node:path'
 import { clipWindowOf, mp3Clip } from './mp3Clip.mjs'
@@ -29,7 +30,8 @@ export function resolveStaticPublicationPath(urlPath, reader, root) {
 }
 
 // Called only after the existing authenticated paper-assets gate.
-export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir, cacheControl) {
+// listeningEdges：听力讲评要「放出来的起止」（?sentences=5，BUB-669）时从这里取；别的地址照旧给存着的时间（离线标注脚本按它认句子）。
+export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir, cacheControl, { listeningEdges = null } = {}) {
   const fail = (status, error) => {
     response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
     response.end(JSON.stringify({ error }))
@@ -59,14 +61,18 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
     const ext = path.extname(filePath).toLowerCase()
     // Small files (JSON, the lectures rewritten for reading) are read whole;
     // larger ones stream so 13–20 MB files never sit on the event loop (BUB-481).
-    const body = fileStat.size <= SMALL_ASSET_BYTES || relativePath.endsWith('/analyses/listening-analysis-v1.json')
-      ? analysisBytes(relativePath, readFileSync(filePath), root) : null
+    const listening = relativePath.endsWith('/analyses/listening-analysis-v1.json')
+    const fitted = listening && listeningEdges?.enabled && /[?&]sentences=5(?:&|$)/.test(request.url ?? '')
+    const edges = fitted ? listeningEdges.edgesOf(root) : null
+    const body = fileStat.size <= SMALL_ASSET_BYTES || listening
+      ? analysisBytes(relativePath, readFileSync(filePath), root, edges) : null
     // Large files: size and bytes come from one open descriptor, so a `latest/` swap between
     // stat and open cannot make the body disagree with content-length.
     const fd = body || request.method === 'HEAD' ? null : openSync(filePath, 'r')
     const streamSize = fd === null ? fileStat.size : fstatSync(fd).size
     response.writeHead(200, {
-      ...(cacheControl && { 'cache-control': cacheControl }),
+      // 起止还没算好：先给存着的时间，不让浏览器记一年。
+      ...(cacheControl && { 'cache-control': fitted && !edges ? 'private, no-store' : cacheControl }),
       'content-type': ext === '.json' ? 'application/json; charset=utf-8'
         : ext === '.docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           : 'application/octet-stream',
@@ -91,8 +97,8 @@ export function sendPaperAssetStatic(request, response, urlPath, paperAssetsDir,
 
 // 读出时整理两种讲评，存着的文件不动，其他文件原样：听力讲评把印刷折行拆开的句子合回一句（BUB-478）、
 // 去掉原文里印着的题号（BUB-638）；写作讲评把原卷范文的整段接回来（BUB-667）。
-function analysisBytes(relativePath, bytes, root) {
-  const forReading = relativePath.endsWith('/analyses/listening-analysis-v1.json') ? listeningAnalysisForReading
+function analysisBytes(relativePath, bytes, root, edges = null) {
+  const forReading = relativePath.endsWith('/analyses/listening-analysis-v1.json') ? value => analysisWithEdges(listeningAnalysisForReading(value), edges)
     : relativePath.endsWith('/analyses/writing-analysis-v1.json')
       ? analysis => writingAnalysisForReading(analysis, () => readJsonFile(path.join(root, 'source-references-v1.json'))) : null
   const analysis = forReading && parseJson(bytes)

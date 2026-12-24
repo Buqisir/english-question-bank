@@ -105,6 +105,7 @@ import { createReadingCardsStore } from './reading-cards/store.mjs'
 import { createReadingCardsRoutes } from './reading-cards/routes.mjs'
 import { createUnitPackStore } from './unit-pack/store.mjs'
 import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
+import { createListeningEdgeStore, listeningEdgesDir } from './listening-edges/store.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes, isAgentRenditionUpload } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
@@ -327,6 +328,8 @@ const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: c
 const readingCardsStore = createReadingCardsStore({ paperAssetsDir, dir: readingCardsDir })
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
+// 听力每句从哪放到哪（BUB-669）：按录音里的停顿算好落盘，可删可重建，不在备份范围里。
+const listeningEdges = createListeningEdgeStore({ paperAssetsDir, cacheDir: listeningEdgesDir(rootDir) })
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
 searchQueryLog.startRetention()
@@ -674,6 +677,7 @@ serverContext.connectedSpeechStore = connectedSpeechStore
 serverContext.readingCardsStore = readingCardsStore
 serverContext.unitPackStore = unitPackStore
 serverContext.listeningRenditionStore = listeningRenditionStore
+serverContext.listeningEdges = listeningEdges
 serverContext.grammarSingleBlankStore = grammarSingleBlankStore
 const paperTranslationRuntime = createPaperTranslationRuntime({
   rootDir,
@@ -4935,7 +4939,7 @@ async function handleRequest(request, response) {
           await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }]).catch(() => {})
           loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
-        await sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
+        await sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl, { listeningEdges })
         return true
       }
 
@@ -5188,6 +5192,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     // instead of when the first reader opens a page (they got "still computing" for over a minute). Tests set 0.
     const insightsWarmMs = Number(process.env.QUESTION_BANK_OTTER_INSIGHTS_WARM_MS ?? 20_000)
     if (insightsWarmMs > 0) scheduleInsightsWarm(serverContext, { delayMs: insightsWarmMs })
+    // BUB-669：每句的起止，后台一份一份补算（首次约三百份），之后只算新发布的。测试设 0。
+    const edgesDelayMs = Number(process.env.QUESTION_BANK_LISTENING_EDGES_DELAY_MS ?? 90_000)
+    if (edgesDelayMs > 0) listeningEdges.start(edgesDelayMs)
     // BUB-477: the full question-group list too, after the vector warm-up. Tests set 0.
     const prewarmMs = process.env.QUESTION_BANK_QUESTION_GROUPS_PREWARM_MS
     scheduleQuestionGroupListPrewarm(prewarmMs === undefined ? 10_000 : Number(prewarmMs))

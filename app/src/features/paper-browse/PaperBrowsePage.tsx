@@ -2249,8 +2249,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json?essays=1`)
           : Promise.resolve(null),
         listeningGroupIds.length
-          ? // ?sentences=4：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638、BUB-665），换个地址避开旧的一年缓存。
-          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=4`)
+          ? // ?sentences=5：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638、BUB-665）、每句起止换成放录音用的（BUB-669），换个地址避开旧的一年缓存。
+          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=5`)
           : Promise.resolve(null),
       ])
       if (cancelled) return

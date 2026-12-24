@@ -260,7 +260,7 @@ export async function fetchPaperMaterials(paperId: string, groupIds: string[], s
   }
   const [writing, listening] = await Promise.all([
     hasWriting ? readAnalysis<WritingAnalysisFile>('writing-analysis-v1.json?essays=1') : null,
-    hasListening ? readAnalysis<ListeningAnalysisFile>('listening-analysis-v1.json?sentences=4') : null,
+    hasListening ? readAnalysis<ListeningAnalysisFile>('listening-analysis-v1.json?sentences=5') : null,
   ])
   return {
     paperVersion: payload.asset?.paper?.assetVersion ?? null,
