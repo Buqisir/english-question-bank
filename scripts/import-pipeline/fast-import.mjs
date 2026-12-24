@@ -2618,13 +2618,14 @@ function paperQaCheck(ctx) {
   const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
+  const listening = source && hasListening(ctx) ? listeningEdgeSubject(ctx.paperDir, source.materialization) : null
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
-    { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
-      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [],
-      sourceReferences: existsSync(path.join(ctx.paperDir, 'source-references-v1.json')) ? readJson(path.join(ctx.paperDir, 'source-references-v1.json')) : null,
-      materialized: JSON.parse(Buffer.from(source.sourceInput.materializationBytes).toString()) })
-  if (source && hasListening(ctx)) {
-    report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
+    { sourceReferences: existsSync(path.join(ctx.paperDir, 'source-references-v1.json')) ? readJson(path.join(ctx.paperDir, 'source-references-v1.json')) : null,
+      materialized: JSON.parse(Buffer.from(source.sourceInput.materializationBytes).toString()),
+      writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments })
+  if (listening) {
+    report = withListeningQa(report, listening,
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
     report = withRecordingCheckQa(report, recordingCheckIssues(ctx.paperDir, source.materialization, { base: hydratedEvidenceBase(ctx.paperDir) }))
   }

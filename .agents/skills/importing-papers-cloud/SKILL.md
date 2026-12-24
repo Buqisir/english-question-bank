@@ -206,6 +206,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   - 「解析」一项只证明每组都有解析文件，页面显不显示由走查看。`repair.mjs` 软发布后会自动重查，缺的照上面自动补传。
 - 已上线的卷改讲评仍用 `lecture-redo.mjs`（[云端讲评](../../../docs/agents/cloud-lecture-review.md)），会出新一版。
 - 送审前 `submit` 会重跑导题检查；未表态的失败项要先处理或写 `fast/paper-qa-decisions.json`。
+  X1–X3 查听力原文和范文里有没有接进答案解析、评分说明或别的部分，以及长段听力是不是只切进了一遍：多出来的删掉，少一遍的重切；原卷就这样印的才写 `source-as-is`。
 - 讲评写稿子代理的要求：先读 `.agents/skills/importing-nck1-papers/reference/teaching-analysis-style-v1.md`
   和 `docs/agents/lecture-review-standard.md`；答案、原文、ID 一律不改；校验
   `node scripts/import-pipeline/validate-analysis.mjs <request> <draft>`。阅读只有区间偏移出错时用
