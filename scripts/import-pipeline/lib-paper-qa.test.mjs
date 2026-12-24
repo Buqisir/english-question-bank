@@ -191,3 +191,27 @@ test('G2 on the materialization: an ending printed below the writing room sits o
   assert.throws(() => requirePromptPlace(group, [{ ...line(4)[0], line: 0 }], ['prompt']), /粘成一段/)
   assert.throws(() => requirePromptPlace({ blocks: [group.blocks[5], group.blocks[4]] }, line(4), ['prompt']), /没有紧跟着题目/)
 })
+
+test('X1–X3 on the effective materialization: spliced text blocks submit and a decision clears it (BUB-673)', async () => {
+  const { dataQaIssues } = await import('./lib-paper-qa.mjs')
+  const passage = 'The four restaurants below welcome guests from all over the world every single day of the year.'
+  const materialization = (tail) => ({
+    groups: [
+      { family: 'reading', blocks: [{ kind: 'paragraph', blockId: 'b1', content: [{ kind: 'text', text: passage }] }],
+        questions: [{ questionId: 'q21', canonicalNumber: 21, stem: 'What do they welcome?', options: [{ label: 'A', text: 'Guests.' }] }] },
+      { family: 'continuation-writing', blocks: [], questions: [], writingTask: { taskType: 'continuation', material: ['一篇中文材料说明也可以'], officialModelAnswer: 'She smiled at last.' } },
+    ],
+    answers: [],
+    listening: { transcript: [{ segmentId: 'listening-text-10', text: `W: Good morning and welcome.${tail}`, questionNumbers: [18, 19, 20] }] },
+  })
+  const spliced = (tail, segments) => dataQaIssues(materialization(tail), { words: new Set(), listeningSegments: segments })
+    .filter((issue) => issue.ruleId.startsWith('X'))
+  assert.deepEqual(spliced(''), [])
+  const issues = spliced(`\nA\n文章大意：本文是一篇应用文。\n${passage}`)
+  assert.deepEqual(issues.map((issue) => [issue.ruleId, issue.level, issue.products[0].product]),
+    [['X1.foreign-text', 'fail', 'data'], ['X3.repeats-other-part', 'fail', 'data']])
+  assert.match(issues[0].message, /听力第 10 段/u)
+  assert.equal(openPaperQaFailures({ issues }, new Map(issues.map((issue) => [issue.key, {}])), []).length, 0)
+  // The reviewed cut gives the length of the recording.
+  assert.deepEqual(spliced('', [{ segmentId: 'listening-text-10', startSeconds: 10, endSeconds: 11 }]).map((issue) => issue.ruleId), ['X2.more-than-recorded'])
+})

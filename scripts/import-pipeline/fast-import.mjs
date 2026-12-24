@@ -2566,11 +2566,12 @@ function paperQaCheck(ctx) {
   const hasSource = ['config.json', 'universal-source-manifest.json'].every(file => existsSync(path.join(ctx.paperDir, file)))
   if (hasSource) source = loadNck1ReviewSource(ctx.paperDir)
   else report = { ...report, dataSkipped: true }
+  const listening = source && hasListening(ctx) ? listeningEdgeSubject(ctx.paperDir, source.materialization) : null
   if (source) report = withDataQa(report, projectEffectiveAnswers(source.materialization, source.answerCorrections),
     { writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
-      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [] })
-  if (source && hasListening(ctx)) {
-    report = withListeningQa(report, listeningEdgeSubject(ctx.paperDir, source.materialization),
+      overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments })
+  if (listening) {
+    report = withListeningQa(report, listening,
       readListeningEdgeResult(path.join(ctx.fast, 'listening-edges')))
   }
   // Nothing checked (no real PDF yet) leaves the handoff untouched.
