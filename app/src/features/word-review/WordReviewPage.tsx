@@ -33,7 +33,7 @@ const UI = {
   empty: '今天没有要复习的词。',
   loadFailed: '复习卡没有加载出来。',
   retry: '重试',
-  pending: (n: number) => `还有 ${n} 条作答没传上，联网后自动补传`,
+  pending: (n: number) => `还有 ${n} 条学习记录没传上，联网后自动补传`,
 }
 
 const UNIT = { minute: '分钟', hour: '小时', day: '天' } as const

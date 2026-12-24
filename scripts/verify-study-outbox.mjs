@@ -200,6 +200,20 @@ try {
     assert.equal(localKeys().length, 0)
   })
 
+  await check('作答还没传上时，放进复习被退回也留着，等作答到了再放', async () => {
+    answer = request => request.url.endsWith('listening-attempts') ? json(500, {})
+      : request.url.endsWith('dictation-cards') ? json(404, { error: '这句暂时放不进复习。', code: 'LISTENING_TODAY_SENTENCE_UNAVAILABLE' }) : ok(request)
+    listening.sendAttempts('alice', { items: [attempt('q1')] })
+    listening.saveDictation('alice', dictation('d4', { sentenceId: 's4' }))
+    await settle()
+    assert.equal(sentTo('dictation-cards').length, 1)
+    assert.deepEqual(localKeys().map(key => key.split('|')[2].split(':')[0]).sort(), ['attempts', 'dictation-card'])
+    answer = ok
+    await reconnect()
+    assert.equal(sentTo('dictation-cards').length, 2)
+    assert.equal(localKeys().length, 0)
+  })
+
   await check('对照后点「不认识」改的是同一条：断网时合成一条，发送途中改的再发一次', async () => {
     answer = offline
     listening.saveDictation('alice', dictation('d3'))
