@@ -226,7 +226,7 @@ function writingGivensIssues(materialization, writingGivens) {
     }
     if (review?.placed) {
       issues.push({ key: issueKey({ ruleId: G2_RULE_ID, excerpt: `${group.groupId}:改位置` }), ruleId: G2_RULE_ID, level: 'info',
-        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role}：${part.text}`).join(' / '), products: [{ product: 'data' }] })
+        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role}：${part.text}`).join(' / ') || '框里没有给定内容', products: [{ product: 'data' }] })
     }
     if (review?.givens) {
       const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
@@ -250,7 +250,9 @@ function placedGivens(group, review) {
   const givens = skeleton.map((part, index) => ({ text: part.text, role: part.role,
     source: blocks?.length === skeleton.length ? blocks[index].source : null }))
   const lines = givenLines(givens)
-  return review?.placed?.length === lines.length ? lines.map((line, index) => ({ ...line, role: review.placed[index].role })) : givens
+  // A line given back to the prompt is no longer the box's.
+  return review?.placed?.length === lines.length
+    ? lines.map((line, index) => ({ ...line, role: review.placed[index].role })).filter(({ role }) => role !== 'prompt') : givens
 }
 
 // The import asks at the first point where the answer can still go in cheaply: once the text is final

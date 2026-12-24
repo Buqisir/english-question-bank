@@ -167,7 +167,7 @@ export function writingGivenLines({ writingGivens, candidate }, source) {
   if (reviewed?.givens) return reviewed.givens.map(({ role, text }) => ({ role, text }))
   if (!reviewed) return source.writingTask.givenSkeleton ?? []
   const placed = candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
-  return placed.variant.givenSkeleton.parts.map(({ role, blockRef }) => ({ role,
+  return (placed.variant.givenSkeleton.parts ?? []).map(({ role, blockRef }) => ({ role,
     text: placed.content.blocks.find(({ nodeId }) => nodeId === blockRef).inlines.map(({ text }) => text ?? '').join('') }))
 }
 

@@ -50,6 +50,8 @@ test('the writer gets the fixed text the paper prints, wherever the review found
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'other', givens: [] }] }, source), source.writingTask.givenSkeleton)
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', placed: [{ role: 'closing', blockId: 'b' }] }] }, source),
     [{ role: 'closing', text: 'Yours,' }])
+  const emptied = { interpretation: { groups: [{ groupId: 'w', variant: { givenSkeleton: { presence: 'none' } } }] } }
+  deepStrictEqual(writingGivenLines({ candidate: emptied, writingGivens: [{ groupId: 'w', placed: [{ role: 'prompt', blockId: 'b' }] }] }, source), [])
   deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', givens: [
     { role: 'salutation', blockId: 'p', start: 0, end: 3, text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua', ownerRef: 'x' }] }] },
   { ...source, writingTask: {} }), [{ role: 'salutation', text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua' }])

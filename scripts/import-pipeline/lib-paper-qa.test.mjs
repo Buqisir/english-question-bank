@@ -181,4 +181,6 @@ test('G2 on the materialization: an ending printed below the writing room sits o
   const writingGivens = [{ groupId: 'group:p:writing-application', placed: [{ blockId: 'block:4', role: 'salutation' }, { blockId: 'block:5', role: 'closing' }] }]
   assert.deepEqual(dataQaIssues(paper, { words, writingGivens }).map((entry) => [entry.ruleId, entry.level]), [['G2.application-given-misplaced', 'info']])
   assert.equal(writingGivensStop(paper, { ...options, writingGivens }), null)
+  const hinted = [{ groupId: 'group:p:writing-application', placed: [{ blockId: 'block:4', role: 'prompt' }, { blockId: 'block:5', role: 'closing' }] }]
+  assert.equal(dataQaIssues(paper, { words, writingGivens: hinted }).at(-1).excerpt, 'closing：Thank you!')
 })
