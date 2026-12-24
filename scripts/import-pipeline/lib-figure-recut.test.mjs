@@ -10,7 +10,7 @@ import { nextRepair, repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
 import { planCleanPicture } from './lib-clean-picture.mjs'
-import { FIGURES_LOOK, applyOwnerRefs, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, applyOwnerRefs, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, unfinishedFigures, figureSubmitProblem, writeFigureSheets } from './lib-figure-recut.mjs'
 
 const box = (x, y, width, height) => ({ x, y, width, height })
 const fixtures = path.join(import.meta.dirname, 'fixtures/figure-edges')
@@ -99,14 +99,14 @@ test('decisions keep the agreed fields, and a low scan or an unapproved redraw i
   const figure = { mediaId: 'm', page: 1, use: 'content', method: 'recut', sourcePpi: 344, shownPpi: 344, originalSha256: 'a', shownSha256: 'b', edgesChecked: true, edgeReason: null }
   const status = change => figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [{ ...figure, ...change }] }).figures[0].status
   deepStrictEqual([status({}), status({ sourcePpi: 143, shownPpi: 143 }), status({ method: 'redraw' }), status({ markErased: true }), status({ method: 'keep', shownPpi: null })],
-    ['final', 'waiting-owner', 'waiting-owner', 'waiting-owner', 'pending'])
+    ['pending', 'pending', 'waiting-owner', 'waiting-owner', 'pending'])
   const decisions = figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [figure] })
   deepStrictEqual(Object.keys(decisions), ['schemaVersion', 'paperId', 'sourceDigest', 'candidateDigest', 'checkedAt', 'figures', 'replaced'])
   deepStrictEqual(Object.keys(decisions.figures[0]), ['mediaId', 'page', 'use', 'method', 'status', 'sourcePpi', 'shownPpi', 'originalSha256', 'shownSha256',
     'figureBlockDigest', 'edgesChecked', 'textChecked', 'reason', 'ownerRef'])
   const figureBlock = { canvas: { width: 1, height: 1 } }
   const drawn = figureDecisions({ paperId: 'p', sourceDigest: 's', candidateDigest: 'c', checkedAt: 't', figures: [figure, { ...figure, mediaId: 'n' }], media: [{ mediaId: 'm', figureBlock }, { mediaId: 'n' }] })
-  deepStrictEqual(drawn.figures.map(entry => [entry.method, entry.status, entry.figureBlockDigest]), [['figure-block', 'final', digestJson(figureBlock)], ['recut', 'final', null]])
+  deepStrictEqual(drawn.figures.map(entry => [entry.method, entry.status, entry.figureBlockDigest]), [['figure-block', 'final', digestJson(figureBlock)], ['recut', 'pending', null]])
   equal(planFigureRecut(paper(WHOLE, {}, scan(150))).figures[0].shownPpi, 150)
   // A 96 ppi picture with white around it, larger than the frame, on a page of its own size and type.
   const placed = execFileSync('magick', ['-size', '300x300', 'xc:white', '-fill', 'black', '-draw', 'rectangle 60,60 240,240', '-density', '96', '-page', '595x842+100+300', 'pdf:-'])
@@ -123,7 +123,11 @@ test('an approval is a message of the Owner about this very picture', () => {
   deepStrictEqual([status, textChecked, kept, markErased, edgesChecked], ['final', true, ownerRef, undefined, false])
   deepStrictEqual([decided({ textCheck: null }).textChecked, decided({}, { shownSha256: 'old' }).status, decided({}, { mediaId: 'n' }).ownerRef], [false, 'waiting-owner', null])
   const erased = decided({ method: 'recut', markErased: true })
-  deepStrictEqual([erased.status, erased.markErased, erased.textChecked], ['final', true, true])
+  deepStrictEqual([erased.status, erased.markErased, erased.textChecked], ['pending', true, true])
+  // Only the Owner lets a cut stand as it is, for this very picture and with the reason.
+  const stays = decided({ method: 'recut' }, { keepCut: '照片，重画会改脸' })
+  deepStrictEqual([stays.status, stays.keepCut, decided({ method: 'recut' }).status], ['final', '照片，重画会改脸', 'pending'])
+  match(figureOwnerRefsProblem(refs({ ownerRef: undefined, keepCut: '照片', edges: '四边留白' })), /Owner 点头/u)
   // What somebody saw on the page counts for the edges, not for the Owner; writing it twice changes nothing.
   const seen = decided({}, { ownerRef: undefined, edges: '四边都留白' })
   deepStrictEqual([seen.status, seen.edgesChecked, /边线：对着原页看过：四边都留白$/u.test(seen.reason)], ['waiting-owner', true, true])
@@ -149,7 +153,7 @@ test('an approved cut has measured edges only in the known frame, and a mark on 
   deepStrictEqual(approve(around, { eraseMark: true }), [0, 'waiting-owner', true, true])
   // Widened in the same shape until it takes the mark in and paints it over.
   deepStrictEqual(approve(WHOLE, { region: around, added: ['公众号'], eraseMark: true }), [0, 'waiting-owner', false, true])
-  deepStrictEqual(approve(WHOLE, { region: around }, []), [0, 'final', false, undefined])
+  deepStrictEqual(approve(WHOLE, { region: around }, []), [0, 'pending', false, undefined])
 })
 
 test('four figures make two sheets, and no working files stay', t => {
@@ -183,7 +187,7 @@ test('after-proofread stops once for a look at the figures, and again when a fra
     mkdirSync(path.dirname(file), { recursive: true })
     writeFileSync(file, typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value))
   }
-  const { materialization, evidence } = paper(WHOLE)
+  const { materialization, evidence } = paper(WHOLE, { pixelWidth: 100, pixelHeight: 100 })
   const materializationFile = path.join(paperDir, 'materialization/nck1-source-materialization-v1.json')
   const stateFile = path.join(work, 'fast/state.json')
   write(path.join(paperDir, 'config.json'), { listening: 'absent-by-exam-design' })
@@ -237,12 +241,66 @@ test('after-proofread stops once for a look at the figures, and again when a fra
   equal(read(stateFile).data.figuresChecked, undefined)
   write(draftFile, draft(0.5))
 
-  // Seen: the rest of the run goes on, and the decisions carry the verified digests.
+  // Seen: a cut is only what the figure is drawn from, so the run waits for a drawing (Owner 2026-12-24).
+  const undrawn = run('--figures-checked')
+  equal(undrawn.status, 2, undrawn.stderr)
+  match(undrawn.stderr, /题图要做成原生或高清[\s\S]*还没做的（1 张/u)
+  const [request] = read(path.join(work, 'fast/figure-block/request.json')).figures
+  const block = { schemaVersion: 'figure-block-v1', canvas: request.canvas, fontSize: 10, stack: ['square'],
+    parts: [{ id: 'square', kind: 'path', label: '方块', rect: { x: 0, y: 0, w: 100, h: 100 }, viewBox: { width: 100, height: 100 }, layers: [{ d: 'M10 10L89.7 10L89.7 89.7L10 89.7Z', fill: '#000' }] }] }
+  const drawingFile = path.resolve(import.meta.dirname, '../..', request.writeTo)
+  const draw = change => write(drawingFile, { schemaVersion: 'figure-drawing-v1', mediaId: request.mediaId, baseSha256: request.baseSha256, route: 'block', figureBlock: block, ...change })
+  const small = structuredClone(block)
+  small.parts[0].layers[0].d = 'M10 10L70 10L70 89.7L10 89.7Z'
+  draw({ figureBlock: small })
+  const wrong = run()
+  equal(wrong.status, 2, wrong.stderr)
+  match(wrong.stderr, /和原卷对不上的[\s\S]*线 新图少了/u)
+  draw({})
+  // The flag cannot stand for a drawing nobody was shown.
+  const drawnFirst = run('--drawings-checked')
+  equal(drawnFirst.status, 2, drawnFirst.stderr)
+  match(drawnFirst.stderr, /需要处理：新题图要看一遍（1 张/u)
+  equal(existsSync(path.join(work, 'fast/figure-block/drawing-1.png')), true)
+  equal(read(materializationFile).media[0].figureBlock, undefined)
+  // A drawing changed after the look is shown again.
+  draw({ notes: [{ about: '线', reason: '改过' }], figureBlock: { ...block, fontSize: 11 } })
+  equal(run('--drawings-checked').status, 2)
+  draw({})
+  equal(run().status, 2)
+
+  // Seen too: the rest of the run goes on, and the decisions carry the verified digests.
   const state = read(stateFile)
-  write(stateFile, { ...state, steps: { ...state.steps, ...completed(after, { sourceDigest: 's', candidateDigest: 'c' }) } })
-  const seen = run('--figures-checked')
+  write(stateFile, { ...state, steps: { ...state.steps, 'figure-block': { startedAt: 't', finishedAt: 't', seconds: 0, result: { digest: 'none', figures: [] } } } })
+  match(run().stderr, /题图装好以后又变了.*--redo-from figure-block/u)
+  write(stateFile, state)
+  const installed = run('--drawings-checked')
+  // Synthetic data goes no further than the first step that reads real text.
+  equal(Boolean(read(stateFile).steps['figure-block']?.finishedAt), true, installed.stderr)
+  // A block edited in place is not what was seen: it stops, and the redo installs the drawing again after another look.
+  const checked = read(materializationFile)
+  write(materializationFile, { ...checked, media: checked.media.map(media => ({ ...media, figureBlock: small })) })
+  match(run().stderr, /题图装好以后又变了/u)
+  const redone = run('--redo-from', 'figure-block')
+  match(redone.stderr, /新题图要看一遍/u)
+  run('--drawings-checked')
+  deepStrictEqual(read(materializationFile), checked)
+  const drawnState = read(stateFile)
+  write(stateFile, { ...drawnState, steps: { ...drawnState.steps, ...completed(after, { sourceDigest: 's', candidateDigest: 'c' }) } })
+  const seen = run()
   equal(seen.status, 0, seen.stderr)
   const decisions = read(path.join(paperDir, 'signals/figure-decisions.json'))
+  equal(decisions.figures[0].method, 'figure-block')
+  deepStrictEqual(unfinishedFigures(read(materializationFile), decisions), [])
+  equal(figureSubmitProblem(paperDir, 'p'), null)
+  const bare = read(materializationFile)
+  delete bare.media[0].figureBlock
+  match(unfinishedFigures(bare, decisions)[0], /写结论之后换过/u)
+  match(unfinishedFigures(bare, null)[0], /没有处理结论/u)
+  // What a submission and a batch stop on.
+  write(materializationFile, bare)
+  match(figureSubmitProblem(paperDir, 'p'), /题图没处理完[\s\S]*写结论之后换过[\s\S]*after-proofread p；[^\n]*--redo-from figure-recut/u)
+  write(materializationFile, checked)
   deepStrictEqual([decisions.sourceDigest, decisions.candidateDigest, decisions.figures[0].status, decisions.figures[0].shownSha256],
     ['s', 'c', 'final', read(materializationFile).media[0].displayVariant.sha256])
   equal(run().status, 0)

@@ -2,7 +2,7 @@
 // gets a display version cut again at the resolution of its own page, in the same frame; the evidence
 // crop stays. `figureDecisions` is what the done sheet reads (signals/figure-decisions.json).
 import { execFileSync } from 'node:child_process'
-import { readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { DRAWN_DENSITY, MAX_DENSITY, cleanPicturePath, pageHoldsMark, pagePictures, planCleanPicture, scanDensity } from './lib-clean-picture.mjs'
@@ -12,17 +12,17 @@ export const FIGURE_DECISIONS_FILE = 'signals/figure-decisions.json'
 export const FIGURE_OWNER_REFS_FILE = 'signals/figure-owner-refs.json'
 // batch-run recognises the stop by this opening.
 export const FIGURES_LOOK = '题图要看一遍'
-const MIN_SHOWN_PPI = 200
 const FIGURES_PER_SHEET = 3
 // A picture smaller than this share of the frame is an icon in it, not the figure.
 const PICTURE_SHARE = 0.25
 
 export const contentFigures = materialization => (materialization.media ?? []).filter(media => media.usage === 'content' && media.kind === 'figure')
-const shownSha256 = media => media.displayVariant?.sha256 ?? media.sha256
+export const shownSha256 = media => media.displayVariant?.sha256 ?? media.sha256
 
 /** Names exactly what a person looked at: any other frame or picture gives another digest. */
 export const figureBatchDigest = materialization => digestJson(contentFigures(materialization)
-  .map(media => ({ mediaId: media.mediaId, region: media.extraction?.region ?? null, shownSha256: shownSha256(media) })))
+  .map(media => ({ mediaId: media.mediaId, region: media.extraction?.region ?? null, shownSha256: shownSha256(media),
+    ...(media.figureBlock ? { figureBlockDigest: digestJson(media.figureBlock) } : {}) })))
 
 // null on a page of vectors, which can be drawn at any resolution. Poppler does not say where a picture
 // stands, so any picture large enough to be the figure counts, and the lowest one decides.
@@ -138,11 +138,12 @@ export function writeFigureSheets({ materialization, sourceBytes, readFile, dire
 }
 
 // A message of the Owner: its id, or a link to it, and nothing else.
-const OWNER_MESSAGE = /^(?:https:\/\/claude\.ai\/\S*)?cmsg_[A-Za-z0-9]{20,}$/u
+export const OWNER_MESSAGE = /^(?:https:\/\/claude\.ai\/\S*)?cmsg_[A-Za-z0-9]{20,}$/u
 
 /**
- * signals/figure-owner-refs.json, written by hand: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId, shownSha256, ownerRef?, edges? }] }.
- * `ownerRef` is the Owner's message about this picture, `edges` what somebody saw on the source page where no edge could be measured.
+ * signals/figure-owner-refs.json, written by hand: { schemaVersion: 'figure-owner-refs-v1', figures: [{ mediaId, shownSha256, ownerRef?, keepCut?, edges? }] }.
+ * `ownerRef` is the Owner's message about this picture, `keepCut` why it stays a cut of the page although nothing else could be made of it
+ * (a photo, say), `edges` what somebody saw on the source page where no edge could be measured.
  * Both stand for the exact picture, so another sha256 needs them again. Returns what is wrong with the file, or null.
  */
 export function figureOwnerRefsProblem(file) {
@@ -152,19 +153,25 @@ export function figureOwnerRefsProblem(file) {
     if (typeof entry?.mediaId !== 'string' || !/^sha256:[a-f0-9]{64}$/u.test(entry.shownSha256)) return `${at}要写 mediaId 和 shownSha256（sha256: 开头）`
     if (entry.ownerRef === undefined && entry.edges === undefined) return `${at}没写 ownerRef，也没写 edges`
     if (entry.ownerRef !== undefined && !OWNER_MESSAGE.test(entry.ownerRef)) return `${at}的 ownerRef 只写 Owner 本人那条消息的编号（cmsg_…）或链接`
+    if (entry.keepCut !== undefined && !(entry.ownerRef && /\p{Script=Han}/u.test(entry.keepCut))) return `${at}写 keepCut（保留重截图）要有 Owner 点头的 ownerRef，并用中文写理由`
     if (entry.edges !== undefined && !/\p{Script=Han}/u.test(entry.edges)) return `${at}的 edges 要用中文写对着原页看到什么`
   }
   return null
 }
 
-function decide({ method, shownPpi, ownerRef, markErased, sourcePpi: source }) {
+function decide({ method, ownerRef, keepCut, markErased }) {
   if (method === 'figure-block') return ['final', '学生看到的是按原卷画的图形块，原图留底']
+  if (method === 'vector') return ['final', '学生看到的是照原卷画的矢量图，原图留底']
   if (method === 'keep') return ['pending', '这张图不是从原卷 PDF 截的，这一步量不出清晰度']
   if (method === 'redraw') return ownerRef ? ['final', '用的是模型重出的图'] : ['waiting-owner', '用了重画版，还没写 Owner 同意的出处']
   if (markErased && !ownerRef) return ['waiting-owner', '这一页有公众号标记，批准过的图可能盖过它，还没写 Owner 同意的出处']
-  if (shownPpi < MIN_SHOWN_PPI) return ['waiting-owner', `原卷这张图只有 ${source ?? shownPpi} ppi，重截到不了 ${MIN_SHOWN_PPI}，等 Owner 定要不要重出`]
-  return ['final', `按原卷分辨率重截（${shownPpi} ppi），字和原卷同源`]
+  // Owner 2026-12-24: a cut from the page, however sharp, is not a finished figure.
+  if (!keepCut) return ['pending', '只重截，还没做成原生或高清']
+  return ['final', `Owner 同意保留重截图：${keepCut}`]
 }
+
+/** Why the Owner lets this figure stay a cut of the page, or null. */
+export const keptCut = (ownerRefs, { mediaId, shownSha256: shown }) => ownerRefs?.figures.find(entry => entry.mediaId === mediaId && entry.shownSha256 === shown)?.keepCut ?? null
 
 /** Decisions with what signals/figure-owner-refs.json says about the same pictures; the others stay as they are. */
 export function applyOwnerRefs(decisions, ownerRefs) {
@@ -172,23 +179,48 @@ export function applyOwnerRefs(decisions, ownerRefs) {
     const entry = ownerRefs.figures.find(({ mediaId, shownSha256: shown }) => mediaId === figure.mediaId && shown === figure.shownSha256)
     if (!entry) return figure
     const ownerRef = entry.ownerRef ?? figure.ownerRef
-    const [status, reason] = decide({ ...figure, ownerRef })
+    const keepCut = figure.method === 'recut' ? entry.keepCut : undefined
+    const [status, reason] = decide({ ...figure, ownerRef, keepCut })
     const edges = entry.edges && !figure.edgesChecked ? `对着原页看过：${entry.edges}` : /；边线：(.*)$/su.exec(figure.reason)?.[1]
-    return { ...figure, status, edgesChecked: figure.edgesChecked || Boolean(entry.edges), reason: edges ? `${reason}；边线：${edges}` : reason, ownerRef }
+    return { ...figure, status, edgesChecked: figure.edgesChecked || Boolean(entry.edges), reason: edges ? `${reason}；边线：${edges}` : reason, ownerRef, ...(keepCut ? { keepCut } : {}) }
   }) }
 }
 
+/** Figures of the paper without a final decision about the very picture readers will see. */
+export function unfinishedFigures(materialization, decisions) {
+  return contentFigures(materialization).flatMap(media => {
+    const figure = decisions?.figures.find(entry => entry.mediaId === media.mediaId)
+    const at = reason => [`${figure?.page ? `第 ${figure.page} 页 ` : ''}${media.mediaId}：${reason}`]
+    if (!figure) return at('没有处理结论（signals/figure-decisions.json）')
+    if (figure.shownSha256 !== shownSha256(media) || (figure.figureBlockDigest ?? null) !== (media.figureBlock ? digestJson(media.figureBlock) : null)) return at('图在写结论之后换过')
+    if (figure.method === 'recut' && !(figure.keepCut && figure.ownerRef)) return at('只重截，还没做成原生或高清')
+    return figure.status === 'final' ? [] : at(figure.reason)
+  })
+}
+
+/** What keeps the paper in `paperDir` from being submitted, or null. */
+export function figureSubmitProblem(paperDir, paperId) {
+  const read = file => JSON.parse(readFileSync(path.join(paperDir, file), 'utf8'))
+  const open = unfinishedFigures(read('materialization/nck1-source-materialization-v1.json'), existsSync(path.join(paperDir, FIGURE_DECISIONS_FILE)) ? read(FIGURE_DECISIONS_FILE) : null)
+  return open.length ? `题图没处理完，不能送审：\n${open.join('\n')}\n只缺 Owner 出处的，写好 ${FIGURE_OWNER_REFS_FILE} 再运行 fast-import.mjs after-proofread ${paperId}；图还要做的，加 --redo-from figure-recut，做法见 docs/import/figure-drawing.md。本机预览过的先 reopen` : null
+}
+
 /** signals/figure-decisions.json. The fields are agreed with the done sheet (BUB-626).
- *  Figure blocks are added after the cut, so they are read from `media` when this is written. */
-export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures, media = [] }) {
+ *  Figure blocks are added after the cut, so they are read from `media` when this is written; `drawn` are the
+ *  drawings installed in place of the cuts (lib-figure-drawing.mjs). */
+export function figureDecisions({ paperId, sourceDigest, candidateDigest, checkedAt, figures, media = [], drawn = [] }) {
+  const shownNow = figures.map(figure => {
+    const drawing = drawn.find(entry => entry.mediaId === figure.mediaId)
+    return drawing ? { ...figure, method: drawing.method, shownPpi: drawing.shownPpi, shownSha256: drawing.shownSha256, textCheck: 'verified', ownerRef: drawing.ownerRef } : figure
+  })
   return { schemaVersion: 'figure-decisions-v1', paperId, sourceDigest, candidateDigest, checkedAt,
-    figures: figures.map(({ mediaId, page, use, method: cut, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, textCheck = null, markErased = false, edgesChecked, edgeReason }) => {
+    figures: shownNow.map(({ mediaId, page, use, method: cut, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, textCheck = null, markErased = false, edgesChecked, edgeReason, ownerRef = null }) => {
       const block = media.find(entry => entry.mediaId === mediaId)?.figureBlock
       const method = block ? 'figure-block' : cut
-      const [status, reason] = decide({ method, shownPpi, ownerRef: null, markErased, sourcePpi: source })
+      const [status, reason] = decide({ method, ownerRef, markErased: markErased && cut === 'recut' })
       return { mediaId, page, use, method, status, sourcePpi: source, shownPpi, originalSha256, shownSha256: shown, figureBlockDigest: block ? digestJson(block) : null,
-        edgesChecked, textChecked: method === 'recut' || (method === 'redraw' && textCheck === 'verified'),
-        ...(markErased && !block ? { markErased } : {}), reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef: null }
+        edgesChecked, textChecked: method === 'recut' || (['redraw', 'vector'].includes(method) && textCheck === 'verified'),
+        ...(markErased && method === 'recut' ? { markErased } : {}), reason: edgeReason ? `${reason}；边线：${edgeReason}` : reason, ownerRef }
     }),
     replaced: [] }
 }

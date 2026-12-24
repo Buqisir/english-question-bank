@@ -911,7 +911,7 @@ Worker 完成或失败都主动回报文件路径、字节数、SHA256、正式�
 | 公共卷逐段摘要中 | `paragraph-summaries-v1.json` | `public-paper-v1` 的 `review.mjs push` 硬前置；须逐正文段落完整覆盖并绑定 source/candidate digest |
 | 讲评处理中 | 4× `analysis-reading-{a,b,c,d}.json` + `analysis-seven.json` + `analysis-cloze.json` + `analysis-grammar.json` + `analysis-application.json` + `analysis-continuation.json` | 历史 absent-profile / external `analyzed_package` 按原合同交讲评。新导真题必交讲评并过双审（Owner 2026-12-04 定）。有讲评时九份齐全，原始 bytes 进入不可变 revision；已送审的无讲评历史 revision 保持兼容 |
 | 答案复核过 | `signals/ai-answer-check.json` | AI Answer Transcription Check 已过 |
-| 题图有结论 | `signals/figure-decisions.json` | 每张题图怎么处理、清晰度多少、是否定稿；完工单读它（格式见 `lib-figure-recut.mjs` 的 `figureDecisions`）。模型重出的图和可能盖过标记的图要 Owner 的出处，写在 `signals/figure-owner-refs.json` |
+| 题图有结论 | `signals/figure-decisions.json` | 每张题图怎么处理、清晰度多少、是否定稿；完工单读它（格式见 `lib-figure-recut.mjs` 的 `figureDecisions`）。只重截的图不算定稿（[题图做法](figure-drawing.md)）。模型重出的图、可能盖过标记的图、破例保留的重截图要 Owner 的出处，写在 `signals/figure-owner-refs.json` |
 | 卡死 | `signals/blocked.json` | 硬停；见原因码 |
 | 要人裁决（非例行 QA） | `signals/help-needed.json` | 例如非记叙型续写、格式不在白名单 |
 | 网页 QA 已过 | `signals/qa-accepted.json` | 仅由 `review.mjs accept` 按认可摘要写 |

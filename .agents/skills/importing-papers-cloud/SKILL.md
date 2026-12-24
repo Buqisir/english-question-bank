@@ -51,6 +51,8 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
 | `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。一次停可能有几条：按顺序全部处理完，只运行一次 `next`；改过校对底稿或题图框的，给 `next` 加上 `--redo-from compile`，原来带着别的 `--redo-from` 就换掉。message 末尾的「还没查到」是要等这些处理完才能查的项。 |
 | `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
+| `judgement`（题图要做成原生或高清） | 照 `docs/import/figure-drawing.md` 给每张图做一个文件，写进 `writeTo`。有对不上的地方逐处改图或写理由，再运行 `next`。要花积分的图写 `waiting`，攒成一批问 Owner。 |
+| `judgement`（新题图要看一遍） | 派一个没画这些图的子代理看 `evidence` 里每张对照图，逐张报字、数字、形状、位置和理由对不对。都对才运行 `next`（带 `--drawings-checked`）。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
 
 派 `worker`、`lecture`、`lecture-review` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填。轻装角色 `import-proofreader`、

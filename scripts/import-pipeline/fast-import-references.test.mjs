@@ -5,7 +5,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSy
 import { syncBuiltinESMExports } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
-import { assertListeningRedoReady, assertRecordingTranscriptSealed, assertReferenceProductsReady, finish, installListeningSentenceAnalysis, listeningRedo, rebindRejectedIssue,
+import { assertFiguresFinished, assertListeningRedoReady, assertRecordingTranscriptSealed, assertReferenceProductsReady, finish, installListeningSentenceAnalysis, listeningRedo, rebindRejectedIssue,
   reconcilePush, reopenLocalPreview, requestedRedo, restoreSoftPublishAfterMemoryBusy, round2Prompts, submit } from './fast-import.mjs'
 import listeningAnalysisEnricher from './enrichers/listening-analysis.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION as version } from './ocr-source-references-version.mjs'
@@ -1684,6 +1684,22 @@ test('known HTTP failure and only uploading Candidate permit rebuild while prese
   assert.deepEqual(readFileSync(file), original)
   await requestedRedo(ctx, 'source-references')
   assert.deepEqual(ctx.state.steps.push, push)
+})
+
+// Owner 2026-12-24: a figure only cut again from the page is not finished.
+test('unfinished figures hold a first submission, also after a push known to have failed', async t => {
+  fakeReviewOrigin(t)
+  const { ctx } = fixture(t, 'old-version')
+  mkdirSync(path.join(ctx.paperDir, 'materialization'), { recursive: true })
+  writeFileSync(path.join(ctx.paperDir, 'materialization/nck1-source-materialization-v1.json'), JSON.stringify({ media: [{ mediaId: 'm', usage: 'content', kind: 'figure', sha256: 's' }] }))
+  assert.throws(() => assertFiguresFinished(ctx), /题图没处理完，不能送审/u)
+  const file = failedPush(ctx)
+  // Unknown: the push step itself asks for the reconciliation.
+  assertFiguresFinished(ctx)
+  await reconcilePush(ctx, file, { readStatus: async () => fakeStatus(ctx) })
+  assert.throws(() => assertFiguresFinished(ctx), /题图没处理完，不能送审/u)
+  ctx.state.steps.push = { startedAt: '2026-01-01T00:00:00Z', finishedAt: '2026-01-01T00:00:00Z', result: { revisionId: 'rev-1' } }
+  assertFiguresFinished(ctx)
 })
 
 for (const failure of ['fetch failed: ECONNRESET', 'SOURCE_REFERENCES_PRODUCER_VERSION_INVALID', '500 without code']) {

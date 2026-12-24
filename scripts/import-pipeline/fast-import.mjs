@@ -7,7 +7,7 @@
 // agent judgement is required. Finished steps are skipped on rerun.
 //
 //   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [-- <universal-nck1 init args>]
-//   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--redo-from materialize --profile-version 17]
+//   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--drawings-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
 //   listening-redo <paperId> --feedback-fix <issueId>   hydrated Candidate, listening only
@@ -59,7 +59,8 @@ import { writePendingDeclarations } from './pending-declarations.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { edgeExcused, edgeStopMessage } from './lib-figure-edges.mjs'
-import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, applyOwnerRefs, contentFigures, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, applyOwnerRefs, contentFigures, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, figureSubmitProblem, keptCut, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { DRAWINGS_LOOK, FIGURES_DRAW, createDrawer, drawingRequests, figuresToDraw, planFigureDrawings, withoutDrawings, writeDrawingSheets } from './lib-figure-drawing.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
@@ -797,13 +798,12 @@ function reviewSpelling(ctx) {
 }
 
 // Runs independent checks to the end and reports what they found together (BUB-667). A stop blocks
-// whatever builds on its step: the caller settles there and names what was not reached. A `passing`
-// stop (a look at the pictures) leaves the paper ready for the next step.
+// whatever builds on its step: the caller settles there and names what was not reached.
 function stopCollector() {
   const held = []
   const unchecked = []
   return {
-    get blocked() { return held.some(stop => !stop.passing) },
+    get blocked() { return held.length > 0 },
     async hold(label, check) {
       try { return await check() } catch (error) {
         if (error instanceof Stop) held.push(error)
@@ -949,8 +949,9 @@ async function afterProofread(ctx, args) {
   text.settle(`题图、篇名和小标题、${TEXT_CHECKS}`)
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
   await restoreFigureSizes(ctx, args)
-  // The figure block step goes here once figure blocks reach the import (BUB-619).
   await text.hold('题图', () => recutFigures(ctx, args))
+  // The later steps bind the materialization, which the drawings still change.
+  if (!text.blocked) await text.hold('题图做成原生或高清', () => drawFigures(ctx, args))
   if (text.blocked) text.settle(`篇名和小标题、${TEXT_CHECKS}`)
   await text.hold('篇名、小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
   await text.hold('漏标的标题', () => checkUnmarkedHeadings(ctx, args))
@@ -1115,7 +1116,8 @@ async function recutFigures(ctx, args) {
   const sourceBytes = ({ documentId }) => readFileSync(path.join(ctx.paperDir, sources.find(entry => entry.documentId === documentId).path))
   const readFile = file => readFileSync(path.join(ctx.paperDir, file))
   const cut = await step(ctx, 'figure-recut', () => {
-    const materialization = readJson(materializationPath(ctx))
+    // Cut from the page again under any drawing made from an earlier cut.
+    const materialization = withoutDrawings(readJson(materializationPath(ctx)), ctx.state.data.figureDrawings)
     if (!figures.length) return { digest: figureBatchDigest(materialization), figures: [] }
     const evidence = readJson(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json'))
     const plan = planFigureRecut({ materialization, evidence, sourceBytes, readFile, edgeReason: media => figureEdgeReason(ctx, media),
@@ -1133,7 +1135,7 @@ async function recutFigures(ctx, args) {
     return { digest: figureBatchDigest(plan.materialization), figures: plan.figures }
   })
   if (!figures.length) return
-  const materialization = readJson(materializationPath(ctx))
+  const materialization = withoutDrawings(readJson(materializationPath(ctx)), ctx.state.data.figureDrawings)
   const digest = figureBatchDigest(materialization)
   if (digest !== cut.digest) {
     // Another frame also changes the printed width.
@@ -1164,27 +1166,106 @@ async function recutFigures(ctx, args) {
   ctx.state.data.figuresShown = digest
   save(ctx)
   const resume = afterProofreadCommand(ctx, args, '--figures-checked')
-  throw Object.assign(new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
+  throw new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
     + `看框有没有漏掉画面、图注或标签，有没有带进别的字。都对就运行 ${resume}；框不对就改草稿的 figureRegion，用 --redo-from compile 重跑。\n${
-      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume }), { passing: true })
+      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume })
+}
+
+function readFigureOwnerRefs(ctx) {
+  const file = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
+  if (!existsSync(file)) return null
+  let refs, problem
+  try { refs = readJson(file); problem = figureOwnerRefsProblem(refs) } catch (error) { problem = `不是合法的 JSON：${error.message}` }
+  if (problem) throw new Stop(`${FIGURE_OWNER_REFS_FILE} 写得不对：${problem}`, { writeTo: path.relative(root, file) })
+  return refs
+}
+
+// Owner 2026-12-24: a cut from the page is no finished figure. Each one is drawn (lib-figure-drawing.mjs),
+// checked against the page here, and looked at once before anything downstream reads the paper.
+async function drawFigures(ctx, args) {
+  // A returned paper drawn before the rule comes back for something else; its own drawings are installed again.
+  if (finishedPaper(ctx) || (ctx.state.data.feedbackFix && !ctx.state.data.figureDrawings?.length)) return
+  const later = STEP_ORDER.slice(STEP_ORDER.indexOf('figure-block') + 1, STEP_ORDER.indexOf('asr-wait'))
+  const redo = afterProofreadCommand(ctx, args, '--redo-from figure-block')
+  const refs = readFigureOwnerRefs(ctx)
+  const directory = path.join(ctx.work, 'figure-drawings')
+  const cut = ctx.state.steps['figure-recut'].result
+  const done = ctx.state.steps['figure-block']
+  const current = readJson(materializationPath(ctx))
+  const plain = done?.finishedAt ? current : withoutDrawings(current, ctx.state.data.figureDrawings)
+  const figures = figuresToDraw(cut.figures, figure => Boolean(keptCut(refs, figure)))
+  if (done?.finishedAt) {
+    if (done.result.digest !== figureBatchDigest(current)) throw new Stop(`题图装好以后又变了，要重装再看一遍：${redo}`, { resume: redo })
+    const open = figures.filter(figure => !done.result.figures.some(entry => entry.mediaId === figure.mediaId))
+    if (open.length) throw new Stop(`有题图还是只重截，要接着做：${redo}`, { resume: redo })
+    return
+  }
+  if (figures.length && later.some(name => ctx.state.steps[name])) throw new Stop(`题图还没做成原生或高清，要重建下游：${redo}`, { resume: redo })
+  // A block on a figure that asks for no drawing would go out unchecked.
+  const loose = contentFigures(plain).filter(media => media.figureBlock && !figures.some(figure => figure.mediaId === media.mediaId))
+  if (loose.length) throw new Stop(`这些题图已有重画版或 Owner 准许保留，材料里又手加了图形块，没有核对过：删掉 figureBlock 再重跑 ${redo}\n${loose.map(media => media.mediaId).join('\n')}`, { resume: redo })
+  const evidence = figures.length ? readJson(path.join(ctx.paperDir, 'materialization/nck1-ocr-source-evidence-v1.json')) : null
+  const confirmed = path.join(ctx.paperDir, 'materialization/nck1-ocr-source-confirmation-v1.json')
+  const confirmation = figures.length && existsSync(confirmed) ? readJson(confirmed) : null
+  const sources = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json')).documents
+  const sourceBytes = ({ documentId }) => readFileSync(path.join(ctx.paperDir, sources.find(entry => entry.documentId === documentId).path))
+  const drawer = createDrawer()
+  let plan
+  try {
+    plan = await planFigureDrawings({ materialization: plain, evidence, confirmation, sourceBytes, figures, directory, drawer,
+      readFile: file => readFileSync(path.join(ctx.paperDir, file)) })
+  } finally { await drawer.close() }
+  const again = afterProofreadCommand(ctx, args.filter(arg => arg !== '--drawings-checked'))
+  const out = path.join(ctx.fast, 'figure-block')
+  rmSync(out, { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
+  const at = ({ page, mediaId }) => `第 ${page} 页 ${mediaId}`
+  const open = plan.looks.filter(look => look.open.length)
+  const sheets = plan.looks.length ? writeDrawingSheets({ looks: plan.looks, materialization: plain, sourceBytes, directory: out }).map(name => path.relative(root, path.join(out, name))) : []
+  if (plan.missing.length || plan.waiting.length || plan.refused.length || open.length) {
+    const request = path.join(out, 'request.json')
+    writeJson(request, { schemaVersion: 'figure-drawing-request-v1', paperId: ctx.paperId, guide: 'docs/import/figure-drawing.md',
+      figures: drawingRequests({ materialization: plain, evidence, confirmation, figures, directory: path.relative(root, directory) })
+        .map(entry => ({ ...entry, base: entry.base && path.relative(root, path.join(ctx.paperDir, entry.base)) })) })
+    writeJson(path.join(out, 'waiting-owner.json'), { paperId: ctx.paperId, figures: plan.waiting.map(({ mediaId, page, reason }) => ({ mediaId, page, reason })) })
+    throw new Stop([`${FIGURES_DRAW}：重截图只是底图，不能当成品。做法见 docs/import/figure-drawing.md，每张的底图、原卷的字和坐标见 ${path.relative(root, request)}，做好写进 ${path.relative(root, directory)}/，再运行 ${again}`,
+      plan.missing.length && `还没做的（${plan.missing.length} 张；本来就是表格的，改校对底稿录成表格，用 --redo-from compile 重跑）：\n${plan.missing.map(figure => `${at(figure)}${figure.stale ? '（底图换过，要照新底图重做）' : ''}`).join('\n')}`,
+      plan.refused.length && `写得不对的：\n${plan.refused.join('\n')}`,
+      open.length && `和原卷对不上的，逐处看对照图：画错的改图，是识别错或原图脏点的，在这张图的 notes 里写 { "about": "照抄这一处", "reason": "中文理由" }：\n${open.map(look => `${at(look)}（${sheets[plan.looks.indexOf(look)]}）\n${look.open.map(key => `  ${key}`).join('\n')}`).join('\n')}`,
+      plan.waiting.length && `要模型重出、等 Owner 点头的，和别的卷攒成一批报价（${path.relative(root, path.join(out, 'waiting-owner.json'))}）：\n${plan.waiting.map(figure => `${at(figure)}：${figure.reason}`).join('\n')}`,
+    ].filter(Boolean).join('\n\n'), { evidence: [path.relative(root, request), ...sheets], writeTo: path.relative(root, directory), resume: again })
+  }
+  const digest = digestJson([figureBatchDigest(plan.materialization), plan.looks.map(({ mediaId, notes }) => [mediaId, notes])])
+  if (plan.looks.length && !(args.includes('--drawings-checked') && ctx.state.data.drawingsShown === digest)) {
+    ctx.state.data.drawingsShown = digest
+    save(ctx)
+    const resume = afterProofreadCommand(ctx, args, '--drawings-checked')
+    throw new Stop(`${DRAWINGS_LOOK}（${plan.looks.length} 张，这一批 ${digest.slice(7, 15)}）：左边原页，中间新图，右边两张叠在一起（红是新图少了，蓝是多了）。换一个没画这张图的人看：`
+      + `字、数字、单位、形状和位置对不对，记下的理由站不站得住。都对就运行 ${resume}；不对就改 ${path.relative(root, directory)}/ 里的图再运行 ${again}。\n${
+        plan.looks.map((look, index) => [`${at(look)}：${sheets[index]}`, ...look.notes.map(note => `  ${note.about}\n    理由：${note.reason}`)].join('\n')).join('\n')}`, { evidence: sheets, resume })
+  }
+  await step(ctx, 'figure-block', () => {
+    for (const { path: file, bytes } of plan.files) writeFileSync(path.join(ctx.paperDir, file), bytes)
+    // In this order a run cut short leaves drawings that can still be taken off.
+    if (plain !== current) writeJson(materializationPath(ctx), plain)
+    ctx.state.data.figureDrawings = plan.installed
+    save(ctx)
+    if (plan.installed.length) writeJson(materializationPath(ctx), plan.materialization)
+    return { digest: figureBatchDigest(plan.materialization), figures: plan.installed }
+  })
 }
 
 // Read by the done sheet; bound to the verified Candidate like ai-answer-check.json.
 function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
   const file = path.join(ctx.paperDir, FIGURE_DECISIONS_FILE)
-  const refsFile = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
-  let refs = null
-  if (existsSync(refsFile)) {
-    let problem
-    try { refs = readJson(refsFile); problem = figureOwnerRefsProblem(refs) } catch (error) { problem = `不是合法的 JSON：${error.message}` }
-    if (problem) throw new Stop(`${FIGURE_OWNER_REFS_FILE} 写得不对：${problem}`, { writeTo: path.relative(root, refsFile) })
-  }
+  const refs = readFigureOwnerRefs(ctx)
   const cut = ctx.state.steps['figure-recut']
   // A finished paper keeps its decisions; only what was written by hand about the same pictures is added.
   const finished = finishedPaper(ctx)
   if (finished ? !refs || !existsSync(file) : !cut?.finishedAt) return
   const decisions = finished ? readJson(file) : figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
-    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures, media: readJson(materializationPath(ctx)).media })
+    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
+    media: readJson(materializationPath(ctx)).media, drawn: ctx.state.steps['figure-block']?.result?.figures })
   writeJson(file, refs ? applyOwnerRefs(decisions, refs) : decisions)
   const unused = refs?.figures.filter(entry => !decisions.figures.some(figure => figure.mediaId === entry.mediaId && figure.shownSha256 === entry.shownSha256)) ?? []
   if (unused.length) say(`${FIGURE_OWNER_REFS_FILE} 里这些和现在的图对不上，没有用（图换过就要重新问）：${unused.map(entry => entry.mediaId).join('、')}`)
@@ -2194,6 +2275,14 @@ function reconciliationReceipt(ctx, origin) {
   return false
 }
 
+// A paper already submitted does not wait for its figures, neither a fix of something else nor the rest of its
+// hand-over; the done sheet still names them. A push known to have failed submitted nothing.
+export function assertFiguresFinished(ctx) {
+  if ((ctx.state.steps.push && !reconciledPush(ctx)) || ctx.state.data.listeningRedo || ctx.state.data.feedbackFix) return
+  const problem = figureSubmitProblem(ctx.paperDir, ctx.paperId)
+  if (problem) throw new Stop(problem, { evidence: [path.relative(root, path.join(ctx.paperDir, FIGURE_DECISIONS_FILE))] })
+}
+
 function reconciledPush(ctx) {
   try { return reconciliationReceipt(ctx, reconciliationOrigin()) } catch { return false }
 }
@@ -2694,6 +2783,7 @@ export async function submit(ctx, args) {
   }
   // Always re-read before a possibly cached push step; no preview/submit bypass.
   const gate = assertImportSubmissionReady(ctx.paperDir)
+  if (!localPreview) assertFiguresFinished(ctx)
   if (gate.pendingOwnerListening?.length) {
     say('\n以下听力段保持非 usable 送审，待 Owner 听：')
     for (const group of gate.pendingOwnerListening) {
@@ -3438,7 +3528,7 @@ function status(ctx) {
 }
 
 const STEP_ORDER = [
-  'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'figure-recut',
+  'flags-present', 'compile', 'ocr-review', 'materialize', 'chinese-numbering', 'presentation', 'figure-sizes', 'figure-recut', 'figure-block',
   'subtitles-watermarks', 'spelling', 'verify', 'answer-check', 'build', 'round2-requests', 'asr-wait', 'asr-apple-rule-v2',
   'summaries', 'search-metadata', 'listening-review', 'listening-sentences', 'ocr-correction-report', 'source-references', 'pagination-run',
   'pagination-plan', 'freeze', 'pdf-qa', 'local-preview', 'local-screen', 'push', 'screen',
@@ -4055,6 +4145,7 @@ async function runCommandBody(ctx, command, args) {
     fail('--profile-version <16|17> requires after-proofread --redo-from materialize')
   }
   if (args.includes('--figures-checked') && command !== 'after-proofread') fail('--figures-checked 仅用于 after-proofread')
+  if (args.includes('--drawings-checked') && command !== 'after-proofread') fail('--drawings-checked 仅用于 after-proofread')
   if (args.includes('--feedback-fix') && !['finish', 'listening-redo'].includes(command)) fail('--feedback-fix 仅用于 finish/listening-redo')
   if (args.includes('--ocr-generation-plan') && (command !== 'after-proofread' || args.includes('--redo-from'))) {
     fail('--ocr-generation-plan 仅用于 after-proofread，不能与 --redo-from 合用')
