@@ -139,7 +139,7 @@ check('a malformed batch is refused', throwsCode(() => runtime.answer('u1', { an
 check('one bad answer is named and the rest of the batch is saved', (() => {
   const [card] = runtime.queue('u1', { timeZone: 'Asia/Shanghai' }).cards
   const { results } = runtime.answer('u1', { answers: [
-    { clientMutationId: 'bad-rating', cardId: card.id, rating: 'easy' }, { clientMutationId: 'gone', cardId: 'no-such-card', rating: 'good' }, null,
+    { clientMutationId: 'bad-rating', cardId: card.id, rating: 'hard' }, { clientMutationId: 'gone', cardId: 'no-such-card', rating: 'good' }, null,
     { clientMutationId: 'beside-bad', cardId: card.id, rating: 'good', reviewedAt: now.toISOString() },
   ] })
   return results.map((row) => row.status).join() === 'invalid,missing,invalid,saved'

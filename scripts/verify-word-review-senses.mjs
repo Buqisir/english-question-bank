@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createVocabularyNotebookStore, ensureVocabularyNotebookShape } from '../server/vocabulary-notebook/store.mjs'
 import { createScheduler, createWordReviewRuntime } from '../server/word-review/runtime.mjs'
+import { createWordBooks } from '../server/word-review/wordBook.mjs'
 
 const dbPath = path.join(mkdtempSync(path.join(tmpdir(), 'word-review-senses-')), 'user.sqlite')
 const open = ({ readOnly = false } = {}) => new DatabaseSync(dbPath, { readOnly })
@@ -23,7 +24,8 @@ const glossOf = (word, place) => {
   const senseId = place.sense_id ?? (word.entry_id ? `${word.entry_id}#s1` : null)
   return { pos: 'v.', text: `义 ${senseId}`, senseId, pending: !place.sense_id }
 }
-const review = createWordReviewRuntime({ openUserDatabase: open, glossOf, glossesReady: () => dictionaryReady, now: () => now, scheduler: createScheduler({ enable_fuzz: false }) })
+// 只看生词本自己的规则，不带词书；两边共用一张卡的规则在 verify-word-review-session.mjs。
+const review = createWordReviewRuntime({ openUserDatabase: open, wordBooks: createWordBooks({}), glossOf, glossesReady: () => dictionaryReady, now: () => now, scheduler: createScheduler({ enable_fuzz: false }) })
 
 let seq = 0
 function add(user, headword, sentence, { entry = `w:${headword}`, wordKey = entry, sense = entry && `${entry}#s1`, block = `b${seq}`, gloss = null } = {}) {

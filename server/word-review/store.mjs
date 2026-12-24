@@ -24,6 +24,11 @@ export function cardStateFromRow(row) {
   }
 }
 
+/** 作答前的卡，存进 before_json。created：这张卡是这次作答才建的，撤销时连卡一起删。 */
+export function snapshotOf(row, { created = false } = {}) {
+  return JSON.stringify({ ...Object.fromEntries(CARD_STATE_COLUMNS.map((column) => [column, row[column]])), card_kind: row.card_kind, ...(created ? { created } : {}) })
+}
+
 /** 生词本的卡现在用的是哪一处原句。2026-12-24 以前一处原句一张卡，就是 source_id 那一处。 */
 export function placeOfCard(row) {
   return JSON.parse(row.anchor_json).placeId ?? row.source_id
@@ -104,15 +109,37 @@ export function createWordReviewStore(db) {
       for (const [cardId] of changes) update.run(`moving:${cardId}`, userId, cardId)
       for (const [cardId, sourceId] of changes) update.run(sourceId, userId, cardId)
     },
-    /** 只改卡上记的编号；没变就不写。 */
-    setAnchor(userId, cardId, anchor, nowIso) {
+    /** 只改卡上记的编号；没变就不写。before：读卡时的 anchor_json，一样就不用问库。 */
+    setAnchor(userId, cardId, anchor, nowIso, before = null) {
       const json = JSON.stringify(anchor)
+      if (json === before) return
       db.prepare('UPDATE word_review_cards SET anchor_json = ?, updated_at = ? WHERE user_id = ? AND id = ? AND anchor_json IS NOT ?').run(json, nowIso, userId, cardId, json)
     },
-    /** 把一张卡并进另一张：作答记录归过去，排程用留下那张的。 */
+    /** 把一张卡并进另一张：作答记录归过去，排程用留下那张的。并过的卡以前的作答不能再撤：撤了会把另一张的进度盖掉。 */
     mergeCard(userId, fromId, intoId) {
       db.prepare('UPDATE word_review_log SET card_id = ? WHERE user_id = ? AND card_id = ?').run(intoId, userId, fromId)
+      db.prepare('UPDATE word_review_log SET before_json = NULL WHERE user_id = ? AND card_id = ? AND before_json IS NOT NULL').run(userId, intoId)
       db.prepare('DELETE FROM word_review_cards WHERE user_id = ? AND id = ?').run(userId, fromId)
+    },
+    /** 词书的卡（source_kind = course）。 */
+    courseCards(userId, learner) {
+      return db.prepare(`SELECT * FROM word_review_cards WHERE user_id = ? AND learner = ? AND source_kind = 'course' ORDER BY created_at, id`)
+        .all(userId, learner).map(withPlaces)
+    },
+    /** 生词本里删掉、词书里还在学的词：卡改成词书的，进度和作答记录不动。 */
+    becomeCourseCard(userId, cardId, card, nowIso) {
+      db.prepare(`UPDATE word_review_cards SET source_kind = 'course', source_id = ?, lexical_key = ?, entry_id = ?, sense_id = ?, headword = ?,
+          sentence_text = ?, target_start = ?, target_end = ?, anchor_json = ?, source_label = ?, gloss_zh = ?, ipa = ?, suspended = 0, updated_at = ?
+        WHERE user_id = ? AND id = ?`).run(
+        card.sourceId, card.lexicalKey, card.entryId, card.senseId, card.headword, card.sentenceText, card.targetStart, card.targetEnd,
+        JSON.stringify(card.anchor), card.sourceLabel, card.glossZh, card.ipa, nowIso, userId, cardId,
+      )
+    },
+    /** 把另一张卡的排程搬过来（两张并成一张、留下的那张学得少时）。 */
+    copySchedule(userId, fromRow, intoId, nowIso) {
+      const columns = [...CARD_STATE_COLUMNS, 'card_kind']
+      db.prepare(`UPDATE word_review_cards SET ${columns.map((column) => `${column} = ?`).join(', ')}, updated_at = ? WHERE user_id = ? AND id = ?`)
+        .run(...columns.map((column) => fromRow[column]), nowIso, userId, intoId)
     },
     /** 作答记录跟着删（外键级联）。 */
     deleteCard(userId, cardId) {
@@ -189,7 +216,7 @@ export function createWordReviewStore(db) {
     hasLog(userId, clientMutationId) {
       return Boolean(db.prepare('SELECT 1 FROM word_review_log WHERE user_id = ? AND client_mutation_id = ?').get(userId, clientMutationId))
     },
-    saveAnswer({ userId, cardId, clientMutationId, rating, stateBefore, reviewedAt, next, cardKind, durationMs, logId, nowIso }) {
+    saveAnswer({ userId, cardId, clientMutationId, rating, stateBefore, reviewedAt, next, cardKind, durationMs, logId, nowIso, answerMode, before }) {
       const sets = CARD_STATE_COLUMNS.map((column) => `${column} = ?`).join(', ')
       db.prepare(`UPDATE word_review_cards SET ${sets}, card_kind = ?, updated_at = ? WHERE user_id = ? AND id = ?`).run(
         next.due.toISOString(), next.stability, next.difficulty, next.elapsed_days, next.scheduled_days, next.learning_steps ?? 0,
@@ -197,21 +224,68 @@ export function createWordReviewStore(db) {
         cardKind, nowIso, userId, cardId,
       )
       db.prepare(`
-        INSERT INTO word_review_log (id, card_id, user_id, client_mutation_id, rating, state_before, reviewed_at, elapsed_days, scheduled_days, duration_ms)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(logId, cardId, userId, clientMutationId, rating, stateBefore, reviewedAt, next.elapsed_days, next.scheduled_days, durationMs ?? null)
+        INSERT INTO word_review_log (id, card_id, user_id, client_mutation_id, rating, state_before, reviewed_at, elapsed_days, scheduled_days, duration_ms, answer_mode, before_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(logId, cardId, userId, clientMutationId, rating, stateBefore, reviewedAt, next.elapsed_days, next.scheduled_days, durationMs ?? null, answerMode ?? null, before)
+    },
+    /** 单词卡从这一刻起的作答，按作答先后。 */
+    wordAnswersSince(userId, learner, sinceIso) {
+      const k = kindsClause(WORD_SOURCE_KINDS)
+      return db.prepare(`
+        SELECT l.card_id, l.rating, l.state_before FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
+        WHERE l.user_id = ? AND l.reviewed_at >= ? AND c.learner = ? ${k.sql} ORDER BY l.reviewed_at, l.rowid
+      `).all(userId, sinceIso, learner, ...k.values)
+    },
+    /** 这一刻以前最近几次单词复习：什么时候、用了多久。学新词的不算。 */
+    wordAnswersBefore(userId, learner, beforeIso, limit) {
+      const k = kindsClause(WORD_SOURCE_KINDS)
+      return db.prepare(`
+        SELECT l.reviewed_at, l.duration_ms, l.state_before FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
+        WHERE l.user_id = ? AND l.reviewed_at < ? AND c.learner = ? ${k.sql} ORDER BY l.reviewed_at DESC, l.rowid DESC LIMIT ?
+      `).all(userId, beforeIso, learner, ...k.values, limit)
+    },
+    /** 单词卡最近一次作答。 */
+    lastWordAnswer(userId, learner) {
+      const k = kindsClause(WORD_SOURCE_KINDS)
+      return db.prepare(`
+        SELECT l.* FROM word_review_log l JOIN word_review_cards c ON c.id = l.card_id
+        WHERE l.user_id = ? AND c.learner = ? ${k.sql} ORDER BY l.reviewed_at DESC, l.rowid DESC LIMIT 1
+      `).get(userId, learner, ...k.values) || null
+    },
+    /** 这段时间里已经排了哪些单词卡，到期时刻（毫秒）升序。 */
+    wordDuesBetween(userId, learner, fromIso, toIso, exceptId) {
+      const k = kindsClause(WORD_SOURCE_KINDS)
+      return db.prepare(`SELECT due FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 AND due >= ? AND due <= ?
+        AND id <> ? ${k.sql} ORDER BY due`).all(userId, learner, fromIso, toIso, exceptId, ...k.values).map(({ due }) => Date.parse(due))
+    },
+    answerByClientId(userId, clientMutationId) {
+      return db.prepare('SELECT * FROM word_review_log WHERE user_id = ? AND client_mutation_id = ?').get(userId, clientMutationId) || null
+    },
+    /** 撤销一次作答：卡回到作答前，记录删掉。 */
+    undoAnswer(userId, log, before, nowIso) {
+      if (before.created) {
+        db.prepare('DELETE FROM word_review_cards WHERE user_id = ? AND id = ?').run(userId, log.card_id)
+        return
+      }
+      const columns = [...CARD_STATE_COLUMNS, 'card_kind']
+      db.prepare(`UPDATE word_review_cards SET ${columns.map((column) => `${column} = ?`).join(', ')}, updated_at = ? WHERE user_id = ? AND id = ?`)
+        .run(...columns.map((column) => before[column] ?? null), nowIso, userId, log.card_id)
+      db.prepare('DELETE FROM word_review_log WHERE user_id = ? AND id = ?').run(userId, log.id)
     },
     prefs(userId, learner) {
       return db.prepare('SELECT * FROM word_review_prefs WHERE user_id = ? AND learner = ?').get(userId, learner) || null
     },
     savePrefs(userId, learner, prefs, nowIso) {
       db.prepare(`
-        INSERT INTO word_review_prefs (user_id, learner, gloss_langs, daily_new, daily_review_max, auto_from_notebook, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO word_review_prefs (user_id, learner, gloss_langs, daily_new, daily_review_max, auto_from_notebook,
+          daily_minutes, check_mode, accent, books_json, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (user_id, learner) DO UPDATE SET
           gloss_langs = excluded.gloss_langs, daily_new = excluded.daily_new, daily_review_max = excluded.daily_review_max,
-          auto_from_notebook = excluded.auto_from_notebook, updated_at = excluded.updated_at
-      `).run(userId, learner, JSON.stringify(prefs.glossLangs), prefs.dailyNew, prefs.dailyReviewMax, prefs.autoFromNotebook ? 1 : 0, nowIso)
+          auto_from_notebook = excluded.auto_from_notebook, daily_minutes = excluded.daily_minutes, check_mode = excluded.check_mode,
+          accent = excluded.accent, books_json = excluded.books_json, updated_at = excluded.updated_at
+      `).run(userId, learner, JSON.stringify(prefs.glossLangs), prefs.dailyNew, prefs.dailyReviewMax, prefs.autoFromNotebook ? 1 : 0,
+        prefs.dailyMinutes, prefs.checkMode, prefs.accent, JSON.stringify(prefs.books), nowIso)
     },
   }
 }

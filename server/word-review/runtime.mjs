@@ -2,9 +2,14 @@ import { randomUUID } from 'node:crypto'
 import { fsrs, generatorParameters, Rating } from 'ts-fsrs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
 import { sentenceRange } from '../../shared/vocabulary-notebook/anchor.mjs'
-import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, placeOfCard, WORD_SOURCE_KINDS } from './store.mjs'
+import { cardStateFromRow, createWordReviewStore, ensureWordReviewShape, LISTENING_SOURCE_KINDS, placeOfCard, snapshotOf, WORD_SOURCE_KINDS } from './store.mjs'
+import { spreadDays, spreadDue, startOfLocalDay, DAY_MS, loadCounter } from './plan.mjs'
+import { buildSession } from './session.mjs'
+import { createWordBooks } from './wordBook.mjs'
 import { entryRedirects } from '../paper-dictionary/entryRedirects.mjs'
 import { createSourceNames } from '../paper-title/sourceNames.mjs'
+
+export { startOfLocalDay }
 
 // 间隔参数（方案「间隔怎么排」）：目标记忆率 0.9，最长 365 天，新卡当天 10 分钟、1 小时各再见一次。
 export const SCHEDULER_PARAMS = Object.freeze({
@@ -17,7 +22,15 @@ export const SCHEDULER_PARAMS = Object.freeze({
 })
 // 认读卡稳定度到这个天数后，下一次改出填空卡。
 export const CLOZE_STABILITY_DAYS = 21
-const RATINGS = { again: Rating.Again, good: Rating.Good }
+const RATINGS = { again: Rating.Again, good: Rating.Good, easy: Rating.Easy }
+const ANSWER_MODES = new Set(['choice', 'self', 'quiz', 'known'])
+const DAILY_MINUTES = [8, 12, 20]
+const CHECK_MODES = ['auto', 'choice', 'self']
+const ACCENTS = ['uk', 'us']
+const DEFAULT_PREFS = Object.freeze({
+  glossLangs: ['zh-Hans'], dailyNew: 15, dailyReviewMax: 100, autoFromNotebook: true,
+  dailyMinutes: 12, checkMode: 'auto', accent: 'uk', books: ['gaokao-core'],
+})
 const GLOSS_LANGS = new Set(['zh-Hans', 'en', 'vi', 'id', 'es', 'th', 'ms', 'fil'])
 const MAX_ANSWERS = 200
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000
@@ -29,23 +42,6 @@ function fail(code, message, status = 400) {
   error.code = code
   error.status = status
   return error
-}
-
-/** 复习对象所在时区今天 0 点（UTC ISO）。时区名不认识就按北京时间。 */
-export function startOfLocalDay(now, timeZone) {
-  let zone = 'Asia/Shanghai'
-  try {
-    if (timeZone) {
-      new Intl.DateTimeFormat('en-US', { timeZone }).format(now)
-      zone = timeZone
-    }
-  } catch { /* 用默认时区 */ }
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-  }).formatToParts(now).map((part) => [part.type, part.value]))
-  const localAsUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second)
-  const offset = localAsUtc - Math.floor(now.getTime() / 1000) * 1000
-  return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day) - offset).toISOString()
 }
 
 function parseLearner(value) {
@@ -79,6 +75,22 @@ export function siblingKey(row) {
   if (row.entry_id && sense?.senseId) return `sense:${sense.moved ? sense.entryId : redirects.entry(row.entry_id)}#${sense.senseId}`
   if (row.entry_id && !row.sense_id) return `entry:${redirects.entry(row.entry_id)}`
   return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
+}
+
+/** 词义编号搬过家的（词条合并、义项撤下）换成现在的；没有去处的照旧。 */
+function currentSenseKey(key) {
+  if (!key?.startsWith('sense:')) return key
+  const { senseId } = entryRedirects().sense(key.slice('sense:'.length))
+  return senseId ? `sense:${senseId}` : key
+}
+
+/** 词书卡现在是哪个词义。source_id 是建卡时的编号，不跟着改写。 */
+const courseSenseKey = (row) => currentSenseKey(row.sense_id ? `sense:${row.sense_id}` : row.source_id)
+
+/** 一张单词卡按哪些编号认：第一个是它自己的词义，后面是背面显示的那一义。 */
+function senseKeysOf(card) {
+  if (card.source_kind === 'course') return [courseSenseKey(card)]
+  return [...new Set([card.senseOf ?? siblingKey(card), shownOnCard(card)].filter(Boolean).map(currentSenseKey))]
 }
 
 /** 一个词义的编号（记在卡的 anchor_json.sense 里）。义项编号自带词条（w:find#s1）；不带的补上词，免得几个词的 s1 混成一张。 */
@@ -176,6 +188,8 @@ export function createScheduler(overrides = {}) {
 
 // 听写卡（今日听力）每天固定几句、做完就结束：不走当天内重学，「忘了」最短也排到明天。
 export const DICTATION_SCHEDULER_OVERRIDES = Object.freeze({ enable_short_term: false })
+// 单词卡的到期日由 spreadDue 挑人少的一天，ts-fsrs 自带的随机错开关掉：两种叠在一起会挪出约定的范围（BUB-698）。
+export const WORD_SCHEDULER_OVERRIDES = Object.freeze({ enable_fuzz: false })
 
 export function createWordReviewRuntime({
   openUserDatabase,
@@ -186,8 +200,9 @@ export function createWordReviewRuntime({
   // 词典和索引都加载好了没有：好了就不会有「这一刻读不出」的释义，不用逐张查。
   glossesReady = () => false,
   now: clock = () => new Date(),
-  scheduler = createScheduler(),
+  scheduler = createScheduler(WORD_SCHEDULER_OVERRIDES),
   dictationScheduler = createScheduler(DICTATION_SCHEDULER_OVERRIDES),
+  wordBooks = createWordBooks(),
 }) {
   const schedulerFor = (row) => (row.card_kind === 'dictation' ? dictationScheduler : scheduler)
 
@@ -204,10 +219,44 @@ export function createWordReviewRuntime({
 
   function readPrefs(store, userId, learner) {
     const row = store.prefs(userId, learner)
-    if (!row) return { glossLangs: ['zh-Hans'], dailyNew: 15, dailyReviewMax: 100, autoFromNotebook: true }
-    let glossLangs = ['zh-Hans']
-    try { glossLangs = JSON.parse(row.gloss_langs) } catch { /* 默认中文 */ }
-    return { glossLangs, dailyNew: row.daily_new, dailyReviewMax: row.daily_review_max, autoFromNotebook: Boolean(row.auto_from_notebook) }
+    if (!row) return { ...DEFAULT_PREFS }
+    const list = (json, fallback) => {
+      try {
+        const value = JSON.parse(json)
+        return Array.isArray(value) ? value : fallback
+      } catch {
+        return fallback
+      }
+    }
+    return {
+      glossLangs: list(row.gloss_langs, DEFAULT_PREFS.glossLangs),
+      dailyNew: row.daily_new,
+      dailyReviewMax: row.daily_review_max,
+      autoFromNotebook: Boolean(row.auto_from_notebook),
+      dailyMinutes: row.daily_minutes,
+      checkMode: row.check_mode,
+      accent: row.accent,
+      books: list(row.books_json, DEFAULT_PREFS.books).filter((id) => wordBooks.ids.includes(id)),
+    }
+  }
+
+  /** 词书里的一张卡，写成库里的样子。例句和释义也存一份：退回旧版，或词书里撤了这个词，卡照样能出。 */
+  function courseCard(content) {
+    const { senseKey, entryId, senseId, headword, glossFull, ipa, example } = content
+    return {
+      sourceKind: 'course', sourceId: senseKey, lexicalKey: entryId, entryId, senseId, headword,
+      sentenceText: example.en, targetStart: example.target.start, targetEnd: example.target.end,
+      anchor: { ...example.from, sense: senseKey }, sourceLabel: '', glossZh: glossFull, ipa: ipa.uk ?? ipa.us,
+    }
+  }
+
+  /** 单词卡到期日错开；听写卡照旧。 */
+  function spread(store, row, next, from) {
+    const reach = row.card_kind === 'dictation' || next.state !== 2 ? 0 : spreadDays(next.scheduled_days)
+    if (reach === 0) return next
+    const around = (days) => new Date(from.getTime() + days * DAY_MS).toISOString()
+    const dues = store.wordDuesBetween(row.user_id, row.learner, around(next.scheduled_days - reach - 1), around(next.scheduled_days + reach + 1), row.id)
+    return spreadDue(next, { cardId: row.id, from, loadAround: loadCounter(dues), maximumDays: SCHEDULER_PARAMS.maximum_interval })
   }
 
   /** 这一处的词性和释义。没接词典时（测试）用收词记录里存的。 */
@@ -228,12 +277,13 @@ export function createWordReviewRuntime({
       // 换了词义编号的卡先认到现在的词义上，进度和作答记录跟过去；同一个词义只留一张。
       const claims = claimCards(cards, senses)
       const places = [...senses.values()].flat()
+      const courses = new Map(store.courseCards(userId, 'self').map((card) => [courseSenseKey(card), card]))
       const unreadHeadwords = new Set(places.filter(({ unsure }) => unsure).map(({ word }) => word.headword))
       for (const card of cards) {
         if (claims.has(card.id)) continue
         // 这个词还在，只是词典没加载好、认不出该归哪个词义：先留着，等认得出再说。
         if (unreadHeadwords.has(card.headword)) unread.add(card.source_id)
-        else removed += store.deleteCard(userId, card.id)
+        else if (!keepAsCourse(store, courses, card, prefs, nowIso)) removed += store.deleteCard(userId, card.id)
       }
       const claimedBy = new Map()
       for (const card of cards) {
@@ -245,6 +295,23 @@ export function createWordReviewRuntime({
         const [best, ...rest] = rivals.sort((a, b) => furtherAlong(a, b) || Number(b.senseOf === key) - Number(a.senseOf === key))
         for (const other of rest) store.mergeCard(userId, other.id, best.id)
         kept.set(key, { ...best, mergedIds: [...new Set(rivals.flatMap((card) => [card.id, ...card.mergedIds]))].filter((id) => id !== best.id) })
+      }
+      // 词书里已经在学这个意思：不另出一张，记到那张卡上。学得多的那份进度留下。
+      const placesOfCourse = new Map()
+      for (const [key, places] of [...senses]) {
+        const shown = key.startsWith('word:') ? places.find((place) => place.shown)?.shown : null
+        const course = courses.get(currentSenseKey(key)) ?? (shown && courses.get(currentSenseKey(shown)))
+        if (!course) continue
+        const known = kept.get(key)
+        if (known) absorb(store, known, course, nowIso)
+        placesOfCourse.set(course, [...(placesOfCourse.get(course) ?? []), ...places.map((place) => place.row.id)])
+        kept.delete(key)
+        senses.delete(key)
+      }
+      for (const course of courses.values()) {
+        const { placeIds: _old, ...anchor } = course.anchor
+        const placeIds = placesOfCourse.get(course)
+        store.setAnchor(userId, course.id, placeIds ? { ...anchor, placeIds } : anchor, nowIso, course.anchor_json)
       }
       // 来源键（source_id）仍是其中一处原句的编号，和一处原句一张卡的旧版一样：退回旧版时旧代码认得，不会当成多出来的卡删掉。
       const sourceOf = new Map([...senses].map(([key, group]) => {
@@ -318,6 +385,33 @@ export function createWordReviewRuntime({
       db.exec('ROLLBACK')
       throw error
     }
+  }
+
+  /** 把生词本的卡并进词书的卡。course.anchor 跟着改，调用方最后统一写回。 */
+  function absorb(store, card, course, nowIso) {
+    if (furtherAlong(card, course) < 0) {
+      store.copySchedule(card.user_id, card, course.id, nowIso)
+      Object.assign(course, { reps: card.reps, stability: card.stability })
+    }
+    store.mergeCard(card.user_id, card.id, course.id)
+    course.anchor = { ...course.anchor, mergedIds: [...new Set([...course.mergedIds, ...(course.anchor.mergedIds ?? []), card.id, ...card.mergedIds])] }
+  }
+
+  /** 从生词本里删掉、但学过、词书里也有的意思：改成词书的卡接着复习，不清进度。 */
+  function keepAsCourse(store, courses, card, prefs, nowIso) {
+    if (card.reps === 0) return false
+    const key = senseKeysOf(card).find((item) => wordBooks.has(item, prefs.books))
+    if (!key) return false
+    const existing = courses.get(key)
+    if (existing) {
+      absorb(store, card, existing, nowIso)
+      return true
+    }
+    const content = courseCard(wordBooks.read([key]).get(key))
+    if (card.mergedIds.length) content.anchor.mergedIds = card.mergedIds
+    store.becomeCourseCard(card.user_id, card.id, content, nowIso)
+    courses.set(key, { ...card, source_kind: 'course', anchor: content.anchor, anchor_json: null })
+    return true
   }
 
   /** 生词本现在的词义：词义编号 → 它的几处原句（按收的先后）。 */
@@ -406,6 +500,34 @@ export function createWordReviewRuntime({
       // 「忘了」的卡这一轮末尾再出一次，那时两个键上的间隔。
       nextAfterAgain: labels(scheduler.repeat(preview[Rating.Again].card, at)),
     }
+  }
+
+  /** 这个意思现在是哪张卡：没收起的先用。 */
+  function cardOfSense(store, userId, senseKey) {
+    const key = currentSenseKey(senseKey)
+    const cards = store.openWordCards(userId, 'self').filter((card) => senseKeysOf(card).includes(key))
+    // 词书的卡在前；几张都有时用学得多的。
+    return cards.sort((a, b) => Number(b.source_kind === 'course') - Number(a.source_kind === 'course') || furtherAlong(a, b))[0] ?? null
+  }
+
+  /** 词书里的新词第一次作答：这时才建卡。 */
+  function startCourseCard(store, userId, senseKey, nowIso) {
+    const key = currentSenseKey(senseKey)
+    const content = wordBooks.has(key) ? wordBooks.read([key]).get(key) : null
+    if (!content) return null
+    const id = randomUUID()
+    store.insertCard({ ...courseCard(content), id, userId, learner: 'self' }, nowIso)
+    return store.getCard(userId, id)
+  }
+
+  function undoLast(store, userId, learner, clientMutationId) {
+    const log = store.answerByClientId(userId, clientMutationId)
+    if (!log) return { status: 'missing' }
+    if (store.lastWordAnswer(userId, learner)?.id !== log.id) throw fail('WORD_REVIEW_UNDO_NOT_LATEST', '只能撤销最近一次', 409)
+    if (!log.before_json) throw fail('WORD_REVIEW_UNDO_UNAVAILABLE', '这一次撤销不了', 409)
+    const before = JSON.parse(log.before_json)
+    store.undoAnswer(userId, log, before, clock().toISOString())
+    return { status: 'undone', cardId: before.created ? null : log.card_id }
   }
 
   return {
@@ -549,7 +671,9 @@ export function createWordReviewRuntime({
           for (const item of answers) {
             const clientMutationId = typeof item?.clientMutationId === 'string' && item.clientMutationId.length <= 80 ? item.clientMutationId : ''
             const rating = RATINGS[item?.rating]
-            if (!clientMutationId || !rating || typeof item?.cardId !== 'string') {
+            const cardId = typeof item?.cardId === 'string' && item.cardId ? item.cardId : null
+            const senseKey = typeof item?.senseKey === 'string' && item.senseKey.length <= 200 ? item.senseKey : null
+            if (!clientMutationId || !rating || !(cardId || senseKey) || (item.answerMode != null && !ANSWER_MODES.has(item.answerMode))) {
               // 一条坏的不连累同一批的别的：点名退回，前端跳过它。
               results.push({ clientMutationId: item?.clientMutationId ?? null, status: 'invalid' })
               continue
@@ -558,7 +682,9 @@ export function createWordReviewRuntime({
               results.push({ clientMutationId, status: 'duplicate' })
               continue
             }
-            const row = store.getCard(userId, item.cardId) ?? store.cardMergedFrom(userId, item.cardId)
+            const held = (cardId && (store.getCard(userId, cardId) ?? store.cardMergedFrom(userId, cardId)))
+              || (senseKey && cardOfSense(store, userId, senseKey))
+            const row = held || (senseKey && startCourseCard(store, userId, senseKey, nowIso))
             if (!row) {
               results.push({ clientMutationId, status: 'missing' })
               continue
@@ -569,13 +695,14 @@ export function createWordReviewRuntime({
             else if (reviewedAt.getTime() < at.getTime() - MAX_OFFLINE_AGE_MS) reviewedAt = new Date(at.getTime() - MAX_OFFLINE_AGE_MS)
             const card = cardStateFromRow(row)
             if (row.last_review && reviewedAt < card.last_review) reviewedAt = card.last_review
-            const next = schedulerFor(row).next(card, reviewedAt, rating).card
-            const cardKind = row.card_kind === 'recognize' && rating === Rating.Good && next.stability >= CLOZE_STABILITY_DAYS
+            const next = spread(store, row, schedulerFor(row).next(card, reviewedAt, rating).card, reviewedAt)
+            const cardKind = row.card_kind === 'recognize' && rating !== Rating.Again && next.stability >= CLOZE_STABILITY_DAYS
               ? 'cloze' : row.card_kind
             const durationMs = Number.isFinite(item.durationMs) ? Math.max(0, Math.min(600000, Math.round(item.durationMs))) : null
             store.saveAnswer({
               userId, cardId: row.id, clientMutationId, rating, stateBefore: row.state, reviewedAt: reviewedAt.toISOString(),
               next, cardKind, durationMs, logId: randomUUID(), nowIso,
+              answerMode: item.answerMode ?? null, before: snapshotOf(row, { created: !held }),
             })
             results.push({ clientMutationId, status: 'saved', cardId: row.id, due: next.due.toISOString(), kind: cardKind })
           }
@@ -588,18 +715,65 @@ export function createWordReviewRuntime({
       })
     },
 
+    /** 今天的一份：先复习，剩下的时间学新词。more：再学一组。 */
+    session(userId, { learner: rawLearner, timeZone, more = false, viewer = null } = {}) {
+      const learner = parseLearner(rawLearner)
+      const at = clock()
+      return withStore((store, db) => {
+        const prefs = readPrefs(store, userId, learner)
+        const { unread } = syncNotebook(store, db, userId, prefs, at.toISOString(), viewer)
+        // 读不出释义的先不出。多看两天，算明天的数也用得上。
+        const waiting = new Set(waitingOnDictionary(store, db, userId, learner, new Date(at.getTime() + 2 * DAY_MS).toISOString(), WORD_SOURCE_KINDS, unread, viewer)
+          .map((row) => row.id))
+        return buildSession({
+          at, timeZone, more, prefs, wordBooks, scheduler, sourceNames, senseKeysOf, maximumDays: SCHEDULER_PARAMS.maximum_interval,
+          entryOf: (entryId) => entryRedirects().entry(entryId),
+          cards: store.openWordCards(userId, learner).filter((row) => !waiting.has(row.id)),
+          answersSince: (iso) => store.wordAnswersSince(userId, learner, iso),
+          answersBefore: (iso, limit) => store.wordAnswersBefore(userId, learner, iso, limit),
+          glossOf: (row) => glossOfCard(db, row, viewer),
+        })
+      })
+    },
+
+    /** 撤销最近一次单词作答（听写不算在内）。没有这一条就当撤过了，重复点不出错。 */
+    undo(userId, body) {
+      const learner = parseLearner(body?.learner)
+      const clientMutationId = body?.clientMutationId
+      if (typeof clientMutationId !== 'string' || !clientMutationId || clientMutationId.length > 80) throw fail('WORD_REVIEW_REQUEST_INVALID', '要撤销的作答不正确')
+      return withStore((store, db) => {
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          const result = undoLast(store, userId, learner, clientMutationId)
+          db.exec('COMMIT')
+          return result
+        } catch (error) {
+          db.exec('ROLLBACK')
+          throw error
+        }
+      })
+    },
+
+    /** 只改带来的那几项，没带的保留原值：旧页面不知道新设置，存一次不能把它们打回默认。 */
     savePrefs(userId, body) {
       const learner = parseLearner(body?.learner)
-      const glossLangs = Array.isArray(body?.glossLangs) ? [...new Set(body.glossLangs.map(String))] : null
-      const dailyNew = Number(body?.dailyNew)
-      const dailyReviewMax = body?.dailyReviewMax == null ? 100 : Number(body.dailyReviewMax)
-      if (!glossLangs || glossLangs.length === 0 || glossLangs.length > 2 || !glossLangs.every((lang) => GLOSS_LANGS.has(lang))
-        || !Number.isInteger(dailyNew) || dailyNew < 0 || dailyNew > 100
-        || !Number.isInteger(dailyReviewMax) || dailyReviewMax < 10 || dailyReviewMax > 500 || typeof body?.autoFromNotebook !== 'boolean') {
-        throw fail('WORD_REVIEW_PREFS_INVALID', '复习设置不正确')
+      const given = Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((key) => body?.[key] != null).map((key) => [key, body[key]]))
+      if (Array.isArray(given.glossLangs)) given.glossLangs = [...new Set(given.glossLangs.map(String))]
+      if (Array.isArray(given.books)) given.books = [...new Set(given.books.map(String))]
+      const whole = (low, high) => (value) => Number.isInteger(value) && value >= low && value <= high
+      const valid = {
+        glossLangs: (value) => Array.isArray(value) && value.length > 0 && value.length <= 2 && value.every((lang) => GLOSS_LANGS.has(lang)),
+        dailyNew: whole(0, 100),
+        dailyReviewMax: whole(10, 500),
+        autoFromNotebook: (value) => typeof value === 'boolean',
+        dailyMinutes: (value) => DAILY_MINUTES.includes(value),
+        checkMode: (value) => CHECK_MODES.includes(value),
+        accent: (value) => ACCENTS.includes(value),
+        books: (value) => Array.isArray(value) && value.every((id) => wordBooks.ids.includes(id)),
       }
-      const prefs = { glossLangs, dailyNew, dailyReviewMax, autoFromNotebook: body.autoFromNotebook }
+      if (!Object.entries(given).every(([key, value]) => valid[key](value))) throw fail('WORD_REVIEW_PREFS_INVALID', '复习设置不正确')
       return withStore((store) => {
+        const prefs = { ...readPrefs(store, userId, learner), ...given }
         store.savePrefs(userId, learner, prefs, clock().toISOString())
         return prefs
       })

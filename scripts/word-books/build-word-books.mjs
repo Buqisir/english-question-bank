@@ -13,7 +13,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
 import { rankSenses, confident, normalizePos, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
-import { pickDistractors, shortGloss } from './distractors.mjs'
+import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
+import { pickDistractors } from './distractors.mjs'
 import { REGISTERED_BATCHES } from '../sense-assets/registered-batches.mjs'
 
 const VERSION = 'word-books-v1'

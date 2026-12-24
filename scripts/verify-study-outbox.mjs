@@ -374,6 +374,65 @@ try {
     assert.deepEqual(cards.map(({ id }) => id), ['c2', 'c3'])
   }, 'dora')
 
+  await check('背词新词还没有卡：按词义编号存和发，后来有了卡号也按先后到', async () => {
+    answer = offline
+    const first = { cardId: null, senseKey: 'sense:w:lamp#s1', rating: 'again', answerMode: 'quiz' }
+    review.answerReviewCard('erin', first)
+    await settle()
+    review.answerReviewCard('erin', { ...first, cardId: 'c-lamp', rating: 'good' })
+    review.answerReviewCard('erin', { cardId: 'c-old', rating: 'easy' })
+    assert.deepEqual(box.pendingRecords('erin').map(({ cardId, senseKey, rating }) => [cardId, senseKey, rating]),
+      [[null, first.senseKey, 'again'], ['c-lamp', first.senseKey, 'good'], ['c-old', null, 'easy']])
+    answer = ok
+    await reconnect()
+    const sent = sentTo('word-review/answers').flatMap(({ body }) => body.answers)
+    assert.deepEqual(sent.filter(({ senseKey }) => senseKey).map(({ cardId, rating, answerMode }) => [cardId, rating, answerMode]), [[null, 'again', 'quiz'], ['c-lamp', 'good', 'quiz']])
+    assert.equal(sent.length, 3)
+    assert.equal(box.unsentCount('erin'), 0)
+  }, 'erin')
+
+  await check('撤销：没发到的从本机拿掉不再发；发到了的请服务器撤；撤不了和断网分得清', async () => {
+    const undoAs = reply => request => request.url.endsWith('word-review/undo') ? reply() : ok(request)
+    answer = offline
+    const unsent = review.answerReviewCard('fay', { cardId: 'c1', rating: 'good' })
+    await settle()
+    assert.equal(await review.undoReviewAnswer('fay', unsent), 'undone')
+    assert.equal(box.unsentCount('fay'), 0)
+    answer = undoAs(() => json(200, { status: 'undone', cardId: 'c2' }))
+    await reconnect()
+    assert.equal(sentTo('word-review/answers').length, 0)
+
+    const sent = review.answerReviewCard('fay', { cardId: 'c2', rating: 'good' })
+    await settle()
+    assert.equal(sentTo('word-review/answers').length, 1)
+    assert.equal(await review.undoReviewAnswer('fay', sent), 'undone')
+    assert.deepEqual([sentTo('word-review/undo').at(-1).body, sentTo('word-review/undo').at(-1).owner], [{ clientMutationId: sent }, 'fay'])
+    for (const [reply, status] of [
+      [() => json(200, { status: 'missing' }), 'missing'],
+      [() => json(409, { code: 'WORD_REVIEW_UNDO_NOT_LATEST' }), 'refused'],
+      [() => json(409, { code: 'ACCOUNT_CHANGED' }), 'failed'],
+      [() => json(503, {}), 'failed'],
+      [offline, 'failed'],
+    ]) {
+      answer = undoAs(reply)
+      assert.equal(await review.undoReviewAnswer('fay', sent), status)
+    }
+  }, 'fay')
+
+  await check('撤销时那一条正在路上：等它有了结果再请服务器撤', async () => {
+    let arrive
+    answer = request => request.url.endsWith('word-review/undo') ? json(200, { status: 'undone', cardId: null })
+      : new Promise(resolve => { arrive = () => resolve(ok(request)) })
+    const id = review.answerReviewCard('gil', { cardId: null, senseKey: 'sense:w:lamp#s1', rating: 'good', answerMode: 'quiz' })
+    await settle()
+    const undoing = review.undoReviewAnswer('gil', id)
+    await settle()
+    assert.equal(sentTo('word-review/undo').length, 0)
+    arrive()
+    assert.equal(await undoing, 'undone')
+    assert.deepEqual(posted.map(({ url }) => url.split('/').at(-1)), ['answers', 'undo'])
+  }, 'gil')
+
   console.log(`study outbox checks passed (${checks})`)
 } finally {
   stopShell()

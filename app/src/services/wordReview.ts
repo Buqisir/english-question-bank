@@ -1,6 +1,6 @@
-import { requestJson } from './httpClient.ts'
+import { apiFetchKeepingNetworkErrors, requestJson } from './httpClient.ts'
 import { randomId } from './randomId.ts'
-import { flushStudyOutbox, pendingRecords, record } from './studyOutbox.ts'
+import { dropPendingRecord, flushStudyOutbox, OPEN_MODE_USER, pendingRecords, record, type ReviewAnswerMode, type ReviewRating } from './studyOutbox.ts'
 
 // 单词复习接口（server/word-review）。作答进学习记录待发箱（studyOutbox.ts），断网也能做完今天的卡。
 
@@ -47,16 +47,47 @@ export async function fetchWordReviewQueue(userId: string) {
   const answered = pendingRecords(userId)
   const result = await requestJson<{ asOf: string; cards: WordReviewCard[] }>(`/api/word-review/queue?tz=${encodeURIComponent(timeZone())}`)
   const lastRating = new Map([...answered, ...pendingRecords(userId)].flatMap((item) => item.kind === 'review' ? [[item.cardId, item.rating] as const] : []))
-  return { ...result, cards: result.cards.filter((card) => lastRating.get(card.id) !== 'good') }
+  return { ...result, cards: result.cards.filter((card) => (lastRating.get(card.id) ?? 'again') === 'again') }
 }
 
 export function fetchWordReviewSummary() {
   return requestJson<WordReviewSummary>(`/api/word-review/summary?tz=${encodeURIComponent(timeZone())}`)
 }
 
-/** 答一张卡（单词复习和今日听力的听写卡同一个接口、同一个排程）。不等结果。 */
-export function answerReviewCard(userId: string | null | undefined, answer: { cardId: string; rating: 'again' | 'good'; durationMs?: number }) {
-  if (!userId) return
+/**
+ * 答一张卡（单词复习和今日听力的听写卡同一个接口、同一个排程）。不等结果。
+ * 词书的新词还没有卡：cardId 给 null，带上 senseKey。返回这次作答的编号，撤销时用；没登录返回 null。
+ */
+export function answerReviewCard(userId: string | null | undefined, answer: {
+  cardId: string | null; senseKey?: string; rating: ReviewRating; answerMode?: ReviewAnswerMode; durationMs?: number
+}) {
+  if (!userId) return null
   const clientMutationId = randomId()
   record(userId, 'review', clientMutationId, { clientMutationId, reviewedAt: new Date().toISOString(), ...answer })
+  return clientMutationId
+}
+
+/**
+ * 撤销最近一次作答。还没发到的从本机拿掉；发到了的请服务器撤。
+ * missing：哪边都没有，或已经撤过。refused：后面又答过别的，或那次没留下作答前的样子。failed：断网或服务器出错，可以再点。
+ */
+export async function undoReviewAnswer(userId: string, clientMutationId: string): Promise<'undone' | 'missing' | 'refused' | 'failed'> {
+  const dropped = await dropPendingRecord(userId, 'review', clientMutationId)
+  // 本机拿掉的也问一声服务器：有可能发到了，只是回应丢在路上。
+  const status = await undoOnServer(userId, clientMutationId)
+  return dropped ? 'undone' : status
+}
+
+async function undoOnServer(userId: string, clientMutationId: string) {
+  try {
+    const response = await apiFetchKeepingNetworkErrors('/api/word-review/undo', {
+      method: 'POST', cache: 'no-store', body: JSON.stringify({ clientMutationId }),
+      headers: { 'Content-Type': 'application/json', ...(userId === OPEN_MODE_USER ? {} : { 'x-eqb-owner': userId }) },
+    })
+    const result = await response.json().catch(() => null) as { status?: string; code?: string } | null
+    if (response.ok && (result?.status === 'undone' || result?.status === 'missing')) return result.status
+    return result?.code?.startsWith('WORD_REVIEW_UNDO_') ? 'refused' as const : 'failed' as const
+  } catch {
+    return 'failed' as const
+  }
 }

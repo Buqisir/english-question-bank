@@ -2,16 +2,10 @@
 // 规则在构建期跑，运行时不算、不调模型。反同义：干扰项释义和本卡、本词其他义项的释义不能共用实义字。
 
 import { splitGloss, normalizePos } from './align-lib.mjs'
+import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
 
 // 这些字太常见，不算「共用实义字」。
 const WEAK_CHARS = new Set([...'的地得了着过是在有和与或及对把被使让从向于为以之其某些个一人者性化物事'])
-
-export function shortGloss(gloss) {
-  const parts = splitGloss(gloss)
-  if (!parts.length) return String(gloss || '').trim()
-  // 卡面统一只显示前两项，长短一致，不让「最长的是答案」成为线索。
-  return parts.slice(0, 2).join('；')
-}
 
 const charCache = new Map()
 
@@ -89,7 +83,7 @@ export function coarsePos(pos) {
 function glossShowable(gloss) {
   const text = String(gloss || '')
   if (/…|\.\.\./.test(text)) return false
-  if (/[（(]/.test(text) && shortGloss(text).length < 2) return false
+  if (/[（(]/.test(text) && splitGloss(text).slice(0, 2).join('；').length < 2) return false
   return true
 }
 
