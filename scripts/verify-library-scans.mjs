@@ -123,7 +123,7 @@ const STORE_REQUESTS = {
   'GET /api/my-space/overview': 'listeningRecLabelStore',
   'POST /api/listening-attempts': 'listeningRecLabelStore',
   'POST /api/listening-sessions': 'listeningRecLabelStore',
-  'POST /api/listening-dictations': 'listeningRecLabelStore',
+  'POST /api/listening-dictation-results': 'listeningRecLabelStore',
 }
 
 function routeProblemsOf(sources, readers, requests, api) {
