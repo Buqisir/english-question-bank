@@ -204,77 +204,95 @@
   --evidence-line: dotted;
 }
 
-.figure-block-part[data-paper-evidence-kind] {
-  outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
-  outline-offset: 2px;
-}
+/* 只在屏幕上画：浏览器直接打印时，底色和字照没有高亮的样子。 */
+@media screen {
+  .figure-block-part[data-paper-evidence-kind] {
+    outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
+    outline-offset: 2px;
+  }
 
-.figure-block-part[data-paper-evidence-kind]:is([data-figure-part="text"], [data-figure-part="path"], [data-figure-part="image"]),
-.figure-block-part[data-figure-border="single"][data-paper-evidence-kind],
-.figure-block-part[data-paper-evidence-kind]:not([data-figure-border="single"]) > .figure-block-words {
-  background: linear-gradient(rgba(var(--evidence), 0.1), rgba(var(--evidence), 0.1)), var(--fill, #fff);
-}
+  .figure-block-part[data-paper-evidence-kind]:is([data-figure-part="text"], [data-figure-part="path"], [data-figure-part="image"]),
+  .figure-block-part[data-figure-border="single"][data-paper-evidence-kind],
+  .figure-block-part[data-figure-part="box"][data-paper-evidence-kind]:not([data-figure-border="single"]) > .figure-block-words {
+    background: linear-gradient(rgba(var(--evidence), 0.1), rgba(var(--evidence), 0.1)), var(--figure-fill, #fff);
+  }
 
-/* 压在色块上的字：底色照原样透出来，不垫白。 */
-.ps-figure-block [data-figure-whole] .figure-block-part[data-figure-part="text"][data-paper-evidence-kind] {
-  background: none;
-}
+  /* 不拆的图里字和画叠在别的构件上：底下照原样透出来，不垫白。 */
+  .ps-figure-block [data-figure-whole] .figure-block-part[data-paper-evidence-kind]:not([data-figure-part="box"]) {
+    background: none;
+  }
 
-.ps-figure-block [data-figure-whole] mark[data-paper-evidence-kind] {
-  background: rgba(var(--evidence), 0.3);
-}
+  .ps-figure-block [data-figure-whole] mark[data-paper-evidence-kind] {
+    background: rgba(var(--evidence), 0.3);
+  }
 
-/* 深底浅字：绿和橙都换亮一档，才看得见。 */
-.ps-figure-block [data-figure-light-ink] {
-  --evidence-support: 94, 226, 156;
-  --evidence-trap: 255, 190, 92;
-}
+  /* 带底色的浅字框：外框画在框里面，压在深底上才看得清。 */
+  .figure-block-part[data-figure-part="box"][data-figure-light-ink][data-paper-evidence-kind] {
+    outline-offset: -4px;
+  }
 
-.ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="support"],
-.ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="support"] {
-  --evidence: var(--evidence-support);
-}
+  /* 花边框的外框画在里面那一层，不压在花纹上。 */
+  .figure-block-part[data-figure-light-ink][data-paper-evidence-kind]:is([data-figure-border="double"], [data-figure-border="hatch"], [data-figure-border="stripes"], [data-figure-border="cross"]) {
+    outline: none;
+  }
 
-.ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="trap"],
-.ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="trap"] {
-  --evidence: var(--evidence-trap);
-}
+  .figure-block-part[data-figure-light-ink][data-paper-evidence-kind]:is([data-figure-border="double"], [data-figure-border="hatch"], [data-figure-border="stripes"], [data-figure-border="cross"]) > .figure-block-words {
+    outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
+    outline-offset: -4px;
+  }
 
-.ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind] {
-  background: rgba(var(--evidence), 0.25);
-  border-bottom-color: rgb(var(--evidence));
-}
+  /* 深底浅字：绿和橙都换亮一档，才看得见。 */
+  .ps-figure-block [data-figure-light-ink] {
+    --evidence-support: 94, 226, 156;
+    --evidence-trap: 255, 190, 92;
+  }
 
-.figure-block-line[data-paper-evidence-kind] path {
-  stroke: rgb(var(--evidence));
-  stroke-width: 2.5;
-}
+  .ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="support"],
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="support"] {
+    --evidence: var(--evidence-support);
+  }
 
-.figure-block-area[data-paper-evidence-kind] {
-  fill: rgba(var(--evidence), 0.1);
-  stroke: rgba(var(--evidence), 0.8);
-  stroke-width: 1.5px;
-  vector-effect: non-scaling-stroke;
-}
+  .ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="trap"],
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="trap"] {
+    --evidence: var(--evidence-trap);
+  }
 
-.figure-block-area[data-paper-evidence-kind="trap"] {
-  stroke-dasharray: 1.5 3;
-}
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind] {
+    background: rgba(var(--evidence), 0.25);
+    border-bottom-color: rgb(var(--evidence));
+  }
 
-.figure-block-area[data-paper-evidence-kind="support"] + g .figure-block-halo,
-.figure-block-part[data-paper-evidence-kind="support"] .figure-block-whole .figure-block-halo {
-  stroke: rgba(var(--evidence-support), 0.38);
-}
+  .figure-block-line[data-paper-evidence-kind] path {
+    stroke: rgb(var(--evidence));
+    stroke-width: 2.5;
+  }
 
-.figure-block-area[data-paper-evidence-kind="trap"] + g .figure-block-halo,
-.figure-block-part[data-paper-evidence-kind="trap"] .figure-block-whole .figure-block-halo {
-  stroke: rgba(var(--evidence-trap), 0.42);
-}
+  .figure-block-area[data-paper-evidence-kind] {
+    fill: rgba(var(--evidence), 0.1);
+    stroke: rgba(var(--evidence), 0.8);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
 
-.figure-block-halo {
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+  .figure-block-area[data-paper-evidence-kind="trap"] {
+    stroke-dasharray: 1.5 3;
+  }
+
+  .figure-block-area[data-paper-evidence-kind="support"] + g .figure-block-halo,
+  .figure-block-part[data-paper-evidence-kind="support"] .figure-block-whole .figure-block-halo {
+    stroke: rgba(var(--evidence-support), 0.38);
+  }
+
+  .figure-block-area[data-paper-evidence-kind="trap"] + g .figure-block-halo,
+  .figure-block-part[data-paper-evidence-kind="trap"] .figure-block-whole .figure-block-halo {
+    stroke: rgba(var(--evidence-trap), 0.42);
+  }
+
+  .figure-block-halo {
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
 }
 
 /* 高亮不能把字挤到下一行。 */
@@ -283,14 +301,9 @@
 }
 
 @media print {
-  .ps-figure-block [data-paper-evidence-kind] {
+  .ps-figure-block mark[data-paper-evidence-kind] {
     background: none;
     outline: none;
-  }
-
-  .ps-figure-block :is(.figure-block-area, .figure-block-halo) {
-    fill: none;
-    stroke: none;
   }
 
   .ps-figure-block-tools {

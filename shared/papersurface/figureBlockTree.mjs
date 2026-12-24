@@ -131,10 +131,10 @@ export function figureBlockTree(block, { interactive = false, layout = 'wide', i
       '--w': `${round(rect.w / canvas.width * 100)}%`,
       '--h': `${round(rect.h / canvas.height * 100)}%`,
       ...(part.lineHeight ? { '--leading': String(part.lineHeight) } : {}),
-      ...(part.fill ? { '--fill': part.fill } : {}),
-      ...(part.color ? { '--ink': part.color } : {}),
-      ...(part.size ? { '--size': `${round(part.size / fontSize)}em` } : {}),
-      ...(part.rotate ? { '--turn': `${round(part.rotate)}deg` } : {}),
+      ...(part.fill ? { '--figure-fill': part.fill } : {}),
+      ...(part.color ? { '--figure-ink': part.color } : {}),
+      ...(part.size ? { '--figure-size': `${round(part.size / fontSize)}em` } : {}),
+      ...(part.rotate ? { '--figure-turn': `${round(part.rotate)}deg` } : {}),
     })
   }
 

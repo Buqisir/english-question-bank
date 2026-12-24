@@ -70,6 +70,9 @@ for (const [id, change, message] of [
   ['bars', part => { part.rotate = 90 }, /unknown key/],
 ]) rejects(inChart(id, change), message, blocks.chart)
 rejects(block => { block.stack = 'all' }, /expected order/, blocks.chart)
+rejects(inChart('note', part => { part.border = 'cross'; part.rotate = 90 }), /fancy border/, blocks.chart)
+// 上下排以后框外的字落在白纸上，浅色字要写进带底色的框。
+rejects(block => { block.stack = block.parts.filter(part => part.kind !== 'line').map(part => part.id) }, /city-value is too faint on paper/, blocks.chart)
 // 不带新键的图，画出来一个字节不变（基准是 c86345b03 的输出）。
 for (const [name, digest] of Object.entries(UNCHANGED)) {
   const drawn = [true, false].map(interactive => figureBlockHtml(figureBlockTree(blocks[name], { interactive, width: '50%' }))).join('')
@@ -220,7 +223,11 @@ try {
     const drawn = figure.locator('.figure-block')
     await drawn.waitFor()
     await page.evaluate(() => document.fonts.ready)
+    // 全站样式在 :root 上有同名的短变量（app/src/index.css 的 --ink），图不能吃到。
+    await page.addStyleTag({ content: ':root { --ink: #1b2b33; --fill: #f00; --size: 5px; --turn: 9deg }' })
     assert.equal(await figure.locator('img').count(), 0)
+    const plainWords = figure.locator(`[data-canonical-figure-region-id="${name === 'chart' ? 'town' : name === 'tree' ? 'supply' : block.parts.find(part => part.paragraphs).id}"] .figure-block-paragraph`).first()
+    assert.equal(await plainWords.evaluate(node => getComputedStyle(node).color), await drawn.evaluate(node => getComputedStyle(node).color), `${name}: words keep the paper ink`)
     assert.equal(await drawn.getAttribute('data-figure-layout'), 'wide')
     assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a wide screen`)
     const size = await drawn.evaluate(root => { const { width, height } = root.getBoundingClientRect(); return width / height })
@@ -263,6 +270,31 @@ try {
       })
       assert.deepEqual({ ...seen, title: Math.round(seen.title * 1000) / 1000 },
         { upright: true, inside: true, light: 'rgb(94, 226, 156)', ink: 'rgb(255, 255, 255)', title: 1.625 })
+      // 整块高亮：字和画不垫白，底下的内容还在；带底色的框高亮后底色也还在，打印时照没有高亮的样子。
+      const whole = () => page.evaluate(() => {
+        const part = id => document.querySelector(`[data-canonical-figure-region-id="${id}"]`)
+        const look = node => { const { backgroundColor, backgroundImage } = getComputedStyle(node); return `${backgroundColor} ${backgroundImage}` }
+        const ids = ['city-value', 'bars', 'note']
+        for (const id of ids) part(id).setAttribute('data-paper-evidence-kind', 'support')
+        const seen = { value: look(part('city-value')), valueWords: look(part('city-value').firstElementChild), bars: look(part('bars')),
+          note: getComputedStyle(part('note')).backgroundColor, noteWords: look(part('note').firstElementChild) }
+        for (const id of ids) part(id).removeAttribute('data-paper-evidence-kind')
+        return seen
+      })
+      const clear = 'rgba(0, 0, 0, 0) none'
+      const lit = await whole()
+      assert.deepEqual({ ...lit, noteWords: '' }, { value: clear, valueWords: clear, bars: clear, note: 'rgb(16, 37, 61)', noteWords: '' })
+      assert.match(lit.noteWords, /^rgb\(16, 37, 61\) linear-gradient/)
+      await page.emulateMedia({ media: 'print' })
+      assert.deepEqual(await whole(), { value: clear, valueWords: clear, bars: clear, note: 'rgb(16, 37, 61)', noteWords: clear })
+      await page.emulateMedia({ media: 'screen' })
+      // 后画的线和柱子不挡先写的字：真的用鼠标拖选。
+      const title = await figure.locator('[data-canonical-figure-region-id="title"] [data-figure-paragraph] > span').boundingBox()
+      await page.mouse.move(title.x + 1, title.y + title.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(title.x + title.width - 1, title.y + title.height / 2, { steps: 8 })
+      await page.mouse.up()
+      assert.equal(await page.evaluate(() => { const text = String(getSelection()); getSelection().removeAllRanges(); return text }), 'Books read in a year')
     }
 
     // 手机：按数据里的顺序上下排，字不小于正文，图下能看原图。
@@ -276,6 +308,8 @@ try {
     } else await figure.locator('[data-figure-layout="stacked"]').waitFor()
     assert.deepEqual(await drawn.evaluate(overflow), [], `${name}: words leave their part on a phone`)
     if (name !== 'chart') {
+    const inset = await drawn.locator('[data-figure-part="box"][data-figure-full] .figure-block-words').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).paddingLeft))
+    assert(inset.every(value => value === '12px'), `${name}: stacked boxes keep their inset ${inset}`)
     const order = block.stack.flatMap(entry => typeof entry === 'string' ? [entry] : entry.row ?? [entry.part])
     assert.deepEqual(await drawn.locator('.figure-block-part').evaluateAll(nodes => nodes.map(node => node.dataset.canonicalFigureRegionId)), order)
     const tops = await drawn.locator('.figure-block-sheet > *:not(svg)').evaluateAll(nodes => nodes

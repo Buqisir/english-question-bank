@@ -25,9 +25,10 @@
 | `image` | `rect`、`crop`、`label`、`areas` | 从同一张原图里截的一块（照片） |
 
 - 字的几个键都可以不写：`align`（center / left / right）、`lineHeight`（1 到 2）、`color`（字色，框线仍是黑的）、
-  `size`（这个构件的字号，原图像素，不写就用全图的 `fontSize`）、`rotate`（-90 到 90 度，不收 0）。
+  `size`（这个构件的字号，原图像素，不写就用全图的 `fontSize`）、`rotate`（-90 到 90 度，不收 0，花边框不能转）。
   转角度时 `rect` 写转完以后占的那块地方，字以它的中心为轴，不折行；手机上下排时不转，字号也一律和正文一样。
 - `fill` 是框的底色。颜色只收 `#rgb` 和 `#rrggbb`。框里的字和底色对比度至少 3；原卷本来更低的，字色取看得清的最近一档，并在做图清单里说明。
+- 手机上下排以后，框外的字都落在白纸上：要上下排的图里，压在色块上的浅色字写进带 `fill` 的框，单独的浅色 `text` 会被拒收。
 - `border: "none"` 又没有字、没有底色的框拒收。
 - `paragraphs` 是 `[{ runs: [{ text, marks? }], indent? }]`，`marks` 收 bold、italic、underline。
 - `areas` 是图里的小部位：`{ id, label, outline: [[x, y], …] }`，和构件一样能被引用。

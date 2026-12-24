@@ -38,6 +38,11 @@ figure[style*="max-height:none"] > .figure-block {
   overflow: visible;
 }
 
+/* 不拆的图里线和画盖在先写的构件上面，不能挡住下面的字：照样能选、能点。 */
+[data-figure-whole] :is(.figure-block-lines, [data-figure-part="path"], [data-figure-part="image"]) {
+  pointer-events: none;
+}
+
 .figure-block-lines path,
 .figure-block-fan path {
   fill: none;
@@ -75,7 +80,7 @@ figure[style*="max-height:none"] > .figure-block {
   box-sizing: border-box;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: var(--size, 1em);
+  font-size: var(--figure-size, 1em);
   line-height: var(--leading, 1.25);
 }
 
@@ -91,7 +96,7 @@ figure[style*="max-height:none"] > .figure-block {
 
 .figure-block-paragraph {
   display: block;
-  color: var(--ink, inherit);
+  color: var(--figure-ink, inherit);
   text-wrap: balance;
 }
 
@@ -110,7 +115,7 @@ figure[style*="max-height:none"] > .figure-block {
   top: 50%;
   left: 50%;
   padding: 0;
-  transform: translate(-50%, -50%) rotate(var(--turn));
+  transform: translate(-50%, -50%) rotate(var(--figure-turn));
 }
 
 .figure-block [data-figure-turned] .figure-block-paragraph {
@@ -139,7 +144,7 @@ figure[style*="max-height:none"] > .figure-block {
 }
 
 [data-figure-part="box"] {
-  background: var(--fill, #fff);
+  background: var(--figure-fill, #fff);
   border: var(--stroke) solid currentColor;
 }
 
@@ -147,12 +152,12 @@ figure[style*="max-height:none"] > .figure-block {
   border: none;
 }
 
-[data-figure-part="box"] .figure-block-words {
+[data-figure-part="box"]:where(:not([data-figure-turned])) .figure-block-words {
   padding: 0.1em 0.2em;
 }
 
 /* 成段的字离框线远一点。 */
-[data-figure-part="box"][data-figure-full] .figure-block-words {
+[data-figure-part="box"][data-figure-full]:where(:not([data-figure-turned])) .figure-block-words {
   padding-inline: 0.4em;
 }
 
@@ -168,7 +173,7 @@ figure[style*="max-height:none"] > .figure-block {
 
 :is([data-figure-border="double"], [data-figure-border="hatch"],
     [data-figure-border="stripes"], [data-figure-border="cross"]) > .figure-block-words {
-  background: var(--fill, #fff);
+  background: var(--figure-fill, #fff);
   border: var(--stroke) solid currentColor;
 }
 
