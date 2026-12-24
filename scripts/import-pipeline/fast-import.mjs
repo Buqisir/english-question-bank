@@ -27,6 +27,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SOURCE_COMPARE_ASK, sourceCompareSheets } from './lib-source-compare.mjs'
+import { markSourceHeadings } from './lib-source-headings.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { buildNck1ProductRefreshProjection, loadNck1ReviewSource, reviewBundleFilePaths } from '../../server/import-review/revisionProjection.mjs'
@@ -523,26 +524,8 @@ function applySubtitlesAndCheckWatermarks(ctx) {
   const flags = readFlags(ctx)
   const file = materializationPath(ctx)
   const materialization = readJson(file)
-  const wanted = flags.flatMap((flag) => flag.subtitles || [])
-  const edits = []
-  const missing = []
-  for (const subtitle of wanted) {
-    const text = String(subtitle.text || '').trim()
-    let hit = false
-    materialization.groups.forEach((group, groupIndex) => (group.blocks || []).forEach((block, blockIndex) => {
-      // A seven-choice blank can stand in a subtitle position; workers flag it as `__39__`.
-      const blockText = (block.content || []).map((item) => item.kind === 'blank_ref'
-        ? `__${String(item.blankId).split(':').at(-1)}__` : item.text || '').join('').trim()
-      if (block.kind !== 'paragraph' || blockText !== text) return
-      hit = true
-      if (block.role === 'subtitle') return
-      edits.push({ target: `/groups/${groupIndex}/blocks/${blockIndex}`, change: `role ${block.role || 'body'}→subtitle`,
-        reason: `篇内独立小标题“${text}”，校对 worker 对照原页标出；按卷面结构标为 subtitle，文字未改。` })
-      block.role = 'subtitle'
-    }))
-    if (!hit) missing.push(text)
-  }
-  if (missing.length) throw new Stop(`以下小标题在 Materialization 段落中找不到完全相同的文字，请人工处理后重跑：\n${missing.join('\n')}`)
+  const { edits, missing } = markSourceHeadings(materialization, flags)
+  if (missing.length) throw new Stop(`以下篇名或小标题在 Materialization 段落中找不到完全相同的文字，请人工处理后重跑：\n${missing.join('\n')}`)
   if (edits.length) {
     writeFileSync(file, `${JSON.stringify(materialization, null, 2)}\n`)
     const logPath = path.join(ctx.work, 'materialization-edits.json')
@@ -554,7 +537,8 @@ function applySubtitlesAndCheckWatermarks(ctx) {
   const leaks = [...new Set(flags.flatMap((flag) => flag.watermarks || []))]
     .filter((mark) => String(mark).trim() && text.includes(String(mark).trim().toLowerCase()))
   if (leaks.length) throw new Stop(`Materialization 里仍有水印文字：${leaks.join('、')}`)
-  return { subtitles: edits.length, watermarksChecked: flags.flatMap((flag) => flag.watermarks || []).length }
+  const titles = edits.filter(edit => edit.change.endsWith('→title')).length
+  return { subtitles: edits.length - titles, titles, watermarksChecked: flags.flatMap((flag) => flag.watermarks || []).length }
 }
 
 const answerComparisonPath = ctx => path.join(ctx.work, 'handoff/qa/answer-key-comparison.json')
@@ -944,7 +928,7 @@ async function afterProofread(ctx, args) {
   // The figure block step goes here once figure blocks reach the import (BUB-619).
   await text.hold('题图', () => recutFigures(ctx, args))
   if (text.blocked) text.settle(`小标题、${TEXT_CHECKS}`)
-  await text.hold('小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  await text.hold('篇名、小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
   if (text.blocked) text.settle(TEXT_CHECKS)
   // From here the checks only read the paper.
   await text.hold('拼写修订', () => reviewSpelling(ctx))

@@ -7,9 +7,11 @@
 import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
+import { markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 
 const LATIN = 'A-Za-z'
-const MARK_POLICIES = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
+// Policies whose reviews admit source_mark edits.
+export const MARK_POLICIES = [TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5]
 const WORD_LEFT = /[\p{L}\p{N}'’]+[)”’]?$/u
 const WORD_RIGHT = /^[(“‘]?[\p{L}\p{N}'’]+/u
 
@@ -88,7 +90,8 @@ export const effectiveText = target => {
 
 // Adds the fixes to a sealed review. Existing decisions are kept; a new edit that overlaps one is
 // dropped. Option-punctuation fixes come in as explicit edits (see optionPunctuationEdits).
-export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
+// `emphasis` (jsonPointer → ranges, loadSpellingSourceEmphasis) keeps a mark fix on one side of a mark boundary.
+export function planReviewTextEdits(review, rules, extraEdits = new Map(), emphasis = new Map()) {
   const next = structuredClone(review)
   const changes = []
   for (const target of next.targets) {
@@ -97,7 +100,8 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map()) {
     // A transcript takes only edits a person pointed at (X1): no page-wide rule rewrites what was heard.
     const proposed = (/^\/listening\/transcript\//u.test(target.jsonPointer)
       ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE)
-      : [...goldenFixes(target.before, rules), ...markFixes(target.before, rules), ...extra])
+      : [...goldenFixes(target.before, rules), ...markFixes(target.before, rules)
+        .flatMap(edit => markEditClearOfEmphasis(edit, emphasis.get(target.jsonPointer) ?? []) ?? []), ...extra])
       .sort((a, b) => a.start - b.start)
     const kept = []
     for (const edit of proposed) {

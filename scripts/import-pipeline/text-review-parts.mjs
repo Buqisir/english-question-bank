@@ -18,7 +18,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { crossesSourceEmphasis, loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
+import { MARK_POLICIES } from './lib-text-repair.mjs'
+import { crossesSourceEmphasis, loadSpellingSourceEmphasis, markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
 import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY_V5 } from '../../server/paper-import/spellingReview.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
@@ -335,13 +336,16 @@ function auto(requestPath) {
     const ranges = emphasis.get(target.jsonPointer) || []
     const mechanical = request.report.schemaVersion === TEXT_REVIEW_POLICY_V5
       ? withGoldenTypography(target.before, mechanicalCorrections(target.before)) : mechanicalCorrections(target.before)
-    const mechanicalCorrectionsKept = mechanical.filter(correction => {
+    let narrowed = false
+    const mechanicalCorrectionsKept = mechanical.flatMap(correction => {
       // A whole-token source correction owns any intersecting typography.
       if (slot.corrections.some(edit => correction.start < edit.start + edit.before.length
-        && edit.start < correction.start + correction.before.length)) return false
-      if (!crossesSourceEmphasis(correction, ranges)) return true
+        && edit.start < correction.start + correction.before.length)) return []
+      if (!crossesSourceEmphasis(correction, ranges)) return [correction]
+      const clear = MARK_POLICIES.includes(request.report.schemaVersion) ? markEditClearOfEmphasis(correction, ranges) : null
+      if (clear) { narrowed = true; return [clear] }
       skippedMechanical.push({ jsonPointer: target.jsonPointer, correction, ranges })
-      return false
+      return []
     })
     for (const correction of slot.corrections) {
       if (crossesSourceEmphasis(correction, ranges)) crossingAgentCorrections.push({ jsonPointer: target.jsonPointer, correction, ranges })
@@ -355,7 +359,7 @@ function auto(requestPath) {
         problems.push(`${target.jsonPointer}: “${previous.before}” overlaps “${corrections[index].before}”`)
       }
     }
-    const typography = corrections.some((correction) => ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category))
+    const typography = narrowed || corrections.some((correction) => ['punctuation', 'whitespace', 'golden_typography'].includes(correction.category))
     const decision = slot.notes.length ? 'uncertain' : corrections.length ? 'correct' : 'unchanged'
     const note = [...new Set([...slot.notes, ...slot.reasons,
       ...(skipped ? ['跨强调边界，保留原排印'] : []),
