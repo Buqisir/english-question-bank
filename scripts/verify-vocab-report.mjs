@@ -161,6 +161,7 @@ try {
   assert.equal(revised.changed, true)
   assert.deepEqual(revised.of('grue'), ['pending/definition-changed'])
   assert.deepEqual(revised.of('zibble'), ['excluded/asked'])
+  assert.deepEqual(run(passage.replace('Bill said a grue is called', 'Bill said – a grue is called'), judgment).of('grue'), ['explained/defined'], '那一句只改了标点，判断照用')
   assert.deepEqual(run('He saw Marvo and Rose.', { textSha: 'old', names: ['Marvo'] }).of('rose'), ['pending/name-or-word'], '返修新加的人名不直接当课标词')
   assert.deepEqual(run('He saw biopsies (活检). A biopsy is a quoll.', null).of('biopsy'), ['explained/noted'], '词典没有的词，注释管到单复数')
   // 没人核过的篇：大写词不自动算专名，都留待核。

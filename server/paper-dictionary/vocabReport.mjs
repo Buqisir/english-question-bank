@@ -57,7 +57,8 @@ export function passageTextSha(text) {
   const words = curly(text).replace(HINT, '_').toLowerCase().match(/[a-zà-ÿ]+/gu) ?? []
   return sha(words.join(' '))
 }
-export const sentenceSha = text => sha(curly(text).replace(/\s+/gu, ' ').trim())
+/** 写明意思的那一句也只看词：返修只补破折号、改标点时，判断照用。 */
+export const sentenceSha = passageTextSha
 
 const WORD_BREAK = /\s+|—|…/u
 /** 一段里的英文词数，人名也算；中文注释、空和题号不算。和归类用的 counted 不是一个数。 */
