@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
-import { compareGaps, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256 } from './lib-listening-recording-check.mjs'
+import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256 } from './lib-listening-recording-check.mjs'
 import { holds, splitRepeats } from './listening-recording-check.mjs'
 
 // One engine's reading: a word every 0.4 s.
@@ -149,6 +149,29 @@ test('a name a question asks about stays guarded when one engine adds a word; on
   assert.equal(open(text, heard(june, june, ['I think June just went home early.', text.slice(3)]), { questions }).length, 1)
   const sadiq = 'I think Sadiq went home early.'
   assert.deepEqual(judge('W: I think Sadik went home early.', heard(sadiq, sadiq, [sadiq, 'I think Sadik went home early.'])).map(({ kind }) => kind), ['name'])
+})
+
+test('a name the questions print the way it was heard stops, printed as written it stays a reminder; each says what is printed', () => {
+  const seen = (text, said, questions, second) => judge(text, heard(said, said, second), { questions }).map(item => [item.kind, item.printed])
+  const island = 'W: They were visiting their aunt on Mohegan Island three years ago.', monhegan = island.slice(3).replace('Mohegan', 'Monhegan')
+  const asks = (...options) => [{ stem: 'Where did it happen?', options }]
+  assert.deepEqual(seen(island, monhegan, asks('On Monhegan Island.', 'In Cumberland.')), [['unheard', '题目印的是 Monhegan，和录音一样']])
+  assert.deepEqual(seen('W: Have you seen Sadik at the office?', 'Have you seen Sadiq at the office?', [{ stem: 'What did Sadik do?' }]), [['name', '题目印的是 Sadik，和原文一样']])
+  assert.deepEqual(seen(island, monhegan, asks('On Monhegan Island.', 'On Mohegan Island.')), [['unheard', '题目两种写法都印了：Mohegan、Monhegan']])
+  assert.deepEqual(seen(island, monhegan, asks('On an island.')), [['name', '题目没印']])
+  // One engine with the printed name is enough.
+  assert.deepEqual(judge(island, heard(monhegan, island.slice(3)), { questions: asks('On Monhegan Island.') }).map(({ kind }) => kind), ['disputed'])
+  assert.deepEqual(judge(island, heard(monhegan, island.slice(3)), { questions: asks('On an island.') }), [])
+  const player = 'M: What is hard about being an Indianan basketball player?'
+  assert.deepEqual(seen(player, player.slice(3).replace('Indianan', 'Indiana'), [{ stem: 'What do we know about Indiana?' }]), [['unheard', '题目印的是 Indiana，和录音一样']])
+  // Common words that start an option are no names, and one printed name says nothing of the one beside it.
+  assert.deepEqual(seen('W: Hello, this is City Bank. Can I help you today?', 'Hello, this is Citibank. Can I help you today?', asks('Bank clerk.', 'City guide.')), [['unheard', '题目没印']])
+  assert.deepEqual(seen("W: Hello, this is Car's Commercial Cleaning. May I help you?", "Hello, this is Carl's Commercial Cleaning. May I help you?", asks('Car cleaning.', 'Car repair.')), [['unheard', '题目没印']])
+  assert.deepEqual(seen('W: Professor Brooks, I am Vicky Comore in your class.', 'Professor Brooks, I am Vicki Hillmore in your class.', [{ stem: 'What is Vicky doing?' }]), [['unheard', '题目印的是 Vicky，和原文一样；Comore 题目没印']])
+  const [item] = judge(island, heard(monhegan), { questions: asks('On Monhegan Island.') })
+  assert.match(describeDifference(item), /题目印的是 Monhegan，和录音一样/u)
+  assert.equal(item.key, judge(island, heard(monhegan))[0].key, 'a reason stays with its spot')
+  assert.equal('printed' in judge('W: The room was cold.', heard('The room was old.'))[0], false)
 })
 
 test('a negation the transcript leaves out stops when one engine hears it', () => {

@@ -11,6 +11,8 @@ and Whisper turbo and writes `listening-recording-check-v1.json`, bound to the r
 and each cut. `fast-import.mjs` and both repair commands run it; paper QA, every upload and the 完工单 read it.
 What counts as a difference is listed at the top of `lib-listening-recording-check.mjs`. An open difference
 is settled by correcting the transcript or by a reason in `<work>/recording-check-reasons.json`.
+A name that differs says what the questions print (`题目印的是 …` / `题目没印`). Printed the way it was heard, or both ways, it
+stops; printed as written, it is judged as before. Nothing passes on its own because a question prints it.
 A new paper needs every playable material checked and a transcript from the recording; a repair needs only
 the materials whose transcript or cut it changed.
 
