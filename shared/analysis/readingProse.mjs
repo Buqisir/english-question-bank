@@ -166,7 +166,7 @@ export function passagePlace(group, paragraphId) {
     const text = texts[index] ?? ''
     return text.split(/\s+/u).length <= 14 && !/[.!?]["”’]?$/u.test(text) ? Number(text.match(/^(\d{1,2})\s+\p{L}/u)?.[1] ?? NaN) : NaN
   }
-  const ranked = new Set(texts.keys().filter(index =>
+  const ranked = new Set([...texts.keys()].filter(index =>
     rank(index) === rank(index - 1) + 1 || rank(index) === rank(index + 1) - 1))
   for (const index of [...ranked]) if (index > 1 && short[index - 1] && !ranked.has(index - 1)) ranked.add(index - 1)
   const headingRoles = paragraphs.map((paragraph, index) => {
