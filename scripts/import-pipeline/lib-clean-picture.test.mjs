@@ -70,6 +70,14 @@ test('a wider cut keeps the printed size, and names what it brings in or leaves 
   equal(run({ region: box(0.2, 0.219, 0.4, 0.381), dropped: ['Below'] }, stray).reason, undefined)
 })
 
+test('an option picture in a measured box keeps its range', () => {
+  const option = figureLayout => { const sources = paper(); sources.materialization.groups = [{ questions: [{ ...figureLayout, options: [{ figure: { mediaId: 'media:p:1' } }] }] }]; return sources }
+  const wide = { region: box(0.1, 0.1, 0.6, 0.6), added: ['Title'] }
+  match(run(wide, option({ figureLayout: { intent: {} } })).reason, /换范围会拉扁/u)
+  equal(run({ region: box(0.2, 0.2, 0.4, 0.4) }, option({ figureLayout: { intent: {} } })).reason, undefined)
+  equal(run(wide, option({})).reason, undefined)
+})
+
 test('a new range may leave out plain white paper of any width, never ink', () => {
   // The ink nearest the left edge starts at 84 of 400; the old range starts at 0.1.
   const roomy = paper()
