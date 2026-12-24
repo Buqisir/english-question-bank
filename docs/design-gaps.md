@@ -138,6 +138,7 @@ token 的扩展用法。
 - **想要的值**：Owner 2026-11-15 定 Button 加一档 52px 胶囊大号，照登录键原来手写的样子（原 `auth/LoginPage.css` `.login-submit`）。一是高 52（和登录页输入框同高），全站控件高度没有 token。二是字号 15，不在字号阶梯上（control 13 / sm 14 / md 16）。三是填充时那层影子 `0 8px 24px rgb(27 43 51 / 0.18)`，比 `--elev-3` 沉得多、浓得多，DESIGN §4 四档高度里没有。若收编，候选名 `--eqb-control-height-pill`（52）、`--eqb-font-size-cta`（15，或改用 sm 14 / md 16，会改登录键的样子）、`--elev-cta`（或改用 `--elev-3`，会改样子）。
 - **临时方案**：三个都写成 `[data-size='pill']` 规则里的具名变量（`--eqb-button-pill-height`、`--eqb-button-pill-font-size`、`--eqb-button-pill-shadow`），注释写出处是原 `.login-submit`。记录在 `design/components-2026-11-13/migrate-waiting-3/README.md`。
 - **2026-11-16 收了两个**：Owner 选登录键方案 A，字号改用 `--eqb-font-size-md`（16），影子改用 `--elev-3`，`--eqb-button-pill-font-size`、`--eqb-button-pill-shadow` 删掉。剩下高 52 一个缺口，照旧。
+- **2026-12-23 多了第二处**：手机上听力页的主键（Owner 定），也走 `Button size="pill"`，高度仍只写在 `button.css` 一处，所以还不收 token。讲评卡里挨着原句的播放键用 48（`phone/listeningPhone.css` 改同一个变量），听写页的大圆播放键用 72，都没有 token。
 
 ## 2026-11-15 纸面阴影和整页灰块的几处尺寸（`app/src/features/draft-paper/DraftPaperWorkbench.css` `.draft-skeleton-sheet`；`app/src/features/paper-browse/paperBrowsePage.css` `.paper-browse-skeleton-*`；`vocabularyPracticePage.css`、`vocabularyDictationPage.css` 的灰块几条）
 
