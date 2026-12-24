@@ -105,6 +105,7 @@ const ROUTES = [
   ['X2.', 1, 'source-check'],
   ['X3.', 1, 'source-check'],
   ['X4.', 1, 'source-check'],
+  ['LA', 1, 'source-check'], // listening translation and explanation (BUB-682): rewritten through lecture-redo
   ['F1.', 6, 'code-ticket'], // a character the paper fonts cannot draw
   // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says
   // otherwise. A missing mark is the page's quote matching: the known causes were fixed in BUB-633, so

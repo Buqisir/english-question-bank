@@ -92,7 +92,7 @@ export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
   const unchecked = [...paper.unchecked]
   const boxes = evidence && confirmation
   const issues = [
-    ...dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, writingGivens: paper.writingGivens, listeningSegments: paper.listeningSegments,
+    ...dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, writingGivens: paper.writingGivens, listeningSegments: paper.listeningSegments, listeningAnalysis: paper.analyses.listening,
       lineWraps: boxes ? lineWrapRows({ materialization: source, evidence, confirmation }, paragraphJoins) : [],
       overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation) }),
     ...storedTextIssues(materialization),

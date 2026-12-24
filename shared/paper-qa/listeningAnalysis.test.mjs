@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { checkListeningAnalysis } from './listeningAnalysis.mjs'
+
+const analysis = ({ transcript, translationZh, summaryZh = '两人聊天。', reasonZh = '选 A。', distractors = [] }) => ({
+  materials: { m1: { segmentId: 'listening-text-1', questionIds: ['question:listening:1'], transcript, translationZh, summaryZh } },
+  questions: { 'question:listening:1': { questionId: 'question:listening:1', reasonZh, distractors } },
+})
+const rules = given => checkListeningAnalysis(analysis(given)).map(({ ruleId }) => ruleId.split('.')[0])
+
+const transcript = 'M: Our team has a strong defense.\nW: We will win by two goals.\nM: I hope so.'
+const translationZh = '男：我们队防守很强。\n女：我们会赢两球。\n男：但愿如此。'
+
+test('a complete translation and a right explanation pass', () => {
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '男士说防守很强（a strong defense），女士认为会赢（win by two goals）。' }), [])
+  assert.deepEqual(checkListeningAnalysis(null), [])
+})
+
+test('LA1: a lost turn, or a translation far too short', () => {
+  assert.deepEqual(rules({ transcript, translationZh: '男：我们队防守很强……但愿如此。\n女：我们会赢两球。' }), ['LA1'])
+  assert.deepEqual(rules({ transcript: `${'one two three four five '.repeat(10)}.`, translationZh: '一段缩写。' }), ['LA1'])
+})
+
+test('LA1: a wrapped line, two turns on one line and printed word lists are no lost turns', () => {
+  assert.deepEqual(rules({ transcript: 'M: Our team has\na strong defense. W: We will win by two goals.\nM: I hope so.\n★ 德比战（derby），同城球队的比赛。', translationZh: `${translationZh}\n附注：德比战是同城球队的比赛。` }), [])
+})
+
+test('LA2: words given to the wrong speaker', () => {
+  assert.deepEqual(rules({ transcript, translationZh, distractors: [{ label: 'B', explanationZh: '女士认为防守很强（a strong defense）。' }] }), ['LA2'])
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '赢两球（two goals）是男士说的。' }), ['LA2'])
+})
+
+test('LA2: a name, a request to the other speaker and a phrase both say are no swap', () => {
+  const named = { transcript: 'M: It was Mr. Cranston. I will win. Tell me why.\nW: Because I will win and I share your vision.', translationZh: '男：是克兰斯顿先生。我会赢。说说为什么。\n女：因为我会赢，我认同你们的愿景。' }
+  assert.deepEqual(rules({ ...named, reasonZh: '女士提到克兰斯顿先生（Mr. Cranston）。女士说会赢（will win）。男士让女士说明愿景（share your vision）。' }), [])
+})
+
+test('LA3: a note on our own transcript, in the translation, the summary or the explanation', () => {
+  assert.deepEqual(rules({ transcript, translationZh: `${translationZh}\n注：人名沿用封存转写。` }), ['LA3'])
+  assert.deepEqual(rules({ transcript, translationZh, summaryZh: '两人聊天。原转写保留原有用词。', reasonZh: '选 A。转写中的 320 表示 3:20。' }), ['LA3', 'LA3'])
+})

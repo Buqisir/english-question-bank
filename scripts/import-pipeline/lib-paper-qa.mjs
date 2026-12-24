@@ -22,6 +22,7 @@ import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/p
 import { DATA_TEXT_RULES_VERSION, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn } from '../../shared/paper-qa/dataText.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
+import { LISTENING_ANALYSIS_RULES_VERSION, checkListeningAnalysis } from '../../shared/paper-qa/listeningAnalysis.mjs'
 import { LISTENING_EDGE_RULES_VERSION } from '../../shared/paper-qa/listeningEdges.mjs'
 import { PAPER_GLYPH_RULES_VERSION, checkPaperGlyphs } from '../../shared/paper-qa/paperGlyphs.mjs'
 import { G1_RULE_ID, WRITING_GIVENS_RULES_VERSION, checkApplicationGivens } from '../../shared/paper-qa/writingGivens.mjs'
@@ -167,7 +168,7 @@ function wordSplitIssues(materialization, words, isKnown) {
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], pageMarks = new Set(), isKnown = openFullDictionary() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), isKnown = openFullDictionary() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -195,7 +196,8 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
     ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks),
-    ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins)]
+    ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
+    ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
 
 const dataIssue = (ruleId, level, spot, excerpt, message) => ({ key: issueKey({ ruleId, excerpt: `${spot}:${excerpt}` }), ruleId, level, message, excerpt, products: [{ product: 'data' }] })
@@ -463,7 +465,7 @@ export function writingGivensStop(materialization, { writingGivens = [], decisio
 
 export function withDataQa(report, materialization, options = {}) {
   const issues = dataQaIssues(materialization, options)
-  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION, SPLICED_TEXT_RULES_VERSION, DATA_TEXT_RULES_VERSION], issues: [...issues, ...report.issues] }
+  return { ...report, rules: [...report.rules, ANSWER_KEY_RULES_VERSION, WRITING_GIVENS_RULES_VERSION, WORD_SPLIT_RULES_VERSION, SPLICED_TEXT_RULES_VERSION, DATA_TEXT_RULES_VERSION, LISTENING_ANALYSIS_RULES_VERSION], issues: [...issues, ...report.issues] }
 }
 
 // E1–E4 (BUB-689): essay text kept inside its label, one essay stored as two, a declared essay dropped,
