@@ -121,6 +121,26 @@ for (const [hasSource, hasAi, expected] of [
   // Wording that occurs twice in the answer keeps its printed text, and is reported.
   assert.deepEqual(reviewed, { paragraphs: { p1: 'We sat in two seconds’ silence.', p2: 'The class – if any – left.' },
     unplaced: [{ groupId: continuationGroupId, before: 'Same', after: 'Twice', paragraphIds: ['p3', 'p4'] }] })
+  // Spaces at the edge of a correction go with it; neighbours stay apart; wording
+  // that runs over two paragraphs is reported, never half changed.
+  const place = (texts, answer, changes) => {
+    let from = 0
+    const corrections = changes.map(([before, after]) => {
+      const start = answer.indexOf(before, from)
+      from = start + before.length
+      return { start, before, after }
+    })
+    const printed = texts.map((text, index) => ({ paragraphId: `p${index}`, text }))
+    const result = reviewedEssays({ sourceReferences: { groups: [{ groupId: 'g', essays: { entries: [{ paragraphs: printed }] } }] },
+      materialization: { groups: [{ groupId: 'g', writingTask: { officialModelAnswer: answer } }] },
+      spellingReview: { targets: [{ jsonPointer: '/groups/0/writingTask/officialModelAnswer', corrections }] } })
+    return [printed.map(({ paragraphId, text }) => result.paragraphs[paragraphId] ?? text), result.unplaced.map(item => item.paragraphIds)]
+  }
+  assert.deepEqual(place(['the rules. ” Then “ go on'], 'the rules. ” Then\n“ go on', [[' ”', '”'], ['“ ', '“']]), [['the rules.” Then “go on'], []])
+  assert.deepEqual(place(['“ Stop. ”'], '“ Stop. ”', [['“ ', '“'], [' ”', '”']]), [['“Stop.”'], []])
+  assert.deepEqual(place(['wait , then'], 'wait , then', [[' ', '']]), [['wait, then'], []])
+  assert.deepEqual(place(['one two three'], 'one \ntwo three', [['one ', 'One '], ['\ntwo', 'too']]), [['One too three'], []])
+  assert.deepEqual(place(['He left.', 'She ran.'], 'He left.\nShe ran.', [['left.\nShe', 'left. she']]), [['He left.', 'She ran.'], [['p0', 'p1']]])
   const html = buildCompanionAnalysisHtml({ projection: { ...writingProjection, sourceReferences, reviewedEssays: reviewed } })
   assert.ok(html.includes('We sat in two seconds’ silence.') && html.includes('The class – if any – left.'))
   assert.ok(!html.includes('two second’s'))

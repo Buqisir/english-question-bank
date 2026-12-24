@@ -154,6 +154,7 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
     if (typeof raw !== 'string' || !corrections.length) continue
     const answer = compact(raw)
     const placed = new Set()
+    const partial = new Map()
     const paragraphs = group.essays.entries.flatMap(sourceReferenceBlocks)
       .flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : [])
     for (const paragraph of paragraphs) {
@@ -161,12 +162,23 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
       const at = printed.text ? answer.text.indexOf(printed.text) : -1
       if (at < 0 || at !== answer.text.lastIndexOf(printed.text)) continue
       let text = paragraph.text
+      let limit = text.length
       for (const correction of corrections.toReversed()) {
         const { start, before, after } = correction
-        const inside = answer.offsets.flatMap((offset, position) =>
-          offset >= start && offset < start + before.length ? [position - at] : [])
-        if (!inside.length || inside[0] < 0 || inside.at(-1) >= printed.offsets.length) continue
-        text = text.slice(0, printed.offsets[inside[0]]) + after + text.slice(printed.offsets[inside.at(-1)] + 1)
+        const end = printed.offsets.length
+        const first = answer.offsets.filter(offset => offset < start).length - at
+        const last = answer.offsets.filter(offset => offset < start + before.length).length - at
+        // Only spaces changed: they must stand between two letters of this paragraph.
+        if (first === last ? first <= 0 || first >= end : first < 0 || last > end) {
+          if (first < end && last > 0) partial.set(correction, [...(partial.get(correction) ?? []), paragraph.paragraphId])
+          continue
+        }
+        // Spaces at either edge of the old wording go with it, however many the paragraph prints.
+        const from = first === last || /^\s/u.test(before) ? (first ? printed.offsets[first - 1] + 1 : 0) : printed.offsets[first]
+        const to = Math.min(limit, first === last || /\s$/u.test(before) ? printed.offsets[last] ?? text.length
+          : printed.offsets[last - 1] + 1)
+        text = text.slice(0, from) + after + text.slice(to)
+        limit = from
         placed.add(correction)
       }
       if (text !== paragraph.text) reviewed[paragraph.paragraphId] = text
@@ -174,9 +186,9 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
     for (const correction of corrections) {
       const wording = compact(correction.before).text
       if (placed.has(correction) || !wording) continue
-      const standing = paragraphs.filter(paragraph => compact(paragraph.text).text.includes(wording))
-      if (standing.length) unplaced.push({ groupId: group.groupId, before: correction.before, after: correction.after,
-        paragraphIds: standing.map(paragraph => paragraph.paragraphId) })
+      const paragraphIds = partial.get(correction) ?? paragraphs
+        .filter(paragraph => compact(paragraph.text).text.includes(wording)).map(paragraph => paragraph.paragraphId)
+      if (paragraphIds.length) unplaced.push({ groupId: group.groupId, before: correction.before, after: correction.after, paragraphIds })
     }
   }
   return { paragraphs: reviewed, unplaced }
