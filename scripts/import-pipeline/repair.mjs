@@ -165,7 +165,7 @@ function replaceUniqueWord(text, before, after, where) {
 }
 
 // Grammar-fill answers are inserted into the lecture's completed sentences, quotes and blank
-// records. A case-only change keeps every offset, so these fields follow mechanically; prose
+// records. A case change or a removed space keeps the words, so these fields follow mechanically; prose
 // that still mentions the old form must be rewritten through lectureTextEdits.
 export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, correctedAnswer }, rewritten = new Set()) {
   const blank = analysis?.blanks?.[questionId]
@@ -227,7 +227,7 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
       }
     }
   }
-  if (leftover.length) stop(`${questionId} 长难句划线里还有旧答案，大小写同步管不到，要先重写讲评：${leftover.join('，')}`)
+  if (leftover.length) stop(`${questionId} 长难句划线里还有旧答案，自动同步管不到，要先重写讲评：${leftover.join('，')}`)
   const prose = [
     [['blanks', questionId, 'reason'], blank.reason],
     ...(blank.evidence ?? []).map((entry, index) => [['blanks', questionId, 'evidence', index, 'relation'], entry.relation]),
@@ -245,6 +245,11 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
 const isCaseOnly = ({ officialAnswer, correctedAnswer }) =>
   officialAnswer !== correctedAnswer && officialAnswer.toLowerCase() === correctedAnswer.toLowerCase()
 
+// A space printed inside a word (「has fuel(l) ed」) goes; every letter and mark stays.
+export const removesSpaceOnly = ({ officialAnswer, correctedAnswer }) => correctedAnswer.length < officialAnswer.length
+  && correctedAnswer.trim() === correctedAnswer
+  && officialAnswer.replace(/\s+/gu, '') === correctedAnswer.replace(/\s+/gu, '')
+
 // `replaced` names lectures the request already brings rewritten for the new answers (BUB-655).
 export function planLectureSync(documents, items, rewritten, replaced = new Set()) {
   const synced = []
@@ -253,8 +258,8 @@ export function planLectureSync(documents, items, rewritten, replaced = new Set(
     const mentions = Object.entries(documents).filter(([file, document]) => !replaced.has(file) && JSON.stringify(document).includes(`"${item.questionId}"`))
     if (!mentions.length) continue
     const grammarOnly = mentions.length === 1 && mentions[0][0] === GRAMMAR_ANALYSIS
-    if (!grammarOnly || !isCaseOnly(item)) {
-      stop(`${item.id}：${mentions.map(([file]) => file).join('、')} 讲评依赖这道题的答案，只有语法填空大小写可自动同步；其他答案更正要先重写讲评`)
+    if (!grammarOnly || (!isCaseOnly(item) && !removesSpaceOnly(item))) {
+      stop(`${item.id}：${mentions.map(([file]) => file).join('、')} 讲评依赖这道题的答案，只有语法填空改大小写、去空格可自动同步；其他答案更正要先重写讲评`)
     }
     const result = syncGrammarAnswerCase(documents[GRAMMAR_ANALYSIS], item, rewritten)
     synced.push({ item: item.id, file: GRAMMAR_ANALYSIS, changed: result.changed })

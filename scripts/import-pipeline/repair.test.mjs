@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { recordPublication } from './repair-from-walk.mjs'
-import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, replaceListeningLecture, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
+import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, removesSpaceOnly, replaceListeningLecture, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
 
 const paperId = 'paper-fixture'
 const q60 = `question:${paperId}:60`
@@ -126,6 +126,25 @@ test('listeningLecture needs a listening correction and the revision it was writ
   deepStrictEqual(validateRepairRequest(request), request)
   throws(() => validateRepairRequest({ ...request, baseRevisionId: undefined }), /baseRevisionId/u)
   throws(() => validateRepairRequest({ ...request, items: [item('question:paper-x:56')] }), /没有改听力答案/u)
+})
+
+test('planLectureSync carries an answer that only loses a space, and nothing that changes a letter', () => {
+  const spaced = { ...item, officialAnswer: 'has fuel(l) ed', correctedAnswer: 'has fuel(l)ed' }
+  const document = JSON.parse(JSON.stringify(grammar()).replaceAll('Compared', spaced.officialAnswer)
+    .replace('源答案为 has fuel(l) ed，沿用官方词形。', '用现在完成时。'))
+  const teaching = document.groups.g.teachingContent
+  const insertion = teaching.annotations[1].sourceRanges[0]
+  insertion.end = insertion.start + spaced.officialAnswer.length
+  const documents = { 'analysis-grammar.json': document }
+  planLectureSync(documents, [spaced], new Set())
+  equal(document.blanks[q60].answer, 'has fuel(l)ed')
+  const [moved] = document.groups.g.teachingContent.annotations[1].sourceRanges
+  equal(document.groups.g.teachingContent.completedSourceTexts[0].text.slice(moved.start, moved.end), 'has fuel(l)ed')
+  equal(moved.quote, 'has fuel(l)ed')
+  equal(JSON.stringify(documents).includes('has fuel(l) ed'), false)
+  const loses = (officialAnswer, correctedAnswer) => removesSpaceOnly({ officialAnswer, correctedAnswer })
+  deepStrictEqual([loses('fuel(l) ed', 'fuel(l)ed'), loses('fuel(l) ed', 'fuelled'), loses('fuel(l)ed', 'fuel(l) ed'), loses('a b', 'a b'), loses('A b', 'ab'), loses('a b ', 'a b ')],
+    [true, false, false, false, false, false])
 })
 
 test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {

@@ -46,7 +46,7 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { requireSimilarDependency } from '../similar/after-publish.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { applyGrammarLabels, GRAMMAR_LABEL_RULE, MISSING_METADATA_RULE } from './lib-grammar-label.mjs'
-import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, softPublish, unversionedReferences } from './repair.mjs'
+import { MATERIALIZATION_FILE, mergeAnswerCorrections, nameReferencesProducer, pdfPages, planLectureSync, removesSpaceOnly, softPublish, unversionedReferences } from './repair.mjs'
 import { planWritingPromptGivens } from './writing-prompt-givens.mjs'
 import { G1_RULE_ID } from '../../shared/paper-qa/writingGivens.mjs'
 import { G2_RULE_ID } from '../../shared/paper-qa/writingGivenRoles.mjs'
@@ -70,6 +70,8 @@ const LISTENING_EVIDENCE = /^listening-review-evidence\//u
 const PASSAGE_TARGET = /^\/groups\/\d+(\/blocks\/\d+(?:\/rows\/\d+\/cells\/\d+|\/columns\/\d+\/blocks\/\d+)*)\/content\/(\d+)\/text$/u
 // Owner 2026-12-09: grammar-fill answers capitalized mid-sentence may be lowercased.
 export const APPROVED_ANSWER_RULES = new Map([['A1.grammar-answer-capitalized-mid-sentence', '2026-12-09T15:16:00Z']])
+// One answer the Owner agreed to by card: a space printed inside a word goes, nothing else (BUB-635).
+export const REVIEWED_ANSWER_SPACE_RULE = 'A2.reviewed-answer-space'
 const NOT_YET = {
   'T2.hyphen-joined-dash': '是破折号还是并列省略缺空格要看句意：对照原卷后用 X1 写明改法（rain – your / nano- and）',
   'T2.hyphen-joined-dash-suspect': '疑似破折号或多余连字符：对照原卷和句意后用 X1 写明改法，合法复合词不改',
@@ -121,7 +123,7 @@ export function classifyFindings(report) {
     else if (ruleId === G1_RULE_ID && (finding.detail?.promptTitle || finding.detail?.letterTo || finding.detail?.ownerParts)) promptGivens.push(finding)
     else if (ruleId === G2_RULE_ID) promptGivens.push(finding)
     else if (ruleId.startsWith('W4.') && (findingQuestionNo(finding) !== null || findingQuestionId(finding))) options.push(finding)
-    else if (APPROVED_ANSWER_RULES.has(ruleId) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
+    else if ((APPROVED_ANSWER_RULES.has(ruleId) || ruleId === REVIEWED_ANSWER_SPACE_RULE) && Number.isInteger(finding.detail?.questionNo)) answers.push(finding)
     else if (ruleId.startsWith('A')) owner.push({ key: finding.key, reason: '改答案的规则未经 Owner 准许自动改' })
     else {
       const reason = NOT_YET[ruleId] ?? NOT_YET[ruleId.split('.')[0]] ?? NOT_YET[ruleId[0]] ?? '这条规则还没有确定的自动修法'
@@ -460,12 +462,23 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     const questionId = `question:${paperId}:${finding.detail.questionNo}`
     const official = materialization.answers.find(answer => answer.questionId === questionId)?.value
     const corrected = finding.detail.suggested
-    if (typeof official !== 'string' || corrected !== official.charAt(0).toLowerCase() + official.slice(1) || corrected === official) {
+    const bySpace = finding.ruleId === REVIEWED_ANSWER_SPACE_RULE
+    const { ownerRef, ownerAt } = finding.detail
+    if (bySpace && !(typeof ownerRef === 'string' && ownerRef.trim() && !Number.isNaN(Date.parse(ownerAt)))) {
+      owner.push({ key: finding.key, reason: '去答案里的空格要 Owner 先同意，条目需带 ownerRef 和 ownerAt' })
+      continue
+    }
+    const matches = typeof official === 'string' && typeof corrected === 'string' && (bySpace
+      ? finding.detail.officialAnswer === official && removesSpaceOnly({ officialAnswer: official, correctedAnswer: corrected })
+      : corrected !== official && corrected === official.charAt(0).toLowerCase() + official.slice(1))
+    if (!matches) {
       owner.push({ key: finding.key, reason: '答案原文或建议值对不上，交 Owner' })
       continue
     }
     const item = { id: finding.key, kind: 'answer_correction', questionId, officialAnswer: official, correctedAnswer: corrected,
-      reason: '句中空位，答案按小写', approval: { by: 'owner', ref: `approved-answer-rule:${finding.ruleId}`, at: APPROVED_ANSWER_RULES.get(finding.ruleId) } }
+      ...(bySpace
+        ? { reason: '一个词中间多了一个空格，去掉空格', approval: { by: 'owner', ref: ownerRef, at: ownerAt } }
+        : { reason: '句中空位，答案按小写', approval: { by: 'owner', ref: `approved-answer-rule:${finding.ruleId}`, at: APPROVED_ANSWER_RULES.get(finding.ruleId) } }) }
     try {
       planLectureSync(structuredClone(documents), [item], new Set())
       planLectureSync(documents, [item], new Set())
