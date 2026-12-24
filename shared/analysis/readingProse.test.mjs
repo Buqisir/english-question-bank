@@ -35,3 +35,9 @@ test('no sentence number where counting inside quoted speech gives another one',
   assert.equal(readingProseText('见[[q|They go home]]', quoted), '见第 1 段末句')
   assert.equal(readingProseText('见[[q|I was afraid]]', quoted), '见第 1 段第 2 句')
 })
+
+test('a paragraph that opens with a name like rPET is a new one; a lower-case rest of a page break is not', () => {
+  const texts = ['Bottles are everywhere.', 'rPET is not perfect.', 'and the rest of that line.']
+  const passage = { passage: { paragraphs: texts.map((text, index) => ({ paragraphId: `p${index}`, text })) } }
+  assert.deepEqual(texts.map((_, index) => passagePlace(passage, `p${index}`)), ['第 1 段', '第 2 段', '第 2 段'])
+})
