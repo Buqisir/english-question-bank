@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { deepStrictEqual } from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
@@ -21,13 +21,13 @@ import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../.
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
-import { mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
+import { mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, needsJoinSpace, readsMaterialJoins, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
@@ -200,6 +200,8 @@ export function textFindingFixed(finding, changes) {
 
 // --- projection helpers ------------------------------------------------------------------------
 
+const confirmationOf = bundle => (existsSync(path.join(bundle, CONFIRMATION_FILE)) ? readJson(path.join(bundle, CONFIRMATION_FILE)) : null)
+
 // The words the lectures quote, as the sealed canonical paper shows them, group by group in the order of the
 // materialization. They change with every edit (carryTextEdit), so the next edit reads the text before it.
 // The paper keeps the halves of a joined paragraph; `joins` are the ones the lectures may already read as one.
@@ -208,7 +210,7 @@ function lectureTexts(directory, documents, reviewJoins) {
     ? buildNck1SealedReviewProjection(directory, hydratedEvidenceBase(directory).revision, { requireAnalyses: true })
     : buildLocalReviewProjection(directory, { requireAnalyses: true })
   const joins = [
-    ...(projection.materialization.paragraphJoins ?? []).map(join => ({ ...join, space: (left, right) => (!join.joiner || needsJoinSpace(left, right) && !isAdjacentCjkText(left, right) ? join.separator : '') })),
+    ...(readsMaterialJoins(projection.materialization, confirmationOf(directory)) ? projection.materialization.paragraphJoins ?? [] : []).map(join => ({ ...join, space: (left, right) => (!join.joiner || needsJoinSpace(left, right) && !isAdjacentCjkText(left, right) ? join.separator : '') })),
     ...reviewJoins.map(join => ({ ...join, space: (left, right, index) => (needsJoinSpace(left, right, { hyphen: join.noSpaceBefore?.includes(index) ?? false }) ? ' ' : '') })),
   ]
   return projection.materialization.groups.map((source, order) => {
@@ -700,7 +702,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
   // against the transcript the review is checked with (the effective, reviewed source).
   let listeningChanged = false
-  let evidenceFiles = [], restoredListening = null
+  let evidenceFiles = [], restoredListening = null, recutClips = []
   if (plan.lostReadings.length) {
     // The replay judges the current text, so it also covers a transcript edited in this run.
     if (plan.listening.length) fail('同一轮不能既补回听力的一遍又重切别的段：分两轮做')
@@ -726,24 +728,30 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     listeningChanged = true
   }
   if (plan.listening.length) {
-    const transcript = loadNck1ReviewSource(bundle).materialization.listening?.transcript ?? []
-    // A script edited earlier keeps its clips without rule evidence for the new words. The kept recognition is
-    // replayed against today's script first; only the named clips take the new cut (BUB-682).
-    const before = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
-    const retained = before.method === RETAINED_LISTENING_NAVIGATION
-    if (retained) evidenceFiles = writeRestored(bundle, replayListeningRule(bundle, plan.listening))
-    let cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
-    if (retained) cuts = movedClips(plan.listening, before, cuts.review ?? readJson(path.join(bundle, LISTENING_REVIEW_FILE)))
-    fixed.push(...cuts.fixed)
-    skipped.push(...cuts.skipped)
-    if (cuts.review) {
-      writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review))
-      // A moved clip lets in or leaves out the first or last word of a sentence, so the sentence times follow.
-      const moved = plan.listening.filter(finding => cuts.fixed.includes(finding.key))
-        .map(finding => `/listening/transcript/${transcript.findIndex(segment => segment.segmentId === finding.detail.segmentId)}/text`)
-      const unmatched = documents['analysis-listening.json'] ? realignCutSentences(bundle, documents['analysis-listening.json'], [{ targets: moved }]) : []
-      if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
-      listeningChanged = true
+    const lecture = documents['analysis-listening.json']
+    // A script edited earlier keeps its clips without rule evidence for the new words, so its kept recognition is
+    // replayed against today's script first (BUB-682).
+    if (readJson(path.join(bundle, LISTENING_REVIEW_FILE)).method === RETAINED_LISTENING_NAVIGATION) {
+      const recut = recutEditedScript(bundle, plan.listening, lecture)
+      fixed.push(...recut.fixed)
+      skipped.push(...recut.skipped)
+      if (recut.restored) {
+        evidenceFiles = writeRestored(bundle, recut.restored)
+        if (lecture) documents['analysis-listening.json'] = recut.lecture
+        recutClips = recut.moved
+        listeningChanged = true
+      }
+    } else {
+      const { transcript = [] } = loadNck1ReviewSource(bundle).materialization.listening ?? {}
+      const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
+      fixed.push(...cuts.fixed)
+      skipped.push(...cuts.skipped)
+      if (cuts.review) {
+        writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review))
+        const unmatched = timeMovedClips(bundle, lecture, plan.listening.filter(finding => cuts.fixed.includes(finding.key)).map(finding => finding.detail.segmentId))
+        if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+        listeningChanged = true
+      }
     }
   }
   // A writing lecture that carries the printed essays follows them when a correction changes their wording.
@@ -760,7 +768,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     writeFileSync(path.join(bundle, name), text)
     lectureFiles.push(name)
   }
-  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
+  return { fixed, skipped, owner, changes, joins, restored, givensAdded, listeningChanged, evidenceFiles, restoredListening, recutClips, labels, answerItems: answerItems.map(entry => entry.item), lectureFiles, lectureMentions: [...new Set(lectureReview)], identity, policyUpgraded, absenceReview, reboundFiles: [...reboundFiles] }
 }
 
 export function followPrintedEssays(documents, before, after, gained = {}) {
@@ -777,29 +785,59 @@ export function followPrintedEssays(documents, before, after, gained = {}) {
   }
 }
 
-// A paper whose script was edited after its clips were cut: the review its rule gives for today's script.
-function replayListeningRule(bundle, findings) {
+// A moved clip lets in or leaves out the first or last word of a sentence, so the sentence times follow.
+function timeMovedClips(bundle, lecture, segmentIds) {
+  if (!lecture) return []
+  const { transcript } = loadNck1ReviewSource(bundle).materialization.listening
+  return realignCutSentences(bundle, lecture, [{ targets: segmentIds.map(id => `/listening/transcript/${transcript.findIndex(segment => segment.segmentId === id)}/text`) }])
+}
+
+const RECUT_REFUSED = new Set(['LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID', 'REPAIR_STOPPED'])
+
+/**
+ * Re-cuts the named segments of a paper whose script was edited after its clips were cut. All of it happens in
+ * a copy: the caller gets files to write, or every finding skipped with its reason, and the round goes on.
+ * `moved` lists every clip that changed, the unnamed ones too: a replay brings in an old edge that stands
+ * further out than the validator allows.
+ */
+export function recutEditedScript(bundle, findings, lecture, { source = editedScript, time = timeMovedClips } = {}) {
+  const copy = mkdtempSync(path.join(tmpdir(), 'eqb-recut-'))
+  try {
+    cpSync(bundle, copy, { recursive: true })
+    const { loaded, subject } = source(copy)
+    const before = readJson(path.join(copy, LISTENING_REVIEW_FILE))
+    const restored = restoreLostReadings({ directory: copy, findings: [], loaded, subject, recut: new Set(findings.map(finding => finding.detail?.segmentId)) })
+    writeRestored(copy, restored)
+    const review = repairListeningCuts({ directory: copy, findings, transcript: loaded.materialization.listening.transcript }).review ?? restored.review
+    const { fixed, skipped, moved } = movedClips(findings, before, review)
+    if (!fixed.length) return { restored: null, moved: [], fixed, skipped }
+    writeFileSync(path.join(copy, LISTENING_REVIEW_FILE), jsonText(review))
+    const timed = lecture && structuredClone(lecture)
+    const unmatched = time(copy, timed, moved.map(clip => clip.segmentId))
+    if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+    return { restored: { ...restored, review }, lecture: timed, moved, fixed, skipped }
+  } catch (error) {
+    if (!RECUT_REFUSED.has(error.code)) throw error
+    return { restored: null, moved: [], fixed: [], skipped: findings.map(finding => ({ key: finding.key, reason: `改过原文的卷没能重切：${error.message}` })) }
+  } finally { rmSync(copy, { recursive: true, force: true }) }
+}
+
+function editedScript(bundle) {
   const loaded = loadNck1ReviewSource(bundle)
-  const { candidate } = importLocalReviewCandidate(bundle, loaded)
-  const recut = new Set(findings.map(finding => finding.detail?.segmentId))
-  try { return restoreLostReadings({ directory: bundle, findings: [], loaded, subject: listeningReviewSubject(loaded, candidate), recut }) } catch (error) {
-    if (!['LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID'].includes(error.code)) throw error
-    return fail(`改过原文的卷没能重切：${error.message}`)
-  }
+  return { loaded, subject: listeningReviewSubject(loaded, importLocalReviewCandidate(bundle, loaded).candidate) }
 }
 
-// Which findings the new cuts answer; a round that moves none of the named edges stops, its evidence is already replaced.
+// Which findings the new cuts answer, and every clip they change.
 export function movedClips(findings, before, review) {
-  const edge = ({ groups }, { ruleId, detail }) => groups.find(group => group.segmentId === detail?.segmentId)
-    ?.playback?.[ruleId.startsWith('L3.') ? 'endSeconds' : 'startSeconds']
-  const moved = finding => edge(before, finding) !== edge(review, finding)
-  const fixed = findings.filter(moved)
-  if (!fixed.length) fail('改过原文的卷没能重切：按现在的原文，切点不用动')
-  return { review, fixed: fixed.map(finding => finding.key),
-    skipped: findings.filter(finding => !moved(finding)).map(finding => ({ key: finding.key, reason: '按现在的原文重切，这一侧没有动' })) }
+  const clip = ({ groups }, segmentId) => groups.find(group => group.segmentId === segmentId)?.playback ?? null
+  const edge = (from, { ruleId, detail }) => clip(from, detail?.segmentId)?.[ruleId.startsWith('L3.') ? 'endSeconds' : 'startSeconds']
+  const answered = finding => edge(before, finding) !== edge(review, finding)
+  const moved = review.groups.map(({ segmentId, playback }) => ({ segmentId, from: clip(before, segmentId), to: playback ?? null }))
+    .filter(({ from, to }) => digestJson(from) !== digestJson(to))
+  return { moved, fixed: findings.filter(answered).map(finding => finding.key),
+    skipped: findings.filter(finding => !answered(finding)).map(finding => ({ key: finding.key, reason: '按现在的原文重切，这一侧切不出来或不用动' })) }
 }
 
-// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
 // Where the paper prints bold, italic or underlined words. A bundle whose source cannot be read this way
 // repairs as before: the review validator still refuses an edit that crosses a mark.
 function sourceEmphasis(bundle, materializationBytes) {
@@ -808,8 +846,8 @@ function sourceEmphasis(bundle, materializationBytes) {
   } catch { return undefined }
 }
 
-const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle, MATERIALIZATION_FILE)), reviewedJoins(bundle),
-  existsSync(path.join(bundle, CONFIRMATION_FILE)) ? readJson(path.join(bundle, CONFIRMATION_FILE)) : null)
+// Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
+const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle, MATERIALIZATION_FILE)), reviewedJoins(bundle), confirmationOf(bundle))
   .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
 
 // O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
@@ -1132,6 +1170,8 @@ export function realignCutSentences(bundle, lecture, cuts) {
   return cut.flatMap(({ segmentId }) => {
     const material = lecture.materials[segmentId]
     const { sentences } = merged.materials[segmentId]
+    // An older split the server still accepts for these clips stays as it is.
+    if (sentences && sentencesFollowAlignment(material, sentences, aligned.find(({ segment }) => segment === segmentId).passes)) return []
     if (said(sentences) !== said(material.sentences)) return [`${segmentId} 改动后重排的分句和原来的对不上`]
     material.sentences = sentences
     return []
@@ -1523,7 +1563,7 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
   // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
-  const clipsOnly = applied.listeningChanged && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
+  const clipsOnly = applied.listeningChanged && !applied.restoredListening && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
   const moved = expected.filter(name => before[name] !== reflowed[name] && !(clipsOnly && name === 'analysis.pdf'))
   // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
   if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${reflowed[name]}`).join('，')}`)
@@ -1652,7 +1692,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
         ...result, baseRevisionId: base.id, bundleDigest: checked.manifest.bundleDigest, changedFiles: checked.changed,
         pdfPages: checked.pdfPages, replannedEditions: checked.replanned, ...(checked.extraPages.length ? { extraPages: checked.extraPages } : {}), ...(checked.headings ? { movedHeadings: checked.headings } : {}), analysisPdfRetired: checked.analysisRetired, textEdits: applied.changes.map(change => ({ jsonPointer: change.jsonPointer,
           edits: change.edits.map(({ ruleId, start, before, after, category }) => ({ ruleId, start, before, after, category })) })),
-        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
+        joins: applied.joins, restoredLines: applied.restored, ...(applied.restoredListening ? { restoredListening: applied.restoredListening } : {}), ...(applied.recutClips.length ? { recutClips: applied.recutClips } : {}), promptGivens: applied.givensAdded, answers: applied.answerItems, labels: applied.labels, lectureFiles: applied.lectureFiles, ...(applied.absenceReview ? { absenceReview: applied.absenceReview } : {}), identity: applied.identity }))
       renameSync(staging, ready)
     } finally {
       rmSync(staging, { recursive: true, force: true })
