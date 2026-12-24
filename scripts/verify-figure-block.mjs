@@ -432,6 +432,13 @@ try {
       .map(node => (node.dataset.figureRow === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
       .map(({ top, bottom }) => [top, bottom]))
     tops.slice(1).forEach(([top], index) => assert(top >= tops[index][1] - 1.5, `${name}: stacked parts overlap`))
+    // 从手机上直接打印：上下排的图还是这么大，不按出 PDF 的办法缩。
+    const tall = () => drawn.evaluate(node => [node.getBoundingClientRect().height, node.querySelector('.figure-block-paragraph').getBoundingClientRect().height])
+    const shown = await tall()
+    await page.emulateMedia({ media: 'print' })
+    const printed = await tall()
+    await page.emulateMedia({ media: 'screen' })
+    printed.forEach((height, index) => assert(Math.abs(height / shown[index] - 1) < 0.1, `${name}: stacked print changed size ${shown} ${printed}`))
     }
     if (name === 'flow') {
       // 每个箭头都落在两头的空当里，指着该指的那一个：[指向, 尖端碰着的构件]。
@@ -483,6 +490,24 @@ try {
       await page.evaluate(() => document.fonts.ready)
       heights.push(await page.locator(`figure[data-canonical-media-id="${mediaId}"]`).evaluate(node => node.getBoundingClientRect().height))
       if (index < 2) assert.deepEqual(await page.locator('.figure-block').evaluate(overflow), [], `${name}: words leave their part in print`)
+      // 图印得再小，字也在格子正中（上下差不到字号的 3%），不会跳上去压框线；画的边不被切平。
+      if (index < 2) {
+        const drawnSmall = await page.locator('.figure-block').evaluate(root => {
+          root.style.setProperty('--figure-block-width', '320px')
+          const off = [...root.querySelectorAll('.figure-block-part:not([data-figure-turned]) .figure-block-words')].map(words => {
+            // 只量字本身的行，段落的框总是在正中。
+            const rows = [...words.querySelectorAll('.figure-block-paragraph > span')].flatMap(span => [...span.getClientRects()]), box = words.getBoundingClientRect()
+            const type = parseFloat(getComputedStyle(words).fontSize) * box.height / words.offsetHeight
+            return [words.textContent.slice(0, 20), Math.abs((Math.min(...rows.map(row => row.top)) + Math.max(...rows.map(row => row.bottom)) - box.top - box.bottom) / 2 / type)]
+          }).filter(([, share]) => share > 0.03)
+          const { width, height } = root.getBoundingClientRect()
+          root.style.removeProperty('--figure-block-width')
+          return { off, ratio: width / height, cut: [...root.querySelectorAll('[data-figure-part="path"] > svg')].filter(svg => getComputedStyle(svg).overflow !== 'visible').length }
+        })
+        assert.deepEqual(drawnSmall.off, [], `${name}: small print keeps its words in the middle`)
+        assert.equal(drawnSmall.cut, 0, `${name}: drawings are not cut at their edge`)
+        assert(Math.abs(drawnSmall.ratio - block.canvas.width / block.canvas.height) < 0.01, `${name}: small print keeps its shape`)
+      }
     }
     assert(Math.max(...heights) - Math.min(...heights) < 1, `${name}: print footprint changed ${heights}`)
     if (name === 'tree') {
