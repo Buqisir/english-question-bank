@@ -21,11 +21,11 @@ test('answer rows, teaching notes and placeholders fail', () => {
 })
 
 test('notes, pauses and question numbers printed beside a transcript fail; a gloss inside the speech passes', () => {
-  for (const line of ['◆ fit in', '★ the University of Cambridge', '①本句中', '停10秒', 'W: Bottoms up! （停10秒）', '4. M: Hello.', '12．W: Hello.']) {
+  for (const line of ['◆ fit in', '★ the University of Cambridge', '①本句中', '停10秒', 'W: Bottoms up! （停10秒）', '4. M: Hello.', '5 M: Hello.', '（播报结束22:29）', '（停顿10秒）', '（10秒）', '12．W: Hello.']) {
     assert.deepEqual(rules({ listening: [listening(`${speech}\n${line}`)] }), [['X1.foreign-text', 'fail']], line)
   }
-  assert.deepEqual(rules({ listening: [listening('W: Hand out the flyers（传单）.\nM: Room 4. My name is “小李”. It costs 3. M is my size.\n男：OK.')] }), [])
-  assert.deepEqual(rules({ listening: [listening('10. Hi, friends from America!')] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ listening: [listening('W: Hand out the flyers（传单）.\nM: Room 4. My name is “小李”. It costs 3. M is my size.\n男：OK. 女士：Hello.')] }), [])
+  assert.deepEqual(rules({ listening: [listening('\n10. Hi, friends from America!')] }), [['X1.foreign-text', 'fail']])
   assert.deepEqual(rules({ listening: [listening('M: It leaves from Gate\n2. That is also a popular route.')] }), [], 'a wrapped line')
   // Outside a transcript a marker may be the paper's own.
   assert.deepEqual(rules({ texts: [{ where: '第 21 题的短文', text: '★ Free entry\n① Read it first.' }] }), [])
