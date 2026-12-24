@@ -142,10 +142,10 @@ export function spokenText(group) {
   return text.replace(listeningEditSpeakerLabels, label => label.replace(/[^\n]/gu, ' '))
 }
 
+const startsSentence = (word, text) => /(?:^|(?<!\b(?:Mr|Mrs|Ms|Dr))[.?!:…\n]["'“”‘’)\s]*)$/u.test(text.slice(0, word.start).replace(/[ \t]+$/u, ''))
 // A capital at the start of a sentence makes no name, unless the word has it elsewhere too.
 function withNames(list, text) {
-  const initial = word => /(?:^|(?<!\b(?:Mr|Mrs|Ms|Dr))[.?!:…\n]["'“”‘’)\s]*)$/u.test(text.slice(0, word.start).replace(/[ \t]+$/u, ''))
-  const names = new Set(list.filter(word => word.name && !initial(word)).map(({ token }) => token))
+  const names = new Set(list.filter(word => word.name && !startsSentence(word, text)).map(({ token }) => token))
   return list.map(word => ({ ...word, name: word.name && names.has(word.token) }))
 }
 
@@ -174,11 +174,16 @@ let vocabulary
 const commonWord = token => STOPWORDS.has(token) || (vocabulary ??= new Set(JSON.parse(readFileSync(VOCABULARY, 'utf8')).entries.flatMap(({ matchKey }) => matchKey.split(' ')))).has(token)
 const TITLES = new Set(['mister', 'missus', 'miss', 'ms', 'doctor', 'professor', 'prof'])
 const bare = token => token.replace(/'s?$/u, '')
-// The names in a text. A capital that only starts a sentence or an option ("Car cleaning.") makes a name of no common word.
-function namesIn(list, text) {
-  const sure = withNames(list, text)
-  return list.map((word, i) => word.name && !TITLES.has(word.token) && !AMOUNTS.test(word.token) && !MONTH.test(word.token)
-    && (sure[i].name || !commonWord(bare(word.token))) ? word : null)
+const capital = (word, text) => /^\p{Lu}(?:\p{Ll}|\p{Lu}{3})/u.test(text.slice(word.start, word.end)) && !TITLES.has(word.token)
+  && (/^(?:april|may|june|august)$/u.test(word.token) || !AMOUNTS.test(word.token) && !MONTH.test(word.token))
+/**
+ * Whether a word of a text is a name: 'sure', 'maybe' or null. A common word that only starts a sentence or an
+ * option ("Car cleaning.") is none, but as a whole option ("Mark.") it may be one.
+ */
+function nameIn(word, text) {
+  if (!capital(word, text)) return null
+  if (!startsSentence(word, text) || !commonWord(bare(word.token))) return 'sure'
+  return /^\P{L}*\p{L}+\P{L}*$/u.test(text) ? 'maybe' : null
 }
 
 /** The content words of a material's stems and options, with `names`: how they print each name, by its token or tokens. */
@@ -186,20 +191,67 @@ export function questionWords(questions) {
   const texts = questions.flatMap(question => [question.stem ?? question.prompt ?? '', ...(question.options ?? []).map(option => typeof option === 'string' ? option : option.text ?? '')])
   const names = new Map()
   for (const text of texts) {
-    const list = namesIn(words(text), text)
+    const list = words(text).map(word => ({ ...word, printed: nameIn(word, text) }))
     // "Tsu Boi" is also one name.
-    for (const [i, first] of list.entries()) for (let to = i; to < i + 3 && list[to]; to++) {
+    for (const [i, first] of list.entries()) for (let to = i; to < i + 3 && list[to]?.printed; to++) {
       const key = list.slice(i, to + 1).map(word => bare(word.token)).join('')
-      if (!names.has(key)) names.set(key, text.slice(first.start, list[to].end).replace(/['’]s?$/u, ''))
+      const sure = list[to].printed === 'sure'
+      if (!names.has(key) || sure && !names.get(key).sure) names.set(key, { text: text.slice(first.start, list[to].end).replace(/['’]s?$/u, ''), sure })
     }
   }
   return Object.assign(new Set(words(texts.join(' ')).map(word => word.token).filter(token => /^\p{L}{3,}/u.test(token) && !STOPWORDS.has(token))), { names })
 }
-/** How the questions print the name in these words: the whole of it, or its parts that are no common words ("City Bank" is not in "Bank clerk"). */
-function printedAs(list, names) {
-  const tokens = list.map(({ token }) => bare(token))
-  const whole = names?.get(tokens.join(''))
-  return whole ? [whole] : tokens.length < 2 ? [] : tokens.filter(token => !commonWord(token) && names?.has(token)).map(token => names.get(token))
+
+const soundsAlike = (a, b) => sound(a) === sound(b) || nearName(a, b)
+/**
+ * The names that differ at one place, each with what every reading has for it:
+ * [{ token, text, name, heard: Map(heard token → { text, times, alike }) }]. `written` and `instead` hold only what differs.
+ */
+function namePairs(written, instead, text, heard) {
+  const label = (list, inText) => inText.slice(list[0].start, list.at(-1).end).replace(/\s+/gu, ' ').replace(/['’]s?$/u, '')
+  const key = list => list.map(({ token }) => bare(token)).join('')
+  const pairs = new Map()
+  const add = (own, said, inText, alike) => {
+    const id = own.length ? own[0].start : 'none'
+    if (!pairs.has(id)) pairs.set(id, { token: key(own), text: own.length ? label(own, text) : '', name: own.some(word => nameIn(word, text) === 'sure'), heard: new Map() })
+    const pair = pairs.get(id)
+    if (!said) return
+    pair.name ||= said.some(word => nameIn(word, inText) === 'sure')
+    const seen = pair.heard.get(key(said)) ?? { text: label(said, inText), times: 0, alike }
+    pair.heard.set(key(said), { ...seen, times: seen.times + 1 })
+  }
+  for (const [i, all] of instead.entries()) {
+    if (!all) continue
+    const inText = heard[i].heard.text
+    const own = written[i].filter(word => capital(word, text)), said = all.filter(word => !STOPWORDS.has(word.token) || capital(word, inText))
+    // One name in two words, or two in one.
+    if (own.length && said.length && own.length !== said.length && soundsAlike(key(own), key(said))) { add(own, said, inText, true); continue }
+    const rest = [...said]
+    const left = own.filter(word => {
+      const at = rest.findIndex(({ token }) => soundsAlike(bare(word.token), bare(token)))
+      if (at < 0) return true
+      add([word], rest.splice(at, 1), inText, true)
+      return false
+    })
+    // What sounds different is shown side by side only when it is clear which is which.
+    const names = rest.filter(word => capital(word, inText))
+    if (left.length) left.forEach((word, n) => add([word], left.length === names.length ? [names[n]] : null, inText, false))
+    else if (names.length && !own.length) add(written[i].length === 1 ? written[i] : [], names, inText, false)
+  }
+  return [...pairs.values()]
+}
+/** For whoever writes the reason: what the questions print of each name that differs. Null when no name does. */
+function printedNote(pairs, names, readings) {
+  const notes = pairs.filter(({ name }) => name).map(({ token, text, heard }) => {
+    const own = names?.get(token)
+    const said = [...heard].flatMap(([key, item]) => key !== token && names?.has(key) ? [{ ...item, printed: names.get(key) }] : [])
+    const doubt = [own, ...said.map(({ printed }) => printed)].some(printed => printed && !printed.sure) ? '（是不是人名请看题）' : ''
+    const times = said.reduce((sum, item) => sum + item.times, 0)
+    const shown = said.map(({ printed }) => printed.text).join('、')
+    return [text, own && said.length ? `题目两种写法都印了：${own.text}、${shown}${doubt}` : own ? `题目印的是 ${own.text}，和原文一样${doubt}`
+      : said.length ? `题目印的是 ${shown}，和${times >= readings ? '录音' : ` ${readings} 次识别里的 ${times} 次`}一样${doubt}` : '题目没印']
+  })
+  return notes.length ? notes.map(([text, note]) => notes.length > 1 && text ? `${text}：${note}` : note).join('；') : null
 }
 
 // The value of a number or an amount, with how it was written. $3.50 and $350 are different amounts.
@@ -364,17 +416,16 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     const extra = common.length ? common : edge
     const kinds = weak.slice(start, end)
     const kind = kinds.includes('unheard') ? 'unheard' : agreed ? 'extra' : kinds.includes('disputed') || extra.length ? 'disputed' : null
-    const written = source.slice(start, end)
-    const bad = written.filter((_, i) => kinds[i])
-    // Nothing is weak when one engine spells the name as written.
-    const names = bad.length ? bad : written
-    // What a reading has instead of the written words, as words.
-    const instead = heardLists.map((list, i) => { const left = [...beyond[i]]; return list.filter(word => { const at = left.indexOf(word.token); if (at >= 0) left.splice(at, 1); return at >= 0 }) })
-    const heardPrinted = [...new Set(instead.flatMap(list => printedAs(list, questions.names)))]
-    const beside = !kind && !heardPrinted.length ? null : besideName(names, beyond.map((list, i) => inside[i].length ? list : null), questions)
-    // The questions print the name as it was heard: no matter of spelling any more, also when only one engine has it.
-    const misprinted = beside !== null && heardPrinted.length > 0
+    // What each reading has instead of which written words.
+    const without = (list, others) => { const left = others.map(({ token }) => token); return list.filter(({ token }) => { const at = left.indexOf(token); if (at >= 0) left.splice(at, 1); return at < 0 }) }
+    const pairs = namePairs(writtenLists.map((list, i) => without(list, heardLists[i])), heardLists.map((list, i) => inside[i].length ? without(list, writtenLists[i]) : null), text, heard)
+    // The questions print the name as it was heard: no matter of spelling any more, also when only half of the readings have it.
+    const misprinted = pairs.some(({ token, heard: said }) => [...said].some(([key, { times, alike }]) => alike && key !== token && questions.names?.has(key) && (kind || times * 2 >= heard.length)))
     if (!kind && !misprinted) continue
+    const bad = source.slice(start, end).filter((_, i) => kinds[i])
+    // Nothing is weak when one engine spells the name as written.
+    const names = bad.length ? bad : source.slice(start, end)
+    const beside = besideName(names, beyond.map((list, i) => inside[i].length ? list : null), questions)
     const nameOnly = !misprinted && beside !== null && !missing(beside).length && !beyondEdge(beside, names.length).length
     // Also when one engine misheard the word beside it.
     const weakWords = common.length > 0 && !edge.length && [...common, ...bad.map(({ token }) => token)].every(token => WEAK_WORDS.has(token))
@@ -386,7 +437,7 @@ export function compareWithRecording(group, readings, questions = new Set()) {
     const at = heardLists.flat().map(word => word.startSeconds).filter(Number.isFinite)
     const near = heard[0].heard.words[inside[0][0]?.heardStart]?.startSeconds
     found.push(difference({ segmentId, kind: nameOnly ? 'name' : doubtful && !misprinted ? 'weak' : kind ?? 'disputed', unproven: doubtful && !misprinted && alike && passes.length < 2,
-      written: excerpt(text, source, start, end), extra, printed: printedNote({ written, instead, heardPrinted, text, heard, names: questions.names }),
+      written: excerpt(text, source, start, end), extra, printed: printedNote(pairs, questions.names, heard.length),
       heard: Object.fromEntries(heard.map((reading, i) => [`${reading.engine} 第${reading.pass}遍`,
         heardLists[i].length ? inside[i].map(({ heardStart, heardEnd }) => excerpt(reading.heard.text, reading.heard.words, heardStart, heardEnd)).join(' … ')
           : inside[i].length ? '（没听到）' : '（同原文）'])),
@@ -394,20 +445,6 @@ export function compareWithRecording(group, readings, questions = new Set()) {
       atSeconds: at.length ? Math.min(...at) : near ?? null }))
   }
   return withRepeats(found)
-}
-
-// For whoever writes the reason: what the questions print of a name that differs. Null when no name does.
-function printedNote({ written, instead, heardPrinted, text, heard, names }) {
-  const nameWords = (list, whole, inText) => { const found = new Set(namesIn(whole, inText).filter(Boolean).map(({ start }) => start)); return list.filter(({ start }) => found.has(start)) }
-  const own = nameWords(written, words(text), text)
-  if (!own.length && !instead.some((list, i) => nameWords(list, heard[i].heard.words, heard[i].heard.text).length)) return null
-  const writtenPrinted = printedAs(written, names)
-  if (!writtenPrinted.length && !heardPrinted.length) return '题目没印'
-  const note = writtenPrinted.length && heardPrinted.length ? `题目两种写法都印了：${[...new Set([...writtenPrinted, ...heardPrinted])].join('、')}`
-    : writtenPrinted.length ? `题目印的是 ${writtenPrinted.join('、')}，和原文一样` : `题目印的是 ${heardPrinted.join('、')}，和录音一样`
-  // "Vicky Comore" with only Vicky in the questions settles nothing about Comore.
-  const rest = writtenPrinted.length && !names.has(written.map(({ token }) => bare(token)).join('')) ? own.filter(({ token }) => !names.has(bare(token))) : []
-  return rest.length ? `${note}；${rest.map(({ start, end }) => text.slice(start, end)).join('、')} 题目没印` : note
 }
 
 // The spot, not what the engines made of it: hearing it again must not lose the reason.

@@ -167,11 +167,38 @@ test('a name the questions print the way it was heard stops, printed as written 
   // Common words that start an option are no names, and one printed name says nothing of the one beside it.
   assert.deepEqual(seen('W: Hello, this is City Bank. Can I help you today?', 'Hello, this is Citibank. Can I help you today?', asks('Bank clerk.', 'City guide.')), [['unheard', '题目没印']])
   assert.deepEqual(seen("W: Hello, this is Car's Commercial Cleaning. May I help you?", "Hello, this is Carl's Commercial Cleaning. May I help you?", asks('Car cleaning.', 'Car repair.')), [['unheard', '题目没印']])
-  assert.deepEqual(seen('W: Professor Brooks, I am Vicky Comore in your class.', 'Professor Brooks, I am Vicki Hillmore in your class.', [{ stem: 'What is Vicky doing?' }]), [['unheard', '题目印的是 Vicky，和原文一样；Comore 题目没印']])
+  assert.deepEqual(seen('W: Professor Brooks, I am Vicky Comore in your class.', 'Professor Brooks, I am Vicki Hillmore in your class.', [{ stem: 'What is Vicky doing?' }]), [['unheard', 'Vicky：题目印的是 Vicky，和原文一样；Comore：题目没印']])
   const [item] = judge(island, heard(monhegan), { questions: asks('On Monhegan Island.') })
   assert.match(describeDifference(item), /题目印的是 Monhegan，和录音一样/u)
   assert.equal(item.key, judge(island, heard(monhegan))[0].key, 'a reason stays with its spot')
   assert.equal('printed' in judge('W: The room was cold.', heard('The room was old.'))[0], false)
+})
+
+test('names that are common words, start a sentence or stand together are each found in the questions', () => {
+  const ask = (stem, ...options) => [{ stem, options }]
+  const [marc, mark] = ['W: I saw Marc at the party last night.', 'W: I saw Mark at the party last night.']
+  const people = ask('Who was there?', 'Mark.', 'Bill.', 'Jane.')
+  const plain = text => text.slice(3)
+  const four = (text, said, times) => Array.from({ length: 4 }, (_, i) => i < times ? said : plain(text))
+  const all = (text, said, questions, times = 4) => { const [a, b, c, d] = four(text, said, times); return judge(text, heard(a, c, [b, d]), { questions }).map(item => [isOpen(item), item.printed]) }
+  const likeRecording = name => `题目印的是 ${name}，和录音一样`, maybe = '（是不是人名请看题）'
+  for (const [text, said, questions, expected] of [
+    [marc, plain(mark), people, [[true, likeRecording('Mark') + maybe]]],
+    [mark, plain(marc), people, [[false, `题目印的是 Mark，和原文一样${maybe}`]]],
+    ['W: This is Sara Browne speaking from the office.', 'This is Sarah Brown speaking from the office.', ask('What is Miss Brown doing?'), [[true, `Sara：题目没印；Browne：${likeRecording('Brown')}`]]],
+    ['W: I think that Mae will come later.', 'I think that May will come later.', ask('What did May do?'), [[true, likeRecording('May')]]],
+    ['W: I met Sadik Khan at the office today.', 'I met Sadiq Kahn at the office today.', ask('What did Sadik do?', 'Mr. Kahn.'), [[true, `Sadik：题目印的是 Sadik，和原文一样；Khan：${likeRecording('Kahn')}`]]],
+    ['W: I met Sara Smyth at the office today.', 'I met Sarah Smith at the office today.', ask('Where did Smith go?'), [[true, `Sara：题目没印；Smyth：${likeRecording('Smith')}`]]],
+    ['W: I met Tsuboi at the office today.', 'I met Tsu Boy at the office today.', ask('Where did Tsu Boy go?'), [[true, likeRecording('Tsu Boy')]]],
+    ['W: Have you seen Sadik at the office?', 'Have you seen Sadiq at the office?', ask('SADIQ is probably what?'), [[true, likeRecording('SADIQ')]]],
+  ]) assert.deepEqual(all(text, said, questions), expected, text)
+  // Half of the readings with the printed name are enough, wherever it stands; one of four is not.
+  const half = '题目印的是 Sadiq，和 4 次识别里的 2 次一样'
+  const help = 'W: Sadik, can you help me tonight?', stayed = 'W: They stayed on Mohegan Island three years ago.'
+  assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?'), 2), [[true, half]])
+  assert.deepEqual(all(help, 'Sadiq, can you help me tonight?', ask('What will Sadiq do?'), 1), [])
+  assert.equal(all(stayed, 'They stayed at Monhegan Island three years ago.', ask('Where?', 'On Monhegan Island.'), 2)[0][0], true)
+  assert.deepEqual(all('W: My American friend came to see me.', 'My America friend came to see me.', ask('What is America like?'), 1), [])
 })
 
 test('a negation the transcript leaves out stops when one engine hears it', () => {
