@@ -31,7 +31,7 @@ const pass = label => { checks++; console.log(`PASS ${label}`) }
   const IN_PLACE = /\bcheckedStoredReviewSubject\b|\bdirectEvidence\b|\bcheckedStoredPreview\b/
   // The checks themselves, the store that owns both ways, and the write of a new subject (already in memory).
   const OWNERS = new Set(['reviewCompatibilityWrite.mjs', 'reviewCompatibilityStore.mjs', 'reviewEvidence.mjs', 'importReviewStore.mjs'])
-  const SYNC_CALL = /\.(approveRevision|acquireShippingGuard|grantPublicationRequest|registerPublicationRequest|createRevision|createIssue|updateIssue|addIssueMessage|confirmOcrRevision|finalizeRevision|productPreviewForRevision|prepareProductPreview|originalReviewEvidenceForRevision|projectionForRevision)\(/g
+  const SYNC_CALL = /\.(approveRevision|acquireShippingGuard|grantPublicationRequest|registerPublicationRequest|createRevision|createIssue|updateIssue|addIssueMessage|confirmOcrRevision|finalizeRevision|productPreviewForRevision|prepareProductPreview|agentPaperStatus|originalReviewEvidenceForRevision|projectionForRevision)\(/g
   // Runs in the promotion process only.
   const PROMOTION = 'singlePaperPromotion.mjs'
   // Route-level test doubles without revisionTask, and the synchronous detail kept for comparison.

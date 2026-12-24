@@ -957,6 +957,7 @@ function storedFileSha(atRest, file) {
     : sha256File(atRest.filePath)
 }
 
+const BACKFILL_STATUS_WAIT_MS = 3000 // a cold count takes 0.6 s
 const CHECKED_WRITE_ATTEMPTS = 3
 
 export function createImportReviewStore({
@@ -4247,6 +4248,25 @@ export function createImportReviewStore({
   }
 
   function agentPaperStatus(paperId) {
+    return agentPaperStatusWith(paperId, revisionId => withDb(false, db => readReviewSubjectBackfillStatus(db, revisionId)))
+  }
+
+  // The progress of the whole database reads thousands of scattered pages, so the thread counts it. It is diagnostics
+  // only: with the thread down or slow the status still answers, with null there.
+  async function agentPaperStatusAsync(paperId) {
+    const status = agentPaperStatusWith(paperId, () => null)
+    let timer
+    status.subjectBackfill = await Promise.race([
+      reviewEvidence.subjectBackfillStatus(status.latestRevisionId).catch(error => {
+        console.warn(JSON.stringify({ event: 'review-backfill-status-unavailable', code: error.code ?? null, message: error.message }))
+        return null
+      }),
+      new Promise(resolve => { timer = setTimeout(resolve, BACKFILL_STATUS_WAIT_MS, null) }),
+    ]).finally(() => clearTimeout(timer))
+    return status
+  }
+
+  function agentPaperStatusWith(paperId, subjectBackfill) {
     // Probe consumes status credentials only. Retain already cached diagnostics,
     // but never enter projection/file/subject validation from a status request.
     const detail = paperDetail(paperId, { cachedProjectionOnly: true })
@@ -4270,7 +4290,7 @@ export function createImportReviewStore({
       promotion: detail.promotion,
       rendererStale: detail.rendererStale,
       compatibility: detail.compatibility,
-      subjectBackfill: withDb(false, db => readReviewSubjectBackfillStatus(db, detail.latestRevisionId)),
+      subjectBackfill: subjectBackfill(detail.latestRevisionId),
       unresolvedCount: detail.unresolvedCount,
       approval: detail.latest?.reviewKind === 'candidate'
         && detail.latest.state === 'approved'
@@ -4523,6 +4543,7 @@ export function createImportReviewStore({
     ready: targetBuild.ready,
     compatibilityForRevision,
     agentPaperStatus,
+    agentPaperStatusAsync,
     preparePromotionOperation,
     beginPublicPromotion,
     currentPublicationReceipts,

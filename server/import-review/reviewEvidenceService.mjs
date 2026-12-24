@@ -15,6 +15,7 @@ export function createReviewEvidenceService({ dbPath, timeoutMs = REVIEW_EVIDENC
     check: ({ id, bundleDigest, rendererBuildId }, options) =>
       worker.request('check', [{ id, bundleDigest, rendererBuildId }, options]),
     revisionIdsForGroup: groupId => worker.request('revisionIdsForGroup', [groupId]),
+    subjectBackfillStatus: revisionId => worker.request('subjectBackfillStatus', [revisionId]),
     state: worker.state,
     terminateForTest: worker.terminateForTest,
     stop: worker.stop,

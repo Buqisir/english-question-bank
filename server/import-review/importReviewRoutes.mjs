@@ -639,7 +639,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       ? await store.listPapersAsync() : store.listPapers() })
   })))
 
-  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)$/, route(({
+  routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)$/, route(async ({
     request,
     response,
     context,
@@ -650,7 +650,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const paperId = decodeURIComponent(match[1])
-    const status = store.agentPaperStatus(paperId)
+    const status = await store.agentPaperStatusAsync(paperId)
     if (openDatabase && status.latest?.state === 'approved' && status.unresolvedCount > 0) {
       const db = openDatabase({ readOnly: true })
       try {
