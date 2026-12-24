@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { figureBlockHtml, figureBlockTree } from '../shared/papersurface/figureBlockTree.mjs'
+import { figureBlockHtml, figureBlockTree, figureLinks } from '../shared/papersurface/figureBlockTree.mjs'
 import { assertFigureBlock, figureBlockParts, validFigureBlock } from '../shared/paper-canonical/figureBlock.mjs'
 import { resolveFigureTextRegion } from '../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../shared/paper-canonical/stable.mjs'
@@ -23,8 +23,8 @@ import { makeSyntheticNck1DocxFixture } from '../test-fixtures/paper-import/nck1
 import { buildObjectiveTeachingFixture } from './lib/objective-teaching-fixture.mjs'
 
 const load = name => JSON.parse(readFileSync(new URL(`./fixtures/figure-block/${name}.json`, import.meta.url), 'utf8'))
-const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety'), chart: load('books-chart') }
-const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255], chart: [600, 330] }
+const blocks = { tree: load('food-emissions-tree'), steps: load('eye-drops-steps'), safety: load('eye-drops-safety'), chart: load('books-chart'), flow: load('arrow-flow') }
+const pixels = { tree: [713, 527], steps: [968, 207], safety: [968, 255], chart: [600, 330], flow: [600, 370] }
 const UNCHANGED = { tree: '44090c9b3aea565a', steps: '007bc918445b7d38', safety: '6a7658c695256c93' }
 const partOf = (block, id) => block.parts.find(part => part.id === id)
 
@@ -77,6 +77,26 @@ rejects(block => { block.stack = block.parts.filter(part => part.kind !== 'line'
 for (const [name, digest] of Object.entries(UNCHANGED)) {
   const drawn = [true, false].map(interactive => figureBlockHtml(figureBlockTree(blocks[name], { interactive, width: '50%' }))).join('')
   assert.equal(createHash('sha256').update(drawn).digest('hex').slice(0, 16), digest, `${name}: drawn exactly as before`)
+}
+// 有箭头的线：手机上下排时画得出方向才收；树状图没有箭头，照旧只画线。
+const direction = (id, change) => block => change(partOf(block, id))
+rejects(direction('wash-melt', part => { delete part.from }), /arrow wash-melt is lost on phones/, blocks.flow)
+rejects(block => { block.stack = ['wash', 'shop', 'melt', ...block.stack.slice(2, -2), 'return'] }, /arrow wash-melt is lost on phones/, blocks.flow)
+rejects(block => { block.stack[1] = { fan: 'wash', part: 'melt' } }, /arrow wash-melt is lost on phones/, blocks.flow)
+rejects(block => { block.parts.push({ id: 'look-ask', kind: 'line', points: [[250, 330], [330, 330]], from: 'look', to: 'ask' }) }, /is lost on phones/, blocks.flow)
+rejects(direction('wash-melt', part => { delete part.arrow }), /only for an arrow/, blocks.flow)
+rejects(direction('return-shop', part => { part.fill = '#333' }), /only with an outline/, blocks.flow)
+rejects(direction('look-phone', part => { part.outline = [[0, 0], [9, 9]] }), /at least 3 points/, blocks.flow)
+rejects(direction('look-phone', part => { part.outline[0] = [601, 0] }), /outside its frame/, blocks.flow)
+assert.doesNotThrow(() => assertFigureBlock({ ...blocks.flow, stack: 'whole' }))
+assert.deepEqual(figureLinks(blocks.flow).map(link => link && [link.kind, link.into.map(Number).join(''), link.out]), [
+  null, ['link', '1', false], ['link', '11', true], null, ['rail', '0', true], ['rail', '0', false], ['rail', '0', false], ['rail', '1', false], null, ['link', '0', true],
+])
+assert(figureLinks(blocks.tree).every(link => link === null || (link.kind === 'link' && !link.out && !link.into.some(Boolean))))
+for (const [name, block] of Object.entries(blocks)) {
+  const html = layout => figureBlockHtml(figureBlockTree(block, { interactive: true, layout }))
+  assert(!/figure-block-(tip|elbow)|data-figure-(pointed|rail)/.test(html('wide')), `${name}: only phones get the short arrows`)
+  assert.equal(/figure-block-tip/.test(html('stacked')), name === 'flow', `${name}: arrows only where the picture has them`)
 }
 assert.equal(validFigureBlock({
   schemaVersion: 'figure-block-v1', canvas: { width: 100, height: 100 }, fontSize: 10, stack: ['photo'],
@@ -412,6 +432,35 @@ try {
       .map(node => (node.dataset.figureRow === undefined && node.classList.contains('figure-block-group') ? node.lastElementChild : node).getBoundingClientRect())
       .map(({ top, bottom }) => [top, bottom]))
     tops.slice(1).forEach(([top], index) => assert(top >= tops[index][1] - 1.5, `${name}: stacked parts overlap`))
+    }
+    if (name === 'flow') {
+      // 每个箭头都落在两头的空当里，指着该指的那一个：[指向, 尖端碰着的构件]。
+      const tips = await drawn.evaluate(root => [...root.querySelectorAll('.figure-block-tip')].map(tip => {
+        const way = tip.dataset.figureTip, at = tip.getBoundingClientRect()
+        const [x, y] = way === 'right' ? [at.right, at.top + at.height / 2] : [at.left + at.width / 2, way === 'up' ? at.top : at.bottom]
+        const boxes = [...root.querySelectorAll('.figure-block-part')].map(part => [part.dataset.canonicalFigureRegionId, part.getBoundingClientRect()])
+        const touches = boxes.filter(([, box]) => x > box.left - 2 && x < box.right + 2 && y > box.top - 2 && y < box.bottom + 2).map(([id]) => id)
+        const covers = boxes.some(([, box]) => at.left < box.right - 2 && at.right > box.left + 2 && at.top < box.bottom - 2 && at.bottom > box.top + 2)
+        return [way, touches.join(), covers]
+      }))
+      assert.deepEqual(tips, [['down', 'melt', false], ['down', 'spin', false], ['down', 'mould', false], ['up', 'melt', false],
+        ['up', 'phone', false], ['right', 'wait', false], ['up', 'shop', false]])
+      // 三角的尖朝着它指的那一边；共用的竖线从最后一项接到顶上，折到箭头底下。
+      const looks = await drawn.evaluate(root => {
+        const tips = [...root.querySelectorAll('.figure-block-tip')].map(tip => [tip.dataset.figureTip, getComputedStyle(tip).clipPath])
+        const elbow = root.querySelector('.figure-block-elbow').getBoundingClientRect()
+        const up = root.querySelector('[data-figure-rail="first"] > [data-figure-tip="up"]').getBoundingClientRect()
+        const rails = [...root.querySelectorAll('[data-figure-rail]')]
+          .map(part => part.getBoundingClientRect().left + part.clientLeft + parseFloat(getComputedStyle(part, '::after').left))
+        return { shapes: Object.fromEntries(tips), meet: Math.abs(elbow.right - (up.left + up.right) / 2) < 1 && elbow.top < up.bottom, straight: Math.max(...rails) - Math.min(...rails) < 0.1 }
+      })
+      assert.deepEqual(looks, { meet: true, straight: true, shapes: {
+        down: 'polygon(0px 0px, 100% 0px, 50% 100%)', up: 'polygon(50% 0px, 100% 100%, 0px 100%)', right: 'polygon(0px 0px, 100% 50%, 0px 100%)' } })
+      const fork = await drawn.locator('[data-figure-row] > .figure-block-part').evaluateAll(nodes => nodes.map(node => {
+        const { left, right } = getComputedStyle(node, '::after')
+        return [left, right].map(value => parseFloat(value) > 0)
+      }))
+      assert.deepEqual(fork, [[true, false], [false, true]], 'the fork stops above the middle of its first and last box')
     }
     await figure.getByRole('button', { name: '看原图' }).click()
     assert.equal(await page.getByRole('dialog', { name: '卷面原图' }).locator('img').evaluate(image => image.naturalWidth), pixels[name][0])
