@@ -19,6 +19,8 @@ const SEARCH_AHEAD = 0.9
 /** 停顿起点已经比人声低 35 dB；再留一点给收尾的气声。 */
 const TAIL_KEEP = 0.2
 const LEAD_KEEP = 0.12
+/** 没有停顿时，离标注每远 0.1 秒要安静 20 dB 才值得挪过去。 */
+const SPLIT_DB_PER_SECOND = 200
 /** 每秒念不到这么多字符；放出来比这还短，说明标注本身错位，不挪。 */
 const MAX_CHARS_PER_SECOND = 30
 
@@ -85,12 +87,16 @@ function findPause(envelope, low, high, near, threshold) {
   return best
 }
 
-/** 两句连着说、中间没有停顿：在最安静的 30 毫秒处分开。 */
-function quietestPoint(envelope, low, high) {
+/**
+ * 两句连着说、中间没有停顿：在标注附近最安静的 30 毫秒处分开。离标注越远扣分越多，
+ * 不然会找到下一句第一个词后面去（「No. | I didn't」）。
+ */
+function quietestPoint(envelope, low, high, near) {
   let best = low
   let least = Infinity
   for (let index = Math.max(1, frameAt(low)); index < Math.min(envelope.length - 1, frameAt(high)); index += 1) {
-    const level = envelope[index - 1] + envelope[index] + envelope[index + 1]
+    const level = (envelope[index - 1] + envelope[index] + envelope[index + 1]) / 3
+      + Math.abs(index * FRAME_SECONDS - near) * SPLIT_DB_PER_SECOND
     if (level < least) { least = level; best = index * FRAME_SECONDS }
   }
   return best
@@ -119,7 +125,7 @@ export function sentenceEdges(envelope, marks) {
       if (before) out[index - 1].end = after ? Math.min(pause.start + TAIL_KEEP, (pause.start + pause.end) / 2) : pause.start + TAIL_KEEP
       if (after) out[index].start = Math.max(pause.end - LEAD_KEEP, before ? (pause.start + pause.end) / 2 : 0)
     } else {
-      const split = quietestPoint(envelope, left - 0.05, Math.max(left, right) + 0.4)
+      const split = quietestPoint(envelope, left - 0.05, Math.max(left, right) + 0.4, left)
       // 录音掐头去尾、段落两头没有停顿：至少放满标注的那一截。
       if (before) out[index - 1].end = after ? split : Math.max(split, before.end)
       if (after) out[index].start = before ? split : Math.min(split, after.start)

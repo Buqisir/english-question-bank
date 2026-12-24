@@ -124,7 +124,7 @@ export async function verifyListeningDictationApi() {
       QUESTION_BANK_BLOB_ROOT: path.join(directory, 'blobs'), QUESTION_BANK_FILE_STORE: 'local',
       QUESTION_BANK_LISTENING_REC_ROOT: path.join(directory, 'listening-rec'),
       QUESTION_BANK_LISTENING_DICTATION: 'on', QUESTION_BANK_LISTENING_DICTATION_CACHE: path.join(directory, 'dictation-cache'),
-      QUESTION_BANK_LISTENING_EDGES: 'on', QUESTION_BANK_LISTENING_EDGES_CACHE: path.join(directory, 'edges-cache'),
+      QUESTION_BANK_LISTENING_EDGES: 'on', QUESTION_BANK_LISTENING_EDGES_WAIT: 'off', QUESTION_BANK_LISTENING_EDGES_CACHE: path.join(directory, 'edges-cache'),
     }, stdio: ['pipe', 'pipe', 'inherit'] })
     let startup = ''
     await Promise.race([new Promise(resolve => child.stdout.on('data', chunk => {

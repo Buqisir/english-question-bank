@@ -36,7 +36,7 @@ import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTa
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
 import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
-import { startValidatedCacheWarm } from './paper-canonical/validatedCacheWarm.mjs'
+import { startValidatedCacheWarm, warmBlockedBy } from './paper-canonical/validatedCacheWarm.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
@@ -329,7 +329,10 @@ const readingCardsStore = createReadingCardsStore({ paperAssetsDir, dir: reading
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 // 听力每句从哪放到哪（BUB-669）：按录音里的停顿算好落盘，可删可重建，不在备份范围里。
-const listeningEdges = createListeningEdgeStore({ paperAssetsDir, cacheDir: listeningEdgesDir(rootDir) })
+const listeningEdges = createListeningEdgeStore({ paperAssetsDir, cacheDir: listeningEdgesDir(rootDir), blockedBy: () => listeningEdgesBlockedBy() })
+// 一份约占 80 MB、大半个核；自己这一份的负载也算在里面，所以比校验缓存放宽。
+const LISTENING_EDGES_LIMITS = { maxLoadPerCore: 0.75, memory: { reserveMb: 150, cacheFloorMb: 350 } }
+let listeningEdgesBlockedBy = () => 'starting'
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
 const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
 searchQueryLog.startRetention()
@@ -5050,10 +5053,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     },
   })
   // BUB-577: the papers readers open most lately are validated ahead of them, one low-priority child process at a time.
-  const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: () => (draining && 'stopping') || backgroundTurns.active()
+  const backgroundBusy = () => (draining && 'stopping') || backgroundTurns.active()
     || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
     || (deployYield.current() && 'deploying')
-    || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null })
+    || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null
+  const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: backgroundBusy })
+  // 测试设 off：机器再忙也马上算。
+  listeningEdgesBlockedBy = process.env.QUESTION_BANK_LISTENING_EDGES_WAIT === 'off' ? () => null : () => warmBlockedBy({ busy: backgroundBusy, limits: LISTENING_EDGES_LIMITS })
   server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
