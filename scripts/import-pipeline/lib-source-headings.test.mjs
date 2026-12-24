@@ -24,6 +24,12 @@ test('a flagged title marks only the first paragraph of a passage; subtitles wor
   equal(markSourceHeadings(source, [{ titles: [{ text: 'Set Your Goals' }] }]).edits.length, 0)
 })
 
+test('copying a line from a stop works though the paper has two spaces in it', () => {
+  const source = { groups: [{ family: 'reading', blocks: [line('Win  Theatre\u00a0Tokens', 'body')] }] }
+  deepEqual(markSourceHeadings(source, [{ titles: [{ text: 'Win Theatre Tokens' }] }]).missing, [])
+  equal(source.groups[0].blocks[0].role, 'title')
+})
+
 test('a title that is not the first paragraph, is worded differently or belongs to a writing task is handed back', () => {
   const source = paper()
   const { edits, missing } = markSourceHeadings(source, [{ titles: [{ text: 'What to do' }, { text: 'Set your goals' }, { text: 'My Plan' }], subtitles: [{ text: 'Nowhere' }] }])
