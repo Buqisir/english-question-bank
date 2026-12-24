@@ -261,21 +261,99 @@ try {
   await checkImages()
   assert.equal(await page.locator('[data-canonical-correct-option-id]').count(), 0)
   if (artifacts) await page.locator('.ps-question').first().screenshot({ path: path.join(artifacts, 'figure-options-screen.png') })
-  await page.setViewportSize({ width: 390, height: 844 })
-  const mobileBank = await checkImages()
-  if (artifacts) await page.locator('.ps-question').first().screenshot({ path: path.join(artifacts, 'figure-options-mobile.png') })
-  await mobileBank.evaluate((bank) => {
-    const scroller = getComputedStyle(bank).position === 'relative' ? bank.parentElement : bank
-    scroller.scrollLeft = scroller.scrollWidth
+  // A phone column lists A to D from top to bottom, whole and in place: nothing to slide for (BUB-696).
+  // This bare page keeps the A4 margins: 580 wide, its column is the 318px of a 390px phone.
+  const phone = 580
+  await page.setViewportSize({ width: phone, height: 844 })
+  const stacked = await page.locator('[data-canonical-figure-options]').evaluate((bank) => {
+    const box = (element) => { const { left, right, top, bottom, width, height } = element.getBoundingClientRect(); return { left, right, top, bottom, width, height } }
+    return { column: box(bank.parentElement), scrolls: bank.parentElement.scrollWidth - bank.parentElement.clientWidth, bankScrolls: bank.scrollWidth - bank.clientWidth,
+      images: [...bank.querySelectorAll('img')].map(box), labels: [...bank.querySelectorAll('span')].map(box) }
   })
-  assert(await mobileBank.evaluate((bank) => {
-    const lastImage = bank.querySelector('img:last-of-type')
-    const images = bank.querySelectorAll('img')
-    const right = images[images.length - 1].getBoundingClientRect().right
-    const scroller = getComputedStyle(bank).position === 'relative' ? bank.parentElement : bank
-    return lastImage && right <= scroller.getBoundingClientRect().right + 1
-  }), 'Narrow screens must be able to scroll to option D')
-  if (artifacts) await page.locator('.ps-question').first().screenshot({ path: path.join(artifacts, 'figure-options-mobile-scrolled.png') })
+  assert.deepEqual([stacked.scrolls, stacked.bankScrolls], [0, 0], 'Nothing slides sideways on a phone')
+  assert(stacked.column.right <= phone, 'The column itself fits the phone')
+  stacked.images.forEach((image, index) => {
+    const original = question.options[index].figure
+    assert(image.width > 0 && image.left >= stacked.column.left && image.right <= stacked.column.right + 1, `Picture ${index} stays inside the column`)
+    assert(stacked.labels[index].right <= image.left + 1 && stacked.labels[index].top < image.bottom, `Label ${index} stands before its own picture`)
+    if (index) assert(image.top >= stacked.images[index - 1].bottom, `Picture ${index} stands below the one before`)
+    if (sourcePdf) {
+      const placement = materialization.groups[0].questions[0].figureLayout.intent.placements[index]
+      assert(Math.abs(image.width / image.height - placement.imageWidthPt / placement.imageHeightPt) < 0.02, 'Measured proportions are kept')
+    } else assert(image.height <= 200.5, `${original.mediaId} keeps four pictures within reach`)
+  })
+  if (artifacts) await page.locator('.ps-question').first().screenshot({ path: path.join(artifacts, 'figure-options-mobile.png') })
+
+  // Tables in the same phone column: words stay whole, the table never outgrows the page.
+  async function measureTable(rows, width, { columnWidths, pictureBeside = 0, printed = false } = {}) {
+    const changed = structuredClone(consumption)
+    const occurrence = changed.selections[0].projectedOccurrences[0]
+    const table = occurrence.content.blocks.find(({ kind }) => kind === 'table')
+    const nodeIds = () => table.rows.flatMap((row) => [row.rowId, ...row.cells.flatMap((cell) => [cell.cellId, ...cell.inlines.map(({ nodeId }) => nodeId)])])
+    const old = new Set(nodeIds())
+    // The fixture's table holds a picture, and a paper must place every picture: it gets the last row.
+    const pictures = table.rows.flatMap(({ cells }) => cells.flatMap(({ inlines }) => inlines.filter(({ kind }) => kind === 'media_ref')))
+    Object.assign(table, { columnCount: rows[0].length, rows: rows.map((cells, r) => ({ rowId: `row:t:${r}`, cells: cells.map((text, c) => ({
+      cellId: `cell:t:${r}:${c}`, columnStart: c, columnSpan: 1, rowSpan: 1, role: r ? 'data' : 'header', inlines: [{ kind: 'text', nodeId: `text:t:${r}:${c}`, text }] })) })) })
+    if (columnWidths) table.columnWidths = columnWidths
+    if (pictureBeside) {
+      // One picture in each leading cell; every place is a media entry of its own.
+      const [picture] = pictures
+      const media = occurrence.media.find(({ mediaId }) => mediaId === picture.mediaId)
+      const artifact = changed.mediaArtifacts.find(({ mediaId }) => mediaId === picture.mediaId)
+      table.rows[0].cells.slice(0, pictureBeside).forEach((cell, index) => {
+        const copy = index ? { mediaId: `${picture.mediaId}-${index}` } : {}
+        cell.inlines = [{ ...picture, ...copy, nodeId: `${picture.nodeId}-${index}` }]
+        if (index) { occurrence.media.push({ ...structuredClone(media), ...copy }); changed.mediaArtifacts.push({ ...artifact, ...copy }) }
+      })
+      for (const media of occurrence.media) if (media.mediaId.startsWith(picture.mediaId)) media.presentation = { ...media.presentation, widthRatio: 0.35 }
+    } else table.rows.push({ rowId: 'row:t:pictures', cells: [{ cellId: 'cell:t:pictures', columnStart: 0, columnSpan: table.columnCount, rowSpan: 1, role: 'data', inlines: pictures }] })
+    occurrence.blocks = structuredClone(occurrence.content.blocks)
+    occurrence.anchors.contentNodeIds = [...occurrence.anchors.contentNodeIds.filter((id) => !old.has(id)), ...nodeIds()]
+    const tablePage = await browser.newPage({ viewport: { width, height: 844 } })
+    await tablePage.route('**/qa/canonical-reading-consumption.json', (route) => route.fulfill({ json: changed }))
+    await tablePage.goto(url.href)
+    await tablePage.locator('.ps-canonical-reading-table').first().waitFor()
+    // The harness mounts no paper policy; every current paper carries this one.
+    await tablePage.locator('.ps-surface').first().evaluate((surface) => { surface.dataset.canonicalRoleLayout = 'golden_reference_v1' })
+    await tablePage.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))))
+    if (printed) await tablePage.emulateMedia({ media: 'print' })
+    const measured = await tablePage.locator('.ps-canonical-reading-table').first().evaluate((table) => {
+      const broken = []
+      const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT)
+      for (let node; (node = walker.nextNode());) for (const word of node.data.matchAll(/\w+/g)) {
+        const range = document.createRange()
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        if (new Set([...range.getClientRects()].filter(({ width: w }) => w > 0.5).map(({ top }) => Math.round(top / 4))).size > 1) broken.push(word[0])
+      }
+      return { over: table.offsetWidth - table.parentElement.clientWidth, fit: table.dataset.narrowFit ?? null, broken,
+        layout: getComputedStyle(table).tableLayout, picture: table.querySelector('img').getBoundingClientRect().width / table.parentElement.clientWidth }
+    })
+    await tablePage.close()
+    return measured
+  }
+  const twoColumns = [['Fee', '€0.18 per minute, and the first ten minutes of every ride are free of charge'], ['Availability', '24/7 in every part of the town, from the station to the river and back again']]
+  const fiveColumns = [['Tournament', 'Grades', 'Duration', 'Students', 'Registration'], ['Middle School', '5th-9th graders', '5 weeks', '7-20 students', 'Free training']]
+  const tooLong = [['Internationalization', 'Institutionalization', 'Compartmentalization', 'Misunderstandings'], ['one', 'two', 'three', 'four']]
+  const besidePicture = [['', 'A long description that runs on for many words beside its picture, so that the column of text asks for all the room there is'], ['Notes', 'Bring your own lunch and a warm coat, and be back at the gate before it closes']]
+  const [whole, shared, compact, broken, picture, pictureRow, pictureCrowded, desktop, printed] = await Promise.all([measureTable(twoColumns, phone), measureTable(twoColumns, phone, { columnWidths: [1, 9] }),
+    measureTable(fiveColumns, phone), measureTable(tooLong, phone), measureTable(besidePicture, phone, { pictureBeside: 1, columnWidths: [2, 3] }),
+    measureTable([['', '', ''], ['Availability', 'Availability', 'Availability']], phone, { pictureBeside: 3 }),
+    measureTable([['', besidePicture[0][1], 'Internationalization', 'Registration']], phone, { pictureBeside: 1 }),
+    measureTable(twoColumns, 1280, { columnWidths: [1, 3] }), measureTable(twoColumns, phone, { columnWidths: [1, 3], printed: true })])
+  const seen = ({ over, fit, broken: words }) => ({ over, fit, words })
+  assert.deepEqual(seen(whole), { over: 0, fit: null, words: [] }, 'A phone table breaks between words only')
+  assert.deepEqual(seen(shared), { over: 0, fit: null, words: [] }, 'Column shares of the source do not squeeze a word on a phone')
+  assert.deepEqual(seen(compact), { over: 0, fit: 'compact', words: [] }, 'A crowded table shrinks its type before it breaks a word')
+  assert(broken.fit === 'break' && broken.over <= 0, `Words too long for a phone never widen the page: ${JSON.stringify(broken)}`)
+  assert(Math.abs(picture.picture - 0.35) < 0.01 && picture.over <= 0, `A picture keeps its size beside long text: ${JSON.stringify(picture)}`)
+  assert(pictureRow.over <= 0 && !pictureRow.broken.length, `Pictures side by side shrink before they widen the page: ${JSON.stringify(pictureRow)}`)
+  assert(pictureCrowded.over <= 0 && pictureCrowded.picture > 0.14, `A picture in a crowded table stays visible: ${JSON.stringify(pictureCrowded)}`)
+  assert.deepEqual([desktop.fit, desktop.layout, printed.layout], [null, 'fixed', 'fixed'], 'An A4-wide or printed table keeps the shares of its source')
+  await page.emulateMedia({ media: 'print' })
+  assert.notEqual(await page.locator('[data-canonical-figure-options]').evaluate((bank) => getComputedStyle(bank).display), 'flex', 'Printing from the browser keeps the printed row')
+  await page.emulateMedia({ media: null })
   await page.setViewportSize({ width: 1280, height: 900 })
   for (const [versionType, html] of printHtml) {
     await page.setContent(html, { waitUntil: 'load' })

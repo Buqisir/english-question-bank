@@ -229,6 +229,55 @@
   border: 1px solid var(--ps-rule);
 }
 
+/* In a narrow column a table shares its width out by content and breaks between words only.
+   `anywhere` (readingLayout.css) lets the browser count single letters as a column's least width,
+   so it squeezed "Availability" into two lines (BUB-696). Same width as the picture options below;
+   the A4 column is 612px. Overrides the fixed layout and the source's column shares, inline styles.
+   Screen only: the browser prints this page in a column of about 536px. */
+@media screen {
+  @container (max-width: 575px) {
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table {
+      table-layout: auto !important;
+    }
+
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table col {
+      width: auto !important;
+    }
+
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table td {
+      overflow-wrap: break-word;
+    }
+
+    /* Its usual width holds a percentage, which counts as nothing when columns are shared out by
+       content: beside long text a picture shrank to half. In cqw it holds its place, as long as the
+       table fits: several in a row give way again (data-narrow-fit) rather than widen the page. */
+    .ps-surface .ps-canonical-reading > .ps-canonical-reading-table:not([data-narrow-fit])
+      .ps-canonical-reading-table-media[data-canonical-media-alignment] {
+      width: min(60cqw, calc(var(--ps-canonical-media-width-ratio) * 100cqw));
+      max-width: none;
+    }
+
+    /* Giving way has a floor, or long text beside it leaves a picture a few pixels. */
+    .ps-surface .ps-canonical-reading > .ps-canonical-reading-table[data-narrow-fit]
+      .ps-canonical-reading-table-media[data-canonical-media-alignment] {
+      min-width: min(15cqw, calc(var(--ps-canonical-media-width-ratio) * 100cqw));
+    }
+
+    /* Set by useNarrowTableFit when whole words do not fit the column. */
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table[data-narrow-fit] {
+      font-size: 0.85em;
+    }
+
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table[data-narrow-fit] td {
+      padding-inline: 3px;
+    }
+
+    .ps-surface .ps-canonical-reading .ps-canonical-reading-table[data-narrow-fit="break"] td {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
 .ps-canonical-reading-table-media {
   width: min(100%, calc(var(--ps-canonical-media-width-ratio) * 100cqw));
 }
@@ -622,6 +671,57 @@ button.ps-paper-blank.ps-paper-blank--clickable {
 @media (max-width: 700px) {
   .ps-option-list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Picture options ──────────────────────────────────────────── */
+
+.ps-figure-options {
+  container-type: inline-size;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* A column too narrow for the printed row (a phone, a tablet held upright) lists the pictures
+   A to D from top to bottom: sideways, B and D were out of sight with nothing to say so (BUB-696).
+   Two shrunken columns are no way out, the pictures carry words. The A4 column is 612px, so desktop
+   and print keep the printed row. !important: the printed positions are inline styles
+   (readingFigureOptions.mjs, shared with print). Screen only, as for tables above. */
+@media screen {
+  @container (max-width: 575px) {
+    .ps-figure-options > ol {
+      display: flex !important;
+      flex-direction: column;
+      gap: 12px !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    .ps-figure-options > ol > li {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: flex-start;
+      gap: 0 !important;
+    }
+
+    .ps-figure-options > ol > li > span {
+      position: static !important;
+      flex: none;
+      /* In em: a picture that carries its own letter has a zero-size label here, and no gap. */
+      margin-right: 0.5em;
+    }
+
+    .ps-figure-options > ol > li > img {
+      position: static !important;
+      min-width: 0;
+      max-width: 100% !important;
+      height: auto !important;
+    }
+
+    .ps-figure-options > ol:not([data-canonical-figure-measured]) > li > img {
+      width: auto !important;
+      max-height: 150pt;
+    }
   }
 }
 

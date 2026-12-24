@@ -27,6 +27,7 @@ import { FigureBlock } from './FigureBlock.tsx'
 import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
+import { useNarrowTableFit } from './useNarrowTableFit'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../../../../shared/papersurface/readingParagraphLayout.mjs'
 import { sourceMarksAttr, displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
@@ -815,9 +816,11 @@ function CanonicalReadingTable({
 }: {
   block: CanonicalReadingSurfaceTableBlock
 }): ReactNode {
+  const tableRef = useNarrowTableFit()
   return (
     <table
       key={block.nodeId}
+      ref={tableRef}
       className="ps-canonical-reading-table"
       data-canonical-block-id={block.nodeId}
       data-canonical-block-kind="table"
@@ -1776,8 +1779,8 @@ function PaperSurfaceOptionList({
     }
     const measured = figureLayout && measuredReadingFigureStyles(figureLayout)
     return (
-      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-      <ol data-canonical-figure-options="" style={(measured?.bank || readingFigureOptionStyles.bank) as CSSProperties}>
+      <div className="ps-figure-options">
+      <ol data-canonical-figure-options="" data-canonical-figure-measured={measured ? '' : undefined} style={(measured?.bank || readingFigureOptionStyles.bank) as CSSProperties}>
         {options.map((option, index) => (
           <li key={option.label} style={(measured ? { display: 'contents' } : readingFigureOptionStyles.option) as CSSProperties}
             data-canonical-option-id={canonicalOptionIds?.[index]}
@@ -1786,7 +1789,8 @@ function PaperSurfaceOptionList({
             <img src={option.figure!.src} alt={`Option ${option.label}`}
               data-canonical-media-id={option.figure!.mediaId}
               data-canonical-media-sha256={option.figure!.sha256}
-              style={(measured?.options[index].image || readingFigureOptionStyles.image) as CSSProperties} />
+              // The narrow stack drops the measured height and keeps its proportions.
+              style={(measured ? { ...measured.options[index].image, aspectRatio: `${figureLayout!.placements[index].imageWidthPt} / ${figureLayout!.placements[index].imageHeightPt}` } : readingFigureOptionStyles.image) as CSSProperties} />
           </li>
         ))}
       </ol>
