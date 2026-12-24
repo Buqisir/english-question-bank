@@ -342,7 +342,8 @@ present-stable-description | present-frequency-marker |
 present-progressive-current-action |
 past-explicit-time | past-context-cue | past-narrative-chain |
 present-perfect-explicit-marker | present-perfect-current-effect |
-past-progressive-background | past-perfect-prior-past | modal-passive
+past-progressive-background | past-perfect-prior-past | modal-passive |
+future-explicit-marker
 ```
 
 Use `features: []`. The route must agree with the tense/voice expressed by the
@@ -350,6 +351,10 @@ authoritative answer. The server, not you, derives the answer's tense, voice,
 and agreement sensitivity.
 Use `present-progressive-current-action` for an action ongoing now or during the
 current period, signalled by context or phrases such as `at present`.
+Use `modal-passive` only when a modal verb (in the answer or right before the
+blank) is followed by a passive; an ordinary passive takes the route of its
+tense. Use `future-explicit-marker` when the answer is `will do` / `will be
+done`, signalled by phrases such as `in the future` or `next year`.
 
 For `grammar-fill.given.verb.non-finite`, the route MUST start with the exact
 `role` value plus `-`:

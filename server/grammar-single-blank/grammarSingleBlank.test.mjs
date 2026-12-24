@@ -9,6 +9,7 @@ import {
   acceptedAnswerForms, answerAlternatives, blankSentences, completeParagraph, cutGrammarFillGroup, matchesGrammarFillAnswer, singleBlankFingerprint,
 } from './cut.mjs'
 import { GRAMMAR_SINGLE_BLANK_QC_SCHEMA, createGrammarSingleBlankStore, validateQcEntry } from './store.mjs'
+import { certainLabelIssues } from '../../shared/grammar-single-blank/label-rules.mjs'
 import { fineGrammarCategory, missingFineLabel } from '../../shared/grammar-single-blank/fine.mjs'
 import { createDraftBlockKinds } from '../draft-paper/draftPaperBlocks.mjs'
 import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, waitForGrammarRefresh } from './routes.mjs'
@@ -696,4 +697,22 @@ test('a cold store is built in the background before the request, and a QC uploa
     const broken = { isWarm: () => false, build: () => Promise.reject(new Error('no')), task: 'grammar-single-blank' }
     await awaitRouteLibraryIndexes([[/^GET$/, /./, () => broken]], 'GET', '/x', {}, 5_000)
   } finally { off(); rmSync(root, { recursive: true, force: true }) }
+
+test('certain label conflicts: only what the answer and the words before the blank settle; one matching alternative is enough', () => {
+  const codes = (short, route, answers, { hint = null, before = 'They ', features = [], voice = 'active' } = {}) =>
+    certainLabelIssues({ facetKey: `grammar-fill.${short}`, route, features, hint, answers, voice, before }).map(({ code }) => code)
+  const finite = 'given.verb.finite'
+  assert.deepEqual(codes(finite, 'present-stable-description', ['will become'], { hint: 'become' }), ['tense-route'])
+  assert.deepEqual(codes(finite, 'future-explicit-marker', ['will become'], { hint: 'become' }), [])
+  assert.deepEqual(codes(finite, 'past-context-cue', ['is made', 'was made'], { hint: 'make', voice: 'passive' }), [])
+  assert.deepEqual(codes(finite, 'modal-passive', ['was made'], { hint: 'make', voice: 'passive' }), ['tense-route', 'modal-missing'])
+  assert.deepEqual(codes(finite, 'modal-passive', ['be made'], { hint: 'make', voice: 'passive', before: 'It can ' }), [])
+  const verb = 'given.conversion.noun-to-verb'
+  assert.deepEqual(codes(verb, 'finite-result', ['strengthen'], { hint: 'strength', features: ['present-stable-description'] }), [])
+  assert.deepEqual(codes(verb, 'finite-result', ['breathe'], { hint: 'breath', features: ['present-stable-description'] }), [])
+  assert.deepEqual(codes(verb, 'finite-result', ['strengthened'], { hint: 'strength', features: ['present-stable-description'] }), ['tense-route'])
+  assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a']), ['article-route'])
+  assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a', 'the']), [])
+  assert.deepEqual(codes('no-hint.conjunction.coordinating', 'contrast', ['However']), [])
+  assert.deepEqual(codes('no-hint.conjunction.relative-clause', 'missing-possessive', ['which']), ['word-route'])
 })

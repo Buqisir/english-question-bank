@@ -27,6 +27,10 @@ import { createTeachingFacetIndex, queryGroupsByTeaching, readPublicFacetEntries
 import { createSimilarQuestionsStore } from '../server/search/similarQuestions.mjs'
 
 const materialization = makeFixture()
+// The authoring gate compares grammar labels with the answers, so the placeholders need real ones.
+for (const { questionId, prompt } of materialization.groups.find((group) => group.family === 'grammar-fill').questions) {
+  materialization.answers.find((answer) => answer.questionId === questionId).value = prompt ? 'is' : 'the'
+}
 const reading = materialization.groups.find((group) => group.slotId === 'reading.a')
 reading.blocks = [{
   kind: 'framed_columns', blockId: 'frame:reading-a', source: reading.blocks[0].source,
@@ -108,6 +112,23 @@ badRoute.groups.find(group => group.family === 'grammar-fill').metadata.question
 const routeIssues = validateAuthoredPublicSearchMetadata({ authored: badRoute, ...binding })
 assert.equal(routeIssues[0].code, 'PUBLIC_METADATA_GRAMMAR_SIMILARITY_INVALID')
 assert(routeIssues[0].allowedValues.route.includes('present-stable-description'))
+// Labels that contradict the answer are sent back while authoring; sealed sidecars with the same labels stay valid.
+for (const [index, profile, message] of [
+  [0, { route: 'past-explicit-time', features: [] }, /答案时态是 present/],
+  [0, { route: 'modal-passive', features: [] }, /空前没有情态动词/],
+  [1, { route: 'indefinite-first-mention', features: ['a-consonant-sound'] }, /答案是 the/],
+]) {
+  const conflicting = structuredClone(authored)
+  conflicting.groups.reverse()
+  const grammarIndex = conflicting.groups.findIndex(group => group.family === 'grammar-fill')
+  conflicting.groups[grammarIndex].metadata.questions[index].similarityProfile = profile
+  const conflicts = validateAuthoredPublicSearchMetadata({ authored: conflicting, ...binding })
+  assert.deepEqual(conflicts.map(({ code, path: at }) => [code, at]),
+    [['PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT', `$.groups[${grammarIndex}].metadata.questions[${index}]`]])
+  assert.match(conflicts[0].message, message)
+  assert(conflicts[0].allowedValues.route.length > 0)
+  assert.deepEqual(validatePublicSearchMetadata({ sidecar: finalizePublicSearchMetadata({ authored: conflicting, ...binding }), ...binding }), [])
+}
 const reorderedRoute = structuredClone(badRoute)
 reorderedRoute.groups.reverse()
 const reorderedIndex = reorderedRoute.groups.findIndex(group => group.family === 'grammar-fill')

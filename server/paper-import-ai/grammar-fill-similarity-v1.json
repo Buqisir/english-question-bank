@@ -12,7 +12,8 @@
       "present-perfect-current-effect",
       "past-progressive-background",
       "past-perfect-prior-past",
-      "modal-passive"
+      "modal-passive",
+      "future-explicit-marker"
     ],
     "features": []
   },
@@ -92,6 +93,7 @@
       "past-progressive-background",
       "past-perfect-prior-past",
       "modal-passive",
+      "future-explicit-marker",
       "adverbial-purpose",
       "adverbial-adjective-complement",
       "adverbial-unexpected-result",

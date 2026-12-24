@@ -32,7 +32,8 @@
 
 24 考点、115 路线下面再分一层，键只增不改名。由考点、路线、提示词、答案算出；算不出的是 null，不猜。
 三样由质检模型标：介词跟谁搭配（partner）、表顺承的 and 连什么（joins）、程序定不了的分词前后置（position）。
-`scripts/grammar-single-blank/label-check.mjs` 列出自相矛盾的考点标签，只列不改。
+`scripts/grammar-single-blank/label-check.mjs` 列出自相矛盾的考点标签，只列不改。其中单凭答案和空前文字就能断定的
+（时态对不上、没有情态动词、冠词或连接词对不上，`label-rules.mjs`）导题时就拦下，要求重写检索元数据；已封存的不重验。
 
 ## 一道单空题（接口里的形状）
 
@@ -77,19 +78,20 @@ UTF-16 区间，给讲评高亮。没有逐空解析的卷 reason 是 null、evi
 
 ## 质检流程（预制，导题账号；第二版，2026-12-23 Owner 选定，BUB-663）
 
-从只给一句开始，在当前宽度上过三关，哪关没过就向前多带一句、从盲做重来：
-1. 盲做：两个模型只看片段，都做对。
-2. 找别的答案：给出标准答案，让模型列出别的也说得通的答案；前面做错过的答案也算候选。
-3. 核别的答案：另一个模型逐个判，一个都不成立才算答案唯一。
+从只给一句开始：
+1. 盲做：两个模型只看片段各做一遍。都做错才向前多带一句重做，到头还都错的只留在原篇（`note` = both-wrong）。
+2. 找别的答案：一个模型给出标准答案以外也可能成立的答案；盲做做错的那个答案也算候选。
+3. 核别的答案：另一个模型分三档。`equal` 同样该给分；`edge` 语法勉强通但不该给分，只记下；`no` 不对。
+   有 `equal` 才向前带 1 句、2 句再核，取 `equal` 剩得最少的最窄宽度；带了上文也不减少的退回本句。
 
-只给一句就过是单空题（`ready`，expand 0，tier `single`）；带了上文才过是多空题（`ready`，expand 1–2，tier `multi`）；
-到头还不过的只留在原篇（`review` + `passage`，tier `passage`），不出给会员。`note` 记每个宽度没过的原因。
+定在本句的是单空题（tier `single`），带上文的是多空题（`multi`），留在原篇的是 `passage`，答案本身有错的人工记 `rejected`。
+定下的宽度上还剩的 `equal` 写进 `extraAnswers`，判分时算对。剩 3 个以上的记 `review`（`note` = many-equals），人看过才出给会员。
 
 1. `node scripts/import-pipeline/review.mjs grammar-blank-qc-queue --out queue.json`
 2. `qc.mjs blind` → 两个模型各做一份 → `qc.mjs grade`
 3. `qc.mjs challenge` → 一个模型列别的答案 → `qc.mjs challenged`
-4. `qc.mjs verify` → 另一个模型核 → `qc.mjs verified`；重复 2–4 直到 `qc.mjs status` 全是 done
-5. `qc.mjs label` → 模型标细类 → `qc.mjs labelled`
+4. `qc.mjs verify` → 另一个模型核 → `qc.mjs verified`；重复 2–4 直到 `qc.mjs status` 全是 done。答案有错的用 `qc.mjs reject`
+5. `qc.mjs label` → 模型标细类 → `qc.mjs labelled`；`qc.mjs facets` 列出盲做时写的考点和现有标签不同的，重判后人看
 6. `qc.mjs summary --out summary.md`（通过率、单空多空比例、每类随机 30 道），人看过再写回
 7. `qc.mjs result --out qc-upload.json` → `node scripts/import-pipeline/review.mjs push-grammar-blank-qc --file qc-upload.json`（自动分批）
 
