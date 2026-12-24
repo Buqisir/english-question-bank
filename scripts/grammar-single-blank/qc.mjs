@@ -21,7 +21,7 @@
 //   qc.mjs challenged --queue q --state s --answers a --model C                  {"id","others":[]}
 //   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates","added"?}，added 是带上文时新加的那几句
 //   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","verdict","reason","conflict"?}]}
-//   qc.mjs recheck   --queue q --state s                                       带上文后排除过 equal 的题，退回去重新核
+//   qc.mjs recheck   --queue q --state s                                       带上文后排除过 equal、却没抄出原词的题，退回去重新核
 //   qc.mjs reject    --queue q --state s --answers a                           {"id","note"}，答案本身有错等，不进题库
 //   qc.mjs decide    --queue q --state s --answers a                           {"id","note","expand","status","extraAnswers":[]}，人看过后定的去向
 //   qc.mjs facets    --queue q --state s --out f.jsonl                         {"id","text"}，盲做时写的考点和现有标签不同的，交另一个模型重判
@@ -113,20 +113,24 @@ export function addedContext(entry, state) {
   return at < 0 ? wide : wide.slice(0, at)
 }
 
-/** 抄来的词确实在新加的上文里，而且本句里没有。 */
+// 只抄一个虚词（it、the、and）说明不了冲突。
+const FUNCTION_WORDS = /^(?:an?|the|it|its|he|she|they|we|i|you|this|that|these|those|his|her|their|our|my|your|and|or|but|so|of|to|in|on|at|for|with|by|from|as)$/
+
+/** 抄来的词确实在新加的上文里，而且本句里没有；整段照抄的（超过 12 个词）不算。 */
 export function isContextConflict(entry, state, conflict) {
   const quote = plain(conflict)
-  return Boolean(quote) && contains(addedContext(entry, state), quote) && !contains(blindText(entry.stages[state.base].stem), quote)
+  const size = quote.split(' ').length
+  return Boolean(quote) && size <= 12 && !FUNCTION_WORDS.test(quote) && contains(addedContext(entry, state), quote) && !contains(blindText(entry.stages[state.base].stem), quote)
 }
 
-/** 带上文后排除过 equal 的题，退回到第一次带上文、重新核；别的题返回 null。 */
+/** 带上文后排除过 equal、却没有凭据的题，退回到第一次带上文、重新核。人定过的、已有凭据的返回 null，所以重复跑不会冲掉结果。 */
 export function reopenContext(entry, state) {
-  if (state.phase !== 'done' || state.base === null) return null
+  if (state.phase !== 'done' || state.base === null || state.decided || state.done.status === 'rejected') return null
   const start = entry.stages[state.base].expand
-  if (!state.alternatives.some(item => item.stage > start && item.verdict !== 'equal')) return null
+  if (!state.alternatives.some(item => item.stage > start && item.verdict !== 'equal' && !item.conflict)) return null
   const alternatives = state.alternatives.filter(item => item.stage === start)
   return { ...state, phase: 'verify', stage: state.base + 1, alternatives, candidates: distinct(alternatives.filter(item => item.verdict === 'equal').map(item => item.answer)),
-    extraAnswers: [], note: null, done: null }
+    extraAnswers: [], note: null, done: null, recheck: (state.recheck ?? 0) + 1 }
 }
 
 /** 核候选。有 equal 且还能带上文，就把这些 equal 放到下一宽度再核。漏判的候选不推进，返回 null。 */
@@ -148,13 +152,15 @@ export function applyVerify(entry, state, { model, verdicts }) {
 }
 
 /** 答案本身有错之类，人定的不进题库。 */
-export const applyReject = (state, note) => ({ ...state, phase: 'done', candidates: [], extraAnswers: [], note, done: { status: 'rejected', expand: 0 } })
+export const applyReject = (state, note) => ({ ...state, phase: 'done', candidates: [], extraAnswers: [], note, decided: true, done: { status: 'rejected', expand: 0 } })
 
 /** 人看过后定的去向：出题的宽度、收下的答案。 */
 export function applyDecision(entry, state, { note, expand, status, extraAnswers = [] }) {
   const stage = entry.stages.findIndex(item => item.expand === expand)
   if (!note || !['ready', 'review'].includes(status) || expand !== 'passage' && stage < 0 || expand === 'passage' && status === 'ready') throw new Error(`${entry.fingerprint}：定的去向不完整`)
-  return { ...state, phase: 'done', stage: Math.max(stage, 0), candidates: [], extraAnswers: distinct(extraAnswers).filter(answer => answerMatchKind(answer, entry.answers) === null), note, done: { status, expand } }
+  const extras = distinct(extraAnswers).filter(answer => answerMatchKind(answer, entry.answers) === null)
+  if (extras.length > MAX_CANDIDATES || extras.some(answer => answer.length > 80)) throw new Error(`${entry.fingerprint}：可接受答案最多 ${MAX_CANDIDATES} 个、每个不超过 80 字`)
+  return { ...state, phase: 'done', stage: Math.max(stage, 0), candidates: [], extraAnswers: extras, note, decided: true, done: { status, expand } }
 }
 
 export const tierOf = state => (state.done?.status === 'rejected' ? 'rejected' : state.done?.expand === 'passage' ? 'passage' : state.done?.expand === 0 ? 'single' : 'multi')
@@ -260,7 +266,10 @@ function main() {
   const state = existsSync(stateFile) ? readJson(stateFile) : {}
   for (const entry of queue.items) state[entry.fingerprint] ??= initialState(entry)
   const save = () => writeFileSync(stateFile, `${JSON.stringify(state)}\n`)
-  const idOf = entry => `${entry.fingerprint}#${state[entry.fingerprint].stage}`
+  const idOf = entry => {
+    const { stage, recheck } = state[entry.fingerprint]
+    return `${entry.fingerprint}#${stage}${recheck ? `#r${recheck}` : ''}`
+  }
   const textOf = entry => blindText(entry.stages[state[entry.fingerprint].stage].stem)
 
   const TASKS = {
@@ -288,15 +297,15 @@ function main() {
     return
   }
 
-  // 读模型结果。id = 指纹#宽度序号；只认当前这一轮，旧轮次的答案（重复跑）跳过不算。
+  // 读模型结果。id = 指纹#宽度序号（退回重核过的再加 #r 次数）；只认当前这一轮，旧轮次的答案（重复跑）跳过不算。
   const advance = (phase, lines, apply) => {
     let applied = 0
     let skipped = 0
     for (const line of lines) {
-      const [fingerprint, stage] = String(line.id).split('#')
+      const [fingerprint] = String(line.id).split('#')
       const entry = byFingerprint.get(fingerprint)
       const value = state[fingerprint]
-      const next = entry && value.phase === phase && Number(stage) === value.stage ? apply(entry, value, line) : null
+      const next = entry && value.phase === phase && line.id === idOf(entry) ? apply(entry, value, line) : null
       if (!next) { skipped += 1; continue }
       state[fingerprint] = next
       applied += 1
