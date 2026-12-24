@@ -79,10 +79,14 @@ try {
 
   // 红词固定检查：拆得到课标词头的，每个都要有理由；理由对不上现在拆出来的也报错。派生词的基础词要真是基础词。
   const checked = JSON.parse(readFileSync(path.join(rootDir, 'scripts/paper-dictionary/vocab-report/red-reasons.json'), 'utf8'))
-  const headOf = form => lexicon.best(form) < 9 ? lexicon.headwordAt(form, lexicon.best(form)) : null
+  // 词典里算已知的也要查：课标只收了派生词的词根（curriculumRoot，locate ← location）、课标词的派生词（indexTier derived）。
+  const taggedHead = new Map([...readMatchEntries(rootDir).values()].filter(entry => entry.kind === 'word' && (entry.curriculumRoot || entry.indexTier === 'derived'))
+    .flatMap(entry => [entry.headword, ...entry.variants ?? [], ...(entry.forms ?? []).map(form => form.form ?? form)].map(form => [String(form).toLowerCase(), entry.headword])))
+  const headOf = form => lexicon.best(form) < 9 ? lexicon.headwordAt(form, lexicon.best(form)) : taggedHead.get(form) ?? null
+  assert.deepEqual(['locate', 'governs', 'location', 'quoll'].map(headOf), ['locate', 'govern', 'location', null])
   const wanted = {}
   for (const [form, row] of Object.entries(files.words.words)) {
-    if (row[0] === 'off') { const heads = curriculumRelatives(form, headOf); if (heads.length) wanted[form] = heads }
+    if (row[0] === 'off') { const heads = [...new Set([...curriculumRelatives(form, headOf), ...taggedHead.has(form) ? [taggedHead.get(form)] : []])].sort(); if (heads.length) wanted[form] = heads }
     if (row[0] === 'only-3100' && row[1]) assert.equal(Math.max(...row[1].toLowerCase().split(' + ').map(part => lexicon.best(part))), 2, `${form} 标黄，基础词 ${row[1]} 要只在 3100`)
     if (row[0] !== 'derived') continue
     for (const part of row[1].split('+').map(item => item.trim().toLowerCase())) {
