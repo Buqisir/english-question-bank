@@ -27,7 +27,7 @@ import { digestJson, sha256, stableStringify } from '../../shared/paper-canonica
 import { isAdjacentCjkText } from '../../shared/paper-canonical/crossPageParagraphJoin.mjs'
 import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/inImageOptionLabels.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { PARAGRAPH_JOIN_REVIEW_FILE, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
+import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, needsJoinSpace, verifyParagraphJoinReview } from '../../server/paper-import/paragraphJoinReview.mjs'
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
@@ -727,10 +727,24 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   if (plan.listening.length) {
     const transcript = loadNck1ReviewSource(bundle).materialization.listening?.transcript ?? []
-    const cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
+    // A script edited earlier keeps its clips without rule evidence for the new words. The kept recognition is
+    // replayed against today's script first; only the named clips take the new cut (BUB-682).
+    const before = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
+    const retained = before.method === RETAINED_LISTENING_NAVIGATION
+    if (retained) evidenceFiles = writeRestored(bundle, replayListeningRule(bundle, plan.listening))
+    let cuts = repairListeningCuts({ directory: bundle, findings: plan.listening, transcript })
+    if (retained) cuts = movedClips(plan.listening, before, cuts.review ?? readJson(path.join(bundle, LISTENING_REVIEW_FILE)))
     fixed.push(...cuts.fixed)
     skipped.push(...cuts.skipped)
-    if (cuts.review) { writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review)); listeningChanged = true }
+    if (cuts.review) {
+      writeFileSync(path.join(bundle, LISTENING_REVIEW_FILE), jsonText(cuts.review))
+      // A moved clip lets in or leaves out the first or last word of a sentence, so the sentence times follow.
+      const moved = plan.listening.filter(finding => cuts.fixed.includes(finding.key))
+        .map(finding => `/listening/transcript/${transcript.findIndex(segment => segment.segmentId === finding.detail.segmentId)}/text`)
+      const unmatched = documents['analysis-listening.json'] ? realignCutSentences(bundle, documents['analysis-listening.json'], [{ targets: moved }]) : []
+      if (unmatched.length) fail(`重切后${unmatched.join('；')}`)
+      listeningChanged = true
+    }
   }
   // A writing lecture that carries the printed essays follows them when a correction changes their wording.
   const printedEssays = directory => sourceEssays(directory, loadNck1ReviewSource(directory)).printed
@@ -763,6 +777,28 @@ export function followPrintedEssays(documents, before, after, gained = {}) {
   }
 }
 
+// A paper whose script was edited after its clips were cut: the review its rule gives for today's script.
+function replayListeningRule(bundle, findings) {
+  const loaded = loadNck1ReviewSource(bundle)
+  const { candidate } = importLocalReviewCandidate(bundle, loaded)
+  const recut = new Set(findings.map(finding => finding.detail?.segmentId))
+  try { return restoreLostReadings({ directory: bundle, findings: [], loaded, subject: listeningReviewSubject(loaded, candidate), recut }) } catch (error) {
+    if (!['LOST_READING_STOPPED', 'LISTENING_REVIEW_INVALID'].includes(error.code)) throw error
+    return fail(`改过原文的卷没能重切：${error.message}`)
+  }
+}
+
+// Which findings the new cuts answer; a round that moves none of the named edges stops, its evidence is already replaced.
+export function movedClips(findings, before, review) {
+  const edge = ({ groups }, { ruleId, detail }) => groups.find(group => group.segmentId === detail?.segmentId)
+    ?.playback?.[ruleId.startsWith('L3.') ? 'endSeconds' : 'startSeconds']
+  const moved = finding => edge(before, finding) !== edge(review, finding)
+  const fixed = findings.filter(moved)
+  if (!fixed.length) fail('改过原文的卷没能重切：按现在的原文，切点不用动')
+  return { review, fixed: fixed.map(finding => finding.key),
+    skipped: findings.filter(finding => !moved(finding)).map(finding => ({ key: finding.key, reason: '按现在的原文重切，这一侧没有动' })) }
+}
+
 // Block ids of every joined paragraph: the review overlay's joins and the ones the materialization carries.
 // Where the paper prints bold, italic or underlined words. A bundle whose source cannot be read this way
 // repairs as before: the review validator still refuses an edit that crosses a mark.
@@ -772,7 +808,8 @@ function sourceEmphasis(bundle, materializationBytes) {
   } catch { return undefined }
 }
 
-const joinedBlocks = bundle => [...reviewedJoins(bundle), ...(readJson(path.join(bundle, MATERIALIZATION_FILE)).paragraphJoins ?? [])]
+const joinedBlocks = bundle => effectiveParagraphJoins(readJson(path.join(bundle, MATERIALIZATION_FILE)), reviewedJoins(bundle),
+  existsSync(path.join(bundle, CONFIRMATION_FILE)) ? readJson(path.join(bundle, CONFIRMATION_FILE)) : null)
   .map(join => (join.fragments ?? []).map(fragment => fragment.blockId))
 
 // O1 (BUB-607): the sealed text, its confirmation and the review targets change together; the join
@@ -1095,7 +1132,7 @@ export function realignCutSentences(bundle, lecture, cuts) {
   return cut.flatMap(({ segmentId }) => {
     const material = lecture.materials[segmentId]
     const { sentences } = merged.materials[segmentId]
-    if (said(sentences) !== said(material.sentences)) return [`${segmentId} 截短后重排的分句和原来的对不上`]
+    if (said(sentences) !== said(material.sentences)) return [`${segmentId} 改动后重排的分句和原来的对不上`]
     material.sentences = sentences
     return []
   })
@@ -1485,7 +1522,9 @@ function freezeAndCheck({ bundle, sealed, base, applied, pageLimits }) {
   const analysisRetired = analysisPdfRetired(before, after, buildLocalReviewProjection(bundle))
   const expected = Object.keys(before).filter(name => !(analysisRetired && name === 'analysis.pdf'))
   if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(expected.sort())) fail('重冻后的 PDF 款式与原版不同')
-  const moved = expected.filter(name => before[name] !== reflowed[name])
+  // A run that only moves clips prints the same words; the lecture PDF then changes pages only because its layout is newer (BUB-682).
+  const clipsOnly = applied.listeningChanged && !applied.changes.length && !applied.answerItems.length && applied.lectureFiles.every(name => name === 'analysis-listening.json')
+  const moved = expected.filter(name => before[name] !== reflowed[name] && !(clipsOnly && name === 'analysis.pdf'))
   // A joined paragraph, a restored line, a table that was a picture or an added given line may reflow; a run that also edits text must keep every page.
   if (moved.length && ((!applied.joins.length && !applied.givensAdded && !applied.restored.length) || applied.changes.length)) fail(`重冻后页数变了：${moved.map(name => `${name} ${before[name]}→${reflowed[name]}`).join('，')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })

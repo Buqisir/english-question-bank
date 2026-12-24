@@ -36,8 +36,19 @@ export function parseParagraphJoinReview(bytes) {
   return review
 }
 
+/**
+ * Whether the Canonical reader applies the joins a materialization carries itself. Version 2
+ * confirmations have them read only for materializations v12 and v16; two sealed papers (v14, v15) carry
+ * joins that were never applied, and reading them now would change those sealed Candidates (BUB-682).
+ * A review join can still join such halves.
+ */
+export const readsMaterialJoins = (materialization, confirmation) =>
+  confirmation?.schemaVersion !== 'nck1-ocr-source-confirmation-v2'
+  || ['nck1-source-materialization-v12', 'nck1-source-materialization-v16'].includes(materialization.schemaVersion)
+
 // The joins a materialization carries itself, in the shared shape.
-function materialJoins(materialization) {
+function materialJoins(materialization, confirmation) {
+  if (!readsMaterialJoins(materialization, confirmation)) return []
   return (materialization.paragraphJoins ?? []).map(join => ({
     joinId: join.joinId, groupId: join.groupId, origin: 'materialization', kind: 'cross_page',
     fragments: join.fragments.map(({ blockId, source }) => ({ blockId, source })),
@@ -104,7 +115,7 @@ export function verifyParagraphJoinReview({ reviewBytes, materializationBytes, m
     throw rejection('R3.confirmation', 'OCR confirmation bytes changed since review')
   }
   const owned = new Map()
-  for (const join of materialJoins(materialization)) {
+  for (const join of materialJoins(materialization, confirmation)) {
     for (const fragment of join.fragments) owned.set(fragment.blockId, `materialization join ${join.joinId}`)
   }
   const consumed = consumedRegions(materialization)
@@ -237,9 +248,9 @@ function boundaryText(inlines, side) {
   return ''
 }
 
-/** The one join list every reader uses: the materialization's own, then the review's. */
-export function effectiveParagraphJoins(materialization, reviewJoins = []) {
-  return [...materialJoins(materialization), ...reviewJoins]
+/** The one join list every reader uses: the materialization's own where they are applied, then the review's. */
+export function effectiveParagraphJoins(materialization, reviewJoins = [], confirmation = null) {
+  return [...materialJoins(materialization, confirmation), ...reviewJoins]
 }
 
 // A writing prompt's situation, content requirements and word count name the paragraph they were read

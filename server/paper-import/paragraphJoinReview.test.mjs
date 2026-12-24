@@ -10,21 +10,21 @@ const paperId = 'paper-test'
 const groupId = `group:${paperId}:reading-a`
 
 // Page 1: heading (h), two body items (i1, i2) and a running foot (f1); page 2: i3, then a cloze line (c1).
-function fixture() {
+function fixture(extra = {}, confirmationVersion) {
   const observation = (id, region) => ({ observationId: id, region })
   const evidence = { paperId, evidenceDigest: `sha256:${'e'.repeat(64)}`, documents: [{ documentId: 'q', pages: [
     { page: 1, observations: [observation('o-h', box(0.03125)), observation('o1', box(0.125)), observation('o2', box(0.25)), observation('o-f', box(0.875))] },
     { page: 2, observations: [observation('o3', box(0.125)), observation('o4', box(0.375))] },
   ] }] }
   const item = (itemId, observationId, text) => ({ itemId, observationIds: [observationId], text })
-  const confirmation = { paperId, confirmed: true, evidenceDigest: evidence.evidenceDigest, documents: [{ documentId: 'q', pages: [
+  const confirmation = { ...(confirmationVersion ? { schemaVersion: confirmationVersion } : {}), paperId, confirmed: true, evidenceDigest: evidence.evidenceDigest, documents: [{ documentId: 'q', pages: [
     { page: 1, visualClassifications: [], orderedItems: [item('h', 'o-h', 'A'), item('i1', 'o1', 'The forest grew behind'), item('i2', 'o2', 'the school and along'), item('f1', 'o-f', '1')] },
     { page: 2, visualClassifications: [], orderedItems: [item('i3', 'o3', 'every road in town.'), item('c1', 'o4', 'She __1__ home.')] },
   ] }] }
   const source = (page, y, height) => ({ kind: 'page_region', documentId: 'q', page, region: box(y, height) })
   const paragraph = (n, text, src) => ({ kind: 'paragraph', blockId: `block:${paperId}:reading-a:${n}`, role: 'body',
     content: [{ kind: 'text', text }], source: src })
-  const materialization = { paperId, schemaVersion: 'nck1-source-materialization-v4', groups: [
+  const materialization = { paperId, schemaVersion: 'nck1-source-materialization-v4', ...extra, groups: [
     { groupId, slotId: 'reading.a', blocks: [
       { kind: 'paragraph', blockId: `block:${paperId}:reading-a:0`, role: 'title', content: [{ kind: 'text', text: 'A' }], source: source(1, 0.03125) },
       paragraph(1, 'The forest grew behind', source(1, 0.125)),
@@ -105,6 +105,19 @@ test('a materialization join and a review join never share a block', () => {
   materialization.paragraphJoins = [{ joinId: 'material', groupId, fragments: [{ blockId: fragment(2).blockId }, { blockId: fragment(3).blockId }] }]
   rejects(() => verify([join([fragment(1, 'i1'), fragment(2, 'i2')], 'same_page')]), 'F2.owned')
   assert.deepEqual(effectiveParagraphJoins(materialization, []).map(entry => entry.origin), ['materialization'])
+})
+
+test('joins the Canonical never applied are not listed as joined, and a review may join those halves (BUB-682)', () => {
+  const versions = { 'nck1-source-materialization-v15': [], 'nck1-source-materialization-v12': ['materialization'] }
+  for (const [schemaVersion, origins] of Object.entries(versions)) {
+    const { materialization, verify } = fixture({ schemaVersion }, 'nck1-ocr-source-confirmation-v2')
+    materialization.paragraphJoins = [{ joinId: 'material', groupId, fragments: [{ blockId: fragment(2).blockId }, { blockId: fragment(3).blockId }] }]
+    assert.deepEqual(effectiveParagraphJoins(materialization, [], { schemaVersion: 'nck1-ocr-source-confirmation-v2' }).map(entry => entry.origin), origins)
+    assert.deepEqual(effectiveParagraphJoins(materialization, [], { schemaVersion: 'nck1-ocr-source-confirmation-v3' }).length, 1)
+    const halves = () => verify([join([fragment(2, 'i2'), fragment(3, 'i3')])])
+    if (origins.length) rejects(halves, 'F2.owned')
+    else assert.equal(halves().length, 1)
+  }
 })
 
 test('joining keeps every inline, adds one separator and carries source refs', () => {

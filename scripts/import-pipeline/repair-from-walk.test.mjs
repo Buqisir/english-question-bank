@@ -316,6 +316,15 @@ test('a file named by its first hash keeps its name when its content is rebound'
     `{"path":"${file}","sha256":"sha256:${after}"}`)
 })
 
+test('a re-cut after a script edit answers only the edge that moved, and stops when none did (BUB-682)', async () => {
+  const { movedClips } = await import('./repair-from-walk.mjs')
+  const review = (startSeconds, endSeconds) => ({ groups: [{ segmentId: 's7', playback: { startSeconds, endSeconds } }] })
+  const finding = ruleId => ({ key: ruleId, ruleId, detail: { segmentId: 's7' } })
+  const { fixed, skipped } = movedClips([finding('L1.x'), finding('L3.x')], review(521.4, 641), review(519.8, 641))
+  deepStrictEqual([fixed, skipped.map(({ key }) => key)], [['L1.x'], ['L3.x']])
+  throws(() => movedClips([finding('L3.x')], review(521.4, 641), review(519.8, 641)), /切点不用动/u)
+})
+
 test('extending an earlier join keeps its no-space breaks and adds its own (BUB-605)', async () => {
   const { tightBreakIndexes } = await import('./repair-from-walk.mjs')
   const { deepStrictEqual: same } = await import('node:assert/strict')
