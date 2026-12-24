@@ -726,6 +726,20 @@ test('certain label conflicts: only what the answer settles, and only when anoth
   const verb = 'given.conversion.noun-to-verb'
   assert.deepEqual(codes(verb, 'finite-result', ['strengthen'], { hint: 'strength', features: ['present-stable-description'] }), [])
   assert.deepEqual(codes(verb, 'finite-result', ['strengthened'], { hint: 'strength', features: ['present-stable-description'] }), ['tense-route'])
+  // 名词变动词的现在时：词形和提示词差得远，也不能当成过去时。
+  for (const [hint, answer] of [['courage', 'encourages'], ['danger', 'endangers'], ['power', 'empowers'], ['success', 'succeed'], ['success', 'succeeds'],
+    ['food', 'feed'], ['food', 'feeds'], ['blood', 'bleed'], ['sale', 'sell'], ['sale', 'sells'], ['belief', 'believe']]) {
+    assert.deepEqual(codes(verb, 'finite-result', [answer], { hint, features: ['present-stable-description'] }), [], answer)
+  }
+  assert.deepEqual(codes(verb, 'finite-result', ['encouraged'], { hint: 'courage', features: ['present-stable-description'] }), ['tense-route'])
+  assert.deepEqual(codes(verb, 'finite-result', ['encourages'], { hint: 'courage', features: ['past-context-cue'] }), ['tense-route'])
+  assert.deepEqual(codes(finite, 'past-context-cue', ['agreed'], { hint: 'agree' }), [])
+  // 空前有情态动词的 have done、be going to、be always doing 都看意思。
+  assert.deepEqual(codes(finite, 'modal-passive', ['have been told'], { hint: 'tell', voice: 'passive', before: 'They should ' }), [])
+  assert.deepEqual(codes(finite, 'future-explicit-marker', ['have finished'], { hint: 'finish', before: 'By then we will ' }), [])
+  assert.deepEqual(codes(finite, 'future-explicit-marker', ['is going to hold'], { hint: 'hold', before: 'The school ' }), [])
+  assert.deepEqual(codes(finite, 'present-frequency-marker', ['is always complaining'], { hint: 'complain', before: 'He ' }), [])
+  assert.deepEqual(codes(finite, 'past-context-cue', ['have finished'], { hint: 'finish' }), ['tense-route'])
   assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a']), ['article-route'])
   assert.deepEqual(codes('no-hint.article', 'the-anaphoric', ['a', 'the']), [])
   const coordinating = 'no-hint.conjunction.coordinating'

@@ -16,7 +16,7 @@
   按**空所在那一句的指纹**记 `{status: ready|review|rejected, expand: 0..2 | passage, checkedBy, tier, rounds, alternatives, partner, joins, position, extraAnswers, note, at}`
   （tier 是单空 / 多空 / 只留原篇，rounds 是每轮每个模型的作答和对错，alternatives 是核过的别的答案，partner / joins / position 是细类里程序算不出、由模型标的，见下文）。
   卷子返修后片段和答案没变的，指纹不变，质检照用；变了的回到待质检。撤卷的题质检结论保留，题回来还能用。
-  cut-1 留下的质检记录没查过答案是否唯一，不算数，当待质检。删掉目录 = 全部重新质检，题目不丢。
+  cut-1 留下的质检记录没查过答案是否唯一，不算数，当待质检。第一次写入新质检时，这些旧记录会从 qc-v1.json 里去掉；生产上如果已有，写入前先备份该文件。删掉目录 = 全部重新质检，题目不丢。
 - 启用开关 `QUESTION_BANK_GRAMMAR_SINGLE_BLANK=1`，默认关。关着时学生接口 404；质检接口一直可用（先预制、后开放）。
   打开前的三个前置条件（工作台能操作块、600 空质检完、真机看过）见 `entry1-draft-block.md`。
 

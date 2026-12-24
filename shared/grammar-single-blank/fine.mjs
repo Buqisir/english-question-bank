@@ -20,6 +20,9 @@ const FORMS = { 'to-do': 'to do', 'to-be-done': 'to be done', 'to-have-done': 't
 const words = text => String(text ?? '').trim().toLowerCase().replace(/[‘’ʼ′`´]/g, "'").split(/\s+/).filter(Boolean)
 const has = (list, ...any) => any.some(word => list.includes(word))
 
+// 由名词变来、又看不出后缀的动词原形；以 -eed 结尾的也不是过去式。
+export const BARE_VERBS = new Set(['succeed', 'proceed', 'exceed', 'feed', 'bleed', 'breed', 'speed', 'need', 'heed', 'seed', 'weed', 'sell', 'believe', 'choose', 'live', 'prove', 'lose', 'breathe', 'think', 'speak', 'sing', 'fly', 'grow', 'give'])
+
 /** 谓语答案的时态。只剩动词原形时（value、put）答案自己看不出，按路线分。 */
 export function finiteTense(answer, hint, route) {
   const parts = words(answer)
@@ -38,10 +41,11 @@ export function finiteTense(answer, hint, route) {
   if (parts.includes('did') && parts.length > 1) return 'past'
   if (parts.length !== 1 || last.endsWith('ing') && !base.endsWith('ing')) return null
   // strengthen、realize、enrich 这类由名词、形容词变来的动词原形，和提示词不同也不是过去式。
-  const bare = last === base || /(?:i[sz]e|ify|en)$/.test(last) && !/(?:i[sz]e|ify|en)$/.test(base) || /^en/.test(last) && base && last.slice(2) === base
+  const bare = last === base || BARE_VERBS.has(last) || /(?:i[sz]e|ify|en)$/.test(last) && !/(?:i[sz]e|ify|en)$/.test(base) || /^e[nm]/.test(last) && base && last.slice(2) === base
   if (bare) return /^present-(?:stable|frequency)/.test(route ?? '') ? 'present' : /^past-(?:explicit|context|narrative)/.test(route ?? '') ? 'past' : null
   if (last === 'has') return 'present'
-  return last.endsWith('s') && last !== 'was' && last.slice(0, 2) === base.slice(0, 2) && !/ss$/.test(last) ? 'present' : 'past'
+  // 第三人称单数不和提示词比词形：courage → encourages、food → feeds、sale → sells。
+  return /[^s]s$/.test(last) ? 'present' : 'past'
 }
 
 // 后缀表。顺序就是判断顺序（长的、专门的在前）；每条 [键, 叫法, 正则]。正则只看答案的结尾。
