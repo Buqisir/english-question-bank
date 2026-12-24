@@ -1034,7 +1034,7 @@ async function afterProofread(ctx, args) {
   say(`\n第二轮：并行派发 ${prompts.length + (solver ? 1 : 0)} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
     say(`\n--- ${label}\n${prompt}`)
-    enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
+    enqueue(nextFeed, { kind: 'worker', round: 2, work: kind, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
   }
   if (solver) {
     say(`\n--- ${solver.label}\n${solver.prompt}`)
