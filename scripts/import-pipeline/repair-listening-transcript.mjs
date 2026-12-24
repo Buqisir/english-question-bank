@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 import { deepStrictEqual } from 'node:assert'
-import { execFileSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
@@ -16,6 +14,7 @@ import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferenc
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { freezeWithReplan } from './lib-freeze-replan.mjs'
 import { listeningWordsUnderSpeakers } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { openMessage, refreshRecordingCheck } from './listening-recording-check.mjs'
@@ -196,8 +195,8 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   const compared = await refreshRecordingCheck({ paperDir: bundle, work: checkDir, base: evidenceBase, log: line => console.error(line) })
   if (compared.open.length) throw new Error(openMessage(compared.open, checkDir))
   if (existsSync(path.join(bundle, 'products'))) renameSync(path.join(bundle, 'products'), path.join(work, 'previous-products'))
-  execFileSync(process.execPath, [fileURLToPath(new URL('./freeze-products.mjs', import.meta.url)),
-    '--paper-dir', bundle, '--parallel'], { stdio: 'inherit' })
+  const { replanned } = freezeWithReplan(bundle)
+  if (replanned.length) console.log(`这几款原来的手工排版放不下了，改用自动排版：${replanned.join('、')}`)
   const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
   const local = { ...manifest, manifest, id: 'rev-local-transcript-repair', reviewKind: 'candidate',
     rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
