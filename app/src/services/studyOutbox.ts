@@ -324,27 +324,42 @@ let signedInAs: string | null | undefined
 /** 没有登录外壳的地方（检查用的单页）不拦。 */
 const maySend = (userId: string) => signedInAs === undefined || signedInAs === userId
 
+/**
+ * 这一轮还能发的，出过错的排后面，别每次都挡在前头。同一张复习卡的几次作答要按先后到服务器（先「忘了」后「记得」，
+ * 反过来排程就错了）：前一次没发到，后面的跟着排后；前一次这一轮没发成，后面的也等下一轮。
+ */
+function inSendOrder(items: Stored[], tried: Set<string>) {
+  const cardTries = new Map<string, number>()
+  const ordered = items.map(item => {
+    if (item.record.kind !== 'review') return { item, tries: tried.has(item.key) ? Infinity : item.record.tries }
+    const { cardId } = item.record.body
+    const tries = tried.has(item.key) ? Infinity : Math.max(item.record.tries, cardTries.get(cardId) ?? 0)
+    cardTries.set(cardId, tries)
+    return { item, tries }
+  })
+  return ordered.filter(({ tries }) => tries < Infinity).sort((a, b) => a.tries - b.tries).map(({ item }) => item)
+}
+
 /** 把现有的都试一遍，返回发到了几条。 */
 async function sendAll(userId: string) {
   const tried = new Set<string>()
-  const alone = new Set<string>()
+  let oneByOne = false
   let sent = 0
   let failures = 0
   while (maySend(userId) && failures < MAX_FAILURES_IN_A_ROW) {
-    // 出过错的排后面，别每次都挡在前头。
     const items = list(userId)
     const latest = new Set(latestOnly(items))
     for (const item of items) if (!latest.has(item)) erase(item.key)
-    const waiting = [...latest].filter(({ key }) => !tried.has(key)).sort((a, b) => a.record.tries - b.record.tries)
+    const waiting = inSendOrder([...latest], tried)
     if (!waiting.length) break
     const [first] = waiting
-    const batch = first.record.kind === 'review' && !alone.has(first.key)
-      ? waiting.filter(({ key, record }) => record.kind === 'review' && !alone.has(key)).slice(0, REVIEW_BATCH) : [first]
+    const batch = first.record.kind === 'review' && !oneByOne
+      ? waiting.filter(({ record }) => record.kind === 'review').slice(0, REVIEW_BATCH) : [first]
     const outcome = await post(batch.map(({ record }) => record))
     if (outcome.kind === 'stop') break
     if (batch.length > 1 && outcome.kind !== 'sent') {
       // 整批没收：不知道坏的是哪条，拆开一条一条发。
-      for (const { key } of batch) alone.add(key)
+      oneByOne = true
       continue
     }
     for (const { key } of batch) tried.add(key)
@@ -424,10 +439,11 @@ async function runRounds(userId: string) {
 /** 存一条，马上发。同一个 id 再存就是改那一次的内容，作答时间保持第一次的。 */
 export function record<K extends Exclude<Kind, 'dictation-card'>>(userId: string, kind: K, id: string, body: Bodies[K], onState?: (state: SendState) => void) {
   const key = keyOf({ userId, id: `${kind}:${id}` })
-  const before = list(userId).find(item => sameThing(item.key) === key)?.record
+  const before = list(userId).findLast(item => sameThing(item.key) === key)?.record
   const occurredAt = before && 'occurredAt' in before.body ? { occurredAt: before.body.occurredAt } : {}
   if (onState) waiters.set(key, onState)
-  const at = nextAt()
+  // 两次之间系统时钟往回拨过，也要排在前一次后面。
+  const at = Math.max(nextAt(), (before?.at ?? 0) + 1)
   write({ id: kind === 'dictation' ? `${kind}:${id}~${at}` : `${kind}:${id}`, kind, userId, at, tries: 0, body: { ...body, ...occurredAt } } as StudyRecord)
   trim(userId, STUDY_OUTBOX_MAX_ITEMS)
   notifyChange()

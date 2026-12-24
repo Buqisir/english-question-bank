@@ -95,20 +95,31 @@ function judgedSenseKey(word, row, gloss) {
   return gloss.senseId && !gloss.pending ? senseKey(word, gloss.senseId) : `sense:${row.sense_id}`
 }
 
+/** 这张卡背面是哪一义；看不出来（没有词条，或旧卡没记）是 null。 */
+function shownOnCard(card) {
+  if (card.anchor.shown) return card.anchor.shown
+  return card.sense_id ? judgedSenseKey({ word_key: card.lexical_key }, card, { senseId: null }) : null
+}
+
 const furtherAlong = (a, b) => Number(b.reps > 0) - Number(a.reps > 0) || b.stability - a.stability || b.reps - a.reps
 
 /**
  * 每张旧卡现在归哪个词义（卡 id → 来源键）；不在结果里的，词义已经从生词本里删了。
  * 编号没变的照旧；变了的（释义晚到、词条合并、改挂到别的词）跟着它的原句走：先看正在用的那一句，再看其余几句。
- * 原句被并进另一处时（updateAnchor 的 folded）旧编号没了，按同一卷同一句同一个词认。
+ * 原句被并进另一处时（updateAnchor 的 folded）旧编号没了，按同一卷同一句同一个词认；
+ * 换过例句（收了新的、删了旧的，中间没同步过）时，按背面是同一义认；背面一直看不出是哪一义的，按词头认。
  */
 function claimCards(cards, senses) {
   const keyOfPlace = new Map()
   const keyOfText = new Map()
+  const keyOfShown = new Map()
+  const keyOfHeadword = new Map()
   const textKey = (paperId, digest, word) => JSON.stringify([paperId, digest, word.toLowerCase()])
   for (const [key, places] of senses) {
-    for (const { row, range } of places) {
+    for (const { row, word, shown, range } of places) {
       keyOfPlace.set(row.id, key)
+      if (shown && !keyOfShown.has(shown)) keyOfShown.set(shown, key)
+      if (!keyOfHeadword.has(word.headword)) keyOfHeadword.set(word.headword, key)
       if (range) keyOfText.set(textKey(row.paper_id, row.sentence_digest, row.sentence_text.slice(range.start, range.end)), key)
     }
   }
@@ -117,6 +128,7 @@ function claimCards(cards, senses) {
     const key = senses.has(card.source_id) ? card.source_id
       : card.placeIds.map((id) => keyOfPlace.get(id)).find(Boolean)
         ?? keyOfText.get(textKey(card.anchor.paperId, card.anchor.sentenceDigest, card.sentence_text.slice(card.target_start, card.target_end)))
+        ?? (card.shown ? keyOfShown.get(card.shown) : keyOfHeadword.get(card.headword))
     if (key) claims.set(card.id, key)
   }
   return claims
@@ -203,7 +215,7 @@ export function createWordReviewRuntime({
     if (!prefs.autoFromNotebook) return { added: 0, removed: 0, unread: null }
     // 词典还没加载好时读不出释义，不算没有：收着的照旧收着，没收的这一次先不出、也不算进「今天 N 张」。
     const unread = new Set()
-    const cards = store.notebookCards(userId, 'self')
+    const cards = store.notebookCards(userId, 'self').map((card) => ({ ...card, shown: shownOnCard(card) }))
     const cardOfPlace = new Map(cards.flatMap((card) => card.placeIds.map((id) => [id, card])))
     const senses = notebookSenses(db, userId, viewer, cardOfPlace)
     let added = 0
@@ -212,8 +224,13 @@ export function createWordReviewRuntime({
     try {
       // 换了词义编号的卡先认到现在的词义上，进度和作答记录跟过去；同一个词义只留一张。
       const claims = claimCards(cards, senses)
+      const places = [...senses.values()].flat()
+      const unreadHeadwords = new Set(places.filter(({ gloss }) => gloss.unread).map(({ word }) => word.headword))
       for (const card of cards) {
-        if (!claims.has(card.id)) removed += store.deleteCard(userId, card.id)
+        if (claims.has(card.id)) continue
+        // 这个词还在，只是词典没加载好、认不出该归哪个词义：先留着，等认得出再说。
+        if (unreadHeadwords.has(card.headword)) unread.add(card.source_id)
+        else removed += store.deleteCard(userId, card.id)
       }
       const claimedBy = new Map()
       for (const card of cards) {
@@ -236,7 +253,16 @@ export function createWordReviewRuntime({
         else if (known) store.setSuspended(userId, 'self', 'notebook', key, withGloss.length === 0, nowIso)
         // 位置算不出来的原句不当例句；一句都没有时，已有的卡原样留着。
         const usable = (withGloss.length ? withGloss : waiting ? places : []).filter(({ range }) => range)
-        if (!usable.length) continue
+        // 背面是哪一义、有哪几处原句；并进来的旧卡编号留着，离线答的还能认出来。
+        const ids = {
+          placeIds: places.map((place) => place.row.id),
+          shown: places.find(({ shown }) => shown)?.shown ?? known?.shown ?? null,
+          ...(known?.mergedIds.length ? { mergedIds: known.mergedIds } : {}),
+        }
+        if (!usable.length) {
+          if (known) store.setAnchor(userId, known.id, { ...known.anchor, placeId: known.placeIds[0], ...ids }, nowIso)
+          continue
+        }
         // 每答一次换一句。
         const { row, word, range } = usable[(known?.reps ?? 0) % usable.length]
         const card = {
@@ -265,10 +291,8 @@ export function createWordReviewRuntime({
             end: row.end_cp ?? null,
             blockHash: row.block_hash ?? null,
             sentenceDigest: row.sentence_digest,
-            // 现在用的是哪一处原句、这个词义有哪几处；并进来的旧卡编号留着，离线答的还能认出来。
             placeId: row.id,
-            placeIds: places.map((place) => place.row.id),
-            ...(known?.mergedIds.length ? { mergedIds: known.mergedIds } : {}),
+            ...ids,
           },
           sourceLabel: '',
           glossZh: row.gloss_zh,
@@ -292,22 +316,24 @@ export function createWordReviewRuntime({
     const places = db.prepare('SELECT * FROM vocabulary_notebook_occurrences WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at, id').all(userId)
       .flatMap((row) => {
         const word = words.get(row.word_id)
-        return word ? [{ row, word, gloss: glossAt(word, row, viewer), range: targetInSentence(row) }] : []
+        if (!word) return []
+        const gloss = glossAt(word, row, viewer)
+        const judged = judgedSenseKey(word, row, gloss)
+        // shown：背面是哪一义。还没判义的原句，背面是词条的第一义。
+        return [{ row, word, gloss, judged, shown: judged ?? (gloss.senseId ? senseKey(word, gloss.senseId) : null), range: targetInSentence(row) }]
       })
     const senses = new Map()
     const add = (key, place) => senses.set(key, [...(senses.get(key) ?? []), place])
     const unjudged = []
     for (const place of places) {
-      const key = judgedSenseKey(place.word, place.row, place.gloss)
-      if (key) add(key, place)
+      if (place.judged) add(place.judged, place)
       else unjudged.push(place)
     }
     const judged = new Set(senses.keys())
     const judgedWords = new Set([...senses.values()].flat().map(({ word }) => word.id))
     for (const place of unjudged) {
-      const { row, word, gloss } = place
-      // 还没判义的原句，背面是词条的第一义：这个词义已经有卡时归它，不另出一张背面一样的。
-      const shown = gloss.senseId ? senseKey(word, gloss.senseId) : null
+      const { row, word, gloss, shown } = place
+      // 还没判义、背面和判过的那一义一样：归它，不另出一张背面一样的。
       const before = cardOfPlace.get(row.id)?.source_id
       const wordKey = `word:${word.entry_id ? entryRedirects().entry(word.entry_id) : word.word_key}`
       if (judged.has(shown)) add(shown, place)
@@ -352,7 +378,7 @@ export function createWordReviewRuntime({
     })
     const preview = scheduler.repeat(card, at)
     // 只给复习侧自己用的编号不发给页面。
-    const { placeId: _place, placeIds: _places, mergedIds: _merged, ...anchor } = JSON.parse(row.anchor_json)
+    const { placeId: _place, placeIds: _places, mergedIds: _merged, shown: _shown, ...anchor } = JSON.parse(row.anchor_json)
     return {
       id: row.id,
       kind: row.card_kind,
