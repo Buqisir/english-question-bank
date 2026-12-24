@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { LISTENING_RECORDING_CHECK_FILE, RECORDING_CHECK_SCHEMA } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
-import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, sha256, transcriptSha256, untimedSentences } from './lib-listening-recording-check.mjs'
+import { compareGaps, describeDifference, isOpen, judgeSegment, listeningBase, LISTENING_BASE_FILE, playbackCuts, questionWords, recordingCheckIssues, requiredGroups, sha256, timedSegments, transcriptSha256, untimedSentences } from './lib-listening-recording-check.mjs'
 import { holds, splitRepeats } from './listening-recording-check.mjs'
 
 // One engine's reading: a word every 0.4 s.
@@ -410,7 +410,7 @@ test('a material without any sentence times is one difference with its cause (BU
 })
 
 test('a repair answers for the sentence times of what it changed, and of what already carries a verdict (BUB-700)', t => {
-  const { put, materialization, review, record, codes } = paper(t)
+  const { dir, put, materialization, review, record, codes } = paper(t)
   const [a, b] = materialization.listening.transcript
   b.text = 'W: The train was late again this morning. Right.'
   const base = { revision: { id: REVISION, manifest: { files: [] } } }
@@ -421,6 +421,11 @@ test('a repair answers for the sentence times of what it changed, and of what al
   stored.segments[1].differences = []
   put(LISTENING_RECORDING_CHECK_FILE, stored)
   assert.deepEqual(codes(base), [], 'nobody touched b, and its old record says nothing of times')
+  // The refresh that writes the record asks the same question, however often it runs.
+  assert.deepEqual(timedSegments(requiredGroups(dir, materialization, base), stored), ['a'])
+  const judged = structuredClone(stored)
+  judged.segments[1].differences = untimedSentences(dir, materialization, ['b']).get('b')
+  assert.deepEqual(timedSegments(requiredGroups(dir, materialization, base), judged), ['a', 'b'])
   assert.deepEqual(codes(), ['NO_REASON b'], 'a new paper answers for all')
   b.text = 'W: The train was late again this morning! Right.'
   stored.segments[1].transcriptSha256 = transcriptSha256(b)

@@ -598,7 +598,7 @@ export function untimedSentences(paperDir, materialization, segmentIds, reasons 
   return new Map(aligned.filter(({ segment }) => segmentIds.includes(segment)).map(({ segment, sentences, degraded, reasons: causes }) => [segment,
     withRepeats(degraded && (causes.includes('word-level ASR unavailable') || !sentences.some(({ passes }) => passes.some(({ lost }) => lost))) ? [difference({ segmentId: segment, kind: 'untimed',
       written: '整段', heard: { 整段: causes.join('；') }, before: '', after: '', extra: ['整段', ...causes] })] : sentences.flatMap(({ en, passes }, i) => passes.flatMap((time, n) => {
-      const silent = time.from === 'reading' && quiet({ startSeconds: time.start, endSeconds: time.end })
+      const silent = time.from && quiet({ startSeconds: time.start, endSeconds: time.end })
       return time.interpolated || time.lost || silent ? [difference({ segmentId: segment, kind: 'untimed', written: en, heard: { [`第${n + 1}遍`]: silent ? '这里没有声音' : '对不上' },
         before: sentences[i - 1]?.en ?? '', after: sentences[i + 1]?.en ?? '', extra: [`第${n + 1}遍`], ...(time.start === null ? {} : { atSeconds: time.start }) })] : []
     }))).map(item => reasons.get(item.key) ? { ...item, reason: reasons.get(item.key) } : item)]))
@@ -678,6 +678,13 @@ export function requiredGroups(paperDir, materialization, base) {
 }
 
 /**
+ * The materials whose sentence times this version answers for: what it changed, and what already carries a verdict
+ * on them. A record from before BUB-700 says nothing about them elsewhere.
+ */
+export const timedSegments = ({ required, changed }, record) => required.map(({ segmentId }) => segmentId)
+  .filter(id => changed.has(id) || record?.segments.find(({ segmentId }) => segmentId === id)?.differences.some(({ kind }) => kind === 'untimed'))
+
+/**
  * What stands between this paper and "checked against the recording". Read-only and quick: the
  * stored readings are compared with the current transcript again, so an edited record or transcript
  * cannot pass on its old verdict.
@@ -687,7 +694,8 @@ export function requiredGroups(paperDir, materialization, base) {
 export function recordingCheckIssues(paperDir, materialization, { base = null } = {}) {
   const transcript = materialization?.listening?.transcript ?? []
   if (!transcript.length) return []
-  const { required, changed, cuts, withoutNote } = requiredGroups(paperDir, materialization, base)
+  const scope = requiredGroups(paperDir, materialization, base)
+  const { required, cuts, withoutNote } = scope
   const issues = []
   const whole = (code, message) => [...issues, { segmentId: null, code, message }]
   if (!base) {
@@ -702,9 +710,7 @@ export function recordingCheckIssues(paperDir, materialization, { base = null } 
   if (!existsSync(audio) || record.audioSha256 !== sha256(readFileSync(audio))) return whole('AUDIO_CHANGED', '录音在核对以后换过')
   const checked = new Map(record.segments.map(segment => [segment.segmentId, segment]))
   const reasonsOf = segment => new Map((segment?.differences ?? []).map(item => [item.key, item.reason]))
-  // A repair answers for the sentence times of what it changed; a record from before BUB-700 says nothing about them elsewhere.
-  const timed = required.map(({ segmentId }) => segmentId).filter(id => changed.has(id) || checked.get(id)?.differences.some(({ kind }) => kind === 'untimed'))
-  const untimed = untimedSentences(paperDir, materialization, timed, new Map(record.segments.flatMap(segment => [...reasonsOf(segment)])))
+  const untimed = untimedSentences(paperDir, materialization, timedSegments(scope, record), new Map(record.segments.flatMap(segment => [...reasonsOf(segment)])))
   for (const group of required) {
     const { segmentId } = group
     const segment = checked.get(segmentId)

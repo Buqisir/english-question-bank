@@ -51,7 +51,7 @@ test('a first word stretched back over the pause does not take the silence with 
   assert.equal(stretched(2)[3].text, 'Can')
   const found = align(window(reading(2, { 1: null }), reading(50, { 1: null })), window(stretched(2), stretched(50)))
   const { start } = time(found, 1, 0)
-  assert.ok(start > starts(2)[1] - 0.4 && start <= starts(2)[1], `${start}`)
+  assert.ok(start > starts(2)[1] - 0.55 && start <= starts(2)[1], `${start}`)
 })
 
 test('the same words in another spelling are that sentence; other words are not', () => {

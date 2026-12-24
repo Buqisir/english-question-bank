@@ -318,10 +318,9 @@ function likeness(a, b) {
   }
   return 1 - row[b.length] / Math.max(a.length, b.length, 1)
 }
-// In a short sentence one other letter is another word ("Right." and "Night."); one more letter is a spelling ("Sara", "Sarah").
-const holdsLetters = (long, short) => { let at = 0; for (const letter of long) if (letter === short[at]) at++; return at === short.length }
+// In a short sentence one other letter is another word ("Right." and "Night."); one more at the end is a spelling ("Sara", "Sarah").
 const sameSentence = (wanted, said) => wanted.length > 5 ? likeness(wanted, said) >= 0.7
-  : Math.abs(wanted.length - said.length) <= 1 && (wanted.length < said.length ? holdsLetters(said, wanted) : holdsLetters(wanted, said))
+  : wanted === said || wanted.length > 3 && Math.abs(wanted.length - said.length) === 1 && (said.startsWith(wanted) || wanted.startsWith(said))
 function soundsWritten({ en }, tokens) {
   const wanted = letters(en)
   // As the engine wrote them: "1230." for "12:30." reads as one thousand two hundred thirty word by word.
@@ -347,7 +346,7 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
   const spokenFrom = ({ start, end }) => {
     const first = readings.flatMap(words => words.filter(word => Math.abs(word.startSeconds - start) < 0.02))
       .sort((a, b) => a.endSeconds - b.endSeconds)[0]
-    return first ? Math.max(start, Math.min(first.endSeconds, end) - 0.4 - 0.07 * letters(first.token).length) : start
+    return first ? Math.max(start, Math.min(first.endSeconds, end) - Math.max(0.8, 0.4 + 0.07 * letters(first.token).length)) : start
   }
   const fits = (timings, i, { start, end }, bounds) => start < end
     && start >= (timings.slice(0, i).findLast(item => item.start !== null)?.end ?? bounds.startSeconds) - 0.1
@@ -356,6 +355,8 @@ function borrowSentenceTimes(passes, others, sentences, readings) {
     const low = timings[i - 1]?.end ?? bounds.startSeconds, high = timings[i + 1]?.start ?? bounds.endSeconds
     // An engine may write "100" and leave out the "A": without a stretched word, a short run-up costs nothing.
     const said = from === 'reading' ? start : spokenFrom({ start, end })
+    // Squeezed against its neighbours, nothing of it would be heard.
+    if (Math.min(end, high) - Math.max(said, low) < 0.25) return
     timings[i] = { ...timings[i], start: Math.max(from === 'reading' || said > start ? said : start - 0.2, low), end: Math.min(end, high), approx: true, from }
   }
   for (const [n, { timings, bounds }] of passes.entries()) for (const other of others) timings.forEach((timing, i) => {

@@ -132,7 +132,7 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     }
     target.corrections = [...sealed, ...kept.map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
     target.decision = target.corrections.length ? 'correct' : 'unchanged'
-    if (taken.length) target.note = taken.map(({ reason }) => reason).join('；')
+    if (taken.length) target.note = [target.note, ...taken.map(({ reason }) => reason)].filter(Boolean).join('；')
     changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), steps, edits: [...taken, ...kept] })
   }
   return { review: next, changes }
