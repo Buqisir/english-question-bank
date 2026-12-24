@@ -265,9 +265,9 @@
 ## 37. soft power 软实力（cq-nankai-2024-10-10）
 
 - 这是什么：美国学者约瑟夫·奈在 1990 年前后提出的说法：一个国家不靠军队或金钱，靠文化和价值观吸引别人。和它相对的是 hard power。
-- 看完要明白：不靠坦克，靠舞狮和音乐把大家吸引过来。
-- 画面：In a town square a dense, delighted crowd of people from many countries surrounds a lion dance with drums and dancers. Behind their backs at the edge of the square stands a tank with a grim soldier on top, and nobody pays it any attention at all.
-- 不要：No flags, no shooting, no money, no writing.
+- 看完要明白：靠舞狮和音乐，把各国的人都吸引过来跟着学。
+- 画面：In a sunny town square two performers in a big lion costume dance to a drum. A happy ring of visitors from many countries, in ordinary everyday clothes and with cameras and backpacks, has gathered close around them; three of the visitors have already stepped forward, hold up a small lion head of their own and copy the dance steps, laughing.
+- 不要：No soldiers, no tank, no weapons, no flags, no money, no national costumes on the visitors, no writing.
 
 ## 38. dive in head first（cq-nankai-2024-10-12）
 
