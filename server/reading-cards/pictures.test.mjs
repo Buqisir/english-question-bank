@@ -35,7 +35,7 @@ test('only drawing gets in: no script, style, text, link or reference, and the c
     svg('M0 0', '<script>alert(1)</script>'), svg('M0 0', '<style>path{}</style>'), svg('M0 0', '<text>hi</text>'), svg('M0 0', 'hi'),
     svg('M0 0', '<image href="https://example.org/a.png"/>'), svg('M0 0', '<use href="#a"/>'), svg('M0 0', '<foreignObject/>'), svg('M0 0', '<metadata>hello, world</metadata>'),
     svg('M0 0', '<path onload="x" d="M0 0"/>'), svg('M0 0', '<path style="fill:red" d="M0 0"/>'), svg('M0 0', '<path fill="url(#a)" d="M0 0"/>'), svg('M0 0', '<path fill="url (https://e.org)" d="M0 0"/>'),
-    svg('M0 0', '<path d="&#106;"/>'), svg('M0 0', '<!-- x -->'), svg('M0 0', '<path d="M0 0">'), svg('M0 0', '</g>'), `<!DOCTYPE svg [<!ENTITY a "b">]>${svg()}`,
+    svg('M0 0', '<path d="&#106;"/>'), svg('M0 0', '<path fill="u\\72l(//e.org/a#b)" d="M0 0"/>'), svg('M0 0', '<path\u00a0d="M0 0"/>'), svg('M0\u0001 0'), svg('M0 0', '<metadata><c2pa:manifest>AAAA</c2pa:manifest></metadata>'), svg('M0 0', '<!-- x -->'), svg('M0 0', '<path d="M0 0">'), svg('M0 0', '</g>'), `<!DOCTYPE svg [<!ENTITY a "b">]>${svg()}`,
     svg('M0 0', svg()), svg() + svg(), svg().replace('0 0 1024 512', '0 0 512 512'), svg().replace('http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xhtml'),
     svg().replace(/<path[^>]*>/, ''), '<svg', '', null, svg('M'.repeat(300_000)),
   ]
@@ -58,6 +58,8 @@ test('a picture goes with the shared entry, only next to an explanation, and sur
     assert.deepEqual([card(), card({ testsThis: true })].map(own => viewOf(own, concept('a'), false, id).picture), [id, undefined], 'nothing drawn for the word the question asks about')
     writeFileSync(path.join(root, 'cards/pictures.json'), '{')
     assert.deepEqual(store.readForPaper(PAPER).map(view => ['picture' in view, view.concept]), [[false, 'c'], [false, 'c']], 'a broken list costs the pictures, not the cards')
+    assert.equal(store.listPictures(), null)
+    assert.throws(() => store.writePictures({ pictures: { 'c-1': svg() } }), 'a broken list is never written over')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -71,8 +73,9 @@ test('upload: all or nothing, a different picture has to be named, unknown entri
     assert.deepEqual(store.listPictures(), {})
     store.writePictures({ pictures: { 'c-1': svg() } })
     assert.throws(() => store.writePictures({ pictures: { 'c-1': svg('M1 1') } }), error => error.status === 409)
-    assert.deepEqual(store.writePictures({ pictures: { 'c-1': svg('M1 1') }, overwrite: ['c-1'] }), { written: 1, changed: 1, removed: 0 })
-    assert.deepEqual(store.writePictures({ remove: ['c-1'] }), { written: 0, changed: 0, removed: 1 })
+    assert.deepEqual(store.writePictures({ pictures: { 'c-1': svg('M1 1') }, from: { 'c-1': store.listPictures()['c-1'] } }), { written: 1, changed: 1, removed: 0 })
+    assert.throws(() => store.writePictures({ remove: ['c-1'], from: { 'c-1': '0'.repeat(32) } }), error => error.status === 409)
+    assert.deepEqual(store.writePictures({ remove: ['c-1'], from: store.listPictures() }), { written: 0, changed: 0, removed: 1 })
     assert.deepEqual(store.listPictures(), {})
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
@@ -130,5 +133,10 @@ test('the upload command: matches by card id and alsoOn, writes, resumes, refuse
     assert.deepEqual(store.listPictures(), before)
     store.writePictures({ pictures: { 'c-1': svg('M7 7') } })
     await assert.rejects(run(write, { replace: true }), /被改过/)
+    store.writePictures({ remove: ['c-1'], from: store.listPictures() })
+    const other = svg('M8 8')
+    // One picture a request; somebody changes the second entry in between.
+    await assert.rejects(run(write, { replace: true, batchBytes: 1, wait: async () => { store.writePictures({ pictures: { 'c-2': other }, from: store.listPictures() }) } }), /现在是别的图/)
+    assert.equal(store.readPicture(store.listPictures()['c-2']).toString(), other)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
