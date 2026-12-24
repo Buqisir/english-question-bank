@@ -461,7 +461,7 @@ function ListeningProgress({ label, startSeconds, endSeconds, marks, position, s
   </>
 }
 
-export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError, precision = false }: {
+export function ListeningTransport({ audio, onActivate, sentenceControls, onPlaybackError, precision = false, lead, stage }: {
   audio: HTMLAudioElement | null | undefined
   onActivate: Props['onActivate']
   sentenceControls?: ReactNode
@@ -469,6 +469,10 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
   /** 逐句精听键（上一句、回句首、下一句、循环 N 遍、句末停）和键盘操作 ← → ↑ 空格 R。
    *  句子由同一段录音的跟读原文登记（ListeningSentenceFollow），这里只读；没登记句子时不显示。 */
   precision?: boolean
+  /** 播放是这一屏的主角（听力练习作答时）：播放键换成大号按钮。primary 雾薄荷（每页一处），strong 墨字。 */
+  lead?: 'primary' | 'strong'
+  /** 手机做题的底部控制台：上面一行进度，下面一行正中是大圆播放键，左右两格由调用处放键。 */
+  stage?: { start?: ReactNode; end?: ReactNode }
 }) {
   const range = audio && audioRanges.get(audio)
   const [time, setTime] = useState(0)
@@ -519,15 +523,19 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
     applyListeningRate(audio, CLICK_NEXT[rate as (typeof RATES)[number]] ?? 1, true)
   }
 
-  return <div className="listening-transport" role="group" aria-label="录音播放控制" data-precision={precision || undefined}>
+  const toggle = () => {
+    if (audio && !audio.paused) audio.pause()
+    else play()
+  }
+
+  return <div className="listening-transport" role="group" aria-label="录音播放控制" data-precision={precision || undefined} data-stage={stage ? '' : undefined}>
     <div className="listening-transport-main">
-      <button type="button" className="listening-quiet-control" disabled={!range} onClick={() => {
-        if (audio && !audio.paused) audio.pause()
-        else play()
-      }}>
+      {stage ? null : lead ? <Button tone={lead} size="lg" className="listening-transport-lead" disabled={!range} onClick={toggle}
+        icon={<PlaybackIcon playing={Boolean(range && playing)} size={16} variant="fill" />}>{range && playing ? '暂停' : '播放'}</Button>
+      : <button type="button" className="listening-quiet-control" disabled={!range} onClick={toggle}>
         <PlaybackIcon playing={Boolean(range && playing)} size={16} variant="fill" />
         {range && playing ? '暂停' : '播放'}
-      </button>
+      </button>}
       {range && <ListeningProgress key={range.label} {...range} showDuration buffering={phase === 'buffering'}
         position={Math.min(range.endSeconds - range.startSeconds, Math.max(0, time - range.startSeconds))}
         readPosition={() => (audio?.currentTime ?? range.startSeconds) - range.startSeconds}
@@ -542,6 +550,12 @@ export function ListeningTransport({ audio, onActivate, sentenceControls, onPlay
         {rate}×
       </button>}
     </div>
+    {stage && <div className="listening-transport-stage">
+      <span>{stage.start}</span>
+      <Button tone={lead === 'primary' ? 'primary' : 'solid'} size="pill" disabled={!range} onClick={toggle}
+        label={range && playing ? '暂停' : '播放'} icon={<PlaybackIcon playing={Boolean(range && playing)} size={24} variant="fill" />} />
+      <span>{stage.end}</span>
+    </div>}
     {precision && audio && <SentenceKeys audio={audio} onActivate={onActivate} />}
     {sentenceControls && <div className="listening-transport-secondary">{sentenceControls}</div>}
     {audio && error && !onPlaybackError && <p className="listening-audio-error" role="status">录音未能播放，请重试</p>}

@@ -121,9 +121,9 @@ export function SimilarSuggestions({ seed, focus = 'similar', onPractise, onAdd 
               {failed.has(key) && <span className="material-similar-failed" role="status">这段暂时打不开，换一段试试。</span>}
             </div>
             {!failed.has(key) && <div className="material-similar-actions">
-              <Button tone="primary" size="sm" busy={opening?.key === key && opening.action === 'practise'}
+              <Button tone="strong" size="sm" busy={opening?.key === key && opening.action === 'practise'}
                 onClick={event => void open(card, 'practise', event.currentTarget)}>练这段</Button>
-              <Button tone="strong" size="sm" busy={opening?.key === key && opening.action === 'add'}
+              <Button tone="subtle" size="sm" busy={opening?.key === key && opening.action === 'add'}
                 onClick={event => void open(card, 'add', event.currentTarget)}>加入题本</Button>
             </div>}
           </li>

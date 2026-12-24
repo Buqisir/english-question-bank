@@ -9,6 +9,7 @@ import { practiceUnits, type AnswerState, type UnlockAnswers } from './practiceU
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import '../paper-browse/paperBrowsePage.css'
 import './listeningNotebook.css'
+import './phone/listeningPhone.css'
 
 // 分享失效（BUB-332）：只给说明，不给「刷新」，刷新也拿不回来。
 const unavailable = '这个分享已失效，可以请老师重新发一个链接。'

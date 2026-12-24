@@ -12,6 +12,8 @@ export type Notebook = {
   itemCount: number
   createdAt: string
   updatedAt: string
+  /** 每段练到哪（列表页的进度格），和题本页的进度同一个来源。服务器没读出来时不给。 */
+  progress?: { units: number; practised: number; wrong: number; marks: ('new' | 'wrong' | 'right')[] }
 }
 
 type Source = { paperId: string; groupId: string; questionId: string }
@@ -70,7 +72,7 @@ export class NotebookError extends Error {
 
 // 先说哪样东西没拿到、没办成（「题本没读到」），不说「读取题本失败」。
 const MISSED: Record<string, string> = {
-  读取题本: '题本没读到', 读取错题: '错题没读到', 加入题本: '没加进题本', 记错题: '错题没记上',
+  读取题本: '题本没读到', 读取错题: '错题没读到', 找题: '题没取到', 加入题本: '没加进题本', 记错题: '错题没记上',
   删除题本: '题本没删掉', 保存题本: '题本没存上', 创建分享: '分享链接没建好', 撤销分享: '分享没撤掉',
   移出题目: '题目没移出', 撤销移出: '题目没放回去', 移动题目: '题目没挪动',
 }
@@ -145,6 +147,16 @@ export const restoreNotebookItem = (id: string, item: string) =>
   request<{ item: NotebookEntry }>(`${itemPath(id, item)}/restore`, 'POST')
 export const moveNotebookItem = (id: string, item: string, direction: 'up' | 'down') =>
   request<{ positions: Pick<NotebookEntry, 'id' | 'position'>[] }>(`${itemPath(id, item)}/move`, 'POST', { direction })
+/** 按给的顺序重排整本。题本刚在别处改过（题目对不上）时 409 LISTENING_NOTEBOOK_ORDER_CONFLICT，要重新读一遍。 */
+export const reorderNotebookItems = (id: string, itemIds: string[]) =>
+  request<{ positions: Pick<NotebookEntry, 'id' | 'position'>[] }>(`${notebookPath(id)}/order`, 'PUT', { itemIds })
+/** 换题本的回执，原样交回去就能撤销。newItemId 为 null：那本里本来就有这道题。 */
+export type NotebookTransfer = { notebook: Notebook; created: boolean; moved: { itemId: string; newItemId: string | null }[] }
+/** 把几道题换到另一本（或一本新建的）题本，要么全换过去，要么都不动。 */
+export const transferNotebookItems = (id: string, itemIds: string[], to: { notebookId: string } | { name: string }) =>
+  request<NotebookTransfer>(`${notebookPath(id)}/transfer`, 'POST', { itemIds, to })
+export const undoNotebookTransfer = (id: string, { notebook, created, moved }: NotebookTransfer) =>
+  request<{ restored: number; deleted: boolean }>(`${notebookPath(id)}/transfer/undo`, 'POST', { notebookId: notebook.id, created, moved })
 export const createNotebookShare = (id: string) => request<{ shareId: string }>(`${notebookPath(id)}/share`, 'POST')
 export const revokeNotebookShare = (id: string) => request<{ shareId: null }>(`${notebookPath(id)}/share`, 'DELETE')
 
@@ -213,6 +225,12 @@ export type MistakeItem = Source & {
   questionNo: number
   stemType: { id: string; label: string } | null
   contentFp?: string | null
+  /** wrong：错过之后还没做对；again：做错的当天又做对了，隔天再做对一遍才算会。练会了的没有这一项。 */
+  state?: 'wrong' | 'again'
+  /** 已经不是做错的那天，现在做对就算会。 */
+  due?: boolean
+  /** 重练过，作答还没传上（本页按待发箱标的，服务器没有）。 */
+  unsent?: boolean
   /** 这道错之后听写过证据句时的错因（第三刀）。 */
   cause: DictationCauseInfo | null
 }
@@ -246,10 +264,34 @@ export type DictationSaveState =
 
 export type SaveDictation = (dictation: DictationSave, onUpdate: (state: DictationSaveState) => void) => void
 
+export type MaterialLength = 'short' | 'long' | 'talk'
+/** notebooks：已经收了这一段全部题的题本。 */
+export type FoundMaterial = SimilarCard & { length: MaterialLength; notebooks: { id: string; name: string }[] }
+export const foundKey = (item: Pick<SimilarCard, 'paperId' | 'segmentId'>) => `${item.paperId}|${item.segmentId}`
+export type FoundPage = {
+  /** 标签快照还没准备好时是 false。 */
+  available: boolean
+  total: number
+  /** 同样条件下另一边（做过的 / 没做过的）还有几段。 */
+  otherTotal: number
+  /** 下一页从这里接着翻；null 是到头了。 */
+  next: string | null
+  facets: { lengths: Partial<Record<MaterialLength, number>>; themes: { id: string; count: number }[] }
+  materials: FoundMaterial[]
+}
+export type FindQuery = { stemType: string; length: MaterialLength | null; theme: string | null; seen: boolean }
+
+/** 按问法、长短、话题翻全库的听力材料；默认只给没做过的。 */
+export async function findListeningMaterials({ stemType, length, theme, seen }: FindQuery, after: string | null, signal?: AbortSignal) {
+  const search = new URLSearchParams({ stemType, ...length && { length }, ...theme && { theme }, ...seen && { seen: '1' }, ...after && { after } })
+  return readResponse<FoundPage>(await apiFetchKeepingNetworkErrors(`/api/listening-materials?${search}`, { cache: 'no-store', signal }))
+}
+
 export type MistakeGroup = { trap: { id: string; label: string; hint: string } | null; items: MistakeItem[] }
 
 export async function readMistakes(signal?: AbortSignal) {
-  return readResponse<{ total: number; groups: MistakeGroup[] }>(await apiFetchKeepingNetworkErrors('/api/listening-mistakes', { cache: 'no-store', signal }))
+  return readResponse<{ total: number; groups: MistakeGroup[]; mastered?: MistakeItem[]; masteredTotal?: number }>(
+    await apiFetchKeepingNetworkErrors('/api/listening-mistakes', { cache: 'no-store', signal, headers: timeZoneHeaders() }))
 }
 
 /** 一段材料的题和录音（当前发布版本）：推荐卡片和我的错题点开时才取，服务器读一卷约 1 秒。 */
@@ -280,7 +322,7 @@ export async function recordListeningAttempts(items: AttemptItem[]) {
 export async function readSimilarMaterials(seed: { paperId: string; questionId: string; choice: string | null }, mode: 'new' | 'seen', signal: AbortSignal, focus: SimilarFocus = 'similar') {
   const search = new URLSearchParams({ paperId: seed.paperId, questionId: seed.questionId, mode, focus })
   if (seed.choice) search.set('choice', seed.choice)
-  return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal }))
+  return readResponse<SimilarResult>(await apiFetchKeepingNetworkErrors(`/api/listening-recommendations?${search}`, { cache: 'no-store', signal, headers: timeZoneHeaders() }))
 }
 
 /** 一段材料的连读弱读标注（只有 A 档）；没标、没登录、卷子不可见都当没有，不报错。 */

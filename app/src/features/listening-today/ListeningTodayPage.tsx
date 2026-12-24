@@ -12,7 +12,7 @@ import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { useUnsentCount } from '../../services/studyOutbox.ts'
 import { answerReviewCard } from '../../services/wordReview.ts'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
-import { Row, RowChevron, RowList } from '../../shared-ui/Row'
+import { Row, RowChevron, RowList, RowTag } from '../../shared-ui/Row'
 import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
@@ -24,7 +24,10 @@ import { isMaterialEntry, segmentHeading, type AnswerState, type MaterialEntry }
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import '../listening-notebook/listeningNotebook.css'
 import { intervalText, readToday, recordAttempts, type MaterialRef, type Today, type TodayCard, type TodayItem } from './api'
+import { PracticeScreen } from '../listening-notebook/phone/PracticeScreen'
+import { useHistoryLayer, usePhone } from '../listening-notebook/phone/historyLayer'
 import './listeningToday.css'
+import '../listening-notebook/phone/listeningPhone.css'
 
 /**
  * 今日听力（听力题本后续规划 E 部分，Owner 2026-12-10 同意）：每天固定三项，做完就结束。
@@ -78,6 +81,35 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   const remaining = items.filter(item => !isDone(item)).length
   const current = items.find(item => item.kind === open) ?? null
 
+  // 手机：点开一项就是整屏做题，做完回到这三项。
+  const phone = usePhone()
+  const layer = useHistoryLayer('today-item')
+  const leave = () => { setOpen(null); layer.leave() }
+  // 听力首页点「开始练」过来：直接打开第一项没做的，不用再点一次「开始」。
+  const [startNow, setStartNow] = useState(() => new URLSearchParams(window.location.search).get('start') === '1')
+  const first = items.find(item => !isDone(item))
+  if (startNow && today) {
+    setStartNow(false)
+    if (phone && first) setOpen(first.kind)
+  }
+  const { enter } = layer
+  useEffect(() => {
+    if (phone && open && !startNow && new URLSearchParams(window.location.search).get('start') === '1') {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('start')
+      window.history.replaceState(window.history.state, '', url)
+      enter()
+    }
+  }, [phone, open, startNow, enter])
+  const next = items.find(item => item !== current && !isDone(item))
+  const finish = next ? { label: `接着${STEP_TITLE[next.kind]}`, onClick: () => { setOpen(next.kind); window.scrollTo({ top: 0 }) } }
+    : { label: '今天的做完了', onClick: leave }
+  if (phone && layer.open && current && today) return <PracticeScreen title={STEP_TITLE[current.kind]} progress={`${items.indexOf(current) + 1}/${items.length}`} onExit={leave}>
+    <main>{current.kind === 'dictation'
+      ? <TodayDictation userId={userId} cards={current.cards} onDone={() => markDone('dictation')} onClose={leave} finish={finish} />
+      : <TodayMaterial key={current.kind} userId={userId} item={current} dayKey={today.dayKey} onChecked={() => markDone(current.kind)} finish={finish} />}</main>
+  </PracticeScreen>
+
   return <div className="notebook-page listening-today-page">
     <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell listening-today')}>
@@ -109,7 +141,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
           const done = isDone(item)
           return <Row key={item.kind} data-today-step={item.kind} data-done={done || undefined} action={{
             kind: 'button', label: `${STEP_TITLE[item.kind]}${done ? '，做完了' : ''}`, expanded: open === item.kind,
-            controls: 'listening-today-practice', onClick: () => setOpen(value => value === item.kind ? null : item.kind),
+            controls: 'listening-today-practice', onClick: () => { if (phone) { setOpen(item.kind); layer.enter() } else setOpen(value => value === item.kind ? null : item.kind) },
           }}>
             <span className="listening-today-step-text">
               <span className="notebook-row-title">{STEP_TITLE[item.kind]}</span>
@@ -117,12 +149,12 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
               {item.kind !== 'dictation' && <span className="notebook-muted listening-today-step-source">{materialLine(item)}</span>}
             </span>
             {done && <span className="listening-today-done"><Check size={16} />做完了</span>}
-            <RowChevron expanded={open === item.kind} />
+            {(!open || phone) && item === items.find(entry => !isDone(entry)) ? <RowTag tone="accent">开始</RowTag> : <RowChevron expanded={open === item.kind} />}
           </Row>
         })}
       </RowList>}
       <div id="listening-today-practice">
-        {current && today && (current.kind === 'dictation'
+        {!phone && current && today && (current.kind === 'dictation'
           ? <TodayDictation key={today.dayKey} userId={userId} cards={current.cards} onDone={() => markDone('dictation')} onClose={() => setOpen(null)} />
           : <TodayMaterial key={`${today.dayKey}:${current.kind}`} userId={userId} item={current} dayKey={today.dayKey}
             onChecked={() => markDone(current.kind)} />)}
@@ -137,7 +169,7 @@ function useSaveDictation(userId: string | undefined) {
   return useCallback<SaveDictation>((dictation, onUpdate) => saveDictation(userId, dictation, onUpdate), [userId])
 }
 
-function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | undefined; item: MaterialRef & { kind: string }; dayKey: string; onChecked: () => void }) {
+function TodayMaterial({ userId, item, dayKey, onChecked, finish }: { finish?: { label: string; onClick: () => void }; userId: string | undefined; item: MaterialRef & { kind: string }; dayKey: string; onChecked: () => void }) {
   const [entries, setEntries] = useState<MaterialEntry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [memory] = useState(() => new Map<string, AnswerState>())
@@ -166,17 +198,19 @@ function TodayMaterial({ userId, item, dayKey, onChecked }: { userId: string | u
   return <section className="notebook-practice listening-today-practice" aria-label={STEP_TITLE[item.kind as TodayItem['kind']]}>
     <MaterialPractice entries={entries} memory={memory}
       keyFor={entry => `eqb:listening-today:${JSON.stringify([dayKey, item.kind, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`}
-      onAudio={onAudio} audioBlocked={false} saveDictation={save}
+      onAudio={onAudio} finish={finish} audioBlocked={false} saveDictation={save}
       onChecked={(attempts, session) => { recordAttempts(userId, attempts, session); onChecked() }} />
   </section>
 }
 
 type CardMaterial = { sentence: ListeningSentence; entry: MaterialEntry }
 
-function TodayDictation({ userId, cards, onDone, onClose }: { userId: string | undefined; cards: TodayCard[]; onDone: () => void; onClose: () => void }) {
+function TodayDictation({ userId, cards, onDone, onClose, finish }: { userId: string | undefined; finish?: { label: string; onClick: () => void }; cards: TodayCard[]; onDone: () => void; onClose: () => void }) {
   const [index, setIndex] = useState(0)
   const card = cards[index]
-  if (!card) return <Notice kind="success">今天的听写做完了。</Notice>
+  if (!card) return finish
+    ? <EmptyState scene="listening" action={{ label: finish.label, onClick: finish.onClick }}>今天的听写做完了。</EmptyState>
+    : <Notice kind="success">今天的听写做完了。</Notice>
   const next = () => {
     if (index + 1 >= cards.length) onDone()
     setIndex(value => value + 1)
@@ -232,14 +266,14 @@ function DictationCard({ userId, card, onRated, onSkip, onClose }: { userId: str
   if (!material) return <Notice kind="waiting">正在取这句的录音</Notice>
   return <>
     <audio ref={setAudio} preload="none" hidden />
-    <DictationPanel audio={audio} activate={() => {}} defaultMode={wide ? 'sentence' : 'blanks'}
+    <DictationPanel focus={!wide} backLabel="先不写了" audio={audio} activate={() => {}} defaultMode={wide ? 'sentence' : 'blanks'}
       target={{ sentence: material.sentence, questionNo: material.entry.question.questionNo, wrong: false,
         source: { paperId: card.anchor.paperId, questionId: card.anchor.questionId, sourceAssetVersion: material.entry.publication.sourceAssetVersion } }}
       save={save} onClose={onClose} onCompared={onCompared} />
-    {compared && <div className="listening-today-rate" role="group" aria-label="这句记住了吗">
-      <Button tone="strong" onClick={() => rate('again')}>
+    {compared && <div className={wide ? 'listening-today-rate' : 'listening-today-rate dictation-bar'} role="group" aria-label="这句记住了吗">
+      <Button tone="strong" size={wide ? 'md' : 'pill'} onClick={() => rate('again')}>
         忘了<span className="notebook-muted"> · {intervalText(card.next.again)}</span></Button>
-      <Button tone="primary" onClick={() => rate('good')}>
+      <Button tone="primary" size={wide ? 'md' : 'pill'} onClick={() => rate('good')}>
         记得<span className="listening-today-rate-next"> · {intervalText(card.next.good)}</span></Button>
     </div>}
   </>

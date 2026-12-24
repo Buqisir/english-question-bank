@@ -4,13 +4,13 @@ import { Chip, ChipToggle } from '../../shared-ui/Chip'
 import { TextAreaField, TextField } from '../../shared-ui/Field'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { PlaybackIcon } from '../../icons/MotionIcons'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import {
   DICTATION_MODE_HINTS, DICTATION_WORD_KIND_HINTS, DICTATION_WORD_KINDS, compareDictation, dictationBlanks, dictationWords,
   type DictationMode, type DictationResult, type DictationWordKind,
 } from '../../../../shared/listening-rec/dictation.mjs'
-import { clipPlayer, type ClipResult } from '../paper-browse/clipPlayer'
-import { listeningAudioRange } from '../paper-browse/ListeningSegmentPlayer'
+import { playSentence, SLOW_RATE } from './playSentence'
 import { randomId } from '../../services/randomId.ts'
 import type { DictationSave, DictationSaveState, SaveDictation } from './api'
 
@@ -29,33 +29,10 @@ export type DictationTarget = {
   source: Pick<DictationSave, 'paperId' | 'questionId' | 'sourceAssetVersion'>
 }
 
-const SLOW_RATE = 0.75
-
-/**
- * 只播这一句。速度还原成播放条原来的（playbackRate 和 defaultPlaybackRate 一起，
- * 不然还没加载的录音在 loadedmetadata 时会被播放器改回默认速度）。返回提前停的办法。
- */
-function playSentence(audio: HTMLAudioElement, { start, end }: { start: number; end: number }, rate: number, onStop: (result: ClipResult) => void) {
-  const clip = clipPlayer(audio)
-  const before = { rate: audio.playbackRate, defaultRate: audio.defaultPlaybackRate }
-  let done = false
-  const finish = (result: ClipResult) => {
-    if (done) return
-    done = true
-    audio.defaultPlaybackRate = before.defaultRate
-    audio.playbackRate = before.rate
-    onStop(result)
-  }
-  audio.defaultPlaybackRate = rate
-  audio.playbackRate = rate
-  void clip.play({ start, end, floor: listeningAudioRange(audio)?.startSeconds }).then(finish)
-  // 当场还原，不等 play() 收场：马上又放一遍时，记下的「原来的速度」不能是这一遍的慢速。
-  return () => { if (!done) { clip.pause(); finish('stopped') } }
-}
 
 const STATUS_WORDS: Partial<Record<string, string>> = { missed: '（漏了）', wrong: '（写错）', spelling: '（拼写小错）' }
 
-export function DictationPanel({ target, audio, activate, defaultMode, save, onClose, onCompared }: {
+export function DictationPanel({ target, audio, activate, defaultMode, save, onClose, onCompared, focus = false, backLabel = '回到讲评' }: {
   target: DictationTarget
   audio: HTMLAudioElement | null
   activate: (audio: HTMLAudioElement) => void
@@ -65,6 +42,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
   onClose: () => void
   /** 对照了（true）或重新写（false）：对照后原文可以露出来。 */
   onCompared?: (compared: boolean) => void
+  /** 手机：整屏只做这一件事，大播放键，「对照原句」吸在底边。 */
+  focus?: boolean
+  /** focus 时回去的键怎么写。 */
+  backLabel?: string
 }) {
   const { sentence } = target
   // 挖不出空的句子（很少见）只能整句写。
@@ -144,14 +125,19 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
     .filter(([, , count]) => count > 0) : []
   const missedWords = result ? [...new Set(result.missed.map(item => item.word))] : []
 
-  return <section className="dictation" aria-labelledby={headingId}>
+  // 今日听力对照后，大键让给「忘了 / 记得」（在外面），「再写一次」退到播放键那一排。
+  const againBeside = focus && backLabel !== '回到讲评'
+
+  return <section className="dictation" data-focus={focus || undefined} aria-labelledby={headingId}>
     <div className="dictation-head">
       <h3 id={headingId}>听写第 {target.questionNo} 题的原句</h3>
-      <Button tone="subtle" size="sm" onClick={() => { stopRef.current(); onClose() }}>收起</Button>
+      <Button tone="subtle" size={focus ? 'md' : 'sm'} onClick={() => { stopRef.current(); onClose() }}>{focus ? backLabel : '收起'}</Button>
     </div>
     <div className="dictation-controls">
-      <Button tone="strong" size="sm" disabled={!audio} onClick={() => playing ? stopRef.current() : play()}>
-        {playing ? '停' : result ? '再听' : '播放这句'}</Button>
+      {focus ? <Button tone={typedAnything || result ? 'solid' : 'primary'} size="pill" disabled={!audio} label={playing ? '停' : '播放这句'}
+        icon={<PlaybackIcon playing={playing} size={24} variant="fill" />} onClick={() => playing ? stopRef.current() : play()} />
+        : <Button tone="strong" size="sm" disabled={!audio} onClick={() => playing ? stopRef.current() : play()}>
+        {playing ? '停' : result ? '再听' : '播放这句'}</Button>}
       <ChipToggle pressed={slow} onClick={() => setSlow(value => !value)}>慢速</ChipToggle>
       {!result && <span className="dictation-modes" role="group" aria-label="听写方式">
         <ChipToggle pressed={mode === 'blanks'} onClick={() => setMode('blanks')}>挖空</ChipToggle>
@@ -161,6 +147,7 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
           <p><b>整句</b>：{DICTATION_MODE_HINTS.sentence}</p>
         </InfoButton>
       </span>}
+      {result && againBeside && <Button tone="subtle" size="md" onClick={again}>再写一次</Button>}
     </div>
     {playFailed && <Notice kind="error">{`录音没放出来，检查网络后点「${result ? '再听' : '播放这句'}」。`}</Notice>}
 
@@ -168,23 +155,30 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
       ? <TextAreaField label="听到的句子" hideLabel rows={2} value={text} lang="en" placeholder="听到什么写什么"
         autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={event => setText(event.target.value)} />
       : <div className="dictation-sentence notebook-paper" lang="en">
-        {words.map(word => blanks.has(word.index)
-          ? <TextField key={word.index} label={`第 ${word.index + 1} 个词`} hideLabel size="sm" className="dictation-blank"
-            style={{ inlineSize: `${Math.max(5, word.display.length + 3)}ch` }}
-            value={blanksTyped[word.index] ?? ''} autoCapitalize="off" autoCorrect="off" spellCheck={false}
-            onChange={event => setBlanksTyped(value => ({ ...value, [word.index]: event.target.value }))} />
-          : <span key={word.index}>{word.display}{word.trail}</span>)}
+        {words.map(word => <span key={word.index} className="dictation-token" data-glued={word.glued || undefined}>
+          {word.lead}
+          {blanks.has(word.index)
+            ? <TextField label={`第 ${word.index + 1} 个词`} hideLabel size="sm" className="dictation-blank"
+              style={{ inlineSize: `${Math.max(5, word.display.length + 3)}ch` }}
+              value={blanksTyped[word.index] ?? ''} autoCapitalize="off" autoCorrect="off" spellCheck={false}
+              onChange={event => setBlanksTyped(value => ({ ...value, [word.index]: event.target.value }))} />
+            : word.shown}
+          {word.trail}
+        </span>)}
       </div>)}
 
-    {!result && <div className="dictation-controls">
+    {!result && focus && <div className="dictation-bar">
+      <Button tone={typedAnything ? 'primary' : 'strong'} size="pill" disabled={!typedAnything} onClick={check}>对照原句</Button>
+    </div>}
+    {!result && !focus && <div className="dictation-controls">
       <Button tone="primary" size="sm" disabled={!typedAnything} onClick={check}>对照原句</Button>
     </div>}
 
     {result && <>
       <p className="dictation-sentence notebook-paper" lang="en">
-        {result.words.map((word, index) => <span key={index} className="dictation-word" data-status={word.status}
+        {result.words.map((word, index) => <span key={index} className="dictation-token dictation-word" data-status={word.status} data-glued={word.glued || undefined}
           title={word.status === 'wrong' && word.typed ? `你写的：${word.typed}` : undefined}>
-          {word.display}
+          {word.lead}{word.shown}
           {STATUS_WORDS[word.status] && <span className="visually-hidden" lang="zh">{STATUS_WORDS[word.status]}</span>}
           {word.status === 'wrong' && word.typed && <s className="dictation-typed">{word.typed}</s>}
           {word.trail}
@@ -211,9 +205,10 @@ export function DictationPanel({ target, audio, activate, defaultMode, save, onC
       </p>}
       {saved?.status === 'pending' && <Notice kind="info">还没传上，联网后自动补传。</Notice>}
       {saved?.status === 'rejected' && <Notice kind="error">没记上，结果只在这一页。</Notice>}
-      <div className="dictation-controls">
-        <Button tone="strong" size="sm" onClick={again}>再写一次</Button>
-      </div>
+      {!againBeside && <div className={focus ? 'dictation-bar' : 'dictation-controls'}>
+        <Button tone="strong" size={focus ? 'pill' : 'sm'} onClick={again}>再写一次</Button>
+        {focus && <Button tone="primary" size="pill" onClick={() => { stopRef.current(); onClose() }}>回到讲评</Button>}
+      </div>}
     </>}
   </section>
 }

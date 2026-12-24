@@ -31,7 +31,7 @@ const RETRY_MAX_MS = 5 * 60_000
 /** fetch keepalive 所有请求合计上限 64 KB，超了直接失败。 */
 const KEEPALIVE_MAX_CHARS = 15_000
 
-export type PracticeEntry = 'notebook' | 'mistakes' | 'similar' | 'paper' | 'today' | 'replay'
+export type PracticeEntry = 'notebook' | 'find' | 'mistakes' | 'similar' | 'paper' | 'today' | 'replay'
 
 export type PracticeSession = {
   id: string
