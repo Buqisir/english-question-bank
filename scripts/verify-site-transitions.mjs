@@ -27,13 +27,13 @@
 // 14. 键盘开合（Enter）：不走位，直接到。
 // 15. 整卷讲评栏开合（只电脑 1470×801，≥1440 停靠）：纸和讲评栏同一帧起步；题组操作条淡出；合上时一起回去、走完才卸；
 //     卷子中段开合时正在读的那段纵向不动、窗口不滚。
-// 16. 草稿卷左栏重排（共享走位钩子，只跑一遍）：挪动的行从原处连续走到新位置，在「移动」档的时长内落定；当前格的底板跟着那一行走。
+// 16. 草稿卷左栏重排（共享走位钩子，只跑一遍）：挪动的行从原处连续走到新位置（真帧跟着动画走，步长在拨时间里量），在「移动」档的时长内落定；当前格的底板跟着那一行走。
 // 17. 折叠块页内查找：收着时 hidden=until-found、不占地方；搜中直接展开不演；再收起回到 until-found（只 Chromium）。
 // 15b. 讲评栏换题（只电脑）：点卷面另一道题 100ms 内有回应；讲解区旧的淡出、新的淡入（共享 ContentSwap），落定后替身卸掉。
 // 18. 常显滚动条（不藏滚动条的 Chromium 1470×801）：先留好槽；首页展开收起卷行、首页 → 浏览全部时顶栏/正文/右下浮件横向不动；讲评栏同步。
 // 19. 共享 Dialog 锁滚动（常显滚动条）：短页/长页开关对话框，背后每帧不动、滚轮翻页键滚不动背后、对话框正文能滚、关后位置不变。
 // 三期（BUB-505「让手机上的面板开合不跳」，iPhone 13 尺寸，Chromium 和 WebKit 各一遍）：
-// 20. 整卷页开讲评（底部停靠面板）：面板从底边连续升起（最快一帧 ≤ 全程 15%，第一帧不在屏上整块冒出）；题组条和面板同一帧起步淡出；
+// 20. 整卷页开讲评（底部停靠面板）：面板从底边连续升起（真帧跟着动画走，步长在拨时间里量，第一帧露出 ≤ 全程 40%）；题组条和面板同一帧起步淡出；
 //     卷子中段打开，正在读的那段纵向不动、窗口不滚；合上后题组条淡回来。
 // 21. 草稿卷手机（真 DraftPhoneTabs / DraftPhoneGroupSheet，合成页）：点结构行升起操作面板，同上连续；
 //     底部标签换内容：高亮当场换，新面板淡入（不硬切、不横移），标签栏一帧不动；连点只认最后一次。
@@ -478,9 +478,13 @@ async function checkDraftRail(browser) {
       const out = []
       const t0 = performance.now()
       const snap = () => {
-        const b = document.querySelector('[data-flip-key="b"]').getBoundingClientRect().top
+        const row = document.querySelector('[data-flip-key="b"]')
+        const b = row.getBoundingClientRect().top
+        const anim = row.getAnimations().find(a => a.id === 'eqb-flip')
+        const p = anim?.effect.getComputedTiming().progress ?? null
+        const left = anim?.startTime == null ? null : anim.startTime + anim.effect.getComputedTiming().endTime - document.timeline.currentTime
         const plate = document.querySelector('.draft-paper-rail-current').getBoundingClientRect().top
-        out.push({ t: performance.now() - t0, b, plate })
+        out.push({ t: performance.now() - t0, b, plate, at: document.timeline.currentTime, o: { row: { y: b, p, left } } })
         if (performance.now() - t0 < 600) requestAnimationFrame(snap)
         else resolve(out)
       }
@@ -489,13 +493,9 @@ async function checkDraftRail(browser) {
     }))
     // b 原来是第二行：页面 8px 边距 + 一行 40px。
     const from = 48
-    const series = frames.map(f => f.b)
-    let step = 0
-    for (let i = 1; i < series.length; i += 1) step = Math.max(step, Math.abs(series[i] - series[i - 1]))
-    const total = Math.abs(series.at(-1) - series[0])
     const settled = frames.find((f, i) => frames.slice(i).every(g => Math.abs(g.b - frames.at(-1).b) < 0.5))?.t ?? Infinity
-    check('草稿卷左栏重排：挪动的行从原处起步、连续走（最快一帧 ≤ 全程 40%）', Math.abs(series[0] - from) < 2 && total > 100 && step <= total * 0.4,
-      `start ${series[0].toFixed(1)} (from ${from}), step ${step.toFixed(1)} of ${total.toFixed(1)}`)
+    checkFollows(name => name, '草稿卷左栏重排：挪动的行从原处走到新位置', { frames }, 'row', from)
+    checkSteps('草稿卷左栏重排拨时间：挪动的行', await seekSample(page, 'window.__move(5, 1)', '[data-flip-key="b"]', 'eqb-flip', 'y'))
     check('草稿卷左栏重排：在「移动」档的时长内落定', Number.isFinite(travelMs) && settled <= travelMs + 60, `settled ${Math.round(settled)}ms, --motion-travel ${travelMs}ms`)
     check('草稿卷左栏重排：当前格底板每一帧跟着那一行', frames.every(f => Math.abs(f.plate - f.b) < 1), frames.slice(0, 5).map(f => `${f.b.toFixed(0)}/${f.plate.toFixed(0)}`).join(' '))
     await page.close()
@@ -688,15 +688,6 @@ async function checkClassicScrollbars(origin) {
 
 
 // ---- 三期：手机底部面板（BUB-505）----
-// 一列数（每帧一个值）的最快一帧占全程的比例。from 给了就把它当第 0 帧（面板还没挂上时 = 屏幕底边）。
-function steepness(values, from) {
-  const s = from === undefined ? values : [from, ...values]
-  const total = Math.abs(s.at(-1) - s[0])
-  let step = 0
-  for (let i = 1; i < s.length; i += 1) step = Math.max(step, Math.abs(s[i] - s[i - 1]))
-  return { total, step, share: total < 8 ? 0 : step / total }
-}
-
 // 每帧记：面板上沿和透明度、要看的其他元素的上沿和透明度、窗口滚动。按下（pointerdown / click）那一刻起算。
 async function watchSheet(page, tracks, ms, act) {
   return page.evaluate(async ({ tracks, ms, act }) => {
@@ -705,11 +696,16 @@ async function watchSheet(page, tracks, ms, act) {
     let clickMs = 0
     const read = () => {
       const o = {}
-      for (const [name, selector] of Object.entries(tracks)) {
-        const el = document.querySelector(selector)
+      for (const [name, track] of Object.entries(tracks)) {
+        const el = document.querySelector(track.selector ?? track)
         if (!el) { o[name] = null; continue }
         const r = el.getBoundingClientRect()
-        o[name] = { y: Math.round(r.top * 10) / 10, h: Math.round(r.height), op: Math.round(Number(getComputedStyle(el).opacity) * 1000) / 1000,
+        // 这一帧里那段动画自己走到哪儿（0–1，已经过曲线）；没有这段动画是 null。
+        const anim = track.anim ? document.getAnimations().find(a => a.id === track.anim && a.effect.target.contains(el)) : null
+        const timing = anim?.effect.getComputedTiming()
+        // left：按动画自己的时钟还差多少毫秒走完；还没定起点是 null。
+        const left = anim?.startTime == null ? null : anim.startTime + timing.endTime - document.timeline.currentTime
+        o[name] = { p: timing?.progress ?? null, left, y: Math.round(r.top * 10) / 10, h: Math.round(r.height), op: Math.round(Number(getComputedStyle(el).opacity) * 1000) / 1000,
           selected: el.getAttribute('aria-selected') }
       }
       return o
@@ -717,7 +713,7 @@ async function watchSheet(page, tracks, ms, act) {
     const base = read()
     await new Promise((done) => {
       const snap = () => {
-        frames.push({ t: performance.now() - t0, sy: scrollY, o: read() })
+        frames.push({ t: performance.now() - t0, at: document.timeline.currentTime, sy: scrollY, o: read() })
         if (performance.now() - t0 < ms) requestAnimationFrame(snap)
         else done()
       }
@@ -725,12 +721,35 @@ async function watchSheet(page, tracks, ms, act) {
       // eslint-disable-next-line no-new-func
       new Function(act)()
       // 点下去的同一拍先记一帧（React 在 click 里同步提交，layout effect 已经跑过）。
-      frames.push({ t: 0, sy: scrollY, o: read() })
+      frames.push({ t: 0, at: document.timeline.currentTime, sy: scrollY, o: read() })
       clickMs = Math.round(performance.now() - t0)
       requestAnimationFrame(snap)
     })
     return { base, frames, clickMs, vh: innerHeight }
   }, { tracks, ms, act })
+}
+
+// 真帧跟着动画走（BUB-672）：每一帧都在动画那一刻该在的位置（差 ≤ 2px）、只往一个方向、看得到中间帧，而且动画走满自己的时长
+// 才拿掉（半路被取消或提前结束，元素会一帧跳到终点）。没有动画、一帧跳到位、中途多跳一下都会红。机器忙时掉一帧，两帧之间本来就走得更远（12-23 误红：少了 0.56 那一帧，一步从 0.31 走到 0.74，42%，上限 40%），所以真帧
+// 不看步长；「一格不超过全程 40%」由同一个动作的拨时间那一条管，那里每格固定 16.7ms，和机器忙闲无关。
+function checkFollows(label, what, run, track, start = (run.base?.[track] ?? run.frames.find(f => f.o[track])?.o[track])?.y) {
+  const seen = run.frames.filter(f => f.o[track]).map(f => ({ t: Math.round(f.t), at: f.at, ...f.o[track] }))
+  const end = seen.at(-1)?.y
+  const total = Math.abs(end - start)
+  const moving = seen.filter(f => f.p !== null && f.p < 1)
+  // 动画还没挂上时在起点，走完拿掉以后在终点。
+  const first = seen.findIndex(f => f.p !== null)
+  const due = (f, i) => f.p === null ? (i < first ? start : end) : end + (start - end) * (1 - f.p)
+  const off = Math.max(...seen.map((f, i) => Math.abs(f.y - due(f, i))))
+  // 走着的最后一帧说还差多少毫秒，下一帧不在走了就得真过了这么久（时钟是动画自己的，掉帧不影响）。
+  const cut = Math.max(0, ...seen.slice(1).map((f, i) => {
+    const prev = seen[i]
+    return prev.p !== null && prev.p < 1 && prev.left !== null && (f.p === null || f.p === 1) ? prev.left - (f.at - prev.at) : 0
+  }))
+  const gap = Math.max(...seen.slice(1).map((f, i) => f.t - seen[i].t))
+  const middle = moving.filter(f => f.p > 0.02 && f.p < 0.98).length
+  check(label(`${what}（每帧都在动画该到的位置、走满时长、不一帧跳）`), total > 20 && middle >= 1 && off <= 2 && cut <= 1 && monotonic(seen.map(f => f.y), Math.sign(end - start)),
+    `最多差 ${off.toFixed(1)}px，中间 ${middle} 帧，提前 ${cut.toFixed(0)}ms 结束，最长隔 ${gap}ms 一帧，全程 ${total} · ${seen.slice(0, 24).map(f => `${f.t}ms:${Math.round(f.y)}/${f.p === null ? '-' : f.p.toFixed(2)}`).join(' ')}`)
 }
 
 // 拨时间取样（两家引擎都可靠，不看机器忙闲）：触发动作，等那段动画挂上，暂停，按 16.7ms 一格把时间拨过去，每格量一次。
@@ -741,7 +760,9 @@ async function seekSample(page, act, selector, animId, prop, others = [], extra 
     new Function(act)()
     const find = (id) => document.getAnimations().find(a => a.id === id && a.playState !== 'finished')
     let anim = null
-    for (let i = 0; i < 40 && !anim; i += 1) { anim = find(animId); if (!anim) await new Promise(r => setTimeout(r, 5)) }
+    // 几行一起走时，拨的要是量的那一行自己的动画。
+    const own = () => { const el = document.querySelector(selector); return el && document.getAnimations().find(a => a.id === animId && a.playState !== 'finished' && a.effect.target.contains(el)) }
+    for (let i = 0; i < 40 && !anim; i += 1) { anim = own() ?? find(animId); if (!anim) await new Promise(r => setTimeout(r, 5)) }
     if (!anim) return null
     const together = Object.fromEntries(others.map(id => [id, Boolean(find(id))]))
     anim.pause()
@@ -768,6 +789,7 @@ async function seekSample(page, act, selector, animId, prop, others = [], extra 
 // 卸掉的面板留下的替身也带 .eqb-docked-sheet，量「现在这块面板」时要排除。
 const SHEET = '.eqb-docked-sheet:not(.eqb-docked-sheet--ghost)'
 const GHOST = '.eqb-docked-sheet--ghost'
+const SHEET_ENTER = { selector: SHEET, anim: 'eqb-docked-sheet-enter' }
 const waitNoGhost = (page) => page.waitForFunction(() => !document.querySelector('.eqb-docked-sheet--ghost'), null, { timeout: 3000 })
 // 沉下去（退场）：只往下、步长递减、至少 8 个位置，最后整块到屏幕外。s 是每格上沿。
 function sinkVerdict(s, h) {
@@ -799,7 +821,7 @@ function riseVerdict(s, start) {
   const total = Math.abs(all.at(-1) - start)
   const steps = all.slice(1).map((v, i) => all[i] - v)
   const firstShare = total ? (start - s[0]) / total : 1
-  // 从第一步真动起算（真帧里动画在点下后的第一帧才定起点，那一帧还停在起点）。
+  // 从第一步真动起算。
   const moving = steps.slice(Math.max(0, steps.findIndex(d => d > 0.01)))
   const decreasing = moving.every((d, i) => i === 0 || d <= moving[i - 1] + 0.5)
   const maxFirst = steps.findIndex(d => d > 0.01) === steps.indexOf(Math.max(...steps))
@@ -817,17 +839,24 @@ function checkRise(label, sample, mode = '拨时间') {
   check(label(`${mode}：最后 3 帧每帧 ≤ 2px`), v.tailOk, trace)
   check(label(`${mode}：全程至少 8 个不同位置`), v.distinct >= 8, `${v.distinct} · ${trace}`)
 }
+// 走位的拨时间：只往一个方向，每格不超过全程 40%。
+function checkSteps(name, sample) {
+  if (!sample) { check(`${name}：有走位的动画（不一帧跳）`, false); return }
+  const s = sample.series
+  const total = Math.abs(s.at(-1) - s[0])
+  const step = Math.max(...s.slice(1).map((v, i) => Math.abs(v - s[i])))
+  check(`${name}：连续走（最大一格 ≤ 全程 40%）`, total > 20 && step <= total * 0.4 && monotonic(s, Math.sign(s.at(-1) - s[0])), `${Math.round(step / total * 100)}% · ${s.map(Math.round).join(',')}`)
+}
 // 拨时间的结果补上起点：第 0 格就是起点（动画 currentTime 0）。
 const seekRise = (sample) => sample && { ...sample, start: sample.series[0], series: sample.series.slice(1) }
-// 真帧（rAF）的结果：从按下起，面板第一次出现到落定；起点按 落脚处 + 高 + 多压的 16px（--eqb-docked-sheet-rise-overshoot）。
+// 真帧（rAF）：落定后还动不动；起点按 落脚处 + 高 + 多压的 16px（--eqb-docked-sheet-rise-overshoot）。
 function frameRise(run, settleMs = 300) {
   const seen = run.frames.filter(f => f.o.sheet)
   if (!seen.length) return null
   const final = seen.at(-1).o.sheet
   const settledAt = seen.find((f, i) => seen.slice(i).every(g => g.o.sheet.y === final.y))?.t ?? Infinity
   const after = seen.filter(f => f.t > settledAt && f.t <= settledAt + settleMs)
-  const moving = seen.filter(f => f.t <= settledAt)
-  return { series: moving.map(f => f.o.sheet.y), start: final.y + final.h + 16, still: after.every(f => f.o.sheet.y === final.y), appearedAt: Math.round(seen[0].t) }
+  return { start: final.y + final.h + 16, still: after.every(f => f.o.sheet.y === final.y) }
 }
 
 // 20. 整卷页（真构建），iPhone 13 尺寸。
@@ -863,7 +892,7 @@ async function checkPhonePaperSheet(origin, engine) {
       const hadDock = await page.locator('.paper-browse-group-dock:not([hidden])').count() > 0
       // 直接触发按钮（顶栏跟着卷面滚走，Playwright 的 click 会先把按钮滚回来）。
       const toggle = "document.querySelector('.paper-browse-lecture-toggle').click()"
-      const tracks = { sheet: SHEET, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
+      const tracks = { sheet: SHEET_ENTER, dock: '.paper-browse-group-dock:not([hidden])', reading: '[data-reading-probe]' }
       if (engine === 'chromium') {
         // 真帧（rAF）：正在读的那行不动、窗口不滚；面板 100ms 内出现；题组条淡出有中间帧。
         const cpu = await mainThreadCpu(page)
@@ -879,7 +908,7 @@ async function checkPhonePaperSheet(origin, engine) {
         check(label('开讲评：面板 100ms 内出现'), respondsFast(shown, LECTURE_COST.phone), showTries(shown))
         if (!reduced) {
           const real = frameRise(run)
-          checkRise(label, real, '真帧')
+          checkFollows(label, '真帧：面板从底边升起', run, 'sheet', real?.start)
           check(label('真帧：落定后 300ms 内 0 位移'), Boolean(real?.still))
         }
         if (reduced) check(label('开讲评：面板位置一帧到（不升起），只淡入'), new Set(seen.map(f => f.o.sheet.y)).size === 1 && seen.some(f => f.o.sheet.op > 0 && f.o.sheet.op < 1),
@@ -934,14 +963,9 @@ async function checkPhonePaperSheet(origin, engine) {
           await page.evaluate(toggle)
           await page.waitForTimeout(500)
           await openAndSettle()
-          const run = await watchSheet(page, { sheet: SHEET, shell: '.paper-browse-content', chrome: '.pb-chrome-ghost', row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 600, stem)
-          const shellYs = run.frames.map(f => f.o.shell?.y).filter(v => v !== undefined)
-          const sheetYs = run.frames.map(f => f.o.sheet?.y).filter(v => v !== undefined)
-          const jump = (ys) => { const total = Math.abs(ys.at(-1) - ys[0]); const step = Math.max(0, ...ys.slice(1).map((v, i) => Math.abs(v - ys[i]))); return { total, step } }
-          const sj = jump(shellYs)
-          const pj = jump(sheetYs)
-          check(label('点题真帧：面板拉高连续走（最大一帧 ≤ 全程 40%）'), pj.total > 20 && pj.step <= pj.total * 0.4 && monotonic(sheetYs, -1), sheetYs.map(Math.round).join(','))
-          check(label('点题真帧：卷面跟着顶栏收起连续上移（最大一帧 ≤ 全程 40%，不一帧跳）'), sj.total > 20 && sj.step <= sj.total * 0.4 && monotonic(shellYs, -1), shellYs.map(Math.round).join(','))
+          const run = await watchSheet(page, { sheet: { selector: SHEET, anim: 'eqb-docked-sheet-snap' }, shell: { selector: '.paper-browse-content', anim: 'pb-lecture-sheet-raise' }, chrome: '.pb-chrome-ghost', row: '.paper-browse-page > .topbar .topbar-actions:not(.pb-chrome-ghost)' }, 600, stem)
+          checkFollows(label, '点题真帧：面板拉高', run, 'sheet')
+          checkFollows(label, '点题真帧：卷面跟着顶栏收起上移', run, 'shell')
           // 顶栏第二行：收起时原处的副本淡出（有中间帧），真的那行已经不占位；走完副本拿掉。
           const chromeOps = run.frames.map(f => f.o.chrome?.op).filter(v => v !== undefined)
           check(label('点题真帧：顶栏第二行淡出（不一帧消失）'), chromeOps.filter(v => v > 0.02 && v < 0.98).length >= 2 && monotonic(chromeOps, -1) && !run.frames.at(-1).o.chrome
@@ -982,6 +1006,14 @@ async function checkPhonePaperSheet(origin, engine) {
           await page.waitForTimeout(500)
           await waitNoGhost(page)
         }
+        await openAndSettle()
+        const shellRaise = await seekSample(page, stem, '.paper-browse-content', 'pb-lecture-sheet-raise', 'y')
+        // WebKit 上拨时间时，卷面位置会和滚动修正交错，量出假象；真帧那条在上面（也只 Chromium）。
+        if (engine === 'chromium') checkSteps(label('点题拨时间：卷面跟着顶栏收起上移'), shellRaise)
+        await page.waitForTimeout(500)
+        await page.evaluate(toggle)
+        await page.waitForTimeout(500)
+        await waitNoGhost(page)
         await openAndSettle()
         const raise = await seekSample(page, stem, SHEET, 'eqb-docked-sheet-snap', 'y', ['pb-lecture-sheet-raise'])
         check(label('点题：找得到看得见的题'), await page.evaluate(() => !window.__noStem), await page.evaluate(() => JSON.stringify({ q: document.querySelectorAll('.ps-question').length,
@@ -1030,8 +1062,9 @@ async function checkPhoneDraftSheet(base, engine) {
         if (engine === 'chromium') {
           await page.evaluate(() => window.__select(false))
           await waitNoGhost(page)
-          const real = frameRise(await watchSheet(page, { sheet: SHEET }, 800, 'window.__select(true)'))
-          checkRise(label, real, '真帧')
+          const run = await watchSheet(page, { sheet: SHEET_ENTER }, 800, 'window.__select(true)')
+          const real = frameRise(run)
+          checkFollows(label, '真帧：面板从底边升起', run, 'sheet', real?.start)
           check(label('真帧：落定后 300ms 内 0 位移'), Boolean(real?.still))
           // 操作面板升起时在底部标签后面：底部那条每帧都是标签。
           await page.evaluate(() => window.__select(false))
