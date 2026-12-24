@@ -130,7 +130,7 @@ test('where the page leaves the letter to the picture, a drawing without it stop
     writeFileSync(path.join(here, 'a.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${SQUARE}${BAR}"/>${more}</svg>`)
     return (await plan({ route: 'vector', svg: 'a.svg' })).open.filter(key => key.startsWith('字')).join('\n')
   }
-  match(await open(''), /A/u)
+  match(await open(''), /图里也没有「A」/u)
   equal(await open('<text x="2" y="6" font-size="5">A.</text>'), '')
 })
 
