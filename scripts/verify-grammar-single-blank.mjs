@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verification: grammar single-blank bank (语法单空题库, cut rule cut-1, 2026-12-10).
+// Verification: grammar single-blank bank (语法单空题库, cut rule cut-2).
 // Runs the node:test suite in server/grammar-single-blank/grammarSingleBlank.test.mjs (cutting
 // rules, QC side store, routes and answer isolation); lives under scripts/ so the CI planner
 // can classify it like every other check.
