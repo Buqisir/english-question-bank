@@ -251,7 +251,7 @@ function optionTracksDiffer(pages) {
 // passage letter, with the passage itself on the next page. A page-limited edition may have to
 // keep one, so this is a candidate.
 const SECTION_HEADING = /^第[一二三四五六七八九十]+(?:部分|节)/u
-const INSTRUCTION = /^(?:阅读|听下面|听第|从.{0,12}选项)/u
+const INSTRUCTION = /^(?:阅读|听下面|听第|(?:根据.{0,12})?从.{0,12}选项)/u
 const mostlyChinese = (text) => (text.match(/[\u3400-\u9fff]/gu) ?? []).length > (text.match(/[A-Za-z]/gu) ?? []).length
 function headingsAtPageFoot(pages) {
   const findings = []
