@@ -56,7 +56,9 @@ cat imports/ocr-proofread/<id>/fast/next.json
 派 `worker`、`lecture`、`lecture-review` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填。轻装角色 `import-proofreader`、
 `import-writer`、`import-reviewer` 定义在 `.claude/agents/`，只带几样工具，开工背景约 5 千 token，通用子代理约 5 万（BUB-678，2026-12-24 实测）。
 角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
-用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`），中途压缩或换会话也照它走，同一份卷不混用。
+用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`，`next.json` 里也有），中途压缩或换会话也照它走，同一份卷不混用。
+返工、补写要重派而找不到原小工时，看 `workerRoles`：`light` 就用原来那类活的角色（校对 `import-proofreader`，摘要、检索、做题、讲评改稿 `import-writer`，
+复核 `import-reviewer`），`general` 用通用子代理。记着 `light` 而本会话角色名单里没有它们时，换一个认得到的会话接着做。
 
 ### 独立做题（BUB-624）
 
