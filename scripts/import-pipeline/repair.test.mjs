@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { recordPublication } from './repair-from-walk.mjs'
-import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
+import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, replaceListeningLecture, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
 
 const paperId = 'paper-fixture'
 const q60 = `question:${paperId}:60`
@@ -104,6 +104,26 @@ test('planLectureSync applies requested rewrites and refuses non-case or non-gra
   throws(() => planLectureSync(listening, [item], new Set()), /analysis-listening\.json/u)
   deepStrictEqual(planLectureSync(listening, [item], new Set(), new Set(['analysis-listening.json'])), [])
   throws(() => planLectureSync({ ...cloze, ...listening }, [item], new Set(), new Set(['analysis-listening.json'])), /analysis-cloze\.json/u)
+})
+
+test('a rewritten listening lecture changes explanations only, and explains the new answer', () => {
+  const sealed = { schemaVersion: 'v', materials: { t: { sentences: [{ id: 's1', zh: '译文' }] } }, questions: {
+    'question:listening:14': { officialAnswer: 'A', reasonZh: '甲' }, 'question:listening:15': { officialAnswer: 'B', reasonZh: '乙' } } }
+  const items = [{ id: 'i', questionId: 'question:listening:15' }]
+  const rewrite = change => { const next = structuredClone(sealed); Object.assign(next.questions['question:listening:15'], { officialAnswer: 'C', reasonZh: '丙' }); change?.(next); return next }
+  deepStrictEqual(replaceListeningLecture(sealed, rewrite(), items), ['question:listening:15'])
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.materials.t.sentences }), items), /只能改题目讲解/u)
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.questions['question:listening:14'] }), items), /题目和线上对不上/u)
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { next.questions['question:listening:15'].reasonZh = '乙' }), items), /讲解还是原来的/u)
+})
+
+test('listeningLecture needs a listening correction and the revision it was written on', () => {
+  const approval = { by: 'owner', ref: 'cmsg_x', at: '2026-12-24' }
+  const item = questionId => ({ id: 'i', kind: 'answer_correction', questionId, officialAnswer: 'B', correctedAnswer: 'C', reason: '依据', approval })
+  const request = { schemaVersion: 'repair-request-v1', paperId: 'paper-x', baseRevisionId: `rev-${'a'.repeat(36)}`, listeningLecture: 'l.json', items: [item('question:listening:15')] }
+  deepStrictEqual(validateRepairRequest(request), request)
+  throws(() => validateRepairRequest({ ...request, baseRevisionId: undefined }), /baseRevisionId/u)
+  throws(() => validateRepairRequest({ ...request, items: [item('question:paper-x:56')] }), /没有改听力答案/u)
 })
 
 test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {

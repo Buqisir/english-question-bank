@@ -7,7 +7,7 @@ import { deepStrictEqual } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { validateListeningAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
@@ -69,7 +69,11 @@ export function validateRepairRequest(request) {
       stop('lectureTextEdits 每项需要 file、pointer、before、after，且 before≠after')
     }
   }
-  if (request.listeningLecture !== undefined && !nonEmpty(request.listeningLecture)) stop('listeningLecture 要写重写好的听力讲评文件路径')
+  if (request.listeningLecture !== undefined) {
+    if (!nonEmpty(request.listeningLecture)) stop('listeningLecture 要写重写好的听力讲评文件路径')
+    if (!request.baseRevisionId) stop('带 listeningLecture 时要写 baseRevisionId：讲评是照那一版写的')
+    if (!request.items.some(item => item.questionId.startsWith('question:listening:'))) stop('没有改听力答案，不能带 listeningLecture')
+  }
   return request
 }
 
@@ -262,6 +266,19 @@ export function planLectureSync(documents, items, rewritten, replaced = new Set(
   return synced
 }
 
+// The rewritten lecture may differ from the sealed one in its questions only: the sentences, their
+// translations and times stay. A corrected question needs a new explanation, not just a new letter.
+export function replaceListeningLecture(sealed, rewritten, items) {
+  const rest = ({ questions: _questions, ...other }) => other
+  if (!isDeepStrictEqual(rest(sealed), rest(rewritten))) stop('重写的听力讲评只能改题目讲解，原文句子、译文和其他字段要和线上一致')
+  const [before, after] = [sealed.questions, rewritten.questions]
+  if (!isDeepStrictEqual(Object.keys(before).sort(), Object.keys(after).sort())) stop('重写的听力讲评题目和线上对不上')
+  for (const { id, questionId } of items) {
+    if (after[questionId] && after[questionId].reasonZh === before[questionId].reasonZh) stop(`${id}：答案改了，讲解还是原来的`)
+  }
+  return Object.keys(after).filter(questionId => !isDeepStrictEqual(after[questionId], before[questionId]))
+}
+
 export function runNode(script, ...args) {
   execFileSync(process.execPath, [path.join(import.meta.dirname, script), ...args], { stdio: 'inherit' })
 }
@@ -278,7 +295,7 @@ async function prepare(work, requestFile) {
   mkdirSync(work, { recursive: true })
   const saved = path.join(work, 'request.json')
   if (existsSync(saved)) {
-    const { baseRevisionId: _pinned, ...stored } = readJson(saved)
+    const { baseRevisionId: _pinned, listeningLectureSha256: _lecture, ...stored } = readJson(saved)
     const { baseRevisionId: _asked, ...asked } = request
     deepStrictEqual(stored, asked, '工作目录已有不同的返修请求；改了请求就换新工作目录，或手改 work/request.json 后单跑 apply')
   }
@@ -287,8 +304,15 @@ async function prepare(work, requestFile) {
     stop(`线上最新版本是 ${base.id}，不是请求里的 ${request.baseRevisionId}；先重新走查`)
   }
   const lecture = path.join(work, LISTENING_ANALYSIS)
-  if (request.listeningLecture && !existsSync(lecture)) cpSync(path.resolve(path.dirname(requestFile), request.listeningLecture), lecture)
-  if (!existsSync(saved)) writeFileSync(saved, jsonText({ ...request, baseRevisionId: base.id }), { flag: 'wx' })
+  let pinned = {}
+  if (request.listeningLecture) {
+    const bytes = readFileSync(path.resolve(path.dirname(requestFile), request.listeningLecture))
+    pinned = { listeningLectureSha256: sha256(bytes) }
+    if (existsSync(lecture) && sha256(readFileSync(lecture)) !== pinned.listeningLectureSha256) stop('重写的听力讲评和工作目录里的不同；改了讲评就换新工作目录')
+    writeFileSync(lecture, bytes)
+  }
+  if (!existsSync(saved)) writeFileSync(saved, jsonText({ ...request, ...pinned, baseRevisionId: base.id }), { flag: 'wx' })
+  else if (readJson(saved).listeningLectureSha256 !== pinned.listeningLectureSha256) stop('重写的听力讲评和请求里记的不同；改了讲评就换新工作目录')
   return { base, sealed, request: readJson(saved) }
 }
 
@@ -319,11 +343,14 @@ function apply(work) {
     const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
     const rewritten = applyLectureTextEdits(documents, request.lectureTextEdits ?? [], items.map(item => item.questionId))
     const replaced = new Set()
+    let replacedQuestions = []
     if (request.listeningLecture) {
       const lecture = path.join(work, LISTENING_ANALYSIS)
       if (!documents[LISTENING_ANALYSIS]) stop('这份卷没有听力讲评，不能用 listeningLecture 替换')
-      if (!existsSync(lecture)) stop('缺少重写的听力讲评，请先运行 prepare')
-      documents[LISTENING_ANALYSIS] = readJson(lecture)
+      if (!existsSync(lecture) || sha256(readFileSync(lecture)) !== request.listeningLectureSha256) stop('缺少重写的听力讲评，或 prepare 之后变过，请换新工作目录重新 prepare')
+      const rewrittenLecture = readJson(lecture)
+      replacedQuestions = replaceListeningLecture(documents[LISTENING_ANALYSIS], rewrittenLecture, items)
+      documents[LISTENING_ANALYSIS] = rewrittenLecture
       replaced.add(LISTENING_ANALYSIS)
     }
     const synced = planLectureSync(documents, items, rewritten, replaced)
@@ -381,7 +408,7 @@ function apply(work) {
       bundleDigest: manifest.bundleDigest, items: items.map(item => ({ id: item.id, kind: item.kind,
         questionId: item.questionId, before: item.officialAnswer, after: item.correctedAnswer,
         channel: ANSWER_CORRECTIONS_FILE, approval: item.approval })),
-      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced],
+      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced], replacedQuestions,
       changedFiles: changed, removedFiles: removed, pdfPages: { before, after },
     }
     writeFileSync(path.join(staging, 'manifest.json'), jsonText(manifest), { flag: 'wx' })
