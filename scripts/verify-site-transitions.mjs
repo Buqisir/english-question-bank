@@ -12,7 +12,7 @@
 //  4. 首页 → 浏览全部：100ms 内有回应。
 //  5. 浏览页点筛选胶囊：第一张卷行、列表的上沿不动。
 //  5b. 特色分类第二排（BUB-570）：选「模拟」出现，点开一类、点到城市、逐层退回、换到「真题」，卷行和列表上沿都不动，筛选结果对；
-//      1024、900、820 宽也不折行，右缘淡出；竖线每一步都看得见；只带 f.series 的链接看得见条件，搜索后列在结果上方、能去掉。
+//      1024、900、820 宽也不折行，右缘淡出；竖线每一步都看得见；悬停灰底贴着鼠标下的胶囊（电脑）；只带 f.series 的链接看得见条件，搜索后列在结果上方、能去掉。
 //  6. 首页展开卷行：被点的那一行不动，页面不自己滚。
 //  7. 连点：点「个人空间」后马上点「獭獭词典」，只算最后一下，停在词典。
 //  8. 后退：首页滚下去，开整卷，再后退，回到原来的滚动位置。
@@ -1763,6 +1763,38 @@ async function main() {
       await step('回到「真题」', () => page.getByRole('button', { name: '真题', exact: true }).first().click(),
         async () => series() === null && await seriesRow.count() === 0)
       if (mode === 'desk') {
+        // 悬停灰底要贴着鼠标下那一枚：点开、收起一类时胶囊换了位置而那一排大小不变，灰底原来停在旧位置（Owner 2026-12-23 报）。
+        const hoverFit = () => seriesRow.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          const read = (name) => Number.parseFloat(getComputedStyle(el).getPropertyValue(name))
+          const under = [...el.querySelectorAll('.concierge-browse-chip')].find(item => item.matches(':hover'))
+          const item = under?.getBoundingClientRect()
+          const lit = [...el.querySelectorAll('[data-fluid-hover-active]')]
+          return { name: under?.textContent, lit: lit.map(node => node.textContent), shown: read('--fh-o'),
+            dx: item ? box.x + read('--fh-x') - el.scrollLeft - item.x : null, dw: item ? read('--fh-w') - item.width : null }
+        })
+        const fits = (fit) => fit.shown === 1 && fit.lit.length === 1 && fit.lit[0] === fit.name && Math.abs(fit.dx) < 1 && Math.abs(fit.dw) < 1
+        await page.goto(`${origin}/?view=browse&f.sourceType=mock_exam`, { waitUntil: 'networkidle' })
+        await page.waitForTimeout(600)
+        const closed = await chip('名校联考').boundingBox()
+        const y = closed.y + closed.height / 2
+        await page.mouse.move(closed.x + 30, y)
+        await page.mouse.click(closed.x + 30, y)
+        await page.waitForTimeout(300)
+        let fit = await hoverFit()
+        check(label('特色分类：点开一类后，悬停灰底贴着鼠标下的胶囊'), fits(fit), JSON.stringify(fit))
+        await page.mouse.move(5, 700)
+        const open = await chip('名校联考').boundingBox()
+        await page.mouse.move(open.x + 30, y)
+        await page.mouse.click(open.x + 30, y)
+        await page.waitForTimeout(300)
+        fit = await hoverFit()
+        check(label('特色分类：收起一类后，悬停灰底贴着鼠标下的胶囊'), fits(fit), JSON.stringify(fit))
+        await page.mouse.move(closed.x + 60, y, { steps: 6 })
+        await page.waitForTimeout(300)
+        fit = await hoverFit()
+        check(label('特色分类：收起后移到「名校联考」，灰底没有错开'), fits(fit) && fit.name === '名校联考', JSON.stringify(fit))
+        await page.mouse.move(5, 700)
         // 平板和半屏窗口放不下 11 个城市：那一排横滑，不折行。
         for (const width of [1024, 900, 820]) {
           await page.setViewportSize({ width, height: 900 })
