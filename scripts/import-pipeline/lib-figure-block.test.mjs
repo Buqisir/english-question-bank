@@ -63,6 +63,16 @@ test('a second drawing may not drop a part a lecture points at', () => {
   equal(planFigureBlock(first, finding({ block: block([25, 26]) })).reason, undefined)
 })
 
+test('a wrong option left out the second time keeps its mark', () => {
+  const given = sources()
+  given.documents['reading-a'].questions.q23.optionAnalysis.push({ label: 'B', status: 'wrong', rationale: '写好的话', trapEvidence: { quote: 'see' } })
+  const first = planFigureBlock(given, finding({ evidence: [{ ...evidence[0], wrong: { A: ['day-25'], B: ['day-26'] } }] }))
+  const again = planFigureBlock(first, finding({ evidence: [{ ...evidence[0], wrong: { A: ['day-26'] } }] }))
+  const marks = again.documents['reading-a'].groups.g.teachingContent.annotations.filter(entry => entry.kind === 'distractor-evidence')
+  deepStrictEqual(Object.fromEntries(marks.map(entry => [entry.optionLabel, entry.sourceRanges.map(range => range.regionId)])), { A: ['day-26'], B: ['day-26'] })
+  equal(marks.length, 2)
+})
+
 test('the repair writes the drawing, keeps the confirmed text and rebinds the review', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-figure-block-'))
   try {

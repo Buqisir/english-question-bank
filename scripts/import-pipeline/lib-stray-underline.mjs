@@ -47,22 +47,23 @@ function askedBy(questions, text) {
 
 const underlined = item => (item.sourceEmphasis ?? []).filter(range => range.marks.includes('underline') && /\p{L}/u.test(item.text.slice(range.start, range.end)))
 
+/** Why this underline stays, in words for the person repairing it; null when nothing on the paper needs it. */
+function keptBecause(materialization, document, item, range) {
+  if (/answer/u.test(document.documentId) || ANSWER_TEXT.test(item.text ?? '')) return '这一行在答案或解析里，不是文章'
+  const text = item.text.slice(range.start, range.end)
+  const group = groupOf(materialization, item.text, range)
+  if (!group) return '这处画线不在文章里，或找不到是哪一篇，交人工'
+  if (group.writingTask || /writing/u.test(`${group.family} ${group.slotId}`)) return '写作题给定的词画着线，不能去掉'
+  if (group.slotId === 'reading.a' || WEB_ADDRESS.test(text)) return '网页或通知自己的链接，线要留着'
+  const asked = askedBy(group.questions ?? [], text)
+  return asked ? `第 ${asked.canonicalNumber} 题考这处画线，不能去掉` : null
+}
+
 /** Underlines in ordinary passages that no question asks about: [{ itemId, text }]. */
 export function strayUnderlines(materialization, confirmation) {
-  const found = []
-  for (const document of confirmation?.documents ?? []) {
-    if (/answer/u.test(document.documentId)) continue
-    for (const item of (document.pages ?? []).flatMap(page => page.orderedItems ?? [])) {
-      if (ANSWER_TEXT.test(item.text ?? '')) continue
-      for (const range of underlined(item)) {
-        const text = item.text.slice(range.start, range.end)
-        const group = groupOf(materialization, item.text, range)
-        if (!group || group.writingTask || /writing/u.test(`${group.family} ${group.slotId}`) || group.slotId === 'reading.a' || WEB_ADDRESS.test(text)) continue
-        if (!askedBy(group.questions ?? [], text)) found.push({ itemId: item.itemId, text })
-      }
-    }
-  }
-  return found
+  return (confirmation?.documents ?? []).flatMap(document => (document.pages ?? []).flatMap(page => page.orderedItems ?? [])
+    .flatMap(item => underlined(item).filter(range => !keptBecause(materialization, document, item, range))
+      .map(range => ({ itemId: item.itemId, text: item.text.slice(range.start, range.end) }))))
 }
 
 /** detail: { itemId, text, reason }: the OCR line the mark is on and exactly the words under it. */
@@ -70,16 +71,14 @@ export function planStrayUnderline({ materialization, confirmation }, { detail =
   const { itemId, text, reason } = detail
   if (!isText(itemId) || !isText(text) || !isText(reason) || !/\p{Script=Han}/u.test(reason)) return { reason: '要写 itemId、画线的原文 text 和中文 reason' }
   const next = structuredClone(confirmation)
-  const items = next.documents.flatMap(document => document.pages.flatMap(page => page.orderedItems)).filter(item => item.itemId === itemId)
-  if (items.length !== 1) return { reason: '确认稿里没有这一行' }
-  const [item] = items
+  const lines = next.documents.flatMap(document => document.pages.flatMap(page => page.orderedItems.map(item => ({ document, item })))).filter(({ item }) => item.itemId === itemId)
+  if (lines.length !== 1) return { reason: '确认稿里没有这一行' }
+  const [{ document, item }] = lines
   const hits = underlined(item).filter(range => item.text.slice(range.start, range.end) === text)
   if (hits.length !== 1) return { reason: hits.length ? '这一行有几处一样的画线，定不了是哪一处' : '这一行没有画着这几个字' }
   const [range] = hits
-  const group = groupOf(materialization, item.text, range)
-  if (!group) return { reason: '这处画线不在文章里，或找不到是哪一篇，交人工' }
-  const asked = askedBy(group.questions ?? [], text)
-  if (asked) return { reason: `第 ${asked.canonicalNumber} 题考这处画线，不能去掉` }
+  const kept = keptBecause(materialization, document, item, range)
+  if (kept) return { reason: kept }
   const marks = range.marks.filter(mark => mark !== 'underline')
   item.sourceEmphasis = item.sourceEmphasis.flatMap(entry => (entry !== range ? [entry] : marks.length ? [{ ...entry, marks }] : []))
   if (!item.sourceEmphasis.length) delete item.sourceEmphasis

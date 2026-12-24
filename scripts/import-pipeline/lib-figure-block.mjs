@@ -70,7 +70,8 @@ function pointAtParts(documents, { mediaId, parts, questionId, answer, wrong = {
   own[0].sourceRanges = at(answer)
   // The translation has no picture: its range keeps the sentence that sends the reader there.
   correct.evidence = []
-  const kept = annotations.filter(entry => !(entry.kind === 'distractor-evidence' && entry.questionIds[0] === questionId))
+  // A wrong option that is not written this time keeps the mark it has.
+  const kept = annotations.filter(entry => !(entry.kind === 'distractor-evidence' && entry.questionIds[0] === questionId && wrong[entry.optionLabel]))
   annotations.splice(0, annotations.length, ...kept, ...Object.entries(wrong).map(([label, ids]) => ({
     annotationId: `distractor-${questionId}:${label}`, kind: 'distractor-evidence', questionIds: [questionId], optionLabel: label,
     sourceRanges: at(ids), translationRanges: [],

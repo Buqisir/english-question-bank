@@ -84,6 +84,18 @@ test('what cannot be told, or is asked about, is refused', () => {
   match(refused({}, elsewhere), /不在文章里/u)
 })
 
+test('a line the check leaves alone cannot be taken off either', () => {
+  for (const [line, options, reason] of [
+    ['Click [here] to register.', { slotId: 'reading.a', family: 'reading' }, /链接/u],
+    ['Visit [www.example.org] today.', { slotId: 'reading.c', family: 'reading' }, /链接/u],
+    ['His [dog] ran.', { slotId: 'writing.continuation', family: 'continuation-writing' }, /写作题/u],
+    [LINE, { documentId: 'answer-source-1' }, /答案或解析/u],
+  ]) {
+    const text = line.slice(line.indexOf('[') + 1, line.indexOf(']'))
+    match(planStrayUnderline(sources(line, options), finding({ text })).reason, reason)
+  }
+})
+
 test('the repair rewrites the confirmation and rebinds what stands on it', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-underline-'))
   try {
