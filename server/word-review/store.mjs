@@ -102,12 +102,12 @@ export function createWordReviewStore(db) {
     },
     /**
      * 单词复习里没收起的全部卡，只带排「今天几个」用的几列：每开一次首页都要全看一遍，学了几千个词也要快。
-     * 要出的那几张再用 wordCards 取整行。
+     * 要出的那几张再用 wordCards 取整行。词书卡的 anchor 只在记着生词本的原句时才带。
      */
     openWordCards(userId, learner) {
       const k = kindsClause(WORD_SOURCE_KINDS)
       return db.prepare(`SELECT id, user_id, source_kind, source_id, lexical_key, entry_id, sense_id, gloss_zh, state, due, last_review, reps, stability, created_at,
-          CASE WHEN source_kind = 'notebook' THEN anchor_json ELSE '{}' END AS anchor_json
+          CASE WHEN source_kind = 'notebook' OR instr(anchor_json, '"placeIds"') THEN anchor_json ELSE '{}' END AS anchor_json
         FROM word_review_cards WHERE user_id = ? AND learner = ? AND suspended = 0 ${k.sql}`)
         .all(userId, learner, ...k.values).map(withPlaces)
     },

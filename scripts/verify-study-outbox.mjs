@@ -27,6 +27,7 @@ globalThis.fetch = async (url, init = {}) => {
   posted.push(request)
   return response
 }
+const normalFetch = globalThis.fetch
 const offline = () => { throw new TypeError('Failed to fetch') }
 const ok = ({ body }) => json(200, body.answers ? { results: body.answers.map(({ clientMutationId }) => ({ clientMutationId, status: 'saved' })) } : { cause: null })
 const settle = () => new Promise(resolve => setTimeout(resolve, 15))
@@ -456,6 +457,25 @@ try {
     await settle()
     assert.deepEqual([saved.size, box.unsentCount('hal')], [0, 0])
   }, 'hal')
+
+  await check('撤销一直没有回应：到时限算没撤成，别的记录接着发', async () => {
+    const realTimeout = globalThis.setTimeout
+    globalThis.fetch = (inner => (url, init = {}) => String(url).endsWith('word-review/undo')
+      ? new Promise((_, reject) => { init.signal.addEventListener('abort', () => reject(init.signal.reason)) }) : inner(url, init))(normalFetch)
+    globalThis.setTimeout = (run, ms, ...rest) => realTimeout(run, ms === 30_000 ? 60 : ms, ...rest)
+    try {
+      const id = review.answerReviewCard('jo', { cardId: 'c1', rating: 'good' })
+      await settle()
+      const undoing = review.undoReviewAnswer('jo', id)
+      review.answerReviewCard('jo', { cardId: 'c2', rating: 'good' })
+      assert.equal(await undoing, 'failed')
+      await settle()
+      assert.equal(box.unsentCount('jo'), 0)
+    } finally {
+      globalThis.setTimeout = realTimeout
+      globalThis.fetch = normalFetch
+    }
+  }, 'jo')
 
   await check('旧版服务器不认的新作答先留着，换成新版后发到；别的照旧跳过', async () => {
     let old = true
