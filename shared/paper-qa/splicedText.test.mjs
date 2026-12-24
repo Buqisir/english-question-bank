@@ -70,6 +70,8 @@ test('comments on a sample, notes in brackets and answer lists fail; years, size
   assert.deepEqual(rules({ listening: [listening(`${speech}（解析：由第二段可知）`)] }), [['X1.foreign-text', 'fail']])
   assert.deepEqual(rules({ listening: [listening("W: It's 本题考查细节理解 that's all.")] }), [['X1.foreign-text', 'fail']])
   assert.deepEqual(rules({ listening: [listening(`${speech}\n21. A 22. B 23. C`)] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ samples: [sample('作文评分标准：内容完整占五分\nDear Tom, come.')] }), [['X1.foreign-text', 'fail']])
+  assert.deepEqual(rules({ texts: [{ where: '第 22 题的短文', text: 'He was moved by“萌趣小筑”and left.' }] }), [])
   assert.deepEqual(rules({ texts: [{ where: '第 21 题的短文', text: 'It was built in 60-50 BCE.\nBring 10-12 BAGS.\nHe has 3. A dog.' }] }), [])
 })
 
