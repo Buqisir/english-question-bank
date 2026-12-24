@@ -5,8 +5,9 @@
 //
 // - 一条记录占一个本机键：两个标签页同时存、同时删，不会用自己手里的旧整表盖掉对方刚存的。
 // - 补发挂在登录外壳（AuthGate），不挂在某一页；同一时间只有一个标签页在发（Web Locks）。别的标签页刚删的，
-//   这一页可能晚一点才看到（实测机器很忙时有），会再发一次；没有锁的浏览器也会，都靠服务器按编号去重。听写可以再点「不认识」，内容以后到的为准：
-//   两页几乎同时动同一条时，可能丢掉刚点的那一下（听写本身不丢）。
+//   这一页可能晚一点才看到（实测机器很忙时有），会再发一次；没有锁的浏览器也会，都靠服务器按编号去重。
+// - 存过的不再改：听写对照后再点「不认识」是另存一条（编号后面加 ~时间），发的时候只发最新那条。原来是改同一个键，
+//   另一页正在发旧的、还没看到新的时，会把刚点的那一下删掉或盖回去。
 // - 按账号分开，只发现在登录的这个人的；请求带 x-eqb-owner，登录的人在别的标签页换了，服务器回 409，记录留着。
 // - 发不出去（断网、登录过期、限流、整个服务没起来）就停，等下次；单条出错的留着，先发后面的；服务器明确不收的跳过并记日志。
 // - 作答时间在存的那一刻定下，补发不改。
@@ -56,7 +57,7 @@ type Bodies = {
 }
 type Kind = keyof Bodies
 type StudyRecord = { [K in Kind]: { id: string; kind: K; userId: string; at: number; tries: number; body: Bodies[K] } }[Kind]
-type Stored = { key: string; raw: string; record: StudyRecord }
+type Stored = { key: string; record: StudyRecord }
 
 const ENDPOINT: Record<Kind, string> = {
   attempts: '/api/listening-attempts',
@@ -86,7 +87,7 @@ function parse(key: string, raw: string | null): Stored | null {
   try {
     const record = JSON.parse(raw ?? '') as StudyRecord
     return record && Object.hasOwn(ENDPOINT, record.kind) && record.body && Number.isFinite(record.at)
-      && (record.kind !== 'attempts' || Array.isArray(record.body.items)) ? { key, raw: raw!, record } : null
+      && (record.kind !== 'attempts' || Array.isArray(record.body.items)) ? { key, record } : null
   } catch {
     return null
   }
@@ -124,7 +125,7 @@ function write(record: StudyRecord) {
   } catch {
     unpersisted.set(key, raw)
   }
-  return { key, raw, record }
+  return { key, record }
 }
 
 function erase(key: string) {
@@ -132,8 +133,11 @@ function erase(key: string) {
   try { localStorage.removeItem(key) } catch { /* 本机存储不可用时，记录只在 unpersisted 里。 */ }
 }
 
-/** 发出去的这段时间里又改过（听写对照后点了「不认识」）的不动。 */
-const unchanged = (item: Stored) => readRaw(item.key) === item.raw
+/** 同一次听写改过几遍，是几条记录；去掉 ~ 后面的就是同一个。 */
+const sameThing = (key: string) => key.replace(/~\d+$/, '')
+const isPending = (userId: string, key: string) => list(userId).some(item => sameThing(item.key) === sameThing(key))
+/** 同一次听写只留最新那条。items 按先后。 */
+const latestOnly = (items: Stored[]) => [...new Map(items.map(item => [sameThing(item.key), item])).values()]
 
 /** 条数上限只在存新记录时用：旧键刚接过来可能超过它，要先发，不能先删。 */
 function trim(userId: string, maxItems: number, now = Date.now()) {
@@ -215,15 +219,15 @@ const notifyChange = () => { for (const listener of changeListeners) listener() 
 const notifySent = (userId: string) => { for (const listener of sentListeners.get(userId) ?? []) listener() }
 
 function tell(key: string, state: SendState) {
-  const waiter = waiters.get(key)
-  if (state.status !== 'pending') waiters.delete(key)
+  const waiter = waiters.get(sameThing(key))
+  if (state.status !== 'pending') waiters.delete(sameThing(key))
   waiter?.(state)
 }
 
 /** 等结果的那几条：还在本机的是没传上；不在了的是另一个标签页发掉的。 */
 function tellLeftovers(userId: string) {
   for (const key of [...waiters.keys()]) {
-    if (key.startsWith(userPrefix(userId))) tell(key, readRaw(key) === null ? { status: 'saved', response: null } : { status: 'pending' })
+    if (key.startsWith(userPrefix(userId))) tell(key, !isPending(userId, key) ? { status: 'saved', response: null } : { status: 'pending' })
   }
 }
 
@@ -295,10 +299,9 @@ function followUp({ userId, kind, body }: StudyRecord) {
 function settle(item: Stored, outcome: { kind: 'sent' | 'rejected'; response: unknown }) {
   if (outcome.kind === 'sent') followUp(item.record)
   else console.warn(`[study-outbox] 服务器不收一条记录（${item.record.kind}，${JSON.stringify(outcome.response)}），已跳过`)
-  // 发送途中改过内容的留着，下一轮再发。
-  if (!unchanged(item)) return
   erase(item.key)
-  tell(item.key, outcome.kind === 'sent' ? { status: 'saved', response: outcome.response } : { status: 'rejected' })
+  // 发送途中又改过的，等新的那条发到了再说。
+  if (!isPending(item.record.userId, item.key)) tell(item.key, outcome.kind === 'sent' ? { status: 'saved', response: outcome.response } : { status: 'rejected' })
 }
 
 /** 复习卡一批里逐条有结果：只有被点名不收的那条算没收。 */
@@ -329,7 +332,10 @@ async function sendAll(userId: string) {
   let failures = 0
   while (maySend(userId) && failures < MAX_FAILURES_IN_A_ROW) {
     // 出过错的排后面，别每次都挡在前头。
-    const waiting = list(userId).filter(({ key }) => !tried.has(key)).sort((a, b) => a.record.tries - b.record.tries)
+    const items = list(userId)
+    const latest = new Set(latestOnly(items))
+    for (const item of items) if (!latest.has(item)) erase(item.key)
+    const waiting = [...latest].filter(({ key }) => !tried.has(key)).sort((a, b) => a.record.tries - b.record.tries)
     if (!waiting.length) break
     const [first] = waiting
     const batch = first.record.kind === 'review' && !alone.has(first.key)
@@ -344,7 +350,7 @@ async function sendAll(userId: string) {
     for (const { key } of batch) tried.add(key)
     if (outcome.kind === 'later' || (outcome.kind === 'rejected' && waitsForAttempt(first.record))) {
       failures = outcome.kind === 'later' ? failures + 1 : 0
-      if (unchanged(first)) write({ ...first.record, tries: first.record.tries + 1 } as StudyRecord)
+      write({ ...first.record, tries: first.record.tries + 1 } as StudyRecord)
       continue
     }
     failures = 0
@@ -415,13 +421,14 @@ async function runRounds(userId: string) {
 
 // ---------- 对外 ----------
 
-/** 存一条，马上发。同一个 id 再存就是改那一条，作答时间保持第一次的。 */
+/** 存一条，马上发。同一个 id 再存就是改那一次的内容，作答时间保持第一次的。 */
 export function record<K extends Exclude<Kind, 'dictation-card'>>(userId: string, kind: K, id: string, body: Bodies[K], onState?: (state: SendState) => void) {
   const key = keyOf({ userId, id: `${kind}:${id}` })
-  const before = parse(key, readRaw(key))?.record
+  const before = list(userId).find(item => sameThing(item.key) === key)?.record
   const occurredAt = before && 'occurredAt' in before.body ? { occurredAt: before.body.occurredAt } : {}
   if (onState) waiters.set(key, onState)
-  write({ id: `${kind}:${id}`, kind, userId, at: before?.at ?? nextAt(), tries: 0, body: { ...body, ...occurredAt } } as StudyRecord)
+  const at = nextAt()
+  write({ id: kind === 'dictation' ? `${kind}:${id}~${at}` : `${kind}:${id}`, kind, userId, at, tries: 0, body: { ...body, ...occurredAt } } as StudyRecord)
   trim(userId, STUDY_OUTBOX_MAX_ITEMS)
   notifyChange()
   void run(userId)
@@ -445,7 +452,7 @@ export async function flushStudyOutbox(userId: string | null | undefined, waitMs
 /** 还没传上的记录，按作答先后。 */
 export function pendingRecords(userId: string | null | undefined): PendingRecord[] {
   if (!userId) return []
-  return list(userId).flatMap(({ record }): PendingRecord[] => {
+  return latestOnly(list(userId)).flatMap(({ record }): PendingRecord[] => {
     if (record.kind === 'attempts') {
       const { items, occurredAt, session = null } = record.body
       return items.map(({ paperId, groupId, questionId, choice, marked = false }) => ({ kind: 'attempt', paperId, groupId, questionId, choice, marked, occurredAt, session }))
