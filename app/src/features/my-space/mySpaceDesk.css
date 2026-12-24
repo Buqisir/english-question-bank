@@ -140,7 +140,7 @@
 .my-space-things {
   display: grid;
   gap: 24px 0;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -202,6 +202,7 @@
 @media (max-width: 1000px) {
   .my-space-now[data-open][data-slips] { grid-template-columns: minmax(0, 1fr); }
   .my-space-now[data-open] .my-space-slips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+  .my-space-things { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ── 手机 ── */
