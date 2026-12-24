@@ -742,6 +742,25 @@ test('certain label conflicts: only what the answer settles, and only when anoth
   assert.deepEqual(doubtfulLabelIssues(item(finite, 'modal-passive', ['was made'], { hint: 'make', voice: 'passive' })).map(({ code }) => code), ['modal-missing'])
 })
 
+test('a lone be with the doing printed after the blank may take a progressive route, never has to', () => {
+  const item = (route, answer, after) => ({ facetKey: 'grammar-fill.given.verb.finite', route, features: [], hint: 'be', answers: [answer], voice: 'active', before: 'But Cobb and others ', after })
+  const codes = (...args) => [...certainLabelIssues(item(...args)), ...doubtfulLabelIssues(item(...args))].map(({ code }) => code)
+  const progressive = 'present-progressive-current-action'
+  for (const after of [' now questioning that idea', ' (be) now questioning that idea', ' still not questioning it', ' questioning it']) {
+    assert.deepEqual(codes(progressive, 'are', after), [], after)
+  }
+  assert.deepEqual(codes('past-progressive-background', 'were', ' slowly walking home'), [])
+  for (const after of [' a photovoltaic park', ' previously unprotected', ' of the view that questioning helps', undefined]) {
+    assert.deepEqual(codes(progressive, 'are', after), ['tense-route'], String(after))
+  }
+  assert.deepEqual(codes(progressive, 'were', ' now questioning it'), ['tense-route'])
+  // among them were pitching pots：doing 是名词，原来的路线照样能用。
+  assert.deepEqual(codes('past-context-cue', 'were', ' pitching pots, a game of skill'), [])
+  const fine = (route, answer, after) => fineGrammarCategory({ ...item(route, answer, after), stem: { before: '', after } })?.key
+  assert.equal(fine(progressive, 'are', ' now questioning it'), `given.verb.finite/${progressive}/present-progressive/active`)
+  assert.equal(fine('past-context-cue', 'were', ' pitching pots'), 'given.verb.finite/past-context-cue/past/active')
+})
+
 test('QC records from cut-1 do not count: the item goes back to pending', () => {
   const { root, store } = fixture()
   const file = path.join(root, 'data', 'qc-v1.json')

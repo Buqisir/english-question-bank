@@ -2,7 +2,7 @@
 // 导题写检索元数据时拦下重写（publicSearchMetadata.mjs 的 validateAuthoredPublicSearchMetadata），库里已有的由 label-check.mjs 列出来。
 // 误拦会让导题卡住，所以宁可漏：答案自己说不清时态（情态动词、虚拟语气、缩写否定、空前已有助动词）就放过，
 // 而且只在同一考点里另有一条路线说得通时才拦。要看语境的留在 label-check.mjs，只当疑点。
-import { BARE_VERBS, finiteTense } from './fine.mjs'
+import { BARE_VERBS, finiteTense, progressiveAcrossBlank } from './fine.mjs'
 
 const FINITE = {
   'present-stable-description': ['present'], 'present-frequency-marker': ['present'], 'present-progressive-current-action': ['present-progressive'],
@@ -42,11 +42,11 @@ function clearTense(answer, hint, route, before) {
 }
 
 /**
- * @param {{facetKey: string|null, route: string|null, features?: string[], hint?: string|null, answers: string[], voice?: string|null, before: string}} item
- *   answers 是全部并列答案，有一个对得上或说不清就不算矛盾；before 是空所在句里空前的文字
+ * @param {{facetKey: string|null, route: string|null, features?: string[], hint?: string|null, answers: string[], voice?: string|null, before: string, after?: string|null}} item
+ *   answers 是全部并列答案，有一个对得上或说不清就不算矛盾；before 是空所在句里空前的文字，after 是空后的文字
  * @returns {Array<{code: string, message: string}>}
  */
-export function certainLabelIssues({ facetKey, route, features = [], hint = null, answers, voice = null, before }) {
+export function certainLabelIssues({ facetKey, route, features = [], hint = null, answers, voice = null, before, after = null }) {
   const short = String(facetKey ?? '').replace(/^grammar-fill\./, '')
   const forms = answers.map(form => form.toLowerCase())
   if (!route || !forms.length) return []
@@ -55,7 +55,7 @@ export function certainLabelIssues({ facetKey, route, features = [], hint = null
   if (FINITE[finiteRoute]) {
     const tenses = answers.map(form => clearTense(form, hint, finiteRoute, before))
     const fits = tense => FINITE[finiteRoute].includes(tense) || finiteRoute === 'modal-passive' && tense === 'future' && voice === 'passive'
-    return tenses.includes(null) || tenses.some(fits) ? [] : [{ code: 'tense-route', message: `路线 ${finiteRoute}，答案时态是 ${tenses[0]}` }]
+    return tenses.includes(null) || tenses.some(fits) || answers.some(form => FINITE[finiteRoute].includes(progressiveAcrossBlank(form, after))) ? [] : [{ code: 'tense-route', message: `路线 ${finiteRoute}，答案时态是 ${tenses[0]}` }]
   }
   if (short === 'no-hint.article') {
     const [the, indefinite] = [forms.includes('the'), forms.some(form => form === 'a' || form === 'an')]
@@ -69,7 +69,7 @@ export function certainLabelIssues({ facetKey, route, features = [], hint = null
 
 /** 拿不准、只当疑点列给人看的同类问题；certainLabelIssues 已经列出的不重复。 */
 export function doubtfulLabelIssues(item) {
-  const { facetKey, route, hint = null, answers, voice = null, before } = item
+  const { facetKey, route, hint = null, answers, voice = null, before, after = null } = item
   const short = String(facetKey ?? '').replace(/^grammar-fill\./, '')
   const answer = answers[0]?.toLowerCase() ?? ''
   const issues = []
@@ -78,7 +78,7 @@ export function doubtfulLabelIssues(item) {
   if (short === 'given.verb.finite') {
     const tenses = answers.map(form => finiteTense(form, hint, route))
     if (!tenses[0]) add('finite-form', `标成谓语，答案 ${answer} 看不出时态`)
-    else if (FINITE[route] && !tenses.some(tense => FINITE[route].includes(tense))) add('tense-route', `路线 ${route}，答案时态像是 ${tenses[0]}`)
+    else if (FINITE[route] && !tenses.some(tense => FINITE[route].includes(tense)) && !answers.some(form => FINITE[route].includes(progressiveAcrossBlank(form, after)))) add('tense-route', `路线 ${route}，答案时态像是 ${tenses[0]}`)
     if (route === 'modal-passive' && voice !== 'passive') add('modal-passive-voice', `标成情态动词后用被动，答案 ${answer} 不是被动`)
     if (route === 'modal-passive' && !MODAL.test(`${before} ${answer}`)) add('modal-missing', '标成情态动词后用被动，空前没有情态动词')
   }
