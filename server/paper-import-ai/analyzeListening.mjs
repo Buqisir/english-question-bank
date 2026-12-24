@@ -165,16 +165,40 @@ export function buildListeningAnalysisAgentRequest({
 // sentence alone may differ in two ways that aligning it in two halves causes: each pass may end a
 // moment apart, and a question whose quote crosses the wrap has no number on it.
 const FOLDED_END_TOLERANCE_SECONDS = 0.15
-export function sentencesFollowAlignment({ segmentId, transcript, sentences }, generated) {
+
+// A sentence no recogniser matched is timed to fill the gap: from the end of the sentence before it (or
+// the clip start) to the start of the next one (or the clip end). When matching later improves ("gonna"
+// for "going to"), the program finds narrower times inside that gap. The sealed ones still hold the whole
+// sentence, so an end-to-end fill passes as it is; any other time must equal the alignment.
+// The aligner fills gaps of 0.3–8 seconds only (listening-sentence-align.mjs, interpolateSentenceTimes).
+function withFilledGaps(sentences, generated, clips) {
+  if (sentences.length !== generated.length) return sentences
+  const cents = value => Number.isFinite(value) ? Number(value.toFixed(2)) : null
+  return sentences.map((sentence, index) => {
+    const current = generated[index]
+    if (sentence.passes?.length !== current.passes?.length) return sentence
+    return { ...sentence, passes: sentence.passes.map((pass, n) => {
+      const from = generated[index - 1]?.passes[n]?.end ?? cents(clips[n]?.startSeconds)
+      const to = generated[index + 1]?.passes[n]?.start ?? cents(clips[n]?.endSeconds)
+      const now = current.passes[n]
+      const seconds = to - from
+      return pass.start === from && pass.end === to && seconds >= 0.299 && seconds <= 8.001
+        && now.start >= from && now.end <= to ? now : pass
+    }) }
+  })
+}
+
+export function sentencesFollowAlignment({ segmentId, transcript, sentences: stored }, generated, clips = []) {
+  const sentences = withFilledGaps(stored, generated, clips)
   if (digestJson(sentences) === digestJson(generated)) return true
   const folded = mergeLineWrappedSentences(transcript, sentences)
   if (!folded.some(sentence => sentence.mergedIds)) return false
   if (!sentences.every((sentence, index) => sentence.id === `${segmentId}:${index + 1}`)) return false
   if (folded.length !== generated.length) return false
-  return folded.every(({ id: _id, mergedIds, ...stored }, index) => {
+  return folded.every(({ id: _id, mergedIds, ...sentence }, index) => {
     const { id: _generatedId, ...current } = generated[index]
-    if (!mergedIds) return digestJson(stored) === digestJson(current)
-    const { passes, questionNumbers = [], ...rest } = stored
+    if (!mergedIds) return digestJson(sentence) === digestJson(current)
+    const { passes, questionNumbers = [], ...rest } = sentence
     const { passes: currentPasses, questionNumbers: currentNumbers = [], ...currentRest } = current
     return digestJson(rest) === digestJson(currentRest) && passes.length === currentPasses.length
       && passes.every((pass, n) => pass.start === currentPasses[n].start
@@ -328,10 +352,12 @@ export function validateListeningAnalysisInput(analysis, input, {
   if (assignedQuestions.size !== expectedQuestions.size) fail('Listening material question coverage is incomplete')
 
   if (!sealed && getSentenceAlignment && Object.values(analysis.materials).some(material => material.sentences)) {
-    const expected = mergeListeningSentenceAnalysis(analysis, getSentenceAlignment())
+    const segments = getSentenceAlignment()
+    const clips = new Map(segments.map(({ segment, passes }) => [segment, passes]))
+    const expected = mergeListeningSentenceAnalysis(analysis, segments)
     for (const [segmentId, { sentences }] of Object.entries(analysis.materials)) {
       const generated = expected.materials[segmentId].sentences
-      if (sentences && (!generated || !sentencesFollowAlignment(analysis.materials[segmentId], generated))) {
+      if (sentences && (!generated || !sentencesFollowAlignment(analysis.materials[segmentId], generated, clips.get(segmentId)))) {
         fail(`${segmentId} sentences must match the program alignment`)
       }
     }
