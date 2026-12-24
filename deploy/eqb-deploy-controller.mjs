@@ -50,6 +50,13 @@ const SYSTEMD_OPERATION_TIMEOUT_MS = 2 * 60 * 1000
 const HEALTH_ATTEMPTS = 30
 const HEALTH_INTERVAL_MS = 1000
 const HEALTH_TIMEOUT_MS = 60_000
+// BUB-677 (Owner 2026-12-23 22:42 PT): let the long jobs in hand finish before a restart.
+const LONG_JOBS_PATH = '/api/health/long-jobs'
+const LONG_JOB_WAIT_MS = 5 * 60_000
+// A publication's own deadline is 15 minutes. Cutting one off holds the publish slot of the whole bank.
+const PUBLICATION_WAIT_MS = 16 * 60_000
+const LONG_JOB_POLL_MS = 2_000
+const YIELD_LEASE_MS = 3 * 60_000
 export const HOST_CONFIGURATION_PATHS = Object.freeze([
   'deploy/Caddyfile.release',
   'deploy/eqb-release.service',
@@ -111,6 +118,7 @@ export const PRODUCTION_CONFIG = Object.freeze({
   caddyConfigPath: '/etc/caddy/Caddyfile',
   rootWrapperPath: '/usr/local/libexec/eqb-deploy-controller-v1',
   transportWrapperPath: '/usr/local/libexec/eqb-deploy-transport-v1',
+  yieldFile: '/run/eqb-deploy/yield.json',
 })
 
 export function formatControllerOutput(output) {
@@ -1338,6 +1346,99 @@ async function healthCheck(config, dependencies) {
   return false
 }
 
+function readLongJobs(dependencies, id) {
+  let answer
+  try {
+    answer = String(dependencies.runSystem('/usr/bin/curl', [
+      '--silent', '--show-error', '--max-time', '10', '--write-out', '\n%{http_code}', `http://127.0.0.1:8787${LONG_JOBS_PATH}`,
+    ], { timeout: 15_000, stdio: ['ignore', 'pipe', 'ignore'] }) ?? '')
+  } catch { return { state: 'unreachable' } }
+  const split = answer.lastIndexOf('\n')
+  const status = answer.slice(split + 1).trim()
+  // A release older than the route: its sign-in gate answers 401 before routing (404 without users).
+  if (status === '401' || status === '404') return { state: 'unsupported' }
+  try {
+    const body = JSON.parse(answer.slice(0, split))
+    if (status === '200' && Array.isArray(body.jobs)) return { state: body.yieldId === id ? 'yielding' : 'not-yielding', jobs: body.jobs }
+  } catch { /* not this route's answer */ }
+  return { state: 'unreachable' }
+}
+
+// Asks the running release to start no new long job (server/deployYield.mjs) and waits for those in hand:
+// up to 5 minutes; a publication until it ends, 16 minutes at most, and if it is still alive then the deploy
+// fails here, before anything has changed. A PDF pack or a finalize records only at its end, so after
+// 5 minutes it is cut off and simply done again. A release without the route, or one that does not answer,
+// is restarted as before, unless its last answer named a publication: a stalled or just restarted server may
+// still have it in hand. The returned function ends the request; if this process dies, the lease lapses.
+// To deploy without waiting: `touch /opt/eqb/deployments/yield-off` (remove it to wait again).
+// `earlierMs`: what an earlier wait of the same deploy took, so that two waits stay within one 16-minute limit
+// and the transport's 30 minutes.
+export async function yieldLongJobs(config, dependencies, earlierMs = 0) {
+  if (!config.yieldFile) return () => {}
+  const now = () => dependencies.now?.() ?? Date.now()
+  const started = now()
+  let id = randomUUID()
+  let requestedAt = started
+  let leaseUntil = 0
+  let kinds = []
+  const release = () => { try { rmSync(config.yieldFile, { force: true }) } catch { /* the lease lapses */ } }
+  const report = (outcome) => {
+    try {
+      const message = `EQB_DEPLOY_YIELD ${JSON.stringify({ outcome, waitedMs: now() - started, jobs: kinds })}\n`
+      if (dependencies.log) dependencies.log(message)
+      else process.stderr.write(message)
+    } catch { /* Logging failure must not affect activation or rollback. */ }
+  }
+  const renew = (always = false) => {
+    if (!always && leaseUntil - now() > YIELD_LEASE_MS / 2) return
+    leaseUntil = now() + YIELD_LEASE_MS
+    const directory = path.dirname(config.yieldFile)
+    mkdirSync(directory, { recursive: true, mode: 0o755 })
+    chmodSync(directory, 0o755)
+    const temporary = `${config.yieldFile}.${id}`
+    writeFileSync(temporary, JSON.stringify({ id, requestedAt, expiresAt: leaseUntil }))
+    chmodSync(temporary, 0o644)
+    renameSync(temporary, config.yieldFile)
+  }
+  if (existsSync(path.join(config.root, 'deployments', 'yield-off'))) { report('switched-off'); return release }
+  let failures = 0
+  try {
+    while (true) {
+      renew()
+      const { state, jobs } = readLongJobs(dependencies, id)
+      if (state === 'unsupported') { report(state); return release }
+      if (jobs) kinds = jobs.map(job => String(job?.kind))
+      failures = state === 'yielding' ? 0 : failures + 1
+      if (state === 'not-yielding') {
+        // It started after this request was made, so it ignores it: ask again.
+        id = randomUUID()
+        requestedAt = now()
+        renew(true)
+      }
+      const waited = now() - started
+      if (kinds.includes('publication')) {
+        if (waited + earlierMs >= PUBLICATION_WAIT_MS) {
+          report('publication-still-running')
+          throw controllerFailure('PUBLICATION_STILL_RUNNING', 'A publication is still running; nothing was changed')
+        }
+      } else if (failures >= 3) { report('unreachable'); return release }
+      else if (state === 'yielding' && (!kinds.length || waited >= LONG_JOB_WAIT_MS)) {
+        // A full lease for the steps between here and the restart.
+        renew(true)
+        report(kinds.length ? 'timed-out' : 'idle')
+        return release
+      }
+      await dependencies.sleep(LONG_JOB_POLL_MS)
+    }
+  } catch (error) {
+    release()
+    if (error.controllerFailureCode) throw error
+    // Never let the yield itself stop a deploy.
+    report('failed')
+    return release
+  }
+}
+
 function restart(config, dependencies) {
   serviceAction(config, dependencies, 'restart', config.service)
 }
@@ -1487,6 +1588,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
   let failureCode = null
   let phase = 'PREPARATION'
   let rolledBackFrom
+  let endYield = () => {}
 
   assertLayout(config, dependencies)
   try {
@@ -1499,6 +1601,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
       }
       readReleaseMarker(config, targetSha)
       rolledBackFrom = previousSha
+      endYield = await yieldLongJobs(config, dependencies)
     } else {
       const fetchedSha = fetchMain(config, dependencies)
       if (fetchedSha !== targetSha) throw new Error('Production source main does not match target SHA')
@@ -1512,7 +1615,10 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
         else process.stderr.write(message)
       } catch { /* Logging failure must not affect activation or rollback. */ }
       staged = prepareRelease(config, dependencies, targetSha).staged
-      if (previousSha !== targetSha) checkCandidate(config, dependencies, targetSha)
+      if (previousSha !== targetSha) {
+        checkCandidate(config, dependencies, targetSha)
+        endYield = await yieldLongJobs(config, dependencies)
+      }
       const recheckedSha = fetchMain(config, dependencies)
       if (recheckedSha !== targetSha) throw new Error('GitHub main changed while preparing release')
     }
@@ -1539,7 +1645,7 @@ async function deploy(config, dependencies, targetSha, reviewedCodeOnlyDigest = 
       rollbackHealthy = restored.healthy
       if (restored.failed.length) failureCode += `__ROLLBACK_${restored.failed.join('_')}_FAILED`
     }
-  }
+  } finally { endYield() }
 
   const receipt = terminalReceipt({
     targetSha,
@@ -1753,6 +1859,7 @@ async function deployReviewedPersistence(
   let failureCode = null
   let state = null
   let persistenceStarted = false
+  let endYield = () => {}
   let phase = 'PREPARATION'
   try {
     previousSha = currentReleaseSha(config)
@@ -1790,7 +1897,14 @@ async function deployReviewedPersistence(
       throw controllerFailure('REVIEWED_PERSISTENCE_DIFF_MISMATCH', 'Protected diff is not the reviewed diff')
     }
     staged = prepareRelease(config, dependencies, targetSha).staged
+    // Before the candidate check: a publication after it would change the bank, and the changed snapshot
+    // would be verified again while the site is stopped. The check can outlast the lease (a publication that
+    // slips in then costs only that second verification), so ask once more.
+    const yieldedAt = dependencies.now?.() ?? Date.now()
+    endYield = await yieldLongJobs(config, dependencies)
+    const yieldedMs = (dependencies.now?.() ?? Date.now()) - yieldedAt
     const verifiedDigests = checkCandidate(config, dependencies, targetSha, { verifyMigrated: true })
+    endYield = await yieldLongJobs(config, dependencies, yieldedMs)
     if (fetchMain(config, dependencies) !== targetSha) {
       throw controllerFailure('MAIN_CHANGED', 'GitHub main changed while preparing release')
     }
@@ -1874,7 +1988,7 @@ async function deployReviewedPersistence(
         rollbackHealthy = false
       }
     }
-  }
+  } finally { endYield() }
 
   const receipt = reviewedPersistenceReceipt({
     targetSha,

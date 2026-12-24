@@ -124,6 +124,9 @@ for (const p of ['/api/*', '/paper-assets/*', '/user-space/*']) {
 }
 const reverseProxyCount = (caddyfile.match(/reverse_proxy 127\.0\.0\.1:8787/g) || []).length
 assert(reverseProxyCount === 3, `Caddyfile has exactly 3 reverse_proxy → 127.0.0.1:8787 (found ${reverseProxyCount})`)
+// deploy/Caddyfile.release is the one installed on the host.
+assert((readText(ROOT, 'deploy/Caddyfile.release').match(/reverse_proxy 127\.0\.0\.1:8787 \{\s+lb_try_duration 30s\s+lb_try_interval 250ms\s+lb_retry_match method NONE\s+\}/g) || []).length === 3,
+  'BUB-677: every proxied path waits through an API restart, and repeats only requests that were never sent')
 assert(caddyfile.includes('try_files {path} /index.html'), 'Caddyfile SPA fallback: try_files {path} /index.html')
 assert(caddyfile.includes('file_server'), 'Caddyfile serves static via file_server')
 assert(caddyfile.includes('handle_path /ops/*'), 'Caddyfile serves the Import Review Workbench at /ops/')
