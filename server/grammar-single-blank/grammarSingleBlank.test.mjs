@@ -746,7 +746,7 @@ test('a lone be with the doing printed after the blank may take a progressive ro
   const item = (route, answer, after) => ({ facetKey: 'grammar-fill.given.verb.finite', route, features: [], hint: 'be', answers: [answer], voice: 'active', before: 'But Cobb and others ', after })
   const codes = (...args) => [...certainLabelIssues(item(...args)), ...doubtfulLabelIssues(item(...args))].map(({ code }) => code)
   const progressive = 'present-progressive-current-action'
-  for (const after of [' now questioning that idea', ' (be) now questioning that idea', '（be) now questioning it', ' （be） often working', ' no longer working', ' still not questioning it', ' questioning it']) {
+  for (const after of [' now questioning that idea', ' (be) now questioning that idea', '（be) now questioning it', ' （be） often working', ' no longer working', ' (be) breathing hard', ' now challenging that idea', ' confusing the two', ' still not questioning it', ' questioning it']) {
     assert.deepEqual(codes(progressive, 'are', after), [], after)
   }
   assert.deepEqual(codes('past-progressive-background', 'were', ' slowly walking home'), [])
