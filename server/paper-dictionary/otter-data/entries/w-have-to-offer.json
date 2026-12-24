@@ -1,0 +1,114 @@
+{
+  "entryId": "w:have-to-offer",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "have",
+      "to",
+      "offer"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "have",
+        "to",
+        "offer"
+      ],
+      [
+        "has",
+        "to",
+        "offer"
+      ],
+      [
+        "had",
+        "to",
+        "offer"
+      ]
+    ],
+    "contexts": [
+      {
+        "sentence": [
+          "what",
+          "whatever",
+          "everything"
+        ],
+        "notAfter": [
+          "them",
+          "him",
+          "you",
+          "me",
+          "us",
+          "it"
+        ]
+      },
+      {
+        "sentence": [
+          "all",
+          "that",
+          "anything",
+          "much",
+          "nothing",
+          "something",
+          "lot",
+          "whatever",
+          "most"
+        ],
+        "notAfter": [
+          "them",
+          "him",
+          "her",
+          "you",
+          "me",
+          "us",
+          "it",
+          "a",
+          "an",
+          "the",
+          "some"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "have to offer",
+  "senses": [
+    {
+      "senseId": "w:have-to-offer#s1",
+      "pos": "短语",
+      "glossZh": "能提供；拿得出（好处、长处）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "what / all sb has to offer：……所能提供的一切。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

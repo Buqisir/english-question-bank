@@ -27,6 +27,10 @@ import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 const normalize = (text) => text.normalize('NFC').trim()
 export const cleanExample = (text) => text.trim().replace(/^(?:[■□●○•▪▫‣◦]\s*)+/, '')
 export const occurrenceKey = (...parts) => JSON.stringify(parts)
+// 单词义项的释义里写在括号里的短语：「按自己的方式或条件（on one's own terms）」。这种短语没有自己的词条，查它要能进这个单词（BUB-611）。
+const GLOSS_PHRASE = /（((?:[a-z'’-]+ )+[a-z'’-]+)）/gu
+const OWNERS = /\b(?:my|your|his|her|its|our|their|someone's|sb's)\b/gu
+const glossPhraseKey = text => normalizeSearch(text).replace(OWNERS, "one's").replace(/\bsomeone\b/gu, 'sb').replace(/\bsomething\b/gu, 'sth')
 export const OTTER_OCCURRENCE_CACHE_SIZE = 40
 export const validOccurrencePaperId = id => typeof id === 'string' && /^paper-[a-zA-Z0-9-]+$/u.test(id)
 
@@ -275,6 +279,7 @@ function createOtterBuilder(rootDir) {
   const paperTitles = new Map()
   const senseEntries = new Map()
   const cardRest = new Map()
+  const glossPhrases = new Map()
   // 词形 → 共用它的单词词条（lives：life、live）。aliases 里这种词形是 null，点词时由 sharedForm 定先后。
   const shared = new Map()
   const acronyms = new Set()
@@ -290,6 +295,10 @@ function createOtterBuilder(rootDir) {
       ...indexTier ? { indexTier } : {}, ...wordParts ? { wordParts } : {},
       positions: new Set(senses.map(sense => sense.pos)) })
     for (const sense of senses) {
+      if (kind !== 'phrase') for (const [, phrase] of (sense.glossZh ?? '').matchAll(GLOSS_PHRASE)) {
+        const key = glossPhraseKey(phrase)
+        if (!glossPhrases.has(key)) glossPhrases.set(key, entryId)
+      }
       for (const { source } of sense.examples) {
         if (source?.paperId && source.paperTitle && !paperTitles.has(source.paperId)) paperTitles.set(source.paperId, source.paperTitle)
       }
@@ -323,13 +332,13 @@ function createOtterBuilder(rootDir) {
     }
   }
   return { entriesDir, searchEntries, add, finish: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionary({
-    rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries, cardRest,
+    rootDir, dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries, paperTitles, senseEntries, cardRest, glossPhrases,
     shared, index, vocabulary, search, extras,
   }) }
 }
 
 function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phraseAliases, phraseEntries, searchEntries,
-  paperTitles, senseEntries, cardRest, shared, index, vocabulary, search: builtSearch, extras }) {
+  paperTitles, senseEntries, cardRest, glossPhrases, shared, index, vocabulary, search: builtSearch, extras }) {
   const { legacySentences = {}, exampleHighlights = {}, phrasesAvailable = false } = index ?? {}
   const shards = createBoundedLru({ maxEntries: OTTER_OCCURRENCE_CACHE_SIZE })
   const entries = createBoundedLru({ maxEntries: 300 })
@@ -437,10 +446,14 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     const headword = normalizeSearch(entry.headword)
     return PLACEHOLDER.test(headword) || headword.replace(/-/gu, ' ') !== word.replace(/-/gu, ' ')
   }
+  function glossPhrase(surface) {
+    const entryId = glossPhrases.get(glossPhraseKey(surface))
+    return entryId ? { entryId, alternatives: [] } : null
+  }
   function search(surface, db, find) {
     const raw = rawSearch(surface, db, find)
     const result = (hyphenOnVerbPhrase(surface, raw) ? null : raw) ?? spellingVariant(surface, db, find)
-      ?? otherSpelling(surface) ?? phraseStartingWith(surface) ?? phraseWithSlotTail(surface, db, find)
+      ?? otherSpelling(surface) ?? phraseStartingWith(surface) ?? phraseWithSlotTail(surface, db, find) ?? glossPhrase(surface)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])
