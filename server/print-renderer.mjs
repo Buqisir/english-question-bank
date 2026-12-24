@@ -47,6 +47,7 @@ import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../share
 import { hasSourceBulletLines } from '../shared/papersurface/readingParagraphLayout.mjs'
 import { paperBlankPattern } from '../shared/papersurface/blankPattern.mjs'
 import { sourceMarksAttr, displaysBold } from '../shared/papersurface/sourceMarks.mjs'
+import { tableWordsOverflow } from '../shared/papersurface/tableWordFit.mjs'
 import {
   grammarFillBlankRulingForRhythm,
   paperBlankRuling,
@@ -668,12 +669,12 @@ function renderCanonicalReadingParagraph(block, { columnHeading = false } = {}) 
   return `<${tag} class="${className}" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="paragraph" data-canonical-reading-role="${block.role}" data-canonical-reading-rhythm-role="${rhythmRole}"${headingAttr}${bulletAttr}>${renderCanonicalInlineNodes(block.inlines)}</${tag}>`
 }
 
-function renderCanonicalReadingTable(block) {
+function renderCanonicalReadingTable(block, options) {
   const widths = block.columnWidths
   const colgroup = widths
     ? `<colgroup>${widths.map(width => `<col style="width:${width / widths.reduce((sum, share) => sum + share, 0) * 100}%">`).join('')}</colgroup>` : ''
 
-  return `<table class="canonical-reading-table" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="table" data-canonical-reading-rhythm-role="native_table_line" data-canonical-table-columns="${block.columnCount}"${widths ? ' data-canonical-table-widths="" style="table-layout:fixed"' : ''}>${colgroup}<tbody>${block.rows.map((row) => `<tr data-canonical-row-id="${escapeHtml(row.rowId)}">${row.cells.map((cell) => `<td colspan="${cell.columnSpan}" rowspan="${cell.rowSpan}" data-canonical-cell-id="${escapeHtml(cell.cellId)}" data-canonical-column-start="${cell.columnStart}">${renderCanonicalInlineNodes(cell.inlines, true)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+  return `<table class="canonical-reading-table" data-canonical-block-id="${escapeHtml(block.nodeId)}" data-canonical-block-kind="table" data-canonical-reading-rhythm-role="native_table_line" data-canonical-table-columns="${block.columnCount}"${widths ? ' data-canonical-table-widths="" style="table-layout:fixed"' : tableWordsOverflow(block, options) ? ' data-canonical-table-tight=""' : ''}>${colgroup}<tbody>${block.rows.map((row) => `<tr data-canonical-row-id="${escapeHtml(row.rowId)}">${row.cells.map((cell) => `<td colspan="${cell.columnSpan}" rowspan="${cell.rowSpan}" data-canonical-cell-id="${escapeHtml(cell.cellId)}" data-canonical-column-start="${cell.columnStart}">${renderCanonicalInlineNodes(cell.inlines, true)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 }
 
 function renderCanonicalReadingColumnChild(block, columnHeadingId) {
@@ -682,7 +683,7 @@ function renderCanonicalReadingColumnChild(block, columnHeadingId) {
       columnHeading: columnHeadingId === block.nodeId,
     })
   }
-  if (block.kind === 'table') return renderCanonicalReadingTable(block)
+  if (block.kind === 'table') return renderCanonicalReadingTable(block, { framed: true })
   rejectCanonicalPrint(
     `Canonical Reading framed_columns child ${block?.kind || 'unknown'} is not representable`,
   )

@@ -31,6 +31,7 @@ import { useNarrowTableFit } from './useNarrowTableFit'
 import { readingFigureOptionStyles, measuredReadingFigureStyles } from '../../../../shared/papersurface/readingFigureOptions.mjs'
 import { hasSourceBulletLines } from '../../../../shared/papersurface/readingParagraphLayout.mjs'
 import { sourceMarksAttr, displaysBold } from '../../../../shared/papersurface/sourceMarks.mjs'
+import { tableWordsOverflow } from '../../../../shared/papersurface/tableWordFit.mjs'
 import {
   applicationWritingNoticeLines,
   writingNoticeDisplayInlines,
@@ -813,8 +814,10 @@ function CanonicalReadingParagraph({
 
 function CanonicalReadingTable({
   block,
+  framed = false,
 }: {
   block: CanonicalReadingSurfaceTableBlock
+  framed?: boolean
 }): ReactNode {
   const tableRef = useNarrowTableFit()
   return (
@@ -827,6 +830,7 @@ function CanonicalReadingTable({
       data-canonical-reading-rhythm-role="native_table_line"
       data-canonical-table-columns={block.columnCount}
       data-canonical-table-widths={block.columnWidths ? '' : undefined}
+      data-canonical-table-tight={!block.columnWidths && tableWordsOverflow(block, { framed }) ? '' : undefined}
       style={block.columnWidths ? { tableLayout: 'fixed' } : undefined}
     >
       {block.columnWidths && <colgroup>{block.columnWidths.map((width, index) => (
@@ -867,7 +871,7 @@ function renderCanonicalReadingColumnChild(
     )
   }
   if (block.kind === 'table') {
-    return <CanonicalReadingTable key={block.nodeId} block={block} />
+    return <CanonicalReadingTable key={block.nodeId} block={block} framed />
   }
   throw new Error(
     `Canonical Reading framed_columns child ${String((block as { kind?: string }).kind)} is not representable`,
