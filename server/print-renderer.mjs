@@ -1107,7 +1107,7 @@ function renderTeacherOfficialModelAnswer(detail) {
     .split('\n')
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join('')
-  return `<aside class="teacher-official-model-answer" data-model-answer-source="official"><h4>【官方范文】</h4>${paragraphs}</aside>`
+  return `<aside class="teacher-official-model-answer" data-model-answer-source="official"><h4>【参考范文】</h4>${paragraphs}</aside>`
 }
 
 function assertPrintVisibleStructure(canonicalConsumption) {

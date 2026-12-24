@@ -280,3 +280,24 @@
   margin: 0;
   text-indent: var(--paper-continuation-starter-indent, var(--continuation-writing-starter-indent));
 }
+
+/* 标准版、提高版叠在同一格，框按长的那版撑高，切换时框下面的内容不动。另一版的字只占位，不进页面文字。 */
+.pi-writing-answer-box--essay-open .retained-writing-answer-section,
+.pi-writing-answer-box--continuation.pi-writing-answer-box--essay-open .pi-writing-continuation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pi-writing-answer-box--essay-open .retained-writing-answer-section > *,
+.pi-writing-answer-box--essay-open .pi-writing-continuation-row > * {
+  grid-area: 1 / 1;
+}
+
+.pi-writing-essay-spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pi-writing-essay-spacer::before {
+  content: attr(data-text);
+}

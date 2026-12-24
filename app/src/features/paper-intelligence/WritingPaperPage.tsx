@@ -7,7 +7,7 @@ import {
 } from 'react'
 import type { WritingGivenPart, WritingPageModel } from './writingPageModel'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate'
-import { RetainedModelAnswer, writingReferenceLabels } from '../paper-browse/RetainedWritingLecture.tsx'
+import { writingReferenceLabels } from '../paper-browse/RetainedWritingLecture.tsx'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { sourceMarksAttr } from '../../../../shared/papersurface/sourceMarks.mjs'
 import { applicationClosingAlign } from '../../../../shared/papersurface/applicationGivenLayout.mjs'
@@ -180,10 +180,11 @@ function renderSectionHeadingText(text: string): ReactNode {
       : run.text)
 }
 
-/** 新版讲评（应用文 V4、续写 V3）放进答题框的范文和切换条。 */
+/** 讲评放进答题框的 AI 范文，和框上面那一行（名字，新版还有标准版 / 提高版切换）。 */
 export type LectureEssay = {
   essay: string
-  officialModelAnswer?: string
+  /** 另一版范文。只用来撑高：两版长短不同，切换时框下面的内容不能上下跳。 */
+  otherEssay?: string
   bar: ReactNode
 }
 
@@ -192,6 +193,9 @@ function givenPlainText(part: WritingGivenPart): string {
 }
 
 const collapseSpace = (text: string) => text.replace(/\s+/g, ' ').trim()
+/** 比对用：弯引号和直引号算同一个字。长度不变，比中后可以按长度截原文。 */
+const foldQuotes = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+const startsWithGiven = (text: string, given: string) => foldQuotes(text).startsWith(foldQuotes(given))
 
 /**
  * 应用文：框里已经印着标题、称呼、落款和题目给的开头句，范文里同样的部分不再重复，
@@ -205,7 +209,7 @@ function applicationEssayBody(essay: string, givenTop: readonly WritingGivenPart
     if (!lead || /^[^.!?]*$/.test(lead) || result.length === 0) continue
     const first = collapseSpace(result[0])
     const want = collapseSpace(lead)
-    if (first.startsWith(want)) {
+    if (startsWithGiven(first, want)) {
       const rest = first.slice(want.length).trim()
       if (rest) result[0] = rest
       else result.shift()
@@ -221,10 +225,11 @@ function continuationEssayRests(essay: string, starters: readonly WritingGivenPa
   const extra: string[] = []
   paragraphs.forEach((paragraph, index) => {
     const starter = index < starters.length
-      ? collapseSpace(continuationStarterDisplayText(givenPlainText(starters[index]), index))
+      // 卷面上的「Para 1.」这类段落标签照印，但范文里的已经去掉，比对时两边都不算它。
+      ? collapseSpace(continuationEssayDisplayText(givenPlainText(starters[index])))
       : ''
     const flat = collapseSpace(paragraph)
-    if (starter && flat.startsWith(starter)) rests[index] = flat.slice(starter.length).trim()
+    if (starter && startsWithGiven(flat, starter)) rests[index] = flat.slice(starter.length).trim()
     else extra.push(paragraph)
   })
   return { rests, extra }
@@ -246,6 +251,24 @@ function writingGivenIdentity(part: WritingGivenPart): Record<string, string> {
   }
 }
 
+/** 作答框下面的一篇原卷范文：字和行照原样，不接框里给定的内容。 */
+function SourceEssaySection({ label, source, paragraphs, isContinuation }: {
+  label: string
+  source: 'official' | 'unofficial'
+  paragraphs: string[]
+  isContinuation: boolean
+}): ReactNode {
+  return (
+    <section className="retained-writing-answer-section" style={{ marginTop: 16 }} data-model-answer-source={source}>
+      <h4 className="retained-writing-answer-label">{label}</h4>
+      <div className="retained-writing-answer-copy">
+        {paragraphs.map(text => isContinuation ? continuationEssayDisplayText(text) : text).filter(text => text.trim())
+          .map((text, index) => <p key={index} className="retained-writing-answer-line">{text}</p>)}
+      </div>
+    </section>
+  )
+}
+
 export function WritingPaperPage(props: Parameters<typeof WritingPaperPageContent>[0]) {
   return <PaperFontGate><WritingPaperPageContent {...props} /></PaperFontGate>
 }
@@ -253,8 +276,7 @@ export function WritingPaperPage(props: Parameters<typeof WritingPaperPageConten
 function WritingPaperPageContent({
   pageModel,
   children,
-  retainedModelAnswer,
-  retainedOfficialModelAnswer,
+  lectureSourceEssay,
   unofficialReferenceEssays,
   onAnswerBoxActivate,
   lectureEssay,
@@ -263,8 +285,8 @@ function WritingPaperPageContent({
 }: {
   pageModel: WritingPageModel
   children: ReactNode
-  retainedModelAnswer?: string
-  retainedOfficialModelAnswer?: string
+  /** 讲评里存的原卷范文。原卷范文自带标题、称呼和落款，所以在框下面单独成篇，不进框（BUB-683）。 */
+  lectureSourceEssay?: string
   unofficialReferenceEssays?: UnofficialReferenceEssay[]
   onAnswerBoxActivate?: () => void
   lectureEssay?: LectureEssay
@@ -381,15 +403,19 @@ function WritingPaperPageContent({
             return <div key={index} className="pi-writing-passage">{children}</div>
           case 'answerBox': {
             const essayInBox = lectureEssay !== undefined
-            const lectureOpenInBox = essayInBox
-              || retainedModelAnswer !== undefined
-              || retainedOfficialModelAnswer !== undefined
             const continuationEssay = essayInBox && isContinuationWriting
               ? continuationEssayRests(lectureEssay.essay, block.givenTop)
               : null
             const applicationEssay = essayInBox && !isContinuationWriting
               ? applicationEssayBody(lectureEssay.essay, block.givenTop, block.givenBottom)
               : null
+            const essayLines = applicationEssay ?? continuationEssay?.extra ?? []
+            const otherContinuation = continuationEssay && lectureEssay?.otherEssay
+              ? continuationEssayRests(lectureEssay.otherEssay, block.givenTop)
+              : null
+            const otherLines = !lectureEssay?.otherEssay ? []
+              : otherContinuation ? otherContinuation.extra
+                : applicationEssayBody(lectureEssay.otherEssay, block.givenTop, block.givenBottom)
             const givenTop = block.givenTop.map((part, lineIndex) => {
                       const partKey = typeof part === 'string'
                         ? `t${lineIndex}`
@@ -446,6 +472,10 @@ function WritingPaperPageContent({
                           className="pi-writing-continuation-row"
                         >
                           {given}
+                          {otherContinuation?.rests[lineIndex] && (
+                            <p className="pi-writing-answer-given pi-writing-essay-spacer" aria-hidden="true"
+                              data-text={`${continuationStarterDisplayText(givenPlainText(part), lineIndex)} ${otherContinuation.rests[lineIndex]}`} />
+                          )}
                           {!continuationEssay && <span
                             className="pi-writing-continuation-writable-area"
                             data-canonical-continuation-writing-rhythm-role={
@@ -471,7 +501,7 @@ function WritingPaperPageContent({
                       : '',
                     block.givenBottom.length > 0 ? 'pi-writing-answer-box--letter' : '',
                     onAnswerBoxActivate ? 'pi-writing-answer-box--lecture-trigger' : '',
-                    lectureOpenInBox ? 'pi-writing-answer-box--lecture-open' : '',
+                    essayInBox ? 'pi-writing-answer-box--lecture-open' : '',
                     essayInBox ? 'pi-writing-answer-box--essay-open' : '',
                   ].filter(Boolean).join(' ')}
                   aria-label={onAnswerBoxActivate ? `${block.label}，点击打开讲评` : block.label}
@@ -516,38 +546,26 @@ function WritingPaperPageContent({
                       </>
                     ) : givenTop}
                   </div>
-                  {lectureOpenInBox && !essayInBox && (
-                    <div
-                      className="pi-writing-answer-supplement"
-                      data-writing-answer-supplement=""
-                    >
-                      <RetainedModelAnswer
-                        modelAnswer={isContinuationWriting && retainedModelAnswer
-                          ? continuationEssayDisplayText(retainedModelAnswer) : retainedModelAnswer}
-                        officialModelAnswer={isContinuationWriting && retainedOfficialModelAnswer
-                          ? continuationEssayDisplayText(retainedOfficialModelAnswer) : retainedOfficialModelAnswer}
-                      />
-                    </div>
-                  )}
-                  {essayInBox && (applicationEssay || continuationEssay?.extra.length || lectureEssay.officialModelAnswer) && (
+                  {essayInBox && (essayLines.length > 0 || otherLines.length > 0) && (
                     <div
                       className="pi-writing-answer-supplement"
                       data-writing-answer-supplement=""
                     >
                       <div className="retained-writing-answer">
-                        {(applicationEssay ?? continuationEssay?.extra ?? []).length > 0 && (
-                          <section className="retained-writing-answer-section" data-model-answer-source="ai">
-                            <div className="retained-writing-answer-copy">
-                              {(applicationEssay ?? continuationEssay?.extra ?? []).map((paragraph, paragraphIndex) => (
-                                <p key={paragraphIndex} className="retained-writing-answer-line">{paragraph}</p>
+                        <section className="retained-writing-answer-section" data-model-answer-source="ai">
+                          <div className="retained-writing-answer-copy">
+                            {essayLines.map((paragraph, paragraphIndex) => (
+                              <p key={paragraphIndex} className="retained-writing-answer-line">{paragraph}</p>
+                            ))}
+                          </div>
+                          {otherLines.length > 0 && (
+                            <div className="retained-writing-answer-copy" aria-hidden="true">
+                              {otherLines.map((paragraph, paragraphIndex) => (
+                                <p key={paragraphIndex} className="retained-writing-answer-line pi-writing-essay-spacer" data-text={paragraph} />
                               ))}
                             </div>
-                          </section>
-                        )}
-                        {lectureEssay.officialModelAnswer && (
-                          <RetainedModelAnswer officialModelAnswer={isContinuationWriting
-                            ? continuationEssayDisplayText(lectureEssay.officialModelAnswer) : lectureEssay.officialModelAnswer} />
-                        )}
+                          )}
+                        </section>
                       </div>
                     </div>
                   )}
@@ -576,18 +594,22 @@ function WritingPaperPageContent({
                     </div>
                   )}
                 </div>
+                {lectureSourceEssay?.trim() && (
+                  <SourceEssaySection
+                    label={writingReferenceLabels.source}
+                    source="official"
+                    paragraphs={lectureSourceEssay.split('\n')}
+                    isContinuation={isContinuationWriting}
+                  />
+                )}
                 {unofficialReferenceEssays?.map(essay => (
-                  <section key={essay.referenceId} className="retained-writing-answer-section"
-                    style={{ marginTop: 16 }} data-model-answer-source={essay.provenance === 'unofficial' ? 'unofficial' : 'official'}>
-                    <h4 className="retained-writing-answer-label">{essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}</h4>
-                    <div className="retained-writing-answer-copy">
-                      {essay.paragraphs.map(paragraph => {
-                        const text = isContinuationWriting ? continuationEssayDisplayText(paragraph.text) : paragraph.text
-                        if (isContinuationWriting && !text.trim()) return null
-                        return <p key={paragraph.paragraphId} className="retained-writing-answer-line">{text}</p>
-                      })}
-                    </div>
-                  </section>
+                  <SourceEssaySection
+                    key={essay.referenceId}
+                    label={essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}
+                    source={essay.provenance === 'unofficial' ? 'unofficial' : 'official'}
+                    paragraphs={essay.paragraphs.map(paragraph => paragraph.text)}
+                    isContinuation={isContinuationWriting}
+                  />
                 ))}
               </Fragment>
             )

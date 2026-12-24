@@ -250,6 +250,7 @@
  *         card instead (⑤-⑦; ⑧-⑨ are the two writing sections, covered by
  *         the CSS-only path in items 49-50).
  */
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import path from 'node:path'
@@ -2422,6 +2423,10 @@ try {
 } finally {
   await panelRenderer.close()
 }
+
+assert('原卷范文在作答框下面单独成篇，框里给定的标题、称呼、落款各只出现一次（BUB-683）',
+  spawnSync(process.execPath, ['--test', path.join(rootDir, 'scripts/import-pipeline/writing-source-essay-render.test.mjs')],
+    { stdio: 'inherit' }).status === 0)
 
 if (failed > 0) {
   console.error(`\npaper-browse verify FAILED: ${passed} passed, ${failed} failed`)

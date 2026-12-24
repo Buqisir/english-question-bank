@@ -3887,12 +3887,11 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       return (
         <WritingPaperPage
           pageModel={entry.model.pageModel}
-          retainedModelAnswer={writingLectureV4 ? undefined : retainedLecture?.modelAnswer}
-          retainedOfficialModelAnswer={writingLectureV4 ? undefined : retainedLecture?.officialModelAnswer}
+          lectureSourceEssay={(writingLectureV4 ?? retainedLecture)?.officialModelAnswer}
           lectureEssay={writingLectureV4
             ? {
                 essay: essayOf(writingLectureV4, essayVariant),
-                officialModelAnswer: writingLectureV4.officialModelAnswer,
+                otherEssay: essayOf(writingLectureV4, essayVariant === 'standard' ? 'advanced' : 'standard'),
                 bar: (
                   <EssayVariantBar
                     value={essayVariant}
@@ -3900,7 +3899,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                   />
                 ),
               }
-            : undefined}
+            : retainedLecture?.modelAnswer
+              ? { essay: retainedLecture.modelAnswer, bar: <EssayVariantBar /> }
+              : undefined}
           unofficialReferenceEssays={isPanelGroup ? referenceEssays : undefined}
           onAnswerBoxActivate={() => {
             selectLectureGroup(groupId)

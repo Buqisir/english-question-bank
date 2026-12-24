@@ -13,11 +13,11 @@ export function isCompleteReviewCard(value: unknown): value is ReviewCard {
   return isCompleteApplicationReviewCard(value)
 }
 
+/** 范文的名字。原卷范文和答案 PDF、讲义 PDF 一样就叫「参考范文」。 */
 export const writingReferenceLabels = {
   unofficial: '非官方参考范文',
-  source: '官方参考范文',
+  source: '参考范文',
   ai: 'AI 参考范文',
-  official: '官方范文',
 } as const
 
 export function hasCompleteApplicationLecturePayload(payload: {
@@ -57,50 +57,6 @@ export function getRetainedWritingLecture({
     || !hasCompleteApplicationLecturePayload(payload)
   ) return null
   return payload.analysis
-}
-
-function RetainedModelAnswerSection({
-  label,
-  answer,
-  source,
-}: {
-  label: string
-  answer: string
-  source: 'ai' | 'official'
-}): ReactNode {
-  return (
-    <section className="retained-writing-answer-section" data-model-answer-source={source}>
-      <h4 className="retained-writing-answer-label">{label}</h4>
-      <div className="retained-writing-answer-copy">
-        {answer.split('\n').map((line, index) => (
-          <p key={index} className="retained-writing-answer-line">{line}</p>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function RetainedModelAnswer({
-  modelAnswer,
-  officialModelAnswer,
-}: {
-  modelAnswer?: string
-  officialModelAnswer?: string
-}): ReactNode {
-  const hasOfficialModelAnswer = typeof officialModelAnswer === 'string'
-    && officialModelAnswer.trim().length > 0
-  return (
-    <div className="retained-writing-answer">
-      {modelAnswer && <RetainedModelAnswerSection label={writingReferenceLabels.ai} answer={modelAnswer} source="ai" />}
-      {hasOfficialModelAnswer && (
-        <RetainedModelAnswerSection
-          label={writingReferenceLabels.official}
-          answer={officialModelAnswer}
-          source="official"
-        />
-      )}
-    </div>
-  )
 }
 
 function ReviewCardRow({ label, values }: { label: string; values: string[] }): ReactNode {

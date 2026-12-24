@@ -80,18 +80,18 @@ const ESSAY_OPTIONS: { value: EssayVariant; label: string }[] = [
   { value: 'advanced', label: '提高版' },
 ]
 
-/** 答题框上面一行：左边「AI 参考范文」，右边标准版 / 提高版切换（单选组，← → 切换）。 */
+/** 答题框上面一行：左边「AI 参考范文」，右边标准版 / 提高版切换（单选组，← → 切换）；旧讲评只有一篇，不印切换。 */
 export function EssayVariantBar({
   value,
   onChange,
 }: {
-  value: EssayVariant
-  onChange: (value: EssayVariant) => void
+  value?: EssayVariant
+  onChange?: (value: EssayVariant) => void
 }): ReactNode {
   return (
     <div className="writing-lecture-essay-bar" data-writing-essay-bar="" data-paper-ui="">
       <span className="writing-lecture-essay-bar-label">{writingReferenceLabels.ai}</span>
-      <SegmentedField
+      {value && onChange && <SegmentedField
         className="writing-lecture-essay-switch"
         label="范文版本"
         hideLabel
@@ -99,7 +99,7 @@ export function EssayVariantBar({
         value={value}
         options={ESSAY_OPTIONS}
         onChange={onChange}
-      />
+      />}
     </div>
   )
 }

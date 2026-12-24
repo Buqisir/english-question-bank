@@ -26,7 +26,7 @@ async function mount(): Promise<void> {
     <StrictMode>
       <WritingPaperPage
         pageModel={model.pageModel}
-        retainedModelAnswer={
+        lectureSourceEssay={
           params.get('teacher') === '1'
             ? 'TEACHER SUPPLEMENT — not paper semantics'
             : undefined

@@ -11,6 +11,7 @@ import type {
 } from '../../domain/continuationAnalysis.ts'
 import type { ContinuationWritingAnalysis } from '../../domain/paperAsset.ts'
 import { continuationEssayDisplayText, projectContinuationAnalysisDisplay } from '../../../../shared/writing/continuationAnalysis.mjs'
+import { writingReferenceLabels } from './RetainedWritingLecture.tsx'
 
 const EVIDENCE_SOURCE_LABEL: Record<ContinuationEvidenceRef['source'], string> = {
   instruction: '题干',
@@ -181,13 +182,13 @@ export function ContinuationAnalysisPanel({
       <div className="retained-writing-card continuation-analysis-card">
         {(modelAnswer || officialModelAnswer) && <section className="retained-writing-card-section" data-continuation-section="modelAnswer">
           <h5>完整范文</h5>
-          {officialModelAnswer && <h6 className="continuation-analysis-role">官方参考范文</h6>}
+          {officialModelAnswer && <h6 className="continuation-analysis-role">{writingReferenceLabels.source}</h6>}
           {officialModelAnswer && (
             <div className="continuation-analysis-model-answer">
               {officialModelAnswer.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}
             </div>
           )}
-          {modelAnswer && <h6 className="continuation-analysis-role">生成参考范文</h6>}
+          {modelAnswer && <h6 className="continuation-analysis-role">{writingReferenceLabels.ai}</h6>}
           <div className="continuation-analysis-model-answer">
             {modelAnswer?.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}
           </div>
@@ -369,13 +370,13 @@ export function ContinuationAnalysisPanel({
 
       {(modelAnswer || officialModelAnswer) && <section className="retained-writing-card-section" data-continuation-section="modelAnswer">
         <h5>完整范文</h5>
-        {officialModelAnswer && <h6 className="continuation-analysis-role">官方参考范文</h6>}
+        {officialModelAnswer && <h6 className="continuation-analysis-role">{writingReferenceLabels.source}</h6>}
         {officialModelAnswer && (
           <div className="continuation-analysis-model-answer">
             {officialModelAnswer.split('\n').filter(Boolean).map((line, index) => <p key={index}>{line}</p>)}
           </div>
         )}
-        {modelAnswer && <h6 className="continuation-analysis-role">生成参考范文</h6>}
+        {modelAnswer && <h6 className="continuation-analysis-role">{writingReferenceLabels.ai}</h6>}
         <div className="continuation-analysis-model-answer">
           {modelAnswer?.split('\n').filter(Boolean).map((line, index) => (
             <p key={index}>{line}</p>

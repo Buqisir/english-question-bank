@@ -176,7 +176,7 @@ export function modelEssays(analysis: EssayAnalysis | undefined) {
   const continuation = analysis.taskType === 'continuation'
   const detail = continuation ? analysis.continuationAnalysis : analysis.applicationAnalysis
   const candidates: Array<[string, string, string | undefined]> = [
-    ['official', '官方范文', // Several official essays come numbered; the number is not for tracing.
+    ['official', '参考范文', // Several official essays come numbered; the number is not for tracing.
       analysis.officialModelAnswer?.replace(/^范文 \d+\n/gmu, '')],
     ['standard', '范文 · 标准版', detail?.standard?.essay ?? analysis.modelAnswer],
     ['advanced', '范文 · 提高版', detail?.advanced?.essay],

@@ -271,7 +271,7 @@ console.log('\nTest 7: Writing answer box sizing')
   const officialSample = 'Official paragraph one.\nOfficial paragraph two.'
   writingItems[0].detail.officialModelAnswer = officialSample
   const teacherHtml = buildPrintHtml({ title: 'Writing', versionType: 'teacher', printStyle: 'exam', items: writingItems, blocks: writingBlocks, questionNumberStart: 1 })
-  assert('Teacher Print includes source official writing sample', teacherHtml.includes('【官方范文】') && teacherHtml.includes('Official paragraph one.'), '')
+  assert('Teacher Print includes source official writing sample', teacherHtml.includes('【参考范文】') && teacherHtml.includes('Official paragraph one.'), '')
 }
 
 // --- Test 7b: writing-box-starters (owner 拍板 2026-07-16) ---
