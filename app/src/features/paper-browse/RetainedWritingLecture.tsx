@@ -20,6 +20,17 @@ export const writingReferenceLabels = {
   ai: 'AI 参考范文',
 } as const
 
+/**
+ * 讲评打开时要印的整卷数据范文：讲评里存了原卷范文就印讲评那一份；
+ * 只有 AI 范文时，整卷数据里的原卷范文照样要印（BUB-683）。
+ */
+export function referenceEssaysToShow<Essay extends { provenance?: 'unofficial' }>(
+  essays: Essay[] | undefined,
+  analysis: Pick<WritingAnalysis, 'officialModelAnswer'> | undefined,
+): Essay[] | undefined {
+  return essays?.filter(essay => essay.provenance === 'unofficial' || analysis?.officialModelAnswer === undefined)
+}
+
 export function hasCompleteApplicationLecturePayload(payload: {
   sourceTaskType: string | undefined
   analysis: WritingAnalysis | undefined

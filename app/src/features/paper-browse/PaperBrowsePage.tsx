@@ -204,6 +204,7 @@ import { ListeningAnalysisPanel } from './ListeningAnalysisPanel'
 import {
   getRetainedWritingLecture,
   RetainedReviewCard,
+  referenceEssaysToShow,
 } from './RetainedWritingLecture.tsx'
 import {
   EssayVariantBar,
@@ -3877,13 +3878,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       />
     )
     if (entry.kind === 'writing') {
-      // Historical analysis keeps its original answer display; source essays
-      // supply lectures that omit a generated/retained official essay.
-      const referenceEssays = unofficialEssays[groupId]?.filter(essay =>
-        essay.provenance === 'unofficial'
-        // 讲评里存了原卷范文就印那一份；只有 AI 范文时，整卷数据里的原卷范文照样要印（BUB-683）。
-        || !(writingLectureEntry?.kind === 'writing'
-          && writingLectureEntry.analysis.officialModelAnswer !== undefined))
+      const referenceEssays = referenceEssaysToShow(unofficialEssays[groupId],
+        writingLectureEntry?.kind === 'writing' ? writingLectureEntry.analysis : undefined)
       return (
         <WritingPaperPage
           pageModel={entry.model.pageModel}

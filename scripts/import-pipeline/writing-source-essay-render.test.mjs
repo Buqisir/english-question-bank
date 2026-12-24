@@ -8,12 +8,13 @@ import { createServer } from '../../app/node_modules/vite/dist/node/index.js'
 const require = createRequire(new URL('../../app/package.json', import.meta.url))
 const { createElement } = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
-let vite, WritingPaperPage, EssayVariantBar
+let vite, WritingPaperPage, EssayVariantBar, referenceEssaysToShow
 before(async () => {
   vite = await createServer({ root: new URL('../../app', import.meta.url).pathname,
     logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom',
     cacheDir: new URL('../../.scratch/tmp/vite-source-essay-test', import.meta.url).pathname })
   ;({ WritingPaperPage } = await vite.ssrLoadModule('/src/features/paper-intelligence/WritingPaperPage.tsx'))
+  ;({ referenceEssaysToShow } = await vite.ssrLoadModule('/src/features/paper-browse/RetainedWritingLecture.tsx'))
   ;({ EssayVariantBar } = await vite.ssrLoadModule('/src/features/paper-browse/WritingLectureV4.tsx'))
 })
 after(async () => { await vite?.close() })
@@ -67,10 +68,20 @@ test('older AI essays keep one paragraph per line after a given opening sentence
 const entry = (id, texts) => ({ referenceId: id, authority: 'source_reference',
   paragraphs: texts.map((text, index) => ({ paragraphId: `${id}-${index}`, role: 'body', text })) })
 
-test('continuation: a source essay stored as two one-paragraph entries prints as one', () => {
-  const show = entries => render('continuation', [], [], { unofficialReferenceEssays: entries }).below
-  assert.deepEqual(show([entry('one', ['Para 1', 'First half.']), entry('two', ['Second half.'])]), ['参考范文', 'First half.', 'Second half.'])
-  assert.deepEqual(show([entry('one', ['A1.', 'A2.']), entry('two', ['B1.', 'B2.'])]), ['参考范文', 'A1.', 'A2.', '参考范文', 'B1.', 'B2.'])
+test('continuation: one essay stored as two halves prints as one; two alternative essays stay two', () => {
+  const starters = ['First start.', 'Second start.'].map((text, index) => ({ starterId: `s${index}`, contentRef: `c${index}`, text, inlines: inlines(text) }))
+  const show = entries => render('continuation', starters, [], { unofficialReferenceEssays: entries }).below
+  assert.deepEqual(show([entry('one', ['Para 1', 'First start. A.']), entry('two', ['Second start. B.'])]),
+    ['参考范文', 'First start. A.', 'Second start. B.'])
+  assert.deepEqual(show([entry('one', ['First start. A. Second start. B.']), entry('two', ['First start. C. Second start. D.'])]),
+    ['参考范文', 'First start. A. Second start. B.', '参考范文', 'First start. C. Second start. D.'])
+  assert.deepEqual(show([entry('empty', [])]), [], 'an entry without text prints no heading')
+})
+
+test('a lecture that stores only AI essays still shows the source essay of the paper', () => {
+  const source = entry('source', ['Source body.']), unofficial = { ...entry('extra', ['Extra.']), provenance: 'unofficial' }
+  assert.deepEqual(referenceEssaysToShow([source, unofficial], { modelAnswer: 'AI.' }), [source, unofficial])
+  assert.deepEqual(referenceEssaysToShow([source, unofficial], { modelAnswer: 'AI.', officialModelAnswer: 'Source body.' }), [unofficial])
 })
 
 test('a source essay stored both in the lecture and in the paper prints once below the box', () => {

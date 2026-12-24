@@ -257,11 +257,23 @@ function sameEssay(essay: UnofficialReferenceEssay, lectureSourceEssay: string |
     && collapseSpace(essay.paragraphs.map(paragraph => paragraph.text).join(' ')) === collapseSpace(lectureSourceEssay!)
 }
 
-/** 续写范文总是两段：整卷数据把两段各存成一篇时（2024 全国 I），合成一篇印。 */
-function joinSplitContinuation(essays: UnofficialReferenceEssay[]): UnofficialReferenceEssay[] {
-  const bodies = essays.map(essay => essay.paragraphs.filter(paragraph => continuationEssayDisplayText(paragraph.text).trim()))
-  const split = essays.length === 2 && essays[0].provenance === essays[1].provenance && bodies.every(body => body.length === 1)
-  return split ? [{ ...essays[0], paragraphs: bodies.flat() }] : essays
+/**
+ * 一篇续写范文的两段在整卷数据里各存成一篇时（2024 全国 I），合成一篇印。
+ * 第二篇要以第二段的段首句开头才算；两篇备选范文都从第一段写起，不合。
+ */
+function joinSplitContinuation(essays: UnofficialReferenceEssay[], starters: readonly WritingGivenPart[]): UnofficialReferenceEssay[] {
+  const second = starters.length === 2 ? collapseSpace(continuationEssayDisplayText(givenPlainText(starters[1]))) : ''
+  if (!second) return essays
+  const result: UnofficialReferenceEssay[] = []
+  for (const essay of essays) {
+    const body = essay.paragraphs.filter(paragraph => continuationEssayDisplayText(paragraph.text).trim())
+    const previous = result.at(-1)
+    if (previous && previous.provenance === essay.provenance && body.length === 1
+      && startsWithGiven(collapseSpace(continuationEssayDisplayText(body[0].text)), second)) {
+      result[result.length - 1] = { ...previous, paragraphs: [...previous.paragraphs, ...body] }
+    } else result.push(essay)
+  }
+  return result
 }
 
 type AnswerBoxBlock = Extract<WritingPageModel['blocks'][number], { kind: 'answerBox' }>
@@ -325,12 +337,13 @@ function SourceEssaySection({ label, source, paragraphs, isContinuation }: {
   paragraphs: string[]
   isContinuation: boolean
 }): ReactNode {
+  const lines = paragraphs.map(text => isContinuation ? continuationEssayDisplayText(text) : text).filter(text => text.trim())
+  if (lines.length === 0) return null
   return (
     <section className="retained-writing-answer-section" style={{ marginTop: 16 }} data-model-answer-source={source}>
       <h4 className="retained-writing-answer-label">{label}</h4>
       <div className="retained-writing-answer-copy">
-        {paragraphs.map(text => isContinuation ? continuationEssayDisplayText(text) : text).filter(text => text.trim())
-          .map((text, index) => <p key={index} className="retained-writing-answer-line">{text}</p>)}
+        {lines.map((text, index) => <p key={index} className="retained-writing-answer-line">{text}</p>)}
       </div>
     </section>
   )
@@ -664,7 +677,7 @@ function WritingPaperPageContent({
                     isContinuation={isContinuationWriting}
                   />
                 )}
-                {(isContinuationWriting ? joinSplitContinuation(unofficialReferenceEssays ?? []) : unofficialReferenceEssays)?.filter(essay => !sameEssay(essay, lectureSourceEssay)).map(essay => (
+                {(isContinuationWriting ? joinSplitContinuation(unofficialReferenceEssays ?? [], block.givenTop) : unofficialReferenceEssays)?.filter(essay => !sameEssay(essay, lectureSourceEssay)).map(essay => (
                   <SourceEssaySection
                     key={essay.referenceId}
                     label={essay.provenance === 'unofficial' ? writingReferenceLabels.unofficial : writingReferenceLabels.source}
