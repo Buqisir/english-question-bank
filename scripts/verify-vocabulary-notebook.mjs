@@ -824,12 +824,12 @@ check('an otter word needs no model sense pick; the translation is still stored'
     { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
       sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
     { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's4',
-      sentenceText: 'A thistle stood there.', start: 2, end: 2 + 7, audio: { startMs: 5200, endMs: 6100 } } },
+      sentenceText: 'The accordion stood there.', start: 4, end: 4 + 9, audio: { startMs: 5200, endMs: 6100 } } },
   ] })
   const cards = () => Object.fromEntries(review.queue('local', { viewer }).cards.map(card => [card.headword, card]))
   const first = cards()
   const senseOf = id => shownOtter.entryById(id).senses[0]
-  const wanted = { approach: 'w:approach', different: 'w:different', adopt: 'w:adopt', 'look forward to': 'w:look-forward-to', key: 'w:key', thistle: 'x:thistle' }
+  const wanted = { approach: 'w:approach', different: 'w:different', adopt: 'w:adopt', 'look forward to': 'w:look-forward-to', key: 'w:key', accordion: 'x:accordion' }
   check('every way of saving gives the back of the card its part of speech and gloss', batched.results.every(item => item.created)
     && Object.keys(first).length === 6 && Object.entries(wanted).every(([word, id]) => first[word]?.pos && first[word].pos === senseOf(id).pos
       && first[word].glosses['zh-Hans'] === senseOf(id).glossZh), JSON.stringify({ batched, cards: Object.values(first).map(card => [card.headword, card.pos, card.glosses]) }))
@@ -843,9 +843,9 @@ check('an otter word needs no model sense pick; the translation is still stored'
   check('a gloss changed in the dictionary reaches a card saved before', cards().adopt.glosses['zh-Hans'] === '改过的释义')
   // A word neither dictionary explains stays in the notebook and out of review until it has an entry.
   const today = () => review.summary('local', { viewer }).today
-  shownOtter = { ...otter, entryById: id => id === 'x:thistle' || id === 'w:adopt' ? null : otter.entryById(id), findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null }
+  shownOtter = { ...otter, entryById: id => id === 'x:accordion' || id === 'w:adopt' ? null : otter.entryById(id), findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null }
   const without = cards()
-  check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.thistle && !without.adopt
+  check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.accordion && !without.adopt
     && Object.values(without).every(card => card.glosses['zh-Hans']) && today() === Object.keys(without).length && Object.keys(without).length === 4
     && saving.listWords('local', {}, { viewer }).total === 6, JSON.stringify([Object.keys(without), today()]))
   shownOtter = null
@@ -858,7 +858,7 @@ check('an otter word needs no model sense pick; the translation is still stored'
     && unsynced.total === 4, JSON.stringify([today(), unsynced]))
   kept.close()
   shownOtter = otter
-  check('once the word has an entry it comes back into review', cards().thistle?.glosses['zh-Hans'] && cards().adopt && today() === 6)
+  check('once the word has an entry it comes back into review', cards().accordion?.glosses['zh-Hans'] && cards().adopt && today() === 6)
 }
 
 // ---- read-time write-back must not fail the read --------------------------------------------------
