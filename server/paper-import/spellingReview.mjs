@@ -245,6 +245,8 @@ export function verifyListeningInsertionOccurrences(reportBytes, readReview) {
 // whisper-turbo: faster-whisper large-v3-turbo, the second local engine since 2026-12-07.
 // whisper-large-v3: heard again only where the first two spell a sound differently (BUB-682).
 const listeningEditEngines = new Set(['apple', 'parakeet-v2', 'whisper-turbo', 'whisper-large-v3', 'gpt-transcribe'])
+// Turbo is distilled from large-v3 and mishears alike, so the two count as one witness.
+const independentEngines = engines => new Set(engines.map(([engine]) => engine.startsWith('whisper-') ? 'whisper' : engine)).size
 export const listeningEditSpeakerLabels = /^[ \t]*([A-Z]\d?|[MW]\/[MW]|Speaker \d+|Man|Woman)[ \t]*[:：][ \t]*/gimu
 // Keep this subset in sync with the labels recognized by listeningSourceTurns.
 const speakerEditLabel = /(^|\n)(M|W|Speaker \d+):[ \t]?(?=\S)/gu
@@ -253,10 +255,11 @@ const speakerEditSpeech = text => text.replace(speakerEditLabel, (_, boundary) =
 // its line breaks reads as the space a labelled break leaves. A new unlabelled break stays refused.
 const unlabelledBreaksKept = (before, after) => ![...`\n${before}`.matchAll(speakerEditLabel)].length
   && speakerEditSpeech(before.replace(/\n/gu, ' ')) === speakerEditSpeech(after)
-// A label printed in the middle of a line (「W: Yes, sure. M: Here I am」) may be given the line it lacks.
-const inlineLabelsBroken = (before, after) => speakerEditSpeech(before) !== speakerEditSpeech(after)
-  && speakerEditSpeech(before.replace(/(?<=[.!?…]["'’”)]?)[ \t]+(?=(?:M|W|Speaker \d+):[ \t]?\S)/gu, '\n')) === speakerEditSpeech(after)
 const speakerEditTurnsText = text => text.replace(speakerEditLabel, '$1$2: ')
+// A label printed in the middle of a line (「W: Yes, sure. M: Here I am」) may be given the line it lacks:
+// every label stays, in its place, and nothing else may change in the same edit.
+const inlineLabelsBroken = (before, after) => speakerEditTurnsText(
+  before.replace(/(?<=[.!?…]["'’”)]?)[ \t]+(?=(?:M|W|Speaker \d+):[ \t]?\S)/gu, '\n')) === after
 const hasUnsupportedSpeakerLabels = text => [...text.matchAll(listeningEditSpeakerLabels)]
   .some(([label]) => !/^(?:M|W|Speaker \d+): $/u.test(label))
 const validSpeakerEvidence = evidence => exactKeys(evidence, ['path', 'sha256'])
@@ -499,9 +502,9 @@ function applyListeningEdits(materialization, edits, audio, original, spelling, 
     if (engines.some(([engine, heard]) => !listeningEditEngines.has(engine) || typeof heard !== 'string' || !heard.trim())) {
       fail('invalid listening edit engine evidence')
     }
-    const supported = turn ? engines.length : engines.filter(([, heard]) => supportsListeningEdit(text, edit, heard)).length
+    const supported = independentEngines(turn ? engines : engines.filter(([, heard]) => supportsListeningEdit(text, edit, heard)))
     if (supported < 2) {
-      fail('listening edit requires supporting transcription from two engines')
+      fail('listening edit requires supporting transcription from two engines, whisper models counting as one')
     }
     if (!bySegment.has(segments[0])) bySegment.set(segments[0], [])
     bySegment.get(segments[0]).push(resolved)

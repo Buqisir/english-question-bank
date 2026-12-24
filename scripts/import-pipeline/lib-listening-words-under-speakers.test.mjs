@@ -45,3 +45,18 @@ test('a turn given again takes the place of its earlier replacement', () => {
   assert.deepEqual(carry([turn("This is Car's."), word(50, 'a', 'b')], [turn("This is Carl's."), other]),
     [turn("This is Carl's."), word(50, 'a', 'b'), other])
 })
+
+test('words added where the speaker changes are refused until they come with a neighbour', () => {
+  const old = speaker('Hi there my friend. Go home right now.', 'W: Hi there my friend.\nM: Go home right now.')
+  assert.throws(() => carry([old], [word(19, '', ' Thanks.')]), /分不清是谁说的/u)
+  assert.equal(last(carry([old], [word(12, 'friend.', 'friend. Thanks.')])).after, 'W: Hi there my friend. Thanks.\nM: Go home right now.')
+  assert.equal(last(carry([old], [word(20, 'Go', 'Thanks. Go')])).after, 'W: Hi there my friend.\nM: Thanks. Go home right now.')
+  assert.equal(last(carry([old], [word(27, '', ' again')])).after, 'W: Hi there my friend.\nM: Go home again right now.')
+})
+
+test('a passage whose inline label got its own line still takes a word', () => {
+  const old = speaker('W: Hello.\nW: Yes, sure. M: Here I am.', 'W: Hello.\nW: Yes, sure.\nM: Here I am.')
+  const list = carry([old], [word(27, 'Here', 'There')])
+  assert.equal(last(list).before, 'W: Hello.\nW: Yes, sure. M: There I am.')
+  assert.equal(last(list).after, 'W: Hello.\nW: Yes, sure.\nM: There I am.')
+})
