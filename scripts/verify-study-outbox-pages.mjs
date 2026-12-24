@@ -140,13 +140,15 @@ async function wordReviewOffline(browser) {
   await rateWord(page)
   await rateWord(page, '忘了')
   assert.equal(await pendingKeys(page), 2)
-  // 没答完就离开，再进来：答过的两张不再出现。
+  // 没答完就离开，再进来：记得的那张不再出现，忘了的还出。
   await go(page, 'home')
   state.mode = 'broken'
   await go(page, 'review')
-  await rateWord(page)
-  await rateWord(page)
-  await unsentLine(page, 4)
+  for (let left = WORDS.length - 1; left > 0; left -= 1) {
+    await page.getByText(`还剩 ${left} 张`).waitFor()
+    await rateWord(page)
+  }
+  await unsentLine(page, WORDS.length + 1)
   await page.waitForTimeout(300)
   await shot(page, '单词复习-做完没传上')
   assert.equal(logs(), 0)
@@ -155,7 +157,46 @@ async function wordReviewOffline(browser) {
   state.mode = 'ok'
   await reconnect(page)
   await allSent(page)
-  assert.equal(logs(), WORDS.length)
+  assert.equal(logs(), WORDS.length + 1)
+  assert.deepEqual(state.pageErrors, [])
+  await context.close()
+}
+
+/** 「忘了」的卡这一轮末尾再出，直到「记得」；每次作答都记；做完再进来是空页。 */
+async function forgottenComesBack(browser, viewport, label) {
+  const { state, open, logs, context } = await world(browser, `again-${label}`, { viewport })
+  const page = await open('review')
+  const sentence = () => page.locator('.eqb-review-card-sentence').innerText()
+  await page.getByText(`还剩 ${WORDS.length} 张`).waitFor()
+  const [first, second] = [await sentence(), (await rateWord(page, '忘了'), await sentence())]
+  assert.notEqual(first, second, '不是马上再出，先答别的')
+  for (let i = 1; i < WORDS.length; i += 1) {
+    assert.equal(await page.getByText('刚才忘了，再看一次').count(), 0)
+    await rateWord(page)
+  }
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByText('还剩 1 张').waitFor()
+    await page.getByText('刚才忘了，再看一次').waitFor()
+    assert.equal(await sentence(), first)
+    if (i === 0) {
+      await shot(page, `单词复习-${label}-忘了的再出`)
+      await rateWord(page, '忘了')
+      // 只剩这一张时接着再出，也要先盖上背面。
+      await page.getByRole('button', { name: /看释义/ }).waitFor()
+    }
+  }
+  await rateWord(page)
+  await page.getByText(`今天的 ${WORDS.length} 张复习完了`).waitFor()
+  assert.deepEqual(await page.locator('.word-review-done-stats dd').allInnerTexts(), [String(WORDS.length - 1), '1'])
+  await allSent(page)
+  assert.equal(logs(), WORDS.length + 2)
+  await page.waitForTimeout(1500)
+  await shot(page, `单词复习-${label}-做完`)
+  await go(page, 'home')
+  await go(page, 'review')
+  await page.getByText('今天没有要复习的词').waitFor()
+  await page.waitForTimeout(1500)
+  await shot(page, `单词复习-${label}-空页`)
   assert.deepEqual(state.pageErrors, [])
   await context.close()
 }
@@ -195,16 +236,17 @@ async function twoTabs(browser) {
   const second = await open('home')
   await first.getByRole('button', { name: /翻|看|答案/ }).first().waitFor()
   state.mode = 'offline'
-  for (const word of WORDS) await rateWord(first, word === 'vivid' ? '忘了' : '记得')
-  await unsentLine(first, WORDS.length)
+  await rateWord(first, '忘了')
+  for (let i = 0; i < WORDS.length; i += 1) await rateWord(first)
+  await unsentLine(first, WORDS.length + 1)
   state.mode = 'ok'
   await Promise.all([reconnect(first), reconnect(second)])
   await allSent(first)
   await first.waitForTimeout(400)
   const sent = state.posts.flatMap(({ body }) => body.answers.map(({ clientMutationId }) => clientMutationId))
-  assert.equal(new Set(sent).size, WORDS.length)
+  assert.equal(new Set(sent).size, WORDS.length + 1)
   // 不查只发一次：机器很忙时另一页晚一点才看到本机已删，会再发一遍。
-  assert.equal(logs(), WORDS.length, '每条只记一次')
+  assert.equal(logs(), WORDS.length + 1, '每条只记一次')
   assert.equal(await first.getByText('没传上').count(), 0, '另一个标签页发完，这一页的提示也收起来')
   await context.close()
 }
@@ -253,6 +295,8 @@ try {
   await (await warm.open('today')).getByRole('button', { name: /听写/ }).first().waitFor()
   await warm.context.close()
   const runs = { wordReviewOffline, twoTabs, accountSwitch,
+    again: value => forgottenComesBack(value, { width: 1470, height: 801 }, '电脑'),
+    againPhone: value => forgottenComesBack(value, { width: 390, height: 844 }, '手机'),
     today: value => listeningTodayOffline(value, { width: 1470, height: 801 }, '电脑'),
     todayPhone: value => listeningTodayOffline(value, { width: 390, height: 844 }, '手机') }
   const results = await Promise.allSettled(Object.values(runs).map(run => run(browser)))

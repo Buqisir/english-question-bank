@@ -430,6 +430,7 @@
   "scripts/verify-vocabulary-notebook.mjs": 1.8,
   "scripts/verify-word-breakdown.mjs": 1.9,
   "scripts/verify-word-review-client.mjs": 3,
+  "scripts/verify-word-review-senses.mjs": 0.5,
   "scripts/verify-word-review.mjs": 0.2,
   "scripts/verify-workshop-documents.mjs": 3.5,
   "server/draft-paper/blockStudentPdf.test.mjs": 0.1,

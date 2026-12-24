@@ -19,6 +19,8 @@ export type WordReviewCard = {
   glosses: Record<string, string>
   isNew: boolean
   next: { again: IntervalLabel; good: IntervalLabel }
+  /** 这一轮里「忘了」以后再出时，两个键上的间隔。 */
+  nextAfterAgain?: { again: IntervalLabel; good: IntervalLabel }
 }
 
 export type WordReviewSummary = {
@@ -38,14 +40,14 @@ function timeZone() {
   }
 }
 
-/** 今天要复习的卡。上次没传上的先补发；还没传上的卡已经答过了，不再出。 */
+/** 今天要复习的卡。上次没传上的先补发；还没传上的卡最后答的是「记得」就不再出；「忘了」的照样出。 */
 export async function fetchWordReviewQueue(userId: string) {
   await flushStudyOutbox(userId)
   // 读之前和读之后都看一眼：读的这会儿刚传上的，服务器排这份队列时可能还没有。
   const answered = pendingRecords(userId)
   const result = await requestJson<{ asOf: string; cards: WordReviewCard[] }>(`/api/word-review/queue?tz=${encodeURIComponent(timeZone())}`)
-  const cardIds = new Set([...answered, ...pendingRecords(userId)].flatMap((item) => item.kind === 'review' ? item.cardId : []))
-  return { ...result, cards: result.cards.filter((card) => !cardIds.has(card.id)) }
+  const lastRating = new Map([...answered, ...pendingRecords(userId)].flatMap((item) => item.kind === 'review' ? [[item.cardId, item.rating] as const] : []))
+  return { ...result, cards: result.cards.filter((card) => lastRating.get(card.id) !== 'good') }
 }
 
 export function fetchWordReviewSummary() {
