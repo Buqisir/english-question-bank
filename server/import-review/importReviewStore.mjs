@@ -1177,13 +1177,22 @@ export function createImportReviewStore({
   }
 
   // An out-of-date tool must not drop a reviewed file unseen, so the server compares, not only the tools.
-  function assertCarriedFiles(db, manifest, latestId) {
-    if (reviewKind(manifest) !== 'candidate' || !latestId) return
-    const latest = db.prepare('SELECT manifest_json FROM import_review_revisions WHERE id = ?').get(latestId)
-    const base = latest && JSON.parse(latest.manifest_json)
-    if (!base || reviewKind(base) !== 'candidate') return
-    const issue = carriedFilesIssue(base.files ?? [], manifest)
-    if (issue) throw storeError('IMPORT_REVIEW_CARRIED_FILE_MISSING', issue)
+  // The base is the newest finished Candidate: an OCR revision may be the latest one in between. Checked at
+  // registration, and again at finalize for drafts whose base finished, or whose tool registered them, before.
+  function assertCarriedFiles(db, manifest) {
+    if (reviewKind(manifest) !== 'candidate') return
+    const rows = db.prepare(`
+      SELECT manifest_json FROM import_review_revisions
+      WHERE paper_id = ? AND finalized_at IS NOT NULL AND void_receipt_json IS NULL
+      ORDER BY revision_number DESC
+    `).iterate(manifest.paperId)
+    for (const row of rows) {
+      const base = JSON.parse(row.manifest_json)
+      if (reviewKind(base) !== 'candidate') continue
+      const issue = carriedFilesIssue(base.files ?? [], manifest)
+      if (issue) throw storeError('IMPORT_REVIEW_CARRIED_FILE_MISSING', issue)
+      return
+    }
   }
 
   function createRevisionMeasured(rawManifest) {
@@ -1240,7 +1249,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return { revision: revisionRow(existing), created: false }
         }
-        assertCarriedFiles(db, manifest, latestId)
+        assertCarriedFiles(db, manifest)
         db.prepare(`
           INSERT INTO import_review_papers (paper_id, paper_name, created_at, updated_at)
           VALUES (?, ?, ?, ?)
@@ -1723,6 +1732,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return
         }
+        assertCarriedFiles(db, current.manifest)
         db.prepare(`
           UPDATE import_review_revisions
           SET state = 'superseded', updated_at = ?

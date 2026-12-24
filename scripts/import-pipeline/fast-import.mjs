@@ -2474,6 +2474,7 @@ export async function submit(ctx, args) {
     throw new Stop(`答案核对未通过，见 ${path.relative(root, answerReport)}。对照原页处理后重跑 after-proofread。`)
   }
   const resolves = option(args, '--resolves')
+  const removedFiles = option(args, '--removed-files')
   if (args.includes('--rebind-rejected-issue')) {
     if (args.includes('--local-preview')) fail('rebind-rejected-issue 不允许 local-preview')
     await rebindRejectedIssue(ctx, resolves)
@@ -2507,7 +2508,7 @@ export async function submit(ctx, args) {
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
   if (ctx.state.data.blindSolve) {
     const stop = blindSolveStop(runBlindSolve(ctx), { localPreview,
-      resume: `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}` })
+      resume: `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}` })
     if (stop) throw new Stop(stop.message, stop.details)
   }
   // Re-run on the current products: a fix made since finish clears its own finding.
@@ -2528,7 +2529,8 @@ export async function submit(ctx, args) {
     if (hasListening(ctx)) await connectedSpeech(ctx)
   }
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
-    const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : [])), { review: true })
+    const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : []),
+      ...(removedFiles ? ['--removed-files', path.resolve(removedFiles)] : [])), { review: true })
     return { revisionId: result.revisionId, state: result.state ?? result.status ?? null, target: target.local ? 'local' : target.origin,
       ...(result.bundle && { bundle: result.bundle, reconciled: result.reconciled }),
       ...(localPreview ? { localUploadId: result.localUploadId } : {}) }

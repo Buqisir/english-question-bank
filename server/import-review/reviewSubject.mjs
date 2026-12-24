@@ -110,6 +110,7 @@ export function reviewSubjectBundleDigest(manifest) {
   // Preserve the legacy digest's locale ordering; subject inventory below uses
   // POSIX code-point ordering. Do not silently change historical bundle IDs.
   selected.files = manifest.files.map(descriptor).sort((a, b) => a.path.localeCompare(b.path))
+  if (manifest.removedFiles?.length) selected.removedFiles = manifest.removedFiles
   return digestJson(selected)
 }
 

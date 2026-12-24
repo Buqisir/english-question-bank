@@ -382,7 +382,12 @@ export async function uploadReviewBundle(paperDir, manifest, timelinePath = path
   }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${error.message}`, { cause: error }) })
 }
 
-export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId, retained = null) {
+function removedFilesOption() {
+  const file = option('--removed-files')
+  return file ? validateRemovedFiles(requiredJson(path.resolve(file), 'removed files')) : []
+}
+
+export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId, retained = null, removedFiles = removedFilesOption()) {
   const initializationPath = path.join(paperDir, 'signals', 'source-intake-initialization.json')
   const initialization = existsSync(initializationPath)
     ? JSON.parse(readFileSync(initializationPath, 'utf8'))
@@ -402,8 +407,6 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
   const expectedBaseRevisionId = approvedBaseRevisionId === undefined
     ? restore?.revisionId || initialization?.baseRevisionId
     : approvedBaseRevisionId
-  const removed = option('--removed-files')
-  const removedFiles = removed ? validateRemovedFiles(requiredJson(path.resolve(removed), 'removed files')) : []
   const manifest = {
     schemaVersion: projection.importProfile
       ? (projection.ocrCorrectionReport ? 'web-import-review-bundle-v3' : 'web-import-review-bundle-v2')
@@ -543,7 +546,8 @@ async function freezeSubmission(paperId, paperDir, fast, status) {
   const originDir = path.join(fast, 'submissions', encodeURIComponent(origin()))
   mkdirSync(originDir, { recursive: true })
   const inputs = fileDescriptors(paperDir, reviewBundleFilePaths(paperDir, null, hydratedEvidenceBase(paperDir)))
-  const key = digestJson({ inputs, resolves, base: hydratedEvidenceBase(paperDir)?.revision.id,
+  const removedFiles = removedFilesOption()
+  const key = digestJson({ inputs, resolves, ...(removedFiles.length ? { removedFiles } : {}), base: hydratedEvidenceBase(paperDir)?.revision.id,
     initialization: existsSync(path.join(paperDir, 'signals/source-intake-initialization.json')) && read(path.join(paperDir, 'signals/source-intake-initialization.json')).baseRevisionId })
   const directory = path.join(originDir, key.slice(7))
   const seal = path.join(directory, 'submission.json')
@@ -1873,6 +1877,8 @@ async function approvedLocalReview(paperId) {
     status.latest.manifest.resolvesIssueIds || [],
     approval.producerBuildId,
     status.latest.manifest.expectedBaseRevisionId || null,
+    null,
+    status.latest.manifest.removedFiles ?? [],
   )
   if (
     !exactFileDescriptors(localManifest.files, status.latest.manifest.files)

@@ -1,5 +1,5 @@
 // Reviewed files a bundle may leave out without failing any other check. Once a paper has one, the next
-// Candidate must carry it or say why it goes: 安徽六校 2025-02 lost its search metadata for five weeks because
+// Candidate must carry it or say why it goes: 安徽六校 2025-02 lost its search metadata for 12 days because
 // an older tool judged it invalid, printed a warning and left it out of the bundle (BUB-663).
 // Not listed: figures, audio and evidence named by hash, and products (analysis.pdf goes on purpose when
 // listening is the only lecture left).
@@ -32,5 +32,5 @@ export function carriedFilesIssue(baseFiles, manifest) {
   const silent = dropped.filter(file => !declared.includes(file))
   if (silent.length) return `上一版有、这一版没有：${silent.join('、')}。确实要去掉，用 push --removed-files 写明文件和理由`
   const idle = declared.filter(file => !dropped.includes(file))
-  return idle.length ? `removedFiles 写了没有去掉的文件：${idle.join('、')}` : null
+  return idle.length ? `removedFiles 里这些文件这一版没有去掉，或上一版已经没有，请删掉这几条：${idle.join('、')}` : null
 }
