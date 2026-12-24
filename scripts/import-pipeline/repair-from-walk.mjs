@@ -609,10 +609,12 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       if (text !== bytes) { writeFileSync(path.join(bundle, file), text); reboundFiles.add(file) }
     }
   }
-  // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
-  // (a dash that splits "neuroplasticity-the" adds a word) and the corrected answers. Nothing authored changes.
   // 3a. Reviewed 考点 labels first (BUB-663), so the replay derives tense and form from the new label.
   const labels = plan.labels.length ? applyGrammarLabels({ bundle, paperId, findings: plan.labels, documents, fixed, skipped }) : []
+  // A changed lecture is a new admission, so legacy source references name their producer (as repair.mjs does).
+  if (labels.some(label => label.lecture) && nameReferencesProducer(bundle)) reboundFiles.add(SOURCE_REFERENCES_FILE)
+  // 3b. Search metadata counts words of the reviewed text: replay its authored fields on the new text
+  // (a dash that splits "neuroplasticity-the" adds a word) and the corrected answers. Nothing authored changes.
   if ((changes.length || joins.length || givensAdded || restored.length || answerItems.length || labels.length) && replaySearchMetadata(bundle)) reboundFiles.add(SEARCH_METADATA_FILE)
   if (labels.some(label => label.metadata)) reboundFiles.add(SEARCH_METADATA_FILE)
   // 4. Listening clips re-cut by the listening cut rule (listening-recut.mjs), after every rebind,
