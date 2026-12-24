@@ -238,7 +238,7 @@
 
 - 这是什么：字面是“掀起波浪”，意思是引起很多人注意，成了大家谈论的对象。这个说法有时也指惹麻烦。
 - 看完要明白：一出现，大家全都转头看、议论起来。
-- 画面：A young designer walks down the street in a huge, extraordinary dress built of folded paper fans, head high. On both sides every single person has turned to stare: a cyclist, a waiter with a tray, two whispering ladies and a boy who takes a photo.
+- 画面：A young designer walks down the street in a huge, extraordinary dress built of folded paper fans, head high. On both sides every single person has turned to stare: a cyclist in a helmet, a waiter with a tray, two whispering ladies and a boy who takes a photo.
 - 不要：No sea, no water, no anger, no stage.
 
 ## 35. add a twist（2023-national-a-6）
