@@ -1,28 +1,21 @@
-// 语法填空切单空题（规格「语法单空题库与两个入口」切题规则 cut-1，2026-12-10）。
-// 一道单空题 = 原卷里的一个空 + 刚好够用的一段原文：空所在的句子 ∪ 各依据词所在的句子，取连续的一段；
-// 靠前文的判断路线（特指 the、指代 it、过去时语境…）定位不到先行依据时带上前一句；片段里别的空填上答案。
-// 纯程序、确定性：同样的卷子和讲评切出同样的片段。运行时不调模型；质检（盲做、扩句）在预制环节，结果按指纹另存。
+// 语法填空切单空题（切题规则 cut-2，2026-12-23，BUB-663；规格见「语法填空切题与配相似方案」）。
+// 一道题先只给空所在的那一句；够不够由预制质检定（两个模型盲做 + 答案是否唯一），不够就向前多带一两句，仍是连续原文。
+// 只要一句的叫单空题，要带上下文的叫多空题；上下文里别的空填好答案。cut-1 按依据位置和判断路线预先拉宽，抽样约三分之二其实一句就够。
+// 没有逐空解析的卷也切：考点和路线取导题时的检索元数据。
+// 纯程序、确定性：同样的卷子切出同样的片段。运行时不调模型；质检在预制环节，结果按指纹另存。
 import { analysisSentences } from '../../shared/sentence-analysis/resolveTarget.mjs'
 import { normalizeContentText } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { grammarFillAnswerAlternatives } from '../paper-import-ai/analyzeGrammarFill.mjs'
+import { grammarFillAnswerAlternatives, stampGrammarFillDerivedFields } from '../paper-import-ai/analyzeGrammarFill.mjs'
 import { americanSpelling } from './spelling.mjs'
 
-export const CUT_RULE_VERSION = 'cut-1'
+export const CUT_RULE_VERSION = 'cut-2'
 export const MAX_FRAGMENT_SENTENCES = 3
 export const MAX_FRAGMENT_WORDS = 80
 
-// 「靠前文」的判断路线：依据里的先行词 / 时间标志定位不到时带上前一句（规格第 2 条）。只按 route 触发；
-// 给了提示词的代词题人称已由提示词给出，不按考点强制（Fable 2026-12-10 12:33 PT 定）。
-export const FORCE_CONTEXT_ROUTES = Object.freeze(new Set([
-  'the-anaphoric', 'the-shared-context',
-  'referential-it', 'substitution-that-those',
-  'past-context-cue', 'past-narrative-chain', 'past-perfect-prior-past',
-]))
-const ANTECEDENT_TYPES = new Set(['antecedent', 'time-marker'])
-
 // 空位标记的写法：__56__、_____56_____、56._____、两侧双空格的 56（旧卷）。题号后的句点属于标记，不算句末。
-const MARKER = /_{2,}[  ]*(\d{1,3})[  ]*_{2,}|(?<![\p{L}\p{N}])(\d{1,3})[  ]*[.．][  ]*_{2,}|(?<=[  ]{2})(\d{1,3})(?=[  ]{2})/gu
+// 「July 5. __57__」里的 5. 是句末日期，不是题号：下划线后面还跟着自己的题号就不算第二种写法（六校联盟 2025-08 第 57 题因此切不到）。
+const MARKER = /_{2,}[  ]*(\d{1,3})[  ]*_{2,}|(?<![\p{L}\p{N}])(\d{1,3})[  ]*[.．][  ]*_{2,}(?!_|[  ]*\d{1,3}[  ]*_{2,})|(?<=[  ]{2})(\d{1,3})(?=[  ]{2})/gu
 // 紧跟在空后的括号提示词（半角或全角括号），只认英文词；括号里的中文注释是原文，保留。
 const HINT_AFTER = /^[  ]*[(（][  ]*([A-Za-z][A-Za-z' -]{0,40}?)[  ]*[)）]/u
 
@@ -43,10 +36,24 @@ export function answerMatchKind(response, answers) {
   return answers.some(answer => americanSpelling(ANSWER_FORM(answer)) === american) ? 'spelling' : null
 }
 
+// 「have/has demonstrated」是 have demonstrated / has demonstrated 的省写：前几项只有助动词，和最后一项的助动词同属一个词，
+// 就把后半截补给它们。「are/have been」不同属一个词，are 本身就是一个答案，不补。
+const AUXILIARIES = [['have', 'has', 'had'], ['am', 'is', 'are', 'was', 'were'], ['do', 'does', 'did']]
+function spellOutSharedTail(answerKey) {
+  // 个别旧卷用 ## 隔开并列答案（「which##that」），和斜杠一个意思。
+  return String(answerKey ?? '').replaceAll('##', '/').split(/([,，;；])/).map(part => {
+    const forms = part.split('/').map(form => form.trim())
+    const [, last, tail] = /^(\S+)\s+(\S.*)$/.exec(forms.at(-1)) ?? []
+    const family = AUXILIARIES.find(words => words.includes(last?.toLowerCase()))
+    if (forms.length < 2 || !family || !forms.slice(0, -1).every(form => family.includes(form.toLowerCase()))) return part
+    return forms.map((form, index) => (index === forms.length - 1 ? form : `${form} ${tail}`)).join('/')
+  }).join('')
+}
+
 /** 答案表的一格 → 可接受答案列表（按现有规则用斜杠拆分，括号里的另一种写法也算）。 */
 export function answerAlternatives(answerKey) {
   // 答案表里偶有用逗号、分号分隔的并列答案（「When, As」）；语法填空的答案本身不含逗号。
-  const branches = String(answerKey ?? '').split(/[,，;；]/).flatMap(part => grammarFillAnswerAlternatives(part))
+  const branches = spellOutSharedTail(answerKey).split(/[,，;；]/).flatMap(part => grammarFillAnswerAlternatives(part))
   return [...new Set(branches.map(value => value.trim()).filter(Boolean))]
 }
 
@@ -65,7 +72,7 @@ function optionalForms(text) {
 
 /** 判对用的可接受写法。题目指纹仍用 answerAlternatives 的原值，补写法不换题目 id。 */
 export function acceptedAnswerForms(answerKey) {
-  const forms = String(answerKey ?? '').split(/[,，;；/]/).flatMap(part => {
+  const forms = spellOutSharedTail(answerKey).split(/[,，;；/]/).flatMap(part => {
     // 「fuel(l)ed (has fueled)」：末尾那个括号是另一种答案，先拆下来再展开前面的。
     const [, head, other] = TRAILING_ANSWER.exec(part) ?? []
     const headForms = head && optionalForms(head)
@@ -188,7 +195,44 @@ export function blankSentences(text) {
   return out
 }
 
-const PAST_PREDICATE = /\b(?:was|were|had|did|went|came|saw|took|made|said|told|got|gave|found|thought|began|became|left|felt|knew|brought|bought|ran|wrote|sat|stood|kept|held|met|paid|grew|won|lost|spent|built|taught|caught|fell|chose|spoke|broke|drove|ate|drank|flew|forgot|heard|meant|sent|sold|led|lay|rose|threw|wore|understood|[a-z]{2,}ed)\b/i
+// 有的卷把印刷断行存成了一个个自然段（待返修，ADR-0031），句子断在两段中间，切出来只有半句。
+// 上一段没有句末标点，下一段以小写字母、左括号开头，或上一段前面已有完整句子（所以不是标题），就是同一段，接回去。
+const ENDS_SENTENCE = /[.!?…:;。？！：；]["”'’)\]）]*$/u
+const HAS_SENTENCE = /[.!?]["”'’)]*\s+["“‘(]?\p{Lu}/u
+function continuesParagraph(previous, next) {
+  const head = previous.trimEnd()
+  const tail = next.trimStart()
+  if (!head || !tail) return false
+  // 冒号、分号后面小写开头的也是同一句（「… frames:」/「as structures …」）。
+  if (/[:;：；]$/u.test(head) && /^\p{Ll}/u.test(tail)) return true
+  if (ENDS_SENTENCE.test(head)) return false
+  if (/^(?:\p{Ll}|["“‘]\p{Ll}|[(（][^)）]{3,})/u.test(tail)) return true
+  // 以引号收尾、下一段大写开头的，多半是原卷漏了句号，不接。
+  return HAS_SENTENCE.test(head) && /[\p{L}\p{N},]$/u.test(head) && /^\p{Lu}/u.test(tail)
+}
+
+/** 接回断行的段落。places：原 paragraphId → 它在接好的哪一段、从第几个字符开始。 */
+function mendParagraphs(paragraphs, fillOf) {
+  const merged = []
+  const places = new Map()
+  let previous = ''
+  for (const paragraph of paragraphs) {
+    const text = String(paragraph.text ?? '')
+    const filled = completeParagraph(text, fillOf).text
+    const last = merged.at(-1)
+    if (last && continuesParagraph(previous, filled)) {
+      places.set(paragraph.paragraphId, { paragraphIndex: merged.length - 1, offset: last.text.length + 1 })
+      last.text += ` ${text}`
+      previous += ` ${filled}`
+    } else {
+      places.set(paragraph.paragraphId, { paragraphIndex: merged.length, offset: 0 })
+      merged.push({ paragraphId: paragraph.paragraphId, text })
+      previous = filled
+    }
+  }
+  return { merged, places }
+}
+
 const OPENERS = /[\s(\[{“‘"'—–-]$/u
 const CLOSERS = /^[.,;:!?)\]}”’"'…—–]/u
 
@@ -233,11 +277,28 @@ function dropStrayQuotes(head, tail) {
 const wordCount = text => (String(text).match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).length
 const tidy = text => String(text).replace(/[ \t]/g, ' ').replace(/ {2,}/g, ' ').replace(/ *\n */g, '\n')
 
-/** 片段的内容指纹（16 位十六进制）：规范化后的「前文 ␟ 提示词 ␟ 后文 ␟ 答案」。规则版本不进指纹，改规则靠重切。 */
+/** 内容指纹（16 位十六进制）：规范化后的「前文 ␟ 提示词 ␟ 后文 ␟ 答案」，前后文只取空所在的那一句，带不带上下文不换 id。 */
 export function singleBlankFingerprint({ before, after, hint, answers }) {
   const body = [normalizeContentText(before), normalizeContentText(hint ?? ''), normalizeContentText(after),
     ...[...answers].map(ANSWER_FORM).sort()].join('\u001f')
   return sha256(`grammar-single-blank-v1\n${body}`).slice('sha256:'.length, 'sha256:'.length + 16)
+}
+
+/** 考点标签：逐空解析优先，没有就取检索元数据。时态、语态、非谓语形式一律由答案现推（和导题同一个函数），不信存下来的。 */
+function labelsOf(blank, answer, hint) {
+  const from = blank.analysis?.facetKey ? blank.analysis : blank.labels
+  if (!from?.facetKey) return null
+  const derived = { facetKey: from.facetKey, similarityProfile: from.similarityProfile, hint, answer }
+  stampGrammarFillDerivedFields({ blanks: { blank: derived } })
+  return {
+    facetKey: from.facetKey,
+    route: from.similarityProfile?.route ?? null,
+    features: Array.isArray(from.similarityProfile?.features) ? from.similarityProfile.features : [],
+    role: from.role ?? null,
+    tense: derived.tense ?? null,
+    voice: derived.voice ?? null,
+    form: derived.similarityForm ?? derived.form ?? null,
+  }
 }
 
 /**
@@ -246,17 +307,19 @@ export function singleBlankFingerprint({ before, after, hint, answers }) {
  * @param {string} input.paperId
  * @param {string} input.groupId
  * @param {Array<{paragraphId: string, text: string}>} input.paragraphs  原卷段落（带空位标记）
- * @param {Array<{questionId: string, blankNo: number, answerKey: string|null, analysis: object|null,
+ * @param {Array<{questionId: string, blankNo: number, answerKey: string|null, analysis: object|null, labels?: object|null,
  *   evidenceRanges?: Array<{paragraphId: string, start: number, end: number, quote?: string}>}>} input.blanks
- *   answerKey = 答案表原文；analysis = 讲评里这个空的条目；evidenceRanges = 新版讲评 answer-evidence 的原文精确位置（码点）。
- * @param {Map<string, number|'passage'|'blank-sentence'|'nearest-evidence'>} [input.expand]
- *   质检定的宽度：按 questionId 向前多带几句、只要本句、本句加最近一句依据，或直接标需整篇。
+ *   answerKey = 答案表原文；analysis = 讲评里这个空的条目，没有就是 null；labels = 检索元数据里这个空的条目；
+ *   evidenceRanges = 新版讲评 answer-evidence 的原文精确位置（码点）。
+ * @param {Map<string, number|'passage'>} [input.expand]  质检定的宽度：按 questionId 向前多带几句，或只留在原篇。
  * @returns {{items: object[], excluded: Array<{questionId: string, blankNo: number, reason: string}>}}
  */
 export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expand = new Map() }) {
   const byNo = new Map(blanks.map(blank => [blank.blankNo, blank]))
-  const fillOf = blankNo => answerAlternatives(byNo.get(blankNo)?.answerKey ?? '')[0] ?? ''
-  const completed = paragraphs.map(paragraph => ({ ...paragraph, ...completeParagraph(paragraph.text, fillOf) }))
+  const fillOf = blankNo => acceptedAnswerForms(byNo.get(blankNo)?.answerKey ?? '')[0] ?? ''
+  const { merged, places } = mendParagraphs(paragraphs, fillOf)
+  const sourceOf = new Map(paragraphs.map(paragraph => [paragraph.paragraphId, String(paragraph.text ?? '')]))
+  const completed = merged.map(paragraph => ({ ...paragraph, ...completeParagraph(paragraph.text, fillOf) }))
   // 全篇句子表（跨段连续编号）。
   const sentences = []
   completed.forEach((paragraph, paragraphIndex) => {
@@ -279,8 +342,7 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
     const answers = answerAlternatives(blank.answerKey ?? '')
     const analysis = blank.analysis
     if (!answers.length) { exclude(blank, 'answer-missing'); continue }
-    if (!analysis) { exclude(blank, 'analysis-missing'); continue }
-    if (!answerAlternatives(analysis.answer).some(answer => matchesGrammarFillAnswer(answer, answers))
+    if (analysis && !answerAlternatives(analysis.answer).some(answer => matchesGrammarFillAnswer(answer, answers))
       && ANSWER_FORM(analysis.answer) !== ANSWER_FORM(blank.answerKey)) {
       exclude(blank, 'answer-mismatch')
       continue
@@ -289,28 +351,29 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
     if (!place || place.duplicate) { exclude(blank, place ? 'marker-duplicate' : 'marker-missing'); continue }
     const target = sentenceAt(place.paragraphIndex, place.start)
     if (target < 0) { exclude(blank, 'sentence-missing'); continue }
+    const hint = analysis?.hint ?? blank.labels?.hint ?? place.hintText ?? null
+    const accepted = acceptedAnswerForms(blank.answerKey)
+    const labels = labelsOf(blank, accepted[0], hint)
+    if (!labels) { exclude(blank, 'labels-missing'); continue }
 
-    // 依据所在句：优先用精确位置，没有就在补全文里找依据词，取离空最近的一处。
-    const evidence = []
-    let unlocated = false
+    // 依据只用来给讲评高亮：优先用精确位置，没有就在补全文里找依据词，取离空最近的一处；找不到就不高亮。
     const ranges = Array.isArray(blank.evidenceRanges) ? blank.evidenceRanges : []
     const rangeEvidence = ranges.map(range => {
-      const paragraphIndex = completed.findIndex(paragraph => paragraph.paragraphId === range.paragraphId)
-      if (paragraphIndex < 0) return null
-      const source = paragraphs[paragraphIndex].text
+      const mended = places.get(range.paragraphId)
+      if (!mended) return null
+      const { paragraphIndex, offset } = mended
+      const source = sourceOf.get(range.paragraphId)
       const startUnit = codePointToUnit(source, range.start)
       const endUnit = codePointToUnit(source, range.end)
-      const start = completed[paragraphIndex].toCompleted(startUnit)
-      const end = completed[paragraphIndex].toCompleted(endUnit)
+      const start = completed[paragraphIndex].toCompleted(offset + startUnit)
+      const end = completed[paragraphIndex].toCompleted(offset + endUnit)
       if (startUnit < 0 || endUnit < 0 || start < 0 || end < 0) return null
       return { paragraphIndex, start, end }
     })
-    for (const item of analysis.evidence ?? []) {
+    const evidence = (analysis?.evidence ?? []).map(item => {
       const signal = String(item?.signalText ?? '').trim()
-      if (item?.signalSide && item.signalSide !== 'passage') {
-        evidence.push({ type: item.type, text: signal, relation: item.relation ?? null, sentence: null, place: null })
-        continue
-      }
+      const entry = { type: item.type, text: signal, relation: item.relation ?? null, sentence: null, place: null }
+      if (item?.signalSide && item.signalSide !== 'passage') return entry
       let best = null
       // 新版讲评：精确位置的引文与依据词一致时直接用。
       for (const [index, range] of ranges.entries()) {
@@ -329,96 +392,33 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
           }
         }
       }
-      if (!best) { unlocated = true; break }
-      evidence.push({ type: item.type, text: signal, relation: item.relation ?? null,
-        sentence: sentenceAt(best.paragraphIndex, best.start), place: best })
-    }
-    if (unlocated) { exclude(blank, 'evidence-unlocated'); continue }
+      return best ? { ...entry, sentence: sentenceAt(best.paragraphIndex, best.start), place: best } : entry
+    })
 
-    let first = target
-    let last = target
-    for (const item of evidence) {
-      if (item.sentence === null || item.sentence < 0) continue
-      first = Math.min(first, item.sentence)
-      last = Math.max(last, item.sentence)
-    }
-    const route = analysis.similarityProfile?.route ?? null
-    const forced = FORCE_CONTEXT_ROUTES.has(route)
-    const anchored = evidence.some(item => ANTECEDENT_TYPES.has(item.type) && item.sentence !== null && item.sentence >= 0)
-    let forcedContext = false
-    if (forced && !anchored && first === target && target > 0) { first = target - 1; forcedContext = true }
-
-    const pick = (from, to) => {
-      const parts = []
-      for (let index = from; index <= to; index += 1) {
-        const sentence = sentences[index]
-        const text = completed[sentence.paragraphIndex].text
-        const previous = sentences[index - 1]
-        if (index > from) parts.push(previous.paragraphIndex === sentence.paragraphIndex ? text.slice(previous.end, sentence.start) : '\n')
-        parts.push({ sentence, text: text.slice(sentence.start, sentence.end) })
-      }
-      return parts
-    }
-    const hint = analysis.hint ?? place.hintText ?? null
-    const stemOf = (from, to) => {
+    // 从 first 句到空所在句的题面。
+    const stemFrom = first => {
       let before = ''
-      let after = ''
-      let seen = false
-      for (const part of pick(from, to)) {
-        if (typeof part === 'string') { if (seen) after += part; else before += part; continue }
-        const { sentence, text } = part
-        if (sentence.paragraphIndex === place.paragraphIndex && place.start >= sentence.start && place.start < sentence.end) {
-          before += text.slice(0, place.start - sentence.start)
-          after += text.slice(place.end - sentence.start)
-          seen = true
-        } else if (seen) after += text
-        else before += text
+      for (let index = first; index < target; index += 1) {
+        const sentence = sentences[index]
+        const next = sentences[index + 1]
+        const text = completed[sentence.paragraphIndex].text
+        before += text.slice(sentence.start, sentence.end)
+        before += next.paragraphIndex === sentence.paragraphIndex ? text.slice(sentence.end, next.start) : '\n'
       }
-      return shapeStem(before, hint, after)
+      const { start, end } = sentences[target]
+      const text = completed[place.paragraphIndex].text
+      return shapeStem(before + text.slice(start, place.start), hint, text.slice(place.end, end))
     }
-    // past-narrative-chain：片段里除了空以外至少要有一个过去时谓语，没有就带前一句（Fable 12:33 PT）。
-    if (route === 'past-narrative-chain' && first > 0) {
-      const probe = stemOf(first, last)
-      if (!PAST_PREDICATE.test(`${probe.before} ${probe.after}`)) { first -= 1; forcedContext = true }
-    }
-    const base = { first, last }
     const expansion = expand.get(blank.questionId) ?? 0
-    // 质检定的宽度：向前多带几句（数字）、只要本句（blank-sentence）、本句加最近一句依据（nearest-evidence）。
-    const nearest = () => {
-      let best = null
-      for (const item of evidence) {
-        if (item.sentence === null || item.sentence < 0 || item.sentence === target) continue
-        if (best === null || Math.abs(item.sentence - target) < Math.abs(best - target)) best = item.sentence
-      }
-      return best === null ? { first: target, last: target } : { first: Math.min(best, target), last: Math.max(best, target) }
-    }
-    if (expansion === 'blank-sentence') { first = target; last = target }
-    else if (expansion === 'nearest-evidence') ({ first, last } = nearest())
-    else if (Number.isSafeInteger(expansion) && expansion > 0) first = Math.max(0, first - expansion)
-
-    const baseStem = stemOf(base.first, base.last)
-    const stem = stemOf(first, last)
-    const sentenceCount = last - first + 1
-    const measure = range => {
-      const shaped = stemOf(range.first, range.last)
-      return { sentences: range.last - range.first + 1, words: wordCount(`${shaped.before} ${shaped.after}`) + 1 }
-    }
-    const tooWide = range => { const size = measure(range); return size.sentences > MAX_FRAGMENT_SENTENCES || size.words > MAX_FRAGMENT_WORDS }
-    const words = measure({ first, last }).words
-    let contextKind = sentenceCount === 1 ? 'single' : 'context'
-    if (expansion === 'passage' || tooWide({ first, last })) contextKind = 'passage'
-    // 先窄后宽：基础片段超长时，把「只要本句」「本句加最近一句依据」两种窄宽度也算出来，交给盲做挑（Fable 12:33 PT）。
-    const narrow = []
-    if (tooWide(base)) {
-      for (const [scope, range] of [['blank-sentence', { first: target, last: target }], ['nearest-evidence', nearest()]]) {
-        if (tooWide(range) || narrow.some(entry => entry.first === range.first && entry.last === range.last)) continue
-        narrow.push({ scope, ...range })
-      }
-    }
+    const first = expansion === 'passage' ? target : Math.max(0, target - expansion)
+    const stem = stemFrom(first)
+    const sentenceCount = target - first + 1
+    const words = wordCount(`${stem.before} ${stem.after}`) + 1
+    const contextKind = expansion === 'passage' || sentenceCount > MAX_FRAGMENT_SENTENCES || words > MAX_FRAGMENT_WORDS ? 'passage'
+      : sentenceCount === 1 ? 'single' : 'context'
     // 依据词在片段里的位置（前文 / 后文里的 UTF-16 区间），给讲评高亮用。
-    const fragmentStart = sentences[first]
     const locate = item => {
-      if (!item.place || item.sentence < first || item.sentence > last) return null
+      if (!item.place || item.sentence < first || item.sentence > target) return null
       const inBefore = item.place.paragraphIndex < place.paragraphIndex
         || (item.place.paragraphIndex === place.paragraphIndex && item.place.end <= place.start)
       const hits = locateSignal(inBefore ? stem.before : stem.after, item.text)
@@ -433,22 +433,17 @@ export function cutGrammarFillGroup({ paperId, groupId, paragraphs, blanks, expa
       groupId,
       questionId: blank.questionId,
       blankNo: blank.blankNo,
-      fingerprint: singleBlankFingerprint({ ...baseStem, hint, answers }),
+      fingerprint: singleBlankFingerprint({ ...stemFrom(target), hint, answers }),
       cutRule: CUT_RULE_VERSION,
       stem,
-      answers: acceptedAnswerForms(blank.answerKey),
-      facetKey: analysis.facetKey ?? null,
-      route,
-      features: Array.isArray(analysis.similarityProfile?.features) ? analysis.similarityProfile.features : [],
-      reason: analysis.reason ?? null,
+      answers: accepted,
+      ...labels,
+      reason: analysis?.reason ?? null,
       evidence: evidence.map(item => ({ type: item.type ?? null, text: item.text, relation: item.relation, at: locate(item) })),
       sentenceCount,
       wordCount: words,
       contextKind,
-      forcedContext,
       expandedBy: expansion,
-      narrow: narrow.map(entry => ({ scope: entry.scope, sentenceCount: entry.last - entry.first + 1, stem: stemOf(entry.first, entry.last) })),
-      fragmentStartsParagraph: fragmentStart.start === 0,
     })
   }
   return { items, excluded }

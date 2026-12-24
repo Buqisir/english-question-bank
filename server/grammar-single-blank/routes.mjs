@@ -345,7 +345,7 @@ async function qcQueue({ context, url }) {
   }
   const limitRaw = url.searchParams.get('limit')
   const limit = limitRaw === null ? 500 : Number(limitRaw)
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) throw invalid('limit 应为 1–2000')
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5000) throw invalid('limit 应为 1–5000')
   const snapshot = store.getSnapshot()
   return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, stats: snapshot.stats, excluded: snapshot.excluded,
     ...await store.buildQcQueue({ onlyPending: url.searchParams.get('all') !== '1', limit, snapshot }) }
