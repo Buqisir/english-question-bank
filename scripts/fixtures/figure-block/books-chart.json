@@ -1,4 +1,4 @@
-{"schemaVersion": "figure-block-v1", "canvas": {"width": 600, "height": 330}, "fontSize": 16, 
+{"schemaVersion": "figure-block-v1", "canvas": {"width": 600, "height": 330}, "fontSize": 16,
 "parts": [
 {"id": "ground", "kind": "box", "rect": {"x": 0, "y": 0, "w": 600, "h": 330}, "border": "none", "fill": "#eef3f8", "label": "底色"},
 {"id": "title", "kind": "text", "rect": {"x": 60, "y": 8, "w": 480, "h": 38}, "paragraphs": [{"runs": [{"text": "Books read in a year"}]}], "size": 26, "color": "#10253d"},
