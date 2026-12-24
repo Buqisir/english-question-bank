@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { collectWords, createCandidateFilter } from './candidates.mjs'
-import { checkAnswers, excludedWords, mergeBatch, queueSentences, reviewSample, settle, stamp, withSpellingVariants,
+import { checkAnswers, coveredByEntries, excludedWords, mergeBatch, mergeTables, queueSentences, reviewSample, settle, stamp, withSpellingVariants,
   withdrawnTwice } from './daily.mjs'
 
 const day = 864e5
@@ -122,4 +122,23 @@ test('候选过滤：破折号粘连、原形是词条的复数/比较级/-ly �
   if (holds) assert.equal(holds.lemma, 'hand-hold')
   const founded = ranked.find(row => row.forms.includes('co-founded'))
   if (founded) assert.equal(founded.lemma, 'co-found')
+})
+
+test('周推合并：查得到的词不收，表里已有的不覆盖，只带用到的批次', () => {
+  const row = (batchId, status = 'active') => ({ forms: [], senses: [], batchId, status })
+  const doc = { batches: [{ batchId: 'old' }], words: { kept: row('old'), back: row('old', 'withdrawn') } }
+  const table = { batches: [{ batchId: 'old' }, { batchId: 'new' }, { batchId: 'gone' }],
+    words: { kept: row('new'), back: row('new'), fresh: { ...row('new'), forms: ['fresh', 'promoted', 'freshes'] }, promoted: row('gone'), pulled: row('new', 'withdrawn') } }
+  const { doc: next, added, dropped } = mergeTables(doc, [table], word => word === 'promoted')
+  assert.deepEqual(added, ['back', 'fresh'])
+  assert.deepEqual(dropped, ['promoted'])
+  assert.equal(next.words.kept.batchId, 'old')
+  assert.deepEqual(next.words.fresh.forms, ['fresh', 'freshes'])
+  assert.deepEqual(next.batches.map(batch => batch.batchId), ['old', 'new'])
+})
+
+test('周推合并：已有词条的英美拼写、单复数写法算查得到（popularise、toiletry）', () => {
+  const covered = coveredByEntries(['popularize', 'toiletries', 'colour'], word => word === 'found')
+  for (const word of ['found', 'popularise', 'toiletry', 'color', 'colors']) assert.equal(covered(word), true, word)
+  for (const word of ['popular', 'toilet', 'collar']) assert.equal(covered(word), false, word)
 })
