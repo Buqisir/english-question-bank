@@ -79,7 +79,7 @@ export function blindSolveGroups(materialization, { images = () => null } = {}) 
     const asked = { section, text, ...(options ? { options } : {}), questions }
     const key = shown => digestJson({ asked: shown, pictures: pictures.map(mediaId => media.get(mediaId) ?? null) })
     // Files written before 2026-12-24 hold the digest of the exact text.
-    groups.push({ groupId, asked, key: key(typographic(withoutPaths(asked))), exactKey: key(withoutPaths(asked)) })
+    groups.push({ groupId, asked, pictured: pictures.length > 0, key: key(typographic(withoutPaths(asked))), exactKey: key(withoutPaths(asked)) })
   }
   const listening = materialization.listening
   if (listening?.state === 'captured') {
@@ -349,6 +349,10 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
     writeJson(attemptsFile, attempts)
     if (decisions.length) writeJson(decisionsFile, decided)
   }
+  // Which keys each request stood for. The request holds only a picture's path, and a figure captured again
+  // keeps its file name, so the request alone cannot tell an answer to the old picture from one to the new.
+  const keysFile = path.join(dir, 'request-keys.json')
+  const requestKeys = existsSync(keysFile) ? readJson(keysFile) : {}
   for (const [round, requestName, answersName] of ROUNDS) {
     const requestFile = path.join(dir, requestName), answersFile = path.join(dir, answersName)
     if (!existsSync(requestFile) || !existsSync(answersFile)) continue
@@ -356,9 +360,11 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
     const problems = solveProblems(request, authored)
     if (problems.length) return { document: null, need: { type: 'repair', round, request: requestFile, answers: answersFile, problems } }
     const byId = new Map(authored.answers.map(({ id, answer, quote, confidence, why }) => [id, { id, answer, quote, confidence, why }]))
-    const shown = new Map(request.groups.map(asked => [askedDigest(asked), asked]))
+    // Requests written before 2026-12-24 have no keys: their groups without pictures still count.
+    const shown = new Set(requestKeys[round] ?? request.groups.map(askedDigest))
+    const answered = group => (requestKeys[round] ? shown.has(group.key) : !group.pictured && shown.has(askedDigest(group.asked)))
     for (const group of groups) {
-      if (shown.has(askedDigest(group.asked))) attempts[round][group.key] = group.asked.questions.map(({ id }) => byId.get(id))
+      if (answered(group)) attempts[round][group.key] = group.asked.questions.map(({ id }) => byId.get(id))
     }
     writeJson(attemptsFile, attempts)
   }
@@ -369,10 +375,12 @@ export function advanceBlindSolve({ dir, resultFile, materialization, effective 
   for (const [status, [round, requestName, answersName]] of [['unsolved', ROUNDS[0]], ['second_needed', ROUNDS[1]]]) {
     if (!having(status).length) continue
     const ids = new Set(having(status).map(row => row.groupId))
-    const request = solveRequest(groups.filter(group => ids.has(group.groupId)))
+    const owed = groups.filter(group => ids.has(group.groupId))
+    const request = solveRequest(owed), keys = owed.map(group => group.key)
     const requestFile = path.join(dir, requestName), answersFile = path.join(dir, answersName)
-    if (!existsSync(requestFile) || digestJson(readJson(requestFile)) !== digestJson(request)) {
+    if (!existsSync(requestFile) || digestJson([readJson(requestFile), requestKeys[round] ?? null]) !== digestJson([request, keys])) {
       if (existsSync(answersFile)) renameSync(answersFile, path.join(path.dirname(answersFile), `answers-${Date.now()}.json`))
+      writeJson(keysFile, { ...requestKeys, [round]: keys })
       writeJson(requestFile, request)
     }
     return { document, need: { type: 'solve', round, request: requestFile, answers: answersFile } }
