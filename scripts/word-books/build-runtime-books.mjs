@@ -7,7 +7,7 @@
 //
 // 现在只出高中词书每个词最常考的那个意思。要加别的意思，把 senses 改成 'all'；要加一本书，在 BOOKS 里加一行，
 // 再加进 server/word-review/wordBook.mjs 的 WORD_BOOK_IDS。
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readJson, ROOT } from './sources.mjs'
@@ -40,19 +40,32 @@ export function usableExamSentence({ text, target, tier }, { notes = false } = {
 }
 
 /**
- * 快照里有的句子改过字、位置没跟着改（12-24 数到全部词条 27,578 句里约 390 句），标出来是半个词。
- * 位置要正好是整词，首字母也要和词头一样，否则换一句。
+ * target 是在卷面句子里的位置；词条里的句子删过题号空格，有 446 句对不上（BUB-701）。
+ * 标出来的字要和台账这一处记的词一样（台账没有这一处的，要是这个词的一种写法），也要正好是整词，不然换一句。
  */
-export function targetFits({ text, target }, headword) {
-  const word = text.slice(target.start, target.end)
+export function targetFits({ text, target }, { surface, spellings }) {
   const letter = (char) => /[\p{L}\p{N}]/u.test(char ?? '')
-  return word.length >= Math.min(2, headword.length) && letter(word[0]) && /[\p{L}\p{N}.]/u.test(word.at(-1)) && !letter(text[target.start - 1]) && !letter(text[target.end])
-    && word[0].toLowerCase() === headword[0].toLowerCase()
+  const marked = text.slice(target.start, target.end)
+  return (surface ? marked === surface : spellings.has(marked.toLowerCase())) && !letter(text[target.start - 1]) && !letter(text[target.end])
 }
 
-function exampleOf(card, sense, pictures) {
+const ledgers = new Map()
+/** 台账里这一处卷面上的词。 */
+function surfaceOf({ source, target }, entryId) {
+  const { paperId, locator } = source
+  if (!ledgers.has(paperId)) {
+    const file = new URL(`server/paper-dictionary/otter-data/occurrences/${paperId}.ndjson`, ROOT)
+    ledgers.set(paperId, new Map((existsSync(file) ? readFileSync(file, 'utf8') : '').split('\n').filter(Boolean).map((line) => {
+      const row = JSON.parse(line)
+      return [[row.entryId, row.paragraphId ?? row.questionId, row.sentence, row.start, row.end].join('|'), row.surface]
+    })))
+  }
+  return ledgers.get(paperId).get([entryId, locator.paragraphId ?? locator.questionId, locator.sentence, target.start, target.end].join('|'))
+}
+
+function exampleOf(card, sense, pictures, spellings) {
   const exam = (options) => {
-    const best = (sense?.examples ?? []).filter((example) => usableExamSentence(example, options) && targetFits(example, card.headword))
+    const best = (sense?.examples ?? []).filter((example) => usableExamSentence(example, options) && targetFits(example, { surface: surfaceOf(example, card.entryId), spellings }))
       .sort((a, b) => Math.abs(a.text.length - IDEAL_SENTENCE) - Math.abs(b.text.length - IDEAL_SENTENCE) || a.exampleId.localeCompare(b.exampleId))[0]
     return best ? { en: best.text, zh: null, target: { start: best.target.start, end: best.target.end },
       from: { paperId: best.source.paperId, groupId: best.source.groupId } } : null
@@ -75,10 +88,10 @@ const picture = (base, { image, caption }) => ({
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
 const showable = ({ image, caption }) => Boolean(image?.display && image.set && (image.mode !== 'sentence-scene' || caption?.english))
 
-export function runtimeCard({ card, sense, rotation = [], basePath }) {
+export function runtimeCard({ card, sense, forms = [], rotation = [], basePath }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const others = rotation.map((image) => ({ image, caption: image.caption })).filter(showable)
-  const example = exampleOf(card, sense, [...main, ...others])
+  const example = exampleOf(card, sense, [...main, ...others], new Set([card.headword, ...forms].map((form) => form.toLowerCase())))
   if (!example) throw new Error(`${card.senseId}：真题句、教学句、图上的句子一句都没有`)
   const choices = card.distractors.map(({ gloss, fromHeadword }) => ({ text: gloss, fromHeadword }))
   if (choices.length !== 2) throw new Error(`${card.senseId}：干扰项不是两个`)
@@ -119,7 +132,7 @@ export function buildRuntimeBook({ bookId, senses }) {
       const entry = readJson(`server/paper-dictionary/otter-data/entries/${card.entryId.replaceAll(':', '-')}.json`)
       const sense = entry.senses.find(({ senseId }) => senseId === card.senseId)
       if (!sense) throw new Error(`${card.senseId} 不在词典里，先重跑 build-word-books.mjs`)
-      return runtimeCard({ card, sense, rotation: rotationOf.get(card.senseId) ?? [], basePath })
+      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath })
     })
 }
 
