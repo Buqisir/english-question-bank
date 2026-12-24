@@ -86,6 +86,24 @@ test('X1 swaps a wrongly printed word only with the Owner approval, one word for
   ok(swap([{ before: 'overweight', after: 'are __41__' }], { ownerRef: 'cmsg_x' }).reason, 'blanks stay')
 })
 
+test('X1 takes an earlier correction back to what the paper prints, only with the Owner approval (BUB-682)', () => {
+  const stem = '/listening/questions/17/stem'
+  const sealed = { schemaVersion: 'source-text-review-v3', targets: [{ jsonPointer: stem, before: 'Who is Tom Hokinson, and wheere?', decision: 'correct', note: '旧理由',
+    corrections: [{ start: 11, before: 'Hokinson', after: 'Hodgkinson' }, { start: 25, before: 'wheere', after: 'where' }] }] }
+  const ask = (more = {}, edits = [{ before: 'Hodgkinson', after: 'Hokinson' }]) => reviewedTextEdits(sealed, { detail: { jsonPointer: stem, context: 'Tom Hokinson', edits, reason: '恢复原卷印法', withdraw: true, ownerRef: 'cmsg_x', ...more } })
+  match(ask({ ownerRef: undefined }).reason, /Owner/u)
+  match(ask({}, [{ before: 'Hodgkins', after: 'Hokinson' }]).reason, /没有这样一处/u)
+  match(ask({ context: 'Who is' }).reason, /没有这样一处/u)
+  const { pointer, edits } = ask()
+  const { review: next, changes } = planReviewTextEdits(sealed, new Set(), new Map([[pointer, edits]]))
+  deepStrictEqual(changes.map(({ oldText, newText, steps }) => [oldText, newText, steps.length]), [['Who is Tom Hodgkinson, and where?', 'Who is Tom Hokinson, and where?', 2]])
+  deepStrictEqual([next.targets[0].decision, next.targets[0].corrections.length], ['correct', 1])
+  sealed.targets[0].corrections.pop()
+  const alone = planReviewTextEdits(sealed, new Set(), new Map([[pointer, edits]])).review.targets[0]
+  deepStrictEqual([alone.decision, alone.corrections], ['unchanged', []])
+  match(alone.note, /cmsg_x/u)
+})
+
 test('a corrected word still standing in a lecture note is reported, marks and short words are not', () => {
   const edit = (before, category = 'spelling') => ({ edits: [{ ruleId: 'X1.reviewed-text-edit', before, category }] })
   const notes = { 'analysis-reading.json': { note: 'talk along：沿着；he is talking', summary: 'the study’ lead' } }

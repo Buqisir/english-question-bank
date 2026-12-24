@@ -107,12 +107,14 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     const proposed = [...goldenFixes(target.before, own), ...markFixes(target.before, own)
       .flatMap(edit => markEditClearOfEmphasis(edit, emphasis.get(target.jsonPointer) ?? []) ?? []), ...heard ? extra.filter(edit => edit.ruleId === REVIEWED_EDIT_RULE) : extra]
       .sort((a, b) => a.start - b.start)
+    const taken = proposed.filter(edit => edit.withdraws)
     const kept = []
-    for (const edit of proposed) {
+    const earlier = target.corrections.filter(({ start }) => !taken.some(edit => edit.start === start))
+    for (const edit of proposed.filter(item => !item.withdraws)) {
       if ([...target.corrections, ...kept].some(existing => overlaps(edit, existing))) continue
       kept.push(edit)
     }
-    if (!kept.length) continue
+    if (!kept.length && !taken.length) continue
     // golden_typography and owner_edit need policy v5; source_mark needs v3 or later.
     if (kept.some(edit => ['golden_typography', 'owner_edit'].includes(edit.category)) || !MARK_POLICIES.includes(next.schemaVersion)) {
       next.schemaVersion = TEXT_REVIEW_POLICY_V5
@@ -120,14 +122,18 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     const oldText = effectiveText(target)
     // One effective text per added edit, so every lecture region is a single exact edit.
     const steps = [oldText]
-    const sealed = target.corrections
+    for (let count = 1; count <= taken.length; count++) {
+      steps.push(effectiveText({ ...target, corrections: target.corrections.filter(({ start }) => !taken.slice(0, count).some(edit => edit.start === start)) }))
+    }
+    const sealed = earlier
     for (let count = 1; count <= kept.length; count++) {
       const partial = [...sealed, ...kept.slice(0, count).map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
       steps.push(effectiveText({ ...target, corrections: partial }))
     }
     target.corrections = [...sealed, ...kept.map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
-    target.decision = 'correct'
-    changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), steps, edits: kept })
+    target.decision = target.corrections.length ? 'correct' : 'unchanged'
+    if (taken.length) target.note = taken.map(({ reason }) => reason).join('；')
+    changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), steps, edits: [...taken, ...kept] })
   }
   return { review: next, changes }
 }
@@ -231,6 +237,8 @@ export function spellingEdit(review, finding) {
 // Listening text and model essays are closed by default. A hyphen or dash edit (BUB-597) may enter there
 // when jsonPointer names the exact run; a model essay is an answer, so any edit there needs detail.ownerRef,
 // which also opens its wording (BUB-655: 范文写 45%，题图是 55%).
+// detail.withdraw takes back an earlier correction, so the text reads as the paper prints it again: `before` is
+// what the site shows, `after` and detail.context are the print (2023 新高考Ⅱ 第 18 题 Hokinson, BUB-682). Owner only.
 // Any wording change in a transcript goes through repair-listening-transcript.mjs with ASR evidence.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
@@ -260,7 +268,7 @@ function indexOfWhole(text, needle, from) {
 }
 
 export function reviewedTextEdits(review, finding) {
-  const { context, edits, reason, jsonPointer, ownerRef } = finding.detail ?? {}
+  const { context, edits, reason, jsonPointer, ownerRef, withdraw } = finding.detail ?? {}
   if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
   const approved = typeof ownerRef === 'string' && ownerRef.trim() !== ''
@@ -275,6 +283,14 @@ export function reviewedTextEdits(review, finding) {
     })
   if (hits.length !== 1) return { reason: hits.length ? '这段原文在源稿里出现不止一处' : '源稿里没找到这段原文，可能已改过' }
   const [{ target, at }] = hits
+  if (withdraw !== undefined) {
+    if (withdraw !== true || !approved || /^\/listening\/transcript\//u.test(target.jsonPointer)) return { reason: '撤回以前的更正要写明 Owner 批准（detail.ownerRef），听力原文不走这里' }
+    const taken = edits.map(({ before, after }) => target.corrections.filter(item => item.after === before && item.before === after
+      && item.start >= at && item.start + item.before.length <= at + context.length))
+    if (taken.some(list => list.length !== 1) || new Set(taken.flat()).size !== edits.length) return { reason: '这段里没有这样一处以前的更正' }
+    return { pointer: target.jsonPointer, edits: taken.map(([{ start, before, after }]) => ({ ruleId: REVIEWED_EDIT_RULE, withdraws: true, start, before: after, after: before,
+      category: 'spelling', certainty: 'unambiguous', reason: `${reason}（Owner 批准：${ownerRef}）` })) }
+  }
   const planned = []
   let cursor = 0
   for (const { before, after } of edits) {
