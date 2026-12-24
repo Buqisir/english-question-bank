@@ -43,7 +43,38 @@
           "is"
         ],
         "after": [
-          ":edge"
+          ":edge",
+          "is"
+        ]
+      },
+      {
+        "before": [
+          "get",
+          "gets",
+          "got",
+          "getting",
+          "gotten",
+          "become",
+          "becomes",
+          "became",
+          "becoming",
+          "grow",
+          "grew",
+          "made",
+          "make",
+          "makes"
+        ],
+        "after": [
+          ":edge",
+          "after",
+          "when",
+          "as",
+          "if",
+          "because",
+          "for",
+          "in",
+          "with",
+          "than"
         ]
       }
     ]
@@ -58,8 +89,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-24",
   "headword": "even worse",
   "senses": [
     {

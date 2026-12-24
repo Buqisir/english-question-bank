@@ -136,5 +136,5 @@ export function occurrenceWord(text, start, end) {
   if (!found || found.start !== start || found.end !== end) return null
   return time ? { word: `${surface[0].toLowerCase()}.m.` } : { word: surface, apart: true }
 }
-/** 出现行用到的那部分表：进匹配器的指纹，表变了才重配。words 是受影响的词形。 */
+/** 出现行用到的那部分表：进匹配器的指纹，表变了才重配。words 是受影响的词形。只改钟点或 upperNeighbour 的判断时表不变，要升 rule。 */
 export const OCCURRENCE_ABBREVIATIONS = { rule: 1, words: ['am', 'pm', ...[...APART].map(key => key.toLowerCase())].sort() }

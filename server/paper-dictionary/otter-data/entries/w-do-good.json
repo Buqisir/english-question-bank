@@ -71,7 +71,10 @@
           "always",
           "often",
           "usually",
-          "every"
+          "every",
+          "rather",
+          "today",
+          "yesterday"
         ]
       }
     ]
@@ -86,8 +89,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-24",
   "headword": "do good",
   "senses": [
     {

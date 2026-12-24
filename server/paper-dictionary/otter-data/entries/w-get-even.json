@@ -30,6 +30,32 @@
         "gotten",
         "even"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "worse",
+          "better",
+          "more",
+          "less",
+          "closer",
+          "further",
+          "bigger",
+          "stronger",
+          "higher",
+          "lower",
+          "larger",
+          "smaller",
+          "harder",
+          "easier",
+          "longer",
+          "faster",
+          "hotter",
+          "colder",
+          "greater",
+          ":ly"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -42,8 +68,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-24",
   "headword": "get even",
   "senses": [
     {

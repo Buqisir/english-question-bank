@@ -70,7 +70,8 @@
           "there",
           "here",
           "month",
-          "most"
+          "most",
+          "despite"
         ],
         "notSentence": [
           "what",
@@ -97,8 +98,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-24",
   "headword": "get by",
   "senses": [
     {

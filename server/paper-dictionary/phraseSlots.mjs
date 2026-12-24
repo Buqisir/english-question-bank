@@ -76,9 +76,24 @@ const RAISES_BARE = words('do does did will would can could shall should may mig
 const RANKS = words('first second third last next only best worst biggest greatest')
 // 过去式、过去分词和原形一样的：a small company run by、a sharp wind cut through。
 const SAME_PAST = words('beat bet bid broadcast burst cast come cost cut hit hurt let overcome put quit read rid run set shut split spread')
-const NEGATION = /n['’]t$|['’](?:ll|re|ve|d|m)$|^(?:longer|never|not|cannot|each|every|all|both|one|two|three|people)$/u
+const NEGATION = /n['’]t$|['’](?:ll|re|ve|d|m)$|^(?:longer|never|not|cannot|each|every|all|both|one|two|three|four|five|six|seven|eight|nine|ten|people)$/u
 // 单数形式却带复数谓语的主语（the police look for、the young look for、the couple work out），后面的原形是动词。
-const PLURAL_SENSE = words('police couple family team crew staff company government committee young old rich poor elderly blind deaf disabled sick homeless chinese japanese british french english')
+const PLURAL_SENSE = words('police couple family team crew staff company government committee young old rich poor elderly blind deaf disabled sick homeless unemployed hungry injured wounded dutch irish welsh swiss chinese japanese british french english public crowd group audience press majority minority sheep fish deer')
+// 限定词前面还有 and 或「复数名词＋介词」时，动词前面那个名词不是单独的主语（Tom and his wife look for、teachers in the city look for），
+// 整个主语是复数，后面的原形是动词。and a major step in、in a key role in 不算：动词前面那个词是形容词。
+const ADJECTIVE_TOO = words('major minor key short good big high low long light cold first second final special general human chief quick fresh close deep hard sharp warm clean brief firm new real great large small strong better giant huge')
+const LINKS_NOUN = words('in at on of to from with during aboard like near around for by across inside outside under over behind beside against without within throughout')
+const PLURAL_HEAD = words('people those men women children many some few most several others both all')
+const pluralSubject = (items, verb, at, forms) => {
+  const [noun, outer] = [items[verb - 1].word, items[at - 1]?.word]
+  const single = noun === 'child' || hasPlural(noun, forms.plurals) || forms.plurals.has(noun.replace(/y$/u, 'ies')) || forms.plurals.has(noun.replace(/fe?$/u, 'ves'))
+  if (!outer || ADJECTIVE_TOO.has(noun) || !single) return false
+  if (outer === 'and') return at > 1 && !COORDINATOR.has(items[at - 2].word)
+  // those who live in a big city deal with、teenagers who own a phone look for：主语是 who 前面的复数，定语从句里的动词不看。
+  if (items.slice(0, at).some(({ word }, i) => word === 'who' && (PLURAL_HEAD.has(items[i - 1]?.word) || forms.plurals.has(items[i - 1]?.word)))) return true
+  const head = LINKS_NOUN.has(outer) ? items[at - 2]?.word : null
+  return Boolean(head) && (PLURAL_HEAD.has(head) || IRREGULAR_PLURALS.has(head) || (forms.plurals.has(head) && !NOT_PLURAL.has(head)))
+}
 // that 从句里用原形的（demanded that her brother step in）。
 const MANDATIVE = /^(?:demand|suggest|recommend|insist|request|require|propose|order|ask|urge|advise|command|desire|prefer)(?:s|ed|ing|d|red)?$|^(?:suggestion|recommendation|proposal|requirement|essential|important|necessary|vital|crucial)s?$/u
 export const hasPlural = (word, plurals) => plurals.has(`${word}s`) || plurals.has(`${word}es`)
@@ -94,11 +109,13 @@ export function nounHere(items, fixed, forms) {
   for (let at = fixed[0] - 1, gone = 0; at >= 0 && gone <= 2; at--, gone++) {
     const before = items[at].word
     if (ARTICLE_OR_OWNER.has(before) || (/['’]s$/u.test(before) && !CONTRACTED_BE.has(before)) || (gone === 0 && (before === 'each' || before === 'every' || before === 'last')) || (gone > 0 && (before === 'this' || before === 'another'))) {
+      if (!ing && gone > 0 && pluralSubject(items, fixed[0], at, forms)) return false
       // How much will a family … on a budget pay for the tickets：疑问句里助动词可以离得远。
       const asked = /^(?:how|what|when|where|why|who|which|do|does|did|will|would|can|could|should)$/u.test(items[0].word)
       // The problem our team deal with：限定词前面紧挨着一个不兼动词的名词，是省了 that 的定语从句。
       const outer = items[at - 1]?.word
       if (!ing && gone > 0 && outer && hasPlural(outer, forms.plurals) && !forms.verbs.has(outer) && !NOT_IN_OBJECT.has(outer)) return false
+      if (!ing && outer === 'rather' && before !== 'a' && before !== 'an') return false // I'd rather my son step in
       if (!ing && outer === 'that' && items.slice(0, at - 1).some(item => MANDATIVE.test(item.word))) return false
       return !(asked && items.slice(0, at).some(item => RAISES_BARE.has(item.word))) && items[at - 1]?.word !== 'of' && !items.slice(Math.max(0, at - 3), at).some(item => RAISES_BARE.has(item.word) || /n['’]t$/u.test(item.word))
     }
@@ -123,7 +140,7 @@ export function timeAfter(items, fixed) {
   const particle = items[fixed.at(-1)].word
   const [one, two, three] = items.slice(fixed.at(-1) + 1, fixed.at(-1) + 4).map(item => item.word)
   if (particle === 'in') return /^(?:1[5-9]|20)\d\d$/u.test(one ?? '') || (one !== 'may' && DATE_WORD.has(one) && !/day/u.test(one))
-    || (COUNT.test(one ?? '') && SPAN_WORD.has(two) && !/^(?:ago|earlier|later|before|after|early|late)$/u.test(three ?? ''))
+    || (COUNT.test(one ?? '') && SPAN_WORD.has(two) && !(one === 'one' && two === 'day') && !/^(?:ago|earlier|later|before|after|early|late|apart)$/u.test(three ?? ''))
   if (particle === 'on') return DATE_WORD.has(one)
   return particle === 'at' && /^\d{1,2}$/u.test(one ?? '') && (two === ':' || two === 'a.m.' || two === 'p.m.')
 }
