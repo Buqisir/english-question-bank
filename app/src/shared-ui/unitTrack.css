@@ -14,7 +14,9 @@
   background: var(--eqb-color-border-strong);
 }
 
-.unit-track > i[data-mark]:not([data-mark='new'])::before {
+/* 涂墨的两种逐个写名字，不写成「不是没练过」：:not() 会多算一级，把下面半格那条盖掉，有错就涂成整格。 */
+.unit-track > i[data-mark='right']::before,
+.unit-track > i[data-mark='wrong']::before {
   position: absolute;
   inset: 0;
   background: var(--eqb-color-action);

@@ -132,7 +132,7 @@
   cursor: pointer;
 }
 
-.listening-dictation-number:hover:not(:disabled) { background: var(--eqb-color-state-hover); }
+.listening-dictation-number:hover:not(:disabled, [data-sounding]) { background: var(--eqb-color-state-hover); }
 .listening-dictation-number:disabled { color: var(--eqb-color-text-faint); border-style: dashed; cursor: default; }
 
 .listening-dictation-number[data-current] {
