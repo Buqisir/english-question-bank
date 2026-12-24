@@ -225,6 +225,7 @@
   "scripts/verify-listening-precision.mjs": 30.9,
   "scripts/verify-listening-rec.mjs": 9.9,
   "scripts/verify-listening-renditions.mjs": 0.8,
+  "scripts/verify-listening-republish.mjs": 3,
   "scripts/verify-listening-share-page.mjs": 12,
   "scripts/verify-listening-signal.mjs": 14.7,
   "scripts/verify-listening-stored-playback-stream.mjs": 58.5,
