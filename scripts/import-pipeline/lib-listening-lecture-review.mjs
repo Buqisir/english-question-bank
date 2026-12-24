@@ -18,13 +18,21 @@ const draftFile = ctx => path.join(ctx.fast, 'listening-analysis-authored.json')
 // Only the explanation itself: recLabels sit in the same file and are corrected on their own.
 export const listeningDraftDigest = file => digestJson(readJson(file).analysis)
 
-// The next step of the review, or null when there is nothing to review: no draft of this import, or
-// a version already sealed or online before this review existed (repairs keep their own flow).
-export function advanceListeningLectureReview(ctx, { repair = false } = {}) {
+/** Work on a version that is already online: repairs and re-cuts keep their own flow. */
+export const repairsOnlineVersion = ({ state, paperDir }) => Boolean(state.data?.feedbackFix || state.data?.listeningRedo
+  || existsSync(path.join(paperDir, 'signals/review-restore.json')))
+
+// The next step of the review, or null when there is nothing to review: no draft of this import, a
+// version already sealed or online before this review existed, or a re-cut that keeps the explanation
+// (listening-redo proves that itself). `finish`, `submit` and the batch all judge by this one rule.
+export function advanceListeningLectureReview(ctx) {
+  const { steps, data } = ctx.state
+  if (data?.listeningRedo) return null
   const draft = draftFile(ctx)
-  if (!existsSync(draft)) return null
   const directory = reviewDirectory(ctx)
-  if (!readLectureReview(directory).rounds.length && (repair || ctx.state.steps['local-preview']?.finishedAt)) return null
+  const begun = readLectureReview(directory).rounds.length > 0
+  if (!begun && (repairsOnlineVersion(ctx) || steps.push?.finishedAt || steps['local-preview']?.finishedAt)) return null
+  if (!existsSync(draft)) return begun ? { action: 'missing' } : null
   return advanceLectureReview({ directory, reviewers: lectureReviewerCount(ctx.paperId),
     drafts: { [LISTENING_LECTURE_GROUP]: listeningDraftDigest(draft) } })
 }
@@ -44,6 +52,9 @@ export function listeningLectureReviewers(ctx, review) {
 // What stops the preview or submission, as { message, details } for fast-import's Stop, or null.
 export function listeningLectureStop(ctx, review, { resume }) {
   if (!review) return null
+  if (review.action === 'missing') {
+    return { message: `听力讲解复核过，但讲解稿 ${relative(draftFile(ctx))} 不见了，对不上复核记录。找回原稿，或重跑 after-proofread 重写一份`, details: {} }
+  }
   const finish = `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`
   if (review.action === 'review') {
     const message = `听力讲解还没复核完。把 worker 里的 prompt 原样派出去，写好后运行 ${resume}`

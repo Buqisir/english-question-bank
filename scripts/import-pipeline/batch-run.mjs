@@ -21,6 +21,7 @@ import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
 import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
 import { lectureProblemText, lectureSubmitProblems } from './lib-lecture-install.mjs'
+import { advanceListeningLectureReview, listeningLectureStop } from './lib-listening-lecture-review.mjs'
 import { DONE_SHEET_FILE, doneSheetHeadline, doneSheetLines } from './lib-done-sheet.mjs'
 import { onlyLookMissing, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { LOOK_REQUEST_FILE, walkLookItem } from '../paper-walk/look.mjs'
@@ -877,6 +878,12 @@ export function paperNameKey(name) {
   return String(name).normalize('NFKC').replace(/英语|试题|试卷|考试|高三|年级|学年|第[一二]学期/gu, '')
     .replace(/[\s()（）【】[\]「」“”"'·.,，、:：_-]/gu, '').toLowerCase()
 }
+// BUB-680: judged before the production lock. A stop inside `submit` would read as an unknown upload
+// and pause the whole batch.
+export function assertListeningLectureReviewed(subject) {
+  const stop = listeningLectureStop(subject, advanceListeningLectureReview(subject), { resume: '本批次 --retry' })
+  if (stop) throw new Blocked('needs_listening_review', `${stop.message}\n处理完 --retry`)
+}
 async function submitPaper(ctx, paper) {
   const origin = reviewOrigin()
   if (!paper.done.submit) {
@@ -885,6 +892,7 @@ async function submitPaper(ctx, paper) {
     if (problems.length) {
       throw new Blocked('needs_lecture', `讲评不齐，不能送审：${lectureProblemText(problems)}。换本机绑定跑 preview-local 和 lecture，装回后 --retry`)
     }
+    assertListeningLectureReviewed({ paperId: paper.paperId, fast: fastDir(paper.paperId), paperDir: path.join(papersRoot, paper.paperId), state: fastState(paper.paperId) })
     await production(ctx, paper, 'submit', async () => {
       await health(ctx, origin, '送审前')
       const { ledger, ledgerPath, hashes } = await submissionGuard(ctx, paper, origin)
