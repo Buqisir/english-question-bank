@@ -113,6 +113,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/inline-blank-gloss.test.mjs',
   'scripts/import-pipeline/asr-slot.test.mjs',
   'scripts/import-pipeline/lib-figure-recut.test.mjs',
+  'scripts/import-pipeline/lib-text-gate.test.mjs',
   'scripts/import-pipeline/lib-listening-cut-snap.test.mjs',
   'scripts/import-pipeline/lib-listening-speakers.test.mjs',
   'scripts/import-pipeline/listening-cut-padding.test.mjs',

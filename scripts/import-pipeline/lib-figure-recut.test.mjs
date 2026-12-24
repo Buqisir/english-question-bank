@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { figureFramesDigest } from './fast-import.mjs'
 import { nextRepair, repairRecorded, repairsSpent } from './batch-run.mjs'
 import { checkFigureEdges } from './ocr-proofread.mjs'
 import { cutSides, edgeExcused, edgeShares } from './lib-figure-edges.mjs'
@@ -205,6 +206,19 @@ test('after-proofread stops once for a look at the figures, and again when a fra
 
   // A redo keeps the listening steps; they must not send the run back to the same redo.
   write(stateFile, { paperId, steps: completed([...before, 'asr-apple-rule-v2', 'listening-review']), background: {}, data: { summaryParts: [] } })
+  // An open question of the composed text comes first and names what waits for it (BUB-667).
+  write(materializationFile, { ...materialization, issues: [{ code: 'SYNTHETIC_BLANK_MISSING', message: 'blank 38' }] })
+  const unresolved = run()
+  equal(unresolved.status, 2, unresolved.stderr)
+  match(unresolved.stderr, /SYNTHETIC_BLANK_MISSING[\s\S]*还没查到（要等上面的处理完）：题图、小标题、拼写、写作框、段落/u)
+  equal(existsSync(path.join(work, 'fast/figure-recut')), false)
+  write(materializationFile, materialization)
+
+  const draftFile = path.join(work, 'drafts/q-1.json')
+  const draft = width => ({ items: [{ kind: 'figure', figureRegion: { x: 0.1, y: 0.1, width, height: 0.2 } }] })
+  write(draftFile, draft(0.5))
+  const composed = read(stateFile)
+  write(stateFile, { ...composed, data: { ...composed.data, compiledFrames: figureFramesDigest({ work }) } })
   // The flag cannot stand for pictures nobody was shown.
   const first = run('--issues-resolved', '--figures-checked')
   equal(first.status, 2, first.stderr)
@@ -213,6 +227,15 @@ test('after-proofread stops once for a look at the figures, and again when a fra
   match(JSON.stringify(next()), /figure-recut\/sheet-1\.png/u)
   match(JSON.stringify(next()), /after-proofread \S+ --issues-resolved --figures-checked/u)
   equal(run().status, 2)
+
+  // A frame moved in the draft after the look: the shown picture is still the old one, shown again or not.
+  write(draftFile, draft(0.6))
+  equal(run().status, 2)
+  const moved = run('--figures-checked')
+  equal(moved.status, 2, moved.stderr)
+  match(moved.stderr, /题图框改过.*--redo-from compile/u)
+  equal(read(stateFile).data.figuresChecked, undefined)
+  write(draftFile, draft(0.5))
 
   // Seen: the rest of the run goes on, and the decisions carry the verified digests.
   const state = read(stateFile)

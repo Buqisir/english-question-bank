@@ -443,6 +443,7 @@ async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null
       `最后写 ${decision}：{"decision":"repaired|needs_code_fix|needs_owner|needs_main_review","reason":"中文结论","issuesResolved":false,"redoFrom":null}。`,
       '只有逐条解决 Materialization issues 后才能 issuesResolved:true。解决一条就从 Materialization 的 issues 数组删去该条，并在 edits 记一条（target 指向 #/issues，写明删了哪些 code）；后续生成候选要求该数组为空。仍有未解决的条目就保留它并写 issuesResolved:false。无需重建时 redoFrom:null；',
       `日志说「${FIGURES_LOOK}」时逐张看它列出的图：都对就在结论里加 "figuresChecked":true，不用追加 edits；框漏了画面或带进别的字，写 decision:"needs_main_review"，说明哪张、哪边。没有逐张看过不能写 true。`,
+      '停单可能一次列几项，每项都要处理。要合并段落（paragraph-join.mjs apply，会改 fast/state.json）或改校对底稿 drafts 的，不要动手，写 needs_main_review 并说明是哪一处。',
       '允许建议重建的最早阶段为 presentation，不可重放 OCR 上传或 materialize。',
       '最终回复也写 BATCH_REPAIR=repaired / needs_code_fix / needs_owner / needs_main_review。',
     ].join('\n'), [decision], { retries: 0 })

@@ -83,6 +83,7 @@ import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } fr
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
 import { replayWritingPromptGivens } from './writing-prompt-givens.mjs'
+import { combineStops, textGateIssues, textGateMessage } from './lib-text-gate.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
@@ -761,18 +762,81 @@ async function draftRecordingCuts(ctx) {
   return file
 }
 
+function restoreFigureSizes(ctx, args) {
+  return step(ctx, 'figure-sizes', async () => {
+    const { changes } = await run(ctx, 'figure-sizes', cli('ocr-proofread.mjs', 'figure-sizes', ctx.paperId,
+      ...(args.includes('--body-width-ratio') ? ['--body-width-ratio', option(args, '--body-width-ratio') ?? ''] : [])))
+    if (changes.length) {
+      const logPath = path.join(ctx.work, 'materialization-edits.json')
+      const log = existsSync(logPath) ? readJson(logPath) : { paperId: ctx.paperId, edits: [] }
+      log.edits.push(...changes.map((change) => ({
+        target: `/media[mediaId=${change.mediaId}]/presentation/widthRatio`,
+        reason: `OCR producer 默认图宽 ${change.from}；按原页裁图宽 ${change.cropWidth} ÷ 该页正文宽 ${change.bodyWidth} 还原为 ${change.to}（与 DOCX 图宽比例同口径）。`,
+      })))
+      writeJson(logPath, log)
+    }
+    return { changes: changes.length }
+  })
+}
+
+function reviewSpelling(ctx) {
+  return step(ctx, 'spelling', async () => {
+    const request = path.join(ctx.fast, 'spelling-request.json')
+    const current = sha256(readFileSync(materializationPath(ctx)))
+    // Added writing givens point into the text as it reads after spelling: replayed below, or asked again.
+    setAsideWritingGivens(ctx)
+    if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
+    if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
+    const review = path.join(ctx.fast, 'spelling-review.json')
+    archive(ctx, review)
+    const built = await run(ctx, 'spelling-auto', cli('text-review-parts.mjs', 'auto', request,
+      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
+    await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
+    await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
+    replayWritingGivens(ctx)
+    return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
+  })
+}
+
+// Runs independent checks to the end and reports what they found together (BUB-667). A stop blocks
+// whatever builds on its step: the caller settles there and names what was not reached. A `passing`
+// stop (a look at the pictures) leaves the paper ready for the next step.
+function stopCollector() {
+  const held = []
+  const unchecked = []
+  return {
+    get blocked() { return held.some(stop => !stop.passing) },
+    async hold(label, check) {
+      try { return await check() } catch (error) {
+        if (error instanceof Stop) held.push(error)
+        else if (held.length) unchecked.push(`${label}（${error.message.split('\n')[0].slice(0, 160)}）`)
+        else throw error
+      }
+    },
+    /** `later`: the checks that wait for the answers. */
+    settle(later) {
+      if (!held.length) return
+      const { message, details } = combineStops(held, { unchecked: [...unchecked, later], order: STEP_ORDER })
+      throw new Stop(message, details)
+    },
+  }
+}
+
+const TEXT_CHECKS = '拼写、写作框、段落、断词和破折号、答案抄录、封存核对'
+
 async function afterProofread(ctx, args) {
   const generationPlan = option(args, '--ocr-generation-plan')
   const suppliedCuts = option(args, '--audio-transcript')
   let audioTranscript = suppliedCuts || ctx.state.data.recordingTranscriptCuts
   const sourceManifest = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json'))
+  const early = stopCollector()
   const recordingSealed = sourceManifest.documents.some(document => document.documentId === 'recording-transcript')
   if (audioTranscript && (!hasListening(ctx) || ctx.state.steps.materialize?.finishedAt)) {
     fail('录音转写需要听力音频；已物化时请加 --redo-from materialize')
   }
   if (hasListening(ctx) && !recordingSealed && !audioTranscript && !ctx.state.steps.materialize?.finishedAt) {
     // Owner 2026-12-10: every paper's transcript comes from the recording; cut the ten materials automatically.
-    audioTranscript = await draftRecordingCuts(ctx)
+    audioTranscript = await early.hold('听力切段', () => draftRecordingCuts(ctx))
   }
   const operationPath = path.join(ctx.fast, 'ocr-generation-operation.json')
   if (existsSync(path.join(ctx.fast, 'ocr-generation.lock'))
@@ -783,15 +847,26 @@ async function afterProofread(ctx, args) {
     fail('来源有听力但缺播放音频；请补齐音频。原卷无听力须在 prep 显式声明 --listening absent-by-exam-design')
   }
   if (generationPlan) await startOcrGeneration(ctx, generationPlan)
-  await step(ctx, 'flags-present', () => {
-    const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
-    const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))
-    if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`, { pages: missing })
-    return { pages: covered.size }
+  await early.hold('逐页标记和识别核对', async () => {
+    await step(ctx, 'flags-present', () => {
+      const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
+      const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))
+      if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`, { pages: missing })
+      return { pages: covered.size }
+    })
+    await step(ctx, 'compile', async () => {
+      const frames = figureFramesDigest(ctx)
+      const result = await run(ctx, 'compile', cli('ocr-proofread.mjs', 'compile', ctx.paperId))
+      ctx.state.data.compiledFrames = frames
+      return result
+    })
+    await step(ctx, 'ocr-review', () => runOcrReview(ctx, generationPlan))
   })
-  await step(ctx, 'compile', () => run(ctx, 'compile', cli('ocr-proofread.mjs', 'compile', ctx.paperId)))
-  await step(ctx, 'ocr-review', () => runOcrReview(ctx, generationPlan))
-  await step(ctx, 'materialize', async () => {
+  const notComposed = '段落、空号、写作框、题图（组卷后才能查）'
+  early.settle(notComposed)
+  let composedNow = false
+  await early.hold('组卷', () => step(ctx, 'materialize', async () => {
+    composedNow = true
     if (audioTranscript) {
       ctx.state.data.recordingTranscriptCuts = path.resolve(audioTranscript)
       save(ctx)
@@ -821,7 +896,8 @@ async function afterProofread(ctx, args) {
     await run(ctx, 'materialize', cli('universal-nck1.mjs', 'materialize', ctx.paperId))
     delete ctx.state.data.recordingTranscriptCuts
     return { issues: (readJson(materializationPath(ctx)).issues || []).length }
-  })
+  }))
+  early.settle(notComposed)
   await step(ctx, 'chinese-numbering', () => {
     // An old cached spelling/build must be invalidated before changing its input.
     const later = STEP_ORDER.slice(STEP_ORDER.indexOf('chinese-numbering') + 1)
@@ -835,10 +911,15 @@ async function afterProofread(ctx, args) {
   const materialization = readJson(materializationPath(ctx))
   const declarations = await writePendingDeclarations(ctx, materialization, readFlags(ctx))
   say(`待声明清单 ${path.relative(root, declarations)}`)
-  const trailingHeadings = trailingHeadingHints(materialization)
-  if (trailingHeadings.length) throw new Stop(trailingHeadingMessage(trailingHeadings))
-  const issues = materialization.issues || []
-  if (issues.length && !args.includes('--issues-resolved')) {
+  const text = stopCollector()
+  await text.hold('篇末标题', () => {
+    const trailingHeadings = trailingHeadingHints(materialization)
+    if (trailingHeadings.length) throw new Stop(trailingHeadingMessage(trailingHeadings))
+  })
+  await text.hold('组卷问题', () => {
+    const issues = materialization.issues || []
+    // Nobody has seen the questions of a paper composed in this very run.
+    if (!issues.length || (args.includes('--issues-resolved') && !composedNow)) return
     const givens = issues.some((item) => /_WRITING_SKELETON_AMBIGUOUS$/u.test(item.code))
       ? `\n应用文预给句（答题框里印好的开头/结尾句）：对照原页确认后运行 ocr-proofread.mjs writing-givens ${ctx.paperId} --group <groupId> --refs <预给句 blockId> --agent-confirmed，它会同时清掉这条 issue（还有其他 issue 时命令会拒绝，先处理其他的）；见 ${path.relative(root, declarations)}。`
       : ''
@@ -848,46 +929,24 @@ async function afterProofread(ctx, args) {
       writeTo: path.relative(root, path.join(ctx.work, 'materialization-edits.json')),
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,
     })
-  }
+  })
+  text.settle(`题图、小标题、${TEXT_CHECKS}`)
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
-  await step(ctx, 'figure-sizes', async () => {
-    const { changes } = await run(ctx, 'figure-sizes', cli('ocr-proofread.mjs', 'figure-sizes', ctx.paperId,
-      ...(args.includes('--body-width-ratio') ? ['--body-width-ratio', option(args, '--body-width-ratio') ?? ''] : [])))
-    if (changes.length) {
-      const logPath = path.join(ctx.work, 'materialization-edits.json')
-      const log = existsSync(logPath) ? readJson(logPath) : { paperId: ctx.paperId, edits: [] }
-      log.edits.push(...changes.map((change) => ({
-        target: `/media[mediaId=${change.mediaId}]/presentation/widthRatio`,
-        reason: `OCR producer 默认图宽 ${change.from}；按原页裁图宽 ${change.cropWidth} ÷ 该页正文宽 ${change.bodyWidth} 还原为 ${change.to}（与 DOCX 图宽比例同口径）。`,
-      })))
-      writeJson(logPath, log)
-    }
-    return { changes: changes.length }
-  })
+  await restoreFigureSizes(ctx, args)
   // The figure block step goes here once figure blocks reach the import (BUB-619).
-  await recutFigures(ctx, args)
-  await step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx))
-  await step(ctx, 'spelling', async () => {
-    const request = path.join(ctx.fast, 'spelling-request.json')
-    const current = sha256(readFileSync(materializationPath(ctx)))
-    // Added writing givens point into the text as it reads after spelling: replayed below, or asked again.
-    setAsideWritingGivens(ctx)
-    if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
-    if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
-    const review = path.join(ctx.fast, 'spelling-review.json')
-    archive(ctx, review)
-    const built = await run(ctx, 'spelling-auto', cli('text-review-parts.mjs', 'auto', request,
-      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
-    await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
-    await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
-    replayWritingGivens(ctx)
-    return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
-  })
-  checkWritingGivens(ctx, args)
+  await text.hold('题图', () => recutFigures(ctx, args))
+  if (text.blocked) text.settle(`小标题、${TEXT_CHECKS}`)
+  await text.hold('小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  if (text.blocked) text.settle(TEXT_CHECKS)
+  // From here the checks only read the paper.
+  await text.hold('拼写修订', () => reviewSpelling(ctx))
+  await text.hold('写作框', () => checkWritingGivens(ctx, args))
+  await text.hold('正文段落和用字', () => checkTextGate(ctx, args))
   // A completed submission keeps its original verification evidence.
   const push = ctx.state.steps.push
   const reuseSubmittedAnswers = push?.finishedAt && push.result?.revisionId && ctx.state.steps['answer-check']?.finishedAt
-  const comparison = reuseSubmittedAnswers ? null : answerCheck(ctx)
+  const comparison = reuseSubmittedAnswers ? null : await text.hold('答案抄录核对', () => answerCheck(ctx))
+  text.settle('封存核对（verify）')
   const verified = await step(ctx, 'verify', async () => {
     const result = await run(ctx, 'verify', cli('universal-nck1.mjs', 'verify', ctx.paperId))
     return { sourceDigest: result.sourceDigest, candidateDigest: result.candidateDigest, groups: result.groups, assertions: result.assertions }
@@ -915,6 +974,7 @@ async function afterProofread(ctx, args) {
       const half = Math.ceil(segments.length / 2)
       ctx.state.data.listeningParts = [segments.slice(0, half), segments.slice(half)].filter((part) => part.length)
     }
+    recordRound2Groups(ctx)
     save(ctx)
     return { summaryParts: ctx.state.data.summaryParts.length, listeningParts: ctx.state.data.listeningParts?.length ?? 0 }
   })
@@ -976,6 +1036,19 @@ async function afterProofread(ctx, args) {
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
 }
 
+// Which groups had really changed each time the second round was handed out again. Every worker of the
+// round redoes its part whatever changed: the first batch measures what that costs (BUB-667).
+export function recordRound2Groups(ctx, { groups } = loadNck1ReviewSource(ctx.paperDir).materialization) {
+  const digests = Object.fromEntries(groups.map(group => [group.groupId, digestJson(group)]))
+  const earlier = ctx.state.data.round2Groups
+  if (earlier) {
+    appendFileSync(path.join(ctx.fast, 'round2-redone.jsonl'), `${JSON.stringify({ at: new Date().toISOString(),
+      changedGroups: [...new Set([...Object.keys(earlier), ...Object.keys(digests)])].filter(id => earlier[id] !== digests[id]),
+      groups: groups.length })}\n`)
+  }
+  ctx.state.data.round2Groups = digests
+}
+
 // A finished paper is no longer edited by after-proofread. A push known to have failed finished nothing.
 const finishedPaper = ctx => ctx.state.data.status === 'local_ready' || Boolean(ctx.state.steps['local-preview'])
   || Boolean(ctx.state.steps.push && !reconciledPush(ctx))
@@ -997,6 +1070,13 @@ function figureFrame(ctx, { documentId, page, region }) {
 function figureEdgeReason(ctx, { extraction }) {
   const { draft, pixels } = figureFrame(ctx, extraction)
   return (readJson(draft).items || []).find(item => edgeExcused(item.figureEdgeReason, pixels))?.figureEdgeReason.reason ?? null
+}
+
+// A frame changed in the drafts reaches the picture only through compile.
+export function figureFramesDigest(ctx) {
+  const directory = path.join(ctx.work, 'drafts')
+  const names = existsSync(directory) ? readdirSync(directory).filter(name => name.endsWith('.json')).sort() : []
+  return digestJson(names.map(name => [name, (readJson(path.join(directory, name)).items ?? []).filter(item => item.figureRegion).map(item => item.figureRegion)]))
 }
 
 // Every figure is cut again at the resolution of its page, then somebody looks at all of them once. The
@@ -1050,6 +1130,11 @@ async function recutFigures(ctx, args) {
   if (ctx.state.data.figuresChecked?.digest === digest) return
   // Only pictures an earlier run has shown can be confirmed.
   if (args.includes('--figures-checked') && ctx.state.data.figuresShown === digest) {
+    const { compiledFrames } = ctx.state.data
+    if (compiledFrames && compiledFrames !== figureFramesDigest(ctx)) {
+      const recompile = afterProofreadCommand(ctx, args, '--redo-from compile')
+      throw new Stop(`草稿里的题图框改过，现在的图还是旧框切的，要重建再看一遍：${recompile}`, { resume: recompile })
+    }
     ctx.state.data.figuresChecked = { digest, checkedAt: new Date().toISOString() }
     save(ctx)
     return
@@ -1061,9 +1146,9 @@ async function recutFigures(ctx, args) {
   ctx.state.data.figuresShown = digest
   save(ctx)
   const resume = afterProofreadCommand(ctx, args, '--figures-checked')
-  throw new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
+  throw Object.assign(new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
     + `看框有没有漏掉画面、图注或标签，有没有带进别的字。都对就运行 ${resume}；框不对就改草稿的 figureRegion，用 --redo-from compile 重跑。\n${
-      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume })
+      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume }), { passing: true })
 }
 
 // Read by the done sheet; bound to the verified Candidate like ai-answer-check.json.
@@ -1126,6 +1211,20 @@ function checkWritingGivens(ctx, args) {
   const source = loadNck1ReviewSource(ctx.paperDir)
   const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
   if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
+}
+
+// Broken paragraphs, words and dashes, before the second round reads the text (BUB-667). Once the round
+// is handed out the text is settled; a redo that changes it removes that step again.
+function checkTextGate(ctx, args) {
+  if (finishedPaper(ctx) || ctx.state.steps['round2-requests']?.finishedAt || !hasOcrEvidence(ctx) || !hasOcrConfirmation(ctx)) return
+  const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
+  const source = loadNck1ReviewSource(ctx.paperDir)
+  const issues = textGateIssues({ paperDir: ctx.paperDir, materialization: source.materialization,
+    paragraphJoins: source.paragraphJoins, decisions: readPaperQaDecisions(decisionsFile) })
+  if (!issues.length) return
+  throw new Stop(textGateMessage(issues, { paperId: ctx.paperId, decisionsFile: path.relative(root, decisionsFile),
+    drafts: path.relative(root, path.join(ctx.work, 'drafts')) }),
+  { writeTo: path.relative(root, decisionsFile), resume: afterProofreadCommand(ctx, args) })
 }
 
 // ---------- finish ----------
@@ -3864,7 +3963,9 @@ async function runCommand(command, paperId, args) {
   } catch (error) {
     nextFeed.queue.length = 0
     if (error instanceof Stop) {
-      enqueue(nextFeed, { kind: 'judgement', tier: 'strong', message: error.message, ...error.details })
+      for (const { stops: _stops, ...item } of error.details.stops ?? [{ message: error.message, ...error.details }]) {
+        enqueue(nextFeed, { kind: 'judgement', tier: 'strong', ...item })
+      }
       // Only a stop that names its resume command gets one; otherwise the message says what to run.
       setNext(nextFeed, error.details.resume ?? null)
       record({ status: 'blocked', message: error.message })

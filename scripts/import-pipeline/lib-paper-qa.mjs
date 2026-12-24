@@ -53,7 +53,7 @@ const SKIPPED_PRODUCTS = new Set(['analysis'])
 
 // One key per issue, shared by every product that shows it: the same text problem in the Screen
 // and three question PDFs is one repair (合格标准文档「网页和 PDF 同源」).
-function issueKey(finding, text) {
+export function issueKey(finding, text) {
   // The spot itself with a little context, whitespace removed: PDF line breaks and columns
   // differ per product, a wider window would split one issue into several.
   const spot = text && Number.isInteger(finding.index)
@@ -192,7 +192,7 @@ function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
   const add = (blockIds, ruleId, excerpt, message) => {
     if (settled.has(pair(...blockIds))) return
     settled.add(pair(...blockIds))
-    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate',
+    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate', blockIds,
       message: `${message}；对原卷核过，是同一段就用 repair-from-walk 合段，不重打原文`, excerpt, products: [{ product: 'data' }] })
   }
   for (const row of lineWraps) add(row.detail.blockIds, row.ruleId, row.excerpt, '原卷版面上是同一段，被拆成了两段')
@@ -341,6 +341,7 @@ export function readPaperQaDecisions(file) {
 // A decision names one issue by its key, or a whole rule as "rule:<ruleId>" (e.g. every section
 // heading of a product rendered by code that is not yet fixed).
 // "The check did not run" (L0.*) is never decidable: only a re-run finish clears it.
+export const isDecided = (issue, decisions) => decided(issue, decisions)
 const decided = (issue, decisions) => !issue.ruleId.startsWith('L0.')
   && (decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`))
 
