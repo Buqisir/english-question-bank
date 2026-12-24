@@ -169,6 +169,7 @@ export function assertFigureBlock(block, media) {
     if (Object.hasOwn(part, 'color')) colour(part.color, `${where}.color`)
     if (Object.hasOwn(part, 'size') && !(Number.isFinite(part.size) && part.size > 0 && part.size <= height)) throw new Error(`${where}.size: invalid`)
     if (Object.hasOwn(part, 'rotate') && !(Number.isFinite(part.rotate) && part.rotate !== 0 && Math.abs(part.rotate) <= 90)) throw new Error(`${where}.rotate: -90 to 90, not 0`)
+    if (part.rotate && part.border && !['none', 'single'].includes(part.border)) throw new Error(`${where}.rotate: not inside a fancy border`)
   })
   const worded = block.parts.filter(part => part.paragraphs)
   worded.forEach((part, index) => worded.slice(index + 1).forEach(other => {
@@ -187,6 +188,10 @@ export function assertFigureBlock(block, media) {
   if (block.stack === FIGURE_WHOLE) return block
   // 手机上下排的顺序：除了线，每个构件都要排到，正好一次。
   if (!Array.isArray(block.stack) || block.stack.length === 0) throw new Error(`${at}.stack: expected order`)
+  // 上下排以后，框外的字都落在白纸上；压在色块上的浅色字要写进带底色的框里。
+  for (const part of block.parts) {
+    if (part.kind === 'text' && part.color && figureContrast(part.color, '#fff') < MIN_CONTRAST) throw new Error(`${at}.parts: ${part.id} is too faint on paper, put it in a filled box`)
+  }
   const seen = new Set()
   const placed = (id, where) => {
     if (!byId.has(id) || byId.get(id).kind === 'line' || seen.has(id)) throw new Error(`${where}: unknown or repeated part ${id}`)
