@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, findSpill, lowestLeading, makeApplicationRoom, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
+  BLOCK_PLANNER_VERSION, NO_LISTENING_TIERS, applicationHeightNeeded, blankInBox, blockHeight, boxGrowth, findSpill, growBoxes, lowestLeading, makeApplicationRoom, roomInBlocks, sameLayout, searchSmallPrint, solveBlockPlan, splitUnits, validateBlockPlan, writingLayouts, tierForLeading,
 } from './blockStudentPdf.mjs'
 
 const strict = NO_LISTENING_TIERS.find(tier => tier.tier === 'strict')
@@ -183,9 +183,9 @@ test('a k-page block fills k − 0.5 pages, unless it cannot fit one page fewer 
 // 有听力小字 (R1, 12-22): a fake paper, `pagesAt(lh, box)` its page count and
 // `broken(lh, box, cuts)` a page break in the wrong place.
 const smallBoxes = [[65, 57], [55, 47], [45, 37], [35, 27], [24, 24]].map(([application, continuation]) => ({ application, continuation }))
-async function searchSmall({ pagesAt, broken = () => false, overflow = () => false, ownPage = null, start = 15 }) {
+async function searchSmall({ pagesAt, broken = () => false, overflow = () => false, ownPage = null, start = 15, grow }) {
   const seen = []
-  const pick = await searchSmallPrint({ boxes: smallBoxes, floor: { application: 24, continuation: 24 }, estimate: () => start, ownPage,
+  const pick = await searchSmallPrint({ boxes: smallBoxes, floor: { application: 24, continuation: 24 }, estimate: () => start, ownPage, ...(grow ? { grow } : {}),
     fits: result => result.pageCount <= 8 && !result.broken,
     render: async (lh, box, cuts) => {
       seen.push([lh, box.application])
@@ -304,4 +304,97 @@ test('应用文框: the blank is the largest gap between the box edges and its g
   assert.deepEqual(rounded(blankInBox({ box, lines: [at(3, 8)] })), [57, 8]) // salutation only
   assert.deepEqual(rounded(blankInBox({ box, lines: [at(50, 55), at(57, 62)] })), [50, 15]) // closing only: the room is above
   assert.equal(blankInBox(null), null)
+})
+
+// Guidance 12-24 (R3): blank at the foot of the writing pages goes back to the boxes.
+test('答题框加高: the blank goes to the boxes up to the standard sizes, on a shared page to the one further from it', () => {
+  const at = (application, continuation, box = { application: 36, continuation: 24 }) => boxGrowth(box, { application, continuation }).at(-1)
+  // 2023 新课标 I: 32mm under the application, 94mm under the continuation.
+  assert.deepEqual(at({ page: 7, freeMm: 32 }, { page: 8, freeMm: 94 }), { application: 65, continuation: 57 })
+  assert.deepEqual(at({ page: 7, freeMm: 10.9 }, { page: 8, freeMm: 0.9 }), { application: 46, continuation: 24 })
+  // One page: 20mm between them, application 29 and continuation 33 short of the standard.
+  assert.deepEqual(at({ page: 8, freeMm: 20 }, { page: 8, freeMm: 20 }), { application: 44, continuation: 36 })
+  assert.deepEqual(boxGrowth({ application: 65, continuation: 57 }, { application: { page: 7, freeMm: 90 }, continuation: { page: 8, freeMm: 90 } }), [])
+  assert.deepEqual(boxGrowth({ application: 24, continuation: 24 }, {}), [])
+})
+
+test('答题框加高: a box never shrinks, and one that cannot take all its room does not hold the other back', async () => {
+  const box = { application: 30, continuation: 24 }
+  const room = { application: { page: 7, freeMm: 20 }, continuation: { page: 8, freeMm: 50 } }
+  const grow = async (works, on = room) => { const seen = []; const plan = await growBoxes({ box, room: on, attempt: async size => { seen.push(size); return works(size) ? { box: size } : null } }); return { plan, seen } }
+  const all = await grow(() => true)
+  assert.deepEqual([all.plan.box, all.seen.length], [{ application: 50, continuation: 57 }, 1])
+  assert.deepEqual((await grow(size => size.application <= 41)).plan.box, { application: 41, continuation: 57 })
+  assert.deepEqual((await grow(size => size.application <= 30 && size.continuation <= 40)).plan.box, { application: 30, continuation: 40 })
+  const refused = await grow(() => false)
+  assert.equal(refused.plan, null)
+  assert.ok(refused.seen.every(size => size.application >= 30 && size.continuation >= 24))
+  const shared = { application: { page: 8, freeMm: 12 }, continuation: { page: 8, freeMm: 12 } }
+  assert.deepEqual((await grow(size => size.application + size.continuation <= 60, shared)).plan.box, { application: 34, continuation: 26 })
+})
+
+test('答题框加高: accepted only while every unit keeps exactly its pages', () => {
+  const before = { pageCount: 8, unitPages: { 0: { 1: 500 }, 1: { 1: 100, 2: 300 } } }
+  assert.equal(sameLayout(before, { pageCount: 8, unitPages: { 0: { 1: 500 }, 1: { 1: 100, 2: 340 } } }), true)
+  assert.equal(sameLayout(before, { pageCount: 8, unitPages: { 0: { 1: 500 }, 1: { 2: 400 } } }), false)
+  assert.equal(sameLayout(before, { pageCount: 9, unitPages: before.unitPages }), false)
+})
+
+test('有听力小字: no leading is given for boxes that take back that much blank by themselves', async () => {
+  const pagesAt = (lh, box) => lh <= 15.25 || (lh === 15.5 && box.application <= 35) ? 8 : 9
+  const at = async box => { const { pick } = await searchSmall({ pagesAt, ...(box ? { grow: async pick => ({ ...pick, box }) } : {}) }); return [pick.lh, pick.box.application] }
+  assert.deepEqual(await at(null), [15.25, 65]) // 35/27 against 65/57: 60mm for one step
+  assert.deepEqual(await at({ application: 65, continuation: 57 }), [15.5, 35])
+  // 2023 四省: one box would still end up smaller, so the step is paid as before.
+  assert.deepEqual(await at({ application: 40, continuation: 57 }), [15.25, 65])
+})
+
+test('有听力小字: opening past 17pt does not use up the blank a waived step counted on', async () => {
+  // 17pt fits 35/27 (its blank would bring 65/57), 16.75pt fits 65/57, 17.5pt fits 35/27 with no blank left.
+  const pagesAt = (lh, box) => lh <= 16.75 || box.application <= 35 ? 8 : 9
+  const grow = async pick => ({ ...pick, box: pick.lh > 17 ? pick.box : { application: 65, continuation: 57 } })
+  const { pick } = await searchSmall({ pagesAt, grow, start: 17.5 })
+  assert.deepEqual([pick.lh, pick.box.application], [17, 35])
+  assert.equal((await searchSmall({ pagesAt, start: 17.5 })).pick.lh, 16.75)
+})
+
+// A two-unit writing paper and a fake render that reads the box heights from the HTML.
+async function fakeRoom({ freeMm, givenMm = null, moves = () => false, box = { application: 30, continuation: 57 } }) {
+  const section = (id, type) => `<section class="question-group" data-canonical-group-id="${id}" data-canonical-group-type="writing"><div class="canonical-${type}-response"></div></section>`
+  const html = `<html><head><style>@page{margin: 21mm 24mm 24mm 24mm;}</style></head><body><header class="canonical-paper-opening"></header>${section('a', 'application')}${section('c', 'continuation')}</body></html>`
+  const seen = []
+  const inspect = (application, lh) => {
+    const pageOfA = moves(application) ? 2 : 1
+    return { clipped: [], figureGaps: [], orphanFigures: [], unitStartLines: {}, unitPages: { 0: { [pageOfA]: 500 }, 1: { 2: 500 } },
+      boxRoom: { application: { page: 1, freeMm: freeMm - (application - box.application) }, continuation: { page: 2, freeMm: 0 } },
+      applicationRoom: givenMm === null ? null : { givenMm, writableMm: application - givenMm },
+      groups: [{ id: 'a', pages: [pageOfA], fragments: [{ page: 1, height: 500 }], applicationPresent: true, applicationPromptPages: [1], applicationAnswerPages: [1], applicationPromptPage: 1, applicationAnswerPage: 1 },
+        { id: 'c', pages: [2], fragments: [{ page: 2, height: 500 }], continuationAnswerPages: [2], continuationMaterialPages: [2] }], lh }
+  }
+  const render = async text => {
+    const application = Number(/canonical-application-response\{height:(\d+)mm/.exec(text)[1])
+    const lh = Number(/data-pdf-block="0"\]\{--paper-seven-baseline:([0-9.]+)pt/.exec(text)[1])
+    seen.push([application, lh])
+    return { pageCount: 2, inspection: inspect(application, lh), pdfBytes: Buffer.from(String(application)) }
+  }
+  const { groups, ...first } = inspect(box.application, 16)
+  const blocks = [{ from: 0, to: 0, span: 1, lh: 16, box: { application: box.application } }, { from: 1, to: 1, span: 1, lh: 16, box: { continuation: 57 } }]
+  const out = await roomInBlocks({ html, edition: 'noListening8', units: splitUnits(html).units, blocks,
+    result: { ...first, pageCount: 2, inspection: groups, figureScales: {} }, min: 14, startRule: { bodyLines: 3, optionLines: 1 }, areaPt: 700, floor: 27, render, log: [] })
+  return { application: out.blocks[0].box.application, lh: out.blocks[0].lh, tight: Boolean(out.tight), seen }
+}
+
+test('答题框加高: a finished plan takes its blank, unless a group would change page', async () => {
+  assert.equal((await fakeRoom({ freeMm: 20.5 })).application, 50)
+  assert.equal((await fakeRoom({ freeMm: 20.5, moves: application => application > 41 })).application, 41)
+  assert.deepEqual((await fakeRoom({ freeMm: 0.5 })).seen, [])
+})
+
+test('答题框加高: leading is given to the application box only when its blank does not bring 10mm', async () => {
+  const enough = await fakeRoom({ freeMm: 12, givenMm: 28 })
+  assert.deepEqual([enough.application, enough.lh, enough.seen.length], [42, 16, 1])
+  // 3mm of blank is not enough: the room search asks for 38mm (28mm of given lines + 10).
+  const short = await fakeRoom({ freeMm: 3, givenMm: 28 })
+  assert.ok(short.seen.some(([application]) => application === 38))
+  assert.ok(short.application >= 38)
 })

@@ -459,6 +459,20 @@ export async function inspectBlockProduct(page) {
     }
     return { box: { top: outer.top, bottom: outer.bottom }, lines: lines.map(({ top, bottom }) => ({ top, bottom })) }
   }))
+  // Blank height at the foot of the page each writing box is on.
+  const boxRoom = await page.evaluate(() => {
+    const out = {}
+    const pages = [...document.querySelectorAll('.pagedjs_page')]
+    for (const [family, selector] of [['application', '.canonical-application-response'], ['continuation', '.canonical-continuation-response']]) {
+      const found = document.querySelectorAll(`.pagedjs_page ${selector}`)
+      if (found.length !== 1) continue
+      const owner = found[0].closest('.pagedjs_page')
+      const foot = owner.querySelector('.pagedjs_page_content').getBoundingClientRect().bottom
+      const used = Math.max(...[...owner.querySelectorAll('[data-pdf-unit]')].map(unit => unit.getBoundingClientRect().bottom))
+      if (Number.isFinite(used)) out[family] = { page: pages.indexOf(owner) + 1, freeMm: Math.max(0, foot - used) * 25.4 / 96 }
+    }
+    return out
+  })
   const figureGaps = await page.evaluate((fraction) => {
     const pages = [...document.querySelectorAll('.pagedjs_page')]
     const free = content => {
@@ -559,7 +573,7 @@ export async function inspectBlockProduct(page) {
     }
     return out
   })
-  return { groups, clipped, applicationRoom, figureGaps, orphanFigures, unitPages, unitStartLines }
+  return { groups, clipped, applicationRoom, boxRoom, figureGaps, orphanFigures, unitPages, unitStartLines }
 }
 
 // Renders a plan; without fixed figure scales, shrinks whole-image figures
@@ -598,7 +612,7 @@ async function renderPlan(html, edition, plan, render, { generatePdf = true, fig
   }
   return { ...result, inspection: result.inspection.groups, unitPages: result.inspection.unitPages,
     unitStartLines: result.inspection.unitStartLines, orphanFigures: result.inspection.orphanFigures,
-    applicationRoom: result.inspection.applicationRoom, figureScales: scales }
+    applicationRoom: result.inspection.applicationRoom, boxRoom: result.inspection.boxRoom, figureScales: scales }
 }
 
 // Fable 12-18 (BUB-530 review, A/B): a unit that starts inside a block must
@@ -638,6 +652,13 @@ export function applicationHeightNeeded(result, html, { below = APPLICATION_ROOM
   const room = result.applicationRoom
   if (!room || room.writableMm >= below || html.includes('data-canonical-drawing-area-id=')) return null
   return Math.max(24, Math.ceil(room.givenMm + target))
+}
+
+// The same after the box took the blank under it (R3): growing is enough only
+// when it brings the full 10mm; otherwise leading is given as before.
+function heightStillNeeded(before, after, html) {
+  return applicationHeightNeeded(before, html) === null ? null
+    : applicationHeightNeeded(after, html, { below: APPLICATION_ROOM_MM, room: APPLICATION_ROOM_MM })
 }
 
 // Tries to give the application box `application` mm (given lines + 10mm; when
@@ -685,6 +706,56 @@ async function makeRoom({ application, continuation, floor, lh: start, min, atte
   return null
 }
 
+// Guidance 12-24 (R3): blank left at the foot of a finished plan's writing
+// pages goes back to the boxes, 1mm at a time up to the standard sizes. When
+// both boxes share a page, each mm goes to the one further from its standard.
+// Returns the sizes on the way, smallest first; [] when there is nothing to give.
+export function boxGrowth(box, room, families = ['application', 'continuation']) {
+  const short = (size, family) => STANDARD_BOX[family] - size[family]
+  const shared = room.application && room.continuation && room.application.page === room.continuation.page
+  const free = { application: room.application?.freeMm ?? 0, continuation: room.continuation?.freeMm ?? 0 }
+  const sizes = []
+  let size = box
+  for (;;) {
+    const open = families.filter(family => short(size, family) > 0 && free[family] >= 1)
+    if (!open.length) return sizes
+    const next = open.reduce((a, b) => short(size, b) > short(size, a) ? b : a)
+    size = { ...size, [next]: size[next] + 1 }
+    for (const family of shared ? ['application', 'continuation'] : [next]) free[family] -= 1
+    sizes.push(size)
+  }
+}
+
+// Same pages for every unit, and nothing the plan did not already have.
+export function sameLayout(before, after) {
+  const pages = result => JSON.stringify(Object.entries(result.unitPages ?? {}).map(([unit, on]) => [unit, Object.keys(on)]))
+  return after.pageCount === before.pageCount && pages(after) === pages(before)
+}
+
+// `attempt(box)` returns a finished plan with that box, or null when anything
+// but the boxes would change. All the room is tried first; if that is too
+// much, each box alone finds the most it can take. Null: nothing to give.
+export async function growBoxes({ box, room, attempt }) {
+  const all = boxGrowth(box, room)
+  if (!all.length) return null
+  const whole = await attempt(all.at(-1))
+  if (whole) return whole
+  let found = null
+  let reached = box
+  const shared = room.application?.page === room.continuation?.page
+  for (const families of shared ? [['application', 'continuation']] : [['application'], ['continuation']]) {
+    const sizes = boxGrowth(reached, room, families)
+    let low = -1
+    for (let high = sizes.length; low + 1 < high;) {
+      const probe = Math.floor((low + high) / 2)
+      const plan = await attempt(sizes[probe])
+      if (plan) { found = plan; low = probe } else high = probe
+    }
+    if (low >= 0) reached = sizes[low]
+  }
+  return found
+}
+
 // Guidance 12-23: in the 12pt ladder the limit is how much leading the
 // application block gives (≤0.5pt), not the tier's own minimum. It stops at the
 // lowest minimum for that sheet count (8 pages 14pt, three sheets 15pt), and
@@ -698,7 +769,34 @@ export const tierForLeading = (tier, lowest) => laterTiers(tier).find(entry => e
 
 // The block editions: only the block that holds the application changes; every
 // other block and the page count stay as planned.
-async function roomInBlocks({ html, edition, units, blocks, result, min, startRule, areaPt, floor, render, log }) {
+export async function roomInBlocks(options) {
+  const open = await growInBlocks(options)
+  if (heightStillNeeded(options.result, open.result, options.html) === null) return open
+  const roomy = await applicationRoomInBlocks(options)
+  return roomy.tight ? { ...open, tight: applicationHeightNeeded(open.result, options.html) !== null } : { ...roomy, ...await growInBlocks({ ...options, ...roomy }) }
+}
+
+async function growInBlocks({ html, edition, units, blocks, result, startRule, areaPt, render, log }) {
+  const known = lowStarts(blocks, result, areaPt, startRule)
+  const grown = await growBoxes({ box: combinedBox(blocks), room: result.boxRoom ?? {}, attempt: async box => {
+    const next = blocks.map((block, at) => {
+      const has = family => units.slice(block.from, block.to + 1).some(unit => unit[family]) || (at === blocks.length - 1 && block.box[family] !== undefined)
+      return { ...block, box: { ...block.box, ...(has('application') ? { application: box.application } : {}), ...(has('continuation') ? { continuation: box.continuation } : {}) } }
+    })
+    let tried
+    try { tried = await renderPlan(html, edition, next, render, { figureScales: result.figureScales ?? {} }) } catch (error) {
+      if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+      return null
+    }
+    const kept = sameLayout(result, tried) && writingIntact(tried, units)
+      && !lowStarts(next, tried, areaPt, startRule).some(unit => !known.includes(unit))
+    log.push({ grow: box, pages: tried.pageCount, kept })
+    return kept ? { blocks: next, result: tried } : null
+  } })
+  return grown ?? { blocks, result }
+}
+
+async function applicationRoomInBlocks({ html, edition, units, blocks, result, min, startRule, areaPt, floor, render, log }) {
   const application = applicationHeightNeeded(result, html)
   if (application === null) return { blocks, result }
   const index = blocks.findIndex(block => units.slice(block.from, block.to + 1).some(unit => unit.application))
@@ -1005,13 +1103,14 @@ async function planListeningComfort(html, render, noListeningPlan, bodyHtml = nu
 // class (two A3 sheets), so the page count does not compare. Candidates
 // compare by leading up to 17pt, then box, then leading beyond 17pt: 17pt at
 // 10.5pt is the 12pt/19.5pt ratio, and past it a box is worth more than leading.
-// One step (0.25pt) of leading may cost at most 50mm of box.
+// One step (0.25pt) of leading may cost at most 50mm of box, unless `grow` (R3)
+// brings both boxes that far with the blank at the foot of their pages.
 // A smaller box does not always allow a larger leading: it can leave the
 // continuation across pages 7 and 8 or a title at a page foot. So a leading is
 // given up only when even the smallest box is too long for 8 pages; otherwise
 // larger boxes, and the continuation alone on its own last page (Fable 12-18),
 // are tried at that same leading.
-export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, render }) {
+export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, render, grow = async pick => pick }) {
   // Given text grows with the leading, so a box it overflows is out at that
   // leading and above, and stays a candidate below.
   const overflows = []
@@ -1084,9 +1183,16 @@ export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, 
   const total = box => box.application + box.continuation
   const lower = pick && roundStep(pick.lh - STEP)
   const target = pick && lower >= SMALL.min && allowed(lower).find(box => total(box) >= total(pick.box) + SMALL.boxPerStep)
+  let owed = null // the box a waived step would have bought
   for (const cuts of target ? ways : []) {
     const { tooLong, pick: roomier } = await attempt(lower, target, cuts)
-    if (roomier) { pick = await largestBox(lower, cuts, target) ?? roomier; break }
+    if (roomier) {
+      const bigger = await largestBox(lower, cuts, target) ?? roomier
+      // R3: no leading is paid for a box this leading gets for nothing.
+      if (larger(bigger.box, (await grow(pick)).box)) pick = bigger
+      else owed = bigger.box
+      break
+    }
     if (tooLong) break
   }
   // Room left at 17pt opens the leading, never at the cost of the box: up to
@@ -1100,6 +1206,8 @@ export async function searchSmallPrint({ boxes, floor, estimate, ownPage, fits, 
         if (!cuts.length && lh > SMALL.max && pick.pages >= SMALL.budget) continue
         opened ??= (await attempt(lh, pick.box, cuts)).pick
       }
+      // The blank that waived the step above must still be there for the box.
+      if (opened && owed && larger(owed, (await grow(opened)).box)) opened = null
       if (opened) { pick = opened; break }
     }
   }
@@ -1187,7 +1295,27 @@ async function planListening8(html, render) {
   const at = units.findIndex(unit => unit.continuation)
   const ownPage = at > 0 && at === units.length - 1 ? [at] : null
   const estimate = box => largestLeading(model, units, 0, units.length - 1, SMALL.budget, box, { min: SMALL.min - 4, max: SMALL.max + 4 })
-  const searchContinuous = () => searchSmallPrint({ boxes, floor, estimate, ownPage, fits,
+  const grown = new Map() // the search and the finished plan ask about the same pick
+  const grow = async pick => {
+    if (!grown.has(pick.result)) grown.set(pick.result, await growPick(pick))
+    return grown.get(pick.result)
+  }
+  const growPick = async pick => {
+    const known = lowStarts(flow(pick.lh, pick.box, pick.cuts), pick.result, model.areaPt, START_RULE.flex)
+    return await growBoxes({ box: pick.box, room: pick.result.boxRoom ?? {}, attempt: async box => {
+      const plan = flow(pick.lh, box, pick.cuts)
+      let result
+      try { result = await renderPlan(html, 'listening8', plan, render, { generatePdf: false, figureScales: pick.used ?? {} }) } catch (error) {
+        if (error.code !== 'PAPER_LAYOUT_OVERFLOW') throw error
+        return null
+      }
+      const kept = sameLayout(pick.result, result) && fits(result)
+        && !lowStarts(plan, result, model.areaPt, START_RULE.flex).some(unit => !known.includes(unit))
+      log.push({ grow: box, lh: pick.lh, pages: result.pageCount, kept })
+      return kept ? { ...pick, box, result } : null
+    } }) ?? pick
+  }
+  const searchContinuous = () => searchSmallPrint({ boxes, floor, estimate, ownPage, fits, grow,
     render: (lh, box, cuts) => renderFlow(lh, box, cuts, cuts.length ? { fill: 'continuationPage' } : {}) })
   let pick = await searchContinuous()
   let orphanAccepted = false
@@ -1198,11 +1326,14 @@ async function planListening8(html, render) {
   }
   let tight = false
   if (pick) {
+    const { continuation } = pick.box
     const application = applicationHeightNeeded(pick.result, html)
-    if (application !== null) {
-      const { pages, box, lh: start } = pick
+    const planned = pick
+    pick = await grow(pick)
+    if (heightStillNeeded(planned.result, pick.result, html) !== null) {
+      const { pages, lh: start } = pick
       const ways = [[], ...(ownPage ? [ownPage] : [])]
-      const roomy = await makeApplicationRoom({ application, continuation: box.continuation, floor: floor.continuation, lh: start, min: SMALL.min,
+      const roomy = await makeApplicationRoom({ application, continuation, floor: floor.continuation, lh: start, min: SMALL.min,
         attempt: async (lh, tried, enough) => {
           for (const cuts of ways) {
             const { result, cuts: kept, used, overflow } = await renderFlow(lh, tried, cuts, { fill: 'applicationRoom' })
@@ -1215,8 +1346,8 @@ async function planListening8(html, render) {
           }
           return {}
         } })
-      if (roomy) pick = roomy
-      else tight = true
+      if (roomy) pick = await grow(roomy)
+      else tight = applicationHeightNeeded(pick.result, html) !== null
     }
   }
   if (pick) {
