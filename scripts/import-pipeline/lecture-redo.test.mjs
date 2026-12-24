@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -41,6 +41,19 @@ function fixture(t) {
   }
   return { work, draftPath, boundPath, current }
 }
+
+test('the writer gets the fixed text the paper prints, wherever the review found it', () => {
+  const source = { groupId: 'w', writingTask: { givenSkeleton: [{ role: 'title', text: 'Stored' }] } }
+  const candidate = { interpretation: { groups: [{ groupId: 'w', variant: { givenSkeleton: { parts: [{ role: 'closing', blockRef: 'b' }] } },
+    content: { blocks: [{ nodeId: 'b', inlines: [{ text: 'Yours,' }] }] } }] } }
+  deepStrictEqual(writingGivenLines({ candidate }, source), source.writingTask.givenSkeleton)
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'other', givens: [] }] }, source), source.writingTask.givenSkeleton)
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', placed: [{ role: 'closing', blockId: 'b' }] }] }, source),
+    [{ role: 'closing', text: 'Yours,' }])
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', givens: [
+    { role: 'salutation', blockId: 'p', start: 0, end: 3, text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua', ownerRef: 'x' }] }] },
+  { ...source, writingTask: {} }), [{ role: 'salutation', text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua' }])
+})
 
 test('default merge stops when any requested draft is missing', t => {
   const { work, boundPath, current } = fixture(t)
