@@ -15,7 +15,7 @@
 //   qc.mjs blind     --queue q --state s --out f.jsonl                         {"id","text"}，两个模型做同一份
 //   qc.mjs grade     --queue q --state s --answers a --model A --answers2 b --model2 B      {"id","answer"}
 //   qc.mjs challenge --queue q --state s --out f.jsonl                         {"id","text","answers"}
-//   qc.mjs challenged --queue q --state s --answers a --model C                {"id","others":[]}
+//   qc.mjs challenged --queue q --state s --answers a --model C [--answers2 b --model2 D]  {"id","others":[]}
 //   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates"}
 //   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","valid","reason"}]}
 //   qc.mjs label     --queue q --state s --out f.jsonl                         {"id","kind","text"}，细类里程序算不出的
@@ -66,11 +66,15 @@ export function gradeRound(entry, state, picks) {
   return round.every(pick => pick.correct) ? { ...next, phase: 'challenge' } : widen(entry, next, 'blind')
 }
 
-/** 记下别的答案候选。和标准答案一样的不算；没有提示词的空只填一个词，多个词的不算。一个候选都没有就是唯一。 */
+// 题型要求：没有提示词只填一个词；有提示词只能写它的形式，能加的是助动词、be、to、more/most，不能另加关系词、连词、介词或主语。
+const ADDS_A_WORD = /^(?:which|that|who|whom|and|or|but|so|of|by|for|in|with|i|we|you|he|she|it|they|one)\s/i
+const fitsQuestionType = (answer, hint) => (hint ? !ADDS_A_WORD.test(answer) : !/\s/.test(answer))
+
+/** 记下别的答案候选。和标准答案一样的、不合题型要求的不算。一个候选都没有就是唯一。 */
 export function applyChallenge(entry, state, { model, others }) {
   const hint = entry.stages[state.stage].stem.hint
   const candidates = distinct([...state.suspects, ...(others ?? [])])
-    .filter(answer => answerMatchKind(answer, entry.answers) === null && (hint || !/\s/.test(answer)))
+    .filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint))
   const next = { ...state, challenger: model, candidates }
   return candidates.length ? { ...next, phase: 'verify' } : pass(entry, next)
 }
@@ -243,7 +247,11 @@ function main() {
   }
   if (command === 'challenged') {
     const model = required('--model')
-    advance('challenge', readLines(required('--answers')), (entry, value, { others }) => (Array.isArray(others) ? applyChallenge(entry, value, { model, others }) : null))
+    // 两个模型都找时，两份并在一起核。
+    const models = option('--answers2') ? `${model} + ${required('--model2')}` : model
+    const second = new Map(option('--answers2') ? readLines(option('--answers2')).map(line => [line.id, line.others]) : [])
+    advance('challenge', readLines(required('--answers')), (entry, value, { id, others }) => (Array.isArray(others) && (!second.size || Array.isArray(second.get(id)))
+      ? applyChallenge(entry, value, { model: models, others: [...others, ...(second.get(id) ?? [])] }) : null))
     return
   }
   if (command === 'verified') {
