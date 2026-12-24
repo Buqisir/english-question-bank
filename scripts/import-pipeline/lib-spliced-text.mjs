@@ -17,6 +17,10 @@ const ITEM = /^\s*(?:2[1-9]|[3-9]\d)\s*[.．]/u
 const GLOSS = /^[◆★●※]/u
 // A row of the scoring table: 「3」「11-15」.
 const SCORE = /^\d{1,2}(?:\s*[-–—~～]\s*\d{1,2})?$/u
+// Letters that are part of a Chinese sentence: the options of 「题中所给的A、B、C三个选项」, 「AI学习工具」.
+const INITIALS = /(?<=[\p{Script=Han}、])[A-Z]{1,3}(?=[\p{Script=Han}、])|(?<=（\d{1,2}）)[A-Z]{1,3}(?=\p{Script=Han})/gu
+// A proper name in brackets that its Chinese goes on to define: 「剑桥大学（University of Cambridge），是…」.
+const NAME = /(?<=\p{Script=Han})（[A-Z][a-z]+(?: (?:of|the|and|[A-Z][a-z]+)){0,4}）(?=，是)/gu
 const NOTE = /^(?:（[^（）]*）|\([^()]*\))$/u
 const LABELS = /^(?:【[^【】]*】|（[^（）]*）|\([^()]*\)|\s)+$/u
 const given = value => typeof value === 'string' && value.trim() === value && value !== ''
@@ -69,16 +73,19 @@ const shiftTo = (at, edits) => edits.reduce((value, { start, before, after }) =>
 
 // A note of the page: a heading, or a line that opens in Chinese (or with its number or bracket) and holds at most
 // two English words outside quotation marks and Chinese brackets. A transcript also has glosses (「◆ …」「sharp【…】」).
-function isNote(line, { glosses = false } = {}) {
+function isNote(printed, { glosses = false } = {}) {
+  // Any other English in the line, and its capitals count as English too.
+  const chinese = printed.replace(INITIALS, '，')
+  const line = /[A-Za-z]/u.test(chinese) ? printed : chinese
   if (HEADING.test(line)) return true
   if (!HAN.test(line) || SPEAKER.test(line)) return false
   const aside = /（[^（）]*）|\([^()]*\)|【[^【】]*】|“[^“”]*”/gu
   if ((line.match(aside) ?? []).some(part => englishRuns(part).length)) return false
-  const plain = line.replace(aside, part => (HAN.test(part) || part.startsWith('“') ? '，' : part))
+  const plain = (glosses && GLOSS.test(line) ? line.replace(NAME, '，') : line).replace(aside, part => (HAN.test(part) || part.startsWith('“') ? '，' : part))
   if (/[A-Za-z][.!?][^\p{L}]*$/u.test(plain)) return false
   if (glosses && GLOSS.test(line)) {
-    const chinese = plain.search(/\p{Script=Han}|，/u)
-    return words(plain.slice(0, chinese)).length <= 8 && words(plain.slice(chinese)).length < 3
+    const at = plain.search(/\p{Script=Han}|，/u)
+    return words(plain.slice(0, at)).length <= 8 && words(plain.slice(at)).length < 3
   }
   // Behind a label (「（称呼）Dear Peter,」) the line is the text's own.
   if (/^(?:【[^【】]*】|（[^（）]*）|\([^()]*\)|\s)+[^\p{L}]*[A-Za-z]/u.test(line)) return false
@@ -143,7 +150,12 @@ export function planSplicedCut({ materialization, confirmation, review, analysis
   const first = edge === 'end' ? text.lastIndexOf('\n', from - 1) + 1 : text.lastIndexOf('\n', from) + 1
   const last = edge === 'end' ? text.length : (text.indexOf('\n', to) + 1 || text.length + 1) - 1
   const run = nonBlank(text.slice(edge === 'start' ? 0 : first, last))
-  const pages = confirmation.documents.map(document => document.pages.flatMap(page => page.orderedItems.flatMap(item => nonBlank(item.text))))
+  // A table never joins a transcript or an essay, so the lines above and below it count as neighbours too.
+  const linesOf = kept => confirmation.documents.map(document => document.pages.flatMap(page => page.orderedItems.filter(kept).flatMap(item => nonBlank(item.text))))
+  const table = ({ text: rows }) => HAN.test(rows) && !SPEAKER.test(rows) && !englishRuns(rows).length
+    && nonBlank(rows).filter(line => line.includes(' | ')).length > 1
+    && nonBlank(rows).every(line => line.includes(' | ') || /^\p{Script=Han}{1,8}$/u.test(line.trim()))
+  const pages = [...linesOf(() => true), ...linesOf(item => !table(item))]
   if (!pages.some(lines => lines.some((_, at) => run.every((line, offset) => lines[at + offset] === line)))) {
     return { reason: '要删的字和确认稿里挨着的各行对不上' }
   }

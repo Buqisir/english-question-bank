@@ -124,6 +124,33 @@ test('recorded words beside a note stay in the transcript', () => {
   ]) match(plan(fixture(lines.join('\n'), spokenPointer), spoken({ edge, keep })).reason ?? '没有拒收', /录音|一行中间/u)
 })
 
+test('exam instructions, initials, names and tables around the notes do not stop a cut', () => {
+  const lines = ['第一节', '听下面5段录音，从题中所给的A、B、C三个选项中选出最佳选项。', '(Text 1)', ...script]
+  equal(valueAt(plan(fixture(lines.join('\n'), spokenPointer), spoken({ edge: 'start', keep: 'W: The museum' })), spokenPointer), script.join('\n'))
+  const named = [...script, '★ 剑桥大学（University of Cambridge），是一所大学。']
+  equal(valueAt(plan(fixture(named.join('\n'), spokenPointer), spoken({ edge: 'end', keep: 'M: Sure.' })), spokenPointer), script.join('\n'))
+  const tools = [...essay, '（1）AI学习工具简介：介绍你使用的AI学习工具。']
+  equal(valueAt(plan(fixture(tools.join('\n'), essayPointer), { jsonPointer: essayPointer, edge: 'end', keep: 'Li Hua', ownerRef: 'card' }), essayPointer), essay.join('\n'))
+
+  const input = fixture([...script, '多维细目表', '续表'].join('\n'), spokenPointer)
+  const page = input.confirmation.documents[0].pages[0]
+  const item = text => ({ itemId: text, text })
+  page.orderedItems = [...script, '多维细目表', '题型 | 题号\n听力\n一 | 1', '续表'].map(item)
+  equal(valueAt(plan(input, spoken({ edge: 'end', keep: 'M: Sure.' })), spokenPointer), script.join('\n'))
+  for (const between of ['W: One more thing.', '题型 | 题号', 'W: See you then. | M: Bye.\n对话 | 1', 'I love the club | and\nthe nurses | too', '对话\nThe river has been getting warmer | 1\n一 | 2']) {
+    page.orderedItems = [...script, '多维细目表', between, '续表'].map(item)
+    match(plan(input, spoken({ edge: 'end', keep: 'M: Sure.' })).reason ?? '没有拒收', /对不上/u)
+  }
+
+  for (const line of ['★ 剑桥（Now we all go to Cambridge）吧', '★ 好的（See you there）', '★ 再见（See You Tomorrow Tom）', '★ 去吧（see you tomorrow），是的', '好的I will go',
+    '剑桥大学（University of Cambridge），是一所大学。', '参加AI、VR club 活动 now', '他说OKAY、YES好吗 you know']) {
+    match(plan(fixture([...script, line].join('\n'), spokenPointer), spoken({ edge: 'end', keep: 'M: Sure.' })).reason ?? '没有拒收', /录音/u, line)
+  }
+  for (const line of ['（落款）TOM、李华', '（落款）AMY和TOM', '（升华）I中 love it', '（称呼）I、你 am happy', '在A班See you', '（1）TOM、李华', '我在A班 love you all', '（1）TOMMY、李华']) {
+    match(plan(fixture([...essay, line].join('\n'), essayPointer), { jsonPointer: essayPointer, edge: 'end', keep: 'Li Hua', ownerRef: 'card' }).reason ?? '没有拒收', /正文/u, line)
+  }
+})
+
 test('a cut at the head of a transcript moves corrections, listening edits, sentences and quotes with it', () => {
   const first = plan(lectured(), spoken(atStart))
   equal(first.reason, undefined)
