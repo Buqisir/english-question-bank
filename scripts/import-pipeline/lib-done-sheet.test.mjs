@@ -381,7 +381,7 @@ test('the import account signs in once, and only when it is asked for', async t 
   await get.asImporter('/b')
   assert.deepEqual((await get('/c')).body, { cookie: 'eqb_session=walk' })
   assert.deepEqual(signedIn, ['walk', 'importer'])
-  delete process.env[names[0]]
+  delete process.env[names[1]]
   await assert.rejects((await open()).asImporter('/a'), /没有导题账号/u)
 })
 
