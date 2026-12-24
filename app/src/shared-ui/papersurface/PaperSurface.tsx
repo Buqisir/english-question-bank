@@ -738,7 +738,8 @@ function renderCanonicalReadingInlines(
 ): ReactNode {
   return inlines.map((inline) => {
     if (inline.kind === 'media_ref') {
-      const src = `data:${inline.mediaArtifact.mimeType};base64,${inline.mediaArtifact.encodedBytes}`
+      const shown = inline.mediaArtifact.displayVariant ?? inline.mediaArtifact
+      const src = `data:${shown.mimeType};base64,${shown.encodedBytes}`
       const presentation = inline.media.presentation
       return (
         <img

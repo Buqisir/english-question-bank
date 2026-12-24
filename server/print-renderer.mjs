@@ -599,7 +599,8 @@ function canonicalMediaPresentationAttributes(media, extraStyle = '') {
 function renderCanonicalInlineNodes(nodes, tableCell = false) {
   return nodes.map((node) => {
     if (node.kind === 'media_ref') {
-      const src = `data:${node.mediaArtifact.mimeType};base64,${node.mediaArtifact.encodedBytes}`
+      const shown = node.mediaArtifact.displayVariant ?? node.mediaArtifact
+      const src = `data:${shown.mimeType};base64,${shown.encodedBytes}`
       return `<img class="canonical-reading-table-media" data-canonical-content-node-id="${escapeHtml(node.nodeId)}" data-canonical-media-id="${escapeHtml(node.mediaId)}"${canonicalMediaPresentationAttributes(node.media)} src="${escapeHtml(src)}" alt="${escapeHtml(node.alt)}">`
     }
     const marks = node.marks ? ` data-source-marks="${escapeHtml(sourceMarksAttr(node.marks))}"` : ''

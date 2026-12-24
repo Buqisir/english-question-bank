@@ -78,6 +78,7 @@ export type CanonicalReadingSurfaceMediaInline = {
     readonly mimeType: string
     readonly sha256: string
     readonly encodedBytes: string
+    readonly displayVariant?: CanonicalFigureDisplayVariant & { readonly encodedBytes: string }
   }
 }
 
