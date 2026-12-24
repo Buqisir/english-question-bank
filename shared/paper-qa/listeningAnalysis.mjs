@@ -68,7 +68,7 @@ function swappedSpeakers(text, script) {
   }).map(({ excerpt }) => excerpt)
 }
 
-const NOTE = /(?:^|\n)\s*注[:：]|封存|当前原稿|请求指定|原转写|转写此处|录音稿|印刷稿|录音此处|I卷同音频|用词存疑|(?<![\u4e00-\u9fff])转写/u
+const NOTE = /(?:^|\n)\s*注[:：]|封存(?:原文|原稿|转写|稿)|当前原稿|请求指定|原转写|转写此处|录音稿|印刷稿|录音此处|I卷同音频|用词存疑|(?<![\u4e00-\u9fff])转写/u
 
 /** Findings `{ ruleId, level, excerpt, message }`; all are candidates until the library's false reports are read. */
 export function checkListeningAnalysis(analysis) {

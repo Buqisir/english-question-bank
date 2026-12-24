@@ -39,14 +39,16 @@ function sameTurns(material, before) {
   if (chinese.length < 2 || !english.every(({ speaker }) => speaker)) {
     return chinese.length === turns(before, ZH_TURN).length && isDeepStrictEqual(labels(material.translationZh), labels(before))
   }
+  const was = turns(before, ZH_TURN)
   return english.length === chinese.length && !chinese.some(turn => labels(turn.text).length) && english.every(({ speaker }, index) =>
-    !SPEAKERS[speaker] || SPEAKERS[speaker] === chinese[index].speaker.slice(0, 1))
+    // A speaker with a name keeps the label the turn had.
+    SPEAKERS[speaker] ? SPEAKERS[speaker] === chinese[index].speaker.slice(0, 1) : was.length !== chinese.length || was[index].speaker === chinese[index].speaker)
 }
 
 // English as the reader sees it, with the figure before it (「50 dollars」), and whether a source says it word for word.
 const quotes = value => value.match(/(?:\p{Sc}?\d[\d:.,]*[%-]?\s?)?\p{Script=Latin}(?:[^\p{Script=Han}（）“”《》，。；：、？！\n]*[\p{Script=Latin}\d])?/gu) ?? []
 const says = (source, quote) => source.split(quote).some((left, index, parts) => index < parts.length - 1
-  && !/(?:[\p{Script=Latin}\d]|\p{Script=Latin}['’]|\d[,.:])$/u.test(left) && !/^(?:[\p{Script=Latin}\d]|['’]\p{Script=Latin})/u.test(parts[index + 1]))
+  && !/(?:[\p{Script=Latin}\d]|\p{Script=Latin}['’]|\d[,.:])$/u.test(left) && !/^(?:[\p{Script=Latin}\d]|['’]\p{Script=Latin})/u.test(parts[index + 1]) && !(/\d$/u.test(quote) && /^[,.:]\d/u.test(parts[index + 1])))
 
 // The page shows the whole translation and one under each sentence; both must say the same.
 const flat = value => String(value).replace(new RegExp(`^\\s*${LABEL}`, 'gmu'), '').replace(/\s/gu, '')
@@ -98,6 +100,14 @@ export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTex
       // 「选 B」 names an option; it is not a quotation.
       if (!/^[A-H]$/u.test(quote) && !sources.some(source => says(source, quote))) problems.push(`${target} ${field}：英文「${quote}」在这段原文、题干和选项里找不到`)
     }
+  }
+  // 「选 X」 says the official answer.
+  for (const id of new Set(edits.map(edit => edit?.target))) {
+    const [now, was] = [fixed, analysis].map(document => own(document.questions, id))
+    const chosen = value => (String(value).match(/选\s*[A-H](?![\p{Script=Latin}\d])/gu) ?? []).map(hit => hit.at(-1))
+    if (!now) continue
+    const wrong = chosen(now.reasonZh).find(letter => letter !== now.officialAnswer && !chosen(was.reasonZh).includes(letter))
+    if (wrong) problems.push(`${id}：讲解写选 ${wrong}，答案是 ${now.officialAnswer}`)
   }
   for (const [segmentId, material] of Object.entries(fixed.materials)) {
     const mine = edits.filter(edit => edit?.target === segmentId && /^(?:translationZh$|sentences\/)/u.test(edit.field))

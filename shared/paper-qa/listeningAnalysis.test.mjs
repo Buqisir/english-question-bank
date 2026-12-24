@@ -51,5 +51,6 @@ test('LA3: a note on our own transcript, in the translation, the summary or the 
   assert.deepEqual(rules({ transcript, translationZh: `${translationZh}\n注：人名沿用封存转写。` }), ['LA3'])
   assert.deepEqual(rules({ transcript, translationZh, summaryZh: '两人聊天。原转写保留原有用词。', reasonZh: '选 A。转写中的 320 表示 3:20。' }), ['LA3', 'LA3'])
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '选 A。刊名沿用封存原文。' }), ['LA3'])
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '他们把时间胶囊封存在地下，选 A。' }), [])
   assert.deepEqual(rules({ transcript, translationZh, reasonZh: '当前原稿标为女士所说，保留请求指定的官方答案 A。' }), ['LA3'])
 })

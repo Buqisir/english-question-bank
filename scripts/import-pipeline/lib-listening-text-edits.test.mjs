@@ -65,7 +65,7 @@ test('English pieced together from single words is refused', () => {
   assert.throws(() => tried('T', 'B'), /「Bake a walk」/u)
   assert.throws(() => tried('Take a walk', 'tress'), /「tress」/u)
   assert.throws(() => tried('Take a walk', 'ｈａｔｅ'), /「ｈａｔｅ」/u)
-  tried('去散步', '选 B，去散步')
+  tried('去散步', '选 A，去散步')
 })
 
 test('a change on one side only is refused, whatever the two copies said before', () => {
@@ -101,7 +101,7 @@ test('figures and contractions belong to the English they stand with', () => {
   tried('去不了', "去不了（I can't go）")
   paid.materials[T].transcript = 'M: 1,500 dollars, 10% off.\nW: The 9:15 train.'
   tried('去不了', '去不了（1,500 dollars，10% off，9:15 train）')
-  for (const wrong of ['500 dollars', '20% off', '15 train']) assert.throws(() => tried('去不了', `去不了（${wrong}）`), /找不到/u)
+  for (const wrong of ['500 dollars', '20% off', '15 train', 'The 9']) assert.throws(() => tried('去不了', `去不了（${wrong}）`), /找不到/u)
 })
 
 test('edits that undo each other are refused', () => {
@@ -116,4 +116,16 @@ test('a translation that runs on keeps its speakers', () => {
   assert.throws(() => tried('女：', '男：'), /行数或说话人/u)
   assert.throws(() => tried('女：再见。', ''), /行数或说话人/u)
   tried('嗨', '你好')
+})
+
+test('the letter chosen is the official answer', () => {
+  assert.throws(() => run(edit(Q, 'reasonZh', '选 A', '选 B')), /写选 B，答案是 A/u)
+  run(edit(Q, 'reasonZh', '选 A', '所以选 A'))
+})
+
+test('named speakers keep their turns', () => {
+  const named = structuredClone(analysis)
+  Object.assign(named.materials[T], { transcript: 'Tom: I am stressed.\nAnn: Take a walk.', translationZh: '汤姆：我很紧张。\n安：去散步。' })
+  assert.throws(() => editListeningTexts(Buffer.from(JSON.stringify(named)), { paperId: 'paper-x', edits: [
+    edit(T, 'translationZh', '汤姆：', '安德：'), edit(T, 'translationZh', '安：', '汤姆：')] }, options), /行数或说话人/u)
 })
