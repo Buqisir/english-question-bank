@@ -77,7 +77,7 @@ export function sameSpeakerTwice(text) {
   return turns.filter((turn, index) => index && turn.who === turns[index - 1].who).map((turn) => turn.line)
 }
 
-const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.]*\s?\d?\s*[:：]/u
+const LABELLED = /^\s*(?:[(（]?\d+[)）.．]\s*)?(?:【原文】)?[A-Z][A-Za-z.]*(?: [A-Z][A-Za-z.]*)?\s?\d?\s*[:：]/u
 
 /**
  * Lines of a dialogue without a speaker, after a line that ended with its full stop: the rest of the

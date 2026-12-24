@@ -180,6 +180,7 @@ test('X6: a dialogue line without a speaker after a finished one is a turn cut i
   assert.deepEqual(cutTurns('M1: Any bags, Mr.\nJohnson?\nM2: No.'), ['Johnson?'])
   assert.deepEqual(cutTurns('W: The report is\nready.\nM: Good.\n◆ get away 度假\n第一节到此结束。'), [])
   assert.deepEqual(cutTurns('Good morning.\nWelcome to the zoo.'), [])
+  assert.deepEqual(cutTurns('Mr. Smith: Come in.\nWoman: Thanks.\nMr. Smith: Take a seat.'), [], 'a name in two words is a speaker too')
   const { dataQaIssues } = await import('./lib-paper-qa.mjs')
   const { routeOf } = await import('../../shared/paper-qa/walkFindings.mjs')
   const paper = { groups: [], listening: { transcript: [{ segmentId: 'segment-1', text: 'M: Hi.\nLee ee ee\nW: Oh.\nWell.' }] } }
