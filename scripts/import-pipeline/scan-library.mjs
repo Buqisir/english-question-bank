@@ -104,7 +104,7 @@ export function queuePlaces(queues) {
 /** The part of the paper a finding stands in; a script and a model answer are repaired by other rules than the page. */
 const placeOf = ({ at = '', message }) => {
   const [, part, index] = /^\/listening\/(transcript|questions)\/(\d+)/u.exec(at) ?? []
-  return part === 'transcript' ? `听力原文第 ${Number(index) + 1} 段` : part ? '听力题' : /officialModelAnswer/u.test(at) ? '范文' : at ? '题面' : /听力(?:第 \d+ 段的)?原文/u.test(message) ? '听力原文' : ''
+  return part === 'transcript' ? `听力原文第 ${Number(index) + 1} 段` : part ? '听力题' : /officialModelAnswer/u.test(at) ? '范文' : /^[^/]/u.test(at) ? at : at ? '题面' : /听力(?:第 \d+ 段的)?原文/u.test(message) ? '听力原文' : ''
 }
 
 const cell = value => String(value ?? '').replace(/[\t\r\n]+/gu, ' ')
@@ -158,7 +158,8 @@ async function main() {
   for (const report of result.reports) delete report.heard
   // Asked here as well: the server has no full dictionary.
   const isKnown = openFullDictionary() ?? (() => false)
-  for (const report of result.reports) report.issues = settleWords(report.issues, isKnown).map(({ doubt, ...issue }) => issue)
+  if (!openFullDictionary()) console.error('本机没有整本词典：「a lone」这类 WS1 不会自动降成提醒，补上词典后用 --from 重出名单')
+  for (const report of result.reports) report.issues = settleWords(report.issues, isKnown)
   const { summary, tsv, markdown } = libraryList({ reports: result.reports, places, rules: values.rule })
   mkdirSync(values.out, { recursive: true })
   // An earlier scan stays as it is: --papers may have narrowed it here.

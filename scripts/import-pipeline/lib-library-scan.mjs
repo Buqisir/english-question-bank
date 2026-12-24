@@ -11,7 +11,7 @@ import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoin
 import { absentQuoteClicks, judgeLecture, lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { lineWrapRows } from './detect-line-wrap-splits.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
-import { dataQaIssues, issueKey, storedTextIssues } from './lib-paper-qa.mjs'
+import { dataQaIssues, issueKey, referenceTextIssues, storedTextIssues } from './lib-paper-qa.mjs'
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const optional = file => existsSync(file) ? readJson(file) : null
@@ -79,7 +79,7 @@ export function readPublishedPaper(dir) {
   const analysisDir = path.join(dir, 'analyses')
   const analyses = Object.fromEntries((existsSync(analysisDir) ? readdirSync(analysisDir) : []).filter(name => /-analysis-v\d+\.json$/u.test(name))
     .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
-  return { source, materialization, evidence, confirmation, analyses, unchecked, heard,
+  return { source, materialization, review, sourceReferences: optional(path.join(dir, 'source-references-v1.json')), evidence, confirmation, analyses, unchecked, heard,
     asset: optional(path.join(dir, 'paper-asset.json')),
     paragraphJoins: effectiveParagraphJoins(source, read('paragraph-join-review')?.joins ?? []), writingGivens: read('writing-givens-review')?.groups ?? [],
     listeningSegments: playback?.segments ?? [] }
@@ -103,6 +103,7 @@ export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } =
       overwritten: boxes ? overwrittenLines({ evidence, confirmation }) : [], pageMarks: repeatedPageTops(confirmation) }),
     ...storedTextIssues(materialization),
   ]
+  issues.push(...referenceTextIssues({ sourceReferences: paper.sourceReferences, materialization: source, spellingReview: paper.review, known: new Set(issues.map(({ key }) => key)) }))
   const content = asset?.content ?? {}
   for (const group of Object.values(content.groups ?? {})) {
     for (const finding of unbalancedQuotesByParagraph((group.passage?.paragraphs ?? []).map(({ text }) => text ?? ''))) issues.push({ ...finding, key: issueKey(finding) })

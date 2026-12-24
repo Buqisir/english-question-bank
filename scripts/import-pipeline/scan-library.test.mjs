@@ -103,3 +103,25 @@ test('a writing box settled by review is read with it, as the import does', t =>
   publish('paper-settled', true)
   assert.deepEqual(scanRange(root).reports.map(({ issues }) => issues.filter(({ ruleId }) => ruleId.startsWith('G')).length), [1, 0])
 })
+
+test('essays kept only in source-references are read too, in their reviewed wording and as reminders', t => {
+  const root = library(t)
+  const dir = path.join(root, 'paper-d/versions/v1')
+  const essay = 'It will help readers’understanding—a lot.\nIt was —well— fine.'
+  const paragraph = (paragraphId, text) => ({ paragraphId, text })
+  write(path.join(dir, 'source-evidence/m.bin'), { schemaVersion: 'nck1-source-materialization-v4', answers: [], groups: [
+    { groupId: 'g1', family: 'writing', writingTask: { taskType: 'application', officialModelAnswer: essay } },
+    { groupId: 'g2', family: 'writing', writingTask: { taskType: 'continuation' } }] })
+  const start = essay.indexOf('’understanding')
+  write(path.join(dir, 'source-evidence/r.bin'), { schemaVersion: 'source-text-review-v3', targets: [{ jsonPointer: '/groups/0/writingTask/officialModelAnswer', before: essay,
+    corrections: [{ start, before: '’understanding—a', after: '’ understanding – a' }] }] })
+  const none = { entries: [] }
+  write(path.join(dir, 'source-references-v1.json'), { groups: [
+    { groupId: 'g1', essays: { entries: [{ paragraphs: essay.split('\n').map((text, index) => paragraph(`a${index}`, text)) }] }, scoring: none },
+    { groupId: 'g2', essays: { entries: [{ paragraphs: [paragraph('b0', 'our readers’understanding')] }] }, scoring: { entries: [{ paragraphs: [paragraph('c0', 'About 75%of it')] }] } }] })
+  const { issues } = scanRange(root, { papers: ['paper-d'] }).reports[0]
+  const refs = issues.filter(({ at }) => at && !at.startsWith('/'))
+  assert.deepEqual(refs.map(({ ruleId, level, at }) => [ruleId, level, at]), [
+    ['T3.no-space-after-closing-quote', 'candidate', '参考范文'], ['T3.no-space-after-percent', 'candidate', '评分说明']])
+  assert.equal(new Set(issues.map(({ key }) => key)).size, issues.length)
+})

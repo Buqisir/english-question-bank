@@ -30,6 +30,7 @@ import { G2_RULE_ID, checkGivenPlaces, givenLines } from '../../shared/paper-qa/
 import { E3_RULE_ID, E4_RULE_ID, checkSourceEssays } from '../../shared/paper-qa/sourceEssays.mjs'
 import { resolveWritingGivenBlocks } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+import { reviewedEssays, sourceReferenceBlocks } from '../../server/paper-import/sourceReferences.mjs'
 
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
 let dictionary
@@ -285,6 +286,31 @@ export function storedTextIssues(materialization) {
       if (/^T[45]\./u.test(finding.ruleId)) continue
       const key = issueKey(finding, text)
       if (!issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: finding.level, message: finding.message, excerpt: finding.excerpt, at, products: [{ product: 'data' }] })
+    }
+  }
+  return [...issues.values()]
+}
+
+/**
+ * The same rules on the essays and scoring notes of source-references (BUB-679): some papers print their model
+ * answer only from there. The essays take their reviewed wording. Reminders only: what they hold is mostly printed
+ * so, and no repair command changes this file yet. `known`: findings the stored text already gave.
+ */
+export function referenceTextIssues({ sourceReferences, materialization, spellingReview = null, known = new Set() }) {
+  if (!sourceReferences) return []
+  const { paragraphs } = reviewedEssays({ sourceReferences, materialization, spellingReview })
+  const issues = new Map()
+  for (const group of sourceReferences.groups) {
+    for (const [kind, place] of [['essays', '参考范文'], ['scoring', '评分说明']]) {
+      for (const block of group[kind].entries.flatMap(sourceReferenceBlocks)) {
+        if (block.kind !== 'paragraph') continue
+        const text = paragraphs[block.paragraph.paragraphId] ?? block.paragraph.text
+        for (const finding of checkGoldenText(text, { rendered: false, pairQuotes: false })) {
+          if (/^T[45]\./u.test(finding.ruleId)) continue
+          const key = issueKey(finding, text)
+          if (!known.has(key) && !issues.has(key)) issues.set(key, { key, ruleId: finding.ruleId, level: 'candidate', message: finding.message, excerpt: finding.excerpt, at: place, products: [{ product: 'data' }] })
+        }
+      }
     }
   }
   return [...issues.values()]
