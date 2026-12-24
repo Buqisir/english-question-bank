@@ -10,7 +10,7 @@
 | `aac32` | `listening/playback-aac32.m4a`（AAC-LC 32k 单声道，faststart） | 苹果 WebKit（iPhone/iPad/Mac Safari） |
 
 - 存储：侧库 `data/listening-rec/renditions/<playback sha256>.<id>.<webm|m4a>` + 同名 `.json`，按录音内容绑定，不改发布摘要、不重发卷。
-- 上传：导题账号 `PUT /api/listening-renditions/:paperId/:renditionId`，服务器只校验不转码（容器/编码/单声道、时长和 MP3 差 ≤0.1 s、大小上限）；已有音轨返回 `unchanged`，只有 Owner 带 `?replace=1` 才换。
+- 上传：导题账号 `PUT /api/listening-renditions/:paperId/:renditionId`，服务器只校验不转码（容器/编码/单声道、时长和 MP3 差 ≤0.1 s、大小上限）；已有音轨返回 `unchanged`，只有 Owner 带 `?replace=1` 才换。仅 Owner 可见的卷（软发布）也能传：只有这一个请求按 Owner 可见的范围找卷，导题账号仍打不开、听不了那份卷（BUB-667）。
 - 读取：开关打开时 `listeningAudio.renditions` 才出现；静态路由和 MP3 同样支持 Range/206/HEAD、同缓存头。
 - 代码：`shared/listening-renditions/format.mjs`、`server/listening-renditions/`、`scripts/import-pipeline/lib-listening-opus.mjs`、`app/src/features/paper-browse/listeningAudioSource.ts`。
 

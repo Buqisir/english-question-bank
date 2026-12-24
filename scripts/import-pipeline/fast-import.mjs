@@ -922,12 +922,12 @@ async function afterProofread(ctx, args) {
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,
     })
   })
-  text.settle(`题图、小标题、${TEXT_CHECKS}`)
+  text.settle(`题图、篇名和小标题、${TEXT_CHECKS}`)
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
   await restoreFigureSizes(ctx, args)
   // The figure block step goes here once figure blocks reach the import (BUB-619).
   await text.hold('题图', () => recutFigures(ctx, args))
-  if (text.blocked) text.settle(`小标题、${TEXT_CHECKS}`)
+  if (text.blocked) text.settle(`篇名和小标题、${TEXT_CHECKS}`)
   await text.hold('篇名、小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
   if (text.blocked) text.settle(TEXT_CHECKS)
   // From here the checks only read the paper.

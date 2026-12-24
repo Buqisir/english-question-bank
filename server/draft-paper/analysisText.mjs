@@ -201,7 +201,7 @@ export function loadGroupOfficialModelAnswers(items, deps) {
     const groupId = detail.id
     // 和讲评页一样，范文按整段读（BUB-667）。
     const writing = writingAnalysisForReading(readGroupAnalysis(deps, groupId, 'writing-analysis-v1.json', writingByAssetDir),
-      readGroupFile(deps, groupId, 'source-references-v1.json', writingByAssetDir))
+      () => readGroupFile(deps, groupId, 'source-references-v1.json', writingByAssetDir))
     const officialModelAnswer = writing?.groups?.[groupId]?.writing?.officialModelAnswer
     if (typeof officialModelAnswer === 'string' && officialModelAnswer.trim()) {
       result.set(groupId, officialModelAnswer)
