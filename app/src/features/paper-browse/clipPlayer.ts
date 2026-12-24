@@ -247,7 +247,8 @@ export class ClipPlayer {
     const { audio } = this
     const attempt = ++this.attempt
     audio.muted = false
-    this.set('playing')
+    // 正缓冲着又按了一次（playOn）：还是同一次缓冲，提示不闪，记的时长也不从头算。
+    if (this.state.phase !== 'buffering' || audio.readyState >= HAVE_FUTURE_DATA) this.set('playing')
     this.waitForData()
     cancelAnimationFrame(this.frame)
     this.frame = requestAnimationFrame(this.watch)
