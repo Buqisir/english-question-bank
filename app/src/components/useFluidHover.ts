@@ -17,7 +17,7 @@
  *
  * Algorithm (the whole of it): measure item boxes on pointer entry, and again
  * whenever the items can have changed under a still pointer (the list renders
- * again, an item or the container changes size); on every move light the item
+ * again, an item or the container changes size, rows finish sliding); on every move light the item
  * with the smallest distance along the list axis. Inside an item the distance is 0; between
  * items the nearer edge wins — no dead zones, no flicker.
  *
@@ -26,6 +26,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type MouseEventHandler, type RefObject } from 'react'
+import { FLIP_ANIMATION_ID } from '../shared-ui/flip.ts'
 
 /**
  * 容器（或它的祖先）带 CSS zoom 时（整卷页 ≥1440 讲评栏整栏 zoom 15/14、投屏 1.6），getBoundingClientRect
@@ -119,6 +120,9 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
   const shownRef = useRef(false)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const itemObserverRef = useRef<ResizeObserver | null>(null)
+  /** Rows still sliding (shared-ui/flip.ts) when the boxes were measured; measure again once they land. */
+  const slidingRef = useRef<Promise<unknown> | null>(null)
+  const remeasureRef = useRef<() => void>(() => {})
   const gapClickPx = gapClick === false ? 0 : gapClick === true ? DEFAULT_GAP_CLICK_PX : gapClick
   const gapAxis = axis === 'xy' || gapMax === undefined ? null : axis
 
@@ -149,6 +153,12 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     itemsRef.current = items
     rectsRef.current = items.map(toRect)
     hitRectsRef.current = hitArea ? items.map((element) => toRect(hitArea(element))) : rectsRef.current
+    // 走位中的行（卷行展开、收起）量到的是半路的位置，而走位演完不发 transitionend：等它们落定再量一次。
+    const sliding = container.getAnimations?.({ subtree: true }).filter((animation) => animation.id === FLIP_ANIMATION_ID) ?? []
+    if (sliding.length === 0) { slidingRef.current = null; return }
+    const landed = Promise.allSettled(sliding.map((animation) => animation.finished))
+    slidingRef.current = landed
+    void landed.then(() => { if (slidingRef.current === landed) remeasureRef.current() })
   }, [itemSelector, isItemDisabled, hitArea])
 
   /**
@@ -243,6 +253,9 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     const next = pick(...local)
     paint(next, next !== null && !inExtraArea(next, ...local))
   }, [measure, toLocal, pick, paint, inExtraArea, overExcluded])
+  useLayoutEffect(() => {
+    remeasureRef.current = remeasure
+  }, [remeasure])
 
   /**
    * A hidden highlight keeps its last box while it fades out in place, but a
@@ -281,6 +294,7 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
       observer?.disconnect()
       itemObserverRef.current = null
       itemsRef.current = []
+      slidingRef.current = null
     }
   }, [remeasure, collapse])
 

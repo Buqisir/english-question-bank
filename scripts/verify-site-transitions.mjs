@@ -21,7 +21,7 @@
 // 二期第一批（BUB-500「让卷行展开和讲评栏开合不跳」，浏览页把题库乘成 10 套卷）：
 // 10. 展开卷行：被点的行每一帧不动；下面一行连续走（最快一帧不超过全程 15%）；任何一帧折叠块露出的下沿都不压到下一行；
 //     落定后不再动；页面不自己滚。
-// 11. 收起：同上，比展开先落定（快一档）。
+// 11. 收起：同上，比展开先落定（快一档）；展开、收起后移到下面一行，悬停灰底罩在那一行上（电脑）。
 // 12. 展开到一半再点：从当前位置收回，下一行没有一帧跳（一帧不超过折叠块高度的 15%）。
 // 13. 开着一行再点另一行（一收一开）：被点的行不动或连续走，任何一帧收起的内容不压到下面的行。
 // 14. 键盘开合（Enter）：不走位，直接到。
@@ -1766,14 +1766,16 @@ async function main() {
         // 悬停灰底要贴着鼠标下那一枚：点开、收起一类时胶囊换了位置而那一排大小不变，灰底原来停在旧位置（Owner 2026-12-23 报）。
         const hoverFit = () => seriesRow.evaluate((el) => {
           const box = el.getBoundingClientRect()
-          const read = (name) => Number.parseFloat(getComputedStyle(el).getPropertyValue(name))
+          // 量画出来的那块灰底，不读内部变量：盖住、淡出、位置高低都算
+          const slab = getComputedStyle(el, '::before')
+          const at = new DOMMatrixReadOnly(slab.transform)
           const under = [...el.querySelectorAll('.concierge-browse-chip')].find(item => item.matches(':hover'))
           const item = under?.getBoundingClientRect()
           const lit = [...el.querySelectorAll('[data-fluid-hover-active]')]
-          return { name: under?.textContent, lit: lit.map(node => node.textContent), shown: read('--fh-o'),
-            dx: item ? box.x + read('--fh-x') - el.scrollLeft - item.x : null, dw: item ? read('--fh-w') - item.width : null }
+          return { name: under?.textContent, lit: lit.map(node => node.textContent), shown: slab.visibility === 'visible' ? Number(slab.opacity) : 0,
+            off: item ? [box.x + at.e - el.scrollLeft - item.x, box.y + at.f - el.scrollTop - item.y, Number.parseFloat(slab.width) - item.width, Number.parseFloat(slab.height) - item.height] : null }
         })
-        const fits = (fit) => fit.shown === 1 && fit.lit.length === 1 && fit.lit[0] === fit.name && Math.abs(fit.dx) < 1 && Math.abs(fit.dw) < 1
+        const fits = (fit) => fit.shown === 1 && fit.lit.length === 1 && fit.lit[0] === fit.name && fit.off.every(value => Math.abs(value) < 1)
         await page.goto(`${origin}/?view=browse&f.sourceType=mock_exam`, { waitUntil: 'networkidle' })
         await page.waitForTimeout(600)
         const closed = await chip('名校联考').boundingBox()
@@ -1961,6 +1963,34 @@ async function main() {
       check(label('收起卷行：下面一行连续走（最快一帧 ≤ 全程 15%）'), steep.total > 8 && steep.smooth, JSON.stringify(steep))
       check(label('收起卷行：收着的内容不压到下一行'), rows.overlaps.length === 0, JSON.stringify(rows.overlaps[0]?.rows.slice(1, 3)))
       check(label('收起卷行：比展开先落定（快一档）'), rows.settledAt !== null && rows.settledAt < expandSettled, `collapse ${rows.settledAt}ms, expand ${expandSettled}ms`)
+      // 行走位时量到的是半路的位置，走完要重量：展开、收起后鼠标不离开列表，移到下面一行，灰底要罩在那一行上（BUB-570）。
+      if (mode === 'desk') {
+        const slabFits = async (name) => {
+          const next = await rowHit(2).boundingBox()
+          await page.mouse.move(next.x + 160, next.y + next.height / 2, { steps: 4 })
+          await page.waitForTimeout(300)
+          const slab = await page.locator('.concierge-paper-list').filter({ has: page.locator('[data-paper-row-key]') }).first().evaluate((list) => {
+            const style = getComputedStyle(list, '::before')
+            const heads = [...list.querySelectorAll('.concierge-paper-row-head')]
+            const head = heads.find(item => item.matches(':hover'))
+            const box = head?.getBoundingClientRect()
+            const height = Number.parseFloat(style.height)
+            const top = list.getBoundingClientRect().y + new DOMMatrixReadOnly(style.transform).f
+            return { row: heads.indexOf(head), lit: heads.findIndex(item => item.hasAttribute('data-fluid-hover-active')),
+              shown: style.visibility === 'visible' ? Number(style.opacity) : 0,
+              // 行的灰底上下各收 4px，两头收得一样多才算罩正。
+              above: box ? top - box.y : null, below: box ? box.bottom - top - height : null }
+          })
+          check(label(name), slab.row === 2 && slab.lit === 2 && slab.shown === 1
+            && Math.abs(slab.above - slab.below) < 2 && slab.above > -1 && slab.above < 8, JSON.stringify(slab))
+        }
+        await slabFits('收起卷行后移到下面一行：悬停灰底罩在那一行上')
+        await clickRow(1)
+        await page.waitForTimeout(1300)
+        await slabFits('展开卷行后移到下面一行：悬停灰底罩在那一行上')
+        await clickRow(1)
+        await page.waitForTimeout(1300)
+      }
 
       // 12. 展开到一半再点
       await page.waitForTimeout(300)
