@@ -47,16 +47,20 @@ test('done clears next; failed keeps the log path; unknown status and kindless i
 })
 
 test('each dispatched kind names a role that exists; a paper without the record stays on general subagents', () => {
-  const items = [{ kind: 'worker', round: 1 }, { kind: 'worker', round: 2 }, { kind: 'worker' }, { kind: 'lecture' }, { kind: 'lecture-review' }]
+  const items = [{ kind: 'worker', round: 1 }, { kind: 'worker', round: 2 }, { kind: 'worker' }, { kind: 'lecture' }, { kind: 'lecture-review' },
+    { kind: 'reading-cards' }, { kind: 'reading-cards-check' }]
   const roles = items.map(item => withAgent(item, 'light').agent)
-  assert.deepEqual(roles, ['import-proofreader', 'import-writer', 'import-writer', 'import-writer', 'import-reviewer'])
+  assert.deepEqual(roles, ['import-proofreader', 'import-writer', 'import-writer', 'import-writer', 'import-reviewer', 'import-writer', 'import-fact-checker'])
   for (const role of roles) {
     const text = readFileSync(new URL(`../../.claude/agents/${role}.md`, import.meta.url), 'utf8')
     assert.match(text, new RegExp(`^name: ${role}$`, 'mu'))
     // Without a tools line the role inherits every connector and the background comes back.
     assert.match(text, /^tools: \S/mu)
     assert.match(text, /\.agents\/worker\.md/u)
+    // Only the card checker reads the web, and no import role can edit through anything else.
+    assert.equal(/^tools: .*Web/mu.test(text), role === 'import-fact-checker')
   }
+  assert.notEqual(WORKER_TIERS['reading-cards'], WORKER_TIERS['reading-cards-check'])
   for (const recorded of ['general', undefined]) for (const item of items) assert.equal(withAgent(item, recorded).agent, 'general-purpose')
   // Measured worse in the light role, so it never uses it.
   assert.ok(WORKER_TIERS['listening-analysis'])

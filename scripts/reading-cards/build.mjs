@@ -19,7 +19,7 @@ const PASSAGES = {
 }
 
 /** 题干整行、没有题干的题（完形）的选项整行，在卷面上是「选这道题」的按钮，里面放不了标记。 */
-function insideQuestionButton(leaf, source) {
+export function insideQuestionButton(leaf, source) {
   if (leaf.kind === 'question-stem') return true
   if (leaf.kind !== 'option') return false
   const questionId = leaf.id.slice(0, leaf.id.lastIndexOf(':'))
@@ -32,15 +32,16 @@ export function buildPaperCards({ paperId, rows, source, conceptIds = {} }) {
   const notes = []
   const concepts = {}
   const cards = rows.flatMap(row => {
+    // 导题写的行直接带题组号，手工写的表用篇名。
     const pattern = PASSAGES[row.passage]
-    const leaves = source.streams.filter(stream => pattern && stream.groupId && pattern.test(stream.groupId))
+    const leaves = source.streams.filter(stream => stream.groupId && (row.groupId ? stream.groupId === row.groupId : pattern?.test(stream.groupId)))
       .flatMap(stream => stream.leaves.filter(leaf => READING_CARD_LEAF_KINDS.includes(leaf.kind))
         .map(leaf => ({ groupId: stream.groupId, kind: leaf.kind, id: leaf.id, text: stream.text.slice(leaf.start, leaf.end) })))
-    if (!leaves.length) { problems.push({ id: row.id, reason: `卷里没有${row.passage}` }); return [] }
+    if (!leaves.length) { problems.push({ id: row.id, reason: `卷里没有${row.passage ?? row.groupId}` }); return [] }
     // 先找正文，正文没有再找选项和题干。
     const order = leaf => (['paragraph', 'table-cell'].includes(leaf.kind) ? 0 : leaf.kind === 'question-stem' ? 2 : 1)
     const hits = leaves.filter(leaf => findAnchor(leaf.text, row.anchor)).sort((a, b) => order(a) - order(b))
-    if (!hits.length) { problems.push({ id: row.id, reason: `${row.passage}里找不到这个词组` }); return [] }
+    if (!hits.length) { problems.push({ id: row.id, reason: `${row.passage ?? row.groupId}里找不到这个词组` }); return [] }
     const [leaf] = hits
     if (insideQuestionButton(leaf, source)) { problems.push({ id: row.id, reason: '词组在题干或完形选项里，那一行整行是按钮，标记放不进去（读屏走不到）' }); return [] }
     let times = 0

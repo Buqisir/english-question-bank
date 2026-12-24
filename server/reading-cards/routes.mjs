@@ -1,7 +1,7 @@
 // 阅读小卡接口（BUB-647）：
 //   GET /api/reading-cards?paperId=   当前请求看得到的那份卷的小卡；看不到、没有卡都是空数组。出处只留给审稿，不发。
 //   PUT /api/reading-cards/:paperId   整份写入一卷（Owner 或导题 Agent 账号），见 store.mjs 的 writePaper
-//   GET /api/reading-cards/papers     哪些卷有小卡、各几张（同上，只给 Owner 或导题 Agent 账号）
+//   GET /api/reading-cards/papers     哪些卷有小卡、各几张，和全站的共用条目（同上，只给 Owner 或导题 Agent 账号）
 //   GET /api/reading-cards/:paperId   存着的原样，形状同 PUT 的内容（同上）
 import { publicErrorMessage } from '../publicError.mjs'
 import { defineRoute } from '../router/index.mjs'
@@ -40,7 +40,7 @@ function refused({ response, context }) {
 async function listPapers({ response, context }) {
   if (refused({ response, context })) return
   try {
-    context.sendJson(response, 200, { papers: context.readingCardsStore.listPapers() })
+    context.sendJson(response, 200, { papers: context.readingCardsStore.listPapers(), concepts: context.readingCardsStore.readConcepts() })
   } catch (error) {
     sendError(context, response, error)
   }

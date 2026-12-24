@@ -4,7 +4,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { unfinishedVectorLines } from './batch-run.mjs'
-import { patientDispatcher, SOFT_PUBLISH_MEMORY_BUSY_EXIT, SOFT_PUBLISH_WAIT_MS, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { patientDispatcher, pushReadingCards, SOFT_PUBLISH_MEMORY_BUSY_EXIT, SOFT_PUBLISH_WAIT_MS, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
 
 const revisionId = 'rev-11111111-2222-3333-4444-555555555555'
 const status = (latest, extra = {}) => ({ latestRevisionId: latest?.id ?? null, latest, rendererStale: false, ...extra })
@@ -114,4 +117,29 @@ test('the publish request waits longer than the memory wait plus the result wait
     } })
   } finally { process.argv = argv }
   assert.equal(typeof sent.dispatcher?.dispatch, 'function')
+})
+
+test('reading cards are read back after the upload, and cards somebody else put online are not dropped (BUB-694)', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-push-cards-'))
+  const file = path.join(dir, 'cards.json')
+  const upload = ids => writeFileSync(file, JSON.stringify({ paperId: 'paper-x', cards: ids.map(id => ({ id })), overwriteConcepts: ['c'] }))
+  let online = null
+  const request = async (_route, init) => {
+    if (init?.method === 'PUT') { online = JSON.parse(init.body); return { ok: true } }
+    if (!online) throw Object.assign(new Error('not found'), { status: 404 })
+    return online
+  }
+  const push = extra => pushReadingCards('paper-x', { file, replace: false, request, ...extra })
+  try {
+    upload(['a', 'b'])
+    await push()
+    assert.deepEqual(online, { paperId: 'paper-x', cards: [{ id: 'a' }, { id: 'b' }] }, 'a shared entry is never overwritten from here')
+    upload(['a'])
+    await assert.rejects(push(), /线上有 1 张卡这份里没有（b）/u)
+    assert.equal(online.cards.length, 2)
+    await push({ replace: true })
+    assert.equal(online.cards.length, 1)
+    await assert.rejects(push({ request: async (route, init) => (init ? {} : { cards: [{ id: 'a', nth: 1 }] }) }), /读回来和上传的不一样/u)
+    await assert.rejects(push({ request: async () => { throw Object.assign(new Error('HTTP 502'), { status: 502 }) } }), /502/u)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

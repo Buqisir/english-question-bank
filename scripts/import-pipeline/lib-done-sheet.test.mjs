@@ -23,6 +23,9 @@ const ANALYSES = {
   'listening-analysis-v1.json': { materials: { t1: { transcript: 'W: Hi.', summaryZh: '打招呼', sentences: [{ id: 's1', passes: [{ start: 1, end: 2 }] }] } } },
 }
 
+// Where the cards sit on the page is import-cards.test.mjs's; here the stored document says it.
+const judgeCards = ({ stored }) => ({ digests: { [group('reading-a')]: 'text-1' }, ids: (stored?.cards ?? []).map(({ id }) => id),
+  bySentence: 0, missing: [], wrongAnswer: [], ...stored?.judged })
 // Answers like the server, so one removed thing online is one line changed in `routes`.
 function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
   const base = BASE.replace('v1', version)
@@ -46,6 +49,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
     [`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`]: { source: { publicationDigest: `sha256:${version}` },
       pack: { status: 'active', manifestFile: { sha256: 'pack-1' }, pageCounts: { noListening8: 8, listening8: 8, listeningComfort: 10 } } },
     [`/api/search-phrases/${paperId}`]: { groups: Object.fromEntries(['reading-a', 'reading-b', 'cloze', 'grammar-fill'].map(name => [group(name), { status: 'fresh' }])), missing: [] },
+    [`/api/reading-cards/${paperId}`]: { cards: [{ id: 'c-1' }] },
     [`/api/similar-vectors/pending?paperId=${paperId}`]: { items: [] },
     [`/api/similar-vectors/pending?paperId=${paperId}&kind=listening`]: { items: [] },
     [`/api/paper-dictionary/sense-queue/${paperId}?limit=1`]: { paper: { versionName: version }, items: [], nextCursor: null },
@@ -61,7 +65,7 @@ function server({ version = 'v1', revisionId = 'rev-1' } = {}) {
   // Like the server: the import addresses turn the walk account away, except the PDF pack.
   const get = async target => /^\/api\/import-agent-reviews\/(?!.*\/pdf-upgrade-pack$)/u.test(target) ? { status: 401, body: {} } : answer(target)
   get.asImporter = async target => target.startsWith('/api/import-agent-reviews/') ? answer(target) : { status: 403, body: {} }
-  return { routes, online: () => readOnline(paperId, get) }
+  return { routes, online: () => readOnline(paperId, get, { judgeCards }) }
 }
 
 const walk = (revisionId, extra = {}) => ({ revisionId, blockers: 0, layoutFailures: 3, siteLayoutFailures: 3, parts: WALK_PARTS.map(([part]) => ({ part, status: 'ran' })), ...extra })
@@ -99,6 +103,7 @@ for (const [what, key, name, take, fix] of [
   ['one group inside an analysis file', 'analyses', 'reading-b', routes => { delete routes[`${BASE}/analyses/reading-choice-analysis-v1.json`].questions[question(23)] }, []],
   ['one new PDF', 'pdfs', '新款有听力大字', routes => { delete routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.pageCounts.listeningComfort }, ['pdfPack']],
   ['all new PDFs, once there', 'pdfs', '新款无听力大字', routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null }, ['pdfPack']],
+  ['the reading cards of a new paper', 'readingCards', '阅读小卡', routes => { delete routes[`/api/reading-cards/${paperId}`]; routes[`/api/import-agent-reviews/papers/${paperId}`] = { revisions: [{ createdAt: '2026-12-26T00:00:00.000Z' }] } }, []],
   ['one transcript', 'listening', '原文', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.transcript = '' }, []],
   ['the record of the transcript against the recording', 'listening', '对过录音', routes => { delete routes[RECORD] }, []],
   ['one material in that record', 'listening', '对过录音', routes => { routes[RECORD].segments = [] }, []],
@@ -116,6 +121,34 @@ for (const [what, key, name, take, fix] of [
   assert.equal(partOf(sheet, key, name).status, '缺')
   assert.deepEqual(doneSheetFixes(sheet), fix)
   assert.equal(sheet.complete, false)
+})
+
+// BUB-694.
+test('reading cards: what is stored, where it sits, and what the finished file on this machine says', async () => {
+  const route = `/api/reading-cards/${paperId}`
+  const judged = async (stored, cards, uploaded = '2026-12-26T00:00:00.000Z') => {
+    const site = server()
+    if (stored === undefined) delete site.routes[route]
+    else site.routes[route] = stored
+    site.routes[`/api/import-agent-reviews/papers/${paperId}`] = { revisions: [{ createdAt: uploaded }] }
+    const sheet = await sheetOf(site, { local: { readingCards: cards && { digests: { [group('reading-a')]: 'text-1' }, ids: ['c-1'], waitingOwner: [], none: [], ...cards } } })
+    return [item(sheet, 'readingCards').status, doneSheetFixes(sheet), partOf(sheet, 'readingCards', '阅读小卡').reason ?? '', sheet]
+  }
+  const online = extra => ({ cards: [{ id: 'c-1' }], judged: extra })
+  assert.deepEqual((await judged(online({ bySentence: 1 }))).slice(0, 3), ['齐了', [], '1 张，其中 1 张靠原句找回'])
+  assert.equal((await judged(online({ missing: ['「x」词组不在这一篇里了'] })))[0], '过期')
+  assert.equal((await judged(online({ wrongAnswer: ['「x」第 21 题'] })))[0], '过期')
+  assert.equal((await judged(503))[0], '缺', 'a failed read is never "no cards"')
+  // Written here, not online: uploaded by done-check only while it still fits the version online.
+  assert.deepEqual((await judged(undefined, {})).slice(0, 2), ['缺', ['cards']])
+  assert.deepEqual((await judged(undefined, { digests: { [group('reading-a')]: 'text-0' } })).slice(0, 2), ['过期', []])
+  assert.deepEqual((await judged(undefined, { ids: [], none: [{ group: 'reading-a', reason: '没有生僻的背景' }] })).slice(0, 3), ['本卷不需要', [], '不用出：reading-a 没有生僻的背景'])
+  const [status, , , sheet] = await judged(online(), { waitingOwner: [{ anchor: 'temple', ruleNo: 2, ruleWhy: '评价了信仰' }] })
+  assert.deepEqual([status, sheet.complete, sheet.done], ['等 Owner', true, false])
+  // By the date the server knows, not by whether this machine has the files.
+  assert.equal((await judged(undefined, null, '2026-12-20T00:00:00.000Z'))[0], '等批量补')
+  assert.equal((await judged(undefined, null))[0], '缺')
+  assert.equal((await judged(undefined, null, null))[0], '缺')
 })
 
 // The production switch is off, so a track the server holds reads as 404 (2026-12-24, BUB-626).

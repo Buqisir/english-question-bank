@@ -1929,6 +1929,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     questionIdOf: (groupId, questionNo) => asset?.content.groups[groupId]?.questionIds
       .find(id => asset.content.questions[id]?.questionNo === questionNo) ?? null,
     answerState: questionId => (!lectureOpen ? 'closed' : answerHidden(questionId) ? 'hidden' : 'shown'),
+    optionAnswersShown: (groupId, questionId) => lectureOpen
+      && !(questionId ? [questionId] : asset?.content.groups[groupId]?.questionIds ?? []).some(id => answerHidden(id)),
     onOpenLecture: (groupId, questionId) => {
       setLectureOpen(true)
       setActiveAnchor(groupId)

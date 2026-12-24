@@ -21,9 +21,32 @@ function subscribeNarrow(onChange: () => void) {
 const narrowSnapshot = () => window.matchMedia(NARROW).matches
 
 const NO_CARDS: readonly ReadingCard[] = []
+/** 标记落在选项里：选项可能就是答案，讲评打开、答案显出来之前不放。 */
+const inOption = ({ placed }: CardMarkSpot) => placed.kind === 'option' || placed.kind === 'option-bank'
+const questionOfOption = ({ placed }: CardMarkSpot) => (placed.kind === 'option' ? placed.leafId.slice(0, placed.leafId.lastIndexOf(':')) : null)
+
+/** 把这几个标记放进正文，正文被改写就补回来。 */
+function useMarksInPaper(paper: HTMLElement | null, spots: readonly CardMarkSpot[]) {
+  useLayoutEffect(() => {
+    if (!paper || !spots.length) return undefined
+    const placement = createCardMarkPlacement(paper, spots)
+    placement.sync()
+    // 微任务里跑，赶在画出来之前；自己插入引起的那次回调查一遍就返回。
+    const observer = new MutationObserver(() => {
+      placement.sync()
+      observer.takeRecords()
+    })
+    observer.observe(paper, { childList: true, characterData: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      placement.release()
+    }
+  }, [paper, spots])
+}
+
 type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean }
 
-export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpen, projector, questionIdOf, answerState, onOpenLecture, onOpen }: {
+export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpen, projector, questionIdOf, answerState, optionAnswersShown, onOpenLecture, onOpen }: {
   paperId: string
   /** 选区来源：和查词同一份叶子，对位和它走。 */
   source: PaperSelectionSource | null
@@ -34,6 +57,8 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   projector: boolean
   questionIdOf: (groupId: string, questionNo: number) => string | null
   answerState: (questionId: string | null) => ReadingCardAnswerState
+  /** 选项里能不能放标记：讲评开着，而且这道题的答案已经显出来。七选五的选项不属于哪一道题（null），要整组都显出来。 */
+  optionAnswersShown: (groupId: string, questionId: string | null) => boolean
   onOpenLecture: (groupId: string, questionId: string) => void
   /** 开卡时收掉词卡（同时只开一张）。 */
   onOpen: () => void
@@ -55,7 +80,7 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   }, [paperId, ready])
 
   const cards = ready && loaded?.paperId === paperId ? loaded.cards : NO_CARDS
-  const spots = useMemo<CardMarkSpot[]>(() => {
+  const located = useMemo<CardMarkSpot[]>(() => {
     if (!source || !cards.length) return []
     return locateReadingCards(source, cards).placed.map(placed => {
       const stream = source.streams.find(item => item.streamId === placed.streamId)
@@ -63,6 +88,15 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
       return { placed, leafText: stream && leaf ? stream.text.slice(leaf.start, leaf.end) : '', host: createCardMarkHost() }
     })
   }, [cards, source])
+  // 选项里的单独放一批：开关讲评只动它们，正文里的标记（和停在上面的键盘焦点）不动。
+  const bodySpots = useMemo(() => located.filter(spot => !inOption(spot)), [located])
+  const shownOptions = located.filter(spot => inOption(spot) && optionAnswersShown(spot.placed.groupId, questionOfOption(spot)))
+    .map(spot => spot.placed.card.id).join()
+  const optionSpots = useMemo(() => {
+    const ids = shownOptions.split(',')
+    return located.filter(spot => inOption(spot) && ids.includes(spot.placed.card.id))
+  }, [located, shownOptions])
+  const spots = useMemo(() => located.filter(spot => !inOption(spot) || optionSpots.includes(spot)), [located, optionSpots])
 
   // 冷加载时卷面容器自己也可能被换掉，每次渲染后认一遍。
   const [paper, setPaper] = useState<HTMLElement | null>(null)
@@ -71,23 +105,10 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
     if (hostRef.current !== paper) setPaper(hostRef.current)
   })
 
-  useLayoutEffect(() => {
-    if (!paper || !spots.length) return undefined
-    const placement = createCardMarkPlacement(paper, spots)
-    placement.sync()
-    // 微任务里跑，赶在画出来之前；自己插入引起的那次回调查一遍就返回。
-    const observer = new MutationObserver(() => {
-      placement.sync()
-      observer.takeRecords()
-    })
-    observer.observe(paper, { childList: true, characterData: true, subtree: true })
-    const unbindTouch = bindCardMarkTouch(paper)
-    return () => {
-      unbindTouch()
-      observer.disconnect()
-      placement.release()
-    }
-  }, [paper, spots])
+  useMarksInPaper(paper, bodySpots)
+  useMarksInPaper(paper, optionSpots)
+  const anyMarks = spots.length > 0
+  useLayoutEffect(() => (paper && anyMarks ? bindCardMarkTouch(paper) : undefined), [paper, anyMarks])
 
   const close = useCallback(() => setOpenCard(null), [])
   // 换卷、换版本：开着的卡跟着收。

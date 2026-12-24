@@ -142,14 +142,16 @@ test('reading: no sources; answers only when the paper answers are readable; bro
   const { root, dir, paperAssetsDir, store } = workspace()
   try {
     assert.deepEqual(store.readForPaper(PAPER), [])
-    store.writePaper(PAPER, body({ cards: [card(), card({ id: 'c-2', nth: 1, testsThis: true })] }))
+    store.writePaper(PAPER, body({ cards: [card(), card({ id: 'c-2', nth: 1, testsThis: true }), card({ id: 'c-3', leafKind: 'option' }), card({ id: 'c-4', leafKind: 'option-bank' })] }))
     const served = store.readForPaper(PAPER)
     assert.equal(JSON.stringify(served).includes('example.org'), false)
     assert.deepEqual([served[0].questionLine, served[1].concept], ['所以选 A。', '钙镁多的水。'])
-    // 答案文件读不到：不给 questionLine；考的就是它的那张不给解释。
+    assert.deepEqual(served.map(item => item.id), ['c-1', 'c-2', 'c-3', 'c-4'])
+    // 答案文件读不到：不给 questionLine；考的就是它的那张不给解释；标在选项里的整张不给。
     rmSync(path.join(paperAssetsDir, PAPER, 'latest', 'paper-asset.json'))
     const closed = store.readForPaper(PAPER)
     assert.equal(JSON.stringify(closed).includes('所以选 A'), false)
+    assert.deepEqual(closed.map(item => item.id), ['c-1', 'c-2'])
     assert.deepEqual([closed[0].concept, closed[1].concept, closed[1].here], ['钙镁多的水。', undefined, undefined])
     writeFileSync(path.join(dir, `${PAPER}.json`), '{broken')
     assert.deepEqual(store.readForPaper(PAPER), [])
@@ -174,13 +176,13 @@ test('routes: only Owner and the import agent may upload; reading never errors f
     const agent = { role: 'member', accountKind: 'import_agent' }
     for (const route of [list, stored]) assert.equal((await call(route, { role: 'member', accountKind: 'human' })).status, 403)
     assert.equal((await call(stored, agent)).status, 404)
-    assert.deepEqual((await call(list, agent)).value, { papers: [] })
+    assert.deepEqual((await call(list, agent)).value, { papers: [], concepts: {} })
     assert.equal((await call(put, { role: 'member', accountKind: 'import_agent' })).status, 200)
     assert.equal((await call(put, { role: 'owner', accountKind: 'human' })).status, 200)
     assert.equal((await call(get, { role: 'member', accountKind: 'human' })).value.cards.length, 1)
     // 读回的原样能直接再 PUT 回去：出处、共用条目编号都在，没用到的条目不带。
     const kept = (await call(stored, agent)).value
     assert.deepEqual(kept, { ...body(), concepts: { 'hard-water': concepts()['hard-water'] } })
-    assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }] })
+    assert.deepEqual((await call(list, agent)).value, { papers: [{ paperId: PAPER, cards: 1, withoutSentence: 1 }], concepts: concepts() })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

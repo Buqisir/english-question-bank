@@ -7,6 +7,7 @@ import path from 'node:path'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../../server/paper-import/listeningRecordingCheckFile.mjs'
 import { SPELLING_REVIEW_FILE } from '../../server/paper-import/spellingReview.mjs'
+import { IMPORT_CARDS_FILE, IMPORT_CARDS_SCHEMA, onlineCards } from '../reading-cards/import-cards.mjs'
 import { PACK_CHECK_FILE } from '../paper-walk/block-pdf.mjs'
 import { ANALYSIS_FILES, DONE_DECISIONS_FILE, DONE_DECISIONS_SCHEMA, DONE_SHEET_FILE, PROFILED } from './lib-done-sheet.mjs'
 import { readBlindSolve } from './lib-blind-solve.mjs'
@@ -20,7 +21,7 @@ const message = error => String(error?.message || error).split('\n')[0]
 
 // The walk account (owner role) sees staff-only versions and every read below but the paper status.
 export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https://eqbank.cc', username = process.env.EQB_WALK_USERNAME || 'agent-cloud',
-  password = cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD'), account = '走查账号', request = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
+  password = cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD'), account = '走查账号', request = fetch, write = false, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
   if (!password) throw new Error('这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）')
   // A deploy restarts the server for a minute or two, often right after a soft publish.
   const signIn = () => request(`${origin}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin },
@@ -52,7 +53,8 @@ export async function onlineSession({ origin = process.env.EQB_ORIGIN || 'https:
     importer ??= await onlineSession({ origin, username: name, password: secret, account: '导题账号', request, wait })
     return importer(target)
   }
-  get.put = async (target, body) => {
+  // Only a command that means to write asks for it; the done sheet never does.
+  if (write) get.put = async (target, body) => {
     const response = await request(`${origin}${target}`, { method: 'PUT', headers: { cookie, origin, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) })
     return { status: response.status, body: await response.json().catch(() => null) }
   }
@@ -87,7 +89,7 @@ function figureBlocksOnline(consumption) {
   return blocks
 }
 
-export async function readOnline(paperId, get) {
+export async function readOnline(paperId, get, { judgeCards = onlineCards } = {}) {
   // Every read ends as facts or as { unread: why }; one failed read never hides the others.
   const read = async (target, pick, { absent, as = get } = {}) => {
     try {
@@ -130,6 +132,11 @@ export async function readOnline(paperId, get) {
     ({ publicationDigest: source.publicationDigest, status: pack?.status ?? null, pageCounts: pack?.pageCounts ?? null, sha256: pack?.manifestFile?.sha256 ?? null }))
   online.phrases = await read(`/api/search-phrases/${id}`, ({ groups: stored, missing }) => ({ groups: stored, missing }),
     { absent: () => ({ groups: {}, missing: groups.filter(({ groupType }) => PROFILED.has(groupType)).map(({ groupId }) => groupId), absent: true }) })
+  const cardsNow = stored => judgeCards({ stored, consumption, answerKey: asset.answerKey })
+  online.readingCards = await read(`/api/reading-cards/${id}`, cardsNow, { absent: () => cardsNow(null) })
+  const firstUploaded = () => read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
+  // Tells a paper from before the import wrote reading cards from one that was left without.
+  if (online.readingCards.ids && !online.readingCards.ids.length) online.firstUploadedAt = await firstUploaded()
   const pending = kind => read(`/api/similar-vectors/pending?paperId=${id}${kind}`, ({ items }) => ({ items }))
   online.vectors = { passage: await pending(''), listening: audio ? await pending('&kind=listening') : { items: [] } }
   online.senses = await read(`/api/paper-dictionary/sense-queue/${id}?limit=1`, ({ paper, items, nextCursor }) =>
@@ -142,7 +149,7 @@ export async function readOnline(paperId, get) {
       : { unread: '服务器没给出线上这一版的修订号' }
     // A paper from before the check has no record, or one of the materials a repair touched.
     if (!online.recordingCheck?.unread && (audio.segments ?? []).some(({ segmentId }) => !online.recordingCheck?.segments?.some(segment => segment.segmentId === segmentId))) {
-      online.firstUploadedAt = await read(`/api/import-agent-reviews/papers/${id}`, ({ revisions: all }) => all?.map(({ createdAt }) => createdAt).filter(Boolean).sort()[0] ?? { unread: '服务器没给出首次上传时间' }, { as: get.asImporter })
+      online.firstUploadedAt ??= await firstUploaded()
     }
     online.speech = await read(`/api/listening-connected-speech?paperId=${id}`, ({ segments, dropped }) => ({ segments: Object.keys(segments), dropped }))
     online.labels = await read(`/api/listening-rec-labels/${id}`, ({ questions, missing }) => ({ questions, missing }))
@@ -180,6 +187,13 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     // null when this machine has no config to tell: then the series is still asked for.
     hasSeries: read(() => { const file = path.join(paperDir, 'config.json'); return existsSync(file) ? hasPaperSeries(readJson(file)) : null }),
     series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
+    readingCards: read(() => {
+      const file = path.join(fast, IMPORT_CARDS_FILE)
+      if (!existsSync(file)) return null
+      const cards = readJson(file)
+      if (cards.schemaVersion !== IMPORT_CARDS_SCHEMA) throw new Error(`格式不认识：${cards.schemaVersion}`)
+      return { digests: cards.groups, ids: cards.body.cards.map(({ id }) => id), waitingOwner: cards.waitingOwner, none: cards.none }
+    }),
     walks: read(() => readWalks(fast)),
     renditionUploads: read(() => { const file = path.join(fast, 'state.json'); return existsSync(file) ? readJson(file).data?.listeningRenditionUploads ?? {} : {} }),
     packChecks: readPackChecks(fast),

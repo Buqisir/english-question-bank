@@ -88,7 +88,7 @@ if (import.meta.main) {
   const run = { plan, write, restore }[mode]
   if (!run || !values.dir) throw new Error('用法：fill-sentences.mjs plan|write|restore --dir <目录> [--paper <paperId>]…')
   const { onlineSession } = await import('../import-pipeline/lib-done-sheet-read.mjs')
-  const result = await run({ dir: path.resolve(values.dir), papers: values.paper, get: await onlineSession(),
+  const result = await run({ dir: path.resolve(values.dir), papers: values.paper, get: await onlineSession({ write: mode !== 'plan' }),
     wait: () => new Promise(resolve => setTimeout(resolve, 3000)), log: line => console.log(line) })
   console.log(JSON.stringify(result))
 }

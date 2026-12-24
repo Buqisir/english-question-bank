@@ -66,6 +66,9 @@ import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { buildLocalReviewProjection, hydratedEvidenceBase, importLocalReviewCandidate, legacyPreviewStatuses,
   loadLocalReviewedListening, reviewManifest, withLocalReviewEvidence, SOFT_PUBLISH_MEMORY_BUSY_EXIT } from './review.mjs'
+import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
+import { DECISION_FORMAT, IMPORT_CARDS_FILE, advanceCards, cardGroups, checkPrompt as checkCardsPrompt, openLines, problemLines,
+  writePrompt as writeCardsPrompt } from '../reading-cards/import-cards.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
 import { groupNotesCheck } from './lib-group-notes.mjs'
 import { EMBEDDING_VERSION, SIMILAR_VECTORS_FILE_NAME, buildPaperProfiles } from '../../shared/similar/profile.mjs'
@@ -3046,7 +3049,87 @@ async function lecture(ctx) {
     review: { reviewers: lectureReviewerCount(ctx.paperId), findings: review.findings, adopted: review.adopted } }, null, 2))
   if (installed.withoutContract.length) say(`没有解析的题组：\n${withoutContractText(installed.withoutContract)}`)
   say(`讲评已装回本卷。Owner 授权送生产后：绑定生产，运行 fast-import.mjs submit ${ctx.paperId}，线上只出这一版。`)
+  // The cards read the finished lecture. They never hold up the submission (BUB-694).
+  if (existsSync(cardsPath(ctx))) paperDone = true
+  else {
+    say(`接着写阅读小卡：${cardsCommand(ctx)}。没写完也可以先送审和软发布，完工单会算缺。`)
+    setNext(nextFeed, cardsCommand(ctx))
+  }
+}
+
+// ---------- reading cards (BUB-694) ----------
+
+const cardsPath = ctx => path.join(ctx.fast, IMPORT_CARDS_FILE)
+const cardsCommand = ctx => `node scripts/import-pipeline/fast-import.mjs cards ${ctx.paperId}`
+
+// The entries every paper shares. Only their absence is tolerated: a card then writes its own.
+async function sharedCardConcepts(ctx) {
+  const kept = path.join(ctx.fast, 'reading-cards/concepts.json')
+  try {
+    const { status, body } = await (await onlineSession())('/api/reading-cards/papers')
+    if (status !== 200) throw new Error(`HTTP ${status}`)
+    writeJson(kept, body.concepts)
+  } catch (error) { say(`⚠ 没读到全站共用的小卡条目，这份卷都写新的：${tail(error.message, 1)}`) }
+  return existsSync(kept) ? readJson(kept) : {}
+}
+
+// Each run does the next missing piece: queue the writer, queue the checker, settle what it found,
+// write the final file. Everything is worked out from the files, so a rerun dispatches nothing twice.
+async function cards(ctx) {
+  if (!readLectureInstall(ctx.fast)) fail('先把讲评写好装回（lecture），再写阅读小卡')
+  const rel = file => path.relative(root, file)
+  const resume = cardsCommand(ctx)
+  const dir = path.join(ctx.fast, 'reading-cards')
+  const { consumption, paperAsset } = buildLocalReviewProjection(ctx.paperDir, { requireAnalyses: true })
+  const source = buildSelectionSourceFromConsumption(consumption)
+  const groups = cardGroups({ source, consumption, answerKey: paperAsset.answerKey })
+  const step = advanceCards({ dir, paperId: ctx.paperId, groups, source, concepts: groups.length ? await sharedCardConcepts(ctx) : {} })
+  if (step.action === 'write' || step.action === 'check') {
+    const writing = step.action === 'write'
+    say(writing ? `阅读小卡：${step.groups.length} 篇待写（${step.groups.join('、')}）。写好后运行：${resume}` : `阅读小卡 ${step.cards} 张待核对。核对好后运行：${resume}`)
+    enqueue(nextFeed, { kind: writing ? 'reading-cards' : 'reading-cards-check', label: writing ? '写阅读小卡' : '核对阅读小卡',
+      tier: WORKER_TIERS[writing ? 'reading-cards' : 'reading-cards-check'], outputs: [rel(path.join(step.directory, writing ? 'draft.json' : 'check.json'))],
+      prompt: writing ? writeCardsPrompt({ directory: rel(step.directory), lecture: rel(path.join(ctx.fast, 'lecture/drafts')) })
+        : checkCardsPrompt({ directory: rel(step.directory), today: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) }) })
+    setNext(nextFeed, resume)
+    return
+  }
+  if (step.action === 'fix-draft' || step.action === 'fix-check') {
+    throw new Stop(`${step.action === 'fix-draft' ? '小卡草稿' : '小卡核对结果'}没过自查，交回写它的小工改 ${rel(step.directory)}，再运行 ${resume}\n${problemLines(step.problems)}`, { resume })
+  }
+  if (step.action === 'decide') {
+    throw new Stop(`小卡核对出来的问题要逐条定，都写理由；改过的字段写进 card，脚本会重新自查：\n${openLines(step.open)}`,
+      { resume, writeTo: rel(step.file), format: DECISION_FORMAT })
+  }
+  const { counts, waitingOwner, sharedNotes, body } = step.document
+  writeJson(cardsPath(ctx), step.document)
+  say(`阅读小卡写好：${body.cards.length} 张（写了 ${counts.written} 张，核对改 ${counts.fixed} 张、删 ${counts.dropped} 张）：${rel(cardsPath(ctx))}`)
+  if (waitingOwner.length) say(`等 Owner 审的 ${waitingOwner.length} 张先不放，每批攒成一次给他审。他定了以后在 ${rel(path.join(dir, 'decisions.json'))} 该条写 owner（yes 或 no）和 ownerRef（他那条消息的编号），再运行 ${resume}：\n${problemLines(waitingOwner.map(({ id, anchor, title, ruleNo, ruleWhy }) => `${id}「${anchor}」${title}：可能违反第 ${ruleNo} 条，${ruleWhy}`))}`)
+  if (sharedNotes.length) say(`要改全站共用条目的，交小卡指导线程定：\n${problemLines(sharedNotes.map(({ id, conceptId, note }) => `${conceptId ?? id}：${note}`))}`)
+  if (ctx.state.steps['soft-publish']?.finishedAt) await uploadReadingCards(ctx)
   paperDone = true
+}
+
+// After the soft publish, so that the read-back sees the version the cards are on. Warn only.
+async function uploadReadingCards(ctx) {
+  if (!existsSync(cardsPath(ctx))) {
+    say(`⚠ 这份卷还没有阅读小卡（不影响软发布，完工单算缺）：${cardsCommand(ctx)}`)
+    return
+  }
+  const { body } = readJson(cardsPath(ctx))
+  if (!body.cards.length) return
+  if (target.local) { say('⚠ 现在绑的是本机 Review，阅读小卡没有上传'); return }
+  const file = path.join(ctx.fast, 'reading-cards-upload.json')
+  writeJson(file, body)
+  try {
+    const result = await run(ctx, 'reading-cards-upload', cli('review.mjs', 'push-reading-cards', ctx.paperId, '--file', file), { review: true })
+    ctx.state.data.readingCardsUpload = { ok: true, cards: result.cards, at: new Date().toISOString() }
+    say(`阅读小卡已上传并逐张读回：${result.cards} 张`)
+  } catch (error) {
+    ctx.state.data.readingCardsUpload = { ok: false, warning: tail(error.message, 3), at: new Date().toISOString() }
+    say(`⚠ 阅读小卡没上传成（不影响软发布）：${tail(error.message, 3)}`)
+  }
+  save(ctx)
 }
 
 // ---------- report ----------
@@ -3192,6 +3275,7 @@ async function softPublish(ctx) {
   ctx.state.data.similarVectorsFill = { ...vectorFillStarted(ctx.paperId), at: new Date().toISOString() }
   save(ctx)
   await uploadListeningOpus(ctx)
+  await uploadReadingCards(ctx)
   // BUB-384: the step above is recorded; now fill this paper's pending vectors (warn only).
   ctx.state.data.similarVectorsFill = { ...fillSimilarVectorsAfterPublish(ctx.paperId, { env: reviewEnv, warn: say }), at: new Date().toISOString() }
   save(ctx)
@@ -3425,6 +3509,7 @@ const DONE_FIXES = {
   speech: ['连读标注', fillConnectedSpeech],
   labels: ['听力推荐标签', fillRecLabels],
   renditions: ['省流量音轨', uploadListeningOpus],
+  cards: ['阅读小卡', uploadReadingCards],
   pdfPack: ['新三款 PDF', (ctx, { online }) => { delete ctx.state.data.pdfUpgradePack; return buildPdfUpgradePack(ctx, online.revisionId) }],
   packCheck: ['新三款 PDF 核查', async (ctx, { get, online }) => {
     const dir = path.join(ctx.fast, 'pack-check')
@@ -4099,7 +4184,7 @@ export async function invalidateExplanationFigureDownstream(paperId, expectedMat
 }
 
 // asr-extra prints JSON for pipes and listening-redo has its own flow; neither writes next.json.
-const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'walk', 'lecture', 'done-check'])
+const NEXT_COMMANDS = new Set(['prep', 'after-proofread', 'finish', 'submit', 'preview-local', 'report', 'soft-publish', 'walk', 'lecture', 'cards', 'done-check'])
 
 async function runCommand(command, paperId, args) {
   const ctx = context(paperId)
@@ -4186,9 +4271,10 @@ async function runCommandBody(ctx, command, args) {
     paperDone = true
   }
   else if (command === 'lecture') await lecture(ctx)
+  else if (command === 'cards') await cards(ctx)
   else if (command === 'status') status(ctx)
   else if (command === 'asr-extra') await asrExtra(ctx, args)
-  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|walk|done-check|lecture|status|asr-extra> <paperId> …')
+  else fail('Usage: fast-import.mjs <prep|after-proofread|finish|listening-redo|submit|preview-local|reopen|reconcile-push|report|soft-publish|walk|done-check|lecture|cards|status|asr-extra> <paperId> …')
 }
 
 if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try {
@@ -4196,7 +4282,7 @@ if (path.resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) try 
   if (command === 'reopen' && args.length) fail('Usage: fast-import.mjs reopen <paperId>')
   const run = () => runCommand(command, paperId, args)
   const writesState = ['prep', 'after-proofread', 'finish', 'listening-redo', 'submit', 'preview-local', 'reopen',
-    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'walk', 'done-check', 'lecture', 'asr-extra'].includes(command)
+    'reconcile-push', 'reconcile-ocr-generation', 'report', 'soft-publish', 'walk', 'done-check', 'lecture', 'cards', 'asr-extra'].includes(command)
   if ((!writesState || ['walk', 'done-check'].includes(command)) && args.some(arg => arg === '--redo-from' || arg.startsWith('--redo-from='))) {
     fail(`${command} 不接受 --redo-from`)
   }

@@ -16,6 +16,7 @@ const GROUP_ID_PATTERN = /^[a-z0-9][a-z0-9:._-]{0,191}$/i
 const HASH_PATTERN = /^[0-9a-f]{16}$/
 // 防误传的上限，不是每篇几张的规矩：张数由内容定（Owner 2026-12-23）。
 const MAX_CARDS = 2000
+const OPTION_LEAF_KINDS = ['option', 'option-bank']
 const CONCEPTS_FILE = 'concepts.json'
 
 export class ReadingCardsError extends Error {
@@ -130,7 +131,8 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
 
   /**
    * 当前请求看得到这份卷时给它的小卡，出处不带；看不到、没有卡都是空数组。
-   * 整卷页的答案就在 paper-asset.json 里，走同一个 publishedAssetPaths：读不到它，就不给 questionLine，考的就是它的卡也不给解释。
+   * 整卷页的答案就在 paper-asset.json 里，走同一个 publishedAssetPaths：读不到它，就不给 questionLine，
+   * 考的就是它的卡不给解释，标记落在选项里的卡整张不给（选项可能就是答案）。页面在讲评打开前也不放这些标记。
    */
   function readForPaper(paperId) {
     if (!PAPER_ID_PATTERN.test(String(paperId || ''))) throw new ReadingCardsError('paperId 格式不对')
@@ -149,6 +151,7 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
       return []
     }
     return document.cards.flatMap(card => {
+      if (!answersReadable && OPTION_LEAF_KINDS.includes(card.leafKind)) return []
       const concept = Object.hasOwn(concepts, card.conceptId) ? concepts[card.conceptId] : null
       return concept ? [viewOf(card, concept, answersReadable)] : []
     })
@@ -174,7 +177,7 @@ export function createReadingCardsStore({ paperAssetsDir, dir, warn = console.wa
     })
   }
 
-  return { writePaper, readForPaper, readStored, listPapers }
+  return { writePaper, readForPaper, readStored, listPapers, readConcepts }
 }
 
 /** 发给页面的一张卡。 */

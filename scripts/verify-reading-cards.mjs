@@ -12,7 +12,8 @@ import { buildPaperCards, sharedConceptIds } from './reading-cards/build.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs'),
-  path.join(root, 'scripts/reading-cards/check-online.test.mjs'), path.join(root, 'scripts/reading-cards/fill-sentences.test.mjs')], { cwd: root, stdio: 'inherit' })
+  path.join(root, 'scripts/reading-cards/check-online.test.mjs'), path.join(root, 'scripts/reading-cards/fill-sentences.test.mjs'),
+  path.join(root, 'scripts/reading-cards/import-cards.test.mjs')], { cwd: root, stdio: 'inherit' })
 if (unit.status !== 0) process.exit(unit.status ?? 1)
 
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -71,6 +72,7 @@ function Fixture() {
     paperId: 'paper-x', source, hostRef, enabled: true, wordCardOpen: state.word, projector: state.hidden,
     questionIdOf: (_group, no) => 'q' + no,
     answerState: () => !state.lecture ? 'closed' : state.hidden ? 'hidden' : 'shown',
+    optionAnswersShown: () => state.lecture && !state.hidden,
     onOpenLecture: (_group, id) => { window.__log.push('lecture ' + id); setState(current => ({ ...current, lecture: true })) },
     onOpen: () => window.__log.push('open'),
   })
@@ -133,9 +135,21 @@ try {
     return range.toString().slice(-6)
   }), MARK)
   const expected = [P1, P2, OPTION]
-  const spots = [' water', ' group', 'e page', 'y more', 'plain']
+  const spots = [' water', ' group', 'e page']
+  const withOptions = [...spots, 'y more', 'plain']
   check('marks sit right after their phrases; an edited paragraph gets none', JSON.stringify(await before()) === JSON.stringify(spots), await before())
+  await page.locator(MARK).nth(1).focus()
+  await page.evaluate(() => window.__set({ lecture: true }))
+  await page.waitForTimeout(80)
+  check('open lecture: marks in options appear, and the focused mark in the text keeps focus', JSON.stringify(await before()) === JSON.stringify(withOptions)
+    && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === '跨学科 · 心理学：control group', await before())
   check('no mark is ever a button inside a button: the stem keeps its own, the option next to it has one', await page.evaluate(selector => [document.querySelectorAll(`[role=button] ${selector}`).length, document.querySelectorAll(`#choice ${selector}`).length, document.querySelector('#q33 [role=button]').textContent].join('|'), MARK) === `0|1|33.${STEM}`)
+  await page.evaluate(() => window.__set({ hidden: true }))
+  await page.waitForTimeout(80)
+  check('projector with answers still hidden: no marks in options', JSON.stringify(await before()) === JSON.stringify(spots), await before())
+  await page.evaluate(() => window.__set({ lecture: false, hidden: false }))
+  await page.waitForTimeout(80)
+  check('closed again: the option marks are gone and the options are whole', JSON.stringify([await before(), await texts()]) === JSON.stringify([spots, expected]), await before())
   check('the paper text is unchanged character by character', JSON.stringify(await texts()) === JSON.stringify(expected), await texts())
   check('a mark holds no text and carries a screen-reader name', await page.locator(MARK).first().evaluate(mark => mark.textContent === '' && mark.getAttribute('aria-label') === '跨学科 · 化学：hard water' && mark.getAttribute('role') === 'button'))
 
@@ -167,7 +181,7 @@ try {
     [...document.querySelectorAll(selector)].map(mark => mark.querySelectorAll('path[fill="currentColor"]').length).join(''),
     [...(CSS.highlights.get('reading-card') ?? [])].map(String).join('|'),
   ].join(' '), MARK)
-  check('open: only that mark turns solid, and its phrase is tinted', await shownOn() === '20000 hard water', await shownOn())
+  check('open: only that mark turns solid, and its phrase is tinted', await shownOn() === '200 hard water', await shownOn())
   const during = []
   for (const clue of [true, false]) {
     await page.evaluate(value => window.__set({ clue: value }), clue)
@@ -182,12 +196,12 @@ try {
     await page.waitForTimeout(80)
     during.push(await shownOn())
   }
-  check('open while the paragraph is rewritten or highlighted: the tint stays on the phrase', during.every(now => now === '20000 hard water'), during)
+  check('open while the paragraph is rewritten or highlighted: the tint stays on the phrase', during.every(now => now === '200 hard water'), during)
   check('opening a card closes the word card and never clicks the paper', (await page.evaluate(() => window.__log.join())) === 'open')
   await page.locator(MARK).nth(2).click()
   check('only one card; when the question asks this phrase nothing is explained', await card(page).count() === 1 && !/意思/.test(await card(page).innerText()) && /第 34 题考的就是它，打开讲评/.test(await card(page).innerText()), await card(page).innerText())
   await page.keyboard.press('Escape')
-  check('closed: every mark is back to lines, no tint left', await shownOn() === '00000 ', await shownOn())
+  check('closed: every mark is back to lines, no tint left', await shownOn() === '000 ', await shownOn())
   check('Escape closes and returns focus to the mark', await card(page).count() === 0 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === '俗语：on the same page')
   await page.keyboard.press('Enter')
   check('Enter opens it from the keyboard without motion', await page.locator('.eqb-popover[data-instant]').count() === 1)

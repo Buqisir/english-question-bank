@@ -26,9 +26,11 @@ export const OWNER = '等 Owner'
 // as 缺 they made all 50 papers of a batch read 没导完 and hid what was really missing). Only a part that
 // was never made waits here; one that was made and no longer fits the version online is 过期 or 缺.
 export const BATCH = '等批量补'
-const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音']]
+const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF'], ['listening', '旧卷听力原文对录音'], ['readingCards', '旧卷阅读小卡']]
 // Papers first uploaded before the import checked transcripts against the recording (BUB-687) wait for BUB-682.
 export const RECORDING_CHECK_SINCE = '2026-12-25T00:00:00.000Z'
+// Papers first uploaded before the import wrote reading cards (BUB-694) get theirs in bulk.
+export const READING_CARDS_SINCE = '2026-12-25T00:00:00.000Z'
 // Worst first: an item is as good as its worst part.
 const SEVERITY = [MISSING, STALE, OWNER, BATCH, OK, NOT_NEEDED]
 
@@ -273,6 +275,30 @@ function searchParts({ online }) {
       : known ? part('搜法', OK) : part('搜法', MISSING, '一组都没有', { fix: 'phrases' })]
 }
 
+// Cards are judged on the paper online: the page finds each by its paragraph or its sentence (BUB-694).
+function readingCardParts({ paperId, online, local: { readingCards: local } }) {
+  const name = '阅读小卡'
+  const { readingCards: cards, firstUploadedAt } = online
+  if (cards.unread) return [unread(name, cards.unread)]
+  if (!Object.keys(cards.digests).length) return [part(name, NOT_NEEDED, '本卷没有能出小卡的题型')]
+  if (local?.unread) return [unread('本机小卡定稿', local.unread)]
+  const waiting = local?.waitingOwner.length ? [part('等 Owner 审的小卡', OWNER, list(local.waitingOwner.map(({ anchor, ruleNo, ruleWhy }) => `「${anchor}」可能违反第 ${ruleNo} 条：${ruleWhy}`)))] : []
+  const command = `node scripts/import-pipeline/fast-import.mjs cards ${paperId}`
+  const fits = local && Object.entries(cards.digests).every(([groupId, digest]) => local.digests[groupId] === digest)
+  const judge = () => {
+    if (cards.missing.length) return [STALE, `${cards.missing.length} 张页面不显示：${list(cards.missing)}`]
+    if (cards.wrongAnswer.length) return [STALE, `题目那句和现在的答案对不上：${list(cards.wrongAnswer)}`]
+    const absent = (local?.ids ?? []).filter(id => !cards.ids.includes(id))
+    if (absent.length && !fits) return [STALE, '写好以后题面或答案变过，变过的篇要重写']
+    if (absent.length) return [MISSING, `本机定稿有 ${absent.length} 张没传上去`, { fix: 'cards' }]
+    if (cards.ids.length) return [OK, `${cards.ids.length} 张${cards.bySentence ? `，其中 ${cards.bySentence} 张靠原句找回` : ''}`, { show: true }]
+    if (local) return fits ? [NOT_NEEDED, local.waitingOwner.length ? '其余的都不用出' : `不用出：${list(local.none.map(({ group, reason }) => `${group} ${reason}`))}`] : [STALE, '写好以后题面或答案变过，变过的篇要重写']
+    if (firstUploadedAt?.unread) return [MISSING, `查不到：${firstUploadedAt.unread}`, { unread: true }]
+    return firstUploadedAt < READING_CARDS_SINCE ? [MISSING, '等旧卷批量补', { batch: true }] : [MISSING, `没有写，运行 ${command}`]
+  }
+  return [part(name, ...judge()), ...waiting]
+}
+
 function senseParts({ online: { senses, version } }) {
   if (senses.unread) return [unread('判义', senses.unread)]
   if (!senses.indexed) return [part('判义', MISSING, '词典还没收这份卷', { batch: true })]
@@ -337,6 +363,7 @@ const ITEMS = [
   ['pdfs', 'PDF', pdfParts],
   ['listening', '听力', listeningParts],
   ['search', '检索', searchParts],
+  ['readingCards', '阅读小卡', readingCardParts],
   ['senses', '判义', senseParts],
   ['grammarQc', '语法单空质检', grammarParts],
   ['series', '系列', seriesParts],

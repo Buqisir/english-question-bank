@@ -712,6 +712,21 @@ async function pushConnectedSpeech(paperId) {
   console.log(JSON.stringify({ paperId, ...result, status: 'connected_speech_uploaded' }))
 }
 
+// 阅读小卡（BUB-694）：软发布后整份写进侧库，再读回来比。线上已有的卡这份里没有时不盖，除非加 --replace。
+export async function pushReadingCards(paperId, { file = option('--file'), replace = process.argv.includes('--replace'), request = api } = {}) {
+  if (!file) fail('push-reading-cards requires --file <PUT body>')
+  const route = `/api/reading-cards/${encodeURIComponent(paperId)}`
+  const { overwriteConcepts: _overwrite, ...body } = JSON.parse(readFileSync(path.resolve(file), 'utf8'))
+  const read = async () => { try { return await request(route) } catch (error) { if (error.status === 404) return null; throw error } }
+  const ids = new Set(body.cards.map(({ id }) => id))
+  const others = ((await read())?.cards ?? []).filter(({ id }) => !ids.has(id)).map(({ id }) => id)
+  if (others.length && !replace) fail(`线上有 ${others.length} 张卡这份里没有（${others.slice(0, 5).join('、')}），没有上传。确认要换掉再加 --replace`)
+  await request(route, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const stored = await read()
+  if (digestJson(stored?.cards ?? null) !== digestJson(body.cards)) fail('阅读小卡读回来和上传的不一样')
+  console.log(JSON.stringify({ paperId, cards: stored.cards.length, status: 'reading_cards_uploaded' }))
+}
+
 // 听力省流量音轨（F2）：导题机器从 playback.mp3 转好的 Opus WebM，软发布后上传侧库，按 playback sha 绑定。
 async function pushListeningRendition(paperId) {
   const file = option('--file')
@@ -2474,6 +2489,7 @@ async function main() {
   else if (command === 'push-similar-vectors') await pushSimilarVectors(paperId)
   else if (command === 'push-search-phrases') await pushSearchPhrases(paperId)
   else if (command === 'read-search-phrases') await readSearchPhrases(paperId)
+  else if (command === 'push-reading-cards') await pushReadingCards(paperId)
   else if (command === 'push-connected-speech') await pushConnectedSpeech(paperId)
   else if (command === 'push-rec-labels') await pushRecLabels(paperId)
   else if (command === 'push-listening-rendition') await pushListeningRendition(paperId)

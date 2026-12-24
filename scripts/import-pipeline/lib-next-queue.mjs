@@ -25,6 +25,9 @@ export const WORKER_TIERS = Object.freeze({
   // Independent answering (BUB-624): the strong tier only reworks groups the first pass disputes.
   'blind-solve': 'medium',
   'blind-solve-again': 'strong',
+  // Reading cards (BUB-694): the checker is another model than the writer, and the one with the web.
+  'reading-cards': 'strong',
+  'reading-cards-check': 'medium',
 })
 
 // Round-1 tier for one worker: any answer page in its share keeps it medium.
@@ -35,7 +38,8 @@ export function proofreadTier(pages) {
 // Which .claude/agents role a dispatched item runs in (BUB-678). Each role lists only the tools it
 // needs, so it starts from about 5k tokens of background instead of the 50k a general subagent
 // carries (measured 2026-12-24). The tier still picks the model.
-const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-reviewer' }
+const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-reviewer',
+  'reading-cards': 'import-writer', 'reading-cards-check': 'import-fact-checker' }
 // The listening explanation stays on general subagents: with the same prompt and model the light
 // writer made 5 errors in 3 drafts of the pilot paper, the general one none (2026-12-24).
 const GENERAL_WORK = new Set(['listening-analysis'])
