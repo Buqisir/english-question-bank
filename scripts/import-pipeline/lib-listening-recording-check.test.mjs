@@ -166,7 +166,7 @@ test('a name the questions print the way it was heard stops, printed as written 
   assert.deepEqual(seen(player, player.slice(3).replace('Indianan', 'Indiana'), [{ stem: 'What do we know about Indiana?' }]), [['unheard', '题目印的是 Indiana，和录音一样']])
   // Common words that start an option are no names, and one printed name says nothing of the one beside it.
   assert.deepEqual(seen('W: Hello, this is City Bank. Can I help you today?', 'Hello, this is Citibank. Can I help you today?', asks('Bank clerk.', 'City guide.')), [['unheard', '题目没印']])
-  assert.deepEqual(seen("W: Hello, this is Car's Commercial Cleaning. May I help you?", "Hello, this is Carl's Commercial Cleaning. May I help you?", asks('Car cleaning.', 'Car repair.')), [['unheard', '题目没印']])
+  assert.deepEqual(seen("W: Hello, this is Car's Commercial Cleaning. May I help you?", "Hello, this is Carl's Commercial Cleaning. May I help you?", asks('Car cleaning.', 'Car repair.')), [['unheard', '题目没印（开头有 Car，是不是人名请看题）']])
   assert.deepEqual(seen('W: Professor Brooks, I am Vicky Comore in your class.', 'Professor Brooks, I am Vicki Hillmore in your class.', [{ stem: 'What is Vicky doing?' }]), [['unheard', 'Vicky：题目印的是 Vicky，和原文一样；Comore：题目没印']])
   const [item] = judge(island, heard(monhegan), { questions: asks('On Monhegan Island.') })
   assert.match(describeDifference(item), /题目印的是 Monhegan，和录音一样/u)
@@ -192,6 +192,16 @@ test('names that are common words, start a sentence or stand together are each f
     ['W: I met Tsuboi at the office today.', 'I met Tsu Boy at the office today.', ask('Where did Tsu Boy go?'), [[true, likeRecording('Tsu Boy')]]],
     ['W: Have you seen Sadik at the office?', 'Have you seen Sadiq at the office?', ask('SADIQ is probably what?'), [[true, likeRecording('SADIQ')]]],
   ]) assert.deepEqual(all(text, said, questions), expected, text)
+  // A common word at the start of a stem or option may be the name.
+  const book = 'W: That is Marc’s book on the table.'
+  for (const [text, said, questions] of [
+    [book, 'That is Mark’s book on the table.', ask('Whose book is it?', 'Mark’s.', 'Bill’s.')],
+    ['W: We met at Roze house last night after dinner.', 'We met at Rose’s house last night after dinner.', ask('Where did they meet?', 'Rose’s house.')],
+    ['W: I met Roze White at the party last night.', 'I met Rose White at the party last night.', ask('Who was there?', 'Rose White.')],
+    [marc, plain(mark), ask('Mark is probably a ____.')],
+    [marc, plain(mark), ask('Who was there?', 'Mark and Bill.')],
+  ]) assert.deepEqual(all(text, said, questions).map(([stops, note]) => [stops, /^题目印的是 (?:Mark|Rose)，和录音一样（是不是人名请看题）$/u.test(note)]), [[true, true]], JSON.stringify(questions))
+  assert.deepEqual(all(mark, plain(marc), ask('Mark is probably a ____.')), [[false, '题目没印（开头有 Mark，是不是人名请看题）']])
   // Half of the readings with the printed name are enough, wherever it stands; one of four is not.
   const half = '题目印的是 Sadiq，和 4 次识别里的 2 次一样'
   const help = 'W: Sadik, can you help me tonight?', stayed = 'W: They stayed on Mohegan Island three years ago.'

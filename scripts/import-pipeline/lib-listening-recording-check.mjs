@@ -177,14 +177,16 @@ const bare = token => token.replace(/'s?$/u, '')
 const capital = (word, text) => /^\p{Lu}(?:\p{Ll}|\p{Lu}{3})/u.test(text.slice(word.start, word.end)) && !TITLES.has(word.token)
   && (/^(?:april|may|june|august)$/u.test(word.token) || !AMOUNTS.test(word.token) && !MONTH.test(word.token))
 /**
- * Whether a word of a text is a name: 'sure', 'maybe' or null. A common word that only starts a sentence or an
- * option ("Car cleaning.") is none, but as a whole option ("Mark.") it may be one.
+ * Whether a word of a text is a name: 'sure', 'maybe', 'start' or null. A common word that starts a sentence or an option
+ * may be one when it looks like one ("Mark.", "Mark's book.", "Rose White.", "Mark and Bill."); 'start' ("Car cleaning.",
+ * "Mark is a ____.") is not taken for a printed name, but a heard name with the same letters is shown next to it.
  */
 function nameIn(word, text) {
   if (!capital(word, text)) return null
   if (!startsSentence(word, text) || !commonWord(bare(word.token))) return 'sure'
-  return /^\P{L}*\p{L}+\P{L}*$/u.test(text) ? 'maybe' : null
+  return /'s?$/u.test(word.token) || /^(?:['’]s?)?(?:\P{L}*$|\s+(?:and\s+)?\p{Lu}\p{Ll})/u.test(text.slice(word.end)) ? 'maybe' : 'start'
 }
+const NAME_LEVELS = ['start', 'maybe', 'sure']
 
 /** The content words of a material's stems and options, with `names`: how they print each name, by its token or tokens. */
 export function questionWords(questions) {
@@ -195,8 +197,8 @@ export function questionWords(questions) {
     // "Tsu Boi" is also one name.
     for (const [i, first] of list.entries()) for (let to = i; to < i + 3 && list[to]?.printed; to++) {
       const key = list.slice(i, to + 1).map(word => bare(word.token)).join('')
-      const sure = list[to].printed === 'sure'
-      if (!names.has(key) || sure && !names.get(key).sure) names.set(key, { text: text.slice(first.start, list[to].end).replace(/['’]s?$/u, ''), sure })
+      const level = NAME_LEVELS.indexOf(list[to].printed)
+      if (!names.has(key) || level > names.get(key).level) names.set(key, { text: text.slice(first.start, list[to].end).replace(/['’]s?$/u, ''), level })
     }
   }
   return Object.assign(new Set(words(texts.join(' ')).map(word => word.token).filter(token => /^\p{L}{3,}/u.test(token) && !STOPWORDS.has(token))), { names })
@@ -243,13 +245,13 @@ function namePairs(written, instead, text, heard) {
 /** For whoever writes the reason: what the questions print of each name that differs. Null when no name does. */
 function printedNote(pairs, names, readings) {
   const notes = pairs.filter(({ name }) => name).map(({ token, text, heard }) => {
-    const own = names?.get(token)
+    const found = names?.get(token), own = found?.level ? found : null
     const said = [...heard].flatMap(([key, item]) => key !== token && names?.has(key) ? [{ ...item, printed: names.get(key) }] : [])
-    const doubt = [own, ...said.map(({ printed }) => printed)].some(printed => printed && !printed.sure) ? '（是不是人名请看题）' : ''
+    const doubt = [own, ...said.map(({ printed }) => printed)].some(printed => printed && printed.level < 2) ? '（是不是人名请看题）' : ''
     const times = said.reduce((sum, item) => sum + item.times, 0)
     const shown = said.map(({ printed }) => printed.text).join('、')
     return [text, own && said.length ? `题目两种写法都印了：${own.text}、${shown}${doubt}` : own ? `题目印的是 ${own.text}，和原文一样${doubt}`
-      : said.length ? `题目印的是 ${shown}，和${times >= readings ? '录音' : ` ${readings} 次识别里的 ${times} 次`}一样${doubt}` : '题目没印']
+      : said.length ? `题目印的是 ${shown}，和${times >= readings ? '录音' : ` ${readings} 次识别里的 ${times} 次`}一样${doubt}` : found ? `题目没印（开头有 ${found.text}，是不是人名请看题）` : '题目没印']
   })
   return notes.length ? notes.map(([text, note]) => notes.length > 1 && text ? `${text}：${note}` : note).join('；') : null
 }
