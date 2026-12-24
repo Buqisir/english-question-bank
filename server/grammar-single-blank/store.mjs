@@ -69,8 +69,8 @@ function writeJsonAtomic(file, document) {
 
 function extraAnswersOf(value, fail) {
   if (value === undefined || value === null) return []
-  if (!Array.isArray(value) || value.length > 5 || value.some(answer => typeof answer !== 'string' || !answer.trim() || answer.length > 80)) {
-    fail('extraAnswers 应为最多 5 个答案')
+  if (!Array.isArray(value) || value.length > 10 || value.some(answer => typeof answer !== 'string' || !answer.trim() || answer.length > 80)) {
+    fail('extraAnswers 应为最多 10 个答案')
   }
   return [...new Set(value.map(answer => answer.trim()))]
 }
@@ -112,12 +112,12 @@ export function validateQcEntry(fingerprint, entry) {
       correct: Boolean(round?.correct),
       match: round?.match === 'spelling' ? 'spelling' : round?.correct ? 'exact' : null,
     })) : [],
-    // 查过的其他答案：有一个在最后宽度上也成立，这道题就不唯一，只留在原篇。
+    // 查过的其他答案，三档：equal 同样该给分（最后宽度上的已写进 extraAnswers）；edge 勉强通、不给分；no 不对。
     alternatives: Array.isArray(entry.alternatives) ? entry.alternatives.slice(0, 20).map(item => ({
       stage: typeof item?.stage === 'number' ? item.stage : null,
       model: String(item?.model ?? '').slice(0, 80),
       answer: String(item?.answer ?? '').slice(0, 80),
-      valid: Boolean(item?.valid),
+      verdict: oneOf(item?.verdict, ['equal', 'edge', 'no'], fail, 'alternatives.verdict'),
       reason: String(item?.reason ?? '').slice(0, 200),
     })) : [],
     // 细类里程序算不出、由质检标的三样（shared/grammar-single-blank/fine.mjs）。
