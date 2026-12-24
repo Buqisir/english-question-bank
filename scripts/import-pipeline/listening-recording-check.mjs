@@ -267,7 +267,7 @@ export function assertRecordingChecked(paperDir, loaded, base) {
 export function openMessage(open, work) {
   return `听力原文和录音有 ${open.length} 处对不上：\n${open.map(item => `- ${describeDifference(item)}`).join('\n')}\n`
     + `以录音为准改原文；听过确认原文没错的，在 ${path.join(work, REASONS_FILE)} 写 { "reasons": { "<方括号里的 key>": "<中文理由>" } }。`
-    + '写着「先扣着」的人名，Owner 没点过头的卷别自己改，也别写原因。听不清的不要写原因，走听核停单给 Owner。\n说话人整段标反的，对调 W 和 M；大范围对不上的，先查切点，写原因也不放行。'
+    + '写着「先扣着」的人名，Owner 没点过头的卷别自己改，也别写原因；只扣名字，同一处别的词照录音改。题目没印、读音又不同的人名，原文先不动，列给 Owner 听。听不清的不要写原因，走听核停单给 Owner。\n说话人整段标反的，对调 W 和 M；大范围对不上的，先查切点，写原因也不放行。'
 }
 
 async function main() {
