@@ -8,6 +8,7 @@ import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './otterSearch.mjs'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
+import { otherSpellings } from '../../shared/paper-dictionary/otherSpellings.mjs'
 import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { readFormBases } from './formBases.mjs'
@@ -383,6 +384,21 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     }
     return null
   }
+  // 另一种英美拼写（summarise → summarize，BUB-518，规划 12-24）：换过写法后正好是某个单词词条的词头、变体或变形才算。
+  let wordForms = null
+  function otherSpelling(surface) {
+    const word = normalizeSearch(surface)
+    if (!/^[a-z]+$/u.test(word)) return null
+    if (!wordForms) {
+      wordForms = new Map()
+      const add = (form, entryId) => { const key = form.toLowerCase(); if (!wordForms.has(key)) wordForms.set(key, entryId) }
+      const words = searchEntries.filter(entry => entry.kind === 'word')
+      for (const { entryId, headword, variants } of words) for (const form of [headword, ...variants ?? []]) add(form, entryId)
+      for (const { entryId, forms } of words) for (const { form } of forms ?? []) add(form, entryId)
+    }
+    const hit = otherSpellings(word).find(form => wordForms.has(form))
+    return hit ? { entryId: wordForms.get(hit), alternatives: [] } : null
+  }
   // 词头以宾语空位收尾的短语（do away with sth、find fault with sb/sth、by virtue of sth）：查的是不带空位的
   // 几个固定词时，补上常见的空位写法再试一次，只认短语词条。卷面划选和查词框都走这里。
   const SLOT_TAILS = [' sth', ' sb', ' sb/sth', ' sth/sb', ' doing sth', ' do sth', " sb's"]
@@ -410,8 +426,8 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
   }
   function search(surface, db, find) {
     const raw = rawSearch(surface, db, find)
-    const result = (hyphenOnVerbPhrase(surface, raw) ? null : raw) ?? spellingVariant(surface, db, find) ?? phraseStartingWith(surface)
-      ?? phraseWithSlotTail(surface, db, find)
+    const result = (hyphenOnVerbPhrase(surface, raw) ? null : raw) ?? spellingVariant(surface, db, find)
+      ?? otherSpelling(surface) ?? phraseStartingWith(surface) ?? phraseWithSlotTail(surface, db, find)
     if (!result || !redirects.size) return result
     const entryId = keptId(result.entryId)
     const seen = new Set([entryId])
