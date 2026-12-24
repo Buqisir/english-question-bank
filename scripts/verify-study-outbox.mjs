@@ -233,6 +233,39 @@ try {
     assert.equal(localKeys().length, 0)
   })
 
+  await check('一页正在补发，另一页刚点了「不认识」、这一页还看不到：点的那一下不丢，也不被旧内容盖回去', async () => {
+    // 别的标签页刚写的本机记录，这一页可能晚几百毫秒才看得到（机器忙时实测有）。
+    const other = await vite.ssrLoadModule('/src/services/studyOutbox.ts?other-tab')
+    const closeOther = other.startStudyOutbox('nobody')
+    const live = globalThis.localStorage
+    for (const reply of [ok, () => json(500, { error: 'x' })]) {
+      posted.length = 0
+      answer = offline
+      listening.saveDictation('alice', dictation('d1'))
+      await settle()
+      answer = request => {
+        const seen = new Map(store)
+        other.record('alice', 'dictation', 'd1', { ...dictation('d1', { unknown: ['friend'] }), occurredAt: new Date().toISOString() })
+        globalThis.localStorage = {
+          get length() { return seen.size },
+          key: index => [...seen.keys()][index] ?? null,
+          getItem: key => seen.get(key) ?? null,
+          setItem: (key, value) => { seen.set(key, value); live.setItem(key, value) },
+          removeItem: key => { seen.delete(key); live.removeItem(key) },
+        }
+        answer = reply
+        return reply(request)
+      }
+      try { await reconnect() } finally { globalThis.localStorage = live }
+      assert.equal(box.pendingRecords('alice').length, 1, '两次改动算一条')
+      answer = ok
+      await reconnect()
+      assert.deepEqual(sentTo('dictation-results').at(-1).body.unknown, ['friend'])
+      assert.equal(box.pendingRecords('alice').length, 0)
+    }
+    closeOther()
+  })
+
   await check('发送途中又答了一张，接着发', async () => {
     let release
     answer = request => new Promise(resolve => { release = () => resolve(ok(request)) })
@@ -312,15 +345,15 @@ try {
     assert.ok(performance.now() - before < 500)
   })
   // 上一项留了一个永远不回的请求：换一个人再看今天的卡。
-  await check('还没传上的复习卡不再出现', async () => {
+  await check('还没传上的复习卡，记得的不再出，最后答「忘了」的还出', async () => {
     answer = offline
-    review.answerReviewCard('dora', { cardId: 'c1', rating: 'good' })
+    for (const [cardId, rating] of [['c1', 'again'], ['c1', 'good'], ['c3', 'again']]) review.answerReviewCard('dora', { cardId, rating })
     await settle()
     const fetchAnswers = globalThis.fetch
-    globalThis.fetch = async url => String(url).includes('/queue') ? json(200, { asOf: '', cards: [{ id: 'c1' }, { id: 'c2' }] }) : offline()
+    globalThis.fetch = async url => String(url).includes('/queue') ? json(200, { asOf: '', cards: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] }) : offline()
     const { cards } = await review.fetchWordReviewQueue('dora')
     globalThis.fetch = fetchAnswers
-    assert.deepEqual(cards.map(({ id }) => id), ['c2'])
+    assert.deepEqual(cards.map(({ id }) => id), ['c2', 'c3'])
   }, 'dora')
 
   console.log(`study outbox checks passed (${checks})`)
