@@ -200,6 +200,8 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
 // sheet and breaks lines where the page did; the declared essay paragraphs do neither. An unofficial
 // essay is not one of them. A group with
 // no essay paragraph, or with a correction that reached none of them, is absent.
+// Sealed lectures store this exact text and are checked against it on every read: a change to the
+// output makes their digests fail, so a new form needs a new version beside this one.
 export function printedOfficialEssays({ sourceReferences, reviewed }) {
   const unplaced = new Set(reviewed.unplaced.map(({ groupId }) => groupId))
   return Object.fromEntries((sourceReferences?.groups ?? []).flatMap(group => {
