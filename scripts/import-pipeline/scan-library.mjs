@@ -7,6 +7,7 @@
 //   node scripts/import-pipeline/scan-library.mjs --from library-scan.json --out DIR   list an earlier scan again
 //     --papers a,b      only these papers
 //     --ignore-joins    judge papers as they came in, before their paragraphs were joined
+//     --scripts         also keep the listening transcripts, in listening-scripts.json: later rules on them need no new scan
 //     --rule ID         repeatable: list only the rules that start so
 //     --queue NAME=LIST[,LOG]  repeatable: a republish list (a paper id in any column) and its log.jsonl, whose
 //                       `published` lines mark the papers already sent
@@ -20,7 +21,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { brotliCompressSync, gunzipSync } from 'node:zlib'
+import { brotliCompressSync, brotliDecompressSync } from 'node:zlib'
 import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { executeTencentTatCommand } from '../lib/tencentTat.mjs'
 import { routeOf } from '../../shared/paper-qa/walkFindings.mjs'
@@ -31,11 +32,11 @@ const ROOT = path.resolve(import.meta.dirname, '../..')
 const RELEASE = '/opt/eqb/current'
 // docs/ops/tencent-server-operations.md
 const SERVER = { region: 'ap-hongkong', instanceId: 'lhins-ifm2s9fx' }
-const ENTRY = `import { gzipSync } from 'node:zlib'
+const ENTRY = `import { brotliCompressSync } from 'node:zlib'
 import { scanRange } from './scripts/import-pipeline/lib-library-scan.mjs'
 const options = JSON.parse(process.env.SCAN)
 const result = scanRange(process.env.QUESTION_BANK_PAPER_ASSET_ROOT, options)
-process.stdout.write(gzipSync(JSON.stringify(result), { level: 9 }).toString('base64'))`
+process.stdout.write(brotliCompressSync(JSON.stringify(result)).toString('base64'))`
 
 /** One module for the server: files whose code, imports included, equals the deployed release stay there. */
 async function serverModule(deployed) {
@@ -79,7 +80,7 @@ runuser -u eqb --preserve-environment -- nice -n 19 ionice -c3 node --max-old-sp
 `
     const { taskStatus, exitCode, output } = await executeTencentTatCommand({ command, commandName: 'eqb-readonly-library-scan', description: 'Read-only scan of published papers', configuration })
     if (taskStatus !== 'SUCCESS') throw new Error(`服务器上的扫描没跑成（${taskStatus}，${exitCode}）：${output.slice(0, 500)}`)
-    const part = JSON.parse(gunzipSync(Buffer.from(output.trim(), 'base64')))
+    const part = JSON.parse(brotliDecompressSync(Buffer.from(output.trim(), 'base64')))
     reports.push(...part.reports)
     usage.commands += 1; usage.ms += part.ms; usage.peakMb = Math.max(usage.peakMb, part.peakMb)
     console.log(`已扫 ${part.next ?? part.total}/${part.total} 份（这一批 ${Math.round(part.ms / 1000)} 秒，内存峰值 ${part.peakMb} MB）`)
@@ -141,9 +142,9 @@ export function libraryList({ reports, places = new Map(), rules = [] }) {
 
 async function main() {
   const { values } = parseArgs({ options: { root: { type: 'string' }, server: { type: 'boolean' }, out: { type: 'string' }, papers: { type: 'string' },
-    'ignore-joins': { type: 'boolean' }, from: { type: 'string' }, rule: { type: 'string', multiple: true, default: [] }, queue: { type: 'string', multiple: true, default: [] } } })
+    'ignore-joins': { type: 'boolean' }, scripts: { type: 'boolean' }, from: { type: 'string' }, rule: { type: 'string', multiple: true, default: [] }, queue: { type: 'string', multiple: true, default: [] } } })
   if (!values.out || [values.root, values.server, values.from].filter(Boolean).length !== 1) throw new Error('用法：scan-library.mjs --root DIR、--server 或 --from library-scan.json，加 --out DIR')
-  const options = { papers: values.papers?.split(',') ?? null, ignoreJoins: Boolean(values['ignore-joins']) }
+  const options = { papers: values.papers?.split(',') ?? null, ignoreJoins: Boolean(values['ignore-joins']), scripts: Boolean(values.scripts) }
   const places = queuePlaces(values.queue.map(entry => {
     const [name, files] = [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)]
     const [list, log] = files.split(',')
@@ -153,6 +154,8 @@ async function main() {
   const result = earlier ? { ...earlier, reports: earlier.reports.filter(({ paperId }) => !options.papers || options.papers.includes(paperId)) } : values.server
     ? await scanServer({ ...options, deployed: execFileSync('git', ['rev-parse', 'origin/main'], { cwd: ROOT, encoding: 'utf8' }).trim() })
     : scanRange(path.resolve(values.root), options)
+  const heard = result.reports.filter(report => report.heard).map(({ paperId, version, heard }) => ({ paperId, version, heard }))
+  for (const report of result.reports) delete report.heard
   // Asked here as well: the server has no full dictionary.
   const isKnown = openFullDictionary() ?? (() => false)
   for (const report of result.reports) report.issues = settleWords(report.issues, isKnown).map(({ doubt, ...issue }) => issue)
@@ -160,6 +163,7 @@ async function main() {
   mkdirSync(values.out, { recursive: true })
   // An earlier scan stays as it is: --papers may have narrowed it here.
   if (!earlier) writeFileSync(path.join(values.out, 'library-scan.json'), `${JSON.stringify({ scannedAt: new Date().toISOString(), ...options, ...result }, null, 1)}\n`)
+  if (heard.length) writeFileSync(path.join(values.out, 'listening-scripts.json'), `${JSON.stringify(heard, null, 1)}\n`)
   writeFileSync(path.join(values.out, 'library-scan.tsv'), tsv)
   writeFileSync(path.join(values.out, 'library-scan.md'), markdown)
   console.table(summary)

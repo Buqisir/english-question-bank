@@ -4,7 +4,7 @@
 // Products (PDF text, PDF layout) and recordings are not read; the web walk and the import check those.
 import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { brotliCompressSync } from 'node:zlib'
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { unbalancedQuotesByParagraph } from '../../shared/paper-qa/goldenText.mjs'
 import { effectiveParagraphJoins } from '../../server/paper-import/paragraphJoinReview.mjs'
@@ -60,7 +60,12 @@ export function readPublishedPaper(dir) {
   const lecture = optional(path.join(dir, 'analyses/listening-analysis-v1.json'))
   const scripts = new Map(Object.values(lecture?.materials ?? {}).map(material => [material.segmentId, material.transcript]))
   const segments = materialization.listening?.transcript ?? []
-  for (const segment of segments) if (scripts.get(segment.segmentId)) segment.text = scripts.get(segment.segmentId)
+  const heard = []
+  for (const segment of segments) {
+    const sealed = segment.text
+    if (scripts.get(segment.segmentId)) segment.text = scripts.get(segment.segmentId)
+    heard.push({ segmentId: segment.segmentId, text: segment.text, ...(sealed === segment.text ? {} : { sealed }) })
+  }
   if (segments.length && !scripts.size) unchecked.push('听力原文的后期更正（没有听力解析文件，按校对稿查）')
   const answers = optional(path.join(dir, 'answer-key.json'))?.answers ?? {}
   materialization.answers = (materialization.answers ?? []).map(answer => typeof answers[answer.questionId]?.answer === 'string'
@@ -74,7 +79,7 @@ export function readPublishedPaper(dir) {
   const analysisDir = path.join(dir, 'analyses')
   const analyses = Object.fromEntries((existsSync(analysisDir) ? readdirSync(analysisDir) : []).filter(name => /-analysis-v\d+\.json$/u.test(name))
     .map(name => [name.replace(/-analysis-v\d+\.json$/u, ''), readJson(path.join(analysisDir, name))]))
-  return { source, materialization, evidence, confirmation, analyses, unchecked,
+  return { source, materialization, evidence, confirmation, analyses, unchecked, heard,
     asset: optional(path.join(dir, 'paper-asset.json')),
     paragraphJoins: effectiveParagraphJoins(source, read('paragraph-join-review')?.joins ?? []), writingGivens: read('writing-givens-review')?.groups ?? [],
     listeningSegments: playback?.segments ?? [] }
@@ -83,8 +88,9 @@ export function readPublishedPaper(dir) {
 /**
  * A finding with `doubt` waits for settleWords: the production server has no full dictionary to ask.
  * `ignoreJoins`: judge the paper as it came in, before anybody joined its paragraphs (grading S1 and S2).
+ * `scripts`: give back the listening transcripts as well, with the sealed text where the published one differs.
  */
-export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
+export function scanPaper(dir, { words, ignoreJoins = false, scripts = false } = {}) {
   const paper = readPublishedPaper(dir)
   if (!paper) return { issues: [], unchecked: ['全部（没有封存的源稿）'] }
   const { source, materialization, evidence, confirmation, asset } = paper
@@ -106,7 +112,7 @@ export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
     issues.push({ ...finding, key: issueKey(finding), message: finding.excerpt, excerpt: finding.detail.absentQuotes[0] })
   }
   if (without.length) unchecked.push(`D7 解析引文（${without.length} 组没有解析）`)
-  return { unchecked, issues: issues.filter(({ level }) => level !== 'info')
+  return { unchecked, ...(scripts ? { heard: paper.heard } : {}), issues: issues.filter(({ level }) => level !== 'info')
     .map(({ key, ruleId, level, excerpt, message, doubt, at }) => ({ ...(doubt ? { doubt } : {}), ...(at ? { at } : {}), key, ruleId, level, excerpt: String(excerpt ?? '').replace(/\s+/gu, ' ').slice(0, 120), message })) }
 }
 
@@ -114,7 +120,7 @@ export function scanPaper(dir, { words, ignoreJoins = false } = {}) {
  * Papers from `from` on, until the time or the packed size is used up: one remote command may run a few
  * minutes and return about 24 KB. `next` is where the following command starts, null at the end.
  */
-export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, maxPacked = Infinity, words, ignoreJoins } = {}) {
+export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, maxPacked = Infinity, words, ignoreJoins, scripts } = {}) {
   const started = Date.now()
   const ids = papers ?? readdirSync(root).filter(name => name.startsWith('paper-')).sort()
   const reports = []
@@ -125,12 +131,12 @@ export function scanRange(root, { from = 0, papers = null, budgetMs = Infinity, 
     const dir = latestVersionDir(root, paperId)
     let report
     try {
-      report = dir ? { version: path.basename(dir), ...scanPaper(dir, { words, ignoreJoins }) } : { issues: [], unchecked: ['全部（没有发布版本）'] }
+      report = dir ? { version: path.basename(dir), ...scanPaper(dir, { words, ignoreJoins, scripts }) } : { issues: [], unchecked: ['全部（没有发布版本）'] }
     } catch (error) {
       report = { issues: [], unchecked: [`全部（读不了：${String(error.message).slice(0, 160)}）`], failed: true }
     }
     reports.push({ paperId, ...report })
-    if (reports.length > 1 && gzipSync(JSON.stringify(reports)).length > maxPacked) {
+    if (reports.length > 1 && brotliCompressSync(JSON.stringify(reports)).length > maxPacked) {
       reports.pop()
       break
     }

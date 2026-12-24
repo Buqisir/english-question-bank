@@ -49,6 +49,10 @@ test('the scan lists findings and says what it could not check; a range picks up
   assert.ok(reports[0].unchecked.some(text => text.startsWith('S2')))
   assert.deepEqual([reports[1].issues, reports[1].unchecked], [[], ['全部（没有封存的源稿）']])
   assert.equal(reports[2].failed, true)
+  assert.equal(reports[0].heard, undefined)
+  const [{ heard }] = scanRange(root, { scripts: true }).reports
+  assert.equal(heard[0].text, 'M: New words.')
+  assert.ok(heard[0].sealed, 'the sealed text, where the published one differs')
   const first = scanRange(root, { budgetMs: -1 })
   assert.deepEqual([first.reports.length, first.next], [1, 1])
   assert.equal(scanRange(root, { from: 1, maxPacked: 1 }).next, 2)
