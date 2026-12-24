@@ -1,3 +1,5 @@
+import { CARD_MARK_SELECTOR } from '../cardMarkHost.ts'
+
 /** 元素里的文字节点，按阅读顺序。 */
 export function textNodesOf(element: Element): Text[] {
   const nodes: Text[] = []
@@ -15,6 +17,7 @@ export function markTextRange(
   starts?: readonly number[],
 ): (() => void) | null {
   const marks: HTMLElement[] = []
+  const cardMarks = new Set(nodes.flatMap(node => [...node.parentElement?.querySelectorAll(CARD_MARK_SELECTOR) ?? []]))
   let offset = 0
   nodes.forEach((node, index) => {
     const start = starts?.[index] ?? offset
@@ -35,6 +38,17 @@ export function markTextRange(
     marks.push(mark)
   })
   if (!marks.length) return null
+  // 只隔着小卡标记（CardMark，没有文字）的两段并成一段，连标记一起包进去：不断开，引线也还是从句尾出发。
+  for (let index = marks.length - 2; index >= 0; index -= 1) {
+    const [mark, next] = [marks[index], marks[index + 1]]
+    let between = mark.nextSibling
+    while (between instanceof Element && between.matches(CARD_MARK_SELECTOR)) between = between.nextSibling
+    if (between !== next) continue
+    while (mark.nextSibling !== next) mark.append(mark.nextSibling!)
+    mark.append(...next.childNodes)
+    next.remove()
+    marks.splice(index + 1, 1)
+  }
   // 同一句的几段之间不留空，折行和没标时一样。
   marks.slice(1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continued'))
   marks.slice(0, -1).forEach((mark) => mark.classList.add('ps-evidence-anchor--continues'))
@@ -43,6 +57,8 @@ export function markTextRange(
       if (!mark.isConnected) continue
       const parent = mark.parentElement
       mark.replaceWith(...mark.childNodes)
+      // 高亮期间才放上的小卡标记，正好会隔在高亮切出来的两段之间，这两段就并不回去。先摘掉，小卡那边会按整段重新放。
+      for (const child of [...parent?.children ?? []]) if (child.matches(CARD_MARK_SELECTOR) && !cardMarks.has(child)) child.remove()
       parent?.normalize()
     }
   }

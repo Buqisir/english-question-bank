@@ -8,7 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { passageFingerprint } from '../shared/content-fingerprint/fingerprint.mjs'
-import { buildPaperCards } from './reading-cards/build.mjs'
+import { buildPaperCards, sharedConceptIds } from './reading-cards/build.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const unit = spawnSync(process.execPath, ['--test', path.join(root, 'server/reading-cards/readingCards.test.mjs')], { cwd: root, stdio: 'inherit' })
@@ -25,36 +25,46 @@ const GROUP = 'group:paper-x:reading-d'
 const P1 = 'Boiling hard water made a difference, and hard water is common. The control group drank “soft” water.'
 const P2 = 'They are on the same page today.'
 const OPTION = 'Usually more is better.'
+const STEM = 'What does the control group drink?'
+const CHOICE = 'plain water'
 const base = { groupId: GROUP, leafKind: 'paragraph', nth: 0, here: '在这篇里的意思。', concept: '通常的意思。', questionNo: null, testsThis: false }
 const cards = [
   { ...base, id: 'c1', category: '跨学科 · 化学', title: 'hard water', textHash: passageFingerprint(P1), anchor: 'hard water', questionNo: 33, questionLine: '所以选 A。' },
   { ...base, id: 'c2', category: '跨学科 · 心理学', title: 'control group', textHash: passageFingerprint(P1), anchor: 'control group' },
   { ...base, id: 'c3', category: '俗语', title: 'on the same page', textHash: passageFingerprint(P2), anchor: 'on the same page', questionNo: 34, questionLine: '所以选 B。', testsThis: true },
   { ...base, id: 'c4', category: '百科', title: 'more', textHash: passageFingerprint(OPTION), anchor: 'more', leafKind: 'option-bank' },
+  { ...base, id: 'c6', category: '百科', title: 'stem', textHash: passageFingerprint(STEM), anchor: 'control group', leafKind: 'question-stem' },
+  { ...base, id: 'c7', category: '百科', title: 'choice', textHash: passageFingerprint(CHOICE), anchor: 'plain', leafKind: 'option' },
   { ...base, id: 'c5', category: '百科', title: 'gone', textHash: passageFingerprint('Edited after the card was written.'), anchor: 'Edited' },
 ]
 const leaf = (kind, id, text) => ({ streamId: `${kind}/${id}`, groupId: GROUP, role: kind, text, leaves: [{ kind, id, start: 0, end: text.length }] })
-const source = { paperId: 'paper-x', sourceRevision: 'r1', sourceProjectionVersion: 'v', streams: [leaf('paragraph', 'p1', P1), leaf('paragraph', 'p2', P2), leaf('option-bank', 'F', OPTION)] }
+const source = { paperId: 'paper-x', sourceRevision: 'r1', sourceProjectionVersion: 'v', streams: [leaf('paragraph', 'p1', P1), leaf('paragraph', 'p2', P2), leaf('option-bank', 'F', OPTION), leaf('question-stem', 'q33', STEM), leaf('option', 'q33:A', CHOICE), leaf('option', 'q41:A', 'cloze word')] }
 
 // 小卡表 → 上传内容。
 const row = (overrides) => ({ id: 'r1', passage: '阅读 D', anchor: 'hard water', category: '跨学科 · 化学', title: 'hard water', concept: 'x', here: 'y', question: 33, questionLine: 'z', flag: '', ...overrides })
 const built = buildPaperCards({ paperId: 'paper-x', source, rows: [row(), row({ id: 'r2', anchor: 'more', question: null, questionLine: '' }), row({ id: 'r3', anchor: 'nowhere' }), row({ id: 'r4', passage: '阅读 A' })] })
 check('build: places paragraph and option anchors, explains the ones it cannot', built.body.cards.map(card => card.leafKind).join() === 'paragraph,option-bank'
   && built.problems.map(item => item.id).join() === 'r3,r4' && built.notes.length === 1, built)
+const inButton = buildPaperCards({ paperId: 'paper-x', source, rows: [row({ id: 's', anchor: 'the control group drink?' }), row({ id: 'z', anchor: 'cloze word' }), row({ id: 'o', anchor: 'plain' })] })
+check('build: a stem or a stemless option is one big button, so no mark goes there; a reading option is fine', inButton.problems.map(item => item.id).join() === 's,z' && inButton.body.cards.map(card => card.id).join() === 'o', inButton)
+check('build: two cards share an entry only when the title matches too', JSON.stringify(sharedConceptIds([row(), row({ id: 'r2' }), row({ id: 'r3', title: 'soft water' })])) === JSON.stringify({ r1: 'r1', r2: 'r1', r3: 'r3' }))
 
 const src = file => JSON.stringify(`/@fs/${root}/app/src/${file}`)
 const harness = `
 import React, { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useReadingCards } from ${src('features/paper-browse/reading-cards/useReadingCards.tsx')}
+import { markTextRange, textNodesOf } from ${src('shared-ui/papersurface/markTextRange.ts')}
 import ${src('shared-ui/tokens.css')}
 import ${src('shared-ui/motion.css')}
 const { P1, P2, OPTION, GROUP, source } = window.__fixture
+const { STEM, CHOICE } = window.__fixture
 const h = React.createElement
 window.__log = []
+window.__markQuote = (root, quote) => { const nodes = textNodesOf(root), at = root.textContent.indexOf(quote); return markTextRange(nodes, at, at + quote.length, 'e', 'support') }
 function Fixture() {
   const hostRef = useRef(null)
-  const [state, setState] = useState({ lecture: false, hidden: false, clue: false, word: false })
+  const [state, setState] = useState({ lecture: false, hidden: false, clue: false, word: false, clock: '' })
   window.__set = patch => setState(current => ({ ...current, ...patch }))
   const reading = useReadingCards({
     paperId: 'paper-x', source, hostRef, enabled: true, wordCardOpen: state.word, projector: state.hidden,
@@ -69,15 +79,16 @@ function Fixture() {
     h('div', { ref: hostRef, onClick: () => window.__log.push('paper click'), onDoubleClick: () => window.__log.push('paper dblclick') },
       h('div', { className: 'paper-browse-group-card', 'data-paper-browse-anchor': GROUP },
         h('p', { id: 'p1', 'data-paper-paragraph-id': 'p1' }, state.clue ? P1.slice(0, at) : P1, state.clue ? h('b', null, 'is common') : null, state.clue ? P1.slice(at + 9) : null),
-        h('p', { id: 'p2', 'data-paper-paragraph-id': 'p2' }, P2),
-        h('ol', null, h('li', { className: 'ps-option-bank-item' }, h('span', { className: 'ps-option-label' }, 'F.'), h('span', { id: 'bank', className: 'ps-option-bank-text' }, OPTION))))),
+        h('p', { id: 'p2', 'data-paper-paragraph-id': 'p2' }, P2, state.clock ? h('i', null, state.clock) : null),
+        h('ol', null, h('li', { className: 'ps-option-bank-item' }, h('span', { className: 'ps-option-label' }, 'F.'), h('span', { id: 'bank', className: 'ps-option-bank-text' }, OPTION))),
+        h('ol', null, h('li', { id: 'q33', 'data-paper-question-id': 'q33' }, h('div', { role: 'button', tabIndex: 0 }, h('span', null, '33.'), h('span', null, STEM)), h('span', { 'data-paper-option-label': 'A' }, h('span', { id: 'choice', className: 'ps-option-text' }, CHOICE)))))),
     h('div', { id: 'lecture' }, state.lecture ? reading.lectureEntries(GROUP, 'q33') : null),
     reading.overlay)
 }
 createRoot(document.getElementById('root')).render(h(Fixture))
 `
 const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>body{font:17px/1.7 serif;margin:40px;max-width:420px}p{margin:0 0 260px}</style></head><body><div id="root"></div>
-<script>window.__fixture = ${JSON.stringify({ P1, P2, OPTION, GROUP, source })}</script><script type="module" src="/__reading-cards.js"></script></body></html>`
+<script>window.__fixture = ${JSON.stringify({ P1, P2, OPTION, GROUP, STEM, CHOICE, source })}</script><script type="module" src="/__reading-cards.js"></script></body></html>`
 const vite = await createServer({
   root: path.join(root, 'app'), logLevel: 'error', appType: 'custom', server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
   plugins: [{
@@ -121,8 +132,9 @@ try {
     return range.toString().slice(-6)
   }), MARK)
   const expected = [P1, P2, OPTION]
-  const spots = [' water', ' group', 'e page', 'y more']
+  const spots = [' water', ' group', 'e page', 'y more', 'plain']
   check('marks sit right after their phrases; an edited paragraph gets none', JSON.stringify(await before()) === JSON.stringify(spots), await before())
+  check('no mark is ever a button inside a button: the stem keeps its own, the option next to it has one', await page.evaluate(selector => [document.querySelectorAll(`[role=button] ${selector}`).length, document.querySelectorAll(`#choice ${selector}`).length, document.querySelector('#q33 [role=button]').textContent].join('|'), MARK) === `0|1|33.${STEM}`)
   check('the paper text is unchanged character by character', JSON.stringify(await texts()) === JSON.stringify(expected), await texts())
   check('a mark holds no text and carries a screen-reader name', await page.locator(MARK).first().evaluate(mark => mark.textContent === '' && mark.getAttribute('aria-label') === '跨学科 · 化学：hard water' && mark.getAttribute('role') === 'button'))
 
@@ -132,6 +144,13 @@ try {
   await page.evaluate(() => window.__set({ clue: false }))
   await page.waitForTimeout(80)
   check('React joins it again: text whole, marks back', JSON.stringify([await texts(), await before()]) === JSON.stringify([expected, spots]), [await texts(), await before()])
+
+  for (const clock of ['0:01', '0:02', '']) {
+    await page.evaluate(value => window.__set({ clock: value }), clock)
+    await page.waitForTimeout(50)
+    const now = [await texts(), await before()]
+    check(`other text in the paragraph changes (${clock || 'gone'}): nothing lost`, JSON.stringify(now) === JSON.stringify([[P1, P2 + clock, OPTION], spots]), now)
+  }
 
   await page.locator(MARK).nth(0).click()
   check('closed lecture: explanation shown, answer line withheld', /通常的意思/.test(await card(page).innerText()) && /第 33 题会用到，打开讲评/.test(await card(page).innerText()) && !/选 A/.test(await page.content()), await card(page).innerText())
@@ -169,6 +188,54 @@ try {
   await page.setViewportSize({ width: 1000, height: 1100 })
   await page.mouse.click(980, 1080)
   check('a click outside closes it', await card(page).count() === 0)
+
+  const evidence = await page.evaluate(({ p1 }) => {
+    const root = document.getElementById('p1')
+    const html = root.innerHTML
+    const out = []
+    for (const quote of ['made a difference', 'Boiling hard water made', 'hard water', p1, ' made a difference, and hard water is common. The control group']) {
+      const undo = window.__markQuote(root, quote)
+      const marks = [...root.querySelectorAll('mark')]
+      out.push([marks.length === 1 && marks[0].textContent === quote, root.querySelectorAll('mark [data-card-mark]').length, root.textContent === p1])
+      undo?.()
+      out.push(root.innerHTML === html && root.textContent === p1)
+    }
+    return out
+  }, { p1: P1 })
+  check('evidence highlight covers exactly the quote across marks, and undoes cleanly', JSON.stringify(evidence) === JSON.stringify([[true, 0, true], true, [true, 1, true], true, [true, 0, true], true, [true, 2, true], true, [true, 0, true], true]), evidence)
+  await page.waitForTimeout(50)
+  check('marks are still in place after highlighting', JSON.stringify(await before()) === JSON.stringify(spots), await before())
+
+  const stacked = await page.evaluate(() => {
+    const root = document.createElement('p')
+    const mark = () => Object.assign(document.createElement('span'), { className: 'x' })
+    const [a, b] = [mark(), mark()]
+    for (const host of [a, b]) host.setAttribute('data-card-mark', '')
+    root.append('We drink hard water', a, b, ' every day.')
+    document.body.append(root)
+    const html = root.innerHTML
+    const undo = window.__markQuote(root, 'hard water every')
+    const got = [root.querySelector('mark')?.textContent, root.querySelectorAll('mark [data-card-mark]').length]
+    undo?.()
+    const same = root.innerHTML === html
+    root.remove()
+    return [...got, same]
+  })
+  check('evidence highlight crosses two marks at the same spot', JSON.stringify(stacked) === JSON.stringify(['hard water every', 2, true]), stacked)
+
+  const late = await page.evaluate(() => {
+    const root = document.body.appendChild(document.createElement('p'))
+    root.append('We drink hard water every day.')
+    const undo = window.__markQuote(root, 'hard water')
+    const host = document.createElement('span')
+    host.setAttribute('data-card-mark', '')
+    root.querySelector('mark').append(host)
+    undo?.()
+    const pieces = [...root.childNodes].map(node => node.data ?? node.outerHTML)
+    root.remove()
+    return pieces
+  })
+  check('a mark that arrived during the highlight does not leave the text in pieces', JSON.stringify(late) === JSON.stringify(['We drink hard water every day.']), late)
 
   const lines = []
   for (let width = 250; width <= 420; width += 1) {
