@@ -116,6 +116,17 @@ function listening(directory, projection) {
     file => readJson(path.join(directory, file)))
 }
 
+// The fixed text of a writing box as the paper now prints it: lines the writing-givens review placed
+// (BUB-615) or settled from the prompt (BUB-558, BUB-655) come before what the import stored.
+export function writingGivenLines({ writingGivens, candidate }, source) {
+  const reviewed = writingGivens?.find(({ groupId }) => groupId === source.groupId)
+  if (reviewed?.givens) return reviewed.givens.map(({ role, text }) => ({ role, text }))
+  if (!reviewed) return source.writingTask.givenSkeleton ?? []
+  const placed = candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
+  return placed.variant.givenSkeleton.parts.map(({ role, blockRef }) => ({ role,
+    text: placed.content.blocks.find(({ nodeId }) => nodeId === blockRef).inlines.map(({ text }) => text ?? '').join('') }))
+}
+
 export function buildLectureGroupRequest(projection, source, order, key) {
   const { candidate, consumption, materialization, paperAsset } = projection
   const paper = { paperId: projection.paperId, sourceAssetVersion: consumption.sourceAssetVersion,
@@ -128,12 +139,7 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   if (source.writingTask) {
     const { writingTaskId } = paperAsset.content.groups[source.groupId]
     material.writingTask = { ...paperAsset.content.writingTasks[writingTaskId] }
-    // Lines placed by the writing-givens review read as the paper now prints them (BUB-615).
-    const placed = projection.writingGivens?.some(entry => entry.placed && entry.groupId === source.groupId)
-      && candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
-    const textOf = part => placed.content.blocks.find(({ nodeId }) => nodeId === part.blockRef).inlines.map(({ text }) => text ?? '').join('')
-    const given = placed ? placed.variant.givenSkeleton.parts.map(part => ({ role: part.role, text: textOf(part) }))
-      : source.writingTask.givenSkeleton ?? []
+    const given = writingGivenLines(projection, source)
     if (key === 'application' && given.length) {
       const isBottom = item => ['closing', 'signature'].includes(item.role)
       material.writingTask.applicationGiven = {
