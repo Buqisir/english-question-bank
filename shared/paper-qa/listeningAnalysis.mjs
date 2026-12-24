@@ -46,7 +46,7 @@ function incompleteTranslation({ segmentId, transcript, translationZh: translati
 
 // 「男士说……（English）」: only a plain saying verb right after the speaker, so that 「男士让女士……」 stays out,
 // and so does 「女士让男士说明……」.
-const SAID = /(?<![让请问])(男士|女士)(?:还|又|也|先|随后|后来|接着|最后|开头|一开始|明确)?(?:说|认为|提到|表示|觉得|回答|指出|承认|建议|提议|解释|抱怨)([^，。；！？（）男女]{0,30})（([A-Za-z][^（）]{6,})）/gu
+const SAID = /(?<![让请问]|不是|以为|当成)(男士|女士)(?:还|又|也|先|随后|后来|接着|最后|开头|一开始|明确)?(?:说|认为|提到|表示|觉得|回答|指出|承认|建议|提议|解释|抱怨)([^，。；！？（）男女]{0,30})（([A-Za-z][^（）]{6,})）/gu
 // 「传球（passing）也是女士说……」
 const SAID_AFTER = /（([A-Za-z][^（）]{4,})）(?:也|都|其实|只)?是(男士|女士)(?:[说提讲]的|说要|提议|建议|提到的)/gu
 
@@ -58,7 +58,7 @@ function swappedSpeakers(text, script) {
     ...[...String(text ?? '').matchAll(SAID_AFTER)].map(([excerpt, quote, who]) => ({ excerpt, who, quote }))]
   return claims.filter(({ who, quote }) => {
     // One may speak of a person the other has named.
-    if (/^(?:(?:Mr|Mrs|Ms|Miss|Dr)\.? )?(?:[A-Z][\w’'-]*\s?)+$/u.test(quote)) return false
+    if (/^(?:(?:Mr|Mrs|Ms|Miss|Dr)\.? )?[A-Z][\w’'-]*(?:\s[A-Z][\w’'-]*)*\s?$/u.test(quote)) return false
     const words = spoken(quote.split(/…|\.{3}/u)[0])
     const [own, other] = who === '男士' ? [said.M, said.W] : [said.W, said.M]
     return words.trim() && !own.includes(words) && other.includes(words)
@@ -71,7 +71,7 @@ const NOTE = /(?:^|\n)\s*注[:：]|封存转写|原转写|转写此处|录音稿
 export function checkListeningAnalysis(analysis) {
   const findings = []
   const add = (ruleId, excerpt, message) => findings.push({ ruleId, level: 'candidate', excerpt, message })
-  const materials = Object.values(analysis?.materials ?? {})
+  const materials = Object.values(analysis?.materials ?? {}).filter(Boolean)
   for (const material of materials) {
     const incomplete = incompleteTranslation(material)
     if (incomplete) add('LA1.translation-incomplete', incomplete, '听力译文和原文对不齐，可能漏了整句；逐轮对照原文补全')
@@ -82,7 +82,7 @@ export function checkListeningAnalysis(analysis) {
     const script = turns(material.transcript, EN_TURN)
     for (const questionId of material.questionIds ?? []) {
       const question = analysis.questions?.[questionId]
-      for (const text of [question?.reasonZh, ...(question?.distractors ?? []).map(({ explanationZh }) => explanationZh)]) {
+      for (const text of [question?.reasonZh, ...(Array.isArray(question?.distractors) ? question.distractors : []).map(entry => entry?.explanationZh)]) {
         const note = NOTE.exec(text ?? '')
         if (note) add('LA3.internal-note', `${questionId.split(':').at(-1)}：${text.slice(Math.max(0, note.index - 10), note.index + 40).trim()}`, '讲解里留着给内部看的注，学生会看到；删掉')
         for (const excerpt of swappedSpeakers(text, script)) add('LA2.speaker-swapped', `${questionId.split(':').at(-1)}：${excerpt}`, '讲解里这句英文是另一位说的；对照原文改说话人')

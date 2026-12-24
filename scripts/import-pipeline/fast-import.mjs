@@ -2626,7 +2626,7 @@ function paperQaCheck(ctx) {
       materialized: JSON.parse(Buffer.from(source.sourceInput.materializationBytes).toString()),
       writingGivens: source.writingGivens, paragraphJoins: source.paragraphJoins, lineWraps: hasOcrEvidence(ctx) ? lineWraps(ctx) : [],
       overwritten: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? overwrittenLines(ocrSources(ctx)) : [], listeningSegments: listening?.segments,
-      listeningAnalysis: listening && existsSync(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) ? readJson(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) : null,
+      listeningAnalysis: hasListening(ctx) && existsSync(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) ? readJson(path.join(ctx.paperDir, LISTENING_STAGED_ANALYSIS_FILE_NAME)) : null,
       pageMarks: hasOcrEvidence(ctx) && hasOcrConfirmation(ctx) ? repeatedPageTops(ocrSources(ctx).confirmation) : undefined })
   if (listening) {
     report = withListeningQa(report, listening,

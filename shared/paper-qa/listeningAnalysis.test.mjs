@@ -35,6 +35,14 @@ test('LA2: a name, a request to the other speaker and a phrase both say are no s
   assert.deepEqual(rules({ ...named, reasonZh: '女士提到克兰斯顿先生（Mr. Cranston）。女士说会赢（will win）。男士让女士说明愿景（share your vision）。' }), [])
 })
 
+test('LA2: a denied claim is no swap, and a sign in capitals does not stall the check', () => {
+  assert.deepEqual(rules({ transcript, translationZh, reasonZh: '不是女士说防守很强（a strong defense）。' }), [])
+  const started = performance.now()
+  rules({ transcript, translationZh, reasonZh: `男士提到牌子上写着（${'NO PHOTOGRAPHY OR SMOKING IN THIS BUILDING '.repeat(20)}, please）。` })
+  assert.ok(performance.now() - started < 500)
+  assert.deepEqual(checkListeningAnalysis({ materials: { m1: null }, questions: {} }), [])
+})
+
 test('LA3: a note on our own transcript, in the translation, the summary or the explanation', () => {
   assert.deepEqual(rules({ transcript, translationZh: `${translationZh}\n注：人名沿用封存转写。` }), ['LA3'])
   assert.deepEqual(rules({ transcript, translationZh, summaryZh: '两人聊天。原转写保留原有用词。', reasonZh: '选 A。转写中的 320 表示 3:20。' }), ['LA3', 'LA3'])
