@@ -11,9 +11,8 @@ and Whisper turbo and writes `listening-recording-check-v1.json`, bound to the r
 and each cut. `fast-import.mjs` and both repair commands run it; paper QA, every upload and the 完工单 read it.
 What counts as a difference is listed at the top of `lib-listening-recording-check.mjs`. An open difference
 is settled by correcting the transcript or by a reason in `<work>/recording-check-reasons.json`.
-A name that differs says what the questions print (`题目印的是 …` / `题目没印`). In the real papers and Chongqing 2026-01 (Owner
-2026-12-24) a name printed the way at least half of the readings heard it, or both ways, stops; heard so by fewer it is a
-reminder. In every other paper the note decides nothing. Nothing passes on its own because a question prints it.
+A name that differs says what the questions print (`题目印的是 …` / `题目没印`). Printed the way at least half of the readings heard
+it, or both ways, it stops; heard so by fewer, it is a reminder. Nothing passes on its own because a question prints it.
 A new paper needs every playable material checked and a transcript from the recording; a repair needs only
 the materials whose transcript or cut it changed.
 
