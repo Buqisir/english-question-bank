@@ -77,7 +77,8 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `O3.spliced-text`，`detail` 写 `jsonPointer`（`/listening/transcript/N/text` 或 `/groups/N/writingTask/officialModelAnswer`）、
 `edge`（`start` 截开头，`end` 截末尾）、`keep`（留下部分的头几个词或末几个词，全文只能有一处）和中文 `reason`；有听力讲评的加
 `translationKeep`（译文留下部分的头几个字或末几个字，译文不用改也要写）。听力段中整个带中文的括注用 `edge: "inside"`、
-`note`、`translationNote`。范文算答案，要写 `ownerRef`（Owner 批准）；协调定的写 `coordinatorRef`，不要记成 Owner 批准。
+`note`、`translationNote`；页眉图案被识别成字、换页时夹进对话的（巴蜀 2026-10「Lee ee ee」），也这样写，
+`note` 必须独占一行，并且在确认稿里至少三页都是页首第一行。范文算答案，要写 `ownerRef`（Owner 批准）；协调定的写 `coordinatorRef`，不要记成 Owner 批准。
 同一段两头都要截就写两条。要删的行必须和确认稿逐行相同、紧挨着留下的那一行；多删一行正文、少删一行杂字都拒收，
 范文里英文行只有排在「听力原文」「答案」这类标题之后、又在听力原文或短文里印过的才删。讲评的原文、译文、分句和听力更正跟着移动，对不上就停。
 听力原文由服务器照确认稿重放的卷（源稿带 `listeningSourceDecision`）截不了听力段，`O2`、`O3` 都会拒收，范文不受影响。
