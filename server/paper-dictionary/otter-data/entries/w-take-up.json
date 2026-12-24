@@ -41,6 +41,13 @@
         "taken",
         "up"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to"
+        ]
+      }
     ]
   },
   "ipa": {

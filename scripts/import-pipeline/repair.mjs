@@ -7,9 +7,10 @@ import { deepStrictEqual } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { parseArgs } from 'node:util'
+import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
-import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
+import { validateListeningAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -17,11 +18,15 @@ import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { pushPreparedCandidate, prepareSealedCandidate } from './lecture-redo.mjs'
 import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVectorFill, vectorFillAfterOwnerPublish, vectorFillStarted } from '../similar/after-publish.mjs'
 import { prepareSearchPhrasesAfterPublish } from '../search-phrases/after-publish.mjs'
+import { analysisPdfRetired } from './lib-fast-products.mjs'
+import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
+import { carryCompletedText } from './lib-lecture-quotes.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
 const GRAMMAR_ANALYSIS = 'analysis-grammar.json'
+const LISTENING_ANALYSIS = 'analysis-listening.json'
 const PHASE_TWO_KINDS = new Set(['text_correction', 'listening_edit'])
 const nonEmpty = value => typeof value === 'string' && value.trim() !== ''
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -63,6 +68,11 @@ export function validateRepairRequest(request) {
       || typeof edit.before !== 'string' || !nonEmpty(edit.after) || edit.before === edit.after) {
       stop('lectureTextEdits 每项需要 file、pointer、before、after，且 before≠after')
     }
+  }
+  if (request.listeningLecture !== undefined) {
+    if (!nonEmpty(request.listeningLecture)) stop('listeningLecture 要写重写好的听力讲评文件路径')
+    if (!request.baseRevisionId) stop('带 listeningLecture 时要写 baseRevisionId：讲评是照那一版写的')
+    if (!request.items.some(item => item.questionId.startsWith('question:listening:'))) stop('没有改听力答案，不能带 listeningLecture')
   }
   return request
 }
@@ -155,7 +165,7 @@ function replaceUniqueWord(text, before, after, where) {
 }
 
 // Grammar-fill answers are inserted into the lecture's completed sentences, quotes and blank
-// records. A case-only change keeps every offset, so these fields follow mechanically; prose
+// records. A case change or a removed space keeps the words, so these fields follow mechanically; prose
 // that still mentions the old form must be rewritten through lectureTextEdits.
 export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, correctedAnswer }, rewritten = new Set()) {
   const blank = analysis?.blanks?.[questionId]
@@ -172,18 +182,22 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
     const texts = new Map((teaching?.completedSourceTexts ?? []).map((entry, index) => [entry.textId, { entry, index }]))
     for (const [annotationIndex, annotation] of (teaching?.annotations ?? []).entries()) {
       if (annotation.kind !== 'answer-insertion' || !annotation.questionIds?.includes(questionId)) continue
-      for (const [rangeIndex, range] of (annotation.sourceRanges ?? []).entries()) {
+      const noteQuote = (at, index) => note(encodePointer(['groups', groupId, 'teachingContent', 'annotations', at, 'sourceRanges', index, 'quote']), 'quote')
+      for (const rangeIndex of (annotation.sourceRanges ?? []).keys()) {
+        const range = annotation.sourceRanges[rangeIndex]
         const completed = texts.get(range.textId)
         if (!completed) continue
-        const slice = completed.entry.text.slice(range.start, range.end)
+        const slice = Array.from(completed.entry.text).slice(range.start, range.end).join('')
         if (slice === officialAnswer) {
-          const { text } = completed.entry
-          completed.entry.text = text.slice(0, range.start) + correctedAnswer + text.slice(range.end)
+          // Every annotation that covers the answer (a whole sentence, say) quotes the new spelling with it.
+          const { moved, stopped } = carryCompletedText(teaching, completed.entry, { start: range.start, oldEnd: range.end }, correctedAnswer)
+          if (stopped.length) stop(`${questionId} 有讲评标注只盖住答案的一部分，不能自动跟着改`)
           note(encodePointer(['groups', groupId, 'teachingContent', 'completedSourceTexts', completed.index, 'text']), 'completed-text')
+          for (const [at, index] of moved) noteQuote(at, index)
         } else if (slice !== correctedAnswer) stop(`${questionId} 补全原文位置 ${range.start}-${range.end} 不是答案`)
-        if (range.quote === officialAnswer) {
+        else if (range.quote === officialAnswer) {
           range.quote = correctedAnswer
-          note(encodePointer(['groups', groupId, 'teachingContent', 'annotations', annotationIndex, 'sourceRanges', rangeIndex, 'quote']), 'quote')
+          noteQuote(annotationIndex, rangeIndex)
         }
       }
     }
@@ -213,7 +227,7 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
       }
     }
   }
-  if (leftover.length) stop(`${questionId} 长难句划线里还有旧答案，大小写同步管不到，要先重写讲评：${leftover.join('，')}`)
+  if (leftover.length) stop(`${questionId} 长难句划线里还有旧答案，自动同步管不到，要先重写讲评：${leftover.join('，')}`)
   const prose = [
     [['blanks', questionId, 'reason'], blank.reason],
     ...(blank.evidence ?? []).map((entry, index) => [['blanks', questionId, 'evidence', index, 'relation'], entry.relation]),
@@ -231,15 +245,21 @@ export function syncGrammarAnswerCase(analysis, { questionId, officialAnswer, co
 const isCaseOnly = ({ officialAnswer, correctedAnswer }) =>
   officialAnswer !== correctedAnswer && officialAnswer.toLowerCase() === correctedAnswer.toLowerCase()
 
-export function planLectureSync(documents, items, rewritten) {
+// A space printed inside a word (「has fuel(l) ed」) goes; every letter and mark stays.
+export const removesSpaceOnly = ({ officialAnswer, correctedAnswer }) => correctedAnswer.length < officialAnswer.length
+  && correctedAnswer.trim() === correctedAnswer
+  && officialAnswer.replace(/\s+/gu, '') === correctedAnswer.replace(/\s+/gu, '')
+
+// `replaced` names lectures the request already brings rewritten for the new answers (BUB-655).
+export function planLectureSync(documents, items, rewritten, replaced = new Set()) {
   const synced = []
   const unresolved = []
   for (const item of items) {
-    const mentions = Object.entries(documents).filter(([, document]) => JSON.stringify(document).includes(`"${item.questionId}"`))
+    const mentions = Object.entries(documents).filter(([file, document]) => !replaced.has(file) && JSON.stringify(document).includes(`"${item.questionId}"`))
     if (!mentions.length) continue
     const grammarOnly = mentions.length === 1 && mentions[0][0] === GRAMMAR_ANALYSIS
-    if (!grammarOnly || !isCaseOnly(item)) {
-      stop(`${item.id}：${mentions.map(([file]) => file).join('、')} 讲评依赖这道题的答案，只有语法填空大小写可自动同步；其他答案更正要先重写讲评`)
+    if (!grammarOnly || (!isCaseOnly(item) && !removesSpaceOnly(item))) {
+      stop(`${item.id}：${mentions.map(([file]) => file).join('、')} 讲评依赖这道题的答案，只有语法填空改大小写、去空格可自动同步；其他答案更正要先重写讲评`)
     }
     const result = syncGrammarAnswerCase(documents[GRAMMAR_ANALYSIS], item, rewritten)
     synced.push({ item: item.id, file: GRAMMAR_ANALYSIS, changed: result.changed })
@@ -249,6 +269,26 @@ export function planLectureSync(documents, items, rewritten) {
     stop(`讲评说明里还提到旧答案，请在 lectureTextEdits 里改写：${unresolved.map(entry => `${entry.file}${entry.pointer}`).join('，')}`)
   }
   return synced
+}
+
+// The rewritten lecture may differ from the sealed one in its questions only: the sentences, their
+// translations and times stay. A corrected question needs a new explanation, not just a new letter.
+export function replaceListeningLecture(sealed, rewritten, items) {
+  // Which questions a sentence answers follows their evidence; finalize checks it against the recording.
+  const rest = ({ questions: _questions, ...other }) => JSON.parse(JSON.stringify(other, (key, value) => key === 'questionNumbers' ? undefined : value))
+  if (!isDeepStrictEqual(rest(sealed), rest(rewritten))) stop('重写的听力讲评只能改题目讲解，原文句子、译文和其他字段要和线上一致')
+  const [before, after] = [sealed.questions, rewritten.questions]
+  if (!isDeepStrictEqual(Object.keys(before).sort(), Object.keys(after).sort())) stop('重写的听力讲评题目和线上对不上')
+  for (const { id, questionId } of items) {
+    if (after[questionId] && after[questionId].reasonZh === before[questionId].reasonZh) stop(`${id}：答案改了，讲解还是原来的`)
+  }
+  return Object.keys(after).filter(questionId => !isDeepStrictEqual(after[questionId], before[questionId]))
+}
+
+// A lecture file may change, never go missing; only the products are rebuilt from scratch.
+export function unexpectedFiles(changed, removed, mutable) {
+  const isProduct = file => file.startsWith('products/')
+  return [...changed.filter(file => !mutable.has(file) && !isProduct(file)), ...removed.filter(file => !isProduct(file))]
 }
 
 export function runNode(script, ...args) {
@@ -267,7 +307,7 @@ async function prepare(work, requestFile) {
   mkdirSync(work, { recursive: true })
   const saved = path.join(work, 'request.json')
   if (existsSync(saved)) {
-    const { baseRevisionId: _pinned, ...stored } = readJson(saved)
+    const { baseRevisionId: _pinned, listeningLectureSha256: _lecture, ...stored } = readJson(saved)
     const { baseRevisionId: _asked, ...asked } = request
     deepStrictEqual(stored, asked, '工作目录已有不同的返修请求；改了请求就换新工作目录，或手改 work/request.json 后单跑 apply')
   }
@@ -275,7 +315,16 @@ async function prepare(work, requestFile) {
   if (request.baseRevisionId && request.baseRevisionId !== base.id) {
     stop(`线上最新版本是 ${base.id}，不是请求里的 ${request.baseRevisionId}；先重新走查`)
   }
-  if (!existsSync(saved)) writeFileSync(saved, jsonText({ ...request, baseRevisionId: base.id }), { flag: 'wx' })
+  const lecture = path.join(work, LISTENING_ANALYSIS)
+  let pinned = {}
+  if (request.listeningLecture) {
+    const bytes = readFileSync(path.resolve(path.dirname(requestFile), request.listeningLecture))
+    pinned = { listeningLectureSha256: sha256(bytes) }
+    if (existsSync(lecture) && sha256(readFileSync(lecture)) !== pinned.listeningLectureSha256) stop('重写的听力讲评和工作目录里的不同；改了讲评就换新工作目录')
+    writeFileSync(lecture, bytes)
+  }
+  if (!existsSync(saved)) writeFileSync(saved, jsonText({ ...request, ...pinned, baseRevisionId: base.id }), { flag: 'wx' })
+  else if (readJson(saved).listeningLectureSha256 !== pinned.listeningLectureSha256) stop('重写的听力讲评和请求里记的不同；改了讲评就换新工作目录')
   return { base, sealed, request: readJson(saved) }
 }
 
@@ -305,7 +354,18 @@ function apply(work) {
     const documents = Object.fromEntries(analysisFiles.map(name => [name, readJson(path.join(bundle, name))]))
     const originals = Object.fromEntries(analysisFiles.map(name => [name, readFileSync(path.join(bundle, name), 'utf8')]))
     const rewritten = applyLectureTextEdits(documents, request.lectureTextEdits ?? [], items.map(item => item.questionId))
-    const synced = planLectureSync(documents, items, rewritten)
+    const replaced = new Set()
+    let replacedQuestions = []
+    if (request.listeningLecture) {
+      const lecture = path.join(work, LISTENING_ANALYSIS)
+      if (!documents[LISTENING_ANALYSIS]) stop('这份卷没有听力讲评，不能用 listeningLecture 替换')
+      if (!existsSync(lecture) || sha256(readFileSync(lecture)) !== request.listeningLectureSha256) stop('缺少重写的听力讲评，或 prepare 之后变过，请换新工作目录重新 prepare')
+      const rewrittenLecture = readJson(lecture)
+      replacedQuestions = replaceListeningLecture(documents[LISTENING_ANALYSIS], rewrittenLecture, items)
+      documents[LISTENING_ANALYSIS] = rewrittenLecture
+      replaced.add(LISTENING_ANALYSIS)
+    }
+    const synced = planLectureSync(documents, items, rewritten, replaced)
     const lectureFiles = []
     for (const name of analysisFiles) {
       const text = jsonText(documents[name])
@@ -314,6 +374,8 @@ function apply(work) {
       lectureFiles.push(name)
     }
 
+    // Grammar answer forms (done / doing) in the search metadata follow the corrected answers.
+    const metadataReplayed = replaySearchMetadata(bundle)
     const referencesNamed = nameReferencesProducer(bundle)
     // Changed answers invalidate every print input, so the products are rebuilt from scratch.
     const before = Object.fromEntries(readdirSync(path.join(bundle, 'products')).filter(name => name.endsWith('.pdf'))
@@ -325,18 +387,20 @@ function apply(work) {
 
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id })
     for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
-    const isMutable = file => mutable.has(file) || file.startsWith('products/')
+    const mutable = new Set([ANSWER_CORRECTIONS_FILE, ...lectureFiles, ...(metadataReplayed ? [SEARCH_METADATA_FILE] : []),
+      ...(referencesNamed ? [SOURCE_REFERENCES_FILE] : [])])
     const baseFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256]))
     const changed = manifest.files.filter(file => baseFiles.get(file.path) !== file.sha256).map(file => file.path)
     const removed = [...baseFiles.keys()].filter(file => !manifest.files.some(entry => entry.path === file))
-    const unexpected = [...changed.filter(file => !isMutable(file)), ...removed]
-    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(Object.keys(before).sort())) stop('重冻后的 PDF 款式与原版不同')
+    const unexpected = unexpectedFiles(changed, removed, mutable)
     if (unexpected.length) stop(`返修改到了不该改的文件：${unexpected.join('，')}`)
 
     const local = { ...manifest, manifest, id: 'rev-local-repair', reviewKind: 'candidate',
       rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
     const projection = finalizeProjection(bundle, local)
+    const retired = analysisPdfRetired(before, after, projection)
+    const editions = Object.keys(before).filter(name => !(retired && name === 'analysis.pdf')).sort()
+    if (JSON.stringify(Object.keys(after).sort()) !== JSON.stringify(editions)) stop('重冻后的 PDF 款式与原版不同')
     deepStrictEqual(finalizeInventory(bundle, local, projection),
       manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
     const subject = finalizeContentSubject(bundle, local, projection)
@@ -345,12 +409,17 @@ function apply(work) {
     const missed = items.filter(item => answers[item.questionId]?.answer !== item.correctedAnswer)
     if (missed.length) stop(`本地投影的生效答案没变：${missed.map(item => item.questionId).join('，')}`)
 
+    if (replaced.size) {
+      validateListeningAnalysis(documents[LISTENING_ANALYSIS], { requireHeardDistractors: true,
+        materialization: projectEffectiveAnswers(projection.effectiveMaterialization ?? projection.materialization, projection.answerCorrections) })
+    }
+
     const receipt = {
       schemaVersion: 'repair-receipt-v1', paperId: request.paperId, baseRevisionId: base.id,
       bundleDigest: manifest.bundleDigest, items: items.map(item => ({ id: item.id, kind: item.kind,
         questionId: item.questionId, before: item.officialAnswer, after: item.correctedAnswer,
         channel: ANSWER_CORRECTIONS_FILE, approval: item.approval })),
-      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [],
+      lecture: synced, lectureTextEdits: request.lectureTextEdits ?? [], replacedLectures: [...replaced], replacedQuestions,
       changedFiles: changed, removedFiles: removed, pdfPages: { before, after },
     }
     writeFileSync(path.join(staging, 'manifest.json'), jsonText(manifest), { flag: 'wx' })

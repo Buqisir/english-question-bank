@@ -1,0 +1,167 @@
+/* 词汇报告（PaperVocabReportView.tsx，版式 Owner 2026-12-23 定）。区间条、分段色条的样子在 shared-ui。 */
+.paper-report { display: grid; gap: var(--eqb-space-3); min-width: 0; font-variant-numeric: tabular-nums; }
+.paper-report > * { min-width: 0; }
+.paper-report :where(p, h3, ul, ol, dl, dd) { margin: 0; }
+.paper-report :where(ul, ol) { padding: 0; list-style: none; }
+.paper-report-small { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.paper-report-none { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+
+/* 结论 */
+.paper-report-lead { font-size: var(--eqb-font-size-lg); }
+.paper-report-lead b { font-size: var(--eqb-font-size-xl); font-weight: 600; }
+.paper-report-peers { color: var(--eqb-color-text-secondary); font-size: var(--eqb-font-size-sm); }
+.paper-report-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--eqb-space-3) var(--eqb-space-6); margin-top: var(--eqb-space-3); font-size: var(--eqb-font-size-sm); }
+.paper-report-outs h3, .paper-report-section h3 { font-size: var(--eqb-font-size-sm); font-weight: 600; }
+.paper-report :is(.paper-report-outs, .paper-report-section) h3 span { margin-inline-start: var(--eqb-space-2); font-weight: 400; color: var(--eqb-color-text-muted); }
+.paper-report-outs[data-long] { grid-template-columns: minmax(0, 1fr); }
+.paper-report-outs[data-long] ul { columns: 2; column-gap: var(--eqb-space-6); }
+.paper-report-outs[data-long] li { break-inside: avoid; }
+.paper-report-outs li { display: flex; align-items: baseline; gap: var(--eqb-space-2); padding-block: 3px; color: var(--eqb-color-text-secondary); }
+.paper-report-outs li b { font-weight: 600; color: var(--eqb-color-text); }
+.paper-report-fold { display: inline-flex; align-items: center; gap: var(--eqb-space-1); min-height: 44px; font-size: var(--eqb-font-size-sm); color: var(--eqb-color-text-secondary); }
+.paper-report svg { transition: rotate var(--motion-turn); }
+.paper-report svg[data-open] { rotate: 180deg; }
+.paper-report-edge { margin-top: var(--eqb-space-3) !important; font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
+
+/* 整卷几个大数字 */
+.paper-report-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.paper-report-tiles > div { padding: var(--eqb-space-4); border-inline-start: 1px solid var(--eqb-color-border-subtle); }
+.paper-report-tiles > div:first-child { border-inline-start: 0; }
+.paper-report-tiles dt, .paper-report-metrics dt { font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
+.paper-report-number { display: block; font-size: var(--eqb-font-size-xl); line-height: 1.35; font-weight: 600; }
+.paper-report-number small { margin-inline-start: var(--eqb-space-1); font-size: var(--eqb-font-size-control); font-weight: 400; color: var(--eqb-color-text-muted); }
+
+.paper-report-legends { display: flex; flex-wrap: wrap; gap: var(--eqb-space-2) var(--eqb-space-6); }
+.paper-report-legends > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eqb-space-1) var(--eqb-space-3); }
+.paper-report-legends b { font-size: var(--eqb-font-size-xs); font-weight: 500; color: var(--eqb-color-text-secondary); }
+
+/* 每篇一行：整行可点（按钮铺满这一行），展开看这一篇 */
+.paper-report-row { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr) repeat(3, 140px); gap: var(--eqb-space-5); align-items: start; padding: var(--eqb-space-3) var(--eqb-space-5); }
+.paper-report-headings { padding-block: var(--eqb-space-2); font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.paper-report-passage { border-top: 1px solid var(--eqb-color-border-subtle); scroll-margin-top: var(--eqb-space-6); }
+.paper-report-toggle { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--eqb-space-1); padding: 0; border: 0; background: none; font-family: inherit; font-size: var(--eqb-font-size-sm); font-weight: 600; line-height: 22px; color: var(--eqb-color-text); white-space: nowrap; text-align: start; cursor: pointer; }
+.paper-report-toggle::after { content: ''; position: absolute; inset: 0; }
+.paper-report-toggle:focus-visible { outline: none; }
+.paper-report-toggle:focus-visible::after { outline: 2px solid var(--eqb-color-action); outline-offset: -2px; }
+@media (hover: hover) { .paper-report-row:has(> .paper-report-toggle:hover) { background: var(--eqb-color-bg); } }
+.paper-report-mix { display: grid; gap: var(--eqb-space-2); padding-top: 4px; min-width: 0; }
+.paper-report-shares { display: flex; flex-wrap: wrap; gap: 0 var(--eqb-space-3); }
+.paper-report-shares [data-off] { color: var(--eqb-color-danger-text); }
+.paper-report-cell { display: grid; min-width: 0; }
+.paper-report-cell-label { display: none; }
+
+/* 点开的一篇 */
+.paper-report-detail { display: grid; gap: var(--eqb-space-4); padding: var(--eqb-space-4) var(--eqb-space-5) var(--eqb-space-5) calc(var(--eqb-space-5) * 2 + 104px); border-top: 1px solid var(--eqb-color-border-subtle); background: var(--eqb-color-bg); }
+.paper-report-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--eqb-space-5); }
+.paper-report-fk { font-size: var(--eqb-font-size-sm); line-height: 22px; font-weight: 600; }
+.paper-report-section { display: grid; gap: var(--eqb-space-2); min-width: 0; }
+.paper-report :is(.paper-report-words, .paper-report-senses) a { font: 600 var(--eqb-font-size-md)/1.4 var(--pv-serif); color: var(--eqb-color-text-strong); text-decoration: none; overflow-wrap: anywhere; }
+.paper-report :is(.paper-report-words, .paper-report-senses) a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.paper-report :is(.paper-report-words, .paper-report-senses) a:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
+.paper-report .paper-report-words[data-kind='off'] a { color: var(--eqb-color-danger-text); }
+.paper-report-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--eqb-space-1) var(--eqb-space-5); }
+.paper-report-words li { display: inline-flex; align-items: baseline; gap: var(--eqb-space-2); }
+.paper-report-base { font-size: var(--eqb-font-size-sm); color: var(--eqb-color-text-muted); }
+.paper-report-base [lang='en'] { font-family: var(--pv-serif); }
+.paper-report-senses li { display: grid; grid-template-columns: 104px minmax(0, 170px) minmax(0, 1fr); gap: 0 var(--eqb-space-3); align-items: baseline; padding-block: var(--eqb-space-2); border-top: 1px solid var(--eqb-color-border-subtle); font-size: var(--eqb-font-size-sm); }
+.paper-report-senses li:first-child { border-top: 0; }
+.paper-report-senses small { font-size: var(--eqb-font-size-control); color: var(--eqb-color-text-muted); }
+.paper-report-senses q { grid-column: 2 / -1; quotes: none; font-family: var(--pv-serif); color: var(--eqb-color-text-secondary); }
+.paper-report-senses mark { background: none; font-weight: 700; color: var(--eqb-color-text); border-bottom: 2px solid var(--eqb-color-action); }
+.paper-report-questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--eqb-space-4); }
+.paper-report-questions li { display: grid; gap: var(--eqb-space-1); }
+.paper-report-questions b { font-size: var(--eqb-font-size-control); font-weight: 500; }
+.paper-report-columns { display: flex; align-items: flex-end; gap: var(--eqb-space-2); min-height: 64px; }
+.paper-report-columns > span { display: grid; justify-items: center; font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+.paper-report-columns i { width: 20px; border-radius: var(--eqb-radius-badge) var(--eqb-radius-badge) 0 0; background: var(--eqb-color-text-faint); }
+.paper-report-columns small { font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text); }
+
+@media (max-width: 860px) {
+  .paper-report-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--eqb-space-3) var(--eqb-space-2); padding-inline: var(--eqb-space-4); }
+  .paper-report-headings { display: none; }
+  .paper-report-passage:first-child { border-top: 0; }
+  .paper-report-toggle, .paper-report-mix { grid-column: 1 / -1; }
+  .paper-report-toggle { font-size: var(--eqb-font-size-md); }
+  .paper-report-mix { padding-top: 0; }
+  .paper-report-cell-label { display: block; font-size: var(--eqb-font-size-xs); color: var(--eqb-color-text-muted); }
+  .paper-report-detail { padding-inline: var(--eqb-space-4); }
+  .paper-report-metrics { gap: var(--eqb-space-2); }
+  .paper-report-questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .paper-report-lead { font-size: var(--eqb-font-size-md); }
+  .paper-report-outs { grid-template-columns: minmax(0, 1fr); }
+  .paper-report-outs[data-long] ul { columns: 1; }
+  .paper-report-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper-report-tiles > div { padding: var(--eqb-space-3) var(--eqb-space-4); border-inline-start: 0; border-top: 1px solid var(--eqb-color-border-subtle); }
+  .paper-report-tiles > div:first-child { grid-column: 1 / -1; border-top: 0; }
+  .paper-report-tiles > div:nth-child(odd):not(:first-child) { border-inline-start: 1px solid var(--eqb-color-border-subtle); }
+  /* 词在自己那行，够得着 44 高的点按区 */
+  .paper-report :is(.paper-report-words, .paper-report-senses) a { padding-block: 10px; margin-block: -4px; }
+  .paper-report-senses li { grid-template-columns: 92px minmax(0, 1fr); }
+  .paper-report-senses :is(small, q) { grid-column: 1 / -1; }
+  /* 出界的字放到数下面一行，三格同样高 */
+  .paper-report-cell .eqb-range-head { display: grid; }
+}
+
+/* 省掉的条目：盖过 li 自己的 display。 */
+.paper-report-sheet[data-spill] { height: auto; overflow: visible; }
+.paper-report-sheet [hidden] { display: none; }
+
+/* 打印的那张 A4：平时在屏幕外按纸宽排好，量过放得下几条熟词生义。尺寸 = A4 减去 @page 的边（12mm 11mm）。 */
+.paper-report-print { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.paper-report-sheet { box-sizing: border-box; width: 187.5mm; height: 272mm; padding-right: 1px; overflow: hidden; font-size: 8.5pt; line-height: 1.45; color: var(--eqb-color-text); background: var(--eqb-color-paper); font-variant-numeric: tabular-nums; }
+.paper-report-sheet :where(p, h3, ul, dl, dd) { margin: 0; }
+.paper-report-sheet :where(ul) { padding: 0; list-style: none; }
+.paper-report-sheet header { display: flex; align-items: baseline; gap: 6pt; padding-bottom: 5pt; border-bottom: 1.5pt solid currentColor; }
+.paper-report-sheet header strong { font-size: 13pt; }
+.paper-report-sheet header span:last-child { margin-inline-start: auto; }
+.paper-report-sheet .paper-report-lead { margin-top: 6pt; font-size: 11pt; }
+.paper-report-sheet .paper-report-lead b { font-size: 14pt; }
+.paper-report-sheet .paper-report-peers { font-size: 8.5pt; }
+.paper-report-sheet .paper-report-outs { gap: 0 14pt; margin-top: 3pt; font-size: 8.5pt; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.paper-report-sheet .paper-report-outs[data-long] { grid-template-columns: minmax(0, 1fr); }
+.paper-report-sheet .paper-report-outs[data-long] ul { columns: 2; column-gap: 14pt; }
+.paper-report-sheet .paper-report-outs li { gap: 4pt; padding-block: 0; }
+.paper-report-sheet h3, .paper-report-sheet .paper-report-outs h3 { margin-top: 5pt; font-size: 9pt; font-weight: 600; }
+.paper-report-sheet h3 span { margin-inline-start: 4pt; font-weight: 400; color: var(--eqb-color-text-muted); }
+.paper-report-sheet .paper-report-edge { margin-top: 3pt !important; font-size: 8pt; }
+.paper-report-sheet .paper-report-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-block: 6pt; border: 0.5pt solid var(--eqb-color-border); border-radius: var(--eqb-radius-badge); }
+.paper-report-sheet .paper-report-tiles > div { grid-column: auto; padding: 5pt 8pt; border-top: 0; border-inline-start: 0.5pt solid var(--eqb-color-border-subtle); }
+.paper-report-sheet .paper-report-tiles > div:first-child { border-inline-start: 0; }
+.paper-report-sheet .paper-report-tiles dt { font-size: 8pt; }
+.paper-report-sheet :is(.eqb-range[data-size='lg'] .eqb-range-value, .paper-report-number) { font-size: 14pt; }
+.paper-report-sheet :is(.eqb-range-value small, .paper-report-number small, .eqb-range-ends, .eqb-range-tag, .paper-report-small, .paper-report-none) { font-size: 7.5pt; }
+.paper-report-sheet table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.paper-report-sheet :is(td, th) { padding: 3pt 5pt 3pt 0; vertical-align: top; text-align: start; font-weight: 400; }
+.paper-report-sheet thead th { padding-top: 0; font-size: 7.5pt; color: var(--eqb-color-text-muted); }
+.paper-report-sheet tbody tr { border-top: 0.5pt solid var(--eqb-color-border); }
+.paper-report-sheet tbody th { font-weight: 600; white-space: nowrap; }
+.paper-report-sheet thead th:first-child { width: 17mm; }
+.paper-report-sheet thead th:nth-child(2) { width: 26mm; }
+.paper-report-sheet thead th:nth-child(7) { width: 34mm; }
+.paper-report-sheet thead th:nth-child(5) { width: 31mm; }
+.paper-report-sheet td .eqb-segment-bar { height: 9pt; margin-top: 2pt; }
+.paper-report-sheet .eqb-range-head { min-height: 0; gap: 0 3pt; }
+.paper-report-sheet td .eqb-range-value { font-size: 8.5pt; }
+.paper-report-sheet td .eqb-range-ends { line-height: 1.2; }
+.paper-report-sheet td .eqb-range-track { max-width: 22mm; height: 14px; }
+.paper-report-sheet td .eqb-range-track::before { top: 6px; }
+.paper-report-sheet td :is(.eqb-range-all, .eqb-range-most) { top: 3px; height: 8px; }
+.paper-report-sheet td .eqb-range-track > .eqb-range-mark { top: 7px; }
+.paper-report-sheet td { position: relative; }
+.paper-report-print-fk { position: absolute; left: 42pt; bottom: 3pt; line-height: 1.2; font-size: 7.5pt; color: var(--eqb-color-text-muted); }
+.paper-report-sheet .paper-report-legends { gap: 2pt 14pt; margin-top: 4pt; }
+.paper-report-sheet :is(.eqb-range-legend, .eqb-segment-legend) { gap: 2pt 8pt; font-size: 7.5pt; }
+.paper-report-sheet [lang='en'] { font-family: var(--pv-serif); font-size: 9pt; }
+.paper-report-print-off { display: flex; flex-wrap: wrap; gap: 0 10pt; }
+.paper-report-print-senses { columns: 3; column-gap: 12pt; }
+.paper-report-print-senses li { break-inside: avoid; }
+.paper-report-print-senses span { color: var(--eqb-color-text-muted); }
+
+@media print {
+  .paper-report { display: none; }
+  /* 版心的左右内衬收掉：内容宽正好是纸宽减 @page 的边，多出来浏览器会整页缩小。 */
+  .paper-vocabulary-page[data-print-mode='report'].eqb-page-column { padding: 0; }
+  .paper-report-print { position: static; width: auto; height: auto; overflow: visible; visibility: visible; }
+}

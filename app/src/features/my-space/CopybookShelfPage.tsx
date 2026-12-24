@@ -23,6 +23,7 @@ import {
   clampCopybookTitle, deleteCopybookDocument, duplicateCopybookDocument, fetchCopybookShelf, renameCopybookDocument,
   type CopybookShelfItem,
 } from '../../services/copybookShelf.ts'
+import { onCopybookSaved } from '../../services/copybookSaver.ts'
 import { describeError } from '../shared/errorCopy'
 import { mySpaceCopy as copy } from './mySpaceCopy.ts'
 import { MySpaceBackLink } from './MySpaceBackLink.tsx'
@@ -69,7 +70,10 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
 
   const read = useCallback(() => fetchCopybookShelf().then(items => setLoad({ state: 'loaded', items }),
     error => setLoad({ state: 'error', message: describeError('读取字帖', error) })), [])
-  useEffect(() => { void read() }, [read])
+  useEffect(() => {
+    void read()
+    return onCopybookSaved(() => { void read() })
+  }, [read])
   const reload = () => {
     setLoad({ state: 'loading' })
     void read()
@@ -132,7 +136,7 @@ export function CopybookShelfPage({ shellNav, onBack, onOpenHome, onOpenCopybook
       const created = await duplicateCopybookDocument(item.id)
       setLoad(current => current.state !== 'loaded' ? current : {
         state: 'loaded',
-        items: [{ id: created.id, title: created.title, revision: created.revision, updatedAt: created.updatedAt }, ...current.items],
+        items: [{ id: created.id, title: created.title, revision: created.revision, updatedAt: created.updatedAt }, ...current.items.filter(each => each.id !== created.id)],
       })
       setMessage({ kind: 'success', text: copy.copybookCopied(created.title) })
     } catch (error) {

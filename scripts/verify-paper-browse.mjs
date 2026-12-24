@@ -288,6 +288,8 @@ console.log('paper-browse verify: whole-paper preview page (刀B v1)')
 const appSrc = read('app/src/App.tsx')
 const detailViewSrc = read('app/src/features/question-detail/QuestionGroupDetailView.tsx')
 const pageSrc = read('app/src/features/paper-browse/PaperBrowsePage.tsx')
+const readingAnchorSrc = read('app/src/features/paper-browse/readingEvidenceAnchor.ts')
+const markTextRangeSrc = read('app/src/shared-ui/papersurface/markTextRange.ts')
 const evidenceLineSrc = read(
   'app/src/features/paper-intelligence/preview/paperIntelligenceEvidenceLine.tsx',
 )
@@ -1287,6 +1289,11 @@ assert(
   'missing the lectureOpen+sevenChoices enabled gate or the scrollerRef wiring',
 )
 assert(
+  '小卡标记晚到会把字往后挪：七选五线索色块跟着重量 (BUB-647)',
+  /layoutKey:\s*readingCards\.marks/.test(pageSrc),
+  'the clue blocks no longer re-measure when reading-card marks arrive',
+)
+assert(
   '七选五高亮覆盖层的渲染门控与 hook 的 enabled 同款 (panelGroupModel?.kind, not just marks.length) — avoids a stale-marks ghost overlay after switching to another 题组',
   /lectureOpen\s*&&\s*panelGroupModel\?\.kind\s*===\s*['"]sevenChoices['"]\s*&&\s*sevenChoiceOverlay\.marks\.length\s*>\s*0/.test(
     pageSrc,
@@ -1314,14 +1321,14 @@ assert(
   'missing the @import of the shared highlights stylesheet',
 )
 assert(
-  'shared paperSurfaceLectureHighlights.css defines the .pi-seven-blank-overlay / .paper-browse-seven-blank-overlay + .pi-seven-clue-mark / .paper-browse-seven-clue-mark rules (grouped selectors, single source for both consumers)',
-  /\.pi-seven-blank-overlay,[\s\S]{0,40}\.paper-browse-seven-blank-overlay\s*\{[^}]*position:\s*absolute/.test(
+  'shared paperSurfaceLectureHighlights.css defines the .paper-browse-seven-blank-overlay and .paper-browse-seven-clue-mark rules (the retired .pi-seven-* half went with BUB-670)',
+  /\.paper-browse-seven-blank-overlay\s*\{[^}]*position:\s*absolute/.test(
     lectureHighlightsCssSrc,
   ) &&
-    /\.pi-seven-clue-mark,[\s\S]{0,40}\.paper-browse-seven-clue-mark\s*\{[^}]*position:\s*absolute/.test(
+    /\.paper-browse-seven-clue-mark\s*\{[^}]*position:\s*absolute/.test(
       lectureHighlightsCssSrc,
     ),
-  'missing the grouped overlay/mark rules in the shared stylesheet',
+  'missing the overlay/mark rules in the shared stylesheet',
 )
 assert(
   'paperBrowsePage.css no longer hand-copies .paper-browse-seven-blank-overlay / .paper-browse-seven-clue-mark itself (moved to the shared file, not duplicated)',
@@ -1419,9 +1426,9 @@ assert(
 )
 assert(
   'Canonical Reading restores one exact page-local evidence anchor before mounting the shared connector (no PaperSurface contract change)',
-  /function mountCanonicalReadingEvidenceAnchor\(/.test(pageSrc) &&
-    /\.ps-canonical-reading \[data-canonical-content-node-id\]/.test(pageSrc) &&
-    /mark\.setAttribute\('data-paper-evidence-id', input\.evidenceId\)/.test(pageSrc) &&
+  /= mountCanonicalReadingEvidenceAnchor\(card, /.test(pageSrc) &&
+    /\.ps-canonical-reading \[data-canonical-content-node-id\]/.test(readingAnchorSrc) &&
+    /mark\.setAttribute\('data-paper-evidence-id', evidenceId\)/.test(markTextRangeSrc) &&
     /readingEvidenceAnchorReadyId === readingEvidenceLineContext\.evidenceId/.test(pageSrc),
   'missing the Canonical Reading quote anchor bridge or connector-ready gate',
 )
@@ -1457,21 +1464,14 @@ assert(
 )
 // flow-panel 刀 3: the .paper-browse-shell-scoped support/trap stroke
 // palette moved out of paperBrowsePage.css into the shared
-// paperSurfaceLectureHighlights.css (single source with the harness's
-// .pi-ps-harness-shell-scoped copy) — check the shared file, plus that
+// paperSurfaceLectureHighlights.css — check the shared file, plus that
 // pageCssSrc no longer duplicates it.
 assert(
-  'shared paperSurfaceLectureHighlights.css carries the support/trap stroke palette for BOTH .paper-browse-shell and .pi-ps-harness-shell scopes (grouped selectors, single source)',
+  'shared paperSurfaceLectureHighlights.css carries the support/trap stroke palette scoped to .paper-browse-shell (the retired .pi-ps-harness-shell scope went with BUB-670)',
   /\.paper-browse-shell \.pi-line-path--support[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-success-rgb\),\s*0\.55\)/.test(
     lectureHighlightsCssSrc,
   ) &&
-    /\.pi-ps-harness-shell \.pi-line-path--support[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-success-rgb\),\s*0\.55\)/.test(
-      lectureHighlightsCssSrc,
-    ) &&
     /\.paper-browse-shell \.pi-line-path--trap[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-warning-rgb\),\s*0\.6\)/.test(
-      lectureHighlightsCssSrc,
-    ) &&
-    /\.pi-ps-harness-shell \.pi-line-path--trap[\s\S]{0,200}stroke:\s*rgba\(var\(--eqb-color-warning-rgb\),\s*0\.6\)/.test(
       lectureHighlightsCssSrc,
     ),
   'missing one or more of the support/trap palette rules in the shared stylesheet',

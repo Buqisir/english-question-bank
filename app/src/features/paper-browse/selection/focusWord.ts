@@ -12,7 +12,8 @@
  * 卷子出了新版本、偏移对不上时，先按 focusWord 在那一句里找一次；还找不到就只停在段落上，不报错。
  */
 import { locateFocusWord, type FocusWordTarget } from '../../../../../shared/paper-selection/indexText.mjs'
-import { streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
+import { domRangeLocator, streamRangeToDomRange, type PaperSelectionSourceView } from './mapDomSelection'
+import type { VocabMark } from './vocabMarks'
 
 export const FOCUS_WORD_HIGHLIGHT = 'otter-focus'
 const FADE_STEPS = ['otter-focus-fade-1', 'otter-focus-fade-2', 'otter-focus-fade-3']
@@ -76,8 +77,9 @@ export function showFocusWord(source: PaperSelectionSourceView, host: Element, t
   return clear
 }
 
-function paintRanges(api: NonNullable<ReturnType<typeof registry>>, name: string, ranges: readonly Range[]): () => void {
-  const highlight = new api.Highlight(...ranges)
+function paintRanges(api: NonNullable<ReturnType<typeof registry>>, name: string, ranges: readonly Range[], priority = 0): () => void {
+  const highlight = new api.Highlight(...ranges) as { priority: number }
+  highlight.priority = priority
   api.highlights.set(name, highlight)
   // 同名后来又画过一次的话，这个清除函数不动后来的那一份。
   const registryWithGet = api.highlights as HighlightRegistry & { get?(name: string): unknown }
@@ -93,12 +95,30 @@ export function paintAnchors(name: string, anchors: readonly FocusWordTarget[], 
   const api = registry()
   if (!api) return null
   const ranges: Range[] = []
+  const rangeOf = domRangeLocator(source, host)
   for (const anchor of anchors) {
     const located = locateFocusWord(source, anchor, 'page')
-    const range = located && streamRangeToDomRange(source, host, located.streamId, located.start, located.end)
+    const range = located && rangeOf(located.streamId, located.start, located.end)
     if (range) ranges.push(range)
   }
   return paintRanges(api, name, ranges)
+}
+
+/** 把一批卷面 stream 区间用一个具名高亮画上，返回清除函数。priority 小的在下面（默认 0，和别的标记一样）。 */
+export function paintStreamRanges(name: string, spans: readonly { streamId: string; start: number; end: number }[],
+  { source, host, priority }: { source: PaperSelectionSourceView; host: Element; priority?: number }): (() => void) | null {
+  const api = registry()
+  if (!api) return null
+  const rangeOf = domRangeLocator(source, host)
+  const ranges = spans.map(span => rangeOf(span.streamId, span.start, span.end)).filter(range => range !== null)
+  return paintRanges(api, name, ranges, priority)
+}
+
+/** 词汇报告的标色（vocabMarks.ts）：在点词、跳回、生词本的标记下面。 */
+export function paintVocabMarks(marks: readonly VocabMark[], source: PaperSelectionSourceView, host: Element): () => void {
+  const clears = ([['vocab-off', 'red'], ['vocab-late', 'yellow']] as const).map(([name, colour]) =>
+    paintStreamRanges(name, marks.filter(mark => mark.colour === colour), { source, host, priority: -1 }))
+  return () => { for (const clear of clears) clear?.() }
 }
 
 export const LOOKUP_WORD_HIGHLIGHT = 'otter-lookup'
@@ -138,6 +158,22 @@ export function paintLookupWord(range: Range, before: number, after: number, sur
   whole.setEnd(to.node, to.offset)
   if (whole.toString().trim() !== surface) return null
   return paintRanges(api, LOOKUP_WORD_HIGHLIGHT, [whole])
+}
+
+/** 把 node 前面紧挨着的那几个字标出来，返回清除函数（阅读小卡：标记前面的词组）。对不上原字时不画。 */
+export function paintTextBefore(name: string, node: Node, text: string): (() => void) | null {
+  const api = registry()
+  const root = node.parentElement?.closest('p, li, td, th, [data-paper-paragraph-id], [data-canonical-block-id]') ?? node.parentElement
+  if (!api || !root || !text) return null
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  walker.currentNode = node
+  const last = walker.previousNode()
+  const from = last && stepOut(root, last, last.textContent?.length ?? 0, text.length, true)
+  if (!from) return null
+  const range = document.createRange()
+  range.setStart(from.node, from.offset)
+  range.setEndBefore(node)
+  return range.toString() === text ? paintRanges(api, name, [range]) : null
 }
 
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */

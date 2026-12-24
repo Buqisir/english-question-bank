@@ -139,7 +139,7 @@ export function assertAgentHardPublishAllowed(classification) {
 
 // Shared by both promotion services: validate, classify against the current public
 // version, and record the request before the publication starts.
-export function prepareAgentHardPublication({ store, openDatabase, paperId, revisionId, input, actor }) {
+export async function prepareAgentHardPublication({ store, openDatabase, paperId, revisionId, input, actor }) {
   const parsed = agentHardPublishInput(input, paperId, revisionId)
   const db = openDatabase({ readOnly: true })
   let current
@@ -160,10 +160,11 @@ export function prepareAgentHardPublication({ store, openDatabase, paperId, revi
   if (!before || !after || before.sourceDigest !== after.sourceDigest) throw ownerRequired('The source documents changed')
   let previews
   try {
-    previews = [receiptRow.revisionId, revisionId].map(id => {
-      const { preview } = store.productPreviewForRevision(id)
-      return { paperAsset: preview.paperAsset, analysisSidecars: preview.analysisSidecars ?? {}, consumption: preview.consumption }
-    })
+    previews = []
+    for (const id of [receiptRow.revisionId, revisionId]) {
+      const { preview } = await store.productPreviewForRevisionAsync(id)
+      previews.push({ paperAsset: preview.paperAsset, analysisSidecars: preview.analysisSidecars ?? {}, consumption: preview.consumption })
+    }
   } catch (cause) { throw Object.assign(ownerRequired('A preview to compare is unavailable'), { cause }) }
   const classification = { ...classifyAgentHardPublication(...previews), fromVersion: current.versionName,
     fromRevisionId: receiptRow.revisionId }

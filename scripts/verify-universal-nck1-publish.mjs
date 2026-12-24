@@ -279,7 +279,9 @@ export function writeStagedAnalyses(reviewRoot, materialization) {
   const answerByQuestionId = new Map(materialization.answers.map(({ questionId, value }) => [questionId, value]))
   for (const letter of ['a', 'b', 'c', 'd'].filter(letter => bySlot.has(`reading.${letter}`))) {
     const group = bySlot.get(`reading.${letter}`)
-    const teaching = buildObjectiveTeachingFixture(objectiveFixtureGroup(group, answerByQuestionId))
+    const fixture = objectiveFixtureGroup(group, answerByQuestionId)
+    const teaching = buildObjectiveTeachingFixture(fixture)
+    const [source] = fixture.paragraphs
     writeJson(path.join(reviewRoot, `analysis-reading-${letter}.json`), {
       schemaVersion: 'reading-choice-analysis-v1',
       paperId: materialization.paperId,
@@ -299,9 +301,8 @@ export function writeStagedAnalyses(reviewRoot, materialization) {
           label: option.label,
           optionTranslationZh: `选项 ${option.label}`,
           status: option.label === answerByQuestionId.get(question.questionId) ? 'correct' : 'wrong',
-          evidence: [],
           ...(option.label === answerByQuestionId.get(question.questionId)
-            ? {}
+            ? { evidence: [{ role: 'primary', paragraphId: source.id, quote: source.text }] }
             : { trap: { explanation: `选项 ${option.label} 与原文关键信息不符。` } }),
         })),
         locationParaphrases: [],
@@ -1392,7 +1393,7 @@ function analysisDigestAt(baseDir) {
 async function requestReviewAsset(projection, relativePath, session) {
   const pathname = `/api/import-review-preview/revisions/rev-fixture/asset/${relativePath}`
   const routes = createImportReviewRoutes({
-    getStore: () => ({ productPreviewForRevision: () => ({ preview: {
+    getStore: () => ({ productPreviewForRevisionAsync: async () => ({ preview: {
       paperAsset: projection.paperAsset,
       analysisSidecars: projection.analysisSidecars,
     } }) }),

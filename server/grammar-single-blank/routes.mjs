@@ -48,7 +48,7 @@ function signedIn(context) {
   return context.session?.accountKind === 'human' && ['owner', 'member'].includes(context.session.role)
 }
 
-function ownerOrImportAgent(context) {
+export function ownerOrImportAgent(context) {
   const session = context.session
   return context.authMode !== 'enforced'
     || (session?.role === 'owner' && session?.accountKind === 'human')
@@ -241,10 +241,11 @@ async function lookupItems(context, lookup, complete) {
 }
 const always = () => true
 
-const PRINTS_DRAFT_BLOCKS = /^\/api\/(?:draft-papers|exports|my-space\/artifacts)(?:\/|$)/
+export const PRINTS_DRAFT_BLOCKS = /^\/api\/(?:draft-papers|exports|my-space\/artifacts)(?:\/|$)/
 /** 草稿卷取题是同步的（resolveGrammarItemsForRequest）：会显示或打印题块的接口在进门时先等重建，不印缺题的卷。 */
-export async function waitForGrammarRefresh(store, pathname) {
-  if (store?.isRefreshing?.() && PRINTS_DRAFT_BLOCKS.test(pathname)) await store.settled(REFRESH_WAIT_MS)
+export async function waitForGrammarRefresh(store, pathname, { enabled = grammarSingleBlankEnabled() } = {}) {
+  // 题库没开时题块一律不出，等了没有用（质检上传也会触发重建）。
+  if (enabled && store?.isRefreshing?.() && PRINTS_DRAFT_BLOCKS.test(pathname)) await store.settled(REFRESH_WAIT_MS)
 }
 
 function byQuestion({ context, url }) {
@@ -344,10 +345,10 @@ async function qcQueue({ context, url }) {
   }
   const limitRaw = url.searchParams.get('limit')
   const limit = limitRaw === null ? 500 : Number(limitRaw)
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) throw invalid('limit 应为 1–2000')
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5000) throw invalid('limit 应为 1–5000')
   const snapshot = store.getSnapshot()
   return { apiVersion: GRAMMAR_SINGLE_BLANK_API_VERSION, stats: snapshot.stats, excluded: snapshot.excluded,
-    ...store.qcQueue({ onlyPending: url.searchParams.get('all') !== '1', limit }) }
+    ...await store.buildQcQueue({ onlyPending: url.searchParams.get('all') !== '1', limit, snapshot }) }
 }
 
 function route(method, pattern, handle, { student = true, json = false, maxBytes = 10_000 } = {}) {

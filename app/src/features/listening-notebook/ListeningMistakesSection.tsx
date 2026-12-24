@@ -8,29 +8,35 @@ import { RowListSkeleton } from '../../shared-ui/RowListSkeleton'
 import { SkeletonGate } from '../../shared-ui/Skeleton'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy'
 import { Button } from '../../shared-ui/Button'
+import { Check } from '../../icons'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader'
 import { notebookErrorCopy, readMistakeMaterial, readMistakes, type MistakeGroup, type MistakeItem, type ReadyEntry, type SharedNotebookEntry } from './api'
 import { NotebookWorkspace } from './NotebookPractice'
 import { MistakeSkillsOverview } from './MistakeSkillsOverview'
 import { practiceUnits, type AnswerState } from './practiceUnits'
 import { DICTATION_CAUSE_HINTS, DICTATION_CAUSES, type DictationCause } from '../../../../shared/listening-rec/dictation.mjs'
-import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
+import { paperName } from '../../../../shared/paper-title/shortPaperTitle.mjs'
+import { useHistoryLayer, usePhone } from './phone/historyLayer'
+import { flushStudyOutbox, onStudyOutboxSent, pendingRecords } from '../../services/studyOutbox.ts'
+import { withUnsentRedo } from './unsentPractice'
 import './listeningNotebook.css'
+import './phone/listeningPhone.css'
 
 /**
  * 我的错题（Spec「听力题本 · 听后训练与相似推荐 Spec v2」第二刀，Owner 2026-12-08「开干」）：
- * 每道题只看最近一次作答，还错着的按掉进的坑分组，常掉的坑排前面。点开一道直接回到当时的解析对照，
- * 下面给「同坑新题」；不强制重做，学生自己点「重做这段」做对了，这道就不在这里了。
+ * 没练会的按掉进的坑分组，常掉的坑排前面。点开一道直接回到当时的解析对照，下面给「同坑新题」。
+ * 练会的口径在服务器（server/listening-rec/mistakeBook.mjs，BUB-648）：做错之后隔天自己做对一遍才算；
+ * 当天做对的留在这里，写明「今天做对了」；看完讲评再「重做这段」做对的不算。所以「开始重练」是遮住答案从头听。
  * 错因（第三刀）：错了以后听写过证据句的题带错因，列表上面按错因筛，第二层还是按坑分。
  *
  * 这是「我的错题」页（features/mistakes/MistakesPage，地址 ?view=mistakes）里的听力分区：
  * 以后错题是全题型一页，每种题型一个分区，页面只管顶栏和标题（听力题本规划 D，2026-12-10）。
  */
 
-type Data = { total: number; groups: MistakeGroup[] }
+type Data = Awaited<ReturnType<typeof readMistakes>>
 /** 一行 = 同一段材料里、掉进同一类坑的错题（和题本页「一段材料一行」一致）；点开进这段材料。 */
 type MistakeRow = { key: string; items: MistakeItem[] }
-type Opened = { row: MistakeRow; group: MistakeGroup } & ({ status: 'loading' | 'error' } | { status: 'ready'; entries: ReadyEntry[] })
+type Opened = { row: MistakeRow; group: MistakeGroup; fresh?: boolean } & ({ status: 'loading' | 'error' } | { status: 'ready'; entries: ReadyEntry[] })
 
 const materialKey = (item: MistakeItem) => `${item.paperId}|${item.segmentId}`
 
@@ -46,12 +52,24 @@ function questionNumbers(items: readonly MistakeItem[]) {
     ? `${numbers[0]}–${numbers.at(-1)}` : numbers.join('、')
 }
 
+/** 今天做对就算会的（已经不是做错的那天）。 */
+const isDue = ({ items }: MistakeRow) => items.some(item => item.due)
+
 function rowTitle({ items }: MistakeRow) {
   return items.length > 1 ? `第 ${questionNumbers(items)} 题 · 错 ${items.length} 题`
     : [`第 ${items[0].questionNo} 题`, items[0].stemType?.label].filter(Boolean).join(' · ')
 }
 
-function rowChoice({ items }: MistakeRow) {
+/** 这一行的题都做对过了，还差隔天再对一遍。 */
+const isAgain = ({ items }: MistakeRow) => items.every(item => item.state === 'again')
+
+const isUnsent = ({ items }: MistakeRow) => items.every(item => item.unsent)
+
+function rowChoice(row: MistakeRow) {
+  if (isUnsent(row)) return '重练过了，联网后算结果'
+  // 这一行的题都做对过了，就说还差哪一步；还有没做对的，照旧说上次选了什么。
+  if (isAgain(row)) return isDue(row) ? '上次做对了，再听对一遍就算会' : '今天做对了，明天再听一遍'
+  const items = row.items.filter(item => item.state !== 'again')
   if (items.every(item => item.marked)) {
     const chosen = items.map(item => item.choice).filter(Boolean)
     return chosen.length ? `考试时选了 ${chosen.join('、')}` : '考试错题'
@@ -62,7 +80,7 @@ function rowChoice({ items }: MistakeRow) {
 const rowCauses = ({ items }: MistakeRow) =>
   [...new Map(items.flatMap(item => item.cause ? [[item.cause.id, item.cause] as const] : [])).values()]
 
-const paperName = (item: MistakeItem) => item.paperTitle ? shortPaperTitle(item.paperId, item.paperTitle) : item.paperId
+const nameOf = (item: MistakeItem) => paperName(item.paperId, item.paperTitle)
 
 export function ListeningMistakesSection({ userId, onReturnContentReady, openFirst, onEmpty, headingRef, onOpenedChange }: {
   userId: string | undefined
@@ -73,9 +91,10 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   onEmpty: () => void
   /** 点开一道后焦点回到页面标题。 */
   headingRef: RefObject<HTMLElement | null>
-  /** 点开 / 收起一道题：页面据此把顶栏返回和「回到错题列表」接到 close 上（null 是在列表上）。 */
-  onOpenedChange: (close: (() => void) | null) => void
+  /** 点开 / 收起一道题：页面据此把顶栏返回和「回到错题列表」接到 close 上（null 是在列表上）。progress：今天重练到第几段，如「1/3」。 */
+  onOpenedChange: (close: (() => void) | null, progress?: string) => void
 }) {
+  const phone = usePhone()
   const [data, setData] = useState<Data | null>(null)
   const [loadError, setLoadError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -87,6 +106,9 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   const audio = useRef<HTMLAudioElement | null>(null)
   const [answers] = useState(() => new Map<string, AnswerState>())
   const listFocus = useRef<string | null>(null)
+  const openedRef = useRef(false)
+  /** 哪天看到过讲评（按行）。 */
+  const seenOn = useRef(new Map<string, string>())
   const registerAudio = useCallback((node: HTMLAudioElement | null) => {
     if (audio.current !== node) audio.current?.pause()
     audio.current = node
@@ -100,10 +122,29 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   useEffect(() => {
     if (!userId) return
     const controller = new AbortController()
-    readMistakes(controller.signal).then(result => setData(result))
-      .catch(error => { if (!controller.signal.aborted) setLoadError(notebookErrorCopy(error, '读取错题')) })
+    void (async () => {
+      await flushStudyOutbox(userId)
+      // 读之前和之后都看一眼：读的这会儿刚传上的，这份结果里可能还没有。
+      const before = pendingRecords(userId)
+      const result = await readMistakes(controller.signal)
+      if (controller.signal.aborted) return
+      const next = { ...result, groups: withUnsentRedo(result.groups, [...before, ...pendingRecords(userId)]) }
+      // 读的这会儿点开了一道：列表先不换（「1/3」和下一道不变），回到列表时会再读。
+      setData(current => current && openedRef.current ? current : next)
+      setLoadError('')
+    })()
+      .catch(error => {
+        if (controller.signal.aborted) return
+        // 断网：手上的列表留着，刚重练过、还没传上的先标上。
+        setData(current => current && openedRef.current ? current : current && { ...current, groups: withUnsentRedo(current.groups, pendingRecords(userId)) })
+        setLoadError(notebookErrorCopy(error, '读取错题'))
+      })
     return () => controller.abort()
   }, [userId, attempt])
+
+  // 联网补传完，列表跟着更新；正开着一道题时等回到列表再读。
+  useLayoutEffect(() => { openedRef.current = opened !== null }, [opened])
+  useEffect(() => userId ? onStudyOutboxSent(userId, () => { if (!openedRef.current) setAttempt(value => value + 1) }) : undefined, [userId])
 
   const pending = Boolean(userId) && !data && !loadError
   const waitPhase = useDelayedBusy(pending)
@@ -121,11 +162,31 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
 
   const answerKey = (entry: SharedNotebookEntry) => `eqb:listening-mistakes:${JSON.stringify([userId, entry.source.paperId, entry.source.questionId, entry.publication.publicationDigest])}`
 
-  async function open(row: MistakeRow, group: MistakeGroup) {
+  // 手机上点开一道是整屏：返回手势先回到列表。
+  function backToList() {
+    if (!openedRef.current) return
+    openedRef.current = false
+    audio.current?.pause()
+    setOpened(null)
+    // 重做做对了的题，回到列表时变成「今天做对了」，隔天做对的就不在了。
+    setAttempt(value => value + 1)
+  }
+  const openedKey = opened?.row.key
+  const markSeen = useCallback(() => { if (openedKey) seenOn.current.set(openedKey, new Date().toDateString()) }, [openedKey])
+  const layer = useHistoryLayer('mistake', backToList)
+  function close() {
+    backToList()
+    if (phone) layer.leave()
+  }
+
+  async function open(row: MistakeRow, group: MistakeGroup, fresh = false) {
     const [item] = row.items
     audio.current?.pause()
     listFocus.current = row.key
-    setOpened({ row, group, status: 'loading' })
+    if (phone) layer.enter()
+    // 今天点开看过讲评的，再重练做对也不算练会。
+    const revealed = seenOn.current.get(row.key) === new Date().toDateString()
+    setOpened({ row, group, fresh, status: 'loading' })
     window.scrollTo({ top: 0 })
     try {
       const entries = await readMistakeMaterial(item)
@@ -134,6 +195,10 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
       // 一行有几道错题时，每道按它自己那次作答（有的是网站上做错的、有的是考完自己记的）；同段没错的题按领头那道的那次。
       for (const entry of entries) {
         const mine = row.items.find(other => other.questionId === entry.source.questionId) ?? item
+        if (fresh) {
+          answers.set(answerKey(entry), { choice: null, checked: false, ...(revealed && { revealed }) })
+          continue
+        }
         if (mine.marked || entry.publication.sourceAssetVersion !== mine.sourceAssetVersion) continue
         const label = mine.segmentChoices[entry.source.questionId]
         if (label === undefined) continue
@@ -141,10 +206,10 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
         answers.set(answerKey(entry), { choice: optionId, checked: true })
       }
       void ensurePaperFonts(entries).catch(() => {})
-      setOpened(current => current?.row === row ? { row, group, status: 'ready', entries } : current)
+      setOpened(current => current?.row === row ? { row, group, fresh, status: 'ready', entries } : current)
       headingRef.current?.focus()
     } catch {
-      if (alive.current) setOpened(current => current?.row === row ? { row, group, status: 'error' } : current)
+      if (alive.current) setOpened(current => current?.row === row ? { row, group, fresh, status: 'error' } : current)
     }
   }
 
@@ -161,18 +226,19 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
     }
   })
 
-  function close() {
-    audio.current?.pause()
-    setOpened(null)
-    // 重做做对了的题，回到列表时就不在了。
-    setAttempt(value => value + 1)
-  }
+  // 做错那天以后，从头再听一遍（不给看上次的答案）。同一段掉进两类坑时列表里有两行，重练只听一遍。
+  const dueRows = (data?.groups ?? []).flatMap(group => mistakeRows(group.items).map(row => ({ group, row })))
+    .filter(({ row }, index, all) => isDue(row) && all.findIndex(item => item.row.key === row.key) === index)
+  const today = dueRows.slice(0, 3)
+  const openedAt = opened?.fresh ? today.findIndex(item => item.row.key === opened.row.key) : -1
+  const nextDue = openedAt >= 0 ? today[openedAt + 1] : undefined
+  const progress = openedAt >= 0 ? `${openedAt + 1}/${today.length}` : undefined
 
   // 页面的顶栏返回和「回到错题列表」跟着点开的这道走。
   const isOpen = opened !== null
   const closeRef = useRef(close)
   useLayoutEffect(() => { closeRef.current = close })
-  useEffect(() => { onOpenedChange(isOpen ? () => closeRef.current() : null) }, [isOpen, onOpenedChange])
+  useEffect(() => { onOpenedChange(isOpen ? () => closeRef.current() : null, progress) }, [isOpen, progress, onOpenedChange])
 
   const units = opened?.status === 'ready' ? practiceUnits(opened.entries) : []
   const allItems = data?.groups.flatMap(group => group.items) ?? []
@@ -199,21 +265,29 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
   return <>
       {!userId && <Notice kind="info">登录后可以看我的错题</Notice>}
       {opened ? <>
-        <p className="mistake-opened-meta">
+        {!opened.fresh && <p className="mistake-opened-meta">
           {rowCauses(opened.row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
           {opened.group.trap && <Chip>{opened.group.trap.label}</Chip>}
           <span>{[`错的是第 ${questionNumbers(opened.row.items)} 题`, opened.row.items.every(item => item.marked) && rowChoice(opened.row) !== '考试错题' && rowChoice(opened.row)].filter(Boolean).join(' · ')}</span>
-        </p>
+        </p>}
         {opened.status === 'loading' ? <Notice kind="waiting">正在打开这道题</Notice>
-          : opened.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => void open(opened.row, opened.group) }}>这道题暂时打不开。</Notice>
-          : units[0] && <NotebookWorkspace single units={units} current={units[0]} memory={answers}
+          : opened.status === 'error' ? <Notice kind="error" action={{ label: '重试', onClick: () => void open(opened.row, opened.group, opened.fresh) }}>这道题暂时打不开。</Notice>
+          : units[0] && <NotebookWorkspace key={opened.row.key + (opened.fresh ? ':fresh' : '')} single units={units} current={units[0]} memory={answers} onReview={markSeen}
+            finish={!phone && !opened.fresh ? undefined : nextDue ? { label: '下一道错题', onClick: () => void open(nextDue.row, nextDue.group, true) } : { label: '回到错题列表', onClick: close }}
             answerKeyFor={answerKey} onChoose={() => {}} onAudio={registerAudio}
             similar={{ userId, focus: opened.group.trap && opened.group.trap.id !== 'other' ? 'trap' : 'similar' }} />}
       </> : waiting ? <SkeletonGate pending={pending} phase={waitPhase} label="正在读取错题" skeleton={<RowListSkeleton rows={4} detail />} />
-      : loadError ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>{loadError}</EmptyState>
-      : data && (data.total === 0
+      : loadError && !data ? <EmptyState scene="offline" role="alert" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>{loadError}</EmptyState>
+      : data && (data.total === 0 && !data.masteredTotal
         ? <EmptyState scene="mistakes" action={{ label: '去听力题本', onClick: onEmpty }}>还没有错题。</EmptyState>
         : <>
+        {loadError && <Notice kind="error" action={{ label: '重试', onClick: () => { setLoadError(''); setAttempt(value => value + 1) } }}>没取到最新的，先看上次的。</Notice>}
+        {data.total === 0 && <EmptyState scene="mistakes">错过的题都练会了。</EmptyState>}
+        {dueRows.length > 0 && <section className="lphone-today lphone-due" aria-labelledby="lphone-due">
+          <div className="lphone-today-text"><h3 id="lphone-due">今天重练 {today.length} 段</h3>
+            <p>先遮住答案再听一遍，隔天还能做对才算会。</p></div>
+          <Button tone="primary" size={phone ? 'pill' : 'lg'} onClick={() => void open(dueRows[0].row, dueRows[0].group, true)}>开始重练</Button>
+        </section>}
         <MistakeSkillsOverview mistakesByStem={mistakesByStem} onOnly={id => {
           const label = allItems.find(item => item.stemType?.id === id)?.stemType?.label
           if (label) setStem({ id, label })
@@ -242,18 +316,25 @@ export function ListeningMistakesSection({ userId, onReturnContentReady, openFir
           </header>
           <RowList aria-labelledby={`mistake-group-${group.trap?.id ?? 'unlabelled'}`}>
             {mistakeRows(group.items).map(row => <Row key={row.key} data-mistake={row.key} action={{
-              kind: 'button', label: `${rowTitle(row)} ${paperName(row.items[0])}`, onClick: () => void open(row, group),
+              kind: 'button', label: `${rowTitle(row)} ${nameOf(row.items[0])}`, onClick: () => void open(row, group),
             }}>
               <div className="notebook-row-title">
                 <span>{rowTitle(row)}</span>
-                <span className="notebook-muted">{paperName(row.items[0])}</span>
+                <span className="notebook-muted">{nameOf(row.items[0])}</span>
+                {phone && (isAgain(row) || isUnsent(row)) && <span className="notebook-muted">{rowChoice(row)}</span>}
               </div>
               {rowCauses(row).map(item => <Chip key={item.id}>{item.label}</Chip>)}
-              <span className="notebook-muted">{rowChoice(row)}</span>
+              {!(phone && (isAgain(row) || isUnsent(row))) && <span className="notebook-muted mistake-row-choice">{rowChoice(row)}</span>}
               <RowChevron />
             </Row>)}
           </RowList>
         </section>)}
+        {!!data.mastered?.length && <section className="mistake-group" aria-labelledby="mistake-mastered">
+          <header className="mistake-group-head"><h2 id="mistake-mastered">练会了 · {data.masteredTotal ?? data.mastered.length} 道</h2></header>
+          <RowList aria-labelledby="mistake-mastered">{data.mastered.map(item => <Row key={`${item.paperId}|${item.questionId}`} data-mistake="">
+            <div className="notebook-row-title"><span>{rowTitle({ key: '', items: [item] })}</span><span className="notebook-muted">{nameOf(item)}</span></div>
+            <span className="notebook-muted lphone-mastered"><Check size={16} aria-hidden="true" />隔天做对了</span></Row>)}</RowList>
+        </section>}
         </>)}
   </>
 }

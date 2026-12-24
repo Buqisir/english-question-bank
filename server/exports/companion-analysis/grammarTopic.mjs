@@ -7,6 +7,8 @@
 // 2026-11-23). A detail the data does not settle is left out rather than
 // guessed; an unknown facet prints no line.
 
+import { isAdverbAnswer } from '../../../shared/grammar-single-blank/labels.mjs'
+
 const ROLE = {
   subject: '作主语', object: '作宾语', predicative: '作表语', attributive: '作定语', adverbial: '作状语',
   'object-complement': '作宾补', 'subject-complement': '作主补', appositive: '作同位语',
@@ -58,9 +60,18 @@ function finiteDetails(blank) {
 // A non-finite subject after "it is / it can be ..." in its own sentence is
 // the real subject the formal it stands for (It is common for them to be held).
 const FORMAL_IT = /\bit\s+(?:(?:is|was|'s)|(?:can|could|may|might|must|should|will|would)\s+(?:not\s+)?be|(?:has|had|have)\s+(?:not\s+)?been)\b/iu
+// The server stamps every form without "to" or "ing" as done; the verb given back unchanged
+// (see them conduct a check) is the infinitive without to. Verbs whose participle looks the
+// same (put, cut) stay done.
+const SAME_PARTICIPLE = /^(?:become|bet|broadcast|burst|cast|come|cost|cut|forecast|hit|hurt|let|overcome|put|quit|read|rid|run|set|shut|split|spread|upset)$/u
+function nonFiniteForm(blank) {
+  const [answer, hint] = [blank.answer, blank.hint].map(value => String(value || '').trim().toLowerCase())
+  if (answer && answer === hint && !SAME_PARTICIPLE.test(answer)) return 'do'
+  return FORM[blank.similarityForm] || FORM[blank.form]
+}
 const nonFiniteDetails = (blank, role, lead = '') => [
   role === 'subject' && FORMAL_IT.test(lead) ? '作真正主语' : ROLE[role],
-  FORM[blank.similarityForm] || FORM[blank.form],
+  nonFiniteForm(blank),
 ]
 
 export function grammarTopic(blank, lead = '') {
@@ -71,10 +82,11 @@ export function grammarTopic(blank, lead = '') {
   if (facet === 'given.conversion.noun-to-verb') return join('词形转换', ['名词变动词'])
   const conversion = facet.match(/^given\.conversion\.(\w+)-to-(\w+)$/u)
   if (conversion && POS[conversion[1]] && POS[conversion[2]]) {
-    // Same part of speech on both sides (engineer → engineering): what is
-    // tested is the suffix, not a change of part of speech.
+    // Same part of speech on both sides (engineer → engineering, attractive →
+    // unattractive): what is tested is the affix, not a change of part of speech.
     const [, from, to] = conversion
-    return join('词形转换', [from === to ? `${POS[from]}加后缀` : `${POS[from]}变${POS[to]}`])
+    const affix = route === 'negative-prefix' ? '加否定前缀' : '加后缀'
+    return join('词形转换', [from === to ? `${POS[from]}${affix}` : `${POS[from]}变${POS[to]}`])
   }
   if (facet === 'given.noun.number') return '名词的数'
   if (facet === 'given.noun.genitive') return '名词的格'
@@ -88,6 +100,6 @@ export function grammarTopic(blank, lead = '') {
   if (facet === 'no-hint.article') {
     return join('冠词', [/^the$/iu.test(String(blank.answer || '').trim()) ? '定冠词' : '不定冠词'])
   }
-  if (facet === 'no-hint.preposition') return '介词'
+  if (facet === 'no-hint.preposition') return isAdverbAnswer(blank.facetKey, blank.answer) ? '副词' : '介词'
   return CONNECTIVE[facet] || ''
 }

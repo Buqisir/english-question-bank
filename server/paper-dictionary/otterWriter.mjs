@@ -143,6 +143,7 @@ export function createOtterWriter({
 
   let checkedAt = -Infinity
   let buildingIndexes = false
+  let queueIndexFailed = false
   function current() {
     if (index || disabled) return index
     // Until the backfill creates and enables the file, look again at most every 30 seconds.
@@ -564,6 +565,19 @@ export function createOtterWriter({
       try { syncStep('build-indexes', () => { for (const sql of pending) target.db.exec(sql) }) } finally { buildingIndexes = false }
       target.indexesBuilt()
       logger.info?.(`[otter-index] built ${pending.length} list indexes in ${Date.now() - started} ms`)
+    }
+    // 建不成（磁盘满、锁超时）只少了 stale 计数，不能挡住对账；这次运行不再试，重启后再建。
+    const queueIndexes = queueIndexFailed ? [] : target.pendingQueueIndexes()
+    if (queueIndexes.length) {
+      buildingIndexes = true
+      const started = Date.now()
+      try {
+        syncStep('build-queue-index', () => { for (const sql of queueIndexes) target.db.exec(sql) })
+        logger.info?.(`[otter-index] built the single-sense index in ${Date.now() - started} ms`)
+      } catch (error) {
+        queueIndexFailed = true
+        logger.warn?.(`[otter-index] single-sense index not built: ${error.message}`)
+      } finally { buildingIndexes = false }
     }
     // Catch up on counts a restart or an error left behind.
     await recomputeInChunks(target, target.dirtyEntryIds())

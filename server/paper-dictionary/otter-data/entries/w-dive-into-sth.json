@@ -20,6 +20,21 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "water",
+          "waters",
+          "pool",
+          "sea",
+          "lake",
+          "river",
+          "bay",
+          "pond",
+          "ocean"
+        ]
+      }
     ]
   },
   "ipa": {

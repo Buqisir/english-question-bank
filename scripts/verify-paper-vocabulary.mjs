@@ -7,8 +7,13 @@ import {
   markBlanks,
   paperVocabularyViewer,
   readPaperVocabulary,
+  reportOffSyllabus,
   supplementIndexOccurrences,
 } from '../server/paper-dictionary/paperVocabulary.mjs'
+import { createPaperDictionaryRoutes } from '../server/paper-dictionary/routes.mjs'
+import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
+import { baseRelation, vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
+import { reportSections } from '../app/src/features/paper-vocabulary/vocabReportModel.ts'
 
 let failed = 0
 let passed = 0
@@ -18,6 +23,45 @@ function check(name, condition, details = '') {
     failed += 1
     console.error(`FAIL ${name}${details ? `: ${details}` : ''}`)
   }
+}
+
+// 词汇报告（BUB-634）：卷面标色、查词卡那一行、报告页的分栏。
+{
+  const text = 'The rotted lip ran, scholars rather blurry.'
+  const source = { streams: [{ streamId: 's', text, leaves: [{ kind: 'paragraph', id: 'b1', start: 0, end: text.length }] }] }
+  const spot = word => ({ block: 0, start: 0, end: 0, word, nth: 0 })
+  const passage = (status, family = 'reading-a') => ({ groupId: `group:p:${family}`, family, status, blocks: [{ paragraphId: 'b1' }],
+    tokens: [{ ...spot('rotted'), class: 'off', colour: 'red' }, { ...spot('lip'), class: 'senior', colour: 'yellow' },
+      { ...spot('scholars'), class: 'derived', base: 'school' }, { ...spot('rather'), class: 'senior' }, { ...spot('blurry'), class: 'pending' }],
+    senses: [{ ...spot('ran'), senseId: 'w:run#s14', by: 'dictionary', here: '刊登', taught: '奔跑' }, { ...spot('rather'), senseId: 'w:rather#s2', by: 'pep-senior-2019', taught: null }] })
+  const marks = vocabMarksOf({ passages: [passage('ready')] }, source)
+  const at = (word, sense = null, from = marks) => {
+    const start = text.indexOf(word)
+    return vocabVerdictAt(from, { streamId: 's', start, end: start + word.length }, sense)
+  }
+  check('report: red and yellow words are painted', marks.filter(mark => mark.colour).map(mark => `${text.slice(mark.start, mark.end)}/${mark.colour}`).join() === 'rotted/red,lip/yellow')
+  check('report: an off-list word says so', at('rotted').line === '超纲词，3000、3100 词表都没有')
+  check('report: an only-3100 word, inflected or not, has no base', at('lip').line === '只在 3100 词表里')
+  const evolution = vocabMarksOf({ passages: [{ ...passage('ready'), tokens: [{ ...spot('scholars'), class: 'senior', base: 'evolve', colour: 'yellow' }] }] }, source)
+  check('report: a word derived from an only-3100 word names both', at('scholars', null, evolution).line === '由 evolve 派生，evolve 只在 3100 词表里')
+  check('report: a base longer than the word is kin, not its source',
+    ['obvious obviously', 'scholars scholarship', 'agents agency', 'confident confidence', 'inspected inspection'].every(pair => baseRelation(...pair.split(' ')) === 'kin')
+    && ['cheesy cheese', 'winged wing', 'evolution evolve', 'treasury treasure', 'unprotected protect', 'biker bike'].every(pair => baseRelation(...pair.split(' ')) === 'from')
+    && baseRelation('ecosystem', 'ecology + system') === 'compound')
+  check('report: a derived word is judged but gets no line', at('scholars')?.line === null)
+  check('report: a pending or unlisted word has no verdict', at('blurry') === null && at('The') === null)
+  check('report: the sense line needs the same sense on the card', at('ran', 'w:run#s14').line === '熟词生义，常用的意思是「奔跑」' && at('ran', 'w:run#s1').line === null && at('ran').line === null)
+  check('report: no textbook gloss, no quote', at('rather', 'w:rather#s2').line === '熟词生义，和人教课本教的意思不同')
+  // 整卷一次找几千处：卷面只切一遍，不为每个词重新走一遍（以前手机上要卡一两秒）。
+  let walks = 0
+  const counted = { streams: [{ ...source.streams[0], get leaves() { walks += 1; return source.streams[0].leaves } }] }
+  vocabMarksOf({ passages: [passage('ready'), passage('ready', 'reading-b')] }, counted)
+  check('report: the paper is cut once, not once per word', walks === 1, `${walks}`)
+  const partial = vocabMarksOf({ passages: [passage('partial')] }, source)
+  check('report: a passage still being checked is not painted, its judged words keep their line', !partial.some(mark => mark.colour) && at('rotted', null, partial).line !== null)
+  const sections = reportSections({ paperId: 'p', version: null }, [passage('ready'), passage('ready', 'reading-b')])
+  check('report: sections in order, one row per word', sections.map(section => section.key).join() === 'off,late,senses,derived' && sections[0].items.length === 1 && sections[0].items[0].places.join() === '阅读 A,阅读 B' && sections[0].items[0].spots === 2)
+  check('report: a partial passage lists no coloured words', reportSections({ paperId: 'p', version: null }, [passage('partial')]).map(section => section.key).join() === 'senses,derived')
 }
 
 const entries = new Map(Object.entries({
@@ -116,6 +160,50 @@ const facts = {
 }
 const base = { occurrences, facts, entryById: (id) => entries.get(id) ?? null, findId, curriculum, familiarity }
 
+// 短文改错的错句不当例句：别处有就用别处的，只有它时不给句子，释义和出处照出（BUB-599）。
+{
+  const correction = { blockKey: 'e1', groupId: 'group:p:writing-short-error-correction', groupType: 'errorCorrection', paragraphId: 'para:e1' }
+  const error = (entryId, surface, extra) => ({ ...row(entryId, surface, extra), ...correction, start: 5, end: 5 + surface.length })
+  const list = { ...occurrences, blocks: [{ ...correction, blockKind: 'paragraph', text: 'They presented an membership of biodiversity.' }, ...blocks],
+    rows: [error('w:present', 'presented', { senseId: 'w:present#s2' }), error('w:membership', 'membership'), error('w:biodiversity', 'biodiversity'),
+      ...occurrences.rows.filter(item => item.entryId !== 'w:biodiversity')], strays: [] }
+  const items = new Map(buildPaperVocabulary({ ...base, occurrences: list, answers: true }).items.map(item => [item.entryId, item]))
+  check('error-correction sentence gives way to another one', items.get('w:membership')?.example?.groupId === 'group:p:reading-a', JSON.stringify(items.get('w:membership')?.example))
+  check('also for a new sense', items.get('w:present')?.example?.groupId === 'group:p:reading-a', JSON.stringify(items.get('w:present')?.example))
+  const only = items.get('w:biodiversity')?.example
+  check('a word found only in error correction keeps its gloss and place, without the sentence',
+    only?.text === '' && only.label === '短文改错' && only.groupId === correction.groupId && only.paragraphId === 'para:e1' && items.get('w:biodiversity')?.gloss?.glossZh === '生物多样性', JSON.stringify(items.get('w:biodiversity')))
+}
+// 超纲词跟着词汇报告走（BUB-634）：判完的篇，正文只列报告标红的词；题干、选项去掉归在课标内的；没判完的照旧。
+const offReport = (() => {
+  const text = 'The zibble and biodiversity near a quoll. Bred ridges came.'
+  const paragraph = { blockKey: 'q1', groupId: 'group:p:reading-b', groupType: 'reading', blockKind: 'paragraph', paragraphId: 'para:q1', text, blockHash: 'h1' }
+  const stem = { blockKey: 'q2', groupId: 'group:p:reading-b', groupType: 'reading', blockKind: 'stem', questionId: 'question:p:9', text: 'quoll scholars flurbs' }
+  const other = { blockKey: 'q3', groupId: 'group:p:reading-c', groupType: 'reading', blockKind: 'paragraph', paragraphId: 'para:q3', text: 'Some scholars glorped.', blockHash: 'h3' }
+  const spot = (block, surface, lemma = null) => { const start = block.text.indexOf(surface); return { blockKey: block.blockKey, sentence: 1, sentenceStart: 0, start, end: start + surface.length, surface, fold: surface.toLowerCase(), lemma } }
+  const second = text.indexOf('Bred')
+  const list = { ...occurrences, paper: { ...occurrences.paper, versionName: 'v1' }, blocks: [paragraph, stem, other],
+    rows: [{ ...row('w:biodiversity', 'biodiversity'), ...spot(paragraph, 'biodiversity'), groupId: paragraph.groupId, paragraphId: 'para:q1' },
+      { ...row('w:come', 'came'), ...spot(paragraph, 'came'), sentence: 2, sentenceStart: second, start: text.indexOf('came') - second, end: text.indexOf('came') + 4 - second, groupId: paragraph.groupId, paragraphId: 'para:q1' }],
+    strays: [spot(paragraph, 'zibble'), spot(paragraph, 'quoll'), spot(stem, 'quoll'), spot(stem, 'scholars'), spot(stem, 'flurbs'), spot(other, 'scholars', 'scholar'), spot(other, 'glorped')] }
+  const token = (surface, cls, sentence = 1, sentenceStart = 0) => ({ block: 0, start: text.indexOf(surface), end: text.indexOf(surface) + surface.length, sentence, sentenceStart, word: surface, class: cls })
+  const judged = { rulesVersion: 'r1', versionName: 'v1', passages: [
+    { groupId: paragraph.groupId, status: 'ready', blocks: [{ paragraphId: 'para:q1', blockHash: 'h1' }],
+      tokens: [token('zibble', 'explained'), token('biodiversity', 'derived'), token('quoll', 'excluded'), token('Bred', 'off', 2, second), token('ridges', 'off', 2, second), token('came', 'off', 2, second)] },
+    { groupId: other.groupId, status: 'partial', blocks: [{ paragraphId: 'para:q3', blockHash: 'h3' }], tokens: [] }] }
+  return { list, judged, words: offSyllabus => buildPaperVocabulary({ ...base, occurrences: list, facts: {}, offSyllabus }).items
+    .filter(item => item.categories.includes('outOfSyllabus')).map(item => item.headword).sort().join() }
+})()
+{
+  const { list, judged, words } = offReport
+  const tables = { words: new Map([['scholars', ['derived']]]) }
+  check('off list without a report keeps the old rule', words(null) === 'biodiversity,flurb,glorped,quoll,scholar,zibble', words(null))
+  // came 挂在课标词根上、Bred 在句首大写，旧口径都不列；报告标红就列。zibble 有注释、quoll 是猜词题：正文和同组题干都不列。
+  check('off list follows the report', words(reportOffSyllabus(judged, list, tables)) === 'bred,come,flurb,glorped,ridge,scholar', words(reportOffSyllabus(judged, list, tables)))
+  check('a paper with no judged passage keeps the old rule', reportOffSyllabus({ ...judged, passages: judged.passages.slice(1) }, list, tables) === null)
+  check('a report on another version or text is not used', reportOffSyllabus({ ...judged, versionName: 'v2' }, list, tables) === null
+    && reportOffSyllabus(judged, { ...list, blocks: list.blocks.map(block => ({ ...block, blockHash: 'x' })) }, tables) === null)
+}
 const withAnswers = buildPaperVocabulary({ ...base, answers: true })
 const byId = new Map(withAnswers.items.map((item) => [item.entryId, item]))
 check('schema', withAnswers.schema === 'paper-vocabulary-v1')
@@ -211,6 +299,31 @@ try {
   refused = error.code === 'PUBLICATION_NOT_FOUND'
 }
 check('unreadable paper refused', refused)
+
+// 接口：先向词典 worker 要报告；要不到就照旧口径，不报错，下一次还会再要。
+{
+  const { list, judged } = offReport
+  let answer = async () => judged
+  let asked = 0
+  const route = createPaperDictionaryRoutes().find(item => item.method === 'GET' && item.pattern.test('/api/paper-dictionary/papers/paper-test/vocabulary'))
+  shareInsightsClient(() => ({ call: async (index, op, args) => { asked += 1; check('route asks for this paper as this viewer', op === 'vocabReport' && args.paperId === 'paper-test' && args.viewer.staff === false); return answer() } }))
+  const offWords = async more => {
+    let body = null
+    const url = new URL('http://localhost/api/paper-dictionary/papers/paper-test/vocabulary')
+    await route.handle({ request: { url: url.pathname }, response: { setHeader() {}, writeHead() {}, end(value) { body = JSON.parse(value) } }, match: route.pattern.exec(url.pathname), url,
+      context: { ...context, paperDictionary: { otter: { ...otter, available: true } }, otterIndex: { ...context.otterIndex, generation: 'route', listPaperOccurrences: () => list }, ...more } })
+    return body.items.filter(item => item.categories.includes('outOfSyllabus')).map(item => item.headword).sort().join()
+  }
+  answer = async () => { throw new Error('worker down') }
+  const warn = console.warn
+  console.warn = () => {}
+  const without = await offWords()
+  console.warn = warn
+  answer = async () => judged
+  const withReport = await offWords()
+  check('route falls back when the worker is down, then uses the report', asked === 2 && /quoll/u.test(without) && /bred/u.test(withReport) && !/quoll/u.test(withReport), `${asked} ${without} / ${withReport}`)
+  shareInsightsClient(null)
+}
 
 // 底座行缺义项、缺考点时由 git 数据补；没答案权限不补考点。
 const bare = { paper: { paperId: 'paper-test' }, blocks: [], rows: [{ entryId: 'w:x', groupId: 'g', paragraphId: 'p', sentence: 1, senseId: null }] }

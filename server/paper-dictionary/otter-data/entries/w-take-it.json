@@ -34,6 +34,48 @@
         "taken",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "i"
+        ],
+        "after": [
+          "that",
+          "you"
+        ]
+      },
+      {
+        "before": [
+          "can't",
+          "cannot",
+          "couldn't"
+        ],
+        "after": [
+          ":edge",
+          "any",
+          "anymore",
+          "longer"
+        ]
+      },
+      {
+        "is": [
+          "taking"
+        ],
+        "before": [
+          "on"
+        ],
+        "after": [
+          ":edge"
+        ],
+        "sentence": [
+          "go",
+          "goes",
+          "going",
+          "gone",
+          "went"
+        ]
+      }
     ]
   },
   "ipa": {

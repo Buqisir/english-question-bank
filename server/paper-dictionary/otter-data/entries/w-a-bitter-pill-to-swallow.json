@@ -19,6 +19,17 @@
         "pill",
         "to",
         "swallow"
+      ],
+      [
+        "a",
+        "bitter",
+        "pill",
+        "for",
+        {
+          "slot": "sb"
+        },
+        "to",
+        "swallow"
       ]
     ]
   },
@@ -31,7 +42,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "a bitter pill for to swallow",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "a bitter pill to swallow",

@@ -323,5 +323,5 @@ export function selectPageChecks({ changedFiles, candidates, exists, readSource,
 // The e2e seam scripts that verify.yml runs directly (`run: node scripts/<name>.mjs`) outside
 // verify-ci's registered list.
 export function workflowSeamScripts(workflowSource) {
-  return [...new Set([...workflowSource.matchAll(/^\s*run:\s*node\s+(scripts\/[\w.-]+\.mjs)\s*$/gmu)].map((match) => match[1]))]
+  return [...new Set([...workflowSource.matchAll(/^\s*run:\s*node\s+(scripts\/(?:verify|smoke)-[\w.-]+\.mjs)\s*$/gmu)].map((match) => match[1]))]
 }

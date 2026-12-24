@@ -1,5 +1,6 @@
 import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
+import { createOnce } from '../user-data/createRequests.mjs'
 
 export function ensureListeningNotebookDatabaseShape(db) {
   db.exec(`
@@ -115,6 +116,11 @@ export function listeningNotebookStore(db, userId) {
     })
   }
 
+  function touch(timestamp, ...ids) {
+    const update = db.prepare('UPDATE listening_notebooks SET updated_at = ? WHERE id = ? AND user_id = ?')
+    for (const id of ids) update.run(timestamp, id, userId)
+  }
+
   return {
     list: () => db.prepare(`${notebookSummaries} ORDER BY n.updated_at DESC, n.id`).all(userId),
     detail: id => transaction(db, 'BEGIN', () => ({
@@ -140,12 +146,17 @@ export function listeningNotebookStore(db, userId) {
       if (!db.prepare('UPDATE listening_notebooks SET share_id = NULL WHERE id = ? AND user_id = ?')
         .run(id, userId).changes) throw notFound()
     },
-    create(name) {
-      const id = randomUUID()
-      const timestamp = new Date().toISOString()
-      db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-        .run(id, userId, name, timestamp, timestamp)
-      return { id, name, itemCount: 0, createdAt: timestamp, updatedAt: timestamp }
+    create(name, { requestId = null } = {}) {
+      return createOnce(db, { userId, requestId, kind: 'listening-notebook' }, {
+        create() {
+          const id = randomUUID()
+          const timestamp = new Date().toISOString()
+          db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+            .run(id, userId, name, timestamp, timestamp)
+          return { id, name, itemCount: 0, createdAt: timestamp, updatedAt: timestamp }
+        },
+        load: id => db.prepare(`${notebookSummaries} AND n.id = ?`).get(userId, id),
+      }).result
     },
     rename(id, name) {
       return transaction(db, 'BEGIN IMMEDIATE', () => {
@@ -174,7 +185,9 @@ export function listeningNotebookStore(db, userId) {
           const { paperId, groupId, questionId, versionName, sourceAssetVersion, publicationDigest } = source
           const existing = activeSource(id, paperId, groupId, questionId)
           const row = existing || insert.get(randomUUID(), id, paperId, groupId, questionId, versionName,
-            sourceAssetVersion, publicationDigest, JSON.stringify({ question, paperTitle }), position++, timestamp)
+            sourceAssetVersion, publicationDigest,
+            // segmentId：题本列表按段画进度格时不用打开卷子（state.mjs notebookUnits）。
+            JSON.stringify({ question, paperTitle, segmentId: selection.audio?.segmentId ?? selection.material?.segmentId ?? null }), position++, timestamp)
           if (!existing) {
             addedCount++
             // 社区「N 人用过」（ADR-0029）：收进题本算用过这份卷和这个题组。
@@ -226,6 +239,92 @@ export function listeningNotebookStore(db, userId) {
         }
         const positions = adjacent ? orderedPositions.all(id) : rows
         return { result: positions, changed: Boolean(adjacent) }
+      })
+    },
+    /** 按给的顺序重排整本。必须正好是现在题本里的全部条目，只在它们占着的位置里换，移出的条目位置不动。 */
+    reorder(id, itemIds) {
+      return mutateItems(id, () => {
+        const rows = activeItems(db, id)
+        const wanted = new Set(itemIds)
+        if (rows.length !== itemIds.length || rows.some(row => !wanted.has(row.id))) {
+          throw notebookError(409, 'LISTENING_NOTEBOOK_ORDER_CONFLICT', '题本刚在别处改过，请重新打开。')
+        }
+        const setPosition = db.prepare('UPDATE listening_notebook_items SET position = ? WHERE notebook_id = ? AND id = ?')
+        const positions = itemIds.map((itemId, index) => ({ id: itemId, position: rows[index].position }))
+        const changed = positions.some((item, index) => item.id !== rows[index].id)
+        if (changed) for (const item of positions) setPosition.run(item.position, id, item.id)
+        return { result: positions, changed }
+      })
+    },
+    /**
+     * 换到别的题本：从这本移出、放进那本，一笔做完。to = { notebookId } 或 { name }（新建一本）。
+     * 移过去的保持原来的先后，排在那本最后；版本和快照照搬，原题更新过或暂时打不开的也能换。
+     * moved 里 newItemId 为 null：那本里本来就有这道题，只从这本移出。
+     */
+    transfer(id, itemIds, to) {
+      return transaction(db, 'BEGIN IMMEDIATE', () => {
+        notebook(id)
+        const wanted = new Set(itemIds)
+        const rows = activeItems(db, id).filter(row => wanted.has(row.id))
+        if (rows.length !== wanted.size) throw notebookError(409, 'LISTENING_NOTEBOOK_ORDER_CONFLICT', '题本刚在别处改过，请重新打开。')
+        const timestamp = new Date().toISOString()
+        const target = to.name === undefined ? notebook(to.notebookId).id : randomUUID()
+        if (target === id) throw notebookError(400, 'LISTENING_NOTEBOOK_REQUEST_INVALID', '已经在这本题本里了。')
+        if (to.name !== undefined) {
+          db.prepare('INSERT INTO listening_notebooks (id, user_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+            .run(target, userId, to.name, timestamp, timestamp)
+        }
+        let position = db.prepare('SELECT COALESCE(MAX(position), -1) + 1 AS next FROM listening_notebook_items WHERE notebook_id = ?').get(target).next
+        const insert = db.prepare(`INSERT INTO listening_notebook_items
+          (id, notebook_id, paper_id, group_id, question_id, version_name, source_asset_version, publication_digest, snapshot_json, position, added_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        const remove = db.prepare('UPDATE listening_notebook_items SET removed_at = ? WHERE id = ?')
+        const moved = rows.map(row => {
+          remove.run(timestamp, row.id)
+          if (activeSource(target, row.paper_id, row.group_id, row.question_id)) return { itemId: row.id, newItemId: null }
+          const newItemId = randomUUID()
+          insert.run(newItemId, target, row.paper_id, row.group_id, row.question_id, row.version_name, row.source_asset_version,
+            row.publication_digest, row.snapshot_json, position++, timestamp)
+          return { itemId: row.id, newItemId }
+        })
+        touch(timestamp, id, target)
+        return { notebook: notebook(target), created: to.name !== undefined, moved }
+      })
+    },
+    /**
+     * 撤销换题本：把 transfer 的回执交回来。重复交不报错，也不多删：放回过的跳过，那边已经拿掉的跳过。
+     * 那次新建的题本，只有确实是同一笔建的、里面没有别的条目、没分享过，才一并删掉。
+     */
+    undoTransfer(id, { notebookId: target, created, moved }) {
+      return transaction(db, 'BEGIN IMMEDIATE', () => {
+        notebook(id)
+        const timestamp = new Date().toISOString()
+        const itemOf = db.prepare('SELECT * FROM listening_notebook_items WHERE id = ? AND notebook_id = ?')
+        const restore = db.prepare('UPDATE listening_notebook_items SET removed_at = NULL WHERE id = ?')
+        const remove = db.prepare('UPDATE listening_notebook_items SET removed_at = ? WHERE id = ? AND removed_at IS NULL')
+        const book = db.prepare('SELECT * FROM listening_notebooks WHERE id = ? AND user_id = ?').get(target, userId)
+        for (const { itemId, newItemId } of moved) {
+          const source = itemOf.get(itemId, id)
+          if (!source) throw notFound()
+          const copy = book && newItemId ? itemOf.get(newItemId, target) : null
+          if (copy && (copy.paper_id !== source.paper_id || copy.group_id !== source.group_id || copy.question_id !== source.question_id)) {
+            throw notebookError(400, 'LISTENING_NOTEBOOK_REQUEST_INVALID', '撤销的内容对不上。')
+          }
+          if (source.removed_at !== null) {
+            if (activeSource(id, source.paper_id, source.group_id, source.question_id)) {
+              throw notebookError(409, 'LISTENING_NOTEBOOK_ITEM_ALREADY_ADDED', '这道题已重新加入题本。')
+            }
+            restore.run(source.id)
+          }
+          if (copy) remove.run(timestamp, copy.id)
+        }
+        const mine = new Set(moved.map(item => item.newItemId))
+        const rows = book ? db.prepare('SELECT id, added_at, removed_at FROM listening_notebook_items WHERE notebook_id = ?').all(target) : []
+        const deleted = Boolean(book && created && !book.share_id && rows.length
+          && rows.every(row => mine.has(row.id) && row.removed_at !== null && row.added_at === book.created_at))
+        if (deleted) db.prepare('DELETE FROM listening_notebooks WHERE id = ? AND user_id = ?').run(target, userId)
+        touch(timestamp, id, ...(book && !deleted ? [target] : []))
+        return { restored: moved.map(item => item.itemId), deleted }
       })
     },
   }

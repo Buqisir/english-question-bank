@@ -1,0 +1,92 @@
+{
+  "entryId": "w:put-pressure-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "put",
+      "pressure",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "put",
+        "pressure",
+        "on"
+      ]
+    ],
+    "modifiers": "pressure",
+    "swaps": {
+      "put": [
+        "place",
+        "exert",
+        "exerts",
+        "exerted",
+        "exerting"
+      ],
+      "pressure": [
+        "stress",
+        "strain",
+        "strains",
+        "burden",
+        "burdens"
+      ],
+      "on": [
+        "upon"
+      ]
+    },
+    "contexts": [
+      {
+        "notInside": [
+          "under"
+        ],
+        "notNear": [
+          "syllable",
+          "syllables",
+          "importance"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "put pressure on",
+  "senses": [
+    {
+      "senseId": "w:put-pressure-on#s1",
+      "pos": "短语",
+      "glossZh": "给……（施加）压力；使……负担加重",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

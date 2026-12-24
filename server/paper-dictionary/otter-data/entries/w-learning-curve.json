@@ -13,6 +13,10 @@
       [
         "learning",
         "curve"
+      ],
+      [
+        "learning",
+        "curves"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "learning curves",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "learning curve",

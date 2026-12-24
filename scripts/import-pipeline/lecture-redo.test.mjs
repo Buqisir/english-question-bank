@@ -12,7 +12,7 @@ import { ANALYSIS_PDF_EDITION, productFiles } from '../../server/paper-import/pd
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, pushPreparedCandidate } from './lecture-redo.mjs'
+import { assertLectureAnalysisPdf, buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -41,6 +41,38 @@ function fixture(t) {
   }
   return { work, draftPath, boundPath, current }
 }
+
+test('the writer gets the fixed text the paper prints, wherever the review found it', () => {
+  const source = { groupId: 'w', writingTask: { givenSkeleton: [{ role: 'title', text: 'Stored' }] } }
+  const candidate = { interpretation: { groups: [{ groupId: 'w', variant: { givenSkeleton: { parts: [{ role: 'closing', blockRef: 'b' }] } },
+    content: { blocks: [{ nodeId: 'b', inlines: [{ text: 'Yours,' }] }] } }] } }
+  deepStrictEqual(writingGivenLines({ candidate }, source), source.writingTask.givenSkeleton)
+  for (const [entry, expected] of [[{ placed: [{ role: 'prompt' }, { role: 'closing' }] }, true], [{ placed: [{ role: 'closing' }] }, false], [{ givens: [{ role: 'closing' }] }, false]]) {
+    deepStrictEqual(givenWentToPrompt({ writingGivens: [{ groupId: 'w', ...entry }] }, 'w'), expected)
+  }
+  deepStrictEqual(givenWentToPrompt({}, 'w'), false)
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'other', givens: [] }] }, source), source.writingTask.givenSkeleton)
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', placed: [{ role: 'closing', blockId: 'b' }] }] }, source),
+    [{ role: 'closing', text: 'Yours,' }])
+  const emptied = { interpretation: { groups: [{ groupId: 'w', variant: { givenSkeleton: { presence: 'none' } } }] } }
+  deepStrictEqual(writingGivenLines({ candidate: emptied, writingGivens: [{ groupId: 'w', placed: [{ role: 'prompt', blockId: 'b' }] }] }, source), [])
+  deepStrictEqual(writingGivenLines({ candidate, writingGivens: [{ groupId: 'w', givens: [
+    { role: 'salutation', blockId: 'p', start: 0, end: 3, text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua', ownerRef: 'x' }] }] },
+  { ...source, writingTask: {} }), [{ role: 'salutation', text: 'Dear Tom,' }, { role: 'signature', text: 'Li Hua' }])
+})
+
+test('merge stores the printed essay in a writing lecture, only where the paper has an official one', () => {
+  const request = officialModelAnswer => ({ sourceGroup: { material: { group: { groupId: 'w' } } }, authoritativeAnswers: { officialModelAnswer } })
+  const draft = { taskType: 'application' }
+  deepStrictEqual(withPrintedEssay(draft, request('Essay.\n1. Marks'), { w: 'Essay.' }), { ...draft, officialModelAnswer: 'Essay.' })
+  equal(withPrintedEssay(draft, request('Essay.'), { other: 'Essay.' }), null)
+  equal(withPrintedEssay(draft, request(null), { w: 'Essay.' }), null)
+  equal(withPrintedEssay(draft, { sourceGroup: { material: {} }, authoritativeAnswers: {} }, { undefined: 'Essay.' }), null)
+  deepStrictEqual(draft, { taskType: 'application' })
+  // A merged lecture merges again; a text that is neither essay is left for the checks to refuse.
+  deepStrictEqual(withoutPrintedEssay({ ...draft, officialModelAnswer: 'Essay.' }, request('Essay.\n1. Marks'), { w: 'Essay.' }), draft)
+  equal(withoutPrintedEssay({ ...draft, officialModelAnswer: 'Forged.' }, request('Essay.'), { w: 'Essay.' }).officialModelAnswer, 'Forged.')
+})
 
 test('default merge stops when any requested draft is missing', t => {
   const { work, boundPath, current } = fixture(t)
@@ -224,4 +256,46 @@ test('merge fills the server-derived cloze fields the prompt leaves out, without
   equal(draft.blanks['blank:41'].correctFit.reason, undefined)
   equal(completed.blanks['blank:41'].correctFit.reason, '她重新骑车。看搭配：turn into a passion')
   equal(completeStagedDraft('reading-a', draft, {}), null)
+})
+
+test('listening translation fix changes one Chinese phrase and nothing else', () => {
+  const analysis = { materials: {
+    'segment-1': { transcript: 'Janet and Rod.', translationZh: '我妻子叫珍妮特。香农和罗德。', sentences: [{ en: 'Janet and Rod.', zh: '' }] },
+    'segment-2': { transcript: 'Hi.', translationZh: '你好。你好。', sentences: [] },
+  }, questions: { 'question:listening:4': { officialAnswer: 'A', noteZh: '看这一句' } } }
+  const bytes = Buffer.from(`${JSON.stringify(analysis, null, 2)}\n`)
+  const fix = { materialId: 'segment-1', before: '香农和罗德', after: '珍妮特和罗德', reason: '英文原句是 Janet and Rod' }
+  equal(fixListeningTranslation(bytes, fix).toString(), bytes.toString().replace('香农和罗德', '珍妮特和罗德'))
+
+  const refused = (change, message) => throws(() => fixListeningTranslation(bytes, { ...fix, ...change }), message)
+  refused({ materialId: 'segment-2', before: '你好', after: '您好' }, /现有 2 处/u)
+  refused({ before: '没有这句' }, /现有 0 处/u)
+  refused({ materialId: 'segment-2' }, /恰好一处/u)
+  refused({ before: '看这一句', after: '看那一句' }, /恰好一处/u)
+  refused({ materialId: 'segment-3' }, /没有这段/u)
+  refused({ before: 'Janet and Rod' }, /只改中文/u)
+  refused({ after: '珍妮特（Janet）和罗德' }, /只改中文/u)
+  refused({ after: '珍妮特"和罗德' }, /只改中文/u)
+  refused({ after: fix.before }, /相同/u)
+  refused({ transcript: 'Shannon and Rod.' }, /只能有/u)
+  refused({ reason: ' ' }, /只能有/u)
+  const twice = structuredClone(analysis)
+  twice.materials['segment-1'].sentences[0].zh = '香农和罗德。'
+  throws(() => fixListeningTranslation(Buffer.from(JSON.stringify(twice)), fix), /现有 2 处/u)
+})
+
+test('the request says which words the page underlines', () => {
+  const run = (text, marks) => ({ kind: 'text', nodeId: 'run', text, ...(marks ? { marks } : {}) })
+  const paragraph = (nodeId, ...inlines) => ({ kind: 'paragraph', nodeId, inlines })
+  const candidate = { interpretation: { groups: [
+    { groupId: 'other', content: { blocks: [paragraph('o:1', run('Not here', ['underline']))] } },
+    { groupId: 'c', content: { blocks: [
+      paragraph('c:1', run('She leaked these. '), run('A lot of ', ['bold', 'underline']), run('stories', ['underline']), run(' soon ran', ['bold'])),
+      paragraph('c:2', run('It', ['underline']), run(' ', ['underline'])),
+      { kind: 'table', nodeId: 'c:3', rows: [{ cells: [{ blocks: [paragraph('c:3:1', run('yield', ['underline']))] }] }] },
+    ] } },
+  ] } }
+  deepStrictEqual(underlinedParts(candidate, 'c'), [
+    { paragraphId: 'c:1', text: 'A lot of stories' }, { paragraphId: 'c:2', text: 'It ' }, { paragraphId: 'c:3:1', text: 'yield' }])
+  deepStrictEqual(underlinedParts(candidate, 'missing'), [])
 })

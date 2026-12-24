@@ -13,6 +13,10 @@
       [
         "baby",
         "boomer"
+      ],
+      [
+        "baby",
+        "boomers"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "baby boomers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "baby boomer",

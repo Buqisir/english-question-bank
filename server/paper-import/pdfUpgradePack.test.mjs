@@ -2,7 +2,7 @@
 // switch. Planning itself (Chromium) is covered by blockStudentPdf tests and
 // the 15-paper acceptance runs.
 import assert from 'node:assert/strict'
-import { mkdtempSync } from 'node:fs'
+import { readFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -290,6 +290,38 @@ test('BUB-553 step 0: the child makes the worker\'s exact student print HTMLs fr
   // (A small heap cap is not a reliable way to kill it: this fixture fits in 128 MB on CI.)
   const stalled = childRevisionBuilder({ source: id => store.revisionTaskSource(id), config: () => ({ heapMb: 1536, deadlineMs: 1 }) })
   await assert.rejects(stalled(revisionId)(), { code: 'PDF_UPGRADE_PACK_CHILD_FAILED', status: 500, timedOut: true })
+})
+
+test('BUB-553: the API charges its own memory to main from start-up; memory.low is opt-in and must fit; nothing else changes', async () => {
+  const { startMainMemoryAccounting } = await import('../unitMemoryCgroup.mjs')
+  const unit = '/cg/system.slice/eqb.service'
+  const start = ({ env = {}, self = '0::/system.slice/eqb.service/main\n', control = '\n', high = String(2611 * 2 ** 20), failOn = null } = {}) => {
+    const files = { '/proc/self/cgroup': self, [`${unit}/cgroup.subtree_control`]: control, [`${unit}/memory.high`]: `${high}\n` }
+    const writes = []
+    const result = startMainMemoryAccounting({ env, root: '/cg',
+      read: file => { if (files[file] == null) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[file] },
+      write: (file, text) => { if (failOn && file.endsWith(failOn)) throw Object.assign(new Error('denied'), { code: 'EACCES' }); writes.push([file.replace(`${unit}/`, ''), text]) } })
+    return { result, writes }
+  }
+  const on = ['cgroup.subtree_control', '+memory']
+  const noLow = ['main/memory.low', '0']
+  assert.deepEqual(start(), { result: { enabled: true, lowMb: 0 }, writes: [on, noLow] })
+  assert.deepEqual(start({ control: 'memory pids\n' }), { result: { enabled: true, lowMb: 0 }, writes: [noLow] })
+  assert.deepEqual(start({ env: { EQB_MAIN_MEMORY_LOW_MB: '1000' } }),
+    { result: { enabled: true, lowMb: 1000 }, writes: [on, ['main/memory.low', String(1000 * 2 ** 20)]] })
+  // Over the unit's limit with a full leaf, or not a number: accounting stays, no memory.low.
+  for (const low of ['1100', 'lots']) {
+    const { result, writes } = start({ env: { EQB_MAIN_MEMORY_LOW_MB: low } })
+    assert.deepEqual([result.enabled, result.lowMb, writes], [true, 0, [on]])
+    assert.match(result.error, /EQB_MAIN_MEMORY_LOW_MB/)
+  }
+  assert.deepEqual(start({ failOn: 'subtree_control' }), { result: { enabled: false, lowMb: 0, error: 'denied', code: 'EACCES' }, writes: [] })
+  // Switched off, not delegated, cgroup v1, or no /proc at all: nothing is written and nothing is said.
+  for (const options of [{ env: { EQB_PDF_PACK_CGROUP: 'off' } }, { self: '0::/system.slice/eqb.service\n' }, { self: '4:memory:/x\n' }, { self: null }])
+    assert.deepEqual(start(options), { result: null, writes: [] })
+  // It only helps if it runs before the other modules do.
+  const api = readFileSync(new URL('../api.mjs', import.meta.url), 'utf8')
+  assert.equal(api.split('\n').find(line => line.startsWith('import')), "import { mainMemoryAccounting } from './startMemoryAccounting.mjs'")
 })
 
 test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation or a failed write keeps the old path', async () => {

@@ -26,6 +26,13 @@
         "majors",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

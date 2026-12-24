@@ -4,18 +4,14 @@
   "kind": "word",
   "lists": [],
   "indexTier": "derived",
-  "derivedFrom": "w:title",
+  "derivedFrom": "w:entitle",
   "morphology": {
     "kind": "derivation",
     "parts": [
       {
-        "text": "en",
-        "kind": "prefix"
-      },
-      {
-        "text": "title",
+        "text": "entitle",
         "kind": "base",
-        "entryId": "w:title"
+        "entryId": "w:entitle"
       },
       {
         "text": "ed",
@@ -71,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-22"
 }

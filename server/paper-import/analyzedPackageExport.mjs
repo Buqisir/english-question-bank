@@ -122,6 +122,15 @@ function packageLocators(value, pointer = '') {
   }
 }
 
+// A sealed writing lecture may carry the essay as the paper prints it (BUB-655). The package has no
+// source references to prove that text, so the lecture goes back to the answer field content.json holds.
+function withoutPrintedEssay(bytes, key, content) {
+  if (key !== 'application' && key !== 'continuation') return bytes
+  const { officialModelAnswer, ...analysis } = readJsonBytes(bytes, `analysis-${key}`)
+  const task = content.groups.map(({ writingTask }) => writingTask).find(task => task?.taskType === key)
+  return officialModelAnswer === undefined || officialModelAnswer === task?.officialModelAnswer ? bytes : jsonBytes(analysis)
+}
+
 export function convertRepresentableNck1ReviewSourceToAnalyzedPackageFiles(
   rootDir,
   loaded,
@@ -169,7 +178,8 @@ export function convertRepresentableNck1ReviewSourceToAnalyzedPackageFiles(
   for (const descriptor of NCK1_STAGED_ANALYSIS_FILES) {
     const memberId = `analysis-${descriptor.key}`
     files.push({ memberId, path: descriptor.path, role: 'analysis', mediaType: 'application/json', analysisKey: descriptor.key })
-    output.set(descriptor.path, new Uint8Array(readFileSync(resolveReviewFile(rootDir, descriptor.path))))
+    const bytes = new Uint8Array(readFileSync(resolveReviewFile(rootDir, descriptor.path)))
+    output.set(descriptor.path, withoutPrintedEssay(bytes, descriptor.key, content))
   }
   if (content.listening.state === 'captured') {
     files.push({ memberId: 'analysis-listening', path: NCK1_LISTENING_STAGED_ANALYSIS.path, role: 'analysis', mediaType: 'application/json', analysisKey: 'listening-unit' })

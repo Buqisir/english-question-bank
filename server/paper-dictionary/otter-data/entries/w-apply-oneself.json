@@ -14,7 +14,8 @@
         "apply",
         "oneself"
       ]
-    ]
+    ],
+    "inflects": true
   },
   "ipa": {
     "uk": null,

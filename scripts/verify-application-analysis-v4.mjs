@@ -16,6 +16,8 @@ import {
 import {
   APPLICATION_ANALYSIS_V4,
   isApplicationAnalysisV4,
+  filledApplicationGivenLine,
+  splitApplicationEssay,
 } from '../shared/writing/applicationAnalysisV4.mjs'
 import {
   projectNck1StagedWritingAnalysis,
@@ -71,7 +73,7 @@ const failures = [
   ['D3.4 word count', /new words, want 100–120/, (out) => {
     out.standard.essay = out.standard.essay.replace(/\n\n([^\n]+)\n\nYours,/, '\n\nShort ending.\n\nYours,')
   }],
-  ['D3.4 non-80 target', /not supported by V4/, (_out, task) => { task.wordCountTarget = 100 }],
+  ['D3.4 unsupported target', /not supported by V4/, (_out, task) => { task.wordCountTarget = 120 }],
   ['D3.5 pointMap quote', /pointMap\[0\]\.quote is not verbatim/, (out) => { out.standard.pointMap[0].quote += ' extra' }],
   ['D3.6 notes quote', /notes\[0\]\.items\[0\]\.quote is not verbatim/, (out) => { out.standard.notes[0].items[0].quote = 'Not in the essay.' }],
   ['D3.6 notes paragraph', /paragraph 9 does not exist/, (out) => { out.standard.notes[0].paragraph = 9 }],
@@ -97,6 +99,23 @@ repeatedOpening.output.standard.essay = repeatedOpening.output.standard.essay.re
   namedOpening, `${namedOpening} ${namedOpening}`,
 )
 assert.throws(() => run(repeatedOpening), /standard\.essay repeats given text: I’m Li Hua\./)
+
+// A given title can hold a blank to fill in; the filled title is still the title, not a paragraph (BUB-655).
+const blankTitle = (title, essayTitle = title) => mutate((out, task) => {
+  task.applicationGiven.top.unshift(title)
+  for (const variant of [out.standard, out.advanced]) variant.essay = `${essayTitle}\n\n${variant.essay}`
+})
+const filled = blankTitle('A Proposal on ________', 'A Proposal on Class Essays')
+assert.doesNotThrow(() => run(filled))
+assert.equal(splitApplicationEssay(filled.output.standard.essay, [...filled.writingTask.applicationGiven.top, ...filled.writingTask.applicationGiven.bottom]).paragraphs.length,
+  splitApplicationEssay(base.output.standard.essay, [...base.writingTask.applicationGiven.top, ...base.writingTask.applicationGiven.bottom]).paragraphs.length)
+assert.equal(filledApplicationGivenLine(filled.output.standard.essay, 'A Proposal on ________'), 'A Proposal on Class Essays')
+assert.equal(filledApplicationGivenLine(filled.output.standard.essay, 'A Proposal on Class Essays'), null)
+// Only a title is a pattern: a blank line for the signature never swallows the last paragraph.
+assert.equal(splitApplicationEssay('Dear Tom,\n\nOne.\n\nTwo.\n\nThree.', ['Dear Tom,', '________']).paragraphs.length, 3)
+for (const wrong of ['A Proposal on', 'A Proposal onward', 'My Proposal on Class Essays', 'A Proposal on ,', 'A Proposal on ________']) {
+  assert.throws(() => run(blankTitle('A Proposal on ________', wrong)), /given text is missing or misplaced|Markdown/, wrong)
+}
 
 // Warnings do not fail: a one-sentence middle paragraph.
 const eight = fixtures.find((fixture) => fixture.name === 'paper-gaokao-2021-eight-provinces-jan.json')

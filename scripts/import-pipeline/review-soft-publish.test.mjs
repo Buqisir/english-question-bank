@@ -2,8 +2,9 @@
 // exact latest renderer-current Candidate, with the digests the server holds.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
 import { unfinishedVectorLines } from './batch-run.mjs'
-import { SOFT_PUBLISH_MEMORY_BUSY_EXIT, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
+import { patientDispatcher, SOFT_PUBLISH_MEMORY_BUSY_EXIT, SOFT_PUBLISH_WAIT_MS, softPublish, softPublishBody, softPublishMemoryBusy, withMemoryBusyRetry } from './review.mjs'
 
 const revisionId = 'rev-11111111-2222-3333-4444-555555555555'
 const status = (latest, extra = {}) => ({ latestRevisionId: latest?.id ?? null, latest, rendererStale: false, ...extra })
@@ -62,7 +63,7 @@ test('any other failure is thrown at once and never replayed', async () => {
 })
 
 // BUB-384: a direct soft publish fills the paper's vectors; repair and fast-import fill after their receipt.
-test('only a direct soft publish fills the vectors, once, after checking that it can', async (t) => {
+test('only a direct soft publish fills the vectors and checks the search phrases, once, after checking that it can', async (t) => {
   t.mock.method(console, 'log', () => {})
   const warned = t.mock.method(console, 'error', () => {})
   const argv = process.argv
@@ -72,11 +73,12 @@ test('only a direct soft publish fills the vectors, once, after checking that it
     try {
       await softPublish('paper-x', { requireDependency: () => steps.push('check'),
         request: async (_url, options) => { if (!options) return latest; steps.push('publish'); return { status: 'published' } },
-        fill: (paperId) => { steps.push(`fill ${paperId}`); return { status: 'failed', later: 'the command' } }, ...deps })
+        fill: (paperId) => { steps.push(`fill ${paperId}`); return { status: 'failed', later: 'the command' } },
+        phrases: (paperId) => { steps.push(`phrases ${paperId}`) }, ...deps })
     } catch (error) { steps.push(error.message) } finally { process.argv = argv }
     return steps
   }
-  assert.deepEqual(await run([]), ['check', 'publish', 'fill paper-x'])
+  assert.deepEqual(await run([]), ['check', 'publish', 'fill paper-x', 'phrases paper-x'])
   assert.match(warned.mock.calls.at(-1).arguments[0], /未完成.*\n {2}the command/u)
   assert.deepEqual(await run(['--fill-by-caller']), ['publish'])
   assert.deepEqual(await run([], { requireDependency: () => { throw new Error('missing') } }), ['missing'], 'nothing was published')
@@ -89,4 +91,27 @@ test('a batch lists every paper whose vectors are not complete, with the command
   const lines = unfinishedVectorLines({ a: { paperName: '甲', paperId: 'paper-a', vectorsUnfinished: ['fill a', 'fill b'] } })
   assert.match(lines[0], /1 份卷/u)
   assert.deepEqual(lines.slice(1), ['- 甲（paper-a）', '  fill a', '  fill b'])
+})
+
+// BUB-651: 150 s of memory wait plus 300 s for the result must not end as "fetch failed".
+test('the publish request waits longer than the memory wait plus the result wait, and still ends as an error when it runs out', async (t) => {
+  assert.ok(SOFT_PUBLISH_WAIT_MS > 150_000 + 300_000)
+  const server = createServer((_request, response) => setTimeout(() => response.end('late'), 2_500))
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const url = `http://127.0.0.1:${server.address().port}/`
+  assert.equal(await (await fetch(url, { dispatcher: patientDispatcher(20_000) })).text(), 'late')
+  await assert.rejects(fetch(url, { dispatcher: patientDispatcher(500) }), (error) => error.cause?.code === 'UND_ERR_HEADERS_TIMEOUT')
+  let sent
+  const argv = process.argv
+  process.argv = [...argv.slice(0, 2), 'soft-publish', 'paper-x', '--revision', revisionId, '--fill-by-caller']
+  t.mock.method(console, 'log', () => {})
+  try {
+    await softPublish('paper-x', { request: async (_url, options) => {
+      if (!options) return status(candidate)
+      sent = options
+      return { status: 'published' }
+    } })
+  } finally { process.argv = argv }
+  assert.equal(typeof sent.dispatcher?.dispatch, 'function')
 })

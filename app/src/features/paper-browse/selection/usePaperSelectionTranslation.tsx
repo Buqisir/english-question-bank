@@ -11,6 +11,7 @@ import {
   requestPaperDictionaryLookup,
   requestPaperDictionarySense,
   type OtterEntry,
+  type PaperVocabReport,
   type PaperDictionaryResponse,
   type PaperDictionaryStatus,
 } from '../../../services/paperDictionary.ts'
@@ -36,13 +37,15 @@ import { validateSentenceAnalysis } from '../../../../../shared/sentence-analysi
 import type { SentenceAnalysisV1, SentenceTarget } from '../../../../../shared/sentence-analysis/types.d.mts'
 import { mapDomRangeToSegments, selectionRange, streamRangeToDomRange } from './mapDomSelection'
 import { SelectionOverlay, type SelectionOverlayPhase } from './SelectionOverlay'
-import { paintAnchors, paintLookupWord, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { paintAnchors, paintLookupWord, paintVocabMarks, readFocusWordTarget, showFocusWord, type FocusWordTarget } from './focusWord'
+import { vocabMarksOf, vocabVerdictAt } from './vocabMarks'
 import { NotebookAddButton } from '../../vocabulary-notebook/NotebookAddButton.tsx'
 import { SENTENCE_ANALYSIS_ENABLED, SENTENCE_ANALYSIS_MODE } from './sentence-analysis/flag'
 import { paperTextSize } from './sentence-analysis/paperTextSize'
 import { createSentenceAnalysisProvider, SentenceAnalysisRequestError } from './sentence-analysis/provider'
 import { analysisButtonEligible, resolveTarget } from './sentence-analysis/resolveTarget'
 import { SentenceAnalysisCard, type SentenceAnalysisCardStatus } from './sentence-analysis/SentenceAnalysisCard'
+import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost'
 import './selectionOverlay.css'
 import './sentence-analysis/sentenceAnalysis.css'
 import { errorText } from '../../shared/errorCopy'
@@ -170,12 +173,21 @@ export function usePaperSelectionTranslation({
   consumption,
   hostRef,
   onReport,
+  vocabReport,
+  vocabMarksOn = false,
+  onLookup,
 }: {
   paperId: string
   consumption: WholePaperConsumption | null
   hostRef: { current: HTMLElement | null }
   /** 「报告这里有错」（成员纠错，T3）：带上选中的原文和它所在的题组。不给就不放这一项。 */
   onReport?: (input: { groupId: string; quote: string; trigger: HTMLElement | null }) => void
+  /** 词汇报告：读到了才有。查词卡按选中的那一处取身份，不等它。 */
+  vocabReport?: PaperVocabReport | null
+  /** 「标出超纲词」开着。 */
+  vocabMarksOn?: boolean
+  /** 第一次出词卡：去取词汇报告。 */
+  onLookup?: () => void
 }) {
   const [status, setStatus] = useState<PaperTranslationStatus | null | undefined>(undefined)
   const [dictionaryStatus, setDictionaryStatus] = useState<PaperDictionaryStatus | null | undefined>(undefined)
@@ -235,6 +247,23 @@ export function usePaperSelectionTranslation({
     phaseRef.current = phase
   }, [phase])
 
+  const vocabMarks = useMemo(() => (vocabReport && source ? vocabMarksOf(vocabReport, source) : null), [vocabReport, source])
+  const askForReport = useEffectEvent(() => onLookup?.())
+  const cardOpen = phase === 'dictionary'
+  useEffect(() => { if (cardOpen) askForReport() }, [cardOpen])
+  // 标色：卷面重画（开合讲评、换手机布局、字体到了重新分页）后原来的 Range 会落空，正文节点一变就重画一次。
+  useEffect(() => {
+    const host = hostRef.current
+    if (!vocabMarksOn || !vocabMarks || !source || !host) return
+    let clear = paintVocabMarks(vocabMarks, source, host)
+    let frame = 0
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => { clear(); clear = paintVocabMarks(vocabMarks, source, host) })
+    })
+    observer.observe(host, { childList: true, subtree: true, characterData: true })
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); clear() }
+  }, [hostRef, source, vocabMarks, vocabMarksOn])
   // 点 p. m. 的 m：整个缩写都标出来，词卡关掉就清。
   const lookedUp = phase === 'dictionary' ? snapshot : null
   useEffect(() => (lookedUp?.extend
@@ -776,6 +805,8 @@ export function usePaperSelectionTranslation({
   useEffect(() => {
     const host = hostRef.current
     const onDown = (event: PointerEvent) => {
+      // 正文里的小卡标记不是字：按它不算开始选词，也不算点题。
+      if (event.target instanceof Element && event.target.closest(CARD_MARK_SELECTOR)) return
       lastInputRef.current = 'pointer'
       pointerKindRef.current = event.pointerType || 'mouse'
       gate.pointerDown(event)
@@ -1043,12 +1074,15 @@ export function usePaperSelectionTranslation({
     dismissSelection()
     onReport({ groupId: reportGroupId, quote, trigger })
   }
+  // 正文里按报告判的那一处；题干、选项没有那一行，但同一写法判过在课标内的，也不出旧的「超纲」标签。
+  const verdict = (snapshot?.word && vocabMarks ? vocabVerdictAt(vocabMarks, snapshot.segments[0], otterSenseId) : null)
+    ?? (dictionaryResult?.onSyllabus ? { line: null } : null)
   const notebook = snapshot?.word && !snapshot.number ? (
     <NotebookAddButton paperId={snapshot.paperId} sourceRevision={snapshot.sourceRevision} segment={snapshot.segments[0]} />
   ) : null
   const quickCard = snapshot && phase === 'dictionary' ? (
           <DictionaryEntry
-            density="quick" entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} onClose={dismissSelection}
+            density="quick" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} onClose={dismissSelection}
             surface={fallback?.entries.length === 1 ? fallback.entries[0].headword : surface}
             before={precedingWordOf(snapshot.range)}
             alternatives={dictionaryResult?.alternatives}
@@ -1156,7 +1190,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} /> : null}
+      {otter ? <DictionaryEntry density="full" headless entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1164,13 +1198,17 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} surface={surface} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />
       </aside>
     ) : null,
     closeDictionaryPanel: () => dismissSelection(),
+    /** 词卡、译文、工具条有一样开着。 */
+    cardOpen: phase !== 'idle',
+    /** 选区来源：小卡对位和查词用同一份叶子。 */
+    source,
     lectureFocusGate: gate,
     /** 卷面常驻标记（生词本已收词等）：卷面投影还没好时返回 null，调用方等 source 变了再画。 */
     paintAnchors: paintOnPaper,

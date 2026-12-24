@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { createOnce, findCreated } from '../user-data/createRequests.mjs'
 import { mySpacePdfStem, mySpaceRenameTitle } from '../../shared/mySpaceFileName.mjs'
 import { matchesReadablePublication, publicationNotFound, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
@@ -295,6 +296,19 @@ export function updateMySpaceArtifact(db, userId, artifactId, input) {
 // server/my-space/mySpaceRoutes.mjs's POST /api/my-space/artifacts handler, is
 // responsible for having already 404'd on a cross-user draftPaperId via
 // exportDraftPaperPdf before this function is ever called).
+const ARTIFACT_REQUEST = 'my-space-artifact'
+
+function readableArtifact(db, userId, id) {
+  const row = findArtifact(db, userId, id)
+  return row && artifactSourcesReadable(row) ? rowToArtifact(row) : null
+}
+
+// 这个编号已经存过的那一份（BUB-630）；排版之前先问，回信丢了重发时不用再排一遍。
+export function savedMySpaceArtifact(db, userId, requestId) {
+  requireUserId(userId)
+  return findCreated(db, { userId, requestId, kind: ARTIFACT_REQUEST }, id => readableArtifact(db, userId, id))?.result ?? null
+}
+
 export function saveMySpaceArtifact(db, userId, {
   filesRoot,
   draftPaper,
@@ -304,6 +318,7 @@ export function saveMySpaceArtifact(db, userId, {
   folderId = null,
   fileName,
   sourcePdfPath = '',
+  requestId = null,
 }) {
   requireUserId(userId)
   if (!draftPaper?.id) throw new Error('草稿卷不存在')
@@ -328,27 +343,39 @@ export function saveMySpaceArtifact(db, userId, {
   const pageCount = countPdfPages(body)
   const generatedAt = nowIso()
   writeFileSync(filePath, body)
+  let saved
   try {
-    // The INSERT and target ownership check share one SQLite write statement.
-    // A concurrent folder deletion either moves this row or precedes this check.
-    const result = db.prepare(
-      `
-      INSERT INTO my_space_artifacts (
-        id, user_id, folder_id, title, file_name, file_path, artifact_type,
-        source_draft_paper_id, source_publications_json, page_count, generated_at
-      )
-      SELECT ?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?, ?
-      WHERE ? IS NULL OR EXISTS (SELECT 1 FROM my_space_folders WHERE id = ? AND user_id = ?)
-      `,
-    ).run(id, userId, selectedFolderId, title, finalFileName, filePath,
-      draftPaper.id, JSON.stringify(sourcePublications), pageCount, generatedAt,
-      selectedFolderId, selectedFolderId, userId)
-    if (result.changes === 0) throw new Error('文件夹不存在')
+    saved = createOnce(db, { userId, requestId, kind: ARTIFACT_REQUEST }, {
+      create() {
+        // The INSERT and target ownership check share one SQLite write statement.
+        // A concurrent folder deletion either moves this row or precedes this check.
+        const inserted = db.prepare(
+          `
+          INSERT INTO my_space_artifacts (
+            id, user_id, folder_id, title, file_name, file_path, artifact_type,
+            source_draft_paper_id, source_publications_json, page_count, generated_at
+          )
+          SELECT ?, ?, ?, ?, ?, ?, 'student-paper', ?, ?, ?, ?
+          WHERE ? IS NULL OR EXISTS (SELECT 1 FROM my_space_folders WHERE id = ? AND user_id = ?)
+          `,
+        ).run(id, userId, selectedFolderId, title, finalFileName, filePath,
+          draftPaper.id, JSON.stringify(sourcePublications), pageCount, generatedAt,
+          selectedFolderId, selectedFolderId, userId)
+        if (inserted.changes === 0) throw new Error('文件夹不存在')
+        return { id }
+      },
+      load: savedId => readableArtifact(db, userId, savedId),
+    })
   } catch (error) {
     rmSync(filePath, { force: true })
     throw error
   }
-
+  // Another send of the same request saved its own file first.
+  if (saved.replayed) {
+    rmSync(filePath, { force: true })
+    return saved.result
+  }
+  // Past the commit the file belongs to its row, even if reading the row back fails.
   return rowToArtifact(findArtifact(db, userId, id))
 }
 

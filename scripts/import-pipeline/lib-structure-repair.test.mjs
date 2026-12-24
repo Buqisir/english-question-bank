@@ -4,6 +4,7 @@ import { paragraphJoinSourceLocator } from '../../shared/paper-canonical/crossPa
 import {
   blockText, chainJoinPairs, indentedLines, joinSeparator, lineStarts, mergeParagraphSummaries, joinMainLine, remapLecturesForJoin, verifyParagraphJoin, verifyParagraphNotSplit,
 } from './lib-structure-repair.mjs'
+import { GROUP_QUOTES, QUESTION_QUOTES, lectureQuotes } from './lib-lecture-quotes.mjs'
 
 // One paragraph item: each line is [x, words…]; lines are 0.02 apart from top.
 function item(page, itemId, top, lines) {
@@ -436,4 +437,34 @@ test('a flush passage under blank lines, tips and table columns stay apart (BUB-
     deepStrictEqual(run(...indented, para('b1', 0.18, 0.17, tail), item(1, 'b2', 0.22, [[0.09, ...lower]])), [], lower.join(' '))
   }
   deepStrictEqual(run(...indented, item(1, 'l', 0.24, [[0.09, 'Adults', 'ten', 'pounds', 'each']]), item(1, 'r', 0.24, [[0.415, 'Children', 'five', 'pounds']])), [])
+})
+
+// One example of every quote field in the shared table, so a field added there is covered here as well (BUB-637).
+function quoteExample(path, quote, paragraphKeys, paragraphId) {
+  return path.split('.').reduceRight((child, step) => {
+    const [, key, many] = /^([^[{]+)(\[\]|\{\})?$/u.exec(step)
+    const beside = typeof child === 'string' ? Object.fromEntries(paragraphKeys.map(name => [name, paragraphId])) : {}
+    if (many) return { ...beside, [key]: many === '[]' ? [child] : { A: child } }
+    return { ...beside, [key]: child }
+  }, quote)
+}
+
+test('after a join every quote field still quotes the joined paragraph, under its id', () => {
+  const halves = { keptId: 'p:2', droppedId: 'p:3', keptText: 'The town cut the forest down. Nobody could remember', droppedText: 'a time before it. Then the birds came back.' }
+  const joined = `${halves.keptText} ${halves.droppedText}`
+  const samples = [['p:2', 'The town cut the forest down.'], ['p:2', 'Nobody could remember'], ['p:3', 'a time before it.'], ['p:3', 'Then the birds came back.']]
+  for (const [collection, fields] of [['questions', QUESTION_QUOTES], ['groups', GROUP_QUOTES]]) {
+    for (const field of fields) {
+      for (const [paragraphId, quote] of samples) {
+        const item = quoteExample(field.path, quote, field.para ?? [], paragraphId)
+        const { documents, reason } = remapLecturesForJoin({ lecture: { [collection]: { 'q:21': item } } }, halves)
+        equal(reason, undefined, field.path)
+        const quotes = [...lectureQuotes(documents.lecture)].filter(entry => entry.field === field)
+        equal(quotes.length, 1, field.path)
+        const [{ holder, key, owner }] = quotes
+        equal(joined.includes(holder[key]), true, `${field.path}：${holder[key]}`)
+        for (const name of field.para ?? []) equal(owner[name], 'p:2', field.path)
+      }
+    }
+  }
 })

@@ -75,7 +75,8 @@
             "end": 114
           }
         }
-      ]
+      ],
+      "note": "同义：table tennis。"
     },
     {
       "senseId": "w:ping-pong#s2",
@@ -97,6 +98,9 @@
       "reason": "模仿击球声，非运动名称用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 4,
+  "updatedAt": "2026-12-22",
+  "relatedPhrases": [
+    "w:ping-pong-phrase"
+  ]
 }

@@ -17,7 +17,7 @@ there only for papers inside a current Owner batch authorization.
 
 ## Loop
 
-1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> -- <init args>`
+1. `fast-import.mjs prep <id> --audio <file> --proofreaders <N> --general-workers -- <init args>`
    Choose N based on source-page density and available concurrency. Dispatch all
    printed round-1 proofreading prompts. Several papers may prep at once; prep never contacts Review.
 2. `fast-import.mjs after-proofread <id>`. Exit code 2 means a judgement stop: inspect
@@ -84,7 +84,8 @@ there only for papers inside a current Owner batch authorization.
    `fast-import.mjs done-check <id>` (`--no-fix` only reads). It judges what is online now. A
    paper with any 缺 or 过期 item is not imported: fix the item, or write the conclusion to
    `fast/done-decisions.json` (format in `.agents/skills/importing-papers-cloud/SKILL.md` §5),
-   and check again. batch-run lists unfinished sheets from the stored copies; it asks
+   and check again. 等批量补 (sense judging, blank checks, new PDFs never made) does not hold the paper
+   back, but the first and the last must be there before it goes public. batch-run lists unfinished sheets from the stored copies; it asks
    production again only for papers named in `run --submit --recheck-done <paperId,…>` (BUB-626 review,
    2026-12-23: a plain rerun used to query and backfill every unfinished paper of the batch).
 
@@ -102,7 +103,9 @@ reused by ID, so do not redispatch workers.
   file and projects the revision on the request thread. Run Review-bound steps
   (after-proofread, submit, report) for one paper at a time, never bulk-read
   `GET /api/import-agent-reviews/papers/<id>` for other papers, and do not retry a
-  slow read. For source dedup read `universal-source-manifest.json` through
+  slow read. Its OCR confirmations leave out `confirmation.documents` and
+  `correctionReport.entries` (marked `documentsOmitted` / `entriesOmitted`); one revision's full
+  receipt is `GET /api/import-agent-reviews/revisions/<id>/ocr-confirmation`. For source dedup read `universal-source-manifest.json` through
   `GET /api/import-agent-reviews/revisions/<id>/files?path=…`.
 - Sources are circulated copies, not the exam's original print (Owner 2026-11-11).
   Correct obvious circulation errors (stray punctuation, glued or split words,

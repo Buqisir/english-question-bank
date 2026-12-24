@@ -13,13 +13,8 @@ const allowed = new Map([
     ['`/api/public/vocabulary/dictation/${encodeURIComponent(shareId)}`', 'public dictation share'],
     ['`/api/public/vocabulary/listen/${encodeURIComponent(shareId)}`', 'public audio share'],
   ])],
-  ['app/src/features/listening-notebook/api.ts', new Map([
-    ['`/api/public/listening-notebooks/${encodeURIComponent(shareId)}`', 'public notebook share'],
-    ['`/api/public/listening-notebooks/${encodeURIComponent(shareId)}/review`', 'public notebook share review'],
-  ])],
-  ['app/src/features/listening-dictation/api.ts', new Map([
-    ['`/api/public/listening-dictations/${encodeURIComponent(code)}`', 'public listening dictation'],
-  ])],
+  // 上报没连上时不能再报一次自己，401 也不该弹登录（BUB-639）。
+  ['app/src/services/clientLog.ts', new Map([['LOG_PATH', 'public client log report']])],
   ['app/src/features/vocabulary-listen/vocabularyAudioVariants.ts', new Map([
     ['`${BRITISH_AUDIO_ROOT}/ready.json`', 'static audio readiness manifest'],
   ])],

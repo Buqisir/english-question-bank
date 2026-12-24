@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ensureVocabularyNotebookShape } from '../server/vocabulary-notebook/store.mjs'
 import { createScheduler, createWordReviewRuntime, siblingKey, startOfLocalDay } from '../server/word-review/runtime.mjs'
+import { createSourceNames } from '../server/paper-title/sourceNames.mjs'
 
 let failed = 0
 function check(name, ok, detail = '') {
@@ -19,6 +20,8 @@ function check(name, ok, detail = '') {
 check('merged entry sense cards are siblings of the kept sense',
   siblingKey({ entry_id: 'w:used-to-do', sense_id: 'w:used-to-do#s1' }) === siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s1' })
   && siblingKey({ entry_id: 'w:used-to', sense_id: 'w:used-to#s2' }) === 'sense:w:used-to#w:used-to#s2')
+check('two cards of one entry without a judged sense show the same back, so one comes per session',
+  siblingKey({ entry_id: 'w:adopt', lexical_key: 'adopt', gloss_zh: '采用' }) === siblingKey({ entry_id: 'w:adopt', lexical_key: 'adopt', gloss_zh: null }))
 function throwsCode(fn, code) {
   try { fn() } catch (error) { return error.code === code }
   return false
@@ -46,8 +49,8 @@ function addContextIn(seed, userId, n, headword, sentence, word, gloss, { legacy
   seed.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, source_revision, paper_title,
     group_id, group_label, group_order, block_kind, block_id, paragraph_id, sentence, start_cp, end_cp, block_hash, sentence_text, sentence_digest,
     surface, sense_id, anchor_status, legacy_selection_start, gloss_zh, gloss_status, policy_version, created_at, updated_at)
-    VALUES (?, ?, ?, 'paper', 'paper-a', 'r1', '2024 新课标 II 卷', ?, '阅读 D', 1, 'paragraph', ?, ?, 1, ?, ?, 'h', ?, ?, ?, ?, ?, ?, ?, 'ready', 'v1', ?, ?)`)
-    .run(`c-${userId}-${n}`, userId, wordId, `g${n}`, `b${n}`, `p${n}`,
+    VALUES (?, ?, ?, 'paper', 'paper-gaokao-2024-ii', 'r1', '', ?, '第一节 阅读下列短文，从每题所给的 A、B、C、D 四个选项中选出最佳选项。', 1, 'paragraph', ?, ?, 1, ?, ?, 'h', ?, ?, ?, ?, ?, ?, ?, 'ready', 'v1', ?, ?)`)
+    .run(`c-${userId}-${n}`, userId, wordId, `group-reading-d`, `b${n}`, `p${n}`,
       legacy ? null : startCp, legacy ? null : startCp + Array.from(word).length, sentence, `d${n}`, word, senseId,
       legacy ? 'legacy' : 'anchored', legacy ? start : null, gloss, t, t)
 }
@@ -59,8 +62,11 @@ addContext('u5', 0, 'café', 'Le café — we met at the café near school.', 'c
 seed.close()
 
 let now = new Date('2026-12-10T02:00:00.000Z') // 北京时间 10:00
+// BUB-646：卡上只有卷号和题组号，出处在显示时写。
+const sourceNames = createSourceNames({ titleOf: paperId => paperId === 'paper-gaokao-2024-ii' ? '2024 新课标 II 卷' : null })
 const runtime = createWordReviewRuntime({
   openUserDatabase,
+  sourceNames,
   now: () => now,
   scheduler: createScheduler({ enable_fuzz: false }),
   dictationScheduler: createScheduler({ enable_fuzz: false, enable_short_term: false }),
@@ -129,7 +135,27 @@ check('deleting a word from the notebook removes its card', summary.total === 19
 check('summary splits fresh, learning and known', summary.mastery.fresh + summary.mastery.learning + summary.mastery.known === 19)
 
 check('unsupported learners are refused', throwsCode(() => runtime.queue('u1', { learner: 'student:abc' }), 'WORD_REVIEW_LEARNER_UNSUPPORTED'))
-check('bad answers are refused', throwsCode(() => runtime.answer('u1', { answers: [{ clientMutationId: 'x', cardId: 'y', rating: 'easy' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('a malformed batch is refused', throwsCode(() => runtime.answer('u1', { answers: [] }), 'WORD_REVIEW_REQUEST_INVALID'))
+check('one bad answer is named and the rest of the batch is saved', (() => {
+  const [card] = runtime.queue('u1', { timeZone: 'Asia/Shanghai' }).cards
+  const { results } = runtime.answer('u1', { answers: [
+    { clientMutationId: 'bad-rating', cardId: card.id, rating: 'easy' }, { clientMutationId: 'gone', cardId: 'no-such-card', rating: 'good' }, null,
+    { clientMutationId: 'beside-bad', cardId: card.id, rating: 'good', reviewedAt: now.toISOString() },
+  ] })
+  return results.map((row) => row.status).join() === 'invalid,missing,invalid,saved'
+})())
+check('two devices answering the same card both count, in the order they were answered', (() => {
+  const [card] = runtime.queue('u1', { timeZone: 'Asia/Shanghai' }).cards
+  const at = (minutes) => new Date(now.getTime() - minutes * 60_000).toISOString()
+  const online = runtime.answer('u1', { answers: [{ clientMutationId: 'phone', cardId: card.id, rating: 'good', reviewedAt: at(5) }] }).results[0]
+  // 平板 10 分钟前断网答的，现在才传到：两次都记，不倒退到更早的时间。
+  const late = runtime.answer('u1', { answers: [{ clientMutationId: 'tablet', cardId: card.id, rating: 'good', reviewedAt: at(10) }] }).results[0]
+  const handle = openUserDatabase()
+  const row = handle.prepare('SELECT last_review FROM word_review_cards WHERE id = ?').get(card.id)
+  handle.close()
+  return online.status === 'saved' && late.status === 'saved' && row.last_review === at(5)
+    && runtime.answer('u1', { answers: [{ clientMutationId: 'tablet', cardId: card.id, rating: 'good', reviewedAt: at(10) }] }).results[0].status === 'duplicate'
+})())
 check('prefs accept at most two known gloss languages',
   runtime.savePrefs('u1', { glossLangs: ['vi', 'zh-Hans'], dailyNew: 10, autoFromNotebook: true }).dailyNew === 10
   && throwsCode(() => runtime.savePrefs('u1', { glossLangs: ['vi'], dailyNew: 10, dailyReviewMax: 5, autoFromNotebook: true }), 'WORD_REVIEW_PREFS_INVALID')
@@ -169,7 +195,7 @@ check('listening dictation cards share the schedule but stay off the word page',
 check('other modules cannot add notebook-kind cards', throwsCode(() => runtime.addCards('u2', { cards: [{ sourceKind: 'notebook', sourceId: 'x', cardKind: 'recognize' }] }), 'WORD_REVIEW_REQUEST_INVALID'))
 check('cards follow later notebook changes (late gloss, renamed headword) without touching the schedule', (() => {
   const db = openUserDatabase()
-  addContextIn(db, 'u4', 0, 'late', 'A late gloss arrives after the card.', 'late', null)
+  addContextIn(db, 'u4', 0, 'late', 'A late gloss arrives after the card.', 'late', '早的义')
   db.close()
   const before = runtime.queue('u4', {}).cards[0]
   runtime.answer('u4', { answers: [{ clientMutationId: 'u4-a', cardId: before.id, rating: 'good', reviewedAt: now.toISOString() }] })
@@ -180,13 +206,13 @@ check('cards follow later notebook changes (late gloss, renamed headword) withou
   edit.close()
   runtime.summary('u4', {})
   const after = openUserDatabase().prepare('SELECT gloss_zh, headword, lexical_key, reps, stability, due FROM word_review_cards WHERE id = ?').get(before.id)
-  return Object.keys(before.glosses).length === 0 && after.gloss_zh === '迟到的义' && after.headword === 'latest'
+  return before.glosses['zh-Hans'] === '早的义' && after.gloss_zh === '迟到的义' && after.headword === 'latest'
     && after.lexical_key === 'lemma:latest' && after.reps === fsrsBefore.reps && after.stability === fsrsBefore.stability && after.due === fsrsBefore.due
     && runtime.masteryByEntryIds('u4', ['lemma:latest']).get('lemma:latest') === 'learning'
 })())
-check('an over-long client id is refused instead of being cut into a collision', throwsCode(() => runtime.answer('u1', { answers: [
+check('an over-long client id is refused instead of being cut into a collision', runtime.answer('u1', { answers: [
   { clientMutationId: 'x'.repeat(81), cardId: first.id, rating: 'good', reviewedAt: now.toISOString() },
-] }), 'WORD_REVIEW_REQUEST_INVALID'))
+] }).results[0].status === 'invalid')
 check('notebook v2: legacy places and anchored places both find the word in the sentence; entry and sense ids reach the card', (() => {
   const legacy = runtime.queue('u3', {}).cards[0]
   const cafe = runtime.queue('u5', {}).cards[0]
@@ -202,9 +228,9 @@ check('a split phrase (pick ... up) gets a card covering the whole span', (() =>
   db.prepare(`INSERT INTO vocabulary_notebook_words (id, user_id, word_key, entry_id, kind, headword, pronunciation_json, created_at, updated_at, last_added_at)
     VALUES ('e-u6-0', 'u6', 'p:pick-up', 'p:pick-up', 'phrase', 'pick up', '[]', '2026-12-01', '2026-12-01', '2026-12-01')`).run()
   db.prepare(`INSERT INTO vocabulary_notebook_occurrences (id, user_id, word_id, source_kind, paper_id, paper_title, group_id, group_label, block_id, sentence,
-    start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, anchor_status, policy_version, created_at, updated_at)
-    VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-a', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
-      'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
+    start_cp, end_cp, parts_json, sentence_text, sentence_digest, surface, gloss_zh, anchor_status, policy_version, created_at, updated_at)
+    VALUES ('c-u6-0', 'u6', 'e-u6-0', 'paper', 'paper-gaokao-2024-ii', 'P', 'g', 'G', 'b', 1, 7, 17, '[[7,11],[15,17]]', 'Please pick it up now.', 'd', 'pick up',
+      '捡起', 'anchored', 'v1', '2026-12-01', '2026-12-01')`).run()
   db.close()
   const card = runtime.queue('u6', {}).cards[0]
   return card && card.sentence.slice(card.target.start, card.target.end) === 'pick it up'
@@ -227,6 +253,28 @@ check('mastery by word: answered is learning, unanswered and unknown words are n
 check('mastery by word: a promoted card counts as known', (() => {
   const key = `lemma:${first.headword}`
   return runtime.masteryByEntryIds('u1', [key]).get(key) === 'known'
+})())
+
+check('a card whose gloss cannot be read yet takes no place in the day and is not counted', (() => {
+  const db = openUserDatabase()
+  addContextIn(db, 'u7', 0, 'waiting', 'They are waiting outside.', 'waiting', null)
+  addContextIn(db, 'u7', 1, 'outside', 'They are waiting outside.', 'outside', null)
+  db.close()
+  const glossOf = word => (word.headword === 'waiting' ? { pos: null, text: null, unread: true } : { pos: 'adv.', text: '在外面' })
+  const partly = createWordReviewRuntime({ openUserDatabase, glossOf })
+  partly.savePrefs('u7', { glossLangs: ['zh-Hans'], dailyNew: 1, autoFromNotebook: true })
+  const cards = partly.queue('u7', {}).cards
+  const summary = partly.summary('u7', {})
+  return cards.length === 1 && cards[0].headword === 'outside' && summary.today === 1 && summary.total === 2
+    && partly.summary('u7', { sync: false }).today === 1
+})())
+check('with the dictionary loaded the home page count reads no gloss at all', (() => {
+  let reads = 0
+  const glossOf = word => { reads += 1; return { pos: 'n.', text: word.headword } }
+  const loaded = createWordReviewRuntime({ openUserDatabase, glossOf, glossesReady: () => true })
+  const synced = loaded.summary('u7', {}).today
+  reads = 0
+  return loaded.summary('u7', { sync: false }).today === synced && synced === 1 && reads === 0
 })())
 
 if (failed) {

@@ -28,6 +28,20 @@
         "plays",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "words",
+          "their",
+          "his",
+          "her",
+          "your",
+          "our",
+          "people"
+        ]
+      }
     ]
   },
   "ipa": {

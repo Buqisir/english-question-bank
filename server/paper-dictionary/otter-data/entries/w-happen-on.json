@@ -28,6 +28,25 @@
         "happens",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "happen",
+          "happened",
+          "happens"
+        ],
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "who",
+          ":name"
+        ]
+      }
     ]
   },
   "ipa": {

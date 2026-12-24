@@ -53,7 +53,7 @@ const SKIPPED_PRODUCTS = new Set(['analysis'])
 
 // One key per issue, shared by every product that shows it: the same text problem in the Screen
 // and three question PDFs is one repair (合格标准文档「网页和 PDF 同源」).
-function issueKey(finding, text) {
+export function issueKey(finding, text) {
   // The spot itself with a little context, whitespace removed: PDF line breaks and columns
   // differ per product, a wider window would split one issue into several.
   const spot = text && Number.isInteger(finding.index)
@@ -192,7 +192,7 @@ function paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }) {
   const add = (blockIds, ruleId, excerpt, message) => {
     if (settled.has(pair(...blockIds))) return
     settled.add(pair(...blockIds))
-    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate',
+    issues.push({ key: issueKey({ ruleId, excerpt: `${blockIds.join('+')}:${excerpt}` }), ruleId, level: 'candidate', blockIds,
       message: `${message}；对原卷核过，是同一段就用 repair-from-walk 合段，不重打原文`, excerpt, products: [{ product: 'data' }] })
   }
   for (const row of lineWraps) add(row.detail.blockIds, row.ruleId, row.excerpt, '原卷版面上是同一段，被拆成了两段')
@@ -220,13 +220,14 @@ function writingGivensIssues(materialization, writingGivens) {
     const review = writingGivens.find((entry) => entry.groupId === group.groupId)
     const givenRoles = [...(review?.placed ?? group.writingTask.givenSkeleton ?? []), ...(review?.givens ?? [])].map((part) => part.role)
     const places = placedGivens(group, review)
-    for (const finding of checkGivenPlaces(places)) {
+    // A line given back to the prompt is no longer the box's.
+    for (const finding of checkGivenPlaces(places.filter(({ role }) => role !== 'prompt'))) {
       issues.push({ key: issueKey({ ruleId: finding.ruleId, excerpt: `${group.groupId}:${finding.excerpt}` }), ruleId: finding.ruleId, level: finding.level,
         message: `${finding.message}；按行的位置看应为：${finding.roles.join('、')}`, excerpt: finding.excerpt, products: [{ product: 'data' }] })
     }
     if (review?.placed) {
       issues.push({ key: issueKey({ ruleId: G2_RULE_ID, excerpt: `${group.groupId}:改位置` }), ruleId: G2_RULE_ID, level: 'info',
-        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role}：${part.text}`).join(' / '), products: [{ product: 'data' }] })
+        message: '写作框里各行的角色按原页改过，和导入的原稿不同', excerpt: places.map((part) => `${part.role === 'prompt' ? '移回题目' : part.role}：${part.text}`).join(' / '), products: [{ product: 'data' }] })
     }
     if (review?.givens) {
       const text = review.givens.map((part) => `${part.text}${part.ownerRef ? `（Owner 定：${part.ownerRef}）` : '（按题干拟）'}`).join(' / ')
@@ -341,6 +342,7 @@ export function readPaperQaDecisions(file) {
 // A decision names one issue by its key, or a whole rule as "rule:<ruleId>" (e.g. every section
 // heading of a product rendered by code that is not yet fixed).
 // "The check did not run" (L0.*) is never decidable: only a re-run finish clears it.
+export const isDecided = (issue, decisions) => decided(issue, decisions)
 const decided = (issue, decisions) => !issue.ruleId.startsWith('L0.')
   && (decisions.has(issue.key) || decisions.has(`rule:${issue.ruleId}`))
 

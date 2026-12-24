@@ -16,6 +16,20 @@
         "the",
         "process"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "faith",
+          "involved",
+          "step",
+          "steps",
+          "engage",
+          "engaged",
+          "stage",
+          "stages"
+        ]
+      }
     ]
   },
   "ipa": {

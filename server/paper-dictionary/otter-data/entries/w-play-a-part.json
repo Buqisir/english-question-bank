@@ -49,8 +49,8 @@
       "tags": []
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-12-18",
+  "version": 3,
+  "updatedAt": "2026-12-22",
   "headword": "play a part",
   "senses": [
     {
@@ -131,6 +131,18 @@
         "gaokao": 1,
         "mock": 1
       }
+    },
+    {
+      "senseId": "w:play-a-part#s-new-b80d1695b956d8b7",
+      "pos": "短语",
+      "glossZh": "（在戏剧、影视等作品中）扮演角色",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

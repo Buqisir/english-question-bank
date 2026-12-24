@@ -35,6 +35,8 @@ export function timedCandidateRender(render, { edition, accepts }) {
       return result
     } catch (error) {
       row.error = error.code || error.name
+      // A search that ends on this error still reports the renders it spent.
+      error.timing = timing
       throw error
     } finally {
       row.totalMs = milliseconds(performance.now() - started)

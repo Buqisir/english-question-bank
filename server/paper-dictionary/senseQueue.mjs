@@ -70,7 +70,34 @@ export function singleSenseOf(entry, tier, gaokaoAllow = null, surface = null) {
   return senses.length === 1 ? senses[0].senseId : null
 }
 
-export function listQueuePapers(index) {
+// BUB-604：当初按单义项直接写的判义，词条后来补了义项，就从没在几个义项里选过（colourful 的 history 一直挂在「色彩鲜艳的」）。
+// 这种处回到清单重判，只收 agent（新义项在近邻样本库里没有样本，近邻只会再选回旧义项，还让这处不再列出）；
+// 判完来源变成 agent 就不再出现。重判前旧义项照旧显示，不清、不重新匹配。
+const isStaleSingle = (row, entries) => row.sense_source === 'single-sense' && entries.has(row.entry_id)
+  && singleSenseOf(entries.get(row.entry_id), 'mock', null, row.surface) === null
+
+// 每份卷里要重判的处数（总表的 stale，和 pending 分开）：只扫 occurrence_single_sense 这个部分索引，不读出现行。
+// 索引还没建好（刚升级、写入线程还没轮到）返回 null。在 insights worker 里跑，分步。
+// skip：虚词名单（Owner 12-16：虚词不判），它们补了义项也没人重判，不计入，否则这些卷的 stale 永远不归零。
+export function* staleCountsSteps(index, entries, skip = new Set()) {
+  const db = index.db
+  if (!db?.prepare("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'occurrence_single_sense'").get()) return null
+  const counts = {}
+  let last = null
+  let stale = false
+  for (const row of db.prepare(`SELECT entry_id, surface, paper_id, COUNT(*) AS n FROM occurrence INDEXED BY occurrence_single_sense
+    WHERE sense_source = 'single-sense' GROUP BY entry_id, surface, paper_id`).iterate()) {
+    if (row.entry_id !== last?.entry_id || row.surface !== last.surface) {
+      stale = !skip.has(row.entry_id) && isStaleSingle({ ...row, sense_source: 'single-sense' }, entries)
+    }
+    last = row
+    if (stale) counts[row.paper_id] = (counts[row.paper_id] ?? 0) + row.n
+    yield
+  }
+  return counts
+}
+
+export function listQueuePapers(index, stale = null) {
   const db = index.db
   if (!db) return []
   // Counts the writer keeps on paper_index. A paper it has not filled yet (just after the columns were added, or an
@@ -84,12 +111,13 @@ export function listQueuePapers(index) {
       ${columns.has('pending_content_count') ? 'pending_content_count' : 'NULL'} AS pending_content
     FROM paper_index WHERE status = 'indexed' ORDER BY pending IS NULL, pending DESC, paper_id`).all()
     .map(row => ({ paperId: row.paper_id, versionName: row.version_name, tier: row.tier, year: row.year ?? null,
-      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, pendingContent: row.pending_content, total: row.total }))
+      visibility: row.visibility, indexedAt: row.indexed_at, pending: row.pending, pendingContent: row.pending_content, total: row.total,
+      stale: stale ? stale[row.paper_id] ?? 0 : null }))
 }
 
 // 一份卷的出现行只读一遍、一行让一次：待判的行、已判短语的固定词段、每块各句的起点（按句序）都从这一遍里取。
 // 分几条带条件的查询读时，条件命中少的那条一步要跳过几千行才出一行，冷盘上中途让不出来。
-function* paperRowsSteps(db, paperId) {
+function* paperRowsSteps(db, paperId, entries) {
   const pending = []
   const judgedParts = new Map()
   const bounds = new Map()
@@ -105,8 +133,9 @@ function* paperRowsSteps(db, paperId) {
       THEN (SELECT e.kind FROM entry e WHERE e.entry_id = o.entry_id) END AS judged_kind
     FROM occurrence o WHERE o.paper_id = ? ORDER BY o.ordinal, o.sentence, o.start_cp, o.entry_id`).iterate(paperId)) {
     note(row)
-    if (row.sense_id === null) pending.push(row)
-    else if (row.judged_kind === 'phrase') addPhraseParts(judgedParts, row)
+    // 要重判的短语行（isStaleSingle）旧义项还在显示：它的固定词仍算已判，不进清单。
+    if (row.sense_id === null || isStaleSingle(row, entries)) pending.push(row)
+    if (row.sense_id !== null && row.judged_kind === 'phrase') addPhraseParts(judgedParts, row)
     yield
   }
   for (const row of db.prepare('SELECT block_key, sentence, sentence_start FROM stray_word WHERE paper_id = ?').iterate(paperId)) {
@@ -172,7 +201,7 @@ export function* pendingSteps(index, entries, paperId, { priority = new Set(), s
   const paper = db.prepare(`SELECT * FROM paper_index WHERE paper_id = ? AND status = 'indexed'`).get(paperId)
   if (!paper) return null
   // judgedParts：已判短语的固定词不再单独判义（规划 12-17）；空位里的词照常判。和 paper_index 的待判计数同一口径。
-  const { pending, judgedParts, bounds } = yield* paperRowsSteps(db, paperId)
+  const { pending, judgedParts, bounds } = yield* paperRowsSteps(db, paperId, entries)
   const sentenceAt = sentenceReader(db, paperId, bounds)
   const isPhraseId = id => entries.get(id)?.kind === 'phrase'
   const items = []
@@ -202,6 +231,7 @@ export function* pendingSteps(index, entries, paperId, { priority = new Set(), s
       items.push(item)
     }
     item.candidates.push(row.entry_id)
+    if (row.sense_id !== null) Object.assign(item, { staleSense: row.sense_id, agentOnly: true })
   }
   const used = new Map()
   for (const item of items) {
@@ -209,7 +239,7 @@ export function* pendingSteps(index, entries, paperId, { priority = new Set(), s
     const phrase = item.candidates.some(id => entries.get(id)?.kind === 'phrase')
     const own = item.candidates.length === 1 ? entries.get(item.candidates[0]) : null
     item.singleSense = own ? singleSenseOf(own, paper.tier, item.ambiguous ? null : gaokaoSingle, item.surface) : null
-    if (paper.tier === 'gaokao' || phrase || item.ambiguous || item.candidates.some(id => priority.has(id))) {
+    if (paper.tier === 'gaokao' || phrase || item.ambiguous || item.staleSense || item.candidates.some(id => priority.has(id))) {
       item.inBudget = true
       continue
     }
@@ -373,6 +403,8 @@ export function* encodeSteps(result) {
 // 校验并写回。每行 { paperId, blockKey, sentence, start, end, entryId, senseId, blockHash }。
 // 义项必须属于该词条，词条必须是这一处的候选（歧义组任一候选都行）；对不上的行拒收、列在返回里。
 // 这一处已经有判断、义项又不同：默认拒收（alreadyJudged，带现有 senseId），请求带 allowRejudge: true 才改判。
+// 行里带 staleSense（重判单义项旧判，BUB-604）时标记只管那一条旧判：这一处现在仍是它、且仍要重判才改，否则这一行按没带标记处理，
+// 同一目录重跑 apply 不会盖掉之后的改判。
 // 义项相同的重发算接受（断线重发安全）。返回里 added / rejudged / same 分开报，三者相加等于 accepted。
 // dryRun: true 只读不写，按同一套规则报这批会新写、改判、相同各多少行。
 // 写库在词典写入线程里排队（对账写卷期间也不回 503），提交后返回，带提交后的 generation。
@@ -390,7 +422,7 @@ export async function writeSenseRows(index, entries, body) {
   }
   const db = index.db
   if (!db) throw Object.assign(new Error('otter index is not ready'), { code: 'OTTER_INDEX_NOT_READY', status: 503 })
-  const candidateAt = db.prepare(`SELECT o.entry_id, o.candidate_group, o.sense_id FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ?
+  const candidateAt = db.prepare(`SELECT o.entry_id, o.candidate_group, o.sense_id, o.surface, o.sense_source FROM occurrence o WHERE o.paper_id = ? AND o.block_key = ?
     AND o.sentence = ? AND o.start_cp = ? AND o.end_cp = ?`)
   const hashOf = db.prepare('SELECT block_hash FROM block WHERE paper_id = ? AND block_key = ?')
   const planned = new Map()
@@ -408,20 +440,24 @@ export async function writeSenseRows(index, entries, body) {
     const here = candidateAt.all(row.paperId, row.blockKey, row.sentence, row.start, row.end)
     const hit = here.find(item => item.entry_id === row.entryId)
     if (!hit) { rejected.push({ row, reason: 'notACandidate' }); continue }
+    if (source !== 'agent' && isStaleSingle(hit, entries)) { rejected.push({ row, reason: 'staleNeedsAgent' }); continue }
+    const key = JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId])
+    const staleOnly = row.staleSense !== undefined
+    const mayReplace = allowRejudge && (!staleOnly || (isStaleSingle(hit, entries) && hit.sense_id === row.staleSense && !planned.has(key)))
     if (dryRun) {
       if (hashOf.get(row.paperId, row.blockKey)?.block_hash !== row.blockHash) { rejected.push({ row, reason: 'blockHashMismatch' }); continue }
-      const key = JSON.stringify([row.paperId, row.blockKey, row.sentence, row.start, row.end, row.entryId])
       // 歧义组定下一个词条后，组里别的候选就没有了（和真写一致）。
       const group = hit.candidate_group === null ? null : JSON.stringify([row.paperId, hit.candidate_group])
       if (group && (settled.get(group) ?? row.entryId) !== row.entryId) { rejected.push({ row, reason: 'notACandidate' }); continue }
       const judged = planned.get(key) ?? hit.sense_id
-      if (!allowRejudge && judged !== null && judged !== row.senseId) { rejected.push({ row, reason: 'alreadyJudged', senseId: judged }); continue }
+      if (!mayReplace && judged !== null && judged !== row.senseId) { rejected.push({ row, reason: 'alreadyJudged', senseId: judged }); continue }
       counts[judged === null ? 'added' : judged === row.senseId ? 'same' : 'rejudged']++
       planned.set(key, row.senseId)
       if (group) settled.set(group, row.entryId)
     }
     accepted.push({ paperId: row.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end,
-      entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined })
+      entryId: row.entryId, senseId: row.senseId, blockHash: row.blockHash, surface: typeof row.surface === 'string' ? row.surface : undefined,
+      ...(staleOnly ? { staleSense: row.staleSense, keepJudged: !mayReplace } : {}) })
   }
   if (dryRun) return { dryRun: true, accepted: accepted.length, ...counts, rejected, touched: 0 }
   if (!accepted.length) return { accepted: 0, ...counts, rejected, touched: 0 }

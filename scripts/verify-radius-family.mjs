@@ -29,8 +29,6 @@ const FAMILY = new Set(['0', '4px', '8px', '12px', '16px', '999px', '50%'])
 
 // file (relative to app/src) → { offFamilyValue → grandfathered count }
 const BASELINE = {
-  // ui-northstar 草稿卷: 5px rail-acts / 7px group-action stickers → 4 / 8.
-  'features/paper-intelligence/paperIntelligence.css': { '10px': 2, '2px': 1, '3px': 5 },
   'features/paper-intelligence/paperSurfaceLectureHighlights.css': { '3px': 1 },
   // texture 2026-11-13: 6px left the family; the 77 literals were migrated
   // by element height (design/texture-2026-11-13/radius-6px-migration.md).

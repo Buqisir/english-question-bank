@@ -493,10 +493,10 @@ async function verifyFixture() {
   for (const manifest of [{ files: [] }, { files: [{ path: 'products/manifest-v1.json' }] }]) {
     let result
     const reviewRoute = createPaperBrowseOpenRoutes({ getReviewStore: () => ({
-      productPreviewForRevision: () => ({ revision: { paperId, manifest },
+      productPreviewForRevisionAsync: async () => ({ revision: { paperId, manifest },
         preview: { paperAsset: v2.asset, consumption: v2.consumption }, compatibility: { result: 'unknown' } }),
       productReviewSummary: () => ({ paperId }),
-      verifiedFileForRead() {
+      async readVerifiedFile() {
         reads++
         throw Object.assign(new Error('fixture integrity failure'), { code: 'IMPORT_REVIEW_FILE_DIGEST_MISMATCH' })
       },

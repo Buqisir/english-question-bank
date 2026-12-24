@@ -25,6 +25,15 @@
           "slot": "do"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":verb",
+          ":edge",
+          "not"
+        ]
+      }
     ]
   },
   "ipa": {

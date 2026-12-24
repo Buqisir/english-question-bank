@@ -18,7 +18,29 @@
         "made",
         "up",
         "of"
+      ],
+      [
+        "made",
+        "up",
+        "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "made"
+        ]
+      },
+      {
+        "is": [
+          "made"
+        ],
+        "notBefore": [
+          "have",
+          "has",
+          "had"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -34,6 +56,12 @@
     {
       "form": "is made up of",
       "tags": []
+    },
+    {
+      "form": "made up of",
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
   "version": 1,

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:make-demands-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "make",
+      "demands",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "make",
+        "demands",
+        "on"
+      ]
+    ],
+    "modifiers": "demands",
+    "swaps": {
+      "make": [
+        "place",
+        "put"
+      ],
+      "demands": [
+        "demand"
+      ],
+      "on": [
+        "upon"
+      ]
+    },
+    "contexts": [
+      {
+        "notAfter": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "weekend",
+          "weekends"
+        ],
+        "notNear": [
+          "phone",
+          "telephone",
+          "hold"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "make demands on",
+  "senses": [
+    {
+      "senseId": "w:make-demands-on#s1",
+      "pos": "短语",
+      "glossZh": "对……提出（很高的）要求；使……承受负担",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

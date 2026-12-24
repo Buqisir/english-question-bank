@@ -2,10 +2,12 @@
 // 下一次请求再起（两次之间至少隔 RESPAWN_MS，防止一直崩一直起）。主线程只收发消息，不读词条、不按卷算。
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { NO_META_OPS } from './otterEntryProjection.mjs'
+import { LONG_OPS, NO_META_OPS } from './otterEntryProjection.mjs'
 
 const RESPAWN_MS = 60_000
 const CALL_TIMEOUT_MS = 30_000
+// 等了这么久才答的请求写一行日志，分开排队和执行；全库计算本来就久，不记（BUB-653）。
+const SLOW_CALL_MS = 300
 // 词条元数据 + 词形表 + 一条只读连接；超了 worker 自己 OOM 退出，不拖垮主进程。
 // 12-12 实测（真实词条目录 + 300 卷合成库）：载完元数据堆 53 MB，补算高峰 84 MB，闲 30 s 后 19 MB。
 // 12-11 20:57 PT 生产第一次补算（同时开了高频词 time 的词条页）已分配到 164 MB；但那主要是没回收的垃圾：强制完整回收后
@@ -37,7 +39,7 @@ export function otterIndexFilePath(index) {
 // entryProjection：() → Promise<Buffer | null>，主线程已载好的词典的词条投影（见 otterInsightsEngine entryProjectionOf）。
 // 给了它，worker 就不读词条目录；要元数据的请求先把投影送过去（每个 worker 一次）。拿不到投影（词典停用、没载好）时
 // 这些请求失败（code OTTER_META_UNAVAILABLE），接口按止血处理回 503。
-export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now = () => Date.now(), logger = console,
+export function createInsightsWorkerClient({ rootDir, slowCallMs = SLOW_CALL_MS, paperAssetsDir = null, now = () => Date.now(), logger = console,
   workerUrl = new URL('./otterInsightsWorker.mjs', import.meta.url), maxOldGenerationMb = MAX_OLD_GENERATION_MB, entryProjection = null } = {}) {
   let metaSent = null
   let metaWorker = null
@@ -75,6 +77,11 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
       resourceLimits: { maxOldGenerationSizeMb: maxOldGenerationMb },
     })
     spawned.on('message', message => {
+      // 点词等 300 ms 就不等了，答案晚到时 pending 里已经没有它：在查 pending 之前记，才看得到它为什么慢。
+      const trace = message?.trace
+      if (trace && !LONG_OPS.has(trace.op) && trace.queueMs + trace.runMs >= slowCallMs) {
+        logger.info?.(`[otter-insights] slow ${JSON.stringify({ ...trace, upS: Math.round(process.uptime()) })}`)
+      }
       const request = pending.get(message?.id)
       if (!request) return
       pending.delete(message.id)
@@ -172,7 +179,7 @@ export function createInsightsWorkerClient({ rootDir, paperAssetsDir = null, now
         timer?.unref?.()
         pending.set(id, { resolve, reject, timer, op })
         hold()
-        worker.postMessage({ id, op, args })
+        worker.postMessage({ id, op, args, sentAt: performance.timeOrigin + performance.now() })
       })
   }
 

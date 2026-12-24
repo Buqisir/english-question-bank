@@ -146,7 +146,8 @@ section('2. Client — paperAssetSurfaceAdapter.ts (整卷卷面 + 讲评栏 har
   const src = readFileSync(path.join(root, 'app/src/shared-ui/papersurface/PaperSurface.tsx'), 'utf8')
   assert(/if \(paragraph\.figure\)/.test(src), 'PaperSurface.tsx: PaperSurfaceParagraph branches on paragraph.figure before rendering sentences')
   const vite = await createViteServer({
-    root: path.join(root, 'app'), configFile: false, server: { middlewareMode: true, ws: false },
+    root: path.join(root, 'app'), configFile: false, cacheDir: process.env.EQB_VITE_CACHE_DIR || undefined,
+    server: { middlewareMode: true, ws: false },
   })
   try {
     const { legacyPaperTablePlaceholder } = await vite.ssrLoadModule('/src/shared-ui/papersurface/paperSurfaceFontRuns.ts')

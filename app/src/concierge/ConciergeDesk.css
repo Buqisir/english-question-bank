@@ -1,24 +1,641 @@
-/**
- * ConciergeDesk.css — ui-p1-panels 刀 #7 additive rules only.
- *
- * ConciergeDesk's existing chrome (.concierge-desk / .concierge-intent-bar /
- * .concierge-command-filter-toggle / etc.) lives in App.css, which this cut
- * is Forbidden from touching (App.css is ui-p1-shell's exclusive file per
- * docs/cuts/ui-p1-panels/plan.md 并行边界). Rather than editing that file,
- * this sheet holds only the NEW selectors item #7 introduces — the intent
- * input's × clear button, and a `:disabled` treatment for the 筛选 toggle
- * (now stays mounted-but-disabled through the search-loading state instead
- * of unmounting, so it needs a visible disabled look App.css never had to
- * define before) — kept visually consistent with the existing App.css
- * tokens by hand (this file has no App.css custom properties in scope to
- * reuse). The 找题中 loading state itself reuses the existing
- * `.concierge-skeleton-feed` classes (App.css) rather than a new faded-feed
- * treatment — see ConciergeDesk.tsx's `state.kind === 'loading'` branch.
- */
+/* 找题页 ConciergeDesk：命令行、来源胶囊、筛选、年份分组、结果栏、占位。 */
 
-/* 构件厂第 4 步第八页：清除叉号换成 shared-ui/Button（次要灰小号、只有图标）。「筛选」开关的 :disabled
-   也删了：它换成 Button 以后禁用样子由 button.css 管（而且搜索中它现在是卸掉的，不是禁用）。
-   2026-11-15：清除键在搜索框这一行里的摆法（居中、不缩、浮在提交键左边）也随搜索框搬进 shared-ui/search.css。 */
+.concierge-desk {
+  background: transparent;
+  color: var(--desk-ink);
+  padding: 0 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 100%;
+}
+
+/* home-blank — the stage wrapper (原型 D + 节拍 A). `.concierge-stage-inner`
+   is a centered narrow column (wordmark + searchbox + whisper) in the pure
+   -blank static state; `--risen` widens it back to the full command-bar row
+   once showListSurface flips true (submit / browse / active filters), per
+   plan.md 硬契约 "切换节拍 = 提交拍". The vertical change uses
+   compositor-only transform; max-width still snaps because none cannot interpolate. */
+.concierge-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.concierge-stage-inner,
+.concierge-stage-inner--risen {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  transform: none;
+}
+
+.concierge-list-surface {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.concierge-desk[data-screen='browse'] .concierge-list-surface {
+  margin-top: 24px;
+}
+
+/* home-editorial round 2 (方向 C) — 命令行一行. Search input flexes; the
+   thinking toggle / filter toggle / inventory count ride inline instead of
+   the old centered hero search box + separate toggle row underneath. */
+.concierge-command-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+}
+
+.concierge-desk[data-screen='home'] .concierge-command-bar {
+  max-width: none;
+  margin: 0 auto;
+  gap: 8px;
+}
+
+/* 构件厂第 4 步第八页：「浏览全部 N 套卷」换成 shared-ui/Button（次要灰中号带图标）。高、字号、
+   颜色、悬停、键盘焦点、禁用都交给 button.css；这里只留它在首页这一列里的摆法。
+   margin-left 用负的按钮左内边距（--eqb-space-3，12px），让图标和上面搜索框的左边对齐（原来
+   是 -8px 抵 8px 内边距）。本条和 .eqb-button 都是一个类名（0,1,0），button.css 不设 margin，
+   不冲突。 */
+.concierge-home-entries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--eqb-space-3));
+}
+
+.concierge-browse-entry {
+  font-variant-numeric: tabular-nums;
+}
+
+.concierge-desk[data-surface='home'] .concierge-list-surface {
+  margin-top: 24px;
+}
+
+.concierge-desk[data-surface='home'] .concierge-results:empty {
+  display: none;
+}
+
+.concierge-desk[data-screen='browse'] .concierge-browse-chips-reserved {
+  /* 月份那一排的占位（ConciergeDesk，BUB-499）：看不见、点不到，只撑出一排胶囊的高。 */
+  visibility: hidden;
+}
+
+.concierge-desk[data-screen='browse'] .concierge-browse-chips {
+  flex: 0 0 auto;
+}
+
+.concierge-desk[data-screen='browse'] .concierge-command-bar {
+  /* 首页找题改版第 1 条（2026-12-07）：浏览页也用首页那个大搜索框，胶囊放在框下一行（原来 320 宽的小框挤在胶囊左边）。 */
+  gap: 12px;
+}
+
+.concierge-browse-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 240px;
+  gap: 8px;
+}
+
+/* 浏览页筛选胶囊换成 shared-ui/Chip.tsx 的 ChipToggle（胶囊构件，2026-11-14）。原来的高 28、白底细边、次要灰字、
+ * 滑块停住时让出白底、选中桌色底墨字 600 都搬进 chip.css，这里只留滑块的圆角和颜色（列表的事，不是胶囊的事）。 */
+/* 首页找题第二轮：来源（真题 / 模拟）和年份之间一道细竖线。 */
+.concierge-browse-chip-divider {
+  flex: 0 0 1px;
+  align-self: stretch;
+  margin-block: 6px;
+  margin-inline: 4px;
+  background: var(--eqb-color-border, rgb(27 43 51 / 0.12));
+}
+
+/* 点开一类后别的类收起，再点一次这一类就都回来：手机上下一层不被挤到屏外，电脑上带图标的城市一行放得下，列表不下移。 */
+.concierge-series-open > .concierge-series-chip[aria-pressed='false'] {
+  display: none;
+}
+
+/* 中等宽度（平板、半屏窗口）放不下 11 个城市：和手机一样横滑，不折行，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) {
+  .concierge-series-row {
+    --concierge-row-fade: 32px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* 四边让出 4px 给键盘焦点环，再用负外边距抵掉，位置不变。 */
+    padding: 4px;
+    margin: -4px;
+    /* 右缘淡出，提示右边还有；末尾留同样宽的空白，滚到头时最后一枚不被盖住，放得下时也看不出来。 */
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--concierge-row-fade)), transparent);
+    scroll-padding-inline: 4px var(--concierge-row-fade);
+  }
+
+  .concierge-series-row::after {
+    content: '';
+    flex: 0 0 calc(var(--concierge-row-fade) - 8px);
+    align-self: stretch;
+  }
+
+  .concierge-series-row > :not(.concierge-browse-chip-divider) {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: coarse) {
+  .concierge-series-row {
+    scrollbar-width: none;
+  }
+
+  .concierge-series-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 鼠标没法横滑：同样的宽度露出细滚动条，多出来的高用负外边距抵掉，列表不下移。 */
+@media (min-width: 641px) and (max-width: 1099px) and (pointer: fine) {
+  .concierge-series-row {
+    box-sizing: border-box;
+    height: 48px;
+    align-items: flex-start;
+    margin-bottom: -16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--eqb-color-border-strong) transparent;
+  }
+
+  .concierge-series-row > .concierge-browse-chip-divider {
+    align-self: flex-start;
+    height: 16px;
+  }
+}
+
+/* 特色分类的城市、学校图标（BUB-570）：16px 行内档，和字隔 4。 */
+.concierge-series-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.concierge-browse-chips.fluid-hover-list {
+  --fh-radius: var(--eqb-radius-pill);
+}
+
+.concierge-browse-chips.fluid-hover-list::before {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 搜索框换成 shared-ui/SearchField（构件厂，2026-11-15）：框、输入框、清除键、提交键的样子都搬进
+   shared-ui/search.css（首页 hero、浏览页 compact 两档），这里只留它在命令行这一行里的摆法——
+   首页占满、浏览页固定 320。.concierge-intent-bar 是 SearchField 的 hooks.form 挂上的钩子。
+   search.css 不设 flex / width / max-width，和这两条不冲突。 */
+.concierge-intent-bar {
+  flex: 1 1 auto;
+}
+
+/* 窄屏：五个命令行元素挤在一行会互相重叠。搜索框独占一行，思考模式/筛选/
+   计数换到第二行——沿用 .concierge-paper-row 已定的 640px 断点。 */
+@media screen and (max-width: 640px) {
+  .concierge-command-bar {
+    gap: 8px 10px;
+  }
+
+  .concierge-intent-bar {
+    flex-basis: 100%;
+  }
+}
+
+/* 搜索框的聚焦、输入框、占位符、提交键（悬停、按下、焦点、禁用、正在搜）搬进 shared-ui/search.css（2026-11-15）。 */
+/* Clarification + notices */
+/* 追问提示是一块灰底，不再垫深薄荷淡底（BRAND.md §1.5：界面表面用 08 雾海桌面色阶；2026-11-16 色板外颜色收回）。 */
+.concierge-clarification {
+  border: 1px solid var(--desk-border);
+  background: var(--desk-hover);
+  padding: 12px 14px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.concierge-clarification-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--desk-ink);
+  line-height: 1.5;
+}
+
+.concierge-clarification-examples {
+  margin: 0;
+  font-size: 12px;
+  color: var(--desk-muted);
+}
+
+/* 提示条不是一种材料：一行次要灰字，没有底和边，不用薄荷（DESIGN.md §5 Notices，Owner 2026-11-13）。
+   .concierge-notice / .concierge-error / .concierge-loading / .concierge-data-loading 换成了共用提示行
+   shared-ui/Notice（字色、字号、图标、行尾的「重试」键都由 notice.css 和 Button 给），这里只剩
+   还是段落的两种。 */
+/* 「没找到」那一行 2026-11-14 换成了 EmptyState 卡片（类名 concierge-empty 留着给 smoke 脚本认，是 div）；
+   这里只管还是段落的「筛选条件太严格」，所以写 p.concierge-empty，不碰卡片。 */
+.concierge-assistant,
+p.concierge-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--desk-muted);
+  padding: 6px 4px;
+}
+
+/* 共用提示行在找题页里左边让出 4px，和上面两种段落的字对齐（原来的 padding: 6px 4px）。
+   只给 inline 放法（notice.css 的 inline 没写 padding，不算覆盖）；找题页里没有 over / floating 的提示行。 */
+.concierge-desk .eqb-notice[data-placement='inline'] {
+  padding-inline: 4px;
+}
+
+/* 题库连接状态那一行：命令行下面，离命令行 12px（目测，和「浏览全部」那一行的间距差不多）。 */
+.concierge-status-slot {
+  margin-top: var(--eqb-space-3);
+}
+
+/* Result list */
+.concierge-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Cut ⑥ — default browse feed (no active search). Reuses .concierge-paper-list
+   for the rows themselves; this block only styles the intro line, empty-corpus
+   guidance, and the "show all" expander. */
+.concierge-default-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 0;
+}
+
+/* 迁移第 12 条：题库一套卷都没有 = 「还没东西」，放题库插图（照图标 QuestionBank）。
+   2026-11-14 起换成共用的 EmptyState（shared-ui/emptyState.css），原来这里的三条删掉；
+   类名 concierge-feed-empty-corpus 留在元素上，只当钩子。 */
+/* home-editorial round 2 (方向 C) — 年份分组档案. 组头是真序列 + 真计数
+   (结构编码真相: 除年份和「N 套」外不加编号/eyebrow/分割装饰). */
+.concierge-feed-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.concierge-feed-year-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concierge-feed-year-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.concierge-feed-year-label {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--eqb-color-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.concierge-feed-year-count {
+  font-size: 12px;
+  color: var(--eqb-color-text-muted);
+}
+
+.app-shell.home-mode-ai .concierge-desk {
+  background: transparent;
+  padding: 0 0 96px;
+  min-height: auto;
+}
+
+.app-shell.home-mode-ai .concierge-desk[data-screen='home'] {
+  padding-top: 40px;
+}
+
+.app-shell.home-mode-ai .concierge-desk[data-screen='browse'] {
+  /* 首页找题改版第 1 条：浏览页的大搜索框和首页停在同一高度，进出浏览页框不跳。 */
+  padding-top: 40px;
+}
+
+/* home-editorial round 2 — 命令行退役居中大搜索框: the command bar (search
+   input + toggle + filter + count) now spans the full library-panel width
+   instead of a narrow 820px hero box. */
+.app-shell.home-mode-ai .concierge-command-bar {
+  width: 100%;
+}
+
+.app-shell.home-mode-ai .concierge-clarification,
+.app-shell.home-mode-ai .concierge-notice,
+.app-shell.home-mode-ai .concierge-assistant,
+.app-shell.home-mode-ai .concierge-error {
+  /* 和搜索框、卷行同宽（版心），不再单独缩成居中 820（Owner 2026-12-07：别缩在中间）。 */
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  /* 首页找题第二轮：窄屏卷行的「看整卷」只留眼睛图标，字仍给读屏念（visually-hidden 写法），行不再被挤得折行。 */
+  .concierge-open-paper .eqb-button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 首页找题改版第 2 条：窄屏胶囊一行横滑，不折成两行。 */
+  .concierge-browse-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--eqb-page-gutter, 16px));
+    padding-inline: var(--eqb-page-gutter, 16px);
+  }
+
+  .concierge-browse-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .concierge-browse-chips > :not(.concierge-browse-chip-divider) {
+    flex: 0 0 auto;
+  }
+
+  /* 浏览页跟首页同一高度（全站过渡一期 BUB-499 D 项：原来手机上进浏览全部搜索框一帧下移 16px）。 */
+  .app-shell.home-mode-ai .concierge-desk[data-screen='home'],
+  .app-shell.home-mode-ai .concierge-desk[data-screen='browse'] {
+    padding-top: 24px;
+  }
+}
+
+/* Starter query chips: low-density, no blue, click → fill input only */
+.concierge-starter-chips {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* 胶囊第二轮（2026-11-14）：筛选胶囊换成 shared-ui/Chip.tsx 的 ChipToggle，静止、悬停、滑块停留、键盘焦点、选中的样子
+ * 都在 shared-ui/chip.css；原来这里 12.5px、写死边色 #D8D8D2 的那几条删了。滑块的圆角跟胶囊走。 */
+.concierge-starter-chips.fluid-hover-list {
+  --fh-radius: var(--eqb-radius-pill);
+}
+
+/* 提示语和起手芯片跟搜索框同宽（版心），原来单独居中 820，2026-12-07 拿掉。 */
+/* Cut ai-mode-filter-chips: the structured filter row. 胶囊本身的样子在 shared-ui/chip.css（ChipToggle）。 */
+.concierge-filter-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  /* 动效角色：出来走「出现 · 自己占一块的」，收起走「离开」，比出来快一档（data-visible + usePresence 延迟卸载）。
+     往上收 4px；减少动态效果时不挪，只淡入淡出（motion.css 把 --motion-reveal-shift 设成 0）。 */
+  opacity: 0;
+  transform: translateY(calc(var(--motion-reveal-shift) * -1));
+  transition: opacity var(--motion-dismiss), transform var(--motion-dismiss);
+}
+
+/* 首页找题第二轮：筛选面板是一块浅卡（和卷行列表同一种板），看得出它是从「筛选」键里出来的一块，不是散在页面上的字。 */
+.concierge-filter-row {
+  padding: 14px 16px;
+  border-radius: var(--eqb-radius-card);
+  background: var(--desk-raised, #fff);
+  box-shadow: var(--elev-1);
+}
+
+.concierge-filter-row[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--motion-reveal-panel), transform var(--motion-reveal-panel);
+}
+
+.concierge-filter-dim-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+}
+
+.concierge-filter-dim-label {
+  flex: 0 0 auto;
+  /* 最长的「词汇难度」四个字（獭獭词典第二档，2026-12-10）；各行胶囊照旧左对齐。 */
+  min-width: 4em;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--desk-muted);
+}
+
+/* Must out-rank `.app-shell.home-mode-ai .concierge-starter-chips` above
+   (3-class specificity, margin auto = centered), which still governs the
+   plain starter-chip rows outside the filter grid. */
+.concierge-filter-row .concierge-starter-chips,
+.app-shell.home-mode-ai .concierge-filter-row .concierge-starter-chips {
+  flex: 1 1 auto;
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.concierge-filter-clear {
+  align-self: flex-start;
+}
+
+/* 这一项一条都没有：整颗变淡。叠在 ChipToggle 上：chip.css 只在 :disabled 时写 opacity（0.55），
+ * 0 条的项不禁用（仍能点，点了出空结果），两条不会同时生效，透明度只由本条决定。 */
+.concierge-starter-chip.is-zero {
+  opacity: 0.45;
+}
+
+.concierge-filter-clear-inline {
+  background: transparent;
+  border: none;
+  color: var(--desk-ink);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0 0 0 6px;
+  text-decoration: underline;
+}
+
+/* Progressive-disclosure toggle + clear, on one quiet trailing row.
+ * Owner 2026-11-14 决定 #1：「更多筛选 / 收起筛选」「清除筛选」换成 Button 淡墨小号（quiet sm），
+ * 原来的 12.5px 纯文字键样子（次要灰、400、内边距 4px 2px、「清除筛选」带下划线）删了，交给 button.css。
+ * 第一个键左边用负边距抵掉 sm 的左内边距（--eqb-space-2），字贴齐这一排的左边；
+ * 两个键之间的距离从 14 收到 --eqb-space-1，两边各多出的 8px 内边距已经把字隔开（实测「更多筛选」的字比改前左移 2px、「清除筛选」的字右移 2px，见 design/components-2026-11-13/decisions-2026-11-14/batch-b/README.md）。 */
+.concierge-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+  margin-top: 2px;
+}
+
+.concierge-filter-actions > .eqb-button:first-child {
+  margin-left: calc(-1 * var(--eqb-space-2));
+}
+
+/* Chevron: down when collapsed, up when expanded (instant, no motion).
+ * 和字的间距由 Button 的 gap（6px）给，所以这里的 margin-left 归零（原来是 6px，按钮是 inline-flex 时没有 gap）。 */
+.concierge-filter-more::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.concierge-filter-more[aria-expanded='true']::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+/* home-editorial round 2 (方向 C) — command-line filter toggle + inventory
+   count. Quiet, no border chrome except a hairline (the search input is the
+   one framed control on this row — 结构编码真相: don't invent a second
+   frame that competes with it). */
+/* 构件厂第 4 步第八页：「筛选」开关换成 shared-ui/Button（墨字大号）。原来的细描边（#D8D8D2）、
+   悬停、按下缩放、展开时的石板墨描边、键盘焦点都删了，交给 button.css；展开时用构件的「打开着」
+   样子（aria-expanded=true：桌色底、墨字）。只留不被挤窄这一条。 */
+.concierge-command-filter-toggle {
+  flex: 0 0 auto;
+}
+
+/* 首页这一列里「筛选」的字和上面开关、搜索框的左边对齐（UI 体检 2026-11-16 第 6 条）：
+ * 和「浏览全部 N 套卷」同一个做法，负的按钮左内边距（--eqb-space-3，12px）。
+ * 浏览页那一行是横排，不用抵。 */
+.concierge-desk[data-screen='home'] .concierge-command-filter-toggle {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--eqb-space-3));
+}
+
+/* Collapsed-state active-filter summary（收起筛选面板后命令行下那一排已选筛选）。
+ * 胶囊第二轮（2026-11-14）：每一项点了是移除这个筛选，是动作，换成 shared-ui/Button（墨字小号 28、圆角 8），
+ * 原来 12.5px、胶囊圆角、悬停加深一档的那几条删了。 */
+.concierge-active-filter-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 已选筛选一直是 Button「打开着」的样子：桌色底、墨字（墨字由 tone=strong 给）。透明底静止时只剩一行字加 ×，
+ * 看不出能点、能移除（协调方审 2026-11-14）。悬停、键盘焦点照 Button：悬停那条 (0,4,0) 也是桌色底，样子不变。
+ * 覆盖：本条 (0,2,0) 盖过 button.css .eqb-button 的 background: transparent (0,1,0)。 */
+.eqb-button.concierge-active-filter-chip {
+  background: var(--eqb-color-state-selected);
+}
+
+/* 悬停（构件收尾 2026-11-15）：静止已经垫桌色，Button 的悬停也是桌色，原来指上去一点变化都没有。照 Button 自己
+ * 「底已经是桌色时再深一档」的悬停（button.css 里键嵌在滑块行里那一条，垫 --eqb-color-border），字仍是墨。
+ * 墨字在 border 色上 11.5:1。键盘焦点照 Button 的墨环，不变。
+ * 覆盖：本条 (0,5,0) 盖过 button.css 墨字悬停那条 .eqb-button[data-tone='strong']:hover:not(…) (0,4,0) 的桌色底
+ * （多写一个 [data-tone]，不靠两份 css 谁后加载）。 */
+.eqb-button.concierge-active-filter-chip[data-tone]:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--eqb-color-state-selected-hover);
+}
+
+/* 首页灰块里的每一条（原 .concierge-skeleton-line、.short、扫光 ::after 和 @keyframes concierge-skeleton-shimmer）
+   2026-11-15 换成共用灰块 shared-ui/Skeleton（呼吸，不扫光；DESIGN.md §5 Waiting），删了。尺寸搬进 ConciergeDesk.tsx。 */
+/* 减少动态效果：按下不缩、开关圆钮和箭头直接到位、筛选行只淡入淡出，都由 motion.css 的角色变量管，这里不再另写。
+   原来这里按下还缩到 0.995（仍在动），2026-11-20 删。 */
+/* Concierge: connecting-to-local-bank notice — 换成共用提示行，放在命令行下面的 .concierge-status-slot 里，
+   原来这条居中小字的规则拿掉。 */
+/* 题库还在连时输入框禁用：禁用的底、光标、字色都在 shared-ui/search.css（字用 --eqb-color-text-faint）。
+   原来这里用 #9A9A93 盖回旧暖灰，2026-11-15 删掉：禁用时框是空的，只显示占位符，看不出差别。 */
+/* ── ui-search-feel 刀⑤ #1 — dataLoading skeleton ──────────────────────
+ * Chip row + 3 feed-group placeholders shown while the local SQLite bank
+ * is still connecting, so the first paint isn't a blank page. 2026-11-15:
+ * the bars are shared-ui/Skeleton (breathing, reduced-motion-safe in
+ * shared-ui/waiting.css); only the board and group spacing stay here.
+ */
+.concierge-skeleton-chip-row {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* 每个芯片占位（原 .concierge-skeleton-chip 和六个 :nth-child 宽度）换成 shared-ui/Skeleton shape="pill"，宽度在 ConciergeDesk.tsx。 */
+.concierge-skeleton-feed {
+  margin-top: 20px;
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  background: var(--desk-surface);
+  overflow: hidden;
+}
+
+.concierge-skeleton-feed-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+}
+
+.concierge-skeleton-feed-group + .concierge-skeleton-feed-group {
+  border-top: 1px solid rgb(27 43 51 / 0.06);
+}
+
+/* 结果栏：左边一句结果数（读屏会念），右边「筛选」。 */
+.concierge-results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.concierge-results-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--desk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.concierge-passage-more {
+  align-self: center;
+  margin: 12px auto 0;
+  display: flex;
+}
+
+.concierge-results-view {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+/* 筛选键在结果栏里靠右，不用抵左边（上面那条是它单独一行时的）。 */
+.concierge-desk[data-screen='home'] .concierge-results-bar .concierge-command-filter-toggle {
+  align-self: center;
+  margin-left: 0;
+}
+
+.concierge-results-bar:has(.concierge-results-view) {
+  gap: 0;
+}
 
 /* 题型筛到语法填空时去「语法考点」视图的直达（语法单空题库入口一）。 */
 .concierge-grammar-points-link { margin: 8px 0 0; }

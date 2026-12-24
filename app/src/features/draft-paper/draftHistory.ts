@@ -115,30 +115,42 @@ export class DraftHistory {
     return step
   }
 
-  // 撤销 / 重做没做成：这一步回到原来那个栈顶，卷面和栈仍然对得上。
+  // 撤销 / 重做没做成（没发出去，或没存上）：这一步回到原来那个栈顶，卷面和栈仍然对得上。
+  // 中间又做过别的，这一步已经清掉了，就不放回来。
   restore(direction: 'undo' | 'redo', step: DraftHistoryStep): void {
     const from = direction === 'undo' ? this.redoStack : this.undoStack
     const to = direction === 'undo' ? this.undoStack : this.redoStack
     const index = from.lastIndexOf(step)
-    if (index >= 0) from.splice(index, 1)
+    if (index < 0) return
+    from.splice(index, 1)
     to.push(step)
+    this.emit()
+  }
+
+  // 按下时记了、后来没存上的那一步：哪个栈里都拿掉。
+  drop(step: DraftHistoryStep): void {
+    for (const stack of [this.undoStack, this.redoStack]) {
+      const index = stack.lastIndexOf(step)
+      if (index >= 0) stack.splice(index, 1)
+    }
     this.emit()
   }
 
   // 点了提示条上的「撤销」（一次放回好几组）：这几组对应的移除步从撤销栈挪到重做栈，栈和卷面保持一致。
   // 从栈顶往下找，后移出的先挪（重做时先移出先移出的那组，和原来的先后一样）。
-  takeRemovals(keys: readonly DraftKey[]): number {
+  // 返回挪过去的几步。
+  takeRemovals(keys: readonly DraftKey[]): DraftHistoryStep[] {
     const wanted = new Set(keys)
-    let moved = 0
+    const moved: DraftHistoryStep[] = []
     for (let index = this.undoStack.length - 1; index >= 0 && wanted.size > 0; index -= 1) {
       const step = this.undoStack[index]
       if (step.kind !== 'remove' || !wanted.has(step.key)) continue
       wanted.delete(step.key)
       this.undoStack.splice(index, 1)
       this.redoStack.push(step)
-      moved += 1
+      moved.push(step)
     }
-    if (moved) this.emit()
+    if (moved.length) this.emit()
     return moved
   }
 

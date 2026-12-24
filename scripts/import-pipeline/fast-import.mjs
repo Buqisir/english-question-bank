@@ -6,7 +6,7 @@
 // existing CLI gates in dependency order, overlaps independent machine work, and stops where an
 // agent judgement is required. Finished steps are skipped on rerun.
 //
-//   prep <paperId> [--audio <file>] [--proofreaders 7] [-- <universal-nck1 init args>]
+//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [-- <universal-nck1 init args>]
 //   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
@@ -15,6 +15,7 @@
 //   submit <paperId>                 after PDF QA: push the Candidate, then Screen tiles
 //   report <paperId> --screen "<what was checked>" --pdf "<what was checked>"
 //   status <paperId>
+import { cloudSecret } from '../lib/cloudEnv.mjs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
@@ -56,7 +57,7 @@ import { writePendingDeclarations } from './pending-declarations.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from './ocr-source-references-version.mjs'
 import { sourceReferenceProducerVersion } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { edgeExcused, edgeStopMessage } from './lib-figure-edges.mjs'
-import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, contentFigures, figureBatchDigest, figureDecisions, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
+import { FIGURES_LOOK, FIGURE_DECISIONS_FILE, FIGURE_OWNER_REFS_FILE, applyOwnerRefs, contentFigures, figureBatchDigest, figureDecisions, figureOwnerRefsProblem, planFigureRecut, writeFigureSheets } from './lib-figure-recut.mjs'
 import { normalizeMaterializationNumbering } from './materialization-numbering.mjs'
 import { retainOwnerListening } from './lib-finish-owner-listening.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
@@ -76,11 +77,13 @@ import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/lis
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
-import { WORKER_TIERS, createNextFeed, proofreadTier, enqueue, logFromMessage, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningQa, writingGivensStop } from './lib-paper-qa.mjs'
 import { blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { WRITING_GIVENS_REVIEW_FILE } from '../../server/paper-import/writingGivensReview.mjs'
+import { replayWritingPromptGivens } from './writing-prompt-givens.mjs'
+import { combineStops, textGateIssues, textGateMessage } from './lib-text-gate.mjs'
 import { lineWrapWalkRows } from './detect-line-wrap-splits.mjs'
 import { compareWalkRounds, onlyLookMissing, walkConclusion, walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { carryLectureDrafts, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures, withoutContractText } from './lib-lecture-install.mjs'
@@ -88,7 +91,8 @@ import { LOOK_REQUEST_FILE, LOOK_RESULT_FILE, walkLookItem } from '../paper-walk
 import { checkOnlinePack } from '../paper-walk/block-pdf.mjs'
 import { DONE_SHEET_FILE, buildDoneSheet, doneSheetFixes, doneSheetHeadline, doneSheetTable } from './lib-done-sheet.mjs'
 import { expireDoneSheet, onlineSession, readLocal, readOnline, readOnlineRevision } from './lib-done-sheet-read.mjs'
-import { advanceLectureReview, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewerCount, lectureReviewPrompt, reviewerFile } from './lib-lecture-review.mjs'
+import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -453,6 +457,13 @@ async function prep(ctx, args) {
   // Validate before init writes anything; absence of audio is never a declaration.
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
+  // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
+  const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, asked: askedWorkerRoles(own),
+    initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
+  if (roles !== ctx.state.data.workerRoles) {
+    ctx.state.data.workerRoles = roles
+    save(ctx)
+  }
   await step(ctx, 'init', async () => {
     // Papers started before BUB-624 carry no flag; their later rework is not held for it.
     ctx.state.data.blindSolve = true
@@ -749,7 +760,7 @@ async function draftRecordingCuts(ctx) {
     groups: draft.groups, drafts: draft.drafts, issues: draft.issues, notes })
   for (const note of notes) say(`听力自动切段提示 · ${note.segmentId ?? '整卷'} · ${note.note ?? note.code}`)
   if (draft.issues.length) {
-    throw new Stop(`听力自动切段拿不准：${draft.issues.map(issue => `${issue.segmentId ?? '整卷'} ${issue.code}`).join('，')}。`
+    throw new Stop(`听力自动切段拿不准：${draft.issues.map(issue => `${issue.segmentId ?? '整卷'} ${issue.code}${issue.note ? `（${issue.note}）` : ''}`).join('，')}。`
       + `对照录音改 ${path.relative(root, file)} 的 playback/occurrences（每段首遍完整播放）后续跑`, {
       evidence: [path.relative(root, file)],
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --audio-transcript ${path.relative(root, file)}`,
@@ -759,18 +770,81 @@ async function draftRecordingCuts(ctx) {
   return file
 }
 
+function restoreFigureSizes(ctx, args) {
+  return step(ctx, 'figure-sizes', async () => {
+    const { changes } = await run(ctx, 'figure-sizes', cli('ocr-proofread.mjs', 'figure-sizes', ctx.paperId,
+      ...(args.includes('--body-width-ratio') ? ['--body-width-ratio', option(args, '--body-width-ratio') ?? ''] : [])))
+    if (changes.length) {
+      const logPath = path.join(ctx.work, 'materialization-edits.json')
+      const log = existsSync(logPath) ? readJson(logPath) : { paperId: ctx.paperId, edits: [] }
+      log.edits.push(...changes.map((change) => ({
+        target: `/media[mediaId=${change.mediaId}]/presentation/widthRatio`,
+        reason: `OCR producer 默认图宽 ${change.from}；按原页裁图宽 ${change.cropWidth} ÷ 该页正文宽 ${change.bodyWidth} 还原为 ${change.to}（与 DOCX 图宽比例同口径）。`,
+      })))
+      writeJson(logPath, log)
+    }
+    return { changes: changes.length }
+  })
+}
+
+function reviewSpelling(ctx) {
+  return step(ctx, 'spelling', async () => {
+    const request = path.join(ctx.fast, 'spelling-request.json')
+    const current = sha256(readFileSync(materializationPath(ctx)))
+    // Added writing givens point into the text as it reads after spelling: replayed below, or asked again.
+    setAsideWritingGivens(ctx)
+    if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
+    if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
+    const review = path.join(ctx.fast, 'spelling-review.json')
+    archive(ctx, review)
+    const built = await run(ctx, 'spelling-auto', cli('text-review-parts.mjs', 'auto', request,
+      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
+    await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
+    await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
+    replayWritingGivens(ctx)
+    return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
+  })
+}
+
+// Runs independent checks to the end and reports what they found together (BUB-667). A stop blocks
+// whatever builds on its step: the caller settles there and names what was not reached. A `passing`
+// stop (a look at the pictures) leaves the paper ready for the next step.
+function stopCollector() {
+  const held = []
+  const unchecked = []
+  return {
+    get blocked() { return held.some(stop => !stop.passing) },
+    async hold(label, check) {
+      try { return await check() } catch (error) {
+        if (error instanceof Stop) held.push(error)
+        else if (held.length) unchecked.push(`${label}（${error.message.split('\n')[0].slice(0, 160)}）`)
+        else throw error
+      }
+    },
+    /** `later`: the checks that wait for the answers. */
+    settle(later) {
+      if (!held.length) return
+      const { message, details } = combineStops(held, { unchecked: [...unchecked, later], order: STEP_ORDER })
+      throw new Stop(message, details)
+    },
+  }
+}
+
+const TEXT_CHECKS = '拼写、写作框、段落、断词和破折号、答案抄录、封存核对'
+
 async function afterProofread(ctx, args) {
   const generationPlan = option(args, '--ocr-generation-plan')
   const suppliedCuts = option(args, '--audio-transcript')
   let audioTranscript = suppliedCuts || ctx.state.data.recordingTranscriptCuts
   const sourceManifest = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json'))
+  const early = stopCollector()
   const recordingSealed = sourceManifest.documents.some(document => document.documentId === 'recording-transcript')
   if (audioTranscript && (!hasListening(ctx) || ctx.state.steps.materialize?.finishedAt)) {
     fail('录音转写需要听力音频；已物化时请加 --redo-from materialize')
   }
   if (hasListening(ctx) && !recordingSealed && !audioTranscript && !ctx.state.steps.materialize?.finishedAt) {
     // Owner 2026-12-10: every paper's transcript comes from the recording; cut the ten materials automatically.
-    audioTranscript = await draftRecordingCuts(ctx)
+    audioTranscript = await early.hold('听力切段', () => draftRecordingCuts(ctx))
   }
   const operationPath = path.join(ctx.fast, 'ocr-generation-operation.json')
   if (existsSync(path.join(ctx.fast, 'ocr-generation.lock'))
@@ -781,15 +855,26 @@ async function afterProofread(ctx, args) {
     fail('来源有听力但缺播放音频；请补齐音频。原卷无听力须在 prep 显式声明 --listening absent-by-exam-design')
   }
   if (generationPlan) await startOcrGeneration(ctx, generationPlan)
-  await step(ctx, 'flags-present', () => {
-    const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
-    const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))
-    if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`, { pages: missing })
-    return { pages: covered.size }
+  await early.hold('逐页标记和识别核对', async () => {
+    await step(ctx, 'flags-present', () => {
+      const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
+      const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))
+      if (missing.length) throw new Stop(`这些页还没有 source-flags：${missing.join(', ')}`, { pages: missing })
+      return { pages: covered.size }
+    })
+    await step(ctx, 'compile', async () => {
+      const frames = figureFramesDigest(ctx)
+      const result = await run(ctx, 'compile', cli('ocr-proofread.mjs', 'compile', ctx.paperId))
+      ctx.state.data.compiledFrames = frames
+      return result
+    })
+    await step(ctx, 'ocr-review', () => runOcrReview(ctx, generationPlan))
   })
-  await step(ctx, 'compile', () => run(ctx, 'compile', cli('ocr-proofread.mjs', 'compile', ctx.paperId)))
-  await step(ctx, 'ocr-review', () => runOcrReview(ctx, generationPlan))
-  await step(ctx, 'materialize', async () => {
+  const notComposed = '段落、空号、写作框、题图（组卷后才能查）'
+  early.settle(notComposed)
+  let composedNow = false
+  await early.hold('组卷', () => step(ctx, 'materialize', async () => {
+    composedNow = true
     if (audioTranscript) {
       ctx.state.data.recordingTranscriptCuts = path.resolve(audioTranscript)
       save(ctx)
@@ -819,7 +904,8 @@ async function afterProofread(ctx, args) {
     await run(ctx, 'materialize', cli('universal-nck1.mjs', 'materialize', ctx.paperId))
     delete ctx.state.data.recordingTranscriptCuts
     return { issues: (readJson(materializationPath(ctx)).issues || []).length }
-  })
+  }))
+  early.settle(notComposed)
   await step(ctx, 'chinese-numbering', () => {
     // An old cached spelling/build must be invalidated before changing its input.
     const later = STEP_ORDER.slice(STEP_ORDER.indexOf('chinese-numbering') + 1)
@@ -833,10 +919,15 @@ async function afterProofread(ctx, args) {
   const materialization = readJson(materializationPath(ctx))
   const declarations = await writePendingDeclarations(ctx, materialization, readFlags(ctx))
   say(`待声明清单 ${path.relative(root, declarations)}`)
-  const trailingHeadings = trailingHeadingHints(materialization)
-  if (trailingHeadings.length) throw new Stop(trailingHeadingMessage(trailingHeadings))
-  const issues = materialization.issues || []
-  if (issues.length && !args.includes('--issues-resolved')) {
+  const text = stopCollector()
+  await text.hold('篇末标题', () => {
+    const trailingHeadings = trailingHeadingHints(materialization)
+    if (trailingHeadings.length) throw new Stop(trailingHeadingMessage(trailingHeadings))
+  })
+  await text.hold('组卷问题', () => {
+    const issues = materialization.issues || []
+    // Nobody has seen the questions of a paper composed in this very run.
+    if (!issues.length || (args.includes('--issues-resolved') && !composedNow)) return
     const givens = issues.some((item) => /_WRITING_SKELETON_AMBIGUOUS$/u.test(item.code))
       ? `\n应用文预给句（答题框里印好的开头/结尾句）：对照原页确认后运行 ocr-proofread.mjs writing-givens ${ctx.paperId} --group <groupId> --refs <预给句 blockId> --agent-confirmed，它会同时清掉这条 issue（还有其他 issue 时命令会拒绝，先处理其他的）；见 ${path.relative(root, declarations)}。`
       : ''
@@ -846,45 +937,24 @@ async function afterProofread(ctx, args) {
       writeTo: path.relative(root, path.join(ctx.work, 'materialization-edits.json')),
       resume: `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId} --issues-resolved`,
     })
-  }
+  })
+  text.settle(`题图、小标题、${TEXT_CHECKS}`)
   await step(ctx, 'presentation', () => run(ctx, 'presentation', cli('ocr-proofread.mjs', 'presentation', ctx.paperId)))
-  await step(ctx, 'figure-sizes', async () => {
-    const { changes } = await run(ctx, 'figure-sizes', cli('ocr-proofread.mjs', 'figure-sizes', ctx.paperId,
-      ...(args.includes('--body-width-ratio') ? ['--body-width-ratio', option(args, '--body-width-ratio') ?? ''] : [])))
-    if (changes.length) {
-      const logPath = path.join(ctx.work, 'materialization-edits.json')
-      const log = existsSync(logPath) ? readJson(logPath) : { paperId: ctx.paperId, edits: [] }
-      log.edits.push(...changes.map((change) => ({
-        target: `/media[mediaId=${change.mediaId}]/presentation/widthRatio`,
-        reason: `OCR producer 默认图宽 ${change.from}；按原页裁图宽 ${change.cropWidth} ÷ 该页正文宽 ${change.bodyWidth} 还原为 ${change.to}（与 DOCX 图宽比例同口径）。`,
-      })))
-      writeJson(logPath, log)
-    }
-    return { changes: changes.length }
-  })
+  await restoreFigureSizes(ctx, args)
   // The figure block step goes here once figure blocks reach the import (BUB-619).
-  await recutFigures(ctx, args)
-  await step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx))
-  await step(ctx, 'spelling', async () => {
-    const request = path.join(ctx.fast, 'spelling-request.json')
-    const current = sha256(readFileSync(materializationPath(ctx)))
-    // Added writing givens point into the text as it reads after spelling; the check below asks again.
-    archive(ctx, path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE))
-    if (existsSync(request) && readJson(request).report?.materializationSha256 !== current) archive(ctx, request)
-    if (!existsSync(request)) await run(ctx, 'prepare-spelling', cli('review.mjs', 'prepare-spelling', ctx.paperId, '--output', request))
-    const review = path.join(ctx.fast, 'spelling-review.json')
-    archive(ctx, review)
-    const built = await run(ctx, 'spelling-auto', cli('text-review-parts.mjs', 'auto', request,
-      '--flags', path.join(ctx.work, 'source-flags'), '--output', review, '--paper-dir', ctx.paperDir))
-    await run(ctx, 'finalize-spelling', cli('review.mjs', 'finalize-spelling', ctx.paperId, '--input', review))
-    await run(ctx, 'verify-spelling', cli('review.mjs', 'verify-spelling', ctx.paperId))
-    return { unchanged: built.unchanged, correct: built.correct, uncertain: built.uncertain, mechanical: built.mechanical }
-  })
-  checkWritingGivens(ctx, args)
+  await text.hold('题图', () => recutFigures(ctx, args))
+  if (text.blocked) text.settle(`小标题、${TEXT_CHECKS}`)
+  await text.hold('小标题和水印', () => step(ctx, 'subtitles-watermarks', () => applySubtitlesAndCheckWatermarks(ctx)))
+  if (text.blocked) text.settle(TEXT_CHECKS)
+  // From here the checks only read the paper.
+  await text.hold('拼写修订', () => reviewSpelling(ctx))
+  await text.hold('写作框', () => checkWritingGivens(ctx, args))
+  await text.hold('正文段落和用字', () => checkTextGate(ctx, args))
   // A completed submission keeps its original verification evidence.
   const push = ctx.state.steps.push
   const reuseSubmittedAnswers = push?.finishedAt && push.result?.revisionId && ctx.state.steps['answer-check']?.finishedAt
-  const comparison = reuseSubmittedAnswers ? null : answerCheck(ctx)
+  const comparison = reuseSubmittedAnswers ? null : await text.hold('答案抄录核对', () => answerCheck(ctx))
+  text.settle('封存核对（verify）')
   const verified = await step(ctx, 'verify', async () => {
     const result = await run(ctx, 'verify', cli('universal-nck1.mjs', 'verify', ctx.paperId))
     return { sourceDigest: result.sourceDigest, candidateDigest: result.candidateDigest, groups: result.groups, assertions: result.assertions }
@@ -912,6 +982,7 @@ async function afterProofread(ctx, args) {
       const half = Math.ceil(segments.length / 2)
       ctx.state.data.listeningParts = [segments.slice(0, half), segments.slice(half)].filter((part) => part.length)
     }
+    recordRound2Groups(ctx)
     save(ctx)
     return { summaryParts: ctx.state.data.summaryParts.length, listeningParts: ctx.state.data.listeningParts?.length ?? 0 }
   })
@@ -964,13 +1035,26 @@ async function afterProofread(ctx, args) {
   say(`\n第二轮：并行派发 ${prompts.length + (solver ? 1 : 0)} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
     say(`\n--- ${label}\n${prompt}`)
-    enqueue(nextFeed, { kind: 'worker', round: 2, label, tier: WORKER_TIERS[kind], outputs: outputs.map(file => path.relative(root, file)), prompt })
+    enqueue(nextFeed, round2Item({ kind, label, outputs: outputs.map(file => path.relative(root, file)), prompt }))
   }
   if (solver) {
     say(`\n--- ${solver.label}\n${solver.prompt}`)
     enqueue(nextFeed, solver)
   }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+}
+
+// Which groups had really changed each time the second round was handed out again. Every worker of the
+// round redoes its part whatever changed: the first batch measures what that costs (BUB-667).
+export function recordRound2Groups(ctx, { groups } = loadNck1ReviewSource(ctx.paperDir).materialization) {
+  const digests = Object.fromEntries(groups.map(group => [group.groupId, digestJson(group)]))
+  const earlier = ctx.state.data.round2Groups
+  if (earlier) {
+    appendFileSync(path.join(ctx.fast, 'round2-redone.jsonl'), `${JSON.stringify({ at: new Date().toISOString(),
+      changedGroups: [...new Set([...Object.keys(earlier), ...Object.keys(digests)])].filter(id => earlier[id] !== digests[id]),
+      groups: groups.length })}\n`)
+  }
+  ctx.state.data.round2Groups = digests
 }
 
 // A finished paper is no longer edited by after-proofread. A push known to have failed finished nothing.
@@ -994,6 +1078,13 @@ function figureFrame(ctx, { documentId, page, region }) {
 function figureEdgeReason(ctx, { extraction }) {
   const { draft, pixels } = figureFrame(ctx, extraction)
   return (readJson(draft).items || []).find(item => edgeExcused(item.figureEdgeReason, pixels))?.figureEdgeReason.reason ?? null
+}
+
+// A frame changed in the drafts reaches the picture only through compile.
+export function figureFramesDigest(ctx) {
+  const directory = path.join(ctx.work, 'drafts')
+  const names = existsSync(directory) ? readdirSync(directory).filter(name => name.endsWith('.json')).sort() : []
+  return digestJson(names.map(name => [name, (readJson(path.join(directory, name)).items ?? []).filter(item => item.figureRegion).map(item => item.figureRegion)]))
 }
 
 // Every figure is cut again at the resolution of its page, then somebody looks at all of them once. The
@@ -1039,9 +1130,19 @@ async function recutFigures(ctx, args) {
     const resize = afterProofreadCommand(ctx, args, '--redo-from figure-sizes')
     throw new Stop(`题图在重截后又变了，要重截再看一遍：${resize}`, { resume: resize })
   }
+  // Cut before approved pictures were measured and asked about (2026-12-23).
+  if (cut.figures.some(figure => figure.method !== 'keep' && figure.markErased === undefined
+    && !ctx.state.data.figureCuts?.includes(figure.shownSha256))) {
+    throw new Stop(`有批准过的题图是旧版工具处理的，没量过边、没查过标记，要重做：${redo}`, { resume: redo })
+  }
   if (ctx.state.data.figuresChecked?.digest === digest) return
   // Only pictures an earlier run has shown can be confirmed.
   if (args.includes('--figures-checked') && ctx.state.data.figuresShown === digest) {
+    const { compiledFrames } = ctx.state.data
+    if (compiledFrames && compiledFrames !== figureFramesDigest(ctx)) {
+      const recompile = afterProofreadCommand(ctx, args, '--redo-from compile')
+      throw new Stop(`草稿里的题图框改过，现在的图还是旧框切的，要重建再看一遍：${recompile}`, { resume: recompile })
+    }
     ctx.state.data.figuresChecked = { digest, checkedAt: new Date().toISOString() }
     save(ctx)
     return
@@ -1053,18 +1154,55 @@ async function recutFigures(ctx, args) {
   ctx.state.data.figuresShown = digest
   save(ctx)
   const resume = afterProofreadCommand(ctx, args, '--figures-checked')
-  throw new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
+  throw Object.assign(new Stop(`${FIGURES_LOOK}（${figures.length} 张，这一批 ${digest.slice(7, 15)}）：左边是原页和红框，右边是重截后学生看到的图。`
     + `看框有没有漏掉画面、图注或标签，有没有带进别的字。都对就运行 ${resume}；框不对就改草稿的 figureRegion，用 --redo-from compile 重跑。\n${
-      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume })
+      [...sheets, ...cut.figures.map(({ page, mediaId, shownPpi }) => `第 ${page} 页 ${mediaId}：${shownPpi ?? '未知'} ppi`)].join('\n')}`, { evidence: sheets, resume }), { passing: true })
 }
 
 // Read by the done sheet; bound to the verified Candidate like ai-answer-check.json.
 function writeFigureDecisions(ctx, { sourceDigest, candidateDigest }) {
+  const file = path.join(ctx.paperDir, FIGURE_DECISIONS_FILE)
+  const refsFile = path.join(ctx.paperDir, FIGURE_OWNER_REFS_FILE)
+  let refs = null
+  if (existsSync(refsFile)) {
+    let problem
+    try { refs = readJson(refsFile); problem = figureOwnerRefsProblem(refs) } catch (error) { problem = `不是合法的 JSON：${error.message}` }
+    if (problem) throw new Stop(`${FIGURE_OWNER_REFS_FILE} 写得不对：${problem}`, { writeTo: path.relative(root, refsFile) })
+  }
   const cut = ctx.state.steps['figure-recut']
-  if (!cut?.finishedAt || finishedPaper(ctx)) return
-  writeJson(path.join(ctx.paperDir, FIGURE_DECISIONS_FILE), figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
-    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures,
-    media: readJson(materializationPath(ctx)).media }))
+  // A finished paper keeps its decisions; only what was written by hand about the same pictures is added.
+  const finished = finishedPaper(ctx)
+  if (finished ? !refs || !existsSync(file) : !cut?.finishedAt) return
+  const decisions = finished ? readJson(file) : figureDecisions({ paperId: ctx.paperId, sourceDigest, candidateDigest,
+    checkedAt: ctx.state.data.figuresChecked?.checkedAt ?? cut.finishedAt, figures: cut.result.figures, media: readJson(materializationPath(ctx)).media })
+  writeJson(file, refs ? applyOwnerRefs(decisions, refs) : decisions)
+  const unused = refs?.figures.filter(entry => !decisions.figures.some(figure => figure.mediaId === entry.mediaId && figure.shownSha256 === entry.shownSha256)) ?? []
+  if (unused.length) say(`${FIGURE_OWNER_REFS_FILE} 里这些和现在的图对不上，没有用（图换过就要重新问）：${unused.map(entry => entry.mediaId).join('、')}`)
+}
+
+// A join or a spelling fix changes the text the writing-box review points into. The review is set aside
+// and tried again on the new text (BUB-667): every part must still read the same at the same place in
+// the prompt. Otherwise the file stays set aside and checkWritingGivens asks for it again.
+const writingGivensAside = ctx => path.join(ctx.fast, 'writing-givens-aside.json')
+
+function setAsideWritingGivens(ctx) {
+  const file = path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE)
+  if (!existsSync(file)) return
+  archive(ctx, writingGivensAside(ctx))
+  copyFileSync(file, writingGivensAside(ctx))
+  archive(ctx, file)
+}
+
+export function replayWritingGivens(ctx) {
+  const aside = writingGivensAside(ctx)
+  if (!existsSync(aside)) return
+  try {
+    writeFileSync(path.join(ctx.paperDir, WRITING_GIVENS_REVIEW_FILE), replayWritingPromptGivens({ paperDir: ctx.paperDir, review: readJson(aside) }))
+    say('写作框补的内容已按新文字重新核对，位置和文字都没变，沿用。')
+  } catch (error) {
+    say(`写作框补的内容要重做：${error.message}。原来那份在 ${path.relative(root, path.join(ctx.work, 'superseded'))}。`)
+  }
+  archive(ctx, aside)
 }
 
 // G1 before the Candidate digest exists: an added title or salutation changes it, and every later
@@ -1081,6 +1219,20 @@ function checkWritingGivens(ctx, args) {
   const source = loadNck1ReviewSource(ctx.paperDir)
   const message = writingGivensStop(source.materialization, { ...options, writingGivens: source.writingGivens })
   if (message) throw new Stop(message, { resume: resume.givens, writeTo: path.relative(root, decisionsFile) })
+}
+
+// Broken paragraphs, words and dashes, before the second round reads the text (BUB-667). Once the round
+// is handed out the text is settled; a redo that changes it removes that step again.
+function checkTextGate(ctx, args) {
+  if (finishedPaper(ctx) || ctx.state.steps['round2-requests']?.finishedAt || !hasOcrEvidence(ctx) || !hasOcrConfirmation(ctx)) return
+  const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
+  const source = loadNck1ReviewSource(ctx.paperDir)
+  const issues = textGateIssues({ paperDir: ctx.paperDir, materialization: source.materialization,
+    paragraphJoins: source.paragraphJoins, decisions: readPaperQaDecisions(decisionsFile) })
+  if (!issues.length) return
+  throw new Stop(textGateMessage(issues, { paperId: ctx.paperId, decisionsFile: path.relative(root, decisionsFile),
+    drafts: path.relative(root, path.join(ctx.work, 'drafts')) }),
+  { writeTo: path.relative(root, decisionsFile), resume: afterProofreadCommand(ctx, args) })
 }
 
 // ---------- finish ----------
@@ -1613,6 +1765,15 @@ async function retainFastListening(ctx, candidateDigest) {
   return false
 }
 
+// What the report says about the ten cuts: the rule's own result, then the installed review when the
+// Agent judged the ones the rule left open (BUB-667; before, the report kept the rule's count).
+export function listeningVerdict({ groups, usable }, review) {
+  const rule = `${groups} 组中 ${usable} 组 usable`
+  if (review.method !== 'agent_asr_comparison') return rule
+  const judged = review.groups.filter(group => group.decision === 'usable').length
+  return `规则判 ${rule}；Agent 对照两个识别引擎和实测能量复核后，${review.groups.length} 组中 ${judged} 组 usable`
+}
+
 async function installListening(ctx) {
   delete ctx.state.steps['listening-sentences']
   save(ctx)
@@ -1700,6 +1861,7 @@ export function installListeningSentenceAnalysis(ctx, { useAuthored = true } = {
   return {
     detail,
     analysisSha256,
+    ...(hasAuthored ? { draftSha256: listeningDraftDigest(authored) } : {}),
     materializationSha256: sha256(sourceInput.materializationBytes),
   }
 }
@@ -1742,7 +1904,7 @@ export async function sourceReferences(ctx, execute = run) {
 function screenAccount() {
   if (!target.local) {
     // Same order as review.mjs: the environment password (cloud) before the macOS Keychain.
-    const password = String(process.env.QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD || '')
+    const password = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
       || execFileSync('security', ['find-generic-password', '-a', target.username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/\n$/u, '')
     return { appOrigin: target.origin, username: target.username, password }
@@ -2380,6 +2542,10 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   // Likewise the solver still owed: usually the second pass over the groups the first disputed.
   const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
   if (solver) enqueue(nextFeed, solver)
+  // And the readers of the listening explanation (BUB-680), on the draft installed above.
+  if (hasListening(ctx)) {
+    for (const reviewer of listeningLectureReviewers(ctx, advanceListeningLectureReview(ctx))) enqueue(nextFeed, reviewer)
+  }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs ${target.local ? 'preview-local' : 'submit'} ${ctx.paperId}`)
 }
 
@@ -2433,9 +2599,7 @@ function paperQaCheck(ctx) {
 // already online keep their own flow (repair.mjs, lecture-redo.mjs), so they are only told.
 export function assertLecturesInstalled(ctx, inspect = lectureSubmitProblems) {
   const receipt = readLectureInstall(ctx.fast)
-  const repair = ctx.state.data.feedbackFix || ctx.state.data.listeningRedo
-    || existsSync(path.join(ctx.paperDir, 'signals/review-restore.json'))
-    || (!receipt && ctx.state.steps.push?.finishedAt)
+  const repair = repairsOnlineVersion(ctx) || (!receipt && ctx.state.steps.push?.finishedAt)
   if (repair && !receipt) return
   const { problems, withoutContract } = inspect({ paperDir: ctx.paperDir, fast: ctx.fast })
   if (withoutContract.length) say(`没有解析的题组（不算缺，报告和完工单里都要写明）：\n${withoutContractText(withoutContract)}`)
@@ -2456,6 +2620,7 @@ export async function submit(ctx, args) {
     throw new Stop(`答案核对未通过，见 ${path.relative(root, answerReport)}。对照原页处理后重跑 after-proofread。`)
   }
   const resolves = option(args, '--resolves')
+  const removedFiles = option(args, '--removed-files')
   if (args.includes('--rebind-rejected-issue')) {
     if (args.includes('--local-preview')) fail('rebind-rejected-issue 不允许 local-preview')
     await rebindRejectedIssue(ctx, resolves)
@@ -2467,10 +2632,18 @@ export async function submit(ctx, args) {
       fail(`feedback-fix 要求 --resolves 恰好覆盖：${expected.join(',')}`)
     }
   }
+  const localPreview = args.includes('--local-preview')
+  const resume = `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}${removedFiles ? ` --removed-files ${removedFiles}` : ''}`
   if (ctx.state.data.listeningRedo) assertListeningRedoReady(ctx)
   else {
     assertReferenceProductsReady(ctx)
     assertListeningAnalysisReady(ctx)
+    if (hasListening(ctx)) {
+      const review = advanceListeningLectureReview(ctx)
+      const stop = listeningLectureStop(ctx, review, { resume })
+      if (stop) throw new Stop(stop.message, stop.details)
+      if (review) say(`听力讲解已复核（${review.findings} 条意见，采纳 ${review.adopted} 条）`)
+    }
   }
   // Always re-read before a possibly cached push step; no preview/submit bypass.
   const gate = assertImportSubmissionReady(ctx.paperDir)
@@ -2481,15 +2654,13 @@ export async function submit(ctx, args) {
     }
     say(`生成听核包：node scripts/import-pipeline/listening-owner-review-pack.mjs ${ctx.paperId} --output <仓库外新目录>`)
   }
-  const localPreview = args.includes('--local-preview')
   if (target.local && !localPreview && ctx.state.steps.push && !ctx.state.steps.push.finishedAt && !reconciledPush(ctx)) {
     fail('SOURCE_REFERENCES_RECONCILIATION_REQUIRED: 未完成的 push 须先只读对账，禁止重放')
   }
   if (localPreview && !target.local) fail('preview-local 只允许已绑定的 loopback Review，禁止访问生产')
   if (!ctx.state.steps['pdf-qa']?.finishedAt) fail('先运行 finish，并在 PDF 目检后再送审')
   if (ctx.state.data.blindSolve) {
-    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview,
-      resume: `node scripts/import-pipeline/fast-import.mjs ${localPreview ? 'preview-local' : 'submit'} ${ctx.paperId}${resolves ? ` --resolves ${resolves}` : ''}` })
+    const stop = blindSolveStop(runBlindSolve(ctx), { localPreview, resume })
     if (stop) throw new Stop(stop.message, stop.details)
   }
   // Re-run on the current products: a fix made since finish clears its own finding.
@@ -2510,7 +2681,8 @@ export async function submit(ctx, args) {
     if (hasListening(ctx)) await connectedSpeech(ctx)
   }
   const pushed = await step(ctx, localPreview ? 'local-preview' : 'push', async () => {
-    const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : [])), { review: true })
+    const result = await run(ctx, localPreview ? 'local-preview' : 'push', cli('review.mjs', 'push', ctx.paperId, ...(!target.local ? ['--submit'] : []), ...(resolves ? ['--resolves', resolves] : []),
+      ...(removedFiles ? ['--removed-files', path.resolve(removedFiles)] : [])), { review: true })
     return { revisionId: result.revisionId, state: result.state ?? result.status ?? null, target: target.local ? 'local' : target.origin,
       ...(result.bundle && { bundle: result.bundle, reconciled: result.reconciled }),
       ...(localPreview ? { localUploadId: result.localUploadId } : {}) }
@@ -2568,17 +2740,18 @@ export async function finishSubmissionHandoff(ctx, pushed, localPreview, capture
 
 // ---------- lecture ----------
 
-// Round 2 already writes the listening analysis; the lecture step covers the other groups.
-const LECTURE_SKIPPED = new Set(['listening-unit'])
+// Round 2 already writes the listening analysis, reviewed before the preview (BUB-680); the lecture
+// step covers the other groups.
+const LECTURE_SKIPPED = new Set([LISTENING_LECTURE_GROUP])
 
 export function lecturePrompt(request, draft, missed = []) {
   return [
     '先读 .agents/worker.md。你为这套卷的一个题组写讲评草稿。',
     `1. 读请求 ${request}：sourceGroup 是题面材料，authoritativeAnswers 是权威答案（只能据此讲，不改答案、不另解），`
-      + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。',
+      + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。pictureFiles 是本组题图的文件，有就逐张打开看过再写。',
     '2. 读 docs/agents/lecture-review-standard.md 的「写稿参考」：讲解推出权威答案，引文是原话，先讲人话再给名字；文风、措辞和详略由你取舍。',
     ...(missed.length ? [`   两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missedText(missed)}。`] : []),
-    `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。不写其他文件，不联网，不跑 git。`,
+    `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。临时脚本放你自己的 ${draft}.tmp/，别的地方不写文件；不联网，不跑 git。`,
     '4. 用中文简短回报：覆盖哪些题、自检做了什么、拿不准之处。',
   ].join('\n')
 }
@@ -2705,10 +2878,10 @@ async function lecture(ctx) {
     setNext(nextFeed, resume)
     return
   }
-  const listed = (Array.isArray(review.findings) ? review.findings : []).map(({ id, group, question, problem }) => `- ${id} ${group} 第 ${question ?? '?'} 题：${problem}`).join('\n')
+  const listed = Array.isArray(review.findings) ? findingLines(review.findings) : ''
   if (review.action === 'decide') {
     throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
-      format: '{ "decisions": [{ "id": "1-1-1", "decision": "adopt" | "reject", "reason": "…", "changed": "采纳的写：草稿里改了哪句、改成什么" }] }' })
+      format: FINDING_DECISION_FORMAT })
   }
   if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(({ draft }) => rel(draft)) })
   const { bundleDigest } = readJson(path.join(ready, 'merge-receipt.json'))
@@ -2783,7 +2956,7 @@ async function report(ctx, args) {
         [path.join(ctx.work, 'materialization-edits.json'), paper('source-references-v1.json')]),
       answerTranscription: check(`校对 worker 对照答案页原图逐题抄录，与答案键比对 ${steps['answer-check'].result.compared}/${steps['answer-check'].result.compared} 一致。${blindSolveSummary(ctx)}`,
         [qa('answer-key-comparison.json'), paper('signals/ai-answer-check.json'), paper('signals/blind-solve.json')]),
-      ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listening.groups} 组中 ${listening.usable} 组 usable，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
+      ...(listening ? { listeningPlayback: check(`${PRIMARY_ASR === 'apple' ? 'Apple SpeechAnalyzer' : 'Parakeet TDT v2'} 主转写，失败组 Whisper large-v3-turbo 单次复核；按 ${listening.ruleVersion} 判定，${listeningVerdict(listening, readJson(paper('listening-review-v1.json')))}，保留 ${listening.evidence} 份证据。仅为 ASR 与源文比对的教师导航结论，不是直接听审、逐字或全录音认证。`,
         [paper('listening-review-v1.json')]) } : !selection.hasListening ? {
         listeningPlayback: { status: 'not_applicable', detail: '来源明确声明原卷设计无听力，Canonical 听力题组为零，不执行音频与 ASR 步骤。' },
       } : {}),
@@ -2909,7 +3082,7 @@ async function buildPdfUpgradePack(ctx, revisionId) {
     ctx.state.data.pdfUpgradePack = { ...fields, revisionId, at: new Date().toISOString() }
     save(ctx)
   }
-  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+  if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) {
     record({ ok: false, warning: '没有 EQBANK_AGENT_CLOUD_PASSWORD' })
     say(`⚠ 新三款 PDF 没出（这台机器没有走查账号）。请在云端会话运行：${command}`)
     return
@@ -3047,7 +3220,7 @@ async function walkSoftPublished(ctx) {
   const published = ctx.state.steps['soft-publish']
   const submitted = ctx.state.data.softPublishRevisionId
   if (!published?.finishedAt || !submitted) fail('先 soft-publish，再走查')
-  if (!process.env.EQBANK_AGENT_CLOUD_PASSWORD) {
+  if (!cloudSecret('EQBANK_AGENT_CLOUD_PASSWORD')) {
     say('跳过走查：这台机器没有走查账号（EQBANK_AGENT_CLOUD_PASSWORD）。请在云端会话跑 fast-import.mjs walk。')
     paperDone = true
     return
@@ -3749,6 +3922,7 @@ export async function invalidateParagraphJoinDownstream(paperId, expectedMateria
     `${new Date().toISOString().replace(/[:.]/gu, '-')}-paragraph-join-materialization.json`)
   mkdirSync(path.dirname(retained), { recursive: true })
   copyFileSync(materializationPath(ctx), retained)
+  setAsideWritingGivens(ctx)
   archive(ctx, path.join(ctx.paperDir, 'spelling-review-v1.json'))
   archive(ctx, path.join(ctx.paperDir, 'canonical-evidence'))
   // Joins change paragraph meaning while preserving IDs; require fresh authoring
@@ -3795,7 +3969,7 @@ async function runCommand(command, paperId, args) {
   // next.json is advisory: a failure to write it must never change the command's outcome.
   const record = (fields) => {
     try {
-      writeNextFile(ctx.fast, { paperId, command, feed: nextFeed, ...fields })
+      writeNextFile(ctx.fast, { paperId, command, feed: nextFeed, workerRoles: ctx.state.data.workerRoles, ...fields })
       return true
     } catch (error) {
       console.error(`next.json 未写入：${error.message}`)
@@ -3807,7 +3981,9 @@ async function runCommand(command, paperId, args) {
   } catch (error) {
     nextFeed.queue.length = 0
     if (error instanceof Stop) {
-      enqueue(nextFeed, { kind: 'judgement', tier: 'strong', message: error.message, ...error.details })
+      for (const { stops: _stops, ...item } of error.details.stops ?? [{ message: error.message, ...error.details }]) {
+        enqueue(nextFeed, { kind: 'judgement', tier: 'strong', ...item })
+      }
       // Only a stop that names its resume command gets one; otherwise the message says what to run.
       setNext(nextFeed, error.details.resume ?? null)
       record({ status: 'blocked', message: error.message })

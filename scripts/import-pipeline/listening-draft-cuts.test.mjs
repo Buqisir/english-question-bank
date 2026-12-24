@@ -58,4 +58,42 @@ test('question ranges come from the question paper text when it lists all five',
   const text = '听第6段材料，回答第6、7题。\n听第7段材料，回答第8至10题。\n回答第11至13题\n回答第14至16题\n回答第17至20题'
   assert.deepEqual(listeningGroupsFromText(text).slice(5), [[6, 7], [8, 9, 10], [11, 12, 13], [14, 15, 16], [17, 18, 19, 20]])
   assert.equal(listeningGroupsFromText('回答第6、7题'), null)
+  // The one line OCR could not read is the stretch the other four leave over (BUB-667).
+  assert.deepEqual(listeningGroupsFromText('听第7 BOR, TSS 8. 9题。\n回答第6、7题\n回答第10至12题\n回答第13至16题\n回答第17至20题').slice(5),
+    [[6, 7], [8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]])
+  assert.equal(listeningGroupsFromText('回答第6、7题\n回答第8、9题\n回答第13至16题\n回答第18至20题'), null)
+})
+
+// Announced in Chinese (重庆, BUB-667): the first five read once, the others twice, a garbled prompt in between.
+function chinesePrompts({ first = 5, garbled = [7] } = {}) {
+  const words = [], quiet = [{ startSeconds: 0, endSeconds: 49.95 }]
+  let t = 50
+  const say = text => { words.push({ text, startSeconds: t, endSeconds: t + 0.4 }); t += 0.5 }
+  const pause = seconds => { quiet.push({ startSeconds: t - 0.05, endSeconds: t + seconds - 0.05 }); t += seconds }
+  for (let n = 6 - first; n <= 10; n++) {
+    if (garbled.includes(n)) { for (const text of ['Since', 'nio', 'shim', 'shetien']) say(text); pause(12) }
+    const body = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel'].map(word => `${word}${n}`)
+    for (const word of body) say(word)
+    if (n >= 6) { pause(1.5); for (const word of body) say(word) }
+    pause(12)
+  }
+  return { words, edgePauses: quiet, durationSeconds: t + 5 }
+}
+
+test('Chinese announcements: ten materials are read off the pauses, for the Agent to look at once', () => {
+  const draft = draftListeningCuts(chinesePrompts())
+  // A garbled prompt can take the place of a dialogue; only how each material opens shows it.
+  assert.deepEqual(draft.issues.map(issue => issue.code), ['MATERIALS_BY_PAUSES'])
+  assert.match(draft.issues[0].note, /1\. 50\.00–\S+ 秒「alpha1 bravo1 [^」]*」.*10\. .*「alpha10 /u)
+  assert.deepEqual(draft.drafts.map(({ text, readings }) => [text.split(' ')[0], readings]),
+    Array.from({ length: 10 }, (_, i) => [`alpha${i + 1}`, i < 5 ? 1 : 2]))
+  assert.deepEqual(draft.notes.map(note => note.code), ['PROMPT_SKIPPED'])
+})
+
+test('Chinese announcements: anything but ten materials stops for the Agent', () => {
+  for (const recorded of [chinesePrompts({ first: 4 }), chinesePrompts({ garbled: [3] }), { words: [], durationSeconds: 5 }]) {
+    const draft = draftListeningCuts(recorded)
+    assert.deepEqual(draft.issues.map(issue => issue.code), ['MATERIALS_NOT_FOUND'])
+    assert.deepEqual(draft.groups, [])
+  }
 })

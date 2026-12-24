@@ -29,7 +29,9 @@ export const WORD_BREAKDOWN_RULES = 'breakdown-1'
 const rootDir = path.resolve(import.meta.dirname, '../../..')
 const [morpholexFile, ecdictFile] = process.argv.slice(2).filter(arg => !arg.startsWith('--'))
 const listPending = process.argv.includes('--pending')
-if (!morpholexFile || !ecdictFile) throw new Error('usage: build-word-breakdowns.mjs morpholex.tsv ecdict.csv [--pending]')
+// --add：已有的行一律不动，只补新成了派生词、合成词的（升词条后用：原形立了词条，超纲词表就撤掉它的派生词）。
+const addOnly = process.argv.includes('--add')
+if (!morpholexFile || !ecdictFile) throw new Error('usage: build-word-breakdowns.mjs morpholex.tsv ecdict.csv [--pending] [--add]')
 const ECDICT_SHA256 = 'd1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc'
 const FREQUENCY_LIMIT = 20000
 const readJson = file => JSON.parse(readFileSync(path.join(rootDir, file), 'utf8'))
@@ -222,6 +224,15 @@ for (const [word, senses] of [...glosses].sort(([a], [b]) => a.localeCompare(b))
   words[word] = parts ? { base: baseId, parts, senses } : { senses }
 }
 
+const added = []
+if (addOnly) {
+  const before = readJson('server/paper-dictionary/otter-data/word-breakdowns.json').words
+  added.push(...Object.keys(words).filter(word => !Object.hasOwn(before, word)))
+  const merged = Object.entries({ ...words, ...before }).sort(([a], [b]) => a.localeCompare(b))
+  for (const word of Object.keys(words)) delete words[word]
+  Object.assign(words, Object.fromEntries(merged))
+  console.log(`added ${added.length}: ${added.join(' ')}`)
+}
 const body = JSON.stringify(words)
 const output = {
   version: `${WORD_BREAKDOWN_RULES}-${sha256(body).slice(0, 12)}`,

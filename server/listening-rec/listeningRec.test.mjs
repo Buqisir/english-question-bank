@@ -1,6 +1,6 @@
 // 听力「再练同类」（Spec v2 第一刀）：标签校验、按卷读取、打分排序、作答记录、上传接口。
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -15,9 +15,10 @@ import { classifyStemType } from '../../shared/listening-rec/stemType.mjs'
 import { DICTATION_CAUSE_HINTS as CAUSE_HINTS_AT_SOURCE, STEM_TYPE_HINTS, STEM_TYPES } from '../../shared/listening-rec/taxonomy.mjs'
 import { DICTATION_CAUSE_HINTS } from '../../shared/listening-rec/dictation.mjs'
 import { buildRecLabelsV2, validateRecLabelsV2 } from '../../shared/listening-rec/recLabels.mjs'
+import { mistakeBook } from './mistakeBook.mjs'
 import { listeningProgress } from './progress.mjs'
 import { materialKey, rankMaterials, seedOf } from './rank.mjs'
-import { createListeningRecRoutes } from './routes.mjs'
+import { createListeningRecRoutes, DICTATION_WORD } from './routes.mjs'
 
 const words = count => Array.from({ length: count }, (_, index) => `word${String.fromCharCode(97 + (index % 26))}`).join(' ')
 
@@ -274,6 +275,35 @@ test('dictation: contractions, numbers and small typos count as heard; missed wo
   assert.equal(dictationCause({ missed: [{ word: 'to', kind: 'function' }], unknown: ['to'] }), 'vocabulary')
 })
 
+test('dictation: numbers count by value, however they are written', () => {
+  const ok = (sentence, typed) => {
+    const result = compareDictation(sentence, 'sentence', typed)
+    assert.deepEqual(result.missed, [], `${sentence} <- ${typed}`)
+    assert.equal(result.correct, result.asked, `${sentence} <- ${typed}`)
+  }
+  for (const typed of ['1500', '1,500', 'fifteen hundred', 'one thousand five hundred', '$1500']) ok('It costs $1,500 a year.', `it costs ${typed} a year`)
+  for (const typed of ['20', 'twenty']) for (const other of ['30', '£30', 'thirty']) ok('Yes, we’re expecting 20 people, and £30 per person.', `yes were expecting ${typed} people and ${other} per person`)
+  for (const typed of ['3.5', '3.50', '$3.50']) ok('That is $3.50.', `that is ${typed}`)
+  for (const typed of ['10:30', '10.30', '10 30', 'ten thirty', '1030']) ok('Come at 10:30 p.m.', `come at ${typed} pm`)
+  for (const typed of ['6', '6:00', 'six', "six o'clock"]) ok('It opens at 6:00 daily.', `it opens at ${typed} daily`)
+  for (const typed of ['5%', '5', 'five percent']) ok('Take 5% off.', `take ${typed} off`)
+  for (const typed of ['well-known', 'wellknown', 'well known']) ok('A well-known singer.', `a ${typed} singer`)
+  for (const typed of ['300', 'three hundred']) { ok('There are 300 seats.', `there are ${typed} seats`); ok('There are three hundred seats.', `there are ${typed} seats`) }
+  for (const typed of ['1998', 'nineteen ninety-eight']) ok('He moved in 1998 again.', `he moved in ${typed} again`)
+  ok('Hurry up.We’ll go to the U.S. at 8 p.m. with Mrs.Green.', 'hurry up we’ll go to the US at 8 pm with mrs green')
+  ok('There is a $100 fee.', 'there is a 100 fee')
+  for (const typed of ['5mm', '5 mm']) ok('It is 5mm wide.', `it is ${typed} wide`)
+
+  assert.deepEqual(compareDictation('It costs $1,500 a year.', 'sentence', 'it costs 1,600 a year').missed, [{ word: '1,500', kind: 'number' }], 'a different number is still wrong')
+  assert.deepEqual(compareDictation('There are 300 seats.', 'sentence', 'there are three seats').missed.map(item => item.word), ['300'])
+  assert.deepEqual(compareDictation('It opens at 6:00.', 'sentence', 'it opens at 7').missed.map(item => item.word), ['6', '00'])
+
+  const party = 'Yes, we’re expecting 20 people, and we’re aiming for £30 per person.'
+  const [twenty, thirty] = dictationBlanks(party)
+  for (const typed of ['30', '£30', 'thirty']) assert.equal(compareDictation(party, 'blanks', { [twenty]: '20', [thirty]: typed }).correct, 2, typed)
+  assert.equal(compareDictation(party, 'blanks', { [twenty]: '12' }).correct, 0)
+})
+
 test('dictation: a mistake takes the cause of a dictation done after its latest attempt, same version', () => {
   const db = new DatabaseSync(':memory:')
   ensureListeningAttemptsShape(db)
@@ -370,7 +400,7 @@ test('routes: label upload is owner only; recommendations need a signed-in human
       { origin: 'http://localhost:5173', 'content-type': 'application/json' })
     assert.equal(badMarked.status, 400, 'marked must be a boolean')
 
-    const post = (body, context = withDb) => call('POST', '/api/listening-dictations', body, context,
+    const post = (body, context = withDb) => call('POST', '/api/listening-dictation-results', body, context,
       { origin: 'http://localhost:5173', 'content-type': 'application/json' })
     const heard = { paperId: 'paper-b', questionId: 'question:listening:3', sourceAssetVersion: 1, mode: 'sentence', asked: 6, correct: 5,
       missed: [{ word: 'the', kind: 'function' }] }
@@ -382,6 +412,17 @@ test('routes: label upload is owner only; recommendations need a signed-in human
     assert.equal(saved.payload.cause.id, 'sound')
     const marked = await post({ ...heard, id: saved.payload.id, unknown: ['the'] })
     assert.deepEqual([marked.payload.id, marked.payload.cause.id], [saved.payload.id, 'vocabulary'])
+    // 待发箱（BUB-654）：第一次对照传到了，之后断网点的「不认识」用同一个 clientId 补发，改的是同一条。
+    const clientId = '11111111-1111-4111-8111-111111111111'
+    const compared = await post({ ...heard, clientId })
+    const resent = await post({ ...heard, clientId, unknown: ['the'] })
+    assert.deepEqual([resent.payload.id, resent.payload.cause.id], [compared.payload.id, 'vocabulary'])
+    assert.deepEqual({ ...db.prepare('SELECT COUNT(*) AS n, MAX(unknown_json) AS unknown FROM listening_dictations WHERE client_id = ?').get(clientId) },
+      { n: 1, unknown: '["the"]' })
+    // 别的标签页换了登录的人：旧标签页带着上一个人的编号来，不记到现在这个人名下。
+    const stranger = await call('POST', '/api/listening-dictation-results', { ...heard, clientId }, { ...withDb, session: { ...withDb.session, userId: 'u1' } },
+      { origin: 'http://localhost:5173', 'content-type': 'application/json', 'x-eqb-owner': 'u2' })
+    assert.deepEqual([stranger.status, stranger.payload.code], [409, 'study_owner_changed'])
     const withCause = await call('GET', '/api/listening-mistakes', null, withDb)
     const item = withCause.payload.groups.flatMap(group => group.items).find(entry => entry.questionId === 'question:listening:3')
     assert.equal(item.cause.label, '不认识词')
@@ -711,4 +752,77 @@ test('BUB-632: publishing several papers in a row rebuilds one snapshot at a tim
     assert.ok(results.every(snapshot => snapshot === results[4]), 'every caller gets the snapshot built after the last publish')
     assert.equal(store.getSnapshot(), results[4])
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('BUB-650: a paper is read in small steps; a file written between two of them is read again next time', async () => {
+  const { root, labelsDir } = fixture()
+  try {
+    const assets = path.join(root, 'assets')
+    const make = () => createListeningRecLabelStore({ paperAssetsDir: assets, labelsDir, warn: () => {}, sliceMs: 0, runWithReader: async action => action() })
+    const paperId = readdirSync(assets).sort()[0]
+    const file = path.join(assets, paperId, 'latest', 'analyses', 'listening-analysis-v1.json')
+    let turns = 0
+    for (let at = 1; at <= 40; at += 1) {
+      const store = make()
+      let finished = false
+      const building = store.warm().finally(() => { finished = true })
+      for (let turn = 0; turn < at && !finished; turn += 1) await new Promise(resolve => setImmediate(resolve))
+      if (!finished) turns = at
+      const analysis = JSON.parse(readFileSync(file, 'utf8'))
+      for (const material of Object.values(analysis.materials)) material.topic = { ...material.topic, subtopic: `written at turn ${at}` }
+      analysis.padding = 'x'.repeat(at) // another size each time: a coarse file clock cannot hide the write
+      writeFileSync(file, JSON.stringify(analysis))
+      await building
+      const again = await store.refresh()
+      const topics = again.materials.filter(material => material.paperId === paperId).map(material => material.topic.subtopic)
+      assert.ok(topics.length && topics.every(topic => topic === `written at turn ${at}`), `${at}: ${topics}`)
+    }
+    assert.ok(turns >= 10, `the build ended after ${turns} turns`)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('dictation: every missed word the comparison returns is accepted by the save route', () => {
+  for (const sentence of ['It costs $1,500 a year, or 3.50 a day.', 'Come at 10:30 p.m. on the 5th, Mr. O’Neil said.', 'A 5mm well-known U.S. constructor in the 1980s.']) {
+    const { missed } = compareDictation(sentence, 'sentence', 'nothing')
+    assert.ok(missed.length > 3)
+    for (const { word } of missed) assert.match(word, DICTATION_WORD, `${sentence}: ${word}`)
+  }
+})
+
+test('dictation: records saved before numbers were compared by value keep their words, cause and counts, and can still be changed', async () => {
+  // 旧切词存下的样子（照搬当时算出来的结果）：1,500 是「1」「500」两个词。听写记录只存词的文字，不存词在原句里的位置。
+  const saved = [
+    { asked: 7, correct: 5, missed: [{ word: 'must', kind: 'function' }, { word: 'said', kind: 'content' }] }, // We must leave at once, she said.
+    { asked: 5, correct: 4, missed: [{ word: '30', kind: 'number' }] }, // It is £30 per person.
+    { asked: 6, correct: 4, missed: [{ word: '1', kind: 'number' }, { word: '500', kind: 'number' }] }, // It costs $1,500 a year.
+  ].map((item, index) => ({ ...item, paperId: 'paper-a', questionId: `question:listening:${index + 1}`, sourceAssetVersion: 1, mode: 'sentence',
+    clientId: `11111111-1111-4111-8111-11111111111${index}` }))
+  const db = new DatabaseSync(':memory:')
+  ensureListeningAttemptsShape(db)
+  recordAttempts(db, 'u1', saved.map(({ paperId, questionId }) => ({ paperId, groupId: 'g', questionId, segmentId: 'listening-text-1', sourceAssetVersion: 1, choice: 'A', correct: false })),
+    '2026-12-23T08:00:00.000Z')
+  const ids = saved.map(item => recordDictation(db, 'u1', { ...item, unknown: [], cause: 'sound' }, '2026-12-23T09:00:00.000Z'))
+  const rows = () => db.prepare('SELECT id, asked, correct, missed_json AS missed, unknown_json AS unknown, cause FROM listening_dictations ORDER BY question_id').all().map(row => ({ ...row }))
+  const before = rows()
+  ensureListeningAttemptsShape(db)
+  const byQuestion = items => items.toSorted((a, b) => a.questionId.localeCompare(b.questionId)).map(item => [item.dictation.cause, item.dictation.missed])
+  const expected = saved.map(item => ['sound', item.missed])
+  assert.deepEqual(byQuestion(currentMistakes(db, 'u1')), expected)
+  assert.deepEqual(byQuestion(mistakeBook(db, 'u1').open), expected)
+  assert.deepEqual(rows(), before, 'reading does not rewrite old records')
+
+  const post = body => call('POST', '/api/listening-dictation-results', body, { session: { role: 'member', accountKind: 'human' },
+    openUserDatabase: () => ({ prepare: sql => db.prepare(sql), exec: sql => db.exec(sql), close() {} }), resolveDataUserId: () => 'u1' },
+  { origin: 'http://localhost:5173', 'content-type': 'application/json' })
+  // 上线前就打开着的页面：对照后点「不认识」，带的还是旧切词的词。
+  for (const [index, item] of saved.entries()) {
+    const word = item.missed.at(-1).word
+    const changed = await post({ ...item, unknown: [word] })
+    assert.deepEqual([changed.status, changed.payload.id, changed.payload.cause.id], [200, ids[index], 'vocabulary'])
+    assert.deepEqual(rows()[index], { ...before[index], unknown: JSON.stringify([word]), cause: 'vocabulary' })
+  }
+  // 新页面用同一条再存：换成新切词的词。
+  const redone = await post({ ...saved[2], asked: 5, correct: 4, missed: [{ word: '1,500', kind: 'number' }] })
+  assert.deepEqual([redone.status, redone.payload.id, rows()[2].missed], [200, ids[2], '[{"word":"1,500","kind":"number"}]'])
+  assert.equal(rows().length, 3)
 })

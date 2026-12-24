@@ -10,7 +10,7 @@ import { enumerateParagraphSummaryTargets } from '../../server/paper-import-ai/p
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
-import { buildLectureRequests, lecturePictures } from './lecture-redo.mjs'
+import { buildLectureRequests, lecturePictureFiles, lecturePictures } from './lecture-redo.mjs'
 import { carryLectureDrafts, expectedLectures, installLectures, lectureProblemText, lectureSubmitProblems, readLectureInstall, uninstallLectures } from './lib-lecture-install.mjs'
 import { reviewManifest } from './review.mjs'
 import { assertLecturesInstalled, groupsSolversMissed, groupsWaitingOwner, lecturePrompt } from './fast-import.mjs'
@@ -159,6 +159,14 @@ test('a redo keeps the drafts of unchanged groups only', t => {
   assert.deepEqual(carryLectureDrafts({ previous, work }), ['cloze'])
   assert.deepEqual(read(path.join(work, 'drafts/cloze-rev-new.json')), { kept: true })
   assert.equal(existsSync(path.join(work, 'drafts/grammar-rev-new.json')), false)
+})
+
+test('the writer gets the file of each picture as the paper shows it (BUB-667)', () => {
+  const files = [{ path: 'materialization/media/m1.png', sha256: 'a' }, { path: 'materialization/media/m1--clean.png', sha256: 'b' }]
+  assert.deepEqual(lecturePictureFiles([{ mediaId: 'm1', sha256: 'a', shownSha256: 'b' }], files, '/work/sealed'),
+    [{ mediaId: 'm1', path: '/work/sealed/materialization/media/m1--clean.png' }])
+  assert.deepEqual(lecturePictureFiles(undefined, files, '/work/sealed'), [])
+  assert.throws(() => lecturePictureFiles([{ mediaId: 'm2', shownSha256: 'z' }], files, '/work/sealed'), /找不到题图 m2/u)
 })
 
 test('submit stops a new paper with a missing lecture; a repair of an online version is only told', t => {

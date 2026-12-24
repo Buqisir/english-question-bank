@@ -5,7 +5,7 @@ import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { inlineText } from '../agent-api/agentPassage.mjs'
-import { MAX_MODIFIERS, endsInParticle, hasMiddleObject, hasMiddleSlot, isModifierSlot, modifiersFit, objectFits, phraseSlotForms, verbFits } from './phraseSlots.mjs'
+import { MAX_COORDINATED, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, modifiersFit, objectFits, phraseSlotForms, verbFits } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
@@ -62,6 +62,8 @@ export const indexedWordEntry = entry => entry.lists?.some(list => list === '300
 // 不展开（all sorts of → sort of、seen you → see you）；forms 不展开（本来就是写死的连续形态）。展开的形态进 matchKeysFor 的指纹和词集。
 // 词条另有两个标记，只加给核过的词条（不标就和以前一样）：pattern.inflects 没有空位的动词短语也展开动词变形（shook off、
 // got along with），oneself 同时换成各人称（enjoyed ourselves）；pattern.modifiers 动词和固定名词之间可以夹修饰词（phraseSlots.mjs）。
+// be 的 am、is、are 不在 w:be 的词形里（查词时归到 be），短语变形要补上。
+const BE_PRESENT = ['am', 'is', 'are']
 const INFLECTION_TAGS = ['past', 'participle', 'third-person']
 export function verbFormsOf(entries) {
   const forms = new Map()
@@ -76,6 +78,7 @@ export function verbFormsOf(entries) {
       forms.get(head).add(folded)
     }
   }
+  for (const form of forms.has('be') ? BE_PRESENT : []) forms.get('be').add(form)
   return new Map([...forms].map(([head, set]) => [head, [...set].sort()]))
 }
 
@@ -100,10 +103,10 @@ const isOnes = token => token?.slot === "one's"
 const ONESELF = ['myself', 'yourself', 'himself', 'herself', 'itself', 'ourselves', 'yourselves', 'themselves']
 
 // play {modifiers} role：由 tokens 展开，动词取全部变形；带 a/an/the 的名词也认复数（made better decisions、make mistakes）。
-function* modifierPatterns({ tokens: [verb, ...rest], modifiers }, verbForms, nounPlurals) {
+function* modifierPatterns({ tokens: [verb, ...rest], modifiers, swaps }, verbForms, nounPlurals) {
   const at = rest.indexOf(modifiers)
   if (at < 0) return
-  const article = at > 0 ? rest[0] : null
+  const article = at > 0 ? rest[0] : swaps ? 'any' : null
   for (const form of [verb, ...verbForms.get(fold(verb)) ?? []]) {
     yield [form, { slot: 'modifiers', article }, ...rest.slice(at)]
     if (article === null) continue
@@ -112,6 +115,12 @@ function* modifierPatterns({ tokens: [verb, ...rest], modifiers }, verbForms, no
       yield [form, plural, ...rest.slice(at + 1)]
     }
   }
+}
+
+// 一个意思、几个可换的词（BUB-568）：put emphasis on 的 put 换 place / lay，emphasis 换 importance。pattern.swaps 按 tokens 里的词列出
+// 能换成什么，这里给出全部组合（第一个是原样）。
+export function swappedTokens({ tokens, swaps = {} }) {
+  return tokens.reduce((all, token) => all.flatMap(head => [token, ...swaps[token] ?? []].map(word => [...head, word])), [[]])
 }
 
 export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
@@ -133,7 +142,17 @@ export function phrasePatternsOf(entry, verbForms, formsOf, nounPlurals) {
       }
     } else for (const form of verbs) push([form, ...pattern.slice(1)])
   }
-  if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
+  // is also home to、are now used to：be 和后面的词之间可以有一个副词。词条的 forms 本来就有不带 be 的写法（going to）时不用，
+  // is not going to 还是只盖 going to。
+  const plain = new Set(formsOf(entry).map(fold))
+  if (entry.pattern?.inflects) for (const pattern of entry.pattern.alternatives) {
+    if (pattern[0] === 'be' && pattern.length > 1 && !plain.has(pattern.slice(1).join(' '))) for (const form of ['be', ...verbForms.get('be') ?? []]) push([form, { slot: 'adverb' }, ...pattern.slice(1)])
+  }
+  if (entry.pattern?.swaps) for (const words of swappedTokens(entry.pattern)) {
+    for (const verb of [words[0], ...verbForms.get(fold(words[0])) ?? []]) push([verb, ...words.slice(1)])
+    const modifiers = words[entry.pattern.tokens.indexOf(entry.pattern.modifiers)]
+    for (const pattern of modifierPatterns({ tokens: words, modifiers, swaps: entry.pattern.swaps }, verbForms, nounPlurals)) push(pattern)
+  } else if (entry.pattern?.modifiers) for (const pattern of modifierPatterns(entry.pattern, verbForms, nounPlurals)) push(pattern)
   const checked = [...(entry.pattern?.alternatives ?? []).filter(pattern => pattern.some(isOnes)), ...expanded]
   const checkForms = checked.map(pattern => pattern.filter(token => typeof token === 'string' || isOnes(token))
     .map(token => typeof token === 'string' ? token : "one's").join(' '))
@@ -173,6 +192,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
   const nounPlurals = nounPluralsOf(entries)
   const allVerbForms = new Set([...verbForms.values()].flat())
   const slotForms = phraseSlotForms(entries, fold, indexedWordEntry)
+  const coordinated = words => coordinatedObject(words, slotForms)
   yield
   for (const entry of entries.values()) {
     if (++built % 250 === 0) yield
@@ -215,7 +235,7 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
       const origin = sentence.start + sentence.text.length - sentence.text.trimStart().length
       const skip = text.match(/^\([a-z -]+\)\s*/iu)?.[0].length ?? 0
       const cut = tokens(text).filter(t => t.index >= skip).map(t =>
-        ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length }))
+        ({ word: fold(t[0]), start: origin + t.index, end: origin + t.index + t[0].length, capital: /^\p{Lu}/u.test(t[0]) }))
       const items = empty.test(groupId) && gap.test(text) ? breakAtGaps(cut, text, origin) : cut
       // cut：词尾不算进这一处的长度（author's 只盖 author）。
       const add = (entry, fixed, extra, check = entry, cut = 0) => {
@@ -250,8 +270,8 @@ export function* matcherSteps(entries, { ambiguous = false, strays = false, shar
             surface: span.surface, fold: item.word })
         }
         for (const { entry, pattern, check, fits, whole } of [...phraseIndex.get(item.word) ?? [], ...phraseIndex.get(null) ?? []]) {
-          for (const fixed of matchPattern(pattern, items, j)) {
-            if (fixed.length && followedAsRequired(entry, items, fixed) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
+          for (const fixed of matchPattern(pattern, items, j, coordinated)) {
+            if (fixed.length && followedAsRequired(entry, items, fixed) && (!entry.pattern?.contexts || contextFits(entry.pattern.contexts, items, fixed, slotForms)) && (!fits || fits(items, fixed))) add(entry, fixed, whole ? { whole } : undefined, check)
           }
         }
       }
@@ -279,13 +299,13 @@ function followedAsRequired(entry, items, fixed) {
   return !required?.length || required.includes(items[fixed.at(-1) + 1]?.word)
 }
 
-function matchPattern(pattern, items, at, step = 0, fixed = []) {
+function matchPattern(pattern, items, at, coordinated, step = 0, fixed = []) {
   if (step === pattern.length) return [fixed]
   const item = items[at]
   if (!item) return []
   const token = pattern[step]
   if (typeof token === 'string') {
-    return item.word === fold(token) ? matchPattern(pattern, items, at + 1, step + 1, [...fixed, at]) : []
+    return item.word === fold(token) ? matchPattern(pattern, items, at + 1, coordinated, step + 1, [...fixed, at]) : []
   }
   if (token.slot === "one's") {
     // on one's own 只认物主代词：on the company's own evaluation 不是「独自」。
@@ -297,7 +317,7 @@ function matchPattern(pattern, items, at, step = 0, fixed = []) {
       if (!word || !slotWord.test(word)) return []
       if (skip === 0 ? pronounPossessive.test(word) || (!pronounOnly && isNounPossessive(word)) : isNounPossessive(word)) {
         // his brother's：先看有没有名词所有格，没有才认 his 自己。
-        const own = matchPattern(pattern, items, at + skip + 1, step + 1, [...fixed, at + skip])
+        const own = matchPattern(pattern, items, at + skip + 1, coordinated, step + 1, [...fixed, at + skip])
         if (own.length) return own
       }
     }
@@ -310,12 +330,23 @@ function matchPattern(pattern, items, at, step = 0, fixed = []) {
       const word = items[at + length - 1]?.word
       if (word !== '-' && !slotWord.test(word ?? '')) break
       if (word !== '-') words++
-      if (words <= MAX_MODIFIERS) matches.push(...matchPattern(pattern, items, at + length, step + 1, fixed))
+      if (words <= MAX_MODIFIERS) matches.push(...matchPattern(pattern, items, at + length, coordinated, step + 1, fixed))
     }
     return matches
   }
+  if (token.slot === 'adverb') return isAdverb(item.word) ? matchPattern(pattern, items, at + 1, coordinated, step + 1, fixed) : []
   for (let length = 1; length <= 3 && slotWord.test(items[at + length - 1]?.word ?? ''); length++) {
-    matches.push(...matchPattern(pattern, items, at + length, step + 1, fixed))
+    matches.push(...matchPattern(pattern, items, at + length, coordinated, step + 1, fixed))
+  }
+  // 中间的宾语是「A and B」「A, B and C」时可以更长（bring stories of adventure, world cultures and wild places to life）。
+  if (step > 0 && step < pattern.length - 1 && isObjectSlot(token)) {
+    const words = []
+    for (let i = at; i < items.length && words.filter(word => word !== ',').length < MAX_COORDINATED && (items[i].word === ',' || slotWord.test(items[i].word)); i++) {
+      words.push(items[i].word)
+      if ((words.length > 3 || words.includes(',')) && (words.includes('and') || words.includes('or')) && coordinated(words)) {
+        matches.push(...matchPattern(pattern, items, i + 1, coordinated, step + 1, fixed))
+      }
+    }
   }
   return matches
 }

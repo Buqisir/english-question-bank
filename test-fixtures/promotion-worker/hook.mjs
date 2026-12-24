@@ -53,6 +53,7 @@ const replacements = {
     ["const samples = []", "__promotionFault('compatibility-input');\nconst samples = []"],
   ],
   '/server/import-review/promotionWorker.mjs': [
+    ["    prepared = message\n    send('ready')", "    prepared = message\n    __promotionFault('executor-before-ready')\n    send('ready')"],
     ["    const execution = { id: row.id", "    __promotionFault('executor-before-begin', {}, { operationId: row.id, nonce: message.nonce });\n    const execution = { id: row.id"],
     ["    send('outcome', { outcome })\n    process.disconnect()", "    __promotionFault('before-worker-ipc');\n    send('outcome', { outcome })\n    process.disconnect()"],
     ["      operations.finishPublicPromotion(row.id, outcome)", "      __promotionFault('public-before-outcome');\n      operations.finishPublicPromotion(row.id, outcome);\n      __promotionFault('public-after-outcome')"],

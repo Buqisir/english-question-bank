@@ -26,6 +26,7 @@
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readAppCss } from './lib/appCss.mjs'
 import { homePaperOrigin } from '../app/src/concierge/homePaperName.ts'
 import { buildDefaultFeed, buildRecentFeed, collectionDate } from '../app/src/concierge/defaultFeed.ts'
 
@@ -295,7 +296,7 @@ console.log('\nTest 11: submit keeps the query after firing (P1 same-face fix); 
 // ------------------------------------------------------------------ Test 12
 console.log('\nTest 12: eyebrow re-scoped off slate inside AI mode only (P3 same-face fix)')
 {
-  const css = readSrc('app/src/App.css')
+  const css = readAppCss()
   assert(
     '.app-shell.home-mode-ai .eyebrow rule exists',
     /\.app-shell\.home-mode-ai \.eyebrow\s*\{[^}]*color:\s*var\(--eqb-color-text-muted\)/.test(css),
@@ -335,7 +336,7 @@ console.log('\nTest 21: home-editorial — row-first year column + retired group
   assert('ConciergePaperRow renders the year inline (year column retired)', /concierge-paper-inline-year/.test(paperRow) && !/concierge-paper-year\b/.test(paperRow), '')
   assert(
     '卷种标注 uses the Songti serif token (owner 2026-07-09 拍板)',
-    /\.concierge-paper-sourcetype[\s\S]{0,200}background:\s*var\(--eqb-color-desk\)/.test(readSrc('app/src/App.css')),
+    /\.concierge-paper-sourcetype[\s\S]{0,200}background:\s*var\(--eqb-color-desk\)/.test(readAppCss()),
     '',
   )
 }
@@ -351,7 +352,7 @@ console.log('\nTest 23: home-editorial round 2 (方向 C) — feed rows drop the
   )
   assert('article carries data-variant={variant} for CSS gating', /data-variant=\{variant\}/.test(paperRow), '')
 
-  const css = readSrc('app/src/App.css')
+  const css = readAppCss()
   assert(
     'paper rows use one two-track grid (no year track)',
     /\.concierge-paper-row \.concierge-paper-row-head\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\) auto;/.test(css),
@@ -410,7 +411,7 @@ console.log('\nTest 25: home-editorial round 2 — 命令行一行 (search + thi
 // ------------------------------------------------------------------ Test 22
 console.log('\nTest 22: home-editorial — 卷面目录 replaces the 9-card grid, no green-tint/side-stripe hit highlight')
 {
-  const css = readSrc('app/src/App.css')
+  const css = readAppCss()
   assert(
     '.concierge-group-index is a style-less list (no inner card)',
     /\.concierge-group-index\s*\{/.test(css) &&

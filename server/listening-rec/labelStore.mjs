@@ -90,6 +90,21 @@ export function speechRate(sentences) {
   return seconds > 0 && words > 0 ? words / seconds : null
 }
 
+/**
+ * 短对话 / 长对话 / 独白（BUB-648「找题」）。2026-12-23 数过生产 323 套卷、3,230 段：
+ * 每套都是 5 段一题的短对话 + 5 段多题的材料，所以短对话看题数，不看题号。
+ * 多题的看几个人说：两人以上是长对话，一人是独白。独白多半不标说话人（最后一段 194/323 没标），
+ * 所以没标的，最后一段算独白；别的段有问句算长对话，没有问句算独白。
+ */
+export function materialLength(material, { last = false } = {}) {
+  if (material.questionIds.length === 1) return 'short'
+  const transcript = String(material.transcript ?? '')
+  const speakers = new Set((material.sentences ?? []).map(sentence => sentence?.speaker?.trim()).filter(Boolean))
+  if (!speakers.size) for (const [, name] of transcript.matchAll(/(?:^|\s)([MW]\d?|Speaker \d)\s*[:：]/g)) speakers.add(name)
+  if (speakers.size) return speakers.size > 1 ? 'long' : 'talk'
+  return last || !transcript.includes('?') ? 'talk' : 'long'
+}
+
 function paperTitleOf(baseDir, paperId) {
   try {
     const asset = readJson(path.join(baseDir, 'paper-asset.json'))
@@ -178,8 +193,10 @@ function questionLabels(analysis, index, byFingerprint) {
   return { questions, trapped, dropped }
 }
 
-function materialsOf(analysis, labels, paperTitle) {
+function* materialSteps(analysis, labels, paperTitle) {
   const out = []
+  const firstNo = material => Number(String(material?.questionIds?.[0] ?? '').split(':').at(-1)) || 0
+  const lastNo = Math.max(0, ...Object.values(analysis.materials || {}).map(firstNo))
   for (const material of Object.values(analysis.materials || {})) {
     const questionIds = Array.isArray(material?.questionIds) ? material.questionIds : []
     const questions = questionIds.map(questionId => {
@@ -188,6 +205,7 @@ function materialsOf(analysis, labels, paperTitle) {
     })
     if (!questions.length || questions.some(question => question === null)) continue
     if (new Set(questions.map(question => question.groupId)).size !== 1) continue
+    yield `${labels.paperId}:material`
     out.push({
       paperId: labels.paperId,
       paperTitle,
@@ -195,6 +213,7 @@ function materialsOf(analysis, labels, paperTitle) {
       groupId: questions[0].groupId,
       questionIds: [...questionIds],
       topic: { themeGroup: material.topic?.themeGroup ?? null, subtopic: material.topic?.subtopic ?? null },
+      length: materialLength(material, { last: firstNo(material) === lastNo }),
       rate: speechRate(material.sentences),
       transcriptKey: transcriptKey(material.transcript),
       // 录音簇键在整库快照里算（recordingClusters），这里先留原文片段。
@@ -259,12 +278,22 @@ export function createListeningRecLabelStore({
     }
   }
 
-  function buildPaper(paperId, baseDir, files) {
+  // One paper in steps (BUB-650): right after a publish, with its files cold and the heap partly swapped out, reading
+  // and indexing a paper in one go held the main thread 333–539 ms. Reading, parsing and each material are their own step.
+  function* paperSteps(paperId, baseDir, files) {
     const stats = { migrated: 0, stale: 0, invalid: 0 }
-    const analysis = readJson(files.analysis)
+    const analysisText = readFileSync(files.analysis, 'utf8')
+    yield `${paperId}:read-analysis`
+    const analysis = JSON.parse(analysisText)
+    yield `${paperId}:parse-analysis`
     if (analysis.schemaVersion !== 'listening-analysis-v1' || analysis.paperId !== paperId) return { stats }
-    const index = listeningQuestionIndex(readJson(files.groups), paperId)
+    const groupsText = readFileSync(files.groups, 'utf8')
+    yield `${paperId}:read-groups`
+    const groups = JSON.parse(groupsText)
+    yield `${paperId}:parse-groups`
+    const index = listeningQuestionIndex(groups, paperId)
     if (!index.size) return { stats }
+    yield `${paperId}:questions`
     const version = analysis.sourceAssetVersion
     // 优先级从低到高：侧库 v1、版本内 v1、侧库 v2（同一题后者覆盖前者）。侧库 v1 迁移写出的 v2 就是它自己的转换结果，
     // 所以迁移后侧库 v1 的内容会排在版本内 v1 之上（两份并存的情况只出现在旧的回填数据里）。
@@ -290,6 +319,7 @@ export function createListeningRecLabelStore({
         try {
           writeJsonAtomic(files.v2, converted)
           v2 = converted
+          stats.v2Signature = signature(files.v2)
           stats.migrated += 1
         } catch (error) {
           warn(`[listening-rec] ${paperId} 旧标签转 v2 写回失败：${error.message}`)
@@ -297,6 +327,7 @@ export function createListeningRecLabelStore({
       }
     }
     apply(v2)
+    yield `${paperId}:labels`
     if (v2) sources.push(v2.labelVersion)
     // 上传的 v2 一题都对不上当前题目：多半是导题时算指纹用的题干和发布出来的不一样，记下来查。
     const current = new Set([...index.values()].map(entry => entry.fingerprint))
@@ -305,7 +336,11 @@ export function createListeningRecLabelStore({
     // labelVersion：设问规则版本 + 用到的标签来源版本；派生状态拿它判断要不要重算。
     const labelVersion = `${STEM_TYPE_RULE_VERSION};${[...new Set(sources)].join(',')}`
     const labels = { paperId, sourceAssetVersion: version, labelVersion, questions }
-    const materials = materialsOf(analysis, labels, paperTitleOf(baseDir, paperId))
+    yield `${paperId}:question-labels`
+    const paperTitle = paperTitleOf(baseDir, paperId)
+    yield `${paperId}:title`
+    const materials = yield* materialSteps(analysis, labels, paperTitle)
+    yield `${paperId}:materials`
     return {
       stats,
       labels,
@@ -379,13 +414,17 @@ export function createListeningRecLabelStore({
         if (!existsSync(files.analysis) || !existsSync(files.groups)) continue
         stats.papers += 1
         seen.add(entry.name)
-        const key = [paths.baseDir, ...Object.values(files).map(signature)].join('|')
+        // Signed before reading: a file written between two steps then differs, and the paper is read again next time.
+        const signatures = Object.fromEntries(Object.entries(files).map(([name, file]) => [name, signature(file)]))
+        const keyOf = signed => [paths.baseDir, ...Object.values(signed)].join('|')
+        const key = keyOf(signatures)
         let built = papers.get(entry.name)
         if (built?.key !== key) {
           try {
-            built = { key, value: buildPaper(entry.name, paths.baseDir, files) }
+            built = { key, value: yield* paperSteps(entry.name, paths.baseDir, files) }
             // 刚写回的 v2 改了签名，下次按新签名记。
-            built.key = [paths.baseDir, ...Object.values(files).map(signature)].join('|')
+            const { v2Signature } = built.value.stats
+            if (v2Signature) built.key = keyOf({ ...signatures, v2: v2Signature })
           } catch (error) {
             warn(`[listening-rec] 忽略 ${entry.name}：${error.message}`)
             built = { key, value: { stats: { migrated: 0, stale: 0, invalid: 1 } } }
@@ -492,7 +531,10 @@ export function createListeningRecLabelStore({
           snapshot = await runWithReader(() => buildSliced(() => started !== epoch))
         } catch (error) {
           // 出错的是旧的一轮，途中又来了新的：等着的人要的是新的，接着建。
-          if (started !== epoch) continue
+          if (started !== epoch) {
+            warn(`[listening-rec] 后台建快照失败，途中有新的写入，接着重建：${error?.message || error}`)
+            continue
+          }
           throw error
         }
         if (!snapshot || started !== epoch) continue
@@ -570,5 +612,8 @@ export function createListeningRecLabelStore({
       missing: index.filter(([, entry]) => !has(entry)).map(([questionId, { fingerprint }]) => ({ questionId, fingerprint })) }
   }
 
-  return { readPaperLabels, buildInBackground, getSnapshot, invalidate, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
+  // 请求进门前等它建好（libraryScan.mjs awaitLibraryIndexes）。没有后台读者（测试、脚本）时没有这一项。
+  const libraryIndex = runWithReader ? { isWarm: () => cache !== null, build: () => warm().then(snapshot => { if (!snapshot) throw new Error('build failed') }), task: 'listening-rec' } : null
+
+  return { readPaperLabels, buildInBackground, getSnapshot, invalidate, libraryIndex, refresh, writePaperLabels, writeVectors, warm, lastBuild: () => lastBuild }
 }

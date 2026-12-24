@@ -9,14 +9,16 @@
 // - legacyPaperOccurrences：git 里 otter-data/occurrences/<卷>.ndjson 加这份卷的 screen consumption。
 // 答案派生的行（role answer、选项 isCorrect）只在 viewer.answers 时才用；答案隔离是高风险项。
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
 import { buildSelectionSourceFromConsumption } from '../../shared/paper-selection/sourceProjection.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
 import { sectionLabel, shortPaperTitle } from './otter.mjs'
+import { onSyllabus, readVocabReportTables } from './vocabReport.mjs'
 import { immutablePublicationSourceForConsumption } from '../paper-canonical/publication.mjs'
 
 export const PAPER_VOCABULARY_SCHEMA = 'paper-vocabulary-v1'
-export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v2'
+export const PAPER_VOCABULARY_RULE_VERSION = 'paper-vocabulary-rules-v3'
 // 一个词同时属于几类时，「全部」视图里按这个顺序决定它排在哪一节（规划线程定的类别优先顺序）。
 export const PAPER_VOCABULARY_CATEGORIES = ['newSense', 'cloze', 'lowFrequency', 'phrase', 'outOfSyllabus', 'grammar']
 
@@ -183,6 +185,9 @@ function blankIn(blocks, groupId, number, fill, marker) {
 }
 
 // 把一处命中转成「原句 + 加粗范围」；偏移对不上就在句子里找词形，还找不到就不加粗。
+const isErrorTask = row => row.groupType === 'errorCorrection'
+const NO_SENTENCE = { text: '', ranges: [] }
+
 function exampleFor(row, sentenceText) {
   if (!sentenceText) return null
   const trimmed = sentenceText.trimStart()
@@ -433,6 +438,57 @@ function rowOrder(a, b) {
   return a.order - b.order
 }
 
+// ---- 超纲词跟着词汇报告走（BUB-634）----
+// 报告判完的篇，正文里只有报告标红的词算超纲，这里不另写规则；猜词题考的、文中下了定义或注释过的，正文和同一题组的题干、选项都不列。
+// 题干、选项和听力报告不判：判断表归在课标内的去掉，其余照旧。没判完的篇、整份没判的卷全照旧（返回 null）。
+
+const paragraphKey = (groupId, paragraphId, blockHash) => JSON.stringify([groupId, paragraphId ?? null, blockHash ?? null])
+
+export function reportOffSyllabus(report, occurrences, tables = sharedVocabTables()) {
+  if (!report?.passages?.some(passage => passage.status === 'ready')) return null
+  if (report.versionName !== occurrences?.paper?.versionName) return null
+  const paragraphs = new Map(occurrences.blocks.filter(block => block.blockKind === 'paragraph')
+    .map(block => [paragraphKey(block.groupId, block.paragraphId, block.blockHash), block]))
+  const judged = new Set()
+  const unfinished = new Set()
+  const off = []
+  for (const passage of report.passages) {
+    if (passage.status !== 'ready') { unfinished.add(passage.groupId); continue }
+    const blocks = passage.blocks.map(block => paragraphs.get(paragraphKey(passage.groupId, block.paragraphId, block.blockHash)))
+    // 报告和出现行不是同一版正文：位置对不上，整份照旧。
+    if (blocks.some(block => !block)) return null
+    for (const block of blocks) judged.add(block.blockKey)
+    for (const token of passage.tokens) {
+      if (token.class !== 'off') continue
+      const block = blocks[token.block]
+      const lead = token.sentenceStart ?? 0
+      off.push({ surface: token.word, blockKey: block.blockKey, groupId: block.groupId, groupType: block.groupType, blockKind: 'paragraph',
+        paragraphId: block.paragraphId ?? null, questionId: null, optionLabel: null, sentence: token.sentence ?? 1, sentenceStart: lead,
+        start: token.start - lead, end: token.end - lead, role: 'passage', isCorrect: null, senseId: null, senseSource: null, ambiguous: false })
+    }
+  }
+  const offAt = new Map()
+  for (const row of off) offAt.set(row.blockKey, [...offAt.get(row.blockKey) ?? [], row])
+  const covers = (row, spot) => row.sentenceStart + row.start <= spot.sentenceStart + spot.start && row.sentenceStart + row.end >= spot.sentenceStart + spot.end
+  return {
+    off, covers,
+    inJudged: row => judged.has(row.blockKey),
+    isOff: row => (offAt.get(row.blockKey) ?? []).some(spot => covers(row, spot)),
+    /** 一个词的几处里，正文外还算超纲的：knownBefore = 按旧口径本来就不算。 */
+    outside(rows, knownBefore = false) {
+      if (knownBefore) return []
+      const cleared = new Set(rows.filter(row => judged.has(row.blockKey)).map(row => row.groupId))
+      return rows.filter(row => !judged.has(row.blockKey) && !cleared.has(row.groupId) && (unfinished.has(row.groupId) || !onSyllabus(tables, String(row.surface))))
+    },
+  }
+}
+
+let vocabTables
+export function sharedVocabTables() {
+  vocabTables ??= readVocabReportTables(path.join(import.meta.dirname, '../..'))
+  return vocabTables
+}
+
 export function buildPaperVocabulary({
   occurrences,
   facts = { numbers: new Map(), prompts: [] },
@@ -444,6 +500,8 @@ export function buildPaperVocabulary({
   answers = false,
   source = 'index',
   thresholds = PAPER_VOCABULARY_THRESHOLDS,
+  // reportOffSyllabus 的结果；null = 这份卷照旧口径。
+  offSyllabus = null,
 }) {
   if (!occurrences) return null
   // 卷面顺序：块在 blocks 里的先后（底座按 ordinal 排好）；答案行不在块里，用同一题组第一块的位置。
@@ -466,6 +524,23 @@ export function buildPaperVocabulary({
     if (!byEntry.has(row.entryId)) byEntry.set(row.entryId, [])
     byEntry.get(row.entryId).push({ ...row, order })
   })
+
+  const listed = entry => curriculum.has(String(entry.headword).toLowerCase()) || (entry.lists ?? []).length > 0
+  // 报告标红的每一处挂到它的词条上（有释义、有音标）；没有词条的留给下面的「词典里没有的词」。
+  const offWithoutEntry = []
+  if (offSyllabus) {
+    const usable = id => { const entry = id ? entryById(id) : null; return entry && entry.kind !== 'phrase' && !listed(entry) }
+    const rowsAt = new Map()
+    for (const row of occurrences.rows) if (offSyllabus.inJudged(row)) rowsAt.set(row.blockKey, [...rowsAt.get(row.blockKey) ?? [], row])
+    for (const spot of offSyllabus.off) {
+      const here = (rowsAt.get(spot.blockKey) ?? []).filter(row => usable(row.entryId) && offSyllabus.covers(row, spot))
+      if (here.some(row => !row.ambiguous)) continue
+      const entryId = here[0]?.entryId ?? [findId(spot.surface.toLowerCase())].find(usable)
+      if (!entryId) { offWithoutEntry.push(spot); continue }
+      if (!byEntry.has(entryId)) byEntry.set(entryId, [])
+      byEntry.get(entryId).push({ ...spot, entryId, order: occurrences.rows.length })
+    }
+  }
 
   // 语法填空的答案原文（块类型 answer，只在能看答案时才有）。
   const answerText = new Map(answers ? occurrences.blocks.filter(block => block.blockKind === 'answer' && block.questionId)
@@ -504,8 +579,12 @@ export function buildPaperVocabulary({
     const curriculumRoot = kind === 'word' && (entry.curriculumRoot === true || Boolean(entry.indexTier))
     const categories = new Set()
     if (kind === 'phrase' && !isBasicPhrase(entry, curriculum, thresholds)) categories.add('phrase')
-    if (curriculumRoot) { /* 已知词，只看下面的考点 */ }
-    else if (kind === 'word' && (entry.outOfSyllabus === true || !inCurriculumList)) categories.add('outOfSyllabus')
+    const beyondList = kind === 'word' && (entry.outOfSyllabus === true || !inCurriculumList)
+    if (offSyllabus && beyondList) {
+      const prompts = (promptsByEntry.get(entryId) ?? []).map(prompt => ({ groupId: prompt.groupId, surface: prompt.prompt }))
+      if (rows.some(offSyllabus.isOff) || offSyllabus.outside([...rows, ...prompts], curriculumRoot).length) categories.add('outOfSyllabus')
+    } else if (curriculumRoot) { /* 已知词，只看下面的考点 */ }
+    else if (beyondList) categories.add('outOfSyllabus')
     else if (kind === 'word' && (!curriculumItem
       || (curriculumItem.stage === 'low' && curriculumItem.level !== 'initial'))) categories.add('lowFrequency')
 
@@ -516,8 +595,9 @@ export function buildPaperVocabulary({
         const sense = senseOf(entry, row.senseId)
         if (!sense || sense.folded) continue
         if (familiarity.get(sense.senseId) === 'new') {
-          newSense = { row, sense }
-          break
+          // 短文改错那一处的句子不能当例句：先记着，后面有正常的句子就换。
+          if (!newSense || !isErrorTask(row)) newSense = { row, sense }
+          if (!isErrorTask(row)) break
         }
       }
       if (newSense) categories.add('newSense')
@@ -553,7 +633,9 @@ export function buildPaperVocabulary({
     if (categories.size === 0) continue
 
     // 例句：熟词生义用生义那一处；考点词用题里那一处；其余用正文里第一处（正文优先于选项、题干）。
-    const passageRow = rows.find(row => row.role === 'passage') ?? rows.find(row => row.role !== 'answer') ?? null
+    // 短文改错的原句是故意写错的，不当例句：别处有就用别处的；只有它时不给句子（text 为空），出处照给，点了能回到卷面。
+    const passageRow = rows.find(row => row.role === 'passage' && !isErrorTask(row))
+      ?? rows.find(row => row.role !== 'answer' && !isErrorTask(row)) ?? rows.find(row => row.role !== 'answer') ?? null
     const exampleRow = newSense?.row ?? passageRow ?? keywords.find(item => item.row)?.row ?? null
     // 主类是完形、语法填空考点的：例句用那道题的空所在的句子，有答案就填回去。
     const primary = PAPER_VOCABULARY_CATEGORIES.find(category => categories.has(category))
@@ -564,7 +646,7 @@ export function buildPaperVocabulary({
       keyword.kind === 'grammarFillPrompt' ? null : keyword.surface) : null
     // 找不到原句（旧数据缺句子）就不给例句，页面只显示释义。
     const exampleText = blank ? { text: blank.text, ranges: blank.ranges }
-      : exampleRow ? markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+      : exampleRow && isErrorTask(exampleRow) ? NO_SENTENCE : exampleRow ? markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
         BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null) : null
     const exampleAt = blank ? {
       groupId: blank.block.groupId, paragraphId: blank.block.paragraphId ?? null, questionId: null, sentence: blank.sentence,
@@ -614,7 +696,7 @@ export function buildPaperVocabulary({
       example: exampleText && exampleAt ? { ...exampleText, ...exampleAt } : null,
     })
   }
-  items.push(...strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers }))
+  items.push(...strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus, offWithoutEntry }))
 
   // 没有正文行的语法填空提示词：按题号排在它那一组的位置。
   function questionPosition(number) {
@@ -695,7 +777,7 @@ function paperGlossAfter(sentence, end) {
   return PAPER_GLOSS.exec(sentence.slice(end))?.[1]?.trim() ?? null
 }
 
-function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers }) {
+function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText, facts, positionOf, answers, offSyllabus = null, offWithoutEntry = [] }) {
   const blocks = new Map(occurrences.blocks.map(block => [block.blockKey, block]))
   // 落在已匹配词条（多半是短语，如 according to）范围里的不算。
   const covered = new Map()
@@ -727,6 +809,21 @@ function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText,
     if (!byWord.has(word)) byWord.set(word, [])
     byWord.get(word).push(row)
   }
+  if (offSyllabus) {
+    for (const [word, rows] of byWord) {
+      const kept = offSyllabus.outside(rows)
+      if (kept.length) byWord.set(word, kept)
+      else byWord.delete(word)
+    }
+    // 报告标红、词典没有词条的：原形取底座填好的；没有就去掉所有格、还原复数（lens 这种短词不动）。
+    const plain = surface => { const word = surface.toLowerCase().replace(/[’']s?$/u, ''); return word.length > 4 ? singular(word) : word }
+    const at = spot => [spot.blockKey, spot.sentenceStart + spot.start, spot.sentenceStart + spot.end].join('|')
+    const lemmas = new Map((occurrences.strays ?? []).map(stray => [at(stray), stray.lemma]))
+    for (const spot of offWithoutEntry) {
+      const word = String(lemmas.get(at(spot)) || plain(spot.surface)).toLowerCase()
+      byWord.set(word, [...byWord.get(word) ?? [], spot])
+    }
+  }
   // 复数并进单数（thesauruses → thesaurus）。
   for (const word of [...byWord.keys()]) {
     const single = [word.replace(/es$/u, ''), word.replace(/s$/u, '')].find(stem => stem !== word && byWord.has(stem))
@@ -738,8 +835,8 @@ function strayItems(occurrences, { findId, curriculum, thresholds, sentenceText,
   const items = []
   for (const [word, rows] of byWord) {
     rows.sort((a, b) => positionOf(a) - positionOf(b))
-    const exampleRow = rows.find(row => row.role === 'passage') ?? rows[0]
-    const exampleText = markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
+    const exampleRow = rows.find(row => row.role === 'passage' && !isErrorTask(row)) ?? rows.find(row => !isErrorTask(row)) ?? rows[0]
+    const exampleText = isErrorTask(exampleRow) ? NO_SENTENCE : markBlanks(exampleFor(exampleRow, sentenceText(exampleRow)),
       BLANK_GROUPS.has(exampleRow.groupType) ? facts.groupNumbers?.get(exampleRow.groupId) : null)
     const paperGloss = rows.map(row => {
       const text = sentenceText(row)
@@ -832,7 +929,8 @@ function supplementFromGit(occurrences, { paperId, otter, consumption, answers, 
   }
 }
 
-export function readPaperVocabulary({ context, paperId, otter, version = null }) {
+// report：这份卷的词汇报告（worker 算好的），取不到时为 null，超纲词照旧口径。
+export function readPaperVocabulary({ context, paperId, otter, version = null, report = null }) {
   const viewer = paperVocabularyViewer(context)
   const input = { paperId, consumerId: 'screen', ...(version ? { version } : {}) }
   // withReadablePaperGroupWorkset 同时做了「这个人能不能读这份卷」的判断（软发布卷只给员工）。
@@ -842,7 +940,7 @@ export function readPaperVocabulary({ context, paperId, otter, version = null })
   const index = context.otterIndex
   // 底座的代次进缓存键（接口契约第 5 节）：判义写回、补录开启后旧结果自动作废。
   const cacheKey = JSON.stringify([paperId, consumption.publicationDigest ?? consumption.sourceAssetVersion,
-    viewer.answers, viewer.staff, PAPER_VOCABULARY_RULE_VERSION, index?.ready ? index.generation ?? 'index' : 'legacy'])
+    viewer.answers, viewer.staff, PAPER_VOCABULARY_RULE_VERSION, report?.rulesVersion ?? null, index?.ready ? index.generation ?? 'index' : 'legacy'])
   const cached = vocabularyCache.get(cacheKey)
   if (cached) return cached
 
@@ -877,6 +975,7 @@ export function readPaperVocabulary({ context, paperId, otter, version = null })
     occurrences = { ...occurrences, paper: { ...occurrences.paper, title: publication.paperTitle,
       shortTitle: occurrences.paper.shortTitle ?? shortPaperTitle(paperId, publication.paperTitle) } }
   }
+  const offSyllabus = source === 'index' ? reportOffSyllabus(report, occurrences) : null
   const result = buildPaperVocabulary({
     occurrences,
     facts,
@@ -885,8 +984,11 @@ export function readPaperVocabulary({ context, paperId, otter, version = null })
     statsFor: source === 'index' ? ids => index.entryStats(ids, { viewer }) : null,
     answers: viewer.answers,
     source,
+    offSyllabus,
   })
-  if (result) {
+  // 报告判完了却对不上正文（算的时候索引刚好换版）：这一次照旧口径，不留缓存。
+  const misaligned = source === 'index' && !offSyllabus && report?.passages?.some(passage => passage.status === 'ready')
+  if (result && !misaligned) {
     vocabularyCache.set(cacheKey, result)
     while (vocabularyCache.size > VOCABULARY_CACHE_ENTRIES) vocabularyCache.delete(vocabularyCache.keys().next().value)
   }

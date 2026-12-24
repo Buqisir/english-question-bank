@@ -20,13 +20,14 @@ import { parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { finalizePublicSearchMetadata, preparePublicSearchMetadataRequest, validatePublicSearchMetadata } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
+import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSealedCandidate, pushPreparedCandidate } from './lecture-redo.mjs'
-import { authoredSearchMetadata } from './repair-from-walk.mjs'
+import { authoredSearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, importLocalReviewCandidate, prepareReviewPush, reboundProductManifestBytes } from './review.mjs'
 
-export const SEARCH_METADATA_FILE = 'public-search-metadata-v1.json'
+export { SEARCH_METADATA_FILE }
 const root = path.resolve(import.meta.dirname, '../..')
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
@@ -40,7 +41,7 @@ function binding(sealed, base) {
     throw new Error(`${imported.issues[0]?.code || 'MATERIALIZATION_INVALID'}: ${imported.issues[0]?.message || 'Candidate derivation failed'}`)
   }
   deepStrictEqual(imported.candidate.candidateDigest, base.manifest.candidateDigest, '本地重算的 candidateDigest 与封存版不同')
-  return { projection, materialization: loaded.materialization, sourceDigest: imported.candidate.source.sha256,
+  return { projection, materialization: projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections), sourceDigest: imported.candidate.source.sha256,
     candidateDigest: imported.candidate.candidateDigest }
 }
 

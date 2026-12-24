@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { assertJsonContentType, assertSameOrigin } from '../paper-translation/csrf.mjs'
+import { assertStudyOwner } from '../auth/requestOwner.mjs'
 import { resolveDataUserId } from '../auth/auth.mjs'
+import { viewerFromContext } from '../vocabulary-notebook/runtime.mjs'
 
 // 单词复习接口。全部要登录（路由表外层的登录门），只读写当前账号自己的卡。
 const BODY_LIMIT = 64 * 1024
@@ -41,6 +43,7 @@ async function write(request, response, context, run) {
   const requestId = randomUUID()
   try {
     assertSameOrigin(request, { publicOrigin: publicOrigin(context) })
+    assertStudyOwner(request, context)
     assertJsonContentType(request)
     const body = await readJsonRouteBody(request, { maxBytes: BODY_LIMIT })
     send(response, 200, run(context.wordReview, resolveDataUserId(context), body))
@@ -61,14 +64,14 @@ export function createWordReviewRoutes() {
   return [
     defineRoute('GET', /^\/api\/word-review\/queue$/, ({ response, context, url }) => {
       try {
-        send(response, 200, context.wordReview.queue(resolveDataUserId(context), query(url)))
+        send(response, 200, context.wordReview.queue(resolveDataUserId(context), { ...query(url), viewer: viewerFromContext(context) }))
       } catch (error) {
         sendError(response, error, '今天的复习暂时取不到')
       }
     }),
     defineRoute('GET', /^\/api\/word-review\/summary$/, ({ response, context, url }) => {
       try {
-        send(response, 200, context.wordReview.summary(resolveDataUserId(context), query(url)))
+        send(response, 200, context.wordReview.summary(resolveDataUserId(context), { ...query(url), viewer: viewerFromContext(context) }))
       } catch (error) {
         sendError(response, error, '复习情况暂时取不到')
       }

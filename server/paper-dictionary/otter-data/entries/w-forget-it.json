@@ -14,6 +14,30 @@
         "forget",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          "to"
+        ],
+        "after": [
+          ":edge"
+        ],
+        "sentence": [
+          "tell",
+          "tells",
+          "telling",
+          "told"
+        ]
+      }
     ]
   },
   "ipa": {

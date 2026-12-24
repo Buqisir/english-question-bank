@@ -91,14 +91,12 @@ for (const [what, key, name, take, fix] of [
   ['one analysis file', 'analyses', '完形', routes => { delete routes[`${BASE}/analyses/cloze-analysis-v1.json`] }, []],
   ['one group inside an analysis file', 'analyses', 'reading-b', routes => { delete routes[`${BASE}/analyses/reading-choice-analysis-v1.json`].questions[question(23)] }, []],
   ['one new PDF', 'pdfs', '新款有听力大字', routes => { delete routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack.pageCounts.listeningComfort }, ['pdfPack']],
-  ['all new PDFs', 'pdfs', '新款无听力大字', routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null }, ['pdfPack']],
+  ['all new PDFs, once there', 'pdfs', '新款无听力大字', routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null }, ['pdfPack']],
   ['one transcript', 'listening', '原文', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.transcript = '' }, []],
   ['one sentence cut', 'listening', '切点', routes => { routes[`${BASE}/analyses/listening-analysis-v1.json`].materials.t1.sentences.push({ id: 's2', passes: [] }) }, []],
   ['the connected speech marks', 'listening', '连读', routes => { routes[`/api/listening-connected-speech?paperId=${paperId}`].segments = {} }, ['speech']],
   ['one listening label', 'listening', '推荐标签', routes => routes[`/api/listening-rec-labels/${paperId}`].missing.push({ questionId: 'question:listening:1', fingerprint: 'f' }), ['labels']],
   ['one low-data track', 'listening', 'AAC', routes => { delete routes[`${BASE}/listening/playback-aac32.m4a`] }, ['renditions']],
-  ['the sense judging', 'senses', '判义', routes => routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].items.push({}), []],
-  ['one blank check', 'grammarQc', '单空质检', routes => routes[`/api/grammar-single-blank/qc-queue?paperId=${paperId}`].paper.pending.push(question(56)), []],
 ]) test(`without ${what} the paper is not done`, async () => {
   const site = server()
   const before = await sheetOf(site)
@@ -108,6 +106,44 @@ for (const [what, key, name, take, fix] of [
   assert.equal(partOf(sheet, key, name).status, '缺')
   assert.deepEqual(doneSheetFixes(sheet), fix)
   assert.equal(sheet.complete, false)
+})
+
+// What is made for many papers at once (2026-12-24, BUB-626).
+const batchRoutes = {
+  senses: routes => routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].items.push({}),
+  grammarQc: routes => routes[`/api/grammar-single-blank/qc-queue?paperId=${paperId}`].paper.pending.push(question(56)),
+  pdfs: routes => { routes[`/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`].pack = null },
+}
+const statuses = sheet => Object.keys(batchRoutes).map(key => item(sheet, key).status)
+
+test('sense judging, blank checks and new PDFs never made wait for the batch and do not hold the paper back', async () => {
+  const site = server()
+  for (const take of Object.values(batchRoutes)) take(site.routes)
+  const sheet = await sheetOf(site, { local: { packChecks: [] } })
+  assert.deepEqual([statuses(sheet), open(sheet).length, sheet.complete, sheet.done], [['等批量补', '等批量补', '等批量补'], 3, true, true])
+  assert.equal(doneSheetHeadline(sheet), '这份卷该做的都齐了；等批量补：判义、语法单空质检、新三款 PDF')
+  // Something really missing, also in the same item, still says so.
+  site.routes[`/api/similar-vectors/pending?paperId=${paperId}`].items.push({ groupId: group('reading-a'), reason: 'missing' })
+  site.routes[`/api/paper-browse/open?paperId=${paperId}`].pdfInventory.inventory.editions.pop()
+  const short = await sheetOf(site, { local: { packChecks: [] } })
+  assert.deepEqual([item(short, 'pdfs').status, item(short, 'search').status, short.complete], ['缺', '缺', false])
+  assert.equal(doneSheetHeadline(short), '没导完：PDF缺、检索缺；等批量补：判义、语法单空质检、新三款 PDF')
+  // Handed over by paper, one list for each.
+  assert.deepEqual(doneSheetLines([{ paperId, paperName: '甲', sheet }, { paperId: 'paper-b', paperName: '乙', sheet }]).slice(1),
+    ['判义', '语法单空质检', '新三款 PDF'].map(name => `- ${name} 2 份：paper-fixture,paper-b`))
+  // A sheet that was not checked again says nothing about what is left.
+  assert.deepEqual(doneSheetLines([{ paperId, paperName: '甲', sheet: { ...sheet, done: false, unchecked: '还没重查' } }]).length, 2)
+})
+
+test('made once but not for the version online is not waiting for the batch', async () => {
+  const before = await sheetOf(server())
+  const site = server({ version: 'v2', revisionId: 'rev-2' })
+  for (const take of Object.values(batchRoutes)) take(site.routes)
+  assert.deepEqual(statuses(await sheetOf(site, { local: { packChecks: [] } }, before)), ['过期', '过期', '过期'])
+  // No earlier sheet saw them, but a check on this machine knows there was a pack.
+  assert.equal(item(await sheetOf(site), 'pdfs').status, '缺')
+  for (const route of [`/api/paper-dictionary/sense-queue/${paperId}?limit=1`, `/api/grammar-single-blank/qc-queue?paperId=${paperId}`, `/api/import-agent-reviews/papers/${paperId}/pdf-upgrade-pack`]) site.routes[route] = 503
+  assert.deepEqual(statuses(await sheetOf(site, { local: { packChecks: [] } })), ['缺', '缺', '缺'], 'what cannot be read')
 })
 
 // The new PDFs mostly come the night after the walk (BUB-627).

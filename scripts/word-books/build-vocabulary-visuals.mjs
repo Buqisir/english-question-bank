@@ -238,6 +238,19 @@ for (const item of items) {
   entries[id] = chosen
 }
 
+// 每次登记都列出来看（指导线程 12-23 PT）：vocab-same-meaning 里手写的行，对照表指的义项后来有了自己的新图，单词纸却还用另一个义项的；
+// 或对照表已经改成同一个义项、这行多余了。看过要留的写 keep（原因），不再列；只提醒，不算错。
+const aligned = new Map(readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row.senseId]))
+const sameMeaningToCheck = readJson('data/vocabulary/word-books/vocab-same-meaning-v1.json').rows.flatMap((row) => {
+  const target = aligned.get(`${row.entryId}|${row.teachingSense}`)
+  if (row.keep || row.replaces || !target) return []
+  if (target === row.senseId) return [`${row.entryId}「${row.teachingSense}」：对照表已指到 ${target}，这行可以删`]
+  const own = manifest.has(row.entryId) ? groupVisual(row.entryId, new Set([target]), true, manifest.get(row.entryId)) : null
+  const used = (entries[row.entryId] ?? manifest.get(row.entryId))?.path
+  return own && !sensesOfFile.get(used?.split('/').pop())?.has(target) ? [`${row.entryId}「${row.teachingSense}」：${target} 有自己的图 ${own.path.split('/').pop()}，单词纸用的是 ${used?.split('/').pop()}`] : []
+})
+if (sameMeaningToCheck.length) console.log(`vocab-same-meaning 要看的 ${sameMeaningToCheck.length} 行：\n  ${sameMeaningToCheck.join('\n  ')}`)
+
 const out = {
   schemaVersion: 'vocabulary-visual-overrides-v1',
   note: '过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。',

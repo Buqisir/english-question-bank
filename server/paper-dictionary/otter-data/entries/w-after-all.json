@@ -14,6 +14,34 @@
         "after",
         "all"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "these",
+          "those",
+          "this",
+          "that",
+          "of",
+          "my",
+          "his",
+          "her",
+          "its",
+          "our",
+          "their",
+          "your",
+          "quizzes"
+        ],
+        "notBefore": [
+          "only"
+        ]
+      },
+      {
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

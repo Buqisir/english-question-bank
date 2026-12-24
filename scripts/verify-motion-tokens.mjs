@@ -7,6 +7,7 @@
 // loading or signature moments.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { readAppCss } from './lib/appCss.mjs'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -213,7 +214,7 @@ assert(
     /--motion-travel-large-exit:\s*1ms linear;/.test(reduceBlock),
   reduceBlock,
 )
-const appCss = readFileSync(path.join(rootDir, 'app/src/App.css'), 'utf8')
+const appCss = readAppCss()
 assert('motion durations/eases defined once (not copied back into App.css / index.css :root)',
   !/--motion-fast:\s*\d/.test(appCss) && !/--motion-fast:\s*\d/.test(indexCss) && /--motion-fast:\s*120ms/.test(motionCss))
 

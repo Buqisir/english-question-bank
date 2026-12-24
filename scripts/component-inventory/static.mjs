@@ -28,7 +28,7 @@ for (const file of cssFiles) {
     let p = rule.parent; let inPrint = false; const media = []
     while (p && p.type !== 'root') { if (p.type === 'atrule') { media.push(`@${p.name} ${p.params}`); if (/print/.test(p.params)) inPrint = true } p = p.parent }
     if (inPrint) return
-    const isTokenBlock = (r === 'shared-ui/tokens.css') || (r === 'App.css' && rule.selector.trim() === ':root')
+    const isTokenBlock = (r === 'shared-ui/tokens.css') || (r === 'appShell.css' && rule.selector.trim() === ':root')
     const decls = {}
     rule.walkDecls((d) => {
       if (KEY_PROPS.includes(d.prop) || d.prop.startsWith('--')) decls[d.prop] = d.value
@@ -187,7 +187,7 @@ const distinct = (arr, key = 'v') => new Set(arr.map((x) => String(x[key]).toLow
 const rawButtons = jsx.filter((j) => j.tag === 'button')
 const rawFields = jsx.filter((j) => ['input', 'textarea', 'select'].includes(j.tag))
 const baseline = {
-  scope: 'app/src 的 .css 和 .tsx；不含 shared-ui/papersurface 和 @media print；色值、影子的定义处（tokens.css、App.css :root）不算手写',
+  scope: 'app/src 的 .css 和 .tsx；不含 shared-ui/papersurface 和 @media print；色值、影子的定义处（tokens.css、appShell.css :root）不算手写',
   rawButtonElements: count(rawButtons),
   rawFieldElements: count(rawFields),
   handWrittenShadows: count(baselineCss.shadows), distinctShadows: distinct(baselineCss.shadows),

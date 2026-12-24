@@ -50,7 +50,8 @@ process. (Owner 2026-12-05 定：云端主导开发，skill 和用到的东西�
   Never run `scripts/pull-run-push.mjs` against production without authorization for that operation.
 - Ask before expanding privileges, secret access, the target environment or irreversible scope.
   Keep secrets out of repositories, logs, prompts and reusable memory. Command output is
-  a log too: list environment variable names only (`env | cut -d= -f1`), never values. Keep account data,
+  a log too: look at environment variables only with `scripts/cloud-env.sh names [text]`, which prints
+  names and never values; `run NAME -- command` gives one command a secret. Keep account data,
   private student data and full copyrighted passages out of reusable memory.
 - For an UNKNOWN result, preserve evidence and locks and reconcile the same operation
   read-only using supported status checks and receipts. Never replay an UNKNOWN operation
@@ -101,6 +102,9 @@ Medium is the implementation or revision model at medium effort, including lectu
   ship-main queues: it waits until main's current Verify and Deploy finish, and when another
   push wins the race it rebases, reruns the pre-push checks and queues again (Owner 2026-12-08 定。
   起因：12-08 ecc24cc8 部署中途被下一次推送顶掉，没有单独上线).
+  `--preflight` runs the checks on GitHub instead of this machine: the whole Verify on a
+  `preflight/` branch, then main takes the same commit and reuses that result (Owner 2026-12-23 定,
+  BUB-676). One full Verify runs at a time; the coordinator sets the order.
   Never force-push or bypass protection. (Owner 2026-12-06 定。起因：6d92b8c4 推 main 后，一个本地
   不到 1 秒就能复现的检查红了，部署被拦约 1 小时。)
 - Open PRs only for CI and deployment tooling: `.github/workflows/`, `scripts/ci-pr-plan.mjs`,
@@ -119,7 +123,7 @@ Medium is the implementation or revision model at medium effort, including lectu
 The natural [Verify workflow](.github/workflows/verify.yml) is the CI authority. Check its
 latest attempt for the reviewed PR candidate or exact main SHA. `verify` and `e2e` must
 succeed. Deploy only current `origin/main` after all 20 jobs in its latest natural
-attempt succeed. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
+attempt succeed; its workers may reuse the green preflight of the very same commit. See [ADR-0026](docs/adr/0026-github-actions-ci-authority.md).
 
 ## Owner Mac deployment
 

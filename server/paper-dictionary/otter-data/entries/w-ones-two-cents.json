@@ -1,0 +1,64 @@
+{
+  "entryId": "w:ones-two-cents",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      {
+        "slot": "one's"
+      },
+      "two",
+      "cents"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        {
+          "slot": "one's"
+        },
+        "two",
+        "cents"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "one's two cents",
+  "senses": [
+    {
+      "senseId": "w:ones-two-cents#s1",
+      "pos": "短语",
+      "glossZh": "（某人的）一点看法",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -15,6 +15,7 @@ import path from 'node:path'
 import { canonicalSourceConsumptionForGroup } from '../paper-canonical/consumerRuntime.mjs'
 import { findOwningPaper } from '../figures/owningPaper.mjs'
 import { boundPublicationPaths, readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
+import { figureEvidenceTexts } from '../../shared/analysis/figureEvidence.mjs'
 
 const MAX_ANALYSIS_TEXT_LENGTH = 600
 
@@ -69,6 +70,7 @@ function formatReadingText(entry) {
     if (quotes.length > 0) {
       parts.push(`正答依据：${quotes.join('；')}`)
     }
+    parts.push(...figureEvidenceTexts(correct.evidence).map(text => `见图：${text}`))
   }
   // r2-trap-audit: `suspension.level === 'row'` marks a machine-provable
   // dead trap struct (子结构坏死，无可用解释) — skip it here the same way

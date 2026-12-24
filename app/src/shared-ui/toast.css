@@ -17,6 +17,8 @@
   bottom: calc(var(--eqb-space-5) + var(--eqb-toast-clearance, 0px) + var(--eqb-sticky-bar-height, 0px));
   z-index: 32;
   display: grid;
+  /* 列宽跟着屏幕，不跟着字：默认的 auto 列会被长句撑宽，提示就从右边冲出屏幕。 */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: end;
   padding: 0 var(--eqb-space-4);
@@ -89,6 +91,14 @@
 /* 窄屏：离底 16 再加手机底部的安全区。宽度和宽屏一样跟着内容走、居中，最宽到左右各留 16（播报区的内边距）。
  * 不占满一整行：一句「题组已移出 · 撤销」铺满 358 宽，右边空一大片，还会盖住卷面右下角的浮键（协调人复核 2026-11-15）。 */
 @media (max-width: 640px) {
+  /* 手机上长句折成两行，再长才截断。 */
+  .eqb-toast-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
   .eqb-toast-region {
     /* 手机底栏这类常驻条也要让开：同样加上页面量出来的 --eqb-toast-clearance（线程 2 实测，12-10）。
        页面有吸底操作条时（StickyActionBar 写的 --eqb-sticky-bar-height）抬到条的上方；条贴着视口底，这时不再另加安全区。 */

@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "note": "原形是虚词（判义不逐处判，见 sense-judge/agent-skip-entries.json）的同形词：词条页原形一节列哪几个义项、各配哪一句，由「让獭獭词典做好背词的底子」定（being 12-23，BUB-599）。start、end 是词形在句里的位置，按字符数。 其余词形（found、thought）只写自动挑得不贴切的那个义项，别的义项照自动挑。",
+ "forms": {
+  "being": {
+   "w:be#s6": {
+    "paper": "paper-gaokao-2022-national-b",
+    "title": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+    "group": "group:paper-gaokao-2022-national-b:reading-c",
+    "paragraph": "block:paper-gaokao-2022-national-b:reading-c:2",
+    "sentence": 1,
+    "start": 19,
+    "end": 24,
+    "text": "Drones are already being used to examine high-tension electrical lines."
+   },
+   "w:be#s2": {
+    "paper": "paper-gaokao-2021-national-b",
+    "title": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+    "group": "group:paper-gaokao-2021-national-b:seven-choices",
+    "paragraph": "block:paper-gaokao-2021-national-b:seven-choices:6",
+    "sentence": 1,
+    "start": 3,
+    "end": 8,
+    "text": "So being interesting at a dinner party isn’t that hard."
+   },
+   "w:be#s4": {
+    "paper": "paper-mock-shandong-2026-04-core-literacy-assessment",
+    "title": "山东省2026年4月高三核心素养评估英语试题",
+    "group": "group:paper-mock-shandong-2026-04-core-literacy-assessment:reading-d",
+    "paragraph": "block:paper-mock-shandong-2026-04-core-literacy-assessment:reading-d:1",
+    "sentence": 2,
+    "start": 80,
+    "end": 85,
+    "text": "It was obvious that the internet would dramatically worsen the problem of there being far too much to read."
+   }
+  },
+  "found": {
+   "w:find#s1": {
+    "paper": "paper-gaokao-2021-i",
+    "title": "2021年普通高等学校招生全国统一考试英语",
+    "group": "group:paper-gaokao-2021-i:writing-continuation",
+    "paragraph": "block:paper-gaokao-2021-i:writing-continuation:4",
+    "sentence": 7,
+    "start": 6,
+    "end": 11,
+    "text": "Jenna found the bread and put two slices into the egg mixture."
+   }
+  },
+  "thought": {
+   "w:think#s3": {
+    "paper": "paper-gaokao-2024-zhejiang-jan",
+    "title": "2024年1月浙江高考英语",
+    "group": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
+    "paragraph": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:6",
+    "sentence": 3,
+    "start": 31,
+    "end": 38,
+    "text": "“It’s just the beginning,” she thought."
+   }
+  }
+ }
+}

@@ -30,6 +30,51 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "have",
+          "has",
+          "had",
+          "having"
+        ]
+      },
+      {
+        "is": [
+          "to"
+        ],
+        "before": [
+          "have",
+          "has",
+          "had",
+          "having",
+          "nothing",
+          "something",
+          "anything",
+          "everything",
+          "much",
+          "little",
+          "lot",
+          "less",
+          "more",
+          "most",
+          "mostly",
+          "mainly",
+          "largely",
+          "partly",
+          "primarily",
+          "chiefly"
+        ]
+      },
+      {
+        "is": [
+          "to"
+        ],
+        "before": [
+          ":be"
+        ]
+      }
     ]
   },
   "ipa": {

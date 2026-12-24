@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // verify-resource: browser-render
 // Browser guard for the listening notebook's server progress and practice records (听力题本规划 D 第二批,
-// 1440 desktop Chromium, synthetic notebook): each material row in 题单 shows 练过 N 次 · 上次错 M 题 from
+// 1440 desktop Chromium, synthetic notebook): each material row in 题单 shows 上次错 M 题 / 全对 from
 // GET /api/listening-progress/units?notebookId= (没练过 otherwise); checking a material sends one attempts
 // batch through the outbox with a client id per question and the practice session (entry notebook, this
 // notebook, device, plays) right away, even when the outbox was empty when the page opened, and updates the
 // row at once; a dictation in that review carries the same session id; when the progress endpoint fails the notebook still works and rows show no progress.
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 
 const app = fileURLToPath(new URL('../app/', import.meta.url))
+const unit = spawnSync(process.execPath, ['--test', `${app}src/features/listening-notebook/unsentPractice.test.mjs`,
+  `${app}src/features/learner-resume/notebookAnswers.test.mjs`], { stdio: 'inherit' })
+if (unit.status !== 0) process.exit(unit.status ?? 1)
+
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
 
 const sentenceLines = [
@@ -98,13 +103,16 @@ try {
       if (pathname === '/api/listening-notebooks') return route.fulfill({ json: { notebooks: [notebook.notebook] } })
       if (pathname === '/api/listening-progress/units') {
         progressQueries.push(searchParams.get('notebookId'))
-        return progressStatus === 200 ? route.fulfill({ json: progress }) : route.fulfill({ status: progressStatus, json: { error: 'down' } })
+        // 收到作答后，服务器再读就把这次算进去（和真的服务器一样）。
+        const unit = progress.units['paper-fixture|fixture-text-1']
+        const counted = { ...progress, units: { 'paper-fixture|fixture-text-1': { ...unit, sessions: unit.sessions + posts.attempts.length, lastWrongs: posts.attempts.length ? 0 : unit.lastWrongs } } }
+        return progressStatus === 200 ? route.fulfill({ json: counted }) : route.fulfill({ status: progressStatus, json: { error: 'down' } })
       }
       if (pathname === '/api/listening-attempts' && request.method() === 'POST') {
         posts.attempts.push(request.postDataJSON())
         return route.fulfill({ json: { recorded: 1, duplicates: 0, answeredCorrectly: [] } })
       }
-      if (pathname === '/api/listening-dictations' && request.method() === 'POST') {
+      if (pathname === '/api/listening-dictation-results' && request.method() === 'POST') {
         posts.dictations.push(request.postDataJSON())
         return route.fulfill({ json: { id: 'dictation-1', cause: null } })
       }
@@ -115,9 +123,12 @@ try {
     return { context, page, pageErrors, posts, progressQueries }
   }
   const rowMeta = async (page, id) => {
-    await page.getByRole('button', { name: /题单/ }).click()
-    const text = await page.locator(`[data-notebook-item="${id}"] .notebook-row-title`).innerText()
-    await page.keyboard.press('Escape')
+    // 作答时题单就在控制台下面；核对后收在右上角「题单 1/2」里。
+    const list = page.getByRole('button', { name: /^题单/ })
+    const opened = await list.isVisible()
+    if (opened) await list.click()
+    const text = await page.locator(`[data-notebook-item="${id}"] .eqb-row-content, [data-notebook-item="${id}"]`).first().innerText()
+    if (opened) await page.keyboard.press('Escape')
     return text
   }
 
@@ -125,14 +136,14 @@ try {
   const { context, page, pageErrors, posts, progressQueries } = await openNotebook({ progressStatus: 200 })
   assert.deepEqual(progressQueries.slice(0, 1), ['nb-fixture'], 'progress is read for this notebook')
   await page.getByText('练过 2 次 · 上次错 1 题').first().waitFor()
-  assert.match(await rowMeta(page, 'item-1'), /练过 2 次 · 上次错 1 题/)
+  assert.match(await rowMeta(page, 'item-1'), /上次错 1 题/)
   assert.match(await rowMeta(page, 'item-2'), /没练过/)
 
   // 2. Checking sends one attempts batch with client ids and the practice session; the row updates at once.
   await page.locator('.notebook-choices input[type="radio"]').nth(1).check()
-  await page.getByRole('button', { name: '核对答案，看原文' }).click()
+  await page.getByRole('button', { name: /^核对答案/ }).click()
   await page.locator('.material-practice[data-phase="review"]').waitFor()
-  await page.waitForFunction(() => !localStorage.getItem('eqb.listening.outbox.v1'), null, { timeout: 5000 })
+  await page.waitForFunction(() => !Object.keys(localStorage).some(key => key.startsWith('eqb.study-outbox')), null, { timeout: 5000 })
   assert.equal(posts.attempts.length, 1, 'one attempts batch per check')
   const [batch] = posts.attempts
   assert.equal(batch.items.length, 1)
@@ -144,7 +155,8 @@ try {
   assert.equal(batch.session.segmentId, 'fixture-text-1')
   assert.equal(typeof batch.session.plays, 'number')
   assert.match(batch.session.id, uuid, 'the session has a client id')
-  assert.match(await rowMeta(page, 'item-1'), /练过 3 次 · 上次全对/, 'the row counts this check before the server is read again')
+  await page.getByText('练过 3 次 · 上次全对').first().waitFor()
+  assert.match(await rowMeta(page, 'item-1'), /全对/, 'the row counts this check before the server is read again')
 
   // 3. A dictation in this review is recorded under the same session.
   await page.getByRole('button', { name: '听写这句' }).click()
@@ -160,7 +172,7 @@ try {
   // 4. The progress endpoint failing leaves the notebook usable and rows without progress.
   const down = await openNotebook({ progressStatus: 503 })
   const meta = await rowMeta(down.page, 'item-2')
-  assert.doesNotMatch(meta, /练过|没练过/, 'no progress text when the server cannot say')
+  assert.doesNotMatch(meta, /练过|全对|上次错/, 'no progress text when the server cannot say')
   assert.deepEqual(down.pageErrors, [], 'page has no runtime errors when progress fails')
   await down.context.close()
 

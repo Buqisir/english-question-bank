@@ -30,6 +30,63 @@
         },
         "something"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "love",
+          "like",
+          "learn",
+          "lord",
+          "know",
+          "realize",
+          "realise",
+          "understand",
+          "believe",
+          "accept",
+          "appreciate",
+          "think",
+          "regard",
+          "rely",
+          "depend",
+          "enjoy",
+          "trust",
+          "value",
+          "respect",
+          "recognize",
+          "recognise",
+          "expect",
+          "hate",
+          "fear",
+          "feel",
+          "mean",
+          "represent",
+          "symbolize",
+          "dominate",
+          "define",
+          "be",
+          "view",
+          "embrace",
+          "associate",
+          "admire",
+          "cherish",
+          "treasure",
+          "resemble",
+          "care",
+          "hold"
+        ]
+      },
+      {
+        "after": [
+          "see"
+        ],
+        "sentence": [
+          "that",
+          "how",
+          "why",
+          "as"
+        ]
+      }
     ]
   },
   "ipa": {

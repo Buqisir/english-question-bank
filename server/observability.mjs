@@ -70,6 +70,19 @@ export function logEvent(ev, fields = {}) {
   emit(process.stdout, ev, fields)
 }
 
+// BUB-662: what this process itself holds, in MB. `anon` is what the publication memory gate counts;
+// `external` is Buffers and other memory outside the V8 heap.
+// Never throws: it describes work that is already done.
+export function processMemoryMb() {
+  try {
+    const mb = bytes => Math.round(bytes / 1024 ** 2)
+    const { heapUsed, external } = process.memoryUsage()
+    const anonKb = process.platform === 'linux'
+      ? Number(/^RssAnon:\s+(\d+) kB$/m.exec(readFileSync('/proc/self/status', 'utf8'))[1]) : null
+    return { anon: anonKb === null ? null : Math.round(anonKb / 1024), heapUsed: mb(heapUsed), external: mb(external) }
+  } catch { return null }
+}
+
 export function errorFields(error) {
   if (!(error instanceof Error)) return { error: String(error) }
   return {
@@ -122,7 +135,7 @@ export function currentRequestSignal() {
 
 export function currentRequestFields() {
   const state = requestStore.getStore()
-  return state ? { reqId: state.id, route: state.route } : {}
+  return state ? { reqId: state.id, route: knownRoute(state) } : {}
 }
 
 export function currentRequestId() {
@@ -164,8 +177,17 @@ export function setRequestRoute(template) {
   const state = requestStore.getStore()
   if (!state) return
   state.route = template
-  const entry = inflight.get(state.id)
-  if (entry) entry.route = template
+}
+
+// A request answered before the router (a gate, a restart) or still waiting there has no route yet. Its template is
+// then looked up, so that a 503 tells a lookup from a write; the raw path never goes into the log.
+function knownRoute(state) {
+  if (!state.route && state.findRoute) {
+    const { findRoute } = state
+    state.findRoute = null // once
+    try { state.route = findRoute() ?? null } catch { /* stays without a name */ }
+  }
+  return state.route
 }
 
 function fallbackRoute(pathname) {
@@ -183,14 +205,15 @@ function chunkBytes(chunk, encoding) {
 /**
  * Wraps one request: assigns a request id (also sent as `x-request-id`), counts
  * response bytes and logs one `req` line when the response finishes or the
- * connection closes first (`aborted: true`).
+ * connection closes first (`aborted: true`). `findRoute` (optional) names the route of a request that
+ * no route handled (a gate, a static file, a 404), called at most once.
  */
-export function observeRequest(request, response, handler) {
+export function observeRequest(request, response, handler, { findRoute = null } = {}) {
   const id = newRequestId()
   const startedAt = performance.now()
   const method = request.method || '?'
   const pathname = String(request.url || '').split('?')[0]
-  const state = { id, route: null, controller: new AbortController() }
+  const state = { id, route: null, findRoute, controller: new AbortController() }
   let bytes = 0
   let logged = false
 
@@ -207,12 +230,12 @@ export function observeRequest(request, response, handler) {
     return end.call(this, chunk, encoding, ...rest)
   }
 
-  inflight.set(id, { method, route: null, startedAt })
+  inflight.set(id, { method, state, startedAt })
   const finish = aborted => {
     if (logged) return
     logged = true
     inflight.delete(id)
-    const route = state.route || fallbackRoute(pathname)
+    const route = knownRoute(state) || fallbackRoute(pathname)
     recentlyFinished.push({ id, method, route, endedAt: performance.now() })
     if (recentlyFinished.length > RECENT_FINISHED_MAX) recentlyFinished.shift()
     const ms = Math.round(performance.now() - startedAt)
@@ -240,7 +263,7 @@ export function observeRequest(request, response, handler) {
 export function inflightRequests() {
   const now = performance.now()
   return [...inflight].map(([id, entry]) => ({
-    reqId: id, method: entry.method, route: entry.route || 'unmatched', ageMs: Math.round(now - entry.startedAt),
+    reqId: id, method: entry.method, route: knownRoute(entry.state) || 'unmatched', ageMs: Math.round(now - entry.startedAt),
   }))
 }
 
@@ -269,6 +292,32 @@ export function enterBackgroundStage(stage) {
     recentBackground.push({ stage, endedAt: performance.now() })
     if (recentBackground.length > RECENT_FINISHED_MAX) recentBackground.shift()
   }
+}
+
+// Stretches of the main thread whose owner is known, newest last (BUB-650). A stage above can be open while its
+// task only waits: paper-facets was blamed for a 0.9 s stall in which it ran 8 ms. These are time spent running.
+const NAMED_WORK_MIN_MS = 10 // shorter ones explain no stall and would push the long ones out
+const namedWork = []
+
+export function noteNamedWork(stage, startedAt, endedAt = performance.now()) {
+  if (!isMainThread || endedAt - startedAt < NAMED_WORK_MIN_MS) return
+  namedWork.push({ stage, startedAt, endedAt })
+  if (namedWork.length > RECENT_FINISHED_MAX) namedWork.shift()
+}
+
+/** Runs background work under a name for `loop-stall` lines (`ran`). Of an async function: the part before its first await. */
+export function runNamed(stage, work) {
+  const startedAt = performance.now()
+  try { return work() } finally { noteNamedWork(stage, startedAt) }
+}
+
+function namedWorkBetween(since, until) {
+  const ran = new Map()
+  for (const { stage, startedAt, endedAt } of namedWork) {
+    const ms = Math.min(endedAt, until) - Math.max(startedAt, since)
+    if (ms > 0) ran.set(stage, (ran.get(stage) ?? 0) + ms)
+  }
+  return [...ran].map(([stage, ms]) => ({ stage, ms: Math.round(ms) })).sort((a, b) => b.ms - a.ms)
 }
 
 export function inflightCount() {
@@ -350,6 +399,8 @@ export function startEventLoopMonitor({ thresholdMs = 200, logThresholdMs = thre
         .map(item => ({ reqId: item.id, method: item.method, route: item.route })),
       background: [...backgroundStages.values()].map(item => ({ stage: item.stage, ageMs: Math.round(now - item.startedAt) })),
       backgroundEndedDuringStall: [...new Set(recentBackground.filter(item => item.endedAt >= since).map(item => item.stage))],
+      // How long each named background job really ran in it; much less than `ms` means someone without a name did.
+      ran: namedWorkBetween(since, now),
       thread: threadDelta(before, counters),
     }
     // GC entries reach the observer after the stall's own callbacks: read them on the next turn.

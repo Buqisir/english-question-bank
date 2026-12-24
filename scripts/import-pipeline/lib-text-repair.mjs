@@ -1,10 +1,10 @@
 // Text repairs for walk findings (spec docs/cuts/remote-repair, phase 2). Pure functions:
 // 1. propose exact source-text-review edits for the golden-text rules a walk routed to repair,
 //    through the channels the review validator already admits (golden_typography, source_mark);
-// 2. carry those edits into the sealed lectures (exact quotes and code-point offsets);
-// 3. rebind the candidate-bound sidecars to the new digests.
+// 2. rebind the candidate-bound sidecars to the new digests.
+// The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isSourceMarkCorrection, isSpellingTokenCorrection, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
+import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 
@@ -271,7 +271,7 @@ export function reviewedTextEdits(review, finding) {
   for (const { before, after } of edits) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
-    const category = isSourceMarkCorrection(before, after) ? 'source_mark'
+    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target, { start: at + offset, before, after }) ? 'source_mark'
       // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
       : isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
         && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'
@@ -289,148 +289,17 @@ export function reviewedTextEdits(review, finding) {
 
 // Notes and translations a person wrote about a corrected word do not follow by themselves; where the old
 // word still stands in a lecture, a person looks. Words under four letters say nothing on their own.
-export function lectureMentions(documents, changes) {
-  const words = [...new Set(changes.flatMap(change => change.edits).filter(({ ruleId, category }) => ruleId === REVIEWED_EDIT_RULE && category !== 'source_mark')
+// `skip(value)`: text that still reads as the paper does now.
+export function lectureMentions(documents, changes, skip = () => false) {
+  const words = [...new Set(changes.flatMap(change => change.edits).filter(({ ruleId, category }) => SPELLING_RULES.has(ruleId) || ruleId === REVIEWED_EDIT_RULE && category !== 'source_mark')
     .map(({ before }) => before).filter(before => /\p{L}{4}/u.test(before)))]
   const found = []
   const walk = (value, at) => {
-    if (typeof value === 'string') for (const word of words) { if (indexOfWhole(value, word, 0) >= 0) found.push(`${at}：${word}`) }
+    if (typeof value === 'string' && !skip(value)) for (const word of words) { if ([word, word[0].toUpperCase() + word.slice(1)].some(form => indexOfWhole(value, form, 0) >= 0)) found.push(`${at}：${word}`) }
     if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) walk(child, `${at}/${key}`)
   }
   for (const [name, document] of Object.entries(documents)) walk(document, name)
   return found
-}
-
-// --- lectures -------------------------------------------------------------------------------
-
-const points = text => Array.from(text)
-
-// One edited region in code points: old [start, oldEnd) becomes new [start, newEnd).
-export function codePointRegion(oldText, newText) {
-  const a = points(oldText)
-  const b = points(newText)
-  let start = 0
-  while (start < a.length && start < b.length && a[start] === b[start]) start++
-  let tail = 0
-  while (tail < a.length - start && tail < b.length - start && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
-  return { start, oldEnd: a.length - tail, newEnd: b.length - tail }
-}
-
-export function remapRange(range, region, newText) {
-  const { start, oldEnd, newEnd } = region
-  const delta = newEnd - oldEnd
-  if (range.end <= start) return range
-  if (range.start >= oldEnd) return { ...range, start: range.start + delta, end: range.end + delta, quote: range.quote }
-  // A range that wholly contains the edit grows or shrinks with it; one that cuts into the
-  // edit cannot be carried exactly (returns null, the caller stops).
-  if (range.start > start || range.end < oldEnd) return null
-  const nextEnd = range.end + delta
-  return { ...range, end: nextEnd, quote: points(newText).slice(range.start, nextEnd).join('') }
-}
-
-// Finds the edited region of a paragraph inside another text that quotes it (a completed text
-// with filled blanks, a long sentence). The context never crosses a blank marker.
-export function locateRegion(oldParagraph, region, carrier, context = 24) {
-  const a = points(oldParagraph)
-  const fullLeft = a.slice(Math.max(0, region.start - context), region.start).join('')
-  const fullRight = a.slice(region.oldEnd, region.oldEnd + context).join('')
-  const leftAll = fullLeft.slice(fullLeft.lastIndexOf('_') + 1)
-  const rightAll = fullRight.slice(0, fullRight.indexOf('_') === -1 ? fullRight.length : fullRight.indexOf('_'))
-  const middle = a.slice(region.start, region.oldEnd).join('')
-  // Widest context first; a side shrinks when the carrier words it differently (filled blanks,
-  // dropped hints). The match must stay unique and keep at least six characters of context.
-  const sizes = [24, 16, 10, 6, 3, 0]
-  for (const leftSize of sizes) {
-    for (const rightSize of sizes) {
-      const left = leftSize ? points(leftAll).slice(-leftSize).join('') : ''
-      const right = points(rightAll).slice(0, rightSize).join('')
-      if (points(left).length + points(right).length < 6) continue
-      const needle = left + middle + right
-      const at = carrier.indexOf(needle)
-      if (at === -1 || carrier.indexOf(needle, at + 1) !== -1) continue
-      const start = points(carrier.slice(0, at + left.length)).length
-      return { start, oldEnd: start + points(middle).length }
-    }
-  }
-  return null
-}
-
-function spliceRegion(text, located, replacement) {
-  const p = points(text)
-  return [...p.slice(0, located.start), ...points(replacement), ...p.slice(located.oldEnd)].join('')
-}
-
-// changes: [{ paragraphId, oldText, newText }] for edited passage paragraphs.
-// Returns the analyses with exact quotes and offsets, and the places it could not carry.
-export function syncLectureParagraphs(documents, changes) {
-  const unresolved = []
-  for (const change of changes) {
-    const region = codePointRegion(change.oldText, change.newText)
-    const replacement = points(change.newText).slice(region.start, region.newEnd).join('')
-    for (const [file, document] of Object.entries(documents)) {
-      for (const [groupId, group] of Object.entries(document.groups ?? {})) {
-        const teaching = group.teachingContent
-        const where = `${file}#${groupId}`
-        const carriers = new Map()
-        if (teaching) {
-          carriers.set(teaching.sourceTextId, { region, text: change.newText })
-          for (const completed of teaching.completedSourceTexts ?? []) {
-            if (completed.paragraphId !== change.paragraphId) continue
-            const located = locateRegion(change.oldText, region, completed.text)
-            if (!located) { unresolved.push(`${where} 补全原文 ${completed.textId}`); continue }
-            completed.text = spliceRegion(completed.text, located, replacement)
-            carriers.set(completed.textId, { region: { ...located, newEnd: located.start + points(replacement).length }, text: completed.text })
-          }
-          for (const annotation of teaching.annotations ?? []) {
-            annotation.sourceRanges = annotation.sourceRanges?.map(range => {
-              const carrier = range.paragraphId === change.paragraphId && carriers.get(range.textId)
-              const moved = carrier ? remapRange(range, carrier.region, carrier.text) : range
-              if (!moved) { unresolved.push(`${where} 标注 ${annotation.annotationId ?? ''} 切进了改动处`); return range }
-              return moved
-            })
-          }
-        }
-        for (const sentence of group.selectedLongSentences ?? []) {
-          if (sentence.paragraphId !== change.paragraphId) continue
-          // Does this sentence cover the edit? Its source text sits once in the old paragraph.
-          const at = typeof sentence.sourceText === 'string' ? change.oldText.indexOf(sentence.sourceText) : -1
-          if (at === -1 || change.oldText.indexOf(sentence.sourceText, at + 1) !== -1) {
-            unresolved.push(`${where} 长难句 ${sentence.sentenceId} 在段落里定位不唯一`)
-            continue
-          }
-          const from = points(change.oldText.slice(0, at)).length
-          const to = from + points(sentence.sourceText).length
-          // An edit touching the boundary from outside (e.g. a space inserted just before the
-          // sentence) is not part of it; one that straddles the boundary cannot be carried.
-          if (region.oldEnd <= from || region.start >= to) continue
-          if (region.start < from || region.oldEnd > to) {
-            unresolved.push(`${where} 长难句 ${sentence.sentenceId} 跨过了改动处的边界`)
-            continue
-          }
-          // The source text is an exact slice of the paragraph, so it follows by offset.
-          sentence.sourceText = points(change.newText).slice(from, to + region.newEnd - region.oldEnd).join('')
-          for (const key of ['displayText']) {
-            if (typeof sentence[key] !== 'string') continue
-            const located = locateRegion(change.oldText, region, sentence[key])
-            if (!located) {
-              unresolved.push(`${where} 长难句 ${sentence.sentenceId} ${key}`)
-              continue
-            }
-            sentence[key] = spliceRegion(sentence[key], located, replacement)
-            if (key === 'displayText' && sentence.underlineRanges) {
-              const moved = { ...located, newEnd: located.start + points(replacement).length }
-              sentence.underlineRanges = sentence.underlineRanges.map(range => {
-                const next = remapRange(range, moved, sentence.displayText)
-                if (!next) { unresolved.push(`${where} 长难句 ${sentence.sentenceId} 划线切进了改动处`); return range }
-                return next
-              })
-            }
-          }
-        }
-      }
-    }
-  }
-  return unresolved
 }
 
 // Candidate-bound sidecars keep their content; only the digests of the new candidate change.

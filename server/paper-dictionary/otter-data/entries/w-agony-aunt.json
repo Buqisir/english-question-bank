@@ -13,6 +13,10 @@
       [
         "agony",
         "aunt"
+      ],
+      [
+        "agony",
+        "aunts"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "agony aunts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "agony aunt",

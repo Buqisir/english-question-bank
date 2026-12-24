@@ -825,6 +825,10 @@ function assertReadingCheckCommand() {
     const input = fixtureInput()
     input.paper.sourceAssetVersion = 1
     const analysis = validAnalysis(input)
+    const [source] = input.group.paragraphs
+    for (const { optionAnalysis } of Object.values(analysis.questions)) {
+      optionAnalysis.find(({ status }) => status === 'correct').evidence = [{ role: 'primary', paragraphId: source.id, quote: source.text }]
+    }
     const requestPath = path.join(dir, 'request.json')
     const analysisPath = path.join(dir, 'analysis.json')
     const request = {

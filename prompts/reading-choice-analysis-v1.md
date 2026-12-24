@@ -137,7 +137,8 @@ Correct shape examples:
 - **DO NOT** invent paragraph IDs or change paragraph text
 - **DO NOT** output analysis reasoning steps
 - **DO NOT** restate the task or explain what you are about to do
-- **DO NOT** guess answers — answerKey is authoritative, but every correct option still needs exact evidence
+- **DO NOT** guess answers — answerKey is authoritative, but every correct option still needs exact evidence:
+  passage words, or 「见图」 for a question only a picture answers (see Correct Option Evidence)
 
 ---
 
@@ -557,6 +558,34 @@ Rules:
   }
 ]
 ```
+
+When the answer can only be read off a picture of this group (a chart, a map, a
+poster kept as an image) and no passage sentence supports it, do not hang an
+unrelated sentence on the question. Name the picture instead (「见图」):
+
+```json
+"evidence": [
+  {
+    "role": "primary",
+    "mediaId": "the mediaId of that picture in the request's `pictures`",
+    "figureZh": "海平面上升示意图",
+    "lookZh": "找到 HAMBURG 脚下的台阶，再看左边对应的年数"
+  }
+]
+```
+
+- Use it only when the answer is on the picture alone. If a passage sentence
+  states the answer or a condition the reader needs, quote that sentence as
+  usual, and add a 「见图」 item after it only when the picture is needed too.
+  A sentence that merely introduces the picture is not evidence.
+- `figureZh` says in Chinese which picture (at most 20 characters); `lookZh`
+  says in Chinese where on it to look and what to read there, without giving
+  the answer (at most 60 characters). Both are required. No `paragraphId`, no
+  `quote`, and no 「见图」 item in `trapEvidence`.
+- A question with 「见图」 alone has `"locateBy": "options"` and no
+  `locateFindZh`: `lookZh` already says where to look. Its `correctOption` item
+  in `locationParaphrases` keeps `sourceText`, `sourceRole`, `relationType` and
+  `note`, and leaves out `targetText` and `targetParagraphId`.
 
 - Every `quote` must EXACTLY match text in the referenced content paragraph
 - Every `quote`, `sourceQuote`, `targetText`, and evidence quote must be copied exactly from the supplied paragraph text
@@ -1008,7 +1037,7 @@ Fields of that item:
 - `note` — as for every item: a short Chinese line; for this item say which
   stem words lead to which passage words.
 
-`locateFindZh` (question level, on every question; called 找法 below) — the
+`locateFindZh` (question level, on every question except one answered by 「见图」 alone; called 找法 below) — the
 second line of the 定位 block. The page prints a fixed first line:
 - `stem`: the 定位词 in bold, → the passage words (`targetCue`) when they
   differ, each with its Chinese (`sourceZh`, `targetCueZh`), and the
@@ -1143,12 +1172,13 @@ Output must:
 - Have exactly one `status: "correct"` option per question matching answerKey
 - All `quote` fields must exactly match content paragraphs
 - All `paragraphId` references must exist in content
+- A correct option without a passage quote has a complete 「见图」 item (`mediaId` from the request's `pictures`, `figureZh`, `lookZh`), and only when no passage sentence supports the answer
 - All trap types must be from the controlled list
 - `unsupportedClaim` must not have `sourceQuote` or `trapEvidence`
 - Every wrong option must have trap diagnosis
 - Every question must have `stemTranslationZh` and `locationParaphrases`
 - Every question must have `locateBy`; a `stem` question has exactly one stem `locationCue` item whose `sourceText` is copied from the stem, whose `targetText` is one whole passage sentence, and whose `answerText` lies inside the correct option's evidence quote; `bridgeZh` appears exactly when `answerText` is outside `targetText`
-- Every question has `locateFindZh`: "" only for a `stem` question whose answer is in the 定位句 with no signal word as the handle; otherwise give a first move the reader can make without knowing the answer (stem: one move, at most 16 units and one signal word from the 定位句; options: what to carry back and what to check against the stem, at most 24 units; passage: where to start and what to look for, at most 48 units). Use [[paragraphId]] for named places.
+- Every question has `locateFindZh`, except one answered by 「见图」 alone: "" only for a `stem` question whose answer is in the 定位句 with no signal word as the handle; otherwise give a first move the reader can make without knowing the answer (stem: one move, at most 16 units and one signal word from the 定位句; options: what to carry back and what to check against the stem, at most 24 units; passage: where to start and what to look for, at most 48 units). Use [[paragraphId]] for named places.
 - A stem `locationCue` item whose `targetCue` uses other words than `sourceText` has `sourceZh` and `targetCueZh`, each Chinese only and at most 10 characters; an item with no `targetCue`, or a cue that only drops or adds words, has neither
 - Notes of non-stem items, wrong-option `explanation` and `relationNote`, `bridgeZh` and `locateFindZh` name places only as [[paragraphId]] or [[paragraphId|words copied from one sentence of that paragraph]]; no 第 N 段, 第 M 句, 首句, 末句, 首段, 末段 written out
 - None of these contain 读得通、读不通、说得通、说不通、讲得通、讲不通、换了个说法、换了一种说法、换个说法、容易误选、容易选错

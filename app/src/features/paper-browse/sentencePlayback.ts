@@ -13,8 +13,7 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { ListeningSentence } from '../../domain/listeningAnalysis'
 import { listeningAudioRange, listeningPlayerSeekEvent, listeningPlayerSwitchEvent, playListeningAudio } from './ListeningSegmentPlayer'
-import { sentenceLeadSeconds } from './clipPlayer'
-import { isFallingBackToMp3 } from './listeningAudioSource'
+import { clipPlayer, sentenceLeadSeconds } from './clipPlayer'
 
 export const LOOP_STEPS = [0, 3, 5, Infinity] as const
 const AUTO_STOP_KEY = 'eqb-listening-autostop-v1'
@@ -101,7 +100,7 @@ export class SentencePlayback {
 
   private seek(seconds: number) {
     this.ownSeek = true
-    this.audio.currentTime = seconds
+    clipPlayer(this.audio).moveTo(seconds)
   }
 
   /** 跳到第 index 句句首（WebKit 上提前一点起播）。 */
@@ -129,29 +128,22 @@ export class SentencePlayback {
     return lead && time < lead.until - EDGE && time >= lead.until - this.leadSeconds - 0.5 ? lead.index : -1
   }
 
-  private async start() {
-    try { await playListeningAudio(this.audio) } catch (reason) {
-      if (isFallingBackToMp3(this.audio)) return
-      if (!(reason instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(reason.name))) throw reason
-    }
-  }
-
   /** 从第 index 句句首开始播。循环开着时循环跟到这一句。 */
   play(index: number) {
-    if (!this.sentences[index]) return Promise.resolve()
+    if (!this.sentences[index]) return
     const repeating = this.isRepeating()
     this.stoppedAt = -1
     const loop = this.state.loop && { ...this.state.loop, index, repeating, played: 0 }
     this.seekSentence(index, repeating)
     this.set({ loop, clip: null, current: index })
-    return this.start()
+    playListeningAudio(this.audio)
   }
 
-  restart() { return this.play(Math.max(0, this.here())) }
-  previous() { return this.play(Math.max(0, this.here() - 1)) }
+  restart() { this.play(Math.max(0, this.here())) }
+  previous() { this.play(Math.max(0, this.here() - 1)) }
   next() {
     const index = this.here()
-    return this.play(Math.min(this.sentences.length - 1, index + 1))
+    this.play(Math.min(this.sentences.length - 1, index + 1))
   }
 
   /** 关 → 3 遍 → 5 遍 → 一直 → 关。steps 可只给 [0, Infinity]（整卷页讲评栏的开关）。 */
@@ -184,7 +176,7 @@ export class SentencePlayback {
     const clip = { start: leadInSeconds(this.audio, Math.max(0, middle - half), this.leadSeconds), end: middle + half }
     this.seek(clip.start)
     this.set({ clip })
-    return this.start()
+    playListeningAudio(this.audio)
   }
 
   private onPlay = () => {

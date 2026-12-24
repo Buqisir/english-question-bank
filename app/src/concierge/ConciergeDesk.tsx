@@ -60,7 +60,6 @@ import type {
 import { fetchSimilarPassages, sendSimilarPassageFeedback } from '../services/similarQuestions.ts'
 import { usePresence } from '../features/shared/useToastPresence.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
-import './ConciergeDesk.css'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { homePaperOrigin } from './homePaperName.ts'
 import { SERVER_REASON } from './reason.ts'
@@ -167,8 +166,8 @@ const ALL_FILTER_DIMS = ['groupType', 'vocabBand', 'year', 'month', 'topicGroup'
  * so the notice can say so plainly instead of implying a confident match.
  */
 // 灰块（shared-ui/Skeleton，2026-11-15 换掉原来的扫光，DESIGN.md §5 Waiting：所有灰块一起慢慢深浅）。
-// 尺寸照原来 App.css 里 .concierge-skeleton-chip / -feed-title / -feed-row 的数：芯片高 24、六个宽度错开；
-// 每组一行标题 220 × 14，两行正文 85% 和 60% × 12。外面的板和组的间距仍是 App.css 的 .concierge-skeleton-feed / -feed-group。
+// 尺寸照原来 ConciergeDesk.css 里 .concierge-skeleton-chip / -feed-title / -feed-row 的数：芯片高 24、六个宽度错开；
+// 每组一行标题 220 × 14，两行正文 85% 和 60% × 12。外面的板和组的间距仍是 ConciergeDesk.css 的 .concierge-skeleton-feed / -feed-group。
 const SKELETON_CHIP_WIDTHS = [76, 96, 64, 108, 84, 70]
 
 function SkeletonFeed() {
@@ -245,6 +244,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   } = props
   const { intent, state, liveHits, paperResults, expandedPaperKey, pickedView, passageLimit } = retrieval
   const { setIntent, submit, togglePaper: toggleExpandedPaper } = actions
+  const { noteOpened, notePaperOpened } = actions
   // 展开 / 收起卷行（全站过渡二期 BUB-500）：改之前记下位置，被点的行不动（上面另一行同时收起时同一帧补滚动），
   // 下面的行走过去，内容由折叠块（shared-ui/Fold）跟着露出来。键盘按的不走位。
   // 卷行是 memo 的：展开一行只重画变了的两行（250 行的长列表上，点击到第一帧少重画 248 行）。传给卷行的回调都要稳定，
@@ -350,8 +350,18 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // App 每次重画都传一个新的 onOpenDetail：换成稳定的（有没有照旧跟着外面）。
   const hasOpenDetail = Boolean(onOpenDetail)
   const stableOpenDetail = useMemo(
-    () => (hasOpenDetail ? (group: QuestionGroupCard) => rowCallbacksRef.current.onOpenDetail?.(group) : undefined),
-    [hasOpenDetail],
+    () => (hasOpenDetail ? (group: QuestionGroupCard) => {
+      noteOpened(group.id, group.canonicalPaperId)
+      rowCallbacksRef.current.onOpenDetail?.(group)
+    } : undefined),
+    [hasOpenDetail, noteOpened],
+  )
+  const openResultPaper = useMemo(
+    () => (onOpenPaperBrowse ? (paperId: string) => {
+      notePaperOpened(paperId)
+      onOpenPaperBrowse(paperId)
+    } : undefined),
+    [notePaperOpened, onOpenPaperBrowse],
   )
   const rowCallbacks = useMemo(() => ({
     onToggleSimilar: (groupId: string) => rowCallbacksRef.current.handleToggleSimilar(groupId),
@@ -869,7 +879,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         <div className="concierge-stage-inner concierge-stage-inner--risen">
           <div className="concierge-command-bar">
             {/* 搜索框构件（shared-ui/SearchField，构件厂 2026-11-15）：首页 hero、浏览页 compact，换前换后逐像素一样。
-                concierge-intent-* 类名留作钩子：宽度和摆法在 App.css，测试脚本也按它们认。
+                concierge-intent-* 类名留作钩子：宽度和摆法在 ConciergeDesk.css，测试脚本也按它们认。
                 清除键：Owner 2026-11-14 决定 #14，清完把焦点放回输入框。不放的话清除键跟着空字一起卸掉，焦点掉到 body，
                 键盘用户要从页首重新 Tab，鼠标用户也得再点一次输入框才能接着打字。 */}
             <SearchField
@@ -1099,7 +1109,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         summaryFilterEntries.length > 0 && (
           <ul className="concierge-active-filter-chips" aria-label="已激活筛选">
             {/* 胶囊第二轮（2026-11-14）：已选筛选点了是「移除这个筛选」，是动作，不是标记也不是开关，
-                照「胶囊只给标签类」归 Button（墨字小号 28），不再是胶囊；一直垫桌色底（Button「打开着」的样子，App.css）。
+                照「胶囊只给标签类」归 Button（墨字小号 28），不再是胶囊；一直垫桌色底（Button「打开着」的样子，ConciergeDesk.css）。
                 读屏名以看得见的字开头，后面补上点了会怎样（「×」是装饰，不念）。 */}
             {summaryFilterEntries.map((entry) => (
               <li key={entry.key}>
@@ -1165,7 +1175,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                 aria-label={dimension}
               >
                 {/* 胶囊第二轮（2026-11-14）：筛选胶囊换成 shared-ui/Chip.tsx 的 ChipToggle（aria-pressed），样子在 chip.css。
-                    类名 concierge-starter-chip 留给 FluidHoverList 的 itemSelector 和脚本当钩子；is-zero（这一项 0 条）的变淡还在 App.css。 */}
+                    类名 concierge-starter-chip 留给 FluidHoverList 的 itemSelector 和脚本当钩子；is-zero（这一项 0 条）的变淡还在 ConciergeDesk.css。 */}
                 {panelOptions(dimension).map((option) => {
                   const selected = String(filters[dimension] ?? '') === option.value
                   const isZero = option.count === 0
@@ -1191,7 +1201,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           ))}
           {(canToggleFilters || hasActiveFilters) && (
             <div className="concierge-filter-actions">
-              {/* Owner 2026-11-14 决定 #1：这一排的两个纯文字键换成淡墨小号（quiet sm），负边距见 App.css
+              {/* Owner 2026-11-14 决定 #1：这一排的两个纯文字键换成淡墨小号（quiet sm），负边距见 ConciergeDesk.css
                   .concierge-filter-actions。句子里带下划线的「清除筛选」（concierge-filter-clear-inline）不动。 */}
               {canToggleFilters && (
                 <Button
@@ -1351,7 +1361,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     }}
                     highlightTerms={highlightTerms}
                     onOpenDetail={stableOpenDetail}
-                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    onOpenAnalysis={noteOpened}
+                    onOpenPaperBrowse={openResultPaper}
                     questionGroupById={questionGroupById}
                     isSimilarPassagesOpen={expandedSimilarGroupId === group.id}
                     similarPassagesRequest={expandedSimilarGroupId === group.id ? similarPassagesRequest : null}
@@ -1385,7 +1396,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     expanded={expandedPaperKey === paper.key}
                     onTogglePaper={togglePaper}
                     onOpenDetail={stableOpenDetail}
-                    onOpenPaperBrowse={onOpenPaperBrowse}
+                    onOpenAnalysis={noteOpened}
+                    onOpenPaperBrowse={openResultPaper}
                     onPaperBrowseIntent={onPaperBrowseIntent}
                     highlightTerms={highlightTerms}
                     questionGroupById={questionGroupById}

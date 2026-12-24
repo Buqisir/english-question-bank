@@ -2,6 +2,7 @@ import { createReadStream, existsSync, fstatSync, openSync, readFileSync, realpa
 import { committedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { listeningAnalysisForReading } from '../../shared/listening-sentences/printedQuestionMarks.mjs'
 import path from 'node:path'
+import { clipWindowOf, mp3Clip } from './mp3Clip.mjs'
 
 const SMALL_ASSET_BYTES = 1024 * 1024
 
@@ -114,6 +115,25 @@ export function sendListeningAudio(request, response, source, {
   cacheControl = 'private, max-age=31536000, immutable',
   contentType = 'audio/mpeg',
 } = {}) {
+  // BUB-669: `?clip=start,end` answers with that sentence's frames only. The caller has
+  // already passed the same visibility gate as for the whole recording.
+  const clip = contentType === 'audio/mpeg' ? clipWindowOf(request.url) : null
+  if (clip) return sendListeningClip(request, response, source, clip, { cacheControl, contentType })
+  return sendAudioBytes(request, response, source, { cacheControl, contentType })
+}
+
+async function sendListeningClip(request, response, source, clip, headers) {
+  const bytes = clip === 'invalid' ? null : await mp3Clip(source, clip)
+  if (response.destroyed || response.closed) return
+  if (!bytes) {
+    response.writeHead(clip === 'invalid' ? 400 : 422, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' })
+    response.end(JSON.stringify({ error: 'Listening clip unavailable' }))
+    return
+  }
+  return sendAudioBytes(request, response, { byteLength: bytes.length, open: (start, end) => bytes.subarray(start, end + 1) }, headers)
+}
+
+function sendAudioBytes(request, response, source, { cacheControl, contentType }) {
   const size = source.byteLength
   let start = 0
   let end = size - 1

@@ -17,8 +17,10 @@ import { joinedParagraphId, withJoinedPassage } from '../../../../shared/analysi
 import { segmentPaperText } from '../../../../shared/papersurface/segmentPaperText.mjs'
 import { resolveFigureMarker } from '../../../../shared/figures/resolveFigureMarker.mjs'
 import { readingProseText, type ReadingProseGroup } from '../../../../shared/analysis/readingProse.mjs'
+import { figureEvidenceTexts } from '../../../../shared/analysis/figureEvidence.mjs'
 import type {
   PaperEvidence,
+  PaperTextRange,
   PaperQuestion,
   PaperTextFigure,
   PaperTextMap,
@@ -115,6 +117,8 @@ export type PaperAssetQuestionAnalysisView = {
   answer: string
   supportEvidenceId: string | null
   supportEvidenceRows: PaperAssetEvidenceRowView[]
+  /** 「见图」：答案只在图里的题，指明哪张图、看哪里；没有原文可标。 */
+  seeFigure: string[]
   options: PaperAssetOptionAnalysisView[]
   locationParaphrases: LocationParaphrase[]
 }
@@ -250,7 +254,9 @@ export function buildPaperAssetSurfaceModel(
 
   const questions = buildQuestions(asset, analysis, group, paperSection)
   const textMap = buildTextMap(asset, group, paperSection, figures, assetBase)
-  const evidence = buildEvidence(analysis, group, textMap)
+  const quoted = quotedEvidence(analysis, group, textMap)
+  // PaperSurface marks inside one sentence: a quote over a sentence break has no mark there.
+  const evidence: PaperEvidence[] = quoted.flatMap(({ range, ...item }) => range ? [{ ...item, range }] : [])
   let teachingSource: ReturnType<typeof projectObjectiveTeachingSource> = { annotations: [], evidence: [], figureEvidence: [] }
   let teachingContent: ObjectiveTeachingView | null
   try {
@@ -271,9 +277,9 @@ export function buildPaperAssetSurfaceModel(
       discourseSummary: '', discourseItems: [], translationParagraphs: [], longSentences: [],
     }
   }
-  const analysisByQuestionId = buildAnalysisViews(asset, analysis, group, evidence, teachingSource.figureEvidence)
+  const analysisByQuestionId = buildAnalysisViews(asset, analysis, group, quoted, teachingSource.figureEvidence)
   const evidenceKindById = Object.fromEntries(
-    [...evidence, ...(teachingSource.figureEvidence ?? [])].map((item) => [item.id, item.kind === 'trap' ? 'trap' : 'support'] as const),
+    [...quoted, ...(teachingSource.figureEvidence ?? [])].map((item) => [item.id, item.kind === 'trap' ? 'trap' : 'support'] as const),
   )
 
   return {
@@ -392,52 +398,53 @@ function buildQuestions(
   })
 }
 
-function buildEvidence(
+type QuotedEvidence = {
+  id: string
+  questionId: string
+  kind: 'support' | 'trap'
+  /** The paragraph as the paper prints it: a half's id reads as the joined paragraph's. */
+  paragraphId: string
+  /** null when the quote runs over a sentence break, so no single sentence holds it. */
+  range: PaperTextRange | null
+}
+
+/** Every quote the passage really has. One the passage does not have is left out rather than guessed. */
+function quotedEvidence(
   analysis: ReviewedReadingChoiceAnalysisV1,
   group: PaperContentGroup,
   textMap: PaperTextMap,
-): PaperEvidence[] {
-  const evidence: PaperEvidence[] = []
+): QuotedEvidence[] {
+  const paragraphs = group.passage?.paragraphs ?? []
+  const found: QuotedEvidence[] = []
+  const add = (questionId: string, kind: QuotedEvidence['kind'], id: string, item?: { paragraphId: string; quote?: string }) => {
+    if (!item?.quote) return
+    const { quote } = item
+    const paragraphId = joinedParagraphId(paragraphs, item.paragraphId)
+    const range = resolveQuoteInTextMap(paragraphId, quote, textMap)
+    // 「U. S.」「E. D. Hirsch」 read as sentence ends, and some quotes are two sentences long (BUB-633).
+    // The Canonical paper marks a quote by its words, so the lecture still lists it.
+    if (!range && !paragraphs.some((paragraph) => paragraph.paragraphId === paragraphId && paragraph.text.includes(quote))) return
+    found.push({ id, questionId, kind, paragraphId, range })
+  }
   for (const questionId of group.questionIds) {
     const questionAnalysis = analysis.questions[questionId]
     if (!questionAnalysis) continue
     const correct = questionAnalysis.optionAnalysis.find((item) => item.status === 'correct')
-    for (let index = 0; index < (correct?.evidence ?? []).length; index++) {
-      const item = correct?.evidence?.[index]
-      if (!item?.quote) continue
-      const range = resolveQuoteInTextMap(joinedParagraphId(group.passage?.paragraphs, item.paragraphId), item.quote, textMap)
-      if (!range) continue
-      evidence.push({
-        id: `${questionId}-support-${index + 1}`,
-        questionId,
-        kind: 'support',
-        range,
-      })
-    }
+    correct?.evidence?.forEach((item, index) => 'quote' in item && add(questionId, 'support', `${questionId}-support-${index + 1}`, item))
     for (const option of questionAnalysis.optionAnalysis) {
       if (option.status !== 'wrong') continue
-      for (let index = 0; index < (option.trapEvidence ?? []).length; index++) {
-        const item = option.trapEvidence?.[index]
-        if (!item?.quote) continue
-        const range = resolveQuoteInTextMap(joinedParagraphId(group.passage?.paragraphs, item.paragraphId), item.quote, textMap)
-        if (!range) continue
-        evidence.push({
-          id: `${questionId}-trap-${option.label.toLowerCase()}-${index + 1}`,
-          questionId,
-          kind: 'trap',
-          range,
-        })
-      }
+      option.trapEvidence?.forEach((item, index) =>
+        add(questionId, 'trap', `${questionId}-trap-${option.label.toLowerCase()}-${index + 1}`, item))
     }
   }
-  return evidence
+  return found
 }
 
 function resolveQuoteInTextMap(
   paragraphId: string,
   quote: string,
   textMap: PaperTextMap,
-): { sentenceId: string; start: number; end: number } | null {
+): PaperTextRange | null {
   const paragraphs = textMap.paragraphs.filter((paragraph) => paragraph.id === paragraphId)
   for (const paragraph of paragraphs) {
     for (const sentence of paragraph.sentences) {
@@ -451,11 +458,6 @@ function resolveQuoteInTextMap(
       }
     }
   }
-
-  // Some reviewed evidence spans cross sentence boundaries after sentence
-  // segmentation. C6a-4 keeps PaperSurface evidence conservative: if the
-  // quote cannot be anchored to one sentence, the line is skipped rather
-  // than guessed.
   return null
 }
 
@@ -463,10 +465,10 @@ function buildAnalysisViews(
   asset: PaperAssetV1,
   analysis: ReviewedReadingChoiceAnalysisV1,
   group: PaperContentGroup,
-  evidence: PaperEvidence[],
+  evidence: QuotedEvidence[],
   figureEvidence: FigureTeachingEvidence[] = [],
 ): Record<string, PaperAssetQuestionAnalysisView> {
-  const evidenceIdSet = new Set(evidence.map((item) => item.id))
+  const paragraphIdByEvidenceId = new Map(evidence.map((item) => [item.id, item.paragraphId]))
 
   const out: Record<string, PaperAssetQuestionAnalysisView> = {}
   for (const questionId of group.questionIds) {
@@ -477,12 +479,14 @@ function buildAnalysisViews(
     const correct = questionAnalysis.optionAnalysis.find((item) => item.status === 'correct')
     const supportEvidenceRows: PaperAssetEvidenceRowView[] = (correct?.evidence ?? []).flatMap(
       (item, index) => {
+        if (!('quote' in item)) return []
         const evidenceId = `${questionId}-support-${index + 1}`
-        return evidenceIdSet.has(evidenceId)
+        const paragraphId = paragraphIdByEvidenceId.get(evidenceId)
+        return paragraphId !== undefined
           ? [{
               evidenceId,
               role: item.role,
-              paragraphId: item.paragraphId,
+              paragraphId,
               quote: item.quote,
             }]
           : []
@@ -502,16 +506,18 @@ function buildAnalysisViews(
       answer: asset.answerKey.answers[questionId]?.answer ?? '',
       supportEvidenceId: supportEvidenceRows[0]?.evidenceId ?? null,
       supportEvidenceRows,
+      seeFigure: figureEvidenceTexts(correct?.evidence).map((text) => `见图：${text}`),
       options: (question.options ?? []).map((option) => {
         const row = questionAnalysis.optionAnalysis.find((item) => item.label === option.label)
         const trapEvidenceRows: PaperAssetEvidenceRowView[] = (row?.trapEvidence ?? []).flatMap(
           (item, index) => {
             const evidenceId = `${questionId}-trap-${option.label.toLowerCase()}-${index + 1}`
-            return evidenceIdSet.has(evidenceId)
+            const paragraphId = paragraphIdByEvidenceId.get(evidenceId)
+            return paragraphId !== undefined
               ? [{
                   evidenceId,
                   role: 'trap',
-                  paragraphId: item.paragraphId,
+                  paragraphId,
                   quote: item.quote,
                 }]
               : []
@@ -552,7 +558,8 @@ function buildAnalysisViews(
             : null,
         }
       }),
-      locationParaphrases: questionAnalysis.locationParaphrases,
+      // 「见图」的题没有原文可对，讲解那条不带 targetText。
+      locationParaphrases: (questionAnalysis.locationParaphrases ?? []).map((pair) => ({ ...pair, targetText: pair.targetText ?? '' })),
     }
   }
   return out

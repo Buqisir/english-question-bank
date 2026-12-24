@@ -13,6 +13,10 @@
       [
         "comfort",
         "zone"
+      ],
+      [
+        "comfort",
+        "zones"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "comfort zones",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "comfort zone",

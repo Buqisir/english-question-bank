@@ -7,11 +7,15 @@
  * - play() 返回的 Promise 一定会收场：ended 放到头了，stopped 被停下（暂停、换段、浏览器不让出声、系统打断），failed 放不出来。
  *   起因：听写页原来只等「放完」，录音中途断掉时那个 Promise 永远不收场，画面一直停在「第 1 遍」。
  * - 缓冲满 0.5 秒才报 buffering，短卡顿不闪。缓冲期间不插手重载：断网约 20 秒以内浏览器自己会接上，重载反而丢掉已下的部分。
+ * - playOn() 给播放条和逐句键：没有句末，放到哪由调用处管；放不放得出来只看 phase，不返回 Promise。
+ * - 别处直接让这个 <audio> 出声（锁屏上的播放）也认，和 playOn() 一样管。
  * - failed 之后不自动出声，等人再按；再按时先 load()（出过错的 <audio> 直接 play() 永远放不出来）。
  */
+import { reportAudioBuffering, reportAudioFailure } from '../../services/clientLog.ts'
 import { noteOpusFailure, pickListeningAudioSrc, type ListeningAudioSource } from './listeningAudioSource.ts'
 
-export type ClipRange = { start: number; end: number }
+/** floor：句首提前量不越过这里（这段材料的起点），不给就是录音开头。 */
+export type ClipRange = { start: number; end: number; floor?: number }
 export type ClipResult = 'ended' | 'stopped' | 'failed'
 export type ClipPhase = 'idle' | 'playing' | 'buffering' | 'failed'
 export type ClipState = { phase: ClipPhase }
@@ -77,6 +81,7 @@ export class ClipPlayer {
   /** 上次没放出来，再放之前要先 load()。 */
   private needsLoad = false
   private frame = 0
+  private bufferingSince: number | null = null
   private bufferingTimer: ReturnType<typeof setTimeout> | undefined
   private stalledTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -91,23 +96,56 @@ export class ClipPlayer {
     return () => { this.listeners.delete(listener) }
   }
 
-  /** 给整份录音（含省流量音轨）；同一份再给一次不重新加载。 */
-  setSource(source: ListeningAudioSource) {
+  /** 给整份录音（含省流量音轨）；同一份再给一次不重新加载。返回换没换。 */
+  setSource(source: ListeningAudioSource): boolean {
     this.attach()
     const same = this.source?.url === source.url
     this.source = source
-    if (same) return
+    if (same) return false
     this.halt('stopped')
     this.set('idle')
     this.range = null
     this.seekingTo = null
     this.changeSrc(pickListeningAudioSrc(source))
+    return true
+  }
+
+  /** 挪到这一秒，不出声；录音还没加载、或上次没放出来时也管用。 */
+  moveTo(seconds: number) {
+    this.attach()
+    this.recover()
+    if (this.state.phase === 'failed') this.set('idle')
+    this.seek(seconds)
+  }
+
+  /**
+   * 从现在的位置一直放，没有句末。位置在 within 之外（还没开始、已经放到头）就从 within 的开头放。
+   * 要在点按里同步调用（iOS Safari 只认这时的 play()）。
+   */
+  playOn(within?: { startSeconds: number; endSeconds: number }) {
+    this.attach()
+    // 接过正在放的一段：只让它收场，不停录音。停一下会迟到一个 pause 事件，逐句控制器会当成用户按了暂停，
+    // 把刚要放的片段清掉，片段放完就停不下来。
+    const { settle } = this
+    this.settle = null
+    settle?.('stopped')
+    this.recover()
+    const at = this.position()
+    if (within && (at < within.startSeconds || at >= within.endSeconds - ARRIVED_EDGE)) this.seek(within.startSeconds)
+    this.wanted = true
+    this.start()
+  }
+
+  /** 上次没放出来就重新加载，停在断的地方。 */
+  private recover() {
+    if (this.audio.error || this.needsLoad) this.reload()
   }
 
   /** 从 start 放到 end。上一段没放完的按 stopped 收场。 */
   play(range: ClipRange): Promise<ClipResult> {
     this.range = range
-    return this.begin(Math.max(0, range.start - sentenceLeadSeconds(this.audio)))
+    const floor = Math.min(range.start, range.floor ?? 0)
+    return this.begin(Math.max(0, floor, range.start - sentenceLeadSeconds(this.audio)))
   }
 
   /** 从停下的地方接着放完这一段。 */
@@ -131,7 +169,7 @@ export class ClipPlayer {
   async unlock(): Promise<boolean> {
     this.attach()
     const { audio } = this
-    if (this.audio.error || this.needsLoad) this.reload()
+    this.recover()
     this.unlocking = true
     audio.muted = true
     try {
@@ -163,7 +201,24 @@ export class ClipPlayer {
   private set(phase: ClipPhase) {
     if (phase === this.state.phase) return
     this.state = { phase }
+    this.noteTrouble(phase)
     this.listeners.forEach(listener => listener())
+  }
+
+  /** 放不出来、缓冲太久记进改进日志（BUB-639）。等不及直接关页面的也算，所以缓冲时听 pagehide。 */
+  private noteTrouble(phase: ClipPhase) {
+    if (phase === 'buffering') {
+      this.bufferingSince = performance.now() - BUFFERING_DELAY_MS
+      globalThis.addEventListener?.('pagehide', this.noteBuffered)
+    } else this.noteBuffered()
+    if (phase === 'failed') reportAudioFailure()
+  }
+
+  private noteBuffered = () => {
+    if (this.bufferingSince === null) return
+    reportAudioBuffering(performance.now() - this.bufferingSince)
+    this.bufferingSince = null
+    globalThis.removeEventListener?.('pagehide', this.noteBuffered)
   }
 
   private position() {
@@ -174,7 +229,7 @@ export class ClipPlayer {
   private begin(at: number) {
     this.attach()
     this.halt('stopped')
-    if (this.audio.error || this.needsLoad) this.reload()
+    this.recover()
     this.wanted = true
     const result = new Promise<ClipResult>(resolve => { this.settle = resolve })
     this.seek(at)
@@ -192,7 +247,8 @@ export class ClipPlayer {
     const { audio } = this
     const attempt = ++this.attempt
     audio.muted = false
-    this.set('playing')
+    // 正缓冲着又按了一次（playOn）：还是同一次缓冲，提示不闪，记的时长也不从头算。
+    if (this.state.phase !== 'buffering' || audio.readyState >= HAVE_FUTURE_DATA) this.set('playing')
     this.waitForData()
     cancelAnimationFrame(this.frame)
     this.frame = requestAnimationFrame(this.watch)
@@ -268,7 +324,8 @@ export class ClipPlayer {
   }
 
   private onLoadedMetadata = () => {
-    if (this.seekingTo !== null && Math.abs(this.audio.currentTime - this.seekingTo) > 0.25) this.audio.currentTime = this.seekingTo
+    // 加载前设的位置浏览器没认（还在开头）才补跳；停在别处的是用户后来拖的，不动它。
+    if (this.seekingTo !== null && this.seekingTo > 0.25 && this.audio.currentTime < 0.25) this.audio.currentTime = this.seekingTo
   }
 
   private onSeeked = () => {
@@ -277,9 +334,13 @@ export class ClipPlayer {
     this.arrived = true
   }
 
+  /** 别处让它出声的：有人接（onOutsidePlay）就交给他；没人接就当成想放，没有句末，放到哪由那边管。 */
   private onPlay = () => {
     if (this.wanted || this.unlocking || this.audio.paused) return
-    this.onOutsidePlay?.()
+    if (this.onOutsidePlay) return this.onOutsidePlay()
+    this.wanted = true
+    this.set('playing')
+    if (this.audio.readyState < HAVE_FUTURE_DATA) this.waitForData()
   }
 
   private onPause = () => {
@@ -310,7 +371,7 @@ export class ClipPlayer {
   /** 句末用逐帧看 currentTime，比 timeupdate 准；后台标签页里 rAF 停了，timeupdate 兜底。 */
   private check = () => {
     const { audio, range } = this
-    if (!this.wanted || !range || audio.seeking) return
+    if (!this.settle || !range || audio.seeking) return
     const time = audio.currentTime
     if (time < range.end - ARRIVED_EDGE) this.arrived = true
     else if (this.arrived && time >= range.end) this.halt('ended')
@@ -318,7 +379,7 @@ export class ClipPlayer {
 
   private watch = () => {
     this.check()
-    if (this.wanted) this.frame = requestAnimationFrame(this.watch)
+    if (this.settle) this.frame = requestAnimationFrame(this.watch)
   }
 
   private waitForData() {

@@ -33,7 +33,7 @@ import {
 const AUDIT_STATE_FILE = '.audit-state.json'
 const TEMP_MAX_AGE_MS = 60 * 60 * 1000
 
-function listEntries(cacheDir) {
+export function listValidatedEntries(cacheDir) {
   const entries = []
   const temps = []
   let papers
@@ -130,7 +130,7 @@ export function pruneValidatedCache({
   const summary = { entries: 0, bytes: 0, removed: { header: 0, identity: 0, age: 0, version: 0, temp: 0, budget: 0 },
     audit: { checked: 0, matched: 0, stale: 0, mismatched: 0, mismatchedEntries: [] }, kept: 0, keptBytes: 0 }
   if (!existsSync(cacheDir)) return summary
-  const { entries, temps } = listEntries(cacheDir)
+  const { entries, temps } = listValidatedEntries(cacheDir)
   summary.entries = entries.length
   summary.bytes = entries.reduce((sum, entry) => sum + entry.size, 0)
   for (const temp of temps) {

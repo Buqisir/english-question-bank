@@ -209,14 +209,13 @@ export function Menu({
 
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
-    const focusFrame = requestAnimationFrame(() => {
-      const root = menuRef.current
-      const checked = focusChecked ? enabledItems(root).find((item) => item.getAttribute('aria-checked') === 'true') : undefined
-      ;(checked ?? enabledItems(root)[0] ?? allItems(root)[0])?.focus({ preventScroll: true })
-    })
+    // 打开的同一拍就放焦点，不等下一帧：页面卡住时紧接着按的键会排队，晚一帧就按在触发键上（BUB-656）。
+    // 面板这时已经摆好位置（上一步的 useLayoutEffect）。
+    const root = menuRef.current
+    const checked = focusChecked ? enabledItems(root).find((item) => item.getAttribute('aria-checked') === 'true') : undefined
+    ;(checked ?? enabledItems(root)[0] ?? allItems(root)[0])?.focus({ preventScroll: true })
 
     return () => {
-      cancelAnimationFrame(focusFrame)
       releaseMenu(dismiss)
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)

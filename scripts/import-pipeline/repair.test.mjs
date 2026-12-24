@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { recordPublication } from './repair-from-walk.mjs'
-import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, softPublish, syncGrammarAnswerCase, validateRepairRequest } from './repair.mjs'
+import { applyLectureTextEdits, mergeAnswerCorrections, planLectureSync, removesSpaceOnly, replaceListeningLecture, softPublish, syncGrammarAnswerCase, unexpectedFiles, validateRepairRequest } from './repair.mjs'
 
 const paperId = 'paper-fixture'
 const q60 = `question:${paperId}:60`
@@ -99,6 +99,52 @@ test('planLectureSync applies requested rewrites and refuses non-case or non-gra
   const cloze = { 'analysis-cloze.json': { questions: [{ questionId: q60 }] } }
   throws(() => planLectureSync(cloze, [item], new Set()), /analysis-cloze\.json/u)
   deepStrictEqual(planLectureSync({ 'analysis-cloze.json': {} }, [item], new Set()), [])
+  // A listening lecture rewritten for the new answer comes with the request; any other lecture still stops.
+  const listening = { 'analysis-listening.json': { questions: [{ questionId: item.questionId }] } }
+  throws(() => planLectureSync(listening, [item], new Set()), /analysis-listening\.json/u)
+  deepStrictEqual(planLectureSync(listening, [item], new Set(), new Set(['analysis-listening.json'])), [])
+  throws(() => planLectureSync({ ...cloze, ...listening }, [item], new Set(), new Set(['analysis-listening.json'])), /analysis-cloze\.json/u)
+})
+
+test('a rewritten listening lecture changes explanations only, and explains the new answer', () => {
+  const sealed = { schemaVersion: 'v', materials: { t: { sentences: [{ id: 's1', zh: '译文' }] } }, questions: {
+    'question:listening:14': { officialAnswer: 'A', reasonZh: '甲' }, 'question:listening:15': { officialAnswer: 'B', reasonZh: '乙' } } }
+  const items = [{ id: 'i', questionId: 'question:listening:15' }]
+  const rewrite = change => { const next = structuredClone(sealed); Object.assign(next.questions['question:listening:15'], { officialAnswer: 'C', reasonZh: '丙' }); change?.(next); return next }
+  deepStrictEqual(replaceListeningLecture(sealed, rewrite(), items), ['question:listening:15'])
+  // The evidence of the new answer may stand in another sentence, so that sentence takes the question number.
+  deepStrictEqual(replaceListeningLecture(sealed, rewrite(next => { next.materials.t.sentences[0].questionNumbers = [15] }), items), ['question:listening:15'])
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.materials.t.sentences }), items), /只能改题目讲解/u)
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { delete next.questions['question:listening:14'] }), items), /题目和线上对不上/u)
+  throws(() => replaceListeningLecture(sealed, rewrite(next => { next.questions['question:listening:15'].reasonZh = '乙' }), items), /讲解还是原来的/u)
+})
+
+test('listeningLecture needs a listening correction and the revision it was written on', () => {
+  const approval = { by: 'owner', ref: 'cmsg_x', at: '2026-12-24' }
+  const item = questionId => ({ id: 'i', kind: 'answer_correction', questionId, officialAnswer: 'B', correctedAnswer: 'C', reason: '依据', approval })
+  const request = { schemaVersion: 'repair-request-v1', paperId: 'paper-x', baseRevisionId: `rev-${'a'.repeat(36)}`, listeningLecture: 'l.json', items: [item('question:listening:15')] }
+  deepStrictEqual(validateRepairRequest(request), request)
+  throws(() => validateRepairRequest({ ...request, baseRevisionId: undefined }), /baseRevisionId/u)
+  throws(() => validateRepairRequest({ ...request, items: [item('question:paper-x:56')] }), /没有改听力答案/u)
+})
+
+test('planLectureSync carries an answer that only loses a space, and nothing that changes a letter', () => {
+  const spaced = { ...item, officialAnswer: 'has fuel(l) ed', correctedAnswer: 'has fuel(l)ed' }
+  const document = JSON.parse(JSON.stringify(grammar()).replaceAll('Compared', spaced.officialAnswer)
+    .replace('源答案为 has fuel(l) ed，沿用官方词形。', '用现在完成时。'))
+  const teaching = document.groups.g.teachingContent
+  const insertion = teaching.annotations[1].sourceRanges[0]
+  insertion.end = insertion.start + spaced.officialAnswer.length
+  const documents = { 'analysis-grammar.json': document }
+  planLectureSync(documents, [spaced], new Set())
+  equal(document.blanks[q60].answer, 'has fuel(l)ed')
+  const [moved] = document.groups.g.teachingContent.annotations[1].sourceRanges
+  equal(document.groups.g.teachingContent.completedSourceTexts[0].text.slice(moved.start, moved.end), 'has fuel(l)ed')
+  equal(moved.quote, 'has fuel(l)ed')
+  equal(JSON.stringify(documents).includes('has fuel(l) ed'), false)
+  const loses = (officialAnswer, correctedAnswer) => removesSpaceOnly({ officialAnswer, correctedAnswer })
+  deepStrictEqual([loses('fuel(l) ed', 'fuel(l)ed'), loses('fuel(l) ed', 'fuelled'), loses('fuel(l)ed', 'fuel(l) ed'), loses('a b', 'a b'), loses('A b', 'ab'), loses('a b ', 'a b ')],
+    [true, false, false, false, false, false])
 })
 
 test('softPublish refuses before publishing without the vector dependency, and its receipt names what is unfinished', () => {
@@ -132,4 +178,10 @@ test('softPublish refuses before publishing without the vector dependency, and i
     const waiting = run('owner_promotes', { fillAfterPublish: () => { throw new Error('the public version is unchanged: nothing to fill yet') } })
     deepStrictEqual([waiting.outcome, waiting.unfinished.length], ['skipped_owner_promotes', 2])
   } finally { rmSync(work, { recursive: true, force: true }) }
+})
+
+test('a repair may change a lecture file but never lose it (BUB-655)', () => {
+  const mutable = new Set(['analysis-reading-a.json'])
+  deepStrictEqual(unexpectedFiles(['analysis-reading-a.json', 'products/answer.pdf'], ['products/analysis.pdf'], mutable), [])
+  deepStrictEqual(unexpectedFiles(['config.json'], ['analysis-reading-a.json'], mutable), ['config.json', 'analysis-reading-a.json'])
 })

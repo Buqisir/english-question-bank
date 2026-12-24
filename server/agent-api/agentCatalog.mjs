@@ -2,7 +2,7 @@ import { paperHidden } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
 import { listCanonicalPaperCatalog } from '../search/canonicalPaperCatalog.mjs'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 import { projectAgentOption, publishedAgentSource } from './agentSources.mjs'
 import { projectAgentPassage } from './agentPassage.mjs'
 

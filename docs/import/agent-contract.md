@@ -55,6 +55,37 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 改写 `paragraphs`（确认稿的每一行，一字不差）和 `summaries`（每段一句中文大意），图框归为 furniture，各行成为正文段落。
 要再改新表格里的字，等这一版上传后另跑一轮；不支持 `readAtRow` 的合并格。
 
+答案里一个词中间印多了空格（`has fuel(l) ed`），Owner 点头后和这一轮别的改动一起改：规则号写 `A2.reviewed-answer-space`，
+`detail` 写 `questionNo`、`officialAnswer`、`suggested`、`ownerRef`、`ownerAt`。只能去空格，一个字母也不能变；讲评里的答案、
+补全原文和引文自动跟着改，说明文字里还写着旧答案就停下。
+
+听力段原录音读两遍、片段只剩第二遍的（18 份卷，BUB-674），规则号写 `L4.first-reading-cut-off`，`detail` 写 `segmentId`、`startSeconds`
+（对照录音定的新起点：在安静处，在「Text 6」之后，离第一个识别词不超过 1.5 秒），有听力讲评的加 `sentencesZh`（`{ "listening-text-6:1": "这一句的译文" }`，
+编号按返修后的分句）。命令用卷里封存的识别稿离线重放切分规则，不重新识别；终点和别的段不动（老切点比新规则宽出 1 秒以上的，收到 1 秒），
+逐句时间按两遍重算。能和听力原文的改动同一轮做，不能和 `L1`–`L3` 同一轮。同卷别的段也漏了一遍却没写的、起点落在第一遍中间的、译文没逐句写全的都拒收。
+识别稿看不出前面还有一遍的，或原来是对照录音听审的，也拒收，要重新导听力。
+
+听力原文末尾错接了后面的答案解析（黄冈 2026-03 第 10 段），规则号写 `O2.transcript-tail`，`detail` 写 `segmentId`、
+`keepEnd`（录音最后几个词）、`translationKeepEnd`（译文保留到哪里）和中文 `reason`。先听录音、对原页。要删的每一行必须就是确认稿里
+紧接着的那几行，对不上就拒收；讲评里的原文、译文和分句跟着截断，切好的录音不动。
+
+听力题干里留着播放提示、短文开头错接了考试说明的末尾（2022 新高考 I 卷第 1–5 题、常州 2026-01 完形），规则号写 `O4.stray-text`，
+`detail` 写 `jsonPointer`、`edge`（`start` 或 `end`）、`remove`（要删的原字）和中文 `reason`。只删纯中文，带英文的拒收；短文只能删正文第一段开头，
+独占一段的整段去掉；写作题的中文是题目，拒收。讲评引用了这一段或已接过段的也拒收。
+
+听力原文首尾混进考试指令、「（第 2 题为推断题）」「◆ 词注」「【原文】」，或参考范文首尾混进评分说明、答案解析，规则号写
+`O3.spliced-text`，`detail` 写 `jsonPointer`（`/listening/transcript/N/text` 或 `/groups/N/writingTask/officialModelAnswer`）、
+`edge`（`start` 截开头，`end` 截末尾）、`keep`（留下部分的头几个词或末几个词，全文只能有一处）和中文 `reason`；有听力讲评的加
+`translationKeep`（译文留下部分的头几个字或末几个字，译文不用改也要写）。听力段中整个带中文的括注用 `edge: "inside"`、
+`note`、`translationNote`；页眉图案被识别成字、换页时夹进对话的（巴蜀 2026-10「Lee ee ee」），也这样写，
+`note` 必须独占一行，并且在确认稿里至少三页都是页首第一行，其中一页紧接着的就是对话的下一行。范文算答案，要写 `ownerRef`（Owner 批准）；协调定的写 `coordinatorRef`，不要记成 Owner 批准。
+同一段两头都要截就写两条。要删的行必须和确认稿逐行相同、紧挨着留下的那一行；多删一行正文、少删一行杂字都拒收，
+范文里英文行只有排在「听力原文」「答案」这类标题之后、又在听力原文或短文里印过的才删。讲评的原文、译文、分句和听力更正跟着移动，对不上就停。
+听力原文由服务器照确认稿重放的卷（源稿带 `listeningSourceDecision`）截不了听力段，`O2`、`O3` 都会拒收，范文不受影响。
+
+一道写作题的参考范文放成了另一道写作题那篇（柯桥 2026-05），规则号写 `O5.misplaced-essay`，`detail` 写 `jsonPointer`、原卷范文在确认稿里的
+首行和末行（`firstItemId`、`lastItemId`）、中文 `reason` 和 `ownerRef` 或 `coordinatorRef`。确认稿这几行必须和 `source-references-v1.json` 登记的范文一致；不是放重的拒收。
+
 原卷本来就是图、但截图里带着别的公众号标记或裁掉了边的，规则号写 `V2.clean-picture`，`detail` 写 `mediaId`、
 中文 `reason`，加 `region`（重截范围，占整页的比例）或 `eraseMark: true`。重截要包住原图（每边最多让出一条边，总共不超过宽、高的 5%；让出更多时，让出的地方在原卷页上必须全白（红绿蓝都在 246 以上，扫描噪点的下限），浅色底也算墨迹，命令自己查像素），多带进来、
 去掉的 OCR 字写进 `added`、`dropped`；标记由命令在封存 OCR 里自己找，只盖那几个字，找不到就拒收。命令从封存的原卷 PDF
@@ -70,6 +101,13 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 
 原卷自己印错了字、要补词、删词或换几个词的，用 `X1.reviewed-text-edit`，`detail` 除 `context`、`edits`、中文 `reason` 外写
 `ownerRef`（Owner 批准这一处的依据）。既不是标点也不是单词拼写的，记成 `owner_edit`；空位、括号、答案和范文不收，听力原文有依据才收。
+只有一种括号能改：写作题落款整行就是一个人名，识别时名字后多出一个右括号（原卷 Li Hua，存成 `Li Hua)`），`before` 写 `Hua)`、`after` 写 `Hua`，不用 `ownerRef`。
+
+语法填空的考点标签标错了，用 `K1.grammar-label`：`detail` 写题号 `q`、`from: { metadata, lecture }`（检索元数据和讲评里现在的标签，
+没有讲评写 `null`）、改后标签 `to`、中文 `reason` 和 `ownerRef`。标签写全 `{ facetKey, role, route, features }`。两边一起改，任何一边现在的标签
+对不上就都不动并报出来；讲评里有一句话和新标签矛盾的，加 `lectureReason: { before, after }`。只有检索元数据变的，PDF 原样沿用。
+整份卷没有检索元数据的，用 `K2.search-metadata-missing`，`detail` 写 `authored`（整份人工写的元数据，过导题同一套校验）、`reason`、`ownerRef`。
+第一次给这份卷补语法填空讲评的，同一份清单用 `lecture-redo.mjs merge --labels FILE` 带上，讲评和检索元数据一次发完；讲评里写的标签和清单不同，以清单为准并打印出来。
 
 ## Current isolated rehearsal agreement
 
@@ -452,7 +490,7 @@ analyzed package 保留已有 config/profile：
 metadata sidecar 已贯穿不可变 revision、Review store、promotion、发布存储和公共检索消费；
 写作相似题 UI 仍未实现。具体字段、生产者/消费者和阶段见计划。核心边界如下：
 
-- 每套新导卷的讲评写好、复核并装回后才送生产，线上只出一版；模拟卷一位复核，真题双审
+- 每套新导卷的讲评写好、复核并装回后才送生产，线上只出一版；模拟卷一位复核，真题双审，听力讲解一律两位
   （Owner 2026-12-23，BUB-625；此前先发无讲评版再补一版）。`fast-import.mjs lecture` 装回，`submit`
   按本卷实际题组逐组核对，缺一组就停；短文改错没有讲评合同，单列不算缺。投影仍是五类 sidecar，
   有听力的卷另有听力讲评。已上线卷改讲评见
@@ -855,7 +893,7 @@ Worker 完成或失败都主动回报文件路径、字节数、SHA256、正式�
 | 公共卷逐段摘要中 | `paragraph-summaries-v1.json` | `public-paper-v1` 的 `review.mjs push` 硬前置；须逐正文段落完整覆盖并绑定 source/candidate digest |
 | 讲评处理中 | 4× `analysis-reading-{a,b,c,d}.json` + `analysis-seven.json` + `analysis-cloze.json` + `analysis-grammar.json` + `analysis-application.json` + `analysis-continuation.json` | 历史 absent-profile / external `analyzed_package` 按原合同交讲评。新导真题必交讲评并过双审（Owner 2026-12-04 定）。有讲评时九份齐全，原始 bytes 进入不可变 revision；已送审的无讲评历史 revision 保持兼容 |
 | 答案复核过 | `signals/ai-answer-check.json` | AI Answer Transcription Check 已过 |
-| 题图有结论 | `signals/figure-decisions.json` | 每张题图怎么处理、清晰度多少、是否定稿；完工单读它（格式见 `lib-figure-recut.mjs` 的 `figureDecisions`） |
+| 题图有结论 | `signals/figure-decisions.json` | 每张题图怎么处理、清晰度多少、是否定稿；完工单读它（格式见 `lib-figure-recut.mjs` 的 `figureDecisions`）。模型重出的图和可能盖过标记的图要 Owner 的出处，写在 `signals/figure-owner-refs.json` |
 | 卡死 | `signals/blocked.json` | 硬停；见原因码 |
 | 要人裁决（非例行 QA） | `signals/help-needed.json` | 例如非记叙型续写、格式不在白名单 |
 | 网页 QA 已过 | `signals/qa-accepted.json` | 仅由 `review.mjs accept` 按认可摘要写 |
@@ -987,7 +1025,7 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
 0. 先运行环境 `preflight`，再生成 `materialization/nck1-source-materialization-v1.json`。已知 NCK1 结构的 DOCX pair 运行 `node scripts/import-pipeline/universal-nck1.mjs materialize <paperId>`：producer 确定性解析段落、表格、题号、section、blank 与权威答案，生成逐段 locator、候选骨架和 `nck1-docx-materialization-review-v1.json`。它绝不解题补答案；语义不唯一时 `disposition` 为 `needs_agent_review`，只在 `review.required` 留结构化异常，Materialization `issues` 非空并失败关闭。Agent 审这些异常；`public-paper-v1` 随后生产逐正文段落摘要，每套新导真题须随卷交双审讲评（Owner 2026-12-04 定）；历史 absent-profile / external `analyzed_package` 仍按既有合同必需九份教学分析。任何派生内容中的正确项只能抄自该 Materialization 的权威答案；AI 绝不解题补答案。producer receipt 绑定版本与全部 source digest；源未变时直接 resume，若 Agent 已编辑 Materialization 则标记 `agent_modified` 且不覆盖。源字节漂移必须新建 Source Capture。PDF 有文本层直接转录；扫描 PDF 先 OCR 后逐页视觉复核；其他载体按原规则处理。DOCX 正文每个源 `<w:p>` 必须一对一生成独立 `paragraph` block，并用指向该段的 `docx_part` locator；禁止把相邻段落合并，也不要把阅读 A/B/C/D 等独立篇目标记写进正文。两篇写作必须保留源顺序：题干 →（续写标题与逐段材料）→ 独立 `注意` 结构 → 框内给定标题/称呼或两条续写开头语；`注意` 保留源本来的组合段，或保留“注意：”及其后一个或多个编号段，不得为了统一视觉而合段；必须含词数且与 `wordCountTarget` 一致，源有答题格式或其他编号说明时一字不漏。续写 `material` 每项一对一对应一个源段落，给定标题、称呼和开头语不得混进题干或材料。DOCX 初始化时自动产生不可变 PDF rendition，形状绘图从 rendition 按页裁。语义表格必须为 `table`，整表截图只能作 `visual_proof`。当前媒体助手只允许确定性提取/裁剪；清晰图只裁准和摆准。未来低清图若启用AI辅助候选，必须保留原图、禁止擦水印，绑定原图/候选digest，经审卷页并排及 overlay/闪烁逐项人工确认后，才可由三面共同引用同一候选；该确认gate实现前仍不得生成式重画。用 `universal-nck1.mjs extract-docx-media` 或 `crop-pdf` 确定性生成媒体。
    应用文在「注意」后还有素材/图片、末尾另有给定语时，producer 不得仅凭单格表格自动判为答题框。Agent 逐页确认后，可在 finalize OCR 报告 / spelling / Candidate 摘要之前运行 `node scripts/import-pipeline/ocr-proofread.mjs writing-givens <paperId> --group <groupId> --refs <blockId1,blockId2,...> --agent-confirmed`。按 `givenSkeleton` 顺序显式列出全部源 block ID，命令只升级为 v7 并写入 `writingTask.givenBlockRefs`，不推断、移动或改写原文字/角色；它会清掉 producer 对该应用文报的 `*_WRITING_SKELETON_AMBIGUOUS` issue（确认本身就是对它的回答），不清除其他 issues，其他 issue 仍在时照旧拒绝落盘（2026-12-10，太原 2025 二模实跑发现停单与命令互相卡死）。校验不通过则不落盘。它沿用既有 Agent 编辑 Materialization 的机制：producer receipt/review 不变，inspect 显示 `agent_modified`，随后仍走 verify/build 和 digest-bound Teacher Confirmation。预览可加 `--output <path>`；读取树外只读输入时使用 `--input <materialization.json> --output <different-path>`，不会覆盖来源。
    「注意」说框里印有题目、首句、结束语或格式，写作框却是空的，`after-proofread` 在摘要绑定之前停单（质检 G1），不得当成原卷空框。先找原文：试题页、答案、答题卡，再找同一份卷的其他版本（莆田 2026-03 的 PDF 版本本身就漏了这块）。找不到时按 Owner 2026-12-21 的规则：写信、写邮件且题干写明收信人的，运行 `node scripts/import-pipeline/writing-prompt-givens.mjs <paperDir> --letter-to "<收信人>" --reason "<依据>" --write`，印「Dear X,」「Yours,」「Li Hua」；题干写明题目的，把 `--letter-to` 换成 `--title "<题干里的题目>"`；题干定不下来的命令会拒绝，框留空并列给 Owner 定，不自己编；Owner 给了原文、截图或题目的，用 `--owner-part "role=<英文>"`（可重复）加 `--owner-ref "<消息时间和链接，是原卷截图还是拟的>"`。命令写 `writing-givens-review-v1.json` 并记来源，不改 Materialization。仍缺的项在质检 G1 记 source-as-is，写明缺什么、查过哪些材料。任何出口都不印「未收录」之类的说明（ADR-0032，BUB-558）。
-   写作框里每行的上下位置按原页。producer 先看行与行之间的空档（不小于 3 个行高就是留给学生写的地方，上面是题目、称呼、开头句，下面是结束语、落款），再看文字；文字和位置都定不下来的照旧报 `*_WRITING_SKELETON_AMBIGUOUS`。`after-proofread` 再核一遍（质检 G2）：结束语或落款放在了上面、几行粘成一项、没写完的首句当成题目，都停单。对照原页运行 `node scripts/import-pipeline/writing-given-places.mjs <paperDir> --roles "<每行的角色，逗号分隔>" --reason "<原页怎么印的>" --write`，写进 `writing-givens-review-v1.json` 的 `placed`，只记源段落和角色，不存文字，不改 Materialization。日记日期可能本来就印在上面，不要一律往下挪（BUB-615）。
+   写作框里每行的上下位置按原页。producer 先看行与行之间的空档（不小于 3 个行高就是留给学生写的地方，上面是题目、称呼、开头句，下面是结束语、落款），再看文字；文字和位置都定不下来的照旧报 `*_WRITING_SKELETON_AMBIGUOUS`。`after-proofread` 再核一遍（质检 G2）：结束语或落款放在了上面、几行粘成一项、没写完的首句当成题目，都停单。对照原页运行 `node scripts/import-pipeline/writing-given-places.mjs <paperDir> --roles "<每行的角色，逗号分隔>" --reason "<原页怎么印的>" --write`，写进 `writing-givens-review-v1.json` 的 `placed`，只记源段落和角色，不存文字，不改 Materialization。日记日期可能本来就印在上面，不要一律往下挪（BUB-615）。原页印在「注意」下面、不在框里的一行（参考词汇之类）角色写 `prompt`，整段移回题目（BUB-655）。
    独立 question_source PDF 中 Reading、cloze 或 grammar-fill 的同一自然段跨页时，保留两份封存 item、原文字和 Materialization block，不在 OCR 中重打整段、不合并或删除历史 correction entry。Agent 对照相邻原页确认同段、续行不缩进后，先运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-plan <paperId> --group <groupId> --items <completeItemId1,completeItemId2> --reason "<原图核读事实>" --output <new-plan.json>`。计划绑定当前 Materialization、原 source bytes、evidence、confirmation 和 receipt 摘要，展示完整源片段及唯一连接空格；命令完整 replay 源与 validator，通过才写计划。核对后运行 `node scripts/import-pipeline/ocr-proofread.mjs paragraph-join-apply <paperId> --plan <new-plan.json> --agent-confirmed`。新计划为 plan-v2，apply 仅升级为 Materialization-v12 并增加 relation-v2 `paragraphJoins`（authority-v78 / adapter-v16）；Canonical 将两片段编成一个自然段，保留两个来源及原 correction 指针。仅接受同文档相邻页、同一源派生 family/slot/group、相邻正文 item/block，期间只能有已确认家具；跳页、夹图、跨组、重复消费、摘要漂移和其他未决 issues 均失败关闭。该入口不自动扫描、推断或批量应用。`--paper-dir <read-only-paper-dir> --output <new-file>` 可生成树外输入的计划/预览，输出须在源目录外，且不得覆盖已有文件。
    新关系接受原封存 confirmation-v2 或 v3，按真实版本完整重放；旧 relation-v1 保留 v3-only 语义。不改 confirmation/evidence/receipt/PDF 字节，不做 v2→v3 重标或同 evidence 重封。Reading 仍只含 text；cloze/grammar-fill 保留原 text/blank_ref 顺序、原题号与 question/blank 映射。每处关系依次重新 plan/apply，后续计划必须绑定上次 apply 后的 Materialization，不共用旧摘要。跨页拆 blank token、多页链、裁空格、删连字符或自动找关系均不支持。本地 receipt 仅证明本地原件闭包；远端 registered revision/confirmation、Teacher Confirmation 及 Review 准入仍按原流程核验。此兼容不放开新 source references 的 producer-version 门禁（PR #613）；新派生产物继续使用 current producer，不能自报旧版本。
    原地应用复用 fast 的 `spelling` 起点 redo：保留旧 Materialization，归档旧 spelling、OCR 更正报告、summaries、metadata、听核 sidecar、references、分页/PDF 与本地 Canonical 派生文件，清除相应完成标记；原 OCR evidence/confirmation/receipt 与 producer receipt 不变。已存在 Candidate/push/preview 或 UNKNOWN 本地证据时拒绝应用，先按原事务只读对账。然后运行 `fast-import.mjs after-proofread <paperId>` 和 `finish`，重做报告绑定、摘要及 Screen/Print/四款 PDF 检查；旧摘要不能直接改 digest 复用。`--agent-confirmed` 是来源关系的作者确认，不是 Teacher Confirmation、Owner approval 或发布授权。
@@ -1002,7 +1040,9 @@ node scripts/import-pipeline/review.mjs preflight <paperId>
    获取真实 PDF、逐页 PNG、slot/page 报告与有界建议；只用 `--break-slots` 和允许的
    `--cover-gaps` 试修，精确页数通过后显式 `--save-plan`。可选
    `pagination-plan.json` 绑定 source/Candidate 并进入 revision bundle；随后仍须
-   `push --resolves <issueId>` 新建不可变 revision。不得手写 CSS、改版心／字体／行高，
+   `push --resolves <issueId>` 新建不可变 revision。上一版有的讲评、段落摘要、检索元数据、
+   复核记录等 JSON 文件（名单见 `server/import-review/carriedFiles.mjs`），这一版缺了会被本机和
+   服务器拦下；确实要去掉，用 `push --removed-files <JSON>` 交 `[{path, reason}]`。不得手写 CSS、改版心／字体／行高，
    不得为找“最优”继续扩大既有 24-render 上限。8/10 页自动方案若使用 PDF-only 的选项库
    fallback，会在 plan 中保存 `allowSplitOptionBank: true` 并由显式重放保持一致；单条选项仍不可拆。
    自动规划失败仍非零退出，但必须使用独立 diagnostic PDF/逐页图片和结构化失败报告继续

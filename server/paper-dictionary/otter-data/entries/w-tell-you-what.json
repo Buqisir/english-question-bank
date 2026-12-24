@@ -16,6 +16,23 @@
         "you",
         "what"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          "i"
+        ],
+        "after": [
+          "we",
+          "we'll",
+          "i'll"
+        ]
+      }
     ]
   },
   "ipa": {

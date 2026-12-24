@@ -3,6 +3,7 @@
 新卷的讲评在送生产前写好、复核、装回，线上只出一版（Owner 2026-12-23，BUB-625）：
 走 `fast-import.mjs lecture <id>`，步骤见 [云端导题](../../.agents/skills/importing-papers-cloud/SKILL.md) 第 2、5 节。
 模拟卷一位复核、真题两位独立复核，由脚本派单并核对每条意见都有结论。
+听力讲解不论什么卷都由两位独立复核，由 `finish` 派单，复核完才放行本机预览和送审（BUB-680）。
 本文其余部分用于**已经送审或上线的卷**补讲评、改讲评。
 
 ## 已送审版本抽查
@@ -55,6 +56,8 @@ split -b 90m work.tgz work.tgz.part-   # 单个文件超过 90 MB 时
 node scripts/import-pipeline/lecture-redo.mjs merge --work "$work"
 pdftoppm -r 120 -png "$work/ready/bundle/products/analysis.pdf" "$work/analysis-page"
 ```
+
+旧听力解析的中文译文有个别错字（人名写错等）时，merge 加 `--listening-translation fix.json`，内容为 `{materialId, before, after, reason}`，一次只改一处中文，听力其余内容不变。逐句译文里也有同样的字时会拒绝；要和 `--only` 选中的别组草稿一起合，不能与重写的听力草稿同用。
 
 逐页核对题号、解析和排版。通过后只把 `drafts/` 目录提交到同一分支的 `drafts/` 下并推送（不推整个 work，不推 `ready/`）。分支推不上时推到自己的会话分支，在工单写明分支名。在工单回报改过的题组和检查结果。
 

@@ -3,6 +3,8 @@
 // a closing line, date or signature on top, or stored several lines as one (rule G2).
 //   --roles "salutation,closing"   one role per printed line, in printed order:
 //                                  title, salutation, opening (above the writing room), closing, signature (below).
+//                                  `prompt` gives a line back to the prompt: the original prints it there,
+//                                  right under the notice, above the writing room.
 //                                  Without --roles: what the lines' places on the page say.
 // Writes writing-givens-review-v1.json (ADR-0032) in the paper directory. The text stays the source's.
 //
@@ -17,11 +19,22 @@ import { WRITING_GIVENS_REVIEW_FILE, WRITING_GIVENS_REVIEW_SCHEMA_VERSION } from
 import { blockText, givenPlacement } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
 import { resolveWritingGivenBlocks } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { checkGivenPlaces, givenLines } from '../../shared/paper-qa/writingGivenRoles.mjs'
+import { checkGivenPlaces, givenLines, roomBetween, WRITING_ROOM_LINES } from '../../shared/paper-qa/writingGivenRoles.mjs'
 
 function fail(message) {
   // The repair command skips a finding stopped with this code, as for the prompt-settled parts.
   throw Object.assign(new Error(`写作框的位置没有改：${message}`), { code: 'WRITING_PROMPT_GIVENS_STOPPED' })
+}
+
+// The page itself must say so: each line sits on the page right under the prompt line before it.
+export function requirePromptPlace(group, lines, wanted) {
+  for (const [index, { blockId, line, text }] of lines.entries()) {
+    if (wanted[index] !== 'prompt') continue
+    if (line !== undefined) fail(`「${text}」和别的行粘成一段，只能整段放回题目`)
+    const at = group.blocks.findIndex(block => block.blockId === blockId)
+    const room = roomBetween(group.blocks[at - 1], group.blocks[at])
+    if (room === null || room < -0.5 || room >= WRITING_ROOM_LINES) fail(`「${text}」在原页上没有紧跟着题目`)
+  }
 }
 
 export function planWritingGivenPlaces({ paperDir, roles, reason }) {
@@ -46,7 +59,8 @@ export function planWritingGivenPlaces({ paperDir, roles, reason }) {
     return split.length > 1 ? split.map((line, index) => ({ blockId: given.blockId, line: index, text: line.text })) : [{ blockId: given.blockId, text: given.text }]
   })
   if (wanted.length !== lines.length) fail(`框里印了 ${lines.length} 行（${lines.map(line => line.text).join(' / ')}），角色给了 ${wanted.length} 个`)
-  if (wanted.some(role => !givenPlacement(role))) fail('角色只能是 title、salutation、opening、closing、signature')
+  if (wanted.some(role => role !== 'prompt' && !givenPlacement(role))) fail('角色只能是 title、salutation、opening、closing、signature，或放回题目的 prompt')
+  if (wanted.includes('prompt')) requirePromptPlace(group, lines, wanted)
   if (lines.length === givens.length && wanted.every((role, index) => role === givens[index].role)) fail('和现在的一样，不用改')
   const placed = lines.map(({ blockId, line }, index) => ({ blockId, ...(line === undefined ? {} : { line }), role: wanted[index] }))
   const review = { schemaVersion: WRITING_GIVENS_REVIEW_SCHEMA_VERSION, paperId: derived.materialization.paperId,
@@ -56,7 +70,7 @@ export function planWritingGivenPlaces({ paperDir, roles, reason }) {
   if (applied.issues.length) fail(`写入后推导不通过：${applied.issues[0].message}`)
   const after = applied.source.groups.find(candidate => candidate.groupId === group.groupId)
   const text = new Map(after.content.blocks.map(block => [block.nodeId, blockText(block)]))
-  return { review, bytes, printed: after.variant.givenSkeleton.parts.map(part => ({ role: part.role, placement: part.placement, text: text.get(part.blockRef) })) }
+  return { review, bytes, printed: (after.variant.givenSkeleton.parts ?? []).map(part => ({ role: part.role, placement: part.placement, text: text.get(part.blockRef) })) }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

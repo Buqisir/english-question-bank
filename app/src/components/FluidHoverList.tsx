@@ -1,7 +1,7 @@
 /**
  * A list container whose hover highlight stays on the nearest item instead of
  * blinking at gaps. Wraps `useFluidHover`; the highlight is the container's
- * `::before` (see `.fluid-hover-list` in App.css), so the children stay
+ * `::before` (see `.fluid-hover-list` in FluidHoverList.css), so the children stay
  * whatever they already are — `<li>`s, buttons, chips.
  *
  * Items must be `position: relative` (or otherwise stacked above the

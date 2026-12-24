@@ -16,6 +16,21 @@
         "world",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "complex",
+          "difference",
+          "good",
+          "trouble",
+          "opportunity",
+          "opportunities",
+          "possibility",
+          "possibilities",
+          "pain"
+        ]
+      }
     ]
   },
   "ipa": {

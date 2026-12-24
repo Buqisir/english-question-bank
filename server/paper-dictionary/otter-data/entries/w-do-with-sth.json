@@ -26,6 +26,19 @@
         "do",
         "with"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "man",
+          "woman",
+          "partner",
+          "partners",
+          "trainees",
+          "friends",
+          "classmates"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -14,6 +14,14 @@
         "that's",
         "right"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "for",
+          "next"
+        ]
+      }
     ]
   },
   "ipa": {

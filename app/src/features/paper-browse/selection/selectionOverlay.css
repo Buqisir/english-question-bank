@@ -203,10 +203,6 @@
   outline-offset: 2px;
 }
 
-.paper-selection-copied-icon {
-  color: var(--eqb-color-success, #1FA062);
-}
-
 .paper-selection-card-status {
   margin: 0;
   padding: 2px 0 4px;
@@ -376,13 +372,6 @@
   margin: 4px 0 0;
   color: var(--eqb-color-text-muted, #6b6e68);
   font-size: var(--eqb-font-size-xs, 12px);
-  line-height: 1.45;
-}
-
-.paper-dictionary-missing {
-  margin: 4px 0;
-  color: var(--eqb-color-text-muted, #6b6e68);
-  font-size: var(--eqb-font-size-sm, 14px);
   line-height: 1.45;
 }
 
@@ -591,22 +580,6 @@
   vertical-align: middle;
 }
 
-.paper-dictionary-sense-error {
-  color: var(--eqb-color-danger, #dc2626);
-}
-
-.paper-dictionary-sense-retry {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  margin-left: 6px;
-  font: inherit;
-  color: var(--eqb-color-text-strong, #1f1f1d);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .paper-dictionary-sense-skeleton-row {
   flex: 1;
   min-width: 0;
@@ -622,17 +595,6 @@
   background: color-mix(in srgb, var(--eqb-color-text-strong, #1f1f1d) 10%, transparent);
   vertical-align: middle;
 }
-
-.paper-dictionary-skeletons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-}
-
-/* 原来这里是三条自己画的灰条 .paper-dictionary-skeleton-line（字色 10%、圆角 4、不动，第 2、3 条宽 82% / 58%）：
- * 2026-11-15 第二轮换成共用 Skeleton（shared-ui/waiting.css），宽度改由 DictionaryCard.tsx 给，三条删了（grep 过没人用）。
- * 上面 .paper-dictionary-skeletons 的排法（一列、间距 8）留着，现在挂在 SkeletonGate 的区域上。 */
 
 .paper-dictionary-machine {
   margin-left: auto;
@@ -698,7 +660,6 @@
   .paper-sentence-analysis .sa-inserted,
   .paper-sentence-analysis .sa-relations,
   .paper-sentence-analysis .sa-guides,
-  .paper-sentence-analysis .sa-summary-link,
   .paper-sentence-analysis .sa-main-btn,
   .paper-sentence-analysis .sa-zh-hit {
     animation: none !important;
@@ -732,10 +693,29 @@
   text-underline-offset: 4px;
 }
 
+/* 阅读小卡开着时，它讲的那个词组（BUB-647）。只垫底色，不碰字色和下划线，和生词标记、讲评高亮叠得上。 */
+::highlight(reading-card) {
+  background-color: var(--eqb-color-state-selected);
+}
+
+/* 词汇报告的标色（vocabMarks.ts，BUB-634）：超纲红字加实线，只在 3100 的黄字加点线。字用语义色的小字档（看得清），
+ * 不用底色（讲评已用绿底、黄底）。优先级 -1，点词、跳回和生词本的标记画在它上面。 */
+::highlight(vocab-off) {
+  color: var(--eqb-color-danger-text);
+  text-decoration: underline solid var(--eqb-color-danger-text) 1.5px;
+  text-underline-offset: 3px;
+}
+::highlight(vocab-late) {
+  color: var(--eqb-color-warning-text);
+  text-decoration: underline dotted var(--eqb-color-warning) 2px;
+  text-underline-offset: 3px;
+}
+
 /* 打印、导出 PDF 不带这些屏幕标记（卷面打印件和没打开词典时一模一样）。 */
 @media print {
   ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
-  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark) {
+  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark), ::highlight(reading-card),
+  ::highlight(vocab-off), ::highlight(vocab-late) {
     background-color: transparent;
     color: currentcolor;
     text-decoration: none;

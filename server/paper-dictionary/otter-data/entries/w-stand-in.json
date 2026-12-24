@@ -30,6 +30,18 @@
         "stood",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "for",
+          "as"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

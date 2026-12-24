@@ -30,6 +30,7 @@ import {
   NCK1_OCR_CONFIRMATION_FILE_NAME,
   NCK1_OCR_EVIDENCE_FILE_NAME,
 } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
+import { readWritingRoleEntries } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
   assertNck1ImageBundlePageArtifacts,
@@ -45,7 +46,7 @@ export const NCK1_MATERIALIZATION_BINDING_MISMATCH_MESSAGE =
 
 const DOCX_PRODUCER = Object.freeze({
   version: NCK1_DOCX_MATERIALIZATION_PRODUCER_VERSION,
-  historicalVersions: ['nck1-docx-materialization-producer-v9', 'nck1-docx-materialization-producer-v11', 'nck1-docx-materialization-producer-v12', 'nck1-docx-materialization-producer-v13', 'nck1-docx-materialization-producer-v14', 'nck1-docx-materialization-producer-v15', 'nck1-docx-materialization-producer-v16', 'nck1-docx-materialization-producer-v17', 'nck1-docx-materialization-producer-v18', 'nck1-docx-materialization-producer-v19', 'nck1-docx-materialization-producer-v20', 'nck1-docx-materialization-producer-v21', 'nck1-docx-materialization-producer-v22'],
+  historicalVersions: ['nck1-docx-materialization-producer-v9', 'nck1-docx-materialization-producer-v11', 'nck1-docx-materialization-producer-v12', 'nck1-docx-materialization-producer-v13', 'nck1-docx-materialization-producer-v14', 'nck1-docx-materialization-producer-v15', 'nck1-docx-materialization-producer-v16', 'nck1-docx-materialization-producer-v17', 'nck1-docx-materialization-producer-v18', 'nck1-docx-materialization-producer-v19', 'nck1-docx-materialization-producer-v20', 'nck1-docx-materialization-producer-v21', 'nck1-docx-materialization-producer-v22', 'nck1-docx-materialization-producer-v23'],
   sourceDigest: nck1DocxProducerSourceDigest,
   produce: produceNck1DocxMaterialization,
   reviewName: 'nck1-docx-materialization-review-v1.json',
@@ -55,7 +56,7 @@ const DOCX_PRODUCER = Object.freeze({
 
 const PDF_PRODUCER = Object.freeze({
   version: NCK1_PDF_MATERIALIZATION_PRODUCER_VERSION,
-  historicalVersions: ['nck1-pdf-materialization-producer-v6', 'nck1-pdf-materialization-producer-v8', 'nck1-pdf-materialization-producer-v9', 'nck1-pdf-materialization-producer-v10', 'nck1-pdf-materialization-producer-v11', 'nck1-pdf-materialization-producer-v12', 'nck1-pdf-materialization-producer-v13', 'nck1-pdf-materialization-producer-v14', 'nck1-pdf-materialization-producer-v15', 'nck1-pdf-materialization-producer-v16', 'nck1-pdf-materialization-producer-v17', 'nck1-pdf-materialization-producer-v18', 'nck1-pdf-materialization-producer-v19'],
+  historicalVersions: ['nck1-pdf-materialization-producer-v6', 'nck1-pdf-materialization-producer-v8', 'nck1-pdf-materialization-producer-v9', 'nck1-pdf-materialization-producer-v10', 'nck1-pdf-materialization-producer-v11', 'nck1-pdf-materialization-producer-v12', 'nck1-pdf-materialization-producer-v13', 'nck1-pdf-materialization-producer-v14', 'nck1-pdf-materialization-producer-v15', 'nck1-pdf-materialization-producer-v16', 'nck1-pdf-materialization-producer-v17', 'nck1-pdf-materialization-producer-v18', 'nck1-pdf-materialization-producer-v19', 'nck1-pdf-materialization-producer-v20'],
   sourceDigest: nck1PdfProducerSourceDigest,
   produce: produceNck1PdfMaterialization,
   reviewName: 'nck1-pdf-materialization-review-v1.json',
@@ -65,7 +66,7 @@ const PDF_PRODUCER = Object.freeze({
 
 const OCR_PRODUCER = Object.freeze({
   version: NCK1_OCR_MATERIALIZATION_PRODUCER_VERSION,
-  historicalVersions: ['nck1-ocr-materialization-producer-v6', 'nck1-ocr-materialization-producer-v7', 'nck1-ocr-materialization-producer-v9', 'nck1-ocr-materialization-producer-v11', 'nck1-ocr-materialization-producer-v13', 'nck1-ocr-materialization-producer-v15', 'nck1-ocr-materialization-producer-v17', 'nck1-ocr-materialization-producer-v19', 'nck1-ocr-materialization-producer-v21', 'nck1-ocr-materialization-producer-v23', 'nck1-ocr-materialization-producer-v25', 'nck1-ocr-materialization-producer-v27', 'nck1-ocr-materialization-producer-v30'],
+  historicalVersions: ['nck1-ocr-materialization-producer-v6', 'nck1-ocr-materialization-producer-v7', 'nck1-ocr-materialization-producer-v9', 'nck1-ocr-materialization-producer-v11', 'nck1-ocr-materialization-producer-v13', 'nck1-ocr-materialization-producer-v15', 'nck1-ocr-materialization-producer-v17', 'nck1-ocr-materialization-producer-v19', 'nck1-ocr-materialization-producer-v21', 'nck1-ocr-materialization-producer-v23', 'nck1-ocr-materialization-producer-v25', 'nck1-ocr-materialization-producer-v27', 'nck1-ocr-materialization-producer-v30', 'nck1-ocr-materialization-producer-v33'],
   sourceDigest: nck1OcrProducerSourceDigest,
   produce: produceNck1OcrMaterialization,
   reviewName: 'nck1-ocr-materialization-review-v1.json',
@@ -87,7 +88,8 @@ const OCR_PRODUCER = Object.freeze({
       confirmation: existsSync(confirmationPath)
         ? JSON.parse(readFileSync(confirmationPath, 'utf8'))
         : null,
-      writingRoleDeclarations: roleFile ? (roleFile.entries ?? roleFile) : null,
+      // Read as written: an older paper may leave out the task of a not-writing entry, and its receipt binds that.
+      writingRoleDeclarations: Array.isArray(roleFile) ? roleFile : roleFile?.entries ?? roleFile,
     }
   },
 })
@@ -235,7 +237,7 @@ export function inspectNck1Materialization({ paperDir, manifest }) {
   // Confirmation v3 has a separate lineage; v6/v7 never attested its visuals.
   const historicalVersions = producer === OCR_PRODUCER
     && producerInputs.confirmation?.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
-    ? ['nck1-ocr-materialization-producer-v8', 'nck1-ocr-materialization-producer-v10', 'nck1-ocr-materialization-producer-v12', 'nck1-ocr-materialization-producer-v14', 'nck1-ocr-materialization-producer-v16', 'nck1-ocr-materialization-producer-v18', 'nck1-ocr-materialization-producer-v20', 'nck1-ocr-materialization-producer-v22', 'nck1-ocr-materialization-producer-v24', 'nck1-ocr-materialization-producer-v26', 'nck1-ocr-materialization-producer-v28', 'nck1-ocr-materialization-producer-v29', 'nck1-ocr-materialization-producer-v31', 'nck1-ocr-materialization-producer-v32'] : producer.historicalVersions
+    ? ['nck1-ocr-materialization-producer-v8', 'nck1-ocr-materialization-producer-v10', 'nck1-ocr-materialization-producer-v12', 'nck1-ocr-materialization-producer-v14', 'nck1-ocr-materialization-producer-v16', 'nck1-ocr-materialization-producer-v18', 'nck1-ocr-materialization-producer-v20', 'nck1-ocr-materialization-producer-v22', 'nck1-ocr-materialization-producer-v24', 'nck1-ocr-materialization-producer-v26', 'nck1-ocr-materialization-producer-v28', 'nck1-ocr-materialization-producer-v29', 'nck1-ocr-materialization-producer-v31', 'nck1-ocr-materialization-producer-v32', 'nck1-ocr-materialization-producer-v34', 'nck1-ocr-materialization-producer-v35'] : producer.historicalVersions
   const acceptedVersions = [producerVersion, ...historicalVersions]
   if (receipt.schemaVersion !== producer.receiptSchemaVersion
     || !acceptedVersions.includes(receipt.producerVersion)
@@ -262,6 +264,7 @@ export function inspectNck1Materialization({ paperDir, manifest }) {
     'nck1-docx-materialization-producer-v20',
     'nck1-docx-materialization-producer-v21',
     'nck1-docx-materialization-producer-v22',
+    'nck1-docx-materialization-producer-v23',
     'nck1-pdf-materialization-producer-v10',
     'nck1-pdf-materialization-producer-v11',
     'nck1-pdf-materialization-producer-v12',
@@ -272,6 +275,7 @@ export function inspectNck1Materialization({ paperDir, manifest }) {
     'nck1-pdf-materialization-producer-v17',
     'nck1-pdf-materialization-producer-v18',
     'nck1-pdf-materialization-producer-v19',
+    'nck1-pdf-materialization-producer-v20',
     'nck1-ocr-materialization-producer-v11',
     'nck1-ocr-materialization-producer-v12',
     'nck1-ocr-materialization-producer-v13',
@@ -294,6 +298,9 @@ export function inspectNck1Materialization({ paperDir, manifest }) {
     'nck1-ocr-materialization-producer-v30',
     'nck1-ocr-materialization-producer-v31',
     'nck1-ocr-materialization-producer-v32',
+    'nck1-ocr-materialization-producer-v33',
+    'nck1-ocr-materialization-producer-v34',
+    'nck1-ocr-materialization-producer-v35',
   ].includes(receipt.producerVersion)
   if ((requiresPartition && !partitionDigest)
     || (partitionDigest && (!listeningPartition
@@ -368,6 +375,9 @@ function preserveFailedPdfForOcr(manifest, documents, outputPath) {
   rmSync(outputPath)
 }
 
+// New output needs every role's task: without it a sample heading is lost and the essay with it.
+const assertWritingRoleTasks = ({ writingRoleDeclarations }) => { if (writingRoleDeclarations) readWritingRoleEntries(writingRoleDeclarations) }
+
 export function runNck1MaterializationJobUnlocked({ paperDir, manifest }) {
   if (![
     'universal-nck1-source-manifest-v1',
@@ -428,6 +438,8 @@ export function runNck1MaterializationJobUnlocked({ paperDir, manifest }) {
         receiptPath,
       }
     }
+    // Before the retained output goes.
+    assertWritingRoleTasks(producerInputs)
     if (
       producer.allowSourceInputRevision
       && receipt.schemaVersion === producer.receiptSchemaVersion
@@ -451,6 +463,7 @@ export function runNck1MaterializationJobUnlocked({ paperDir, manifest }) {
     error.code = NCK1_MATERIALIZATION_BINDING_MISMATCH
     throw error
   }
+  assertWritingRoleTasks(producerInputs)
   const produced = producer.produce({
     paperId: manifest.paperId,
     documents,

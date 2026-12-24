@@ -110,6 +110,9 @@
 .paper-vocabulary-body .otter-example strong { color: var(--eqb-color-text-strong); }
 .paper-vocabulary-body .otter-source { min-height: 0; height: auto; padding: 0; vertical-align: baseline; color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 
+.paper-vocabulary-tab { justify-self: start; }
+.paper-vocabulary-title .paper-vocabulary-print { justify-self: end; margin-top: calc(var(--eqb-space-1) * -1 - 32px); }
+
 .paper-vocabulary-print-head,
 .paper-vocabulary-recall,
 .paper-vocabulary-count-print { display: none; }

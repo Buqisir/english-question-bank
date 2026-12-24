@@ -19,6 +19,9 @@
 - 检查自己启动 `server/api.mjs` 时，环境变量里在 `...process.env` 后面展开 `checkDataRoots(临时目录)`
   （`scripts/lib/checkDataRoots.mjs`），否则数据会落进仓库的 `data/`，影响同时或之后跑的检查；
   `verify-architecture-housekeeping.mjs` 会拦。（BUB-582，2026-12-22）
+- 检查里起 Vite 不用管依赖缓存：预检和 CI 的运行器给每个检查一个单独的缓存目录（`EQB_VITE_CACHE_DIR`，`app/vite.config.ts` 会读），
+  用完就删；`verify.yml` 里直接用 `node` 跑的没有这层，但它们是依次跑的。只有写了 `configFile: false` 的要自己设 `cacheDir`。手动同时跑几个检查时没有这层隔离，要各设一个目录，
+  不然页面可能收到 504 白屏。（BUB-659，2026-12-23）
 - 失败的检查在 origin/main 上复跑，只有同一条断言也失败才算本机环境或原有问题、不拦。main 上因为别的原因失败要拦；
   没真的跑起来的（缺包、缺程序、缺浏览器、端口被占、服务没起来、内存或磁盘不够、中途被杀）两边一样也拦，因为什么都没测到。
   跳过的会在结尾列出名字。（BUB-614，2026-12-23。起因：没装依赖的工作树 78 项里 43 项缺包，全被放行。）
@@ -37,6 +40,12 @@
   5 轮；变基有冲突、等超过 40 分钟或等到红灯就停下报告。`--no-wait` 只在 Owner 要求急推时用。
   （Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，部署失败，
   ecc24cc8 没有单独上线。）
+- `ship-main --preflight --push` 把预检搬到 GitHub：提交先推到 `preflight/<提交号前 12 位>`，跑和 main 一样的整套 Verify，
+  本机只做 app build；20 个 job 全绿才把同一个提交推上 main，main 的 Verify 认这次结果，不跑第二遍（24 小时内；在 GitHub 上
+  手动重跑 main 的 Verify 就一定全跑）。红了会列出是哪些检查；要改代码就修好再跑，确认是偶发才重跑失败的 job，再运行同一条命令接着等。
+  提交变了或 main 前进要变基，就是新提交，重新验。叠在前一笔上的提交可以先不加 `--push` 跑预检，前一笔原样进 main 后直接推。
+  整套 Verify 占 18 台机器，一次只跑一套，脚本会等别的跑完；先后由协调排。`preflight/` 分支的内容是公开的，和 main 一样不能带私密数据；
+  分支用完留着，脚本不删。预检期间 main 前进了，脚本会停掉这一跑、变基后重来。（Owner 2026-12-23 定，BUB-676。起因：本机一次只能跑一个浏览器检查，一轮预检约 1 小时，换一次版本就重来。）
 - 推前小检之外，改动风险大时仍可用 `node scripts/verify-ci.mjs --changed --base-ref origin/main --plan-json`
   看档位；非 `all` 时去掉 `--plan-json` 执行。
 - 跑 `git diff --check origin/main...HEAD`，实际操作受影响行为。检查改动和直接调用方，改共享 token 时按实际使用页面选检查。

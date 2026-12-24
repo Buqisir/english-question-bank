@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { verifyDrawingAreaProductPolicy } from './verify-application-drawing-area.mjs'
 await verifyDrawingAreaProductPolicy()
 import { readFileSync } from 'node:fs'
-import { applyStudentProductLayout, planStudentProductPdf, renderExplicitStudentProductPdf, studentProductPolicy } from '../server/draft-paper/studentProductPdf.mjs'
+import { applyStudentProductLayout, HEADING_FIGURE_FIX_CSS, planStudentProductPdf, renderExplicitStudentProductPdf, studentProductPolicy } from '../server/draft-paper/studentProductPdf.mjs'
 import { validatePaperPaginationPlan, paginationPlanEdition, productPageLimitsForPlan, productPlanAuthorization } from '../server/paper-import/paginationPlan.mjs'
 import { renderPaginatedPaper } from '../server/draft-paper/paginationRenderer.mjs'
+import { rendererPaperFontCss } from '../server/paper-fonts.mjs'
+import { buildPrintHtml } from '../server/print-renderer.mjs'
 import { closeChromiumPool } from '../server/draft-paper/chromiumPool.mjs'
 import { applyPlannedGroupBreaks, searchFixedPagePdf, inspectGroups } from '../server/draft-paper/fixedPagePdfPlanner.mjs'
 import { reviewPaginationMetadata } from '../server/import-review/reviewPagination.mjs'
@@ -231,6 +233,51 @@ assert.deepEqual(mediaRestored.layout.answerBoxHeightsMm, { application: 65, con
 }
 await assert.rejects(() => planStudentProductPdf(html, { edition: 'largeComplete', render: async () => ({ pageCount: 13, inspection }) }),
   error => error.code === 'PAPER_FIXED_PAGE_IMPOSSIBLE')
+// BUB-635: only a paper with a heading+figure pair that otherwise fits nowhere gets the pair's break fix.
+{
+  const paired = html.replace('</body>', '<div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle"></p></div></body>')
+  assert.notEqual(paired, html)
+  const fixed = source => source.includes('data-pdf-heading-figure-fix="v1"')
+  const sources = []
+  const render = async source => { sources.push(source); return { pageCount: fixed(source) ? 12 : 13, inspection } }
+  const result = await planStudentProductPdf(paired, { edition: 'largeComplete', render })
+  assert.equal(result.pageCount, 12)
+  assert.equal(fixed(sources[0]), false)
+  const replay = await renderExplicitStudentProductPdf(paired, { edition: 'largeComplete', layout: result.layout,
+    plannedBreakGroupIds: result.plannedBreakGroupIds, render })
+  assert.equal(replay.pageCount, 12)
+  assert.equal(result.searchedCandidates, result.timing.candidates.length, 'both passes are counted')
+  assert.equal(result.timing.candidates.at(-1).index, result.timing.candidates.length)
+  // A plan chosen with the fix can overflow on the replay's first, unfixed pass.
+  const overflow = () => Object.assign(new Error('overflow'), { code: 'PAPER_LAYOUT_OVERFLOW' })
+  const replayOverflow = html => renderExplicitStudentProductPdf(html, { edition: 'largeComplete', layout: result.layout,
+    plannedBreakGroupIds: result.plannedBreakGroupIds, render: async source => {
+      if (!fixed(source)) throw overflow()
+      return { pageCount: 12, inspection }
+    } })
+  const recovered = await replayOverflow(paired)
+  assert.equal(recovered.pageCount, 12)
+  assert.deepEqual([recovered.searchedCandidates, recovered.timing.candidates.map(row => row.error)], [2, ['PAPER_LAYOUT_OVERFLOW', undefined]])
+  await assert.rejects(() => replayOverflow(html), { code: 'PAPER_LAYOUT_OVERFLOW' })
+  // Only "does not fit" may widen the import's page limit: a timeout in the second pass stays a timeout.
+  const secondPass = code => planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => {
+    if (fixed(source)) throw Object.assign(new Error(code), { code })
+    return { pageCount: 13, inspection }
+  } })
+  await assert.rejects(() => secondPass('PDF_RENDER_TIMEOUT'), error => error.code === 'PDF_RENDER_TIMEOUT'
+    && error.timing.candidates.at(-1).error === 'PDF_RENDER_TIMEOUT' && error.timing.candidates.length > 1
+    && error.searchedCandidates === error.timing.candidates.length)
+  await assert.rejects(() => secondPass('PAPER_LAYOUT_OVERFLOW'), { code: 'PAPER_FIXED_PAGE_IMPOSSIBLE' })
+  // The fix only reaches a subtitle, so a title over a figure earns no second search.
+  sources.length = 0
+  await assert.rejects(() => planStudentProductPdf(paired.replace('canonical-reading-subtitle', 'canonical-reading-title'),
+    { edition: 'largeComplete', render: async source => { sources.push(source); return { pageCount: 13, inspection } } }),
+  { code: 'PAPER_FIXED_PAGE_IMPOSSIBLE' })
+  assert.equal(sources.some(fixed), false)
+  sources.length = 0
+  await planStudentProductPdf(paired, { edition: 'largeComplete', render: async source => { sources.push(source); return { pageCount: 12, inspection } } })
+  assert.equal(sources.some(fixed), false, 'a layout that already fits keeps its CSS')
+}
 
 // Keqiao: 27–32mm cannot contain the supplied continuation starters. These
 // known box-content failures must leave the cover-lift fallback reachable,
@@ -628,6 +675,23 @@ try {
     if (split) await assert.rejects(replay, error => error.code === 'PAPER_FIXED_PAGE_IMPOSSIBLE')
     else assert.equal((await replay()).pageCount, 1)
   }
+  // BUB-635: with the pair's break fix, a subtitle still shares its figure's page wherever it falls.
+  // The page carries the print renderer's own styles, so losing its atomic pair rule fails here.
+  const printed = buildPrintHtml({ items: [], versionType: 'student', title: 'Pair', paperFontCss: rendererPaperFontCss() })
+  const pairPages = new Set()
+  for (let height = 150; height <= 250; height += 10) {
+    const source = applyStudentProductLayout(printed.replace('</head>', `<style data-pdf-heading-figure-fix="v1">${HEADING_FIGURE_FIX_CSS}</style></head>`)
+      .replace('</body>', `<p style="height:${height}mm">Passage</p><div class="canonical-reading-heading-figure"><p class="canonical-reading-subtitle">Getting there</p>
+      <figure class="canonical-reading-figure" style="height:40mm"></figure></div><p>Tail</p></body>`), layout, 'largeNoListening')
+    const [subtitle, figure] = (await renderPaginatedPaper(source, { inspect: page => page.evaluate(() => {
+      const pages = [...document.querySelectorAll('.pagedjs_page')]
+      return ['.canonical-reading-subtitle', '.canonical-reading-figure'].map(selector =>
+        pages.indexOf(document.querySelector(`.pagedjs_pages ${selector}`).closest('.pagedjs_page')) + 1)
+    }) })).inspection
+    assert.equal(subtitle, figure, `subtitle and figure split at ${height}mm`)
+    pairPages.add(figure)
+  }
+  assert.deepEqual([...pairPages], [1, 2], 'the heights cover both sides of the page end')
   const economyLayout = { ...layout, profile: 'student-friendly-economy-v2', fontSizePt: 10.5 }
   assert.throws(() => applyStudentProductLayout(html, { ...economyLayout, fontSizePt: 12 }, 'largeNoListening'), /Invalid/)
   const balanceHtml = body => `<html><head><style>@page{size:A4;margin: 21mm 24mm 24mm 24mm;}

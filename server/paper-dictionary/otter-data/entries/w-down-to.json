@@ -14,6 +14,28 @@
         "down",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":verb",
+          "earth"
+        ],
+        "notBefore": [
+          "sit",
+          "sat",
+          "walk",
+          "walked",
+          "drive",
+          "hurry",
+          "come",
+          "came",
+          "go",
+          "went",
+          "bent",
+          "bend"
+        ]
+      }
     ]
   },
   "ipa": {

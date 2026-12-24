@@ -93,11 +93,16 @@ function actionsReader({
     e2e: { conclusion: detail?.conclusion === 'success' ? 'success' : detail?.conclusion },
   }),
   onRead,
+  filterBranch = false, // GitHub's own branch filter; off, so the wrong-branch case below still tests our own guard
 } = {}) {
   return async endpoint => {
     onRead?.(endpoint)
     if (endpoint.includes('/pulls/')) return current
-    if (endpoint.includes('/actions/workflows/')) return { workflow_runs: runs, total_count: runs.length }
+    if (endpoint.includes('/actions/workflows/')) {
+      const branch = new URLSearchParams(endpoint.split('?')[1]).get('branch')
+      const found = filterBranch && branch ? runs.filter(({ head_branch }) => head_branch === branch) : runs
+      return { workflow_runs: found, total_count: found.length }
+    }
     if (endpoint.includes('/check-suites/')) return checkSuite
     if (endpoint.includes('/jobs?')) return { jobs, total_count: jobs.length }
     if (endpoint.includes('/attempts/')) return detail
@@ -128,6 +133,11 @@ assert.deepEqual(success.run.jobs.map(({ name }) => name).sort(), [...VERIFY_REQ
 const v5Jobs = VERIFY_REQUIRED_JOBS.map((name, index) => job(name, { id: 60 + index }))
 assert.equal((await readShipCheck(target, actionsReader({ jobs: v5Jobs }))).run.jobs.length, VERIFY_REQUIRED_JOBS.length)
 assert.equal((await readShipMain({ head }, mainReader({ jobs: v5Jobs }))).run.jobs.length, VERIFY_REQUIRED_JOBS.length)
+const mainRun = run({ event: 'push', branch: 'main' })
+const preflightRun = run({ id: 41, suiteId: 51, event: 'push', branch: `preflight/${head.slice(0, 12)}`, conclusion: 'failure' })
+assert.equal((await readShipMain({ head }, mainReader({ runs: [preflightRun, mainRun], detail: mainRun, filterBranch: true }))).run.runId, mainRun.id,
+  'the preflight run of the same commit is neither main nor ambiguous')
+assert.deepEqual(await readShipMain({ head }, mainReader({ runs: [preflightRun], detail: preflightRun, filterBranch: true })), { pending: true }, 'a preflight is not main')
 const historicalJobs = [job('e2e'), job('verify')]
 await assert.rejects(readShipCheck(target, actionsReader({ jobs: historicalJobs })), /missing or ambiguous/,
   'reject the historical successful v1 pair')

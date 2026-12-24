@@ -39,7 +39,10 @@ class FakeAudio extends EventTarget {
   get currentSrc() { return this.#src }
   getAttribute() { return this.#src }
   get currentTime() { return this.#time }
+  /** 有的浏览器不认加载前设的 currentTime。 */
+  ignoresEarlySeek = false
   set currentTime(value) {
+    if (!this.readyState && this.ignoresEarlySeek) return
     this.#time = value
     this.ended = false
     if (!this.readyState) return
@@ -69,7 +72,8 @@ class FakeAudio extends EventTarget {
     this.paused = false
     return new Promise((resolve, reject) => {
       this.#pending.push({ resolve, reject })
-      if (this.readyState) this.later(() => { if (!this.paused) this.#started() })
+      // 手里没数据时浏览器不报 playing，等数据来。
+      if (this.readyState > 2) this.later(() => { if (!this.paused) this.#started() })
     })
   }
   pause() {
@@ -433,4 +437,149 @@ test('从 0 秒放起：停下再接着放，不回到开头', async () => {
   void player.resume()
   await pass(100)
   assert.ok(audio.currentTime >= at, `${at} → ${audio.currentTime}`)
+})
+
+test('句首提前量不越过这段材料的起点（苹果 WebKit）', async () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Safari/604.1' } })
+  try {
+    player.setSource({ url: MP3 })
+    player.play({ start: 10, end: 12 })
+    assert.equal(audio.currentTime, 9.8)
+    player.play({ start: 10, end: 12, floor: 9.9 })
+    assert.equal(audio.currentTime, 9.9)
+    player.play({ start: 0.1, end: 2 })
+    assert.equal(audio.currentTime, 0)
+  } finally { Object.defineProperty(globalThis, 'navigator', original) }
+})
+
+test('别处让它出声（播放条、锁屏）：放过上一段的句末也不停；断网一样报，换音轨一样接着放', async () => {
+  player.setSource(source)
+  const clip = watch(player.play({ start: 4, end: 5 }))
+  await pass(1500)
+  assert.equal(clip.result, 'ended')
+  audio.play()
+  await pass(1000)
+  assert.ok(audio.currentTime > 5.5 && !audio.paused)
+  assert.equal(player.getState().phase, 'playing')
+  audio.breakWith(2)
+  assert.equal(audio.src, MP3)
+  await pass(500)
+  assert.ok(!audio.paused && audio.currentTime > 5.5, String(audio.currentTime))
+  audio.stall()
+  await pass(600)
+  assert.equal(player.getState().phase, 'buffering')
+  audio.breakWith(2)
+  await pass(20)
+  assert.equal(player.getState().phase, 'failed')
+  assert.ok(audio.paused)
+})
+
+test('别处拖着、停着时换音轨：不出声', async () => {
+  player.setSource(source)
+  audio.play()
+  await pass(500)
+  audio.pause()
+  await pass(20)
+  audio.breakWith(3)
+  await pass(500)
+  assert.equal(audio.src, MP3)
+  assert.ok(audio.paused)
+})
+
+test('没放出来之后换段：moveTo 重新加载并停在新位置，不出声', async () => {
+  audio.net[MP3] = 'down'
+  player.setSource({ url: MP3 })
+  player.play({ start: 4, end: 6 })
+  await pass(100)
+  audio.net[MP3] = 'ok'
+  player.moveTo(20)
+  await pass(100)
+  assert.equal(player.getState().phase, 'idle')
+  assert.ok(audio.paused)
+  assert.equal(audio.currentTime, 20)
+})
+
+test('加载前用户拖过进度：加载好不拉回原来的位置', async () => {
+  player.setSource({ url: MP3 })
+  player.moveTo(4)
+  audio.currentTime = 30
+  await pass(50)
+  assert.equal(audio.currentTime, 30)
+})
+
+test('playOn：从停下的地方一直放，没有句末；在这一段之外就从段首放', async () => {
+  const range = { startSeconds: 4, endSeconds: 6 }
+  player.setSource({ url: MP3 })
+  player.playOn(range)
+  await pass(1000)
+  assert.ok(audio.currentTime > 4.5 && audio.currentTime < 5.2, String(audio.currentTime))
+  audio.pause()
+  await pass(20)
+  assert.equal(player.getState().phase, 'idle')
+  player.playOn(range)
+  await pass(1500)
+  assert.ok(audio.currentTime > 6.1, '到哪停由调用处管')
+  audio.pause()
+  await pass(20)
+  player.playOn(range)
+  await pass(500)
+  assert.ok(audio.currentTime > 4.2 && audio.currentTime < 4.8, String(audio.currentTime))
+})
+
+test('playOn 接过正在放的一段：那一段按 stopped 收场，录音不停在句末', async () => {
+  player.setSource({ url: MP3 })
+  const clip = watch(player.play({ start: 4, end: 6 }))
+  await pass(500)
+  let pauses = 0
+  audio.addEventListener('pause', () => { pauses += 1 })
+  player.playOn()
+  await pass(2500)
+  assert.equal(clip.result, 'stopped')
+  assert.equal(pauses, 0, '迟到的 pause 事件会让逐句控制器清掉刚要放的片段')
+  assert.ok(audio.currentTime > 6.5)
+})
+
+test('playOn 时省流量音轨放不了：换回 MP3 从原处接着放，不报 failed', async () => {
+  player.setSource(source)
+  audio.net[OPUS] = 'bad'
+  player.playOn({ startSeconds: 4, endSeconds: 40 })
+  await pass(1000)
+  assert.equal(audio.src, MP3)
+  assert.ok(audio.currentTime > 4.5, String(audio.currentTime))
+  assert.ok(!phases.includes('failed'))
+})
+
+test('playOn 没放出来再按：浏览器不认加载前的跳转，也从断的地方接着放', async () => {
+  audio.ignoresEarlySeek = true
+  player.setSource({ url: MP3 })
+  await pass(20)
+  player.moveTo(20)
+  await pass(20)
+  player.playOn()
+  await pass(3000)
+  audio.breakWith(2)
+  await pass(20)
+  assert.equal(player.getState().phase, 'failed')
+  assert.ok(audio.paused)
+  player.playOn()
+  await pass(500)
+  assert.equal(player.getState().phase, 'playing')
+  assert.ok(audio.currentTime > 22.5 && audio.currentTime < 24, String(audio.currentTime))
+})
+
+test('缓冲着又按一次 playOn：还算同一次缓冲，不闪回 playing；数据来了照样回到 playing', async () => {
+  player.setSource({ url: MP3 })
+  player.playOn()
+  await pass(1000)
+  audio.stall()
+  await pass(2000)
+  assert.equal(player.getState().phase, 'buffering')
+  phases.length = 0
+  player.playOn()
+  await pass(1000)
+  assert.deepEqual(phases, [])
+  audio.heal()
+  await pass(500)
+  assert.deepEqual(phases, ['playing'])
 })

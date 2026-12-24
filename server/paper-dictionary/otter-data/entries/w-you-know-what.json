@@ -16,6 +16,21 @@
         "know",
         "what"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "and",
+          "but",
+          "hey",
+          "well",
+          "do"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

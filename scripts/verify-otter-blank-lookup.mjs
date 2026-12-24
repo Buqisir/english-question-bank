@@ -16,7 +16,7 @@ import { leafLocator } from '../server/paper-dictionary/otter.mjs'
 import { matchSideRows, selectionSpans, spanArgs } from '../server/paper-dictionary/sideLookup.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
-import { alignIndexText, indexRangeOf, leafPieces, locateFocusWord } from '../shared/paper-selection/indexText.mjs'
+import { alignIndexText, indexRangeOf, leafPieces, locateBlockWord, locateFocusWord, wordOrdinal } from '../shared/paper-selection/indexText.mjs'
 import { buildSelectionSourceFromConsumption, streamsFromProjectedGroup } from '../shared/paper-selection/sourceProjection.mjs'
 import { anchorFromSelection, pagePlace } from '../shared/vocabulary-notebook/anchor.mjs'
 import { DEFAULT_FULL_SEED_STORE, seedFullCanonicalStore } from './lib/canonicalFullSeed.mjs'
@@ -47,7 +47,7 @@ try {
   })
   const otter = { entryById: id => ({ entryId: id, kind: entries.get(id).kind, senses: [{ senseId: 's', glossZh: '' }] }) } // 匹配器读的词条不带义项，这里只看词条
 
-  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, other: 0, glossed: 0, words: 0, phrases: 0 }
+  const seen = { papers: 0, slowestChangedMs: 0, cloze: 0, grammar: 0, seven: 0, other: 0, glossed: 0, words: 0, phrases: 0, spots: 0 }
   // 没有空的块（阅读、题干、选项……）：哈希一样，或者只差中文注释的括号；每个词仍换到同一个词。
   function checkPlain(paperId, blocks, stream, leaf, piece) {
     const locator = leaf.sourceParts?.length ? piece.id : leafLocator(leaf)
@@ -64,6 +64,22 @@ try {
     }
   }
 
+  // 词汇报告给的是「这一块里第几个这样写的词」：正文里每个单词都要画在原词上，带空、带中文注释、折行合段的块都一样（BUB-634）。
+  function checkSpots(paperId, blocks, rows, source, stream, leaf, piece) {
+    if (leaf.kind !== 'paragraph') return
+    const block = blocks.find(item => item.blockKind === 'paragraph' && item.groupId === stream.groupId && item.paragraphId === piece.id)
+    const aligned = block && alignIndexText(piece, block.text)
+    if (!aligned) return // 上面已经查过对不上的
+    const points = [...block.text]
+    for (const row of rows.filter(item => item.blockKey === block.blockKey && entries.get(item.entryId).kind === 'word')) {
+      const start = points.slice(0, row.sentenceStart + row.start).join('').length
+      const shown = locateBlockWord(source, { paragraphId: piece.id, word: row.surface, nth: wordOrdinal(block.text, row.surface, start) })
+      assert.deepEqual(shown && [shown.streamId, shown.start - piece.start, shown.end - piece.start],
+        [stream.streamId, ...aligned.toPage(start, start + row.surface.length)], `${paperId} ${piece.id} ${row.surface} 标错了地方\n卷面 ${piece.text}\n底座 ${block.text}`)
+      seen.spots += 1
+    }
+  }
+
   for (const ref of listCurrentPublications(openDatabase)) {
     const paper = await loadPaperForIndex({ openDatabase, paperAssetsDir: assets }, ref)
     if (!paper) continue // 这份卷不在目录里，生产上也不进底座
@@ -75,6 +91,7 @@ try {
       if (!stream.groupId) continue
       const family = FAMILY.exec(stream.groupId)?.[1]
       for (const leaf of stream.leaves) for (const piece of leafPieces(stream.text, leaf)) {
+        checkSpots(ref.paper_id, blocks, rows, source, stream, leaf, piece)
         if (!piece.blanks.length) { checkPlain(ref.paper_id, blocks, stream, leaf, piece); continue }
         seen[family] += 1
         const where = `${ref.paper_id} ${piece.id}`
@@ -128,7 +145,7 @@ try {
   }
   index.close()
   // 样本够不够：三种题都有几十段，单词和短语都真的查到过。
-  assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100 && seen.other > 1000, JSON.stringify(seen))
+  assert(seen.papers >= 25 && seen.cloze >= 80 && seen.grammar >= 80 && seen.seven >= 80 && seen.words > 3000 && seen.phrases > 100 && seen.other > 1000 && seen.spots > 10000, JSON.stringify(seen))
   assert(seen.slowestChangedMs < 100, `改掉末词后 ${Math.round(seen.slowestChangedMs)} ms 才答对不上`)
   console.log(`ok blank paragraphs reach their dictionary rows, both ways: ${JSON.stringify(seen)}`)
 

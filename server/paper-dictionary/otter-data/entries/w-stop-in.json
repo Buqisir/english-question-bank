@@ -26,6 +26,23 @@
         "stops",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "for",
+          "at",
+          "to",
+          "on",
+          "and"
+        ],
+        "notBefore": [
+          ":det",
+          "temporary",
+          "first"
+        ]
+      }
     ]
   },
   "ipa": {

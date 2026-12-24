@@ -16,6 +16,72 @@
         "i",
         "see"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "oh",
+          "ah",
+          "now",
+          "yes",
+          "okay",
+          "ok"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":edge",
+          "oh",
+          "ah",
+          "now",
+          "yes",
+          "okay",
+          "ok",
+          "and",
+          "but",
+          "because",
+          "so",
+          "then",
+          "think",
+          "well",
+          "finally"
+        ],
+        "after": [
+          "what",
+          "why",
+          "how",
+          "where"
+        ]
+      },
+      {
+        "after": [
+          "the",
+          "your",
+          "his",
+          "her",
+          "their",
+          "its"
+        ],
+        "near": [
+          "point",
+          "problem",
+          "difference",
+          "reason",
+          "logic"
+        ],
+        "notNear": [
+          "at",
+          "to",
+          "toward",
+          "towards",
+          "out",
+          "up"
+        ]
+      }
     ]
   },
   "ipa": {

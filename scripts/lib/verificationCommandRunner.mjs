@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 const DEFAULT_MAX_LINE_CHARS = 8_192
 const PROCESS_GROUP_GRACE_MS = 250
@@ -108,6 +111,9 @@ function abortSignalName(signal) {
   return ['SIGINT', 'SIGTERM'].includes(signal?.reason) ? signal.reason : 'SIGTERM'
 }
 
+// Every command gets its own Vite dependency cache (app/vite.config.ts reads the variable). Two checks
+// with different Vite settings otherwise rebuild app/node_modules/.vite under each other, and a page
+// then gets 504 (Outdated Optimize Dep) and stays blank (BUB-659). A cold cache costs about 1 s.
 export async function runVerificationCommand(command, args, {
   cwd,
   maxLineChars = DEFAULT_MAX_LINE_CHARS,
@@ -117,8 +123,18 @@ export async function runVerificationCommand(command, args, {
   onSignal = () => {},
 } = {}) {
   if (abortSignal?.aborted) return signalExitCode(abortSignalName(abortSignal))
+  const viteCacheDir = mkdtempSync(path.join(tmpdir(), 'eqb-vite-'))
+  // A leftover directory costs 16 MB of temp space; throwing here would void the whole precheck.
+  const removeViteCache = () => {
+    try {
+      rmSync(viteCacheDir, { recursive: true, force: true, maxRetries: 3 })
+    } catch (error) {
+      stderr(`Could not remove the temporary Vite cache ${viteCacheDir}: ${error.message}\n`)
+    }
+  }
   const child = spawn(command, args, {
     cwd,
+    env: { ...process.env, EQB_VITE_CACHE_DIR: viteCacheDir },
     detached: process.platform !== 'win32',
     shell: false,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -139,7 +155,10 @@ export async function runVerificationCommand(command, args, {
     signalProcessTree(child, 'SIGTERM')
     interruptTimer = setTimeout(() => {
       signalProcessTree(child, 'SIGKILL')
-      if (!abortSignal) process.exit(signalExitCode(signal))
+      if (!abortSignal) {
+        removeViteCache()
+        process.exit(signalExitCode(signal))
+      }
     }, PROCESS_GROUP_GRACE_MS)
   }
   const onSigint = () => interrupt('SIGINT')
@@ -164,6 +183,7 @@ export async function runVerificationCommand(command, args, {
   })
   await reapLingeringProcessGroup(child)
   await closePromise
+  removeViteCache()
 
   if (interruptTimer) clearTimeout(interruptTimer)
   if (abortSignal) {

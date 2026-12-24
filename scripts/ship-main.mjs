@@ -14,6 +14,9 @@
 //   --resume         上次没跑完或有失败时，只跑还没通过的。只认同一提交、同一 main、同样的依赖和本地数据，
 //                    6 小时内；有一样变了就全部重跑，并说是哪样（BUB-581）。检查自己写的不算变：data/、output/、
 //                    reports/ 里的，和别处运行中新出现的文件（app/、.env 除外）（BUB-590）
+//   --preflight      预检改在 GitHub 上跑（BUB-676，Owner 2026-12-23 定）：把这个提交推到 preflight/ 分支，跑和
+//                    main 一样的整套 Verify，全绿才往下走；本机只做 app build，不跑推前小检。已经绿过的同一
+//                    提交直接沿用，main 的 Verify 也认这次结果，不跑第二遍。一次只跑一套，先后由协调排
 //   --no-wait        不排队，不等上一次推送的 Verify/Deploy（只在 Owner 要求急推时用）
 //
 // 推送排队（Owner 2026-12-08 定。起因：12-08 9:52 PT ecc24cc8 部署中途 af154c75 被推上来，
@@ -45,6 +48,9 @@ import {
   notRun, whyNothingReused, whyNotExcused,
 } from './lib/shipMainFailures.mjs'
 import { readMainRedScripts } from './lib/mainRedScripts.mjs'
+import {
+  otherVerifyRunning, PREFLIGHT_LIMIT_MINUTES, preflightBranch, readPreflight, waitForPreflight,
+} from './lib/shipMainPreflight.mjs'
 import { createImportGraph, selectPageChecks, workflowSeamScripts } from './lib/shipMainPageChecks.mjs'
 import { needsAppBuild, selectShipChecks } from './lib/shipMainSelection.mjs'
 import { runVerificationCommand } from './lib/verificationCommandRunner.mjs'
@@ -67,8 +73,9 @@ const value = (name) => {
   const index = args.indexOf(name)
   return index === -1 ? undefined : args[index + 1]
 }
-const known = new Set(['--push', '--fix-red', '--ci-unknown-ok', '--plan', '--jobs', '--no-wait', '--resume'])
+const known = new Set(['--push', '--fix-red', '--ci-unknown-ok', '--plan', '--jobs', '--no-wait', '--resume', '--preflight'])
 const POLL_MS = Number(process.env.EQB_SHIP_POLL_MS ?? 30_000)
+const PREFLIGHT_LIMIT_MS = Number(process.env.EQB_SHIP_PREFLIGHT_LIMIT_MS ?? PREFLIGHT_LIMIT_MINUTES * 60_000)
 const round = Number(process.env.EQB_SHIP_ROUND ?? 1)
 for (const [index, arg] of args.entries()) {
   if (arg.startsWith('--') && !known.has(arg)) fail(`未知参数 ${arg}`)
@@ -132,7 +139,7 @@ function readMainVerify(sha) {
   const repo = repoSlug()
   if (!repo) return { state: 'unknown', detail: '无法从 origin 地址认出仓库' }
   const result = spawnSync('gh', ['api',
-    `repos/${repo}/actions/workflows/verify.yml/runs?head_sha=${sha}&event=push&per_page=5`,
+    `repos/${repo}/actions/workflows/verify.yml/runs?head_sha=${sha}&branch=main&event=push&per_page=5`,
     '--jq', '.workflow_runs[0] | [.status, (.conclusion // ""), .html_url] | @tsv'], { encoding: 'utf8' })
   if (result.status !== 0) {
     return { state: 'unknown', detail: `gh 查询失败：${(result.stderr || 'no output').trim().split('\n')[0]}` }
@@ -146,8 +153,9 @@ function readMainVerify(sha) {
   if (conclusion === 'cancelled') return { state: 'unknown', detail: `${detail}（被取消，不代表通过）` }
   return { state: 'red', detail }
 }
-function mainRedScripts(sha) {
+function mainRedScripts(sha, branch = 'main') {
   return readMainRedScripts(sha, {
+    branch,
     ghJson,
     jobLog(jobId) {
       const logs = spawnSync('gh', ['api', `repos/${repoSlug()}/actions/jobs/${jobId}/logs`], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -214,11 +222,18 @@ if (spawnSync('git', ['diff', '--check', `${base}...${head}`], { cwd: rootDir, s
   fail('git diff --check 有问题')
 }
 
-// 4. 挑检查。
+// 4. 挑检查。--preflight 不在本机跑它们，只用清单认出 GitHub 上红了哪些。
 step('挑选推前小检')
 const changedFiles = git('diff', '--name-only', `${base}...${head}`).split('\n').filter(Boolean)
 const listing = JSON.parse(execFileSync(process.execPath, ['scripts/verify-ci.mjs', '--list-json'],
   { cwd: rootDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }))
+if (flag('--preflight') && !flag('--plan')) {
+  console.log('--preflight：不在本机跑，整套交给 GitHub 上的预检 Verify')
+  if (needsAppBuild(changedFiles)) await buildApp()
+  await runPreflight()
+  console.log(`\nship-main ${head.slice(0, 9)}：预检 Verify 全绿，总用时 ${seconds(started)}s`)
+  await pushToMain()
+}
 const durations = JSON.parse(readFileSync(path.join(rootDir, 'scripts/lib/verificationDurations.json'), 'utf8'))
 const frequentlyRed = JSON.parse(readFileSync(path.join(rootDir, 'scripts/lib/frequentlyRedChecks.json'), 'utf8')).failures
 const readRepoFile = (file) => {
@@ -272,20 +287,8 @@ if (flag('--plan')) {
   process.exit(0)
 }
 
-// 5. 预检：改了 app/ 或 shared/ 就先 build/typecheck。
-if (build) {
-  step('app build/typecheck')
-  const buildStarted = performance.now()
-  let output = ''
-  const collect = (chunk) => { output += chunk }
-  const status = await runVerificationCommand('npm', ['run', 'build', '--prefix', 'app'],
-    { cwd: rootDir, abortSignal: abort.signal, stdout: collect, stderr: collect })
-  if (status !== 0) {
-    console.log(output.slice(-3000))
-    fail('app build/typecheck 失败')
-  }
-  console.log(`通过，${seconds(buildStarted)}s`)
-}
+// 5. 改了 app/ 或 shared/ 就先 build/typecheck。
+if (build) await buildApp()
 
 // 云端旧容器可能缺检查要用的外部程序：先补装，装不上就说清楚（BUB-582）。
 const stillMissing = ensureCheckTools()
@@ -426,39 +429,112 @@ const passedCount = selection.selected.length - failed.length - [...skipped].fil
 const summary = `ship-main ${head.slice(0, 9)}：跑 ${selection.selected.length} 个检查，${passedCount} 个通过${recoveredAll.length ? `（其中 ${recoveredAll.length} 个重跑后通过）` : ''}${reused.length ? `（其中 ${reused.length} 个沿用同一提交上次的结果）` : ''}，${skipped.size ? `${skipped.size} 个跳过没测到（${[...skipped].map((script) => path.basename(script)).join('、')}），` : ''}`
   + `${failed.length} 个在 origin/main 上同样失败（不拦），留给 CI ${selection.deferred.length} 个，总用时 ${seconds(started)}s`
 console.log(`\n${summary}`)
-if (!flag('--push')) {
-  console.log('没加 --push，不推。')
-  process.exit(0)
-}
-// 检查要跑一两分钟（加上排队可能更久）：推之前确认 HEAD 没变、main 没前进、main 的 Verify 没变红。
-if (git('rev-parse', 'HEAD') !== head) fail('检查期间 HEAD 变了；重跑本脚本')
-git('fetch', '--quiet', 'origin', 'main')
-if (git('rev-parse', 'origin/main') !== base) restartOnNewMain('检查期间 main 已前进')
-if (!flag('--no-wait')) {
-  step('排队：等 main 上一次推送的 Verify 和 Deploy')
-  if (await queueBehindMain(base) === 'moved') restartOnNewMain('排队期间 main 已前进')
-}
-const ciAgain = readMainVerify(base)
-if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`main 的 Verify 是红的：${ciAgain.detail}`)
-step(`git push origin ${head.slice(0, 9)}:refs/heads/main`)
-for (let attempt = 1; attempt <= 4; attempt += 1) {
-  // 让排着的信号先到：已经要求中断就绝不推。
-  await new Promise((resolve) => setTimeout(resolve, 50))
-  if (abort.signal.aborted) fail('已中断，没有推送')
-  const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/main`], { cwd: rootDir, encoding: 'utf8' })
-  process.stdout.write(push.stdout)
-  process.stderr.write(push.stderr)
-  if (push.status === 0) {
-    console.log(`已推 ${head.slice(0, 9)}。接着跟这个 SHA 的自然 main Verify 和 Deploy。`)
+await pushToMain()
+
+async function pushToMain() {
+  if (!flag('--push')) {
+    console.log('没加 --push，不推。')
     process.exit(0)
   }
-  // 几乎同时推的另一个线程先到了：GitHub 只接受 fast-forward，本次被拒（或没抢到 ref 锁）。
-  if (isNonFastForward(push.stderr)) restartOnNewMain('推送被拒（main 已前进）')
-  if (/remote rejected|protected branch/u.test(push.stderr)) fail('远端拒绝（分支保护或权限），看上面的输出，不要绕过保护')
-  if (attempt < 4) {
-    const wait = 2 ** attempt
-    console.log(`推送失败，${wait}s 后重试（第 ${attempt + 1} 次）`)
-    await new Promise((resolve) => setTimeout(resolve, wait * 1000))
+  // 检查要跑一两分钟（加上排队可能更久）：推之前确认 HEAD 没变、main 没前进、main 的 Verify 没变红。
+  if (git('rev-parse', 'HEAD') !== head) fail('检查期间 HEAD 变了；重跑本脚本')
+  git('fetch', '--quiet', 'origin', 'main')
+  if (git('rev-parse', 'origin/main') !== base) restartOnNewMain('检查期间 main 已前进')
+  if (!flag('--no-wait')) {
+    step('排队：等 main 上一次推送的 Verify 和 Deploy')
+    if (await queueBehindMain(base) === 'moved') restartOnNewMain('排队期间 main 已前进')
   }
+  const ciAgain = readMainVerify(base)
+  if (ciAgain.state === 'red' && !flag('--fix-red')) fail(`main 的 Verify 是红的：${ciAgain.detail}`)
+  step(`git push origin ${head.slice(0, 9)}:refs/heads/main`)
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    // 让排着的信号先到：已经要求中断就绝不推。
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    if (abort.signal.aborted) fail('已中断，没有推送')
+    const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/main`], { cwd: rootDir, encoding: 'utf8' })
+    process.stdout.write(push.stdout)
+    process.stderr.write(push.stderr)
+    if (push.status === 0) {
+      console.log(`已推 ${head.slice(0, 9)}。接着跟这个 SHA 的自然 main Verify 和 Deploy。`)
+      process.exit(0)
+    }
+    // 几乎同时推的另一个线程先到了：GitHub 只接受 fast-forward，本次被拒（或没抢到 ref 锁）。
+    if (isNonFastForward(push.stderr)) restartOnNewMain('推送被拒（main 已前进）')
+    if (/remote rejected|protected branch/u.test(push.stderr)) fail('远端拒绝（分支保护或权限），看上面的输出，不要绕过保护')
+    if (attempt < 4) {
+      const wait = 2 ** attempt
+      console.log(`推送失败，${wait}s 后重试（第 ${attempt + 1} 次）`)
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000))
+    }
+  }
+  fail('推送四次都失败')
 }
-fail('推送四次都失败')
+
+// 预检 Verify：同一个提交先在 preflight/ 分支上跑完整套。只有全绿才返回。
+async function runPreflight() {
+  const branch = preflightBranch(head)
+  step(`预检 Verify（GitHub，${branch}）`)
+  let result = readPreflight(head, { ghJson })
+  if (result.state === 'unknown') fail('查不到预检 Verify 的状态；gh 能用了再重跑')
+  if (result.state === 'missing') {
+    await waitForFreeMachines()
+    const push = spawnSync('git', ['push', 'origin', `${head}:refs/heads/${branch}`], { cwd: rootDir, encoding: 'utf8' })
+    if (push.status !== 0) fail(`推不上预检分支 ${branch}：\n${push.stderr.trim()}`)
+    console.log(`已推到 ${branch}，不触发部署`)
+  } else console.log(`这个提交已有预检：${result.state} ${result.url}`)
+  if (result.state !== 'green' && result.state !== 'red') {
+    result = await waitForPreflight(head, {
+      read: (sha) => readPreflight(sha, { ghJson }), sleep, pollMs: POLL_MS, limitMs: PREFLIGHT_LIMIT_MS,
+      aborted: () => abort.signal.aborted, moved: mainMovedAway, log: (line) => console.log(line),
+    })
+  }
+  if (result.state === 'moved') {
+    // 这个提交已经推不上去了：停掉自己这一跑，把机器让给新提交。停不掉就让它跑完。
+    const cancelled = result.runId
+      && spawnSync('gh', ['api', '-X', 'POST', `repos/${repoSlug()}/actions/runs/${result.runId}/cancel`], { stdio: 'ignore' }).status === 0
+    console.log(cancelled ? `已停掉旧提交的预检 ${result.url}` : '旧提交的预检没停掉，会照跑完；新一轮要先等它')
+    retryOnNewMain('预检期间 main 已前进')
+  }
+  if (result.state === 'green') return console.log(`预检全绿 ${result.url}`)
+  if (result.state === 'aborted') fail('已中断；GitHub 上的预检还在跑，重跑本脚本会接着等')
+  if (result.state === 'missing') fail('推上预检分支后 GitHub 没有建出 Verify：候选里的 verify.yml 不认 preflight/ 分支，先变基到最新 main')
+  if (result.state !== 'red') fail(`等预检 Verify 超时（${result.url ?? '查不到'}）；去 GitHub Actions 看是否卡住`)
+  const red = mainRedScripts(head, branch)
+  fail(`预检 Verify 没过 ${result.url}\n  ${red?.size ? `红的检查：\n  ${[...red].sort().join('\n  ')}` : `红的 job：${result.failedJobs.join('、') || '缺 job'}（读不全是哪些检查，看日志）`}`
+    + `\n要改代码就修好再跑。确认只是偶发，才重跑失败的 job，然后重跑本脚本接着等：\n  gh api -X POST repos/${repoSlug()}/actions/runs/${result.runId}/rerun-failed-jobs`)
+}
+// 一次只跑一套整套 Verify：main 的或别人的预检没跑完就等。等的时候 main 前进了就按新 main 重来。
+async function waitForFreeMachines() {
+  const limit = performance.now() + QUEUE_LIMIT_MINUTES * 60_000
+  for (;;) {
+    const other = otherVerifyRunning(head, { ghJson })
+    if (!other) break
+    if (performance.now() > limit) fail(`等了 ${QUEUE_LIMIT_MINUTES} 分钟，${other} 还没结束；问协调先后`)
+    console.log(`  排队：${other}`)
+    await sleep(POLL_MS)
+    if (abort.signal.aborted) fail('已中断')
+  }
+  if (mainMovedAway()) retryOnNewMain('等机器期间 main 已前进')
+}
+// main 有了本提交没带上的内容。叠着的前一笔刚进 main 不算：提交没变，预检照样有效。取不到就当没动，推之前还会再核。
+function mainMovedAway() {
+  if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: rootDir }).status !== 0) return false
+  return spawnSync('git', ['merge-base', '--is-ancestor', 'origin/main', head], { cwd: rootDir }).status === 1
+}
+function retryOnNewMain(reason) {
+  if (flag('--push')) restartOnNewMain(reason)
+  fail(`${reason}；git rebase origin/main 后重跑`)
+}
+async function buildApp() {
+  step('app build/typecheck')
+  const buildStarted = performance.now()
+  let output = ''
+  const collect = (chunk) => { output += chunk }
+  const status = await runVerificationCommand('npm', ['run', 'build', '--prefix', 'app'],
+    { cwd: rootDir, abortSignal: abort.signal, stdout: collect, stderr: collect })
+  if (status !== 0) {
+    console.log(output.slice(-3000))
+    fail('app build/typecheck 失败')
+  }
+  console.log(`通过，${seconds(buildStarted)}s`)
+}

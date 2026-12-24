@@ -26,6 +26,23 @@
         "stuck",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":be",
+          "get",
+          "got",
+          "gets",
+          "getting",
+          "gotten",
+          "feel",
+          "feels",
+          "feeling",
+          "felt",
+          "still"
+        ]
+      }
     ]
   },
   "ipa": {

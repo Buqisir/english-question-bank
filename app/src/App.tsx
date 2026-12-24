@@ -40,7 +40,7 @@ import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
-import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper, isUncertainDraftWrite } from './services/draftPapers'
+import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper } from './services/draftPapers'
 import { Button } from './shared-ui/Button.tsx'
 import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -48,6 +48,7 @@ import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
 import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
 import { useAuthLease, useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
+import { finishCopybookSaves, OPEN_MODE_USER, setCopybookUser, signOutCopybooks } from './services/copybookLocalCopies.ts'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
 import { capturePaperBrowseDraftRead, createPaperBrowseDraftClock, discardPaperBrowseBootOutside,
   initialPaperBrowseDraftClock, paperBrowseOpenUrl, readPaperBrowseTarget, readPaperSheetItems,
@@ -58,6 +59,8 @@ import { notifyPaperPublicationChange, onPaperPublicationChange } from './featur
 import { ApiError, onProtectedAccessDenied } from './services/httpClient.ts'
 import { EntryModal } from './workbench/EntryModal'
 import { errorCopy, errorText, isDraftItemAlreadyGone } from './features/shared/errorCopy'
+import { settleDraftWrite } from './features/draft-paper/settleDraftWrite.ts'
+import { writeOutcome } from './features/shared/writeOutcome.ts'
 
 const DraftPaperWorkbench = lazy(() => import('./features/draft-paper/DraftPaperWorkbench').then(module => ({ default: module.DraftPaperWorkbench })))
 const MySpacePage = lazy(() => import('./features/my-space/MySpacePage').then(module => ({ default: module.MySpacePage })))
@@ -566,6 +569,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // 换设备不丢（个人空间 N5）：登录的真人账号打开网站时取一次服务器上的最近打开，和本机合并。
   const resumeLearnerId = currentUser && currentUser.accountKind !== 'import_agent' ? currentUser.id : null
   useLayoutEffect(() => { setResumeLearner(resumeLearnerId) }, [resumeLearnerId])
+  const copybookUserId = currentUser?.id ?? OPEN_MODE_USER
+  useLayoutEffect(() => { setCopybookUser(copybookUserId) }, [copybookUserId])
   useEffect(() => {
     if (!resumeLearnerId) return
     const controller = new AbortController()
@@ -842,6 +847,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ),
     )
 
+    const noteAdded = conciergeDesk.actions.startAddNote()
     return queueDraftWrite(async (assertSession): Promise<AddGroupsOutcome> => {
       questionGroupsRequestRef.current += 1
       let hasAuthoritativeDraft = false
@@ -874,6 +880,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           })
           observe(draftPaper)
           addedIds.push(group.id)
+          noteAdded(group.id, group.canonicalPaperId)
         } catch (error) {
           assertSession()
           if (unverified) unknownIds.push(group.id)
@@ -905,43 +912,42 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   async function addToCurrentDraft(groupId: string, assertSession: () => void, observeCurrent = onDraftChanged,
     detailVisit?: { scope: string } | null) {
     const revision = draftRevisionRef.current
-    try {
-      const result = await addGroupToCurrentDraftPaperRequest(groupId)
-      assertSession()
-      return result
-    } catch (error) {
-      assertSession()
-      if (!isUncertainDraftWrite(error)) throw error
-      const current = detailVisit ? await readDetailCurrentDraft(detailVisit, revision)
-        : await fetchCurrentDraftPaper(false).catch(() => null)
-      assertSession()
-      if (!current) {
-        if (!detailVisit) observeCurrent(undefined)
-        else if (detailVisitRef.current === detailVisit) {
-          setSimilarCards(state => state?.scope === detailVisit.scope ? { ...state, awaitingSummary: true } : state)
-        }
-        throw error
-      }
-      if (!current.items.some(item => item.groupId === groupId)) {
-        if (!detailVisit) observeCurrent(current)
-        throw error
-      }
-      return { draftPaper: current, addedItemId: null }
+    const result = await settleDraftWrite({
+      send: () => addGroupToCurrentDraftPaperRequest(groupId),
+      read: async () => {
+        assertSession()
+        return detailVisit ? readDetailCurrentDraft(detailVisit, revision) : fetchCurrentDraftPaper(false)
+      },
+      landed: (current) => current.items.some(item => item.groupId === groupId),
+      refusedMeansStale: false,
+    })
+    assertSession()
+    if (result.status === 'sent') return result.value
+    // 读回来的分不清是不是这一次加的，不给「撤回」。
+    if (result.status === 'landed') return { draftPaper: result.draft, addedItemId: null }
+    if (!detailVisit) {
+      if (result.status === 'unknown') observeCurrent(undefined)
+      else if (result.draft) observeCurrent(result.draft)
+    } else if (result.status === 'unknown' && detailVisitRef.current === detailVisit) {
+      setSimilarCards(state => state?.scope === detailVisit.scope ? { ...state, awaitingSummary: true } : state)
     }
+    throw result.error
   }
 
   function addGroupToDraft(groupId: string): Promise<DraftAddReceipt> {
     const detailVisit = detailVisitRef.current
+    const noteAdded = conciergeDesk.actions.startAddNote()
     return queueDraftWrite(async (assertSession) => {
       const { draftPaper, addedItemId } = await addToCurrentDraft(groupId, assertSession, undefined, detailVisit).catch(error => {
         assertSession()
-        if (error instanceof ApiError && error.status >= 400 && error.status < 500 && !isUncertainDraftWrite(error)) {
+        if (writeOutcome(error) === 'refused') {
           if (dataRouteRef.current.paperOpenUrl) reconcileCurrentDraftAfterWrites()
         }
         throw error
       })
       patchDraftButtonState(new Map([[groupId, { draftPaperButtonState: 'in_current_draft', currentDraftPaperId: draftPaper.id }]]))
       onDraftChanged(draftPaper)
+      noteAdded(groupId, questionGroups.find(group => group.id === groupId)?.canonicalPaperId)
       return { groupId, draftPaperId: draftPaper.id, itemId: addedItemId }
     })
   }
@@ -956,17 +962,18 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       if (currentIdentity.id !== draftPaperId || currentIdentity.generation !== queuedIdentity.generation) {
         throw new Error('当前草稿卷已变更，无法撤回')
       }
-      let removed: DraftPaper | undefined
-      try {
-        removed = (await deleteDraftPaperItem(draftPaperId, itemId)).draftPaper
-      } catch (error) {
-        assertSession()
-        if (!(isDraftItemAlreadyGone(error) || isUncertainDraftWrite(error))) throw error
-        const latest = await fetchDraftPaper(draftPaperId).catch(() => null)
-        if (latest && !latest.items.some(item => item.id === itemId)) removed = latest
-        else if (!isDraftItemAlreadyGone(error)) throw error
-      }
+      const result = await settleDraftWrite({
+        send: async () => (await deleteDraftPaperItem(draftPaperId, itemId)).draftPaper,
+        read: async () => {
+          assertSession()
+          return fetchDraftPaper(draftPaperId)
+        },
+        landed: (draft) => !draft.items.some(item => item.id === itemId),
+      })
       assertSession()
+      // 服务器说那一条已经不在了，就是撤回了；读没读到都算。
+      if ((result.status === 'failed' || result.status === 'unknown') && !isDraftItemAlreadyGone(result.error)) throw result.error
+      const removed = result.status === 'sent' ? result.value : result.status === 'landed' ? result.draft : undefined
       onDraftChanged(removed)
     })
   }
@@ -1433,10 +1440,10 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     })
   }, [navigate])
 
-  const openVocabularyReview = useCallback(() => {
+  const openVocabularyReview = useCallback((setId?: string) => {
     navigate('vocabulary-review', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
-      questionId: null, lecture: null, similar: null, setId: null, mode: null,
+      questionId: null, lecture: null, similar: null, setId: setId ?? null, mode: null,
       meaningRecallSetId: null,
     })
   }, [navigate])
@@ -1521,7 +1528,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   const handleLogout = useCallback(() => {
     if (draftSessionRef.current) draftSessionRef.current.active = false
-    void logout().finally(() => window.location.reload())
+    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => window.location.reload())
   }, [])
 
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).
@@ -2123,7 +2130,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
       {!adminRouteActive && (
       // 草稿丸（清单 chip-03 / chip-04）：点了是去草稿卷，是按钮，所以用共用 Button（墨字 strong）；
-      // 浮在右下、白底、e2 这几样浮件的样子在 App.css .eqb-button.basket-chip；圆角随 Button 用 8px（构件收尾 2026-11-15：动作键不用胶囊）。
+      // 浮在右下、白底、e2 这几样浮件的样子在 components/basketChip.css .eqb-button.basket-chip；圆角随 Button 用 8px（构件收尾 2026-11-15：动作键不用胶囊）。
       // 首页（找题台，下面是 ConciergeDesk）用大号 36，别的页小号 28，和原来一样高。
       // 读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。
       <Button

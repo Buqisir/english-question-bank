@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
+import { projectionDetailView } from '../server/import-review/reviewDetailView.mjs'
 import { runFinalizeWorker } from '../server/import-review/runFinalizeWorker.mjs'
 import {
   createImportReviewStore,
@@ -306,8 +307,8 @@ try {
   assert.equal(created.revision.reviewKind, 'ocr')
   uploadRevision(store, created, stagingRoot, manifest.files)
   const workerResult = await runFinalizeWorker(stagingRoot, created.revision)
-  assert.deepEqual(workerResult.projection, buildNck1OcrReviewProjection(stagingRoot),
-    'OCR worker projection preserves all fields and source image bytes')
+  assert.deepEqual(workerResult.detailView, projectionDetailView(buildNck1OcrReviewProjection(stagingRoot)),
+    'OCR worker detail view matches the synchronous projection')
   assert.deepEqual(workerResult.expectedFiles, ocrReviewBundleFilePaths(stagingRoot)
     .map(({ path, mediaType, role }) => `${path}\0${mediaType}\0${role}`).sort())
   const finalized = await store.finalizeUploadedRevision(created.revision.id)
@@ -568,6 +569,22 @@ try {
   assert.equal(receipt.correctionReport.entries[0].page, 1)
   assert.equal(receipt.correctionReport.sourceSetDigest, fixture.evidence.sourceSetDigest)
   assert.equal(receipt.correctionReport.entries[0].ocrText, editedItem.text.replace(syntheticCorrection, ''))
+  // BUB-554: the status answer leaves the corrections out; the Agent's page still lists them, and opens at all.
+  const agentPage = await browser.newPage({ extraHTTPHeaders: { authorization: `Bearer ${agentToken}` } })
+  await agentPage.route('**/api/auth/me', route => route.fulfill({ json: { authRequired: true, user: { ...owner, role: 'member', accountKind: 'import_agent' } } }))
+  let confirmationReads = 0
+  agentPage.on('request', request => { confirmationReads += request.url().endsWith('/ocr-confirmation') })
+  await agentPage.goto(`${origin}/ops/`)
+  await agentPage.locator('.correction-list > li').nth(1).waitFor()
+  assert.equal(await agentPage.locator('.correction-list > li').count(), 2)
+  await Promise.all([agentPage.waitForResponse(/\/api\/import-agent-reviews\/papers\//u), agentPage.getByRole('button', { name: '刷新' }).click()])
+  await agentPage.locator('.correction-list > li').nth(1).waitFor()
+  assert.equal(confirmationReads, 1, 'the page reads one confirmation once, not at every refresh')
+  if (process.env.OCR_REVIEW_AGENT_SCREENSHOT) await agentPage.screenshot({ path: process.env.OCR_REVIEW_AGENT_SCREENSHOT })
+  await agentPage.route('**/ocr-confirmation', route => route.fulfill({ status: 500, json: { error: 'synthetic' } }))
+  await agentPage.reload()
+  await agentPage.getByText('校对报告的明细没有读到').waitFor()
+  await agentPage.close()
   const finalApproval = await fetch(
     `${origin}/api/import-reviews/papers/${paperId}/revisions/${publicRevision.id}/approve`,
     { method: 'POST', headers: { authorization: `Bearer ${agentToken}`, 'content-type': 'application/json' }, body: '{}' },

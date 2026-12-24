@@ -18,7 +18,7 @@ import { rasterPdfRegion } from '../paper-canonical/pdfRegionRaster.mjs'
 import { importFormatBinding } from '../../shared/paper-canonical/nck1SourceMaterialization.mjs'
 
 export const NCK1_OCR_MATERIALIZATION_PRODUCER_VERSION =
-  'nck1-ocr-materialization-producer-v33'
+  'nck1-ocr-materialization-producer-v36'
 
 const PDF = 'application/pdf'
 const FULL_PAGE = Object.freeze({ x: 0, y: 0, width: 1, height: 1 })
@@ -64,10 +64,10 @@ export function nck1OcrProducerVersion(confirmation) {
       && document.pages.some(page => Array.isArray(page?.visualClassifications)
         && page.visualClassifications.some(visual =>
           visual?.classification === 'content_media' && visual.afterItemId === null)))) {
-    return 'nck1-ocr-materialization-producer-v35'
+    return 'nck1-ocr-materialization-producer-v38'
   }
   return confirmation?.schemaVersion === NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3
-    ? 'nck1-ocr-materialization-producer-v34' : NCK1_OCR_MATERIALIZATION_PRODUCER_VERSION
+    ? 'nck1-ocr-materialization-producer-v37' : NCK1_OCR_MATERIALIZATION_PRODUCER_VERSION
 }
 
 export function nck1OcrProducerSourceDigest(documents, { evidence = null, confirmation = null, producerVersion = nck1OcrProducerVersion(confirmation),

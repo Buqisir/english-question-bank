@@ -128,7 +128,7 @@ function boxed(lines, roles) {
   const materializationBytes = encode(materialization)
   const parts = lines.map((_, index) => ({ givenPartId: `given-part:${groupId}:${index + 1}`, role: roles[index], placement: 'answer_region_top', blockRef: `block:${index + 2}`, authorityAssertionRef: `o:${index}` }))
   const source = { observations: [{ observationId: 'other' }, ...parts.map(part => ({ observationId: part.authorityAssertionRef }))],
-    groups: [{ groupId, content: { blocks: paragraphs }, variant: { family: 'application-writing', promptBlockRefs: ['block:0', 'block:1'], givenSkeleton: { presence: 'provided', parts } } }] }
+    groups: [{ groupId, content: { blocks: paragraphs }, variant: { family: 'application-writing', promptBlockRefs: ['block:0', 'block:1'], contentRequirements: [], givenSkeleton: { presence: 'provided', parts } } }] }
   const verify = placed => verifyWritingGivensReview({ materializationBytes, materialization, reviewBytes: encode({
     schemaVersion: 'writing-givens-review-v1', paperId: 'p', materializationSha256: sha256(materializationBytes), reviewedBy: 'import_agent', groups: [{ groupId, placed, reason: 'r' }] }) })
   const apply = placed => applyWritingGivensReview(source, verify(placed), (observationId, kind, value, blockId) => source.observations.push({ observationId, kind, value, blockId }))
@@ -143,6 +143,32 @@ test('a reviewed place moves a source line without touching its text (BUB-615)',
     [['salutation', 'answer_region_top', 'block:2'], ['closing', 'answer_region_bottom', 'block:3']])
   assert.equal(group.content.blocks.length, 4)
   assert.deepEqual(source.observations.map(entry => entry.observationId), ['other', ...group.variant.givenSkeleton.parts.map(part => part.authorityAssertionRef)])
+})
+
+test('a prompt line stored in the box goes back to the prompt, whole and in its place (BUB-655)', () => {
+  const hint = '感恩父母教育活动：the SGTOP campaign'
+  const alone = boxed([hint], ['title'])
+  alone.source.groups[0].content.blocks[2].role = 'title'
+  const wholeText = JSON.stringify(alone.source.groups[0].content.blocks.map(block => block.inlines))
+  alone.apply([{ blockId: 'block:2', role: 'prompt' }])
+  const [group] = alone.source.groups
+  assert.deepEqual(group.variant.promptBlockRefs, ['block:0', 'block:1', 'block:2'])
+  assert.deepEqual(group.variant.givenSkeleton, { presence: 'none', answerRegionAbsenceAssertionRef: `observation:application:${groupId}:answer-region-empty` })
+  assert.equal(alone.source.observations.at(-1).kind, 'application_answer_region_absence')
+  assert.equal(group.variant.contentRequirements.at(-1).contentRef.blockId, 'block:2')
+  assert.equal(group.content.blocks[2].role, undefined)
+  assert.equal(JSON.stringify(group.content.blocks.map(block => block.inlines)), wholeText, 'no word changes')
+
+  const mixed = boxed([hint, 'Dear friends,'], ['title', 'opening'])
+  mixed.apply([{ blockId: 'block:2', role: 'prompt' }, { blockId: 'block:3', role: 'salutation' }])
+  assert.deepEqual(mixed.source.groups[0].variant.givenSkeleton.parts.map(part => [part.role, part.blockRef]), [['salutation', 'block:3']])
+  const rejected = boxed([hint, 'Dear friends,'], ['title', 'opening'])
+  rejects(() => rejected.verify([{ blockId: 'block:2', role: 'salutation' }, { blockId: 'block:3', role: 'prompt' }]), 'L2.prompt')
+  rejects(() => rejected.verify([{ blockId: 'block:2', line: 0, role: 'prompt' }]), 'L1.shape')
+  rejects(() => rejected.apply([{ blockId: 'block:2', role: 'prompt' }]), 'C4.lines')
+  for (const line of ['Dear Smith,', 'A Better Break Between Classes']) {
+    rejects(() => boxed([line], ['title']).apply([{ blockId: 'block:2', role: 'prompt' }]), 'C5.prompt')
+  }
 })
 
 test('several printed lines stored as one paragraph become one part each (嘉兴 2025-12)', () => {

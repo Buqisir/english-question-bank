@@ -12,8 +12,10 @@ import {
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { Writable } from 'node:stream'
 
 import { createImportReviewRoutes } from '../server/import-review/importReviewRoutes.mjs'
+import { openVerifiedReviewFile } from '../server/import-review/verifiedReviewFile.mjs'
 import { loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
 import { rasterPdfRegion } from '../server/paper-canonical/pdfRegionRaster.mjs'
 import { runRoutes } from '../server/router/index.mjs'
@@ -68,26 +70,16 @@ function syntheticImage() {
 }
 
 function jsonResponseCapture() {
-  return {
-    status: null,
-    headers: {},
-    body: Buffer.alloc(0),
-    response: {
-      writeHead(status, headers = {}) {
-        this.capture.status = status
-        this.capture.headers = headers
-      },
-      end(value) {
-        this.capture.body = value == null ? Buffer.alloc(0) : Buffer.from(value)
-      },
-      capture: null,
-    },
-  }
+  const capture = { status: null, headers: {}, body: Buffer.alloc(0) }
+  // A writable, like a real response: raw revision files are streamed (BUB-584).
+  capture.response = Object.assign(new Writable({
+    write(chunk, _encoding, done) { capture.body = Buffer.concat([capture.body, chunk]); done() },
+  }), { writeHead(status, headers = {}) { Object.assign(capture, { status, headers }) } })
+  return capture
 }
 
 async function invokeRoute(routes, pathname, session, headers = {}) {
   const capture = jsonResponseCapture()
-  capture.response.capture = capture
   const context = {
     session,
     sendJson(response, status, body) {
@@ -237,11 +229,12 @@ try {
         },
         projection,
       }),
-      verifiedFileForRead: () => ({
-        file: { path: 'questions.pdf', mediaType: 'application/pdf',
-          byteLength: sourceBytes.byteLength, sha256: sourceDigest },
-        filePath: path.join(tempRoot, 'questions.pdf'),
-      }),
+      openVerifiedFile: async () => {
+        const file = { path: 'questions.pdf', mediaType: 'application/pdf',
+          byteLength: sourceBytes.byteLength, sha256: sourceDigest }
+        return { file, ...await openVerifiedReviewFile({ file, changed: () => new Error('changed'),
+          atRest: { compressed: false, filePath: path.join(tempRoot, 'questions.pdf') } }) }
+      },
       revisionDirectory: () => tempRoot,
     }),
     agentToken,

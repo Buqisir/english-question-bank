@@ -5,6 +5,8 @@ import { resolveFigureMarker } from '../figures/resolveFigureMarker.mjs'
 import { displaysBold } from '../papersurface/sourceMarks.mjs'
 // 讲评文字里的段落记号 [[paragraphId]]、[[paragraphId|原文词]]：和讲评册（server/exports/companion-analysis）同一套规则和分句。
 import { PARAGRAPH_TOKEN, isTableCell, passagePlace, passageSentences, sentenceOfWords } from '../analysis/readingProse.mjs'
+import { figureEvidenceTexts } from '../analysis/figureEvidence.mjs'
+import { isAdverbAnswer } from '../grammar-single-blank/labels.mjs'
 import { GRAMMAR_POINT_LABELS, SKILL_LABELS, TRAP_LABELS } from './labels.mjs'
 import { deckGroupKind } from './groupKind.mjs'
 
@@ -121,6 +123,7 @@ function readingQuestions(asset, group, paragraphs, analysis, prose) {
       .sort((x, y) => (y?.role === 'primary') - (x?.role === 'primary'))
       .map(entry => ({ paragraphId: entry?.paragraphId, place: byId.get(entry?.paragraphId)?.place, quote: clean(entry?.quote) }))
       .filter(entry => entry.place && entry.quote)
+    const figures = figureEvidenceTexts(evidenceList).map(text => `见图：${text}`)
     const traps = optionAnalysis
       .filter(entry => entry?.status && entry.status !== 'correct' && isObject(entry.trap))
       .map(entry => ({
@@ -141,6 +144,7 @@ function readingQuestions(asset, group, paragraphs, analysis, prose) {
       options,
       answer,
       evidence,
+      ...(figures.length ? { figures } : {}),
       traps,
       fingerprint: questionFingerprint({ family: 'reading', stem: question.stem ?? '', options }),
     }
@@ -168,7 +172,7 @@ function grammarBlanks(asset, group, paragraphs, analysis, prose) {
       hint: clean(blank.prompt) || clean(a?.hint) || null,
       answer,
       note: prose(a?.teachingNote) || null,
-      point: GRAMMAR_POINT_LABELS[a?.facetKey] ?? null,
+      point: isAdverbAnswer(a?.facetKey, answer) ? '副词' : GRAMMAR_POINT_LABELS[a?.facetKey] ?? null,
     })
   }
   const sentences = paragraphs.flatMap(paragraph => splitSentences(paragraph.text))

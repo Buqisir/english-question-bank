@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { checkedSourceReferences as buildSourceReferences } from './ocr-writing-ownership-test-helpers.mjs'
-import { validateWritingRoleDeclarations, resolveWritingRoleDeclarations } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
+import { readWritingRoleEntries, validateWritingRoleDeclarations, resolveWritingRoleDeclarations } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
 import { sourceReferenceWritingLifecycle } from '../../server/paper-import/sourceReferenceWritingTask.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { prepareSourceReferences, validateSourceReferences } from '../../server/paper-import/sourceReferences.mjs'
@@ -175,6 +175,28 @@ test('producer locates identical declared sample headings by item identity and p
     { application: null, continuation: null })
   assert.deepEqual(parseOfficialWritingSamples(body, 'answers', [], [...declarations, declarations[0]]),
     { application: null, continuation: texts[4] })
+})
+
+test('explanations and the transcript printed after a declared sample are not part of its essay (BUB-667)', () => {
+  for (const title of ['试题详解', '【答案详解】', '详细解析', '解析：', '听力原文']) {
+    const texts = ['【参考范文】', 'Dear Sam, our class planted herbs.', '【参考范文】', 'Mia opened the garden gate.', 'She smiled.',
+      title, 'The gate stands for trust.']
+    const body = texts.map((text, index) => ({ kind: 'paragraph', itemId: `i${index}`, text,
+      sourceIndex: { kind: 'page_region', documentId: 'answers', page: 1 } }))
+    const declarations = [[0, 'application'], [2, 'continuation']].map(([index, taskType]) => ({
+      itemId: `i${index}`, page: 1, quote: texts[index], role: 'sample-heading', taskType }))
+    assert.deepEqual(parseOfficialWritingSamples(body, 'answers', [], declarations),
+      { application: texts[1], continuation: 'Mia opened the garden gate.\nShe smiled.' }, title)
+  }
+})
+
+test('a role file without a writing task is refused when it is read, naming every entry (BUB-667)', () => {
+  const good = { itemId: 'i1', quote: '参考范文', role: 'sample-heading', taskType: 'application' }
+  assert.deepEqual(readWritingRoleEntries({ entries: [good] }), [good])
+  assert.deepEqual(readWritingRoleEntries([good]), [good])
+  assert.throws(() => readWritingRoleEntries([good, { itemId: 'i5', quote: '试题详解', role: 'not-writing' },
+    { itemId: 'i7', quote: '附录', role: 'not-writing', taskType: null }]),
+  /有 2 条没写对 taskType.*i5「试题详解」，i7「附录」/u)
 })
 
 test('admission accepts a sealed declaration artifact and rejects a forged one', () => {

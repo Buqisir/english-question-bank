@@ -26,6 +26,14 @@
         "pushing",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "too"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -159,6 +159,13 @@ function joinedAnalysisGroup(group, source, paragraphJoins, candidate) {
   return { ...group, paragraphs: [...paragraphs.values()] }
 }
 
+/** Every picture a materialization group shows, in its blocks and in its options. */
+export function groupPictureIds(source) {
+  const ids = new Set()
+  JSON.stringify(source, (key, value) => { if (key === 'mediaId' && typeof value === 'string') ids.add(value); return value })
+  return [...ids]
+}
+
 export function buildNck1AnalysisGroup(paperAsset, materializationGroup, order, media = [], canonical = null) {
   // canonical: { candidate, paragraphJoins } (or a legacy { materialization } whose own joins are the list).
   const group = paperAsset.content.groups[materializationGroup.groupId]
@@ -370,7 +377,10 @@ function parsedSidecar(files, fileName) {
   return JSON.parse(file.buffer.toString('utf8'))
 }
 
-function withOfficialModelAnswer(analysis, materializationGroup) {
+// A lecture may carry the essay as the paper prints it (printedOfficialEssays). The caller derives
+// that text from the sealed source files; one that carries nothing keeps the Materialization field,
+// so revisions sealed before BUB-655 project to the same bytes.
+function withOfficialModelAnswer(analysis, materializationGroup, printedEssay) {
   const sourceAnswer = materializationGroup.writingTask?.officialModelAnswer
   const stagedAnswer = analysis.officialModelAnswer
   if (sourceAnswer === null) {
@@ -382,10 +392,10 @@ function withOfficialModelAnswer(analysis, materializationGroup) {
   if (typeof sourceAnswer !== 'string' || !sourceAnswer.trim()) {
     fail(`${materializationGroup.groupId} source officialModelAnswer is malformed`)
   }
-  if (stagedAnswer !== undefined && stagedAnswer !== sourceAnswer) {
-    fail(`${materializationGroup.groupId} staged officialModelAnswer does not match the source Materialization`)
+  if (stagedAnswer !== undefined && stagedAnswer !== sourceAnswer && stagedAnswer !== printedEssay) {
+    fail(`${materializationGroup.groupId} staged officialModelAnswer does not match the source Materialization or its printed essays`)
   }
-  return { ...analysis, officialModelAnswer: sourceAnswer }
+  return { ...analysis, officialModelAnswer: stagedAnswer ?? sourceAnswer }
 }
 
 // Local, single-shard acceptance using the same validators and closure checks
@@ -449,7 +459,8 @@ export function validateNck1StagedAnalysis(request, raw) {
     requireSelectedLongSentences: true, requireTeachingContent: true }
   if (key.startsWith('reading-')) {
     if (!validateReadingSchema(analysis)) fail(`Reading analysis schema invalid: ${formatSchemaErrors(validateReadingSchema.errors)}`)
-    validateReadingAnalysisShape(analysis, options)
+    validateReadingAnalysisShape(analysis, { ...options, requireAnswerEvidence: true,
+      pictureIds: (request.pictures ?? []).map(({ mediaId }) => mediaId) })
     assertReadingOptionClosure(analysis, group)
   } else {
     if (key === 'grammar') stampGrammarFillDerivedFields(analysis)
@@ -480,6 +491,7 @@ export function buildNck1AnalysisProjection({
   requireTeachingContent = false,
   sealed = false,
   getSentenceAlignment,
+  officialEssays = {},
 }) {
   if (![LEGACY_NCK1_ANALYSIS_PROFILE, LISTENING_ANALYSIS_PROFILE].includes(analysisProfile)) {
     fail(`Unknown NCK1 analysis profile: ${analysisProfile}`)
@@ -593,7 +605,8 @@ export function buildNck1AnalysisProjection({
       fail(`Reading analysis schema invalid: ${formatSchemaErrors(validateReadingSchema.errors)}`)
     }
     exactKeys(analysis.groups, [group.groupId], `${group.groupId} analysis groups`)
-    validatePassage(analysis, group, validateReadingAnalysisShape)
+    const pictureIds = groupPictureIds(readingSources[index])
+    validatePassage(analysis, group, (value, options) => validateReadingAnalysisShape(value, { ...options, pictureIds }))
     assertSourceVersion(analysis, sourceAssetVersion, group.groupId)
     assertReadingOptionClosure(analysis, group)
   }
@@ -618,7 +631,8 @@ export function buildNck1AnalysisProjection({
   for (const [key, group] of [['application', application], ['continuation', continuation]]) {
     if (!Object.hasOwn(raw, key)) continue
     if (!group || raw[key]?.taskType !== key) fail(`Writing task identity mismatch: ${key}`)
-    const writing = withOfficialModelAnswer(projectNck1StagedWritingAnalysis(raw[key]), groupsBySlot.get(`writing.${key}`))
+    const writing = withOfficialModelAnswer(projectNck1StagedWritingAnalysis(raw[key]),
+      groupsBySlot.get(`writing.${key}`), officialEssays[group.groupId])
     validateWritingAnalysisCandidate(writing)
     if (key === 'continuation') validateNarrativeContinuationAnalysis(writing.continuationAnalysis, {
       writingTask: writingTask(paperAsset, group.groupId),

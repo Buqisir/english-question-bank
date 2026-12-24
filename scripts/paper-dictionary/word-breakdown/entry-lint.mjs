@@ -12,6 +12,10 @@
 //   sameGloss    同一词条同词性的两条释义，去掉括号后文字一样，或只差「（使）」（read 阅读／阅读（过去时））。单词、短语词条都查；
 //                确实要分的写进 promotion-sense-pairs.json 的 sameGloss，带理由
 //   sensePair    新升词条同词性的两个义项没在 promotion-sense-pairs.json 登记区别（accidentally 偶然地／无意中）
+//   verbForms    有动词义的单词词条一个动词变形都没写（entitle、astonish），卷里的 entitled、astonishing 就挂不上。
+//                例外登记 verb-form-exemptions.json：词头本身就是变形，或以名词、形容词为主。对全部单词词条查
+//   spacedSpelling 单词词条的写法带空格（AI 的 artificial intelligence）：匹配器按单个词找，永远对不上，
+//                必须有同写法的短语词条，并且两边 relatedPhrases 互相指。比较级、最高级不算。对全部单词词条查
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
@@ -169,5 +173,43 @@ export function sensePairProblems(entry, registry) {
       else for (const why of judgedPairProblems(entry, pair, record)) problems.push({ rule: 'sensePair', detail: `${detail}：${why}` })
     }
   })
+  return problems
+}
+
+// —— 动词变形、带空格的写法（规划、指导验收 12-22）——
+const isInflection = form => form.tags?.some(tag => tag === 'participle' || tag === 'past' || tag === 'third-person')
+
+export function verbFormProblems(entries, exemptions = {}) {
+  const problems = []
+  const bare = new Set()
+  for (const entry of entries) {
+    if (entry.kind !== 'word' || !entry.senses?.some(sense => isVerb(sense.pos)) || entry.forms?.some(isInflection)) continue
+    bare.add(entry.headword)
+    if (!exemptions[entry.headword]?.trim()) problems.push(`${entry.entryId} 有动词义，没有一个动词变形`)
+  }
+  for (const word of Object.keys(exemptions)) if (!bare.has(word)) problems.push(`${word} 不用再登记例外`)
+  return problems
+}
+
+const SPACED_EXCEPTIONS = new Set(['whom of who']) // of who 是来源词典的语法说明，不是写法
+const isDegree = form => form.tags?.some(tag => tag === 'comparative' || tag === 'superlative')
+
+export function spacedSpellingProblems(entries) {
+  const byId = new Map(entries.map(entry => [entry.entryId, entry]))
+  const phrases = new Map()
+  for (const entry of entries) {
+    if (entry.kind !== 'phrase') continue
+    for (const text of [entry.headword, ...entry.variants ?? [], ...(entry.forms ?? []).map(form => form.form)]) phrases.set(text.toLowerCase(), entry.entryId)
+  }
+  const problems = []
+  for (const entry of entries) {
+    if (entry.kind !== 'word') continue
+    for (const text of new Set([...entry.variants ?? [], ...(entry.forms ?? []).filter(form => !isDegree(form)).map(form => form.form)])) {
+      if (!text.includes(' ') || SPACED_EXCEPTIONS.has(`${entry.headword} ${text}`)) continue
+      const id = phrases.get(text.toLowerCase())
+      if (!id) problems.push(`${entry.entryId} 的写法「${text}」没有短语词条`)
+      else if (!entry.relatedPhrases?.includes(id) || !byId.get(id).relatedPhrases?.includes(entry.entryId)) problems.push(`${entry.entryId} 和 ${id} 没有互相指`)
+    }
+  }
   return problems
 }

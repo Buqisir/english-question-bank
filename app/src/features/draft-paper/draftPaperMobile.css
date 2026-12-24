@@ -40,7 +40,7 @@
   }
 
   /* 顶栏一行：返回、卷名、导出，后面是站内导航图标（顶栏合并线程管）。卷面设置是底部的「设置」标签，这里不放。
-     全站 ≤640 的顶栏把页面自己的控件单放下一行（App.css），草稿卷手机端只剩一个「导出」，收回同一行。 */
+     全站 ≤640 的顶栏把页面自己的控件单放下一行（AppTopbar.css），草稿卷手机端只剩一个「导出」，收回同一行。 */
   .topbar:has(+ .draft-workbench-shell[data-phone-tab]) {
     flex-wrap: nowrap;
     gap: var(--eqb-space-2);
@@ -246,6 +246,10 @@
 }
 
 .draft-phone-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eqb-space-1);
   min-height: 44px;
   padding: 0 var(--eqb-space-2);
   border: 0;
@@ -259,12 +263,14 @@
   transition: background-color var(--motion-state);
 }
 
+/* 这些键平时就垫着 8.7% 的灰，和「选中」那一档同色，所以手指按着、开关开着都用再深一档；
+   开关开着另加一个勾（DraftPaperMobile.tsx），不只靠灰分（DESIGN.md「悬停 / 选中的灰底」，BUB-642）。 */
 .draft-phone-action:active {
-  background: var(--eqb-color-state-selected);
+  background: var(--eqb-color-state-selected-hover);
 }
 
 .draft-phone-action[aria-pressed='true'] {
-  background: var(--eqb-color-state-selected);
+  background: var(--eqb-color-state-selected-hover);
   font-weight: 600;
 }
 

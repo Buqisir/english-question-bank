@@ -5,7 +5,7 @@
 // - 听力原文改过（摘要对不上）后还拿旧时间去播，或连读标记套到别的词上；
 // - 缩写、屈折、派生被当成超纲词；只有教材词表标记的词条被算成认识、义务教育词表的词被算成超纲；
 // - 专名、带大写的词被报成识别错字。
-import { allowedClipUrl } from '../shared/paper-dictionary/audioUrl.mjs'
+import { allowedClipUrl, sentenceClipUrl } from '../shared/paper-dictionary/audioUrl.mjs'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -86,6 +86,12 @@ try {
   index.syncEntries(entries)
   const options = { match, matcherVersion: 'test-1' }
   // 两份真题，一份模拟卷复用真题 A 的阅读原文；一份软发布卷。
+  // 短文改错的错句不算搭配，也不当搭配的例句：算进去的话 before / after 的次数和例句都会变。
+  const wrong = paper('paper-gaokao-2024-e')
+  wrong.groups = [{ groupId: 'group:paper-gaokao-2024-e:writing-short-error-correction', groupType: 'errorCorrection', passage: { paragraphs: [
+    { paragraphId: 'block:paper-gaokao-2024-e:writing-short-error-correction:1', text: 'It has an positive effect on sleep.' }] }, questions: [] }]
+  delete wrong.listeningAnalysis
+  indexPaper(index, wrong, options)
   indexPaper(index, paper('paper-gaokao-2025-a'), options)
   indexPaper(index, paper('paper-gaokao-2025-b', { passage: 'Screen time can have a negative effect on sleep. A positive effect on the class.' }), options)
   indexPaper(index, paper('paper-mock-reuse', { tier: 'mock', cloze: clozeText('paper-gaokao-2025-a') }), options)
@@ -179,7 +185,11 @@ try {
   for (const bad of ['/paper-assets/../latest/listening/playback.mp3', '/paper-assets/./latest/listening/playback.mp3',
     'https://x.cn/paper-assets/p/latest/listening/playback.mp3', '/paper-assets/p/latest/listening/other.mp3', '/paper-assets/p/../q/latest/listening/playback.mp3', null]) {
     assert.equal(allowedClipUrl(bad), null, String(bad))
+    assert.equal(sentenceClipUrl(bad, 1, 2), null, String(bad))
   }
+  assert.equal(sentenceClipUrl('/paper-assets/p/versions/v3/listening/playback.mp3', 365.82, 368.2),
+    '/paper-assets/p/versions/v3/listening/playback.mp3?clip=365.820,368.200')
+  for (const [start, end] of [[2, 2], [3, 2], [-1, 2], [NaN, 2]]) assert.equal(sentenceClipUrl('/paper-assets/p/latest/listening/playback.mp3', start, end), null)
   console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
 
 

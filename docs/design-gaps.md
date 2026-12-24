@@ -108,7 +108,7 @@ token 的扩展用法。
 - **想要的值**：一是行的最小高 48（DESIGN.md §5 Rows）和卷行展开后题组行的 44，tokens.css 里没有行高一类。若收编，候选名 `--eqb-row-min-height`、`--eqb-row-min-height-sm`（44 要不要改 48 是另一件事，见 `design/components-2026-11-13/migrate-row-toast/README.md`「要 Owner 定的」）。二是卷行内衬 10 / 14：DESIGN.md §5 Rows 写的就是 10 / 14，但不在间距阶梯（4 / 8 / 12 / 16 / 24）上，§8 说存量半档不追改。若收编，候选名 `--eqb-row-padding-y`、`--eqb-row-padding-x`；首页行 12 / 16 已经在阶梯上，用的是 `--eqb-space-3` / `--eqb-space-4`。三是行的「按下」底色：DESIGN.md 只写了悬停垫 `--desk-hover`，没写按下；悬停已经是桌色，按下取深一档的 `--eqb-color-border`（`#dce6eb`，目测看得出、不跳）。若收编，候选名 `--eqb-color-row-pressed`。四是底部提示的层级 32：tokens.css 没有层级一类（菜单 70、对话框各自写）。原来草稿卷的提示在 30，整卷页相似题栏的提示抬到 32（整卷预览里有 30、31 层），收成一个件取 32。若收编，候选名 `--eqb-z-toast`。五是提示的最小高 28（等于小号键的高，原 notice.css 就是字面量）。若收编，候选名 `--eqb-control-height-sm`。
 - **临时方案**：一、二、五照原值写字面量（`min-height: 48px` / `44px`、`padding: 10px 14px`、`min-height: 28px`），注释写明出处；三用 `var(--eqb-color-border)`；四 `z-index: 32` 字面量，注释写明为什么是 32。记录在 `design/components-2026-11-13/migrate-row-toast/README.md`「缺的变量」。
 
-## 2026-11-15 最小点击区域 24 × 24（`app/src/App.css` `.concierge-row-expand::after`、`.concierge-thinking-toggle input[type='checkbox']::after`、`.topbar-page-title-editable`；`app/src/features/draft-paper/DraftPaperWorkbench.css` `.draft-reorder-suggestion-undo::after`）
+## 2026-11-15 最小点击区域 24 × 24（`app/src/concierge/ConciergePaperRow.css` `.concierge-row-expand::after`、`.concierge-thinking-toggle input[type='checkbox']::after`、`.topbar-page-title-editable`；`app/src/features/draft-paper/DraftPaperWorkbench.css` `.draft-reorder-suggestion-undo::after`）
 
 - **想要的值**：能点的东西至少 24 × 24（WCAG 2.2 目标尺寸最低档；构件清单 `design/components-2026-11-13/inventory.md` 的客观检查里有 5 处不到）。tokens.css 没有点击区域一类。若收编，候选名 `--eqb-target-min`（24px），外扩写成 `inset: min(0px, calc(50% - var(--eqb-target-min) / 2))`。
 - **临时方案**：看得见的样子不动，只把能点的范围透明外扩到 24：有定位的元素加 `::after { inset: min(0px, calc(50% - 12px)) }`（本来够大的那一边算出 0，不外扩）；顶栏可改名的卷名外面裹着 `overflow: hidden`，伪元素会被裁掉，改用上下各 3px 内边距加等量负外边距（字的位置不动，键盘焦点框高 6px）。12 写在注释里说明是 24 的一半。记录在 `design/components-2026-11-13/migrate-finish/README.md`「缺的变量」。
@@ -123,7 +123,7 @@ token 的扩展用法。
 - **想要的值**：一是 TextField 新加的框内左图标 16px：左内边距写成 `calc(var(--eqb-space-3) + 16px + var(--eqb-space-2))`，16 是图标宽，和上面「字段构件的几处尺寸」那条的二是同一件事（候选名 `--eqb-icon-size`）。二是各页给字段定的宽：听写「从 / 到」日期 142、「推荐下一轮」「抽」数字框 64、错词听写「文件名」240、Agent 口令「名称」228、过生词完成页「单词纸名称」`min(440px, 100%)`。都是换前的原值（228 是换前实测），tokens.css 没有控件宽度一类。若收编，数字框可以用 `--eqb-field-width-number`（64），其余是各页的放法，建议留在页面里不收。
 - **临时方案**：一，16 写在 calc 里，注释写明是图标宽。二，照原值写字面量，每条有 Explicit-Cascade 注释（`.x .eqb-field-control` (0,2,0) 盖 field.css 的 `width: 100%` (0,1,0)）。记录在 `design/components-2026-11-13/migrate-fields2/README.md`「缺的变量」。
 
-## 2026-11-15 切换组换分段选择的两处（`app/src/shared-ui/field.css` `.eqb-segmented-icon`；`App.css` `.fluid-hover-list` 在公开页没加载）
+## 2026-11-15 切换组换分段选择的两处（`app/src/shared-ui/field.css` `.eqb-segmented-icon`；`components/FluidHoverList.css` `.fluid-hover-list` 在公开页没加载）
 
 - **想要的值**：一是分段选择项里的图标 16px（`ChoiceOption.icon`），和上面两条的 `--eqb-icon-size` 是同一件事。二是分段选择的悬停滑块：SegmentedField 靠 FluidHoverList，滑块的样子（`.fluid-hover-list::before`）写在 `App.css` 里。扫码听音页 / 扫码听写页是另一个入口（`main.tsx` 不加载 `App.tsx`），这两页上的分段选择没有悬停滑块，只剩悬停那一项字变墨色。若收编，把 `.fluid-hover-list` 那几条从 `App.css` 挪进 `shared-ui/` 下一个随 FluidHoverList 一起加载的样式文件。
 - **临时方案**：一，构件不写图标尺寸，调用处给 `size={16}`，构件文件头写明。二，公开页先不补（学生在手机上用，触屏本来就不画滑块，`@media (hover: none) and (pointer: coarse)`）。记录在 `design/components-2026-11-13/migrate-segment/README.md`「缺的变量」。
@@ -138,6 +138,7 @@ token 的扩展用法。
 - **想要的值**：Owner 2026-11-15 定 Button 加一档 52px 胶囊大号，照登录键原来手写的样子（原 `auth/LoginPage.css` `.login-submit`）。一是高 52（和登录页输入框同高），全站控件高度没有 token。二是字号 15，不在字号阶梯上（control 13 / sm 14 / md 16）。三是填充时那层影子 `0 8px 24px rgb(27 43 51 / 0.18)`，比 `--elev-3` 沉得多、浓得多，DESIGN §4 四档高度里没有。若收编，候选名 `--eqb-control-height-pill`（52）、`--eqb-font-size-cta`（15，或改用 sm 14 / md 16，会改登录键的样子）、`--elev-cta`（或改用 `--elev-3`，会改样子）。
 - **临时方案**：三个都写成 `[data-size='pill']` 规则里的具名变量（`--eqb-button-pill-height`、`--eqb-button-pill-font-size`、`--eqb-button-pill-shadow`），注释写出处是原 `.login-submit`。记录在 `design/components-2026-11-13/migrate-waiting-3/README.md`。
 - **2026-11-16 收了两个**：Owner 选登录键方案 A，字号改用 `--eqb-font-size-md`（16），影子改用 `--elev-3`，`--eqb-button-pill-font-size`、`--eqb-button-pill-shadow` 删掉。剩下高 52 一个缺口，照旧。
+- **2026-12-23 多了第二处**：手机上听力页的主键（Owner 定），也走 `Button size="pill"`，高度仍只写在 `button.css` 一处，所以还不收 token。讲评卡里挨着原句的播放键用 48（`phone/listeningPhone.css` 改同一个变量），听写页的大圆播放键用 72，都没有 token。
 
 ## 2026-11-15 纸面阴影和整页灰块的几处尺寸（`app/src/features/draft-paper/DraftPaperWorkbench.css` `.draft-skeleton-sheet`；`app/src/features/paper-browse/paperBrowsePage.css` `.paper-browse-skeleton-*`；`vocabularyPracticePage.css`、`vocabularyDictationPage.css` 的灰块几条）
 

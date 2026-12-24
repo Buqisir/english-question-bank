@@ -2,6 +2,7 @@
 // Refresh scripts/lib/verificationDurations.json from successful main Verify
 // runs. Each runner logs `VERIFY PROGRESS {"event":"settled",...,"elapsedMs"}`
 // per script; the median over the runs becomes that script's packing weight.
+// A main run that reused its commit's preflight (BUB-676) measured nothing, so preflight runs count too.
 // Usage: node scripts/update-verification-durations.mjs [--runs 5] [--run <id> ...]
 // Needs `gh` signed in with read access to Actions logs. Manual maintenance
 // tool: not registered in verify-ci.
@@ -19,8 +20,10 @@ const gh = (...parts) => execFileSync('gh', ['api', ...parts], { encoding: 'utf8
 let runIds = flag('--run')
 if (runIds.length === 0) {
   const count = Number(flag('--runs').at(-1) ?? 5)
-  runIds = JSON.parse(gh(`repos/${repo}/actions/workflows/verify.yml/runs?branch=main&event=push&status=success&per_page=${count}`))
-    .workflow_runs.map(run => String(run.id))
+  // One run per commit, the oldest: that is the preflight when main reused it.
+  const byCommit = new Map(JSON.parse(gh(`repos/${repo}/actions/workflows/verify.yml/runs?event=push&status=success&per_page=100`))
+    .workflow_runs.map(run => [run.head_sha, String(run.id)]))
+  runIds = [...byCommit.values()].slice(0, count)
 }
 const samples = new Map()
 for (const runId of runIds) {

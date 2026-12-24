@@ -14,6 +14,16 @@
         "says",
         "you"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

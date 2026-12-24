@@ -407,16 +407,6 @@
   outline-offset: 2px;
 }
 
-.sa-quiet {
-  color: var(--sa-muted);
-  font-family: var(--sa-sans);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  user-select: none;
-  animation: sa-fade var(--sa-fast) var(--sa-ease);
-}
-
 /* One-line bubble under (or above) the line it explains. */
 
 .sa-bubble {
@@ -749,31 +739,6 @@ from { opacity: 0; }
   gap: 8px;
 }
 
-.paper-dictionary-analyze {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  /* 灰态底（2026-11-17 Owner 照截图统一）：灰块最小 28、圆角 8；用负外边距抵掉多出来的尺寸，外边距盒和原来一样大，旁边的排版不动。 原高 24：现 28，上下各 −2。 */
-  height: 28px;
-  margin: -2px 0;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--eqb-radius-control);
-  background: transparent;
-  color: var(--desk-muted, #60665C);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  cursor: pointer;
-}
-
-.paper-dictionary-analyze:hover {
-  background: var(--eqb-color-state-hover, rgba(31, 90, 122, 0.087));
-  color: var(--desk-ink, #191D18);
-}
-
 @media (max-width: 479px) {
 .paper-selection-card.paper-sentence-analysis {
     width: calc(100vw - 24px);
@@ -822,11 +787,6 @@ from { opacity: 0; }
 
 .sa-label-role {
   font-weight: 600;
-}
-
-.sa-label-form {
-  color: inherit;
-  font-weight: 500;
 }
 
 .sa-label:focus-visible {
@@ -1013,13 +973,7 @@ from { opacity: 0; }
 .sa-reading-trail { display:flex; align-items:center; gap:4px; min-width:0; overflow-x:auto; white-space:nowrap; }
 .sa-reading-trail button { border:0; background:none; color:inherit; padding:4px 2px; cursor:pointer; font:inherit; }
 .sa-reading-trail button[aria-current] { color:var(--sa-label-ink); }
-/* Overrides the plain trail button: entering and returning are named actions,
-   so they read as buttons rather than as path text. */
-.sa-reading-trail .sa-nav-step { flex-shrink:0; border:1px solid var(--sa-label-edge); border-radius:4px; padding:1px 7px; background:var(--sa-label-bg); color:var(--sa-label-ink); font-weight:500; }
-.sa-reading-trail .sa-nav-step:hover { background:var(--sa-action-hover); border-color:var(--sa-label-active); }
-.sa-reading-trail .sa-nav-step:first-child { margin-right:6px; }
 .sa-token[data-sa-deeper] { cursor:zoom-in; }
-.sa-enter { flex-shrink:0; border:1px solid var(--sa-label-edge); border-radius:8px; padding:6px 9px; background:var(--sa-label-bg); color:var(--sa-label-ink); font:inherit; cursor:pointer; }
 .sa-reading-nav button:focus-visible { outline:2px solid var(--sa-label-active); outline-offset:2px; }
 
 .sa-label-group { position:absolute; z-index:3; bottom:calc(100% + 5px); left:-1px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }

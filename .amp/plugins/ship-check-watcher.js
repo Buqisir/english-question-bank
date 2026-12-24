@@ -96,8 +96,10 @@ async function readLatestWorkflow({ head, event, pullRequest, headRef }, readJso
   const prefix = `repos/${REPO}`
   const encodedPath = encodeURIComponent(WORKFLOW_PATH)
   const excludePullRequests = event === 'push' ? 'true' : 'false'
+  // The same commit also has a push run on its preflight/ branch (BUB-676); only main's own run counts here.
+  const branch = event === 'push' ? '&branch=main' : ''
   const runs = await readPages(readJson, page =>
-    `${prefix}/actions/workflows/${encodedPath}/runs?event=${event}&head_sha=${head}&exclude_pull_requests=${excludePullRequests}&per_page=100&page=${page}`,
+    `${prefix}/actions/workflows/${encodedPath}/runs?event=${event}${branch}&head_sha=${head}&exclude_pull_requests=${excludePullRequests}&per_page=100&page=${page}`,
   'workflow_runs', 'workflow run', signal)
   const ids = new Set()
   for (const run of runs) {

@@ -556,6 +556,20 @@ test('feedback: client events are validated; log appends per day and prunes afte
     assert.equal(lines[0].embeddingVersion, EMBEDDING_VERSION)
     assert.match(lines[0].session, /^[0-9a-f]{16}$/)
     assert.ok(!JSON.stringify(lines[0]).includes('user-1'), 'account id never written')
+    // BUB-639: same person, same day, same id; another process (or day) gets another key, so an account table cannot be matched back.
+    const event = { event: 'added', seedGroupId: 'group:a:x', candidateGroupId: 'group:b:x' }
+    let day = '2026-12-07'
+    const sessionsOf = async store => {
+      await store.append(event, { userId: 'user-1' })
+      return JSON.parse(readFileSync(path.join(dir, `similar-feedback-${day}.jsonl`), 'utf8').trim().split('\n').at(-1)).session
+    }
+    const restarted = createSimilarFeedbackLog({ dir, now: () => new Date(`${day}T11:00:00Z`) })
+    assert.equal(await sessionsOf(log), lines[0].session)
+    const first = await sessionsOf(restarted)
+    assert.notEqual(first, lines[0].session)
+    day = '2026-12-08'
+    assert.notEqual(await sessionsOf(restarted), first)
+    rmSync(path.join(dir, 'similar-feedback-2026-12-08.jsonl'))
     assert.deepEqual(readdirSync(dir).sort(), ['similar-feedback-2026-11-01.jsonl', 'similar-feedback-2026-12-07.jsonl'])
   } finally {
     rmSync(dir, { recursive: true, force: true })

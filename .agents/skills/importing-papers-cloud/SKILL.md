@@ -47,11 +47,21 @@ cat imports/ocr-proofread/<id>/fast/next.json
 | kind | 做什么 |
 |---|---|
 | `worker` | 原样把 `prompt` 派给子代理，开头加“先读 `.agents/worker.md`”。同一 `round` 的全部并行派发。`tier`：`small` 用 haiku，`medium` 用 sonnet，`strong` 用 opus。worker 只写 `outputs` 里的文件。haiku worker 可能不交回报：以 `outputs` 和自检 compile 为准；它弱在段落边界（首行缩进才是新段），after-proofread 前抽看一页。 |
-| `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位。只写 `outputs`。 |
+| `lecture-review` | 讲评复核，原样把 `prompt` 派给 opus 子代理，互不看结果；模拟卷 1 位，真题 2 位，听力讲解不论什么卷都是 2 位。只写 `outputs`。`finish` 排的「听力讲解复核」和 PDF 目检一起派，不用等目检完。 |
 | `lecture` | 一组一条，原样把 `prompt` 派给 opus 子代理（Owner 2026-12-07 定讲评全用 Opus），全部并行；只写 `outputs`。 |
-| `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。 |
+| `judgement` | 你自己做。读 `message` 和其中的证据路径，对照原页处理，写进 `writeTo`（缺省时按 message 指的文件）。`next` 有值就运行它（已带续跑参数）；为 null 时按 message 里写的命令续跑。一次停可能有几条：按顺序全部处理完，只运行一次 `next`；改过校对底稿或题图框的，给 `next` 加上 `--redo-from compile`，原来带着别的 `--redo-from` 就换掉。message 末尾的「还没查到」是要等这些处理完才能查的项。 |
 | `judgement`（题图要看一遍） | 打开 `evidence` 里每张图：框有没有漏掉画面、标签，有没有带进别的字。都对才运行 `next`（带 `--figures-checked`）；框不对就改草稿 `figureRegion`，用 `--redo-from compile` 重跑。 |
 | `inspect` | 你自己做。目检 `files`（PDF 缩略总览、文字版、和原卷并排的页图、Screen 截图；并排图按 `sourceCompare` 写的五样对），把看了什么记下，report 要用。 |
+
+派 `worker`、`lecture`、`lecture-review` 时，`subagent_type` 照抄该项的 `agent`，`model` 照 `tier` 填。轻装角色 `import-proofreader`、
+`import-writer`、`import-reviewer` 定义在 `.claude/agents/`，只带几样工具，开工背景约 5 千 token，通用子代理约 5 万（BUB-678，2026-12-24 实测）。
+角色在会话启动时读入。`prep` 之前先看 Agent 工具的角色名单：三个都在就照常跑；缺任何一个，给 `prep` 加 `--general-workers`，整份卷用通用子代理。
+用哪一套由 `prep` 记进 `fast/state.json`（`workerRoles`，`next.json` 里也有），中途压缩或换会话也照它走，同一份卷不混用。
+例外只有听力讲解：实测轻装写的错更多，轻装的卷也派通用子代理，`next.json` 已经这样写。
+只退一类活时写 `--general-workers 校对` 或 `--general-workers 讲评`（两样都退写 `校对,讲评`；「讲评」只管写稿，复核不退）。新写的整体替换旧的，不累加：两条线都过了要写 `校对,讲评`。校对派出后不能再改，所以「讲评」这条线只管还没派校对的卷，已派的照原样做完。
+每一批的头一份卷要核（2026-12-24 定）：答案页全看、题目页抽一半，逐字对原页，校对实错超过 2 处，后面的卷加 `校对`；讲评复核后采纳的意见超过 3 条，后面的卷加 `讲评`。
+返工、补写要重派而找不到原小工时，看 `workerRoles`：`light` 就用原来那类活的角色（校对 `import-proofreader`，摘要、检索、做题、讲评改稿 `import-writer`，
+复核 `import-reviewer`；听力讲解仍用通用子代理），`general` 用通用子代理，`light-except-` 后面点名的那类用通用子代理（`proofread` 校对，`lecture` 讲评写稿和改稿，`proofread+lecture` 两样）。记着 `light` 开头而本会话角色名单里没有它们时，换一个认得到的会话接着做。
 
 ### 独立做题（BUB-624）
 
@@ -95,6 +105,11 @@ report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：�
 
 有听力的卷，`finish` 在听力句时之后自动标连读弱读（三个音素模型，写 `fast/listening-connected-speech-v1.json`，日志 `fast/logs/connected-speech.log`，每套约几分钟 CPU；没改的段直接复用）。没装依赖时只告警，不挡导题和送审：
 `bash scripts/connected-speech/setup.sh` 后重跑 `finish`。送生产后自动上传，失败只告警；本机预览不上传。`finish` 报「连读标注偏少」时先查听力切点。不要手改这份文件。
+
+听力讲解也要独立复核（BUB-680），每份卷 2 位，互不看结果（一位会漏：同一份有 3 处错的稿，五遍里三遍只查出 1 处）：`finish` 装好讲解稿后排「听力讲解复核」，`preview-local` 等它写完才放行。停单时在
+`fast/listening-lecture-review/decisions.json` 逐条写采纳或不采纳和理由，先在草稿里找到意见说的那句，找不到就不采纳（实测 6 份复核里有 1 条引了草稿里没有的句子）；采纳的改 `fast/listening-analysis-authored.json` 的 `analysis`，写 `changed`，
+重跑 `finish` 装上新稿，只重看解析 PDF，再 `preview-local`。只改 `recLabels` 不用重新复核。
+听力讲解真有两位读过的头 10 份卷，每份在 BUB-680 评论里记一笔：只有第二位查出、而且采纳了的有几条。跨批次接着数，满 10 份再定第二位留不留。
 
 听力讲解 worker 在同一个回复里按 `prompts/listening-rec-labels-v1.md` 并列写 `recLabels`（每个错项的陷阱类型、正确选项换说法时的证据词组对应）。`finish` 把它按内容指纹换成 `fast/listening-rec-labels-v2.json`，送生产后自动上传，失败或缺了只告警，不挡导题；设问类型由服务器读卷时现算，不用标。`finish` 报「听力推荐标签有 N 处不合格」时，交回听力讲解 worker 只改 `recLabels` 再重跑 `finish`。
 
@@ -155,9 +170,10 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
 ```
 
 - 需要环境变量 `QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME/PASSWORD`（导题账号）和走查用的 `EQBANK_AGENT_CLOUD_PASSWORD`。
+  密码由脚本自己读，环境变量里看不到；查有没有用 `scripts/cloud-env.sh names`（BUB-661）。
   fast-import 以绑定文件为准（覆盖 `QUESTION_BANK_IMPORT_OPS_ORIGIN`）；绑定是生产时本机命令（preview-local、local-review）会拒绝，
   中途断掉也不会误发生产，但要记得换回。
-- 新三款 PDF 默认不自动出，完工单报「缺」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
+- 新三款 PDF 默认不自动出，完工单报「等批量补」并给出 `pdf-upgrade-pack.mjs` 命令，在 PDF 时段（0:00–2:30 PT）补。`EQB_AUTO_PDF_PACK=1` 才在软发布后自动出，
   而且只对第一次上线的 v1；返修出的版本不自动出，由 PDF 线程按批补。C 验收前不要在生产上打开；新卷缺的，把卷号交给 PDF 夜间批量；
   批量出完后对这批卷逐份重跑 `done-check`（它会顺带核查新出的三款，没核查、有问题、有「要看」的还没写结论，都不算齐），都齐了批次汇总才算完。（2026-12-23 定：BUB-553 C 验收前白天不跑 PDF，当时约 180 份返修卷正要重发；
   新版本出的包直接启用，会把扣住的卷，如武汉 2025-09，没经核查就放出来。）
@@ -167,7 +183,10 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   只差看图时它只合并结果，不重走。讲得对不对、答案对不对不用判。
 - 报告分两张表：「这张卷的问题」要处理；「全站的问题」已登记代码工单，不用逐卷修，但仍挡转正。
 - 完工单（BUB-626，Owner 2026-12-23 定，起因：向量、连读、搜法没补上时只告警，卷子照样算导完）：`done-check` 查线上真实结果，
-  存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
+  存 `fast/done-sheet.md`。状态有齐了、缺、过期、本卷不需要（写原因）、等 Owner、等批量补；查不到就是缺。**有缺或过期就不算导完**，命令退出码 1。
+  - 「等批量补」只用于判义、语法单空质检、新三款 PDF 从来没做过的卷：这三项攒批补，不挡这份卷收尾（2026-12-24 定，起因：第一份新卷按「缺」算，
+    一批 50 份都会写「没导完」，真缺的看不出来）。做过但和线上版本对不上的仍算过期或缺。批次汇总按三项列出卷号，交给补的线程，补完逐份重跑 `done-check`。
+    **转公开之前判义和新三款 PDF 必须补齐**；单空质检在单空题库打开前补齐。
   - 向量、搜法、连读、推荐标签、省流量音轨缺了会自动补一次再查（新三款 PDF 见上）；其余要人处理。绑定要是生产，否则只查不补。
   - 存疑字、不属于任何系列、对不齐的听力段，结论写进 `fast/done-decisions.json`（`text` 照抄完工单里「」中的全文，字变了会变回过期）：
     `{"schemaVersion":"import-done-decisions-v1","uncertain":[{"id":"校对 p1-3","text":"…","conclusion":"changed|kept|waiting_owner","reason":"…"}],"series":{"none":true,"reason":"…"},"wholeSegments":[{"segmentId":"listening-text-3","reason":"…"}]}`；
@@ -185,6 +204,7 @@ cp /tmp/import-review-origin.local .amp/import-review-origin
   合同说由服务器补的字段（`fitSummary`、`correctFit.reason`）用 `deriveSevenChoicesLegacyFields`、
   `deriveClozeLegacyFields` 补，不要手写。草稿目录里只放草稿，中间文件放 `fast/lecture/raw/`。
   首次实跑：太原 2025 二模 9 组约 10 分钟写完（三个子代理各三组），复核无实质错误、采纳两处措辞，软发布 v3。
+- 导的是真题（新高考、浙江、几省联考）时，转正、词典判完词以后更新一次词汇报告的真题区间：`node scripts/paper-dictionary/vocab-report/update-reference.mjs --index <otter.sqlite>` 先看哪一项变了，确认不是漏表格、缺正文造成的，再加 `--write`，随下一次推 main 提交（规则见 `docs/cuts/otter-index/contract.md` 第 9 节）。
 - 交付时补报：生产 revision id、软发布版本号、走查结论（挡发布/排版失败/返修轮数）、`fast/walk/<revision>/summary.md` 和完工单 `fast/done-sheet.md`。
   走查不合格不要自己改代码绕过，按报告去向交 Owner 或对应线程。去向写「返修线程对原卷改」的（看截图报出的单卷问题）自动返修改不了，
   由返修线程对着原卷改完再走查；原卷本身也看不清、或要取舍的，才列给 Owner。

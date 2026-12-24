@@ -4,6 +4,7 @@
 //
 //   node scripts/word-books/build-word-books.mjs           生成
 //   node scripts/word-books/build-word-books.mjs --check   只核对已提交的文件是否和重新生成的一致
+//   node scripts/word-books/build-word-books.mjs --rules   快速核对例句判定、对照表和出卡规则（日常检查用）
 //   node scripts/word-books/build-word-books.mjs --queue <file>   导出规则拿不准、复核表里也没有的教学义项
 //
 // 一个义项一张卡：卡的键与复习分支 server/word-review/runtime.mjs 的 siblingKey 同口径，
@@ -11,7 +12,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
-import { rankSenses, confident, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
+import { rankSenses, confident, normalizePos, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
 import { pickDistractors, shortGloss } from './distractors.mjs'
 import { REGISTERED_BATCHES } from '../sense-assets/registered-batches.mjs'
 
@@ -51,11 +52,12 @@ const gaokao = loadGaokao()
 const moves = readJson('server/paper-dictionary/otter-data/sense-moves.json').moves
 const review = readJson('data/vocabulary/word-books/sense-alignment-review-v1.json')
 const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row]))
-// 卡上没有教学例句的词（规划 12-17/18 定）：给现有卡挂例句、补教学义卡、覆盖个别义项的例句。新写句 Owner 批前不上卡。
+// 例句逐句判定的义项（BUB-566）；Owner 批过的新写句和避开宗教、暴力而不上卡的句子另存一份。
+const judgedExamples = new Map(readJson('data/vocabulary/word-books/teaching-example-senses-v1.json').rows.map((row) => [row.id, row]))
 const teachingPlan = readJson('data/vocabulary/word-books/teaching-examples-v1.json')
 const SHOWN_STATUS = new Set(['approved', 'new-owner-approved'])
-const teachingCardsOf = new Map()
-for (const row of teachingPlan.teachingCards.filter((r) => !r.held)) teachingCardsOf.set(row.gaokaoEntryId, [...(teachingCardsOf.get(row.gaokaoEntryId) || []), row.senseId])
+// 教学义项没在真题里出现过时，模拟卷里出现几次以上才出卡（内容线程 12-22 定）。
+const TAUGHT_MOCK_MIN = 5
 // 词图读义项资产表（BUB-519，词典和背词共用）：先跑 node scripts/sense-assets/build-sense-assets.mjs。
 // 第一批图按 fromWord（3000 词条目）取；重画批次的图 wordBooks=true（词书线程登记过）才取。
 const senseAssets = readJson('server/paper-dictionary/otter-data/sense-assets-v2.json')
@@ -137,7 +139,34 @@ function resolveMove(senseId) {
   return id && senseById.has(id) ? id : null
 }
 
-// ---------- 1. 教学义项对齐 ----------
+// ---------- 1. 例句的义项、教学义项对齐 ----------
+const exampleSense = new Map()
+const unjudged = []
+for (const g of gaokao) {
+  for (const example of g.reviewed.examples) {
+    const id = `${g.entryId}:${example.candidateId}`
+    const row = judgedExamples.get(id)
+    if (!row || row.english !== example.english) { unjudged.push(`${id} ${example.english}`); continue }
+    if (row.senseId && !senseById.has(row.senseId) && !Object.prototype.hasOwnProperty.call(moves, row.senseId)) throw new Error(`teaching-example-senses-v1: ${id} 的 ${row.senseId} 不存在`)
+    exampleSense.set(id, resolveMove(row.senseId))
+  }
+}
+if (unjudged.length) throw new Error(`${unjudged.length} 条教学例句没有判过义项（或句子改过没重判），补进 teaching-example-senses-v1.json：\n${unjudged.slice(0, 20).join('\n')}`)
+if (judgedExamples.size !== exampleSense.size) throw new Error('teaching-example-senses-v1.json 里有教学例句表里已经没有的句子')
+
+// 字面规则只是候选：词性和源表对不上，或多数例句判到别的义项，都不自动定，送复核表。
+// 复核口径（内容线程 12-22 定）：对照表记「教学词表教哪个意思」，例句选偏了该挪例句。原义项词性、意思都对得上的不改；
+// 词性不对或意思明显不对的才改；两边都说得通的照例句多数。
+function ruleAgrees(g, teachingSense, top) {
+  const allowed = sourcePosSet(g.partOfSpeech)
+  const own = String(top.pos || '').split('/').map(normalizePos).filter(Boolean)
+  if (allowed.size && own.length && !own.some((pos) => allowed.has(pos))) return false
+  const senses = g.reviewed.examples.filter((x) => x.teachingSense === teachingSense).map((x) => exampleSense.get(`${g.entryId}:${x.candidateId}`))
+  const elsewhere = new Map()
+  for (const id of senses) if (id && id !== top.senseId) elsewhere.set(id, (elsewhere.get(id) || 0) + 1)
+  return ![...elsewhere.values()].some((n) => n * 2 > senses.length)
+}
+
 const alignment = []
 const pending = []
 const words = []
@@ -161,7 +190,7 @@ for (const g of gaokao) {
       } else if (live.length === 1) {
         row.method = 'single-sense'
         row.senseId = live[0].senseId
-      } else if (confident(ranked) && !substringOnlyMatch(teachingSense, ranked[0].gloss)) {
+      } else if (confident(ranked) && !substringOnlyMatch(teachingSense, ranked[0].gloss) && ruleAgrees(g, teachingSense, ranked[0])) {
         row.method = 'rule'
         row.senseId = ranked[0].senseId
         row.score = ranked[0].score
@@ -212,41 +241,27 @@ function wordCandidates(word) {
   return { list: [...byId.values()], aligned }
 }
 
+// 上一次生成的卡（出卡规则第 4 条「已经出过的卡」）。学生背过的卡不因为次数少就消失；重跑结果不变。
+const CARDS_FILE = 'data/vocabulary/word-books/cards-v1.json'
+const hadCard = new Set(existsSync(new URL(CARDS_FILE, ROOT)) ? readJson(CARDS_FILE).cards.map((card) => resolveMove(card.senseId)).filter(Boolean) : [])
 const cards = new Map()
 const examplesBySense = new Map()
-// 教学例句默认跟教学义项走；一个教学义（「努力」「安静的」）在词典里分成两个义项时，逐句指定去处（exampleSenses，BUB-561）。
-const exampleSenses = new Map(Object.entries(teachingPlan.exampleSenses || {}))
-const usedExampleSenses = new Set()
-for (const word of words) {
-  for (const row of word.teaching) {
-    if (!row.senseId) continue
-    for (const example of word.g.reviewed.examples) {
-      if (example.teachingSense !== row.teachingSense) continue
-      const id = `${word.g.entryId}:${example.candidateId}`
-      const senseId = exampleSenses.get(id)?.senseId ?? row.senseId
-      if (exampleSenses.has(id)) usedExampleSenses.add(id)
-      const list = examplesBySense.get(senseId) || []
-      if (!list.some((x) => x.english === example.english)) list.push({ id, english: example.english, chinese: example.chinese, highlight: example.highlight })
-      examplesBySense.set(senseId, list)
-    }
-  }
-}
-for (const [id, { senseId }] of exampleSenses) {
-  if (!usedExampleSenses.has(id)) throw new Error(`teaching-examples-v1: exampleSenses 的 ${id} 找不到这句教学例句`)
-  if (!senseById.has(senseId) || Object.prototype.hasOwnProperty.call(moves, senseId)) throw new Error(`teaching-examples-v1: exampleSenses 的 ${senseId} 不是在用的义项`)
-}
-const plainExample = ({ id, english, chinese, highlight }) => ({ id, english, chinese, highlight })
-for (const [senseId, rule] of Object.entries(teachingPlan.examples)) {
-  const list = (examplesBySense.get(senseId) || []).filter((x) => rule.only.includes(x.id))
-  for (const x of rule.add || []) if (SHOWN_STATUS.has(x.status)) list.push(plainExample(x))
-  examplesBySense.set(senseId, list)
-}
-for (const { cardKey: key, example } of teachingPlan.attach) {
-  if (!SHOWN_STATUS.has(example.status)) continue
-  const senseId = key.slice(key.indexOf('#') + 1)
+const hiddenExamples = new Set(teachingPlan.hidden.map((row) => row.id))
+const pushExample = (senseId, { id, english, chinese, highlight }) => {
   const list = examplesBySense.get(senseId) || []
-  if (!list.some((x) => x.english === example.english)) list.push(plainExample(example))
+  if (!list.some((x) => x.english === english)) list.push({ id, english, chinese, highlight })
   examplesBySense.set(senseId, list)
+}
+for (const { senseId, example } of teachingPlan.added) {
+  const to = resolveMove(senseId)
+  if (!to) throw new Error(`teaching-examples-v1: added 的 ${senseId} 不是在用的义项`)
+  if (SHOWN_STATUS.has(example.status)) pushExample(to, example)
+}
+for (const { g } of words) {
+  for (const example of g.reviewed.examples) {
+    const id = `${g.entryId}:${example.candidateId}`
+    if (exampleSense.get(id) && !hiddenExamples.has(id)) pushExample(exampleSense.get(id), { ...example, id })
+  }
 }
 
 function phoneticsFor(word, cardEntry) {
@@ -331,17 +346,18 @@ for (const word of words) {
     for (let i = 0; i < ka.length; i += 1) if (ka[i] !== kb[i]) return kb[i] - ka[i]
     return 0
   })
-  const primary = sorted[0]
-  const chosen = sorted.filter((item, i) => i === 0 || gaokaoCount(item.sense) > 0)
-  // 教学义补的卡排在主卡后面，按教学义顺序，不按真题次数往后放。
-  const teachingExtra = (teachingCardsOf.get(word.g.entryId) || []).map((senseId) => {
-    const hit = list.find((item) => item.sense.senseId === senseId)
-    if (!hit) throw new Error(`teaching-examples-v1: ${word.g.entryId} 的 ${senseId} 不在候选义项里`)
-    return hit
-  }).filter((item) => !chosen.includes(item))
-  const teachingOrder = (item) => word.teaching.findIndex((row) => row.senseId === item.sense.senseId)
-  teachingExtra.sort((a, b) => teachingOrder(a) - teachingOrder(b))
-  chosen.splice(1, 0, ...teachingExtra)
+  // 出卡规则（内容线程 12-22 定，每次生成重算，不留名单）：
+  // 1 真题出现过的义项；2 教学词表教、模拟卷 5 次以上的义项；
+  // 3 每个词一张主卡：先看真题次数，再看模拟次数；所有义项都不到 5 次时，优先有教学例句的教学义（Owner 指定的主卡不变）；
+  // 4 已经出过的卡，模拟 5 次以上，或是教学义而且还有判对的教学例句，就留着。
+  const id = (item) => item.sense.senseId
+  const taughtWithExample = (item) => aligned.has(id(item)) && examplesBySense.get(id(item))?.length > 0
+  const rare = !gaokaoCount(sorted[0].sense) && mockCount(sorted[0].sense) < TAUGHT_MOCK_MIN
+  const primary = (id(sorted[0]) !== forced && rare && sorted.find(taughtWithExample)) || sorted[0]
+  const earns = (item) => gaokaoCount(item.sense) > 0
+    || (mockCount(item.sense) >= TAUGHT_MOCK_MIN && (aligned.has(id(item)) || hadCard.has(id(item))))
+    || (hadCard.has(id(item)) && taughtWithExample(item))
+  const chosen = [primary, ...sorted.filter((item) => item !== primary && earns(item))]
   const image = imageFor(word)
   const keys = []
   chosen.forEach((item, i) => {
@@ -366,6 +382,7 @@ for (const word of words) {
       teachingGloss: teachingRow?.teachingSense || null,
       counts: { gaokao: gaokaoCount(item.sense), mock: mockCount(item.sense) },
       examExamples: (item.sense.examples || []).filter((x) => x.tier === 'gaokao').length,
+      mockExamples: (item.sense.examples || []).filter((x) => x.tier === 'mock').length,
       teachingExamples: examplesBySense.get(item.sense.senseId) || [],
       phonetics: phoneticsFor(word, item.entry),
       audio: audioFor(word, item.entry),
@@ -394,6 +411,25 @@ for (const word of words) {
     image,
     imageSenseIsPrimary: image ? image.senseId === primary.sense.senseId : null,
   })
+}
+
+// 每张卡至少有一句例句可出。词条里收了次数、快照里没存句子的（w:hope#s4 这类），运行时仍能从索引取到，记进 report。
+const noStoredExample = [...cards.values()].filter((card) => !card.teachingExamples.length && !card.examExamples && !card.mockExamples)
+const bare = noStoredExample.filter((card) => !card.counts.gaokao && !card.counts.mock)
+if (bare.length) throw new Error(`${bare.length} 张卡一句例句都没有：${bare.map((card) => card.senseId).join('、')}`)
+
+// --rules：只核对例句判定、对照表和出卡规则（不算干扰项，2 秒跑完），进日常检查；整套核对用 --check。
+if (args.includes('--rules')) {
+  const committedCards = readJson('data/vocabulary/word-books/cards-v1.json').cards
+  const committedRows = readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows
+  const examplesOf = (card) => card.teachingExamples.map((x) => x.english)
+  const now = new Map([...cards.values()].map((card) => [card.key, JSON.stringify([card.gloss, card.counts, examplesOf(card)])]))
+  const stale = committedCards.filter((card) => now.get(card.key) !== JSON.stringify([card.gloss, card.counts, examplesOf(card)])).map((card) => card.key)
+  const missing = [...now.keys()].filter((key) => !committedCards.some((card) => card.key === key))
+  if (stale.length || missing.length) throw new Error(`背词卡和规则重算的不一致，重跑 build-word-books：${[...stale, ...missing].slice(0, 10).join('、')}`)
+  if (JSON.stringify(committedRows) !== JSON.stringify(alignment)) throw new Error('sense-alignment-v1.json 过期，重跑 build-word-books')
+  console.log(`word-books rules ok：${exampleSense.size} 句例句都判过，${cards.size} 张卡`)
+  process.exit(0)
 }
 
 // ---------- 3. 干扰项 ----------
@@ -483,7 +519,7 @@ const sortedCards = [...cards.values()].sort((a, b) => a.key.localeCompare(b.key
 outputs.push(writeLines('cards-v1.json', {
   schemaVersion: 'word-book-cards-v1',
   version: VERSION,
-  note: '一个义项一张卡，跨词书共用。key 与复习分支 siblingKey 同口径。teachingExamples 是 3000 词已审例句；复习时轮换的真题句由运行时按 senseId 从獭獭词典取。image.display 为 false 的图不给学生看。distractors 是预制的两个干扰项（形近词的意思），运行时不调模型。',
+  note: '一个义项一张卡，跨词书共用。key 与复习分支 siblingKey 同口径。teachingExamples 是 3000 词已审例句；卡上例句按教学例句、真题例句、模拟卷例句的顺序取，后两种由运行时按 senseId 从獭獭词典取（出处和可见范围跟词条页一样），examExamples、mockExamples 是词条里现有的句数。image.display 为 false 的图不给学生看。distractors 是预制的两个干扰项（形近词的意思），运行时不调模型。',
 }, 'cards', sortedCards))
 for (const { def, items } of books) {
   outputs.push(writeLines(`books/${def.bookId}-v1.json`, {
@@ -576,7 +612,7 @@ function buildReport() {
     version: VERSION,
     words: { total3000: gaokao.length, matchedOtter: words.filter((w) => w.entry).length, unmatched: words.filter((w) => !w.entry).map((w) => w.g.headword) },
     books: books.map(({ def, items }) => ({ bookId: def.bookId, words: items.length, cards: new Set(items.flatMap((x) => x.cards)).size })),
-    cards: { total: cards.size, sharedByMoreThanOneWord: [...cards.values()].filter((c) => c.words.length > 1).length },
+    cards: { total: cards.size, withoutStoredExample: noStoredExample.map((card) => card.senseId), sharedByMoreThanOneWord: [...cards.values()].filter((c) => c.words.length > 1).length },
     alignment: { teachingSenses: alignment.length, byMethod: methodCounts, unaligned },
     distractors: { byMethod: distractorMethods, cardsWithFewerThanTwo: distractorShort },
     images: {

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:best-seller",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "best",
+      "seller"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "best",
+        "seller"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "best sellers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "headword": "best seller",
+  "senses": [
+    {
+      "senseId": "w:best-seller#s1",
+      "pos": "n.",
+      "glossZh": "畅销书；畅销品",
+      "note": "也写作 bestseller。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:bestseller"
+  ]
+}

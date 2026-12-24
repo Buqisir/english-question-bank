@@ -16,6 +16,16 @@
         "can",
         "talk"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

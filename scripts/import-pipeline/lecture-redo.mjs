@@ -7,7 +7,7 @@ import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
-import { buildNck1AnalysisGroup, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { buildNck1AnalysisGroup, groupPictureIds, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1SealedReviewProjection } from '../../server/import-review/revisionProjection.mjs'
 import { buildClozeAnalysisMessages } from '../../server/paper-import-ai/analyzeCloze.mjs'
 import { deriveClozeLegacyFields } from '../../server/paper-import-ai/clozeMainLine.mjs'
@@ -22,6 +22,8 @@ import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrect
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
+import { labelNewLecture } from './lib-grammar-label.mjs'
+import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -111,9 +113,67 @@ export function completeStagedDraft(key, draft, request) {
   return analysis
 }
 
+// The page shows the official essay a writing lecture carries: the printed essay paragraphs, not the
+// raw answer field, which can hold scoring rules or the next section of the answer sheet (BUB-655).
+export function withPrintedEssay(draft, request, printed = {}) {
+  const essay = printed[request.sourceGroup.material.group?.groupId]
+  return request.authoritativeAnswers.officialModelAnswer && essay ? { ...draft, officialModelAnswer: essay } : null
+}
+
+// A merged lecture used as the next draft already carries that essay; the staged checks know only the
+// raw field, so it is taken off here and stored again after them. Any other text stays and is refused.
+export function withoutPrintedEssay(draft, request, printed = {}) {
+  const essay = printed[request.sourceGroup.material.group?.groupId]
+  if (!essay || draft.officialModelAnswer !== essay) return draft
+  const { officialModelAnswer: _, ...authored } = draft
+  return authored
+}
+
+// One Chinese phrase in the translation of one listening material, changed without re-authoring the
+// listening lecture: a stored one may predate rules a new draft must pass (BUB-655). Every other byte stays.
+export function fixListeningTranslation(bytes, fix) {
+  const fields = ['materialId', 'before', 'after', 'reason']
+  if (!fix || !isDeepStrictEqual(Object.keys(fix).sort(), [...fields].sort())
+    || fields.some(field => typeof fix[field] !== 'string' || !fix[field].trim())) {
+    throw new Error(`听力译文更正只能有 ${fields.join('、')} 四项，都要写`)
+  }
+  const { materialId, before, after } = fix
+  if (before === after) throw new Error('听力译文更正的改前、改后相同')
+  if (/["\\\p{Cc}\p{Script=Latin}]/u.test(before + after)) throw new Error('听力译文更正只改中文，不能带英文字母、引号或换行')
+  const text = Buffer.from(bytes).toString('utf8')
+  const analysis = JSON.parse(text)
+  const translation = analysis.materials?.[materialId]?.translationZh
+  if (typeof translation !== 'string') throw new Error(`没有这段听力译文：${materialId}`)
+  const hits = text.split(before).length - 1
+  if (hits !== 1 || !translation.includes(before)) {
+    throw new Error(`「${before}」在听力讲评里要恰好一处，且在 ${materialId} 的译文里；现有 ${hits} 处`)
+  }
+  const fixed = Buffer.from(text.replace(before, () => after))
+  const expected = structuredClone(analysis)
+  expected.materials[materialId].translationZh = translation.replace(before, () => after)
+  deepStrictEqual(JSON.parse(fixed), expected, '听力讲评里还有别处变化')
+  return fixed
+}
+
 function listening(directory, projection) {
   return alignReviewedListeningSentences(projection.materialization, projection.reviewedListening.review,
     file => readJson(path.join(directory, file)))
+}
+
+// A line given back to the prompt must not stay in the group's stored copy of the box (BUB-655).
+// Other reviews leave that copy alone: changing it would make drafts already written look out of date.
+export const givenWentToPrompt = ({ writingGivens }, groupId) =>
+  writingGivens?.find(entry => entry.groupId === groupId)?.placed?.some(({ role }) => role === 'prompt') ?? false
+
+// The fixed text of a writing box as the paper now prints it: lines the writing-givens review placed
+// (BUB-615) or settled from the prompt (BUB-558, BUB-655) come before what the import stored.
+export function writingGivenLines({ writingGivens, candidate }, source) {
+  const reviewed = writingGivens?.find(({ groupId }) => groupId === source.groupId)
+  if (reviewed?.givens) return reviewed.givens.map(({ role, text }) => ({ role, text }))
+  if (!reviewed) return source.writingTask.givenSkeleton ?? []
+  const placed = candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
+  return (placed.variant.givenSkeleton.parts ?? []).map(({ role, blockRef }) => ({ role,
+    text: placed.content.blocks.find(({ nodeId }) => nodeId === blockRef).inlines.map(({ text }) => text ?? '').join('') }))
 }
 
 export function buildLectureGroupRequest(projection, source, order, key) {
@@ -128,12 +188,8 @@ export function buildLectureGroupRequest(projection, source, order, key) {
   if (source.writingTask) {
     const { writingTaskId } = paperAsset.content.groups[source.groupId]
     material.writingTask = { ...paperAsset.content.writingTasks[writingTaskId] }
-    // Lines placed by the writing-givens review read as the paper now prints them (BUB-615).
-    const placed = projection.writingGivens?.some(entry => entry.placed && entry.groupId === source.groupId)
-      && candidate.interpretation.groups.find(({ groupId }) => groupId === source.groupId)
-    const textOf = part => placed.content.blocks.find(({ nodeId }) => nodeId === part.blockRef).inlines.map(({ text }) => text ?? '').join('')
-    const given = placed ? placed.variant.givenSkeleton.parts.map(part => ({ role: part.role, text: textOf(part) }))
-      : source.writingTask.givenSkeleton ?? []
+    const given = writingGivenLines(projection, source)
+    if (givenWentToPrompt(projection, source.groupId)) group.applicationGiven = given.length ? given : null
     if (key === 'application' && given.length) {
       const isBottom = item => ['closing', 'signature'].includes(item.role)
       material.writingTask.applicationGiven = {
@@ -158,10 +214,43 @@ export function buildLectureGroupRequest(projection, source, order, key) {
 // Which pictures the group shows, by content: a re-cropped or redrawn picture keeps its mediaId, and a
 // lecture written on the old one has to be written again.
 export function lecturePictures(source, media = []) {
-  const ids = new Set()
-  JSON.stringify(source, (key, value) => { if (key === 'mediaId' && typeof value === 'string') ids.add(value); return value })
+  const ids = new Set(groupPictureIds(source))
   return media.filter(({ mediaId }) => ids.has(mediaId)).map(({ mediaId, sha256, displayVariant, figureBlock }) => ({
     mediaId, sha256, shownSha256: displayVariant?.sha256 ?? sha256, figureBlockDigest: figureBlock ? digestJson(figureBlock) : null }))
+}
+
+// What the page underlines in the group, as { paragraphId, text }. The analysis paragraphs carry plain text,
+// so a question about "the underlined part" would otherwise reach the writer without saying which part.
+export function underlinedParts(candidate, groupId) {
+  const parts = []
+  let paragraphId = null, open = false
+  const visit = node => {
+    if (Array.isArray(node)) return node.forEach(visit)
+    if (!node || typeof node !== 'object') return
+    if (node.kind === 'paragraph') [paragraphId, open] = [node.nodeId, false]
+    if (typeof node.text === 'string') {
+      const underlined = node.marks?.includes('underline') ?? false
+      if (underlined && open) parts.at(-1).text += node.text
+      else if (underlined) parts.push({ paragraphId, text: node.text })
+      open = underlined
+      return
+    }
+    // A blank or a picture between two underlined runs ends the first one.
+    open = false
+    Object.values(node).forEach(visit)
+  }
+  visit(candidate.interpretation.groups.find(group => group.groupId === groupId)?.content.blocks)
+  return parts.filter(({ text }) => text.trim())
+}
+
+// Where the writer finds those pictures as the paper shows them. Paths change with every work
+// directory, so they stay out of `pictures`, which decides whether a draft is still good.
+export function lecturePictureFiles(pictures = [], files, sealed) {
+  return pictures.map(({ mediaId, shownSha256 }) => {
+    const file = files.find(({ sha256: digest }) => digest === shownSha256)
+    if (!file) throw new Error(`封存包里找不到题图 ${mediaId}`)
+    return { mediaId, path: path.join(sealed, file.path) }
+  })
 }
 
 // `skipped` is the INDEX.md line; `withoutContract` is the same groups as data (BUB-625: the import
@@ -175,8 +264,11 @@ export function buildLectureRequests(sealed, projection) {
     const numbers = source.questions.map(question => question.canonicalNumber)
     const descriptor = NCK1_STAGED_ANALYSIS_FILES.find(item => item.key === stagedKey(source))
     if (descriptor) {
+      const underlined = underlinedParts(projection.candidate, source.groupId)
+      // Beside sourceGroup, which merge compares with the saved request: requests written before this stay valid.
       requested.push({ ...descriptor, numbers,
-        request: { ...buildLectureGroupRequest(projection, source, order + 1, descriptor.key), pictures: lecturePictures(source, materialization.media) } })
+        request: { ...buildLectureGroupRequest(projection, source, order + 1, descriptor.key), pictures: lecturePictures(source, materialization.media),
+          ...(underlined.length ? { underlined } : {}) } })
     } else {
       skipped.push(`- ${source.slotId}（${range(numbers)}）缺少讲评合同，跳过。`)
       withoutContract.push({ slotId: source.slotId, numbers, reason: '这种题型没有讲评合同，写不了解析' })
@@ -221,7 +313,8 @@ async function prepare(work, paperId) {
       const file = `${key}.request.json`
       const draftPath = path.join(work, 'drafts', draftName(base, key))
       writeJson(path.join(staging, file), { ...request, baseRevisionId: base.id, draftPath,
-        instructions: '按权威答案写完整 JSON。精确引用题面，保留来源 ID。只输出讲评对象。' })
+        pictureFiles: lecturePictureFiles(request.pictures, base.manifest.files, sealed),
+        instructions: `按权威答案写完整 JSON。精确引用题面，保留来源 ID。${request.underlined ? 'underlined 是原卷画线的字，问画线部分的题按它讲。' : ''}只输出讲评对象。` })
       index.push(`| ${file} | ${output} | ${range(numbers)} | \`${draftPath}\` |`)
     }
     writeFileSync(path.join(staging, 'INDEX.md'), [...index, '', ...skipped, ''].join('\n'))
@@ -242,7 +335,7 @@ export function assertLectureAnalysisPdf(pdfs, after) {
   if (analysisPdfDigest(after) && !pdfs.some(file => file.path === analysisPdf)) throw new Error('缺少解析 PDF')
 }
 
-function merge(work, only, resolves) {
+function merge(work, only, resolves, { translationFix, labels } = {}) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
   if (!base || !existsSync(path.join(work, 'requests', 'INDEX.md'))) throw new Error('请先运行 prepare')
@@ -251,20 +344,36 @@ function merge(work, only, resolves) {
   const before = buildNck1SealedReviewProjection(sealed, base, { requireAnalyses: true })
   const { requested, effective, aligned } = buildLectureRequests(sealed, before)
   const drafts = draftsForMerge(work, base, requested, only)
+  const listeningFix = translationFix === undefined ? undefined : readJson(translationFix)
+  if (listeningFix !== undefined && drafts.some(({ key }) => key === NCK1_LISTENING_STAGED_ANALYSIS.key)) {
+    throw new Error('听力讲评重写时直接改草稿，不用 --listening-translation')
+  }
   const staging = mkdtempSync(path.join(work, '.merge-'))
   try {
     const bundle = path.join(staging, 'bundle')
     cpSync(path.join(work, 'bundle'), bundle, { recursive: true })
-    for (const { key, output, request, bytes, draft } of drafts) {
+    for (const { key, output, request, bytes, draft: supplied } of drafts) {
+      const draft = withoutPrintedEssay(supplied, request, before.printedOfficialEssays)
       const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
       const completed = isListening
         ? mergeReviewedListeningAnalysis(effective, aligned, { authored: draft, requireHeardDistractors: true })
         : completeStagedDraft(key, draft, request)
       const { warnings } = validateNck1StagedAnalysis(request, completed ?? draft)
       for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
-      writeFileSync(path.join(bundle, output), completed ? `${JSON.stringify(completed, null, 2)}\n` : bytes)
+      const stored = completed ?? withPrintedEssay(draft, request, before.printedOfficialEssays)
+      writeFileSync(path.join(bundle, output), stored ? `${JSON.stringify(stored, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
+    if (listeningFix !== undefined) {
+      const output = NCK1_LISTENING_STAGED_ANALYSIS.path
+      writeFileSync(path.join(bundle, output), fixListeningTranslation(readFileSync(path.join(sealed, output)), listeningFix))
+      merged.push(output)
+    }
+    if (labels) {
+      const relabelled = labelNewLecture({ bundle, sealed, paperId: base.paperId, report: readJson(path.resolve(labels)) })
+      for (const item of relabelled) console.warn(`考点标签按清单改：第 ${item.q} 题 ${item.written} → ${item.approved}`)
+      merged.push(SEARCH_METADATA_FILE)
+    }
     run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
     const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
       resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
@@ -292,11 +401,15 @@ function merge(work, only, resolves) {
     assertLectureAnalysisPdf(pdfs, after)
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged,
+      ...(listeningFix !== undefined ? { listeningTranslation: listeningFix } : {}),
       resolvesIssueIds: manifest.resolvesIssueIds || [] })
     writeFileSync(path.join(staging, 'INDEX.md'), [`# ${base.paperId} · ${base.id}`, '', '本次合入', '',
       ...merged.map(file => `- ${file}`), '', '[请求清单](../requests/INDEX.md)', ''].join('\n'))
     renameSync(staging, ready)
     const media = manifest.files.filter(file => /^(audio|image)\//u.test(file.mediaType))
+    for (const { before, after: reviewed, paragraphIds } of after.reviewedEssays?.unplaced ?? []) {
+      console.warn(`⚠ 参考范文仍印原稿：校对把「${before}」改成「${reviewed}」，但找不到唯一对应的段落（${paragraphIds.join('、')}）`)
+    }
     console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged,
       hardGate: { ...hardGate(after), media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
       identicalToBase: true, pdfs: pdfs.map(({ path, sha256 }) => ({ path, sha256 })) }, null, 2))
@@ -335,14 +448,15 @@ export async function pushPreparedCandidate(work) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2)
-  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' } } })
+  const { values } = parseArgs({ args, options: { paper: { type: 'string' }, work: { type: 'string' }, only: { type: 'string' }, resolves: { type: 'string' },
+    'listening-translation': { type: 'string' }, labels: { type: 'string' } } })
   if (!['prepare', 'merge', 'push'].includes(command) || !values.work || (command === 'prepare') !== Boolean(values.paper)
-    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined))) {
-    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] | push --work DIR')
+    || (command !== 'merge' && (values.only !== undefined || values.resolves !== undefined || values['listening-translation'] !== undefined || values.labels !== undefined))) {
+    throw new Error('用法：lecture-redo.mjs prepare --paper ID --work DIR | merge --work DIR [--only FILE,...] [--resolves ISSUE,...] [--listening-translation FILE] [--labels 考点标签清单] | push --work DIR')
   }
   const work = path.resolve(values.work)
   if (command === 'prepare') await prepare(work, values.paper)
-  else if (command === 'merge') merge(work, values.only, values.resolves)
+  else if (command === 'merge') merge(work, values.only, values.resolves, { translationFix: values['listening-translation'], labels: values.labels })
   else await pushPreparedCandidate(work)
 }
 

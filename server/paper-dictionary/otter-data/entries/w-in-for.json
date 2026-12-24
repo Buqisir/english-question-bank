@@ -14,6 +14,17 @@
         "in",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be"
+        ],
+        "after": [
+          "a",
+          "an"
+        ]
+      }
     ]
   },
   "ipa": {

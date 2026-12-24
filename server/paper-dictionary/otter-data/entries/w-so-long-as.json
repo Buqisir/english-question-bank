@@ -16,6 +16,13 @@
         "long",
         "as"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "for"
+        ]
+      }
     ]
   },
   "ipa": {

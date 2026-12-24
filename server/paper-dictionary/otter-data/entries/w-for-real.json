@@ -24,6 +24,13 @@
         "for",
         "real"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -1,0 +1,125 @@
+/* 阅读小卡（BUB-647）。浮层、底部面板的底子在共享组件里，这里只管卡里的字和讲评里的入口。 */
+.reading-card-popover {
+  width: min(340px, calc(100vw - 24px));
+}
+
+/* 投屏：倍数和讲评栏（--pb-projector-panel-zoom）相同。放大里面那层，浮层自己不放大，定位不用换算。 */
+.reading-card-popover--projector {
+  width: min(544px, calc(100vw - 24px));
+}
+
+.reading-card-popover--projector .reading-card {
+  zoom: 1.6;
+}
+
+.reading-card {
+  padding: var(--eqb-space-3) var(--eqb-space-4) var(--eqb-space-4);
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.7;
+}
+
+.reading-card-sheet .reading-card {
+  padding-block-start: 0;
+}
+
+.reading-card p {
+  margin: 0;
+}
+
+.reading-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+  margin-inline-end: calc(-1 * var(--eqb-space-1));
+}
+
+.reading-card-category {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.reading-card .reading-card-title {
+  margin-block-end: var(--eqb-space-2);
+  font-family: 'EQB Termes', 'EQB Source Han Serif', serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.reading-card-text + .reading-card-text {
+  margin-block-start: var(--eqb-space-2);
+}
+
+.reading-card .reading-card-question,
+.reading-card-lecture {
+  margin-block-start: var(--eqb-space-3);
+  border-block-start: 1px solid var(--eqb-color-border-subtle);
+}
+
+.reading-card .reading-card-question {
+  padding-block-start: var(--eqb-space-3);
+}
+
+.reading-card-question-no {
+  margin-inline-end: var(--eqb-space-2);
+  font-weight: 600;
+}
+
+.reading-card-lecture {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--eqb-target-touch);
+  margin-block-end: calc(-1 * var(--eqb-space-2));
+  padding: 0;
+  border-width: 1px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .reading-card-lecture:hover {
+    background: var(--eqb-color-state-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .reading-card-close.eqb-button::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - var(--eqb-target-touch) / 2));
+  }
+}
+
+/* 手机上同一时间只放一块底部面板：小卡开着时讲评面板先藏起来，关了小卡原样回来。
+   淡出和小卡升起同时走，不一帧露出后面的卷面。 */
+.paper-browse-lecture-sheet--covered {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-dismiss), visibility var(--motion-dismiss);
+}
+
+/* 讲评里的入口：图标 + 「类别：词组」，一行一张。 */
+.reading-card-entries {
+  display: grid;
+  justify-items: start;
+  gap: var(--eqb-space-1);
+  margin-block-start: var(--eqb-space-3);
+}
+
+.reading-card-entries .eqb-button[data-quiet-focus]:focus-visible {
+  outline: none;
+}
+
+@media print {
+  .reading-card-popover,
+  .reading-card-sheet {
+    display: none;
+  }
+}

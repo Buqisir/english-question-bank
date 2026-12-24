@@ -22,6 +22,7 @@ import { cleanReason } from '../app/src/concierge/reason.ts'
 import { pickClarificationLine } from '../app/src/concierge/clarificationCopy.ts'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readAppCss } from './lib/appCss.mjs'
 import {
   buildFilterOptions,
   applyConciergeFilters,
@@ -459,7 +460,7 @@ console.log('\nTest 9: V1.1 IA — desk maps paperResults; old expandedHitId/onP
   // 2026-12-03：外面滚动不再关菜单（触控板惯性滚动会把刚开的菜单关掉），改成面板跟着触发键走、触发键滚出去才关；
   // 滚动行为由 verify-shared-menu-scroll.mjs 在真浏览器里查，这里只查源码还在听 scroll。
   assert('Row menu closes on Esc and outside click, and tracks scroll', /Escape/.test(rowMenuSource) && /pointerdown/.test(rowMenuSource) && /scroll/.test(rowMenuSource), '')
-  assert('hover-reveal .concierge-group-row-actions CSS is gone', !/\.concierge-group-row-actions/.test(readFileSync(path.join(srcRoot, 'App.css'), 'utf8')), '')
+  assert('hover-reveal .concierge-group-row-actions CSS is gone', !/\.concierge-group-row-actions/.test(readAppCss()), '')
 
   // 9.9 Aggregator contract.
   assert('aggregatePaperResults exported', /export function aggregatePaperResults/.test(aggSource), '')
@@ -631,7 +632,7 @@ console.log('\nTest 12: Quiet first-screen — landing hero gone; STARTER_CHIPS 
 {
   const here = path.dirname(new URL(import.meta.url).pathname)
   const desk = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')
-  const css = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.css'), 'utf8')
+  const css = readAppCss()
 
   // Landing hero is gone.
   assert('legacy headline 你找什么题 removed', !/你找什么题\s*\/\s*卷子？/.test(desk), '')
@@ -733,7 +734,7 @@ console.log('\nTest 13: Clarification picker still in place')
 console.log('\nTest 14: Paper row hover + clickable + 草稿卷 wording in App')
 {
   const here = path.dirname(new URL(import.meta.url).pathname)
-  const css = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.css'), 'utf8')
+  const css = readAppCss()
   const app = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.tsx'), 'utf8')
 
   // Paper row CSS: soft transition. 构件厂 2026-11-15：手形光标从 article 挪到共用 Row 的整行目标（row.css .eqb-row-hit），
@@ -786,7 +787,7 @@ console.log('\nTest 15: Avoid sample-data race — ConciergeDesk waits for live 
   const here = path.dirname(new URL(import.meta.url).pathname)
   const desk = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergeDesk.tsx'), 'utf8')
   const app = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.tsx'), 'utf8')
-  const css = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.css'), 'utf8')
+  const css = readAppCss()
 
   // 走查第四节第 7 条（Owner 2026-11-14）：题库没连上不再悄悄换成样例题，'sample' 换成 'error'，直说并给「重试」。
   assert('ConciergeDeskProps adds dataStatus prop', /dataStatus\?\s*:\s*['"]loading['"]\s*\|\s*['"]sqlite['"]\s*\|\s*['"]error['"]/.test(desk), '')
@@ -850,7 +851,7 @@ console.log('\nTest 18: health check S9 — the desk no longer probes /api/ai/st
 console.log('\nTest 19: cut a11y-concierge-three-gaps — focus-ring visibility + component reduced-motion')
 {
   const here = path.dirname(new URL(import.meta.url).pathname)
-  const css = readFileSync(path.resolve(here, '..', 'app', 'src', 'App.css'), 'utf8')
+  const css = readAppCss()
   const paperRow = readFileSync(path.resolve(here, '..', 'app', 'src', 'concierge', 'ConciergePaperRow.tsx'), 'utf8')
 
   // Anti-regression: no :focus-visible rule in App.css may still carry the

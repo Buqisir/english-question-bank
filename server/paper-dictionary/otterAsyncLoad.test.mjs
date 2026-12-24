@@ -67,6 +67,16 @@ test('the insights worker projection equals the entries-dir metadata', async () 
   assert.equal(projected.lexicon.version, own.lexicon.version)
   assert.deepEqual([...projected.lexicon.knownEntries].sort(), [...own.lexicon.knownEntries].sort())
   assert.deepEqual(projected.phrases, own.phrases)
+  // 词汇报告：两边的派生拆解一样，而且真的拆得到（restoration ← restore）。
+  const [there, here] = [projected.vocabWords(), own.vocabWords()]
+  let derived = 0
+  for (const { headword } of loaded.listEntries()) {
+    const form = headword.toLowerCase()
+    assert.deepEqual(there.derivedFrom(form), here.derivedFrom(form), form)
+    if (there.derivedFrom(form)) derived += 1
+  }
+  assert(derived > 500, `${derived} derived headwords`)
+  assert.deepEqual(there.derivedFrom('restoration'), ['restore'])
   for (const { entryId } of loaded.listEntries()) {
     assert.equal(projected.posOf(entryId), own.posOf(entryId), entryId)
     assert.equal(projected.headwordOf(entryId), own.headwordOf(entryId), entryId)

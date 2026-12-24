@@ -147,6 +147,8 @@ export type ConciergePaperRowProps = {
   onTogglePaper: (key: string, input?: { keyboard: boolean }) => void
   /** classic-retire-2-detail-view — opens the read-only detail view for a group. */
   onOpenDetail?: (group: QuestionGroupCard) => void
+  /** 点了某个题组的「阅读解析」，只通知（搜索记录 BUB-631）。 */
+  onOpenAnalysis?: (groupId: string, paperId?: string | null) => void
   /** paper-row-browse-entry — opens the whole-paper preview page for this row's paperId (no focusGroupId — from the paper's start). */
   onOpenPaperBrowse?: (paperId: string) => void
   onPaperBrowseIntent?: (paperId: string, owner: string, active: boolean) => void
@@ -182,6 +184,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
     expanded,
     onTogglePaper,
     onOpenDetail,
+    onOpenAnalysis,
     onOpenPaperBrowse,
     onPaperBrowseIntent,
     variant = 'search',
@@ -393,6 +396,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
                           group={group}
                           highlightTerms={isHit ? highlightTerms : undefined}
                           onOpenDetail={onOpenDetail}
+                          onOpenAnalysis={onOpenAnalysis}
                           dimmed={!isHit}
                           questionGroupById={questionGroupById}
                           isSimilarPassagesOpen={expandedSimilarGroupId === group.id}

@@ -1,0 +1,65 @@
+{
+  "entryId": "w:occupational-therapist",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "occupational",
+      "therapist"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "occupational",
+        "therapist"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "occupational therapists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "occupational therapist",
+  "senses": [
+    {
+      "senseId": "w:occupational-therapist#s1",
+      "pos": "n.",
+      "glossZh": "作业治疗师；职能治疗师",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

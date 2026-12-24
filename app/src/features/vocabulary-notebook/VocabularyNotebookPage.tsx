@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { missingQuotes, withMissingQuotes } from '../../../../shared/paper-dictionary/halfQuotes.mjs'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Paper, Trash } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { planFocusAfterRemoval, programmaticFocusTarget } from '../../shared-ui/focusAfterRemoval.ts'
-import { ApiError, apiFetchKeepingNetworkErrors } from '../../services/httpClient.ts'
+import { ApiError } from '../../services/httpClient.ts'
 import { describeError, errorCopy } from '../shared/errorCopy.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -15,7 +16,6 @@ import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { PaperFontGate } from '../../shared-ui/papersurface/PaperFontGate.tsx'
 import { ensurePaperFonts } from '../../shared-ui/papersurface/paperFontLoader.ts'
-import { fetchQuestionGroups } from '../../services/questionGroups.ts'
 import { WordReviewTodayRow } from '../word-review/WordReviewTodayRow.tsx'
 import {
   deleteNotebookContext,
@@ -33,11 +33,6 @@ import './vocabularyNotebook.css'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { readBackOrigin } from '../../components/backOrigin'
 
-type PaperTitles = {
-  title: string
-  groups: Record<string, string>
-}
-
 function pronounce(entry: NotebookEntry) {
   const seen = new Set<string>()
   const items: string[] = []
@@ -53,11 +48,12 @@ function pronounce(entry: NotebookEntry) {
 }
 
 function MarkedSentence({ text, start, end }: { text: string; start: number; end: number }) {
+  const quotes = missingQuotes(text)
   return (
     <>
-      {text.slice(0, start)}
+      {quotes.before}{text.slice(0, start)}
       <strong>{text.slice(start, end)}</strong>
-      {text.slice(end)}
+      {text.slice(end)}{quotes.after}
     </>
   )
 }
@@ -74,24 +70,6 @@ function MarkedTranslation({ text, ranges }: { text: string; ranges: NotebookCon
   )
 }
 
-async function loadPaperTitles(paperId: string): Promise<PaperTitles | null> {
-  let response = await apiFetchKeepingNetworkErrors(`/paper-assets/${encodeURIComponent(paperId)}/latest/paper-asset.json`)
-  if (!response.ok) response = await apiFetchKeepingNetworkErrors(`/paper-assets/${encodeURIComponent(paperId)}/paper-asset.json`)
-  if (!response.ok) return null
-  const asset = await response.json()
-  const groups: Record<string, string> = {}
-  for (const part of asset.layoutTree?.parts || []) {
-    for (const section of part.sections || []) {
-      for (const group of section.groups || []) {
-        if (group.groupId && group.title) groups[group.groupId] = group.title
-      }
-    }
-  }
-  const cards = await fetchQuestionGroups().catch(() => [])
-  const named = cards.find((card) => card.canonicalPaperId === paperId && card.paperName.trim())
-  return { title: named?.paperName.trim() || asset.paper?.title || '', groups }
-}
-
 type NotebookRemoval = { entry: NotebookEntry; context?: NotebookContext }
 type RemovalReceipt = { entryId: string; entryRemoved: boolean }
 
@@ -103,7 +81,6 @@ function removalKey(userId: string, removal: NotebookRemoval) {
 
 function NotebookSheet({
   detail,
-  titles,
   userId,
   pendingRemovals,
   readDetail,
@@ -111,7 +88,6 @@ function NotebookSheet({
   notifyChanged,
 }: {
   detail: NotebookPaperDetail
-  titles: PaperTitles | null
   userId: string
   pendingRemovals: { current: Map<string, RemovalReceipt | null> }
   readDetail: (quiet?: boolean) => Promise<NotebookPaperDetail | undefined>
@@ -229,7 +205,7 @@ function NotebookSheet({
     }
   }
 
-  const title = titles?.title || (detail.paperTitle === '未命名试卷' ? detail.paperId : detail.paperTitle)
+  const title = detail.paperTitle
   return (
     <article ref={sheet} className="notebook-sheet" aria-label={title}>
       <h1 ref={heading} className="canonical-paper-cover-title">{title}</h1>
@@ -237,7 +213,7 @@ function NotebookSheet({
         <section key={revision.sourceRevision}>
           {revision.groups.map((group) => (
             <div key={group.groupId}>
-              <h2 className="notebook-passage">{titles?.groups[group.groupId] || group.groupLabel}</h2>
+              {group.groupLabel ? <h2 className="notebook-passage">{group.groupLabel}</h2> : null}
               {group.entries.map((entry) => (
                 <section key={entry.id} className="notebook-word" data-entry-id={entry.id}>
                   <div className="notebook-edit-row">
@@ -289,7 +265,7 @@ function NotebookSheet({
         confirm={{ label: verifying ? '核实结果' : removal?.context ? '删除例句' : '删除词条', busy,
           onClick: () => void confirmRemoval() }}
       >
-        {removal?.context && <p className="notebook-removal-sentence">{removal.context.source.sentenceText}</p>}
+        {removal?.context && <p className="notebook-removal-sentence">{withMissingQuotes(removal.context.source.sentenceText)}</p>}
         {removalError && <Notice kind="error">{removalError}</Notice>}
       </Dialog>
     </article>
@@ -358,10 +334,7 @@ export function VocabularyNotebookPage({
   // 等待第四轮（2026-11-15）：收藏的卷第一次读回来时，一行行依次淡入；从一张纸返回列表不再演（once）。
   const paperListRef = useRef<HTMLElement>(null)
   useRowReveal(paperListRef, '.home-row-list > li', (papers?.length ?? 0) > 0, { once: true })
-  const [paperNames, setPaperNames] = useState<Record<string, string>>({})
   const [detail, setDetail] = useState<NotebookPaperDetail | null>(null)
-  const [resolvedTitles, setResolvedTitles] = useState<{ paperId: string; titles: PaperTitles | null } | null>(null)
-  const titles = resolvedTitles?.paperId === paperId ? resolvedTitles.titles : null
   const [error, setError] = useState('')
   // 加载失败时配「重试」的那句报错（BUB-332）：重试只重读这一页，不刷新整页；报错换成别的话时重试键自然不显示。
   const [retryFor, setRetryFor] = useState('')
@@ -423,9 +396,6 @@ export function VocabularyNotebookPage({
     reloadActiveView.current = reload
     reload()
     if (paperId) {
-      loadPaperTitles(paperId).catch(() => null).then((nextTitles) => {
-        if (!cancelled) setResolvedTitles({ paperId, titles: nextTitles })
-      })
       // 纸面字体和这张纸一起读，异常仍由 PaperFontGate 显示。
       void ensurePaperFonts('').catch(() => undefined)
     }
@@ -439,23 +409,6 @@ export function VocabularyNotebookPage({
       channel?.close()
     }
   }, [paperId, readDetail])
-
-  const paperIdsForTitles = JSON.stringify([...new Set(papers?.map((paper) => paper.paperId))].sort())
-  useEffect(() => {
-    const ids: string[] = JSON.parse(paperIdsForTitles)
-    if (!ids.length) return
-    let cancelled = false
-    fetchQuestionGroups().then((cards) => {
-      if (cancelled) return
-      const names: Record<string, string> = {}
-      for (const id of ids) {
-        const named = cards.find((card) => card.canonicalPaperId === id && card.paperName.trim())
-        if (named) names[id] = named.paperName.trim()
-      }
-      setPaperNames(names)
-    }).catch(() => undefined)
-    return () => { cancelled = true }
-  }, [paperIdsForTitles])
 
   return (
     <div className="notebook-page">
@@ -478,7 +431,7 @@ export function VocabularyNotebookPage({
             ) : null}
             {detail?.paperId === paperId ? (
               <PaperFontGate>
-                <NotebookSheet key={paperId} detail={detail} titles={titles} userId={userId}
+                <NotebookSheet key={paperId} detail={detail} userId={userId}
                   pendingRemovals={pendingRemovals} readDetail={readDetail}
                   notifyChanged={(refreshActiveView) => {
                     if (refreshActiveView) reloadActiveView.current?.()
@@ -506,23 +459,19 @@ export function VocabularyNotebookPage({
             <section className="home-section" aria-label="已收藏的卷">
               <h2 className="home-section-label">已收藏</h2>
               <RowList className="home-row-list">
-                {papers.map((paper) => {
-                  const title = paperNames[paper.paperId]
-                    || (paper.paperTitle !== '未命名试卷' ? paper.paperTitle : paper.paperId)
-                  return (
-                    <Row key={paper.paperId} padding="home" className="home-row"
-                      action={{ kind: 'button', label: title, onClick: () => onOpenPaper(paper.paperId) }}>
-                      <span className="home-row-icon" aria-hidden="true"><Paper size={16} /></span>
-                      <span className="home-row-text">
-                        <span className="home-row-title">{title}</span>
-                      </span>
-                      <span className="home-row-aside">
-                        <span className="home-row-time">{paper.entryCount} 个生词</span>
-                        <RowChevron />
-                      </span>
-                    </Row>
-                  )
-                })}
+                {papers.map((paper) => (
+                  <Row key={paper.paperId} padding="home" className="home-row"
+                    action={{ kind: 'button', label: paper.paperTitle, onClick: () => onOpenPaper(paper.paperId) }}>
+                    <span className="home-row-icon" aria-hidden="true"><Paper size={16} /></span>
+                    <span className="home-row-text">
+                      <span className="home-row-title">{paper.paperTitle}</span>
+                    </span>
+                    <span className="home-row-aside">
+                      <span className="home-row-time">{paper.entryCount} 个生词</span>
+                      <RowChevron />
+                    </span>
+                  </Row>
+                ))}
               </RowList>
             </section>
           ) : null}

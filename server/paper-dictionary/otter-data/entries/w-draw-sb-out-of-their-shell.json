@@ -11,7 +11,9 @@
       },
       "out",
       "of",
-      "their",
+      {
+        "slot": "one's"
+      },
       "shell"
     ],
     "separable": false,
@@ -23,7 +25,9 @@
         },
         "out",
         "of",
-        "their",
+        {
+          "slot": "one's"
+        },
         "shell"
       ]
     ]

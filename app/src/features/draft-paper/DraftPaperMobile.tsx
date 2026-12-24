@@ -19,7 +19,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { BottomTabs } from '../../shared-ui/BottomTabs.tsx'
 import { DockedSheet } from '../../shared-ui/DockedSheet.tsx'
-import { List, Paper, Sliders, X } from '../../icons'
+import { Check, List, Paper, Sliders, X } from '../../icons'
 import './draftPaperMobile.css'
 
 export type DraftPhoneTab = 'structure' | 'paper' | 'settings'
@@ -124,6 +124,7 @@ export function DraftPhoneGroupSheet({ title, meta, busyNote, actions, onDismiss
                 aria-label={action.reason ? `${action.label}（${action.reason}）` : undefined}
                 onClick={() => { if (!action.reason) action.onClick() }}
               >
+                {action.pressed && <Check size={16} aria-hidden="true" />}
                 {action.label}
               </button>
             ))}

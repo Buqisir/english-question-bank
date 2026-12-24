@@ -45,7 +45,12 @@ try {
       const line = parse(sample.line)
       const fill = parse(sample.fill)
       fill.querySelector('g[fill-opacity="0.16"]')?.remove()
-      if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
+      // note-card is the one exception (Owner 2026-12-23): its fill is a solid drawing, card and lifted corner, with no line left.
+      if (sample.name === 'note-card') {
+        const parts = [...fill.querySelectorAll('path')]
+        if (/fill-opacity/.test(sample.fill) || line.children.length !== 2 || parts.length !== 2 || fill.children.length !== 2 || line.innerHTML === fill.innerHTML
+          || parts.some((part) => part.getAttribute('fill') !== 'currentColor' || part.getAttribute('stroke-width') !== '1.5')) failures.push(`note-card/${sample.size}: solid card plus solid corner`)
+      } else if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
       for (const svg of [line, fill]) {
         // Every glyph, Copy included, follows the shared size tiers (Owner 2026-11-02: one pen for the whole set).
         if (svg.getAttribute('stroke-width') !== String(sample.stroke)) failures.push(`${sample.name}/${sample.size}: wrong stroke tier`)
@@ -419,7 +424,7 @@ try {
     execFileSync(process.execPath, [join(root, 'design/icon-system-2026-09-15/measure-craft.mjs'), '--stroke', String(stroke), '--out', out], { stdio: 'pipe' })
     const { icons } = JSON.parse(await readFile(out, 'utf8'))
     assert.deepEqual(icons.map((icon) => `${icon.name}.tsx`).sort(), files.slice().sort(), 'measure every effective generated glyph exactly once')
-    assert.equal(icons.filter((icon) => icon.group === 'extended').length, 57)
+    assert.equal(icons.filter((icon) => icon.group === 'extended').length, 58)
     for (const icon of icons) {
       assert.equal(icon.stroke, stroke)
       // Copy is the G9 exemplar: the rear sheet stays open in front of the front sheet. The 1.5 floor holds at the
@@ -465,7 +470,7 @@ try {
       assert.ok(icon.gap === null || icon.gap >= gapFloor, `${icon.name}/${stroke}: gap ${icon.gap}`)
       assert.ok(icon.holes.filter((hole) => hole.area > 1).every((hole) => hole.width >= 2.25), `${icon.name}/${stroke}: narrow hole`)
     }
-    console.log(`PASS ${icons.length} unique measurements at stroke ${stroke}, including 57 extended; 18 repaired glyphs meet gap/hole floors`)
+    console.log(`PASS ${icons.length} unique measurements at stroke ${stroke}, including 58 extended; 18 repaired glyphs meet gap/hole floors`)
     console.log(`PASS copy in size tier ${stroke}: shared stroke tier and G9 gap preserved`)
   }
 } finally {

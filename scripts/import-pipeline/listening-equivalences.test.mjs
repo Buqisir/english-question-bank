@@ -10,7 +10,7 @@ const ordinal = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'sevent
   'twenty seventh', 'twenty eighth', 'twenty ninth', 'thirtieth', 'thirty first']
 const suffix = n => n >= 11 && n <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')
 test('v2 equates exactly the first thirty-one ordinal spellings, preserving their value', () => {
-  assert.equal(LISTENING_SEGMENT_RULE.normalizationVersion, 'listening-equivalences-v5')
+  assert.equal(LISTENING_SEGMENT_RULE.normalizationVersion, 'listening-equivalences-v6')
   ordinal.forEach((word, i) => {
     assert.deepEqual(normal(`${i + 1}${suffix(i + 1)}`), normal(word))
     assert.deepEqual(normal(word.replaceAll(' ', '-')), normal(word))
@@ -521,4 +521,13 @@ test('half-past candidates preserve ordinary clock equivalence and literal hyphe
     assert.equal(result.occurrences[0].alignment.editDistance, 0, `${source} / ${actual}`)
     assert.equal(result.decision, 'usable', `${source} / ${actual}`)
   }
+})
+
+test('v6 equates seven spoken spellings with their full forms and nothing else', () => {
+  for (const [a, b] of [['I wanna go', 'I want to go'], ["I'm gonna leave", 'I am going to leave'], ['gotta run', 'got to run'],
+    ['Lemme see', 'let me see'], ['gimme that', 'give me that'], ['I dunno', "I don't know"], ['kinda late', 'kind of late']]) {
+    assert.deepEqual(normal(a), normal(b))
+  }
+  assert.notDeepEqual(normal('wanna'), normal('want a'))
+  assert.notDeepEqual(normal('gonna'), normal('go to'))
 })

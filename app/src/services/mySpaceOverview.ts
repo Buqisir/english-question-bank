@@ -18,6 +18,8 @@ export type TodayRow = TodayBase & (
 
 export type ShelfNotebooks = { count: number; mistakes: number; lastUsedAt: string | null; recent: Array<{ id: string; name: string; itemCount: number }> }
 export type ShelfVocabulary = { count: number; paperCount: number; lastUsedAt: string | null; recent: Array<{ paperId: string; paperTitle: string; entryCount: number }>; latest?: { headword: string; ipa: string | null } }
+/** 过生词：账号名下所有学生的生词组数和最近一组。count 是 null = 服务器这次没读出来，不是没有。 */
+export type ShelfVocabularyReview = { count: number | null; lastUsedAt: string | null; latest: { id: string; title: string; createdAt: string | null; headword: string | null } | null }
 export type ShelfDrafts = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; itemCount: number; updatedAt: string | null; preview?: DraftPreview }> }
 export type ShelfCopybooks = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; updatedAt: string | null }> }
 export type ShelfPdfs = { count: number; lastUsedAt: string | null; recent: Array<{ id: string; title: string; pageCount: number; generatedAt: string | null }> }
@@ -31,7 +33,7 @@ export type MySpaceOverview = {
   learner: 'self'
   generatedAt: string
   today: { rows: TodayRow[] }
-  shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; drafts?: ShelfDrafts; pdfs?: ShelfPdfs; copybooks?: ShelfCopybooks }
+  shelf: { notebooks?: ShelfNotebooks; vocabulary?: ShelfVocabulary; vocabularyReview?: ShelfVocabularyReview; drafts?: ShelfDrafts; pdfs?: ShelfPdfs; copybooks?: ShelfCopybooks }
   /** 二期「我的进展」：listening 来自 listeningProgress，vocabulary 等学生复习线程。 */
   progress: { listening?: ListeningProgress; vocabulary?: unknown }
   /** 小海湾（人文关怀 K1）：有纪念物才有这个键。freshIds 不得用来画红点或数字。 */
@@ -51,10 +53,10 @@ export async function fetchMySpaceOverview(signal?: AbortSignal): Promise<MySpac
 }
 
 // 低带宽 / 断网（方案「手机端、低带宽地区与残障学生」）：汇总在本机留一份，读不到时先显示上次的。
-// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。旧缓存整份作废，读的时候顺手删掉。
+// v2（12-11）：今天不再有 weakness 行。v3（12-23）：小海湾换成花田，cove 的字段全换了。v4（12-23 晚）：架子多了过生词。旧缓存整份作废，读的时候顺手删掉。
 // 改了汇总里任何一段的字段，就在这里升一版：页面会先拿缓存直接画。
-const CACHE_PREFIX = 'eqb.my-space.overview.v3:'
-const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:']
+const CACHE_PREFIX = 'eqb.my-space.overview.v4:'
+const RETIRED_CACHE_PREFIXES = ['eqb.my-space.overview.v1:', 'eqb.my-space.overview.v2:', 'eqb.my-space.overview.v3:']
 
 export function readCachedOverview(userId: string): MySpaceOverview | null {
   try {

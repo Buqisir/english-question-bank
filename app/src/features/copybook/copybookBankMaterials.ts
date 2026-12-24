@@ -176,7 +176,8 @@ export function modelEssays(analysis: EssayAnalysis | undefined) {
   const continuation = analysis.taskType === 'continuation'
   const detail = continuation ? analysis.continuationAnalysis : analysis.applicationAnalysis
   const candidates: Array<[string, string, string | undefined]> = [
-    ['official', '官方范文', analysis.officialModelAnswer],
+    ['official', '官方范文', // Several official essays come numbered; the number is not for tracing.
+      analysis.officialModelAnswer?.replace(/^范文 \d+\n/gmu, '')],
     ['standard', '范文 · 标准版', detail?.standard?.essay ?? analysis.modelAnswer],
     ['advanced', '范文 · 提高版', detail?.advanced?.essay],
   ]
@@ -259,7 +260,7 @@ export async function fetchPaperMaterials(paperId: string, groupIds: string[], s
   }
   const [writing, listening] = await Promise.all([
     hasWriting ? readAnalysis<WritingAnalysisFile>('writing-analysis-v1.json') : null,
-    hasListening ? readAnalysis<ListeningAnalysisFile>('listening-analysis-v1.json?sentences=3') : null,
+    hasListening ? readAnalysis<ListeningAnalysisFile>('listening-analysis-v1.json?sentences=4') : null,
   ])
   return {
     paperVersion: payload.asset?.paper?.assetVersion ?? null,

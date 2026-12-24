@@ -111,7 +111,7 @@
 /* ── 整块在等（SkeletonGate） ─────────────────────────── */
 
 /* .eqb-skeleton-region（SkeletonGate 的区域）本身不写样子：只给读屏的那一句由 index.css 的 .visually-hidden 藏起来，
- * 灰块怎么排由调用处挂的类给（.paper-dictionary-skeletons、.sa-translation-skeleton、.peek-paper-skeleton），不和它们比权重。 */
+ * 灰块怎么排由调用处挂的类给（.sa-translation-skeleton、.peek-paper-skeleton），不和它们比权重。 */
 
 /* ── 一组卷面的灰块（PaperGroupSkeleton） ──────────────
  * 照整卷页实量：正文 14px、行高 24 → 灰块高 12、行距 12（--eqb-space-3）；文章和题之间、题和题之间空一行（--eqb-space-5）；

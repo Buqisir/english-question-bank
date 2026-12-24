@@ -1,0 +1,94 @@
+{
+  "entryId": "w:fascinate",
+  "headword": "fascinate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfæsɪneɪt/",
+    "us": "/ˈfæsɪneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fascinate#p-main",
+      "ipa": {
+        "uk": "/ˈfæsɪneɪt/",
+        "us": "/ˈfæsɪneɪt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "fascinated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "fascinates",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "fascinating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fascinate#s1",
+      "pos": "v.",
+      "glossZh": "使着迷；深深吸引",
+      "pronunciationId": "w:fascinate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:fascinate#s2",
+      "pos": "adj.",
+      "form": "fascinated",
+      "glossZh": "着迷的",
+      "pronunciationId": "w:fascinate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

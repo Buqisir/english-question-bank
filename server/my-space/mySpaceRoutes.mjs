@@ -6,6 +6,7 @@ import {
   listMySpace,
   renameMySpaceFolder,
   resolveMySpaceArtifactForDownload,
+  savedMySpaceArtifact,
   saveMySpaceArtifact,
   updateMySpaceArtifact,
 } from './mySpace.mjs'
@@ -32,6 +33,8 @@ import { defineRoute } from '../router/index.mjs'
 import { paperFontUnavailableResponse } from '../paper-fonts.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
+import { CreateRequestError, createRequestId } from '../user-data/createRequests.mjs'
+import { viewerFromContext } from '../vocabulary-notebook/runtime.mjs'
 
 function routeError(error) {
   return error instanceof Error ? error.message : String(error)
@@ -162,7 +165,7 @@ export function createMySpaceRoutes() {
       let reviewToday = 0
       if (context.wordReview && context.session?.accountKind !== 'import_agent') {
         try {
-          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced }).today)
+          reviewToday = timeServerPhase('overview_review', () => context.wordReview.summary(learnerId, { learner: 'self', timeZone: url.searchParams.get('tz') || undefined, sync: !wordsSynced, viewer: viewerFromContext(context) }).today)
         } catch (error) {
           console.warn(`[my-space] word review count skipped: ${error?.message ?? error}`)
         }
@@ -181,6 +184,8 @@ export function createMySpaceRoutes() {
           labelSnapshot,
           reviewToday,
           bankDb: bank,
+          sourceNames: context.sourceNames,
+          timeZone,
         }))
         let cove = null
         try { cove = timeServerPhase('overview_cove', () => coveOverview(db, learnerId, { timeZone })) } catch (error) {
@@ -338,6 +343,25 @@ export function createMySpaceRoutes() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: 500_000 })
       const draftPaperId = String(input.draftPaperId || '').trim()
+      // BUB-630: a resend whose first reply was lost gets the saved file back without rendering again.
+      let requestId
+      try {
+        requestId = createRequestId(request)
+        if (requestId) {
+          const db = context.openUserDatabase({ readOnly: false })
+          try {
+            const artifact = savedMySpaceArtifact(db, userId, requestId)
+            if (artifact) return context.sendJson(response, 201, { artifact, reusedRecentPdf: false, pageCount: artifact.pageCount })
+          } finally {
+            db.close()
+          }
+        }
+      } catch (error) {
+        const transient = transientErrorResponse(error, { lane: 'my-space' })
+        if (transient) return context.sendJson(response, transient.status, transient.body)
+        if (!(error instanceof CreateRequestError)) throw error
+        return context.sendJson(response, error.status, { error: error.message, code: error.code })
+      }
       // BUB-554: the draft comes from the body; its source papers are validated in the worker first.
       await prepareDraftPaperSources(context, userId, draftPaperId)
       try {
@@ -390,6 +414,7 @@ export function createMySpaceRoutes() {
             sourcePdfPath: result.outputPath,
             folderId: input.folderId,
             fileName: input.fileName || result.fileName,
+            requestId,
           })
           context.sendJson(response, 201, { artifact, reusedRecentPdf: result.reusedRecent === true, pageCount: result.pageCount })
         } finally {
@@ -398,6 +423,9 @@ export function createMySpaceRoutes() {
         // 小海湾花田：今天把题目做成了纸。
         grantStudyDay(context, request, userId, 'flatstone')
       } catch (error) {
+        if (error instanceof CreateRequestError) {
+          return context.sendJson(response, error.status, { error: error.message, code: error.code })
+        }
         if (error?.code === 'PAPER_GROUP_OWNERSHIP_UNAVAILABLE') {
           return context.sendJson(response, 503, { error: routeError(error), code: error.code })
         }

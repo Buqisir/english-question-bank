@@ -103,6 +103,61 @@ for (const [hasSource, hasAi, expected] of [
   assert.equal(revision.includes('data-continuation-section="modelAnswer"'), expected.length > 0)
 }
 {
+  // BUB-655: 参考范文 prints the reviewed wording. Corrections bind the raw official answer, which
+  // breaks lines differently from the reference paragraphs.
+  const { printedOfficialEssays, reviewedEssays } = await import('../server/paper-import/sourceReferences.mjs')
+  const raw = 'Dear Kevin,\nWe sat in two second’s\nsilence. The class — if\nany — left.\nSame.\nSame.'
+  const correction = (before, after) => ({ start: raw.indexOf(before), before, after })
+  const paragraphs = ['Dear Kevin,', 'We sat in two second’s silence.', 'The class — if any — left.', 'Same.', 'Same.']
+    .map((text, index) => ({ paragraphId: `p${index}`, text }))
+  const sourceReferences = { groups: [{ groupId: continuationGroupId, taskType: 'continuation', essays: { entries: [
+    { paragraphs: paragraphs.slice(0, 2) }, { blocks: paragraphs.slice(2).map(paragraph => ({ kind: 'paragraph', paragraph })) },
+  ] } }] }
+  const reviewed = reviewedEssays({ sourceReferences,
+    materialization: { groups: [{ groupId: 'other' }, { groupId: continuationGroupId, writingTask: { officialModelAnswer: raw } }] },
+    spellingReview: { targets: [{ jsonPointer: '/groups/1/writingTask/officialModelAnswer', corrections: [
+      correction('second’s', 'seconds’'), correction('class — if', 'class – if'), correction('any — left', 'any – left'), correction('Same', 'Twice'),
+    ] }] } })
+  // Wording that occurs twice in the answer keeps its printed text, and is reported.
+  assert.deepEqual(reviewed, { paragraphs: { p1: 'We sat in two seconds’ silence.', p2: 'The class – if any – left.' },
+    unplaced: [{ groupId: continuationGroupId, before: 'Same', after: 'Twice', paragraphIds: ['p3', 'p4'] }] })
+  // What the page shows: the printed paragraphs with the reviewed wording, one line each; several
+  // essays are numbered. A group with an unplaced correction, or without essays, has none.
+  const printed = printedOfficialEssays({ reviewed: { ...reviewed, unplaced: [] }, sourceReferences: { groups: [...sourceReferences.groups,
+    { groupId: 'one', essays: { entries: [{ paragraphs: [{ paragraphId: 'q', text: 'Broken\nline.' }, { paragraphId: 'r', text: ' ' }] }] } },
+    { groupId: 'mixed', essays: { entries: [{ paragraphs: [{ paragraphId: 's', text: 'Official.' }] },
+      { provenance: 'unofficial', paragraphs: [{ paragraphId: 't', text: 'Teacher.' }] }] } },
+    { groupId: 'none', essays: { entries: [] } }] } })
+  assert.deepEqual(printed, { one: 'Broken line.', mixed: 'Official.',
+    [continuationGroupId]: '范文 1\nDear Kevin,\nWe sat in two seconds’ silence.\n范文 2\nThe class – if any – left.\nSame.\nSame.' })
+  assert.deepEqual(printedOfficialEssays({ sourceReferences, reviewed }), {})
+  // Spaces at the edge of a correction go with it; neighbours stay apart; wording
+  // that runs over two paragraphs is reported, never half changed.
+  const place = (texts, answer, changes) => {
+    let from = 0
+    const corrections = changes.map(([before, after]) => {
+      const start = answer.indexOf(before, from)
+      from = start + before.length
+      return { start, before, after }
+    })
+    const printed = texts.map((text, index) => ({ paragraphId: `p${index}`, text }))
+    const result = reviewedEssays({ sourceReferences: { groups: [{ groupId: 'g', essays: { entries: [{ paragraphs: printed }] } }] },
+      materialization: { groups: [{ groupId: 'g', writingTask: { officialModelAnswer: answer } }] },
+      spellingReview: { targets: [{ jsonPointer: '/groups/0/writingTask/officialModelAnswer', corrections }] } })
+    return [printed.map(({ paragraphId, text }) => result.paragraphs[paragraphId] ?? text), result.unplaced.map(item => item.paragraphIds)]
+  }
+  assert.deepEqual(place(['the rules. ” Then “ go on'], 'the rules. ” Then\n“ go on', [[' ”', '”'], ['“ ', '“']]), [['the rules.” Then “go on'], []])
+  assert.deepEqual(place(['“ Stop. ”'], '“ Stop. ”', [['“ ', '“'], [' ”', '”']]), [['“Stop.”'], []])
+  assert.deepEqual(place(['wait , then'], 'wait , then', [[' ', '']]), [['wait, then'], []])
+  assert.deepEqual(place(['one two three'], 'one \ntwo three', [['one ', 'One '], ['\ntwo', 'too']]), [['One too three'], []])
+  assert.deepEqual(place(['😀 Hi.', 'I saw teh cat.'], '😀 Hi.\nI saw teh cat.', [['teh', 'the']]), [['😀 Hi.', 'I saw the cat.'], []])
+  assert.deepEqual(place(['He left.', 'She ran.'], 'He left.\nShe ran.', [['left.\nShe', 'left. she']]), [['He left.', 'She ran.'], [['p0', 'p1']]])
+  const html = buildCompanionAnalysisHtml({ projection: { ...writingProjection, sourceReferences, reviewedEssays: reviewed } })
+  assert.ok(html.includes('We sat in two seconds’ silence.') && html.includes('The class – if any – left.'))
+  assert.ok(!html.includes('two second’s'))
+  assert.equal(paragraphs[1].text, 'We sat in two second’s silence.')
+}
+{
   // BUB-640: the PDF itself refuses a raw blank mark, before any browser starts.
   const { renderCompanionAnalysisPdf } = await import('../server/exports/companionAnalysisRenderer.mjs')
   const answer = v2Writing.modelAnswer
@@ -290,6 +345,10 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
   assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'i'), unit('h1', 'b1'), unit('h2', 'b2', 'b3'), unit('b4'), unit('h2')] }, headed, headedAsset)
     .map(row => row.placeHtml), ['开头', 'You’ll feel like you have more time.', `${restored} 第 1 段`, `${restored} 第 2 段`, restored],
   'subheads, blank subheads and a page-break half are not counted as paragraphs; a blank subhead prints restored')
+  // BUB-655: the analysis gives the closing paragraph no heading, so it is not counted into the last section.
+  const named = (...paragraphIds) => ({ ...unit(...paragraphIds), heading: '小节' })
+  assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'i'), named('h1', 'b1'), named('h2', 'b2', 'b3'), unit('b4')] }, headed, headedAsset)
+    .map(row => row.placeHtml), ['开头', 'You’ll feel like you have more time.', restored, '结尾'], 'the closing paragraph is no part of the last section')
   assert.equal(sevenDiscourseRows({ units: [unit('h2')] }, headed)[0].placeHtml, '小标题（第 39 空）',
     'a blank subhead whose answer is not on the paper is named by its blank')
   assert.equal(sevenDiscourseRows({ units: [unit('h1')] }, { passage: { paragraphs: [
@@ -496,15 +555,15 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   const original = 'I grew up in a city. Yet now I live in the countryside, __56__ tea grows, and __57__ (center) heating fails. It is cold.'
   const completed = 'I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating fails. It is cold.'
   const at = (text, quote) => { const start = Array.from(text.slice(0, text.indexOf(quote))).length; return { start, end: start + Array.from(quote).length, quote } }
-  const teaching = (completedText) => ({
+  const teaching = (completedText, source = original) => ({
     schemaVersion: 'objective-teaching-content-v1',
     sourceTextId: 'src',
     completedSourceTexts: [{ textId: 'done', paragraphId: 'p1', text: completedText }],
     annotations: [
-      { annotationId: 'e56', kind: 'answer-evidence', questionIds: ['q56'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(original, 'the countryside') }] },
+      { annotationId: 'e56', kind: 'answer-evidence', questionIds: ['q56'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(source, 'the countryside') }] },
       { annotationId: 'i56', kind: 'answer-insertion', questionIds: ['q56'], sourceRanges: [{ textId: 'done', paragraphId: 'p1', ...at(completedText, 'where') }] },
       { annotationId: 'i57', kind: 'answer-insertion', questionIds: ['q57'], sourceRanges: [{ textId: 'done', paragraphId: 'p1', ...at(completedText, 'central') }] },
-      { annotationId: 'e57', kind: 'answer-evidence', questionIds: ['q57'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(original, 'heating fails') }] },
+      { annotationId: 'e57', kind: 'answer-evidence', questionIds: ['q57'], sourceRanges: [{ textId: 'src', paragraphId: 'p1', ...at(source, 'heating fails') }] },
     ],
   })
   const group = { groupId: 'g', groupType: 'grammarFill', questionIds: ['q56', 'q57'], passage: { paragraphs: [{ paragraphId: 'p1', text: original }] } }
@@ -512,9 +571,9 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
     content: { questions: { q56: { questionNo: 56 }, q57: { questionNo: 57 } } },
     answerKey: { answers: { q56: { answer: 'where' }, q57: { answer: 'central' } } },
   }
-  const render = (completedText) => renderGrammarFillGroup({
-    group, title: '语法填空', paperAsset: paper, answers: [], openingHeadings: '',
-    analysis: { groups: { g: { teachingContent: teaching(completedText) } }, blanks: {
+  const render = (completedText, source = original) => renderGrammarFillGroup({
+    group: { ...group, passage: { paragraphs: [{ paragraphId: 'p1', text: source }] } }, title: '语法填空', paperAsset: paper, answers: [], openingHeadings: '',
+    analysis: { groups: { g: { teachingContent: teaching(completedText, source) } }, blanks: {
       q56: { reason: 'R56', facetKey: 'grammar-fill.no-hint.conjunction.relative-clause' },
       q57: { reason: 'R57', facetKey: 'grammar-fill.given.conversion.noun-to-adjective' },
     } },
@@ -539,6 +598,10 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.match(line57, /answer-fill"[^>]*>central <\/span><span class="source-relationship source-underline"/u)
   const line56At = html.indexOf('<p class="question-stem question-stem--en"')
   assert.ok(html.indexOf('R56') > line56At, 'the sentence comes before the explanation')
+  // The line runs to the end of the sentence, not to an abbreviation inside it (BUB-655).
+  const dated = (text) => text.replace('Yet now I live', 'Since Jan. 25 Mr. Li and I live')
+  assert.match(plain(render(dated(completed), dated(original))),
+    /Since Jan\. 25 Mr\. Li and I live in the countryside, where tea grows, and central heating fails\./u)
   // 考点 runs in after the heading, before the sentence line, spelled from
   // the facet fields; a facet the export does not know prints no line.
   const topic56 = '<p class="grammar-topic"><span class="inline-label">考点</span>定语从句</p>'
@@ -552,6 +615,8 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.verb.non-finite', role: 'attributive', form: 'done', similarityForm: 'done' }), '非谓语动词（作定语，done）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.pronoun', similarityProfile: { route: 'reflexive-pronoun' } }), '代词（有提示词，反身代词）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.article', answer: 'an' }), '冠词（不定冠词）')
+  assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.preposition', answer: 'for' }), '介词')
+  assert.equal(grammarTopic({ facetKey: 'grammar-fill.no-hint.preposition', answer: 'ago' }), '副词', 'ago is an adverb')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.something-new' }), '')
   const nonFinite = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'subject', form: 'to-be-done' }
   assert.equal(grammarTopic(nonFinite, 'It is also common for them '), '非谓语动词（作真正主语，to be done）')
@@ -560,6 +625,28 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.equal(grammarTopic(nonFinite, ''), '非谓语动词（作主语，to be done）')
   assert.equal(grammarTopic({ ...nonFinite, role: 'object' }, 'It is clear that we hope '), '非谓语动词（作宾语，to be done）')
   assert.equal(grammarTopic({ facetKey: 'grammar-fill.given.conversion.noun-to-noun' }), '词形转换（名词加后缀）')
+  // attractive → unattractive printed as a suffix (BUB-655).
+  const adjective = { facetKey: 'grammar-fill.given.conversion.adjective-to-adjective' }
+  assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'negative-prefix' } }), '词形转换（形容词加否定前缀）')
+  assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'suffix-derivation' } }), '词形转换（形容词加后缀）')
+  // "see them conduct a check": the verb as given is do; put and cut stay done (BUB-655).
+  const complement = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'object-complement', form: 'done', similarityForm: 'done' }
+  assert.equal(grammarTopic({ ...complement, hint: 'conduct', answer: 'conduct' }), '非谓语动词（作宾补，do）')
+  assert.equal(grammarTopic({ ...complement, hint: 'cut', answer: 'cut' }), '非谓语动词（作宾补，done）')
+  assert.equal(grammarTopic({ ...complement, hint: 'leave', answer: 'left' }), '非谓语动词（作宾补，done）')
+  // An application essay's title is centred; a salutation, a speech's opening line and a story are not.
+  const { renderWritingModels } = await import('../server/exports/companion-analysis/writing.mjs')
+  const essayOf = (first, isContinuation = false) =>
+    renderWritingModels(null, '', `${first}\nThe first paragraph is here.\nThe second one closes it.`, isContinuation)
+  for (const title of ['My Ideal AI Learning Partner', 'Which Quality Matters Most?', 'A “Small But Beautiful” Study Tour']) {
+    assert.match(essayOf(title), new RegExp(`<p class="model-paragraph model-title">${title.replace('?', '\\?')}</p>`, 'u'), title)
+  }
+  const versioned = essayOf('Version 1\nGrowth')
+  assert.match(versioned, /<p class="model-paragraph">Version 1<\/p>/u)
+  assert.match(versioned, /<p class="model-paragraph model-title">Growth<\/p>/u)
+  assert.match(essayOf('参考范文一（92 词）\nGrowth'), /<p class="model-paragraph">参考范文一（92 词）<\/p>\s*<\/div>\s*<p class="model-paragraph model-title">Growth<\/p>/u)
+  for (const line of ['Respected teachers and classmates', 'Monday, December 5', '【示例一】\nDear Mark,', '一、评分原则\n（一）三方面考虑', 'Good morning, everyone', 'Version 1\nDear Peter,', 'Dear Peter,', 'Dear Sir or Madam', 'Hello, everyone!', 'I love “my school.”']) assert.doesNotMatch(essayOf(line), /model-title/u, line)
+  assert.doesNotMatch(essayOf('My Ideal Partner', true), /model-title/u)
   const unaligned = render('I grew up in a city. Yet now I live in the countryside, where tea grows, and central heating often fails. It is cold.')
   assert.doesNotMatch(unaligned, /question-stem--en/u, 'texts that do not line up print no sentence')
   assert.match(unaligned, /R56/u)
@@ -793,6 +880,18 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
     assert.match(quote, /<span class="source-underline"><b class="locate-cue">Félix<\/b><\/span>/u)
     if (targetText === initialQuote) console.log(`Companion analysis evidence excerpt: ${quote}`)
   }
+  // 引语在句中就收了：首引号留着，加粗和下划线仍落在原来的词上。
+  const spoken = '“They met Félix W. Ortiz,” she said.'
+  for (const [answer, evidence, expected] of [
+    ['met Félix', spoken, '“‘They met Félix W. Ortiz,’ she said.”'],
+    ['went home', 'Everyone went home.', '“‘They met Félix W. Ortiz,’ she said. Everyone went home.”'],
+  ]) {
+    const [, quote] = renderInitialLocate(spoken, answer, evidence, evidence === spoken ? undefined : '他们随后回了家。')
+      .match(/<div class="evidence-quote"><span class="micro-heading">原文依据<\/span><p lang="en">(.*?)<\/p>/u) ?? []
+    assert.equal(quote?.replace(/<[^>]+>/gu, ''), expected)
+    assert.equal([...quote.matchAll(/<span class="source-underline">(.*?)<\/span>/gu)].map(([, html]) => html.replace(/<[^>]+>/gu, '')).join(''), answer)
+    assert.match(quote, /<b class="locate-cue">Félix<\/b>/u)
+  }
   const nextSentence = renderInitialLocate(initialQuote, 'went home', 'Everyone went home.', '他们随后回了家。')
   assert.match(nextSentence, /<span class="locate-where">答案不在定位句，在下一句<\/span>/u)
 
@@ -944,3 +1043,26 @@ console.log('Companion analysis 定位, paragraph count and answer table: PASS')
   }
 }
 console.log('Companion analysis writing lecture (application V4, continuation V3): PASS')
+
+{
+  // 摘句外面会再套一层引号：只去掉整段正好的一对，或另一半不在摘句里的那一个。
+  const { trimOuterQuotes } = await import('../server/exports/companion-analysis/text.mjs')
+  const trimmed = (value) => { const { start, end } = trimOuterQuotes(value); return value.slice(start, end) }
+  for (const [value, expected] of [
+    ['“I like tea.”', 'I like tea.'],
+    ['“I like tea,” he said.', '“I like tea,” he said.'],
+    ['He said, “I like tea.”', 'He said, “I like tea.”'],
+    ['“I like tea,” he said. “It’s warm.”', '“I like tea,” he said. “It’s warm.”'],
+    ['“I like tea.', 'I like tea.'],
+    ['I like tea.”', 'I like tea.'],
+    ['It’s warm,” he said. “I like it.', 'It’s warm,” he said. “I like it.'],
+    ['"I like tea," he said.', '"I like tea," he said.'],
+    ['"I like tea."', 'I like tea.'],
+    ['‘I like tea,’ he said.', '‘I like tea,’ he said.'],
+    ['‘It’s the dogs’ tea.’', 'It’s the dogs’ tea.'],
+    ['It was the dogs’', 'It was the dogs’'],
+    ['“‘Tea,’ he said.”', '‘Tea,’ he said.'],
+    ['', ''],
+  ]) assert.equal(trimmed(value), expected)
+}
+console.log('Companion analysis quoted excerpts: PASS')

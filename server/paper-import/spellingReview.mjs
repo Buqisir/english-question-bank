@@ -39,6 +39,16 @@ export function isSourceMarkCorrection(before, after) {
     && sameNumbers(before, after)
 }
 
+// A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) is the only
+// bracket a mark fix may take away (BUB-655): the whole line is that name, and it opens its paragraph,
+// so no earlier run can hold the partner.
+export function isStrayBracketRemoval({ jsonPointer, before: text }, { start, before, after }) {
+  return /^\/groups\/\d+\/(?:blocks\/\d+\/content\/0|writingTask\/givenSkeleton\/\d+)\/text$/u.test(jsonPointer)
+    && /^(?:[A-Z][a-z]+ )+[A-Z][a-z]+[)）\]]$/u.test(text)
+    && /^[A-Z][a-z]+[)）\]]$/u.test(before) && after === before.slice(0, -1)
+    && start + before.length === text.length && text.endsWith(` ${before}`)
+}
+
 // The paper printed a wrong word and the Owner allowed this exact change (BUB-612): any wording inside one
 // short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
 const OWNER_EDIT_LENGTH = 60
@@ -704,7 +714,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
         || typeof correction.before !== 'string' || typeof correction.after !== 'string'
         || (terminalWhitespace ? false
           : golden ? !goldenValid
-          : sourceMark ? !isSourceMarkCorrection(correction.before, correction.after) || !/\p{Script=Han}/u.test(correction.reason)
+          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target, correction)) || !/\p{Script=Han}/u.test(correction.reason)
           : punctuation ? !correction.before.length
             // Retained reports keep the exact typography accepted before apostrophe normalization.
             || normalizeReviewedPunctuation(correction.before, false) !== correction.after

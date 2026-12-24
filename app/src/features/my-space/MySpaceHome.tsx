@@ -4,8 +4,8 @@
  *
  * 一页四段，从上到下：窗外（小海湾）、桌上（正在做的）、架子（我的东西）、我的进展。
  * - 桌上最多一大两小：正在组的草稿卷是一张摊开的卷子，听力和该复习的词是两件小的。没有就不摆，不凑数。
- * - 架子五件位置写死（草稿卷、听力题本、生词本、已保存的 PDF、字帖），不按最近用过换位置：东西一直在原处才找得到。
- *   还没有的留一个浅印子和一句话。厚薄跟着份数走。
+ * - 架子六件位置写死（草稿卷、听力题本、生词本、过生词、已保存的 PDF、字帖），不按最近用过换位置：东西一直在原处才找得到。
+ *   还没有的留一个浅印子和一句话。厚薄跟着份数走。单独一个去处的东西自己占一件，不挂在别的东西下面当小字。
  * - 画面（shared-ui/deskObjects）全部 aria-hidden，点它等于点旁边的名字；读屏和键盘只走文字链接。
  * - 点睛色每页最多一处：桌上第一件的动作（DESIGN.md）。不写错题数在封面上，不出红点（八条底线：不催）。
  * - 整页只发一个汇总请求；汇总在本机留一份，读不到时先显示上次的并写明时间。文字集中在 mySpaceCopy.ts。
@@ -50,7 +50,8 @@ export type MySpaceHomeNav = {
   /** 今日听力（听力题本后续规划 E 部分）。 */
   onOpenListeningToday?: () => void
   onOpenVocabularyNotebook?: (paperId?: string) => void
-  onOpenVocabularyReview?: () => void
+  /** 过生词；给了 setId 就直接打开那一组。 */
+  onOpenVocabularyReview?: (setId?: string) => void
   /** 该复习的词（单词复习页）。 */
   onOpenWordReview?: () => void
   /** 去找题页（刚注册、桌上还空着时）。 */
@@ -84,7 +85,7 @@ const href = {
   notebook: (id: string) => `?view=listening-notebook&notebookId=${encodeURIComponent(id)}`,
   mistakes: () => mistakesHref(),
   vocabulary: (paperId?: string) => paperId ? `?view=vocabulary-notebook&paperId=${encodeURIComponent(paperId)}` : '?view=vocabulary-notebook',
-  vocabularyReview: '?view=vocabulary-review',
+  vocabularyReview: (setId?: string) => setId ? `?view=vocabulary-review&setId=${encodeURIComponent(setId)}` : '?view=vocabulary-review',
   wordReview: '?view=word-review',
   listeningToday: '?view=listening-today',
   drafts: '?view=my-space&spaceSection=drafts',
@@ -206,7 +207,7 @@ type ShelfItem = {
 }
 
 function shelfItems(overview: MySpaceOverview, nav: MySpaceHomeNav): ShelfItem[] {
-  const { drafts, notebooks, vocabulary, pdfs, copybooks } = overview.shelf
+  const { drafts, notebooks, vocabulary, vocabularyReview, pdfs, copybooks } = overview.shelf
   const items: ShelfItem[] = []
 
   // 桌上已经摊开一份时，架子上露的是另一份。
@@ -240,8 +241,19 @@ function shelfItems(overview: MySpaceOverview, nav: MySpaceHomeNav): ShelfItem[]
     object: <DeskWordCards empty={!vocabulary} layers={deskLayers(vocabulary?.count ?? 0)} word={vocabulary?.latest?.headword ?? ''} ipa={vocabulary?.latest?.ipa} />,
     latest: vocabularyPaper && { title: vocabularyPaper.paperTitle, note: copy.vocabularyPaperMeta(vocabularyPaper.entryCount),
       to: { href: href.vocabulary(vocabularyPaper.paperId), onOpen: () => nav.onOpenVocabularyNotebook?.(vocabularyPaper.paperId) } },
-    extra: nav.onOpenVocabularyReview && { label: copy.vocabularyReview, to: { href: href.vocabularyReview, onOpen: nav.onOpenVocabularyReview } },
   })
+
+  // 过生词自己占一件，不挂在生词本下面当一行小字：老师给学生过词都从这里进（Owner 2026-12-23 以为它被去掉了）。
+  if (nav.onOpenVocabularyReview) {
+    const set = vocabularyReview?.latest ?? undefined
+    items.push({
+      key: 'vocabulary-review', name: copy.vocabularyReview, count: vocabularyReview && copy.vocabularyReviewMeta(vocabularyReview.count), hint: copy.boardEmpty.vocabularyReview,
+      to: { href: href.vocabularyReview(), onOpen: () => nav.onOpenVocabularyReview?.() },
+      object: <DeskWordCards empty={!set} layers={deskLayers(vocabularyReview?.count ?? 0)} word={set?.headword ?? ''} />,
+      latest: set && { title: set.title, note: set.createdAt ? relativeTimeLabel(set.createdAt) : undefined,
+        to: { href: href.vocabularyReview(set.id), onOpen: () => nav.onOpenVocabularyReview?.(set.id) } },
+    })
+  }
 
   const pdf = pdfs?.recent[0]
   items.push({
@@ -312,9 +324,9 @@ function HomeSkeleton(): ReactNode {
       <div className="my-space-layer">
         <span className="my-space-layer-label"><Skeleton inline width={56} height={10} /></span>
         <div className="my-space-things">
-          {[0, 1, 2, 3, 4].map(index => (
+          {[0, 1, 2, 3, 4, 5].map(index => (
             <div className="my-space-thing" key={index}>
-              <span className="my-space-thing-object"><Skeleton width={96} height={index === 2 ? 76 : 127} /></span>
+              <span className="my-space-thing-object"><Skeleton width={96} height={index === 2 || index === 3 ? 76 : 127} /></span>
               <div className="my-space-thing-caption"><Skeleton width={72} height={12} /></div>
             </div>
           ))}

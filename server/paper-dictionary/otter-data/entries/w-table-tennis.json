@@ -1,0 +1,59 @@
+{
+  "entryId": "w:table-tennis",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "table",
+      "tennis"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "table",
+        "tennis"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "table tennis",
+  "senses": [
+    {
+      "senseId": "w:table-tennis#s1",
+      "pos": "n.",
+      "glossZh": "乒乓球（运动）",
+      "note": "同义：ping-pong。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

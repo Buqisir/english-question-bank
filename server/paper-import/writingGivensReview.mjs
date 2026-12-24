@@ -8,13 +8,17 @@
 //
 // `placed` (BUB-615) is for a box that does carry fixed text: the reviewed role of every printed line,
 // when the import put a line in the wrong half of the box or stored several lines as one. It names the
-// source paragraph (and the line inside it) and never holds text.
-import { givenPlacement, PROMPT_GIVENS, settledGivenText } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
+// source paragraph (and the line inside it) and never holds text. `role: 'prompt'` gives a whole source
+// paragraph back to the prompt when the original prints it there, above the writing room (BUB-655:
+// a vocabulary note after 注意 was stored as the box's title).
+import { blockText, givenPlacement, PROMPT_GIVENS, settledGivenText } from '../../shared/paper-canonical/applicationPromptGivens.mjs'
 import { exactKeys, sha256 } from '../../shared/paper-canonical/stable.mjs'
 
 export const WRITING_GIVENS_REVIEW_FILE = 'writing-givens-review-v1.json'
 export const WRITING_GIVENS_REVIEW_SCHEMA_VERSION = 'writing-givens-review-v1'
 export const WRITING_GIVENS_REVIEW_INPUT_KEY = 'writing_givens_review'
+
+const PROMPT_LINE = 'prompt'
 
 const nonempty = value => typeof value === 'string' && value.trim().length > 0
 
@@ -51,12 +55,15 @@ export function verifyWritingGivensReview({ reviewBytes, materializationBytes, m
     if (placed) {
       if (!groups[0].writingTask.givenSkeleton?.length) fail('G5.empty', 'the materialization carries no fixed text to place')
       const lines = entry.placed
-      if (!Array.isArray(lines) || !lines.length || !lines.every(line => givenPlacement(line?.role)
+      if (!Array.isArray(lines) || !lines.length || !lines.every(line => (givenPlacement(line?.role) || (line?.role === PROMPT_LINE && !Object.hasOwn(line, 'line')))
         && (Object.hasOwn(line, 'line') ? exactKeys(line, ['blockId', 'line', 'role']) && Number.isInteger(line.line) && line.line >= 0
           : exactKeys(line, ['blockId', 'role']))
         && groups[0].blocks.some(block => block.blockId === line.blockId && block.source))
         || new Set(lines.map(line => `${line.blockId}#${line.line ?? ''}`)).size !== lines.length) {
         fail('L1.shape', 'placed must be { blockId, role } or { blockId, line, role } on source paragraphs of the group, each once')
+      }
+      if (lines.some((line, index) => line.role === PROMPT_LINE && index > 0 && lines[index - 1].role !== PROMPT_LINE)) {
+        fail('L2.prompt', 'lines given back to the prompt come before every line of the box')
       }
       continue
     }
@@ -126,6 +133,7 @@ function printedLines(block) {
 
 // The parts are rebuilt from the same source paragraphs: every fixed-text paragraph stays, in source
 // order, and a paragraph that glued several printed lines becomes one paragraph per line.
+// Paragraphs given back to the prompt join it whole, where they already stand.
 function placeGivenLines(source, group, placed, observe, fail) {
   const variant = group?.variant
   const parts = variant?.givenSkeleton?.parts
@@ -143,9 +151,29 @@ function placeGivenLines(source, group, placed, observe, fail) {
   const old = new Map(parts.map(part => [part.blockRef, source.observations.find(observation => observation.observationId === part.authorityAssertionRef)]))
   if ([...old.values()].includes(undefined)) fail('C3.box', 'a fixed-text part has no observation')
   source.observations = source.observations.filter(observation => ![...old.values()].includes(observation))
+  const returned = placed.filter(({ role }) => role === PROMPT_LINE).map(({ blockId }) => blockId)
+  // What an answer box prints for the student is English: a title, 「Dear Smith,」, 「Li Hua」.
+  if (returned.some(blockId => !/\p{Script=Han}/u.test(blockText(blocks.get(blockId))))) {
+    fail('C5.prompt', 'only a line with Chinese in it can go back to the prompt; an English line belongs to the box')
+  }
+  if (returned.length) {
+    for (const block of group.content.blocks) if (returned.includes(block.nodeId)) delete block.role
+    const prompt = new Set([...variant.promptBlockRefs, ...returned])
+    variant.promptBlockRefs = group.content.blocks.map(block => block.nodeId).filter(id => prompt.has(id))
+    variant.contentRequirements.push(...returned.map((blockId, index) => ({
+      requirementId: `requirement:${group.groupId}:${variant.contentRequirements.length + index + 1}`,
+      contentRef: { blockId, inlineNodeIds: blocks.get(blockId).inlines.map(inline => inline.nodeId).filter(Boolean) } })))
+  }
+  if (returned.length === placed.length) {
+    const absenceRef = `observation:application:${group.groupId}:answer-region-empty`
+    observe(absenceRef, 'application_answer_region_absence', { groupId: group.groupId, answerRegionRef: 'writing.application-box' },
+      variant.promptBlockRefs[0], old.get(returned[0]))
+    variant.givenSkeleton = { presence: 'none', answerRegionAbsenceAssertionRef: absenceRef }
+    return
+  }
   const split = new Map()
-  const next = wanted.map(({ blockRef, line, inlines }, index) => {
-    const { role } = placed[index]
+  const next = wanted.slice(returned.length).map(({ blockRef, line, inlines }, index) => {
+    const { role } = placed[returned.length + index]
     const nodeId = line === undefined ? blockRef : `${blockRef}:line-${line + 1}`
     if (line !== undefined) {
       const block = { ...blocks.get(blockRef), nodeId,

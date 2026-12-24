@@ -14,7 +14,7 @@ import { applicationClosingAlign } from '../../../../shared/papersurface/applica
 import { applicationWritingRhythm } from '../../../../shared/paper-canonical/applicationWritingRhythm.mjs'
 import { continuationStarterDisplayInlines, continuationStarterDisplayText } from '../../../../shared/paper-canonical/applicationWritingDisplay'
 import { continuationWritingRhythm } from '../../../../shared/paper-canonical/continuationWritingRhythm.mjs'
-import { splitApplicationEssay } from '../../../../shared/writing/applicationAnalysisV4.mjs'
+import { filledApplicationGivenLine, splitApplicationEssay } from '../../../../shared/writing/applicationAnalysisV4.mjs'
 import { continuationEssayDisplayText } from '../../../../shared/writing/continuationAnalysis.mjs'
 import {
   paperTypographyRuntime,
@@ -424,10 +424,12 @@ function WritingPaperPageContent({
                               : undefined
                           }
                         >
-                          {writingGivenText(
-                            part,
-                            isContinuationWriting ? lineIndex : null,
-                          )}
+                          {/* 题目留了空的标题（A Proposal on ____）：打开范文时印范文填好的那一行。 */}
+                          {(applicationEssay && filledApplicationGivenLine(lectureEssay!.essay, givenPlainText(part)))
+                            || writingGivenText(
+                              part,
+                              isContinuationWriting ? lineIndex : null,
+                            )}
                           {continuationEssay?.rests[lineIndex] && (
                             <span data-writing-essay-paragraph={lineIndex + 1}>
                               {' '}{continuationEssay.rests[lineIndex]}

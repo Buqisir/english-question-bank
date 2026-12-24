@@ -1,22 +1,23 @@
 // 语法单空题库的侧库（规格「存储、更新和接口」）。
-// 题目本身不落盘：每次从当前发布版本的卷子、答案表和语法填空讲评现切（cut.mjs，纯程序、毫秒级），
+// 题目本身不落盘：每次从当前发布版本的卷子、答案表、检索元数据和语法填空讲评（没有也能切）现切（cut.mjs，纯程序、毫秒级），
 // 按文件签名缓存，卷子返修重发、新卷发布后下一次快照自动带上，旧卷不用回补切题。
-// 落盘的只有预制质检结果 <root>/qc-v1.json：按片段指纹（基础片段，扩句前）记「能单独做 / 要向前扩几句 / 需整篇」。
+// 落盘的只有预制质检结果 <root>/qc-v1.json：按指纹（空所在的那一句）记「只要本句 / 要向前带几句 / 只留在原篇」。
 // 卷子返修后片段文字和答案没变的，指纹不变，质检结果照用；变了的回到待质检。删掉整个目录 = 重新质检，题目不丢。
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { publishedAssetPaths } from '../paper-canonical/visibility.mjs'
 import { backgroundTurns } from '../search/backgroundTurns.mjs'
 import { drainSteps, runSliced, syncLibraryScan } from '../search/libraryScan.mjs'
-import { CUT_RULE_VERSION, cutGrammarFillGroup } from './cut.mjs'
+import { CUT_RULE_VERSION, MAX_FRAGMENT_SENTENCES, cutGrammarFillGroup } from './cut.mjs'
+import { AND_JOINS, PREPOSITION_PARTNERS, fineGrammarCategory, missingFineLabel } from '../../shared/grammar-single-blank/fine.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { paperSourceLabel } from '../../shared/paperRegion.mjs'
 
 export const GRAMMAR_SINGLE_BLANK_QC_SCHEMA = 'grammar-single-blank-qc-v1'
 export const QC_STATUSES = Object.freeze(['ready', 'review', 'rejected'])
-export const MAX_EXPAND = 3
-export const NAMED_WIDTHS = Object.freeze(['passage', 'blank-sentence', 'nearest-evidence'])
+export const MAX_EXPAND = MAX_FRAGMENT_SENTENCES - 1
 const ANALYSIS_FILE = path.join('analyses', 'grammar-fill-analysis-v1.json')
+const METADATA_FILE = 'public-search-metadata-v1.json'
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/
 const FINGERPRINT_PATTERN = /^[0-9a-f]{16}$/
 const CACHE_MS = 10 * 60 * 1000
@@ -38,6 +39,12 @@ export const occurrenceOrder = (a, b) => Number(b.source.real) - Number(a.source
   || a.occurrenceId.localeCompare(b.occurrenceId)
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const filesOf = baseDir => ({
+  asset: path.join(baseDir, 'paper-asset.json'),
+  analysis: path.join(baseDir, ANALYSIS_FILE),
+  labels: path.join(baseDir, METADATA_FILE),
+  meta: path.join(baseDir, 'import-meta.json'),
+})
 
 function signature(file) {
   try {
@@ -62,10 +69,16 @@ function writeJsonAtomic(file, document) {
 
 function extraAnswersOf(value, fail) {
   if (value === undefined || value === null) return []
-  if (!Array.isArray(value) || value.length > 5 || value.some(answer => typeof answer !== 'string' || !answer.trim() || answer.length > 80)) {
-    fail('extraAnswers 应为最多 5 个答案')
+  if (!Array.isArray(value) || value.length > 10 || value.some(answer => typeof answer !== 'string' || !answer.trim() || answer.length > 80)) {
+    fail('extraAnswers 应为最多 10 个答案')
   }
   return [...new Set(value.map(answer => answer.trim()))]
+}
+
+const oneOf = (value, allowed, fail, name) => {
+  if (value === undefined || value === null) return null
+  if (!allowed.includes(value)) fail(`${name} 应为 ${allowed.join(' / ')}`)
+  return value
 }
 
 /** 校验一条质检结果，返回规范化副本。 */
@@ -75,8 +88,8 @@ export function validateQcEntry(fingerprint, entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) fail('不是对象')
   if (!QC_STATUSES.includes(entry.status)) fail(`status 应为 ${QC_STATUSES.join(' / ')}`)
   const expand = entry.expand ?? 0
-  if (!(NAMED_WIDTHS.includes(expand) || (Number.isSafeInteger(expand) && expand >= 0 && expand <= MAX_EXPAND))) {
-    fail(`expand 应为 0–${MAX_EXPAND} 或 ${NAMED_WIDTHS.join(' / ')}`)
+  if (!(expand === 'passage' || (Number.isSafeInteger(expand) && expand >= 0 && expand <= MAX_EXPAND))) {
+    fail(`expand 应为 0–${MAX_EXPAND} 或 passage`)
   }
   if (expand === 'passage' && entry.status === 'ready') fail('需整篇的题不能标 ready')
   const text = (value, max) => (value === undefined || value === null ? null
@@ -89,7 +102,7 @@ export function validateQcEntry(fingerprint, entry) {
     cutRule: text(entry.cutRule, 16) ?? CUT_RULE_VERSION,
     checkedBy,
     note: text(entry.note, 300),
-    // 质检加的可接受答案（裁决或 Agent 认定另一个答案也成立、英美拼写变体）：判分时和答案表并列。
+    // 质检加的可接受答案（另一个答案也成立）：判分时和答案表并列。
     extraAnswers: extraAnswersOf(entry.extraAnswers, fail),
     tier: text(entry.tier, 40),
     rounds: Array.isArray(entry.rounds) ? entry.rounds.slice(0, 2 * (MAX_EXPAND + 2)).map(round => ({
@@ -99,23 +112,33 @@ export function validateQcEntry(fingerprint, entry) {
       correct: Boolean(round?.correct),
       match: round?.match === 'spelling' ? 'spelling' : round?.correct ? 'exact' : null,
     })) : [],
-    judge: entry.judge && typeof entry.judge === 'object' ? {
-      model: String(entry.judge.model ?? '').slice(0, 80),
-      answer: String(entry.judge.answer ?? '').slice(0, 80),
-      valid: Boolean(entry.judge.valid),
-      reason: String(entry.judge.reason ?? '').slice(0, 200),
-    } : null,
+    // 查过的其他答案，三档：equal 同样该给分（最后宽度上的已写进 extraAnswers）；edge 勉强通、不给分；no 不对。
+    alternatives: Array.isArray(entry.alternatives) ? entry.alternatives.slice(0, 20).map(item => ({
+      stage: typeof item?.stage === 'number' ? item.stage : null,
+      model: String(item?.model ?? '').slice(0, 80),
+      answer: String(item?.answer ?? '').slice(0, 80),
+      verdict: oneOf(item?.verdict, ['equal', 'edge', 'no'], fail, 'alternatives.verdict'),
+      reason: String(item?.reason ?? '').slice(0, 200),
+      // 带上文后排除它的凭据：新加的上文里和它冲突的原词。
+      ...(item?.conflict ? { conflict: String(item.conflict).slice(0, 200) } : {}),
+    })) : [],
+    // 细类里程序算不出、由质检标的三样（shared/grammar-single-blank/fine.mjs）。
+    partner: oneOf(entry.partner, Object.keys(PREPOSITION_PARTNERS), fail, 'partner'),
+    joins: oneOf(entry.joins, Object.keys(AND_JOINS), fail, 'joins'),
+    position: oneOf(entry.position, ['pre', 'post'], fail, 'position'),
     at: text(entry.at, 40) ?? new Date().toISOString(),
   }
 }
 
-/** 一卷的语法填空组 → 切题输入。讲评新版的 answer-evidence 精确位置一并带上。 */
-export function grammarFillGroupsOf(paperId, asset, analysis) {
+/** 一卷的语法填空组 → 切题输入。analysis、metadata 都可以没有；讲评新版的 answer-evidence 精确位置一并带上。 */
+export function grammarFillGroupsOf(paperId, asset, analysis, metadata = null) {
   const groups = []
+  const labels = new Map((metadata?.groups ?? []).filter(group => group.family === 'grammar-fill')
+    .flatMap(group => group.metadata?.questions ?? []).map(question => [question.questionId, question]))
   const answerKey = asset.answerKey?.answers ?? {}
   for (const group of Object.values(asset.content?.groups ?? {})) {
     if (group?.groupType !== 'grammarFill') continue
-    const groupAnalysis = analysis.groups?.[group.groupId]
+    const groupAnalysis = analysis?.groups?.[group.groupId]
     const teaching = groupAnalysis?.teachingContent
     const evidenceByQuestion = new Map()
     for (const annotation of teaching?.annotations ?? []) {
@@ -131,7 +154,8 @@ export function grammarFillGroupsOf(paperId, asset, analysis) {
         questionId,
         blankNo: Number(question?.questionNo ?? question?.stem),
         answerKey: answerKey[questionId]?.answer ?? null,
-        analysis: analysis.blanks?.[questionId] ?? null,
+        analysis: analysis?.blanks?.[questionId] ?? null,
+        labels: labels.get(questionId) ?? null,
         evidenceRanges: evidenceByQuestion.get(questionId) ?? [],
       }
     })
@@ -139,6 +163,8 @@ export function grammarFillGroupsOf(paperId, asset, analysis) {
   }
   return groups
 }
+
+const versionOf = (asset, analysis) => analysis?.sourceAssetVersion ?? asset.paper?.assetVersion ?? null
 
 function sourceOf(paperId, asset, meta) {
   const paper = meta?.paper ?? {}
@@ -185,7 +211,8 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
       try {
         const document = readJson(qcFile)
         if (document.schemaVersion !== GRAMMAR_SINGLE_BLANK_QC_SCHEMA) throw new Error('schemaVersion 不对')
-        value = new Map(Object.entries(document.entries ?? {}))
+        // cut-1 的质检没查过答案是否唯一，宽度写法也不同：不算数，当待质检。
+        value = new Map(Object.entries(document.entries ?? {}).filter(([, entry]) => entry?.cutRule && entry.cutRule !== 'cut-1'))
       } catch (error) {
         warn(`[grammar-single-blank] 忽略 ${qcFile}：${error.message}`)
       }
@@ -194,17 +221,23 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     return value
   }
 
+  function readGroups(paperId, files, asset = readJson(files.asset)) {
+    const analysis = existsSync(files.analysis) ? readJson(files.analysis) : null
+    return { version: versionOf(asset, analysis),
+      groups: grammarFillGroupsOf(paperId, asset, analysis, existsSync(files.labels) ? readJson(files.labels) : null) }
+  }
+
   function cutPaper(paperId, files, qc) {
     const asset = readJson(files.asset)
-    const analysis = readJson(files.analysis)
     let meta = null
     try { meta = readJson(files.meta) } catch { meta = null }
     const source = sourceOf(paperId, asset, meta)
     const items = []
     const excluded = []
-    for (const group of grammarFillGroupsOf(paperId, asset, analysis)) {
+    const { groups, version } = readGroups(paperId, files, asset)
+    for (const group of groups) {
       const first = cutGrammarFillGroup(group)
-      // 质检说要向前扩句或需整篇的空，按质检结果重切这一组。
+      // 质检说要带上文或只留在原篇的空，按质检结果重切这一组。
       const expand = new Map()
       for (const item of first.items) {
         const entry = qc.get(item.fingerprint)
@@ -215,7 +248,6 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
       for (const item of cut.items) {
         const fingerprint = baseFingerprints.get(item.questionId) ?? item.fingerprint
         const entry = qc.get(fingerprint)
-        const analysisBlank = group.blanks.find(blank => blank.questionId === item.questionId)?.analysis ?? {}
         const answers = [...item.answers]
         for (const extra of entry?.extraAnswers ?? []) if (!answers.some(answer => answer.toLowerCase() === extra.toLowerCase())) answers.push(extra)
         items.push({
@@ -228,19 +260,16 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
           itemId: itemIdOf(fingerprint),
           occurrenceId: item.itemId,
           fingerprint,
-          sourceAssetVersion: analysis.sourceAssetVersion ?? asset.paper?.assetVersion ?? null,
+          sourceAssetVersion: version,
           source,
-          tense: analysisBlank.tense ?? null,
-          voice: analysisBlank.voice ?? null,
-          form: analysisBlank.similarityForm ?? analysisBlank.form ?? null,
-          role: analysisBlank.role ?? null,
+          fine: fineGrammarCategory({ ...item, hint: item.stem.hint, answer: item.answers[0], qc: entry })?.key ?? null,
           qcStatus: item.contextKind === 'passage' ? (entry?.status === 'rejected' ? 'rejected' : 'passage') : entry?.status ?? 'pending',
           qc: entry ?? null,
         })
       }
       excluded.push(...cut.excluded.map(entry => ({ paperId, groupId: group.groupId, ...entry })))
     }
-    return { items, excluded, sourceAssetVersion: analysis.sourceAssetVersion ?? null }
+    return { items, excluded }
   }
 
   function build() {
@@ -263,12 +292,8 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
         yield
         const paths = publishedAssetPaths(paperAssetsDir, entry.name, { indexed: true })
         if (!paths) continue
-        const files = {
-          asset: path.join(paths.baseDir, 'paper-asset.json'),
-          analysis: path.join(paths.baseDir, ANALYSIS_FILE),
-          meta: path.join(paths.baseDir, 'import-meta.json'),
-        }
-        if (!existsSync(files.analysis) || !existsSync(files.asset)) continue
+        const files = filesOf(paths.baseDir)
+        if (!existsSync(files.asset) || !(existsSync(files.analysis) || existsSync(files.labels))) continue
         seen.add(entry.name)
         const key = [paths.baseDir, qcKey, ...Object.values(files).map(signature)].join('|')
         let built = papers.get(entry.name)
@@ -378,25 +403,38 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     for (const [fingerprint, entry] of normalized) merged.set(fingerprint, entry)
     writeJsonAtomic(qcFile, { schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries: Object.fromEntries(merged) })
     qcCache = null
-    invalidate()
+    // 旧快照先照用，后台分片重建再换：下一个请求不用一口气重切全库。
+    void refresh()
     return { written: normalized.length, stored: merged.size }
   }
 
   /**
-   * 给质检工具的待做清单：每道题的基础片段，以及向前扩 1..MAX_EXPAND 句的片段（扩不动了就停），
+   * 给质检工具的待做清单：每道题只给本句，以及向前多带 1..MAX_EXPAND 句的片段（到头或超长就停），
    * 外加答案（只给导题账号和 Owner）。onlyPending=false 时连已质检的也给（规则改版后重做）。
    */
-  function qcQueue({ onlyPending = true, limit = 500 } = {}) {
-    const snapshot = getSnapshot()
+  function qcQueue(options) {
+    return drainSteps(qcQueueSteps(options))
+  }
+
+  /** 同一份清单，在请求里分片做：清单要逐卷读文件、逐题重切，冷的时候一口气做完要 2.5 秒（12-23）。 */
+  const buildQcQueue = options => runSliced(qcQueueSteps(options), { task: 'grammar-qc-queue', urgent: true })
+
+  function* qcQueueSteps({ onlyPending = true, limit = 500, snapshot = getSnapshot() } = {}) {
     const out = []
     // 一次清单里每卷只读一遍文件（同一卷的十个空共用）。
     const groupsByPaper = new Map()
+    const versions = new Map()
+    const stagesByGroup = new Map()
     const groupsOf = paperId => {
       if (!groupsByPaper.has(paperId)) {
         let groups = null
         try {
           const paths = publishedAssetPaths(paperAssetsDir, paperId, { indexed: true })
-          if (paths) groups = grammarFillGroupsOf(paperId, readJson(path.join(paths.baseDir, 'paper-asset.json')), readJson(path.join(paths.baseDir, ANALYSIS_FILE)))
+          if (paths) {
+            const read = readGroups(paperId, filesOf(paths.baseDir))
+            versions.set(paperId, read.version)
+            groups = read.groups
+          }
         } catch {
           groups = null
         }
@@ -407,41 +445,31 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
     for (const [item] of snapshot.items.values()) {
       if (out.length >= limit) break
       if (onlyPending && item.qc) continue
+      yield item.paperId
       // 卷这会儿读不到（撤掉了、文件出错）：这次不进清单，免得质检工具把空宽度当成「需整篇」写死。
-      if (!groupsOf(item.paperId)?.some(group => group.groupId === item.groupId)) continue
-      out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, answers: item.answers,
-        stages: expansionsOf(item, groupsOf) })
+      const group = groupsOf(item.paperId)?.find(entry => entry.groupId === item.groupId)
+      if (!group) continue
+      // 分片途中这套卷换了版本：快照里的旧指纹不能配新版切出的题面，留给下一次清单。
+      if (versions.get(item.paperId) !== item.sourceAssetVersion) continue
+      if (!stagesByGroup.has(group)) stagesByGroup.set(group, stagesOf(group))
+      out.push({ fingerprint: item.fingerprint, itemId: item.itemId, facetKey: item.facetKey, route: item.route, fine: item.fine,
+        needs: missingFineLabel({ ...item, hint: item.stem.hint }), answers: item.answers, stages: stagesByGroup.get(group).get(item.questionId) ?? [] })
     }
     return { cutRule: CUT_RULE_VERSION, total: snapshot.items.size, items: out }
   }
 
-  const expansionCache = new Map()
-  function expansionsOf(item, groupsOf) {
-    const key = `${item.occurrenceId}|${item.fingerprint}`
-    if (expansionCache.has(key)) return expansionCache.get(key)
-    const group = groupsOf(item.paperId)?.find(entry => entry.groupId === item.groupId)
-    const stages = []
-    // 两次快照之间卷被撤掉或文件没了：这道题这次不给宽度，下次对账从索引里去掉。
-    if (!group) return stages
-    const base = cutGrammarFillGroup(group).items.find(entry => entry.questionId === item.questionId)
-    if (!base) return stages
-    if (base.contextKind === 'passage') {
-      // 先窄后宽：基础片段超长时先试只要本句、本句加最近一句依据，都不行才需整篇。
-      for (const entry of base.narrow) stages.push({ expand: entry.scope, stem: entry.stem, sentenceCount: entry.sentenceCount, contextKind: entry.sentenceCount === 1 ? 'single' : 'context' })
-    } else {
-      let previous = null
-      for (let expand = 0; expand <= MAX_EXPAND; expand += 1) {
-        const cut = expand === 0 ? { items: [base] } : cutGrammarFillGroup({ ...group, expand: new Map([[item.questionId, expand]]) })
-        const current = cut.items.find(entry => entry.questionId === item.questionId)
-        if (!current || current.contextKind === 'passage') break
-        const text = JSON.stringify(current.stem)
-        if (text === previous) break
-        previous = text
-        stages.push({ expand, stem: current.stem, sentenceCount: current.sentenceCount, contextKind: current.contextKind })
+  /** 一组每个空的可用宽度：整组每个宽度只切一遍。 */
+  function stagesOf(group) {
+    const stages = new Map()
+    for (let expand = 0; expand <= MAX_EXPAND; expand += 1) {
+      const { items } = cutGrammarFillGroup({ ...group, expand: new Map(group.blanks.map(blank => [blank.questionId, expand])) })
+      for (const item of items) {
+        const found = stages.get(item.questionId) ?? []
+        // 到了篇首（句数没增加）或超长就停。
+        if (found.length !== expand || item.contextKind === 'passage' || item.sentenceCount !== expand + 1) continue
+        stages.set(item.questionId, [...found, { expand, stem: item.stem, sentenceCount: item.sentenceCount, contextKind: item.contextKind }])
       }
     }
-    if (expansionCache.size > 2000) expansionCache.clear()
-    expansionCache.set(key, stages)
     return stages
   }
 
@@ -453,5 +481,9 @@ export function createGrammarSingleBlankStore({ paperAssetsDir, rootDir, warn = 
       pending: own.filter(([, itemId]) => !items.get(itemId)?.[0]?.qc).map(([key]) => key.slice(paperId.length + 1)) }
   }
 
-  return { paperQc, getSnapshot, invalidate, isWarm: () => cache !== null, isRefreshing, refresh, settled, warm, writeQc, qcQueue }
+  const isWarm = () => cache !== null
+  // 请求进门前等它建好（libraryScan.mjs awaitLibraryIndexes）。没有后台读者（测试、脚本）时没有这一项。
+  const libraryIndex = runWithReader ? { isWarm, build: () => warm().then(snapshot => { if (!snapshot) throw new Error('build failed') }), task: 'grammar-single-blank' } : null
+
+  return { paperQc, getSnapshot, invalidate, isWarm, isRefreshing, libraryIndex, refresh, settled, warm, writeQc, qcQueue, buildQcQueue }
 }

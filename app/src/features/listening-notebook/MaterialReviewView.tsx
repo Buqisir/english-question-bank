@@ -9,9 +9,10 @@ import type { QuestionMarkSegment } from '../paper-intelligence/QuestionMark'
 import { ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
 import { ListeningSentenceFollow } from '../paper-browse/ListeningSentenceFollow'
 import type { ListeningQuestionAnalysis } from '../../domain/listeningAnalysis'
-import type { DictationCauseInfo, DictationSave } from './api'
+import type { SaveDictation } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 import { DictationPanel } from './DictationPanel'
+import { EvidenceCard } from './phone/EvidenceCard'
 import { useTextWordLookup } from '../dictionary/useTextWordLookup'
 import { questionResult, type MaterialPracticeState } from './materialPracticeMachine'
 import type { MaterialEntry } from './practiceUnits'
@@ -23,7 +24,7 @@ type Sentences = NonNullable<NonNullable<MaterialEntry['material']>['sentences']
  * 点题，原文滚到它的证据句；「听原句」从证据句开始播；点原文里的「第 N 题」回到那道题。
  */
 export function MaterialReviewView({ entries, state, player, wide, audio, audioBlocked, analyses, evidence, sentences,
-  sentenceMarks, connected, transcriptText, similarBlock, reviewHint, onActivate, onRedo, onToggleQuestion, onQuestionInTranscript,
+  sentenceMarks, connected, transcriptText, similarBlock, reviewHint, onActivate, onRedo, onNext, finish, onToggleQuestion, onQuestionInTranscript,
   onPlayEvidence, onStartDictation, onCloseDictation, onDictationCompared, onSnap, saveDictation }: {
   entries: readonly MaterialEntry[]
   state: MaterialPracticeState
@@ -44,6 +45,8 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
   reviewHint: RefObject<HTMLSpanElement | null>
   onActivate: (node: HTMLAudioElement) => void
   onRedo: () => void
+  onNext?: () => void
+  finish?: { label: string; onClick: () => void }
   onToggleQuestion: (id: string) => void
   onQuestionInTranscript: (questionNo: number) => void
   onPlayEvidence: (sentence: number) => void
@@ -51,11 +54,21 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
   onCloseDictation: () => void
   onDictationCompared: (compared: boolean) => void
   onSnap: (snap: DockedSheetSnap) => void
-  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+  saveDictation?: SaveDictation
 }) {
   const { answers, selected, dictating, dictationCompared, snap, reviewedSentence } = state
   const answered = answers.some(answer => answer.checked)
   const score = entries.filter((entry, index) => questionResult(entry, { ...answers[index], checked: true }) === '对').length
+
+  const dictationPanel = (index: number) => {
+    const entry = entries[index]
+    return <DictationPanel key={entry.id} focus={!wide} audio={audioBlocked ? null : audio} activate={onActivate}
+      defaultMode={wide ? 'sentence' : 'blanks'} save={saveDictation}
+      onClose={onCloseDictation} onCompared={onDictationCompared}
+      target={{ sentence: sentences![evidence[index]!], questionNo: entry.question.questionNo, wrong: questionResult(entry, answers[index]) === '错',
+        source: { paperId: entry.source.paperId, questionId: entry.source.questionId,
+          sourceAssetVersion: entry.publication.sourceAssetVersion } }} />
+  }
 
   const questions = <div className="material-review-questions">
     {entries.map((entry, index) => {
@@ -75,7 +88,8 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
             {result}
           </span>
         </button>
-        <ul className="material-options">
+        {/* 手机：没点开的题只留题干和对错，一屏看得到每题结果。 */}
+        {(wide || isSelected) && <ul className="material-options">
           {entry.question.options.map(option => {
             const isRight = option.label === right
             const isMine = answers[index].checked && option.optionId === mine?.optionId
@@ -85,16 +99,14 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
                 : isMine ? <span className="material-option-mark"><X size={14} aria-hidden="true" />你的选择</span> : null}
             </li>
           })}
-        </ul>
+        </ul>}
         {isSelected && dictating === entry.id && evidence[index] !== undefined && sentences
-          ? <DictationPanel key={entry.id} audio={audioBlocked ? null : audio} activate={onActivate}
-            defaultMode={wide ? 'sentence' : 'blanks'} save={saveDictation}
-            onClose={onCloseDictation} onCompared={onDictationCompared}
-            target={{ sentence: sentences[evidence[index]!], questionNo: entry.question.questionNo, wrong: result === '错',
-              source: { paperId: entry.source.paperId, questionId: entry.source.questionId,
-                sourceAssetVersion: entry.publication.sourceAssetVersion } }} />
+          ? wide ? <p className="notebook-muted material-dictating-note">正在右边听写这句，讲解先收着。</p> : dictationPanel(index)
           : isSelected && (analysis ? <div className="material-explanation">
-          {evidence[index] !== undefined && sentences && <div className="material-evidence-actions">
+          {!wide && evidence[index] !== undefined && sentences && <EvidenceCard sentence={sentences[evidence[index]!]} audio={audioBlocked ? null : audio}
+            activate={onActivate} onDictate={() => onStartDictation(entry.id)} />}
+          {!wide && <h4>{right ? `为什么选 ${right}` : '讲解'}</h4>}
+          {wide && evidence[index] !== undefined && sentences && <div className="material-evidence-actions">
             <Button tone="strong" size="sm" onClick={() => onPlayEvidence(evidence[index]!)}>听原句</Button>
             <Button tone="strong" size="sm" onClick={() => onStartDictation(entry.id)}>听写这句</Button>
           </div>}
@@ -116,7 +128,10 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
   const wordLookup = useTextWordLookup({ hostRef: transcriptRef, enabled: wide })
 
   const dictatingNo = dictationCompared ? undefined : entries.find(entry => entry.id === dictating && entry.id === selected)?.question.questionNo
-  const transcript = dictatingNo !== undefined
+  const dictatingIndex = entries.findIndex(entry => entry.id === dictating && entry.id === selected)
+  const transcript = wide && dictatingIndex >= 0 && evidence[dictatingIndex] !== undefined && sentences
+    ? dictationPanel(dictatingIndex)
+    : dictatingNo !== undefined
     ? <Notice kind="info">{`听写第 ${dictatingNo} 题的原句时，原文先遮住。`}</Notice>
     : sentences?.length
     ? <ListeningSentenceFollow sentences={sentences} marks={sentenceMarks} audio={audioBlocked ? null : audio}
@@ -127,18 +142,26 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
       {transcriptText && <p className="notebook-paper notebook-transcript" lang="en">{transcriptText}</p>}
     </>
 
+  // 手机听写：整屏只留这一句，写完再回到讲评。
+  if (!wide && dictatingIndex >= 0 && evidence[dictatingIndex] !== undefined && sentences) return <div className="material-practice" data-phase="dictation">
+    {player}
+    {dictationPanel(dictatingIndex)}
+  </div>
+
+  const forward = onNext ? { label: '下一段', onClick: onNext } : finish
   return <div className="material-practice" data-phase="review">
     {player}
     <div className="material-review-summary">
       <b>{answered ? `答对 ${score} / ${entries.length}` : '没作答，直接看解析'}</b>
       <span ref={reviewHint} className="material-review-hint">
-        <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>
+        {wide && <InfoButton question="怎么对照？" topic="原文对照"><p>{firstUseTipBody('material-review')}</p></InfoButton>}
       </span>
 
-      <Button tone="strong" size="sm" onClick={onRedo}>重做这段</Button>
+      {wide && <Button tone="strong" onClick={onRedo}>重做这段</Button>}
+      {wide && onNext && <Button tone="primary" onClick={onNext}>下一段</Button>}
     </div>
     {/* 就地占一块，不浮起来：浮层会盖住手机底部原文面板的把手。 */}
-    <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />
+    {wide && <FirstUseTip id="material-review" anchorRef={reviewHint} when variant="inline" />}
     {wide ? <div className="material-review">
       <div className="material-review-main">{questions}{similarBlock}</div>
       <aside ref={transcriptRef} className="material-transcript" aria-label="原文对照">{transcript}</aside>
@@ -146,7 +169,11 @@ export function MaterialReviewView({ entries, state, player, wide, audio, audioB
       {questions}
       {similarBlock}
       <DockedSheet label="原文对照" snap={snap} onSnapChange={onSnap} className="material-sheet"
-        peek={snap === 'peek' && !audioBlocked ? <ListeningTransport audio={audio} onActivate={onActivate} /> : undefined}>
+        peek={snap === 'peek' ? <div className="material-peek">
+          {!audioBlocked && <ListeningTransport audio={audio} onActivate={onActivate} />}
+          <div><Button tone="strong" size="lg" onClick={onRedo}>重做这段</Button>
+            {forward && <Button tone="primary" size="lg" onClick={forward.onClick}>{forward.label}</Button>}</div>
+        </div> : undefined}>
         <div className="material-transcript">{transcript}</div>
       </DockedSheet>
     </>}

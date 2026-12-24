@@ -1,6 +1,6 @@
 /* 行（Row.tsx）。颜色、间距只用 tokens.css 里的变量；卷行内衬 10 / 14 是存量半档（DESIGN.md §5 Rows、§8），
  * 照原值写，缺口记在 docs/design-gaps.md「2026-11-15 行构件的几处值」。
- * 行不画自己的底：整行悬停的底由放行的那张列表的滑块画（App.css .fluid-hover-list::before），行要有定位才画在它上面。
+ * 行不画自己的底：整行悬停的底由放行的那张列表的滑块画（FluidHoverList.css .fluid-hover-list::before），行要有定位才画在它上面。
  * 行的字色、字号、排法（grid / flex、几列）归调用处，构件只管：最小高、内衬、整行目标、焦点、按下、分隔线。 */
 
 /* 最小高说的是行本身（内衬 + 内容），不含行间那 1px 分隔线。行就是 RowList 里的 <li> 时，分隔线画在它自己的上沿

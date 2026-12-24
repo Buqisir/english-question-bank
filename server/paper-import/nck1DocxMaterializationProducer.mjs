@@ -9,20 +9,23 @@ import { classifyWritingGivens } from '../../shared/paper-qa/writingGivenRoles.m
 import { WRITING_SAMPLE_LABEL } from './sourceReferenceWritingRules.mjs'
 
 export const NCK1_DOCX_MATERIALIZATION_PRODUCER_VERSION =
-  'nck1-docx-materialization-producer-v23'
+  'nck1-docx-materialization-producer-v24'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 export const RECORDING_TRANSCRIPT_ID = 'recording-transcript'
 export const RECORDING_TRANSCRIPT_TITLE = '听力原文（据录音 ASR 整理）'
 // A number enclosed by underscores is a complete blank, even when OCR kept
 // only one leading stroke. Do not leave that stroke in the surrounding prose.
-const BLANK = /(?<![\p{L}\p{N}_])_+\d{1,3}_+|(?:(?<!\d)\d{1,3}[.．、]?\p{Zs}*)?_{2,}\d{0,3}_{0,}/gu
+// A number before a blank that carries its own, different number is prose: 「Step 2. __38__」 (BUB-667).
+const BLANK = /(?<![\p{L}\p{N}_])_+\d{1,3}_+|(?:(?<!\d)(\d{1,3})[.．、]?\p{Zs}*(?!_+(?!\1_)\d{1,3}_))?_{2,}\d{0,3}_{0,}/gu
 const COMBINED_ANSWER_BOUNDARY = /^(?:【)?(?:(?:英语|参考)|[^。！？!?\n]{0,120}英语试(?:题|卷)(?:参考)?)?答案(?:(?:及|与)(?:解析|详解|听力(?:原文|材料)))?(?:】)?[:：]?$/u
 const INLINE_ANSWER_DETAIL = /(?:【)?(?:答案(?:及|与)?)?(?:解析|详解)(?:】)?\s*[:：]?|(?:Explanation|Analysis)\s*[:：]/iu
 const LISTENING_TRANSCRIPT_TITLE = String.raw`(?:(?:英语)?听力(?:部分|试题|测试)?(?:原文|材料|录音稿|录音原文|录音材料|录音文稿|文稿)|录音(?:原文|文稿|稿)|答案及听力材料)`
 // Some answer sheets use only 英语听力, 听力文本 or 听力稿. Keep these alternatives
 // whole-heading only; the prefix-based writing boundary must not match prose.
 const LISTENING_TRANSCRIPT_HEADING = new RegExp(String.raw`^(?:附[:：]?\s*)?(?:【)?(?:${LISTENING_TRANSCRIPT_TITLE}|英语听力|听力文本|听力稿)(?:[（(]录音稿[）)])?(?:】)?[:：]?$`, 'u')
+// Titles that open the key's explanations; a declared sample heading does not reach past them (BUB-667).
+const ANSWER_EXPLANATION_TITLE = /^(?:【)?(?:(?:参考)?答案|试题|试卷)?(?:详细解析|解析|详解)(?:】)?[:：]?$/u
 const WRITING_SAMPLE_BOUNDARY = new RegExp(String.raw`^(?:(?:[一二三四五六七八九十]+[、.．]\s*|\(\s*[一二三四五六七八九十]+\s*\)\s*)?(?:附[:：，,]?\s*)?(?:【)?(?:(?:应用文|读后续写|续写|书面表达)(?:写作)?)?(?:评分|给分)|(?:【)?(?:答案(?:解析|详解)|解析|详解)|(?:附[:：]?\s*)?各档次|${LISTENING_TRANSCRIPT_TITLE}|AI\s+editions?\b)`, 'iu')
 // Owner-defined closed scoring vocabulary and complete number + unit syntax.
 const WRITING_SCORING_DIMENSION = /^(?:Content|Organization|Organisation|Structure|Language|Vocabulary|Grammar|Coherence|Cohesion|Accuracy|Fluency|Task|Communication|Overall|Expression|Style|Format|Word count|Handwriting)(.*)$/iu
@@ -1405,11 +1408,15 @@ function officialWritingSamples(answerBody, answerDocumentId, issues, sampleRang
       }
       const scoringAt = scoring(taskType, heading + 1)
       // Any other declared heading (the other task's sample/scoring start or
-      // commentary/not-writing material) also ends this task's essay range.
+      // commentary/not-writing material) also ends this task's essay range, and so do
+      // the explanations and the listening transcript printed after the samples.
       const declaredEnd = (writingRoleDeclarations ?? [])
         .filter(entry => !(entry.role === 'sample-heading' && entry.taskType === taskType))
         .map(entry => find(entry)).filter(index => index > heading).sort((a, b) => a - b)[0]
-      const end = [scoringAt, declaredEnd].filter(index => index >= 0).sort((a, b) => a - b)[0] ?? answerBody.length
+      const explanations = answerBody.findIndex((item, index) => index > heading && item.kind === 'paragraph'
+        && (ANSWER_EXPLANATION_TITLE.test(normalized(item.text)) || LISTENING_TRANSCRIPT_HEADING.test(normalized(item.text))
+          || LISTENING_TEXT_MARKER.test(normalized(item.text))))
+      const end = [scoringAt, declaredEnd, explanations].filter(index => index >= 0).sort((a, b) => a - b)[0] ?? answerBody.length
       const items = answerBody.slice(heading + 1, end)
         .filter(item => item.kind === 'paragraph' && normalized(item.text))
       if (!items.length) {

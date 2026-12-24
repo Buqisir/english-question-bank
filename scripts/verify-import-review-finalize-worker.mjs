@@ -11,6 +11,7 @@ import { createImportReviewStore, reviewBundleDigest } from '../server/import-re
 import { buildImportReviewProjection, buildNck1SealedReviewProjection, reviewBundleFilePaths,
   reviewBundleFilePathsForProjection, loadNck1ReviewSource } from '../server/import-review/revisionProjection.mjs'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../server/import-review/finalizeComputation.mjs'
+import { projectionDetailView } from '../server/import-review/reviewDetailView.mjs'
 import { runFinalizeWorker } from '../server/import-review/runFinalizeWorker.mjs'
 import { digestJson, sha256 } from '../shared/paper-canonical/stable.mjs'
 import { importCanonicalCandidate } from '../shared/paper-canonical/compiler.mjs'
@@ -61,7 +62,18 @@ try {
   console.log('PASS preview payload JSON bytes match original 6dc7530b constructor')
   const revision = { reviewKind: 'candidate', candidateDigest: synchronous.candidateDigest }
   const worker = await runFinalizeWorker(directory, revision)
-  assert.deepEqual(worker.projection, synchronous, 'every field and binary byte must match the synchronous projection')
+  // BUB-662: only what the store reads comes back; the original paper and the frozen PDFs stay in the child.
+  assert.deepEqual(worker.detailView, projectionDetailView(synchronous), 'the detail view must match the synchronous projection')
+  const workerJson = JSON.stringify(buildProductPreviewPayload(revision, synchronous))
+  assert(worker.preview.json === workerJson, 'the preview bytes must match the synchronous payload')
+  assert.equal(worker.preview.payloadDigest, digestJson(JSON.parse(workerJson)))
+  assert.deepEqual(worker.sourceDocuments, synchronous.manifest?.documents)
+  assert.equal(worker.materializationBytes, undefined, 'only a v3 bundle needs the source materialization')
+  assert.deepEqual((await runFinalizeWorker(directory, { ...revision, manifest: { schemaVersion: 'web-import-review-bundle-v3' } }))
+    .materializationBytes, synchronous.sourceInput.materializationBytes)
+  for (const buffer of Object.values(worker.detailView).filter(Buffer.isBuffer)) {
+    assert(buffer.buffer.byteLength <= worker.detailPacketBytes, 'a cached Buffer keeps only the detail packet alive')
+  }
   assert.deepEqual(worker.expectedFiles, finalizeInventory(directory, revision))
   assert.equal(worker.inventoryError, undefined)
 
@@ -69,13 +81,21 @@ try {
     error.code && error.message.includes('config'))
   await assert.rejects(runFinalizeWorker(directory, revision, { timeoutMs: 1 }),
     { code: 'IMPORT_REVIEW_FINALIZE_TIMEOUT' })
+  const usage = {}
+  await assert.rejects(runFinalizeWorker(directory, revision, { usage, limits: { heapMb: 1024, treeRssMb: 1, sampleMs: 5 } }),
+    { code: 'IMPORT_REVIEW_FINALIZE_MEMORY_LIMIT' })
+  assert(usage.peakTreeRssBytes > 1024 ** 2, 'the peak is reported for the log')
+  await assert.rejects(runFinalizeWorker(directory, revision, { limits: { heapMb: 8, treeRssMb: 1024, sampleMs: 250 } }),
+    { code: 'IMPORT_REVIEW_FINALIZE_WORKER_EXIT' }, 'a child out of heap fails this finalize, not the server')
+  assert.equal(spawnSync('pgrep', ['-P', String(process.pid), '-f', 'finalizeWorker'], { encoding: 'utf8' }).stdout, '',
+    'no finalize process is left behind')
   // Failure/termination must release the shared slot, including queued work.
   const concurrent = await Promise.all([
     runFinalizeWorker(directory, revision, { timeoutMs: 1 }).catch(error => error.code),
     runFinalizeWorker(directory, revision),
   ])
   assert.equal(concurrent[0], 'IMPORT_REVIEW_FINALIZE_TIMEOUT')
-  assert.deepEqual(concurrent[1].projection, synchronous)
+  assert.deepEqual(concurrent[1].detailView, worker.detailView)
 
   const files = reviewBundleFilePaths(directory).map(file => {
     const bytes = readFileSync(path.join(directory, file.path))
@@ -283,6 +303,22 @@ try {
   assert.equal(sha256(sealedBytes), sealedCommitment.commitment)
   assert.equal(sealed.payloadDigest, digestJson(sealedStore.productPreviewForRevision(sealedDraft.id).preview))
   assert.equal(sealedStore.getRevision(sealedDraft.id).state, 'awaiting_review')
+  // BUB-662: right after finalize, opening the paper and answering issues read the cached detail view. A cold
+  // build on the main thread would leave a full projection in the cache.
+  const noFullProjection = label => assert.equal(sealedStore.cacheStats().projections, 0, label)
+  noFullProjection('finalize keeps no full projection')
+  assert.equal(sealedStore.cacheStats().detailViews, 1)
+  const warmDetail = sealedStore.paperDetail(sealedManifest.paperId)
+  noFullProjection('opening the paper builds none')
+  const coldStore = createImportReviewStore({ dbPath: sealedDb, filesRoot: path.join(root, 'sealed-files'), rendererBuildId: 'finalize-worker-test' })
+  await coldStore.ready()
+  assert.deepEqual(warmDetail, coldStore.paperDetail(sealedManifest.paperId), 'the same detail as a full rebuild')
+  assert.equal(coldStore.cacheStats().projections, 1)
+  assert(warmDetail.visibleStructure.length > 0)
+  const withIssue = sealedStore.createIssue(sealedManifest.paperId, {
+    revisionId: sealedDraft.id, surface: 'screen', pageNumber: 1, message: 'Synthetic problem.' }, 'owner')
+  assert.deepEqual(withIssue.visibleStructure, warmDetail.visibleStructure)
+  noFullProjection('adding an issue builds none')
   for (const file of sealed.files.filter(file => file.origin === 'sealed')) {
     const bytes = readFileSync(path.join(sealedDirectory, file.path))
     assert.equal(sha256(bytes), file.sha256)

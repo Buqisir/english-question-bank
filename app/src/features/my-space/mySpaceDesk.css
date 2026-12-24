@@ -140,7 +140,7 @@
 .my-space-things {
   display: grid;
   gap: 24px 0;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -202,6 +202,7 @@
 @media (max-width: 1000px) {
   .my-space-now[data-open][data-slips] { grid-template-columns: minmax(0, 1fr); }
   .my-space-now[data-open] .my-space-slips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+  .my-space-things { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ── 手机 ── */
@@ -252,9 +253,11 @@
   .my-space-thing-note { display: none; }
 }
 
-/* 手指点的地方给够高：名字、最近一份、错题这些字链接上下各多 5px。 */
+/* 手指点的地方给够高：名字、错题这些字链接上下各多 5px；最近一份最多两行、要截断，改成整段都能点。 */
 @media (pointer: coarse) {
   .my-space-thing-head a,
   .my-space-thing-extra a { display: inline-block; padding-block: 5px; }
   .my-space-thing-head a { margin-block: -5px; }
+  .my-space-thing-caption .my-space-thing-latest { position: relative; margin-top: -3px; padding-top: 5px; }
+  .my-space-thing-latest a::after { position: absolute; inset: 0; content: ''; }
 }

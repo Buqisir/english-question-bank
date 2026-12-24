@@ -14,7 +14,7 @@ function send(response, status, body, extra = {}) {
 
 export function createPassageLocateRoutes({ getService, sharedState, now = () => Date.now() }) {
   return [
-    defineRoute('GET', /^\/api\/passage-locate$/, ({ response, url, context }) => {
+    defineRoute('GET', /^\/api\/passage-locate$/, async ({ response, url, context }) => {
       const service = getService()
       if (!service?.enabled) return send(response, 200, { state: 'disabled', results: [] })
       const userId = context.resolveDataUserId(context)
@@ -32,8 +32,13 @@ export function createPassageLocateRoutes({ getService, sharedState, now = () =>
         return row && row.version_name === ref.versionName && row.publication_digest === ref.publicationDigest
           ? { visibility: row.visibility ?? 'public' } : false
       }
-      const result = service.locate(text, { canRead })
-      send(response, 200, result)
+      try {
+        send(response, 200, await service.locate(text, { canRead }))
+      } catch (error) {
+        // 线程在重启、排满或 3 秒没答：前端照旧走原来的找题。
+        if (error.status !== 503) throw error
+        send(response, 503, { error: '找原卷暂时不可用', code: 'PASSAGE_LOCATE_UNAVAILABLE', retryable: true }, { 'retry-after': '2' })
+      }
     }),
   ]
 }

@@ -29,8 +29,8 @@
   },
   "pronunciations": [],
   "forms": [],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-22",
   "headword": "make a connection",
   "senses": [
     {
@@ -112,6 +112,19 @@
         "gaokao": 7,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:make-a-connection#s-new-e0abe219ec8747aa",
+      "pos": "短语",
+      "glossZh": "把……联系起来；看出关联",
+      "note": "常用 make connections between A and B、make connections to sth。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],

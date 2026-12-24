@@ -28,6 +28,16 @@
         "homing",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "on"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

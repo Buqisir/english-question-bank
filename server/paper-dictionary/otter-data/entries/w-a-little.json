@@ -14,6 +14,50 @@
         "a",
         "little"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "boy",
+          "girl",
+          "fox",
+          "dog",
+          "cat",
+          "bird",
+          "rabbit",
+          "bunny",
+          "bear",
+          "mouse",
+          "horse",
+          "child",
+          "kid",
+          "baby",
+          "man",
+          "woman",
+          "lady",
+          "house",
+          "hut",
+          "room",
+          "box",
+          "cottage",
+          "village",
+          "town",
+          "garden",
+          "shop",
+          "store",
+          "book",
+          "boat",
+          "car",
+          "tree",
+          "flower",
+          "island",
+          "library",
+          "table",
+          "chair",
+          "brother",
+          "sister"
+        ]
+      }
     ]
   },
   "ipa": {

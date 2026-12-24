@@ -604,6 +604,22 @@ test('a final reading with a missing tail or only half its body cannot be silent
   }
 })
 
+test('a first reading whose opening was misheard, ending heard, is not cropped away', () => {
+  // The clip used to start at the second reading, so students heard the text once (BUB-674).
+  const lost = astraEngine(astraText.replace('Bright', 'Blazing')).groups[0]
+  assert.deepEqual([lost.readingCountEvidence.headCount, lost.readingCountEvidence.tailCount], [1, 2])
+  assert.equal(lost.decision, 'review_required')
+  assert.ok(lost.issues.includes('READING_BEFORE_FIRST_HEAD'), lost.issues.join(','))
+  assert.equal(lost.playback, null)
+  // The second engine hears both openings: the clip holds both readings.
+  const partial = astraEngine(astraText.replace('Bright', 'Blazing'))
+  const resolved = reconcileListeningEngines(partial, astraEngine(astraText, null, { engine: 'faster-whisper' }))[0]
+  assert.equal(resolved.decision, 'usable', resolved.issues.join(','))
+  assert.ok(resolved.playback.startSeconds < 3)
+  // A second reading with a misheard opening is still inside the clip.
+  assert.equal(astraEngine(astraText, segments => { segments[1].words[0].word = 'Blazing' }).groups[0].decision, 'usable')
+})
+
 test('cross-run announcements from an unanchored engine block the other engine material in either direction', () => {
   const parts = [windowFor(astraText.replace('Bright', 'Blazing').replace('over there', 'over here'), 2),
     windowFor(astraText.replace('Bright', 'Blazing').replace('over there', 'over here'), 12)]

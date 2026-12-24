@@ -5,7 +5,9 @@ import { test } from 'node:test'
 import { ensureMySpaceDatabaseShape } from './mySpace.mjs'
 import { readDraftPreview } from './draftPreview.mjs'
 import { ensureVocabularyNotebookShape } from '../vocabulary-notebook/store.mjs'
+import { ensureUserVocabularyShape } from '../vocabulary/vocabularyStore.mjs'
 import { buildMySpaceOverview, isoTime, listDraftShelf, resolveLearner } from './overview.mjs'
+import { createSourceNames } from '../paper-title/sourceNames.mjs'
 import { ensureListeningAttemptsShape, recordAttempts, recordDictation } from '../listening-rec/attempts.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { listeningSummary } from '../listening-rec/summary.mjs'
@@ -104,8 +106,10 @@ test('listening: due counts undictated mistakes; weakness is not a today row (it
   assert.equal(summary.mistakes, 4)
   assert.equal(summary.undictated, 3)
   assert.equal('topTrap' in summary, false, 'no weakness in the summary any more')
-  // 改对了就不再是错题。
+  // 当天改对还算错题，隔天改对才不算（和「我的错题」页同一个函数）。
   recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-08T03:00:00.000Z')
+  assert.equal(listeningSummary(db, 'u1', snapshot).mistakes, 4)
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'C', correct: true }], '2026-12-09T03:00:00.000Z')
   assert.equal(listeningSummary(db, 'u1', snapshot).mistakes, 3)
 
   // 听力一行：没有题本没做的题时给「该听写」；都听写了就没有听力这一行（弱点在「我的进展」里）。
@@ -114,11 +118,11 @@ test('listening: due counts undictated mistakes; weakness is not a today row (it
   assert.equal(overview.today.rows[0].count, 2)
   for (const questionId of ['question:listening:3', 'question:listening:4']) {
     recordDictation(db, 'u1', { paperId: 'p1', questionId, sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
-      missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T04:00:00.000Z')
+      missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-09T04:00:00.000Z')
   }
-  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-08T05:00:00.000Z')
+  recordAttempts(db, 'u1', [{ ...base, questionId: 'question:listening:1', choice: 'A', correct: false }], '2026-12-09T05:00:00.000Z')
   recordDictation(db, 'u1', { paperId: 'p1', questionId: 'question:listening:1', sourceAssetVersion: 1, mode: 'sentence', asked: 5, correct: 4,
-    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-08T05:05:00.000Z')
+    missed: [{ word: 'bus', kind: 'content' }], unknown: [], cause: 'sound' }, '2026-12-09T05:05:00.000Z')
   overview = buildMySpaceOverview({ db, learnerId: 'u1', labelSnapshot: snapshot })
   assert.deepEqual(overview.today.rows, [])
   assert.equal(overview.shelf.notebooks.mistakes, 4)
@@ -183,20 +187,48 @@ test('pdf and vocabulary boards summarise counts and the latest two', () => {
   addWord(db, 'w2', 'grasp', '2026-12-05T00:00:00Z', [{ pos: '动词', items: [{ dialect: '英', ipa: 'ɡrɑːsp' }] }])
   addWord(db, 'w3', 'deleted', '2026-12-06T00:00:00Z', [], '2026-12-07T00:00:00Z')
   addWord(db, 'w4', 'orphan', '2026-12-04T00:00:00Z')
-  addOccurrence(db, 'w1', 'p1', '卷一', '2026-12-01T00:00:00Z')
-  addOccurrence(db, 'w2', 'p1', '卷一', '2026-12-05T00:00:00Z')
-  addOccurrence(db, 'w1', 'p2', '卷二', '2026-12-02T00:00:00Z')
+  addOccurrence(db, 'w1', 'paper-gaokao-2024-ii', '卷一', '2026-12-01T00:00:00Z')
+  addOccurrence(db, 'w2', 'paper-gaokao-2024-ii', '卷一', '2026-12-05T00:00:00Z')
+  addOccurrence(db, 'w1', 'paper-mock-x-2026-03', '卷二', '2026-12-02T00:00:00Z')
   addOccurrence(db, 'w4', 'p3', '卷三', '2026-12-04T00:00:00Z', '2026-12-05T00:00:00Z')
   addOccurrence(db, 'w3', 'p4', '卷四', '2026-12-06T00:00:00Z')
-  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  // 出处里存的卷名不用；卷名在显示时按卷号读（BUB-646）。
+  const names = { 'paper-gaokao-2024-ii': '2024 年普通高等学校招生全国统一考试（新课标 II 卷）' }
+  const sourceNames = createSourceNames({ titleOf: paperId => names[paperId] ?? null })
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1', sourceNames })
   assert.equal(overview.shelf.pdfs.count, 3)
   assert.deepEqual(overview.shelf.pdfs.recent.map(row => row.title), ['a2.pdf', '三模'])
   // 同一个词在两份卷里收过只算一个词；删掉的词和出处不算。
   assert.equal(overview.shelf.vocabulary.count, 2)
   assert.deepEqual(overview.shelf.vocabulary.latest, { headword: 'grasp', ipa: 'ɡrɑːsp' })
   assert.equal(overview.shelf.vocabulary.paperCount, 2)
-  assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'p1', paperTitle: '卷一', entryCount: 2 }, { paperId: 'p2', paperTitle: '卷二', entryCount: 1 }])
+  assert.deepEqual(overview.shelf.vocabulary.recent, [{ paperId: 'paper-gaokao-2024-ii', paperTitle: '2024 新课标 II 卷', entryCount: 2 }, { paperId: 'paper-mock-x-2026-03', paperTitle: '2026 模拟卷', entryCount: 1 }])
   assert.equal(isoTime('2026-12-01T00:00:00Z'), '2026-12-01T00:00:00Z')
+})
+
+test('过生词 has its own shelf entry: all students of the account, never another account, no student names', () => {
+  const db = new DatabaseSync(':memory:')
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, undefined)
+  ensureUserVocabularyShape(db)
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, undefined)
+  const student = db.prepare('INSERT INTO vocabulary_students (id, user_id, display_name, name_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+  const at = '2026-12-01T00:00:00Z'
+  student.run('s1', 'u1', '小林', '小林', at, at); student.run('s2', 'u1', '小周', '小周', at, at); student.run('s3', 'u2', '别人', '别人', at, at)
+  const set = db.prepare(`INSERT INTO vocabulary_sets (id, user_id, student_id, program_id, review_run_id, title, entry_count, created_at) VALUES (?, ?, ?, 'p', NULL, ?, 1, ?)`)
+  const entry = db.prepare('INSERT INTO vocabulary_set_entries (set_id, entry_id, order_index, snapshot_json) VALUES (?, ?, ?, ?)')
+  set.run('a', 'u1', 's1', '第一组', '2026-12-02T00:00:00Z'); entry.run('a', 'e1', 0, JSON.stringify({ headword: 'grasp' }))
+  set.run('b', 'u1', 's2', '第二组', '2026-12-03T00:00:00Z')
+  entry.run('b', 'e2', 1, JSON.stringify({ headword: 'later' })); entry.run('b', 'e1', 0, JSON.stringify({ headword: 'reluctant' }))
+  set.run('c', 'u2', 's3', '别人的', '2026-12-09T00:00:00Z'); entry.run('c', 'e1', 0, '{}')
+  const overview = buildMySpaceOverview({ db, learnerId: 'u1' })
+  assert.deepEqual(overview.shelf.vocabularyReview, { count: 2, lastUsedAt: '2026-12-03T00:00:00Z',
+    latest: { id: 'b', title: '第二组', createdAt: '2026-12-03T00:00:00Z', headword: 'reluctant' } })
+  assert.doesNotMatch(JSON.stringify(overview), /小周|小林/)
+  db.prepare("UPDATE vocabulary_set_entries SET snapshot_json = 'broken' WHERE set_id = 'b'").run()
+  assert.equal(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview.latest.headword, null)
+  // 读失败：说「没读出来」，不当成没有；首页其余照常。
+  db.exec('ALTER TABLE vocabulary_sets RENAME COLUMN title TO title_moved')
+  assert.deepEqual(buildMySpaceOverview({ db, learnerId: 'u1' }).shelf.vocabularyReview, { count: null, lastUsedAt: null, latest: null })
 })
 
 test('deleteDraftPaper soft-deletes only the owner\'s active draft and clears the current marker', async () => {

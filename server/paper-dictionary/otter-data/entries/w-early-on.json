@@ -14,6 +14,29 @@
         "early",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+          "mondays",
+          "tuesdays",
+          "wednesdays",
+          "thursdays",
+          "fridays",
+          "saturdays",
+          "sundays",
+          "weekends",
+          "weekdays"
+        ]
+      }
     ]
   },
   "ipa": {

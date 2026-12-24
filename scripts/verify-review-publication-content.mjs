@@ -255,7 +255,7 @@ try {
       manifest: { files: revisionNumber === 1 ? [{ path: ANSWER_CORRECTIONS_FILE }] : [] },
     })) }),
     verifiedFileForRead: () => ({ filePath: correctionPath }),
-    productPreviewForRevision: id => {
+    productPreviewForRevisionAsync: async id => {
       assert.equal(id, 'r2')
       return { preview: { paperAsset: { answerKey: { answers: {
         [questionId]: { answer: 'C' },
@@ -290,7 +290,7 @@ try {
       manifest: { files: [{ path: ANSWER_CORRECTIONS_FILE }] },
     })) }),
     verifiedFileForRead: id => { if (id === 'r1') throw prunedError(); return { filePath: correctionPath } },
-    productPreviewForRevision: () => { throw new Error('no withdrawn corrections to price') },
+    productPreviewForRevisionAsync: async () => { throw new Error('no withdrawn corrections to price') },
   }) })
   let prunedResult
   await runRoutes(prunedRoutes, {

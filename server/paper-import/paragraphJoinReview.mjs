@@ -242,6 +242,18 @@ export function effectiveParagraphJoins(materialization, reviewJoins = []) {
   return [...materialJoins(materialization), ...reviewJoins]
 }
 
+// A writing prompt's situation, content requirements and word count name the paragraph they were read
+// from. The joined paragraph keeps the inlines, so those refs follow to it.
+export function moveWritingRefs(variant, from, to) {
+  const refs = variant.promptBlockRefs ?? variant.materialBlockRefs
+  if (refs.includes(from)) refs.splice(refs.indexOf(from), 1)
+  for (const ref of [
+    ...Object.values(variant.situation ?? {}),
+    ...(variant.contentRequirements ?? []).map(requirement => requirement.contentRef),
+    variant.wordCountRuling?.sourceRef,
+  ]) if (ref?.blockId === from) ref.blockId = to
+}
+
 /**
  * Join reviewed paragraphs in the derived semantic source. Runs after every
  * per-paragraph pass (emphasis, notes) so those still see the original blocks.
@@ -299,7 +311,7 @@ export function applyReviewedParagraphJoins(source, joins) {
     if (writingRefs) {
       const inside = parts.map(block => writingRefs.includes(block.nodeId))
       if (inside.some(value => value !== inside[0])) fail('C4.writing', 'halves straddle the writing prompt and response', 0)
-      for (const block of rest) if (writingRefs.includes(block.nodeId)) writingRefs.splice(writingRefs.indexOf(block.nodeId), 1)
+      if (inside[0]) for (const block of rest) moveWritingRefs(variant, block.nodeId, kept.nodeId)
     }
     // Nothing else in the group may still point at a dropped block.
     const remaining = JSON.stringify(group)

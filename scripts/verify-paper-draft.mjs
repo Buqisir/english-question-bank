@@ -381,7 +381,7 @@ console.log('\nTest 3: App.tsx no longer manages basket / paperBlocksHook direct
   assert(
     'addGroupsToBasket uses C8 server draft API',
     /function addGroupsToBasket[\s\S]*?await addToCurrentDraft\(group\.id,[\s\S]*?refreshAfterDraftChange\(!hasAuthoritativeDraft\)/.test(app)
-      && /function addToCurrentDraft[\s\S]*?await addGroupToCurrentDraftPaperRequest\(groupId\)/.test(app)
+      && /function addToCurrentDraft[\s\S]*?send: \(\) => addGroupToCurrentDraftPaperRequest\(groupId\)/.test(app)
       && /function onDraftChanged[\s\S]*?void refreshQuestionGroups\(/.test(app),
     '',
   )

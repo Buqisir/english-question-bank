@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isSourceMarkCorrection, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
@@ -651,6 +651,37 @@ test('source_mark rejects letter/case drift, legacy policies and invalid evidenc
     ] })
     assert.throws(() => applySpellingReview(bytes, Buffer.from(JSON.stringify(report))), /only exact/)
   }
+})
+
+test('a mark fix may take away the bracket misread after a signature, nothing else', () => {
+  const line = '/groups/7/blocks/6/content/0/text'
+  const removal = (text, before, { pointer = line, after = before.slice(0, -1), start = text.lastIndexOf(before) } = {}) =>
+    isStrayBracketRemoval({ jsonPointer: pointer, before: text }, { start, before, after })
+  assert.equal(removal('Li Hua)', 'Hua)'), true)
+  assert.equal(removal('Li Hua)', 'Hua)', { pointer: '/groups/7/writingTask/givenSkeleton/2/text' }), true)
+  for (const [text, before, options] of [
+    ['(Li Hua)', 'Hua)'], ['Yours (Li Hua)', 'Hua)'], ['ii) The second rule', 'ii)'], ['AB) word', 'AB)'], ['A) word', 'A)'],
+    ['one) two)', 'two)'], ['Li Hua) wrote', 'Hua)'], ['Li Hua)', 'Hua)', { after: 'Hu' }], ['Li Hua)', 'Hua)', { start: 0 }],
+    // The partner may stand in an earlier run; answers, essays and recordings are never touched.
+    ['Li Hua)', 'Hua)', { pointer: '/groups/7/blocks/6/content/2/text' }], ['Li Hua)', 'Hua)', { pointer: '/answers/0/value' }],
+    ['Li Hua)', 'Hua)', { pointer: '/listening/transcript/0/text' }], ['Li Hua)', 'Hua)', { pointer: '/groups/7/writingTask/officialModelAnswer' }],
+  ]) assert.equal(removal(text, before, options), false, text)
+})
+
+test('the bracket misread after a signature leaves the sealed review only there', () => {
+  const material = { groups: [{ groupId: 'g', blocks: [{ kind: 'paragraph', content: [{ kind: 'text', text: 'Li Hua)' }, { kind: 'text', text: 'Li Hua)' }] }] }], answers: [{ questionId: 'q', value: 'Li Hua)' }] }
+  const bytes = Buffer.from(JSON.stringify(material))
+  const apply = pointer => {
+    const report = prepareSpellingReview(bytes, TEXT_REVIEW_POLICY_V5)
+    report.reviewedBy = 'import_agent'
+    report.reviewedAt = '2026-12-24T00:00:00Z'
+    for (const target of report.targets) Object.assign(target, target.jsonPointer !== pointer ? { decision: 'unchanged' } : { decision: 'correct',
+      corrections: [{ start: 3, before: 'Hua)', after: 'Hua', category: 'source_mark', certainty: 'unambiguous', reason: '原卷落款没有括号' }] })
+    return applySpellingReview(bytes, Buffer.from(JSON.stringify(report)))
+  }
+  assert.equal(apply('/groups/0/blocks/0/content/0/text').groups[0].blocks[0].content[0].text, 'Li Hua')
+  assert.throws(() => apply('/groups/0/blocks/0/content/1/text'), /only exact/)
+  assert.throws(() => apply('/answers/0/value'), /only exact/)
 })
 
 test('source_mark keeps numeric values, blanks and bracketed labels intact', () => {

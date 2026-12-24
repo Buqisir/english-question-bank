@@ -32,8 +32,6 @@ const BASELINE = {
   'features/paper-browse/paperBrowsePage.css': 1,
   // 句子分析浮层（760），不是页面栏。
   'features/paper-browse/selection/sentence-analysis/sentenceAnalysis.css': 1,
-  // 卷面讲评（.pi-shell 1200）：纸加讲评侧栏的工作台，宽度跟纸走。
-  'features/paper-intelligence/paperIntelligence.css': 1,
   // 试卷审核「全部试卷」表格的最小宽度（720），窄屏横向滚动，不是栏宽。
   'features/ops-review/opsReview.css': 1,
   // 单词复习里释义大字的行宽（680），是版心里的一块，不是栏宽。

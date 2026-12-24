@@ -21,7 +21,7 @@ import { LISTENING_REVIEW_FILE, listeningReviewSubject, readListeningReview, rea
 import { alignReviewedListeningSentences } from '../../scripts/import-pipeline/listening-sentence-align.mjs'
 import {
   SOURCE_REFERENCES_FILE, hydrateSourceReferenceFigures, parseSourceReferencesBytes, sourceReferenceDetachedFigureFiles,
-  sourceReferenceFigures,
+  printedOfficialEssays, reviewedEssays, sourceReferenceFigures,
 } from '../paper-import/sourceReferences.mjs'
 import { figureFileReader, isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../paper-import/sourceReferenceImages.mjs'
 import { OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../paper-import/sourceReferenceSemantics.mjs'
@@ -122,6 +122,15 @@ function loadParagraphSummaries(rootDir, loaded, sourceDigest, candidateDigest) 
   return { sidecar, bytes, digest: sha256(bytes) }
 }
 
+// Answer forms follow the corrected answers; versions sealed before 2026-12-23 followed the official ones.
+export function searchMetadataIssue({ sidecar, loaded, sourceDigest, candidateDigest }) {
+  const check = materialization => validatePublicSearchMetadata({ sidecar, materialization, sourceDigest, candidateDigest })[0] ?? null
+  const issue = check(projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections))
+  if (!issue || !loaded.answerCorrections || check(loaded.materialization)) return issue
+  console.warn(`${loaded.materialization.paperId}: search metadata still follows the official answers: ${issue.message}`)
+  return null
+}
+
 function loadPublicSearchMetadata(rootDir, loaded, sourceDigest, candidateDigest) {
   const filePath = resolveReviewFile(rootDir, PUBLIC_SEARCH_METADATA_FILE_NAME)
   if (!existsSync(filePath)) {
@@ -131,7 +140,7 @@ function loadPublicSearchMetadata(rootDir, loaded, sourceDigest, candidateDigest
   const bytes = readFileSync(filePath)
   try {
     const sidecar = JSON.parse(bytes.toString('utf8'))
-    const [issue] = validatePublicSearchMetadata({ sidecar, materialization: loaded.materialization, sourceDigest, candidateDigest })
+    const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest, candidateDigest })
     if (issue) throw new Error(`${issue.code}: ${issue.message}`)
     return { sidecar, bytes, digest: sha256(bytes) }
   } catch (error) {
@@ -772,6 +781,7 @@ function reviewBundleFilePathsFromSource(rootDir, loaded, candidate, {
       required: !importProfile || loaded.config.withTeachingAnalyses === true,
       allowPartialAnalyses: true,
       sealed,
+      officialEssays: sourceEssays(rootDir, loaded).printed,
       analysisProfile: LEGACY_NCK1_ANALYSIS_PROFILE,
       requireTeachingContent: Boolean(loaded.analyzedPackage) || loaded.config.withTeachingAnalyses === true,
     })
@@ -2017,6 +2027,19 @@ function buildNck1ReviewProjectionInternal(rootDir, options = {}, readProducts, 
       retainedBytes && evidenceBase)))
 }
 
+// The official essays of the declared source paragraphs, with the reviewed wording. Derived from the
+// bundle's own source files; the projection admits those files before anything is sealed.
+export function sourceEssays(rootDir, loaded) {
+  const file = resolveReviewFile(rootDir, SOURCE_REFERENCES_FILE)
+  const { materializationBytes, spellingReviewBytes } = loaded.sourceInput
+  if (!existsSync(file) || !materializationBytes) return { reviewed: { paragraphs: {}, unplaced: [] }, printed: {} }
+  const parse = bytes => JSON.parse(new TextDecoder().decode(bytes))
+  const sourceReferences = parseSourceReferencesBytes(readFileSync(file))
+  const reviewed = reviewedEssays({ sourceReferences, materialization: parse(materializationBytes),
+    spellingReview: spellingReviewBytes && parse(spellingReviewBytes) })
+  return { reviewed, printed: printedOfficialEssays({ sourceReferences, reviewed }) }
+}
+
 function loadPracticeQuestionCorrections(file, loaded, candidate) {
   if (!existsSync(file)) return {}
   if (!candidate || loaded.analyzedPackage) fail('Practice corrections require an exact NCK1 source Candidate')
@@ -2070,6 +2093,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     ),
     sourceProvenance: loaded.analyzedPackage ? loaded.sourceProvenance : null,
   })
+  const essays = sourceEssays(rootDir, loaded)
   const analysisProjection = buildNck1AnalysisProjection({
     rootDir,
     materialization: projectEffectiveAnswers(effectiveMaterialization, loaded.answerCorrections),
@@ -2082,6 +2106,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     analysisProfile,
     requireTeachingContent: Boolean(loaded.analyzedPackage) || loaded.config.withTeachingAnalyses === true,
     sealed: Boolean(sealedListening),
+    officialEssays: essays.printed,
     getSentenceAlignment: () => {
       try {
         return alignReviewedListeningSentences(loaded.materialization, reviewedListening?.review,
@@ -2242,6 +2267,8 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     publicSearchMetadataDigest: publicSearchMetadata?.digest,
     // Consumers (review answer-only preview, JSON route) read the embedded view.
     sourceReferences: sourceReferences && hydrateSourceReferenceFigures(sourceReferences, readFigureFile),
+    ...(sourceReferences && loaded.sourceInput.spellingReviewBytes ? { reviewedEssays: essays.reviewed } : {}),
+    printedOfficialEssays: essays.printed,
     sourceReferencesBytes,
     sourceReferenceFigureFiles,
     sourceReferencesDigest: sourceReferencesBytes ? sha256(sourceReferencesBytes) : null,

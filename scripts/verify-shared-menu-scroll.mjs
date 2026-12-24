@@ -576,6 +576,27 @@ try {
     !(await page.evaluate(() => window.__focusHistory.includes('页面菜单'))))
   await page.keyboard.press('Escape')
 
+  // 页面卡住时，打开菜单后紧接着按的键会排队，等页面缓过来一口气送到：焦点必须在打开的同一拍里进菜单。
+  // 原来等下一帧才放焦点，↓ 会丢，回车会按在触发键上把菜单关掉（BUB-656）。
+  const typeWhileBusy = async (...keys) => {
+    await page.evaluate(() => {
+      window.__picked = []
+      document.querySelector('#page-menu button').focus({ preventScroll: true })
+      document.addEventListener('click', () => { const until = performance.now() + 300; while (performance.now() < until); }, { capture: true, once: true })
+    })
+    await Promise.all(keys.map((key) => page.keyboard.press(key)))
+    await settle()
+    return page.evaluate(() => ({ picked: window.__picked, focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent }))
+  }
+  let typed = await typeWhileBusy('Enter', 'ArrowDown', 'Enter')
+  check('keys typed while the page is busy reach the menu that is opening',
+    typed.picked.join() === '页面1' && (await panelCount()) === 0, JSON.stringify(typed))
+  typed = await typeWhileBusy('Enter', 'Tab')
+  check('Tab typed while the page is busy closes the opening menu and returns to its trigger',
+    typed.focus === '页面菜单' && (await panelCount()) === 0, JSON.stringify(typed))
+  await page.keyboard.press('Escape')
+  await settle()
+
   // Scroll and close in the same task, before the observer can deliver the new intersection.
   await openByPointer('页面菜单')
   const beforeCallback = await page.evaluate(() => {

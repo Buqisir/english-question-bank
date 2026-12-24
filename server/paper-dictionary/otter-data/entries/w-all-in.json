@@ -18,6 +18,23 @@
         "all",
         "ins"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "go",
+          "went",
+          "going",
+          "goes",
+          "gone",
+          "percent"
+        ],
+        "after": [
+          ":edge",
+          "on"
+        ]
+      }
     ]
   },
   "ipa": {

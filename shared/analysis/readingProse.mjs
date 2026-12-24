@@ -14,13 +14,24 @@ const nonEmptyString = value => typeof value === 'string' && value.trim() ? valu
 const plain = value => value.replace(/\u00a0/gu, ' ')
 const text = value => (typeof value === 'string' ? plain(value).trim() : '')
 
+// A text that starts in lower case goes on from the one before it, unless its first word is a
+// name written that way (rPET, iPhone, eBay).
+export const startsLowerCase = value => /^[“"‘']?[a-z](?!\p{Ll}*\p{Lu})/u.test(value)
+
 export const PARAGRAPH_TOKEN = /\[\[([^\]\s|]+)(?:\|([^\]|]+))?\]\]/gu
 
-const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
+const ABBREVIATION = /\b(?:Dr|Mr|Mrs|Ms|St|Prof|Ph|Jr|Sr|Mt|vs|etc|No|Co|Inc|Ltd|Figs?|e\.g|i\.e)\.\s*$/u
 
 const TIME_ABBREVIATION = /\b[ap]\.\s*m\.\s*$/iu
 
 const TIME_CONTINUATION = /^(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|UTC|GMT|[ECMP][SD]T)\b|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d)/u
+
+// "from Jan. 25 to 28" goes on; "in Jan. The …" does not.
+const MONTH_ABBREVIATION = /\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.\s*$/u
+
+// A full stop with the space after it missing in print: "the powwows.It was an opportunity".
+// Titles (Ms.Cho) are joined again below; a site name (Booking.Com) never splits.
+const MISSING_SPACE = /(?<=(?:\p{Ll}|\)|\d\d)[.?!][”"’]?)(?=(?!(?:Com|Net|Org)\b)\p{Lu}[\p{Ll}’']*[\s,])/gu
 
 const INITIAL_END = /(?:^|[\s(])((?:\p{Lu}\.)+)\s*$/u
 const FIGURE_LABEL_END = /\bFigs?\.\s+[A-Z](?:[,\s]+(?:and\s+)?[A-Z])*\.\s*$/u
@@ -44,6 +55,14 @@ const SPEECH_ATTRIBUTION = new RegExp(
 )
 const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*$`, 'iu')
 
+function segmentedSentences(paragraphText) {
+  return splitSentences(paragraphText).flatMap(({ start, text: sentence }) => {
+    const cuts = [0, ...Array.from(sentence.matchAll(MISSING_SPACE), match => match.index), sentence.length]
+    return cuts.slice(1).map((end, index) =>
+      ({ start: start + cuts[index], end: start + end, text: sentence.slice(cuts[index], end) }))
+  })
+}
+
 // Repair Intl.Segmenter's breaks at abbreviations and within quoted speech.
 // A complete quotation counts with its following speech tag unless a tag
 // already introduces it. A single dotted capital before a capitalized word
@@ -53,7 +72,7 @@ const SPEECH_INTRODUCTION = new RegExp(String.raw`\b(?:${SPEECH_VERB})\s*[:,]\s*
 // the 定位句 check of analyses that quote one of them (BUB-534); every other
 // repair stays.
 export function passageSentences(paragraphText, { quotedSpeech = true } = {}) {
-  const pieces = splitSentences(paragraphText)
+  const pieces = segmentedSentences(paragraphText)
   if (pieces.length < 2) return pieces
   const quotations = paragraphText.matchAll(QUOTATION)
   let quotation = quotations.next().value
@@ -78,7 +97,8 @@ export function passageSentences(paragraphText, { quotedSpeech = true } = {}) {
       || (/^\p{Lu}/u.test(piece.text) && !FIGURE_LABEL_END.test(previous.text)))
     const continuesAbbreviation = previous && (TIME_ABBREVIATION.test(previous.text)
       ? TIME_CONTINUATION.test(piece.text)
-      : ABBREVIATION.test(previous.text) || continuesInitials)
+      : ABBREVIATION.test(previous.text) || continuesInitials
+        || (MONTH_ABBREVIATION.test(previous.text) && /^\d/u.test(piece.text)))
     const insideQuotation = quotedSpeech && quotation && quotation.index < piece.start
     const introducedSpeechEnded = previous && closedQuotation && closedQuotation.index >= previous.start
       && closedQuotation.index + closedQuotation[0].length === previous.start + previous.text.trimEnd().length
@@ -116,6 +136,24 @@ function isShortHeading(text) {
 // Cells come in as cell:<paper>:<slot>:… (Word import) or <block>:cell-<row>-<column> (OCR tables).
 const TABLE_CELL = /^cell:|:cell-\d+-\d+$/u
 export const isTableCell = paragraphId => typeof paragraphId === 'string' && TABLE_CELL.test(paragraphId)
+
+// Lettered clauses (A. Over eight weeks, … | B. The essay must … | • Causes … | C. …) where at least one
+// runs too long to be a head: each is named by its letter with the bullets under it, so that a short
+// one does not become the head of the clauses after it (BUB-655). Three or more in order from A.
+function letteredItems(texts, short) {
+  const items = new Map()
+  const letters = [...texts.keys()].filter(index => /^[A-Z][.．]\s+\S/u.test(texts[index]))
+  const start = letters.findIndex(index => texts[index][0] === 'A')
+  const run = start < 0 ? [] : letters.slice(start)
+    .filter((index, order) => texts[index].charCodeAt(0) === 65 + order)
+  if (run.length < 3 || run.every(index => short[index])) return items
+  for (const index of run) {
+    const name = `${texts[index][0]} 条`
+    items.set(index, name)
+    for (let next = index + 1; /^[-•\u00b7●]\s/u.test(texts[next] ?? ''); next += 1) items.set(next, name)
+  }
+  return items
+}
 
 export function passagePlace(group, paragraphId) {
   const paragraphs = array(group?.passage?.paragraphs)
@@ -156,9 +194,19 @@ export function passagePlace(group, paragraphId) {
   // short lines are table cells, dates, addresses or bylines (BUB-288, BUB-640).
   const marked = paragraphs.some(paragraph => paragraph?.role === 'subtitle')
   const hasTitle = paragraphs.some(paragraph => paragraph?.role === 'title')
+  // Rows of a ranking the import kept as lines (1 Bath, UK 94% …, 2 Chicago, USA 89% …), with the
+  // short line of column names above them: a table, not section heads (BUB-655).
+  const rank = index => {
+    const text = texts[index] ?? ''
+    return text.split(/\s+/u).length <= 14 && !/[.!?]["”’]?$/u.test(text) ? Number(text.match(/^(\d{1,2})\s+\p{L}/u)?.[1] ?? NaN) : NaN
+  }
+  const ranked = new Set([...texts.keys()].filter(index =>
+    rank(index) === rank(index - 1) + 1 || rank(index) === rank(index + 1) - 1))
+  for (const index of [...ranked]) if (index > 1 && short[index - 1] && !ranked.has(index - 1)) ranked.add(index - 1)
+  const itemAt = letteredItems(texts, short)
   const headingRoles = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
-    if (!short[index] || /^[©◎]/u.test(texts[index])) return null
+    if (!short[index] || ranked.has(index) || itemAt.has(index) || /^[©◎]/u.test(texts[index])) return null
     if (index === 0) return hasTitle ? null : 'title'
     return !marked && index < paragraphs.length - 1 && !listed(index) && !items.has(index) && !field(index) ? 'subtitle' : null
   })
@@ -184,8 +232,13 @@ export function passagePlace(group, paragraphId) {
       sections.push({ heading: tail || texts[index], ids: [] })
       continue
     }
+    if (itemAt.has(index)) {
+      if (itemAt.get(index) !== itemAt.get(index - 1)) sections.push({ heading: itemAt.get(index), ids: [] })
+      sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
+      continue
+    }
     if (sections.length === 0) sections.push({ heading: '', ids: [] })
-    if (isTableCell(paragraph.paragraphId)) {
+    if (isTableCell(paragraph.paragraphId) || ranked.has(index)) {
       sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
       continue
     }
@@ -195,9 +248,16 @@ export function passagePlace(group, paragraphId) {
     // A postposed name and initial after a standalone quote shares its location.
     const signedQuote = /^["“].*["”]$/su.test(texts[index - 1] ?? '')
       && /^\p{Lu}[\p{L}’'-]*(?: \p{Lu}[\p{L}’'-]*)* \p{Lu}\.$/u.test(texts[index])
-    if (ids.length > 0 && (signedQuote || /^[“"‘']?[a-z]/u.test(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
+    if (ids.length > 0 && (signedQuote || startsLowerCase(texts[index]))) ids.push([ids.pop(), paragraph.paragraphId].flat())
     else ids.push(paragraph.paragraphId)
   }
+  // Under numbered heads (3. The Eastman Quad | 2. Fauver Stadium | 1. The Boats …) the paragraph the last
+  // section has over the others, which all have as many as each other, closes the whole passage (BUB-655).
+  const heads = sections.filter(section => section.heading)
+  const last = heads.at(-1)
+  const each = heads[0]?.ids.length
+  if (heads.length > 2 && each && last.ids.length === each + 1 && heads.every(section => /^\d{1,2}[.．、)]\s*\S/u.test(section.heading)
+    && (section === last || section.ids.length === each))) sections.push({ heading: '结尾', ids: [last.ids.pop()] })
   const headingIndex = paragraphs.findIndex(paragraph => paragraph.paragraphId === paragraphId)
   const role = headingRoles[headingIndex]
   if (role === 'title') return '标题'
@@ -224,12 +284,18 @@ function paragraphTexts(group) {
 }
 
 // 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
-// 末句, 第 M 句. A one-sentence paragraph needs none, nor does a table cell.
+// 末句, 第 M 句. A one-sentence paragraph needs none, nor does a table cell. Quoted speech counts
+// as one sentence here; where a reader who counts inside it gets another number, none is printed.
 export function sentencePlace(group, paragraphId, index) {
   if (isTableCell(paragraphId)) return ''
-  const count = passageSentences(paragraphTexts(group).get(paragraphId)).length
+  const paragraphText = paragraphTexts(group).get(paragraphId)
+  const sentences = passageSentences(paragraphText)
+  const count = sentences.length
   if (!Number.isInteger(index) || count < 2 || index < 0 || index >= count) return ''
-  return index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
+  if (index === 0) return '首句'
+  if (index === count - 1) return '末句'
+  const counted = passageSentences(paragraphText, { quotedSpeech: false }).findIndex(({ start }) => start >= sentences[index].start)
+  return counted === index ? `第 ${index + 1} 句` : ''
 }
 
 // The prose split into plain text and the labels its marks stand for, in order. A mark naming a

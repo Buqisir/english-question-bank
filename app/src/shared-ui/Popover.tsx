@@ -33,6 +33,8 @@ export type PopoverProps = {
   /** 读屏名字。 */
   label: string
   placement?: Placement
+  /** 上下（或左右）都放不下时，改放另外两侧；再不行就挪进屏幕，宁可盖住触发键也不切掉内容。内容长短不定时用。 */
+  keepInView?: boolean
   /** 键盘打开时设 true：直接出现，不带动效。 */
   instant?: boolean
   /** 打开后焦点给谁；不给就给面板本身。 */
@@ -53,6 +55,7 @@ export function Popover({
   anchorRef,
   label,
   placement = 'right-start',
+  keepInView = false,
   instant = false,
   initialFocusRef,
   takeFocus = true,
@@ -73,7 +76,7 @@ export function Popover({
       void computePosition(anchor, panel, {
         strategy: 'fixed',
         placement,
-        middleware: [offset(8), flip({ padding: 12 }), shift({ padding: 12 })],
+        middleware: [offset(8), flip({ padding: 12, fallbackAxisSideDirection: keepInView ? 'end' : 'none' }), shift({ padding: 12, crossAxis: keepInView })],
       }).then(({ x, y, placement: actual }) => {
         panel.style.left = `${x}px`
         panel.style.top = `${y}px`
@@ -81,7 +84,7 @@ export function Popover({
       })
     }
     return autoUpdate(anchor, panel, update)
-  }, [open, placement, anchorRef])
+  }, [open, placement, keepInView, anchorRef])
 
   // 打开后把焦点交进去。
   useEffect(() => {

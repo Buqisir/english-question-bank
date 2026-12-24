@@ -325,11 +325,8 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
       const draftRefs = draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context))
 
       if (reviewRevision) {
-        const draftSummary = draftRefs.itemRefs.length
-          ? context.withQuestionGroupWorkset(null, workset => draftPaperStore.projectCurrentDraftPaper(draftRefs, workset).summary)
-          : draftPaperStore.projectCurrentDraftPaper(draftRefs).summary
         const store = getReviewStore()
-        const { revision, preview, compatibility } = store.productPreviewForRevision(reviewRevision)
+        const { revision, preview, compatibility } = await store.productPreviewForRevisionAsync(reviewRevision)
         if (revision.paperId !== paperId || preview.consumption?.paperId !== paperId || preview.paperAsset?.paper?.paperId !== paperId) {
           throw publicationNotFound()
         }
@@ -340,9 +337,14 @@ export function createPaperBrowseOpenRoutes({ getReviewStore, projectPaperBrowse
         const noFrozenInventory = Array.isArray(files)
           && files.every(file => typeof file?.path === 'string' && file.path !== PRODUCT_MANIFEST)
         if (!noFrozenInventory) {
-          try { pdfInventory = { status: 'ok', inventory: readReviewProductInventory(store, reviewRevision) } }
+          try { pdfInventory = { status: 'ok', inventory: await readReviewProductInventory(store, reviewRevision) } }
           catch (error) { pdfInventory = inventoryFailure(error) }
         }
+        // Read after the file checks, so an edit made meanwhile is in the answer.
+        const currentRefs = draftPaperStore.readCurrentDraftPaperRefs(context.resolveDataUserId(context))
+        const draftSummary = currentRefs.itemRefs.length
+          ? context.withQuestionGroupWorkset(null, workset => draftPaperStore.projectCurrentDraftPaper(currentRefs, workset).summary)
+          : draftPaperStore.projectCurrentDraftPaper(currentRefs).summary
         return await sendPaperBrowseOpen(input, { ...target, actorScope, compatibility, draftSummary,
           consumption: preview.consumption, asset: preview.paperAsset,
           sourceAssetVersion: preview.consumption.sourceAssetVersion ?? null, publicationDigest: null,

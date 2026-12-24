@@ -15,6 +15,7 @@
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { readAppCss } from './lib/appCss.mjs'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -37,7 +38,7 @@ function read(relPath) {
 }
 
 const appTsx = read('app/src/App.tsx')
-const appCss = read('app/src/App.css')
+const appCss = readAppCss()
 
 // ------------------------------------------------------------------ 1. dead symbols gone from App.tsx
 
@@ -81,14 +82,9 @@ assert(
 )
 
 // ------------------------------------------------------------------ 4. App.css negative-deletion sentinels
-// These classes have live users outside App.tsx's deleted classic UI
-// (DraftPaperWorkbench / PaperSurfacePrototype / ConciergePaperRow /
-// PaperIntelligencePreview) and must survive this cut's CSS cleanup.
+// 原来这里还要求 .version-toggle、.paper-page、.paper-meta、.basket-item 留着；用它们的组件后来都退役了，
+// 2026-12-23 随 BUB-670 删掉样式。没人用的 class 现在由 verify-unused-css.mjs 统一查。
 
-assert('App.css still has a `.version-toggle` rule', /^\.version-toggle\b/m.test(appCss))
-assert('App.css still has a `.paper-page` rule', /^\.paper-page\b/m.test(appCss))
-assert('App.css still has a `.paper-meta` rule', /^\.paper-meta\b/m.test(appCss))
-assert('App.css still has a `.basket-item` rule', /^\.basket-item\b/m.test(appCss))
 assert(
   'App.css still has a base `.eyebrow` rule reading var(--muted) (not just the .app-shell.home-mode-ai override)',
   (() => {

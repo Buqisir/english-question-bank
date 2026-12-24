@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { curriculumLevelsOf, sectionLabel } from './otter.mjs'
 import { entryRedirects } from './entryRedirects.mjs'
+import { paperSourceOf, paperYearOf } from './paperIds.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS } from './otterMatch.mjs'
 
 /**
@@ -72,14 +73,7 @@ export function groupTypeOf(groupId) {
   return 'other'
 }
 
-export function paperSourceOf(paperId) {
-  return paperId.startsWith('paper-gaokao-') ? 'real' : 'mock'
-}
-
-export function paperYearOf(paperId) {
-  const year = /-(20\d\d)(?=-|$)/.exec(paperId)?.[1]
-  return year ? Number(year) : null
-}
+export { paperSourceOf, paperYearOf }
 
 function emptyCounts() {
   return { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} }

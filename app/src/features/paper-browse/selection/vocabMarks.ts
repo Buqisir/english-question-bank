@@ -1,0 +1,66 @@
+/**
+ * 词汇报告（BUB-634）在卷面上的两件事：标色（画法在 focusWord.ts），和查词卡下面那一行「这个词的身份」。
+ * 判定全在接口里（server/paper-dictionary/vocabReport.mjs），这里只把块内位置换到卷面、换成一句话，不再判。
+ * 待核太多的篇（status 不是 ready）不标色；身份行按每个词自己的判定给，待核的词不给。
+ */
+import { blockWordLocator } from '../../../../../shared/paper-selection/indexText.mjs'
+import type { PaperVocabReport, VocabReportPassage } from '../../../services/paperDictionary.ts'
+import type { PaperSelectionSourceView } from './mapDomSelection.ts'
+
+/** 查词卡里的一行；null 是普通词、派生词、有注释的词，不加。senseId：熟词生义说的是哪个义项。 */
+export type VocabVerdict = { line: string | null; senseId?: string }
+type Span = { streamId: string; start: number; end: number }
+export type VocabMark = Span & { colour?: 'red' | 'yellow'; verdict: VocabVerdict }
+
+/**
+ * 词和它的课标词是什么关系：compound 由几个词合成；from 由它派生；kin 是倒推的（obvious 和 obviously），
+ * 说「由它派生」就反了，只说同族。
+ */
+export function baseRelation(word: string, base: string): 'compound' | 'from' | 'kin' {
+  if (base.includes(' + ')) return 'compound'
+  const form = word.toLowerCase()
+  const stem = form.replace(/ies$/, 'y').replace(/(?<=[^s])(?:s|ed|ing)$/, '')
+  return stem.length <= base.length && !(form.length >= base.length && form.startsWith(base.slice(0, -1).toLowerCase())) ? 'kin' : 'from'
+}
+
+function tokenLine({ colour, base, word }: VocabReportPassage['tokens'][number]): string | null {
+  if (colour === 'red') return '超纲词，3000、3100 词表都没有'
+  if (colour !== 'yellow') return null
+  if (!base) return '只在 3100 词表里'
+  const relation = baseRelation(word, base)
+  if (relation === 'compound') return `由 ${base.replaceAll(' + ', '、')} 合成，其中有只在 3100 词表里的词`
+  return relation === 'kin' ? `和 ${base} 同族，${base} 只在 3100 词表里` : `由 ${base} 派生，${base} 只在 3100 词表里`
+}
+
+function senseLine({ by, taught }: VocabReportPassage['senses'][number]): string {
+  if (by !== 'dictionary') return taught ? `熟词生义，人教课本教的是「${taught}」` : '熟词生义，和人教课本教的意思不同'
+  return taught ? `熟词生义，常用的意思是「${taught}」` : '熟词生义'
+}
+
+export function vocabMarksOf(report: PaperVocabReport, source: PaperSelectionSourceView): VocabMark[] {
+  const marks: VocabMark[] = []
+  const locate = blockWordLocator(source)
+  for (const passage of report.passages) {
+    const spanOf = (spot: { block: number; word: string; nth: number | null }) =>
+      locate({ word: spot.word, nth: spot.nth, paragraphId: passage.blocks[spot.block].paragraphId })
+    for (const token of passage.tokens) {
+      if (token.class === 'pending') continue
+      const span = spanOf(token)
+      if (span) marks.push({ ...span, verdict: { line: tokenLine(token) }, ...(passage.status === 'ready' && token.colour ? { colour: token.colour } : {}) })
+    }
+    // 生义排在后面找得到：课标词同一处已有一条不带话的。
+    for (const sense of passage.senses) {
+      const span = spanOf(sense)
+      if (span) marks.push({ ...span, verdict: { line: senseLine(sense), senseId: sense.senseId } })
+    }
+  }
+  return marks
+}
+
+/** 选中的那一处在报告里的判定；没判到（选项、题干、听力、待核的词）返回 null，词卡照旧。 */
+export function vocabVerdictAt(marks: readonly VocabMark[], segment: Span, shownSenseId: string | null): VocabVerdict | null {
+  const hits = marks.filter(mark => mark.streamId === segment.streamId && mark.start < segment.end && mark.end > segment.start)
+  const verdict = (hits.find(mark => mark.verdict.line) ?? hits[0])?.verdict ?? null
+  // 卡上没给出这一处的本文义，或给的是另一个义项时，不能说它是熟词生义。
+  return verdict?.senseId && verdict.senseId !== shownSenseId ? { line: null } : verdict
+}

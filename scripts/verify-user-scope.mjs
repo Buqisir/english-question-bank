@@ -72,6 +72,14 @@ function startServer(env) {
   return child
 }
 
+async function waitForLog(child, text, timeoutMs = 60_000) {
+  const startedAt = Date.now()
+  while (!child.getLog().includes(text)) {
+    if (Date.now() - startedAt > timeoutMs) throw new Error(`Timed out waiting for the server to log ${text}`)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+}
+
 async function waitForHttp(url, timeoutMs = 20_000) {
   const startedAt = Date.now()
   while (Date.now() - startedAt < timeoutMs) {
@@ -217,7 +225,7 @@ async function verifyOpenModeRegression() {
   const apiPort = 9931
   const env = envFor(fixture, apiPort)
   const req = makeReq(apiPort)
-  startServer(env)
+  const server = startServer(env)
 
   try {
     await waitForHttp(`http://127.0.0.1:${apiPort}/api/health`)
@@ -241,11 +249,12 @@ async function verifyOpenModeRegression() {
     })
     assert('1. open mode: folder create succeeds', folderResult.status === 201, `status=${folderResult.status}`)
 
+    // BUB-477: the server builds the list at startup, so the first visitor never builds it. Wait for that
+    // build to report: on a busy machine a visitor can arrive before its turn comes (BUB-559, BUB-676).
+    await waitForLog(server, '"question-groups-prewarm"')
     const listResult = await req('/api/question-groups')
     assert('1. open mode: list question groups succeeds (getDraftSearchContext w/ local userId)', listResult.status === 200)
-    // BUB-477: the server builds the list at startup, so the first visitor never builds it. Startup
-    // work takes turns (BUB-559): a visitor this early may join that build instead of finding it done.
-    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_(hit|wait)/.test(listResult.serverTiming), listResult.serverTiming)
+    assert('1. open mode: first list request is served from the startup prewarm', /qg_cache_hit/.test(listResult.serverTiming), listResult.serverTiming)
     const secondList = await req('/api/question-groups')
     assert('1. open mode: the next list request is a cache hit', /qg_cache_hit/.test(secondList.serverTiming), secondList.serverTiming)
     const card = listResult.json?.questionGroups?.find((g) => g.id === groupId)

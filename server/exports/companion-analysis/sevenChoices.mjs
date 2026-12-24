@@ -2,6 +2,7 @@ import { renderDiscourseStructure, renderFullTranslation, renderGroupHeading, re
 import { answerData, questionData } from './paper.mjs'
 import { array, escapeHtml, nonEmptyString } from './text.mjs'
 import { contextChainRows, hasSevenChoicesTeachingLines } from '../../paper-import-ai/sevenChoicesTeaching.mjs'
+import { startsLowerCase } from '../../../shared/analysis/readingProse.mjs'
 
 export { contextChainRows }
 
@@ -122,7 +123,6 @@ function renderUnaimedExtras(extraOptions, optionByLabel) {
 // the answers here, not doing the task. Places come back as HTML.
 const SENTENCE_BREAK = /(?<=[.!?。！？]["”’)]?)\s+(?=\S)/u
 const BULLET = /^[●•\u00b7]\s*/u
-const CONTINUES = /^[“"‘']?[a-z]/u
 
 function sevenPassageParts(group, restore) {
   const paragraphs = array(group?.passage?.paragraphs)
@@ -147,7 +147,7 @@ function sevenPassageParts(group, restore) {
     if (index === 0) {
       return shortLine(index) && !blankOnly(index) && !/[.!?。！？]["”’)]?$/u.test(texts[index]) ? 'title' : 'body'
     }
-    if (listed.has(index) || (marked ? !blankOnly(index) : CONTINUES.test(texts[index]))) return 'body'
+    if (listed.has(index) || (marked ? !blankOnly(index) : startsLowerCase(texts[index]))) return 'body'
     if (BULLET.test(texts[index]) && texts[index].length < 80) return 'subtitle'
     const next = texts[index + 1]
     if (next === undefined) return 'body'
@@ -176,7 +176,7 @@ function sevenPassageParts(group, restore) {
     }
     if (sections.length === 0) sections.push({ heading: '', count: 0 })
     const section = sections.at(-1)
-    if (section.count === 0 || !CONTINUES.test(texts[index])) section.count += 1
+    if (section.count === 0 || !startsLowerCase(texts[index])) section.count += 1
     sectionOf.set(id, { section, number: section.count })
   }
   return { headed: sections.some((section) => section.headed), sectionOf }
@@ -205,6 +205,23 @@ function sevenPassagePlace(parts, paragraphIds) {
   }).join('、')
 }
 
+// Under subheads the paragraph that closes the whole passage stands below the last one, and only the
+// analysis knows that it is no part of that section: its last unit has no heading while others have one.
+function placeClosing(parts, units) {
+  const closing = units.at(-1)
+  if (nonEmptyString(closing?.heading) || !units.some((unit) => nonEmptyString(unit?.heading))) return
+  const ids = array(closing?.paragraphIds)
+  const places = ids.map((id) => parts.sectionOf.get(id))
+  const last = places[0]?.section
+  if (!last?.headed || places.some((place) => place.section !== last || !place.number)) return
+  const numbers = new Set(places.map((place) => place.number))
+  if (numbers.size >= last.count || Math.max(...numbers) !== last.count) return
+  const section = { heading: '结尾', count: numbers.size, headed: true }
+  const first = Math.min(...numbers)
+  for (const [index, id] of ids.entries()) parts.sectionOf.set(id, { section, number: places[index].number - first + 1 })
+  last.count = first - 1
+}
+
 // 篇章结构 rows. A seven-choices analysis groups paragraphs into units
 // (seven-choices-analysis-v1); a reading-shaped paragraphs list is read too.
 // A unit's heading is the analysis's own label, so the place comes from the paper.
@@ -219,6 +236,7 @@ export function sevenDiscourseRows(discourse, group, paperAsset) {
   if (paragraphs.length) {
     return paragraphs.map((item) => ({ ...item, placeHtml: sevenPassagePlace(parts, [item?.paragraphId]) }))
   }
+  if (parts.headed) placeClosing(parts, units)
   return units.map((unit) => ({
     summary: unit?.summary, function: unit?.function, placeHtml: sevenPassagePlace(parts, unit?.paragraphIds),
   }))

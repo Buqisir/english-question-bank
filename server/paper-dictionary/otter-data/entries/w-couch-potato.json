@@ -13,6 +13,10 @@
       [
         "couch",
         "potato"
+      ],
+      [
+        "couch",
+        "potatoes"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "couch potatoes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "couch potato",

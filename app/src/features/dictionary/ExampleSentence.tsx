@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { missingQuotes } from '../../../../shared/paper-dictionary/halfQuotes.mjs'
 import { ButtonLink } from '../../shared-ui/Button'
 import type { OtterExample } from '../../services/paperDictionary'
 import { exampleSourceHref } from './sourceHref'
@@ -23,9 +24,10 @@ function highlightedText(example: OtterExample, forms: string[]) {
 
 export function ExampleSentence({ example, forms }: { example: OtterExample; forms: string[] }) {
   const { label } = example.source
+  const quotes = missingQuotes(example.text)
   return (
     <div className="otter-example">
-      <p lang="en">{highlightedText(example, forms)}</p>
+      {example.text && <p lang="en">{quotes.before}{highlightedText(example, forms)}{quotes.after}</p>}
       {example.zh && <p>{example.zh}</p>}
       <ButtonLink size="sm" href={exampleSourceHref(example, forms)} className="otter-source">
         {label}

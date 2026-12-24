@@ -98,9 +98,9 @@ const ROUTES = [
   ['S', 1, 'repair'],
   ['A1.', 1, 'answer'],
   // Lecture rail (BUB-627). Not shown or not clickable belongs to this paper until someone says
-  // otherwise. A missing mark is the page's quote matching (BUB-633: a quote over two sentences, a signal
-  // outside the blank's paragraph, gloss brackets written another way); a quote the paper does not
-  // have at all is D7 and this paper's own.
+  // otherwise. A missing mark is the page's quote matching: the known causes were fixed in BUB-633, so
+  // one seen now is new and needs its own ticket. A quote the paper does not have at all is D7 and
+  // this paper's own.
   ['D4.', 5, 'code-ticket'],
   ['D5.', 5, 'code-ticket'],
   ['D', 5, 'owner'],
@@ -138,11 +138,16 @@ function pdfBlankNumberSpacing(row) {
   return row.ruleId === 'T3.space-before-punctuation' && PDF_SOURCES.has(row.source) && blankNumberSpacedExcerpt(row.excerpt)
 }
 
+// The page asks whether the single-blank bank is open (useGrammarBankOpen); while it is closed the server
+// answers 404 by design, on every paper with a grammar-fill lecture. Any other status is still a failure.
+const CLOSED_FEATURE_PROBE = /^404 \S+\/api\/grammar-single-blank\/facets$/u
+
 // Known false positives, dropped before routing.
+// - The 404 of a feature that is switched off (CLOSED_FEATURE_PROBE).
 // - An em dash in the answer-only writing sample: the official model essay prints it that way.
 function exempt(row) {
   if (row.ruleId === 'T2.em-dash-in-english' && row.source === 'answerOnly' && /写作|范文|示例/u.test(String(row.excerpt ?? ''))) return true
-  return false
+  return CLOSED_FEATURE_PROBE.test(row.ruleId === 'W0.http-error' ? String(row.excerpt ?? '') : '')
 }
 
 function keyOf(finding) {

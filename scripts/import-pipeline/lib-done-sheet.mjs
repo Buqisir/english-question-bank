@@ -21,8 +21,13 @@ export const MISSING = '缺'
 export const STALE = '过期'
 export const NOT_NEEDED = '本卷不需要'
 export const OWNER = '等 Owner'
+// Three things are made for many papers at once, not while importing one (2026-12-24, the first new paper:
+// as 缺 they made all 50 papers of a batch read 没导完 and hid what was really missing). Only a part that
+// was never made waits here; one that was made and no longer fits the version online is 过期 or 缺.
+export const BATCH = '等批量补'
+const BATCH_ITEMS = [['senses', '判义'], ['grammarQc', '语法单空质检'], ['pdfs', '新三款 PDF']]
 // Worst first: an item is as good as its worst part.
-const SEVERITY = [MISSING, STALE, OWNER, OK, NOT_NEEDED]
+const SEVERITY = [MISSING, STALE, OWNER, BATCH, OK, NOT_NEEDED]
 
 const part = (name, status, reason = '', extra = {}) => ({ name, status, ...(reason ? { reason } : {}), ...extra })
 const unread = (name, reason) => part(name, MISSING, `查不到：${reason}`, { unread: true })
@@ -134,7 +139,9 @@ function pdfParts({ online, paperId, local }) {
     if (!listening && edition !== 'noListening8') return part(name, NOT_NEEDED, '本卷没有听力')
     if (pack.unread) return unread(name, pack.unread)
     if (pack.publicationDigest !== online.publicationDigest) return part(name, MISSING, '查的时候线上换了版本，重查一次', { unread: true })
-    if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack' })
+    // The server only shows the pack of the version online; a check on this machine tells there was an earlier one.
+    const never = !pack.pageCounts && !local.packChecks.length
+    if (!pack.pageCounts?.[edition]) return part(name, MISSING, `没有按线上这一版出（PDF 时段运行 node scripts/import-pipeline/pdf-upgrade-pack.mjs ${paperId}）`, { fix: 'pdfPack', ...(never ? { batch: true } : {}) })
     return pack.status === 'active' ? part(name, OK) : part(name, MISSING, `出了但没启用（${pack.status}）`)
   })
   return [...frozen, ...blocks, ...packCheckParts({ online, local })]
@@ -232,9 +239,9 @@ function searchParts({ online }) {
 
 function senseParts({ online: { senses, version } }) {
   if (senses.unread) return [unread('判义', senses.unread)]
-  if (!senses.indexed) return [part('判义', MISSING, '词典还没收这份卷')]
+  if (!senses.indexed) return [part('判义', MISSING, '词典还没收这份卷', { batch: true })]
   if (senses.versionName !== version) return [part('判义', STALE, `词典收的是 ${senses.versionName}，线上是 ${version}`)]
-  return [senses.pending ? part('判义', MISSING, '还有没判的词') : part('判义', OK)]
+  return [senses.pending ? part('判义', MISSING, '还有没判的词', { batch: true }) : part('判义', OK)]
 }
 
 function grammarParts({ online }) {
@@ -243,7 +250,7 @@ function grammarParts({ online }) {
   if (qc.unread) return [unread('单空质检', qc.unread)]
   const excluded = qc.excluded ? `，另有 ${qc.excluded} 空切不成单题` : ''
   if (!qc.questions) return [part('单空质检', MISSING, `没有切出单空题${excluded}`)]
-  return [qc.pending.length ? part('单空质检', MISSING, `${qc.pending.length}/${qc.questions} 空没有质检${excluded}`) : part('单空质检', OK, `${qc.questions} 空${excluded}`)]
+  return [qc.pending.length ? part('单空质检', MISSING, `${qc.pending.length}/${qc.questions} 空没有质检${excluded}`, { batch: true }) : part('单空质检', OK, `${qc.questions} 空${excluded}`)]
 }
 
 function seriesParts({ paperId, local: { series, hasSeries, decisions } }) {
@@ -317,12 +324,13 @@ export function buildDoneSheet(facts, previous = null, now = new Date()) {
       if ([OK, NOT_NEEDED].includes(entry.status)) return { ...entry, okVersion: version ?? before?.okVersion ?? null }
       const okVersion = before?.okVersion ?? null
       const outdated = entry.status === MISSING && !entry.unread && okVersion && version && okVersion !== version
-      return { ...entry, okVersion, ...(outdated ? { status: STALE, reason: `${okVersion} 时是齐的，换成 ${version} 后：${entry.reason}` } : {}) }
+      return { ...entry, okVersion, ...(outdated ? { status: STALE, reason: `${okVersion} 时是齐的，换成 ${version} 后：${entry.reason}` } : entry.status === MISSING && entry.batch ? { status: BATCH } : {}) }
     })
     const status = SEVERITY.find(name => parts.some(entry => entry.status === name)) ?? MISSING
     return { key, title, status, checkedVersion: version, parts }
   })
   const incomplete = items.filter(({ status }) => [MISSING, STALE].includes(status))
+  // 等批量补 does not hold the paper back; it is listed by paper for whoever makes it.
   const waitingOwner = items.filter(({ parts }) => parts.some(({ status }) => status === OWNER))
   return { schemaVersion: DONE_SHEET_SCHEMA, paperId: facts.paperId, checkedAt: now.toISOString(),
     online: online.unread ? null : { version, revisionId: online.revisionId, publicationDigest: online.publicationDigest },
@@ -331,10 +339,10 @@ export function buildDoneSheet(facts, previous = null, now = new Date()) {
 
 // The repairs that can run by themselves for this sheet, each once.
 export const doneSheetFixes = sheet => [...new Set(sheet.items.flatMap(({ parts }) => parts)
-  .filter(({ status, fix }) => fix && [MISSING, STALE].includes(status)).map(({ fix }) => fix))]
+  .filter(({ status, fix }) => fix && [MISSING, STALE, BATCH].includes(status)).map(({ fix }) => fix))]
 
 function itemNote({ parts, status }) {
-  const open = parts.filter(entry => [MISSING, STALE, OWNER].includes(entry.status))
+  const open = parts.filter(entry => [MISSING, STALE, OWNER, BATCH].includes(entry.status))
   const mixed = new Set(open.map(entry => entry.status)).size > 1
   const notes = open.map(entry => `${mixed ? `${entry.status}·` : ''}${entry.name}：${entry.reason}`)
   // What a paper does without is always shown with its reason, so nobody takes it for forgotten.
@@ -347,12 +355,16 @@ function itemNote({ parts, status }) {
 
 const cell = text => String(text).replace(/\|/gu, '/').replace(/\s*\n\s*/gu, ' ')
 
+const waitsForBatch = (sheet, key) => Boolean(sheet.items?.find(item => item.key === key)?.parts.some(({ status }) => status === BATCH))
+
 export function doneSheetHeadline(sheet) {
   const open = sheet.items.filter(({ status }) => [MISSING, STALE].includes(status))
   if (sheet.unchecked) return `没查完：${sheet.unchecked}`
-  if (open.length) return `没导完：${open.map(({ title, status }) => `${title.replace(/（.*）/u, '')}${status}`).join('、')}`
-  if (!sheet.done) return `等 Owner：${sheet.items.filter(({ status }) => status === OWNER).map(({ title }) => title).join('、')}`
-  return '导完了，每一项都齐'
+  const batch = BATCH_ITEMS.filter(([key]) => waitsForBatch(sheet, key)).map(([, name]) => name)
+  const later = batch.length ? `；等批量补：${batch.join('、')}` : ''
+  if (open.length) return `没导完：${open.map(({ title, status }) => `${title.replace(/（.*）/u, '')}${status}`).join('、')}${later}`
+  if (!sheet.done) return `等 Owner：${sheet.items.filter(({ parts }) => parts.some(({ status }) => status === OWNER)).map(({ title }) => title).join('、')}${later}`
+  return later ? `这份卷该做的都齐了${later}` : '导完了，每一项都齐'
 }
 
 export function doneSheetTable(sheet) {
@@ -361,10 +373,14 @@ export function doneSheetTable(sheet) {
     ...sheet.items.map(item => `| ${item.title} | ${item.status} | ${cell(itemNote(item))} |`), ''].join('\n')
 }
 
-// Batch summary: only the papers that are not done, one line each, from the stored sheets.
+// Batch summary from the stored sheets: the papers that are not done, one line each, then the paper ids
+// to hand to whoever makes each of the three in bulk.
 export function doneSheetLines(papers) {
   const rows = papers.filter(({ sheet }) => !sheet?.done)
-  if (!rows.length) return []
-  return [`完工单没齐：${rows.length} 份卷`, ...rows.map(({ paperId, paperName, sheet }) =>
-    `- ${paperName}（${paperId}）：${sheet ? doneSheetHeadline(sheet) : '还没有完工单'}`)]
+  const later = BATCH_ITEMS.map(([key, name]) => [name, papers.filter(({ sheet }) => sheet && !sheet.unchecked && waitsForBatch(sheet, key))])
+    .filter(([, waiting]) => waiting.length)
+  return [...(rows.length ? [`完工单没齐：${rows.length} 份卷`, ...rows.map(({ paperId, paperName, sheet }) =>
+    `- ${paperName}（${paperId}）：${sheet ? doneSheetHeadline(sheet) : '还没有完工单'}`)] : []),
+  ...(later.length ? ['等批量补（卷号交给补的线程，补完逐份重跑 done-check）',
+    ...later.map(([name, waiting]) => `- ${name} ${waiting.length} 份：${waiting.map(({ paperId }) => paperId).join(',')}`)] : [])]
 }

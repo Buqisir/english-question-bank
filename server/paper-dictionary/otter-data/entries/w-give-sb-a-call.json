@@ -21,6 +21,32 @@
         },
         "a",
         "call"
+      ],
+      [
+        "give",
+        {
+          "slot": "sb"
+        },
+        "a",
+        "phone",
+        "call"
+      ],
+      [
+        "give",
+        {
+          "slot": "sb"
+        },
+        "a",
+        "quick",
+        "call"
+      ],
+      [
+        "give",
+        {
+          "slot": "sb"
+        },
+        "another",
+        "call"
       ]
     ]
   },
@@ -37,6 +63,24 @@
     {
       "form": "give a call",
       "tags": []
+    },
+    {
+      "form": "give a phone call",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "give a quick call",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "give another call",
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
   "version": 1,

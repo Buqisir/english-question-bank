@@ -10,14 +10,16 @@ import { grantStudyDay } from '../my-space/keepsakes.mjs'
 import { transientErrorResponse } from '../renderErrors.mjs'
 import { defineRoute, readJsonRouteBody } from '../router/index.mjs'
 import { runtimeState } from '../runtimeState.mjs'
+import { createRequestId } from '../user-data/createRequests.mjs'
 import {
-  createWorkshopDocument,
+  createWorkshopDocumentOnce,
   deleteWorkshopDocument,
   getWorkshopDocument,
   listWorkshopDocuments,
   normalizeWorkshopTool,
   updateWorkshopDocument,
   WORKSHOP_RECIPE_MAX_BYTES,
+  WorkshopDocumentError,
 } from '../user-data/workshopDocuments.mjs'
 import {
   COPYBOOK_MAX_STUDENTS,
@@ -181,12 +183,19 @@ export function createWorkshopRoutes({ buildPdf = buildCopybookPdf } = {}) {
       const requestId = randomUUID()
       try {
         const body = await readWriteBody(request, context)
-        const document = withUserDb(context, db => createWorkshopDocument(db, userIdFrom(context), body, {
-          validateRecipe: validatorFor(body?.tool),
-        }))
-        // 小海湾花田：今天做了一本字帖。
-        if (document.tool === 'copybook') grantStudyDay(context, request, userIdFrom(context), 'copybook')
-        send(response, 201, { document })
+        const userId = userIdFrom(context)
+        // The page says whose content this is. After someone else signed in on the same computer,
+        // a save still on its way must not land in the new account.
+        const owner = request.headers['x-eqb-owner']
+        if (owner !== undefined && owner !== userId) {
+          throw new WorkshopDocumentError('登录的人已经换了，请刷新页面。', 409, 'workshop_owner_changed')
+        }
+        const { document, replayed } = withUserDb(context, db => createWorkshopDocumentOnce(
+          db, userId, createRequestId(request), body, { validateRecipe: validatorFor(body?.tool) }))
+        // 小海湾花田：今天做了一本字帖；认出是上一次建的，那次已经记过。
+        if (!replayed && document.tool === 'copybook') grantStudyDay(context, request, userId, 'copybook')
+        // replayed: this is the copy made by an earlier try, which may hold older content than the body.
+        send(response, 201, { document, ...(replayed && { replayed }) })
       } catch (error) {
         sendError(response, error, requestId)
       }

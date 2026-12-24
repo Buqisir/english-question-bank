@@ -1,0 +1,79 @@
+{
+  "entryId": "w:burn-the-midnight-oil",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "burn",
+      "the",
+      "midnight",
+      "oil"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "burn",
+        "the",
+        "midnight",
+        "oil"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "burned the midnight oil",
+      "tags": []
+    },
+    {
+      "form": "burnt the midnight oil",
+      "tags": []
+    },
+    {
+      "form": "burning the midnight oil",
+      "tags": []
+    },
+    {
+      "form": "burns the midnight oil",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "burn the midnight oil",
+  "senses": [
+    {
+      "senseId": "w:burn-the-midnight-oil#s1",
+      "pos": "短语",
+      "glossZh": "开夜车；熬夜",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

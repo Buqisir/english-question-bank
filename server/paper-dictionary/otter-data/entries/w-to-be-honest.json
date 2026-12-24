@@ -16,6 +16,21 @@
         "be",
         "honest"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge",
+          "but",
+          "and",
+          "so",
+          "well"
+        ],
+        "notAfter": [
+          "about",
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {

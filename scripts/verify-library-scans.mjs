@@ -13,6 +13,10 @@
 //     (server/search/backgroundTurns.mjs): a file with its own setImmediate loop fails until it is
 //     classified in YIELDERS, and a warm-up added to the start of the API fails until it is
 //     in STARTUP with its background task.
+//  4. Every one-go fallback (syncLibraryScan name) is pinned in FALLBACKS with where a request waits
+//     for the sliced build instead. The two that production still hit after BUB-559 (12-23, BUB-554):
+//     the grammar QC queue on a cold store (3.1 s) and the question-group list when a publish landed
+//     during its build (1.2 s).
 // It also checks itself: a fixture scan that nobody classified is caught.
 // Usage: node scripts/verify-library-scans.mjs
 import assert from 'node:assert/strict'
@@ -62,7 +66,8 @@ const YIELDERS = {
   'server/paper-dictionary/steps.mjs': 'dictionary insights: only its worker pauses between steps',
   'server/paper-dictionary/otterWriter.mjs': 'dictionary writer: its work runs in its own worker, this side waits for the lock',
   'server/import-review/runReviewCompatibilityWorker.mjs': 'its own process',
-  'server/search/passageLocateService.mjs': 'passage locate (off unless enabled): only papers published since, 300 ms apart',
+  'server/search/passageLocateWriter.mjs': 'passage locate: runs in its own worker',
+  'server/import-review/verifiedReviewFile.mjs': 'sends one request its own file, one piece per turn',
   'server/paper-dictionary/otterIndexer.mjs': 'dictionary writer: runs in its own worker',
   'server/paper-dictionary/extraEntries.mjs': 'dictionary writer: runs in its own worker',
   'server/paper-dictionary/otter.mjs': 'default for scripts; the server passes its queue (loadOtterAsync in api.mjs)',
@@ -80,6 +85,83 @@ const STARTUP = {
   'listeningRecLabelStore.warm': 'listening-rec',
   scheduleQuestionGroupListPrewarm: 'question-groups',
   scheduleInsightsWarm: 'its own worker; the main thread only projects the dictionary entries',
+}
+
+// syncLibraryScan name -> why a request does not end up in the one-go build
+const FALLBACKS = {
+  'paper-facets': 'similar search and teaching facets await libraryIndexesReady',
+  'similar-raw': 'scripts without facetIndexes',
+  'similar-vectors': 'similar search awaits libraryIndexesReady; the pending list awaits buildInBackground',
+  'search-phrases': 'readSnapshot builds in slices',
+  'listening-rec': 'LIBRARY_STORE_ROUTES in api.mjs waits for the build',
+  'grammar-single-blank': 'LIBRARY_STORE_ROUTES in api.mjs waits for the build',
+  'paper-surface-analysis': 'the question-group list scans it in steps and passes the result on',
+  'group-owning-paper': 'draft print: the paper named by the group\'s source row is tried first',
+}
+
+// Files that read a whole-library store in a request -> how many times. A new reader needs its route in
+// LIBRARY_STORE_ROUTES (api.mjs) and a line in STORE_REQUESTS.
+const SNAPSHOT_READERS = {
+  'server/grammar-single-blank/routes.mjs': 3,
+  'server/listening-notebook/routes.mjs': 1,
+  'server/listening-rec/routes.mjs': 2,
+  'server/listening-today/routes.mjs': 2,
+  'server/my-space/mySpaceRoutes.mjs': 1,
+}
+// request -> the store it waits for ('' = must not wait)
+const STORE_REQUESTS = {
+  'GET /api/grammar-single-blank/qc-queue': 'grammarSingleBlankStore',
+  'GET /api/grammar-single-blank/items': 'grammarSingleBlankStore',
+  'POST /api/grammar-single-blank/check': 'grammarSingleBlankStore',
+  'GET /api/listening-recommendations': 'listeningRecLabelStore',
+  'GET /api/listening-notebooks': 'listeningRecLabelStore',
+  'GET /api/listening-notebooks/00000000-0000-4000-8000-000000000000': '',
+  'POST /api/listening-notebooks': '',
+  'GET /api/listening-materials': 'listeningRecLabelStore',
+  'GET /api/listening-mistakes': 'listeningRecLabelStore',
+  'GET /api/listening-mistakes/material': '',
+  'GET /api/listening-progress': 'listeningRecLabelStore',
+  'GET /api/listening-skills': 'listeningRecLabelStore',
+  'GET /api/listening-today': 'listeningRecLabelStore',
+  'GET /api/listening-replay': 'listeningRecLabelStore',
+  'GET /api/listening-replay/attempted': '',
+  'GET /api/my-space/overview': 'listeningRecLabelStore',
+  'POST /api/listening-attempts': 'listeningRecLabelStore',
+  'POST /api/listening-sessions': 'listeningRecLabelStore',
+  'POST /api/listening-dictation-results': 'listeningRecLabelStore',
+}
+
+function routeProblemsOf(sources, readers, requests, api) {
+  const problems = []
+  const counts = Object.fromEntries(sources.map(([file, source]) => [file, [...source.matchAll(/(?:context\??\.\w+Store|= store)\??\.getSnapshot\(\)/g)].length])
+    .filter(([file, count]) => count && file !== 'server/search/similarQuestions.mjs')) // rebuilds in slices first
+  for (const file of new Set([...Object.keys(counts), ...Object.keys(readers)])) {
+    if (counts[file] !== readers[file]) problems.push(`${file} reads a whole-library store ${counts[file] ?? 0} times, ${readers[file] ?? 0} classified: check its routes against LIBRARY_STORE_ROUTES (server/api.mjs), then update SNAPSHOT_READERS and STORE_REQUESTS`)
+  }
+  const table = /const LIBRARY_STORE_ROUTES = \[\n([\s\S]*?)\n\]/.exec(api)?.[1] ?? ''
+  const routes = [...table.matchAll(/^ {2}\[\/(.+?)\/, \/(.+)\/, .*?(\w+Store)\.libraryIndex/gm)].map(match => [new RegExp(match[1], 'u'), new RegExp(match[2], 'u'), match[3]])
+  for (const [request, store] of Object.entries(requests)) {
+    const [method, pathname] = request.split(' ')
+    const found = routes.find(([methods, paths]) => methods.test(method) && paths.test(pathname))?.[2] ?? ''
+    if (found !== store) problems.push(`LIBRARY_STORE_ROUTES: ${request} waits for ${found || 'nothing'}, expected ${store || 'nothing'}`)
+  }
+  return problems
+}
+
+function fallbackProblemsOf(sources, pinned, api) {
+  const problems = []
+  const names = new Set(sources.flatMap(([, source]) => [...source.matchAll(/\bsyncLibraryScan\('([\w-]+)'/g)].map(match => match[1])))
+  for (const name of names) if (!pinned[name]) problems.push(`syncLibraryScan('${name}') is not classified: make its requests wait for the sliced build, then add it to FALLBACKS`)
+  for (const name of Object.keys(pinned)) if (!names.has(name)) problems.push(`${name} is in FALLBACKS but no syncLibraryScan uses it: remove the entry`)
+  for (const [, store] of api.matchAll(/=> (\w+Store)\.libraryIndex\b/g)) {
+    if (!new RegExp(`\\b${store}\\b[^\\n]*= create`, 'u').test(api)) problems.push(`LIBRARY_STORE_ROUTES names ${store}, which api.mjs does not create`)
+  }
+  if (!/await awaitRouteLibraryIndexes\(LIBRARY_STORE_ROUTES, request\.method, url\.pathname, /.test(api)) problems.push('server/api.mjs no longer waits for LIBRARY_STORE_ROUTES before the routes run')
+  // Inside a build in steps, the analysis map comes from the caller: its cache may be emptied between two steps.
+  for (const [body] of api.matchAll(/^function\* [\s\S]*?^\}/gm)) {
+    if (/(?<!\?\? )(?:getPaperSurfaceAnalysisAvailabilityByGroupId|paperSurfaceAnalysisAvailability\.getByGroupId)\(\)/.test(body)) problems.push(`server/api.mjs ${/^function\* (\w+)/.exec(body)[1]} reads the analysis map itself: pass the one scanned in steps`)
+  }
+  return problems
 }
 
 function serverFiles(dir = path.join(root, 'server')) {
@@ -170,9 +252,27 @@ function turnProblemsOf(sources, yielders, startup, api, tasks = []) {
   assert.deepEqual(problemsOf([['x.mjs', 'readdirSync(versionsDir)']], {}), [], 'a single paper\'s directory is not a library')
 }
 
+{
+  const api = 'await awaitRouteLibraryIndexes(LIBRARY_STORE_ROUTES, request.method, url.pathname, {})\n'
+  assert.deepEqual(fallbackProblemsOf([['x.mjs', "syncLibraryScan('a', build)"]], { a: 'why' }, api), [])
+  assert.equal(fallbackProblemsOf([['x.mjs', "syncLibraryScan('a', build)"]], {}, api).length, 1, 'an unclassified fallback is caught')
+  assert.equal(fallbackProblemsOf([], { a: 'why' }, api).length, 1, 'a stale fallback is caught')
+  assert.equal(fallbackProblemsOf([], {}, '').length, 1, 'a lost wait is caught')
+  assert.equal(fallbackProblemsOf([], {}, `${api}function* steps() {\n  use(getPaperSurfaceAnalysisAvailabilityByGroupId())\n}\n`).length, 1, 'a build that rescans midway is caught')
+  assert.deepEqual(fallbackProblemsOf([], {}, `${api}function* steps(map) {\n  use(map ?? getPaperSurfaceAnalysisAvailabilityByGroupId())\n}\n`), [])
+}
+
+{
+  const api = "const LIBRARY_STORE_ROUTES = [\n  [/^GET$/, /^\\/api\\/a$/, () => aStore.libraryIndex],\n]\n"
+  assert.deepEqual(routeProblemsOf([], {}, { 'GET /api/a': 'aStore', 'GET /api/b': '' }, api), [])
+  assert.equal(routeProblemsOf([], {}, { 'GET /api/b': 'aStore' }, api).length, 1, 'a route dropped from the table is caught')
+  assert.equal(routeProblemsOf([['x.mjs', 'context.aStore?.getSnapshot()']], {}, {}, api).length, 1, 'a new reader is caught')
+}
+
 const sources = serverFiles().map(file => [path.relative(root, file).split(path.sep).join('/'), readFileSync(file, 'utf8')])
-const problems = [...problemsOf(sources, SCANS),
-  ...turnProblemsOf(sources, YIELDERS, STARTUP, readFileSync(path.join(root, 'server/api.mjs'), 'utf8'), BACKGROUND_TASKS)]
+const api = readFileSync(path.join(root, 'server/api.mjs'), 'utf8')
+const problems = [...problemsOf(sources, SCANS), ...turnProblemsOf(sources, YIELDERS, STARTUP, api, BACKGROUND_TASKS),
+  ...fallbackProblemsOf(sources, FALLBACKS, api), ...routeProblemsOf(sources, SNAPSHOT_READERS, STORE_REQUESTS, api)]
 for (const problem of problems) console.error(`FAIL ${problem}`)
 if (problems.length) process.exit(1)
 console.log(`PASS ${Object.keys(SCANS).length} files list a library root, all classified; every sliced build takes turns`)

@@ -35,6 +35,13 @@
         "taken",
         "part"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

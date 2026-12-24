@@ -27,6 +27,13 @@
         "carrying",
         "weight"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {

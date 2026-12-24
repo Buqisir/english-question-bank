@@ -14,7 +14,7 @@
  * size="pill"「胶囊大号」（2026-11-15 加，Owner 当天定「Button 加一档 52px 胶囊大号」，DESIGN.md §5 Waiting 末条；
  * 设计记录 design/components-2026-11-13/migrate-waiting-3/README.md）：照登录键原来手写的样子收进来——
  * 高 52、胶囊圆角（--eqb-radius-pill）、字 15 / 500、左右内衬 24（--eqb-space-5）；配 solid / primary 两种填充时
- * 带登录键原来那层浮起的影子、字重 500（不是填充键平常的 600）。眼下只有登录页「登录」一处用，
+ * 带登录键原来那层浮起的影子、字重 500（不是填充键平常的 600）。用在两处：登录页「登录」，手机上听力页的主键（Owner 2026-12-23 定，听力页去掉影子），
  * 别处要用先问 DESIGN（胶囊原本只给标签类，这一档是 Owner 点名的例外）。没有只有图标的样子。
  *
  * ButtonLink（构件厂第 4 步换详情页时加）：长得和 Button 一样、但点了是去别的地址的 <a>。
@@ -48,7 +48,7 @@ type ButtonBaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' 
    *  strong 墨字（透明底里最重的一档）；primary 雾薄荷主键（每页一处）；
    *  solid 石板墨填充（短标签）；danger 危险字；suggest 对卷面的一条建议（点了就采纳）。 */
   tone?: ButtonTone
-  /** sm 高 28；md 高 32（默认）；lg 高 36；pill 胶囊大号，高 52（只给登录键，见文件头）。 */
+  /** sm 高 28；md 高 32（默认）；lg 高 36；pill 胶囊大号，高 52（登录键和手机听力主键，见文件头）。 */
   size?: ButtonSize
   /** 放在字前面的图标，用 app/src/icons 里的图标。 */
   icon?: ReactNode

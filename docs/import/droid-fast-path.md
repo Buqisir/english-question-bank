@@ -30,7 +30,7 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
   十段首遍约 6 分钟片段上 Whisper turbo 约 5 分钟。Parakeet 词时比能量包络晚约 0.3 秒，
   切点时间以能量为准。
 - 收件（云端）：`scripts/import-pipeline/drive-inbox.py ls|find|get`，Drive 只读服务账号，
-  密钥在环境变量 `EQB_DRIVE_SA_JSON_B64`（原始 JSON 或 base64 都可）。
+  密钥是 `EQB_DRIVE_SA_JSON_B64`（原始 JSON 或 base64 都可），脚本自己会读；云端会话的环境变量里看不到它（BUB-661）。
 - ASR（包括 VAD / 非 VAD 和 `asr-extra`）跨卷、跨 worktree 共用 `~/.cache/eqbank/asr-slots` 系统文件锁，整机默认同时只转写 1 个，其余后台排队，进程退出或崩溃自动释放；所有调用统一设置 `EQB_ASR_CONCURRENCY` 可调并发，`EQB_ASR_LOCK_DIR` 可覆盖锁目录（同机调用须保持一致）。
 - `tesseract`（chi_sim+eng）、`magick`、`pdftoppm`、`pdftotext`、`ffmpeg`。
 - 页面重放缓存：`EQB_OCR_RASTER_CACHE_DIR`（编排脚本默认 `~/.cache/eqbank/ocr-raster-v1`），
@@ -40,9 +40,9 @@ Review 目标由 worktree 的 `.amp/import-review-origin` 决定：回环地址�
 
 | # | 命令 / 动作 | 内容 | 杭州二模实测 |
 | --- | --- | --- | --- |
-| 1 | `fast-import.mjs prep <id> --audio <mp3> --proofreaders N -- <init 参数>` | init；并行 OCR evidence、（本地目标时）重启本地 Review、stage 音频；后台 Apple 整文件 ASR；生成 worksheets；按字数分页并打印第一轮提示词 | 旧流程历史实测 34 s |
+| 1 | `fast-import.mjs prep <id> --audio <mp3> --proofreaders N --general-workers -- <init 参数>` | init；并行 OCR evidence、（本地目标时）重启本地 Review、stage 音频；后台 Apple 整文件 ASR；生成 worksheets；按字数分页并打印第一轮提示词 | 旧流程历史实测 34 s |
 | 2 | 第一轮：N 个校对 worker 并行 | 每人 1–3 页 `drafts/`，规则 `ocr-proofread-rules.md`；同时顺带记录 `source-flags/<首页>.json`（原卷语法错、答案、小标题、水印） | 约 3 分 |
-| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词 | 新引擎待批量实测 |
+| 3 | `fast-import.mjs after-proofread <id>` | compile → push/proofread/pull OCR → materialize →（issues 停下）→ presentation → 图宽还原 → 题图按原卷分辨率重截（有图就停一次让人看）→ 小标题与水印 → 拼写审查自动生成并 finalize → 应用文框给定内容核对（G1 缺、G2 放错位置，停单）→ 正文段落、断词、破折号、标点核对（和 finish 同一套规则）→ verify → 答案核对 → build → 请求 → Apple 规则判定、失败组 Whisper 单次复核；打印第二轮提示词。互不依赖的检查一次跑完、合成一张停单，写明还有哪几项没查到（组卷问题、题图重截不了、小标题找不到会让后面的步骤重做，在当处先停）；全部过了才派第二轮（BUB-667） | 新引擎待批量实测 |
 | 4 | 第二轮：5 个 worker 并行 | 摘要 3 片、metadata 1 份、独立做题 1 份（看不到官方答案，BUB-624）；听力由版本化机器规则判定 | 新流程待批量实测 |
 | 5 | `fast-import.mjs finish <id>` | 装摘要/metadata/听力审查 → OCR 更正报告 → 后台三版分页（三个进程）同时建写作源参考 → 合并分页计划 → 四款并行冻结 → 缩略总览与 pdftotext；独立做题和官方答案不一样的题组排一个强档 worker 重做 | 约 4 分（分页 168 s） |
 | 6 | 主 Agent 目检 PDF | 四款缩略总览逐页、写作源参考分段 | 约 2 分 |
@@ -65,7 +65,7 @@ OCR 文本修订（#647）。缺失软项可留空并标注（#648）。
 
 每套新导真题须写讲评并双审，见 [导题合同](agent-contract.md#当前公共卷增量与消费者)。
 新卷（真题和模拟卷）一律先写讲评再送审，线上只出一版（Owner 2026-12-23，BUB-625）：本机绑定下
-`preview-local`、`report --local-only` 之后运行 `fast-import.mjs lecture <id>`，写稿、合稿、复核（模拟卷 1 位、真题 2 位）、
+`preview-local`、`report --local-only` 之后运行 `fast-import.mjs lecture <id>`，写稿、合稿、复核（模拟卷 1 位、真题 2 位，听力讲解一律 2 位）、
 目检解析 PDF，最后自动装回卷目录；换生产绑定后 `submit` 按本卷实际题组核对，缺一组就停。
 不用设 `config.withTeachingAnalyses`，题卷 PDF 也不用重冻，沿用目检过的那几份。
 
@@ -116,6 +116,8 @@ Owner 仅授权本地完成时，必须先把 Review 绑定到已核实的隔离
   哈希该修订全部文件并做投影。连续请求大卷会把进程挤进 swap，整站 API 卡住几分钟
   （2026-10-17 实测约 30 分钟）。因此：prep 可多卷同时跑；after-proofread、submit、report 一次只跑一卷；
   不批量读别的卷的状态，读慢了不重试。
+  返回里的 OCR 确认不带 `confirmation.documents` 和 `correctionReport.entries`（标 `documentsOmitted`／`entriesOmitted`），
+  全文按修订读 `GET /api/import-agent-reviews/revisions/<id>/ocr-confirmation`。
 - 卷列表 `GET /api/import-agent-reviews`（以及 Owner 的 `/api/import-reviews`）对每套 Candidate 卷
   同步重算一次 renderer 源码树哈希（生产未设 `QUESTION_BANK_BUILD_ID`），2026-10-17 实测超过 15 秒
   不返回。release e8f4f5e8（#513）起每次列表只算一次，2026-10-17 部署后实测 2.7 秒。批量编排仍不调用它，
@@ -158,6 +160,11 @@ Screen 的官方范文来自 `groups[*].writingTask.officialModelAnswer`。改�
   `fast/figure-recut/sheet-N.png`（左边原页带红框，右边学生看到的图）和续跑命令。逐张看完用
   `after-proofread <id> --figures-checked`：确认只对看过的这一批框和图有效，任何一张变了会再停。
   `verify` 之后写 `signals/figure-decisions.json`；原卷本身不到 200 ppi 的图记 `waiting-owner`，不算定稿。
+  模型重出的图，和批准过、所在页又有公众号标记的截图（记 `markErased: true`），没有 Owner 的出处也记 `waiting-owner`。
+  出处手写在 `signals/figure-owner-refs.json`：`{"schemaVersion":"figure-owner-refs-v1","figures":[{"mediaId":"…","shownSha256":"sha256:…","ownerRef":"cmsg_…"}]}`，
+  写完重跑 `after-proofread`，已送审的卷也会更新结论。`ownerRef` 只写 Owner 本人那条消息的编号或链接，别的 Claude 的转述不算；图换了要重新问。
+  批准过的图如果没记下在原页上的范围，边线量不出来，`edgesChecked` 是 `false`：对着原页看过四边，在同一条里加
+  `"edges":"看到什么"`（可以不带 `ownerRef`）再重跑。不要手改 `figure-decisions.json`，送审前重跑会覆盖。
 - `--redo-from <步骤>`：忘掉该步骤及之后所有步骤，并把对应已装 sidecar 和 `products/` 挪进
   `superseded/`。上游改了 Materialization 后从 `figure-sizes` 或更早重做；第二轮作者稿按 ID
   复用，不需要重派 worker。中文编号后处理位于 materialize 之后、拼写和下游 digest 之前，

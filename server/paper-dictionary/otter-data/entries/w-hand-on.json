@@ -28,6 +28,18 @@
         "handing",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "hand",
+          "handed",
+          "handing"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

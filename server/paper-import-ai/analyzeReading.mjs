@@ -9,7 +9,8 @@ import {
   readTeachingAnalysisPrompt,
 } from './analyzerProviderShell.mjs'
 import { countQuoteMatches } from '../paper-import/validator.mjs'
-import { hasReadingLocate, proseIssues, resolveReadingLocate } from './readingLocate.mjs'
+import { bridgeUnits, hasReadingLocate, proseIssues, resolveReadingLocate } from './readingLocate.mjs'
+import { isFigureEvidence } from '../../shared/analysis/figureEvidence.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '../..')
@@ -179,6 +180,34 @@ export function buildReadingAnalysisMessages({ paper, group }) {
   ]
 }
 
+const FIGURE_NAME_MAX_UNITS = 20
+const FIGURE_LOOK_MAX_UNITS = 60
+
+function assertFigureEvidence(questionId, option, evidence, pictureIds) {
+  const fail = message => { throw new Error(`${questionId}: ${message}`) }
+  if (option.status !== 'correct') fail('「见图」只能写在正确项的 evidence 里。')
+  if (!pictureIds.includes(evidence.mediaId)) fail(`「见图」的 mediaId 不是这组题里的图：${evidence.mediaId || '空'}`)
+  if (['paragraphId', 'targetParagraphId', 'quote', 'targetText'].some(key => Object.hasOwn(evidence, key))) {
+    fail('「见图」不带 paragraphId 和 quote；原文里有依据就另写一条引文。')
+  }
+  for (const [key, name, limit] of [['figureZh', '哪张图', FIGURE_NAME_MAX_UNITS], ['lookZh', '看图上哪里', FIGURE_LOOK_MAX_UNITS]]) {
+    const value = optionalString(evidence[key])
+    if (!value || !/[㐀-鿿]/u.test(value)) fail(`「见图」必须用中文写明${name}（${key}）。`)
+    if (bridgeUnits(value) > limit) fail(`「见图」的 ${key} 不超过 ${limit} 字（一个英文词算一个字）。`)
+    if (/\[\[|\]\]/u.test(value)) fail(`「见图」的 ${key} 不写段落标记。`)
+  }
+}
+
+function assertAnswerEvidence(questionId, option, groupAnalysis) {
+  const evidence = Array.isArray(option?.evidence) ? option.evidence : []
+  if (evidence.some(item => isFigureEvidence(item) || (optionalString(item?.paragraphId) && optionalString(item?.quote)))) return
+  // A native figure block (BUB-619) is quoted through its regions, in the teaching annotations.
+  const regions = (groupAnalysis?.teachingContent?.annotations || [])
+    .filter(item => item?.kind === 'answer-evidence' && item.questionIds?.includes(questionId))
+    .flatMap(item => item.sourceRanges || []).some(range => optionalString(range?.regionId))
+  if (!regions) throw new Error(`${questionId}: 正确项必须引一句原文（paragraphId 和 quote）；只看图就能答的题写「见图」（mediaId、figureZh、lookZh）。`)
+}
+
 export function validateReadingAnalysisShape(analysis, {
   paper,
   group,
@@ -190,6 +219,10 @@ export function validateReadingAnalysisShape(analysis, {
   // are marks the page counts, no filler verdicts, and a 定位词 that differs
   // from the passage's words carries both glosses.
   strictProse = false,
+  // The pictures this group shows, by mediaId: the only ones 「见图」 evidence may name (BUB-655).
+  pictureIds = [],
+  // A new lecture must say where every answer comes from: passage words, or 「见图」.
+  requireAnswerEvidence = false,
 }) {
   if (!analysis || typeof analysis !== 'object' || Array.isArray(analysis)) throw new Error('AI 未返回 JSON 对象。')
   if (analysis.schemaVersion !== 'reading-choice-analysis-v1') throw new Error('AI JSON schemaVersion 不正确。')
@@ -278,7 +311,11 @@ export function validateReadingAnalysisShape(analysis, {
       ) {
         throw new Error(`${questionId}: 每个阅读错项都必须提供可展示的干扰项辨析。`)
       }
-      for (const evidence of option?.evidence || []) assertExactQuote(questionId, 'evidence', evidence)
+      for (const evidence of option?.evidence || []) {
+        if (isFigureEvidence(evidence)) assertFigureEvidence(questionId, option, evidence, pictureIds)
+        else assertExactQuote(questionId, 'evidence', evidence)
+      }
+      if ((option?.trapEvidence || []).some(isFigureEvidence)) throw new Error(`${questionId}: 「见图」只能写在正确项的 evidence 里。`)
       for (const evidence of option?.trapEvidence || []) assertExactQuote(questionId, 'trapEvidence', evidence)
       if (option?.trap?.sourceQuote) assertTrapSourceQuoteMatch(questionId, option)
     }
@@ -293,6 +330,7 @@ export function validateReadingAnalysisShape(analysis, {
       const [issue] = proseIssues(value, paragraphsById, { strict: strictProse, field })
       if (issue) throw new Error(`${questionId}: ${issue}`)
     }
+    if (requireAnswerEvidence) assertAnswerEvidence(questionId, correctOption, analysis.groups[group.groupId])
     // 定位 (BUB-255): checked whenever an analysis carries it, and required
     // when the caller asks for it.
     if (requireLocate || hasReadingLocate(item)) {

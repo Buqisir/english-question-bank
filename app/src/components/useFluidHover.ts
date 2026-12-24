@@ -15,16 +15,18 @@
  * sliding after it was a second moving thing saying the same, and on fast
  * moves it swept across the rows in between.
  *
- * Algorithm (the whole of it): measure item boxes once per pointer entry
- * (and on resize), then on every move light the item with the smallest
- * distance along the list axis. Inside an item the distance is 0; between
+ * Algorithm (the whole of it): measure item boxes on pointer entry, and again
+ * whenever the items can have changed under a still pointer (the list renders
+ * again, an item or the container changes size, rows finish sliding); on every move light the item
+ * with the smallest distance along the list axis. Inside an item the distance is 0; between
  * items the nearer edge wins — no dead zones, no flicker.
  *
  * The hook never moves focus and never changes roles; `:focus-visible`
  * styling stays with the items.
  */
 
-import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type MouseEventHandler, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type MouseEventHandler, type RefObject } from 'react'
+import { FLIP_ANIMATION_ID } from '../shared-ui/flip.ts'
 
 /**
  * 容器（或它的祖先）带 CSS zoom 时（整卷页 ≥1440 讲评栏整栏 zoom 15/14、投屏 1.6），getBoundingClientRect
@@ -112,9 +114,15 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
   const rectsRef = useRef<Rect[]>([])
   const hitRectsRef = useRef<Rect[]>([])
   const activeRef = useRef<number | null>(null)
+  /** The element that carries ACTIVE_ATTR; an index alone goes stale once the items change. */
+  const activeItemRef = useRef<HTMLElement | null>(null)
   const insideRef = useRef(false)
   const shownRef = useRef(false)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
+  const itemObserverRef = useRef<ResizeObserver | null>(null)
+  /** Rows still sliding (shared-ui/flip.ts) when the boxes were measured; measure again once they land. */
+  const slidingRef = useRef<Promise<unknown> | null>(null)
+  const remeasureRef = useRef<() => void>(() => {})
   const gapClickPx = gapClick === false ? 0 : gapClick === true ? DEFAULT_GAP_CLICK_PX : gapClick
   const gapAxis = axis === 'xy' || gapMax === undefined ? null : axis
 
@@ -124,7 +132,8 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     const origin = container.getBoundingClientRect()
     const zoom = cssZoom(container)
     const items = Array.from(container.querySelectorAll<HTMLElement>(itemSelector))
-      .filter((element) => !(isItemDisabled?.(element) ?? false))
+      // 收起来的项（display: none）没有框，不参加比距离。
+      .filter((element) => element.getClientRects().length > 0 && !(isItemDisabled?.(element) ?? false))
     const toRect = (element: HTMLElement): Rect => {
       const box = element.getBoundingClientRect()
       return {
@@ -134,9 +143,22 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
         height: box.height / zoom,
       }
     }
+    const observer = itemObserverRef.current
+    if (observer) {
+      const before = new Set(itemsRef.current)
+      const now = new Set(items)
+      for (const element of before) if (!now.has(element)) observer.unobserve(element)
+      for (const element of now) if (!before.has(element)) observer.observe(element)
+    }
     itemsRef.current = items
     rectsRef.current = items.map(toRect)
     hitRectsRef.current = hitArea ? items.map((element) => toRect(hitArea(element))) : rectsRef.current
+    // 走位中的行（卷行展开、收起）量到的是半路的位置，而走位演完不发 transitionend：等它们落定再量一次。
+    const sliding = container.getAnimations?.({ subtree: true }).filter((animation) => animation.id === FLIP_ANIMATION_ID) ?? []
+    if (sliding.length === 0) { slidingRef.current = null; return }
+    const landed = Promise.allSettled(sliding.map((animation) => animation.finished))
+    slidingRef.current = landed
+    void landed.then(() => { if (slidingRef.current === landed) remeasureRef.current() })
   }, [itemSelector, isItemDisabled, hitArea])
 
   /**
@@ -148,10 +170,11 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
   const paint = useCallback((index: number | null, visible = true) => {
     const container = containerRef.current
     if (!container) return
-    const previous = activeRef.current
-    if (previous !== null && previous !== index) itemsRef.current[previous]?.removeAttribute(ACTIVE_ATTR)
+    const item = index === null ? null : itemsRef.current[index] ?? null
+    if (activeItemRef.current !== item) activeItemRef.current?.removeAttribute(ACTIVE_ATTR)
     activeRef.current = index
-    if (index !== null) itemsRef.current[index]?.setAttribute(ACTIVE_ATTR, '')
+    activeItemRef.current = item
+    item?.setAttribute(ACTIVE_ATTR, '')
     const rect = index === null ? undefined : rectsRef.current[index]
     if (!rect || !visible) {
       container.style.setProperty('--fh-o', '0')
@@ -207,24 +230,32 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     return best
   }, [axis, gapAxis, gapMax])
 
-  const remeasure = useCallback(() => {
-    measure()
-    if (insideRef.current && activeRef.current !== null) paint(activeRef.current, shownRef.current)
-  }, [measure, paint])
+  // 指针正停在列表里一个被排除的键上（顶栏的当前页键，aria-current）：不点亮，免得高亮跳到旁边那一键。
+  // 换页后顶栏重挂在静止的指针下（BUB-499），浏览器补发的 mouseover 会走到这里。
+  const overExcluded = useCallback((target: Element | null): boolean => {
+    const hit = target?.closest('button, a, [role="button"]')
+    return !!hit && !!containerRef.current?.contains(hit) && !itemsRef.current.some((item) => item.contains(hit))
+  }, [])
 
   /**
-   * Rows that slide into a new order (草稿卷左栏的 FLIP) end at new boxes while
-   * the pointer stays put: once an item's transform transition ends, measure
-   * again and light whatever is under the last pointer position.
+   * The items changed while the pointer stayed put (a chip opened its next
+   * level, rows slid into a new order, an item grew): measure again and light
+   * whatever is under the last pointer position now. Without this the
+   * highlight stayed on the old box, beside the item (Owner 2026-12-23).
    */
-  const repick = useCallback(() => {
+  const remeasure = useCallback(() => {
+    if (!insideRef.current) return
     measure()
     const pointer = pointerRef.current
     const local = pointer ? toLocal(pointer.x, pointer.y) : null
-    if (!local) return
+    if (!pointer || !local) return
+    if (overExcluded(document.elementFromPoint(pointer.x, pointer.y))) { paint(null); return }
     const next = pick(...local)
     paint(next, next !== null && !inExtraArea(next, ...local))
-  }, [measure, toLocal, pick, paint, inExtraArea])
+  }, [measure, toLocal, pick, paint, inExtraArea, overExcluded])
+  useLayoutEffect(() => {
+    remeasureRef.current = remeasure
+  }, [remeasure])
 
   /**
    * A hidden highlight keeps its last box while it fades out in place, but a
@@ -247,7 +278,7 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     if (!container) return
     const onTransitionEnd = (event: TransitionEvent) => {
       if (event.target === container && event.pseudoElement === '::before' && event.propertyName === 'opacity') collapse()
-      else if (event.target !== container && event.propertyName === 'transform' && insideRef.current) repick()
+      else if (event.target !== container && event.propertyName === 'transform' && insideRef.current) remeasure()
     }
     container.addEventListener('transitionend', onTransitionEnd)
     const observer = typeof ResizeObserver === 'undefined'
@@ -257,15 +288,23 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
         else collapse()
       })
     observer?.observe(container)
+    itemObserverRef.current = observer
     return () => {
       container.removeEventListener('transitionend', onTransitionEnd)
       observer?.disconnect()
+      itemObserverRef.current = null
+      itemsRef.current = []
+      slidingRef.current = null
     }
-  }, [remeasure, repick, collapse])
+  }, [remeasure, collapse])
+
+  // 列表重画（项多了、少了、换了选中而变宽）时容器大小常常不变，上面的 ResizeObserver 不响，所以每次提交后都重量。
+  useLayoutEffect(() => {
+    remeasure()
+  })
 
   useEffect(() => () => {
-    const active = activeRef.current
-    if (active !== null) itemsRef.current[active]?.removeAttribute(ACTIVE_ATTR)
+    activeItemRef.current?.removeAttribute(ACTIVE_ATTR)
   }, [])
 
   // React bubbles synthetic mouse events out of portals (a row's popover menu)
@@ -275,20 +314,13 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     return !!container && container.contains(event.target as Node)
   }, [])
 
-  // 指针正停在列表里一个被排除的键上（顶栏的当前页键，aria-current）：不点亮，免得高亮跳到旁边那一键。
-  // 换页后顶栏重挂在静止的指针下（BUB-499），浏览器补发的 mouseover 会走到这里。
-  const overExcluded = useCallback((event: MouseEvent<HTMLElement>): boolean => {
-    const hit = (event.target as Element | null)?.closest?.('button, a, [role="button"]')
-    return !!hit && !!containerRef.current?.contains(hit) && !itemsRef.current.some((item) => item.contains(hit))
-  }, [])
-
   const handlers = useMemo<FluidHoverHandlers>(() => ({
     onMouseEnter: (event: MouseEvent<HTMLElement>) => {
       if (!isOwnEvent(event)) return
       insideRef.current = true
       pointerRef.current = { x: event.clientX, y: event.clientY }
       measure()
-      if (overExcluded(event)) { paint(null); return }
+      if (overExcluded(event.target as Element | null)) { paint(null); return }
       const local = toLocal(event.clientX, event.clientY)
       if (!local) return
       const next = pick(...local)
@@ -297,7 +329,7 @@ export function useFluidHover<C extends HTMLElement>(options: FluidHoverOptions)
     onMouseMove: (event: MouseEvent<HTMLElement>) => {
       if (!insideRef.current || !isOwnEvent(event)) return
       pointerRef.current = { x: event.clientX, y: event.clientY }
-      if (overExcluded(event)) { if (activeRef.current !== null || shownRef.current) paint(null); return }
+      if (overExcluded(event.target as Element | null)) { if (activeRef.current !== null || shownRef.current) paint(null); return }
       const local = toLocal(event.clientX, event.clientY)
       if (!local) return
       const next = pick(...local)

@@ -16,7 +16,32 @@
         "be",
         "known",
         "as"
+      ],
+      [
+        "known",
+        "as"
       ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "known"
+        ]
+      },
+      {
+        "is": [
+          "known"
+        ],
+        "notBefore": [
+          "have",
+          "has",
+          "had",
+          "i've",
+          "we've",
+          "they've",
+          "you've"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -52,6 +77,12 @@
     {
       "form": "what's known as",
       "tags": []
+    },
+    {
+      "form": "known as",
+      "tags": [
+        "parts-only"
+      ]
     }
   ],
   "version": 1,

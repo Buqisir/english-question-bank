@@ -6,14 +6,18 @@
   "pattern": {
     "tokens": [
       "at",
-      "your",
+      {
+        "slot": "one's"
+      },
       "leisure"
     ],
     "separable": false,
     "alternatives": [
       [
         "at",
-        "your",
+        {
+          "slot": "one's"
+        },
         "leisure"
       ]
     ]

@@ -57,6 +57,9 @@ Owner 决定来源：2026-12-10 09:02–09:04 UTC 走查线程原话「以后，
 - `questionId` 用题目的精确 ID（听力是 `question:listening:<号>`）。
 - `lectureTextEdits` 是讲评说明的精确改写（JSON Pointer + 原文 + 新文）。大小写同步后，讲评说明里还提到旧答案的地方必须逐处给出改写，
   否则命令停下并列出这些位置。说明文字由 Agent 写，命令只做确定性替换。
+- `listeningLecture` 是按新答案重写好的整份 `analysis-listening.json` 的路径（相对请求文件）。改听力答案时，线上已有听力讲评就必须带它，
+  和答案进同一版；合稿按新答案重新校验整份讲评，错项讲解要齐。
+  只能改题目讲解，原文句子和译文要和线上一致；要同时写 `baseRevisionId`，改了讲评就换新工作目录。其他题型的讲评仍按原规则停下。
 
 - `baseRevisionId` 可省；给了就必须等于线上最新 Candidate，否则停（防止覆盖别人刚送的版本）。
 - 走查线程的 `walk-findings.json` 由适配器转换成这个格式；适配器只收去向为「返修」的条目。

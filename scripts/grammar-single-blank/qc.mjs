@@ -1,165 +1,269 @@
 #!/usr/bin/env node
-// 语法单空题盲做质检（预制环节用模型，运行时不调 AI；规格「质检」一节，口径 Fable 2026-12-10 12:44 PT 定）。
+// 语法单空题预制质检（预制环节用模型，运行时不调 AI；BUB-663，流程第二版，2026-12-23）。
 //
-// 三档：
-//   1. 两个模型只看片段盲做，都做对 → ready（tier both-correct）。英美拼写变体算同一个答案（spelling.mjs）。
-//   2. 只有一个做对 → 较强模型裁决「做错那个答案放进这段话是否也语法、语义都成立」：
-//      不成立 → ready（tier judge-ready）；成立 → review。
-//   3. 都做错 → 向前多带一句再盲做（基础片段超长的先试「只要本句」「本句加最近一句依据」）；
-//      扩一句后两个模型的答案都和上一轮一样就停（再扩也没用）；扩到头或停下 → review。
-//   review 由 Agent 处理，三种出路：accept-alt（另一个答案也算对，题面注明可有多个答案）、
-//   expand（换一个更宽的宽度能消歧）、reject（rejected，不出题）；另有 keep（裁决判成立、Agent 复核认为不成立，维持原答案）。人只抽检。
-//   每道题的每一轮作答、裁决结论、加的可接受答案、模型名和切题规则版本都写进质检记录。
+// 每道题从「只给空所在的那一句」开始：
+//   1. 盲做：两个模型只看片段，各做一遍（英美拼写变体算同一个答案）。都做错的，先核错答案：有一个也该给分就不算信息不够，
+//      都不是才向前多带一句重来，到头还都错就只留在原篇。
+//      只有一个做错，是题难还是信息不够，由第 3 步核那个错答案来定。
+//   2. 找别的答案：给出标准答案，让一个模型列出别的也可能成立的答案；盲做做错的答案也算候选。
+//   3. 核别的答案，分三档：equal 同样该给分；edge 语法勉强通但不该给分；no 不对。edge 只记下，不影响唯一。
+//      有 equal 才向前带 1 句、2 句再核，取 equal 剩得最少的最窄宽度；比本句少才算上文有用，否则退回本句。
+//      带上文后要排除一个 equal，必须抄出新加的上文里和它冲突的原词（conflict）；抄不出、或本句里就有的，仍算 equal。
+//   定下的宽度上还剩的 equal 写进 extraAnswers，判分时算对；剩 3 个以上的标 review 给人看。
+// 只给本句是单空题（tier single），带上文是多空题（tier multi），留在原篇是 passage。
+// 每一轮作答、每个候选答案的档次和理由、模型名和切题规则版本都写进质检记录。
 //
-//   node scripts/grammar-single-blank/qc.mjs queue-local --assets <paper-assets 目录> --out queue.json
-//     本地卷现切出待质检清单；线上清单用 node scripts/import-pipeline/review.mjs grammar-blank-qc-queue --out queue.json（导题账号）。
-//   node scripts/grammar-single-blank/qc.mjs blind --queue queue.json --state state.json --out blind.jsonl
-//     给每道在盲做阶段的题出当前宽度的盲做题，一行一道 {"id","text"}；两个模型做同一份。
-//   node scripts/grammar-single-blank/qc.mjs grade --queue q --state s --answers a.jsonl --model A --answers2 b.jsonl --model2 B
-//     两个模型的作答（一行一道 {"id","answer"}）一起判；两份里都有的题才推进。可反复 blind → grade。
-//   node scripts/grammar-single-blank/qc.mjs judge-tasks --queue q --state s --out judge.jsonl
-//     只有一个做对的题出裁决题 {"id","text","answers","candidate"}（提示词 prompts/grammar-single-blank-judge-v1.md）。
-//   node scripts/grammar-single-blank/qc.mjs judge --queue q --state s --verdicts v.jsonl --model <裁决模型>
-//     读裁决 {"id","valid","reason"}。
-//   node scripts/grammar-single-blank/qc.mjs review-export --queue q --state s --out review.json
-//   node scripts/grammar-single-blank/qc.mjs resolve --queue q --state s --decisions d.jsonl --by <Agent 名>
-//     Agent 的处理 {"id","action":"accept-alt"|"expand"|"keep"|"reject","answers"?:[],"expand"?:1,"rule"?:"hint-copied"|"form-violation","note"}。
-//     expand 会回到盲做：新宽度上照样走三档（都对 ready；一对一错再裁决；都错只能 reject）。
-//     accept-alt 只用于裁决判成立、且 Agent 复核也认为成立的题，只能加裁决判的那个答案，理由必填。
-//   node scripts/grammar-single-blank/qc.mjs summary --queue q --state s --out summary.md [--sample 30 --seed 1]
-//   node scripts/grammar-single-blank/qc.mjs result --queue q --state s --out qc-upload.json
-//     出写回文件；上传用 node scripts/import-pipeline/review.mjs push-grammar-blank-qc --file qc-upload.json。
+//   qc.mjs queue-local --assets <paper-assets 目录> --out queue.json [--all]
+//     本地卷现切清单；线上清单用 review.mjs grammar-blank-qc-queue --out queue.json（导题账号）。
+//   qc.mjs status    --queue q --state s                                       各阶段还剩多少
+//   qc.mjs blind     --queue q --state s --out f.jsonl                         {"id","text"}，两个模型做同一份
+//   qc.mjs grade     --queue q --state s --answers a --model A --answers2 b --model2 B      {"id","answer","facet"?}
+//   qc.mjs challenge --queue q --state s --out f.jsonl                         {"id","text","answers"}
+//   qc.mjs challenged --queue q --state s --answers a --model C                  {"id","others":[]}
+//   qc.mjs verify    --queue q --state s --out f.jsonl                         {"id","text","answers","candidates","added"?}，added 是带上文时新加的那几句
+//   qc.mjs verified  --queue q --state s --answers a --model D                 {"id","verdicts":[{"answer","verdict","reason","conflict"?}]}
+//   qc.mjs recheck   --queue q --state s                                       带上文后排除过 equal、却没抄出原词的题，退回去重新核
+//   qc.mjs reject    --queue q --state s --answers a                           {"id","note"}，答案本身有错等，不进题库
+//   qc.mjs decide    --queue q --state s --answers a                           {"id","note","expand","status","extraAnswers":[]}，人看过后定的去向
+//   qc.mjs revise    --queue q --state s --answers a                           {"id","answer","verdict","reason"}，人看过后改一个答案的档次
+//   qc.mjs facets    --queue q --state s --out f.jsonl                         {"id","text"}，盲做时写的考点和现有标签不同的，交另一个模型重判
+//   qc.mjs label     --queue q --state s --out f.jsonl                         {"id","kind","text"}，细类里程序算不出的
+//   qc.mjs labelled  --queue q --state s --answers a --model E                 {"id","value"}
+//   qc.mjs summary   --queue q --state s --out summary.md [--sample 30 --seed 1]
+//   qc.mjs result    --queue q --state s --out qc-upload.json                  再用 review.mjs push-grammar-blank-qc 上传
+// 盲做、找别的答案、核答案、标细类的提示词在 prompts/grammar-single-blank-{blind,unique,label}-v1.md。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createGrammarSingleBlankStore, GRAMMAR_SINGLE_BLANK_QC_SCHEMA } from '../../server/grammar-single-blank/store.mjs'
 import { answerMatchKind, CUT_RULE_VERSION } from '../../server/grammar-single-blank/cut.mjs'
+import { AND_JOINS, PREPOSITION_PARTNERS } from '../../shared/grammar-single-blank/fine.mjs'
 
-function fail(message) {
-  console.error(message)
-  process.exit(1)
-}
-
-function option(name) {
-  const index = process.argv.indexOf(name)
-  return index >= 0 ? process.argv[index + 1] : null
-}
-
-const required = name => option(name) || fail(`缺少 ${name}`)
-const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
-const readLines = file => readFileSync(file, 'utf8').split('\n').map(line => line.trim()).filter(Boolean).map(line => JSON.parse(line))
 const answerForm = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+export const LABEL_VALUES = { partner: Object.keys(PREPOSITION_PARTNERS), joins: Object.keys(AND_JOINS), position: ['pre', 'post'] }
 
 /** 盲做题的题面：一个空，有提示词就跟在空后面。 */
 export function blindText(stem) {
   return `${stem.before}____${stem.hint ? ` (${stem.hint})` : ''}${stem.after}`
 }
 
-/** 一道题的初始状态。没有可做的宽度（基础片段超长、也没有窄的候选）：直接需整篇。 */
+/** 一道题的初始状态。一句就超长、没有可做宽度的，直接留在原篇。 */
 export function initialState(entry) {
-  const base = { stage: 0, rounds: [], judge: null, extraAnswers: [], phase: 'blind', tier: null, reason: null, done: null }
-  return entry.stages.length ? base : { ...base, phase: 'done', tier: 'passage', done: { status: 'review', expand: 'passage' } }
+  const base = { stage: 0, phase: 'blind', rounds: [], suspects: [], candidates: [], alternatives: [], labels: {}, facet: null, base: null, note: null, done: null }
+  return entry.stages.length ? base : { ...base, phase: 'done', note: 'over-80-words', done: { status: 'review', expand: 'passage' } }
 }
 
-/**
- * 判一轮两个模型的盲做答案，返回新状态。
- * picks = [{ model, answer }, { model, answer }]
- */
-export function gradeRound(entry, state, picks) {
-  const stage = entry.stages[state.stage]
+export const VERDICTS = ['equal', 'edge', 'no']
+const REVIEW_EQUALS = 3
+const MAX_CANDIDATES = 10 // 侧库一条最多收 10 个可接受答案
+
+const distinct = answers => [...new Map(answers.map(answer => [answerForm(answer), String(answer).trim()]).filter(([key]) => key)).values()]
+
+/** 判一轮盲做。picks = [{model, answer}, {model, answer}]：至少一个对 → 去找别的答案，做错的那个一起核；
+ *  都错 → 先核错答案在这个宽度里是不是也该给分（missed），有一个是就不算信息不够，都不是才带上文重来。 */
+export function gradeRound(entry, state, picks, facet = null) {
   const round = picks.map(({ model, answer }) => {
     const match = answerMatchKind(answer, entry.answers)
-    return { stage: stage.expand, model, answer: String(answer ?? ''), correct: match !== null, match }
+    return { stage: entry.stages[state.stage].expand, model, answer: String(answer ?? ''), correct: match !== null, match }
   })
-  const rounds = [...state.rounds, ...round]
-  const correct = round.filter(pick => pick.correct).length
-  // Agent 选的更宽宽度：新宽度上照样走三档（Fable 12:56 PT）。都对 → ready；一对一错 → 在新片段上再裁决；
-  // 都错 → review（expand-failed，只能 reject）。
-  if (state.agentExpand) {
-    if (correct === 2) return { ...state, rounds, agentExpand: false, expanded: true, phase: 'done', tier: 'review-expand', done: { status: 'ready', expand: stage.expand } }
-    if (correct === 1) return { ...state, rounds, agentExpand: false, expanded: true, judge: null, phase: 'judge', candidate: round.find(pick => !pick.correct).answer }
-    return { ...state, rounds, agentExpand: false, expanded: true, phase: 'review', reason: 'expand-failed' }
-  }
-  if (correct === 2) return { ...state, rounds, phase: 'done', tier: 'both-correct', done: { status: 'ready', expand: stage.expand } }
-  if (correct === 1) return { ...state, rounds, phase: 'judge', candidate: round.find(pick => !pick.correct).answer }
-  // 都错：扩一句后两个模型的答案都和上一轮一样就停。
-  const previous = state.rounds.slice(-2)
-  if (previous.length === 2 && round.every((pick, index) => answerForm(pick.answer) === answerForm(previous[index].answer))) {
-    return { ...state, rounds, phase: 'review', reason: 'widen-unchanged' }
-  }
-  if (state.stage + 1 < entry.stages.length) return { ...state, rounds, stage: state.stage + 1 }
-  return { ...state, rounds, phase: 'review', reason: 'widen-exhausted' }
+  const next = { ...state, facet: state.facet ?? facet, rounds: [...state.rounds, ...round], suspects: round.filter(pick => !pick.correct).map(pick => pick.answer) }
+  if (round.some(pick => pick.correct)) return { ...next, phase: 'challenge', base: state.stage }
+  const candidates = eligible(entry, next, next.suspects)
+  return candidates.length ? { ...next, phase: 'verify', base: state.stage, missed: true, candidates } : widenBlind(entry, next)
 }
 
-/** 裁决：做错那个答案不成立 → ready；也成立 → review。 */
-export function applyJudge(entry, state, { model, valid, reason }) {
-  const judge = { model, answer: state.candidate, valid: Boolean(valid), reason: String(reason ?? '') }
-  if (!judge.valid) return { ...state, judge, phase: 'done', tier: state.expanded ? 'review-expand' : 'judge-ready', done: { status: 'ready', expand: entry.stages[state.stage].expand } }
-  return { ...state, judge, phase: 'review', reason: 'alt-valid' }
+/** 这个宽度信息不够：带上文重新盲做，到头了就只留原篇。 */
+function widenBlind(entry, state) {
+  const next = { ...state, base: null, missed: false, candidates: [], suspects: [] }
+  if (state.stage + 1 < entry.stages.length) return { ...next, phase: 'blind', stage: state.stage + 1 }
+  return { ...next, phase: 'done', note: 'both-wrong', done: { status: 'review', expand: 'passage' } }
 }
 
-export const KEEP_RULES = Object.freeze(['hint-copied', 'form-violation'])
+const equalsAt = (entry, state, stage) => distinct(state.alternatives.filter(item => item.stage === entry.stages[stage].expand && item.verdict === 'equal').map(item => item.answer))
 
-/** Agent 处理 review：accept-alt / expand / keep / reject。 */
-export function applyDecision(entry, state, decision) {
-  const expand = entry.stages[state.stage]?.expand ?? 'passage'
-  const note = String(decision.note ?? '').slice(0, 300) || null
-  // accept-alt 要同时满足：裁决判这个答案成立 + Agent 复核也认为成立并写明理由；两者不一致就 reject（Fable 12:56 PT）。
-  // expand-failed（新宽度上两个都错）不会变成 accept-alt。
-  if (decision.action === 'accept-alt') {
-    const answers = (decision.answers ?? []).map(answer => String(answer).trim()).filter(Boolean)
-    if (!answers.length) throw new Error(`${entry.fingerprint}: accept-alt 要给 answers`)
-    if (state.reason !== 'alt-valid' || !state.judge?.valid) throw new Error(`${entry.fingerprint}: accept-alt 只用于裁决判成立的题`)
-    if (!answers.every(answer => answerForm(answer) === answerForm(state.judge.answer))) throw new Error(`${entry.fingerprint}: accept-alt 只能加裁决判成立的那个答案（${state.judge.answer}）`)
-    if (!note) throw new Error(`${entry.fingerprint}: accept-alt 要写 Agent 复核理由 note`)
-    return { ...state, extraAnswers: answers, phase: 'done', tier: 'review-accept-alt', note, done: { status: 'ready', expand } }
+/** 从开始核的宽度到当前宽度，取 equal 剩得最少的最窄宽度，定案。 */
+function settle(entry, state) {
+  let best = state.base
+  for (let stage = state.base + 1; stage <= state.stage; stage += 1) {
+    if (equalsAt(entry, state, stage).length < equalsAt(entry, state, best).length) best = stage
   }
-  // 换更宽的宽度：不能只凭 Agent 读着觉得能消歧，回到盲做，两个模型在新宽度上都对才 ready（Fable 12:52 PT）。
-  if (decision.action === 'expand') {
-    if (state.expanded) throw new Error(`${entry.fingerprint}: 已经扩过一次，只能按裁决结果 accept-alt 或 reject`)
-    const stage = entry.stages.findIndex(item => item.expand === decision.expand)
-    if (stage < 0) throw new Error(`${entry.fingerprint}: 没有宽度 ${decision.expand}`)
-    return { ...state, phase: 'blind', stage, agentExpand: true, note }
-  }
-  // keep：裁决判「也成立」，但那个答案是提示词原样照抄，或违反题型要求（给了提示词却没变形、无提示词处填了两个以上的词）：
-  // 维持原答案，ready。只限这两种，理由必填（Fable 12:52 PT）。
-  if (decision.action === 'keep') {
-    if (state.reason !== 'alt-valid') throw new Error(`${entry.fingerprint}: keep 只用于裁决判成立的题`)
-    if (!KEEP_RULES.includes(decision.rule)) throw new Error(`${entry.fingerprint}: keep 要给 rule：${KEEP_RULES.join(' / ')}`)
-    if (!note) throw new Error(`${entry.fingerprint}: keep 要写理由 note`)
-    if (expand === 'passage') throw new Error(`${entry.fingerprint}: 需整篇的题不能 keep`)
-    return { ...state, phase: 'done', tier: 'review-keep', note: `${decision.rule}: ${note}`.slice(0, 300), done: { status: 'ready', expand } }
-  }
-  if (decision.action === 'reject') return { ...state, phase: 'done', tier: 'review-rejected', note, done: { status: 'rejected', expand } }
-  throw new Error(`${entry.fingerprint}: action 应为 accept-alt / expand / keep / reject`)
+  const extraAnswers = equalsAt(entry, state, best)
+  const review = extraAnswers.length >= REVIEW_EQUALS
+  return { ...state, stage: best, candidates: [], extraAnswers, phase: 'done', note: review ? 'many-equals' : null,
+    done: { status: review ? 'review' : 'ready', expand: entry.stages[best].expand } }
 }
 
-/** 状态 → 写回侧库的一条质检记录；还在盲做或裁决的不写，未处理的 review 写成 status review。 */
-export function qcEntryOf(entry, state, { at = new Date().toISOString() } = {}) {
-  if (state.phase === 'blind' || state.phase === 'judge') return null
-  const models = [...new Set(state.rounds.map(round => round.model))]
-  const done = state.done ?? { status: 'review', expand: entry.stages[state.stage]?.expand ?? 'passage' }
+// 题型要求：没有提示词只填一个词，而且是虚词（介词、连词、代词、冠词、限定词和起连接作用的副词，living、using 这类实义动词不算）；
+// 有提示词只能写它的形式，能加的是助动词、be、to、more/most，不能另加关系词、连词、介词、主语或情态动词（will 算时态，可以）。
+const CLOSED_CLASS = new Set(`a an the this that these those such some any no all both either neither each every another other several many much few little more most less enough
+  i you he she it we they me him her us them my your his its our their mine yours hers ours theirs myself yourself himself herself itself ourselves yourselves themselves one ones none
+  who whom whose which what when where why how whoever whomever whichever whatever whenever wherever however whereby wherein whereas whether
+  somebody someone something anybody anyone anything nobody nothing everybody everyone everything
+  about above across after against along alongside amid amidst among amongst around as at before behind below beneath beside besides between beyond by despite down during except for from
+  in inside into like near of off on onto opposite out outside over past per plus round since through throughout till to toward towards under underneath unlike until up upon versus via with within without
+  including excluding concerning regarding considering following providing notwithstanding aboard according due thanks regardless
+  and but or nor so yet if unless though although albeit because while whilst once than lest provided
+  not only just also too even still already ever never then thus hence therefore otherwise instead rather meanwhile moreover furthermore nevertheless nonetheless now ago earlier later here there first second next last same else again always often soon almost perhaps
+  away back together apart ahead well far long oneself two half
+  be been being is are was were do does did have has had will would can could may might must shall should`.split(/\s+/))
+const MODAL = /\b(?:can|cannot|could|may|might|must|should|ought)(?:n['’]t)?\b/i
+const ADDS_A_WORD = /^(?:which|that|who|whom|and|or|but|so|of|by|for|in|with|i|we|you|he|she|it|they|one)\s/i
+export const fitsQuestionType = (answer, hint, answers) => (hint
+  ? !ADDS_A_WORD.test(answer) && (!MODAL.test(answer) || answers.some(form => MODAL.test(form)))
+  : CLOSED_CLASS.has(answerForm(answer)))
+/** 可以拿去核的候选：不是标准答案、合题型要求、这个宽度还没核过。 */
+function eligible(entry, state, answers) {
+  const { hint } = entry.stages[state.stage].stem
+  const checked = new Set(state.alternatives.filter(item => item.stage === entry.stages[state.stage].expand).map(item => answerForm(item.answer)))
+  return distinct(answers).filter(answer => answerMatchKind(answer, entry.answers) === null && fitsQuestionType(answer, hint, entry.answers) && !checked.has(answerForm(answer)))
+    .slice(0, MAX_CANDIDATES - equalsAt(entry, state, state.stage).length)
+}
+
+/** 当前宽度核完：有 equal 且还能带上文，就把 equal 放到下一宽度再核；否则定案。 */
+function advanceEquals(entry, state) {
+  const equals = equalsAt(entry, state, state.stage)
+  if (equals.length && state.stage + 1 < entry.stages.length) return { ...state, phase: 'verify', stage: state.stage + 1, candidates: equals }
+  return settle(entry, state)
+}
+
+/** 记下别的答案候选。和标准答案一样的、不合题型要求的、核过的不算。没有新候选就往下走。 */
+export function applyChallenge(entry, state, { model, others }) {
+  const candidates = eligible(entry, state, [...state.suspects, ...(others ?? [])])
+  const next = { ...state, challenger: model, candidates }
+  return candidates.length ? { ...next, phase: 'verify' } : advanceEquals(entry, next)
+}
+
+const plain = text => String(text ?? '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim()
+const contains = (text, quote) => {
+  const found = plain(text)
+  for (let at = found.indexOf(quote); at >= 0; at = found.indexOf(quote, at + 1)) {
+    if (!/[a-z0-9]/.test(found[at - 1] ?? '') && !/[a-z0-9]/.test(found[at + quote.length] ?? '')) return true
+  }
+  return false
+}
+
+/** 比开始核的宽度多带的那几句。 */
+export function addedContext(entry, state) {
+  const narrow = entry.stages[state.base].stem.before.trimStart()
+  const wide = entry.stages[state.stage].stem.before
+  const at = wide.lastIndexOf(narrow)
+  return at < 0 ? wide : wide.slice(0, at)
+}
+
+// 只抄一个虚词（the、and、of）说明不了冲突。
+const FUNCTION_WORDS = /^(?:an?|the|it|its|this|that|these|those|and|or|but|so|of|to|in|on|at|for|with|by|from|as)$/
+
+/** 抄来的词确实在新加的上文里，而且本句里没有；整段照抄的（超过 12 个词）不算。 */
+export function isContextConflict(entry, state, conflict) {
+  const quote = plain(conflict)
+  const size = quote.split(' ').length
+  return Boolean(quote) && size <= 12 && !FUNCTION_WORDS.test(quote) && contains(addedContext(entry, state), quote) && !contains(blindText(entry.stages[state.base].stem), quote)
+}
+
+/** 带上文后排除过 equal、却没有凭据的题，退回到第一次带上文、重新核。人定过的、已有凭据的返回 null，所以重复跑不会冲掉结果。 */
+export function reopenContext(entry, state) {
+  if (state.phase !== 'done' || state.base === null || state.decided || state.done.status === 'rejected') return null
+  const start = entry.stages[state.base].expand
+  if (!state.alternatives.some(item => item.stage > start && item.verdict !== 'equal' && !item.conflict)) return null
+  const alternatives = state.alternatives.filter(item => item.stage === start)
+  return { ...state, phase: 'verify', stage: state.base + 1, alternatives, candidates: distinct(alternatives.filter(item => item.verdict === 'equal').map(item => item.answer)),
+    extraAnswers: [], note: null, done: null, recheck: (state.recheck ?? 0) + 1 }
+}
+
+/** 核候选。有 equal 且还能带上文，就把这些 equal 放到下一宽度再核。漏判的候选不推进，返回 null。 */
+export function applyVerify(entry, state, { model, verdicts }) {
+  const byAnswer = new Map((verdicts ?? []).map(verdict => [answerForm(verdict.answer), verdict]))
+  const checked = state.candidates.map(answer => {
+    const found = byAnswer.get(answerForm(answer))
+    if (!VERDICTS.includes(found?.verdict)) return null
+    const item = { stage: entry.stages[state.stage].expand, model, answer, verdict: found.verdict, reason: String(found.reason ?? '') }
+    if (state.stage === state.base || found.verdict === 'equal') return item
+    return isContextConflict(entry, state, found.conflict) ? { ...item, conflict: String(found.conflict).trim() }
+      : { ...item, verdict: 'equal', reason: `上文没有冲突的原词，仍算同样给分（原判 ${found.verdict}：${item.reason}）` }
+  })
+  if (checked.includes(null)) return null
+  const next = { ...state, alternatives: [...state.alternatives, ...checked] }
+  if (state.missed) {
+    // 盲做两个都错，刚核完错答案：有一个也该给分就接着找别的答案，否则是信息不够。
+    return checked.some(item => item.verdict === 'equal') ? { ...next, phase: 'challenge', missed: false, suspects: [], candidates: [] } : widenBlind(entry, next)
+  }
+  return advanceEquals(entry, next)
+}
+
+/** 人看过后改一个答案的档次，再重新定案。equal 在核过的每个宽度都算；edge、no 只记在开始的宽度。人定过去向的题只增减可接受答案。 */
+export function applyRevision(entry, state, { answer, verdict, reason, model = 'reviewer' }) {
+  if (state.phase !== 'done' || !answer || !VERDICTS.includes(verdict) || !reason || state.done.status === 'rejected') throw new Error(`${entry.fingerprint}：改判不完整`)
+  if (answerMatchKind(answer, entry.answers) !== null || String(answer).trim().length > 80) throw new Error(`${entry.fingerprint}：${answer} 是标准答案或太长`)
+  if (verdict === 'equal' && !state.decided && state.done.expand === 'passage') throw new Error(`${entry.fingerprint}：只留在原篇的题要出，用 decide`)
+  const same = item => answerForm(item.answer) === answerForm(answer)
+  if (verdict !== 'equal' && !state.alternatives.some(same) && !(state.extraAnswers ?? []).some(item => same({ answer: item }))) throw new Error(`${entry.fingerprint}：没有核过 ${answer}`)
+  const start = state.base ?? 0
+  const reached = Math.max(start, ...state.alternatives.map(item => entry.stages.findIndex(stage => stage.expand === item.stage)))
+  const added = entry.stages.slice(start, (verdict === 'equal' ? reached : start) + 1).map(stage => ({ stage: stage.expand, model, answer: String(answer).trim(), verdict, reason }))
+  const next = { ...state, alternatives: [...state.alternatives.filter(item => !same(item)), ...added] }
+  if (state.decided || state.base === null) {
+    const kept = (state.extraAnswers ?? []).filter(item => answerForm(item) !== answerForm(answer))
+    return { ...next, extraAnswers: verdict === 'equal' ? [...kept, String(answer).trim()] : kept }
+  }
+  return settle(entry, { ...next, stage: reached })
+}
+
+/** 答案本身有错之类，人定的不进题库。 */
+export const applyReject = (state, note) => ({ ...state, phase: 'done', candidates: [], extraAnswers: [], note, decided: true, done: { status: 'rejected', expand: 0 } })
+
+/** 人看过后定的去向：出题的宽度、收下的答案。 */
+export function applyDecision(entry, state, { note, expand, status, extraAnswers = [] }) {
+  const stage = entry.stages.findIndex(item => item.expand === expand)
+  if (!note || !['ready', 'review'].includes(status) || expand !== 'passage' && stage < 0 || expand === 'passage' && status === 'ready') throw new Error(`${entry.fingerprint}：定的去向不完整`)
+  const extras = distinct(extraAnswers).filter(answer => answerMatchKind(answer, entry.answers) === null)
+  if (extras.length > MAX_CANDIDATES || extras.some(answer => answer.length > 80)) throw new Error(`${entry.fingerprint}：可接受答案最多 ${MAX_CANDIDATES} 个、每个不超过 80 字`)
+  return { ...state, phase: 'done', stage: Math.max(stage, 0), candidates: [], extraAnswers: extras, note, decided: true, done: { status, expand } }
+}
+
+export const tierOf = state => (state.done?.status === 'rejected' ? 'rejected' : state.done?.expand === 'passage' ? 'passage' : state.done?.expand === 0 ? 'single' : 'multi')
+
+/** 状态 → 写回侧库的一条质检记录；还没走完的不写。 */
+export function qcEntryOf(state, { at = new Date().toISOString() } = {}) {
+  if (state.phase !== 'done') return null
+  const models = [...state.rounds.map(round => round.model), state.challenger, ...state.alternatives.map(item => item.model), state.labeller]
   return {
-    status: done.status,
-    expand: done.expand,
+    ...state.done,
     cutRule: CUT_RULE_VERSION,
-    checkedBy: [...models, state.judge?.model, state.decidedBy].filter(Boolean).join(' + ').slice(0, 80) || 'none',
-    tier: state.done ? state.tier : 'review-pending',
+    checkedBy: [...new Set(models.filter(Boolean))].join(' + ').slice(0, 80) || 'none',
+    tier: tierOf(state),
     rounds: state.rounds,
-    judge: state.judge,
-    extraAnswers: state.extraAnswers,
-    note: state.note ?? (state.done ? null : `待 Agent 处理：${state.reason}`),
+    alternatives: state.alternatives,
+    extraAnswers: state.extraAnswers ?? [],
+    ...state.labels,
+    note: state.note,
     at,
   }
 }
 
-function loadState(file, queue) {
-  const state = existsSync(file) ? readJson(file) : {}
-  for (const entry of queue.items) {
-    // 旧版工具的状态（单模型 blindAnswers）不认，从头来。
-    if (!state[entry.fingerprint]?.phase) state[entry.fingerprint] = initialState(entry)
+const count = values => values.reduce((all, value) => ({ ...all, [value]: (all[value] ?? 0) + 1 }), {})
+
+/** 小结：进度、单空 / 多空 / 留原篇、要人看的原因、核过的候选各档多少、第一轮每个模型的正确率。 */
+export function summarize(queue, state) {
+  const states = queue.items.map(entry => state[entry.fingerprint])
+  const done = states.filter(value => value.phase === 'done')
+  const firstRound = {}
+  for (const value of states) {
+    for (const round of value.rounds.slice(0, 2)) {
+      firstRound[round.model] ??= { answered: 0, correct: 0 }
+      firstRound[round.model].answered += 1
+      if (round.correct) firstRound[round.model].correct += 1
+    }
   }
-  return state
+  return {
+    total: states.length,
+    phases: count(states.map(value => value.phase)),
+    tiers: count(done.map(tierOf)),
+    statuses: count(done.map(value => value.done.status)),
+    notes: count(done.map(value => value.note).filter(Boolean)),
+    withExtraAnswers: done.filter(value => value.extraAnswers?.length).length,
+    verdicts: count(states.flatMap(value => value.alternatives.map(item => item.verdict))),
+    firstRound,
+  }
 }
 
 function seededShuffle(items, seed) {
@@ -173,175 +277,195 @@ function seededShuffle(items, seed) {
   return copy
 }
 
-/** 小结：三档各多少、第一轮两模型对错、裁决结论、review 三种出路、ready 比例。 */
-export function summarize(queue, state) {
-  const count = (list, key) => list.reduce((all, value) => ({ ...all, [key(value)]: (all[key(value)] ?? 0) + 1 }), {})
-  const values = queue.items.map(entry => ({ entry, current: state[entry.fingerprint] }))
-  const outcome = current => (current.phase === 'done' ? current.tier : `${current.phase}${current.reason ? `:${current.reason}` : ''}`)
-  const firstRound = values.filter(({ current }) => current.rounds.length >= 2)
-  const firstCorrect = count(firstRound, ({ current }) => current.rounds.slice(0, 2).filter(round => round.correct).length)
-  const perModel = {}
-  for (const { current } of firstRound) {
-    for (const round of current.rounds.slice(0, 2)) {
-      perModel[round.model] ??= { answered: 0, correct: 0, spelling: 0 }
-      perModel[round.model].answered += 1
-      if (round.correct) perModel[round.model].correct += 1
-      if (round.match === 'spelling') perModel[round.model].spelling += 1
-    }
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}
+const option = name => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : null }
+const required = name => option(name) || fail(`缺少 ${name}`)
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
+const readLines = file => readFileSync(file, 'utf8').split('\n').map(line => line.trim()).filter(Boolean).map(line => JSON.parse(line))
+
+function summaryMarkdown(queue, state) {
+  const stats = summarize(queue, state)
+  const lines = [`# 语法单空题质检小结（${CUT_RULE_VERSION}）`, '', '```json', JSON.stringify(stats, null, 1), '```']
+  const size = Number(option('--sample') ?? 30)
+  for (const [tier, title] of [['single', '单空题'], ['multi', '多空题'], ['passage', '只留在原篇'], ['rejected', '不进题库']]) {
+    const found = queue.items.filter(entry => state[entry.fingerprint].phase === 'done' && tierOf(state[entry.fingerprint]) === tier)
+    const sample = seededShuffle(found, Number(option('--seed') ?? 1)).slice(0, size)
+    lines.push('', `## ${title}：${found.length} 道，随机看 ${sample.length} 道`, '')
+    sample.forEach((entry, index) => {
+      const value = state[entry.fingerprint]
+      const stage = entry.stages[value.stage]
+      const edge = distinct(value.alternatives.filter(item => item.stage === value.done.expand && item.verdict === 'edge').map(item => item.answer))
+      lines.push(`${index + 1}. ${stage ? blindText(stage.stem).replaceAll('\n', ' ⏎ ') : '（一句就超过 80 词）'}`,
+        `   - 答案：${entry.answers.join(' / ')}${value.extraAnswers?.length ? `；也判对：${value.extraAnswers.join(' / ')}` : ''}${edge.length ? `；勉强：${edge.join(' / ')}` : ''}；${entry.fine ?? entry.route ?? '—'}${value.note ? `；${value.note}` : ''}`)
+    })
   }
-  const judged = values.filter(({ current }) => current.judge)
-  const ready = values.filter(({ current }) => current.done?.status === 'ready')
-  return {
-    total: values.length,
-    outcomes: count(values, ({ current }) => outcome(current)),
-    firstRound: { bothCorrect: firstCorrect[2] ?? 0, oneCorrect: firstCorrect[1] ?? 0, bothWrong: firstCorrect[0] ?? 0 },
-    perModelFirstRound: perModel,
-    judge: { total: judged.length, altInvalid: judged.filter(({ current }) => !current.judge.valid).length, altValid: judged.filter(({ current }) => current.judge.valid).length },
-    readyWidened: ready.filter(({ entry, current }) => current.done.expand !== entry.stages[0]?.expand).length,
-    ready: ready.length,
-    readyRatio: values.length ? Math.round((ready.length / values.length) * 1000) / 10 : 0,
-  }
+  return `${lines.join('\n')}\n`
 }
 
 function main() {
   const command = process.argv[2]
   if (command === 'queue-local') {
-    const assets = path.resolve(required('--assets'))
-    const store = createGrammarSingleBlankStore({ paperAssetsDir: assets, rootDir: path.resolve(option('--qc-root') || path.join(tmpdir(), 'grammar-single-blank-local-qc')) })
+    const store = createGrammarSingleBlankStore({ paperAssetsDir: path.resolve(required('--assets')),
+      rootDir: path.resolve(option('--qc-root') || path.join(tmpdir(), 'grammar-single-blank-local-qc')) })
     const queue = store.qcQueue({ onlyPending: !process.argv.includes('--all'), limit: 100000 })
-    writeFileSync(required('--out'), `${JSON.stringify({ ...queue, stats: store.getSnapshot().stats }, null, 1)}\n`)
-    console.log(JSON.stringify({ items: queue.items.length, stats: store.getSnapshot().stats }))
+    const { stats } = store.getSnapshot()
+    writeFileSync(required('--out'), `${JSON.stringify({ ...queue, stats }, null, 1)}\n`)
+    console.log(JSON.stringify({ items: queue.items.length, stats }))
     return
   }
   const queue = readJson(required('--queue'))
   if (queue.cutRule !== CUT_RULE_VERSION) fail(`清单是 ${queue.cutRule}，本工具是 ${CUT_RULE_VERSION}：重新取清单`)
   const byFingerprint = new Map(queue.items.map(entry => [entry.fingerprint, entry]))
   const stateFile = required('--state')
-  const state = loadState(stateFile, queue)
+  const state = existsSync(stateFile) ? readJson(stateFile) : {}
+  for (const entry of queue.items) state[entry.fingerprint] ??= initialState(entry)
   const save = () => writeFileSync(stateFile, `${JSON.stringify(state)}\n`)
-  const outcomes = () => summarize(queue, state).outcomes
-  // id = 指纹#宽度序号；只认当前这一轮，旧轮次的答案（重复跑）不算。
-  const current = (id, phase) => {
-    const [fingerprint, stageText] = String(id).split('#')
-    const value = state[fingerprint]
-    if (!byFingerprint.has(fingerprint) || !value || value.phase !== phase || Number(stageText) !== value.stage) return null
-    return { fingerprint, entry: byFingerprint.get(fingerprint), value }
+  const idOf = entry => {
+    const { stage, recheck } = state[entry.fingerprint]
+    return `${entry.fingerprint}#${stage}${recheck ? `#r${recheck}` : ''}`
   }
-  const writeLines = (lines, extra) => {
-    writeFileSync(required('--out'), lines.length ? `${lines.join('\n')}\n` : '')
-    console.log(JSON.stringify({ [extra]: lines.length }))
+  const textOf = entry => blindText(entry.stages[state[entry.fingerprint].stage].stem)
+
+  const TASKS = {
+    blind: ['blind', entry => ({ text: textOf(entry) })],
+    challenge: ['challenge', entry => ({ text: textOf(entry), answers: entry.answers })],
+    verify: ['verify', entry => ({ text: textOf(entry), answers: entry.answers, candidates: state[entry.fingerprint].candidates,
+      ...(state[entry.fingerprint].stage > state[entry.fingerprint].base ? { added: addedContext(entry, state[entry.fingerprint]).trim() } : {}) })],
+  }
+  if (TASKS[command]) {
+    const [phase, shape] = TASKS[command]
+    const lines = queue.items.filter(entry => state[entry.fingerprint].phase === phase).map(entry => JSON.stringify({ id: idOf(entry), ...shape(entry) }))
+    writeFileSync(required('--out'), lines.map(line => `${line}\n`).join(''))
+    save()
+    console.log(JSON.stringify({ [command]: lines.length }))
+    return
+  }
+  if (command === 'label') {
+    // 标细类看最宽的片段、填好答案，和做题无关；已标过的不再出。
+    const lines = queue.items.filter(entry => entry.needs && entry.stages.length && !state[entry.fingerprint].labels[entry.needs]).map(entry => {
+      const { before, after } = entry.stages.at(-1).stem
+      return JSON.stringify({ id: entry.fingerprint, kind: entry.needs, text: `${before}【${entry.answers[0]}】${after}` })
+    })
+    writeFileSync(required('--out'), lines.map(line => `${line}\n`).join(''))
+    console.log(JSON.stringify({ label: lines.length }))
+    return
   }
 
-  if (command === 'blind') {
+  // 读模型结果。id = 指纹#宽度序号（退回重核过的再加 #r 次数）；只认当前这一轮，旧轮次的答案（重复跑）跳过不算。
+  const advance = (phase, lines, apply) => {
+    let applied = 0
+    let skipped = 0
+    for (const line of lines) {
+      const [fingerprint] = String(line.id).split('#')
+      const entry = byFingerprint.get(fingerprint)
+      const value = state[fingerprint]
+      const next = entry && value.phase === phase && line.id === idOf(entry) ? apply(entry, value, line) : null
+      if (!next) { skipped += 1; continue }
+      state[fingerprint] = next
+      applied += 1
+    }
     save()
-    writeLines(queue.items.filter(entry => state[entry.fingerprint].phase === 'blind')
-      .map(entry => JSON.stringify({ id: `${entry.fingerprint}#${state[entry.fingerprint].stage}`, text: blindText(entry.stages[state[entry.fingerprint].stage].stem) })), 'blind')
-    return
+    console.log(JSON.stringify({ applied, skipped, ...summarize(queue, state) }))
   }
   if (command === 'grade') {
     const models = [required('--model'), required('--model2')]
     if (models[0] === models[1]) fail('两个模型要不同')
-    const second = new Map(readLines(required('--answers2')).map(line => [line.id, line.answer]))
-    let graded = 0
-    let skipped = 0
-    for (const { id, answer } of readLines(required('--answers'))) {
-      const found = current(id, 'blind')
-      if (!found || !second.has(id)) { skipped += 1; continue }
-      state[found.fingerprint] = gradeRound(found.entry, found.value, [{ model: models[0], answer }, { model: models[1], answer: second.get(id) }])
-      graded += 1
-    }
-    save()
-    console.log(JSON.stringify({ graded, skipped, outcomes: outcomes() }))
+    const second = new Map(readLines(required('--answers2')).map(line => [line.id, line]))
+    advance('blind', readLines(required('--answers')), (entry, value, { id, answer, facet }) => (second.has(id)
+      ? gradeRound(entry, value, [{ model: models[0], answer }, { model: models[1], answer: second.get(id).answer }], second.get(id).facet ?? facet ?? null) : null))
     return
   }
-  if (command === 'judge-tasks') {
-    writeLines(queue.items.filter(entry => state[entry.fingerprint].phase === 'judge').map(entry => {
-      const value = state[entry.fingerprint]
-      return JSON.stringify({ id: `${entry.fingerprint}#${value.stage}`, text: blindText(entry.stages[value.stage].stem), answers: entry.answers, candidate: value.candidate })
-    }), 'judge')
-    return
-  }
-  if (command === 'judge') {
+  if (command === 'challenged') {
     const model = required('--model')
-    let judged = 0
-    let skipped = 0
-    for (const verdict of readLines(required('--verdicts'))) {
-      const found = current(verdict.id, 'judge')
-      if (!found || typeof verdict.valid !== 'boolean') { skipped += 1; continue }
-      state[found.fingerprint] = applyJudge(found.entry, found.value, { model, valid: verdict.valid, reason: verdict.reason })
-      judged += 1
-    }
-    save()
-    console.log(JSON.stringify({ judged, skipped, outcomes: outcomes() }))
+    advance('challenge', readLines(required('--answers')), (entry, value, { others }) => (Array.isArray(others) ? applyChallenge(entry, value, { model, others }) : null))
     return
   }
-  if (command === 'review-export') {
-    const items = queue.items.filter(entry => state[entry.fingerprint].phase === 'review').map(entry => {
-      const value = state[entry.fingerprint]
-      return {
-        id: `${entry.fingerprint}#${value.stage}`, reason: value.reason, facetKey: entry.facetKey, route: entry.route, answers: entry.answers,
-        currentExpand: entry.stages[value.stage].expand, rounds: value.rounds, judge: value.judge,
-        stages: entry.stages.map(stage => ({ expand: stage.expand, text: blindText(stage.stem), sentenceCount: stage.sentenceCount })),
-      }
+  if (command === 'verified') {
+    const model = required('--model')
+    advance('verify', readLines(required('--answers')), (entry, value, { verdicts }) => applyVerify(entry, value, { model, verdicts }))
+    return
+  }
+  if (command === 'reject') {
+    const lines = readLines(required('--answers'))
+    for (const { id, note } of lines) {
+      if (!byFingerprint.has(id) || !note) fail(`${id}：不在清单里或没写 note`)
+      state[id] = applyReject(state[id], note)
+    }
+    save()
+    console.log(JSON.stringify({ rejected: lines.length }))
+    return
+  }
+  if (command === 'decide') {
+    const lines = readLines(required('--answers'))
+    for (const line of lines) {
+      if (!byFingerprint.has(line.id)) fail(`${line.id}：不在清单里`)
+      state[line.id] = applyDecision(byFingerprint.get(line.id), state[line.id], line)
+    }
+    save()
+    console.log(JSON.stringify({ decided: lines.length }))
+    return
+  }
+  if (command === 'revise') {
+    const lines = readLines(required('--answers'))
+    for (const line of lines) {
+      if (!byFingerprint.has(line.id)) fail(`${line.id}：不在清单里`)
+      state[line.id] = applyRevision(byFingerprint.get(line.id), state[line.id], line)
+    }
+    save()
+    console.log(JSON.stringify({ revised: lines.length }))
+    return
+  }
+  if (command === 'recheck') {
+    let reopened = 0
+    for (const entry of queue.items) {
+      const next = reopenContext(entry, state[entry.fingerprint])
+      if (next) { state[entry.fingerprint] = next; reopened += 1 }
+    }
+    save()
+    console.log(JSON.stringify({ reopened }))
+    return
+  }
+  if (command === 'facets') {
+    const lines = queue.items.filter(entry => state[entry.fingerprint].facet && `grammar-fill.${state[entry.fingerprint].facet.replace(/^grammar-fill\./, '')}` !== entry.facetKey
+      && state[entry.fingerprint].rounds.some((round, index) => index % 2 === 1 && round.correct)).map(entry => {
+      const { before, hint, after } = entry.stages.at(-1).stem
+      return JSON.stringify({ id: entry.fingerprint, text: `${before}【${entry.answers[0]}】${hint ? ` (${hint})` : ''}${after}` })
     })
-    writeFileSync(required('--out'), `${JSON.stringify(items, null, 1)}\n`)
-    console.log(JSON.stringify({ review: items.length }))
+    writeFileSync(required('--out'), lines.map(line => `${line}\n`).join(''))
+    console.log(JSON.stringify({ facets: lines.length }))
     return
   }
-  if (command === 'resolve') {
-    const by = required('--by')
-    let resolved = 0
+  if (command === 'labelled') {
+    const model = required('--model')
+    let applied = 0
     let skipped = 0
-    for (const decision of readLines(required('--decisions'))) {
-      const found = current(decision.id, 'review')
-      if (!found) { skipped += 1; continue }
-      try {
-        state[found.fingerprint] = { ...applyDecision(found.entry, found.value, decision), decidedBy: by }
-        resolved += 1
-      } catch (error) {
-        console.error(error.message)
-        skipped += 1
-      }
+    for (const { id, value } of readLines(required('--answers'))) {
+      const needs = byFingerprint.get(id)?.needs
+      if (!needs || !LABEL_VALUES[needs].includes(value)) { skipped += 1; continue }
+      state[id] = { ...state[id], labeller: model, labels: { ...state[id].labels, [needs]: value } }
+      applied += 1
     }
     save()
-    console.log(JSON.stringify({ resolved, skipped, outcomes: outcomes() }))
+    console.log(JSON.stringify({ applied, skipped }))
     return
   }
+  if (command === 'status') { console.log(JSON.stringify(summarize(queue, state), null, 1)); return }
   if (command === 'summary') {
-    const stats = summarize(queue, state)
-    const ready = queue.items.filter(entry => state[entry.fingerprint].done?.status === 'ready')
-    const sample = seededShuffle(ready, Number(option('--seed') ?? 1)).slice(0, Number(option('--sample') ?? 30))
-    const lines = [`# 语法单空题质检小结（${CUT_RULE_VERSION}）`, '', '```json', JSON.stringify(stats, null, 1), '```', '', `## 随机 ${sample.length} 道 ready 题`, '']
-    sample.forEach((entry, index) => {
-      const value = state[entry.fingerprint]
-      const stage = entry.stages.find(item => item.expand === value.done.expand) ?? entry.stages[value.stage]
-      const extra = value.extraAnswers.length ? `；加的可接受答案：${value.extraAnswers.join(' / ')}` : ''
-      lines.push(`${index + 1}. ${blindText(stage.stem)}`, `   - 答案：${entry.answers.join(' / ')}${extra}；${entry.facetKey} · ${entry.route ?? '—'}；宽度 ${value.done.expand}；${value.tier}`)
-    })
-    // keep 和 accept-alt 的题全部进人工抽检名单（Fable 12:52 PT）。
-    const spot = queue.items.filter(entry => ['review-keep', 'review-accept-alt'].includes(state[entry.fingerprint].tier))
-    lines.push('', `## 人工抽检名单（keep / accept-alt，${spot.length} 道）`, '')
-    spot.forEach((entry, index) => {
-      const value = state[entry.fingerprint]
-      const stage = entry.stages.find(item => item.expand === value.done.expand) ?? entry.stages[value.stage]
-      lines.push(`${index + 1}. ${blindText(stage.stem)}`, `   - ${value.tier}；答案：${entry.answers.join(' / ')}${value.extraAnswers.length ? `；加：${value.extraAnswers.join(' / ')}` : ''}；裁决：${value.judge ? `${value.judge.answer} ${value.judge.valid ? '成立' : '不成立'}（${value.judge.reason}）` : '—'}；理由：${value.note ?? '—'}`)
-    })
-    writeFileSync(required('--out'), `${lines.join('\n')}\n`)
-    console.log(JSON.stringify(stats))
+    writeFileSync(required('--out'), summaryMarkdown(queue, state))
+    console.log(JSON.stringify(summarize(queue, state)))
     return
   }
   if (command === 'result') {
     const at = new Date().toISOString()
-    const entries = {}
-    for (const entry of queue.items) {
-      const record = qcEntryOf(entry, state[entry.fingerprint], { at })
-      if (record) entries[entry.fingerprint] = record
-    }
+    const entries = Object.fromEntries(queue.items.map(entry => [entry.fingerprint, qcEntryOf(state[entry.fingerprint], { at })]).filter(([, entry]) => entry))
     writeFileSync(required('--out'), `${JSON.stringify({ schemaVersion: GRAMMAR_SINGLE_BLANK_QC_SCHEMA, entries }, null, 1)}\n`)
     console.log(JSON.stringify({ entries: Object.keys(entries).length, pending: queue.items.length - Object.keys(entries).length }))
     return
   }
-  fail('用法见文件头：queue-local | blind | grade | judge-tasks | judge | review-export | resolve | summary | result')
+  fail('用法见文件头')
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main()

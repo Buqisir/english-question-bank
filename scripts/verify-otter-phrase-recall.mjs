@@ -5,14 +5,24 @@
 // fall in love with，made a lot of sense 里的 a lot of）本来就该让，只报数，不算漏。
 // 金标是老匹配器找到过的位置，所以管不到 pattern.inflects、pattern.modifiers 新找到的那些；那两类由 verify-otter-index 的例句守。
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createIndexMatcher, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { phraseWinners } from '../server/paper-dictionary/otterMatch.mjs'
 
-const MAX = { nomatch: 15, beaten: 67 }
+const MAX = { nomatch: 13, beaten: 50 }
+// BUB-568 前是 15：前后文条件换掉下面 8 处，另有 2 处找回来了，所以按老口径是 21。
+// 前后文条件（pattern.contexts，BUB-568）有意放掉的判过的位置：句子里没有能和误配分开的线索。只许减，不许为了过检查往里加；
+// 要加先看清是哪一类误配换来的，写在这里。前四条 be to（计划、命令）和 the goal is to do 分不开；后三条在句子里本来就是字面意思。
+const TRADED = [
+  ['w:be-to', 'The arugula (芝麻菜)was to make'], ['w:be-to', 'It is to be moved as a whole'],
+  ['w:be-to', 'The clinicians are to shape'],
+  ['w:its-nothing', 'Therefore, it’s nothing to worry about'],
+  ['w:step-in', 'You’ll step in the celebrated stadium'], ['w:kind-of', '“I am not interested in being some weak sauce'],
+]
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')
 const entries = readMatchEntries(rootDir)
@@ -39,6 +49,7 @@ const rowsOf = raw => {
   return bySentence.get(raw)
 }
 const missed = { nomatch: [], beaten: [] }
+const traded = new Set()
 let inside = 0
 for (const row of gold.values()) {
   const { all, won } = rowsOf(row.sentenceText)
@@ -47,11 +58,49 @@ for (const row of gold.values()) {
   if (hit(won)) continue
   if (hit(all) && won.some(found => found.sentenceStart + found.start <= row.start && row.end <= found.sentenceStart + found.end
     && found.end - found.start > row.end - row.start)) { inside++; continue }
+  const trade = hit(all) ? -1 : TRADED.findIndex(([id, start]) => id === row.want && row.sentenceText.startsWith(start))
+  if (trade >= 0) { traded.add(trade); continue }
   missed[hit(all) ? 'beaten' : 'nomatch'].push(`${row.want}「${row.surface}」${row.sentenceText.slice(0, 80)}`)
 }
+assert.equal(traded.size, TRADED.length, `不再漏的从 TRADED 删掉：${TRADED.filter((_, i) => !traded.has(i)).join(' / ')}`)
 assert(gold.size > 18000, `gold rows ${gold.size}`)
 for (const [kind, rows] of Object.entries(missed)) {
   assert(rows.length <= MAX[kind], `${kind} ${rows.length} > ${MAX[kind]}：匹配改动让判过的短语位置丢了\n${rows.join('\n')}`)
   if (rows.length < MAX[kind]) console.log(`${kind} ${rows.length} < ${MAX[kind]}：漏挂变少了，把 MAX.${kind} 改成 ${rows.length}`)
 }
-console.log(`ok otter phrase recall: ${gold.size} judged phrase places, nomatch ${missed.nomatch.length}, beaten ${missed.beaten.length}, inside a longer phrase ${inside}`)
+console.log(`ok otter phrase recall: ${gold.size} judged phrase places, nomatch ${missed.nomatch.length}, beaten ${missed.beaten.length}, inside a longer phrase ${inside}, traded for contexts ${traded.size}`)
+
+// 第二份金标：Agent 判出义项的短语行（生产 sense_annotation 里 source = agent 的，2026-12-22 导出）。Agent 是两遍作答才定的，比存量
+// 可靠，所以不设上限，而是逐行对账：匹配器拿不到的每一行都要在 agent-phrases-dropped.json 里写明为什么（why），或者让给了哪个
+// 短语（by）。多丢一行就报错并列出来；重新拿到了、换了接替的短语，也报错，要把清单改对。
+// 仓库是公开的，只放原句本来就在仓库里的那部分；全部的在项目共享目录（OTTER_AGENT_GOLD 可改），改匹配器、改短语词条时必须有它，
+// 没有时会打一行 WARN。清单里只记原句的哈希。
+const goldDir = path.join(rootDir, 'scripts/paper-dictionary/otter-gold')
+const fullGold = process.env.OTTER_AGENT_GOLD ?? '/mnt/project-files/otter-dictionary/gold/agent-phrases.ndjson'
+const full = existsSync(fullGold)
+const readGold = file => readFileSync(file, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+const agentRows = readGold(path.join(goldDir, 'agent-phrases.ndjson'))
+assert(agentRows.length > 1000, `agent rows ${agentRows.length}`)
+if (full) agentRows.push(...readGold(fullGold))
+else console.log(`WARN 没有 ${fullGold}，Agent 判过的短语行只查了仓库里的 ${agentRows.length} 行；改匹配器或短语词条时要用全部金标再跑一遍`)
+const keyOf = (entryId, start, sentence) => `${entryId} ${start} ${createHash('sha256').update(sentence).digest('hex').slice(0, 16)}`
+const dropped = new Map(JSON.parse(readFileSync(path.join(goldDir, 'agent-phrases-dropped.json'), 'utf8')).map(row => [row.at, row]))
+const lost = new Set(), checked = new Set(), problems = []
+for (const [entryId, sense, start, end, sentence] of agentRows) {
+  const at = keyOf(entryId, start, sentence)
+  if (checked.has(at)) continue
+  checked.add(at)
+  const over = rowsOf(sentence).won.filter(row => row.sentenceStart + row.start < end && start < row.sentenceStart + row.end)
+  if (over.some(row => row.entryId === keptId(entryId))) continue
+  lost.add(at)
+  const by = over.map(row => row.entryId).join(' ')
+  const known = dropped.get(at)
+  if (known && (known.by ?? '') === by && (by || known.why)) continue
+  problems.push({ at, text: `${entryId}#${sense}「${[...sentence].slice(start, end).join('')}」${by ? `现在是 ${by}` : '现在没有短语'}${known ? `（清单写的是 ${known.by || '没有短语'}）` : ''}：${sentence.slice(0, 160)}` })
+}
+assert.equal(problems.length, 0, `Agent 判过的短语行丢了 ${problems.length} 行。真短语要放回来；误配写进 agent-phrases-dropped.json：\n${problems.map(({ at, text }) => `${at} | ${text}`).join('\n')}`)
+const back = [...dropped.keys()].filter(at => checked.has(at) && !lost.has(at))
+assert.equal(back.length, 0, `这些行又拿到了，从 agent-phrases-dropped.json 删掉：\n${back.join('\n')}`)
+if (full) assert.deepEqual([...dropped.keys()].filter(at => !checked.has(at)), [], 'agent-phrases-dropped.json 里有金标没有的行')
+const count = by => [...lost].filter(at => Boolean(dropped.get(at).by) === by).length
+console.log(`ok agent phrase rows: ${checked.size}, dropped as misfits ${count(false)}, given to another phrase ${count(true)}`)

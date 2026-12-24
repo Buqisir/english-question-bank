@@ -8,6 +8,7 @@
 import { spawn } from 'node:child_process'
 import { setPriority } from 'node:os'
 import path from 'node:path'
+import { runNamed } from '../observability.mjs'
 
 export const VALIDATED_CACHE_FIRST_DELAY_MS = 90 * 60 * 1000
 export const VALIDATED_CACHE_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -23,7 +24,7 @@ export function startValidatedCacheSchedule({
   let stopped = false
   const schedule = delay => {
     if (stopped) return
-    timer = setTimeout(run, delay)
+    timer = setTimeout(() => runNamed('validated-cache-pass', run), delay)
     timer.unref()
   }
   function run() {

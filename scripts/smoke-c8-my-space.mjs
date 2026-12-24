@@ -14,6 +14,7 @@ import { rebuildGroupOwnershipFixture } from './lib/groupOwnershipFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { seedBankDatabaseWithConfirmedCanonicalGroups } from '../test-fixtures/paper-canonical/confirmedBankFixture.mjs'
 import { waitForDictionary } from './lib/dictionaryReady.mjs'
+import { ensureUserVocabularyShape } from '../server/vocabulary/vocabularyStore.mjs'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const { chromium } = createRequire(new URL('../app/package.json', import.meta.url))('playwright')
@@ -596,6 +597,8 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   assert.equal(first.entryId, second.entryId)
   assert.notEqual(first.contextId, second.contextId)
   const detailUrl = `${origin}/?view=vocabulary-notebook&paperId=${paperId}`
+  // 这份样卷不在词典索引里，没有卷名原文，按卷号写。
+  const notebookPaperName = '2026 试卷'
 
   const delayedBroadcast = await holdResponse(desktop, '**/api/vocabulary-notebook/contexts')
   await (await selectWordFromPaper(desktop, group, 'lunar')).click()
@@ -652,14 +655,9 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
   const observedContext = observer.locator(`[data-context-id="${first.contextId}"]`)
   await observedContext.waitFor()
   const list = await desktop.context().newPage()
-  const [initialCatalog] = await Promise.all([
-    list.waitForResponse((response) => new URL(response.url()).pathname === '/api/question-groups'),
-    list.goto(`${origin}/?view=vocabulary-notebook`, { waitUntil: 'networkidle' }),
-  ])
-  await initialCatalog.finished()
-  // The App's initial catalog can finish before the list's title lookup.
-  // Start measuring only after the title supplied by that lookup renders.
-  await list.getByRole('button', { name: 'Canonical User Scope Verify', exact: true }).waitFor()
+  await list.goto(`${origin}/?view=vocabulary-notebook`, { waitUntil: 'networkidle' })
+  // 卷名随生词本接口给，这一页不读题目目录；等卷名画出来再开始数。
+  await list.getByRole('button', { name: notebookPaperName, exact: true }).waitFor()
   const catalogReads = []
   const network = await list.context().newCDPSession(list)
   await network.send('Network.enable')
@@ -752,7 +750,7 @@ async function notebookWorkflow(desktop, mobile, origin, paperId, groupId) {
 
   const listUrl = `${origin}/?view=vocabulary-notebook`
   const readList = (response) => response.url().endsWith('/api/vocabulary-notebook/papers')
-  const listing = (tab) => tab.getByRole('button', { name: 'Canonical User Scope Verify', exact: true })
+  const listing = (tab) => tab.getByRole('button', { name: notebookPaperName, exact: true })
   // 整行目标是行里的一个透明按钮（shared-ui/Row），行上的字是它的兄弟，数字要到行里找。
   const listingRow = (tab) => tab.locator('.home-row').filter({ has: listing(tab) })
   const entryCount = async (response) => {
@@ -983,6 +981,12 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   try {
     const userId = db.prepare('SELECT id FROM users WHERE username = ?').get(username).id
     db.prepare("INSERT INTO draft_papers (id, user_id, title, status, current_marker) VALUES ('draft-smoke-delete', ?, '要删的空卷', 'active', 0)").run(userId)
+    // 过生词一组：首页要数得出来，点最近一组要带着那一组的 id 打开。
+    ensureUserVocabularyShape(db)
+    const at = new Date().toISOString()
+    db.prepare("INSERT INTO vocabulary_students (id, user_id, display_name, name_key, created_at, updated_at) VALUES ('student-smoke', ?, '冒烟学生', '冒烟学生', ?, ?)").run(userId, at, at)
+    db.prepare("INSERT INTO vocabulary_sets (id, user_id, student_id, program_id, review_run_id, title, entry_count, created_at) VALUES ('set-smoke', ?, 'student-smoke', 'p', NULL, '冒烟生词组', 1, ?)").run(userId, at)
+    db.prepare("INSERT INTO vocabulary_set_entries (set_id, entry_id, order_index, snapshot_json) VALUES ('set-smoke', 'e1', 0, '{\"id\":\"e1\",\"headword\":\"grasp\"}')").run()
   } finally {
     db.close()
   }
@@ -994,9 +998,16 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   assert.equal((await page.request.get(`${origin}/api/my-space/overview?learner=someone-else`)).status(), 403)
   await page.goto(`${origin}/?view=my-space`)
   await page.getByRole('heading', { name: '个人空间', level: 1 }).waitFor()
-  // 首页改成桌面（BUB-571）：最上面「正在做的」摊着草稿卷；「我的东西」五样固定位置，名字后面跟着数量。
+  // 首页改成桌面（BUB-571）：最上面「正在做的」摊着草稿卷；「我的东西」六样固定位置，名字后面跟着数量。
   await page.getByRole('region', { name: '正在做的' }).getByRole('link', { name: /^接着组卷/ }).waitFor()
   await page.getByRole('link', { name: /^已保存的 PDF，\d+ 份$/ }).waitFor()
+  // 过生词自己占一件，不能再缩成别的东西下面的一行小字（2026-12-23 Owner 找不到它）。
+  const reviewEntry = page.locator('.my-space-thing-head').getByRole('link', { name: '过生词，1 组', exact: true })
+  await reviewEntry.waitFor()
+  assert.equal(await reviewEntry.getAttribute('href'), '?view=vocabulary-review')
+  await page.getByRole('link', { name: '冒烟生词组', exact: true }).click()
+  await page.waitForURL((url) => url.searchParams.get('view') === 'vocabulary-review' && url.searchParams.get('setId') === 'set-smoke')
+  await page.goBack()
   await page.getByRole('link', { name: /^草稿卷，\d+ 份$/ }).click()
   await page.waitForURL(/spaceSection=drafts/)
   await page.getByRole('heading', { name: '草稿卷', level: 1 }).waitFor()

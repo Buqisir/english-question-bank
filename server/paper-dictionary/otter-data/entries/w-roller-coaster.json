@@ -1,0 +1,93 @@
+{
+  "entryId": "w:roller-coaster",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "rollercoaster",
+    "roller-coaster"
+  ],
+  "pattern": {
+    "tokens": [
+      "roller",
+      "coaster"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "roller",
+        "coaster"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "roller coasters",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "rollercoasters",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "roller-coasters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "roller coaster",
+  "senses": [
+    {
+      "senseId": "w:roller-coaster#s1",
+      "pos": "n.",
+      "glossZh": "过山车",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:roller-coaster#s2",
+      "pos": "n.",
+      "glossZh": "（情绪、局势等的）大起大落",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -181,4 +181,13 @@ test('G2 on the materialization: an ending printed below the writing room sits o
   const writingGivens = [{ groupId: 'group:p:writing-application', placed: [{ blockId: 'block:4', role: 'salutation' }, { blockId: 'block:5', role: 'closing' }] }]
   assert.deepEqual(dataQaIssues(paper, { words, writingGivens }).map((entry) => [entry.ruleId, entry.level]), [['G2.application-given-misplaced', 'info']])
   assert.equal(writingGivensStop(paper, { ...options, writingGivens }), null)
+  const hinted = [{ groupId: 'group:p:writing-application', placed: [{ blockId: 'block:4', role: 'prompt' }, { blockId: 'block:5', role: 'closing' }] }]
+  assert.equal(dataQaIssues(paper, { words, writingGivens: hinted }).at(-1).excerpt, '移回题目：Dear fellow students, / closing：Thank you!')
+  const { requirePromptPlace } = await import('./writing-given-places.mjs')
+  const [group] = paper.groups
+  const line = index => [{ blockId: `block:${index}`, text: group.blocks[index].content[0].text }]
+  requirePromptPlace(group, line(4), ['prompt'])
+  assert.throws(() => requirePromptPlace(group, line(5), ['prompt']), /没有紧跟着题目/)
+  assert.throws(() => requirePromptPlace(group, [{ ...line(4)[0], line: 0 }], ['prompt']), /粘成一段/)
+  assert.throws(() => requirePromptPlace({ blocks: [group.blocks[5], group.blocks[4]] }, line(4), ['prompt']), /没有紧跟着题目/)
 })

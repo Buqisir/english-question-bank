@@ -1,0 +1,73 @@
+{
+  "entryId": "w:put-emphasis-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "put",
+      "emphasis",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "put",
+        "emphasis",
+        "on"
+      ]
+    ],
+    "modifiers": "emphasis",
+    "swaps": {
+      "put": [
+        "place",
+        "lay"
+      ],
+      "emphasis": [
+        "importance"
+      ],
+      "on": [
+        "upon"
+      ]
+    }
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "put emphasis on",
+  "senses": [
+    {
+      "senseId": "w:put-emphasis-on#s1",
+      "pos": "短语",
+      "glossZh": "强调；重视",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

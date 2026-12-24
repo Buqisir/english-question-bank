@@ -29,6 +29,21 @@
         "lived",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "campus",
+          "stage",
+          "mars",
+          "mainland",
+          "land",
+          "the",
+          "its",
+          "this",
+          "earth"
+        ]
+      }
     ]
   },
   "ipa": {

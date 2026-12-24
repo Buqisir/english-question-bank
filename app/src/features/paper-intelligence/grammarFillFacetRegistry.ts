@@ -3,6 +3,8 @@
  * Keys and labels retain the 24-facet classification; the registry
  * name remains compatible with existing consumers and drift checks.
  */
+import { isAdverbAnswer } from '../../../../shared/grammar-single-blank/labels.mjs'
+
 export const FACET_FRAMEWORKS: Record<string, { labelZh: string }> = {
   'grammar-fill.given.verb.finite': { labelZh: '谓语动词' },
   'grammar-fill.given.verb.non-finite': { labelZh: '非谓语动词' },
@@ -28,4 +30,10 @@ export const FACET_FRAMEWORKS: Record<string, { labelZh: string }> = {
   'grammar-fill.no-hint.conjunction.noun-clause': { labelZh: '名词性从句' },
   'grammar-fill.no-hint.conjunction.adverbial-clause': { labelZh: '状语从句' },
   'grammar-fill.no-hint.conjunction.cleft': { labelZh: '强调句连接标记' },
+}
+
+/** 讲评栏考点行：ago 要写副词，规则在 shared/grammar-single-blank/labels.mjs。 */
+export function grammarFacetLabelZh(facetKey: string, answer?: string | null): string {
+  if (isAdverbAnswer(facetKey, answer)) return '副词'
+  return FACET_FRAMEWORKS[facetKey]?.labelZh ?? ''
 }

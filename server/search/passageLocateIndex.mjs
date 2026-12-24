@@ -46,6 +46,8 @@ export function openPassageLocateIndex({ filePath, readOnly = false, now = () =>
     db.exec('PRAGMA query_only = ON')
   } else {
     db.exec('PRAGMA journal_mode = WAL')
+    // 可删可重建的侧库：断电最多丢最后几次写入，下次对账补上；不必每次提交都等落盘。
+    db.exec('PRAGMA synchronous = NORMAL')
     db.exec(SCHEMA)
     const read = key => db.prepare('SELECT value FROM meta WHERE key = ?').get(key)?.value
     if (read('schema_version') !== PASSAGE_LOCATE_SCHEMA || read('normalizer') !== PASSAGE_LOCATE_NORMALIZER_VERSION) {
@@ -154,8 +156,15 @@ export function openPassageLocateIndex({ filePath, readOnly = false, now = () =>
         fingerprints: sql('SELECT COUNT(*) AS n FROM fp').get().n,
       }
     },
+    // 第一步：片段对上的单元，和它们所在的卷（版本、指纹），给调用方按读者过滤。
+    candidates: text => candidates(sql, clip(text)),
+    // 第二步：只在读得到的卷里精排。readable: [{ paperId, versionName, publicationDigest, visibility }]
+    results: (text, unitIds, readable) => ({ results: unitIds.length && readable.length ? rank(sql, clip(text), unitIds, readable) : [] }),
+    // canRead 返回读者此刻读到的那一行（至少带 visibility）或 false。
     locate(text, { canRead }) {
-      return locate(sql, String(text ?? '').slice(0, PASSAGE_LOCATE_MAX_CHARS), canRead)
+      const { tooShort, unitIds, papers } = candidates(sql, clip(text))
+      if (tooShort) return { tooShort, results: [] }
+      return this.results(text, unitIds, readablePapers(papers, canRead))
     },
     close() { db.close() },
   }
@@ -165,32 +174,49 @@ function unique(list) {
   return [...new Set(list)]
 }
 
-function locate(sql, text, canRead) {
-  const queryWords = words(text).slice(0, MAX_QUERY_WORDS)
-  if (queryWords.length < PASSAGE_LOCATE_MIN_WORDS) return { tooShort: true, results: [] }
-  const queryShingles = shingleHashes(queryWords)
-  const querySet = new Set(queryShingles)
-  const hashes = unique(queryShingles)
+const clip = text => String(text ?? '').slice(0, PASSAGE_LOCATE_MAX_CHARS)
+const queryWordsOf = text => words(text).slice(0, MAX_QUERY_WORDS)
+const publicationKey = ref => `${ref.paperId}\u0000${ref.versionName}\u0000${ref.publicationDigest}`
+
+/** 读者此刻读得到的卷；「未公开」标签照读者此刻的行（canRead 的 visibility），不照侧库。 */
+export function readablePapers(papers, canRead) {
+  return papers.flatMap(ref => {
+    const live = canRead(ref)
+    if (!live) return []
+    return [{ ...ref, visibility: live === true ? ref.visibility : live.visibility === 'public' ? 'public' : 'staff' }]
+  })
+}
+
+function candidates(sql, text) {
+  const queryWords = queryWordsOf(text)
+  if (queryWords.length < PASSAGE_LOCATE_MIN_WORDS) return { tooShort: true, unitIds: [], papers: [] }
+  const hashes = unique(shingleHashes(queryWords))
   // 查询的全部片段对库里的 winnowing 指纹：只要有 8 个词连续相同就一定召回。
-  const candidates = sql(`SELECT unit_id, COUNT(*) AS n FROM fp WHERE hash IN (${hashes.map(() => '?').join(',')})
-    GROUP BY unit_id ORDER BY n DESC LIMIT ${CANDIDATE_UNITS}`).all(...hashes)
-  if (!candidates.length) return { results: [] }
+  const unitIds = sql(`SELECT unit_id, COUNT(*) AS n FROM fp WHERE hash IN (${hashes.map(() => '?').join(',')})
+    GROUP BY unit_id ORDER BY n DESC LIMIT ${CANDIDATE_UNITS}`).all(...hashes).map(row => row.unit_id)
+  const papers = unitIds.length ? sql(`SELECT DISTINCT p.paper_id AS paperId, p.version_name AS versionName,
+      p.publication_digest AS publicationDigest, p.visibility
+    FROM unit u JOIN paper p ON p.paper_id = u.paper_id AND p.status = 'ready'
+    WHERE u.unit_id IN (${unitIds.map(() => '?').join(',')})`).all(...unitIds) : []
+  return { unitIds, papers: papers.map(row => ({ ...row })) }
+}
+
+function rank(sql, text, unitIds, readable) {
+  const queryShingles = shingleHashes(queryWordsOf(text))
+  const querySet = new Set(queryShingles)
   const unitRows = sql(`SELECT u.unit_id, u.paper_id, u.group_id, u.group_type, u.kind, u.variant, u.words,
       p.version_name, p.publication_digest, p.visibility, p.tier, p.year, p.title
     FROM unit u JOIN paper p ON p.paper_id = u.paper_id AND p.status = 'ready'
-    WHERE u.unit_id IN (${candidates.map(() => '?').join(',')})`).all(...candidates.map(row => row.unit_id))
+    WHERE u.unit_id IN (${unitIds.map(() => '?').join(',')})`).all(...unitIds)
 
   // 精排：查询里有多少个片段在这一篇里出现（包含度）。只在候选上逐词核对，哈希碰撞不会混进来。
-  const readable = new Map()
+  const visibilityOf = new Map(readable.map(ref => [publicationKey(ref), ref.visibility]))
   const byGroup = new Map()
   for (const row of unitRows) {
-    const ref = { paperId: row.paper_id, versionName: row.version_name, publicationDigest: row.publication_digest,
-      visibility: row.visibility }
-    // canRead 返回读者此刻读到的那一行（至少带 visibility）或 false；「未公开」标签照读者此刻的行，不照侧库。
-    if (!readable.has(row.paper_id)) readable.set(row.paper_id, canRead(ref) || null)
-    const live = readable.get(row.paper_id)
-    if (!live) continue
-    row.visibility = live === true ? row.visibility : (live.visibility === 'public' ? 'public' : 'staff')
+    const ref = { paperId: row.paper_id, versionName: row.version_name, publicationDigest: row.publication_digest }
+    const visibility = visibilityOf.get(publicationKey(ref))
+    if (!visibility) continue // 读不到，或两步之间侧库换了版本
+    row.visibility = visibility
     const docShingles = new Set(shingleHashes(row.words.split(' ')))
     const matched = new Set()
     queryShingles.forEach((hash, index) => { if (docShingles.has(hash)) matched.add(index) })
@@ -200,7 +226,7 @@ function locate(sql, text, canRead) {
     const best = byGroup.get(key)
     if (!best || containment > best.containment) byGroup.set(key, { row, containment, matched })
   }
-  if (!byGroup.size) return { results: [] }
+  if (!byGroup.size) return []
 
   // 同一篇被几套卷复用时合成一条：命中的查询片段集合基本一样（Jaccard ≥ 0.6）就算同一段原文。
   const hits = [...byGroup.values()].sort((a, b) => b.containment - a.containment)
@@ -210,7 +236,7 @@ function locate(sql, text, canRead) {
     if (cluster) cluster.hits.push(hit)
     else clusters.push({ kind: hit.row.kind, matched: hit.matched, hits: [hit] })
   }
-  const results = clusters.slice(0, MAX_CLUSTERS).map(cluster => {
+  return clusters.slice(0, MAX_CLUSTERS).map(cluster => {
     const sources = cluster.hits
       .sort((a, b) => (a.row.tier === 'gaokao' ? 0 : 1) - (b.row.tier === 'gaokao' ? 0 : 1)
         || (b.row.year ?? 0) - (a.row.year ?? 0) || b.containment - a.containment
@@ -226,7 +252,6 @@ function locate(sql, text, canRead) {
       })),
     }
   })
-  return { results }
 }
 
 function jaccard(a, b) {

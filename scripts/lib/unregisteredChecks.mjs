@@ -11,7 +11,7 @@ const CHECK_NAME = /(?:^|\/)(?:verify|smoke)(?:-[^/]*)?\.(?:mjs|py|sh)$|\.test\.
 // These name checks without running them.
 const LISTS_ONLY = new Set(['scripts/verify-ci.mjs', 'scripts/verify-ci-pr-plan.mjs',
   'scripts/verify-architecture-housekeeping.mjs', 'scripts/verify-ship-main-selection.mjs',
-  'scripts/verify-ship-main-queue.mjs', 'scripts/verify-ship-main-failures.mjs'])
+  'scripts/verify-ship-main-queue.mjs', 'scripts/verify-ship-main-failures.mjs', 'scripts/verify-ship-main-preflight.mjs'])
 
 const withoutComments = (source) => source.split('\n').filter((line) => !/^\s*(?:\/\/|\*|\/\*|#)/u.test(line)).join('\n')
 

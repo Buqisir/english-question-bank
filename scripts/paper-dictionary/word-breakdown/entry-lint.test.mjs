@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { isCausativePair, isSameGlossPair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spellingVariantPairs } from './entry-lint.mjs'
+import { isCausativePair, isSameGlossPair, lintPromotedEntry, senseLedgerProblems, sensePairProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -107,4 +107,31 @@ test('every live word entry passes the sense-pair check, and no applied merge li
     return !a || !b || !isSameGlossPair(a, b)
   }).map(pair => `${id} ${pair}`))
   assert.deepEqual(unused, [], 'sameGloss 里不用再登记的要删掉')
+})
+
+const liveEntries = () => {
+  const redirected = new Set(Object.keys(JSON.parse(readFileSync(path.join(dataDir, 'entry-redirects.json'), 'utf8')).redirects))
+  return readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8'))).filter(item => !redirected.has(item.entryId))
+}
+
+test('a verb entry without a single inflection is caught, and exemptions do not go stale', () => {
+  const verb = (forms, pos = 'v.') => ({ entryId: 'w:entitle', headword: 'entitle', kind: 'word', senses: [{ pos }], forms })
+  assert.equal(verbFormProblems([verb([])]).length, 1)
+  assert.equal(verbFormProblems([verb([{ form: 'entitles', tags: ['plural'] }])]).length, 1)
+  assert.deepEqual(verbFormProblems([verb([{ form: 'entitled', tags: ['participle', 'past'] }])]), [])
+  assert.deepEqual(verbFormProblems([verb([], 'n.')]), [])
+  assert.deepEqual(verbFormProblems([verb([])], { entitle: '理由' }), [])
+  assert.equal(verbFormProblems([verb([{ form: 'entitled', tags: ['past'] }])], { entitle: '理由' }).length, 1)
+  const exemptions = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/verb-form-exemptions.json'), 'utf8')).words
+  assert.deepEqual(verbFormProblems(liveEntries(), exemptions), [])
+})
+
+test('a spaced spelling on a word entry needs its own phrase entry, linked both ways', () => {
+  const ai = { entryId: 'w:ai', headword: 'AI', kind: 'word', variants: ['artificial intelligence'], relatedPhrases: ['w:artificial-intelligence'] }
+  const phrase = { entryId: 'w:artificial-intelligence', headword: 'artificial intelligence', kind: 'phrase', relatedPhrases: ['w:ai'] }
+  assert.equal(spacedSpellingProblems([ai]).length, 1)
+  assert.equal(spacedSpellingProblems([ai, { ...phrase, relatedPhrases: [] }]).length, 1)
+  assert.deepEqual(spacedSpellingProblems([ai, phrase]), [])
+  assert.deepEqual(spacedSpellingProblems([{ entryId: 'w:down', headword: 'down', kind: 'word', forms: [{ form: 'farther down', tags: ['comparative'] }] }]), [])
+  assert.deepEqual(spacedSpellingProblems(liveEntries()), [])
 })

@@ -3,6 +3,7 @@ import { Button } from '../../shared-ui/Button'
 import { ChipToggle } from '../../shared-ui/Chip'
 import { InfoButton } from '../../shared-ui/InfoButton'
 import { Notice } from '../../shared-ui/Notice'
+import { paperName } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { readSimilarMaterial, readSimilarMaterials, type SimilarCard, type SimilarFocus, type SimilarMaterial, type SimilarResult } from './api'
 import { segmentHeading, type MaterialEntry } from './practiceUnits'
 
@@ -114,15 +115,15 @@ export function SimilarSuggestions({ seed, focus = 'similar', onPractise, onAdd 
           const key = cardKey(card)
           return <li key={key} className="material-similar-item">
             <div className="material-similar-text">
-              <span className="material-similar-title">{card.paperTitle ?? card.paperId}</span>
+              <span className="material-similar-title">{paperName(card.paperId, card.paperTitle)}</span>
               <span className="notebook-muted">{[segmentHeading(card.segmentId, card.questionNumbers), card.topic.subtopic].filter(Boolean).join(' · ')}</span>
               {!!card.reasons.length && <span className="material-similar-reasons">{card.reasons.map(reason => reason.label).join(' · ')}</span>}
               {failed.has(key) && <span className="material-similar-failed" role="status">这段暂时打不开，换一段试试。</span>}
             </div>
             {!failed.has(key) && <div className="material-similar-actions">
-              <Button tone="primary" size="sm" busy={opening?.key === key && opening.action === 'practise'}
+              <Button tone="strong" size="sm" busy={opening?.key === key && opening.action === 'practise'}
                 onClick={event => void open(card, 'practise', event.currentTarget)}>练这段</Button>
-              <Button tone="strong" size="sm" busy={opening?.key === key && opening.action === 'add'}
+              <Button tone="subtle" size="sm" busy={opening?.key === key && opening.action === 'add'}
                 onClick={event => void open(card, 'add', event.currentTarget)}>加入题本</Button>
             </div>}
           </li>

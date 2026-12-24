@@ -1,0 +1,62 @@
+{
+  "entryId": "w:artificial-intelligence",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "artificial",
+      "intelligence"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "artificial",
+        "intelligence"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "headword": "artificial intelligence",
+  "senses": [
+    {
+      "senseId": "w:artificial-intelligence#s1",
+      "pos": "n.",
+      "glossZh": "人工智能",
+      "note": "缩写：AI。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:ai"
+  ]
+}

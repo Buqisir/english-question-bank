@@ -26,6 +26,16 @@
         "drops",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

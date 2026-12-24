@@ -5,6 +5,7 @@ import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.
 import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
+import { CreateRequestError, createRequestId, createdTargetId } from '../user-data/createRequests.mjs'
 
 // draft-paper-v2: drafts no longer take a PDF edition, a page-count check or a
 // layout. An old open tab still sends them; say so instead of guessing.
@@ -74,6 +75,10 @@ function sendDraftMutationError(response, context, error) {
   const message = routeError(error)
   if (NOT_FOUND_MESSAGES.has(message) || error?.code === 'PUBLICATION_NOT_FOUND') {
     context.sendJson(response, 404, { error: message })
+    return
+  }
+  if (error instanceof CreateRequestError) {
+    context.sendJson(response, error.status, { error: message, code: error.code })
     return
   }
   if (error?.code === 'DRAFT_EDIT_CONFLICT') {
@@ -179,6 +184,22 @@ function draftByIdTargets({ match, context }) {
   return draftSourcePaperIds(context, userId, match[1]).map(paperId => ({ paperId, consumerId: 'print_pdf' }))
 }
 
+// BUB-630: a create sent again answers with the draft made the first time, opened as it is
+// now: questions may have been added to it since (another window), so its papers count too.
+function replayedDraftTargets({ request, context }) {
+  if (!context.draftPaperStore?.canonicalSourcePaperIds) return []
+  const userId = context.resolveDataUserId(context)
+  const userDb = context.openUserDatabase({ readOnly: true })
+  let draftPaperId
+  try {
+    draftPaperId = createdTargetId(userDb, { userId, requestId: createRequestId(request) })
+  } finally {
+    userDb.close()
+  }
+  return draftPaperId === null ? []
+    : draftSourcePaperIds(context, userId, encodeURIComponent(draftPaperId)).map(paperId => ({ paperId, consumerId: 'print_pdf' }))
+}
+
 function currentDraftTargets({ context }) {
   if (!context.draftPaperStore?.currentCanonicalSourcePaperIds) return []
   return context.draftPaperStore.currentCanonicalSourcePaperIds(context.resolveDataUserId(context))
@@ -224,22 +245,24 @@ function draftPaperRouteList() {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request)
       try {
-        const draftPaper = context.draftPaperStore.createBlankDraftPaper(userId, { title: input?.title })
+        const draftPaper = context.draftPaperStore.createBlankDraftPaper(userId, { title: input?.title },
+          { requestId: createRequestId(request) })
         context.sendJson(response, 201, { draftPaper })
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
-    }),
+    }, { canonicalTargets: replayedDraftTargets }),
 
-    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ response, match, context }) => {
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/copy$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       try {
-        const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]))
+        const draftPaper = context.draftPaperStore.copyDraftPaper(userId, decodeURIComponent(match[1]),
+          { requestId: createRequestId(request) })
         context.sendJson(response, 201, { draftPaper })
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
-    }),
+    }, { canonicalTargets: input => [...draftByIdTargets(input), ...replayedDraftTargets(input)] }),
 
     defineRoute('GET', /^\/api\/draft-papers\/current$/, async ({ response, url, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -380,6 +403,7 @@ function draftPaperRouteList() {
       try {
         const draftPaper = context.draftPaperStore.restoreDraftPaperItem(userId, decodeURIComponent(match[1]), input)
         context.sendJson(response, 200, { draftPaper })
+        void context.improvementLog?.draftItem(context, 'restored', String(input.groupId).trim())
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
@@ -429,6 +453,8 @@ function draftPaperRouteList() {
           decodeURIComponent(match[2]),
         )
         context.sendJson(response, 200, result)
+        // BUB-639：老师删掉的是哪一篇（换篇在相似篇章日志里，内容块不记）。
+        void context.improvementLog?.draftItem(context, 'removed', result.removed?.groupId)
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }
@@ -579,6 +605,7 @@ function draftPaperRouteList() {
         const result = await context.draftPaperStore.exportDraftPaperPdf(userId, decodeURIComponent(match[1]), { product })
         response.setHeader('x-paper-page-count', String(result.pageCount))
         context.sendPdf(response, result.body, result.fileName, result.outputPath)
+        void context.improvementLog?.draftPrinted(context, result.draftPaper)
       } catch (error) {
         // Shared with the sibling pagination route (GET /:id/pagination) and every
         // item-mutation route: NOT_FOUND_MESSAGES → 404, RENDERER_MISSING/ENOENT →

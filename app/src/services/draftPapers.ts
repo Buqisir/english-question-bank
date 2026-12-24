@@ -1,6 +1,8 @@
 import type { DraftPaper, DraftPaperItem, DraftPaperSummary, DraftPrintForm } from '../domain/questionBank'
+import { createOnce, createRequestHeaders } from './createOnce.ts'
 import { directDownloadTarget, normalizeDownloadFileName, saveBlobToTarget, type FileSaveTarget } from './fileDownload.ts'
-import { ApiError, apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
+import { apiErrorFromResponse, apiFetch, apiPath, decodeHeaderValue, readJsonResponse } from './httpClient.ts'
+import { draftEditFingerprint } from '../../../shared/draftEditFingerprint.mjs'
 import { DRAFT_PAPER_PRODUCTS, type DraftPaperProduct } from '../../../shared/draftPaperProducts.mjs'
 
 // print-form 收口（plan.md Forbidden 追授）：printForm 已并入 domain 的
@@ -19,7 +21,22 @@ export function isContentBlockItemId(itemId: string): boolean {
   return DRAFT_BLOCK_ITEM_ID.test(itemId)
 }
 
+// 服务器最近一次给的每份草稿卷的内容指纹，和本页改过几次草稿卷。新建（复制、空白卷、存 PDF）没收到回信后再点，
+// 内容没变、中间也没改过别的，才算同一次；改过了就是新的一次。
+const lastSeenContent = new Map<string, string>()
+let draftEdits = 0
+
+export function draftContentKey(draftPaperId: string): string {
+  return `${draftEdits}:${lastSeenContent.get(draftPaperId) ?? ''}`
+}
+
 export function withBlockItems(draftPaper: DraftPaper): DraftPaper {
+  const merged = mergeBlockItems(draftPaper)
+  if (merged?.id && Array.isArray(merged.items)) lastSeenContent.set(merged.id, draftEditFingerprint(merged))
+  return merged
+}
+
+function mergeBlockItems(draftPaper: DraftPaper): DraftPaper {
   const blocks = draftPaper?.blocks ?? []
   if (!blocks.length || draftPaper.items.some((item) => item.contentBlock)) return draftPaper
   const blockItems: DraftPaperItem[] = blocks.map((block) => {
@@ -47,10 +64,6 @@ export function withBlockItems(draftPaper: DraftPaper): DraftPaper {
   })
   const items = [...draftPaper.items, ...blockItems].sort((a, b) => a.orderIndex - b.orderIndex)
   return { ...draftPaper, items, itemCount: items.length }
-}
-
-export function isUncertainDraftWrite(error: unknown): boolean {
-  return !(error instanceof ApiError) || error.status === 0 || error.status >= 500
 }
 
 export async function fetchDraftPapers(): Promise<DraftPaperSummary[]> {
@@ -239,6 +252,12 @@ export function startDraftPaperPagination(id: string): void {
 }
 
 function draftWriteFetch(...args: Parameters<typeof apiFetch>): ReturnType<typeof apiFetch> {
+  draftEdits += 1
+  return draftCreateFetch(...args)
+}
+
+// 新建一份草稿卷：预排版照样作废，但不算「改过草稿卷」，否则重试自己就成了新的一次。
+function draftCreateFetch(...args: Parameters<typeof apiFetch>): ReturnType<typeof apiFetch> {
   pendingDraftWrites += 1
   draftWriteEpoch += 1
   paginationHeadStarts.clear()
@@ -298,8 +317,10 @@ export async function updateDraftPaper(
     items?: Array<{ id: string; pageBreakBefore: boolean }>
     expectedFingerprint?: string
   },
+  options: { keepalive?: boolean } = {},
 ): Promise<DraftPaper> {
   const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(id)}`), {
+    ...options,
     body: JSON.stringify(input),
     headers: { 'content-type': 'application/json' },
     method: 'PATCH',
@@ -414,22 +435,29 @@ export async function downloadDraftPaperPdf(
 }
 
 // 草稿卷第二轮线程 3（BUB-467）：卷名旁菜单「新建空白卷」「复制一份」。两者都让新卷成为当前草稿卷。
-export async function createBlankDraftPaper(input: { title?: string } = {}): Promise<DraftPaper> {
-  const response = await draftWriteFetch(apiPath('/api/draft-papers'), {
-    body: JSON.stringify(input),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
+// 回信丢了会用同一个编号自动再发一次，不多建（BUB-630，createOnce.ts）。
+export function createBlankDraftPaper(input: { title?: string } = {}): Promise<DraftPaper> {
+  return createOnce(JSON.stringify(['draft-blank', draftEdits, input.title ?? '']), async (requestId) => {
+    const response = await draftCreateFetch(apiPath('/api/draft-papers'), {
+      body: JSON.stringify(input),
+      headers: { 'content-type': 'application/json', ...createRequestHeaders(requestId) },
+      method: 'POST',
+    })
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const data = (await response.json()) as { draftPaper: DraftPaper }
+    return withBlockItems(data.draftPaper)
   })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  const data = (await response.json()) as { draftPaper: DraftPaper }
-  return withBlockItems(data.draftPaper)
 }
 
-export async function copyDraftPaper(draftPaperId: string): Promise<DraftPaper> {
-  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/copy`), { method: 'POST' })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  const data = (await response.json()) as { draftPaper: DraftPaper }
-  return withBlockItems(data.draftPaper)
+export function copyDraftPaper(draftPaperId: string): Promise<DraftPaper> {
+  return createOnce(JSON.stringify(['draft-copy', draftPaperId, draftContentKey(draftPaperId)]), async (requestId) => {
+    const response = await draftCreateFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/copy`), {
+      headers: createRequestHeaders(requestId), method: 'POST',
+    })
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const data = (await response.json()) as { draftPaper: DraftPaper }
+    return withBlockItems(data.draftPaper)
+  })
 }
 
 /** 单元练习一键出纸（BUB-386）：按练法和题数从单元包挑题，新建草稿卷或加进当前草稿卷。 */

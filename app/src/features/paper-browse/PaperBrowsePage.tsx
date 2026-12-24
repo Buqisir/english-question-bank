@@ -77,9 +77,10 @@ import { useDelayedBusy, useSlowWait } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { Menu, type MenuEntry } from '../../shared-ui/Menu.tsx'
+import { fetchPaperVocabReport, type PaperVocabReport } from '../../services/paperDictionary.ts'
 import { Popover } from '../../shared-ui/Popover.tsx'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar.tsx'
-import { markFigureQuote } from '../../shared-ui/papersurface/markFigureQuote.ts'
+import { mountCanonicalReadingEvidenceAnchor } from './readingEvidenceAnchor.ts'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
 import { VerifiedPaperFontScope } from '../../shared-ui/papersurface/PaperFontGate'
 import { ensurePaperFontRuns } from '../../shared-ui/papersurface/paperFontLoader'
@@ -88,7 +89,6 @@ import { useLecturePaperFonts } from './useLecturePaperFonts'
 import { nextPaint } from './nextPaint.ts'
 import { preloadPaperFonts } from '../../shared-ui/papersurface/preloadPaperFonts'
 import { ListeningSegmentPlayer, listeningPlayerSwitchEvent } from './ListeningSegmentPlayer'
-import { pickListeningAudioSrc } from './listeningAudioSource'
 import { PaperReviewControls } from './PaperReviewControls'
 import { useAuthLease, useCurrentUser, useIsOpenMode, useIsOwnerView } from '../../auth/AuthGate'
 import { capturePaperBrowseDraftRead, claimPaperBrowseBoot, claimPaperSheetBoot, paperSheetGroupsByPaper, paperSliceUrl,
@@ -249,6 +249,7 @@ import type { SimilarRailRequestState, SimilarToast } from './SimilarQuestionsRa
 import { applyPaperSurfaceFocusIntent } from './paperBrowseFocusIntent'
 import { analysisCoversGroup, fetchLectureFile, LECTURE_UNRENDERABLE_TEXT, reportUnrenderableLecture } from './lectureAvailability.ts'
 import { usePaperSelectionTranslation } from './selection/usePaperSelectionTranslation'
+import { useReadingCards } from './reading-cards/useReadingCards'
 import './paperBrowsePage.css'
 import { prefersReducedMotion, readMotionRole } from '../../shared-ui/flip.ts'
 import { composePaperSheet, numberPaperSheet, projectPaperSliceAsset, type PaperSheetItem,
@@ -408,6 +409,18 @@ async function loadAgentPaperBrowseScreen(paperId: string, reviewRevision: strin
 
   return { sourceAsset, canonicalConsumption, resolvedBase, loadedFigures, readingAnalysis,
     sevenChoicesAnalysis, readyUrl: figuresUrl }
+}
+
+// 词汇报告里有的篇：四篇阅读、七选五、完形、语法填空、读后续写（同 server/paper-dictionary/vocabReport.mjs 的 reportFamilyOf）。
+const VOCAB_REPORT_FAMILY = /:(?:reading[.-][a-d]|(?:reading\.)?seven-choices|(?:language\.)?(?:cloze|grammar-fill)|writing[.-]continuation)$/u
+const reportFamily = (groupId: string) => groupId.split(':').at(-1)!.replace(/^(?:language\.|reading\.(?=seven-))/u, '').replace('.', '-')
+
+/** 「标出超纲词」下面那行小字：颜色是什么意思，有几篇没核完不标。 */
+function vocabMarksDescription(report: PaperVocabReport | null | undefined, failed: boolean): string {
+  if (failed) return '没读到这份卷的词汇报告，再点一次重试'
+  if (report === null || report?.paper.status === 'none') return '这份卷还没核过词汇'
+  const waiting = report?.passages.filter(passage => passage.status === 'partial').length ?? 0
+  return `红色实线：超纲；黄色点线：只在 3100${waiting ? `。有 ${waiting} 篇没核完，先不标` : ''}`
 }
 
 function paperBrowseFontRuns(
@@ -965,102 +978,6 @@ function railFullLabel(title: string, card?: QuestionGroupCard): string {
   if (/^[A-D]$/.test(labeled)) return `阅读 ${labeled}`
   if (card && card.groupType !== 'other' && card.groupType !== 'reading') return groupDisplayName(card)
   return labeled
-}
-
-function mountCanonicalReadingEvidenceAnchor(
-  card: HTMLElement,
-  input: {
-    evidenceId: string
-    kind: 'support' | 'trap' | null
-    quote: string
-    paragraphId?: string | null
-    figureRegion?: { figureId?: string; mediaId?: string; regionId: string; quote?: string } | null
-  },
-): (() => void) | null {
-  if (input.figureRegion) {
-    const reference = input.figureRegion
-    const figure = [...card.querySelectorAll<HTMLElement>('[data-canonical-block-kind="figure"]')]
-      .find(element => reference.figureId ? element.dataset.canonicalBlockId === reference.figureId
-        : element.dataset.canonicalMediaId === reference.mediaId)
-    const anchor = figure && [...figure.querySelectorAll<HTMLElement>('[data-canonical-figure-region-id]')]
-      .find(element => element.dataset.canonicalFigureRegionId === reference.regionId)
-    if (!anchor) return null // A region reference never falls back to a quote.
-    // 图形块的文字构件：标到引用的那几个词。旧图的文字框里没有字，仍整框高亮。
-    if (reference.quote && anchor.querySelector('[data-figure-paragraph]')) {
-      return markFigureQuote(anchor, reference.quote, input.evidenceId, input.kind)
-    }
-    anchor.setAttribute('data-paper-evidence-id', input.evidenceId)
-    anchor.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-    if (input.kind) anchor.setAttribute('data-paper-evidence-kind', input.kind)
-    return () => {
-      anchor.removeAttribute('data-paper-evidence-id')
-      anchor.removeAttribute('data-paper-browse-evidence-line-anchor')
-      anchor.removeAttribute('data-paper-evidence-kind')
-    }
-  }
-  const compact = (value: string) => value.replace(/\s+/g, ' ').trim()
-  const target = compact(input.quote)
-  if (!target) return null
-
-  const inlineCandidates = [...card.querySelectorAll<HTMLElement>(
-    '.ps-canonical-reading [data-canonical-content-node-id]',
-  )]
-  const blockCandidates = [...card.querySelectorAll<HTMLElement>(
-    '.ps-canonical-reading [data-canonical-block-id]',
-  )]
-  const source = input.paragraphId
-    ? [...card.querySelectorAll<HTMLElement>(
-        '.ps-canonical-reading [data-canonical-cell-id], .ps-canonical-reading [data-canonical-block-id]',
-      )].find((element) =>
-        element.dataset.canonicalCellId === input.paragraphId
-        || element.dataset.canonicalBlockId === input.paragraphId)
-    : null
-  // Cell quotes often repeat (prices, dates). Scope before matching text.
-  const candidates = source
-    ? [...source.querySelectorAll<HTMLElement>('[data-canonical-content-node-id]'), source]
-    : [...inlineCandidates, ...blockCandidates]
-  const anchor = candidates
-    .find((element) => compact(element.textContent ?? '').includes(target))
-  if (!anchor) return null
-
-  const walker = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT)
-  let textNode = walker.nextNode() as Text | null
-  while (textNode) {
-    const start = textNode.data.indexOf(input.quote)
-    if (start >= 0) {
-      const match = textNode.splitText(start)
-      match.splitText(input.quote.length)
-      const mark = document.createElement('mark')
-      mark.className = 'ps-evidence-anchor ps-evidence-anchor--active'
-      mark.setAttribute('data-paper-evidence-id', input.evidenceId)
-      mark.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-      if (input.kind) mark.setAttribute('data-paper-evidence-kind', input.kind)
-      match.replaceWith(mark)
-      mark.append(match)
-      return () => {
-        if (!mark.isConnected) return
-        const parent = mark.parentElement
-        mark.replaceWith(match)
-        parent?.normalize()
-      }
-    }
-    textNode = walker.nextNode() as Text | null
-  }
-
-  // A reviewed quote can span adjacent canonical inlines. In that case the
-  // smallest owning block is still a truthful visual anchor; never guess a
-  // different passage node merely to make the connector appear.
-  anchor.setAttribute('data-paper-evidence-id', input.evidenceId)
-  anchor.setAttribute('data-paper-browse-evidence-line-anchor', input.evidenceId)
-  return () => {
-    if (
-      anchor.getAttribute('data-paper-browse-evidence-line-anchor')
-        === input.evidenceId
-    ) {
-      anchor.removeAttribute('data-paper-evidence-id')
-      anchor.removeAttribute('data-paper-browse-evidence-line-anchor')
-    }
-  }
 }
 
 function renderSectionHeadingText(text: string): ReactNode {
@@ -1747,7 +1664,35 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   const groupDockRef = useRef<HTMLDivElement | null>(null)
   // openReport 在下面卷子读好以后才有；查词浮条先拿这个引用。
   const reportOpenerRef = useRef<((groupId: string, trigger: HTMLElement | null, quote?: string) => void) | null>(null)
+  // 词汇报告（BUB-634）：第一次出词卡或打开「标出超纲词」时才取；没登录、还没核就当没有；
+  // 断网、服务器忙要说出来，并把开关退回去，免得打着勾却没有颜色。
+  const [vocabReport, setVocabReport] = useState<{ key: string; data: PaperVocabReport | null } | null>(null)
+  const [vocabReportFailed, setVocabReportFailed] = useState('')
+  const [vocabMarksOn, setVocabMarksOn] = useState(false)
+  const vocabReportKey = `${paperId}|${version ?? ''}`
+  const vocabReportAskedRef = useRef('')
+  const askVocabReport = useCallback(() => {
+    if (reviewRevision || vocabReportAskedRef.current === vocabReportKey) return
+    vocabReportAskedRef.current = vocabReportKey
+    setVocabReportFailed('')
+    // 换了卷以后才到的旧回包不要，不然会盖掉现在这份。
+    const current = () => vocabReportAskedRef.current === vocabReportKey
+    fetchPaperVocabReport(paperId, version ?? null).then(data => {
+      if (current()) setVocabReport({ key: vocabReportKey, data })
+    }).catch(() => {
+      if (!current()) return
+      vocabReportAskedRef.current = ''
+      setVocabReportFailed(vocabReportKey)
+      setVocabMarksOn(false)
+    })
+  }, [paperId, reviewRevision, version, vocabReportKey])
+  const currentVocabReport = vocabReport?.key === vocabReportKey ? vocabReport.data : undefined
+  // 开着开关换到另一份卷：接着取那一份。
+  useEffect(() => { if (vocabMarksOn) askVocabReport() }, [askVocabReport, vocabMarksOn])
   const paperSelection = usePaperSelectionTranslation({
+    vocabReport: currentVocabReport,
+    vocabMarksOn,
+    onLookup: askVocabReport,
     paperId,
     consumption: canonicalConsumption,
     hostRef: scrollerRef,
@@ -1972,6 +1917,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       }
     }
   }, [lectureSheetRaised, lectureSheetSnap])
+  // 阅读小卡（BUB-647）：正文里的标记和点开的卡。讲评没开、投屏里答案没显，都不露题目那句。
+  const readingCards = useReadingCards({
+    paperId,
+    source: paperSelection.source,
+    hostRef: scrollerRef,
+    enabled: !reviewRevision,
+    wordCardOpen: paperSelection.cardOpen,
+    projector: projectorActive,
+    questionIdOf: (groupId, questionNo) => asset?.content.groups[groupId]?.questionIds
+      .find(id => asset.content.questions[id]?.questionNo === questionNo) ?? null,
+    answerState: questionId => (!lectureOpen ? 'closed' : answerHidden(questionId) ? 'hidden' : 'shown'),
+    onOpenLecture: (groupId, questionId) => {
+      setLectureOpen(true)
+      setActiveAnchor(groupId)
+      selectLectureQuestion(groupId, questionId)
+    },
+    onOpen: paperSelection.closeDictionaryPanel,
+  })
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
   // 两个循环并存互抢滚动打 ping-pong）。
@@ -2048,7 +2011,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // CR should-fix（同 my-space 先例）：讲评栏开着时文档级 Esc 关闭并还焦
   // 到把手，补齐窄屏抽屉的模态语义。
   useEffect(() => {
-    if (!lectureOpen || dictionaryOpen) return
+    // 小卡开着时这一下 Esc 先关小卡。
+    if (!lectureOpen || dictionaryOpen || readingCards.cardOpen) return
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       // 投屏时 Esc 先退投屏、讲评留着；再按一次才关讲评。
@@ -2063,7 +2027,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     return (): void => {
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [lectureOpen, dictionaryOpen, projectorActive])
+  }, [lectureOpen, dictionaryOpen, projectorActive, readingCards.cardOpen])
 
   useEffect(() => {
     if (lectureTargetRef.current === productTargetKey) return
@@ -2281,8 +2245,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ? fetchLectureFile<WritingAnalysisFilePayload>(`${assetBase}/analyses/writing-analysis-v1.json`)
           : Promise.resolve(null),
         listeningGroupIds.length
-          ? // ?sentences=3：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638），换个地址避开旧的一年缓存。
-          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=3`)
+          ? // ?sentences=4：服务端读出时合印刷折行（BUB-478）、去掉印着的题号（BUB-638、BUB-665），换个地址避开旧的一年缓存。
+          fetchLectureFile<ListeningAnalysisV1>(`${assetBase}/analyses/listening-analysis-v1.json?sentences=4`)
           : Promise.resolve(null),
       ])
       if (cancelled) return
@@ -3272,6 +3236,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     leftScrollerRef: scrollerRef,
     openQuestionIds: openSevenChoiceQuestionIds,
     chains: panelGroupModel?.kind === 'sevenChoices' ? panelGroupModel.model.chains : [],
+    layoutKey: readingCards.marks,
   })
 
   // 刀 2 修复轮 ③: 阅读跨栏证据动线的选中态 —— 只在讲评开+当前讲评栏目标
@@ -3446,6 +3411,40 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   // PaperIntelligencePaperSurfaceHarness 的 request-lecture-focus 分支
   // （cloze/grammarFill 取首条证据行，reading 取 supportEvidenceId+answer，
   // 其余(sevenChoices/writing/未发布解析)不种子，面板自行走空态）。
+  /** 选中一道题时默认标哪条依据、展开哪个选项。解析还没到时都是空，到了由下面补上。 */
+  function lectureDefaults(groupId: string, questionId: string): Pick<LectureSelection, 'evidenceId' | 'optionLabel'> {
+    const lectureEntry = lectureAnalysisByGroupId[groupId]
+    const plainEntry = groupModels[groupId]
+    if (plainEntry?.kind === 'sevenChoices') {
+      const chain = plainEntry.model.chains.find((item) => item.questionId === questionId)
+      return { evidenceId: null, optionLabel: chain?.correctOptionLabel ?? null }
+    }
+    if (lectureEntry?.kind === 'cloze') {
+      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
+      const firstPassageEvidence = blankView?.evidenceRows.find((row) => !row.isOptionSide) ?? null
+      // 和阅读一样，一换题就展开正确项。
+      return { evidenceId: firstPassageEvidence?.evidenceId ?? null, optionLabel: blankView?.correctFit.optionLabel ?? null }
+    }
+    if (lectureEntry?.kind === 'grammarFill') {
+      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
+      return { evidenceId: blankView?.evidenceRows[0]?.evidenceId ?? null, optionLabel: null }
+    }
+    if (plainEntry?.kind === 'reading') {
+      const analysis = plainEntry.model.analysisByQuestionId[questionId] ?? null
+      return { evidenceId: analysis?.supportEvidenceId ?? null, optionLabel: analysis?.answer ?? null }
+    }
+    return { evidenceId: null, optionLabel: null }
+  }
+
+  // 题先选好、解析后到（从小卡打开讲评，或刚开讲评就点题）：解析一到就补上依据和正确项，和晚点再点这道题一样。
+  const [lectureDefaultsReady, setLectureDefaultsReady] = useState(lectureAnalysisFetched)
+  if (lectureDefaultsReady !== lectureAnalysisFetched) {
+    setLectureDefaultsReady(lectureAnalysisFetched)
+    if (lectureAnalysisFetched && lectureSelection?.questionId && lectureSelection.evidenceId === null && lectureSelection.optionLabel === null) {
+      setLectureSelection({ ...lectureSelection, ...lectureDefaults(lectureSelection.groupId, lectureSelection.questionId) })
+    }
+  }
+
   function selectLectureQuestion(groupId: string, questionId: string): void {
     setDeepLinkQuestionHandled(true)
     setFollowPlayback(false)
@@ -3455,51 +3454,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     // similarRequest/selection 本身，只切视图态：这样若用户误点又点回原题
     // （极少见）也不会丢已经取到的结果。
     setSimilarView('analysis')
-    const lectureEntry = lectureAnalysisByGroupId[groupId]
-    const plainEntry = groupModels[groupId]
     // 七选五讲评栏一次只讲一题（2026-12-21 跟阅读统一），卷面线索高亮也只留这一题的。
-    if (asset?.content.groups[groupId]?.groupType === 'sevenChoices') {
-      setOpenSevenChoiceQuestionIds([questionId])
-      const chain = plainEntry?.kind === 'sevenChoices'
-        ? plainEntry.model.chains.find((item) => item.questionId === questionId) ?? null
-        : null
-      setLectureSelection({ groupId, questionId, evidenceId: null, optionLabel: chain?.correctOptionLabel ?? null })
-      return
-    }
-    if (lectureEntry?.kind === 'cloze') {
-      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
-      const firstPassageEvidence = blankView?.evidenceRows.find((row) => !row.isOptionSide) ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: firstPassageEvidence?.evidenceId ?? null,
-        // 和阅读一样，一换题就展开正确项。
-        optionLabel: blankView?.correctFit.optionLabel ?? null,
-      })
-      return
-    }
-    if (lectureEntry?.kind === 'grammarFill') {
-      const blankView = lectureEntry.model.analysisByQuestionId[questionId] ?? null
-      const firstEvidence = blankView?.evidenceRows[0] ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: firstEvidence?.evidenceId ?? null,
-        optionLabel: null,
-      })
-      return
-    }
-    if (plainEntry?.kind === 'reading') {
-      const analysis = plainEntry.model.analysisByQuestionId[questionId] ?? null
-      setLectureSelection({
-        groupId,
-        questionId,
-        evidenceId: analysis?.supportEvidenceId ?? null,
-        optionLabel: analysis?.answer ?? null,
-      })
-      return
-    }
-    setLectureSelection({ groupId, questionId, evidenceId: null, optionLabel: null })
+    if (asset?.content.groups[groupId]?.groupType === 'sevenChoices') setOpenSevenChoiceQuestionIds([questionId])
+    setLectureSelection({ groupId, questionId, ...lectureDefaults(groupId, questionId) })
   }
 
   function selectLectureGroup(groupId: string): void {
@@ -3697,10 +3654,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       const section = firstSection || secondSection
       const wholePaper = wholeListeningPaperRange(audioSegments)
       // 省流量（F2）：能用 Opus 就用 Opus，放不了退回 MP3（audio.url）。
-      const audioSrc = audio && pickListeningAudioSrc(audio)
       const listeningPlayers = audio && audioSegments ? Object.fromEntries(audioSegments.map((segment) => [
         segment.firstQuestionId,
-        <ListeningSegmentPlayer key={`${audio.sha256}:${segment.segmentId}`} src={audioSrc} fallbackSrc={audio.url}
+        <ListeningSegmentPlayer key={`${audio.sha256}:${segment.segmentId}`} source={audio}
           label={segment.questionNumbers.length === 1 ? `第 ${segment.questionNumbers[0]} 题`
             : `第 ${Math.min(...segment.questionNumbers)}–${Math.max(...segment.questionNumbers)} 题`}
           startSeconds={segment.startSeconds} endSeconds={segment.endSeconds} onActivate={activateAudio}
@@ -3712,7 +3668,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
             {...entry.model.surfaceData}
             listeningPlayers={listeningPlayers}
             listeningSectionPlayer={audio && section && (
-              <ListeningSegmentPlayer key={`${audio.sha256}:${groupId}:section`} src={audioSrc} fallbackSrc={audio.url}
+              <ListeningSegmentPlayer key={`${audio.sha256}:${groupId}:section`} source={audio}
                 label={firstSection ? '第一节第 1–5 题' : `第二节第 6–${questionNumbers.at(-1)} 题`}
                 startSeconds={section.startSeconds} endSeconds={section.endSeconds}
                 onActivate={activateAudio} size="full" lecture={useLecturePlayer}
@@ -3724,8 +3680,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                 }))} />
             )}
             listeningPartPlayer={audio && (
-              <ListeningSegmentPlayer key={`${audio.sha256}:full`} src={audioSrc} fallbackSrc={audio.url} label="整卷听力"
-                dataSaver={{ audio }}
+              <ListeningSegmentPlayer key={`${audio.sha256}:full`} source={audio} label="整卷听力"
+                dataSaver
                 startSeconds={wholePaper?.startSeconds ?? 0} endSeconds={wholePaper?.endSeconds ?? audio.durationSeconds} onActivate={activateAudio} size="full" lecture={useLecturePlayer}
                 playerId="whole-paper" onPlayerAudio={registerPlayerAudio}
                 marks={audioSegments?.map((segment) => ({
@@ -4793,7 +4749,9 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
               （DESIGN.md §5 Waiting，2026-11-15 第二轮，原来是一行「解析加载中…」）。 */}
           <SkeletonGate
             pending={lectureAnalysisLoading && !lectureAnalysisByGroupId[groupId]
-              && LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)}
+              && (LECTURE_FETCHED_GROUP_TYPES.includes(group.groupType)
+                // 阅读、七选五也等这一批；已经选好题时先画灰块，不写「解析未发布」（从小卡进讲评时题和讲评同时开）。
+                || (hasActiveQuestion && ['reading', 'sevenChoices'].includes(group.groupType)))}
             label="解析加载中"
             skeleton={<LectureAnalysisSkeleton />}
           >
@@ -4826,6 +4784,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
                   activeEvidenceId,
                   activeOptionLabel,
                 })}
+                {!readingWhole && readingCards.lectureEntries(groupId, activeQuestionId)}
               </>
             )}
           </SkeletonGate>
@@ -5563,7 +5522,23 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     <>
       {lectureToggle}
       {projectorToggle}
-      <ButtonLink size="sm" className="paper-browse-vocabulary-link" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
+      <Menu
+        triggerClassName="paper-browse-vocabulary-link"
+        label="本卷词汇"
+        triggerText="本卷词汇"
+        triggerSize="sm"
+        triggerTone="quiet"
+        triggerIcon={<BookOpen size={16} aria-hidden="true" />}
+        align="end"
+        items={[
+          { key: 'words', label: '词表', href: vocabularyHref, description: '考点词、短语、熟词生义，可听写、打印' },
+          { key: 'report', label: '词汇报告', href: `${vocabularyHref}&tab=report`, description: '每篇的超纲、派生词占比和句长' },
+          { key: 'marks', label: '标出超纲词', checked: vocabMarksOn,
+            disabled: currentVocabReport === null || currentVocabReport?.paper.status === 'none',
+            description: vocabMarksDescription(currentVocabReport, vocabReportFailed === vocabReportKey),
+            onSelect: () => setVocabMarksOn(on => !on) },
+        ]}
+      />
       {phonePdfMenuItems.length > 0 && <Menu
         triggerClassName="paper-browse-pdf-menu"
         label="PDF"
@@ -5890,6 +5865,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           ) : renderQuietRail(dockedLecture)}
         </nav>
         {paperSelection.overlay}
+        {readingCards.overlay}
         <div className="paper-browse-content" ref={scrollerRef} style={paperBrowseContentMergedStyle}>
           <VerifiedPaperFontScope>
           <div className="paper-browse-zoom" ref={lecturePaperRef}>
@@ -5967,7 +5943,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </aside>
         ))}
         {!paperSelection.dictionaryPanel && lectureSheet && (
-          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className="paper-browse-lecture-sheet"
+          <DockedSheet label="讲评" snap={lectureSheetSnap} onSnapChange={setLectureSheetSnap} className={readingCards.sheetOpen ? 'paper-browse-lecture-sheet paper-browse-lecture-sheet--covered' : 'paper-browse-lecture-sheet'}
             hints={{ peek: lectureSelection ? '上拉看讲评' : '点卷面上的题看讲评' }}>
             <section className="paper-browse-lecture-panel paper-browse-lecture-panel--sheet" ref={lectureSheetPanelRef}>{renderLecturePanel()}</section>
           </DockedSheet>
@@ -6076,7 +6052,12 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           <Menu
             label="更多"
             triggerClassName="paper-browse-group-dock-more"
-            items={[{
+            items={[...(VOCAB_REPORT_FAMILY.test(activeDockGroup.groupId) ? [{
+              key: 'vocabulary',
+              label: '本篇词汇',
+              icon: <BookOpen size={16} aria-hidden="true" />,
+              href: `${vocabularyHref}&tab=report&passage=${reportFamily(activeDockGroup.groupId)}`,
+            }] : []), {
               key: 'rate',
               label: '评价这篇',
               icon: <Star size={16} aria-hidden="true" />,
@@ -6110,7 +6091,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           </Button>
         </div>
       )}
-      {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 App.css .eqb-button.basket-chip。
+      {/* 草稿丸用共用 Button（小号 28，墨字）；浮件的样子在 components/basketChip.css .eqb-button.basket-chip。
           读屏名以看得见的字开头（Owner 2026-11-14 第 3 条），冒号后补上点了会怎样。 */}
       {!reviewRevision && !showGroupDock && !(lectureActionBar && lectureOpen) && (
         <Button

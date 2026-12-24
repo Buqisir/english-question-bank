@@ -324,6 +324,12 @@
     border: 1px solid var(--eqb-color-border);
   }
 
+  /* 面板里正开着哪一个：垫选中灰、字加粗。原来只有字色深一点点，看不出来（BUB-642）。 */
+  .copybook-sheet-switch .eqb-button[aria-pressed='true'] {
+    background: var(--eqb-color-state-selected);
+    font-weight: 600;
+  }
+
   /* 提示条浮在停靠面板上沿之上，不挡面板里的键（面板高度由 DockedSheet 写进 --eqb-docked-sheet-height）。 */
   .eqb-toast-region:has(> .copybook-toast) {
     bottom: calc(var(--eqb-docked-sheet-height, 160px) + var(--eqb-space-3));

@@ -34,6 +34,32 @@
         "taken",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "take",
+          "takes",
+          "took",
+          "taking"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      },
+      {
+        "is": [
+          "taken"
+        ],
+        "before": [
+          "have",
+          "has",
+          "had"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -14,6 +14,16 @@
         "that's",
         "all"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "for",
+          "from",
+          "folks"
+        ]
+      }
     ]
   },
   "ipa": {

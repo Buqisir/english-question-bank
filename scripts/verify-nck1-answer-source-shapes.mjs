@@ -68,6 +68,7 @@ execFileSync(process.execPath, [
   'shared/paper-canonical/writingPresentation.test.mjs',
   'shared/analysis/readingProse.test.mjs',
   'shared/analysis/joinedPassage.test.mjs',
+  'shared/analysis/figureEvidence.test.mjs',
   'scripts/import-pipeline/lib-paper-qa.test.mjs',
   'scripts/import-pipeline/text-review-flags.test.mjs',
 ], { cwd: root, stdio: 'inherit' })

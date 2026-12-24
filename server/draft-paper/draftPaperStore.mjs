@@ -46,6 +46,7 @@ import {
   loadGroupAnalysisTexts,
   loadGroupOfficialModelAnswers,
 } from './analysisText.mjs'
+import { createOnce } from '../user-data/createRequests.mjs'
 import { renderPaginatedPaper } from './paginationRenderer.mjs'
 import { recordServerPhase } from '../serverTiming.mjs'
 import { rendererPaperFontCss, withEmbeddedPaperFonts, withRendererPaperFonts, withWebPaperFontsFromRenderer } from '../paper-fonts.mjs'
@@ -2086,21 +2087,17 @@ export function createDraftPaperStore({
   }
 
   // 草稿卷第二轮线程 3（BUB-467）：卷名旁菜单「新建空白卷」。新卷成为当前草稿卷，纸型沿用最近一份。
-  function createBlankDraftPaper(userId, input = {}) {
+  // requestId（BUB-630）：回信丢了重发时，同一个编号拿回第一次建的那份，不再建。
+  function createBlankDraftPaper(userId, input = {}, { requestId = null } = {}) {
     requireUserId(userId)
     const title = typeof input.title === 'string' ? input.title.trim() : ''
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
-      try {
-        const draftPaper = createDraftPaper({ userDb, bankDb }, userId, uniqueTitle(userDb, userId, title || makeDraftPaperTitle()))
-        userDb.exec('COMMIT')
-        return draftPaper
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
-      }
+      return createOnce(userDb, { userId, requestId, kind: 'draft-blank' }, {
+        create: () => createDraftPaper({ userDb, bankDb }, userId, uniqueTitle(userDb, userId, title || makeDraftPaperTitle())),
+        load: id => openDraftPaper({ userDb, bankDb }, userId, id),
+      }).result
     } finally {
       userDb.close()
       bankDb.close()
@@ -2125,13 +2122,12 @@ export function createDraftPaperStore({
   // 原分页复制，id 全新；已移除（软删）的内容块不带。新卷成为当前草稿卷。只复制自己名下、没删的卷。
   // 允许名单（审查 Nit）：只带卷面设置这几列；以后给卷加的列（分享令牌、缓存签名之类）默认不带，要带的在这里加。
   const COPY_COLUMNS = ['subject', 'student_label', 'print_form']
-  function copyDraftPaper(userId, sourceDraftPaperId) {
+  function copyDraftPaper(userId, sourceDraftPaperId, { requestId = null } = {}) {
     requireUserId(userId)
     const userDb = openUserDatabase({ readOnly: false })
     const bankDb = openDatabase()
     try {
-      userDb.exec('BEGIN')
-      try {
+      const makeCopy = () => {
         ensureStudentLabelColumn(userDb)
         ensurePrintFormColumn(userDb)
         const source = userDb
@@ -2164,13 +2160,12 @@ export function createDraftPaperStore({
             `).run(`draft-block-${randomUUID()}`, id, block.order_index, block.page_break_before, block.kind, block.payload_json)
           }
         }
-        const draftPaper = openDraftPaper({ userDb, bankDb }, userId, id)
-        userDb.exec('COMMIT')
-        return draftPaper
-      } catch (error) {
-        userDb.exec('ROLLBACK')
-        throw error
+        return openDraftPaper({ userDb, bankDb }, userId, id)
       }
+      return createOnce(userDb, { userId, requestId, kind: 'draft-copy' }, {
+        create: makeCopy,
+        load: id => openDraftPaper({ userDb, bankDb }, userId, id),
+      }).result
     } finally {
       userDb.close()
       bankDb.close()

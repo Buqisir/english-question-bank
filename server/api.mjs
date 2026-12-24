@@ -1,3 +1,5 @@
+// First on purpose: it runs before every other module here (BUB-553).
+import { mainMemoryAccounting } from './startMemoryAccounting.mjs'
 import {
   existsSync,
   mkdirSync,
@@ -20,12 +22,13 @@ import { startVectorHealthMonitor } from './monitoring/vectorHealth.mjs'
 import { createExportRoutes } from './exports/exportRoutes.mjs'
 import { closeChromiumPool } from './draft-paper/chromiumPool.mjs'
 import { createHealthRoutes } from './healthRoutes.mjs'
+import { createLongJobsRoute, deployYield, yieldingBody } from './deployYield.mjs'
 import { createSecurityEventCounter } from './securityEvents.mjs'
 import { applySecurityHeaders, createCspReportRoute } from './securityHeaders.mjs'
 import { publicErrorMessage } from './publicError.mjs'
 import {
   enableServerEventLogs, inflightCount, installProcessLifecycleLogging, logError, logEvent, mainThreadUsage, observeRequest,
-  routeTemplate, mainThreadReadBytes, setHealthCondition, setRequestRoute, startEventLoopMonitor,
+  routeTemplate, mainThreadReadBytes, runNamed, setHealthCondition, setRequestRoute, startEventLoopMonitor,
 } from './observability.mjs'
 import { boundPublicationPaths, createPublicationReader, requestPublicationActor, publishedAssetPaths, withPublicationReader, requestPublicationReader, paperHidden, groupHidden, publicationNotFound, publicationSourceRef, withBankPublicationSnapshot, requestBankPublicationSnapshot, hasPublicationRequest, runSynchronousBankRead, requireReadablePublication, requestPublicationActorIsStaff, requestStaffReadMarked, markRequestStaffRead, withBankPublicationSnapshotAsync } from './paper-canonical/visibility.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from './paper-canonical/publication.mjs'
@@ -33,6 +36,7 @@ import { prepareRouteCanonicalTargets } from './paper-canonical/routeCanonicalTa
 import { completeCanonicalPrepare, configureCanonicalValidatedCache, createCanonicalConsumerRuntime, prewarmCanonicalValidatorIdentity } from './paper-canonical/consumerRuntime.mjs'
 import { validatedCacheDirFromEnv } from './paper-canonical/validatedConsumptionCache.mjs'
 import { startValidatedCacheSchedule } from './paper-canonical/validatedCacheSchedule.mjs'
+import { startValidatedCacheWarm } from './paper-canonical/validatedCacheWarm.mjs'
 import { readPublishedAnswerCorrections } from './paper-import/sourceReferencePublication.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from './paper-import/answerCorrections.mjs'
 import { canonicalConsumptionPrintPayload } from '../scripts/import-pipeline/canonical-consumption-print-payload.mjs'
@@ -54,7 +58,7 @@ import { scheduleInsightsWarm } from './paper-dictionary/otterInsightRoutes.mjs'
 import { createSenseMisfitRoutes } from './paper-dictionary/senseMisfitRoutes.mjs'
 import { createSenseMoveRoutes } from './paper-dictionary/senseMoveRoutes.mjs'
 import { createSenseQueueRoutes } from './paper-dictionary/senseQueueRoutes.mjs'
-import { runSliced } from './search/libraryScan.mjs'
+import { awaitRouteLibraryIndexes, runSliced } from './search/libraryScan.mjs'
 import { createSenseAssets } from './paper-dictionary/senseAssets.mjs'
 import { openOtterDictionaryAsync } from './paper-dictionary/otter.mjs'
 import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
@@ -63,6 +67,7 @@ import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
 import { createWordReviewRoutes } from './word-review/routes.mjs'
 import { createWordReviewRuntime } from './word-review/runtime.mjs'
+import { createSourceNames } from './paper-title/sourceNames.mjs'
 import { ensureWorkshopDocumentsShape } from './user-data/workshopDocuments.mjs'
 import { createWorkshopRoutes } from './workshop/workshopRoutes.mjs'
 import { bankQuestionId, ensurePaperImportDatabaseShape } from './paper-import/publisher.mjs'
@@ -78,6 +83,7 @@ import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { createCommunityRoutes } from './community/communityRoutes.mjs'
 import { createCommunityRatingRoutes } from './community/ratingRoutes.mjs'
 import { ensureCommunityRatingsShape } from './community/ratings.mjs'
+import { ensureCreateRequestsShape } from './user-data/createRequests.mjs'
 import { backfillCommunityUsage, ensureCommunityUsageShape } from './community/usageStore.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { ensureListeningNotebookDatabaseShape } from './listening-notebook/store.mjs'
@@ -95,12 +101,14 @@ import { createLearnerResumeRoutes } from './user-data/learnerResumeRoutes.mjs'
 import { createListeningTodayRoutes } from './listening-today/routes.mjs'
 import { createConnectedSpeechStore } from './listening-connected-speech/store.mjs'
 import { createConnectedSpeechRoutes } from './listening-connected-speech/routes.mjs'
+import { createReadingCardsStore } from './reading-cards/store.mjs'
+import { createReadingCardsRoutes } from './reading-cards/routes.mjs'
 import { createUnitPackStore } from './unit-pack/store.mjs'
 import { createUnitPackRoutes, readVisibleUnitPack } from './unit-pack/routes.mjs'
 import { createListeningRenditionStore, renditionForAssetPath } from './listening-renditions/store.mjs'
 import { createListeningRenditionRoutes } from './listening-renditions/routes.mjs'
 import { createGrammarSingleBlankStore } from './grammar-single-blank/store.mjs'
-import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
+import { createGrammarSingleBlankRoutes, resolveGrammarItemsForRequest, grammarSingleBlankEnabled, ownerOrImportAgent as canReadGrammarQcQueue, PRINTS_DRAFT_BLOCKS, waitForGrammarRefresh } from './grammar-single-blank/routes.mjs'
 import { createDraftBlockKinds } from './draft-paper/draftPaperBlocks.mjs'
 import { isCapabilityKey } from '../shared/capabilities/capabilities.mjs'
 import { countUsers, ensureAuthDatabaseShape, readSession, readSessionTokenFromRequest, renewSession, resolveDataUserId, sessionNeedsRenewal } from './auth/auth.mjs'
@@ -142,6 +150,7 @@ import { createReviewCompatibilityStore } from './import-review/reviewCompatibil
 import { startReviewCompatibilityWorker } from './import-review/runReviewCompatibilityWorker.mjs'
 import { createAutomaticReviewSubjectBackfillStore } from './import-review/automaticReviewSubjectBackfill.mjs'
 import { createImportReviewRoutes } from './import-review/importReviewRoutes.mjs'
+import { heavyWorkHolder, heavyWorkWaiting } from './import-review/promotionMemoryGate.mjs'
 import { createPromotionWorkerService } from './import-review/runPromotionWorker.mjs'
 import { inspectPromotionReservation, acquireReviewCompatibilityLeader } from './import-review/reviewCompatibilityScheduling.mjs'
 import { createSourceIntakeNotifier } from './source-intake/sourceIntakeNotifier.mjs'
@@ -155,6 +164,9 @@ import {
 import { displayPaperRegion, isImportNote, paperSourceLabel } from '../shared/paperRegion.mjs'
 import { displayGroupSummary } from '../shared/groupSummaryPlaceholder.mjs'
 import { recordServerPhase, timeServerPhase } from './serverTiming.mjs'
+import { createSearchQueryLog, createSearchQueryLogRoutes } from './search/searchQueryLog.mjs'
+import { createImprovementLog } from './improvement-log/improvementLog.mjs'
+import { createClientLogRoutes } from './improvement-log/clientLog.mjs'
 import { createQuestionGroupListCache, personalizeQuestionGroupCards } from './question-bank/questionGroupListCache.mjs'
 
 export { normalizeTopicLabelPayload } from '../shared/topics/topicTaxonomy.mjs'
@@ -184,6 +196,12 @@ const searchPhrasesDir = process.env.QUESTION_BANK_SEARCH_PHRASES_ROOT
   || path.join(similarVectorsDir, 'search-phrases')
 const similarFeedbackLogDir = process.env.QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
   || path.join(rootDir, 'data/logs/similar-feedback')
+// 找题页每次搜索的记录（BUB-631）。含老师输入的原文，只留 180 天：不进 scripts/backup-to-r2.sh，免得备份里留得更久。
+const searchQueryLogDir = process.env.QUESTION_BANK_SEARCH_QUERY_LOG_ROOT
+  || path.join(rootDir, 'data/logs/search-queries')
+// 改进日志（BUB-639）：查词结果、草稿卷删篇、页面报错和卡顿。同样只留 180 天、不进备份。
+const improvementLogDir = process.env.QUESTION_BANK_IMPROVEMENT_LOG_ROOT
+  || path.join(rootDir, 'data/logs/improvement')
 // BUB-384 daily vector health state (last check time, how long groups have been pending).
 const vectorHealthStateFile = process.env.QUESTION_BANK_VECTOR_HEALTH_STATE
   || path.join(rootDir, 'data/logs/vector-health-state.json')
@@ -192,6 +210,8 @@ const listeningRecLabelsDir = process.env.QUESTION_BANK_LISTENING_REC_ROOT || pa
 // 听力连读标注（导题时离线算，送审后按卷上传）放在推荐标签目录的子目录里：
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），不用另改备份脚本。
 const connectedSpeechDir = path.join(listeningRecLabelsDir, 'connected-speech')
+// 阅读小卡（BUB-647）：离线写好按卷上传，含考题词句，不进 git。同在 listening-rec 下，随整目录备份。
+const readingCardsDir = process.env.QUESTION_BANK_READING_CARDS_ROOT || path.join(listeningRecLabelsDir, 'reading-cards')
 // 教材单元包（BUB-385）：预制好的只读文件，导题账号按单元上传；含真题原句和译文，不进 git（仓库公开）。
 // 默认放在听力推荐标签目录的子目录里，scripts/backup-to-r2.sh 整目录 rclone copy listening-rec，已覆盖。
 const unitPackDir = process.env.QUESTION_BANK_UNIT_PACK_ROOT || path.join(listeningRecLabelsDir, 'unit-pack')
@@ -247,7 +267,7 @@ const singlePaperPromotionService = createPromotionWorkerService({
     const step = (name, action) => {
       const started = performance.now()
       const before = mainThreadUsage()
-      try { action() } finally {
+      try { runNamed(`after-publish:${name}`, action) } finally {
         steps[name] = Math.round(performance.now() - started)
         const after = mainThreadUsage()
         if (before && after) {
@@ -304,9 +324,25 @@ const searchPhraseStore = createSearchPhraseStore({
 const groupSearchIndexStore = createGroupSearchIndexStore({ paperAssetsDir, searchPhraseStore, runWithReader: runWithStaffReader })
 const groupSearchRateLimiter = createGroupSearchRateLimiter({ perMinute: 60 })
 const connectedSpeechStore = createConnectedSpeechStore({ paperAssetsDir, dir: connectedSpeechDir })
+const readingCardsStore = createReadingCardsStore({ paperAssetsDir, dir: readingCardsDir })
 const unitPackStore = createUnitPackStore({ rootDir: unitPackDir })
 const listeningRenditionStore = createListeningRenditionStore({ dir: listeningRenditionsDir, enabled: listeningOpusEnabled })
 const grammarSingleBlankStore = createGrammarSingleBlankStore({ paperAssetsDir, rootDir: grammarSingleBlankDir, runWithReader: runWithStaffReader })
+const searchQueryLog = createSearchQueryLog({ dir: searchQueryLogDir })
+searchQueryLog.startRetention()
+const improvementLog = createImprovementLog({ dir: improvementLogDir, enabled: process.env.QUESTION_BANK_IMPROVEMENT_LOG !== 'off' })
+void improvementLog.startRetention()
+const searchQueryLogRateLimiter = createGroupSearchRateLimiter({ perMinute: 120 })
+// BUB-554: requests that read one of these whole-library stores wait at the door while it is cold.
+// The grammar bank is off by default: then only the QC queue reads it, and nothing warmed it at start.
+const LIBRARY_STORE_ROUTES = [
+  [/^GET$/, /^\/api\/grammar-single-blank\/qc-queue$/, auth => (canReadGrammarQcQueue(auth) ? grammarSingleBlankStore.libraryIndex : null)],
+  [/^(?:GET|POST)$/, /^\/api\/grammar-single-blank\/(?!qc-queue$)/, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
+  [/./, PRINTS_DRAFT_BLOCKS, () => (grammarSingleBlankEnabled() ? grammarSingleBlankStore.libraryIndex : null)],
+  // Not the ones that read no labels: one mistake's material, the attempted list, and one notebook (only the list shows progress).
+  [/^GET$/, /^\/api\/(?:listening-(?:recommendations|materials|notebooks$|mistakes(?!\/material$)|progress|skills|today|replay(?!\/attempted$))|my-space\/overview)(?:\/|$)/, () => listeningRecLabelStore.libraryIndex],
+  [/^POST$/, /^\/api\/listening-(?:attempts|sessions|dictation-results)$/, () => listeningRecLabelStore.libraryIndex],
+]
 const similarFeedbackLog = createSimilarFeedbackLog({ dir: similarFeedbackLogDir, embeddingVersion: EMBEDDING_VERSION })
 const similarQuestionsStore = createSimilarQuestionsStore({
   getTeachingFacetIndex, paperAssetsDir, facetIndexes: teachingFacetIndex, vectorStore: similarVectorStore, engineMode: similarPassagesEngine,
@@ -356,6 +392,9 @@ const serverContext = {
   similarFeedbackLog,
   groupSearchIndex: groupSearchIndexStore,
   groupSearchRateLimiter,
+  searchQueryLog,
+  searchQueryLogRateLimiter,
+  improvementLog,
   logEvent,
   listPaperSets,
   listQuestionGroups,
@@ -632,6 +671,7 @@ serverContext.listeningRecLabelStore = listeningRecLabelStore
 serverContext.searchPhraseStore = searchPhraseStore
 serverContext.listeningTopicEngine = listeningTopicEngine
 serverContext.connectedSpeechStore = connectedSpeechStore
+serverContext.readingCardsStore = readingCardsStore
 serverContext.unitPackStore = unitPackStore
 serverContext.listeningRenditionStore = listeningRenditionStore
 serverContext.grammarSingleBlankStore = grammarSingleBlankStore
@@ -672,7 +712,7 @@ const otterIndexService = createOtterIndexService({ rootDir, openDatabase, paper
 serverContext.otterIndex = otterIndexService.index
 otterIndexService.start()
 // 贴一段英文找原卷（F1）：发布后对账的片段指纹侧库，QUESTION_BANK_PASSAGE_LOCATE_ENABLED=1 才启用。
-const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir })
+const passageLocateService = createPassageLocateService({ rootDir, openDatabase, paperAssetsDir, bankDbPath: dbPath })
 passageLocateService.start()
 serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
   rootDir,
@@ -682,7 +722,12 @@ serverContext.paperSentenceAnalysis = createPaperSentenceAnalysisRuntime({
     increment: () => aiDailyLimitCounter.increment(),
   },
 })
+// BUB-646: words, review cards and the home page keep paper ids only; the name is read when it is shown.
+serverContext.sourceNames = createSourceNames({
+  titleOf: paperId => serverContext.otterIndex?.paperTitle?.(paperId) ?? paperDictionaryRuntime.otterDictionary?.()?.paperTitle(paperId) ?? null,
+})
 const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
+  sourceNames: serverContext.sourceNames,
   rootDir,
   openUserDatabase,
   loadCanonicalConsumption,
@@ -704,15 +749,16 @@ const vocabularyNotebookRuntime = createVocabularyNotebookRuntime({
   },
 })
 serverContext.vocabularyNotebook = vocabularyNotebookRuntime
-serverContext.wordReview = createWordReviewRuntime({ openUserDatabase })
+serverContext.wordReview = createWordReviewRuntime({ openUserDatabase, sourceNames: serverContext.sourceNames, glossOf: vocabularyNotebookRuntime.glossFor, glossesReady: vocabularyNotebookRuntime.glossesReady })
 
-const serverRoutes = [
+export const serverRoutes = [
   ...h1Routes,
   ...createHealthRoutes({
     openDatabase, openUserDatabase, authReadiness: () => authReadiness(),
     importOpsDbPath: importReviewDbPath, blobStore: configuredBlobStore, paperAssetsDir,
     onReady: warmLibraryIndexes, // BUB-559: after the deploy's readiness probe, not during the start
   }),
+  createLongJobsRoute({ publicationRunning: () => singlePaperPromotionService.running() }),
   createCspReportRoute({ defineRoute, noteSecurityEvent: name => serverContext.noteSecurityEvent?.(name) }),
   ...createAuthRoutes(),
   ...createAgentRoutes({ getReviewStore: getImportReviewStore }),
@@ -726,6 +772,7 @@ const serverRoutes = [
   ...createLearnerResumeRoutes(),
   ...createListeningTodayRoutes(),
   ...createConnectedSpeechRoutes(),
+  ...createReadingCardsRoutes(),
   ...createUnitPackRoutes(),
   ...createListeningRenditionRoutes(),
   ...createMemberReportRoutes(),
@@ -758,6 +805,8 @@ const serverRoutes = [
   ...createSimilarQuestionsRoutes(),
   ...createSearchPhraseRoutes(),
   ...createGroupSearchRoutes(),
+  ...createSearchQueryLogRoutes(),
+  ...createClientLogRoutes({ listRoutes: () => serverRoutes }),
   ...createListeningMaterialProjectionRoutes(),
   ...createVocabularyRoutes(),
   ...createPaperTranslationRoutes(),
@@ -1042,6 +1091,7 @@ export function ensureUserDatabaseShape(db) {
   ensureCommunityUsageShape(db)
   ensureWorkshopDocumentsShape(db)
   ensureCommunityRatingsShape(db)
+  ensureCreateRequestsShape(db)
 
   const userVersionRow = db.prepare('PRAGMA user_version').get()
   const userVersion = Number(userVersionRow?.user_version || 0)
@@ -2006,7 +2056,9 @@ function readQuestionGroupCards(db, workset, whereClause, params, draftContext) 
 // Yields between bounded pieces of work so the full list can be built in slices (BUB-487).
 // Cards are projected per chunk of rows; the workset caches per id, so the result is the
 // same as projecting all rows at once.
-function* questionGroupCardSteps(db, workset, whereClause, params, draftContext) {
+// `paperAnalysis`: the analysis scan the caller already did in steps. A publish during the build empties its
+// cache, and asking for it again here reads every paper in one go (1.2 s on 12-23, BUB-554).
+function* questionGroupCardSteps(db, workset, whereClause, params, draftContext, paperAnalysis) {
   // BUB-487: the card view aggregates questions and tags per group, so one sorted query
   // over all of it (~3.5k groups) took ~200 ms warm and 2.4 s cold in production before
   // its first row. Order the ids on the plain tables first (~20 ms), then read the view
@@ -2037,12 +2089,12 @@ function* questionGroupCardSteps(db, workset, whereClause, params, draftContext)
   const cards = []
   for (let start = 0; start < visibleRows.length || start === 0; start += chunk) {
     cards.push(...projectQuestionGroupCards(db, workset, visibleRows.slice(start, start + chunk),
-      draftContext, { scoped: Boolean(whereClause) }))
+      draftContext, { scoped: Boolean(whereClause), paperAnalysis }))
     yield 'project'
   }
   if (!whereClause) {
     cards.push(...yield* paperAssetAnalysisGroupCardSteps(
-      getPaperSurfaceAnalysisAvailabilityByGroupId(),
+      paperAnalysis ?? getPaperSurfaceAnalysisAvailabilityByGroupId(),
       draftContext,
       new Set(cards.map((card) => card.id)),
     ))
@@ -2063,7 +2115,7 @@ function attachCanonicalPaperAvailability(db, cards, draftContext = EMPTY_DRAFT_
   return drainSteps(canonicalPaperAvailabilitySteps(db, cards, draftContext, includeAssetOnly, paperId, evidence))
 }
 
-function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null) {
+function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_CONTEXT, includeAssetOnly = false, paperId = null, evidence = null, paperAnalysis = null) {
   const byId = new Map(cards.map((card) => [card.id, card]))
   const available = new Map()
   const catalog = yield* canonicalPaperCatalogSteps({ db, rootDir: paperAssetsDir, paperId, evidence })
@@ -2073,7 +2125,7 @@ function* canonicalPaperAvailabilitySteps(db, cards, draftContext = EMPTY_DRAFT_
       if (includeAssetOnly && !byId.has(id)) {
         const card = buildPaperAssetQuestionGroupCard(
           paper.asset, paper.asset.content.groups[id],
-          getPaperSurfaceAnalysisAvailabilityByGroupId().get(id), draftContext,
+          (paperAnalysis ?? getPaperSurfaceAnalysisAvailabilityByGroupId()).get(id), draftContext,
         )
         cards.push(card)
         byId.set(id, card)
@@ -2190,9 +2242,10 @@ function* questionGroupListSteps(db, workset, draftContext, { where, params }) {
     }
   }
   // Warm the paper-analysis scan in steps first; after a publish it reads every paper.
-  if (!where) yield* timed('qg_select', paperSurfaceAnalysisAvailability.getByGroupIdSteps())
-  const cards = yield* timed('qg_select', questionGroupCardSteps(db, workset, where, params, draftContext))
-  const listed = yield* timed('qg_availability', canonicalPaperAvailabilitySteps(db, cards, draftContext, !where))
+  // This build keeps that one result: a publish meanwhile clears the list cache, so the next list is built anew.
+  const paperAnalysis = where ? undefined : yield* timed('qg_select', paperSurfaceAnalysisAvailability.getByGroupIdSteps())
+  const cards = yield* timed('qg_select', questionGroupCardSteps(db, workset, where, params, draftContext, paperAnalysis))
+  const listed = yield* timed('qg_availability', canonicalPaperAvailabilitySteps(db, cards, draftContext, !where, null, null, paperAnalysis))
   for (const [phase, ms] of Object.entries(spent)) recordServerPhase(phase, ms)
   return listed.sort((a, b) => (b.year - a.year) || ((b.month ?? 0) - (a.month ?? 0)))
 }
@@ -4441,8 +4494,11 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'GET', pattern: /^\/api\/health$/ },
   { method: 'GET', pattern: /^\/api\/health\/deep$/ },
   { method: 'GET', pattern: /^\/api\/health\/ready$/ },
+  { method: 'GET', pattern: /^\/api\/health\/long-jobs$/ }, // answers this host only (BUB-677)
   // Health check S3: browsers post CSP Report-Only violations without a session.
   { method: 'POST', pattern: /^\/api\/csp-report$/ },
+  // BUB-639: page errors and stalls, also from the student QR pages that have no login (improvement-log/clientLog.mjs).
+  { method: 'POST', pattern: /^\/api\/client-log$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
   ...publicListeningNotebookRoutes,
@@ -4629,6 +4685,8 @@ function importAgentAccountRouteAllowed(method, pathname) {
     || ((method === 'PUT' || method === 'GET') && /^\/api\/search-phrases\/[^/]+$/.test(pathname))
     // Connected-speech marks computed offline at import (连读标注).
     || (method === 'PUT' && /^\/api\/listening-connected-speech\/[^/]+$/.test(pathname))
+    // Reading cards written offline (阅读小卡, BUB-647).
+    || (method === 'PUT' && /^\/api\/reading-cards\/[^/]+$/.test(pathname))
     // Listening Opus renditions transcoded on the import machine (省流量音轨).
     || (method === 'PUT' && /^\/api\/listening-renditions\/[^/]+\/[^/]+$/.test(pathname))
     // Listening recommendation labels v2 (traps + evidence pairs, bound by content fingerprint).
@@ -4685,6 +4743,26 @@ export async function serverRouteBeforeHandle(route, input) {
   return false
 }
 
+// BUB-677: runs a request through the routes. A route marked `longJob` is registered until its handler
+// ends (also when the client has gone), or refused before its body is read while a deploy waits to restart.
+async function runRoutesWithLongJobs(input) {
+  let endJob = null
+  try {
+    return await runRoutes(serverRoutes, input, {
+      onMatch: noteMatchedRoute,
+      async beforeHandle(route, matched) {
+        if (await serverRouteBeforeHandle(route, matched)) return true
+        if (!route.longJob) return false
+        endJob = deployYield.begin(route.longJob)
+        if (endJob) return false
+        matched.response.setHeader('retry-after', '15')
+        sendJson(matched.response, 503, yieldingBody())
+        return true
+      },
+    })
+  } finally { endJob?.() }
+}
+
 // ADR-0030: a typo in `requires` must fail at boot, not silently 403 every caller.
 export function assertRouteCapabilitiesKnown(routes) {
   for (const route of routes) {
@@ -4724,13 +4802,22 @@ async function waitForRendererBuildId() {
 
 // BUB-323: route templates for the request log, one per route object.
 const routeTemplates = new WeakMap()
-function noteMatchedRoute(route) {
+function templateOf(route) {
   let template = routeTemplates.get(route)
   if (!template) {
     template = routeTemplate(route.pattern)
     routeTemplates.set(route, template)
   }
-  setRequestRoute(template)
+  return template
+}
+function noteMatchedRoute(route) {
+  setRequestRoute(templateOf(route))
+}
+// For a request that is answered before runRoutes (restarting, sign-in store not ready, dictionary still loading).
+function findRequestRoute(request) {
+  const { pathname } = new URL(request.url, 'http://127.0.0.1')
+  const route = serverRoutes.find(({ method, pattern }) => method === request.method && pattern.test(pathname))
+  return route ? templateOf(route) : null
 }
 
 // BUB-323 B4: set once SIGTERM/SIGINT arrives. New requests on still-open
@@ -4746,7 +4833,7 @@ serverContext.noteSecurityEvent = name => securityEvents.note(name)
 const server = createServer((request, response) => {
   applySecurityHeaders(response)
   response.once('finish', () => securityEvents.noteResponseStatus(response.statusCode))
-  observeRequest(request, response, () => handleRequest(request, response)).catch((error) => {
+  observeRequest(request, response, () => handleRequest(request, response), { findRoute: () => findRequestRoute(request) }).catch((error) => {
     // The error path itself failed (e.g. a write after headers were sent).
     // Log and cut the connection instead of letting the rejection crash the process.
     logError('request-error', error, {
@@ -4846,7 +4933,7 @@ async function handleRequest(request, response) {
           await prepareCanonicalTargets([{ paperId: audio[1], consumerId: 'screen', ...(resolved.version ? { version: resolved.version } : {}) }]).catch(() => {})
           loadCanonicalConsumption({ paperId: audio[1], version: resolved.version, consumerId: 'screen' })
         }
-        sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
+        await sendPaperAssetStatic(request, response, resolved.urlPath, paperAssetsDir, resolved.cacheControl)
         return true
       }
 
@@ -4861,15 +4948,16 @@ async function handleRequest(request, response) {
         sendJson(response, 503, otterBusy)
         return true
       }
+      await awaitRouteLibraryIndexes(LIBRARY_STORE_ROUTES, request.method, url.pathname, { session: authResult.session, authMode: authResult.authMode })
       await waitForGrammarRefresh(grammarSingleBlankStore, url.pathname)
-      if (await runRoutes(serverRoutes, {
+      if (await runRoutesWithLongJobs({
         request,
         response,
         url,
         context: authResult.session
           ? { ...serverContext, session: authResult.session, authMode: authResult.authMode }
           : { ...serverContext, authMode: authResult.authMode, ...(authResult.agent ? { agent: authResult.agent } : {}) },
-      }, { beforeHandle: serverRouteBeforeHandle, onMatch: noteMatchedRoute })) return true
+      })) return true
 
       return false
     })
@@ -4956,7 +5044,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       }
     },
   })
-  server.once('close', () => { singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
+  // BUB-577: the papers readers open most lately are validated ahead of them, one low-priority child process at a time.
+  const validatedCacheWarm = startValidatedCacheWarm({ rootDir, log: logEvent, busy: () => (draining && 'stopping') || backgroundTurns.active()
+    || (singlePaperPromotionService.busy() && 'publication') || heavyWorkHolder() || (heavyWorkWaiting() && 'heavy-waiting')
+    || (deployYield.current() && 'deploying')
+    || (serverContext.otterIndex?.writerState?.()?.reconciling && 'dictionary') || null })
+  server.once('close', () => { validatedCacheWarm.stop(); singlePaperPromotionService.stop(); void compatibilityWorker.stop(); importOpsPrune.stop(); validatedCachePass.stop() })
   // BUB-323 B4: on SIGTERM (every deploy's `systemctl restart`), stop
   // accepting, let in-flight requests (renders included) finish within
   // SHUTDOWN_DRAIN_MS, then close Chromium ourselves and exit. Must stay below
@@ -4978,7 +5071,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     server.closeAllConnections()
     // A failed cleanup step is logged, not left as an unhandled rejection that
     // would read as a crash; the exit stays a clean signal exit.
-    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool(), otterIndexService.stop()])
+    const steps = await Promise.allSettled([closed, compatibilityWorker.stop(), closeChromiumPool(), otterIndexService.stop(), passageLocateService.stop()])
     for (const step of steps) if (step.status === 'rejected') logError('shutdown-step-failed', step.reason, { signal })
     securityEvents.stop()
     process.exit(0)
@@ -5000,6 +5093,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       { label: '用户文件所在盘', dir: userSpaceFilesDir },
     ],
   })
+  if (mainMemoryAccounting) logEvent('main-memory-accounting', mainMemoryAccounting)
   // BUB-384: daily vector health (counts in the log; ntfy note only when the filler is overdue).
   {
     const targets = alertTargetsFromEnv()
@@ -5016,7 +5110,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         // 搜法（BUB-382）走自己的只读发布读者建快照，和请求无关；它出错不拖累向量的计数。
         let phrases = null
         try {
-          phrases = searchPhraseHealthCounts(await searchPhraseStore.readSnapshot())
+          phrases = await searchPhraseStore.readSnapshot().then(value => runNamed('vector-health:phrases', () => searchPhraseHealthCounts(value)))
         } catch (error) {
           console.warn(`[vector-health] 搜法计数失败：${error?.message || error}`)
         }
@@ -5024,12 +5118,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         let listening = null
         try {
           const listeningSnapshot = await listeningRecLabelStore.buildInBackground()
-          if (listeningSnapshot) listening = listeningVectorHealthCounts(listeningSnapshot)
+          if (listeningSnapshot) listening = runNamed('vector-health:listening', () => listeningVectorHealthCounts(listeningSnapshot))
         } catch (error) {
           console.warn(`[vector-health] 听力向量计数失败：${error?.message || error}`)
         }
         return {
-          passage: vectorHealthCounts(snapshot),
+          passage: runNamed('vector-health:passage', () => vectorHealthCounts(snapshot)),
           ...(phrases ? { 'search-phrases': phrases } : {}),
           ...(listening ? { listening } : {}),
         }

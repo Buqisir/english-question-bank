@@ -31,6 +31,75 @@
         "made",
         "it"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't"
+        ],
+        "after": [
+          "myself",
+          "yourself",
+          "himself",
+          "herself",
+          "ourselves",
+          "themselves"
+        ]
+      },
+      {
+        "before": [
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never"
+        ],
+        "next": [
+          "more than"
+        ]
+      },
+      {
+        "after": [
+          ":edge",
+          "to",
+          "there",
+          "here",
+          "home",
+          "out",
+          "back",
+          "through",
+          "past",
+          "halfway",
+          "onto",
+          "in",
+          "on",
+          "at",
+          "by",
+          "then",
+          "next",
+          "tomorrow",
+          "tonight",
+          "before",
+          "because",
+          "and",
+          "but",
+          "as",
+          "into",
+          "across",
+          "safely",
+          "alive",
+          "this"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:fill-the-gap",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "fill",
+      "the",
+      "gap"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fill",
+        "the",
+        "gap"
+      ]
+    ],
+    "modifiers": "gap",
+    "swaps": {
+      "fill": []
+    },
+    "contexts": [
+      {
+        "notAfter": [
+          "year",
+          "years"
+        ]
+      },
+      {
+        "next": [
+          "year by year",
+          "year after year",
+          "year on year"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "fill the gap",
+  "senses": [
+    {
+      "senseId": "w:fill-the-gap#s1",
+      "pos": "短语",
+      "glossZh": "填补空白；补上空缺；填满空隙",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

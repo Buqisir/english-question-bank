@@ -8,21 +8,26 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { forbidMainThreadOtterWrites, openOtterIndex, emptyOtterIndex, OTTER_STATS_VERSION, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, createIndexMatcherSteps, matchKeysFor, changedMatchKeys, groupTypeOf, indexPaper, indexPaperSliced, matcherVersionFor, paperIndexMeta, paperYearOf, readMatchEntries, readMatchEntriesAsync, sentenceTextSha } from '../server/paper-dictionary/otterIndexer.mjs'
 import { NOT_POSSESSIVE, nounPossessiveBase } from '../shared/paper-dictionary/nounPossessive.mjs'
 import { blocksOf, fold, matcher, phraseChecker, phraseWinners, tokens } from '../server/paper-dictionary/otterMatch.mjs'
+import { CONTEXT_CLASS_NAMES } from '../server/paper-dictionary/phraseSlots.mjs'
 import { hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createHash } from 'node:crypto'
 import { createOtterIndexService } from '../server/paper-dictionary/otterService.mjs'
 import { createOtterWriter } from '../server/paper-dictionary/otterWriter.mjs'
 import { REHOMED_BEFORE_RECORD } from '../server/paper-dictionary/senseMoves.mjs'
+import { isCutAtTitle, isErrorCorrectionGroup, isHalfSentence, isInsideName, withoutHalfSentences } from '../server/paper-dictionary/exampleRules.mjs'
 import { openOtterDictionary, readOtterOccurrence } from '../server/paper-dictionary/otter.mjs'
-import { buildFormBases, readFormBases } from '../server/paper-dictionary/formBases.mjs'
+import { readSenseSkipList } from '../server/paper-dictionary/senseSkipList.mjs'
+import { buildFormBases, formCounts, formSnapshotFrom, formSnapshotPath, readFormBases } from '../server/paper-dictionary/formBases.mjs'
+import { shortPaperTitle } from '../shared/paper-title/shortPaperTitle.mjs'
+import { createPaperDictionaryRuntime } from '../server/paper-dictionary/runtime.mjs'
 import { createEntryRedirects } from '../server/paper-dictionary/entryRedirects.mjs'
 import { healthConditions } from '../server/observability.mjs'
 import { createOtterReads } from '../server/paper-dictionary/otterReads.mjs'
@@ -136,6 +141,13 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['He often takes days off.', 'w:take-off=takes days off'],
       ['I wanted to take some of that back.', 'w:take-back=take some of that back'],
       ['You put words and pictures together.', 'w:put-together=put words and pictures together'],
+      ['The mechanic put the car body together.', 'w:put-together=put the car body together'],
+      ['Mum threw the old clothes out.', 'w:throw-out=threw the old clothes out'],
+      ['He was buried in books about earth science.', 'w:be-buried-in=was buried in'],
+      ['Do you prefer to study with a group or by yourself?', 'w:by-oneself=by yourself'],
+      ['You can work in pairs or by yourself.', 'w:by-oneself=by yourself'],
+      ['The law opens the door for women to vote.', 'w:open-the-door=opens the door'],
+      ['What should I do with my old family photos?', 'w:do-with-sth=do with'],
       ['I had let myself and Nick down.', 'w:let-sb-down=let myself and Nick down'],
       // 名词所有格，前面可以还有限定词
       ['He shook Adam’s hand last.', 'w:shake-ones-hand=shook Adam’s hand'],
@@ -157,6 +169,73 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['I want to take an active part in it.', 'w:take-part-in=take an active part in'],
       ['We took a long walk down the river.', 'w:take-a-walk=took a long walk'],
       ['He was going on to do a course.', 'w:go-on-to-do=going on to'],
+      // BUB-568：并列的宾语整个是一个宾语
+      ['Taking Saturday and Sunday off helps me.', 'w:take-off=Taking Saturday and Sunday off'],
+      ['I kept letting my team, coach and fans down.', 'w:let-sb-down=letting my team, coach and fans down'],
+      ['I thanked them and brought Adam and Brandy back to our house.', 'w:bring-sth-back=brought Adam and Brandy back'],
+      ['She takes the child’s perspective and past history into consideration.', 'w:take-sth-into-consideration=takes the child’s perspective and past history into consideration'],
+      // be 和后面的词之间有一个副词；am、is、are 也算 be 的变形
+      ['It is also home to rare birds.', 'w:be-home-to=is also home to'],
+      ['They were never able to do it.', 'w:be-able-to=were never able to'],
+      // 省掉 be 的后置定语，单独的 couple of
+      ['A trend known as slow living is spreading.', 'w:be-known-as=known as'],
+      ['Shanghai, known for its towers, is busy.', 'w:be-known-for=known for'],
+      ['The park, home to rare birds, is closed.', 'w:be-home-to=home to'],
+      ['It took off in the past couple of years.', 'w:a-couple-of=couple of'],
+      // 双宾语、写死的人称、名词合成词的复数
+      ['We paid him a visit.', 'w:pay-a-visit=paid him a visit'],
+      ['They take full advantage of it.', 'w:take-advantage-of=take full advantage of'],
+      ['Tourists took their time there.', 'w:take-your-time=took their time'],
+      ['He had bitten off more than he could chew.', 'w:bite-off-more-than-one-can-chew=bitten off more than he could chew'],
+      ['A tax on soft drinks came in.', 'w:soft-drink=soft drinks'],
+      // 几个可换的词（pattern.swaps），中间照样夹冠词、修饰词
+      ['It places an enormous strain upon our earth.', 'w:put-pressure-on=places an enormous strain upon'],
+      ['It places an enormous demand upon our earth.', 'w:make-demands-on=places an enormous demand upon'],
+      ['The job makes great demands on her time.', 'w:make-demands-on=makes great demands on'],
+      ['The teacher stepped in a few seconds later.', 'w:step-in=stepped in'],
+      ['It puts the burden on creators.', 'w:put-pressure-on=puts the burden on'],
+      ['Heat exerts pressure on the wall.', 'w:put-pressure-on=exerts pressure on'],
+      ['We lay great emphasis on reading.', 'w:put-emphasis-on=lay great emphasis on'],
+      ['They place greater importance on money.', 'w:put-emphasis-on=place greater importance on'],
+      ['It can narrow the urban-rural gap.', 'w:bridge-the-gap=narrow the urban-rural gap'],
+      ['Talking helps bridge such gaps.', 'w:bridge-the-gap=bridge such gaps'],
+      ['They are filling historical gaps.', 'w:fill-the-gap=filling historical gaps'],
+      // 前后文条件留住的用法
+      ['I kind of like it.', 'w:kind-of=kind of'],
+      ['For all his money, he is sad.', 'w:for-all=For all'],
+      ['Oh, I see.', 'w:i-see=I see'],
+      ['She came to love the city.', 'w:come-to-do-sth=came to'],
+      ['When you turn to a friend for help, listen.', 'w:turn-to-sb-sth=turn to'],
+      ['I used to live here.', 'w:used-to=used to'],
+      ['I will make it to the top.', 'w:make-it=make it'],
+      ['It is mostly to do with safety.', 'w:have-to-do-with-sth=to do with'],
+      ['We have a reservation in the name of Mr. Smith.', 'w:in-the-name-of=in the name of'],
+      ['She can’t make it herself, so I am going.', 'w:make-it=make it'],
+      ['He wouldn’t make it more than two weeks.', 'w:make-it=make it'],
+      ['She views it as sort of a win-win.', 'w:sort-of=sort of'],
+      ['He told me to forget it.', 'w:forget-it=forget it'],
+      ['If they could go on taking it, so could I.', 'w:take-it=taking it'],
+      ['In 1993, just about three-quarters of homes had it.', 'w:just-about=just about'],
+      ['I tell you what we can do.', 'w:tell-you-what=tell you what'],
+      ['I see your point.', 'w:i-see=I see'],
+      ['Now I see why he left.', 'w:i-see=I see'],
+      ['I think I see what you mean.', 'w:i-see=I see'],
+      ['Aid programs close gaps in health care.', 'w:bridge-the-gap=close gaps'],
+      ['How can cities narrow such gaps?', 'w:bridge-the-gap=narrow such gaps'],
+      ['She put pressure on him with her words.', 'w:put-pressure-on=put pressure on'],
+      ['Students turn in their homework every Friday.', 'w:turn-sth-in=turn in'],
+      ['Did Tom turn it in?', 'w:turn-sth-in=turn it in'],
+      ['Managers answer to the board.', 'w:answer-to-sb=answer to'],
+      ['If the town is to survive, the centre must move.', 'w:be-to=is to'],
+      ['Let’s turn it in now.', 'w:turn-sth-in=turn it in'],
+      ['A new family moved in the next day.', 'w:move-in=moved in'],
+      ['They moved in a week later.', 'w:move-in=moved in'],
+      ['Our neighbours moved in a few months ago.', 'w:move-in=moved in'],
+      ['We must narrow the gap between rich and poor.', 'w:bridge-the-gap=narrow the gap'],
+      ['They hope to narrow gaps in learning.', 'w:bridge-the-gap=narrow gaps'],
+      ['We narrow the gap year by year.', 'w:bridge-the-gap=narrow the gap'],
+      ['I see what you mean.', 'w:i-see=I see'],
+      ['Go to a place that calls to you.', 'w:call-to=calls to'],
       // 省略号、引号旁边断句
       ['I wished... But Grandpa was counting on me.', 'w:count-on=counting on'],
       ['He smiled.“We made it,” he said.', 'w:make-it=made it'],
@@ -187,7 +266,124 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
       ['We are taking a boat trip down the river.', 'w:take-down'],
       ['I took notes before going on to the next book.', 'w:go-on-to-do'],
       ['It is based on the company’s own evaluation.', 'w:on-ones-own'],
+      // BUB-568：and 后面接动词的不是并列宾语
+      ['It stayed there for a little while and then flew away.', 'w:while-sth-away'],
+      ['The dancer makes the correct turn and continues on.', 'w:turn-sth-on'],
+      ['It gives us a sense of worth and moves us away.', 'w:give-away'],
+      ['Clear bushes, plant flowers, and set up a feeder.', 'w:clear-up'],
+      ['We need help making a video and setting up the desks.', 'w:make-up'],
+      ['She got a promotion and moved back.', 'w:get-sth-back'],
+      // narrow、close 是形容词；名词不在名单里
+      ['The wheel got stuck in a narrow gap.', 'w:bridge-the-gap'],
+      ['Mice slip through narrow gaps in the wall.', 'w:bridge-the-gap'],
+      ['She put weight on her ankle.', 'w:put-pressure-on'],
+      ['He wants to fill a gap year with travel.', 'w:fill-the-gap'],
+      // 前后文条件挡住的用法：每条是一类
+      ['What kind of music do you like?', 'w:kind-of'],
+      ['The museum is fun for all ages.', 'w:for-all'],
+      ['I see plastic bottles everywhere.', 'w:i-see'],
+      ['He came to the river.', 'w:come-to-do-sth'],
+      ['It was my turn to speak.', 'w:turn-to-sb-sth'],
+      ['She turned to find him there.', 'w:turn-to-sb-sth'],
+      ['The tool is used to cut wood.', 'w:used-to'],
+      ['It can be used to cut wood.', 'w:be-used-to'],
+      ['The apps make it easy to learn.', 'w:make-it'],
+      ['The goal is to help students.', 'w:be-to'],
+      ['The best option is to be honest.', 'w:be-to'],
+      ['The only choice is to be patient.', 'w:be-to'],
+      ['If you are lost, your options are to wait or to call for help.', 'w:be-to'],
+      ['She could not bear the thought of leaving.', 'w:think-of'],
+      ['We saw a drop in water levels.', 'w:drop-in'],
+      ['Do you know the answer?', 'w:you-know'],
+      ['He bent down to take a look.', 'w:down-to'],
+      ['The apps offer a little boy some help.', 'w:a-little'],
+      ['I have known for years.', 'w:be-known-for'],
+      ['He came home to an empty house.', 'w:be-home-to'],
+      ['They may want to forget it.', 'w:forget-it'],
+      ['I didn’t make it more difficult than it is.', 'w:make-it'],
+      ['I tell you what we can do.', 'w:i-tell-you'],
+      ['Can I see what you bought?', 'w:i-see'],
+      ['From the window I see what looks like a red bird.', 'w:i-see'],
+      ['Every day I see where the birds sleep.', 'w:i-see'],
+      ['I see the kids point at the sky.', 'w:i-see'],
+      ['He did not make it himself.', 'w:make-it'],
+      ['It didn’t make it more popular that year.', 'w:make-it'],
+      ['This is his answer to the problem.', 'w:answer-to-sb'],
+      ['Did you see the sharp turn in the road?', 'w:turn-sth-in'],
+      ['How did events take a sudden turn in spring?', 'w:turn-sth-in'],
+      ['The leaves turn in autumn.', 'w:turn-sth-in'],
+      ['The trees moved in the wind all day.', 'w:move-in'],
+      ['The clouds moved in the evening sky.', 'w:move-in'],
+      ['He stepped in the mud after the rain.', 'w:step-in'],
+      ['He stepped in a few puddles.', 'w:step-in'],
+      ['She stepped in a puddle before class.', 'w:step-in'],
+      ['She filled her gap year by working on a farm.', 'w:fill-the-gap'],
+      ['He wants to fill a gap year after school with travel.', 'w:fill-the-gap'],
+      ['There were cracks and narrow gaps in the wall.', 'w:bridge-the-gap'],
+      ['The change didn’t make it more difficult for a student.', 'w:make-it'],
+      ['It doesn’t make it more of a problem.', 'w:make-it'],
+      ['He found narrow gaps in the fence.', 'w:bridge-the-gap'],
+      ['These narrow gaps let air in.', 'w:bridge-the-gap'],
+      ['Birds nest inside narrow gaps.', 'w:bridge-the-gap'],
+      ['I turn 18 in May.', 'w:turn-sth-in'],
+      ['Possible answers to the problem are below.', 'w:answer-to-sb'],
+      ['His life took an unexpected turn in March.', 'w:turn-sth-in'],
+      ['Some of that work on the farm is hard.', 'w:work-on-sth'],
+      ['That turn to nature helped her.', 'w:turn-to-sb-sth'],
+      ['Exams put students under great pressure on test days.', 'w:put-pressure-on'],
+      ['Put the stress on the second syllable.', 'w:put-pressure-on'],
+      ['It places an enormous demand upon our earth.', 'w:put-pressure-on'],
+      ['There is a high demand on weekends.', 'w:make-demands-on'],
+      ['The manager puts demand on hold.', 'w:make-demands-on'],
+      ['She made her demands on the phone.', 'w:make-demands-on'],
+      ['He makes demands on Monday.', 'w:make-demands-on'],
+      ['Eat more leafy green vegetables.', 'w:leafy-greens'],
+      ['He earns just enough to keep his body and soul together, or to put his body and soul together.', 'w:put-together'],
+      ['He throws his arms and legs out as if he were flying.', 'w:throw-out'],
+      ['Much of the waste needs to be buried in the ground.', 'w:be-buried-in'],
+      ['Goals are set either by others or by ourselves.', 'w:by-oneself'],
+      ['She was opening the door to my room.', 'w:open-the-door'],
+      ['He was opening the door for the guests.', 'w:open-the-door'],
+      ['He opened the door to find a package on the floor.', 'w:open-the-door-to-sth'],
+      ['The king was buried in a tomb.', 'w:be-buried-in'],
+      ['Think about what to do with your workout partner.', 'w:do-with-sth'],
+      ['I tell you what you need to know.', 'w:tell-you-what'],
+      ['I see her every day.', 'w:i-see'],
+      ['She was carried away in an ambulance.', 'w:be-carried-away'],
+      ['She joined the club two years ago.', 'w:join-the-club'],
+      ['He was turning in his seat.', 'w:turn-sth-in'],
+      ['Computers are something I’m good at.', 'w:im-good'],
+      ['Knights moved in an L-shape.', 'w:move-in'],
+      ['They have gone on to distinguished universities.', 'w:go-on-to-do'],
+      ['It makes the effort worthwhile.', 'w:make-an-effort'],
+      ['We had a super fun time.', 'w:have-fun'],
+      ['You know that big box of corn?', 'w:you-know'],
     ]) assert(!phrasesIn(raw).some(row => row.startsWith(`${id}=`)), `${raw} must not give ${id}, got ${phrasesIn(raw).join('; ')}`)
+    {
+      // pattern.contexts 的写法：键、词类拼错了会静默地全挡或全放。
+      const KEYS = new Set(['is', 'notIs', 'before', 'notBefore', 'after', 'notAfter', 'inside', 'notInside', 'sentence', 'notSentence', 'near', 'notNear', 'next'])
+      let withContexts = 0
+      for (const entry of real.values()) {
+        // swaps 的键拼错了（不在 tokens 里）也是静默不生效。
+        for (const [token, others] of Object.entries(entry.pattern?.swaps ?? {})) {
+          assert(entry.pattern.tokens.includes(token) && entry.pattern.modifiers, `${entry.entryId} swaps ${token} is one of its tokens, with modifiers`)
+          assert(Array.isArray(others) && others.every(word => word === fold(word) && !/\s/u.test(word)), `${entry.entryId} swaps ${token} lists folded words`)
+        }
+        if (entry.pattern?.contexts === undefined) continue
+        withContexts++
+        assert(entry.kind === 'phrase' && Array.isArray(entry.pattern.contexts) && entry.pattern.contexts.length > 0, `${entry.entryId} contexts is a non-empty list`)
+        for (const rule of entry.pattern.contexts) {
+          assert(Object.keys(rule).length > 0, `${entry.entryId} has an empty context rule`)
+          for (const [key, list] of Object.entries(rule)) {
+            assert(KEYS.has(key), `${entry.entryId} context key ${key}`)
+            assert(Array.isArray(list) && list.length > 0, `${entry.entryId} ${key} lists words`)
+            for (const word of key === 'next' ? list.flatMap(run => run.split(' ')) : list) assert(word.startsWith(':') ? CONTEXT_CLASS_NAMES.includes(word) && !['is', 'notIs', 'sentence', 'notSentence', 'notNear'].includes(key) : word === fold(word) && !/\s/u.test(word),
+              `${entry.entryId} ${key}: ${word} is a folded word or a known class`)
+          }
+        }
+      }
+      assert(withContexts > 150, `${withContexts} entries carry contexts`)
+    }
     {
       // dict-update 核对匹配器给的行：要用 phraseChecker 取的词条，原词条不认展开的写法。
       const checkEntry = phraseChecker(real)
@@ -239,7 +435,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     // Phrases that are not expanded keep the fingerprint they had before (no rebuild for them).
     const keys = matchKeysFor(real)
     const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
-    for (const id of ['w:boarding-school', 'w:sort-of', 'w:see-you']) {
+    for (const id of ['w:boarding-school', 'w:in-secret', 'w:round-table']) {
       const entry = real.get(id)
       const forms = [entry.headword, ...entry.variants, ...entry.forms.map(({ form }) => form)]
       const patterns = [...entry.pattern?.alternatives ?? [], ...forms.map(text =>
@@ -257,6 +453,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     }
   }
   execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/yiwu-lists.mjs'), '--check'], { stdio: 'pipe' })
+  execFileSync(process.execPath, [path.resolve(import.meta.dirname, 'paper-dictionary/pep-junior-lists.mjs'), '--check'], { stdio: 'pipe' })
   // The server reads and builds the same entries and matcher in slices.
   let pauses = 0
   const sliced = await readMatchEntriesAsync(path.resolve(import.meta.dirname, '..'), { pause: async () => { pauses++ }, sliceMs: 0 })
@@ -319,6 +516,8 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   const rootDir = path.resolve(import.meta.dirname, '..')
   assert.deepEqual(formBases, buildFormBases(rootDir), 'form-bases.json is stale: run scripts/paper-dictionary/otter-index/build-form-bases.mjs')
   const formDictionary = openOtterDictionary(rootDir)
+  const formSnapshot = Object.fromEntries(Object.entries(JSON.parse(readFileSync(formSnapshotPath(rootDir), 'utf8')).forms)
+    .map(([form, item]) => [form, { judged: Object.keys(item.judged).map(id => moves[id] ?? id) }]))
   for (const [form, base] of Object.entries(formBases)) {
     const got = formDictionary.formBase(base.ownId)
     assert(got && got.senses.length === base.senses.length && got.entry.entryId === base.entryId, `${form} opens its base entry`)
@@ -326,6 +525,98 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
   assert.equal(formDictionary.formBase('w:found').first, true, 'found is mostly the past of find, so find comes first')
   assert.equal(formDictionary.formBase('w:rose').first, formBases.rose.judged.base > formBases.rose.judged.own, 'the judged counts decide the order')
   assert.equal(formDictionary.formBase('w:find'), null, 'a plain headword has no base section')
+  // Every paper's source label carries its year once; a title without the volume name takes it from the paper id.
+  assert.equal(shortPaperTitle('paper-gaokao-2021-i', '2021年普通高等学校招生全国统一考试英语'), '2021 新高考 I 卷')
+  assert.equal(shortPaperTitle('paper-gaokao-2024-national-a', '2024年普通高等学校招生全国统一考试英语'), '2024 全国甲卷')
+  assert.equal(shortPaperTitle('paper-mock-x-2026-03', '2026年高三英语试题'), '2026年高三英语试题')
+  const labels = new Set(readdirSync(path.join(dataDir, 'entries')).flatMap(name => JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8')).senses)
+    .flatMap(sense => (sense.examples ?? []).map(({ source }) => shortPaperTitle(source.paperId, source.paperTitle ?? ''))))
+  assert.deepEqual([...labels].filter(label => (label.match(/20\d\d/g) ?? []).length > 1), [], 'a source label repeats the year')
+  // A long sentence without end punctuation (cut off by the page layout) shows only when the sense has no whole one (BUB-566).
+  assert.equal(isHalfSentence('The bridge was closed to motor traffic so'), true)
+  assert.equal(isHalfSentence('She said, “I will be there by six.”'), false)
+  assert.equal(isHalfSentence('Dyeing and finishing'), false, 'short phrases are not cut-off sentences')
+  assert.equal(isHalfSentence('she asked back.'), true, 'the tail of a sentence cut in the middle')
+  assert.equal(isHalfSentence('note down'), false, 'an option phrase is not a cut-off sentence')
+  assert.equal(isHalfSentence('iPhone sales rose again last year.'), false)
+  assert.equal(isHalfSentence('What’s making him so sad?”), then suggest how he could help (“Maybe later.”).'), true)
+  assert.equal(isHalfSentence('A) Fill in the form (in English) before you leave.'), false)
+  for (const text of ['a) Fill in the form before you leave.', 'You can 1) call us, 2) write to us or 3) visit.', 'x-rays are harmful.',
+    'Read the notes (see page 2) before you leave today.']) assert.equal(isHalfSentence(text), false, text)
+  const pick = (...items) => withoutHalfSentences(items.map(([text, option]) => ({ text, option })),
+    { textOf: item => item.text, isOption: item => Boolean(item.option) }).map(item => item.text)
+  const [cut, phrase, body] = [['she praised his talent for acting on stage.'], ['His acting talent.', true], ['He has a talent for music.']]
+  assert.deepEqual(pick(cut, phrase), [cut[0], phrase[0]], 'an option phrase does not replace a cut-off sentence')
+  assert.deepEqual(pick(cut, phrase, body), [body[0], phrase[0]], 'a whole sentence of the passage takes the first place')
+  assert.deepEqual(pick(phrase, cut, body), [phrase[0], body[0]], 'the order stays when the first one is not dropped')
+  // 片名、店名里的词不说明词义。
+  const inName = (text, word) => { const start = [...text.slice(0, text.indexOf(word))].length; return isInsideName(text, start, start + word.length) }
+  assert.equal(inName('The result was Project Wild Thing, a film about children.', 'Thing'), true)
+  assert.equal(inName('We ate at the Spring Garden near the station.', 'Spring'), true)
+  assert.equal(inName('Farmers are endangering all living things there.', 'things'), false)
+  assert.equal(inName('Spring Festival is near.', 'Spring'), false, 'the first word of a sentence is always capitalised')
+  assert.equal(inName('We met on Monday and talked.', 'Monday'), false)
+  assert.equal(inName('Dear Mum, thank you.', 'Mum'), false)
+  // 切句把称呼和人名缩写后面的点当成句号（BUB-599）：两截都不当例句。
+  assert.equal(isCutAtTitle('Meredith heard of John\'s idea, she thought it was a good one, too.', 'When Mrs. '), true)
+  assert.equal(isCutAtTitle('In my opinion, Mr.'), true)
+  assert.equal(isCutAtTitle('Tolkien would not be amused.', 'J. R. R. '), true)
+  assert.equal(isCutAtTitle('This famous fantasy novel was written by J. ', '', 'K. Rowling in 1997.'), true)
+  assert.equal(isCutAtTitle('It was written by J. ', '', 'Smith.'), true)
+  assert.equal(isCutAtTitle('The new president was George W. ', 'He won. ', 'Bush.'), true)
+  assert.equal(isCutAtTitle('Oranges are full of vitamin C. ', 'She is taller than I. ', 'They taste good.'), false)
+  assert.equal(isCutAtTitle('Dr. Smith thanked Mr. Lee.', 'It was late at last. '), false)
+  let halfOnly = 0
+  for (const name of readdirSync(path.join(dataDir, 'entries'))) {
+    const { entryId } = JSON.parse(readFileSync(path.join(dataDir, 'entries', name), 'utf8'))
+    for (const sense of formDictionary.entryById(entryId)?.senses ?? []) {
+      assert(sense.examples.every(({ source }) => !isErrorCorrectionGroup(source.groupId)), `${sense.senseId} shows a sentence from an error-correction task`)
+      const halves = sense.examples.filter(({ text }) => isHalfSentence(text)).length
+      // An option phrase (His acting talent.) is no reason to drop a cut-off sentence.
+      const body = sense.examples.some(({ text, source }) => !isHalfSentence(text) && source.locator?.option === undefined)
+      assert(halves === 0 || !body, `${sense.senseId} shows a cut-off sentence next to a whole one`)
+      halfOnly += halves > 0
+    }
+  }
+  assert(halfOnly > 0, 'senses whose only sentence is cut off keep it')
+  // The base section is about the page's own form (BUB-599): every sentence contains it and bolds it, not another form of
+  // the base verb ("the traffic demand that is there is being addressed"), and the counts are of that form.
+  const formRuntime = createPaperDictionaryRuntime({ rootDir, env: { QUESTION_BANK_PAPER_DICTIONARY: '1', QUESTION_BANK_OTTER_READS: 'git' } })
+  const skipped = new Set(readSenseSkipList(rootDir).ids)
+  let bolded = 0
+  for (const [form, base] of Object.entries(formBases)) {
+    const { formBase: section } = await formRuntime.entry({ entryId: base.ownId, context: { authMode: 'open' }, userId: `form-${form}` })
+    assert.equal(section.frequency, undefined, `${form}: no count without the index's paper total`)
+    // A form never judged to its base verb (amazed) lists no sense: the page keeps only the link to the base entry.
+    assert.equal(section.senses.length, base.senses.length, `${form}: the section lists the built senses`)
+    if (section.senses.length === 0) assert.equal(section.first, false, `${form}: nothing to put first`)
+    for (const { senseId } of section.senses) {
+      assert(skipped.has(base.entryId) || formSnapshot[form].judged.some(id => id === senseId), `${form}: ${senseId} was never judged for this form`)
+    }
+    for (const { senseId, examples } of section.senses) {
+      if (skipped.has(base.entryId)) assert.equal(examples.length, 1, `${form}: ${senseId} of a function word needs its picked sentence`)
+      for (const example of examples) {
+        const marked = example.highlightRanges.map(([start, end]) => [...example.text].slice(start, end).join('').toLowerCase())
+        assert.deepEqual(marked, [form], `${form}: ${senseId} shows and bolds the page's own form`)
+        bolded += 1
+      }
+    }
+  }
+  for (const [form, { examples }] of Object.entries(formBases)) for (const { group, text } of Object.values(examples)) {
+    assert(!isErrorCorrectionGroup(group) && !isCutAtTitle(text), `${form}: ${text} may not be an example`)
+  }
+  const rows = [{ paper: 'p', group: 'group:p:writing-short-error-correction', text: 'I found an rock.', before: '' },
+    { paper: 'p', group: 'group:p:reading-a', text: 'Green took the watch they had found.', before: 'Then Mr. ' },
+    { paper: 'p', group: 'group:p:reading-a', text: 'Jenna found the bread.', before: 'some milk. ' }]
+  assert.deepEqual(formSnapshotFrom(rows.map(row => ({ k: 'example', form: 'found', sense: 'w:find#s1', ...row })), 'now').forms.found.examples.map(item => item.text),
+    ['Jenna found the bread.'], 'error-correction and title-cut sentences stay out of the snapshot')
+  assert(bolded > 60, `the base sections were really checked (${bolded})`)
+  // The badge of the section: papers the reader cannot see are left out, real papers count as papers, mock ones as groups.
+  const [realPaper, realPaper2, mockPaper] = ['paper-gaokao-2021-i', 'paper-gaokao-2024-national-a', 'paper-mock-x-2026-03']
+  assert.deepEqual(formCounts({ [realPaper]: [3, 2], [realPaper2]: [1, 1], [mockPaper]: [5, 4] }, id => id === realPaper2),
+    { real: 3, papers: 1, mock: 5, mockGroups: 4, byYear: { 2021: 3 } })
+  const being = formCounts(formBases.being.counts, () => false)
+  assert(being.real > 0 && being.real < 200, 'being counts the word being, not all of be')
 
   // sense-moves.json moves (BUB-561): a withdrawn sense is gone from the entry files, so no page, packet or judge offers
   // it; its target is a live sense, never another withdrawn one. Data files keyed by sense must not keep it either.
@@ -432,7 +723,7 @@ import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsi
     matchKeysFor(new Map([['w:that-is', bare]])).get('w:that-is').fp, 'pattern.followedBy changes the fingerprint')
   verifyMatcherFieldsFingerprinted(real)
   assert.deepEqual(matchedBlock.value.strays, built.value('paper-x', merged).strays)
-  console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list')
+  console.log('ok otter matcher: textbook bold words indexed, unlisted words lookup-only, yiwuLists match the 2022 list, junior textbook lists match the entries')
 }
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-index-')))
@@ -1157,6 +1448,24 @@ async function verifyWriterWorker() {
     assert(lines.some(line => /wal peak this reconcile [\d.]+ MB/.test(line)), lines.join(' | '))
     assert(!lines.some(line => /checkpoint failed/.test(line)), lines.join(' | '))
   }
+  // The sense queue's index is optional: failing to build it (here its name is taken) must not stop the reconcile,
+  // and it is not tried again in the same run.
+  {
+    const lines = []
+    const capture = { info: line => lines.push(line), warn: line => lines.push(line) }
+    const file = path.join(root, 'no-queue-index.sqlite')
+    copyFileSync(referenceFile, file) // rows in it: on an empty file the index comes with the schema
+    const taken = openOtterIndex({ filePath: file })
+    taken.db.exec('DROP INDEX IF EXISTS occurrence_single_sense; CREATE TABLE occurrence_single_sense (x)')
+    taken.close()
+    const writer = createOtterWriter({ rootDir: root, openDatabase: openBank, paperAssetsDir: root, logger: capture, pauseMs: 0, entries,
+      env: { QUESTION_BANK_OTTER_INDEX_PATH: file }, loadPaper: (await import(loadPaperModule)).loadPaper })
+    assert(await writer.reconcile(), 'the reconcile finishes')
+    await writer.reconcile()
+    await writer.stop()
+    assert.equal(lines.filter(line => /single-sense index not built/.test(line)).length, 1, lines.join(' | '))
+  }
+  verifyEntryPaperPlans(referenceFile)
   const liveFile = path.join(root, 'live.sqlite')
   enable(liveFile)
   const lifetimeFile = path.join(root, 'lifetime.sqlite')
@@ -1458,6 +1767,39 @@ async function verifyReads(file, rootDir) {
   }
 }
 
+// BUB-653：按「词条 + 卷」查出现行的语句必须走词条的索引。侧库没有 sqlite_stat1，带 ORDER BY 时 SQLite 会改选 occurrence_paper，
+// 把整份卷的行读一遍；词条页「在卷子里」每个词条最多读 50 份卷，生产冷盘 6–8 秒，点词排在它后面。
+// 这里截下读接口真正执行的每条语句，逐条看查询计划，新写的语句也管得到。
+function verifyEntryPaperPlans(file) {
+  const index = openOtterIndex({ filePath: file, readOnly: true })
+  const prepare = DatabaseSync.prototype.prepare
+  const statements = new Set()
+  try {
+    DatabaseSync.prototype.prepare = function (sql) { statements.add(sql); return prepare.call(this, sql) }
+    for (const viewer of [{ staff: true }, { staff: false }]) {
+      const page = index.entryPassageGroups('w:address', { viewer })
+      if (viewer.staff) assert(page.groups.length > 0, 'the fixture entry is in some papers')
+      for (const senseId of Object.keys(page.facets.senses).slice(0, 1)) index.entryPassageGroups('w:address', { viewer, senseId })
+      index.listEntryPassagesFast('w:address', { viewer })
+      index.listEntryOccurrencesFast('w:address', { viewer })
+      index.entrySummaries(['w:address'], { viewer })
+    }
+  } finally {
+    DatabaseSync.prototype.prepare = prepare
+  }
+  try {
+    const perPaper = [...statements].filter(sql => /FROM occurrence\b/.test(sql) && /entry_id = \?/.test(sql) && /paper_id = \?/.test(sql))
+    assert(perPaper.length >= 2, `statements per entry and paper were captured: ${[...statements].length}`)
+    for (const sql of perPaper) {
+      const plan = index.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...Array((sql.match(/\?/g) ?? []).length).fill(null)).map(row => row.detail).join(' / ')
+      assert(!/occurrence_paper|SCAN/.test(plan), `reads a whole paper for one entry: ${plan}\n${sql}`)
+    }
+    console.log(`ok otter reads: ${perPaper.length} per-entry-per-paper statements go through the entry index`)
+  } finally {
+    index.close()
+  }
+}
+
 // 规划 12-16（that is 上线后没重建）：匹配器读到的词条字段都必须进 matchKeysFor 的指纹。
 // 用 Proxy 记下编译匹配器和匹配一份卷时读到的每个字段路径；每条路径要么在 FINGERPRINTED（下面逐条改它、断言指纹变），
 // 要么在 NOT_MATCHING（只被整对象展开复制、不影响匹配）。匹配器新读一个字段而这里没登记，就报错。
@@ -1500,7 +1842,9 @@ function verifyMatcherFieldsFingerprinted(real) {
       pattern: { ...entry.pattern, alternatives: [...entry.pattern.alternatives, ['look', 'ahead', 'to']] } })),
     'entry.pattern.inflects': () => changes('w:shake-off', entry => ({ ...entry, pattern: { ...entry.pattern, inflects: undefined } }), 'w:shake'),
     'entry.pattern.modifiers': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, modifiers: undefined } })),
+    'entry.pattern.swaps': () => changes('w:fill-the-gap', entry => ({ ...entry, pattern: { ...entry.pattern, swaps: { fill: ['plug'] } } })),
     'entry.pattern.tokens': () => changes('w:pay-attention', entry => ({ ...entry, pattern: { ...entry.pattern, tokens: ['pay', 'x', 'attention'] } })),
+    'entry.pattern.contexts': () => changes('w:kind-of', entry => ({ ...entry, pattern: { ...entry.pattern, contexts: undefined } })),
     'entry.pattern.followedBy': () => changes('w:that-is', entry => ({ ...entry, pattern: { ...entry.pattern, followedBy: undefined } })),
     // 下面四个只决定单词进不进索引：进不进就是有没有 key。
     'entry.lists': () => changes('w:look', entry => ({ ...entry, lists: [] })),
@@ -1515,6 +1859,14 @@ function verifyMatcherFieldsFingerprinted(real) {
     untagged.forms = untagged.forms.map(form => ({ ...form, tags: form.tags.filter(tag => tag !== 'plural') }))
     const pair = hand => new Map([['w:hand', hand], ['w:hand-in', real.get('w:hand-in')]])
     assert.notEqual(keyOf(pair(real.get('w:hand')), 'w:hand-in'), keyOf(pair(untagged), 'w:hand-in'), 'a plural tag of the first word reaches the phrase fingerprint')
+  }
+  {
+    // 宾语和前后文条件看一个词是不是动词（有没有 -ing 变形）：变了，这个词自己的指纹要变，含它的卷重配。
+    const noun = structuredClone(real.get('w:walk'))
+    noun.forms = noun.forms.filter(({ form }) => !form.endsWith('ing'))
+    const [was, now] = [real.get('w:walk'), noun].map(walk => matchKeysFor(new Map([['w:walk', walk]])))
+    assert.notEqual(was.get('w:walk').fp, now.get('w:walk').fp, 'verbhood reaches the word fingerprint')
+    assert(changedMatchKeys(was, now).sets.some(set => set.length === 1 && set[0] === 'walk'), 'and papers with the headword are rebuilt')
   }
   {
     // have a look 的护栏看全部动词变形（had seen a funny look）：别的动词的 participle 标签变了，它的指纹也要变。

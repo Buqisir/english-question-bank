@@ -21,6 +21,7 @@ import { fastProductSet, declareFastListening } from './lib-fast-products.mjs'
 import { GRAMMAR_REWORK_RULE, metadataReworkFeedback } from './metadata-rework.mjs'
 import { requireSimilarDependency, unfinishedVectorFill } from '../similar/after-publish.mjs'
 import { lectureProblemText, lectureSubmitProblems } from './lib-lecture-install.mjs'
+import { advanceListeningLectureReview, listeningLectureStop } from './lib-listening-lecture-review.mjs'
 import { DONE_SHEET_FILE, doneSheetHeadline, doneSheetLines } from './lib-done-sheet.mjs'
 import { onlyLookMissing, walkPartsNotRun, walkPartsText } from '../../shared/paper-qa/walkFindings.mjs'
 import { LOOK_REQUEST_FILE, walkLookItem } from '../paper-walk/look.mjs'
@@ -304,7 +305,9 @@ export async function agent(ctx, paper, label, role, prompt, outputs,
 }
 export function prepArgs(item) {
   declareFastListening({}, item.listening ?? null, item.audio)
-  return ['prep', item.paperId, ...(item.audio ? ['--audio', item.audio] : []),
+  // The batch hands its workers to Droid, which has no .claude/agents roles, so there is nothing to
+  // check: record general, and a cloud session that takes the paper over keeps to it (BUB-678).
+  return ['prep', item.paperId, '--general-workers', ...(item.audio ? ['--audio', item.audio] : []),
     ...(item.listening ? ['--listening', item.listening] : []), '--',
     '--paper-name', item.paperName, '--provenance', item.provenance.source,
     '--year', String(item.provenance.year), '--month', String(item.provenance.month),
@@ -443,6 +446,7 @@ async function repair(ctx, paper, result, attempt, tier = 'sol', previous = null
       `最后写 ${decision}：{"decision":"repaired|needs_code_fix|needs_owner|needs_main_review","reason":"中文结论","issuesResolved":false,"redoFrom":null}。`,
       '只有逐条解决 Materialization issues 后才能 issuesResolved:true。解决一条就从 Materialization 的 issues 数组删去该条，并在 edits 记一条（target 指向 #/issues，写明删了哪些 code）；后续生成候选要求该数组为空。仍有未解决的条目就保留它并写 issuesResolved:false。无需重建时 redoFrom:null；',
       `日志说「${FIGURES_LOOK}」时逐张看它列出的图：都对就在结论里加 "figuresChecked":true，不用追加 edits；框漏了画面或带进别的字，写 decision:"needs_main_review"，说明哪张、哪边。没有逐张看过不能写 true。`,
+      '停单可能一次列几项，每项都要处理。要合并段落（paragraph-join.mjs apply，会改 fast/state.json）或改校对底稿 drafts 的，不要动手，写 needs_main_review 并说明是哪一处。',
       '允许建议重建的最早阶段为 presentation，不可重放 OCR 上传或 materialize。',
       '最终回复也写 BATCH_REPAIR=repaired / needs_code_fix / needs_owner / needs_main_review。',
     ].join('\n'), [decision], { retries: 0 })
@@ -874,6 +878,12 @@ export function paperNameKey(name) {
   return String(name).normalize('NFKC').replace(/英语|试题|试卷|考试|高三|年级|学年|第[一二]学期/gu, '')
     .replace(/[\s()（）【】[\]「」“”"'·.,，、:：_-]/gu, '').toLowerCase()
 }
+// BUB-680: judged before the production lock. A stop inside `submit` would read as an unknown upload
+// and pause the whole batch.
+export function assertListeningLectureReviewed(subject) {
+  const stop = listeningLectureStop(subject, advanceListeningLectureReview(subject), { resume: '本批次 --retry' })
+  if (stop) throw new Blocked('needs_listening_review', `${stop.message}\n派工词在 fast/next.json，没有就重跑 fast-import.mjs finish ${subject.paperId}；处理完 --retry`)
+}
 async function submitPaper(ctx, paper) {
   const origin = reviewOrigin()
   if (!paper.done.submit) {
@@ -882,6 +892,7 @@ async function submitPaper(ctx, paper) {
     if (problems.length) {
       throw new Blocked('needs_lecture', `讲评不齐，不能送审：${lectureProblemText(problems)}。换本机绑定跑 preview-local 和 lecture，装回后 --retry`)
     }
+    assertListeningLectureReviewed({ paperId: paper.paperId, fast: fastDir(paper.paperId), paperDir: path.join(papersRoot, paper.paperId), state: fastState(paper.paperId) })
     await production(ctx, paper, 'submit', async () => {
       await health(ctx, origin, '送审前')
       const { ledger, ledgerPath, hashes } = await submissionGuard(ctx, paper, origin)

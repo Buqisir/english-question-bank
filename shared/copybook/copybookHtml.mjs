@@ -71,18 +71,21 @@ export const COPYBOOK_CSS = `
 .copybook-sheet .cb-timer { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.bodyTop - 1)}; height: ${mm(COPYBOOK_PAGE.timerStrip - 2)}; display: flex; align-items: flex-end; gap: 7mm; font-family: ${paperFontStack}; font-size: 3.3mm; line-height: 1.2; }
 .copybook-sheet .cb-timer i { display: inline-block; width: 11mm; border-bottom: 0.2mm solid var(--cb-ink); margin: 0 1mm; }
 .copybook-sheet .cb-timer .cb-timer-note { margin-left: auto; color: ${COPYBOOK_COLORS.muted}; font-size: 2.8mm; }
+.copybook-sheet .cb-title-tail { flex: none; white-space: pre; }
 .copybook-sheet .cb-day { font-weight: 400; margin-left: 2.5mm; }
 .copybook-sheet .cb-day i { display: inline-block; width: 7mm; border-bottom: 0.2mm solid var(--cb-ink); margin: 0 0.6mm; }
 .copybook-sheet .cb-a3 { display: flex; width: ${mm(2 * COPYBOOK_PAGE.width)}; height: ${mm(COPYBOOK_PAGE.height)}; overflow: hidden; break-after: page; page-break-after: always; }
 .copybook-sheet .cb-a3:last-child { break-after: auto; page-break-after: auto; }
 .copybook-sheet .cb-a3 > .workshop-print-page { flex: none; break-after: auto; page-break-after: auto; }
 .copybook-sheet .cb-head { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.top)}; height: ${mm(COPYBOOK_PAGE.headerHeight)}; display: flex; align-items: flex-end; justify-content: space-between; gap: 6mm; padding-bottom: 1.6mm; box-sizing: border-box; border-bottom: 0.25mm solid var(--cb-ink); font-family: ${paperFontStack}; }
-.copybook-sheet .cb-title { margin: 0; font-size: 5mm; line-height: 1.2; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copybook-sheet .cb-title { display: flex; align-items: baseline; margin: 0; font-size: 5mm; line-height: 1.2; font-weight: 700; min-width: 0; white-space: nowrap; }
+.copybook-sheet .cb-title-text { margin: -1mm 0; padding: 1mm 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .copybook-sheet .cb-name { flex: none; font-size: 3.5mm; line-height: 1.2; white-space: nowrap; display: flex; gap: 4mm; align-items: flex-end; }
 .copybook-sheet .cb-name i { display: inline-block; width: 24mm; border-bottom: 0.2mm solid var(--cb-ink); margin-left: 1mm; }
 .copybook-sheet .cb-name b { font-weight: 400; margin-left: 1mm; }
 .copybook-sheet .cb-foot { position: absolute; left: ${mm(COPYBOOK_PAGE.contentLeft)}; width: ${mm(COPYBOOK_PAGE.contentWidth)}; top: ${mm(COPYBOOK_PAGE.footerBaseline - 3)}; display: flex; justify-content: space-between; gap: 6mm; font-family: ${paperFontStack}; font-size: 2.8mm; line-height: 1.2; color: ${COPYBOOK_COLORS.muted}; }
-.copybook-sheet .cb-foot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copybook-sheet .cb-foot span:last-child { flex: none; white-space: nowrap; }
+.copybook-sheet .cb-foot span:first-child { margin: -1mm 0; padding: 1mm 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `
 
 function guidesSvg(items) {
@@ -123,10 +126,16 @@ function nameField(recipe, student) {
   return '<span class="cb-name"><span>班级<i></i></span><span>姓名<i></i></span></span>'
 }
 
+// Only the title itself is cut when it is too long; what follows it (the date
+// to fill in, 「· 答案」) always prints whole.
+function titleHtml(recipe, tail) {
+  return `<h1 class="cb-title"><span class="cb-title-text">${escapeHtml(recipe.title)}</span>${tail}</h1>`
+}
+
 // 一周练字册: 「周一 __月__日」 after the title.
 function dayLabel(page) {
   if (!page.day) return ''
-  return `<span class="cb-day">${COPYBOOK_DAY_NAMES[page.day - 1]}<i></i>月<i></i>日</span>`
+  return `<span class="cb-title-tail cb-day">${COPYBOOK_DAY_NAMES[page.day - 1]}<i></i>月<i></i>日</span>`
 }
 
 // 限时抄写: limit, time taken, words and pace, written in by the student.
@@ -168,8 +177,8 @@ function renderPageList(layout, { student = null } = {}) {
     `<section class="workshop-print-page copybook-page" data-copybook-page="${page.number}">`,
     guidesSvg(page.items),
     page.answer
-      ? `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)} · 答案</h1></header>`
-      : `<header class="cb-head"><h1 class="cb-title">${escapeHtml(recipe.title)}${dayLabel(page)}</h1>${nameField(recipe, student)}</header>`,
+      ? `<header class="cb-head">${titleHtml(recipe, '<span class="cb-title-tail"> · 答案</span>')}</header>`
+      : `<header class="cb-head">${titleHtml(recipe, dayLabel(page))}${nameField(recipe, student)}</header>`,
     timerStrip(page),
     ...page.items.filter(item => item.type === 'hand' || item.type === 'serif').map(item => textItem(item, handStack)),
     `<footer class="cb-foot"><span>${escapeHtml(source)}</span><span>${page.answer ? '答案 · ' : ''}第 ${page.number} / ${page.count} 页</span></footer>`,

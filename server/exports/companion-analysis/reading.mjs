@@ -1,10 +1,11 @@
 import { resolveFigureTextRegion } from '../../../shared/paper-canonical/richContent.mjs'
 import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText } from './blocks.mjs'
 import { answerData, answerOptionText, passageQuote, questionData } from './paper.mjs'
-import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, withoutClosingPunctuation } from './text.mjs'
+import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, trimOuterQuotes, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
 import { hasReadingLocate, passageSentences, resolveReadingLocate, stemLocateItems } from '../../paper-import-ai/readingLocate.mjs'
 import { isTableCell, passagePlace, readingProseParts, sentencePlace } from '../../../shared/analysis/readingProse.mjs'
+import { figureEvidenceTexts, figureOnlyEvidence, isFigureEvidence } from '../../../shared/analysis/figureEvidence.mjs'
 
 export { passagePlace }
 
@@ -86,9 +87,6 @@ function dataLocate(entry, question, group, correct) {
   }).locate
 }
 
-const OPENING_QUOTE = /^[“"‘']/u
-const CLOSING_QUOTE = /[”"’']$/u
-
 function markedHtml(text, marks) {
   const cuts = [...new Set([0, text.length, ...marks.flatMap(mark => [mark.start, mark.end])])]
     .filter(cut => cut >= 0 && cut <= text.length).sort((left, right) => left - right)
@@ -142,15 +140,22 @@ function locateExcerpt(locate, group) {
     const answer = [locate.answer.paragraphId, answerSentences, answerIndices]
     for (const selection of first ? [target, answer] : [answer, target]) add(...selection)
   }
+  const cut = pieces.map(({ paragraphId, start, end }) => {
+    const paragraph = texts.get(paragraphId)
+    while (end > start && /\s/u.test(paragraph[end - 1])) end -= 1
+    return paragraph.slice(start, end)
+  })
+  const whole = cut.join(' ')
+  const outer = trimOuterQuotes(whole)
   let html = ''
   pieces.forEach((piece, position) => {
     const previous = pieces[position - 1]
     const joined = previous && previous.paragraphId === piece.paragraphId && previous.index + 1 === piece.index
     let { start, end } = piece
     const paragraph = texts.get(piece.paragraphId)
-    while (end > start && /\s/u.test(paragraph[end - 1])) end -= 1
-    if (position === 0) while (start < end && OPENING_QUOTE.test(paragraph[start])) start += 1
-    if (position === pieces.length - 1) while (end > start && CLOSING_QUOTE.test(paragraph[end - 1])) end -= 1
+    end = start + cut[position].length
+    if (position === 0) start += outer.start
+    if (position === pieces.length - 1) end -= whole.length - outer.end
     const marks = []
     if (piece.paragraphId === locate.paragraphId) marks.push({ kind: 'cue', start: locate.cue.start - start, end: locate.cue.end - start })
     if (piece.paragraphId === locate.answer.paragraphId) marks.push({ kind: 'answer', start: locate.answer.start - start, end: locate.answer.end - start })
@@ -253,11 +258,19 @@ function locateWords(locate) {
     : `${gloss(locate.sourceZh)} → <b lang="en">${escapeHtml(locate.cue.text)}</b>${gloss(locate.cueZh)}`}`
 }
 
+// 「见图」 (BUB-655): which picture answers the question, and where to look on it.
+function renderFigureEvidence(evidence) {
+  const texts = figureEvidenceTexts(evidence)
+  return texts.length ? `<div class="evidence-quote"><span class="micro-heading">见图</span>${texts
+    .map(text => `<p>${escapeHtml(text)}</p>`).join('')}</div>` : ''
+}
+
 function renderSkeletonLocate(locate, entry, group, evidence) {
   const note = value => `<span class="locate-note">${escapeHtml(value)}</span>`
   let find = locate.find
   let skeleton
-  if (locate.by === 'options') skeleton = '核对选项'
+  if (figureOnlyEvidence(evidence)) skeleton = '看图'
+  else if (locate.by === 'options') skeleton = '核对选项'
   else if (locate.by === 'passage') {
     const named = entry?.similarityProfile?.subtype === 'paragraph-main-idea'
       ? [...new Set(array(evidence).map(item => passagePlace(group, item?.paragraphId)).filter(Boolean))] : []
@@ -276,6 +289,8 @@ function renderSkeletonLocate(locate, entry, group, evidence) {
 
 function renderDataLocate(locate, entry, question, group, evidence) {
   if (typeof locate.find === 'string') return renderSkeletonLocate(locate, entry, group, evidence)
+  // Nothing to go back to the passage for: the 见图 lines say where to look.
+  if (figureOnlyEvidence(evidence)) return ''
   if (locate.by === 'options') {
     // A method name alone tells the reader nothing: say where the correct
     // option comes from, in passage order, from its own evidence.
@@ -370,7 +385,7 @@ export function renderReadingGroup({ group, title, paperAsset, analysis, answers
     const entry = analysis?.questions?.[questionId]
     if (!question || !answer || !entry) return ''
     const correct = array(entry.optionAnalysis).find((option) => option?.label === answer)
-    const quotes = array(correct?.evidence).map(item => figures
+    const quotes = array(correct?.evidence).filter(item => !isFigureEvidence(item)).map(item => figures
       ? passageQuote(group, item.paragraphId, item.quote)
       : item.quote)
     if (figures) quotes.push(...readingAnnexQuotes(groupAnalysis, questionId, group, figures))
@@ -389,6 +404,7 @@ export function renderReadingGroup({ group, title, paperAsset, analysis, answers
       renderReadingStem(question, entry, locate),
       locate ? renderDataLocate(locate, entry, question, group, correct?.evidence) : renderLocate(entry, question, group, correct?.evidence),
       locate?.by === 'stem' ? renderLocateQuote(locate, group, correct, underlineTexts) : renderEvidenceQuote(quotes, underlineTexts),
+      renderFigureEvidence(correct?.evidence),
       renderCorrectOption(question, entry, answer, withoutClosingPunctuation(correct?.optionTranslationZh)),
       ...reasoning.map((item) => `<p class="analysis-prose">${renderProse(item, group)}</p>`),
       distractors.length > 0 ? `<div class="distractor distractor--reading"><div>${distractorRows(distractors).map((row) => `<p class="reading-distractor-item"><b>${row.map(item => escapeHtml(item.label)).join('、')} 项</b>${row.some(item => item.optionTranslationZh) ? `（${row.map(item => escapeHtml(item.optionTranslationZh || '')).join('；')}）` : ''}${renderTrapReason(row[0].trap, group)}</p>`).join('')}</div></div>` : '',

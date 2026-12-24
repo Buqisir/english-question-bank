@@ -26,7 +26,7 @@ function* assetDirs(dir) {
   }
 }
 
-async function samplePapers(root, load) {
+export async function samplePapers(root, load) {
   const { localPaper } = await load('scripts/paper-dictionary/dict-update/source.mjs')
   const papers = new Map()
   for (const base of PAPER_ROOTS) {

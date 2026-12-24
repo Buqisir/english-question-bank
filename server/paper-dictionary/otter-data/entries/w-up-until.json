@@ -14,6 +14,26 @@
         "up",
         "until"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "stay",
+          "stayed",
+          "stays",
+          "staying",
+          "tied",
+          "pick",
+          "picked",
+          "wake",
+          "woke",
+          "sit",
+          "sat",
+          "held",
+          "kept",
+          "keep"
+        ]
+      }
     ]
   },
   "ipa": {

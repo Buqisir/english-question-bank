@@ -4,12 +4,8 @@ import { ensurePromotionOperationShape, linkPromotionOperation, operationForExec
   promotionOperationError, publicPromotionAncestors, publicPromotionGuardId, readPromotionOperation,
   matchesPublicPromotionGuard, matchesPublicPromotionSource } from './promotionOperationStore.mjs'
 import { createHash, randomUUID } from 'node:crypto'
-import { readFile as readFileAsync } from 'node:fs/promises'
-import { gunzip } from 'node:zlib'
-import { promisify } from 'node:util'
 import {
   closeSync,
-  createReadStream,
   existsSync,
   mkdirSync,
   openSync,
@@ -23,6 +19,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { MEDIA_AI_CONFIRMATION_CHECKS } from '../../shared/paper-canonical/mediaPresentation.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { gunzipReviewFile, readReviewFileSync, reviewFileAtRest } from './reviewFileAtRest.mjs'
+import { openVerifiedReviewFile, storedReviewFileDigest } from './verifiedReviewFile.mjs'
 import { OCR_NUMBERING_REPORT_VERSION, validateOcrNumberingProjection } from '../../shared/ocrNumberingProjection.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { displayPaperRegion } from '../../shared/paperRegion.mjs'
@@ -45,6 +42,9 @@ import { restoreFinalizeError, runFinalizeWorker } from './runFinalizeWorker.mjs
 import { runReviewDetailWorker } from './runReviewDetailWorker.mjs'
 import { cacheableRevisionTask, revisionTaskKey, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { runReviewListWorker } from './runReviewListWorker.mjs'
+import { markLightReceipt, revisionListRows } from './revisionListRows.mjs'
+import { processMemoryMb } from '../observability.mjs'
+import { carriedFilesIssue, validateRemovedFiles } from './carriedFiles.mjs'
 import {
   buildImportReviewProjection,
   buildNck1SealedReviewProjection,
@@ -313,6 +313,7 @@ export function reviewBundleDigest(input) {
       : {}),
     producerBuildId: input.producerBuildId,
     files: input.files.map(fileDescriptor).sort((a, b) => a.path.localeCompare(b.path)),
+    ...(input.removedFiles?.length ? { removedFiles: input.removedFiles } : {}),
   })
 }
 
@@ -352,6 +353,10 @@ export function validateReviewBundleManifest(input) {
     throw storeError('IMPORT_REVIEW_SIZE_INVALID', 'Review bundle is too large', 413)
   }
   const publicPaper = ['web-import-review-bundle-v2', 'web-import-review-bundle-v3'].includes(input.schemaVersion)
+  let removedFiles
+  try { removedFiles = validateRemovedFiles(input.removedFiles) } catch (error) {
+    throw storeError('IMPORT_REVIEW_FILES_INVALID', error.message, 400)
+  }
   const manifest = {
     schemaVersion: input.schemaVersion,
     paperId,
@@ -394,6 +399,7 @@ export function validateReviewBundleManifest(input) {
       : { analysisDigest: requiredString(input.analysisDigest, 'analysisDigest', 160) }),
     producerBuildId: requiredString(input.producerBuildId, 'producerBuildId', 200),
     files,
+    ...(removedFiles.length ? { removedFiles } : {}),
     resolvesIssueIds: Array.isArray(input.resolvesIssueIds)
       ? [...new Set(input.resolvesIssueIds.map((id) => requiredString(id, 'issueId', 100)))]
       : [],
@@ -733,6 +739,15 @@ function revisionRow(row) {
   }
 }
 
+// Every revision of a paper, newest first, without the two long lists of an OCR receipt.
+function lightRevisions(db, paperId) {
+  return revisionListRows(db, paperId).map(row => {
+    const revision = revisionRow(row)
+    markLightReceipt(revision.approval)
+    return revision
+  })
+}
+
 function issueRow(row) {
   if (!row) return null
   return {
@@ -890,10 +905,14 @@ export const PROJECTION_CACHE_LIMIT = 4
 export const DETAIL_VIEW_CACHE_LIMIT = 32
 export const PARTS_CACHE_LIMIT = 8
 
+// `packetBytes` is the size of the worker packet a value was deserialized from. A Buffer inside the
+// value is a view of that whole packet, so the packet can stay in memory for as long as the value.
 function boundedCache(limit) {
   const entries = new Map()
+  const packets = new Map()
   return {
     get size() { return entries.size },
+    get packetMb() { return Math.round([...entries.keys()].reduce((sum, key) => sum + packets.get(key), 0) / 1024 ** 2) },
     has: key => entries.has(key),
     get(key) {
       if (!entries.has(key)) return undefined
@@ -902,13 +921,14 @@ function boundedCache(limit) {
       entries.set(key, value)
       return value
     },
-    set(key, value) {
+    set(key, value, packetBytes = 0) {
       entries.delete(key)
       entries.set(key, value)
-      while (entries.size > limit) entries.delete(entries.keys().next().value)
+      packets.set(key, packetBytes)
+      while (entries.size > limit) this.delete(entries.keys().next().value)
       return this
     },
-    delete: key => entries.delete(key),
+    delete: key => { packets.delete(key); return entries.delete(key) },
   }
 }
 
@@ -924,13 +944,6 @@ function sha256File(filePath) {
     return `sha256:${hash.digest('hex')}`
   } finally { closeSync(descriptor) }
 }
-async function sha256FileAsync(filePath) {
-  const hash = createHash('sha256')
-  for await (const chunk of createReadStream(filePath, { highWaterMark: 64 * 1024 })) {
-    hash.update(chunk)
-  }
-  return `sha256:${hash.digest('hex')}`
-}
 
 // Storage rule S4: digest of a stored revision file's original bytes, whether
 // it rests whole or compressed (reviewFileAtRest.mjs).
@@ -938,19 +951,6 @@ function storedFileSha(atRest, file) {
   return atRest.compressed
     ? sha256(gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength))
     : sha256File(atRest.filePath)
-}
-// Decompresses on the thread pool so a large legacy rule file does not block
-// the event loop; output past the manifest length counts as changed.
-const gunzipAsync = promisify(gunzip)
-async function storedFileShaAsync(atRest, file) {
-  if (!atRest.compressed) return sha256FileAsync(atRest.filePath)
-  try {
-    return sha256(await gunzipAsync(await readFileAsync(atRest.filePath), { maxOutputLength: file.byteLength + 1 }))
-  } catch (error) {
-    // Undecodable or oversized output means changed bytes; I/O errors surface.
-    if (/^Z_/.test(error?.code || '') || error?.code === 'ERR_BUFFER_TOO_LARGE') return null
-    throw error
-  }
 }
 
 export function createImportReviewStore({
@@ -988,6 +988,8 @@ export function createImportReviewStore({
   // Route parts (print/pagination/source references) are larger; keep fewer,
   // and apart from detail views so they never evict those.
   const partsCache = boundedCache(PARTS_CACHE_LIMIT)
+  const cacheStats = () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size,
+    detailPacketMb: detailViewCache.packetMb, partsPacketMb: partsCache.packetMb })
   const detailViewsInFlight = new Map()
   const paperListMetadataCache = new Map()
   const targetBuild = targetBuildIdentity || reviewBuildIdentityProvider()
@@ -1122,8 +1124,7 @@ export function createImportReviewStore({
   // bundles retain their existing identity and behavior when the base is absent.
   function assertOcrGenerationBase(db, manifest, ownRevisionId = null) {
     if (reviewKind(manifest) !== 'ocr' || !manifest.expectedBaseRevisionId) return
-    const revisions = db.prepare('SELECT * FROM import_review_revisions WHERE paper_id = ? AND void_receipt_json IS NULL')
-      .all(manifest.paperId).map(revisionRow)
+    const revisions = lightRevisions(db, manifest.paperId).filter(item => !item.voidedUpload)
     const base = revisions.find(item => item.id === manifest.expectedBaseRevisionId)
     const latestId = db.prepare('SELECT latest_revision_id FROM import_review_papers WHERE paper_id = ?')
       .get(manifest.paperId)?.latest_revision_id
@@ -1139,7 +1140,9 @@ export function createImportReviewStore({
       throw storeError('IMPORT_REVIEW_OCR_GENERATION_INVALID',
         'Explicit OCR generation requires an approved OCR base, unchanged sources, new evidence and no Candidate or competing operation')
     }
-    if (manifest.confirmationRevision) deriveOcrConfirmationRevision(manifest, base)
+    if (manifest.confirmationRevision) {
+      deriveOcrConfirmationRevision(manifest, revisionRow(db.prepare('SELECT * FROM import_review_revisions WHERE id = ?').get(base.id)))
+    }
   }
 
   function createRevision(rawManifest, { actor = 'internal' } = {}) {
@@ -1170,6 +1173,25 @@ export function createImportReviewStore({
     } catch (error) {
       timer.finish(error)
       throw error
+    }
+  }
+
+  // An out-of-date tool must not drop a reviewed file unseen, so the server compares, not only the tools.
+  // The base is the newest finished Candidate: an OCR revision may be the latest one in between. Checked at
+  // registration, and again at finalize for drafts whose base finished, or whose tool registered them, before.
+  function assertCarriedFiles(db, manifest) {
+    if (reviewKind(manifest) !== 'candidate') return
+    const rows = db.prepare(`
+      SELECT manifest_json FROM import_review_revisions
+      WHERE paper_id = ? AND finalized_at IS NOT NULL AND void_receipt_json IS NULL
+      ORDER BY revision_number DESC
+    `).iterate(manifest.paperId)
+    for (const row of rows) {
+      const base = JSON.parse(row.manifest_json)
+      if (reviewKind(base) !== 'candidate') continue
+      const issue = carriedFilesIssue(base.files ?? [], manifest)
+      if (issue) throw storeError('IMPORT_REVIEW_CARRIED_FILE_MISSING', issue)
+      return
     }
   }
 
@@ -1227,6 +1249,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return { revision: revisionRow(existing), created: false }
         }
+        assertCarriedFiles(db, manifest)
         db.prepare(`
           INSERT INTO import_review_papers (paper_id, paper_name, created_at, updated_at)
           VALUES (?, ?, ?, ?)
@@ -1424,7 +1447,7 @@ export function createImportReviewStore({
     const files = storedRevisionFiles(revision)
     for (const file of files) {
       const atRest = storedRevisionFileAtRest(revision, file)
-      if (await storedFileShaAsync(atRest, file) !== file.sha256) {
+      if (await storedReviewFileDigest(atRest, file) !== file.sha256) {
         throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', `Stored file changed: ${file.path}`)
       }
     }
@@ -1524,6 +1547,12 @@ export function createImportReviewStore({
   async function finalizeUploadedRevision(revisionId, { metrics = {} } = {}) {
     const timer = finalizationTimer(revisionId, metrics)
     const finishActivity = beginReviewActivity('finalize')
+    // BUB-662: the finalize process's own peak, and what this server still holds afterwards.
+    const finalizeUsage = {}
+    const recordMemory = () => {
+      metrics.memoryMb = { workerPeak: finalizeUsage.peakTreeRssBytes ? Math.round(finalizeUsage.peakTreeRssBytes / 1024 ** 2) : null,
+        ...processMemoryMb(), caches: cacheStats() }
+    }
     let release
     try {
       release = await acquireRevisionUpload(revisionDirectory(revisionId))
@@ -1546,15 +1575,18 @@ export function createImportReviewStore({
         }, {
           onPhase: name => timer.phase(name),
           deduplicateSealedFiles,
+          usage: finalizeUsage,
         })
         // The executing-server identity uses its trusted worker too; computing
         // the module graph here synchronously would block concurrent requests.
         if (prepared.contentSubject) prepared.targetBuildId = (await targetBuild.fresh()).targetBuildId
       }
       const revision = finalizeRevisionMeasured(revisionId, timer, prepared, status)
+      recordMemory()
       timer.finish()
       return revision
     } catch (error) {
+      recordMemory()
       timer.finish(error)
       throw error
     } finally { release(); finishActivity() }
@@ -1596,21 +1628,21 @@ export function createImportReviewStore({
       assertStoredRevisionFiles(status.revision)
       timer.phase('projection')
     }
-    const projection = prepared?.projection || (projectRevision === buildImportReviewProjection
+    // BUB-662: the finalize process sends back the detail view, not the full projection.
+    const projection = prepared?.detailView || (projectRevision === buildImportReviewProjection
       ? finalizeProjection(directory, status.revision, { evidenceBase: finalizedEvidenceBase(status.revision) })
       : projectRevision(directory, {
         reviewKind: status.revision.reviewKind,
         requireAnalyses: status.revision.reviewKind === 'candidate',
         expectedCandidateDigest: status.revision.candidateDigest,
       }))
+    const sourceDocuments = prepared ? prepared.sourceDocuments : projection.manifest?.documents
     timer.phase('identityAndReport')
     assertProjectionIdentity(projection, status.revision)
     if (status.revision.reviewKind === 'candidate'
-      && projection.importProfile === 'public-paper-v1' && projection.manifest?.documents) {
-      const originalSourceDigest = nck1OcrSourceSetDigest(projection.manifest.documents)
-      const requiresReport = withDb(false, (db) => db.prepare(`
-        SELECT manifest_json, approval_receipt_json FROM import_review_revisions WHERE paper_id = ?
-      `).all(status.revision.paperId).some((row) => {
+      && projection.importProfile === 'public-paper-v1' && sourceDocuments) {
+      const originalSourceDigest = nck1OcrSourceSetDigest(sourceDocuments)
+      const requiresReport = withDb(false, (db) => revisionListRows(db, status.revision.paperId).some((row) => {
         if (reviewKind(parseJson(row.manifest_json, {})) !== 'ocr') return false
         const receipt = parseJson(row.approval_receipt_json)
         return receipt?.candidateReportRequired === true && receipt.sourceSetDigest === originalSourceDigest
@@ -1633,7 +1665,7 @@ export function createImportReviewStore({
         throw storeError('IMPORT_REVIEW_OCR_CORRECTION_RECEIPT_INVALID', 'Report does not match the exact server-held OCR receipt and original sources')
       }
       validateAgentOcrCorrectionReceipt(report, receipt,
-        JSON.parse(new TextDecoder().decode(projection.sourceInput.materializationBytes)))
+        JSON.parse(new TextDecoder().decode(prepared ? prepared.materializationBytes : projection.sourceInput.materializationBytes)))
     }
     timer.phase('inventory')
     if (projectRevision === buildImportReviewProjection) {
@@ -1700,6 +1732,7 @@ export function createImportReviewStore({
           db.exec('COMMIT')
           return
         }
+        assertCarriedFiles(db, current.manifest)
         db.prepare(`
           UPDATE import_review_revisions
           SET state = 'superseded', updated_at = ?
@@ -1729,7 +1762,9 @@ export function createImportReviewStore({
           }
         }
         if (current.reviewKind === 'candidate') {
-          saveProductPreview(db, current, rendererId, projection, sealedPublicationManifestDigest)
+          if (prepared?.previewError) throw restoreFinalizeError(prepared.previewError)
+          saveProductPreview(db, current, rendererId, prepared?.preview || productPreviewRow(current, projection),
+            sealedPublicationManifestDigest)
           appendReviewCompatibility(db, finalizedIdentity, baseline, comparison)
         }
         db.exec('COMMIT')
@@ -1738,7 +1773,9 @@ export function createImportReviewStore({
         throw error
       }
     })
-    projectionCache.set(revisionId, projection)
+    // Opening the paper, or adding an issue, right after finalize reads this instead of rebuilding it.
+    if (prepared) detailViewCache.set(taskCacheKey(status.revision, DETAIL_TASK), projection, prepared.detailPacketBytes)
+    else projectionCache.set(revisionId, projection)
     return getRevision(revisionId)
   }
 
@@ -1935,9 +1972,7 @@ export function createImportReviewStore({
       SELECT * FROM import_review_papers WHERE paper_id = ?
     `).get(paperId))
     if (!paper) throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Paper not found', 404)
-    const revisions = withDb(false, (db) => db.prepare(`
-      SELECT * FROM import_review_revisions WHERE paper_id = ? ORDER BY revision_number DESC
-    `).all(paperId).map(revisionRow))
+    const revisions = withDb(false, db => lightRevisions(db, paperId))
     const issues = withDb(false, (db) => db.prepare(`
       SELECT * FROM import_review_issues WHERE paper_id = ? ORDER BY created_at DESC
     `).all(paperId).map(issueRow))
@@ -1967,6 +2002,10 @@ export function createImportReviewStore({
         : cachedProjectionOnly ? projectionCache.get(latest.id) || cachedDetailView(latest) || null
           : projectionOrCachedView(latest.id))
       : null
+    // The one confirmation the page may compare with, whole. A status answer keeps the marked light one.
+    const historical = revisions.find(revision => revision.id === latestProjection?.ocrCorrectionReport?.ocrRevisionId)
+    const historicalOcrReport = (historical && !cachedProjectionOnly
+      ? getRevision(historical.id) : historical)?.approval?.correctionReport || null
     const visibleStructure = latestProjection?.consumption?.visibleStructure || []
     const sourceVisuals = latestProjection?.sourceVisuals || []
     const mediaDerivations = (latestProjection?.mediaDerivations || []).map(
@@ -2000,8 +2039,7 @@ export function createImportReviewStore({
       mediaConfirmations,
       ocrReview: latestProjection?.ocrReview || null,
       ocrCorrectionReport: latestProjection?.ocrCorrectionReport || null,
-      historicalOcrReport: revisions.find((revision) =>
-        revision.id === latestProjection?.ocrCorrectionReport?.ocrRevisionId)?.approval?.correctionReport || null,
+      historicalOcrReport,
       ocrCorrectionReportBinding: latestProjection?.ocrCorrectionReport ? {
         historical: {
           revisionId: latestProjection.ocrCorrectionReport.ocrRevisionId,
@@ -2115,9 +2153,9 @@ export function createImportReviewStore({
     let pending = cacheable ? detailViewsInFlight.get(key) : null
     if (!pending) {
       pending = runReviewDetailWorker(directory, revision, task)
-        .then(({ result, error }) => {
+        .then(({ result, error, packetBytes }) => {
           assertProjectionIdentity(result, revision)
-          if (cacheable && !error) resultCache.set(key, result)
+          if (cacheable && !error) resultCache.set(key, result, packetBytes)
           return { result, error }
         })
       if (cacheable) {
@@ -2144,15 +2182,18 @@ export function createImportReviewStore({
     return paperDetail(paperId, { projectionView: { revisionId: latest.id, projection } })
   }
 
-  function saveProductPreview(db, revision, rendererId, projection, sealedPublicationManifestDigest = null) {
-    const payload = buildProductPreviewPayload(revision, projection)
+  function productPreviewRow(revision, projection) {
+    const json = JSON.stringify(buildProductPreviewPayload(revision, projection))
+    return { json, payloadDigest: digestJson(JSON.parse(json)) }
+  }
+
+  function saveProductPreview(db, revision, rendererId, { json, payloadDigest }, sealedPublicationManifestDigest = null) {
     // Small derived Screen data only: no original documents, MP3/PDF bytes,
     // source rasters or new approval authority. Keep it in the same DB snapshot.
-    const json = JSON.stringify(payload)
     db.prepare(`INSERT INTO import_review_product_previews
       (revision_id, bundle_digest, renderer_build_id, payload_digest, payload_json, sealed_publication_manifest_digest)
       VALUES (?, ?, ?, ?, ?, ?)`).run(revision.id, revision.bundleDigest, rendererId,
-      digestJson(JSON.parse(json)), json, sealedPublicationManifestDigest)
+      payloadDigest, json, sealedPublicationManifestDigest)
   }
 
   function sealedPublicationCommitmentForRevision(revisionId) {
@@ -2238,6 +2279,14 @@ export function createImportReviewStore({
     return { revision, preview, compatibility: withDb(false, db => compatibilityFor(db, revision)) }
   }
 
+  // The request-path twin: the same checks, hashing the revision's files (65 MB
+  // median, 160 MB at most in production) without holding the event loop.
+  async function productPreviewForRevisionAsync(revisionId) {
+    const { revision, preview } = storedProductPreviewForRevision(revisionId)
+    await assertStoredRevisionFilesAsync(revision)
+    return { revision, preview, compatibility: withDb(false, db => compatibilityFor(db, revision)) }
+  }
+
   function originalReviewEvidenceForRevision(revisionId) {
     const { revision, preview } = productPreviewForRevision(revisionId)
     const baseline = withDb(false, db => checkedStoredReviewSubject(db.prepare(
@@ -2251,7 +2300,7 @@ export function createImportReviewStore({
     return { revision, preview, subject: baseline.subject }
   }
 
-  function verifiedFileForRead(revisionId, relativePath) {
+  function finalizedRevisionFile(revisionId, relativePath) {
     const revision = getRevision(revisionId)
     const file = Array.isArray(revision?.manifest?.files)
       ? revision.manifest.files.find(file => file?.path === relativePath)
@@ -2260,17 +2309,38 @@ export function createImportReviewStore({
       throw storeError('IMPORT_REVIEW_NOT_FOUND', 'Finalized revision file not found', 404)
     }
     const atRest = reviewFileAtRest(resolveReviewFile(revisionDirectory(revisionId), relativePath), relativePath)
+    return { revision, file, atRest }
+  }
+  const changedRevisionFile = () =>
+    storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+
+  // BUB-584: how a request serves or checks a revision file (verifiedReviewFile.mjs).
+  // The caller must close() the result unless it streams it.
+  async function openVerifiedFile(revisionId, relativePath, { signal, keepBytes } = {}) {
+    const { revision, file, atRest } = finalizedRevisionFile(revisionId, relativePath)
+    return { revision, file, ...await openVerifiedReviewFile({ atRest, file, changed: changedRevisionFile, signal, keepBytes }) }
+  }
+  async function readVerifiedFile(revisionId, relativePath) {
+    const { revision, file, bytes, close } = await openVerifiedFile(revisionId, relativePath, { keepBytes: true })
+    await close()
+    return { revision, file, bytes: bytes() }
+  }
+
+  // Synchronous: small JSON files and the publication process only. A request
+  // that serves a file or checks a large one uses openVerifiedFile.
+  function verifiedFileForRead(revisionId, relativePath) {
+    const { revision, file, atRest } = finalizedRevisionFile(revisionId, relativePath)
     if (atRest?.compressed) {
       // Storage rule S4: hand out the original bytes; there is no whole file to stream.
       const bytes = gunzipReviewFile(readFileSync(atRest.filePath), file.byteLength)
       if (bytes.byteLength !== file.byteLength || sha256(bytes) !== file.sha256) {
-        throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+        throw changedRevisionFile()
       }
       return { revision, file, filePath: null, readBytes: () => bytes }
     }
     const filePath = atRest?.filePath
     if (!filePath || statSync(filePath).size !== file.byteLength || sha256File(filePath) !== file.sha256) {
-      throw storeError('IMPORT_REVIEW_FILE_DIGEST_MISMATCH', 'Revision file is missing or changed')
+      throw changedRevisionFile()
     }
     return { revision, file, filePath, readBytes: () => readFileSync(filePath) }
   }
@@ -2531,7 +2601,8 @@ export function createImportReviewStore({
         'Media confirmation must bind the latest reviewable revision',
       )
     }
-    const { projection } = projectionForRevision(revisionId)
+    // Digests only, which the cached detail view has too.
+    const projection = projectionOrCachedView(revisionId)
     const derivation = projection.mediaDerivations?.find((candidate) =>
       candidate.mediaId === mediaId)
     if (
@@ -4271,9 +4342,10 @@ export function createImportReviewStore({
     detailViewForRevision,
     revisionTask,
     revisionTaskSource,
-    cacheStats: () => ({ projections: projectionCache.size, detailViews: detailViewCache.size, parts: partsCache.size }),
+    cacheStats,
     prepareProductPreview,
     productPreviewForRevision,
+    productPreviewForRevisionAsync,
     originalReviewEvidenceForRevision,
     sealedPublicationCommitmentForRevision,
     projectionForRevision,
@@ -4287,6 +4359,8 @@ export function createImportReviewStore({
     withPromotionContentGuard,
     releaseShippingGuard,
     verifiedFileForRead,
+    openVerifiedFile,
+    readVerifiedFile,
     revisionDirectory,
     updateIssue,
     updateIssueAsync,

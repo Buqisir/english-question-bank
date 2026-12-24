@@ -24,6 +24,27 @@
         "in",
         "demand"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "changes",
+          "change",
+          "rise",
+          "rises",
+          "increase",
+          "increases",
+          "growth",
+          "drop",
+          "drops",
+          "fall",
+          "surge",
+          "decrease",
+          "decline",
+          "jump",
+          "shift"
+        ]
+      }
     ]
   },
   "ipa": {

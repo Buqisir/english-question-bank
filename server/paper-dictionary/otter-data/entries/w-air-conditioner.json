@@ -1,0 +1,74 @@
+{
+  "entryId": "w:air-conditioner",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "air-conditioner"
+  ],
+  "pattern": {
+    "tokens": [
+      "air",
+      "conditioner"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "air",
+        "conditioner"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "air conditioners",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "air-conditioners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "air conditioner",
+  "senses": [
+    {
+      "senseId": "w:air-conditioner#s1",
+      "pos": "n.",
+      "glossZh": "空调；空调机",
+      "note": "air-conditioning 指空调系统、空气调节。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

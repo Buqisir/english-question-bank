@@ -56,7 +56,7 @@ import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclass
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
-import { applyReviewedParagraphJoins, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
+import { applyReviewedParagraphJoins, moveWritingRefs, verifyParagraphJoinReview, PARAGRAPH_JOIN_REVIEW_FILE, PARAGRAPH_JOIN_REVIEW_INPUT_KEY } from '../paper-import/paragraphJoinReview.mjs'
 import { applyWritingGivensReview, verifyWritingGivensReview, WRITING_GIVENS_REVIEW_FILE, WRITING_GIVENS_REVIEW_INPUT_KEY } from '../paper-import/writingGivensReview.mjs'
 import {
   NCK1_IMAGE_BUNDLE_MEDIA_TYPE,
@@ -2987,14 +2987,7 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
         if (![left, right].every(block => writingRefs.includes(block.nodeId))) {
           throw new Error('Cross-page paragraph join must keep writing prompt and response blocks distinct')
         }
-        writingRefs.splice(writingRefs.indexOf(right.nodeId), 1)
-        for (const ref of [
-          ...Object.values(variant.situation ?? {}),
-          ...(variant.contentRequirements ?? []).map(requirement => requirement.contentRef),
-          variant.wordCountRuling?.sourceRef,
-        ]) {
-          if (ref?.blockId === right.nodeId) ref.blockId = left.nodeId
-        }
+        moveWritingRefs(variant, right.nodeId, left.nodeId)
       }
     }
   } catch (error) {

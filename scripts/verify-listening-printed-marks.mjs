@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 听力原文里印着的题号（BUB-638）：读出时去掉，偏移、依据原句和连读标注一起跟着走；存着的原文不动。
+// 听力原文里印着的题号（BUB-638、BUB-665）：读出时去掉，偏移、依据原句和连读标注一起跟着走；存着的原文不动。
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { listeningAnalysisForReading, stripPrintedQuestionMarks } from '../shared/listening-sentences/printedQuestionMarks.mjs'
+import { listeningAnalysisForReading, stripPrintedQuestionMarks, withoutPrintedMarks } from '../shared/listening-sentences/printedQuestionMarks.mjs'
 import { questionMarkRuns, quoteRanges, rangesInPiece } from '../shared/analysis/questionMarks.mjs'
 import { CONNECTED_SPEECH_SCHEMA } from '../shared/listening-connected-speech/format.mjs'
 import { bindToAnalysis, sentenceTextSha } from '../server/listening-connected-speech/store.mjs'
@@ -134,6 +134,46 @@ test('marks labelled on the stored halves of a wrapped sentence land on the merg
   const bound = bindToAnalysis({ segments: { s: { accent: 'us' } }, sentences: { 's:3': mark(head, 'in'), 's:4': mark(tail, 'the paper') } }, stored)
   const { en } = listeningAnalysisForReading(stored).materials.s.sentences[2]
   assert.deepEqual(bound.segments.s.sentences['s:3'].map(item => en.slice(item.from, item.to)), ['in', 'the paper'])
+})
+
+// 46 份卷用圆括号，大多印在依据句后面（BUB-665）；一段里有几道题，每道的引文就是它自己。
+const several = (text, quotes, translationZh = '') => ({ materials: { s: { segmentId: 's', transcript: text, translationZh,
+  questionIds: Object.keys(quotes).map(number => `question:listening:${number}`),
+  sentences: Object.values(quotes).map((quote, index) => ({ id: `s:${index + 1}`, en: quote, utf16Start: text.indexOf(quote),
+    utf16End: text.indexOf(quote) + quote.length, passes: [{ start: index, end: index + 0.9 }] })) } },
+questions: Object.fromEntries(Object.entries(quotes).map(([number, quote]) => [`question:listening:${number}`, question(number, quote)])) })
+
+test('round-bracket numbers go wherever they stand, and other numbers in brackets stay', () => {
+  const read = stripPrintedQuestionMarks(several(
+    'W: It is stealing my attention. (6)\nM: Jason, (6) (7) are you in? (7)\nW: See the bus (20), (8,9)we go（8）. So good(Q9)! In (1999) she (8,20) won (08).',
+    { 6: 'It is stealing my attention. (6)', 7: 'are you in?', 8: 'we go（8）.', 9: 'So good(Q9)!' },
+    '女：它分散我的注意力。（6）\n男：在吗（20）？'))
+  const { transcript: text, sentences, translationZh } = read.materials.s
+  assert.equal(text, 'W: It is stealing my attention.\nM: Jason, are you in?\nW: See the bus (20), we go. So good! In (1999) she (8,20) won (08).')
+  assert.deepEqual(sentences.map(item => item.en), ['It is stealing my attention.', 'are you in?', 'we go.', 'So good!'])
+  for (const item of sentences) assert.equal(text.slice(item.utf16Start, item.utf16End), item.en)
+  assert.equal(read.questions['question:listening:6'].evidence.quote, 'It is stealing my attention.')
+  assert.equal(translationZh, '女：它分散我的注意力。\n男：在吗（20）？')
+})
+
+// 听写单存着当时的句子，播放时按它找回现在的句子（server/listening-dictation/sources.mjs）。
+test('a dictation sentence saved with its number still matches the sentence read now', () => {
+  for (const saved of ['[6]② I work at home.', 'I work at home. (6)', 'I work（6） at home.', '(8,9)I work at home.', 'I work at home(Q6).', '⑥I work at home.']) {
+    assert.equal(withoutPrintedMarks(saved), withoutPrintedMarks('I work at home.'), saved)
+  }
+  assert.notEqual(withoutPrintedMarks('I work (hard) at home.'), withoutPrintedMarks('I work at home.'))
+})
+
+test('a circled number goes when it is a question number, and stays when it is a footnote', () => {
+  const numbered = stripPrintedQuestionMarks(several('M: ⑥I just paid. ⑥⑦And so on.', { 6: 'I just paid.', 7: 'And so on.' }, '男：⑥我刚付了。⑦等等。'))
+  assert.equal(numbered.materials.s.transcript, 'M: I just paid. And so on.')
+  assert.equal(numbered.materials.s.translationZh, '男：我刚付了。等等。')
+  // 发音注释的脚注：号码不是本段的题，或者正好和题号一样、但后面是中文注释。圆括号的题号照样去掉。
+  const other = stripPrintedQuestionMarks(several('M: ⑥I just paid. (6) ②Fine.', { 6: 'I just paid.' }, '男：⑥我刚付了。'))
+  assert.equal(other.materials.s.transcript, 'M: ⑥I just paid. ②Fine.')
+  assert.equal(other.materials.s.translationZh, '男：⑥我刚付了。')
+  const noted = several('M: ①I listened.\n①本句中 night long 连读。', { 1: 'I listened.' })
+  assert.equal(stripPrintedQuestionMarks(noted), noted)
 })
 
 test('the page route and the companion PDF both use the rule', async () => {

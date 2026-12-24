@@ -8,7 +8,9 @@
       "get",
       "out",
       "of",
-      "your",
+      {
+        "slot": "one's"
+      },
       "comfort",
       "zone"
     ],
@@ -19,7 +21,9 @@
         "get",
         "out",
         "of",
-        "your",
+        {
+          "slot": "one's"
+        },
         "comfort",
         "zone"
       ]

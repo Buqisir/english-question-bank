@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { cloudSecret } from '../lib/cloudEnv.mjs'
+import { fetchThroughDeploy } from '../lib/serverYielding.mjs'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import {
@@ -51,11 +53,14 @@ import {
   reviewBundleFilePathsForProjection,
   resolveReviewFile,
   retainedCandidateBinding,
+  PUBLIC_SEARCH_METADATA_FILE_NAME,
+  searchMetadataIssue,
   validateAgentOcrCorrectionSidecar,
   withRetainedReviewEvidence,
 } from '../../server/import-review/revisionProjection.mjs'
 import { compileNck1MaterializationCandidatePreview, importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { validateInlineBlankTextBoundaries } from '../../shared/paper-canonical/inlineBlankBoundaries.mjs'
+import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { buildPreprocessingReport } from '../../server/paper-import/preprocessingReport.mjs'
 import {
   prepareSpellingReview,
@@ -79,7 +84,6 @@ import {
 import {
   finalizePublicSearchMetadata,
   preparePublicSearchMetadataRequest,
-  validatePublicSearchMetadata,
 } from '../../server/paper-import-ai/publicSearchMetadata.mjs'
 import { publishUniversalNck1Import } from '../../server/paper-import/publisher.mjs'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
@@ -93,6 +97,7 @@ import { reuseSealedOcrConfirmation } from './lib-sealed-ocr-resume.mjs'
 import { checkOcrGenerationPlan, planOcrGeneration } from './lib-ocr-generation.mjs'
 import { assertImportSubmissionReady } from './lib-import-submit-gate.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
+import { carriedFilesIssue, validateRemovedFiles } from '../../server/import-review/carriedFiles.mjs'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { LISTENING_REVIEW_VERSION, assertListeningUploadBudget } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
@@ -168,7 +173,7 @@ function agentUsername() {
 }
 
 function agentPassword(username) {
-  const supplied = String(process.env.QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD || '')
+  const supplied = cloudSecret('QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD')
   if (supplied) return supplied
   try {
     return execFileSync('security', ['find-generic-password', '-a', username, '-s', AGENT_KEYCHAIN_SERVICE, '-w'], {
@@ -236,14 +241,14 @@ async function api(
   const credentialHeaders = connection?.headers ?? (credential === 'shipping'
     ? { authorization: `Bearer ${shippingToken()}` }
     : await agentCredentialHeaders(targetOrigin))
-  const response = await fetch(`${targetOrigin}${pathname}`, {
+  const response = await fetchThroughDeploy(() => fetch(`${targetOrigin}${pathname}`, {
     ...init,
     redirect: 'error',
     headers: {
       ...credentialHeaders,
       ...(init.headers || {}),
     },
-  })
+  }))
   const contentType = response.headers.get('content-type') || ''
   if (binary && response.ok) {
     return {
@@ -378,7 +383,12 @@ export async function uploadReviewBundle(paperDir, manifest, timelinePath = path
   }).catch(error => { if (local) throw error; throw new Error(`UNKNOWN: ${error.message}`, { cause: error }) })
 }
 
-export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId, retained = null) {
+function removedFilesOption() {
+  const file = option('--removed-files')
+  return file ? validateRemovedFiles(requiredJson(path.resolve(file), 'removed files')) : []
+}
+
+export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buildId = producerBuildId(), approvedBaseRevisionId, retained = null, removedFiles = removedFilesOption()) {
   const initializationPath = path.join(paperDir, 'signals', 'source-intake-initialization.json')
   const initialization = existsSync(initializationPath)
     ? JSON.parse(readFileSync(initializationPath, 'utf8'))
@@ -424,6 +434,7 @@ export function reviewManifest(paperDir, projection, resolvesIssueIds = [], buil
       : { analysisDigest: projection.analysisDigest }),
     producerBuildId: buildId,
     files: fileDescriptors(paperDir, reviewBundleFilePathsForProjection(paperDir, projection), { audit: true, retained }),
+    ...(removedFiles.length ? { removedFiles } : {}),
     resolvesIssueIds,
   }
   return { ...manifest, bundleDigest: reviewBundleDigest(manifest) }
@@ -476,7 +487,30 @@ export function prepareReviewPush(paperDir, { resolvesIssueIds = [], expectedBas
     projection = buildLocalReviewProjection(paperDir, options)
   }
   assertLecturesRender(projection)
-  return { manifest: reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained), projection }
+  assertSearchMetadataUsed(paperDir, projection, loaded)
+  const manifest = reviewManifest(paperDir, projection, resolvesIssueIds, undefined, expectedBaseRevisionId, retained)
+  const base = hydratedEvidenceBase(paperDir)?.revision
+  const dropped = base && base.id === manifest.expectedBaseRevisionId ? carriedFilesIssue(base.manifest.files, manifest) : null
+  if (dropped) fail(dropped)
+  return { manifest, projection }
+}
+
+// The projection leaves invalid search metadata out with a warning; a push stops there and names what to fix.
+function assertSearchMetadataUsed(paperDir, projection, loaded) {
+  const file = resolveReviewFile(paperDir, PUBLIC_SEARCH_METADATA_FILE_NAME)
+  if (!projection.importProfile || projection.publicSearchMetadataDigest || !existsSync(file)) return
+  let sidecar
+  try { sidecar = JSON.parse(readFileSync(file, 'utf8')) } catch (error) { fail(`${PUBLIC_SEARCH_METADATA_FILE_NAME} 不是有效的 JSON：${error.message}`) }
+  const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest: projection.sourceDigest, candidateDigest: projection.candidateDigest })
+  fail(searchMetadataMessage(sidecar, issue))
+}
+
+export function searchMetadataMessage(sidecar, issue) {
+  const [, index, rest] = /^\$\.groups\[(\d+)\]\.?(.*)$/u.exec(issue?.path ?? '') ?? []
+  const group = sidecar?.groups?.[Number(index)]
+  const question = group?.metadata?.questions?.[Number(/questions\[(\d+)\]/u.exec(rest ?? '')?.[1])]?.questionId
+  const where = group ? `题组 ${group.groupId}${question ? `，${question}` : ''}，字段 ${rest || '整组'}` : `字段 ${issue?.path ?? '未知'}`
+  return `${PUBLIC_SEARCH_METADATA_FILE_NAME} 不合格，不能送审：${where}：${issue?.message ?? '校验没有通过'}（${issue?.code ?? 'UNKNOWN'}）`
 }
 
 const correctionFile = 'agent-ocr-correction-report-v2.json'
@@ -507,13 +541,22 @@ export function strandedUploads(status, ...reports) {
   })
 }
 
+// ocr-revision-declaration.json names the OCR revision whose text it corrects. A Review that has never
+// received this paper has no such revision (the base was a local one): it takes the whole corrected
+// confirmation as its first OCR revision, so nobody has to move the file away (BUB-667).
+export function ocrDeclarationNeedsBase(paperDir, revisions, current = null) {
+  return existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))
+    && revisions.some(revision => revision.id !== current?.id)
+}
+
 async function freezeSubmission(paperId, paperDir, fast, status) {
   const read = file => JSON.parse(readFileSync(file, 'utf8'))
   const resolves = resolvedIssueIds()
   const originDir = path.join(fast, 'submissions', encodeURIComponent(origin()))
   mkdirSync(originDir, { recursive: true })
   const inputs = fileDescriptors(paperDir, reviewBundleFilePaths(paperDir, null, hydratedEvidenceBase(paperDir)))
-  const key = digestJson({ inputs, resolves, base: hydratedEvidenceBase(paperDir)?.revision.id,
+  const removedFiles = removedFilesOption()
+  const key = digestJson({ inputs, resolves, ...(removedFiles.length ? { removedFiles } : {}), base: hydratedEvidenceBase(paperDir)?.revision.id,
     initialization: existsSync(path.join(paperDir, 'signals/source-intake-initialization.json')) && read(path.join(paperDir, 'signals/source-intake-initialization.json')).baseRevisionId })
   const directory = path.join(originDir, key.slice(7))
   const seal = path.join(directory, 'submission.json')
@@ -548,7 +591,7 @@ async function freezeSubmission(paperId, paperDir, fast, status) {
       assertSubmissionPaper(paperId, projection)
       let ocr = matchingOcr(status.revisions, projection)
       if (!ocr || ocr.state === 'uploading') {
-        if (status.latest && status.latest.id !== ocr?.id || existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))) {
+        if (status.latest && status.latest.id !== ocr?.id || ocrDeclarationNeedsBase(paperDir, status.revisions, ocr)) {
           fail('UNKNOWN: 需要核对 OCR generation 基线')
         }
         const input = ocrBundleInput(paperId, projection)
@@ -697,17 +740,23 @@ async function grammarBlankQc(command) {
     const out = option('--out')
     if (!out) fail('grammar-blank-qc-queue requires --out <queue.json>')
     const all = process.argv.includes('--all') ? '&all=1' : ''
-    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=2000${all}`)
+    const queue = await api(`/api/grammar-single-blank/qc-queue?limit=5000${all}`)
     writeFileSync(path.resolve(out), `${JSON.stringify(queue, null, 1)}\n`)
     console.log(JSON.stringify({ items: queue.items?.length ?? 0, total: queue.total, stats: queue.stats }))
     return
   }
   const file = option('--file')
   if (!file) fail('push-grammar-blank-qc requires --file <qc-upload.json>')
-  const result = await api('/api/grammar-single-blank/qc', {
-    method: 'PUT', headers: { 'content-type': 'application/json' }, body: readFileSync(path.resolve(file)),
-  })
-  console.log(JSON.stringify({ ...result, status: 'grammar_blank_qc_uploaded' }))
+  // 服务器一次最多收 1 MB，分批传；同一条重传只是覆盖，中断了重跑即可。
+  const { schemaVersion, entries } = requiredJson(path.resolve(file), '质检结果')
+  const all = Object.entries(entries ?? {})
+  for (let start = 0; start < all.length; start += 400) {
+    const batch = Object.fromEntries(all.slice(start, start + 400))
+    const result = await api('/api/grammar-single-blank/qc', {
+      method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ schemaVersion, entries: batch }),
+    })
+    console.log(JSON.stringify({ ...result, sent: Math.min(start + 400, all.length), of: all.length, status: 'grammar_blank_qc_uploaded' }))
+  }
 }
 
 async function pushRevision(paperId) {
@@ -1265,7 +1314,8 @@ async function pushOcrReview(paperId) {
   const generation = planPath ? await checkOcrGenerationPlan(
     JSON.parse(readFileSync(path.resolve(planPath), 'utf8')), ocrGenerationContext(paperId, projection),
   ) : null
-  if (!generation && existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))) {
+  if (!generation && existsSync(path.join(paperDir, 'ocr-revision-declaration.json'))
+    && ocrDeclarationNeedsBase(paperDir, (await productionStatus(paperId)).revisions)) {
     fail('OCR text revision requires --ocr-generation-plan')
   }
   const input = {
@@ -1753,7 +1803,7 @@ function finalizeSearchMetadata(paperId) {
   const authored = requiredJson(path.resolve(input), 'authored search metadata')
   const sidecar = finalizePublicSearchMetadata({
     authored,
-    materialization: loaded.materialization,
+    materialization: projectEffectiveAnswers(loaded.materialization, loaded.answerCorrections),
     sourceDigest: candidate.source.sha256,
     candidateDigest: candidate.candidateDigest,
   })
@@ -1767,8 +1817,8 @@ function verifySearchMetadata(paperId) {
   const { loaded, candidate } = summaryCandidate(paperDir)
   const filePath = path.join(paperDir, 'public-search-metadata-v1.json')
   const sidecar = requiredJson(filePath, 'public-search-metadata-v1.json')
-  const issues = validatePublicSearchMetadata({ sidecar, materialization: loaded.materialization, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest })
-  if (issues.length) fail(`${issues[0].code}: ${issues[0].message}`)
+  const issue = searchMetadataIssue({ sidecar, loaded, sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest })
+  if (issue) fail(`${issue.code}: ${issue.message}`)
   console.log(JSON.stringify({ paperId, publicSearchMetadataDigest: sha256(readFileSync(filePath)), groups: sidecar.groups.length, status: 'search_metadata_verified' }, null, 2))
 }
 
@@ -1837,6 +1887,8 @@ async function approvedLocalReview(paperId) {
     status.latest.manifest.resolvesIssueIds || [],
     approval.producerBuildId,
     status.latest.manifest.expectedBaseRevisionId || null,
+    null,
+    status.latest.manifest.removedFiles ?? [],
   )
   if (
     !exactFileDescriptors(localManifest.files, status.latest.manifest.files)
@@ -2172,6 +2224,16 @@ export function softPublishBody(status, revisionId) {
 // waiting and posting again cannot double-publish. Other failures still never replay.
 export const SOFT_PUBLISH_MEMORY_BUSY_EXIT = 75
 const MEMORY_BUSY = Symbol('memory-busy')
+// BUB-651: the server may wait 150 s for memory and then up to 300 s for the result (a publication
+// that also has to run its compatibility check first can take longer still), while
+// Node's fetch gives up on response headers after 300 s and would report a publication that
+// is still running as failed. Same dispatcher (and proxy), longer wait; running out of it is
+// still an unknown result that is never replayed.
+export const SOFT_PUBLISH_WAIT_MS = 600_000
+export function patientDispatcher(waitMs = SOFT_PUBLISH_WAIT_MS) {
+  return { dispatch: (options, handler) => globalThis[Symbol.for('undici.globalDispatcher.1')]
+    .dispatch({ ...options, headersTimeout: waitMs, bodyTimeout: waitMs }, handler) }
+}
 export async function withMemoryBusyRetry(post, {
   attempts = 3, delayMs = 60_000, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
@@ -2188,8 +2250,11 @@ export async function withMemoryBusyRetry(post, {
 }
 export const softPublishMemoryBusy = MEMORY_BUSY
 
+// Loaded on use: checks copy this file next to only its static imports.
+const prepareSearchPhrases = async (...args) => (await import('../search-phrases/after-publish.mjs')).prepareSearchPhrasesAfterPublish(...args)
+
 export async function softPublish(paperId, { request = api, requireDependency = requireSimilarDependency,
-  fill = fillSimilarVectorsAfterPublish } = {}) {
+  fill = fillSimilarVectorsAfterPublish, phrases = prepareSearchPhrases } = {}) {
   const revisionId = option('--revision')
   if (!/^rev-[a-f0-9-]{36}$/u.test(revisionId || '')) fail('soft-publish requires --revision <exact latest Candidate revision ID>')
   // repair.mjs and fast-import.mjs fill the vectors after they have recorded the publish. Called
@@ -2204,13 +2269,15 @@ export async function softPublish(paperId, { request = api, requireDependency = 
   if (error) fail(error)
   if (skip) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'owner_promotes', reason: skip }, null, 2))
+    console.error(`⚠ Owner 转正后还要查这卷的搜法：node scripts/import-pipeline/review.mjs search-phrases-pending --paper ${paperId} --out <file>`)
     if (fillHere) reportVectors(vectorFillAfterOwnerPublish(paperId))
     return
   }
   if (fillHere) requireDependency()
   const result = await withMemoryBusyRetry(() => request(
     `/api/import-agent-reviews/papers/${encodeURIComponent(paperId)}/revisions/${encodeURIComponent(revisionId)}/soft-publish`,
-    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      dispatcher: patientDispatcher() },
   ))
   if (result === MEMORY_BUSY) {
     console.log(JSON.stringify({ paperId, revisionId, status: 'memory_busy' }, null, 2))
@@ -2226,7 +2293,13 @@ export async function softPublish(paperId, { request = api, requireDependency = 
     return
   }
   expireDoneSheet(path.join(root, 'imports/ocr-proofread', paperId, 'fast'), `软发布了 ${revisionId}，还没重查`)
-  if (fillHere) reportVectors(fill(paperId))
+  if (fillHere) {
+    reportVectors(fill(paperId))
+    // BUB-631: batches publish through this command, so a paper whose summaries changed kept no search
+    // phrases (4 Guangzhou papers, 32 groups). Warn only, and last, so that it stays in a tailed log.
+    // A fresh directory each run: rerunning must not clear what the workers already wrote.
+    await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-soft-publish-${paperId}-`)))
+  }
 }
 
 async function requestPublication(paperId) {
@@ -2427,7 +2500,7 @@ async function main() {
   else if (command === 'redeem-publication') await redeemPublication(paperId)
   else if (command === 'release-ship-guard') await releaseShipGuard(paperId, issueId)
   else fail(
-    'Usage: review.mjs push <paperId> [--with-teaching-analyses] [--resolves issue-1,issue-2] | '
+    'Usage: review.mjs push <paperId> [--with-teaching-analyses] [--resolves issue-1,issue-2] [--removed-files removed.json] | '
       + 'search-sidecar-input <paperId> --revision rev-id [--output input.json] | get-search-sidecar <paperId> --revision rev-id [--output sidecar.json] | upload-search-sidecar <paperId> --revision rev-id --input sidecar.json | '
       + 'prepare-listening-review <paperId> --output <request.json> | finalize-listening-review <paperId> --input <review.json> | verify-listening-review <paperId> | '
       + 'prepare-listening-instruction-correction <paperId> --slot <listening slot> --count 1|2 --output <request.json> | finalize-listening-instruction-correction <paperId> --input <correction.json> | verify-listening-instruction-correction <paperId> | '

@@ -12,6 +12,8 @@ import { parseNotebookGloss, parseNotebookHeadword } from '../server/vocabulary-
 import { runRoutes } from '../server/router/index.mjs'
 import { createVocabularyNotebookRoutes } from '../server/vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from '../server/vocabulary-notebook/runtime.mjs'
+import { createWordReviewRuntime } from '../server/word-review/runtime.mjs'
+import { createSourceNames, groupName } from '../server/paper-title/sourceNames.mjs'
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { matcher } from './paper-dictionary/dict-update/match.mjs'
 import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
@@ -110,7 +112,7 @@ function paperFixture({ paperId = 'paper-a', revision = 'rev-1', body = textA, t
     paperTitle: title,
     publicationDigest: null,
     versionName: 'v1',
-    groups: new Map([['reading-a', { label: 'A篇', order: 0 }], ['reading-b', { label: 'B篇', order: 1 }]]),
+    groups: new Map([['reading-a', { order: 0 }], ['reading-b', { order: 1 }]]),
   }
 }
 const papers = new Map([['paper-a', paperFixture()], ['paper-b', paperFixture({ paperId: 'paper-b', title: '2025 二模', body: 'Their approach was new.' })]])
@@ -125,8 +127,11 @@ const placeReads = whole => whole && {
   listPaperBlocks: (...args) => whole.listPaperOccurrences(...args)?.blocks ?? null,
   listBlockOccurrences: (paperId, blockKey, ...args) => whole.listPaperOccurrences(paperId, ...args)?.rows.filter(row => row.blockKey === blockKey) ?? null,
 }
+// BUB-646: names are read when shown, from the paper index in the server.
+const sourceNames = createSourceNames({ titleOf: paperId => papers.get(paperId)?.paperTitle ?? null })
 function makeRuntime(file, extra = {}) {
   return createVocabularyNotebookRuntime({
+    sourceNames,
     rootDir: dir,
     openUserDatabase: database(file),
     loadPaper: (paperId) => {
@@ -220,8 +225,82 @@ check('words paginate with a cursor', page1.items.length === 2 && page1.nextCurs
 check('words filter by paper', runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).items.every(item => item.paperCount >= 1)
   && runtime.listWords('local', { paperId: 'paper-b' }, { viewer }).total === 1)
 const list = runtime.listPapers('local').papers
-check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 届高三一模英语'
+check('paper list title comes from the current paper', list.find(item => item.paperId === 'paper-a')?.paperTitle === '2026 一模'
   && list.find(item => item.paperId === 'paper-b')?.entryCount === 1)
+
+// BUB-646: a saved word keeps ids only, and nothing a student reads shows an id, a placeholder or the paper's
+// printed instructions: every way to save (selection v1, one anchor v2, batch, listening), every place that shows it,
+// with and without a readable title.
+const REAL_PAPER = 'paper-gaokao-2021-eight-provinces-jan'
+const REAL_GROUP = 'group-2021-eight-provinces-jan-cloze'
+const instruction = '第三部分 语言运用 阅读下面短文，从每题所给的 A、B、C、D 四个选项中选出可以填入空白处的最佳选项。'
+const realPaper = paperFixture({ paperId: REAL_PAPER, title: instruction })
+for (const stream of realPaper.source.streams) if (stream.groupId === 'reading-a') stream.groupId = REAL_GROUP
+realPaper.groups = new Map([[REAL_GROUP, { order: 0 }], ['reading-b', { order: 1 }]])
+const realAnchor = (sentence, start, end) => ({ groupId: REAL_GROUP, paragraphId: 'para-a1', blockKind: 'paragraph', sentence, start, end })
+for (const [title, expected] of [['2021 年普通高等学校招生全国统一考试适应性考试（八省联考）', '2021 八省联考 1 月'], [null, '2021 八省联考 1 月']]) {
+  const file = `source-names-${title ? 'title' : 'none'}.sqlite`
+  papers.set(REAL_PAPER, realPaper)
+  const shown = makeRuntime(file, { sourceNames: createSourceNames({ titleOf: () => title }) })
+  await shown.add('local', v1Body('reading-a/body', firstAt, firstAt + 8, 'approach', 'names-v1', REAL_PAPER))
+  await shown.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'names-v2',
+    item: { paperId: REAL_PAPER, anchor: realAnchor(1, 4, 15) } })
+  const saved = await shown.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'names-batch', items: [
+    { paperId: REAL_PAPER, anchor: realAnchor(2, 4, 10) },
+    { paperId: REAL_PAPER, anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+      sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
+  ] })
+  const db = database(file)()
+  const stored = db.prepare('SELECT DISTINCT paper_title AS title, group_label AS label FROM vocabulary_notebook_occurrences').all()
+  db.close()
+  const words = shown.listWords('local', {}, { viewer })
+  const views = [words, shown.listPapers('local'), await shown.listPaper('local', REAL_PAPER, { viewer }), await shown.marks('local', REAL_PAPER, { viewer })]
+  for (const item of words.items) views.push(await shown.getWordDetail('local', item.wordId, { viewer }))
+  const names = []
+  const collect = value => {
+    if (!value || typeof value !== 'object') return
+    for (const [key, inner] of Object.entries(value)) {
+      if (typeof inner === 'string' && ['paperTitle', 'groupTitle', 'groupLabel', 'label'].includes(key)) names.push(inner)
+      else collect(inner)
+    }
+  }
+  views.forEach(collect)
+  for (const label of Object.values(views[3].groups)) names.push(label)
+  check(`every saved word stores ids only (${title ? 'title known' : 'no title'})`, saved.results.every(item => item.created)
+    && stored.length === 1 && stored[0].title === '' && stored[0].label === '', JSON.stringify({ saved, stored }))
+  check(`names shown are the paper and the question type (${title ? 'title known' : 'no title'})`,
+    JSON.stringify([...new Set(names)].sort()) === JSON.stringify([expected, '完形填空', '听力'].sort()), JSON.stringify([...new Set(names)]))
+}
+check('an unknown paper or group never shows its id', createSourceNames().sourceLabel({ paperId: 'paper-mock-somewhere-2026-03', groupId: 'group-x-unknown' }) === '2026 模拟卷'
+  && createSourceNames({ titleOf: () => { throw new Error('index closed') } }).paperName('paper-gaokao-2024-national-a') === '2024 全国甲卷' && groupName('') === '')
+for (const title of ['paper-mock-somewhere-2026-03', 'paper', '未命名试卷', '第三部分 语言运用（共两节，满分 30 分）', '第一节 阅读下列短文，从每题所给的选项中选出最佳选项', '阅读下面短文，在空白处填入适当的内容',
+  '第II卷 阅读', '第Ⅱ卷 阅读', '第 二 节 完形', '第六节', '听力部分', '完形填空', '语言知识运用']) {
+  check(`a placeholder title is not shown (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') === '2026 模拟卷')
+}
+for (const title of ['第二卷 2026届高三名校联考', '第1卷 名校联考']) {
+  check(`a real title that starts with a volume number is kept (${title})`, createSourceNames({ titleOf: () => title }).paperName('paper-mock-somewhere-2026-03') !== '2026 模拟卷')
+}
+{
+  const secret = makeRuntime('source-names-closed.sqlite', { sourceNames: createSourceNames({ titleOf: () => '2026 杭州一模' }) })
+  const closed = await secret.listPaper('local', 'paper-mock-zhejiang-hangzhou-2026-03', { viewer })
+  check('the name of a paper the reader cannot open, with nothing saved from it, is not told',
+    !closed.available && !JSON.stringify(closed).includes('杭州'), JSON.stringify(closed))
+  const paperId = 'paper-mock-zhejiang-hangzhou-2026-03'
+  const answers = []
+  const ask = async run => { try { answers.push(await run()) } catch (error) { answers.push({ code: error.code, message: error.message }) } }
+  await ask(() => secret.marks('local', paperId, { viewer }))
+  await ask(() => secret.add('local', v1Body('reading-a/body', 0, 5, 'three', 'closed-v1', paperId)))
+  await ask(() => secret.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'closed-v2', item: { paperId, anchor: realAnchor(1, 4, 15) } }))
+  await ask(() => secret.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'closed-batch', items: [{ paperId, anchor: { source: 'listening',
+    groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3', sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } }] }))
+  await ask(() => secret.listPapers('local'))
+  await ask(() => secret.listWords('local', {}, { viewer }))
+  await ask(() => createWordReviewRuntime({ openUserDatabase: database('source-names-closed.sqlite'),
+    sourceNames: createSourceNames({ titleOf: () => '2026 杭州一模' }), glossOf: secret.glossFor }).queue('local', { viewer }))
+  check('no notebook or review answer tells the name either, and nothing can be saved from that paper', answers.length === 7
+    && !JSON.stringify(answers).includes('杭州') && answers[4].papers.length === 0 && answers[5].total === 0 && answers[6].cards.length === 0, JSON.stringify(answers))
+}
+papers.delete(REAL_PAPER)
 
 // BUB-497: the paper list reads the reader's publication rows, never a paper's files; availability follows
 // who is asking, and every other field stays as it was.
@@ -251,7 +330,7 @@ check('staff can open both', JSON.stringify(availability(listedBy(staffActor))) 
 const counts = papersList => JSON.stringify(papersList.map(({ paperId, entryCount, occurrenceCount, lastAddedAt }) =>
   [paperId, entryCount, occurrenceCount, lastAddedAt]))
 check('counts and order are unchanged', counts(asStudent) === counts(list))
-check('the title is the one stored when the word was added', asStudent.every(item => item.paperTitle
+check('the title does not depend on who is asking', asStudent.every(item => item.paperTitle
   === list.find(other => other.paperId === item.paperId).paperTitle))
 publish('paper-a', 'withdrawn')
 check('a withdrawn paper lists as not openable', listedBy(staffActor).find(item => item.paperId === 'paper-a').available === false)
@@ -262,15 +341,15 @@ check('public to staff-only: closed for students, open for staff',
 check('the list never loads a paper', paperLoads === 0)
 bank.close()
 const detail = await runtime.listPaper('local', 'paper-a', { viewer })
-const entryA = detail.revisions[0].groups.find(group => group.groupLabel === 'A篇').entries.find(entry => entry.headword === 'approach')
+const entryA = detail.revisions[0].groups.find(group => group.groupLabel === '阅读 A').entries.find(entry => entry.headword === 'approach')
 check('per-paper view keeps the v1 shape with focus params', entryA.contexts.length === 3
   && entryA.contexts.every(context => context.alignment === 'exact' && context.focus?.sentence >= 1))
 const marked = await runtime.marks('local', 'paper-a', { viewer })
 check('marks list every exact occurrence on the current paper', marked.marks.length >= 5 && marked.marks.every(mark => mark.anchor.blockHash))
 check('marks carry gloss, group title and a mastery slot', marked.marks.every(mark => mark.gloss && 'pending' in mark.gloss
-  && mark.groupTitle === marked.groups[mark.groupId] && mark.mastery === null) && marked.groups['reading-a'] === 'A篇')
+  && mark.groupTitle === marked.groups[mark.groupId] && mark.mastery === null) && marked.groups['reading-a'] === '阅读 A')
 check('contexts give the span in UTF-16 and code points and the group title', entryA.contexts.every(context =>
-  context.source.groupTitle === 'A篇' && context.source.spanCodePoints?.start === context.anchor.start
+  context.source.groupTitle === '阅读 A' && context.source.spanCodePoints?.start === context.anchor.start
   && context.source.sentenceText.slice(context.source.selectionInSentence.start, context.source.selectionInSentence.end) === 'approach'))
 const withFrequency = makeRuntime('user.sqlite', {
   frequencyReader: ids => new Map(ids.map(id => [id, { gaokao: 30, mock: 395, papers: 25, realPapers: 37, byYear: { 2024: 2 }, years: [2024] }])),
@@ -610,7 +689,7 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   const beingId = contextOf(judgedRead, 'being').contextId ?? contextOf(judgedRead, 'being').occurrenceId
   await movedRuntime.enrich('local', beingId, { context: { authMode: 'enforced', session: { role: 'owner', accountKind: 'human', userId: 'local' } }, requestId: 'r' })
   const enriched = database('moved.sqlite')()
-  check('filling it in stores the sense judged at that place', enriched.prepare("SELECT gloss_zh FROM vocabulary_notebook_occurrences WHERE surface = 'being'").get().gloss_zh === placed.glossZh)
+  check('filling it in stores no gloss of a dictionary word, only the ids', enriched.prepare("SELECT gloss_zh FROM vocabulary_notebook_occurrences WHERE surface = 'being'").get().gloss_zh === null)
   enriched.close()
   index = null
   check('saved sense ids are not rewritten', JSON.stringify(stored()) === JSON.stringify(['being w:being#s4', 'found w:found#s4']), stored().join())
@@ -721,6 +800,66 @@ await enrichRuntime.enrich('local', toEnrich.contextId, { context: {}, requestId
 const enrichedContext = (await enrichRuntime.listPaper('local', 'paper-a', { viewer })).revisions[0].groups[0].entries[0].contexts[0]
 check('an otter word needs no model sense pick; the translation is still stored', senseCalls === senseBefore
   && enrichedContext.translationZh && enrichedContext.glossZh === otter.entryById('w:approach').senses[0].glossZh)
+
+// ---- review cards read the gloss from the dictionary, whatever way the word was saved --------------------
+
+{
+  // BUB-657: only a word saved alone was filled in afterwards; a card of a batch-saved word had an empty back.
+  const file = 'review-gloss.sqlite'
+  let shownOtter = otter
+  const source = 'The researchers adopted a different approach. They look forward to it.'
+  papers.set('paper-gloss', paperFixture({ paperId: 'paper-gloss', body: source }))
+  const saving = makeRuntime(file, { getOtterDictionary: () => shownOtter,
+    lookupWord: surface => ({ lexicalKey: `lemma:${surface}`, headword: surface, lexicalStrategy: 'dictionary', pronunciations: [], candidates: [], choices: [] }) })
+  const review = createWordReviewRuntime({ openUserDatabase: database(file), sourceNames, glossOf: saving.glossFor, glossesReady: saving.glossesReady })
+  const at = word => ({ groupId: 'reading-a', paragraphId: 'para-a1', blockKind: 'paragraph', sentence: source.indexOf(word) > 44 ? 2 : 1,
+    start: source.indexOf(word) % 45, end: source.indexOf(word) % 45 + word.length })
+  const where = source.indexOf('approach')
+  await saving.add('local', v1Body('reading-a/body', where, where + 8, 'approach', 'gloss-selection', 'paper-gloss'))
+  await saving.add('local', { schemaVersion: 'vocabulary-notebook-add-v2', clientMutationId: 'gloss-single',
+    item: { paperId: 'paper-gloss', anchor: at('different'), entryId: 'w:different', senseId: 'w:different#s1' } })
+  const batched = await saving.addBatch('local', { schemaVersion: 'vocabulary-notebook-batch-v1', clientMutationId: 'gloss-batch', items: [
+    { paperId: 'paper-gloss', anchor: at('adopted') },
+    { paperId: 'paper-gloss', anchor: at('look forward to'), entryId: 'w:look-forward-to' },
+    { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's3',
+      sentenceText: 'I can’t find my keys anywhere.', start: 16, end: 20, audio: { startMs: 3200, endMs: 5100 } } },
+    { paperId: 'paper-gloss', anchor: { source: 'listening', groupId: 'listening-1', segmentId: 'seg-1', sentenceId: 's4',
+      sentenceText: 'A thistle stood there.', start: 2, end: 2 + 7, audio: { startMs: 5200, endMs: 6100 } } },
+  ] })
+  const cards = () => Object.fromEntries(review.queue('local', { viewer }).cards.map(card => [card.headword, card]))
+  const first = cards()
+  const senseOf = id => shownOtter.entryById(id).senses[0]
+  const wanted = { approach: 'w:approach', different: 'w:different', adopt: 'w:adopt', 'look forward to': 'w:look-forward-to', key: 'w:key', thistle: 'x:thistle' }
+  check('every way of saving gives the back of the card its part of speech and gloss', batched.results.every(item => item.created)
+    && Object.keys(first).length === 6 && Object.entries(wanted).every(([word, id]) => first[word]?.pos && first[word].pos === senseOf(id).pos
+      && first[word].glosses['zh-Hans'] === senseOf(id).glossZh), JSON.stringify({ batched, cards: Object.values(first).map(card => [card.headword, card.pos, card.glosses]) }))
+  const listed = saving.listWords('local', {}, { viewer }).items
+  check('the notebook shows the same gloss as the card', listed.length === 6 && listed.every(item => first[item.headword]?.glosses['zh-Hans'] === item.gloss.text))
+  const db = database(file)()
+  check('no gloss is stored with the word or the card', db.prepare('SELECT COUNT(*) AS n FROM vocabulary_notebook_occurrences WHERE gloss_zh IS NOT NULL').get().n === 0
+    && db.prepare('SELECT COUNT(*) AS n FROM word_review_cards WHERE gloss_zh IS NOT NULL').get().n === 0)
+  db.close()
+  shownOtter = { ...otter, entryById: id => { const entry = otter.entryById(id); return id === 'w:adopt' ? { ...entry, senses: entry.senses.map((sense, n) => n ? sense : { ...sense, glossZh: '改过的释义' }) } : entry } }
+  check('a gloss changed in the dictionary reaches a card saved before', cards().adopt.glosses['zh-Hans'] === '改过的释义')
+  // A word neither dictionary explains stays in the notebook and out of review until it has an entry.
+  const today = () => review.summary('local', { viewer }).today
+  shownOtter = { ...otter, entryById: id => id === 'x:thistle' || id === 'w:adopt' ? null : otter.entryById(id), findId: text => text === 'adopted' ? null : otter.findId(text), findFallbackId: () => null }
+  const without = cards()
+  check('the queue and today’s count leave out words without a gloss, the notebook keeps them', !without.thistle && !without.adopt
+    && Object.values(without).every(card => card.glosses['zh-Hans']) && today() === Object.keys(without).length && Object.keys(without).length === 4
+    && saving.listWords('local', {}, { viewer }).total === 6, JSON.stringify([Object.keys(without), today()]))
+  shownOtter = null
+  const loading = cards()
+  const kept = database(file)()
+  check('while the dictionary is loading no card is put away or brought back', Object.keys(loading).length === 0
+    && kept.prepare("SELECT COUNT(*) AS n FROM word_review_cards WHERE suspended = 0").get().n === 4, JSON.stringify(Object.keys(loading)))
+  const unsynced = review.summary('local', { viewer, sync: false })
+  check('while the dictionary is loading today’s count says what the queue gives: none', today() === 0 && unsynced.today === 0
+    && unsynced.total === 4, JSON.stringify([today(), unsynced]))
+  kept.close()
+  shownOtter = otter
+  check('once the word has an entry it comes back into review', cards().thistle?.glosses['zh-Hans'] && cards().adopt && today() === 6)
+}
 
 // ---- read-time write-back must not fail the read --------------------------------------------------
 

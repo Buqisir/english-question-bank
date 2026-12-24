@@ -20,6 +20,29 @@
           "slot": "do"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "notAfter": [
+          ":det"
+        ]
+      },
+      {
+        "notBefore": [
+          "not",
+          "but",
+          "apply",
+          "applies",
+          "applied"
+        ],
+        "after": [
+          ":verb",
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {

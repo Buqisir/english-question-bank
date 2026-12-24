@@ -1,4 +1,4 @@
-import { deepStrictEqual, equal, match } from 'node:assert/strict'
+import { deepStrictEqual, equal, match, throws } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,7 +7,7 @@ import test from 'node:test'
 import { validDisplayVariant } from '../../shared/paper-canonical/richContent.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { cleanPicturePath, pageDensity, planCleanPicture } from './lib-clean-picture.mjs'
-import { cleanPictures, rebindConfirmation } from './repair-from-walk.mjs'
+import { cleanPictures, rebindConfirmation, writeSource } from './repair-from-walk.mjs'
 
 // A page of 100 x 100 points: a logo on the left, the mark (its ink starts before the OCR box), a label below.
 const draw = more => execFileSync('magick', ['-size', '400x400', 'xc:white', '-fill', 'black', '-draw', 'rectangle 84,118 94,142', '-draw', 'rectangle 101,122 182,138',
@@ -148,7 +148,7 @@ test('a cut that loses the drawing, or a mark that cannot be told apart, is refu
 
 test('a redrawn picture goes in as the very file the Owner approved, and the source crop stays', () => {
   const png = size => execFileSync('magick', ['-size', size, 'xc:gray', 'png:-'])
-  const file = png('800x804')
+  const file = png('320x321')
   const sources = (bytes = file) => {
     const next = { ...paper(), redrawnBytes: name => { if (name !== '/x.png') throw new Error('ENOENT'); return bytes } }
     Object.assign(next.materialization.media[0], { pixelWidth: 200, pixelHeight: 200 })
@@ -161,6 +161,13 @@ test('a redrawn picture goes in as the very file the Owner approved, and the sou
   deepStrictEqual([bytes, media.displayVariant.path, media.displayVariant.sha256, media.displayVariant.generator], [file, name, sha256(file), 'codex-cli'])
   deepStrictEqual([media.extraction, media.presentation], [paper().materialization.media[0].extraction, { widthRatio: 0.5 }])
   match(basis, /Owner 批准：card/u)
+  // Finer than 600 ppi in print, 0.56 inches wide: made smaller in the same shape, the same way every time, and said so.
+  const fine = png('800x804')
+  const [small, again] = [swap({}, fine), swap({}, fine)]
+  const shown = small.materialization.media[0].displayVariant
+  deepStrictEqual([Buffer.from(small.bytes).readUInt32BE(16), Buffer.from(small.bytes).readUInt32BE(20), shown.sha256, shown.path, shown.byteLength], [333, 335, sha256(small.bytes), small.path, small.bytes.byteLength])
+  equal(sha256(again.bytes), shown.sha256)
+  match(small.basis, new RegExp(`从 800 像素宽缩到 333（600 ppi），画面不变；原文件 ${sha256(fine)}$`, 'u'))
   match(swap({ ownerRef: ' ' }).reason, /detail\.ownerRef/u)
   match(swap({ redrawn: { file: '/x.png', sha256: sha256(png('800x800')) } }).reason, /不是同一个文件/u)
   match(swap({ redrawn: { file: '/y.png', sha256: sha256(file) } }).reason, /读不到/u)
@@ -202,14 +209,31 @@ test('the repair writes the picture beside the source crop and rebinds the revie
     const [materializationFile, confirmationFile] = ['materialization/nck1-source-materialization-v1.json', 'materialization/nck1-ocr-source-confirmation-v1.json']
     writeFileSync(at('source/q.pdf'), pdf)
     for (const [file, value] of [[materializationFile, sources.materialization], [confirmationFile, { documents: [] }],
-      ['materialization/nck1-ocr-source-evidence-v1.json', sources.evidence], ['spelling-review-v1.json', { targets: [] }]]) writeFileSync(at(file), JSON.stringify(value))
+      ['materialization/nck1-ocr-source-evidence-v1.json', sources.evidence], ['spelling-review-v1.json', { targets: [] }], ['writing-givens-review-v1.json', { groups: ['kept'], materializationSha256: 'old' }]]) writeFileSync(at(file), JSON.stringify(value))
     const finding = { key: 'k', detail: { ...detail, eraseMark: true, ownerRef: 'card' } }
     const fixed = [], skipped = []
     const [entry] = cleanPictures({ bundle: directory, plan: { pictures: [finding] }, fixed, skipped })
     deepStrictEqual([fixed, skipped, existsSync(at(entry.added[0]))], [['k'], [], true])
     equal(JSON.parse(readFileSync(at('spelling-review-v1.json'), 'utf8')).materializationSha256, sha256(readFileSync(at(materializationFile))))
+    // Given writing text names paragraphs, not pictures: it follows the new source and keeps its content.
+    deepStrictEqual(JSON.parse(readFileSync(at('writing-givens-review-v1.json'), 'utf8')), { groups: ['kept'], materializationSha256: sha256(readFileSync(at(materializationFile))) })
+    // Another word in a paragraph: nothing is written.
+    const files = [materializationFile, confirmationFile, 'spelling-review-v1.json', 'writing-givens-review-v1.json']
+    const written = () => files.map(file => sha256(readFileSync(at(file))))
+    const kept = written()
+    throws(() => writeSource(directory, { materialization: { ...JSON.parse(readFileSync(at(materializationFile), 'utf8')), groups: [{ groupId: 'changed' }] }, confirmation: { documents: [] }, review: { targets: ['x'] } }), /作文框给定内容绑着旧的正文/u)
+    deepStrictEqual(written(), kept)
+    // A cut names the one text it shortened; a second text changed along with it is still refused.
+    const essay = (officialModelAnswer, prompt) => ({ ...JSON.parse(readFileSync(at(materializationFile), 'utf8')), groups: [{ writingTask: { officialModelAnswer, prompt } }] })
+    const cut = '/groups/0/writingTask/officialModelAnswer'
+    const before = readFileSync(at(materializationFile))
+    writeFileSync(at(materializationFile), JSON.stringify(essay('Dear Alan, 评分标准', '写信')))
+    throws(() => writeSource(directory, { materialization: essay('Dear Alan,', '回信'), confirmation: null, review: { targets: [] }, cut }), /正文不能动/u)
+    writeSource(directory, { materialization: essay('Dear Alan,', '写信'), confirmation: null, review: { targets: [] }, cut })
+    equal(JSON.parse(readFileSync(at(materializationFile), 'utf8')).groups[0].writingTask.officialModelAnswer, 'Dear Alan,')
+    writeFileSync(at(materializationFile), before)
     // A redrawn picture is read from the disk of the machine that runs the repair.
-    const redrawn = execFileSync('magick', ['-size', '800x800', 'xc:gray', 'png:-'])
+    const redrawn = execFileSync('magick', ['-size', '320x320', 'xc:gray', 'png:-'])
     writeFileSync(at('redrawn.png'), redrawn)
     const fresh = structuredClone(sources.materialization)
     // The import had cut this figure again; its picture leaves the paper with the swap.

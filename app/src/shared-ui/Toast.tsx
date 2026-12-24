@@ -9,7 +9,7 @@
  * - §4：浮层是不透明白底加 e3（--elev-3），e3 只给临时的东西；
  * - §9：字点名具体变化，不写「成功」，不加句号（文案由调用处写，这里不改字）；
  * - Deletion-Cost Rule：可恢复的删除 = 即删 + toast 撤销，撤销键用共用 Button；
- * - 质感六条·现代：每条提示不超过一行，太长截断，整句在 title 和读屏里。
+ * - 质感六条·现代：每条提示不超过一行（窄屏两行），太长截断，整句在 title 和读屏里。
  *
  * 行为：
  * - 一次只显示一条：新的一条出来时，正在显示的那条被顶掉，它的 onClose('replaced') 会被叫到（撤销快照由调用处清掉）。
@@ -144,6 +144,17 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
       setFocused(false)
     }
   }
+  // 点过的键没了（同一条换成没有键的话）：键带着焦点和鼠标一起走，提示又变窄，blur、pointerleave 都不一定来。
+  // 当成都离开了重新算，不然计时一直停着。
+  const hasAction = Boolean(action)
+  const [hadAction, setHadAction] = useState(hasAction)
+  if (hadAction !== hasAction) {
+    setHadAction(hasAction)
+    if (!hasAction) {
+      setHovered(false)
+      setFocused(false)
+    }
+  }
   const paused = hovered || focused
   const remainingRef = useRef(duration ?? 0)
   useEffect(() => {
@@ -162,15 +173,20 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
   // 焦点：记下进提示之前在哪里，关掉时（Esc、点了撤销以后提示消失）回去。
   const toastRef = useRef<HTMLDivElement | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
-  const returnFocus = () => {
+  const returnFocus = (options?: FocusOptions) => {
     const target = returnFocusRef.current
     returnFocusRef.current = null
-    if (target && target.isConnected) target.focus()
+    if (target && target.isConnected) target.focus(options)
   }
   useEffect(() => {
     if (open) return
     if (toastRef.current && toastRef.current.contains(document.activeElement)) returnFocus()
   }, [open])
+
+  // 点过的键没了，焦点跟着没了：也还回去。
+  useEffect(() => {
+    if (open && !hasAction && document.activeElement === document.body) returnFocus({ preventScroll: true })
+  }, [open, hasAction])
 
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
     const from = event.relatedTarget
@@ -180,6 +196,8 @@ export function Toast({ message, token, kind = 'undo', detail = null, action, du
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
     setFocused(false)
+    // 焦点自己去了别处（不是切走窗口）：不再归还，免得以后把它抢回来。
+    if (!event.currentTarget.contains(document.activeElement)) returnFocusRef.current = null
   }
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape' || !open) return

@@ -51,6 +51,7 @@ const ROUTES = {
     'past-progressive-background': '过去某时正在做，用过去进行时',
     'past-perfect-prior-past': '发生在过去的过去，用过去完成时',
     'modal-passive': '情态动词后要用被动',
+    'future-explicit-marker': '有 in the future、next 一类，用一般将来时',
   },
   'grammar-fill.given.verb.non-finite': {
     'adverbial-purpose': '作目的状语，用 to do',
@@ -193,4 +194,23 @@ export function grammarRouteLabel(facetKey, route) {
 /** 一个考点下面有叫法的全部路线（按表里的顺序），视图里给路线排序用。 */
 export function grammarRoutesOf(facetKey) {
   return Object.keys(ROUTES[facetKey] ?? {})
+}
+
+/**
+ * 分类表里没有「无提示词的副词」，ago 归在介词这一支；它是副词，和答案印在一起时不能叫介词。
+ * 只给作答后、印着答案的地方用：题目列表和分组标题照旧用 grammarFacetLabel，印「副词」等于漏答案。
+ */
+export function isAdverbAnswer(facetKey, answers) {
+  return facetKey === 'grammar-fill.no-hint.preposition'
+    && [answers].flat().some(answer => /^ago$/iu.test(String(answer ?? '').trim()))
+}
+
+/** 印在答案旁边的考点叫法。 */
+export function grammarAnswerFacetLabel(facetKey, answers) {
+  return isAdverbAnswer(facetKey, answers) ? '副词' : grammarFacetLabel(facetKey)
+}
+
+/** 印在答案旁边的路线叫法。 */
+export function grammarAnswerRouteLabel(facetKey, route, answers) {
+  return isAdverbAnswer(facetKey, answers) && route === 'contextual-relation' ? '看前后意思' : grammarRouteLabel(facetKey, route)
 }

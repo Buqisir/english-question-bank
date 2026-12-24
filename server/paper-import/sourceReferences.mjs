@@ -134,6 +134,87 @@ export function applyEssayTextCorrections(groups, corrections = []) {
     corrections.filter(correction => correction.paragraphId === paragraph.paragraphId))
 }
 
+// Reviewed wording of the printed essays (BUB-655): spelling-review corrections bind
+// writingTask.officialModelAnswer, while the sidecar keeps each essay paragraph as OCR read it.
+// The two texts differ only in line breaks, so a paragraph found exactly once in the raw answer
+// takes the corrections inside it. `paragraphs` is {paragraphId: text} for the changed ones;
+// `unplaced` lists corrections whose old wording still stands in a paragraph we could not place.
+export function reviewedEssays({ sourceReferences, materialization, spellingReview }) {
+  const reviewed = {}
+  const unplaced = []
+  const compact = text => {
+    // No u flag: offsets count UTF-16 units, as indexOf and the corrections do.
+    const offsets = [...text.matchAll(/\S/g)].map(match => match.index)
+    return { text: text.replace(/\s/gu, ''), offsets }
+  }
+  for (const group of sourceReferences?.groups ?? []) {
+    const index = materialization.groups.findIndex(item => item.groupId === group.groupId)
+    const raw = materialization.groups[index]?.writingTask?.officialModelAnswer
+    const corrections = spellingReview?.targets.find(target =>
+      target.jsonPointer === `/groups/${index}/writingTask/officialModelAnswer`)?.corrections ?? []
+    if (typeof raw !== 'string' || !corrections.length) continue
+    const answer = compact(raw)
+    const placed = new Set()
+    const partial = new Map()
+    const paragraphs = group.essays.entries.flatMap(sourceReferenceBlocks)
+      .flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : [])
+    for (const paragraph of paragraphs) {
+      const printed = compact(paragraph.text)
+      const at = printed.text ? answer.text.indexOf(printed.text) : -1
+      if (at < 0 || at !== answer.text.lastIndexOf(printed.text)) continue
+      let text = paragraph.text
+      let limit = text.length
+      for (const correction of corrections.toReversed()) {
+        const { start, before, after } = correction
+        const end = printed.offsets.length
+        const first = answer.offsets.filter(offset => offset < start).length - at
+        const last = answer.offsets.filter(offset => offset < start + before.length).length - at
+        // Only spaces changed: they must stand between two letters of this paragraph.
+        if (first === last ? first <= 0 || first >= end : first < 0 || last > end) {
+          if (first < end && last > 0) partial.set(correction, [...(partial.get(correction) ?? []), paragraph.paragraphId])
+          continue
+        }
+        // Spaces at either edge of the old wording go with it, however many the paragraph prints.
+        const from = first === last || /^\s/u.test(before) ? (first ? printed.offsets[first - 1] + 1 : 0) : printed.offsets[first]
+        const to = Math.min(limit, first === last || /\s$/u.test(before) ? printed.offsets[last] ?? text.length
+          : printed.offsets[last - 1] + 1)
+        text = text.slice(0, from) + after + text.slice(to)
+        limit = from
+        placed.add(correction)
+      }
+      if (text !== paragraph.text) reviewed[paragraph.paragraphId] = text
+    }
+    for (const correction of corrections) {
+      const wording = compact(correction.before).text
+      if (placed.has(correction) || !wording) continue
+      const paragraphIds = partial.get(correction) ?? paragraphs
+        .filter(paragraph => compact(paragraph.text).text.includes(wording)).map(paragraph => paragraph.paragraphId)
+      if (paragraphIds.length) unplaced.push({ groupId: group.groupId, before: correction.before, after: correction.after, paragraphIds })
+    }
+  }
+  return { paragraphs: reviewed, unplaced }
+}
+
+// The official essays as the paper prints them (BUB-655): {groupId: text}, one line per paragraph.
+// writingTask.officialModelAnswer can run on into scoring rules or the next section of the answer
+// sheet and breaks lines where the page did; the declared essay paragraphs do neither. An unofficial
+// essay is not one of them. A group with
+// no essay paragraph, or with a correction that reached none of them, is absent.
+// Sealed lectures store this exact text and are checked against it on every read: a change to the
+// output makes their digests fail, so a new form needs a new version beside this one.
+export function printedOfficialEssays({ sourceReferences, reviewed }) {
+  const unplaced = new Set(reviewed.unplaced.map(({ groupId }) => groupId))
+  return Object.fromEntries((sourceReferences?.groups ?? []).flatMap(group => {
+    const essays = group.essays.entries.filter(entry => entry.provenance !== 'unofficial').map(entry => sourceReferenceBlocks(entry)
+      .flatMap(block => block.kind === 'paragraph' ? [block.paragraph] : [])
+      .map(({ paragraphId, text }) => (reviewed.paragraphs[paragraphId] ?? text).replace(/\s*\n\s*/gu, ' ').trim())
+      .filter(Boolean).join('\n')).filter(Boolean)
+    if (!essays.length || unplaced.has(group.groupId)) return []
+    return [[group.groupId, essays.length === 1 ? essays[0]
+      : essays.map((essay, index) => `范文 ${index + 1}\n${essay}`).join('\n')]]
+  }))
+}
+
 // The original source state/evidence and every source entry survive supplements.
 export function sourceReferenceSourceView(sidecar) {
   if (sidecar?.schemaVersion !== 'source-references-v7') return sidecar

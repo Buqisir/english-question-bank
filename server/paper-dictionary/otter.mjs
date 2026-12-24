@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { splitSentences } from '../../shared/paper-selection/segmentation.mjs'
+import { isErrorCorrectionGroup, isStemExample, withoutHalfSentences } from './exampleRules.mjs'
 import { codePointOffset, hashPhraseBlock, locatePhraseOccurrence, normalizePhraseText } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
 import { createBoundedLru } from '../paper-translation/boundedLru.mjs'
 import { gaokaoHeadwordVariants } from './gaokao.mjs'
@@ -9,6 +10,7 @@ import { createOtterSearch, createOtterSearchSteps, normalizeSearch } from './ot
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { readFormBases } from './formBases.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
+import { wordPartsOf } from './otterEntryProjection.mjs'
 import { createExtraEntryCards, isExtraEntryId } from './extraEntryCards.mjs'
 import { shortPaperTitle } from '../../shared/paper-title/shortPaperTitle.mjs'
 import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs'
@@ -56,7 +58,7 @@ const SECTION_LABELS = {
 }
 // 题组的短名：阅读 A–D 单独标字母，其余按题型（听力、完形填空……）。
 export function sectionLabel(groupId) {
-  const reading = /[:-]reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
+  const reading = /(?:^|[:-])reading-([a-d])$/i.exec(groupId)?.[1]?.toUpperCase()
   return reading ? `阅读 ${reading}` : SECTION_LABELS[String(groupId).split(':').at(-1)]
 }
 
@@ -65,14 +67,11 @@ export function exampleSourceLabel(paperId, paperTitle, groupId) {
   return [shortPaperTitle(paperId, paperTitle), sectionLabel(groupId)].filter(Boolean).join(' · ')
 }
 
-// 题干（含听力设问）不是学生读到的正文，例句不出（规划 12-10 口径，切读路径后 12-16 补到 git 例句）：定位只有
-// questionId、没有选项的那句就是题干。词条文件里 27683 句有 758 句是这种（584 个词条）。去掉后这个义项没有例句的，
-// 词条页照常请 sense-examples 从侧库补一句，侧库那边也不取题干。
-export const isStemExample = example => Boolean(example?.source?.locator?.questionId) && example.source.locator.option === undefined
-
 function prepareEntry(entry, highlights) {
   for (const sense of entry.senses) {
-    sense.examples = sense.examples.filter(example => !isStemExample(example))
+    const shown = sense.examples.filter(example => !isStemExample(example) && !isErrorCorrectionGroup(example.source?.groupId))
+    sense.examples = withoutHalfSentences(shown, { textOf: example => cleanExample(example.text),
+      isOption: example => example.source?.locator?.option !== undefined })
     for (const example of sense.examples) {
       example.text = cleanExample(example.text)
       const { paperId, paperTitle, groupId } = example.source
@@ -270,8 +269,9 @@ function createOtterBuilder(rootDir) {
     // yiwuLists：词典第二档的已知词口径要它（worker 从这份拿词条投影，不再自己读词条目录）。
     // curriculumRoot：课标只收了派生词的词根（BUB-518），看板分档和已知词口径要它。
     // indexTier：由课标词派生、合成的常用词（BUB-518 12-17），同样进看板分档和已知词口径。
+    const wordParts = wordPartsOf(parsed)
     searchEntries.push({ entryId, headword, variants, forms, kind, counts, pattern, lists, yiwuLists, curriculumRoot: curriculumRoot === true,
-      ...indexTier ? { indexTier } : {},
+      ...indexTier ? { indexTier } : {}, ...wordParts ? { wordParts } : {},
       positions: new Set(senses.map(sense => sense.pos)) })
     for (const sense of senses) {
       for (const { source } of sense.examples) {
@@ -568,6 +568,7 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
     listEntries: () => searchEntries,
     /** 被并掉的旧词条 id（BUB-512）：看板不列它们。worker 投影照旧给全部词条文件，和它自己读目录一致。 */
     isRedirected: entryId => redirects.has(entryId),
+    paperTitle: paperId => paperTitles.get(paperId) ?? null,
     paperLabel: paperId => shortPaperTitle(paperId, paperTitles.get(paperId) ?? ''),
     entryById,
     judgedSense,
@@ -586,11 +587,14 @@ function finishOtterDictionary({ dir, entriesDir, files, headwords, aliases, phr
       const entry = base && entryById(base.entryId)
       if (!entry) return null
       const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
-      return senses.length ? { entry, form: base.form, label: base.label, first: base.judged.base > base.judged.own, senses } : null
+      // 没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
+      return { entry, form: base.form, label: base.label, first: senses.length > 0 && base.judged.base > base.judged.own, senses,
+        counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {
       return [...new Set(entry.relatedPhrases)]
-        .map(id => phraseEntries.get(id))
+        // 短语词条指回同义的单词词条（artificial intelligence → AI）时，单词也能点过去。
+        .map(id => phraseEntries.get(id) ?? (entry.kind === 'phrase' ? searchById.get(id) : null))
         .filter(Boolean)
         .sort((a, b) => b.counts.gaokao - a.counts.gaokao || b.counts.mock - a.counts.mock
           || a.headword.localeCompare(b.headword, 'en'))

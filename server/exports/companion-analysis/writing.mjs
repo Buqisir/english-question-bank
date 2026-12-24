@@ -151,10 +151,23 @@ function signoffIndex(text, isContinuation) {
     .findLastIndex(line => /^(?:Yours(?:[ ,]+(?:sincerely|faithfully|truly))?|Sincerely|Best (?:regards|wishes)|Kind regards|Regards)[,.]?$/iu.test(line))
 }
 
+// Index of the title an application essay opens with (My Ideal AI Learning Partner), or -1. The
+// key's own label (Version 1, 参考范文一（92 词）) may stand before it; a salutation or an opening sentence is no title.
+function titleIndex(text, isContinuation) {
+  if (isContinuation) return -1
+  const lines = paragraphLines(text)
+  const at = /\p{Script=Han}|^(?:(?:One )?Possible )?Versions? ?(?:\d|[A-D]\b|One|Two|[:：]|$)/iu.test(lines[0] ?? '') ? 1 : 0
+  const line = lines[at] ?? ''
+  return lines.length - at >= 3 && !/\p{Script=Han}/u.test(line) && !/[.!,:;。！，：；]["”’]?$/u.test(line) && line.split(/\s+/u).length <= 12
+    && !/^(?:Dear|Hi|Hello|Hey|To|Good (?:morning|afternoon|evening)|Ladies|Distinguished|Respected|Honou?red|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,)(?:\b|(?<=,))/iu.test(line) ? at : -1
+}
+
 // One essay: a run-in heading, then its paragraphs; a letter's sign-off lines
 // stay together with the paragraph before them.
 function renderModelEssay(text, label, isContinuation) {
   const paragraphs = paragraphBlocks(isContinuation ? continuationEssayDisplayText(text) : text, 'model-paragraph')
+  const title = titleIndex(text, isContinuation)
+  if (title >= 0) paragraphs[title] = `<p class="model-paragraph model-title">${escapeHtml(paragraphLines(text)[title])}</p>`
   const signoff = signoffIndex(text, isContinuation)
   if (signoff > 0) {
     const tail = paragraphs.splice(signoff - 1)

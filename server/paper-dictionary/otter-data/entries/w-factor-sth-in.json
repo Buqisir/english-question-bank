@@ -39,6 +39,65 @@
         "factoring",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "is": [
+          "factoring",
+          "factored"
+        ]
+      },
+      {
+        "is": [
+          "factor",
+          "factors"
+        ],
+        "before": [
+          ":edge",
+          "not",
+          "can't",
+          "cannot",
+          "couldn't",
+          "won't",
+          "wouldn't",
+          "didn't",
+          "don't",
+          "doesn't",
+          "never",
+          "i",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "to",
+          "and",
+          "or",
+          "who",
+          "please",
+          "let's",
+          "people",
+          "children",
+          "everyone",
+          "students",
+          "will",
+          "would",
+          "can",
+          "could",
+          "should",
+          "must",
+          "may",
+          "might"
+        ]
+      },
+      {
+        "is": [
+          "factor"
+        ],
+        "before": [
+          ":plural"
+        ]
+      }
     ]
   },
   "ipa": {

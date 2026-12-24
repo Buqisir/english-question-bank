@@ -17,6 +17,21 @@
         "carried",
         "away"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "ambulance",
+          "ambulances",
+          "stretcher",
+          "truck",
+          "car",
+          "van",
+          "wind",
+          "water",
+          "river"
+        ]
+      }
     ]
   },
   "ipa": {

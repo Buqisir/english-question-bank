@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { Check } from '../../icons'
 import { Button } from '../../shared-ui/Button'
 import { Notice } from '../../shared-ui/Notice'
 import { Row, RowList } from '../../shared-ui/Row'
@@ -6,16 +7,15 @@ import { Popover } from '../../shared-ui/Popover'
 import { Surface } from '../../shared-ui/Surface'
 import { Toast } from '../../shared-ui/Toast'
 import { ListeningSegmentPlayer, ListeningTransport } from '../paper-browse/ListeningSegmentPlayer'
-import { pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
 import { AddNotebookDialog, type NotebookSelection } from './AddNotebookDialog'
-import { type DictationSave, type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SimilarFocus, type SimilarMaterial } from './api'
+import { type NotebookEntry, type ReadyEntry, type SharedNotebookEntry, type SaveDictation, type SimilarFocus, type SimilarMaterial } from './api'
 import { MaterialPractice, type CheckedSession } from './MaterialPractice'
 import { isMaterialEntry, materialHeading, type AnswerState, type MaterialEntry, type PracticeUnit, type UnlockAnswers } from './practiceUnits'
 import { SimilarSuggestions } from './SimilarPractice'
-import { shortPaperTitle } from '../../../../shared/paper-title/shortPaperTitle.mjs'
+import { paperName } from '../../../../shared/paper-title/shortPaperTitle.mjs'
 import { unitProgressLabel, unitProgressOf, type UnitProgress } from './unitProgress'
 import { useTextWordLookup } from '../dictionary/useTextWordLookup'
-import { sendAttempts, sendDictation, startListeningOutbox, type PracticeEntry } from './outbox'
+import { saveDictation as sendDictation, sendAttempts, type PracticeEntry } from './outbox'
 
 const blankAnswer: AnswerState = { choice: null, checked: false }
 
@@ -61,7 +61,7 @@ function Segment({ entry, onAudio, refreshAudio }: {
     action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
 
   return <div ref={player}>
-    <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : pickListeningAudioSrc(entry.audio)} fallbackSrc={refreshAudio ? undefined : entry.audio.url} label={`第 ${entry.question.questionNo} 题`}
+    <span hidden><ListeningSegmentPlayer source={refreshAudio ? undefined : entry.audio} label={`第 ${entry.question.questionNo} 题`}
       startSeconds={entry.audio.startSeconds} endSeconds={entry.audio.endSeconds} playerId={entry.id}
       onActivate={activateAudio} onPlayerAudio={attach} lecture /></span>
     <ListeningTransport audio={audio} onActivate={activate} onPlaybackError={refreshAudio ? fail : undefined} />
@@ -179,7 +179,7 @@ function NotebookPractice({ entry, answerKey, memory, onAnswer, audioBlocked, on
 }
 
 /**
- * 核对时记一笔作答，只给自己的题本、我的错题和再练同类用（分享页不记）：先进本机发件箱再发，
+ * 核对时记一笔作答，只给自己的题本、我的错题和再练同类用（分享页不记）：先进本机待发箱再发，
  * 断网时联网后补发；失败不打扰学生。一次核对是一次练习（session）。
  */
 function recordAttempts(userId: string | undefined, entry: PracticeEntry, notebookId: string | undefined,
@@ -194,13 +194,13 @@ function recordAttempts(userId: string | undefined, entry: PracticeEntry, notebo
     session: {
       id: session.id, entry, paperId: lead.source.paperId, segmentId: lead.audio.segmentId,
       notebookId: entry === 'notebook' ? notebookId ?? null : null, startedAt: session.startedAt,
-      checkedAt: new Date().toISOString(), plays: session.plays, unlimited: session.unlimited, device: session.device,
+      checkedAt: new Date().toISOString(), plays: session.plays, unlimited: session.unlimited, revealed: session.revealed, device: session.device,
     },
   })
 }
 
 function rowPaperName(item: PracticeUnit['items'][number]) {
-  return item.availability !== 'unavailable' && item.paperTitle ? shortPaperTitle(item.source.paperId, item.paperTitle) : null
+  return item.availability !== 'unavailable' ? paperName(item.source.paperId, item.paperTitle) : null
 }
 
 function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonElement): NotebookSelection {
@@ -218,7 +218,7 @@ function notebookSelectionOf(material: SimilarMaterial, trigger: HTMLButtonEleme
 
 
 export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnswer, onChoose, onAudio,
-  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock, progress, onUnitChecked }: {
+  audioBlocked = false, refreshAudio, renderUnitActions, headingRef, similar, single = false, unlock, progress, onUnitChecked, finish, onReview }: {
   units: readonly PracticeUnit[]
   current: PracticeUnit
   answerKeyFor: (item: SharedNotebookEntry) => string
@@ -234,6 +234,8 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
   /** 自己的题本：核对时记作答，有错题时给「再练同类」。分享页不给。 */
   similar?: {
     userId: string | undefined
+    /** 不在题本里、也不是错题时，这段是从哪里点开的（找题）。 */
+    entry?: PracticeEntry
     /** 加入题本时默认选中的题本。 */
     notebookId?: string
     onItemsAdded?: (notebookId: string, items: NotebookEntry[]) => void
@@ -246,12 +248,16 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
   unlock?: UnlockAnswers
   /** 自己的题本：每段材料练过几次、上次错几题（服务器进度，换设备不丢）。不给就不显示。 */
   progress?: ReadonlyMap<string, UnitProgress>
+  /** 没有下一段时，核对后的主键去哪（手机）。 */
+  finish?: { label: string; onClick: () => void }
+  /** 讲评出来了（核对过，或不作答直接看）。 */
+  onReview?: () => void
   /** 自己题本里的一段核对了（不含临时的「再练同类」）。 */
   onUnitChecked?: (unit: PracticeUnit, attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) => void
 }) {
   const index = units.findIndex(unit => unit.id === current.id)
   const lead = current.items[0]
-  const paperTitle = lead.availability !== 'unavailable' ? lead.paperTitle : null
+  const paperTitle = rowPaperName(lead)
   const material = current.items.every(isMaterialEntry) ? current.items as MaterialEntry[] : null
   const currentProgress = progress && unitProgressLabel(unitProgressOf(progress, current))
   // 题单：都是同一套卷时卷名只在头上写一次，混排时行里写短卷名。
@@ -270,50 +276,53 @@ export function NotebookWorkspace({ units, current, answerKeyFor, memory, onAnsw
   const similarBlock = similar && ((seed: Parameters<typeof SimilarSuggestions>[0]['seed']) =>
     <SimilarSuggestions seed={seed} focus={similar.focus} onPractise={material => { setExtra({ ...material, unitId: current.id }); window.scrollTo({ top: 0 }) }}
       onAdd={(material, trigger) => setAdding(notebookSelectionOf(material, trigger))} />)
-  // 发件箱：进页面补发一次，之后恢复联网、回到前台时再补。
   const userId = similar?.userId
-  useEffect(() => startListeningOutbox(userId), [userId])
   // 自己这段（题本或我的错题）和临时练的推荐材料分开记入口。
   const recordAs = (entry: PracticeEntry) => (attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) =>
     recordAttempts(userId, entry, similar?.notebookId, attempts, session)
   const own = (attempts: { entry: MaterialEntry; choice: string | null }[], session: CheckedSession) => {
-    recordAs(similar?.notebookId ? 'notebook' : 'mistakes')(attempts, session)
+    recordAs(similar?.entry ?? (similar?.notebookId ? 'notebook' : 'mistakes'))(attempts, session)
     onUnitChecked?.(current, attempts, session)
   }
-  const saveDictation = similar ? (dictation: DictationSave) => sendDictation(userId, dictation) : undefined
+  const saveDictation: SaveDictation | undefined = userId ? (dictation, onUpdate) => sendDictation(userId, dictation, onUpdate) : undefined
+  const unitRows = <RowList className="notebook-question-list" gapClick={false}>
+    {units.map((unit, row) => {
+      const last = progress && unitProgressOf(progress, unit)
+      const paper = !onePaper && rowPaperName(unit.items[0])
+      return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
+        data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
+          onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>
+        <div className="notebook-row-title">
+          <span>{unit.title}</span>
+          {paper && <span className="notebook-muted">{paper}</span>}
+        </div>
+        {progress && <span className="notebook-unit-state" data-wrong={last?.lastWrongs ? true : undefined}>
+          {!last?.sessions ? '没练过' : last.lastWrongs ? `上次错 ${last.lastWrongs} 题` : <><Check size={14} aria-hidden="true" />全对</>}</span>}
+        {renderUnitActions?.(unit, row)}
+      </Row>
+    })}
+  </RowList>
   const practise = (entries: MaterialEntry[], keyFor: (item: SharedNotebookEntry) => string) =>
     <MaterialPractice key={entries.map(keyFor).join('|')} entries={entries} keyFor={keyFor}
       memory={memory} onAnswer={keyFor === answerKeyFor ? onAnswer : undefined} onAudio={onAudio} refreshAudio={refreshAudio} audioBlocked={audioBlocked}
       onChecked={similar ? (keyFor === answerKeyFor ? own : recordAs('similar')) : undefined} similar={similarBlock || undefined} unlock={unlock}
-      saveDictation={saveDictation} />
+      saveDictation={saveDictation} unitList={single ? undefined : <section className="material-console-list" aria-label="题单">{unitRows}</section>}
+      finish={finish} onReview={onReview}
+      onNext={!single && index < units.length - 1 ? () => { choose(units[index + 1].id); window.scrollTo({ top: 0 }) } : undefined} />
   // 题单收在顶上的浮层里（Owner 2026-12-07：左栏题单下面一大块空）。作答时练习区居中一栏，核对后左题右稿用满整宽。
   return <Surface as="section" variant="board" padding="md" className="notebook-practice" id="listening-practice" aria-labelledby="notebook-question">
     <header className="notebook-practice-head">
       <div>
         <h2 id="notebook-question" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{current.title}</h2>
-        <p className="notebook-muted">{[paperTitle, !single && `第 ${index + 1} / ${units.length} 段`, currentProgress].filter(Boolean).join(' · ')}</p>
+        <p className="notebook-muted">{[paperTitle, currentProgress].filter(Boolean).join(' · ')}</p>
       </div>
       {!single && <Button tone="strong" ref={listButton} aria-expanded={listOpen} aria-haspopup="dialog"
-        onClick={() => setListOpen(value => !value)}>题单 · {units.length} 段</Button>}
+        onClick={() => setListOpen(value => !value)}>题单 {index + 1}/{units.length}</Button>}
     </header>
     <Popover open={listOpen} onClose={() => setListOpen(false)} anchorRef={listButton} label="题单" placement="bottom-end"
       className="notebook-unit-popover">
       <p className="notebook-muted">{[`${units.length} 段`, `${units.reduce((sum, unit) => sum + unit.items.length, 0)} 题`, onePaper && rowPaperName(units[0].items[0])].filter(Boolean).join(' · ')}</p>
-      <RowList className="notebook-question-list" gapClick={false}>
-        {units.map((unit, row) => {
-          const first = unit.items[0]
-          const meta = [!onePaper && rowPaperName(first), progress && unitProgressLabel(unitProgressOf(progress, unit))].filter(Boolean).join(' · ')
-          return <Row key={unit.id} aria-current={unit.id === current.id ? 'true' : undefined}
-            data-notebook-item={unit.id} action={{ kind: 'button', label: unit.title,
-              onClick: () => { setListOpen(false); choose(unit.id) }, controls: 'listening-practice' }}>
-            <div className="notebook-row-title">
-              <span>{unit.title}</span>
-              {meta && <span className="notebook-muted">{meta}</span>}
-            </div>
-            {renderUnitActions?.(unit, row)}
-          </Row>
-        })}
-      </RowList>
+      {unitRows}
     </Popover>
     {extra ? <>
       <div className="notebook-similar-bar">

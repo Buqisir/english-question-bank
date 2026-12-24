@@ -1,5 +1,6 @@
 // 判义队列接口（獭獭词典第 4 期，只给 Owner 和导题账号）：
 //   GET  /api/paper-dictionary/sense-queue            已建索引的卷及各自待判处数
+//        可选 ?include=stale：另数每卷要重判的处（BUB-604）；不带时不数，stale 为 null，总表不等 worker
 //   GET  /api/paper-dictionary/sense-queue/:paperId   一份卷的待判清单（原句、候选词条和义项、是否在预算内）
 //        可选 ?kind=phrase|word&limit=N&cursor=C：筛短语/单词处、按位置分页（返回带 nextCursor；kind=word 每处带 inPhrase）。
 //        查库、拼装、序列化都在词典第二档 worker 里（和词条接口合用一个 worker，主线程只转发字节）；
@@ -13,6 +14,7 @@ import { createInsightsWorkerClient, otterIndexFilePath, sharedInsightsClient } 
 import { listQueuePapers, pendingForPaper, queuePage, queuePageOptions, readGaokaoSingleSenseAllow, readSenseEntries, readSensePriority, writeSenseRows } from './senseQueue.mjs'
 
 const WRITE_MAX_BYTES = 4_000_000
+const STALE_WAIT_MS = 5000
 const PAPER_ID_PATTERN = /^paper-[a-zA-Z0-9-]{1,160}$/
 
 function allowed(context) {
@@ -63,6 +65,21 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
     gaokaoSingle ??= readGaokaoSingleSenseAllow(rootDir)
     return { entries, priority, gaokaoSingle }
   }
+  // 服务里用词条接口建好的那个 worker；没有登记时（测试、只开判义接口）自己起一个同样的。
+  const clientOf = (context, index) => otterIndexFilePath(index)
+    ? insights ?? sharedInsightsClient(context) ?? (ownClient ??= createInsightsWorkerClient({ rootDir, logger })) : null
+  // 总表的 stale（BUB-604）：数不出来（worker 忙、索引还没建好）就给 null，总表照常出。
+  async function staleCounts(context, index) {
+    const loaded = context.paperDictionary?.otter?.senseEntries
+    const client = loaded ? clientOf(context, index) : null
+    if (!client) return null
+    try {
+      return (await client.call(index, 'senseQueueStale', {}, { senses: projectionOf(loaded), timeoutMs: STALE_WAIT_MS })).counts
+    } catch (error) {
+      logger.warn?.(`[sense-queue] stale counts unavailable: ${error.message}`)
+      return null
+    }
+  }
   const guard = handler => async args => {
     const { response, context } = args
     response.setHeader('cache-control', 'private, no-store')
@@ -84,8 +101,8 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
     }
   }
   return [
-    defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue$/, guard(({ response, context, index }) => {
-      context.sendJson(response, 200, { papers: listQueuePapers(index) })
+    defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue$/, guard(async ({ response, context, url, index }) => {
+      context.sendJson(response, 200, { papers: listQueuePapers(index, url?.searchParams.get('include') === 'stale' ? await staleCounts(context, index) : null) })
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/sense-queue\/([^/]+)$/, guard(async ({ response, context, match, url, index }) => {
       let paperId = ''
@@ -100,10 +117,8 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         return
       }
       const loaded = context.paperDictionary?.otter?.senseEntries
-      const indexPath = loaded ? otterIndexFilePath(index) : null
-      if (loaded && indexPath) {
-        // 服务里用词条接口建好的那个 worker；没有登记时（测试、只开判义接口）自己起一个同样的。
-        const client = insights ?? sharedInsightsClient(context) ?? (ownClient ??= createInsightsWorkerClient({ rootDir, logger }))
+      const client = loaded ? clientOf(context, index) : null
+      if (client) {
         let value
         const started = performance.now()
         try {
@@ -135,6 +150,6 @@ export function createSenseQueueRoutes({ rootDir, logger = console, insights = n
         return
       }
       context.sendJson(response, 200, { ok: true, ...(await writeSenseRows(index, load(context).entries, body)) })
-    })),
+    }), { longJob: 'sense-write' }),
   ]
 }

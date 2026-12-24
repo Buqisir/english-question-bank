@@ -494,6 +494,10 @@ button.ps-paper-blank.ps-paper-blank--clickable {
   color: inherit;
 }
 
+/* One quote over several styled words is several marks: no gap between them. */
+.ps-evidence-anchor--continued { padding-left: 0; }
+.ps-evidence-anchor--continues { padding-right: 0; }
+
 .ps-evidence-anchor--active[data-paper-evidence-kind="support"] {
   background: rgba(31, 160, 98, 0.10);
   border-bottom: 1.5px solid rgba(31, 160, 98, 0.7);

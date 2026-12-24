@@ -99,3 +99,16 @@ export async function recordedProcessGroupMembers(identity) {
 export async function reviewProcessGroupMembers(groupId) {
   return (await processInventory()).filter(row => row.group === groupId && !row.state?.startsWith('Z'))
 }
+// Live processes whose command line carries this exact operation ID. The promotion
+// supervisor and executor both do, so this finds one that died or hung before its
+// identity was recorded. Throws when the listing is incomplete: absence must be proven.
+export async function reviewProcessesForOperation(operationId, { list = async () =>
+  (await execute('ps', ['-axww', '-o', 'pid=,stat=,args='], { maxBuffer: 16 * 1024 ** 2 })).stdout } = {}) {
+  if (!/^[a-f0-9-]{36}$/.test(operationId)) throw new Error('Invalid operation ID')
+  const rows = (await list()).trim().split('\n').map(line => /^\s*(\d+)\s+(\S+)\s*(.*)$/.exec(line))
+  if (rows.some(row => !row) || !rows.some(row => Number(row[1]) === process.pid)) {
+    throw new Error('Incomplete process listing')
+  }
+  return rows.filter(([, , state, args]) => !state.startsWith('Z') && args.includes(operationId))
+    .map(([, pid]) => Number(pid))
+}

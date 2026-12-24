@@ -15,7 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
-import { listQueuePapers, pendingForPaper, queuePage, readGaokaoSingleSenseAllow, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
+import { listQueuePapers, staleCountsSteps, pendingForPaper, queuePage, readGaokaoSingleSenseAllow, readSensePriority, singleSenseOf, writeSenseRows } from '../server/paper-dictionary/senseQueue.mjs'
 import { createSenseQueueRoutes } from '../server/paper-dictionary/senseQueueRoutes.mjs'
 import { createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { senseProjectionOf } from '../server/paper-dictionary/otterEntryProjection.mjs'
@@ -223,6 +223,127 @@ try {
   assert.equal(single.accepted, 1)
   assert.equal(mockPaper().pendingContent, pendingOf('paper-mock-queue', ['w:address']), 'sense writes keep content pending current')
   assert(mockPaper().pendingContent < contentBefore, 'settled content words leave the count')
+  // 单义词条后来补了义项（BUB-604）：当初按单义项直写的处回到清单（带现挂义项、总在预算内），Agent 判完就离开；
+  // 词条仍是单义项、或来源不是 single-sense 的不回来。
+  const skyRows = entries => pendingForPaper(index, entries, 'paper-mock-queue').items.filter(item => item.surface === 'sky')
+  assert.equal(skyRows(senseEntries).length, 0, 'a single-sense row of a single-sense entry stays judged')
+  const grown = new Map([...senseEntries, senseEntry('w:sky', 2)])
+  const [staleSky] = skyRows(grown)
+  assert(staleSky && staleSky.staleSense === 'w:sky#s1' && staleSky.inBudget && staleSky.singleSense === null,
+    'the entry got a second sense: its single-sense rows are listed again for a real choice')
+  assert(pendingForPaper(index, grown, 'paper-mock-queue').items.filter(item => item.staleSense).length === 1, 'only the single-sense row is stale')
+  assert.equal(index.db.prepare("SELECT sense_id FROM occurrence WHERE paper_id = 'paper-mock-queue' AND entry_id = 'w:sky'").get().sense_id, 'w:sky#s1',
+    'the old sense stays until it is judged again')
+  assert.equal(staleSky.agentOnly, true)
+  // 总表的 stale：按卷数，和 pending 分开；索引没建好时是 null。
+  const staleOf = (entries, skip) => { const steps = staleCountsSteps(index, entries, skip); let step; while (!(step = steps.next()).done) { /* one row per step */ } return step.value }
+  assert.deepEqual(staleOf(senseEntries), {}, 'no entry has gained a sense')
+  assert.deepEqual(staleOf(grown), { 'paper-mock-queue': 1 })
+  assert.deepEqual(staleOf(grown, new Set(['w:sky'])), {}, 'function words nobody judges are not counted')
+  assert.equal(listQueuePapers(index, staleOf(grown)).find(paper => paper.paperId === 'paper-mock-queue').stale, 1)
+  assert.equal(listQueuePapers(index, staleOf(grown)).find(paper => paper.paperId === 'paper-gaokao-2026-queue').stale, 0)
+  assert(listQueuePapers(index).every(paper => paper.stale === null), 'not counted is null, not 0')
+  assert.deepEqual(index.pendingQueueIndexes(), [], 'a new file has the index')
+  index.db.exec('DROP INDEX occurrence_single_sense')
+  assert.equal(staleOf(grown), null, 'an older file without the index: not counted yet')
+  assert.equal(index.pendingQueueIndexes().length, 1, 'the writer builds it')
+  assert.equal(index.listsReady(), true, 'the entry lists do not wait for it')
+  for (const sql of index.pendingQueueIndexes()) index.db.exec(sql)
+  // 只收 Agent：近邻、单义项直写都拒收，旧义项不动。
+  for (const source of ['neighbor', 'single-sense']) {
+    const refused = await writeSenseRows(index, grown, { source, ruleVersion: 'x-1', rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s1' }] })
+    assert.deepEqual([refused.accepted, refused.rejected.map(item => item.reason)], [0, ['staleNeedsAgent']], `${source} may not settle a stale row`)
+  }
+  // 短语行要重判时，它的固定词仍算已判，不进清单。
+  {
+    indexPaper(index, paperFor('paper-mock-stale', 'mock', 'We look forward to the sky.'), { match, matcherVersion: 'test-1' })
+    const itemsOf = entries => pendingForPaper(index, entries, 'paper-mock-stale').items
+    const phrase = itemsOf(senseEntries).find(item => item.candidates.includes('w:look-forward-to'))
+    await writeSenseRows(index, senseEntries, { source: 'single-sense', ruleVersion: 'single-sense-v1',
+      rows: [{ ...anchor(phrase), entryId: 'w:look-forward-to', senseId: 'w:look-forward-to#s1' }] })
+    assert.deepEqual(itemsOf(senseEntries).map(item => item.surface), ['sky'], 'a judged phrase covers its fixed words')
+    const wider = new Map([...senseEntries, senseEntry('w:look-forward-to', 2, 'phrase')])
+    assert.deepEqual(itemsOf(wider).map(item => [item.surface, item.staleSense ?? null]), [['look forward to', 'w:look-forward-to#s1'], ['sky', null]],
+      'a stale phrase is listed, its fixed words are not')
+    index.removePaper('paper-mock-stale')
+  }
+  // 客户端：NONE 记账后不再出题，义项编号集合变了才再出；模拟卷的重判处也进 Agent 题包。
+  {
+    const { agentPackItems, dropStaleNone, newStaleNoneLines, packetItem, staleNoneLine, stalePapers } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    const queue = pendingForPaper(index, grown, 'paper-mock-queue')
+    const asked = packetItem(staleSky, queue, 0)
+    assert.deepEqual(asked.senseIds, ['w:sky#s1', 'w:sky#s2'])
+    const line = staleNoneLine(asked, '2026-12-22T00:00:00Z')
+    const listed = (entries, lines) => dropStaleNone(pendingForPaper(index, entries, 'paper-mock-queue'), lines).items.some(item => item.staleSense)
+    assert.equal(listed(grown, []), true)
+    assert.equal(listed(grown, [line]), false, 'answered NONE: not asked again')
+    const swapped = new Map([...senseEntries, ['w:sky', { ...grown.get('w:sky'), senses: grown.get('w:sky').senses.map((sense, at) => at ? { ...sense, senseId: 'w:sky#s3' } : sense) }]])
+    assert.equal(listed(swapped, [line]), true, 'one sense withdrawn and one added: asked again')
+    // 旧判清掉后变回普通待判，也不出题；否则近邻会把旧义项写回来。
+    const cleared = entries => ({ entries: Object.fromEntries(entries), items: [{ ...staleSky, staleSense: undefined, agentOnly: undefined }] })
+    assert.equal(dropStaleNone(cleared(grown), [line]).items.length, 0, 'cleared by the storage side: still not asked')
+    assert.equal(dropStaleNone(cleared(swapped), [line]).items.length, 1, 'cleared, then the senses changed: asked again')
+    // A → B → A：再记一行 A，不反复出题；同一目录重跑 apply 不重复记。
+    const other = { ...line, senseIds: ['w:sky#s1', 'w:sky#s3'] }
+    assert.deepEqual(newStaleNoneLines([line, other], [line]), [line])
+    assert.deepEqual(newStaleNoneLines([other, line], [line]), [])
+    // --stale 选卷：待判已清零的卷也读；读过没有能出题的卷 7 天内不读，stale 变多就放回。
+    const now = Date.parse('2026-12-23T00:00:00Z')
+    const list = [{ paperId: 'done', tier: 'mock', visibility: 'public', pending: 0, stale: 7 }, { paperId: 'both', tier: 'gaokao', visibility: 'public', pending: 3, stale: 1 },
+      { paperId: 'none', tier: 'gaokao', visibility: 'public', pending: 9, stale: 0 }]
+    const picked = lines => stalePapers(list, lines, now).map(paper => paper.paperId)
+    assert.deepEqual(picked([]), ['both', 'done'])
+    assert.deepEqual(picked([{ at: '2026-12-22T00:00:00Z', paperId: 'done', stale: 7 }]), ['both'])
+    assert.deepEqual(picked([{ at: '2026-12-22T00:00:00Z', paperId: 'done', stale: 6 }]), ['both', 'done'])
+    assert.deepEqual(picked([{ at: '2026-12-22T00:00:00Z', paperId: 'done', stale: 7 }, { at: '2026-12-22T01:00:00Z', paperId: 'done', release: true }]), ['both', 'done'])
+    assert.deepEqual(picked([{ at: '2026-12-10T00:00:00Z', paperId: 'done', stale: 7 }]), ['both', 'done'])
+    assert.deepEqual(agentPackItems([[{ ...asked, sentenceText: 'one two three four five' }]], new Set()).map(item => item.staleSense), ['w:sky#s1'],
+      'a stale row of a mock paper goes into the Agent packet')
+  }
+  // 客户端把要重判的处单独成批、带 allowRejudge：不带会被「不悄悄改判」拒收；维持原义项的，来源也不更新、一直留在清单里。
+  {
+    const { writeChunks } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    assert.deepEqual(writeChunks([{ n: 1 }, { n: 2, staleSense: 'x' }, { n: 3 }], 1).map(({ allowRejudge, chunk }) => [allowRejudge, chunk[0].n]),
+      [[false, 1], [false, 3], [true, 2]])
+    const send = (senseId, extra) => writeSenseRows(index, grown, { source: 'agent', ruleVersion: 'agent-v1', ...extra,
+      rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId }] })
+    assert.deepEqual((await send('w:sky#s2', {})).rejected.map(item => item.reason), ['alreadyJudged'])
+    await send('w:sky#s1', {})
+    assert.equal(skyRows(grown).length, 1, 'the same sense without allowRejudge leaves the row listed')
+    assert.equal((await send('w:sky#s1', { allowRejudge: true, dryRun: true })).same, 1)
+  }
+  const rejudged = await writeSenseRows(index, grown, { source: 'agent', ruleVersion: 'agent-v1', allowRejudge: true,
+    rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s2', staleSense: 'w:sky#s1' }] })
+  assert.deepEqual([rejudged.accepted, rejudged.rejudged], [1, 1], 'the Agent answer replaces the single-sense one')
+  assert.equal(skyRows(grown).length, 0, 'judged again, the row leaves the list')
+  // 同一目录重跑 apply：原样重发算相同；之后又被改判过的，旧答案盖不回去，预演报的一样。
+  {
+    const wider = new Map([...senseEntries, senseEntry('w:sky', 3)])
+    const again = extra => writeSenseRows(index, wider, { source: 'agent', ruleVersion: 'agent-v1', allowRejudge: true, ...extra,
+      rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s2', staleSense: 'w:sky#s1' }] })
+    const skySense = () => index.db.prepare(`SELECT sense_id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+      AND start_cp = ? AND entry_id = 'w:sky'`).get(staleSky.paperId, staleSky.blockKey, staleSky.sentence, staleSky.start)
+    for (const dryRun of [true, false]) {
+      const result = await again({ dryRun })
+      assert.deepEqual([result.same, result.rejudged, result.rejected.length], [1, 0, 0], 'resent as is: the same, no error')
+    }
+    await writeSenseRows(index, wider, { source: 'agent', ruleVersion: 'agent-v2', allowRejudge: true,
+      rows: [{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s3' }] })
+    assert.equal(skySense().sense_id, 'w:sky#s3', 'an approved rejudge without staleSense still replaces any judgement')
+    for (const dryRun of [true, false]) {
+      const result = await again({ dryRun })
+      assert.deepEqual([result.accepted, result.rejected.map(item => [item.reason, item.senseId])], [0, [['alreadyJudged', 'w:sky#s3']]])
+    }
+    assert.equal(skySense().sense_id, 'w:sky#s3', 'the old answer does not come back')
+    // 写入事务里也只认那一条旧判（发出后、写入前被别人改判）。
+    const late = index.writeSenseAnnotations([{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s2', staleSense: 'w:sky#s1', keepJudged: false }],
+      { source: 'agent', allowRejudge: true, candidatesOnly: true })
+    assert.deepEqual(late.rejected.map(item => item.reason), ['alreadyJudged'])
+    const { dropStale } = await import('./paper-dictionary/sense-judge/sense-judge.mjs')
+    assert.deepEqual(dropStale({ items: [staleSky, { surface: 'x' }] }).items.map(item => item.surface), ['x'], 'plain runs do not ask stale rows')
+    // 后面的检查从改判成 s2 的状态接着走。
+    index.writeSenseAnnotations([{ ...anchor(staleSky), entryId: 'w:sky', senseId: 'w:sky#s2' }], { source: 'agent', ruleVersion: 'agent-v1' })
+  }
   console.log('ok sense queue: write back checks sense, candidate and block hash; ambiguous groups settle')
 
   // ---- a judged place is not overwritten by default (BUB-604) ----
@@ -438,6 +559,32 @@ try {
     const routed = await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' })
     assert.match(routed.headers['server-timing'], /^total;dur=\d+, worker;dur=\d+, slice;dur=\d+$/)
     console.log('ok sense queue in steps: a lookup sent halfway is answered first, the list is byte-identical to the unstepped one, write-backs halfway stay out')
+  }
+  {
+    // 总表的 stale 走 worker，只在 ?include=stale 时数；词典停用（没有 worker）或 worker 出错时是 null，总表照常出。
+    const listCall = async (paperDictionary, query = '?include=stale', routes = queueRoutes) => {
+      let payload
+      const url = new URL(`http://x/api/paper-dictionary/sense-queue${query}`)
+      await routes[0].handle({ request: {}, url, response: { setHeader() {} }, context: { authMode: 'open', otterIndex: index, paperDictionary,
+        sendJson: (_response, _status, body) => { payload = body } } })
+      return payload.papers
+    }
+    const skyAt = index.db.prepare("SELECT block_key, sentence, start_cp, end_cp FROM occurrence WHERE paper_id = 'paper-gaokao-2026-queue' AND entry_id = 'w:sky'").get()
+    index.writeSenseAnnotations([{ paperId: 'paper-gaokao-2026-queue', blockKey: skyAt.block_key, sentence: skyAt.sentence, start: skyAt.start_cp,
+      end: skyAt.end_cp, entryId: 'w:sky', senseId: 'w:sky#s1' }], { source: 'single-sense', ruleVersion: 'single-sense-v1' })
+    const grownSky = new Map([...senseEntries, senseEntry('w:sky', 2)])
+    let counted = await listCall({ otter: { senseEntries: grownSky }, otterStatus: () => 'ready' })
+    assert.deepEqual(counted.filter(paper => paper.stale).map(paper => [paper.paperId, paper.stale]), [['paper-gaokao-2026-queue', 1]])
+    counted = await listCall({ otterStatus: () => 'disabled' })
+    assert(counted.every(paper => paper.stale === null))
+    const calls = []
+    const down = createSenseQueueRoutes({ rootDir: root, logger: { info() {}, warn() {} }, insights: { call: async (_index, op) => { calls.push(op); throw new Error('timeout') } } })
+    const ready = { otter: { senseEntries: grownSky }, otterStatus: () => 'ready' }
+    counted = await listCall(ready, '', down)
+    assert(counted.length && counted.every(paper => paper.stale === null) && calls.length === 0, 'the plain list does not wait for the worker')
+    counted = await listCall(ready, '?include=stale', down)
+    assert(counted.length && counted.every(paper => paper.stale === null) && calls.length === 1, 'a worker error answers null, not a failed list')
+    console.log('ok sense queue: rows of an entry that gained a sense come back for the Agent only, counted per paper')
   }
   for (const query of ['?kind=noun', '?limit=0', '?limit=5001', '?limit=x', '?cursor=bad']) {
     assert.equal((await paperCall({ otter: { senseEntries }, otterStatus: () => 'ready' }, query)).status, 400, query)

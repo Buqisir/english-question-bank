@@ -7,7 +7,8 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
 import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
-import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority } from './senseQueue.mjs'
+import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority, staleCountsSteps } from './senseQueue.mjs'
+import { readSenseSkipList } from './senseSkipList.mjs'
 import { createOtterReads } from './otterReads.mjs'
 import { runSteps } from './steps.mjs'
 
@@ -84,6 +85,7 @@ let senses = null
 let sensePriority = null
 let gaokaoSingle = null
 let queueIndex = null
+let senseSkip = null
 async function senseQueuePaper(args) {
   if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
   sensePriority ??= readSensePriority(rootDir)
@@ -111,6 +113,16 @@ async function senseQueuePaper(args) {
   return bytes ? { status: 200, body: bytes.buffer, timing } : { status: 404, body: null, timing }
 }
 
+// 总表的重判处数（BUB-604）：扫一个小索引，和单卷清单共用那条连接，所以也不在它让出时开始。
+async function senseQueueStale() {
+  if (!senses) throw Object.assign(new Error('义项还没送到'), { code: 'OTTER_META_UNAVAILABLE' })
+  if (!queueIndex?.db) queueIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  // 名单没有或读坏（写入线程会告警）：不数，免得把虚词算进去。
+  senseSkip ??= readSenseSkipList(rootDir)
+  if (!senseSkip.ids) return { counts: null }
+  return { counts: await runSteps(staleCountsSteps(queueIndex, senses, new Set(senseSkip.ids)), { pause: drainQuick }) }
+}
+
 const queue = []
 let busy = false
 let index = null
@@ -129,8 +141,42 @@ const longIndexNow = () => {
   if (!longIndex?.db) longIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
   return longIndex
 }
+// 词汇报告整份在一个读事务里读，也要自己的连接：让出时答的点词走 indexNow，读得到最新的。
+let reportIndex = null
+const reportIndexNow = () => {
+  if (!reportIndex?.db) reportIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  return reportIndex
+}
 
-async function answer({ id, op, args = {} }) {
+// 每个请求记下几点发出、几点开始、几点答完、读了多少盘，还有排队时前面答的是谁（BUB-653）；主线程只把慢的写进日志。
+// 长的请求会中途让出来先答小的：ahead 里带「running」的是还没答完、正让着的那个；nested 是它让出时答掉的几个，
+// 它们的时间和读盘也算在它的 runMs、readMb 里。
+const clock = () => performance.timeOrigin + performance.now()
+const RECENT_ANSWERS = 8
+const recent = []
+const running = new Set()
+function traceOf({ op, sentAt }) {
+  const startedAt = clock()
+  const io = ioNow()
+  const self = { op, startedAt, nested: 0 }
+  const waitedBehind = [...running].map(item => `${item.op} running ${Math.round(startedAt - item.startedAt)}`)
+  running.add(self)
+  return () => {
+    const endedAt = clock()
+    running.delete(self)
+    for (const item of running) if (item.startedAt <= startedAt) item.nested += 1
+    const ahead = recent.filter(item => item.endedAt > (sentAt ?? startedAt) && item.startedAt < startedAt)
+      .map(item => `${item.op} ${Math.round(item.endedAt - item.startedAt)}`).concat(waitedBehind)
+    recent.push({ op, startedAt, endedAt })
+    if (recent.length > RECENT_ANSWERS) recent.shift()
+    const readBytes = io ? (ioNow()?.readBytes ?? NaN) - io.readBytes : NaN
+    return { op, queueMs: Math.max(0, Math.round(startedAt - (sentAt ?? startedAt))), runMs: Math.round(endedAt - startedAt),
+      readMb: Number.isFinite(readBytes) ? Math.round(readBytes / 104857.6) / 10 : null, ahead, ...(self.nested ? { nested: self.nested } : {}) }
+  }
+}
+
+async function answer({ id, op, args = {}, sentAt = null }) {
+  const trace = traceOf({ op, sentAt })
   try {
     let value
     if (op === 'warm') { await engine.warm(); value = { loadedPapers: engine.loadedPapers } }
@@ -139,19 +185,21 @@ async function answer({ id, op, args = {} }) {
     else if (op === 'precompute') value = await profiled(() => engine.precompute(longIndexNow(), args))
     else if (op === 'heard') value = engine.heard(indexNow(), args)
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
+    else if (op === 'vocabReport') value = await engine.vocabReport(reportIndexNow(), args, { pause: drainQuick })
     else if (op === 'collocations') value = engine.collocations(null, args)
     else if (op === 'coOptions') value = engine.coOptions(null, args)
     else if (op === 'precomputeStatus') value = engine.precomputeStatus()
     else if (op === 'stats') value = heapStats()
     else if (op === 'senseQueuePaper') value = await senseQueuePaper(args)
+    else if (op === 'senseQueueStale') value = await senseQueueStale()
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
     else if (op === 'otterAt') value = reads.at(indexNow(), args)
     else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
     else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)
-    parentPort.postMessage({ id, ok: true, value }, value?.body instanceof ArrayBuffer ? [value.body] : [])
+    parentPort.postMessage({ id, ok: true, value, trace: trace() }, value?.body instanceof ArrayBuffer ? [value.body] : [])
   } catch (error) {
-    parentPort.postMessage({ id, ok: false, error: { message: error.message, code: error.code ?? null } })
+    parentPort.postMessage({ id, ok: false, error: { message: error.message, code: error.code ?? null }, trace: trace() })
   }
 }
 
@@ -173,7 +221,7 @@ async function drainNoMeta() {
 // 判义清单让出时：先收消息，再答点词这类不要元数据的小请求。别的判义清单不在这里开始（一次只算一份，共用那条连接）。
 async function drainQuick() {
   await new Promise(resolve => setImmediate(resolve))
-  const quick = item => NO_META_OPS.has(item.op) && item.op !== 'senseQueuePaper'
+  const quick = item => NO_META_OPS.has(item.op) && !item.op.startsWith('senseQueue')
   for (let at = queue.findIndex(quick); at >= 0; at = queue.findIndex(quick)) await answer(queue.splice(at, 1)[0])
 }
 
@@ -214,7 +262,7 @@ parentPort.on('message', message => {
     return
   }
   if (message?.op === 'stop') {
-    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.() } catch { /* closing anyway */ }
+    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.(); reportIndex?.close?.() } catch { /* closing anyway */ }
     process.exit(0)
   }
   // 看板：有整表时立刻答；第一次要建整表（冷盘一两秒），在旁边分片建，不占着队列。

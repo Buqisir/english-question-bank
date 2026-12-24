@@ -96,6 +96,12 @@ await page.route('**/api/**', async route => {
     if (body.items) draft.items = body.items.map((entry, index) => ({ ...draft.items.find(i => i.id === entry.id), pageBreakBefore: entry.pageBreakBefore, orderIndex: index + 1 }))
     return json({ draftPaper: structuredClone(draft) })
   }
+  if (method === 'PATCH' && pathname.startsWith('/api/draft-papers/A/items/')) {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    draft.items = draft.items.map(i => i.id === pathname.split('/').at(-1) ? { ...i, ...body } : i)
+    return json({ draftPaper: structuredClone(draft) })
+  }
   if (method !== 'GET') return route.fulfill({ status: 500, json: { error: `unexpected ${method} ${pathname}` } })
   if (pathname === '/api/draft-papers') return json({ draftPapers: [draft] })
   if (pathname.endsWith('/pagination')) return json({ paginatedHtml: paginatedHtml(), pageCount: 2, pageBreakSuggestions: [] })
@@ -165,6 +171,17 @@ try {
   check('phone undo / redo sit in the 结构 summary row (44 tall), not in the topbar',
     await page.locator('.draft-phone-undo').isEnabled() && !(await page.locator('.topbar .draft-history-buttons').isVisible().catch(() => false))
       && (await page.locator('.draft-phone-undo').boundingBox()).height >= 44)
+
+  // 前置分页是开关：开着的样子要和没开的键分得清，而且不只靠灰（BUB-642）
+  const pageBreak = sheet.locator('.draft-group-page-break')
+  const look = () => pageBreak.evaluate(el => ({ pressed: el.getAttribute('aria-pressed'), background: getComputedStyle(el).backgroundColor, mark: Boolean(el.querySelector('svg')) }))
+  const off = await look()
+  await pageBreak.tap()
+  await page.waitForFunction(() => document.querySelector('.draft-group-page-break')?.getAttribute('aria-pressed') === 'true')
+  await settle()
+  const on = await look()
+  check('前置分页 looks different once it is on: a check mark and a deeper fill',
+    off.pressed === 'false' && !off.mark && on.mark && on.background !== off.background, JSON.stringify({ off, on }))
 
   // 4
   await sheet.locator('.draft-phone-sheet-close').tap()

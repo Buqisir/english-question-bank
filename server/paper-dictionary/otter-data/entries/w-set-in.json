@@ -25,6 +25,13 @@
         "setting",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

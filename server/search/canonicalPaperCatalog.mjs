@@ -1,7 +1,7 @@
 import { createPublicationReader, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
-import { resolvePaperAssetReadPaths } from '../paper-import/storage.mjs'
+import { resolvePaperAssetReadPaths } from '../paper-import/assetPaths.mjs'
 
 // Publication validates the complete paper before committing this index.
 // Discovery reads that index and its small plan, not a new full-corpus Screen

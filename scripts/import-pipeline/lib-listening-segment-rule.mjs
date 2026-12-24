@@ -4,8 +4,9 @@ import { LISTENING_CUT_SNAP, snapListeningCut } from './lib-listening-cut-snap.m
 // Pure, platform-independent navigation rule. ASR is evidence, never a source-text editor.
 export const LISTENING_SEGMENT_RULE = Object.freeze({
   // v9 (2026-12-10): the padded start/end snap into measured quiet (lib-listening-cut-snap.mjs).
-  version: 'listening-segment-rule-v9',
-  normalizationVersion: 'listening-equivalences-v5',
+  // v10 (2026-12-23): an ending heard before the first opening is a lost reading, not a shorter material.
+  version: 'listening-segment-rule-v10',
+  normalizationVersion: 'listening-equivalences-v6',
   anchorWords: 6,
   expandedAnchorWords: 12,
   fuzzyAnchorsEnabled: false,
@@ -63,6 +64,9 @@ const ordinalEntries = Array.from({ length: 31 }, (_, i) => {
 })
 // Finite, published equivalences only. Personal names are intentionally absent.
 export const LISTENING_EQUIVALENCES = Object.freeze({
+  // Spoken spellings: a transcript prints one form, the ASR engines write the other (BUB-667).
+  wanna: 'want to', gonna: 'going to', gotta: 'got to', gimme: 'give me', lemme: 'let me',
+  dunno: 'do not know', kinda: 'kind of',
   ok: 'okay', hey: 'hi', hm: 'hmm', hmmm: 'hmm',
   theatre: 'theater', theatres: 'theaters', travelled: 'traveled',
   travelling: 'traveling', colour: 'color', colours: 'colors',
@@ -1050,6 +1054,10 @@ export function evaluateListeningEngine({ groups, instructions = [], windows = [
       && tailIndex + anchor.width > startIndex && tailIndex >= heads.at(-1)
     if (!outerEdgesFound) {
       problem(result, 'OCCURRENCE_TAIL_MISSING_OR_AMBIGUOUS')
+    } else if (tails.some(i => i > lower && i + anchor.width <= startIndex)) {
+      // An ending before the first opening is a whole reading whose opening was misheard (18 papers lost
+      // it, BUB-674). The outside edge is unknown: ask the second engine, then the Agent.
+      problem(result, 'READING_BEFORE_FIRST_HEAD')
     }
     // Per-reading anchors remain diagnostics; only the material's outside edges cut audio.
     result.readingCountEvidence = {printedReadings: expected.expectedReadings,

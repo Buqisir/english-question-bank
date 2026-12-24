@@ -415,12 +415,16 @@ async function orderFailureScenario(mode) {
       assert.deepEqual(await order(), ['A-2', 'A-1'])
     } else {
       await page.locator('.draft-save-error').waitFor()
-      assert.deepEqual(await order(), ['A-1', 'A-2'], 'restore the last confirmed sidebar order')
-      if (mode === 'unverified') {
+      // 说不准时留着老师排的（BUB-628，和卷名、纸张一样写「待核实」）；核实到没存上才退回。
+      if (mode !== 'unverified') assert.deepEqual(await order(), ['A-1', 'A-2'], 'restore the last confirmed sidebar order')
+      else {
+        assert.deepEqual(await order(), ['A-2', 'A-1'], 'an unverified order stays on screen')
+        assert.equal(await page.locator('.draft-fail-toast[data-visible="true"]').filter({ hasText: '没排成' }).count(), 0, 'an unverified order is not called failed')
         assert.equal(patches.length, 1)
         await page.getByRole('button', { name: '核实保存结果', exact: true }).click()
         await page.getByRole('button', { name: '重试', exact: true }).waitFor()
         assert.equal(patches.length, 1, 'read reconciliation never replays a write')
+        assert.deepEqual(await order(), ['A-1', 'A-2'], 'verified as not stored: back to the confirmed order')
       }
       await page.getByRole('button', { name: '重试', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('.draft-save-status.saved'))
@@ -491,7 +495,7 @@ async function replacementReceiptScenario(mode) {
       await recheck.click()
     }
     if (mode === 'changed') {
-      await page.getByText('草稿卷已变动，已显示当前内容。', { exact: true }).waitFor()
+      await page.locator('.draft-fail-toast[data-visible="true"]').getByText('草稿卷已变动，已显示当前内容。', { exact: true }).waitFor()
       assert.equal(await undo.count(), 0, 'candidate alone is insufficient to reconstruct undo')
       assert.equal(writes.length, 1)
     } else {
@@ -670,8 +674,11 @@ async function orderAndRemoveScenario() {
     await tocAction(page, 'A-3', '上移')
     await tocAction(page, 'A-2', '移除')
     assert.equal(writes.length, 1, 'no second write leaves while reorder is pending')
-    releaseFirstWrite.resolve()
+    // 移除还排着，「撤销」已经给了（BUB-628；以前要等删真落库）。
     await page.locator('.draft-undo-toast[data-visible="true"] button').filter({ hasText: '撤销' }).waitFor()
+    assert.deepEqual(await railItemOrder(page), ['A-3', 'A-1'])
+    releaseFirstWrite.resolve()
+    await page.locator('.draft-save-status.saved').first().waitFor()
     assert.deepEqual(writes, [
       { method: 'PATCH', ids: ['A-2', 'A-1', 'A-3'] },
       { method: 'PATCH', ids: ['A-3', 'A-2', 'A-1'] },

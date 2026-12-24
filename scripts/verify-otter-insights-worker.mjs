@@ -280,6 +280,32 @@ try {
     console.log('ok worker respawn: projection sent again, same answer')
   }
 
+  // ---- 2e2. 慢请求的日志（BUB-653）：排队和执行分开记，写出排在前面的是谁；主线程已经不等的那次也记 ----
+  {
+    const slowLogs = []
+    const client = createInsightsWorkerClient({ rootDir, paperAssetsDir, slowCallMs: 0, logger: { info: line => slowLogs.push(line), warn: line => slowLogs.push(line) } })
+    await client.call(index, 'warm', {}, { timeoutMs: Infinity })
+    const slow = () => slowLogs.filter(line => line.startsWith('[otter-insights] slow ')).map(line => JSON.parse(line.slice('[otter-insights] slow '.length)))
+    const first = client.call(index, 'otterPassages', { entryId: 'w:time', staff: true })
+    const late = client.call(index, 'otterSummary', { entryIds: ['w:time'], staff: true }, { timeoutMs: 1 }).catch(error => error)
+    await first
+    await late
+    await client.call(index, 'stats')
+    const lines = slow()
+    const passages = lines.find(line => line.op === 'otterPassages')
+    const summary = lines.find(line => line.op === 'otterSummary')
+    assert(passages && summary, `both requests are logged: ${JSON.stringify(lines)}`)
+    for (const line of [passages, summary]) assert(line.queueMs >= 0 && line.runMs >= 0 && Number.isFinite(line.upS), JSON.stringify(line))
+    assert(summary.ahead.some(item => item.startsWith('otterPassages ')), `names what it waited for: ${JSON.stringify(summary)}`)
+    await client.stop()
+    const quietLogs = []
+    const quiet = createInsightsWorkerClient({ rootDir, paperAssetsDir, slowCallMs: 1e9, logger: { info: line => quietLogs.push(line), warn: line => quietLogs.push(line) } })
+    await quiet.call(index, 'otterSummary', { entryIds: ['w:time'], staff: true }, { timeoutMs: Infinity })
+    assert(!quietLogs.some(line => line.includes('[otter-insights] slow')), 'a fast request writes no line')
+    await quiet.stop()
+    console.log('ok slow log: queue and run time apart, the request ahead named, late answers logged too')
+  }
+
   // ---- 2f. 缓存里的卷全都对不上键（换了已知词口径、整库重新匹配后重启）：不等人打开页面就开始补算（BUB-563），
   // 补算期间接口给旧结果，不回「还在计算」；补完和原来一样 ----
   {
@@ -313,7 +339,8 @@ try {
   {
     rmSync(cachePath, { force: true })
     process.env.QUESTION_BANK_OTTER_BANDS_SLICE_MS = '0'
-    const client = createInsightsWorkerClient({ rootDir, paperAssetsDir, logger: { info() {}, warn: console.warn } })
+    const slowLogs = []
+    const client = createInsightsWorkerClient({ rootDir, paperAssetsDir, slowCallMs: 0, logger: { info: line => slowLogs.push(line), warn: console.warn } })
     await client.call(index, 'warm', {}, { timeoutMs: Infinity })
     delete process.env.QUESTION_BANK_OTTER_BANDS_SLICE_MS
     let running = true
@@ -341,6 +368,7 @@ try {
       await new Promise(resolve => setTimeout(resolve, 7))
     }
     assert(during >= 10, `lookups answered while the bands run (${during})`)
+    assert(slowLogs.some(line => line.includes('"op":"otterAt"') && /"bands running \d+"/.test(line)), 'the slow log names the long request that is still running')
     other.prepare('UPDATE occurrence SET sense_id = NULL WHERE id = ?').run(place.id)
     other.close()
     await run

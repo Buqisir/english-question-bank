@@ -4,14 +4,13 @@ import { Notice } from '../../shared-ui/Notice'
 import { findQuoteStart, listeningEvidenceMarks, spokenWords } from '../paper-browse/listeningEvidence'
 import { ListeningSegmentPlayer, listeningPlayerSeekEvent, playListeningAudio } from '../paper-browse/ListeningSegmentPlayer'
 import { sentencePlayback } from '../paper-browse/sentencePlayback'
-import { pickListeningAudioSrc } from '../paper-browse/listeningAudioSource'
 import { materialHeading, type AnswerState, type MaterialEntry, type UnlockAnswers } from './practiceUnits'
 import type { SimilarSeed } from './SimilarPractice'
 import { MaterialAnswerView } from './MaterialAnswerView'
 import { MaterialReviewView } from './MaterialReviewView'
 import { MaterialUnlockView } from './MaterialUnlockView'
 import { changedAnswers, initialMaterialPractice, materialPracticeReducer, playbackCapped, questionResult, type MaterialPracticeEvent } from './materialPracticeMachine'
-import { readConnectedSpeech, type DictationCauseInfo, type DictationSave } from './api'
+import { readConnectedSpeech, type SaveDictation } from './api'
 import type { ConnectedSpeechMarks } from '../../shared-ui/connectedSpeechMarkRules'
 
 /**
@@ -33,7 +32,7 @@ const WIDE = '(min-width: 900px)'
 function playFrom(audio: HTMLAudioElement, seconds: number) {
   sentencePlayback(audio).seekWithLead(seconds)
   audio.dispatchEvent(new Event(listeningPlayerSeekEvent))
-  return playListeningAudio(audio)
+  playListeningAudio(audio)
 }
 
 function useWide() {
@@ -61,6 +60,8 @@ export type CheckedSession = {
   startedAt: string
   /** 作答阶段从头播了几遍整段。 */
   plays: number
+  /** 作答前已经看过讲评、答案或原文。 */
+  revealed: boolean
   unlimited: boolean
   device: 'wide' | 'narrow'
 }
@@ -68,14 +69,16 @@ export type CheckedSession = {
 function readAnswer(key: string, entry: MaterialEntry): AnswerState {
   try {
     const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+    const revealed = saved?.revealed === true && new Date(saved.at).toDateString() === new Date().toDateString()
     if (entry.question.options.some(option => option.optionId === saved?.choice)) {
-      return { choice: saved.choice, checked: saved.checked === true }
+      return { choice: saved.choice, checked: saved.checked === true, ...(revealed && { revealed }) }
     }
+    if (revealed) return { choice: null, checked: false, revealed }
   } catch { /* This browser may disable storage. */ }
   return { choice: null, checked: false }
 }
 
-export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation }: {
+export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, refreshAudio, audioBlocked, onChecked, similar, unlock, saveDictation, unitList, onNext, finish, onReview }: {
   entries: MaterialEntry[]
   keyFor: (entry: MaterialEntry) => string
   memory: Map<string, AnswerState>
@@ -91,7 +94,15 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
   /** 分享页：答案、原文和讲评要交了作答才取（体检 S13）；没有「不作答直接看」。 */
   unlock?: UnlockAnswers
   /** 登录了才记听写结果（第三刀）；不给也能听写和对照。 */
-  saveDictation?: (dictation: DictationSave) => Promise<{ id: string; cause: DictationCauseInfo }>
+  saveDictation?: SaveDictation
+  /** 题单，作答时宽屏放在播放控制下面。 */
+  unitList?: ReactNode
+  /** 核对后去下一段；最后一段不给。 */
+  onNext?: () => void
+  /** 没有下一段时，核对后的主键去哪（手机）。 */
+  finish?: { label: string; onClick: () => void }
+  /** 讲评出来了（核对过，或不作答直接看）。 */
+  onReview?: () => void
 }) {
   const wide = useWide()
   const first = entries[0]
@@ -121,6 +132,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     // remember 只读 entries / keyFor / memory / onAnswer，这一段材料练习期间不变（换段会重新挂载）。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers])
+
+  useEffect(() => { if (phase === 'review') onReview?.() }, [phase, onReview])
 
   const attach = useCallback((_: string, node: HTMLAudioElement | null) => {
     onAudio(node)
@@ -200,8 +213,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   // 听写记到这次核对的练习下（数据底座 listening_dictations.session_id）；这次挂上后没核对过（刷新回到解析）就不带。
   const checkedSession = useRef<string | null>(null)
-  const saveInSession = useCallback((dictation: DictationSave) =>
-    saveDictation!(checkedSession.current ? { ...dictation, sessionId: checkedSession.current } : dictation), [saveDictation])
+  const saveInSession = useCallback<SaveDictation>((dictation, onUpdate) =>
+    saveDictation!(checkedSession.current ? { ...dictation, sessionId: checkedSession.current } : dictation, onUpdate), [saveDictation])
 
   async function openReview(checking: boolean) {
     audio?.pause()
@@ -213,6 +226,8 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
       })), { ...state.session, unlimited: state.unlimited, device: wide ? 'wide' : 'narrow' })
     }
     dispatch({ type: 'openReview', checking })
+    // 先看到答对几题，再往下看讲解。
+    window.scrollTo({ top: 0 })
   }
 
   // 分享页刷新后停在解析（这段每题都核对过）：用本机记下的作答再取一次答案。
@@ -249,17 +264,17 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
     if (!audio || !sentence) return
     activate(audio)
     if (!wide) dispatch({ type: 'raiseSheet' })
-    void playFrom(audio, sentence.passes[0].start).catch(() => {})
+    playFrom(audio, sentence.passes[0].start)
   }
 
-  const player = <span hidden><ListeningSegmentPlayer src={refreshAudio ? undefined : pickListeningAudioSrc(first.audio)} fallbackSrc={refreshAudio ? undefined : first.audio.url}
+  const player = <span hidden><ListeningSegmentPlayer source={refreshAudio ? undefined : first.audio}
     label={materialHeading(entries)} startSeconds={first.audio.startSeconds} endSeconds={first.audio.endSeconds}
     playerId={`material:${first.id}`} onActivate={() => {}} onPlayerAudio={attach} lecture /></span>
 
   if (failed && refreshAudio) return <Notice kind="error" action={{ label: '刷新题本', onClick: refreshAudio }}>录音暂不可用。</Notice>
 
   if (phase === 'answer') return <MaterialAnswerView entries={entries} state={shown} player={player} audio={audio}
-    audioBlocked={audioBlocked} capped={playbackCapped(shown)} canSkip={!unlock} onActivate={activate}
+    audioBlocked={audioBlocked} capped={playbackCapped(shown)} canSkip={!unlock} wide={wide} unitList={unitList} onActivate={activate}
     onPlaybackError={refreshAudio ? () => setFailed(true) : undefined}
     onToggleUnlimited={() => dispatch({ type: 'toggleUnlimited' })}
     onPick={(index, optionId) => dispatch({ type: 'pick', index, optionId })}
@@ -274,7 +289,7 @@ export function MaterialPractice({ entries, keyFor, memory, onAnswer, onAudio, r
 
   return <MaterialReviewView entries={entries} state={shown} player={player} wide={wide} audio={audio} audioBlocked={audioBlocked}
     analyses={analyses} evidence={evidence} sentences={sentences} sentenceMarks={sentenceMarks} connected={connected} transcriptText={first.transcript}
-    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo}
+    similarBlock={similarBlock} reviewHint={reviewHint} onActivate={activate} onRedo={redo} onNext={onNext} finish={finish}
     onToggleQuestion={id => dispatch(shown.selected === id ? { type: 'deselect' } : selectEvent(id))}
     onQuestionInTranscript={number => {
       const entry = entries.find(item => item.question.questionNo === number)

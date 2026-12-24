@@ -73,6 +73,7 @@ const publicFile = (set, file) => existsSync(new URL(`${set}/${file}`, PUBLIC_VI
 // ---------- 1. 第一批图（3000 词，每词一张） ----------
 const alignment = readJson('data/vocabulary/word-books/sense-alignment-v1.json').rows
 const alignedSense = new Map(alignment.map((row) => [`${row.gaokaoEntryId}|${row.teachingSense}`, row.senseId]))
+const judgedSense = new Map(readJson('data/vocabulary/word-books/teaching-example-senses-v1.json').rows.map((row) => [row.id, row.senseId]))
 const imageReview = new Map(readJson('data/vocabulary/word-books/image-review-v1.json').rows.map((row) => [row.gaokaoEntryId, row]))
 const reviewed = new Map(readJson('server/vocabulary-data/gaokao-frequency-learning-reviewed-v1.json').entries.map((e) => [e.entryId, e]))
 
@@ -132,6 +133,7 @@ const captionFrom = (sentence) => sentence ? {
 const captionReviewFile = readJson('data/vocabulary/word-books/image-prompts/primary-caption-review-v1.json')
 const captionReview = new Map(captionReviewFile.rows.map((row) => [`${row.senseId}|${row.file}`, row]))
 const reviewPromote = new Map((captionReviewFile.promote ?? []).map((row) => [row.senseId, row.file]))
+const reviewedSenseOfFile = new Map(captionReviewFile.rows.map((row) => [row.file, row.senseId]))
 const captionReviewUsed = new Set()
 const captionReviewWaiting = []
 const movedImages = []
@@ -169,7 +171,10 @@ function placeMoved({ target, image, caption }) {
 
 for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection-v1.json').entries) {
   if (!visual.asset?.path) continue
-  const rawSense = alignedSense.get(`${visual.entryId}|${visual.teachingSense}`)
+  // 图跟着例句走：绑了例句的图挂到那句判定的义项（BUB-566）；没绑例句的按教学义对照表。
+  const boundId = visual.visualMode === 'sentence-scene' && visual.sentence ? `${visual.entryId}:${visual.sentence.candidateId}` : null
+  // 逐张看过图、定了归属的（primary-caption-review-v1）以那边为准。
+  const rawSense = reviewedSenseOfFile.get(visual.asset.path.split('/').pop()) ?? judgedSense.get(boundId) ?? alignedSense.get(`${visual.entryId}|${visual.teachingSense}`)
   if (!rawSense) {
     warnings.push({ kind: 'v1-teaching-sense-not-in-dictionary', gaokaoEntryId: visual.entryId, teachingSense: visual.teachingSense })
     continue
@@ -207,7 +212,7 @@ for (const visual of readJson('data/vocabulary/gaokao-frequency-visual-selection
   if (visual.visualMode === 'sentence-scene' && visual.sentence) {
     caption = { english: visual.sentence.english, chinese: visual.sentence.chinese, highlight: visual.sentence.highlight, source: 'bound-example', exampleId: `${visual.entryId}:${visual.sentence.candidateId}` }
   } else {
-    const example = reviewed.get(visual.entryId)?.examples?.find((x) => x.teachingSense === visual.teachingSense)
+    const example = reviewed.get(visual.entryId)?.examples?.find((x) => x.teachingSense === visual.teachingSense && resolveSense(judgedSense.get(`${visual.entryId}:${x.candidateId}`)).senseId === senseId)
     if (example) caption = { english: example.english, chinese: example.chinese, highlight: example.highlight, source: 'teaching-example', exampleId: `${visual.entryId}:${example.candidateId}` }
   }
   const row = rowFor(senseId)

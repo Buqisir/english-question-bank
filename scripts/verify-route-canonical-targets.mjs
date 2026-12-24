@@ -37,7 +37,7 @@ const OPENER_SITES = {
   'server/api.mjs': [2, 'withReadablePaperGroupWorkset itself (callers prepare); legacy playback fallback awaits prepareCanonicalTargets first'],
   'server/community/reportRoutes.mjs': [1, 'submit prepares the body paper (prepareBodyCanonicalTargets)'],
   'server/draft-paper/draftPaperStore.mjs': [3, 'draft routes declare their sources (canonicalTargets by draft id); added groups prepared after the body'],
-  'server/listening-notebook/projection.mjs': [2, 'createListeningNotebookProjection: notebook, share, restore, listening-rec material/attempt and listening-today routes declare or prepare their papers'],
+  'server/listening-notebook/projection.mjs': [3, 'createListeningNotebookProjection: notebook, share, restore, listening-rec (the version an offline answer was given on, too), material/attempt and listening-today routes declare or prepare their papers'],
   'server/exports/exportImplementation.mjs': [1, 'exportPrintHtml has no request caller'],
   'server/listening-notebook/sharing.mjs': [1, 'shared notebook routes declare their rows\' papers (publicRoute canonicalTargets)'],
   'server/listening-renditions/routes.mjs': [1, 'upload declares its path paper (canonicalTargets)'],

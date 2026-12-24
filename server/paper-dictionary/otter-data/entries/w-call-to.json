@@ -28,6 +28,18 @@
         "calling",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":verb"
+        ],
+        "notBefore": [
+          ":det",
+          "happy",
+          "urgent"
+        ]
+      }
     ]
   },
   "ipa": {

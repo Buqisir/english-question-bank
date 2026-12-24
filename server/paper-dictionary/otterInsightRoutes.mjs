@@ -1,5 +1,6 @@
 // 獭獭词典第二档的只读接口（方案 https://claude.ai/artifact/DTp31GLMv9yP9pRnr3cy79）：
 //   GET /api/paper-dictionary/papers/:paperId/difficulty   每篇正文的词汇覆盖率、档位、超纲词
+//   GET /api/paper-dictionary/papers/:paperId/vocab-report 词汇报告：归类比例、标色、句长、熟词生义（BUB-634）
 //   GET /api/paper-dictionary/entries/:id/collocations     真题正文里前后常见的词（logDice）
 //   GET /api/paper-dictionary/entries/:id/heard            听力原文里含这个词的句子（时间、录音、连读标记）
 //   GET /api/paper-dictionary/entries/:id/co-options       完形里常和它同组做选项的词
@@ -8,12 +9,14 @@
 // （169 MB，卡 7.6 s）、分档在主线程按卷算（52 s 里 40 多次 100–150 ms）；heard 不读元数据，但冷盘上查 occurrence 加读讲评
 // 文件也在主线程卡过 3.2 s（12-11 20:56 PT）。主线程上只剩 heard 的连读标记（选中的几句）。
 import { createHash } from 'node:crypto'
+import { runNamed } from '../observability.mjs'
 import { defineRoute } from '../router/index.mjs'
-import { paperHidden } from '../paper-canonical/visibility.mjs'
+import { paperHidden, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { marksNear } from './otterInsights.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { createInsightsWorkerClient, shareInsightsClient } from './otterInsightsClient.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
+import { withSenseGlosses } from './vocabReport.mjs'
 
 const ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/u
 const ENTRY = /^[wp]:[a-z0-9'’._-]{1,120}$/u
@@ -108,7 +111,7 @@ export function scheduleInsightsWarm(context, { delayMs = 20_000, retryMs = 15_0
   let timer = null
   const attempt = () => {
     let done = true
-    try { done = warmInsights ? warmInsights(context) : true } catch (error) { logger.warn?.(`[otter-insights] warm: ${error.message}`) }
+    try { done = warmInsights ? runNamed('otter-insights-warm', () => warmInsights(context)) : true } catch (error) { logger.warn?.(`[otter-insights] warm: ${error.message}`) }
     if (!done) { timer = setTimeout(attempt, retryMs); timer.unref?.() }
   }
   timer = setTimeout(attempt, delayMs)
@@ -248,13 +251,13 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
     if (!pre.timer && timing.checkMs > 0) {
       // 定时器只留这四项（不留第一个请求的 session）。
       const kept = { rootDir: context.rootDir, paperAssetsDir: context.paperAssetsDir, otterIndex: context.otterIndex, paperDictionary: context.paperDictionary }
-      pre.timer = setInterval(() => {
+      pre.timer = setInterval(() => runNamed('otter-insights-check', () => {
         try {
           // 分档也跟着看：新发布的卷不用等有人打开页面才算。
           if (kept.otterIndex?.ready && metaRoutes && !insightsFor(kept).halted?.()) groupBands(kept, { staff: true })
           precomputeCheck(kept)
         } catch (error) { logger.warn?.(`[otter-precompute] ${error.message}`) }
-      }, timing.checkMs)
+      }), timing.checkMs)
       pre.timer.unref?.()
     }
   }
@@ -329,6 +332,25 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       if (!ID.test(paperId)) return send(response, 400, { error: 'paperId 格式不对' })
       return insights.call(context.otterIndex, 'paperDifficulty', { paperId, viewer })
         .then(result => send(response, result ? 200 : 404, result ?? { error: '没有这份卷的索引' }))
+    })),
+    // 词汇报告（BUB-634）：每篇、整卷的归类比例、标色、句长、熟词生义。要登录；软发布卷只给员工。
+    defineRoute('GET', /^\/api\/paper-dictionary\/papers\/([^/]+)\/vocab-report$/, guard(({ response, match, url, context, viewer, insights }) => {
+      if (context.authMode === 'enforced' && !context.session?.userId) return send(response, 401, { error: '请先登录后再看词汇报告', code: 'not_authenticated' })
+      const paperId = decode(match[1])
+      const version = url.searchParams.get('version')
+      if (!ID.test(paperId) || (version !== null && !/^v[1-9]\d*$/u.test(version))) return send(response, 400, { error: '试卷编号不对' })
+      const missing = () => send(response, 404, { error: '没有这份卷的词汇报告' })
+      if (isHidden(paperId)) return missing()
+      const textbookDir = context.unitPackStore?.directoryOf?.('pep-2019') ?? null
+      const asked = performance.now()
+      return insights.call(context.otterIndex, 'vocabReport', { paperId, version, viewer, textbookDir }).then(report => timedSync(url.pathname, () => {
+        // 算的时候卷子可能刚撤下或换了可见范围：发布读取器会记住第一次读到的，先换新的再查。
+        requestPublicationReader({ refresh: true })
+        if (!report || isHidden(paperId)) return missing()
+        const senses = context.paperDictionary?.otterDictionary?.()?.senseEntries
+        const glossOf = senseId => senses?.get(senseId.split('#')[0])?.senses.find(sense => sense.senseId === senseId)?.glossZh ?? null
+        send(response, 200, withSenseGlosses(report, glossOf), { 'server-timing': `worker;dur=${(performance.now() - asked).toFixed(1)}` })
+      }))
     })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
       const result = groupBands(context, viewer)

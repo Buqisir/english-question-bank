@@ -24,6 +24,24 @@
         "in",
         "character"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":be",
+          "stay",
+          "stayed",
+          "completely",
+          "totally",
+          "perfectly",
+          "out"
+        ],
+        "after": [
+          ":edge",
+          "for",
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {

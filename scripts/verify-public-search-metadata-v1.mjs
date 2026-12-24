@@ -18,6 +18,8 @@ import {
   validatePublicSearchMetadata,
   validateAuthoredPublicSearchMetadata,
 } from '../server/paper-import-ai/publicSearchMetadata.mjs'
+import { searchMetadataIssue } from '../server/import-review/revisionProjection.mjs'
+import { replayedSearchMetadata } from './import-pipeline/lib-search-metadata-replay.mjs'
 import { ensureSearchMetadata } from './import-pipeline/search-metadata-check.mjs'
 import { buildNck1CompatibilityPackage } from '../server/import-review/revisionProjection.mjs'
 import { stableStringify } from '../shared/paper-canonical/stable.mjs'
@@ -25,6 +27,10 @@ import { createTeachingFacetIndex, queryGroupsByTeaching, readPublicFacetEntries
 import { createSimilarQuestionsStore } from '../server/search/similarQuestions.mjs'
 
 const materialization = makeFixture()
+// The authoring gate compares grammar labels with the answers, so the placeholders need real ones.
+for (const { questionId, prompt } of materialization.groups.find((group) => group.family === 'grammar-fill').questions) {
+  materialization.answers.find((answer) => answer.questionId === questionId).value = prompt ? 'is' : 'the'
+}
 const reading = materialization.groups.find((group) => group.slotId === 'reading.a')
 reading.blocks = [{
   kind: 'framed_columns', blockId: 'frame:reading-a', source: reading.blocks[0].source,
@@ -106,6 +112,23 @@ badRoute.groups.find(group => group.family === 'grammar-fill').metadata.question
 const routeIssues = validateAuthoredPublicSearchMetadata({ authored: badRoute, ...binding })
 assert.equal(routeIssues[0].code, 'PUBLIC_METADATA_GRAMMAR_SIMILARITY_INVALID')
 assert(routeIssues[0].allowedValues.route.includes('present-stable-description'))
+// Labels that contradict the answer are sent back while authoring; sealed sidecars with the same labels stay valid.
+for (const [index, profile, message] of [
+  [0, { route: 'past-explicit-time', features: [] }, /答案时态是 present/],
+  [0, { route: 'modal-passive', features: [] }, /答案时态是 present/],
+  [1, { route: 'indefinite-first-mention', features: ['a-consonant-sound'] }, /答案是 the/],
+]) {
+  const conflicting = structuredClone(authored)
+  conflicting.groups.reverse()
+  const grammarIndex = conflicting.groups.findIndex(group => group.family === 'grammar-fill')
+  conflicting.groups[grammarIndex].metadata.questions[index].similarityProfile = profile
+  const conflicts = validateAuthoredPublicSearchMetadata({ authored: conflicting, ...binding })
+  assert.deepEqual(conflicts.map(({ code, path: at }) => [code, at]),
+    [['PUBLIC_METADATA_GRAMMAR_LABEL_CONFLICT', `$.groups[${grammarIndex}].metadata.questions[${index}]`]])
+  assert.match(conflicts[0].message, message)
+  assert(conflicts[0].allowedValues.route.length > 0)
+  assert.deepEqual(validatePublicSearchMetadata({ sidecar: finalizePublicSearchMetadata({ authored: conflicting, ...binding }), ...binding }), [])
+}
 const reorderedRoute = structuredClone(badRoute)
 reorderedRoute.groups.reverse()
 const reorderedIndex = reorderedRoute.groups.findIndex(group => group.family === 'grammar-fill')
@@ -500,6 +523,32 @@ for (const conversion of [false, true]) {
   assert.deepEqual(roundtrip.groups[0].metadata.questions[0].derived, { form: 'doing', similarityForm: 'doing' })
   assert.equal(roundtrip.groups[0].metadata.questions[0].role, conversion ? null : 'appositive')
   assert.equal(stableStringify(sample.input.materialization), before, 'preparation/finalization preserve synthetic authority')
+
+  // An Owner answer correction moves the derived form with it; the official key stays as sealed.
+  const official = { ...JSON.parse(stableStringify(sample.input.materialization)), listening: {} }
+  const corrected = replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: { corrections: [
+    { questionId: roundtrip.groups[0].metadata.questions[0].questionId, correctedAnswer: 'assisting' }] } })
+  assert.deepEqual(corrected, completed, 'same form: nothing changes')
+  official.answers[0].value = 'help'
+  assert.deepEqual(replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: { corrections: [
+    { questionId: official.answers[0].questionId, correctedAnswer: 'helping' }] } }), completed, 'the corrected answer decides the form')
+  assert.throws(() => replayedSearchMetadata(roundtrip, { ...sample.input, materialization: official, answerCorrections: null }))
+  if (!conversion) {
+    // The server takes the corrected form, still takes a version sealed with the official form, and nothing else.
+    official.answers[0].value = 'helped'
+    const loaded = { materialization: official, answerCorrections: { corrections: [{ questionId: official.answers[0].questionId, correctedAnswer: 'helping' }] } }
+    const withForm = form => {
+      const sidecar = structuredClone(roundtrip)
+      Object.assign(sidecar.groups[0].metadata.questions[0], { role: 'attributive',
+        similarityProfile: { route: 'attributive-participle', features: [] }, derived: { form, similarityForm: form } })
+      return searchMetadataIssue({ ...sample.input, sidecar, loaded })
+    }
+    assert.equal(withForm('doing'), null)
+    assert.equal(withForm('done'), null)
+    assert.equal(withForm('to-do')?.code, 'PUBLIC_METADATA_GRAMMAR_DERIVED_INVALID')
+    loaded.answerCorrections = null
+    assert.equal(withForm('doing')?.code, 'PUBLIC_METADATA_GRAMMAR_DERIVED_INVALID')
+  }
 
   for (const answer of ['not helping', 'helping / assisting', 'helping/not helping', '  HELPING / not   helping  ']) {
     const valid = appositiveCase(`appositive-supported-form-${conversion}`, { conversion, answer })

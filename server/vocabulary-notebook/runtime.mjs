@@ -24,6 +24,7 @@ import { nounPossessiveTail } from '../../shared/paper-dictionary/nounPossessive
 import { enrichWithGaokao, sharedGaokaoVocabulary } from '../paper-dictionary/gaokao.mjs'
 import { lookupSurface, openPaperDictionary } from '../paper-dictionary/store.mjs'
 import { readPaperTranslationConfig } from '../paper-translation/config.mjs'
+import { createSourceNames, groupTypeOf } from '../paper-title/sourceNames.mjs'
 import { createNotebookSenseAdapter } from './flashSense.mjs'
 import {
   createVocabularyNotebookStore, ensureVocabularyNotebookShape, parseParts, parseRanges, storedAnchor,
@@ -52,34 +53,10 @@ const digestOf = value => createHash('sha256').update(JSON.stringify(value)).dig
 // Logs name a learner by a short hash, never the id itself.
 const userTag = userId => createHash('sha256').update(`notebook-log:${userId}`).digest('hex').slice(0, 12)
 
-// Same buckets as the otter index (otterIndexer.groupTypeOf), from the group id alone.
-export function groupTypeOf(groupId) {
-  const id = String(groupId ?? '')
-  const tail = id.split(':').at(-1)
-  if (/error-correction/u.test(id)) return 'errorCorrection'
-  if (/listening/u.test(tail)) return 'listening'
-  if (/grammar-fill|grammar_fill|grammarFill/u.test(tail)) return 'grammarFill'
-  if (/seven-choices|seven_choices|sevenChoices/u.test(tail)) return 'sevenChoices'
-  if (/cloze/u.test(tail)) return 'cloze'
-  if (/reading/u.test(tail)) return 'reading'
-  if (/writing/u.test(tail)) return 'writing'
-  return 'other'
-}
-
-function groupMeta(consumption) {
-  const labels = new Map()
-  let label = ''
-  let order = 0
-  for (const item of consumption?.visibleStructure || []) {
-    if (item?.kind === 'instruction' && item.renderPolicy !== 'skip' && typeof item.text === 'string' && item.text.trim()) {
-      label = item.text.trim().replace(/\s+/g, ' ').slice(0, 80)
-    }
-    if (item?.kind === 'group' && typeof item.groupId === 'string') {
-      labels.set(item.groupId, { label: label || item.groupId, order })
-      order += 1
-    }
-  }
-  return labels
+// Where each group sits in the paper. Its name is made at display time (server/paper-title/sourceNames.mjs), never stored.
+function groupOrders(consumption) {
+  const groups = (consumption?.visibleStructure || []).filter(item => item?.kind === 'group' && typeof item.groupId === 'string')
+  return new Map([...new Set(groups.map(item => item.groupId))].map((groupId, order) => [groupId, { order }]))
 }
 
 function surfaceSnapshot(surface, strategy) {
@@ -203,6 +180,8 @@ export function createVocabularyNotebookRuntime({
   preparePapers = null,
   getOtterIndex = () => null,
   getOtterDictionary = () => null,
+  // BUB-646: saved words keep only paper and group ids; their names are made when shown.
+  sourceNames = createSourceNames(),
   masteryReader = null,
   frequencyReader = null,
   // BUB-497: (paperIds) => Map paperId -> 'open' | 'closed' | 'gone' for the current reader, from the
@@ -277,10 +256,9 @@ export function createVocabularyNotebookRuntime({
     const source = buildSelectionSourceFromConsumption(consumption)
     return {
       source,
-      paperTitle: consumption.paperTitle || consumption.title || '未命名试卷',
       publicationDigest: consumption.publicationDigest || null,
       versionName: consumption.versionName || consumption.publicationVersionName || null,
-      groups: groupMeta(consumption),
+      groups: groupOrders(consumption),
     }
   }
   async function warmPapers(paperIds) {
@@ -457,6 +435,8 @@ export function createVocabularyNotebookRuntime({
   }
 
   // gloss: this occurrence's judged sense; else the entry's first sense, pending; else the old model gloss.
+  // One reader for the notebook, the review cards and what is printed from them: only ids are saved, so a gloss
+  // changed in the dictionary reaches words already saved.
   // The saved sense id is never rewritten: a sense that moved (merged entry, or a homograph's sense that went back to
   // its base entry: found "找到" → find) is read where it is now, and the word stays the one the learner saved.
   function glossFor(word, row, viewer = null) {
@@ -473,25 +453,27 @@ export function createVocabularyNotebookRuntime({
         // Moved without a target: the entry's first sense would be a wrong gloss (found: 创立), so the sense judged at
         // this place since, or none yet.
         const placed = senseAtPlace(row, viewer)
-        return placed ? { text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
-          : { text: null, senseId: null, pending: true }
+        return placed ? { pos: placed.sense.pos || null, text: placed.sense.glossZh || null, senseId: placed.sense.senseId, pending: false }
+          : { pos: null, text: null, senseId: null, pending: true, unread: !otterIndex() }
       }
       const home = resolved?.moved && resolved.entryId !== entry.entryId ? otter.entryById(resolved.entryId) : entry
       const sense = senseId ? home?.senses.find(item => item.senseId === senseId) : null
-      if (sense) return { text: sense.glossZh || null, senseId: sense.senseId, pending: false }
+      if (sense) return { pos: sense.pos || null, text: sense.glossZh || null, senseId: sense.senseId, pending: false }
       // 超纲词条没有判义：早先存过释义的词改挂到它以后，仍显示存的那条，不换成 ECDICT 的第一义。
-      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { text: row.gloss_zh, senseId: null, pending: false }
-      return { text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
+      if (isExtraEntryId(entry.entryId) && !row?.sense_id && row?.gloss_zh) return { pos: null, text: row.gloss_zh, senseId: null, pending: false }
+      return { pos: entry.senses[0].pos || null, text: entry.senses[0].glossZh || null, senseId: entry.senses[0].senseId, pending: true }
     }
-    const text = row?.gloss_zh || plainSenses(row?.surface)?.map(sense => sense.zh).join('；')
-    return text ? { text, senseId: null, pending: false } : { text: null, senseId: null, pending: true }
+    if (row?.gloss_zh) return { pos: null, text: row.gloss_zh, senseId: null, pending: false }
+    const plain = plainSenses(row?.surface)
+    if (plain) return { pos: plain[0].pos || null, text: plain.map(sense => sense.zh).join('；'), senseId: null, pending: false }
+    // 獭獭没有词条的词：旧词典的第一义，等以后判准。
+    const first = row?.surface ? lookupLexical(row.surface).candidates?.[0] : null
+    if (first?.gloss) return { pos: first.pos || null, text: first.gloss, senseId: null, pending: true }
+    // unread: the word has an entry but the dictionary is not loaded (yet), so an empty gloss says nothing about the word.
+    return { pos: null, text: null, senseId: null, pending: true, unread: Boolean(word?.entry_id && !otter) }
   }
 
   // ---- adding ----------------------------------------------------------------------------------
-
-  function paperGroup(paper, groupId) {
-    return paper.groups.get(groupId) || { label: groupId, order: 0 }
-  }
 
   function prepareV1(body) {
     if (!body || body.schemaVersion !== NOTEBOOK_ADD_SCHEMA) throw invalid()
@@ -649,7 +631,6 @@ export function createVocabularyNotebookRuntime({
       viewer,
       refineHeadword: true,
     })
-    const group = paperGroup(prepared.paper, prepared.anchor.groupId)
     return withStore(true, store => store.addOccurrence(userId, {
       clientMutationId,
       digest,
@@ -657,9 +638,7 @@ export function createVocabularyNotebookRuntime({
       versionName: prepared.paper.versionName ?? null,
       sourceRevision: prepared.paper.source.sourceRevision,
       publicationDigest: prepared.paper.publicationDigest,
-      paperTitle: prepared.paper.paperTitle,
-      groupLabel: group.label,
-      groupOrder: group.order,
+      groupOrder: prepared.paper.groups.get(prepared.anchor.groupId)?.order ?? 0,
       anchor: prepared.anchor,
       sentenceText: prepared.sentenceText,
       sentenceDigest: sentenceDigest(prepared.sentenceText),
@@ -682,7 +661,7 @@ export function createVocabularyNotebookRuntime({
     const groupId = prepared.anchor.groupId
     return {
       paperId: prepared.paperId,
-      paperTitle: prepared.paper.paperTitle,
+      paperTitle: sourceNames.paperName(prepared.paperId),
       groupId,
       text: () => [...indexSourceBlocks(prepared.paper.source).values()].filter(block => block.groupId === groupId).map(block => block.text).join('\n'),
       entryIds() {
@@ -922,7 +901,7 @@ export function createVocabularyNotebookRuntime({
     return Number.isInteger(at) && at >= 0 ? { start: at, end: at + row.surface.length } : { start: 0, end: 0 }
   }
 
-  function contextDto(row, word, aligned = {}, groupTitle = null, viewer = null) {
+  function contextDto(row, word, aligned = {}, viewer = null) {
     const gloss = glossFor(word, row, viewer)
     const translation = row.translation_zh
     const targetRanges = translation && gloss.text
@@ -946,7 +925,7 @@ export function createVocabularyNotebookRuntime({
         // UTF-16 offsets in sentenceText (String.slice); the same span in code points is anchor.start/end and spanCodePoints.
         selectionInSentence: selectionInSentence(row),
         spanCodePoints: anchor?.start != null ? { start: anchor.start, end: anchor.end } : null,
-        groupTitle: groupTitle ?? row.group_label,
+        groupTitle: sourceNames.groupName(row.group_id),
         sourceKind: FRAGMENT_ROLES.has(row.role) ? 'fragment' : 'sentence',
         role: row.role,
         groupOrder: row.group_order,
@@ -1043,7 +1022,6 @@ export function createVocabularyNotebookRuntime({
       if (!byWord.has(row.word_id)) byWord.set(row.word_id, [])
       byWord.get(row.word_id).push(row)
     }
-    const titles = new Map()
     const frequency = frequencyOf(words.map(word => word.entry_id), viewer)
     const mastery = masteryOf(userId, words.map(masteryKey))
     let items = words.map(word => {
@@ -1071,15 +1049,6 @@ export function createVocabularyNotebookRuntime({
     }
     const total = items.length
     const page = items.slice(options.offset, options.offset + options.limit)
-    for (const item of page) {
-      // BUB-554: with the request's paperAccess the stored title is used, as in listPapers (BUB-497):
-      // loading each listed paper validated it cold on the main thread.
-      if (item.latest && !titles.has(item.latest.paper_id)) {
-        titles.set(item.latest.paper_id, paperAccess
-          ? item.latest.paper_title ?? null
-          : tryLoadPaper(item.latest.paper_id)?.paperTitle ?? null)
-      }
-    }
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       total,
@@ -1099,8 +1068,8 @@ export function createVocabularyNotebookRuntime({
         latest: latest ? {
           occurrenceId: latest.id,
           paperId: latest.paper_id,
-          paperTitle: titles.get(latest.paper_id) ?? latest.paper_title,
-          groupLabel: latest.group_label,
+          paperTitle: sourceNames.paperName(latest.paper_id),
+          groupLabel: sourceNames.groupName(latest.group_id),
           sentenceText: latest.sentence_text,
           highlight: selectionInSentence(latest),
           focus: focusFor(latest, storedAnchor(latest), storedAnchor(latest) ? 'stored' : 'missing'),
@@ -1127,9 +1096,9 @@ export function createVocabularyNotebookRuntime({
       const own = synced.items.filter(item => item.row.word_id === word.id)
       return {
         paperId,
-        paperTitle: synced.paper?.paperTitle ?? own[0]?.row.paper_title ?? '未命名试卷',
+        paperTitle: sourceNames.paperName(paperId),
         available: Boolean(synced.paper),
-        contexts: own.map(item => contextDto(item.row, word, item, synced.paper?.groups.get(item.row.group_id)?.label ?? null, viewer)),
+        contexts: own.map(item => contextDto(item.row, word, item, viewer)),
       }
     }).filter(group => group.contexts.length)
     return {
@@ -1142,10 +1111,10 @@ export function createVocabularyNotebookRuntime({
     }
   }
 
-  // The list needs a title and whether the reader can open each paper. Loading every paper's Screen
+  // The list needs a name and whether the reader can open each paper. Loading every paper's Screen
   // consumption for that read and validated all of their publication files on the main thread, cold after
   // each deploy (1.0–1.6 s, 26 MB on prod for one list). With paperAccess it reads publication rows only:
-  // the title is the one stored when the word was added; a paper whose files are damaged still lists as
+  // the name comes from the occurrence index (BUB-646); a paper whose files are damaged still lists as
   // open and reports the error when it is opened.
   function listPapers(userId) {
     const rows = withStore(false, store => store.listPapers(userId))
@@ -1156,7 +1125,7 @@ export function createVocabularyNotebookRuntime({
         const paper = access ? null : tryLoadPaper(row.paperId)
         return {
           paperId: row.paperId,
-          paperTitle: paper?.paperTitle ?? row.storedTitle ?? '未命名试卷',
+          paperTitle: sourceNames.paperName(row.paperId),
           available: access ? access.get(row.paperId) === 'open' : Boolean(paper),
           entryCount: row.entryCount,
           occurrenceCount: row.occurrenceCount,
@@ -1179,7 +1148,7 @@ export function createVocabularyNotebookRuntime({
       if (!groups.has(item.row.group_id)) {
         groups.set(item.row.group_id, {
           groupId: item.row.group_id,
-          groupLabel: meta?.label ?? item.row.group_label,
+          groupLabel: sourceNames.groupName(item.row.group_id),
           groupOrder: meta?.order ?? item.row.group_order,
           entries: new Map(),
         })
@@ -1205,14 +1174,15 @@ export function createVocabularyNotebookRuntime({
         })
       }
       const entry = group.entries.get(word.id)
-      const context = contextDto(item.row, word, item, group.groupLabel, viewer)
+      const context = contextDto(item.row, word, item, viewer)
       entry.contexts.push(context)
       if (context.glossZh && !entry.meanings.includes(context.glossZh)) entry.meanings.push(context.glossZh)
     }
     const ordered = [...groups.values()].sort((a, b) => a.groupOrder - b.groupOrder)
       .map(group => ({ ...group, entries: [...group.entries.values()] }))
     const entryCount = ordered.reduce((sum, group) => sum + group.entries.length, 0)
-    const paperTitle = synced.paper?.paperTitle ?? synced.items[0]?.row.paper_title ?? '未命名试卷'
+    // A paper this reader cannot open and saved nothing from: its name is not told.
+    const paperTitle = synced.paper || synced.items.length ? sourceNames.paperName(paperId) : '试卷'
     return {
       schemaVersion: NOTEBOOK_SCHEMA,
       paperId,
@@ -1241,7 +1211,7 @@ export function createVocabularyNotebookRuntime({
       if (item.row.source_kind !== 'paper') continue
       const word = words.get(item.row.word_id)
       if (!word || !item.anchor) continue
-      const groupTitle = paper.groups.get(item.row.group_id)?.label ?? item.row.group_label
+      const groupTitle = sourceNames.groupName(item.row.group_id)
       groupTitles[item.row.group_id] = groupTitle
       const gloss = glossFor(word, item.row, viewer)
       const mark = {
@@ -1301,6 +1271,7 @@ export function createVocabularyNotebookRuntime({
       retryable: false,
     }))
     let gloss = row.gloss_zh
+    let storedGloss
     let glossStatus = gloss ? 'ready' : 'empty'
     let translation = row.translation_zh
     let translationStatus = translation ? 'ready' : 'empty'
@@ -1308,8 +1279,9 @@ export function createVocabularyNotebookRuntime({
     let retryable = false
     const dictionaryGloss = glossFor(word, row, viewerFromContext(requestContext))
     if (word?.entry_id || plainSenses(row.surface)) {
-      // The otter dictionary gives the gloss; no model call for the sense.
+      // The otter dictionary gives the gloss when it is shown (glossFor), so it is not stored; no model call for the sense.
       gloss = dictionaryGloss.text
+      storedGloss = row.gloss_zh
       glossStatus = gloss ? 'ready' : 'unavailable'
     } else if (!gloss) {
       const lexical = await resolveLexical(row.surface, row.sentence_text, signal)
@@ -1370,7 +1342,7 @@ export function createVocabularyNotebookRuntime({
       const latest = store.getOccurrence(userId, contextId)
       if (!latest) return { schemaVersion: NOTEBOOK_SCHEMA, discarded: true }
       store.updateEnrichment(userId, contextId, latest.record_version, {
-        glossZh: gloss,
+        glossZh: storedGloss === undefined ? gloss : storedGloss,
         translationZh: translation,
         targetRanges: aligned.ranges,
         glossStatus,
@@ -1403,6 +1375,9 @@ export function createVocabularyNotebookRuntime({
     enrich,
     listWords,
     getWordDetail,
+    glossFor,
+    // Nothing glossFor returns is unread once both are loaded.
+    glossesReady: () => Boolean(otterDictionary() && otterIndex()),
     listPapers,
     listPaper,
     marks,

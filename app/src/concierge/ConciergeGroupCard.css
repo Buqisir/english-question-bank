@@ -1,0 +1,150 @@
+/* 题组行 ConciergeGroupCard。 */
+
+/*
+ * home-editorial — one 题组/篇章 row. Search-hit rows render at full ink;
+ * non-hit rows (`.is-dim`, computed from the retired is-hit highlight's same
+ * hitIds set) dim to ink-faint instead of the retired green-tint + teal
+ * side-stripe (impeccable absolute ban: no >1px accent bars).
+ */
+.concierge-group-row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 题组行是 shared-ui/Row（2026-11-15，size="sm"）：最小高 44、定位、整行目标的手形光标、焦点环、按下都在 row.css，
+   这里原来的 position、min-height、cursor 删了（不能开详情时行不可点，不再显示手形）。 */
+.concierge-group-row-line {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Hover surface comes from the enclosing `.concierge-group-index` fluid list
+   (one highlight across buckets and section heads); the line paints none. */
+.concierge-group-row > .similar-passages-panel {
+  margin: 0 12px 12px;
+}
+
+.concierge-group-row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px 9px 28px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.concierge-group-row-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.concierge-group-row-title {
+  font-size: 14px; /* DESIGN §5 行题 14/500 */
+  font-weight: 500;
+  color: var(--desk-ink);
+  /* home-editorial QA fix — flex-shrink:1 with overflow:hidden lets the
+     automatic min-width drop to 0, so at narrow widths this was losing the
+     flex-basis fight against `.concierge-group-row-summary`'s flex:1 and
+     collapsing to a near-invisible sliver ("Reading A" rendering at 2.5px).
+     flex-shrink:0 + a fixed max-width keeps the title legible at any row
+     width; summary (which already owns its own ellipsis) absorbs the
+     squeeze instead. */
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.concierge-group-row-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--desk-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-group-row-topic {
+  flex: 0 1 auto;
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--eqb-color-text-muted);
+}
+
+/* 搜索结果「篇章在前」（BUB-523）：第一行讲什么，第二行是哪一篇、哪套卷。卷行展开后的目录行照旧一行。 */
+.concierge-group-row[data-layout='passage'] .concierge-group-row-body {
+  padding: 10px 8px 10px 14px;
+  gap: 2px;
+}
+
+.concierge-passage-lead {
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--eqb-color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.concierge-passage-origin {
+  font-size: var(--eqb-font-size-xs);
+  line-height: 1.5;
+  color: var(--eqb-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-passage-origin > span + span::before {
+  content: ' · ';
+}
+
+/* 非命中行整体降灰 — plain ink-faint, no side-stripe/no gradient tint. */
+.concierge-group-row.is-dim .concierge-group-row-title,
+.concierge-group-row.is-dim .concierge-group-row-summary,
+.concierge-group-row.is-dim .concierge-group-row-topic {
+  color: var(--desk-muted);
+}
+
+.concierge-group-row-trail {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px 0 4px;
+}
+
+/* 行上的加入键：2026-11-14 换成共用 DraftAddButton（走查第四节第 6 条），原来手写的 .concierge-group-row-icon、
+ * .concierge-action-add、-icon-glyph、-icon-mark（墨色圆里一个勾）几条删掉了，样子由 button.css、draftAddButton.css 管。
+ * 整行悬停时把加号提到墨色，和下面「…」那条一样。
+ * 覆盖：本条 (0,4,0) 盖过 button.css 里 .eqb-button[data-tone='subtle'] 的次要灰字 (0,2,0)；
+ * 键自己悬停时 button.css 里「键嵌在列表的行里」那条 (0,6,0) 照旧垫 border 色底、墨字。 */
+.concierge-group-row-line[data-fluid-hover-active] .concierge-group-row-add .eqb-button {
+  color: var(--eqb-color-text);
+}
+
+/* 题组行「…」菜单：2026-11-13 换成共用 Menu（app/src/shared-ui/Menu.tsx + menu.css），原来的
+ * .concierge-group-row-menu / -menuitem 两组规则删掉。触发键是 Button，挂 .concierge-group-row-menu-trigger。
+ *
+ * 整行悬停时把「…」的字提到墨色（原 .concierge-group-row-line[data-fluid-hover-active] .concierge-group-row-icon 那条）。
+ * 本条覆盖 button.css 里 .eqb-button[data-tone='subtle'] 的淡墨字：行是滑动高亮的那一项，按钮自己不是，
+ * 所以 button.css 里 .fluid-hover-list .eqb-button[data-fluid-hover-active] 那条够不着它。 */
+.concierge-group-row-line[data-fluid-hover-active] .concierge-group-row-menu-trigger {
+  color: var(--eqb-color-text);
+}

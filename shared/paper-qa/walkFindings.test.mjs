@@ -194,3 +194,10 @@ test('what the Agent saw on this paper goes to the repair thread, never to the a
   // Reworded or gone from the next look, it is never counted as repaired by the command.
   assert.deepEqual(compareWalkRounds(report, buildWalkFindings({ paperId: 'p', rows: [], parts: report.parts })).fixed, [])
 })
+
+test('the 404 of a bank that is not open yet is no failure of the paper; any other failed request is', () => {
+  const http = (excerpt) => ({ ruleId: 'W0.http-error', level: 'fail', source: '网页', excerpt })
+  const report = buildWalkFindings({ paperId: 'p', rows: [http('404 https://eqbank.cc/api/grammar-single-blank/facets'),
+    http('500 https://eqbank.cc/api/grammar-single-blank/facets'), http('404 https://eqbank.cc/api/paper-browse/open')] })
+  assert.deepEqual(report.findings.map((f) => f.excerpt.slice(0, 3)).sort(), ['404', '500'])
+})

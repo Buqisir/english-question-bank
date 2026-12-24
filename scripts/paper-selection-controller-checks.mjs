@@ -59,9 +59,15 @@ function source(paperId, revision) {
       leaves: [{ kind: 'option-bank', id: 'F', start: 0, end: bankF.length }] },
   ] }
 }
-function Fixture({ paperId, consumption }) {
+// 词汇报告（BUB-634）：p1 的 Alpha 红、p2 的 second 黄；第三篇没核完，不该有颜色。
+const word = (block, text, colour) => ({ block, word: text, nth: 0, class: 'off', colour })
+const vocabReport = { paper: { status: 'partial' }, passages: [
+  { status: 'ready', blocks: [{ paragraphId: 'p1' }, { paragraphId: 'p2' }], tokens: [word(0, 'Alpha', 'red'), word(1, 'second', 'yellow')], senses: [] },
+  { status: 'partial', blocks: [{ paragraphId: 'p2' }], tokens: [word(0, 'Beta', 'red')], senses: [] },
+] }
+function Fixture({ paperId, consumption, marks = false, layout = 0 }) {
   const hostRef = useRef(null)
-  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef })
+  const selection = usePaperSelectionTranslation({ paperId, consumption, hostRef, vocabReport, vocabMarksOn: marks })
   // 和整卷页一样：点卷面先问一声，要等双击窗口就排队（BUB-622）。
   const onClick = () => {
     const apply = () => window.__lectureFocus.push(paperId)
@@ -71,8 +77,8 @@ function Fixture({ paperId, consumption }) {
   }
   return React.createElement(React.Fragment, null,
     React.createElement('div', { ref: hostRef, onClick, id: 'controller-host', className: 'paper-browse-group-card', 'data-paper-browse-anchor': 'g' },
-      React.createElement('p', { id: 'controller-p1', 'data-paper-paragraph-id': 'p1' }, p1),
-      React.createElement('p', { id: 'controller-p2', 'data-paper-paragraph-id': 'p2' }, p2),
+      React.createElement('p', { key: 'p1' + layout, id: 'controller-p1', 'data-paper-paragraph-id': 'p1' }, p1),
+      React.createElement('p', { key: 'p2' + layout, id: 'controller-p2', 'data-paper-paragraph-id': 'p2' }, p2),
       React.createElement('table', null, React.createElement('tbody', null, React.createElement('tr', null,
         React.createElement('td', { id: 'controller-c1', 'data-canonical-cell-id': 'c1' }, c1),
         React.createElement('td', { id: 'controller-c2', 'data-canonical-cell-id': 'c2' }, c2)))),
@@ -85,14 +91,17 @@ function Fixture({ paperId, consumption }) {
 }
 let root = createRoot(document.getElementById('controller-root'))
 let currentSource
-function render(paperId = 'controller-paper', revision = 'revision-1') {
+function render(paperId = 'controller-paper', revision = 'revision-1', vocab = {}) {
   currentSource = source(paperId, revision)
   root.render(React.createElement(Fixture, {
-    paperId, consumption: { disposition: 'ready', paperId, publicationDigest: revision, selectionSource: currentSource },
+    ...vocab, paperId, consumption: { disposition: 'ready', paperId, publicationDigest: revision, selectionSource: currentSource },
   }))
 }
 window.__selectionController = {
   requests, render,
+  /** 词汇标色现在画在哪些词上；没挂在页面上的不算。 */
+  vocabMarks: () => Object.fromEntries(['vocab-off', 'vocab-late'].map((name) => [name,
+    [...(CSS.highlights.get(name) ?? [])].filter((range) => range.startContainer.isConnected).map((range) => range.toString()).join()])),
   /** 手指按一下卷面（held 毫秒后抬起；end 传 pointercancel 就是滑动滚屏）：结束时旧选区还在，和真触屏一样。 */
   async press(id, held, end = 'pointerup') {
     const target = document.getElementById(id)
@@ -179,6 +188,21 @@ export async function verifySelectionController(page, baseUrl, check) {
   await page.emulateMedia({ media: 'screen' })
   await page.goto(baseUrl + '/__selection-controller')
   await page.waitForSelector('#controller-p1')
+
+  // BUB-634：标色只在开着时有，卷面重画（开合讲评、换布局）后要跟着重画，关掉就一处不剩，正文不变。
+  const vocab = async (props) => {
+    await page.evaluate((next) => window.__selectionController.render('controller-paper', 'revision-1', next), props)
+    await page.waitForTimeout(120)
+    return JSON.stringify(await page.evaluate(() => window.__selectionController.vocabMarks()))
+  }
+  const hostHtml = () => page.locator('#controller-host').innerHTML()
+  const plain = await hostHtml()
+  const marked = JSON.stringify({ 'vocab-off': 'Alpha', 'vocab-late': 'second' })
+  const none = JSON.stringify({ 'vocab-off': '', 'vocab-late': '' })
+  check('vocabulary marks are off by default', await vocab({}) === none)
+  check('turning vocabulary marks on paints only judged passages', await vocab({ marks: true }) === marked)
+  check('vocabulary marks survive the paper being redrawn', await vocab({ marks: true, layout: 1 }) === marked)
+  check('turning vocabulary marks off clears them and never touches the text', await vocab({ layout: 1 }) === none && await hostHtml() === plain)
 
   // BUB-622：第一次碰卷面才去取翻译状态，状态到了会重置划词，但不能连累正在等双击窗口的那次点题。
   const focused = () => page.evaluate(() => window.__lectureFocus.splice(0))

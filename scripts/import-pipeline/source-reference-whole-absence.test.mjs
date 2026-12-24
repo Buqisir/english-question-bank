@@ -10,6 +10,7 @@ import { assertSourceReferenceAdmission, assertSealedSourceReferenceReplay } fro
 import { importNck1ReviewCandidate, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { WHOLE_DOCUMENT_ABSENCE_KIND, wholeDocumentAbsenceSubject } from '../../server/paper-import/sourceReferenceWholeDocumentAbsence.mjs'
 import { buildSourceReferences } from './ocr-proofread.mjs'
+import { carryAbsenceReview } from './lib-absence-review.mjs'
 
 // Synthetic data and review only: this is not an independent real-page QA.
 function fixture() {
@@ -120,6 +121,54 @@ test('synthetic whole-document declaration requires exact review and source bind
   const undeclared = structuredClone(input)
   delete undeclared.sidecar.wholeDocumentWritingAbsence
   assertSourceReferenceAdmission(undeclared)
+})
+
+test('a repair keeps the review only while the answer document and the writing tasks stay as they were', () => {
+  // The paper after a repair: the change, then the digests of the new candidate, as the repair rebinds them.
+  const repaired = change => {
+    const next = structuredClone(input)
+    change(next)
+    next.sourceDigest = sha256('repaired source')
+    next.candidateDigest = sha256('repaired candidate')
+    Object.assign(next.sidecar, { sourceDigest: next.sourceDigest, candidateDigest: next.candidateDigest, materializationDigest: digestJson(next.materialization) })
+    return next
+  }
+  const picture = x => { x.materialization.media = [...x.materialization.media ?? [], { mediaId: 'figure', displayVariant: { sha256: sha256('clearer picture') } }] }
+  // OCR and its bindings follow, so only the comparison with the reviewed subject can stop these.
+  const resealed = change => x => {
+    change(x)
+    reseal(x)
+    const { evidenceBytes, confirmationBytes } = x.sourceInput.ocrSourceBytes
+    Object.assign(x.sidecar.wholeDocumentWritingAbsence, { evidenceSha256: sha256(evidenceBytes), confirmationSha256: sha256(confirmationBytes) })
+  }
+  const input = fixture(), old = input.sidecar.wholeDocumentWritingAbsence.review.reviewedSubjectDigest
+  const after = repaired(picture)
+  assert.throws(() => wholeDocumentAbsenceSubject(after), /independent review/u)
+  const record = carryAbsenceReview(input, after)
+  assert.deepEqual([record.kind, record.newReview, record.reviewerSessionId, record.subjectDigestBefore], ['carried-over', false, 'fixture-reviewer', old])
+  assert.match(record.basis, /没有重新复核/u)
+  after.sidecar.wholeDocumentWritingAbsence.review.reviewedSubjectDigest = record.subjectDigestAfter
+  wholeDocumentAbsenceSubject(after)
+
+  const answers = doc => doc.documents.find(d => d.documentId === 'answers')
+  for (const [change, why] of [
+    [resealed(x => { answers(x.evidence).pages[1].raster.sha256 = sha256('another raster') }), /要重新复核/u],
+    [resealed(x => { x.confirmation.documents.find(d => d.documentId === 'answers').pages[1].orderedItems[0].text = 'Text one' }), /要重新复核/u],
+    [x => { x.materialization.groups.find(g => g.writingTask?.taskType === 'application').writingTask.wordCount = 999 }, /writingTask/u],
+    [x => { x.sidecar.wholeDocumentWritingAbsence.authorSessionId = 'someone else' }, /authorSessionId/u],
+  ]) assert.throws(() => carryAbsenceReview(input, repaired(change)), why)
+
+  // The confirmation bytes alone: the same reading in another file.
+  assert.throws(() => carryAbsenceReview(input, repaired(x => {
+    x.sourceInput.ocrSourceBytes.confirmationBytes = Buffer.from(JSON.stringify(x.confirmation, null, 1))
+    x.sidecar.wholeDocumentWritingAbsence.confirmationSha256 = sha256(x.sourceInput.ocrSourceBytes.confirmationBytes)
+  })), /复核过的内容变了（confirmationSha256）/u)
+  const stale = structuredClone(input)
+  stale.sidecar.wholeDocumentWritingAbsence.review.reviewedSubjectDigest = sha256('stale')
+  assert.throws(() => carryAbsenceReview(stale, repaired(picture)), /返修前就对不上/u)
+  const none = structuredClone(input)
+  delete none.sidecar.wholeDocumentWritingAbsence
+  assert.equal(carryAbsenceReview(none, none), null)
 })
 
 test('explicit writing contradictions anywhere in confirmed source block the new gate', () => {

@@ -125,6 +125,17 @@ export async function awaitLibraryIndexes(indexes, waitMs = LIBRARY_SCAN_WAIT_MS
   } finally { clearTimeout(timer) }
 }
 
+/**
+ * `routes`: [method pattern, path pattern, auth => index or null]. A request that reads one of these
+ * stores while it is cold (just started, just written to) waits for the background build here.
+ * After `waitMs`, or when the build failed, it goes on and builds in one go, logged as before.
+ */
+export async function awaitRouteLibraryIndexes(routes, method, pathname, auth = {}, waitMs = LIBRARY_SCAN_WAIT_MS) {
+  const cold = routes.filter(([methods, paths]) => methods.test(method) && paths.test(pathname))
+    .map(([, , index]) => index(auth)).filter(index => index && !index.isWarm())
+  if (cold.length && await awaitLibraryIndexes(cold, waitMs) === 'ready') await nextResumeTurn()
+}
+
 export const LIBRARY_INDEX_BUSY = Object.freeze({
   error: '检索索引正在准备，请稍后再试', code: 'SEARCH_INDEX_LOADING', retryable: true,
 })

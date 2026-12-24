@@ -14,6 +14,16 @@
         "so",
         "that"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":be",
+          "way",
+          "means",
+          "meant"
+        ]
+      }
     ]
   },
   "ipa": {

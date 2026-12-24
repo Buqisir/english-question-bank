@@ -1,0 +1,100 @@
+/* FluidHoverList 的悬停滑块，以及灰块上的淡墨字换成次墨。 */
+
+/* Fluid hover (2026-09-15) — one highlight per list sits on the item nearest
+   the cursor, so it never blinks in the gaps; see components/useFluidHover.ts. The highlight is the
+   container's ::before, positioned by --fh-* vars the hook writes; items
+   stack above it with position: relative and paint no opaque background of
+   their own. The ::before is the container's first positioned child with
+   z-index auto, so positioned items paint over it in tree order — no
+   stacking context on the container, which would trap popovers (export
+   menus in the topbar) beneath later page content.
+   Since 2026-11-20 (Owner) it no longer slides: it appears in place on each
+   item and only its opacity animates (DESIGN.md §5 Motion).
+   BUB-319: Give only the fallback position zero specificity. The draft-page
+   bundles can load this sheet after menu.css; .eqb-menu must still be fixed
+   while the highlight defaults below keep their existing cascade. */
+:where(.fluid-hover-list) {
+  position: relative;
+}
+
+.fluid-hover-list {
+  --fh-x: 0px;
+  --fh-y: 0px;
+  --fh-w: 0px;
+  --fh-h: 0px;
+  --fh-o: 0;
+  /* 灰态底（2026-11-17 Owner：照 Claude 侧栏截图的圆角和大小统一）：灰块一律 control 8 圆角；
+     放在板里的整行列表把灰块往里收 4px（--fh-inset-x/y），不贴板边，和板的 12 圆角同心（12 − 4 = 8）。
+     胶囊芯片（--eqb-radius-pill）照旧，胶囊只给标签类。 */
+  --fh-radius: var(--eqb-radius-control);
+  --fh-inset-x: 0px;
+  --fh-inset-y: 0px;
+}
+
+.fluid-hover-list::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--fh-w) - 2 * var(--fh-inset-x));
+  height: calc(var(--fh-h) - 2 * var(--fh-inset-y));
+  border-radius: var(--fh-radius);
+  background: var(--eqb-color-state-hover);
+  opacity: var(--fh-o);
+  transform: translate(calc(var(--fh-x) + var(--fh-inset-x)), calc(var(--fh-y) + var(--fh-inset-y)));
+  pointer-events: none;
+  /* 悬停灰块不滑（Owner 2026-11-20）：每一项上原地出现，只有进出列表时淡入淡出（动效角色「状态」）。 */
+  transition: opacity var(--motion-state);
+}
+
+/* Touch screens: taps would leave the highlight stranded (no mouseleave), so
+   the highlight is pointer-only; tap feedback stays with :active on the items.
+   `pointer: coarse` is part of the test so headless browsers (hover: none,
+   pointer: none) still render the highlight for verification. */
+@media (hover: none) and (pointer: coarse) {
+  .fluid-hover-list::before {
+    display: none;
+  }
+}
+
+/* 灰态底：别叠两层（2026-11-17 D 雾蓝是半透明的）。选中项自己画了底色，鼠标停在它上面时，
+   列表的悬停滑块就藏起来，不然两层叠在一起比「选中再悬停」还深。只列自己有底色的选中项；
+   只靠字重、下划线表示选中的（整卷左栏、听写分区标签）不在这里，它们照常用滑块。 */
+.fluid-hover-list:has(
+  .concierge-paper-row.is-expanded .concierge-paper-row-head[data-fluid-hover-active],
+  .eqb-chip[aria-pressed='true'][data-fluid-hover-active],
+  .eqb-button[aria-expanded='true'][data-fluid-hover-active],
+  .dictation-set-row.is-selected[data-fluid-hover-active],
+  button.is-current[data-fluid-hover-active]
+)::before {
+  opacity: 0;
+}
+
+/* 灰态底：灰块上的淡墨小字换成次墨。淡墨 #5A6C75 在页面底上本来只有 4.99:1，压在悬停灰上
+   掉到 4.4 左右；次墨在页底最深的「选中再悬停」上也有 6.03:1。用改变量的办法，块里所有用淡墨的字一起换。 */
+:where(
+  [data-fluid-hover-active],
+  .eqb-row:hover,
+  .eqb-surface[data-interactive]:hover,
+  .eqb-chip[aria-pressed='true'],
+  .concierge-paper-row.is-expanded .concierge-paper-row-head,
+  .dictation-set-row.is-selected,
+  .dictation-task-list article.is-selected,
+  .vocabulary-listen-list li button.is-current,
+  .listening-player-trigger:hover,
+  .listening-player[data-playing] .listening-player-trigger,
+  .vocabulary-handwriting-selector-mode label:is(:hover, .is-selected) span,
+  .vocabulary-handwriting-selector-list label:is(:hover, .is-selected),
+  .vocabulary-progress-word.is-processed:hover,
+  .sa-legend-item:hover,
+  .sa-legend-item[aria-pressed='true'],
+  .sa-main-btn[aria-pressed='true']
+) {
+  --eqb-color-text-muted: var(--eqb-color-text-secondary);
+  --desk-muted: var(--eqb-color-text-secondary);
+  --muted: var(--eqb-color-text-secondary);
+  --blue-text: var(--eqb-color-text-secondary);
+  /* 句子分析卡自己的淡墨在卡上就解析了，这里也要重设。 */
+  --sa-muted: var(--eqb-color-text-secondary, #3F525B);
+  --sa-chrome-muted: var(--eqb-color-text-secondary, #3F525B);
+}

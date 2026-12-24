@@ -11,7 +11,7 @@ import {
   fetchEntryCoOptions, fetchEntryCollocations, fetchEntryHeard,
   type OtterCoOption, type OtterCollocation, type OtterHeardItem,
 } from '../../services/paperDictionary'
-import { getDictionaryAudioSnapshot, playDictionaryClip, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
+import { getDictionaryAudioSnapshot, playDictionaryClip, prepareDictionaryClip, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { errorText } from '../shared/errorCopy.ts'
 
 function useInsight<T>(entryId: string, load: (entryId: string, signal: AbortSignal) => Promise<T | null>) {
@@ -52,6 +52,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
         tag={item.audioUrl ? <PronunciationButton label="原声" ipa={null} playback={{
           label: '听真题录音里的这一句',
           state: audio.key === key ? audio.state : 'idle',
+          prepare: () => prepareDictionaryClip(item.audioUrl!, item.start, item.end),
           play: () => {
             setError(null)
             playDictionaryClip(item.audioUrl!, item.start, item.end, key).catch((reason: unknown) =>

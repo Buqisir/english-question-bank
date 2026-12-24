@@ -37,6 +37,24 @@
         "on",
         "its",
         "head"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sth"
+        },
+        "on",
+        "its",
+        "head"
+      ],
+      [
+        "turn",
+        {
+          "slot": "sth"
+        },
+        "on",
+        "their",
+        "heads"
       ]
     ]
   },
@@ -49,7 +67,20 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "turn on its head",
+      "tags": [
+        "parts-only"
+      ]
+    },
+    {
+      "form": "turn on their heads",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "turn sth on its head",

@@ -1,7 +1,19 @@
 {
   "version": 1,
-  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。两张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
+  "note": "既是独立词头、又是别的词条词形的词。出现索引里这些词形让两边都作候选（歧义组），判义时定词条；exclusive 里的同形词仍由同形词头独占（如 better、could、they）。-ed/-ing 形容词另有词条时默认进 exclusive（excited、amazing），逐个写法数过、动词用法占 5% 以上的才进 forms（confused、bored、amazed）。两张表要覆盖全部同形情况，scripts/verify-otter-sense-queue.mjs 检查。这和 otter-entry-overrides.json 的 excludedForms 不同：excludedForms 把词形从词条里删掉（词条卡、查词都跟着变）；这里只决定出现索引里谁来认领这个词形。2026-12-10 线程「提速判义并收录超纲词」。",
   "forms": {
+    "amazed": [
+      "w:amazed",
+      "w:amaze"
+    ],
+    "astonished": [
+      "w:astonished",
+      "w:astonish"
+    ],
+    "astonishing": [
+      "w:astonishing",
+      "w:astonish"
+    ],
     "being": [
       "w:being",
       "w:be"
@@ -10,6 +22,14 @@
       "w:bit",
       "w:bite"
     ],
+    "bore": [
+      "w:bore",
+      "w:bear"
+    ],
+    "bored": [
+      "w:bored",
+      "w:bore"
+    ],
     "building": [
       "w:building",
       "w:build"
@@ -17,6 +37,10 @@
     "classified": [
       "w:classified",
       "w:classify"
+    ],
+    "confused": [
+      "w:confused",
+      "w:confuse"
     ],
     "crowded": [
       "w:crowded",
@@ -42,9 +66,17 @@
       "w:discouraging",
       "w:discourage"
     ],
+    "displeased": [
+      "w:displeased",
+      "w:displease"
+    ],
     "endangered": [
       "w:endangered",
       "w:endanger"
+    ],
+    "entitled": [
+      "w:entitled",
+      "w:entitle"
     ],
     "feeling": [
       "w:feeling",
@@ -57,6 +89,10 @@
     "found": [
       "w:found",
       "w:find"
+    ],
+    "frightened": [
+      "w:frightened",
+      "w:frighten"
     ],
     "gifted": [
       "w:gifted",
@@ -158,6 +194,10 @@
       "w:specialized",
       "w:specialize"
     ],
+    "standardized": [
+      "w:standardized",
+      "w:standardize"
+    ],
     "surrounding": [
       "w:surrounding",
       "w:surround"
@@ -224,6 +264,10 @@
       "w:ad",
       "w:advertisement"
     ],
+    "amazing": [
+      "w:amazing",
+      "w:amaze"
+    ],
     "best": [
       "w:best",
       "w:good",
@@ -233,6 +277,10 @@
       "w:better",
       "w:good",
       "w:well"
+    ],
+    "boring": [
+      "w:boring",
+      "w:bore"
     ],
     "born": [
       "w:born",
@@ -261,6 +309,22 @@
     "elder": [
       "w:elder",
       "w:old"
+    ],
+    "embarrassed": [
+      "w:embarrassed",
+      "w:embarrass"
+    ],
+    "excited": [
+      "w:excited",
+      "w:excite"
+    ],
+    "exciting": [
+      "w:exciting",
+      "w:excite"
+    ],
+    "fascinating": [
+      "w:fascinating",
+      "w:fascinate"
     ],
     "further": [
       "w:further",
@@ -352,6 +416,10 @@
     "those": [
       "w:those",
       "w:that"
+    ],
+    "tired": [
+      "w:tired",
+      "w:tire"
     ],
     "worse": [
       "w:worse",

@@ -4,6 +4,7 @@ import { listeningAnalysisForReading } from '../../shared/listening-sentences/pr
 import { readCommittedAssetJson, requestPublicationReader } from '../paper-canonical/visibility.mjs'
 import { answerCorrectionsByQuestion, effectiveAnswer } from '../paper-import/answerCorrections.mjs'
 import { readPublishedAnswerCorrections } from '../paper-import/sourceReferencePublication.mjs'
+import { optionFingerprint, questionFingerprint } from '../../shared/content-fingerprint/fingerprint.mjs'
 import { notebookError } from './store.mjs'
 
 function readSource(load, reader, paperId, version = null) {
@@ -52,10 +53,14 @@ export function listeningNotebookRowTargets(rows) {
     : [])
 }
 
+const contentOf = ({ stem, options }) => questionFingerprint({ family: 'listening', stem, options })
+const sourceChanged = () => notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_CHANGED', '试卷已更新，请刷新后重新选题。')
+
 export function createListeningNotebookProjection({ loadCanonicalConsumption, paperAssetsDir, openDatabase, listeningRenditionStore = null }) {
   const reader = requestPublicationReader()
   const papers = new Map()
   const archives = new Map()
+  const earlierPapers = new Map()
 
   function current(paperId) {
     if (!papers.has(paperId)) {
@@ -137,7 +142,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
     const paper = current(paperId)
     if (!paper) throw notebookError(404, 'LISTENING_NOTEBOOK_SOURCE_UNAVAILABLE', '找不到可读取的听力试卷。')
     if (!matchesVersion(requested, paper.source)) {
-      throw notebookError(409, 'LISTENING_NOTEBOOK_SOURCE_CHANGED', '试卷已更新，请刷新后重新选题。')
+      throw sourceChanged()
     }
     const selected = questionFrom(paper, groupId, questionId)
     if (!selected) throw notebookError(400, 'LISTENING_NOTEBOOK_QUESTION_INVALID', '所选题目不属于这组听力题。')
@@ -147,6 +152,37 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
       paperTitle: paper.source.paperTitle,
       question,
       ...segmentContent(paper, segment, question),
+    }
+  }
+
+  /** 学生作答时用的那一版：现在读得到、和报上来的版本号和摘要都对得上才算。 */
+  function earlier(paperId, { sourceAssetVersion, publicationDigest }) {
+    const key = JSON.stringify([paperId, sourceAssetVersion, publicationDigest])
+    if (!earlierPapers.has(key)) {
+      const row = reader?.resolveReadableBinding(paperId, sourceAssetVersion, publicationDigest)
+      const paper = row ? readSource(loadCanonicalConsumption, reader, paperId, row.version_name) : null
+      earlierPapers.set(key, paper && { ...paper, groups: new Map() })
+    }
+    return earlierPapers.get(key)
+  }
+
+  /**
+   * 记作答用（BUB-654）：断网时答的题，补发时卷子可能已经重新发布。题干和选项都没变就算现在这一版的同一道题，
+   * 所选字母按选项文字换成现在的（选项可能换了次序）；题改过、没了，或那一版读不到，照旧回 409。
+   */
+  function attemptSelection(requested, choice) {
+    const { paperId, groupId, questionId } = requested
+    const paper = current(paperId)
+    if (!paper || matchesVersion(requested, paper.source)) return { ...selection(requested), choice }
+    const old = earlier(paperId, requested)
+    const before = old && questionFrom(old, groupId, questionId)?.question
+    const now = before && questionFrom(paper, groupId, questionId)?.question
+    if (!now || contentOf(before) !== contentOf(now)) throw sourceChanged()
+    const picked = before.options.find(option => option.label === choice)
+    const same = picked && now.options.filter(option => optionFingerprint(option.text) === optionFingerprint(picked.text))
+    return {
+      ...selection({ paperId, groupId, questionId, ...publication(paper.source) }),
+      choice: same ? (same.find(option => option.label === choice) ?? same[0]).label : choice,
     }
   }
 
@@ -225,6 +261,7 @@ export function createListeningNotebookProjection({ loadCanonicalConsumption, pa
 
   return {
     selection,
+    attemptSelection,
     present,
     presentCurrent,
     listeningSegments,

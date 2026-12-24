@@ -219,6 +219,7 @@ const FINITE_ROUTE_TENSES = new Map([
   ['past-progressive-background', 'progressive'],
   ['past-perfect-prior-past', 'past-perfect'],
   ['modal-passive', 'other'],
+  ['future-explicit-marker', 'other'],
 ])
 
 function validateSimilarityProfile(item, questionId) {

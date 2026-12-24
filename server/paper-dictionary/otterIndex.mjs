@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { isMainThread } from 'node:worker_threads'
 import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
+import { isCutAtTitle } from './exampleRules.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, INDEX_TIERS, fold, tokens } from './otterMatch.mjs'
 import { coveredByParts, judgedPhraseParts } from './phraseCover.mjs'
 
@@ -237,7 +238,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       // building them takes seconds, so the service builds them off the main thread (pendingIndexes) and
       // the entry lists answer `pending` until that and the full stats recompute are done.
       if (!db.prepare('SELECT 1 FROM occurrence LIMIT 1').get()) {
-        for (const sql of [...LIST_INDEXES, ...LIST_TABLE_INDEXES]) db.exec(sql)
+        for (const sql of [...LIST_INDEXES, ...LIST_TABLE_INDEXES, SINGLE_SENSE_INDEX]) db.exec(sql)
         db.prepare("INSERT INTO meta (key, value) VALUES ('stats_version', ?) ON CONFLICT(key) DO NOTHING").run(OTTER_STATS_VERSION)
         const generation = db.prepare("SELECT value FROM meta WHERE key = 'generation'").get()?.value ?? '0'
         for (const [key, value] of [['list_tables_version', OTTER_LIST_TABLES_VERSION], ['list_keys_done', '1'], ['list_tables_generation', generation]]) {
@@ -895,6 +896,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const have = new Set(q("SELECT name FROM sqlite_master WHERE type = 'index'").all().map(row => row.name))
     return LIST_INDEXES.filter(sql => !have.has(sql.match(/INDEX IF NOT EXISTS (\w+)/)[1]))
   }
+  // The sense queue's own index (BUB-604); no entry list waits for it, so it is not part of listsReady.
+  function pendingQueueIndexes() {
+    return q("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'occurrence_single_sense'").get() ? [] : [SINGLE_SENSE_INDEX]
+  }
   // Entry lists read the stored representative flags, so they wait for the list indexes and for a full
   // recompute under the current rules (stats_version).
   let listsReadyCache = null
@@ -1513,6 +1518,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // A place whose row already has a sense: another sense is refused ('alreadyJudged') when allowRejudge is false, the
   // same sense is accepted and left as it is. With allowRejudge the row is written either way (source and rule too).
   // accepted = added + rejudged + same. The HTTP route passes allowRejudge: false unless the caller asks (BUB-604).
+  // A row with staleSense (a single-sense row asked again) may replace only that very judgement: the row must still come
+  // from single-sense and hold that sense, else it goes as without allowRejudge. keepJudged: the caller already ruled it out.
   // candidatesOnly (the HTTP route) refuses an entry with no row at the place: its ambiguous group was settled on another
   // entry since the caller looked. An annotation written there would show nothing now and win at the next re-index.
   function writeSenseAnnotations(rows, { source, ruleVersion = null, recompute = true, allowRejudge = true, candidatesOnly = false } = {}) {
@@ -1554,17 +1561,19 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
           continue
         }
         // Read inside the transaction, so a row judged since the caller's dry run (or earlier in this batch) counts.
-        const hit = block && q(`SELECT id, candidate_group, sense_id FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
+        const hit = block && q(`SELECT id, candidate_group, sense_id, sense_source FROM occurrence WHERE paper_id = ? AND block_key = ? AND sentence = ?
           AND start_cp = ? AND end_cp = ? AND entry_id = ?`)
           .get(input.paperId, block.block_key, input.sentence, input.start, input.end, input.entryId)
         if (candidatesOnly && !hit) { rejected.push({ row: input, reason: 'notACandidate' }); continue }
         const judged = hit?.sense_id ?? null
-        if (!allowRejudge && judged !== null && judged !== input.senseId) {
+        const mayReplace = allowRejudge && !input.keepJudged
+          && (input.staleSense === undefined || (hit?.sense_source === 'single-sense' && judged === input.staleSense))
+        if (!mayReplace && judged !== null && judged !== input.senseId) {
           rejected.push({ row: input, reason: 'alreadyJudged', senseId: judged })
           continue
         }
         counts[judged === null ? 'added' : judged === input.senseId ? 'same' : 'rejudged']++
-        if (!allowRejudge && judged !== null) { accepted.push(input); continue }
+        if (!mayReplace && judged !== null) { accepted.push(input); continue }
         written++
         q(`INSERT INTO sense_annotation (paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id, surface, block_hash,
             sense_id, source, rule_version, annotated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -1992,7 +2001,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   }
 
   // 一个义项的例句候选，分页（词条页补例句，BUB-479）。按 (sense_id, entry_id) 索引以 id 递增翻页，每页最多读 page 行，
-  // 在这一页里按可见性、答案隔离、同文去重、非歧义筛（和 listEntryOccurrences 同口径），只回轻量的行（id、role、tier、year）；
+  // 在这一页里按可见性、答案隔离、同文去重、非歧义筛，去掉短文改错的错句（和 listEntryOccurrences 同口径），只回轻量的行（id、role、tier、year）；
   // 调用方页与页之间让出，凑够了就停。不算分面、不数总数。after 是上一页最后读到的 id，done 表示这个义项读完了。
   function pageSenseOccurrences(entryId, senseId, { viewer, after = 0, page = 200 } = {}) {
     if (!listsReady()) return { pending: true, rows: [], after, done: true }
@@ -2004,6 +2013,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     const rows = q(`SELECT o.id, o.role, p.tier, p.year FROM occurrence o
         JOIN paper_index p ON p.paper_id = o.paper_id AND p.status = 'indexed'
       WHERE o.id IN (SELECT value FROM json_each(?)) AND o.ambiguous = 0
+        AND o.group_type <> 'errorCorrection'
         AND ${visibleSql(viewer)} AND ${answerSql(viewer)} AND ${repSql(viewer)}`).all(JSON.stringify(ids))
     return { pending: false, rows, after: ids.at(-1), done: ids.length < size }
   }
@@ -2018,7 +2028,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         AND ${visibleSql(viewer)} AND ${answerSql(viewer)}`)
       .all(JSON.stringify(wanted), entryId, senseId).map(row => row.id))
     const kept = wanted.filter(id => allowed.has(id))
-    return inOrder(kept, rowsById(kept)).map(row => withSentence(row, viewer))
+    return inOrder(kept, rowsById(kept)).map(row => {
+      const item = withSentence(row, viewer)
+      const block = [...row.block_text]
+      return { ...item, cutAtTitle: isCutAtTitle(item.sentenceText, block.slice(0, row.sentence_start).join(''),
+        block.slice(row.sentence_start + [...item.sentenceText].length).join('')) }
+    })
   }
 
   // One row per question group, counted in SQL; snippets and alsoIn only for the groups returned.
@@ -2337,11 +2352,13 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (group.year) facets.years[group.year] = (facets.years[group.year] ?? 0) + 1
       kept.push(group)
     }
-    const placesOf = q(`SELECT o.id FROM occurrence o WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
+    // Named index: left to itself SQLite takes occurrence_paper (its order fits the ORDER BY) and reads every row of
+    // the paper, for each of up to 50 groups: 6–8 s on a cold disk, with the word lookups waiting behind it (BUB-653).
+    const placesOf = q(`SELECT o.id FROM occurrence o INDEXED BY occurrence_entry WHERE o.entry_id = ? AND o.paper_id = ? AND o.group_id = ? AND o.rep_${rep} = 1
       AND o.ambiguous = 0 AND o.role IN ('passage', 'option') ${senseGroups ? 'AND o.sense_id = ?' : ''}
       ORDER BY o.ordinal, o.sentence, o.start_cp LIMIT ?`)
     // 考点：这组里在选项、选项库出现过（git 版同口径）。
-    const testedIn = q(`SELECT 1 AS t FROM occurrence WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
+    const testedIn = q(`SELECT 1 AS t FROM occurrence INDEXED BY occurrence_entry WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
       AND ambiguous = 0 LIMIT 1`)
     const groups = kept.slice(0, pageSize(limit, 50)).map(group => {
       const ids = placesOf.all(entryId, group.paper_id, group.group_id, ...(senseGroups ? [senseId] : []), Math.max(1, Math.min(10, sentences)))
@@ -2426,6 +2443,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return new Set([...seen].filter(([, words]) => sets.some(set => set.every(word => words.has(word)))).map(([paperId]) => paperId))
   }
 
+  // 卷名原文，出处显示用（BUB-646）：按主键读一行。没有这份卷给 null。
+  function paperTitle(paperId) {
+    return q('SELECT title FROM paper_index WHERE paper_id = ?').get(paperId)?.title ?? null
+  }
+
   function indexedPapers() {
     return new Map(q('SELECT * FROM paper_index').all().map(row => [row.paper_id, {
       versionName: row.version_name, publicationDigest: row.publication_digest, visibility: row.visibility,
@@ -2455,11 +2477,11 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     get generation() { return Number(meta('generation') ?? 0) },
     replacePaper, replacePaperSteps, writeOpen: () => stepsOpen, removePaper, removePaperSteps, fillPaperCountsSteps, syncSenseSkipSteps, markPaperFailed, recomputeStats, recomputeStatsSteps, recomputeAllStats, auditStatsSteps, writeSenseAnnotations, rehomePlans, writeSenseMoves, writeSenseMisfits,
     syncEntries, syncEntriesSteps, indexedPapers, matchKeys, hasMatchKeys, applyMatchKeys, transcriptPapers, grammarFillPapers,
-    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, obsoleteIndexes, listsReady,
+    papersWithTokensSteps, recentFrom, statEntryIds, dirtyEntryIds, pendingIndexes, pendingQueueIndexes, obsoleteIndexes, listsReady,
     setHeavyStep: fn => { heavyStep = fn ?? (() => false) }, warmIndexSteps,
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
-    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
+    listPaperOccurrences, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
     dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, boardRowsSteps, entryPassageGroups,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
@@ -2505,6 +2527,10 @@ const LIST_TABLE_INDEXES = [
   `CREATE INDEX IF NOT EXISTS occurrence_list_all ON occurrence (entry_id, rep_all, tier_rank, year_key, paper_id, ordinal,
     sentence, start_cp, end_cp, role, group_type, sense_id, ambiguous)`,
 ]
+// Rows written by the single-sense shortcut (BUB-604): the queue list counts, per paper, those whose entry has gained a
+// sense since. Partial and covering (~50,000 of 1.17 million rows), so other writes do not touch it.
+const SINGLE_SENSE_INDEX = `CREATE INDEX IF NOT EXISTS occurrence_single_sense ON occurrence (entry_id, surface, paper_id)
+  WHERE sense_source = 'single-sense'`
 // Indexes the list table indexes replaced (12-13, planning thread): (entry_id, rep_x, paper_id) only served the old
 // entry readers, which the list indexes (same prefix) serve too; no write or audit statement uses them (EXPLAIN over
 // every statement the otter checks run). Each row write kept them up to date for nothing, so the writer drops them
@@ -2708,7 +2734,7 @@ export function emptyOtterIndex(reason) {
     available: false, ready: false, reason, readOnly: true, db: null,
     status: () => ({ ready: false, papers: 0, failed: 0, occurrences: 0, matcherVersion: null, asOf: null, generation: 0, reason }),
     generation: 0,
-    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, entryStats: () => ({}),
+    listPaperOccurrences: nothing, listPaperBlocks: nothing, listBlockOccurrences: nothing, listPaperStrays: nothing, getSentence: nothing, paperTitle: nothing, entryStats: () => ({}),
     pageSenseOccurrences: () => ({ pending: true, rows: [], after: 0, done: true }),
     senseOccurrencesById: () => [],
     frequencyBoard: () => ({ total: 0, asOf: null, items: [] }),
@@ -2719,7 +2745,7 @@ export function emptyOtterIndex(reason) {
     entrySummaries: () => ({ pending: true, entries: {} }),
     boardRowsSteps: function* () { return { rows: [], dirty: 0, generation: 0 } },
     entryPassageGroups: () => ({ pending: true, groups: [], facets: null, total: 0 }),
-    listsReady: () => false, pendingIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
+    listsReady: () => false, pendingIndexes: () => [], pendingQueueIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
     close() {},
   }
 }

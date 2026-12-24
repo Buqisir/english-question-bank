@@ -83,6 +83,8 @@ export type PaperDictionaryResponse = {
   otterSenseId?: string | null
   /** 选区在完形、七选五、语法选择的选项里（BUB-594）：不标「本文」、不问本文义；leadSenseId 是判过的义项，只用来排第一。 */
   optionClass?: 'cloze-option'
+  /** 同一写法在词汇报告的判断表里已归为课标、派生或只在 3100（BUB-634）：不出旧的「超纲」标签。 */
+  onSyllabus?: true
   leadSenseId?: string | null
   /** 这个词形也是别的词条的变形（lives：life、live），卡片上写「也可能是」。 */
   alternatives?: OtterEntryLink[]
@@ -138,6 +140,13 @@ export type OtterSenseAsset = {
   borrowed?: { root: string; affixes: string[] }
 }
 
+/** 频次徽章用到的几项。 */
+export type OtterFrequencyBadge = {
+  counts: Pick<OtterFrequencyCounts, 'real' | 'mock' | 'mockGroups' | 'papers' | 'byYear'>
+  years: number[]
+  realPapers: number
+}
+
 export type OtterEntry = {
   entryId: string
   version: number
@@ -170,14 +179,17 @@ export type OtterEntry = {
   /** 查的是被并掉的旧词条 id 时，服务器给保留词条，这里是旧 id（BUB-512）。 */
   redirectedFrom?: string
   /** 词头又是别的词的变形（found 是 find 的过去式，BUB-561）：原形的几个常用义；first = 卷子里判给原形的更多，排在前面。 */
-  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses' | 'frequency'> & { form: string; label: string; first: boolean }
+  formBase?: OtterEntryLink & Pick<OtterEntry, 'variants' | 'forms' | 'senses'> & { form: string; label: string; first: boolean
+    /** 只数写成本页词形的原形（being 页不写 be 的次数，BUB-599）。 */
+    frequency?: OtterFrequencyBadge }
   /** 并进这个词条的旧词条的词头，词头下面写「也写作」。 */
   mergedHeadwords?: string[]
 }
 
 // 服务器刚启动、词典还没载完时点词接口回 503 + Retry-After（最多 2 秒）。这里静默等一下再试一次，
 // 第二次还失败才交给调用方报错；只认 503，其他错误照旧。
-export async function retryOnceWhenWarming(send: () => Promise<Response>, signal?: AbortSignal | null): Promise<Response> {
+// 再试那次带 x-eqb-retry，服务器记查词结果时不把一次查词算成两次失败（BUB-639）。
+export async function retryOnceWhenWarming(send: (retry?: Record<string, string>) => Promise<Response>, signal?: AbortSignal | null): Promise<Response> {
   const response = await send()
   if (response.status !== 503) return response
   const seconds = Number(response.headers.get('retry-after'))
@@ -188,7 +200,7 @@ export async function retryOnceWhenWarming(send: () => Promise<Response>, signal
     function onAbort() { clearTimeout(timer); reject(signal?.reason) }
     signal?.addEventListener('abort', onAbort, { once: true })
   })
-  return send()
+  return send({ 'x-eqb-retry': '1' })
 }
 
 /** 是词条编号（w: 正式词条、x: 超纲词条），不是单词本身。 */
@@ -205,7 +217,8 @@ export async function fetchOtterEntry(word: string, signal: AbortSignal): Promis
 }
 
 export async function searchOtterEntry(query: string, signal: AbortSignal): Promise<{ entryId: string; alternatives: OtterEntryLink[] } | null> {
-  const response = await retryOnceWhenWarming(() => apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal }), signal)
+  const response = await retryOnceWhenWarming(
+    (retry) => apiFetch(`/api/paper-dictionary/search?${new URLSearchParams({ w: query })}`, { signal, headers: retry }), signal)
   if (response.status === 404) return null
   if (!response.ok) throw await apiErrorFromResponse(response)
   const { entryId, alternatives = [] } = await readJsonResponse<{ entryId: string; alternatives?: OtterEntryLink[] }>(response)
@@ -286,9 +299,9 @@ export async function requestPaperDictionaryLookup(
     sourceRevision: input.sourceRevision,
     segments: input.segments,
   })
-  const response = await retryOnceWhenWarming(() => fetchImpl('/api/paper-dictionary/lookup', {
+  const response = await retryOnceWhenWarming((retry) => fetchImpl('/api/paper-dictionary/lookup', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...retry },
     body,
     signal,
   }), signal)
@@ -356,6 +369,7 @@ export type PaperVocabularyItem = {
   position: number
   papers: number | null
   counts: { gaokao: number; mock: number }
+  /** text 为空：这个词只在短文改错里出现，错句不当例句，只给出处。 */
   example: {
     text: string
     ranges: [start: number, end: number][]
@@ -386,6 +400,77 @@ export async function fetchPaperVocabulary(paperId: string, version: string | nu
   }
   if (!response.ok) throw await apiErrorFromResponse(response)
   return readJsonResponse<PaperVocabulary>(response)
+}
+
+// 词汇报告（BUB-634，契约第 9 节）：归类比例、标色、句长、熟词生义。
+export type VocabReportClass = 'junior' | 'senior' | 'derived' | 'explained' | 'off' | 'pending'
+/** 位置：第几段、段内码位；sentence、sentenceStart 是第几句和这句从段内哪里起，跳回卷面用。 */
+export type VocabReportSpot = { block: number; start: number; end: number; word: string; nth: number | null; sentence?: number; sentenceStart?: number }
+export type VocabReportStat = {
+  counted: number
+  counts: Record<VocabReportClass, number>
+  pct: Record<VocabReportClass, number>
+  yellow: number
+  pendingWords: number
+  pendingSenses: number
+  sentences: number
+  avgSentence: number | null
+  longest: number | null
+  fk: number | null
+  unfamiliar: number
+  /** 英文词数，人名也算（counted 是归了类的词，两个数不一样）。整卷没有这一项。 */
+  words?: number
+  /** 阅读、七选五的选项；没录全是 null。 */
+  choices?: { count: number; words: number; average: number } | null
+  /** 只有整卷有：四篇阅读的正文、题干、选项一共多少词。 */
+  readingLoad?: number | null
+}
+/** 一个数和同题位真题比（server/paper-dictionary/vocabReference.mjs 定界线和分档）。 */
+export type VocabCompareItem = { value: number; min: number; p10: number; p90: number; max: number; papers: number }
+  & ({ side: 'in' } | { side: 'over' | 'under'; gap: number; clear: boolean })
+export type VocabMetric = 'words' | 'choices' | 'sentence' | 'derived' | 'off'
+export type VocabReportCompare = {
+  basis: { from: number; to: number; papers: number; self: boolean }
+  total: number
+  inside: number
+  /** 真题互相比，同样这几项通常几项在区间内。 */
+  peers: { low: number; high: number; least: number; papers: number } | null
+  paper: Partial<Record<'load' | 'sentence' | 'derived' | 'off', VocabCompareItem>>
+  slots: Record<string, Partial<Record<VocabMetric, VocabCompareItem>>>
+  /** 正文没录全的篇（family），只比选项。 */
+  incomplete: string[]
+  /** 真题平均几处熟词生义；这份卷还有不少词没判义时不给。 */
+  senses?: number
+}
+export type VocabReportStatus = 'ready' | 'partial' | 'none'
+export type VocabReportPassage = {
+  groupId: string
+  /** reading-a、seven-choices、cloze……，和 compare.slots 的键一样。 */
+  family: string
+  status: VocabReportStatus
+  stat: VocabReportStat
+  blocks: { paragraphId: string }[]
+  tokens: (VocabReportSpot & { class: VocabReportClass | 'excluded'; why: string; base?: string; colour?: 'red' | 'yellow'; asked?: boolean })[]
+  senses: (VocabReportSpot & { senseId: string; by: string; here: string | null; taught: string | null; quote?: [string, string] })[]
+  /** 每道阅读题四个选项各几个词。 */
+  questions?: { number: number | null; lengths: number[] }[]
+}
+export type PaperVocabReport = {
+  paperId: string
+  versionName: string
+  paper: { status: VocabReportStatus; stat: VocabReportStat }
+  passages: VocabReportPassage[]
+  /** 没有同类真题可比时为 null。 */
+  compare: VocabReportCompare | null
+}
+
+/** 没登录、没建索引、版本对不上都当没有报告（null）：标色和身份行只是不出现。 */
+export async function fetchPaperVocabReport(paperId: string, version: string | null, signal?: AbortSignal): Promise<PaperVocabReport | null> {
+  const query = version ? `?${new URLSearchParams({ version })}` : ''
+  const response = await apiFetch(`/api/paper-dictionary/papers/${encodeURIComponent(paperId)}/vocab-report${query}`, { signal })
+  if (response.status === 401 || response.status === 404) return null
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  return readJsonResponse<PaperVocabReport>(response)
 }
 
 // —— 真题词频看板、按词找篇章（獭獭词典第一档，2026-12-10）——

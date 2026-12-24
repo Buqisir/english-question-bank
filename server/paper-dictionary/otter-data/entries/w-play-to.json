@@ -29,6 +29,19 @@
         "played",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "full",
+          "short",
+          "radio"
+        ],
+        "notAfter": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {

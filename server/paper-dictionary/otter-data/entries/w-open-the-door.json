@@ -33,6 +33,45 @@
         "the",
         "door"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "to"
+        ],
+        "notNear": [
+          "room",
+          "rooms",
+          "bedroom",
+          "classroom",
+          "kitchen",
+          "bathroom",
+          "house",
+          "apartment",
+          "flat",
+          "office",
+          "car",
+          "find",
+          "see"
+        ]
+      },
+      {
+        "after": [
+          "for"
+        ],
+        "notNear": [
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "lady",
+          "man",
+          "woman",
+          "guests",
+          "visitors"
+        ]
+      }
     ]
   },
   "ipa": {

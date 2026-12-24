@@ -14,7 +14,7 @@
 // Run: node scripts/verify-server-observability.mjs
 
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, request as httpRequest } from 'node:http'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import {
-  captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, routeTemplate, setRequestRoute, startEventLoopMonitor,
+  captureLogLines, enterBackgroundStage, observeRequest, onLoopStall, runNamed, routeTemplate, setRequestRoute, startEventLoopMonitor,
 } from '../server/observability.mjs'
 import { transientErrorResponse } from '../server/renderErrors.mjs'
 import { createHealthRoutes } from '../server/healthRoutes.mjs'
@@ -107,6 +107,27 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const port = server.address().port
 const stopMonitor = startEventLoopMonitor({ thresholdMs: 200, intervalMs: 50 })
 
+{
+  // The route is looked up only for a request that no route handled.
+  let looked = 0
+  const gate = createServer((request, response) => observeRequest(request, response, async () => {
+    if (request.url === '/routed') setRequestRoute('/routed')
+    response.statusCode = 503
+    response.end()
+  }, { findRoute: () => { looked += 1; if (request.url === '/boom') throw new Error('no'); return request.url === '/none' ? null : '/gated/:p' } }))
+  await new Promise(resolve => gate.listen(0, '127.0.0.1', resolve))
+  const seen = {}
+  for (const url of ['/gated/raw-id', '/routed', '/none', '/boom']) {
+    const reply = await fetch(`http://127.0.0.1:${gate.address().port}${url}`)
+    await sleep(20)
+    seen[url] = lines.map(parse).find(entry => entry?.reqId === reply.headers.get('x-request-id'))?.route
+  }
+  gate.closeAllConnections(); gate.close()
+  assert('B. a request answered before the router is logged under its route template', seen['/gated/raw-id'] === '/gated/:p', JSON.stringify(seen))
+  assert('B. a routed request keeps its route and costs no lookup; an unknown or failing one stays unmatched',
+    seen['/routed'] === '/routed' && seen['/none'] === 'unmatched' && seen['/boom'] === 'unmatched' && looked === 3, JSON.stringify({ seen, looked }))
+}
+
 const posted = await fetch(`http://127.0.0.1:${port}/api/things/abc?token=SECRET_QUERY_TOKEN`, {
   method: 'POST',
   headers: { cookie: 'eqb_session=SECRET_COOKIE_VALUE', authorization: 'Bearer SECRET_BEARER_TOKEN' },
@@ -165,6 +186,62 @@ const stageStall = lines.slice(stalledBefore).map(parse).find(entry => entry?.ev
 assert('C. a 150 ms stall is logged from logThresholdMs with the background stages that ran',
   stageStall && stageStall.background?.some(entry => entry.stage === 'otter:recompute')
     && stageStall.backgroundEndedDuringStall?.includes('otter:index-paper'), JSON.stringify(stageStall))
+assert('C. a stage that is only open is not counted as having run', Array.isArray(stageStall?.ran) && stageStall.ran.length === 0, JSON.stringify(stageStall))
+{
+  // BUB-650: paper-facets held the turn (its stage was open) while the passage index blocked the loop, and was blamed.
+  const { createBackgroundTurns } = await import('../server/search/backgroundTurns.mjs')
+  const { runSliced } = await import('../server/search/libraryScan.mjs')
+  const hold = ms => { const until = performance.now() + ms; while (performance.now() < until) { /* hold the event loop */ } }
+  const from = lines.length
+  const stop = startEventLoopMonitor({ thresholdMs: 200, logThresholdMs: 100, intervalMs: 20, summaryMs: 60_000 })
+  await sleep(60)
+  const turns = createBackgroundTurns()
+  const ticket = turns.enter('paper-facets')
+  await ticket.turn()
+  ticket.rest()
+  await ticket.turn()
+  hold(15)
+  const unnamed = new Promise(resolve => setImmediate(() => { runNamed('passage-locate-write', () => hold(160)); resolve() }))
+  await ticket.turn()
+  await unnamed
+  ticket.leave()
+  await sleep(100)
+  await runSliced((function* () { hold(150); yield 'paper' })(), { task: 'listening-rec', turns: createBackgroundTurns() })
+  await sleep(100)
+  stop()
+  const stalled = lines.slice(from).map(parse).filter(entry => entry?.ev === 'loop-stall')
+  const [first, second] = [stalled.find(entry => entry.ran?.[0]?.stage === 'passage-locate-write'), stalled.find(entry => entry.ran?.[0]?.stage === 'listening-rec')]
+  assert('C. a stall names who really ran, longest first', first?.ran[0].ms >= 120 && (first.ran[1]?.ms ?? 0) < 60, JSON.stringify(stalled))
+  assert('C. a sliced build is counted by its slices', second?.ran[0].ms >= 120, JSON.stringify(stalled))
+}
+{
+  // Every server file with a timer runs work under a name or is listed here with why it needs none. Per file: a second,
+  // nameless timer in a file that already names one is not caught.
+  const NO_NAME = {
+    deadline: ['server/ai-providers/completionRunner.mjs', 'server/draft-paper/chromiumPool.mjs', 'server/grammar-single-blank/store.mjs', 'server/healthRoutes.mjs',
+      'server/import-review/importReviewStore.mjs', 'server/import-review/reviewBuildIdentity.mjs',
+      'server/import-review/runFinalizeWorker.mjs', 'server/import-review/runReviewDetailWorker.mjs', 'server/import-review/runReviewListWorker.mjs',
+      'server/listening-dictation/audio.mjs', 'server/listening-notebook/shareAudio.mjs', 'server/paper-browse/paperBrowseOpen.mjs',
+      'server/paper-canonical/runCanonicalValidationWorker.mjs', 'server/paper-fonts.mjs', 'server/paper-import/blobStore.mjs', 'server/paper-import/pdfUpgradePackChild.mjs',
+      'server/paper-translation/scheduler.mjs', 'server/search/libraryScan.mjs', 'server/workshop/copybookPdf.mjs',
+      'server/paper-dictionary/otterInsightsClient.mjs'],
+    'its own thread or process': ['server/import-review/promotionSupervisor.mjs', 'server/paper-dictionary/otterWriter.mjs', 'server/search/passageLocateWriter.mjs'],
+    'starts a build that takes turns, which names it': ['server/paper-dictionary/runtime.mjs', 'server/search/groupSearchIndex.mjs', 'server/search/paperFacetIndexes.mjs',
+      'server/search/similarVectors.mjs', 'server/search/backgroundTurns.mjs'],
+    'reads one small file, then waits for named builds': ['server/monitoring/vectorHealth.mjs'],
+    'waits, or restarts a worker thread': ['server/import-review/promotionMemoryGate.mjs', 'server/workers/supervisedWorker.mjs'],
+    'writes one log line': ['server/securityEvents.mjs', 'server/observability.mjs'],
+    'deletes old day files, off the thread': ['server/search/dailyJsonLog.mjs'],
+    'off: api.mjs starts it without `enabled`': ['server/import-review/runReviewCompatibilityWorker.mjs'],
+  }
+  const listed = new Set(Object.values(NO_NAME).flat())
+  const files = execFileSync('git', ['ls-files', 'server/*.mjs'], { cwd: rootDir, encoding: 'utf8' }).split('\n').filter(file => file && !file.endsWith('.test.mjs'))
+  const timed = files.filter(file => /\bset(?:Interval|Timeout)\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
+  const nameless = timed.filter(file => !listed.has(file) && !/\brunNamed\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
+  assert('C. every server file with a timer names its work (runNamed) or is listed with a reason', nameless.length === 0, nameless.join(', '))
+  const gone = [...listed].filter(file => !timed.includes(file))
+  assert('C. the list of nameless timers has no stale entry', gone.length === 0, gone.join(', '))
+}
 assert('C. stall listeners (alerts) still start at thresholdMs', stalls.length === 0, JSON.stringify(stalls))
 await new Promise(resolve => server.close(resolve))
 
@@ -449,6 +526,15 @@ try {
     broken.status === 500 && errorLine && /Database not found/.test(errorLine.error) && /at /.test(errorLine.stack || ''),
     JSON.stringify(errorLine))
 
+  // Right after a start the dictionary may still be loading (the gate answers 503 after 2 s) or be ready (the route
+  // answers). Either way the line names the route, never the word asked for or the raw path.
+  const early = await fetch(`${base}/api/paper-dictionary/lookup?w=SECRETWORD`, { method: 'POST', body: '{}' })
+  await early.arrayBuffer()
+  await sleep(100)
+  const earlyLine = allOut().find(entry => entry.reqId === early.headers.get('x-request-id'))
+  assert(`F. a dictionary request right after the start is logged under its route (${early.status})`,
+    earlyLine?.route === '/api/paper-dictionary/lookup' && earlyLine.status === early.status && earlyLine.ms >= 0, JSON.stringify(earlyLine))
+
   // SIGTERM with a request in flight: it finishes, then the process exits 0.
   const socket = connect(apiPort, '127.0.0.1')
   await new Promise(resolve => socket.once('connect', resolve))
@@ -460,10 +546,15 @@ try {
   child.kill('SIGTERM')
   await sleep(700)
   assert('F. after SIGTERM the process waits for the in-flight request', child.exitCode === null && child.signalCode === null)
-  socket.write(body.slice(5))
+  // A second request on the same connection, while the server is on its way out: 503 before the router.
+  socket.write(`${body.slice(5)}POST /api/paper-dictionary/sense-annotations?q=SECRETWORD HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n`)
   const result = await Promise.race([exited, sleep(10_000).then(() => null)])
   assert('F. the in-flight request still got its answer', /^HTTP\/1\.1 \d{3}/.test(reply), reply.slice(0, 80))
   assert('F. then the process exits 0', result?.code === 0, JSON.stringify(result))
+  const refused = allOut().find(entry => entry.ev === 'req' && entry.status === 503 && entry.route !== '/api/paper-dictionary/lookup')
+  assert('F. a 503 sent before the router is logged with its method, route template and time',
+    refused?.method === 'POST' && refused.route === '/api/paper-dictionary/sense-annotations' && refused.ms >= 0, JSON.stringify(refused))
+  assert('F. the log never holds the raw address', !out.includes('SECRETWORD') && !err.includes('SECRETWORD'))
   const signalLine = allOut().find(entry => entry.ev === 'process-signal')
   const exitLine = allOut().find(entry => entry.ev === 'process-exit')
   assert('F. the log shows the restart came from SIGTERM (signal before exit, no crash line)',

@@ -33,6 +33,16 @@
         "eats",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":object"
+        ],
+        "notBefore": [
+          ":det"
+        ]
+      }
     ]
   },
   "ipa": {

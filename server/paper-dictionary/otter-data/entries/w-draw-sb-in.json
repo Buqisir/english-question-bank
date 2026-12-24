@@ -43,6 +43,35 @@
         "drew",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "a",
+          "an",
+          "the",
+          "my",
+          "his",
+          "her",
+          "their",
+          "our",
+          "its",
+          "this",
+          "that",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ]
+      }
     ]
   },
   "ipa": {

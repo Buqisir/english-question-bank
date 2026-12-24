@@ -33,6 +33,13 @@
         "up",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":verb"
+        ]
+      }
     ]
   },
   "ipa": {

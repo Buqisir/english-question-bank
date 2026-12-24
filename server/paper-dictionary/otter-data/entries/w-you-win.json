@@ -14,6 +14,24 @@
         "you",
         "win"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          "again"
+        ]
+      }
     ]
   },
   "ipa": {

@@ -13,6 +13,10 @@
       [
         "grey",
         "area"
+      ],
+      [
+        "grey",
+        "areas"
       ]
     ]
   },
@@ -25,7 +29,14 @@
     "us": null
   },
   "pronunciations": [],
-  "forms": [],
+  "forms": [
+    {
+      "form": "grey areas",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
   "version": 1,
   "updatedAt": "2026-11-25",
   "headword": "grey area",

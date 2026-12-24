@@ -891,6 +891,11 @@ dd {
   line-height: var(--lh);
 }
 
+.model-title {
+  text-align: center;
+  text-align-last: center;
+}
+
 .model-paragraph + .model-paragraph {
   text-indent: 0;
 }

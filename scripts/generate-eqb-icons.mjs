@@ -36,7 +36,8 @@ function componentSource(key, icon) {
   const name = componentName(key)
   const line = jsxElements(icon.line)
   // Fill adds a quiet background; it must not remove pupils, punctuation or noteheads.
-  const fillLine = line
+  // solid (note-card only): a filled drawing of its own for the open state, instead of the 16% tint.
+  const fillLine = icon.solid ? jsxElements(icon.solid) : line
   const fillShape = icon.fillShape ? jsxElements(icon.fillShape) : ''
   const stroke = icon.strokeWidth === undefined ? '' : ` strokeWidth={${icon.strokeWidth}}`
   // Compound glyphs may need size-specific local strokes without changing the paper/body tier.
