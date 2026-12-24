@@ -25,7 +25,7 @@ import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
-import { editListeningTexts } from './lib-listening-text-edits.mjs'
+import { editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
 import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
@@ -377,6 +377,12 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
         writeFileSync(path.join(bundle, output), bytes)
         for (const { target, field, before, after } of changes) console.warn(`${target} ${field}\n  - ${before}\n  + ${after}`)
       } else writeFileSync(path.join(bundle, output), fixListeningTranslation(stored, listeningFix))
+      const target = path.join(bundle, output)
+      const { bytes, changes } = refreshSentenceTimes(readFileSync(target), aligned ?? [])
+      if (changes.length) writeFileSync(target, bytes)
+      for (const { segment, id, en, before, after } of changes) {
+        console.warn(`逐句时间按现在的对法更新：${segment} ${id} ${en}\n  - ${JSON.stringify(before)}\n  + ${JSON.stringify(after)}`)
+      }
       merged.push(output)
     }
     if (labels) {

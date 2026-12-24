@@ -5,6 +5,10 @@
 import { isDeepStrictEqual } from 'node:util'
 import { EN_TURN, turns, ZH_TURN } from '../../shared/paper-qa/listeningAnalysis.mjs'
 
+// Written back in the same form, so that nothing but what was edited differs in the file.
+const formOf = (stored, analysis) => [2, 1, 0].flatMap(indent => ['\n', ''].map(end => value => JSON.stringify(value, null, indent) + end))
+  .find(write => write(analysis) === stored)
+
 const FIELDS = ['target', 'field', 'before', 'after', 'reason']
 const text = value => typeof value === 'string' && value.trim() !== ''
 const own = (value, key) => value && Object.hasOwn(value, key) ? value[key] : undefined
@@ -68,6 +72,30 @@ function bothCopies(before, after, edits) {
   return isDeepStrictEqual(side(true), side(false))
 }
 
+/**
+ * The stored sentences with the times the aligner gives today (BUB-700): changing the Chinese alone would keep the old ones.
+ * Only the times change, and only where the sentence is the same one; the file keeps its form.
+ */
+export function refreshSentenceTimes(bytes, aligned) {
+  const stored = Buffer.from(bytes).toString('utf8')
+  const analysis = JSON.parse(stored)
+  const form = formOf(stored, analysis)
+  const changes = []
+  for (const { segment, degraded, sentences } of aligned) {
+    if (degraded) continue
+    for (const sentence of own(analysis.materials, segment)?.sentences ?? []) {
+      const now = sentences.find(({ id, en, utf16Start, utf16End }) => id === sentence.id && en === sentence.en
+        && utf16Start === sentence.utf16Start && utf16End === sentence.utf16End)
+      const passes = now?.passes.map(({ start, end }) => ({ start, end }))
+      if (!passes || isDeepStrictEqual(passes, sentence.passes)) continue
+      changes.push({ segment, id: sentence.id, en: sentence.en, before: sentence.passes, after: passes })
+      sentence.passes = passes
+    }
+  }
+  if (changes.length && !form) throw new Error('听力讲解文件不是标准写法，改时间没法保证别处不变')
+  return { bytes: changes.length ? Buffer.from(form(analysis)) : bytes, changes }
+}
+
 /** `optionTexts` is { questionId: [stem, option texts] }, from the paper itself. */
 export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTexts) {
   const stored = Buffer.from(bytes).toString('utf8')
@@ -75,9 +103,7 @@ export function editListeningTexts(bytes, { paperId, edits, ...rest }, optionTex
   if (Object.keys(rest).length || paperId !== analysis.paperId || !Array.isArray(edits) || !edits.length) {
     throw new Error('听力讲解改动要写 paperId（和这份卷一致）和 edits 清单，别的不写')
   }
-  // Written back in the same form, so that nothing but the edited strings differs in the file.
-  const form = [2, 1, 0].flatMap(indent => ['\n', ''].map(end => value => JSON.stringify(value, null, indent) + end))
-    .find(write => write(analysis) === stored)
+  const form = formOf(stored, analysis)
   if (!form) throw new Error('听力讲解文件不是标准写法，改完没法保证别处不变')
   const fixed = structuredClone(analysis)
   const problems = []

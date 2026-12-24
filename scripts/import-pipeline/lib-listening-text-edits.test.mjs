@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { editListeningTexts } from './lib-listening-text-edits.mjs'
+import { editListeningTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 
 const Q = 'question:listening:6'
 const analysis = {
@@ -134,4 +134,14 @@ test('named speakers keep their turns', () => {
   Object.assign(named.materials[T], { transcript: 'Tom: I am stressed.\nAnn: Take a walk.', translationZh: '汤姆：我很紧张。\n安：去散步。' })
   assert.throws(() => editListeningTexts(Buffer.from(JSON.stringify(named)), { paperId: 'paper-x', edits: [
     edit(T, 'translationZh', '汤姆：', '安德：'), edit(T, 'translationZh', '安：', '汤姆：')] }, options), /行数或说话人/u)
+})
+
+test('changing the Chinese takes the times the aligner gives today, and only for the same sentence', () => {
+  const [first, second] = analysis.materials[T].sentences
+  const passes = [{ start: 1.4, end: 2, from: 'reading' }]
+  const aligned = (row, degraded) => [{ segment: T, degraded, sentences: [{ ...first, passes }, { ...second, utf16Start: 99, passes }].map(sentence => ({ ...sentence, ...row })) }]
+  const { bytes: fresh, changes } = refreshSentenceTimes(bytes, aligned())
+  assert.deepEqual(changes.map(({ id }) => id), ['s:1'])
+  assert.equal(fresh.toString(), bytes.toString().replace('"start": 1,', '"start": 1.4,'), 'nothing but the time differs')
+  for (const other of [aligned({}, true), aligned({ en: 'Else.' }), []]) assert.equal(refreshSentenceTimes(bytes, other).bytes, bytes)
 })
