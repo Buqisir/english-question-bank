@@ -198,9 +198,16 @@ function listeningParts({ online, local }) {
   if (labels.unread) parts.push(unread('推荐标签', labels.unread))
   else if (!labels.questions) parts.push(part('推荐标签', MISSING, '服务器没认出这卷的听力题'))
   else parts.push(labels.missing.length ? part('推荐标签', MISSING, `缺 ${list(labels.missing.map(({ questionId }) => short(questionId)))}`, { fix: 'labels' }) : part('推荐标签', OK))
+  const switchOn = Object.values(renditions).includes(true)
   for (const [id, name] of [['opus24', '省流量 Opus'], ['aac32', '省流量 AAC']]) {
     const found = renditions[id]
-    parts.push(found?.unread ? unread(name, found.unread) : found ? part(name, OK) : part(name, MISSING, '这条录音没有', { fix: 'renditions' }))
+    // With QUESTION_BANK_LISTENING_OPUS off the server answers 404 for a track it holds, so the upload
+    // record of this same recording decides. A track that does open proves the switch is on.
+    const upload = local.renditionUploads?.[id]
+    const uploaded = !switchOn && upload?.ok && audio.sha256 && upload.playbackSha256 === audio.sha256
+    parts.push(found?.unread ? unread(name, found.unread) : found ? part(name, OK)
+      : uploaded ? part(name, OK, '已上传，线上开关还没开', { show: true })
+        : part(name, MISSING, switchOn ? '这条录音没有' : '线上读不到，这台机器也没有这条录音的上传记录', { fix: 'renditions' }))
   }
   return parts
 }

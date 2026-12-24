@@ -108,6 +108,27 @@ for (const [what, key, name, take, fix] of [
   assert.equal(sheet.complete, false)
 })
 
+// The production switch is off, so a track the server holds reads as 404 (2026-12-24, BUB-626).
+test('an uploaded low-data track counts while the switch is off, for this recording only', async () => {
+  const site = server()
+  const audio = site.routes[`/api/paper-browse/open?paperId=${paperId}`].consumption.listeningAudio
+  audio.sha256 = 'sha256:now'
+  const aac = `${BASE}/listening/playback-aac32.m4a`
+  delete site.routes[`${BASE}/listening/playback-opus24.webm`]
+  delete site.routes[aac]
+  const status = async upload => partOf(await sheetOf(site, { local: { renditionUploads: { opus24: upload } } }), 'listening', 'Opus')
+  const uploaded = await status({ ok: true, playbackSha256: 'sha256:now' })
+  assert.deepEqual([uploaded.status, uploaded.reason], ['齐了', '已上传，线上开关还没开'])
+  for (const upload of [undefined, { ok: false, warning: 'x' }, { ok: true, playbackSha256: 'sha256:before' }, { ok: true }]) {
+    assert.equal((await status(upload)).status, '缺', JSON.stringify(upload))
+  }
+  site.routes[aac] = {}
+  assert.equal((await status({ ok: true, playbackSha256: 'sha256:now' })).status, '缺', 'AAC opens, so the switch is on and Opus is gone')
+  delete site.routes[aac]
+  delete audio.sha256
+  assert.equal((await status({ ok: true })).status, '缺', 'no digest is no match')
+})
+
 // What is made for many papers at once (2026-12-24, BUB-626).
 const batchRoutes = {
   senses: routes => routes[`/api/paper-dictionary/sense-queue/${paperId}?limit=1`].items.push({}),
@@ -289,7 +310,10 @@ test('local facts come from the paper directory; another machine cannot vouch fo
     writeFileSync(path.join(dir, 'fast/pack-check/pack-check.json'), JSON.stringify({ packSha256: 'pack-1', checkedAt: '1' }))
     writeFileSync(path.join(dir, 'proofread-input.json'), JSON.stringify({ correctionNotes: [{ itemId: 'p1-3', kind: 'uncertain', sourceText: 'recieve' }, { itemId: 'p1-4', kind: 'ocr_repair' }] }))
     writeFileSync(path.join(dir, 'paper/spelling-review-v1.json'), JSON.stringify({ targets: [{ jsonPointer: '/a', before: 'x', decision: 'uncertain', note: 'n' }, { jsonPointer: '/b', decision: 'unchanged' }] }))
+    assert.deepEqual(readLocal(paths).renditionUploads, {})
+    writeFileSync(path.join(dir, 'fast/state.json'), JSON.stringify({ data: { listeningRenditionUploads: { opus24: { ok: true } } } }))
     const here = readLocal(paths)
+    assert.deepEqual(here.renditionUploads, { opus24: { ok: true } })
     assert.deepEqual(here.doubts.map(({ id }) => id), ['校对 p1-3', '文字复核 /a'])
     assert.deepEqual(here.packChecks.map(({ checkedAt }) => checkedAt), ['2', '1'])
     assert.deepEqual([here.blindSolve.state, here.walks.length, here.walks[0].parts.length > 0, here.figures], ['missing', 1, true, null])

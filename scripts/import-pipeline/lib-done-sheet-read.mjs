@@ -160,6 +160,7 @@ export function readLocal({ paperDir, work, fast, blindSolveRequired, seriesFile
     hasSeries: read(() => { const file = path.join(paperDir, 'config.json'); return existsSync(file) ? hasPaperSeries(readJson(file)) : null }),
     series: existsSync(seriesFile) ? read(() => readJson(seriesFile)) : null,
     walks: read(() => readWalks(fast)),
+    renditionUploads: read(() => { const file = path.join(fast, 'state.json'); return existsSync(file) ? readJson(file).data?.listeningRenditionUploads ?? {} : {} }),
     packChecks: readPackChecks(fast),
   }
 }
