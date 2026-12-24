@@ -118,8 +118,8 @@ export function libraryList({ reports, places = new Map(), rules = [] }) {
   }
   const summary = [...byRule.values()].map(row => ({ ...row, papers: row.papers.size, route: routeOf(row.ruleId).route })).sort((a, b) => b.papers - a.papers)
   const tsv = [['卷号', '版本', '规则', '级别', '归谁改', '已在哪张重发表', '位置和原文', '说明', '编号', '没查'].join('\t'),
-    ...papers.flatMap(({ paperId, version, queued, issues, unchecked }) => issues.map(issue => [paperId, version, issue.ruleId, issue.level === 'fail' ? '须处理' : '提醒',
-      routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key, unchecked.join('、')].map(cell).join('\t')))].join('\n')
+    ...papers.flatMap(({ paperId, version, queued, issues, unchecked }) => (issues.length || !unchecked.length ? issues : [{ ruleId: '', excerpt: '', message: '', key: '' }]).map(issue => [paperId, version, issue.ruleId, !issue.ruleId ? '没查全' : issue.level === 'fail' ? '须处理' : '提醒',
+      issue.ruleId && routeOf(issue.ruleId).route, queued.join('、') || '没排', issue.excerpt, issue.message, issue.key, unchecked.join('、')].map(cell).join('\t')))].join('\n')
   const dirty = papers.filter(({ issues }) => issues.length)
   const markdown = [`# 全库扫描`, '', `共 ${papers.length} 份；有须处理的 ${papers.filter(({ fails }) => fails).length} 份，只有提醒的 ${dirty.filter(({ fails }) => !fails).length} 份，没查全的 ${papers.filter(({ unchecked }) => unchecked.length).length} 份。PDF 版面和录音切点不在这里查。`,
     '', '| 规则 | 级别 | 处数 | 卷数 | 归谁改 |', '| --- | --- | --- | --- | --- |',
@@ -152,7 +152,8 @@ async function main() {
   for (const report of result.reports) report.issues = settleWords(report.issues, isKnown).map(({ doubt, ...issue }) => issue)
   const { summary, tsv, markdown } = libraryList({ reports: result.reports, places, rules: values.rule })
   mkdirSync(values.out, { recursive: true })
-  writeFileSync(path.join(values.out, 'library-scan.json'), `${JSON.stringify({ scannedAt: new Date().toISOString(), ...options, ...result }, null, 1)}\n`)
+  // An earlier scan stays as it is: --papers may have narrowed it here.
+  if (!earlier) writeFileSync(path.join(values.out, 'library-scan.json'), `${JSON.stringify({ scannedAt: new Date().toISOString(), ...options, ...result }, null, 1)}\n`)
   writeFileSync(path.join(values.out, 'library-scan.tsv'), tsv)
   writeFileSync(path.join(values.out, 'library-scan.md'), markdown)
   console.table(summary)
