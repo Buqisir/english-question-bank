@@ -4,6 +4,7 @@
 // - 软发布卷给了会员，没登录也能看；
 // - 待核的词、没判的义项不报数，页面拿半份结果当整份显示；
 // - 判断表里混进考题句子、定义原文或课本释义（仓库是公开的）；
+// - 「词表」的超纲词和报告标红的词对不上（同一页两个标签两种说法）；
 // - 换对照来源、换释义时动到归类、比例和标色；
 // - 判定数据和现算结果不一致（带 --judgments 时逐词对，原料只在项目文件夹里，CI 不跑这一段）。
 import assert from 'node:assert/strict'
@@ -13,11 +14,13 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { parseArgs } from 'node:util'
 import { curriculumRelatives } from './paper-dictionary/vocab-report/red-relatives.mjs'
+import { offWordMismatch } from './paper-dictionary/vocab-report/word-list.mjs'
 import { localPaper } from './paper-dictionary/dict-update/source.mjs'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
 import { createIndexMatcher, indexPaper, readMatchEntries } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createOtterInsightRoutes } from '../server/paper-dictionary/otterInsightRoutes.mjs'
 import { loadEntryMetaAsync } from '../server/paper-dictionary/otterInsightsEngine.mjs'
+import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { runStepsSync } from '../server/paper-dictionary/steps.mjs'
 import { withPublicationReader } from '../server/paper-canonical/visibility.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
@@ -214,7 +217,19 @@ try {
   const blank = build('without-answers.sqlite', { answers: false })
   const bare = reportOf(blank, 'paper-2025-ii')
   assert.deepEqual(bare, report)
+  // 「词表」正文的超纲词就是报告标红的词，一个不多一个不少（词形归到同一个词）。
+  const otter = openOtterDictionary(rootDir)
+  for (const paperId of ['paper-2025-ii', 'paper-2022-i']) sameOffWords(blank, paperId, reportOf(blank, paperId))
   blank.close()
+  function sameOffWords(source, paperId, judged) {
+    const viewer = { staff: true, answers: true }
+    const occurrences = { ...source.listPaperOccurrences(paperId, { viewer }), strays: source.listPaperStrays(paperId, { viewer }) }
+    const { missing, extra, listed } = offWordMismatch({ occurrences, report: judged, otter, tables })
+    assert.deepEqual([missing, extra], [[], []], `${paperId}：词表和报告的超纲词对不上`)
+    assert(listed.length > 0, paperId)
+    return listed.length
+  }
+  console.log('ok 词表和报告：两份卷正文的超纲词逐词相同')
   console.log(`ok 答案隔离：真完形和语法填空，${outside} 行选项和答案都不返回；去掉答案重建，报告一字不差`)
 
   // ---- 真题区间 ----
