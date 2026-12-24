@@ -147,9 +147,9 @@
 
 - 这是什么：乐谱上有一种记号，表示这一段要再演奏一遍。演奏的人看到它，就回到前面重来。
 - 看完要明白：看到这个记号，就回到前面再弹一遍。
-- 画面：One very large line of sheet music fills the frame: five straight lines with four round notes on them. At its right end stand a thin upright line, a thick upright line and, just to the left of them, two dots one above the other. At the left end the same mark stands mirrored, with its two dots on the right.
-- 不要：No words, no hands, no other marks, no clef letters.
-- 画后检查：右端：两个点在左、细线在中、粗线在右；左端正好反过来。
+- 画面：Large close-up of one line of printed music on an open sheet: five thin, evenly spaced straight lines, and on them four round black notes with stems at different heights, like a little tune. At the right end the five lines stop at a mark of two dots one above the other, then a thin upright line, then a thick upright line. The upper dot sits in the gap just above the middle line, the lower dot in the gap just below it. A finger taps on this mark.
+- 不要：No second mark at the left end, no box around the music, no notes stacked in a column, no writing, no figures.
+- 画后检查：五条线等距；两个点在正中那条线的上下两个空格里；右边先细线后粗线。
 
 ## 22. up-and-coming（2021-i-7）
 
