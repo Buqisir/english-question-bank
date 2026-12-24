@@ -1,7 +1,7 @@
 // 背词「今天的一份」、按词义作答、撤销、设置（BUB-698）。词书用这里现造的几十个词，不写死真实的词义编号：词典重建后编号会变。
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createVocabularyNotebookStore, ensureVocabularyNotebookShape } from '../server/vocabulary-notebook/store.mjs'
@@ -10,6 +10,7 @@ import { createWordBook, createWordBooks, wordBookText } from '../server/word-re
 import { dailyCapacity, dayMode, loadCounter, localDayAfter, mixNewWords, orderChoices, portion, secondsPerReview, spreadDue, startOfLocalDay } from '../server/word-review/plan.mjs'
 import { shortGloss } from '../shared/word-books/shortGloss.mjs'
 
+const sensesMoved = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-moves.json', import.meta.url), 'utf8')).moves
 const dir = mkdtempSync(path.join(tmpdir(), 'word-review-session-'))
 const DAY = 864e5
 const TZ = 'Asia/Shanghai'
@@ -44,7 +45,15 @@ function student({ wordBooks = books } = {}) {
   review.summary('u')
   return {
     db, review, notebook,
-    session: (options = {}) => review.session('u', { timeZone: TZ, ...options }),
+    /** 每次取「今天的一份」都顺带核对首页的数：两边必须一样。 */
+    session(options = {}) {
+      const today = review.session('u', { timeZone: TZ, ...options })
+      if (!options.more) {
+        const { plan } = review.summary('u', { timeZone: TZ, ...options })
+        assert.deepEqual(plan, { reviews: today.reviews.length, newWords: today.newWords.length, minutes: today.estimateMinutes, done: today.doneToday.reviewed + today.doneToday.learned }, '首页的数和背词页对不上')
+      }
+      return today
+    },
     answer(item, rating, extra = {}) {
       const id = extra.clientMutationId ?? `m${seq += 1}`
       const { cardId = null, senseKey } = item
@@ -120,7 +129,7 @@ check('先复习，剩下的时间才给新词，只给 0、5、10', () => {
   assert.deepEqual(words(0, { mode: 'back' }), { reviews: 0, newWords: 0 })
   assert.deepEqual(words(50, { reviewed: 70 }), { reviews: 20, newWords: 0 })
   assert.equal(dayMode({ idleDays: 2, dueToday: 180, capacity: 90 }), 'normal')
-  assert.equal(dayMode({ idleDays: 3, dueToday: 0, capacity: 90 }), 'back')
+  assert.equal(dayMode({ idleDays: 3, dueToday: 1, capacity: 90 }), 'back')
   assert.equal(dayMode({ idleDays: 0, dueToday: 181, capacity: 90 }), 'back')
 })
 
@@ -404,6 +413,69 @@ check('设置：默认值、部分更新、旧页面存一次不丢新设置、�
   for (const bad of [{ dailyMinutes: 15 }, { checkMode: 'typed' }, { accent: 'au' }, { books: ['nope'] }, { books: 'gaokao-core' }]) {
     assert.equal(status(() => me.review.savePrefs('u', bad)), 'WORD_REVIEW_PREFS_INVALID', JSON.stringify(bad))
   }
+})
+
+check('听写的概况里没有背词的数；首页不同步生词本时也算得出', () => {
+  const me = student()
+  assert.equal(me.review.summary('u', { timeZone: TZ, sources: 'listening' }).plan, undefined)
+  assert.deepEqual(me.review.summary('u', { timeZone: TZ, sync: false }).plan, { reviews: 0, newWords: 10, minutes: 7, done: 0 })
+})
+
+check('半夜往回拨、0 点有两次的地方，算头一次', () => {
+  for (const hour of ['04', '05', '06', '23']) assert.equal(startOfLocalDay(new Date(`2026-11-01T${hour}:30:00Z`), 'America/Havana'), '2026-11-01T04:00:00.000Z', hour)
+})
+
+check('停了几天、但没有可复习的：照平常给新词，不会一连几天打开都是空的', () => {
+  const me = student()
+  for (const card of me.session().newWords) me.answer(card, 'easy')
+  now = new Date(START.getTime() + 4 * DAY)
+  const { mode, reviews, newWords } = me.session()
+  assert.deepEqual([mode, reviews.length, newWords.length], ['normal', 0, 10])
+  me.seed(3, { from: 500 })
+  assert.deepEqual([me.session().mode, me.session().newWords.length], ['back', 0], '有可复习的，还是先复习')
+})
+
+check('背词背得再多，今日听力的听写照样出；旧单词页的上限照旧两样都算', () => {
+  const me = student()
+  const dictation = (i) => ({ sourceKind: 'listening', sourceId: `s${i}`, cardKind: 'dictation', lexicalKey: `k${i}`, headword: 'h', sentenceText: 'x', targetStart: 0, targetEnd: 1, anchor: {}, sourceLabel: '' })
+  me.review.addCards('u', { cards: Array.from({ length: 12 }, (_, i) => dictation(i)) })
+  const left = () => me.review.queue('u', { timeZone: TZ, sources: 'listening' }).cards.length
+  assert.equal(left(), 12)
+  me.seed(120)
+  for (const row of me.cards().filter((card) => card.source_kind === 'course')) me.answer({ cardId: row.id }, 'good')
+  for (const card of me.session({ more: true }).newWords) me.answer(card, 'good')
+  assert.equal(left(), 12)
+  assert.equal(me.review.summary('u', { timeZone: TZ, sources: 'listening' }).newToday, 12)
+})
+
+check('一批作答里同一个新词答几次，只建一张卡', () => {
+  const me = student()
+  const senseKey = me.session().newWords[0].senseKey
+  const { results } = me.review.answer('u', { answers: ['again', 'good', 'good'].map((rating, i) => ({ clientMutationId: `batch${i}`, cardId: null, senseKey, rating, reviewedAt: now.toISOString() })) })
+  assert.deepEqual([new Set(results.map((row) => row.cardId)).size, me.cards().length, me.logs().length], [1, 1, 3])
+})
+
+check('词典把两个意思并成一个：两张词书卡并成一张，学得多的留下，记录都在', () => {
+  const [from, to] = Object.entries(sensesMoved).find(([key, value]) => value && key !== value && !sensesMoved[value])
+  const me = student()
+  me.seed(2)
+  const point = me.db.prepare('UPDATE word_review_cards SET sense_id = ?, source_id = ?, stability = ? WHERE id = ?')
+  const [a, b] = me.cards()
+  point.run(from, `sense:${from}`, 30, a.id)
+  point.run(to, `sense:${to}`, 5, b.id)
+  me.answer({ cardId: b.id }, 'good')
+  me.review.summary('u')
+  assert.deepEqual(me.cards().map((card) => [card.id, card.stability]), [[a.id, 30]])
+  assert.equal(me.logs()[0].card_id, a.id)
+  assert.equal(me.answer({ cardId: b.id }, 'good').cardId, a.id, '按并掉的卡号答的还认得')
+})
+
+check('退回旧版时并过的卡，换回来不能撤', () => {
+  const me = student()
+  me.seed(1)
+  const { id } = me.answer(me.session().reviews[0], 'good')
+  me.db.prepare('UPDATE word_review_cards SET reps = reps + 4').run()
+  assert.equal(status(() => me.undo(id)), 'WORD_REVIEW_UNDO_UNAVAILABLE')
 })
 
 check('词书文件：只读用到的几张；没有的编号不报错', () => {

@@ -9,8 +9,9 @@ import {
 
 const KNOWN_STABILITY_DAYS = 21
 
-export function buildSession({
-  at, timeZone, more, prefs, wordBooks, scheduler, sourceNames, senseKeysOf, maximumDays, entryOf, cards, answersSince, answersBefore, glossOf,
+/** 今天给哪几张：复习哪些、新词哪些、几分钟。背词页（buildSession）和首页的「今天几个」（planOf）都从这里来，不会对不上。 */
+function pickToday({
+  at, timeZone, more = false, prefs, wordBooks, scheduler, senseKeysOf, entryOf, cards, answersSince, answersBefore, glossOf,
 }) {
   const dayStart = startOfLocalDay(at, timeZone)
   const tomorrow = localDayAfter(dayStart, 1, timeZone)
@@ -56,7 +57,11 @@ export function buildSession({
 
   const shared = { minutes: prefs.dailyMinutes, secondsEach }
   const plan = portion({ ...shared, reviewed, learned, due: oneEach.length, mode })
-  const reviews = more ? [] : [...missed, ...oneEach.slice(0, plan.reviews)].sort(byRecall)
+  const reviews = more ? [] : [...missed, ...oneEach.slice(0, plan.reviews)].sort(byRecall).flatMap((row) => {
+    if (row.source_kind !== 'notebook' || !glossOf) return [{ row, gloss: null }]
+    const gloss = glossOf(row)
+    return gloss.text ? [{ row, gloss }] : []
+  })
   // 今天排不下的词，新词里也不出它的别的意思：usedWords 里留着。
 
   const owned = new Set([...keysOf.values()].flat())
@@ -69,12 +74,35 @@ export function buildSession({
   const readable = []
   for (const row of fresh) {
     if (readable.length === PLAN.newWordsPerDay) break
-    const gloss = glossOf(row)
-    if (gloss.text) readable.push({ row, gloss })
+    const gloss = glossOf?.(row) ?? null
+    if (!glossOf || gloss.text) readable.push({ row, gloss })
   }
   const newWords = mixNewWords(readable, unseen, mode === 'back' ? 0 : more ? PLAN.groupSize : plan.newWords)
 
-  const contents = wordBooks.read([...reviews.flatMap((row) => keysOf.get(row.id)), ...newWords.flatMap(({ row, senseKey }) => (row ? keysOf.get(row.id) : senseKey))])
+  return {
+    dayStart, tomorrow, dayAfterTomorrow, keysOf, mode, secondsEach, capacity, shared, started, reviews, newWords, bookWords,
+    freshLeft: fresh.length + unseen.length - newWords.length,
+    doneToday: { reviewed, learned },
+    estimateMinutes: minutesFor({ reviews: reviews.length, newWords: newWords.length, secondsEach }),
+  }
+}
+
+/**
+ * 首页的「今天几个」：和 session 同一份，只数个数，不拼卡片内容。done：今天已经背了几个。
+ * 不读释义：没有释义的生词同步时已经收起，读不出的也已经剔掉。
+ */
+export function planOf(input) {
+  const { reviews, newWords, estimateMinutes, doneToday } = pickToday({ ...input, glossOf: null })
+  return { reviews: reviews.length, newWords: newWords.length, minutes: estimateMinutes, done: doneToday.reviewed + doneToday.learned }
+}
+
+export function buildSession(input) {
+  const { at, prefs, wordBooks, scheduler, sourceNames, maximumDays, cards } = input
+  const {
+    dayStart, tomorrow, dayAfterTomorrow, keysOf, mode, secondsEach, capacity, shared, started, reviews, newWords, bookWords, freshLeft, doneToday, estimateMinutes,
+  } = pickToday(input)
+  const wholeRows = input.fullCards([...reviews, ...newWords].flatMap(({ row }) => row?.id ?? []))
+  const contents = wordBooks.read([...reviews.flatMap(({ row }) => keysOf.get(row.id)), ...newWords.flatMap(({ row, senseKey }) => (row ? keysOf.get(row.id) : senseKey))])
   const loadAround = loadCounter(cards.map((row) => Date.parse(row.due)).sort((a, b) => a - b))
   const nextIfGood = (state, cardId) => {
     const next = spreadDue(scheduler.next(state, at, Rating.Good).card, { cardId, from: at, loadAround, maximumDays }).due.toISOString()
@@ -126,28 +154,25 @@ export function buildSession({
     }
   }
 
-  const reviewCards = reviews.flatMap((row) => {
-    const gloss = glossOf(row)
-    return row.source_kind === 'notebook' && !gloss.text ? [] : [sessionCard({ row, gloss: row.source_kind === 'notebook' ? gloss : null })]
-  })
-  const newCards = newWords.map(({ row, gloss, senseKey }) => sessionCard({ row, gloss, senseKey }))
+  const reviewCards = reviews.map(({ row, gloss }) => sessionCard({ row: wholeRows.get(row.id), gloss }))
+  const newCards = newWords.map(({ row, gloss, senseKey }) => sessionCard({ row: row && wholeRows.get(row.id), gloss, senseKey }))
 
   // 明天：没排进今天的，加上今天做完后明天又到的。和今天一样按一天的量封顶。
   const inHand = new Set(reviewCards.map((card) => card.cardId))
   const dueTomorrow = started.filter((row) => !inHand.has(row.id) && row.due < dayAfterTomorrow).length
     + reviewCards.filter((card) => card.nextIfGood < dayAfterTomorrow).length + newCards.length
   const next = portion({ ...shared, reviewed: 0, learned: 0, due: dueTomorrow, mode: dayMode({ idleDays: 0, dueToday: dueTomorrow, capacity }) })
-  next.newWords = Math.min(next.newWords, fresh.length + unseen.length - newCards.length)
+  next.newWords = Math.min(next.newWords, freshLeft)
 
   const learnedKeys = new Map(cards.filter((row) => row.reps > 0)
     .flatMap((row) => keysOf.get(row.id).map((key) => [key, row.state === State.Review && row.stability >= KNOWN_STABILITY_DAYS])))
   const inBook = bookWords.filter(({ senseKey }) => learnedKeys.has(senseKey))
   return {
-    asOf: nowIso,
+    asOf: at.toISOString(),
     mode,
     prefs,
-    estimateMinutes: minutesFor({ reviews: reviewCards.length, newWords: newCards.length, secondsEach }),
-    doneToday: { reviewed, learned },
+    estimateMinutes,
+    doneToday,
     tomorrow: { count: next.reviews + next.newWords, minutes: minutesFor({ ...next, secondsEach }) },
     bookProgress: { learned: inBook.length, known: inBook.filter(({ senseKey }) => learnedKeys.get(senseKey)).length, total: bookWords.length },
     reviews: reviewCards,

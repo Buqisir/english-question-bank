@@ -1,6 +1,6 @@
 import { apiFetchKeepingNetworkErrors, requestJson } from './httpClient.ts'
 import { randomId } from './randomId.ts'
-import { dropPendingRecord, flushStudyOutbox, OPEN_MODE_USER, pendingRecords, record, type ReviewAnswerMode, type ReviewRating } from './studyOutbox.ts'
+import { takeBackReview, flushStudyOutbox, OPEN_MODE_USER, pendingRecords, record, type ReviewAnswerMode, type ReviewRating } from './studyOutbox.ts'
 
 // 单词复习接口（server/word-review）。作答进学习记录待发箱（studyOutbox.ts），断网也能做完今天的卡。
 
@@ -30,6 +30,8 @@ export type WordReviewSummary = {
   mastery: { fresh: number; learning: number; known: number }
   total: number
   reviewedToday: number
+  /** 背词页今天给几个，和 session 同一套算法；today、due、newToday 是旧算法，对不上。done：今天已经背了几个。 */
+  plan: { reviews: number; newWords: number; minutes: number; done: number }
 }
 
 function timeZone() {
@@ -68,14 +70,11 @@ export function answerReviewCard(userId: string | null | undefined, answer: {
 }
 
 /**
- * 撤销最近一次作答。还没发到的从本机拿掉；发到了的请服务器撤。
- * missing：哪边都没有，或已经撤过。refused：后面又答过别的，或那次没留下作答前的样子。failed：断网或服务器出错，可以再点。
+ * 撤销最近一次作答。没送出去过的从本机拿掉；送出去过的请服务器撤。
+ * missing：哪边都没有，或已经撤过。refused：后面又答过别的，或那次没留下作答前的样子。failed：断网或服务器出错，没撤成，可以再点。
  */
-export async function undoReviewAnswer(userId: string, clientMutationId: string): Promise<'undone' | 'missing' | 'refused' | 'failed'> {
-  const dropped = await dropPendingRecord(userId, 'review', clientMutationId)
-  // 本机拿掉的也问一声服务器：有可能发到了，只是回应丢在路上。
-  const status = await undoOnServer(userId, clientMutationId)
-  return dropped ? 'undone' : status
+export function undoReviewAnswer(userId: string, clientMutationId: string): Promise<'undone' | 'missing' | 'refused' | 'failed'> {
+  return takeBackReview(userId, clientMutationId, () => undoOnServer(userId, clientMutationId))
 }
 
 async function undoOnServer(userId: string, clientMutationId: string) {
