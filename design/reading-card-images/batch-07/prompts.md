@@ -41,8 +41,9 @@
 
 - 这是什么：俄罗斯的一位外科医生，也是东正教主教，1961 年去世。他曾被流放到克拉斯诺亚尔斯克一带，在当地给人做手术，后来被教会封为圣人。
 - 看完要明白：一位给流放地乡亲做手术的外科医生，也是主教。
-- 画面：In a simple wooden hospital room an old surgeon with a long white beard, glasses, a white coat and a large round pendant on a chain bandages the arm of a boy. A mother in a headscarf and a man in a fur hat look on thankfully, and through the window snow lies deep on log houses.
-- 不要：No blood, no prison, no guards, no halo, no likeness of a real photo.
+- 画面：In a simple wooden hospital room an old bareheaded surgeon with long white hair, a very long white beard, round glasses and a white coat bandages the arm of a boy. On his chest hangs a large round pendant on a long chain. A mother in a headscarf and a man in a fur hat look on thankfully, and through the window snow lies deep on log houses.
+- 不要：No tall pointed hat, no hat at all on the surgeon, no blood, no prison, no guards, no halo, no likeness of a real photo.
+- 画后检查：医生不戴帽子；俄罗斯东正教主教不戴西方那种尖顶高帽。
 
 ## 7. junior 是几年级（2024-national-a-9）
 
@@ -90,9 +91,10 @@
 ## 13. acre 英亩（2024-national-a-18）
 
 - 这是什么：英美常用的土地面积单位。1 英亩约 4047 平方米，差不多是 6 亩地。
-- 看完要明白：量土地大小用的单位，差不多有 6 亩。
-- 画面：Seen from above at an angle, a large square field is marked off by four wooden posts and a rope all round it. Inside it a farmer, tiny against the size of the field, walks with a long measuring tape while a second farmer holds the other end at a corner.
-- 不要：No figures, no writing, no houses, no map look.
+- 看完要明白：量土地大小用的单位，差不多有 6 亩：这么大一块地，人站在边上很小。
+- 画面：Seen from high above at a slant, one large square field with a fence all round it fills most of the picture, planted from edge to edge with about twenty long straight rows of crops. In one corner stand a small farmhouse and a car, which look like toys beside the field, and along the near fence two tiny farmers stretch a measuring tape.
+- 不要：No large people, no second field, no figures, no writing, no map look.
+- 画后检查：房子的宽度不超过田边长的六分之一，人比房子还小得多。
 
 ## 14. national monument 国家保护地（2024-national-a-19）
 
