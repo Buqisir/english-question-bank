@@ -45,7 +45,12 @@ try {
       const line = parse(sample.line)
       const fill = parse(sample.fill)
       fill.querySelector('g[fill-opacity="0.16"]')?.remove()
-      if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
+      // note-card is the one exception (Owner 2026-12-23): its fill is a solid drawing, card and lifted corner, with no line left.
+      if (sample.name === 'note-card') {
+        const parts = [...fill.querySelectorAll('path')]
+        if (/fill-opacity/.test(sample.fill) || line.children.length !== 2 || parts.length !== 2 || fill.children.length !== 2 || line.innerHTML === fill.innerHTML
+          || parts.some((part) => part.getAttribute('fill') !== 'currentColor' || part.getAttribute('stroke-width') !== '1.5')) failures.push(`note-card/${sample.size}: solid card plus solid corner`)
+      } else if (!line.children.length || line.innerHTML !== fill.innerHTML) failures.push(`${sample.name}/${sample.size}: fill lost line geometry`)
       for (const svg of [line, fill]) {
         // Every glyph, Copy included, follows the shared size tiers (Owner 2026-11-02: one pen for the whole set).
         if (svg.getAttribute('stroke-width') !== String(sample.stroke)) failures.push(`${sample.name}/${sample.size}: wrong stroke tier`)

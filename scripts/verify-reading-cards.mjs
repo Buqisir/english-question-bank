@@ -138,6 +138,14 @@ try {
   check('the paper text is unchanged character by character', JSON.stringify(await texts()) === JSON.stringify(expected), await texts())
   check('a mark holds no text and carries a screen-reader name', await page.locator(MARK).first().evaluate(mark => mark.textContent === '' && mark.getAttribute('aria-label') === '跨学科 · 化学：hard water' && mark.getAttribute('role') === 'button'))
 
+  const reach = await page.locator(MARK).first().evaluate(mark => {
+    const em = parseFloat(getComputedStyle(mark).fontSize)
+    const box = mark.getBoundingClientRect()
+    const hits = Array.from({ length: 200 }, (_, i) => box.left + i * em / 100).filter(x => document.elementFromPoint(x, box.top + box.height / 2)?.closest('[data-card-mark]') === mark)
+    return { icon: mark.firstElementChild.getBoundingClientRect().width / em, taken: box.width / em, clickable: hits.length / 100 }
+  })
+  check('the smaller icon takes 1em of the line and keeps 1.2em to click', Math.abs(reach.taken - 1) < 0.02 && reach.clickable >= 1.18, reach)
+
   await page.evaluate(() => window.__set({ clue: true }))
   await page.waitForTimeout(80)
   check('React splits the paragraph for a clue: text whole, marks back', JSON.stringify([await texts(), await before()]) === JSON.stringify([expected, spots]), [await texts(), await before()])
@@ -154,10 +162,31 @@ try {
 
   await page.locator(MARK).nth(0).click()
   check('closed lecture: explanation shown, answer line withheld', /通常的意思/.test(await card(page).innerText()) && /第 33 题会用到，打开讲评/.test(await card(page).innerText()) && !/选 A/.test(await page.content()), await card(page).innerText())
+  const shownOn = () => page.evaluate(selector => [
+    [...document.querySelectorAll(selector)].map(mark => mark.querySelectorAll('path[fill="currentColor"]').length).join(''),
+    [...(CSS.highlights.get('reading-card') ?? [])].map(String).join('|'),
+  ].join(' '), MARK)
+  check('open: only that mark turns solid, and its phrase is tinted', await shownOn() === '20000 hard water', await shownOn())
+  const during = []
+  for (const clue of [true, false]) {
+    await page.evaluate(value => window.__set({ clue: value }), clue)
+    await page.waitForTimeout(80)
+    during.push(await shownOn())
+  }
+  for (const quote of ['hard water made', 'water']) {
+    await page.evaluate(value => { window.__undo = window.__markQuote(document.getElementById('p1'), value) }, quote)
+    await page.waitForTimeout(80)
+    during.push(await shownOn())
+    await page.evaluate(() => window.__undo())
+    await page.waitForTimeout(80)
+    during.push(await shownOn())
+  }
+  check('open while the paragraph is rewritten or highlighted: the tint stays on the phrase', during.every(now => now === '20000 hard water'), during)
   check('opening a card closes the word card and never clicks the paper', (await page.evaluate(() => window.__log.join())) === 'open')
   await page.locator(MARK).nth(2).click()
   check('only one card; when the question asks this phrase nothing is explained', await card(page).count() === 1 && !/意思/.test(await card(page).innerText()) && /第 34 题考的就是它，打开讲评/.test(await card(page).innerText()), await card(page).innerText())
   await page.keyboard.press('Escape')
+  check('closed: every mark is back to lines, no tint left', await shownOn() === '00000 ', await shownOn())
   check('Escape closes and returns focus to the mark', await card(page).count() === 0 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === '俗语：on the same page')
   await page.keyboard.press('Enter')
   check('Enter opens it from the keyboard without motion', await page.locator('.eqb-popover[data-instant]').count() === 1)
@@ -169,6 +198,7 @@ try {
   await page.locator('.reading-card-lecture').click()
   check('the question row opens that lecture', (await page.evaluate(() => window.__log.at(-1))) === 'lecture q33' && await card(page).count() === 0)
   await page.locator('#lecture button').click()
+  check('opened from the lecture: that entry is solid, the phrase in the text is tinted', await page.locator('#lecture button path[fill="currentColor"]').count() === 2 && await shownOn() === '00000 hard water', await shownOn())
   check('the lecture entry opens the same card with the answer line', /选 A/.test(await card(page).innerText()))
   await page.evaluate(() => window.__set({ hidden: true }))
   await page.locator(MARK).nth(2).click()

@@ -732,10 +732,15 @@
   text-underline-offset: 4px;
 }
 
+/* 阅读小卡开着时，它讲的那个词组（BUB-647）。只垫底色，不碰字色和下划线，和生词标记、讲评高亮叠得上。 */
+::highlight(reading-card) {
+  background-color: var(--eqb-color-state-selected);
+}
+
 /* 打印、导出 PDF 不带这些屏幕标记（卷面打印件和没打开词典时一模一样）。 */
 @media print {
   ::highlight(otter-focus), ::highlight(otter-focus-fade-1), ::highlight(otter-focus-fade-2),
-  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark) {
+  ::highlight(otter-focus-fade-3), ::highlight(otter-lookup), ::highlight(notebook-mark), ::highlight(reading-card) {
     background-color: transparent;
     color: currentcolor;
     text-decoration: none;

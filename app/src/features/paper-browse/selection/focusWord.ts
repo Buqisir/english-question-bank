@@ -140,6 +140,22 @@ export function paintLookupWord(range: Range, before: number, after: number, sur
   return paintRanges(api, LOOKUP_WORD_HIGHLIGHT, [whole])
 }
 
+/** 把 node 前面紧挨着的那几个字标出来，返回清除函数（阅读小卡：标记前面的词组）。对不上原字时不画。 */
+export function paintTextBefore(name: string, node: Node, text: string): (() => void) | null {
+  const api = registry()
+  const root = node.parentElement?.closest('p, li, td, th, [data-paper-paragraph-id], [data-canonical-block-id]') ?? node.parentElement
+  if (!api || !root || !text) return null
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  walker.currentNode = node
+  const last = walker.previousNode()
+  const from = last && stepOut(root, last, last.textContent?.length ?? 0, text.length, true)
+  if (!from) return null
+  const range = document.createRange()
+  range.setStart(from.node, from.offset)
+  range.setEndBefore(node)
+  return range.toString() === text ? paintRanges(api, name, [range]) : null
+}
+
 /** 把那个词滚到卷面可见区上部三分之一处；已经在中间一带就不动。 */
 function scrollWordIntoBand(range: Range) {
   const rect = range.getBoundingClientRect()

@@ -7,6 +7,7 @@ import { fetchReadingCards } from '../../../services/readingCards.ts'
 import { Button } from '../../../shared-ui/Button.tsx'
 import { CardMark } from '../../../shared-ui/CardMark.tsx'
 import { bindCardMarkTouch, createCardMarkHost } from '../../../shared-ui/cardMarkHost.ts'
+import { paintTextBefore } from '../selection/focusWord.ts'
 import { focusCardAnchor } from './cardAnchor.ts'
 import { createCardMarkPlacement, type CardMarkSpot } from './cardMarkPlacement.ts'
 import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
@@ -91,6 +92,25 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
   const close = useCallback(() => setOpenCard(null), [])
   // 换卷、换版本：开着的卡跟着收。
   const shown = openCard && spots.some(spot => spot.placed.card === openCard.card) ? openCard : null
+  // 卡开着时，正文里它讲的那个词组垫一层浅灰。只画高亮层，不动卷面。
+  const shownSpot = shown && spots.find(spot => spot.placed.card === shown.card)
+  useEffect(() => {
+    if (!paper || !shownSpot) return undefined
+    const { placed, leafText, host } = shownSpot
+    const phrase = leafText.slice(placed.start - placed.leafStart, placed.end - placed.leafStart)
+    let clear = paintTextBefore('reading-card', host, phrase)
+    // 开着时正文被改写（解析晚到、补标依据），底色的两头会跟着跑：每次按标记现在的位置重画。
+    const observer = new MutationObserver(() => {
+      clear?.()
+      clear = paintTextBefore('reading-card', host, phrase)
+    })
+    observer.observe(paper, { childList: true, characterData: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      clear?.()
+    }
+  }, [paper, shownSpot])
+
   const toggle = (card: ReadingCard, anchor: HTMLElement, instant: boolean) => {
     if (shown?.card === card && shown.anchor === anchor) {
       setOpenCard(null)
@@ -126,13 +146,15 @@ export function useReadingCards({ paperId, source, hostRef, enabled, wordCardOpe
     if (!own.length) return null
     return (
       <div className="reading-card-entries">
-        {own.map(card => (
-          <Button key={card.id} size="sm" icon={<NoteCard size={14} aria-hidden />} aria-haspopup="dialog"
-            aria-expanded={shown?.card === card && !shown.anchor.hasAttribute('data-card-mark')}
-            onClick={event => toggle(card, event.currentTarget, event.detail === 0)}>
-            {card.category}：{card.title}
-          </Button>
-        ))}
+        {own.map(card => {
+          const open = shown?.card === card && !shown.anchor.hasAttribute('data-card-mark')
+          return (
+            <Button key={card.id} size="sm" icon={<NoteCard size={14} variant={open ? 'fill' : 'line'} aria-hidden />} aria-haspopup="dialog"
+              aria-expanded={open} onClick={event => toggle(card, event.currentTarget, event.detail === 0)}>
+              {card.category}：{card.title}
+            </Button>
+          )
+        })}
       </div>
     )
   }

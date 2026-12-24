@@ -1,7 +1,7 @@
 /* 小卡标记（CardMark.tsx，BUB-647）。尺寸用 em：跟着正文字号走，投屏、缩放、手机都不用另写。 */
 .eqb-card-mark {
   position: relative;
-  padding-inline-end: 1.2em;
+  padding-inline-end: 1em;
   color: var(--eqb-color-text-muted);
   cursor: pointer;
   outline: none;
@@ -12,13 +12,21 @@
 
 .eqb-card-mark > .eqb-icon {
   position: absolute;
-  inset-block-end: 0.12em;
-  inset-inline-end: 0.12em;
+  inset-block-end: 0.216em;
+  inset-inline-end: -0.06em;
   box-sizing: content-box;
-  width: 0.88em;
-  height: 0.88em;
-  padding: 0.08em;
+  width: 0.78em;
+  height: 0.78em;
+  padding: 0.14em;
   border-radius: var(--eqb-radius-badge);
+}
+
+/* 图标小了，能点的宽度不跟着小：往后面伸 0.2em，不占位置。后面多半是空格；紧跟着标点时会盖住一部分，字盖不到。 */
+.eqb-card-mark::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 -0.2em;
+  content: '';
 }
 
 @media (hover: hover) {

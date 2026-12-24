@@ -48,7 +48,8 @@
 - `folder` / `folder-open`（Folders 同名）—— 分类浏览用的文件夹，当前站内还没有文件夹概念的图标。
 - `file-search`（Files `file-search`）—— 在文档里查找。
 - `notebook`（Notes `notebook`）—— 备课笔记一类的容器，和「一张卷」家族分开。
-- `note-card`（2026-12-23 加，不在原 57 个里）—— 阅读小卡的标记（BUB-647）：讲「文章里说的是什么」，和 `info-circle`（怎么用界面）、`notebook` 分开。
+- `note-card`（2026-12-23 加，不在原 57 个里；同日 Owner 换成方卡翘角的样子）—— 阅读小卡的标记（BUB-647）：讲「文章里说的是什么」，和 `info-circle`（怎么用界面）、`notebook` 分开。
+  `fill` 是实心（源文件里的 `solid`），全套唯一的例外：只表示「这张卡正开着」，别的图标的 `fill` 仍是 16% 淡底。
 
 ### 列表与表格（List / Business）
 

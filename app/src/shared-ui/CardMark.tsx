@@ -4,6 +4,7 @@
  * 它住在卷面正文里，所以规矩比普通按钮多：
  * - 里面没有任何文字节点，读屏名走 aria-label：卷面的 textContent 一个字不变，查词、标色、讲评高亮的位置都不受影响。
  * - display: inline，图标绝对定位在右内边距里：不会掉到行首，也不把后面的标点挤到下一行（inline-block 会）。
+ * - 平时是线条，这张卡开着时换成实心（NoteCard 的 fill），一眼看得出开的是哪张。
  * - 大小跟着正文字号（em），投屏和缩放不用另写；选不中、复制不带；打印不出。
  * - 点它只开卡：指针、单击、双击都不往外冒，不触发点题、选题组。
  *
@@ -56,5 +57,5 @@ export function CardMark({ host, label, open, onToggle }: CardMarkProps) {
     }
   }, [host])
 
-  return createPortal(<NoteCard size={14} aria-hidden />, host)
+  return createPortal(<NoteCard size={14} variant={open ? 'fill' : 'line'} aria-hidden />, host)
 }
