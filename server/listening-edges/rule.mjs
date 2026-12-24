@@ -3,6 +3,8 @@
 // 这里看整卷录音每 10 毫秒的响度，在标注的句界附近找两句之间真正的停顿：句末放到停顿开始后一点，句首从停顿结束前一点起。
 // 听力录音句间停顿多在 0.5–1 秒，词里的停顿（t、p、k 爆破前）不到 0.15 秒，所以取附近最长的那段，不取最近的。
 // 改了规则要同时换版本号和前端地址里的 ?sentences=（浏览器把那个地址记一年）。
+import { drainSteps } from '../search/libraryScan.mjs'
+
 export const EDGE_RULE_VERSION = 'listening-edges-1'
 export const FRAME_SECONDS = 0.01
 
@@ -145,8 +147,8 @@ export function sentenceEdges(envelope, marks) {
   return out
 }
 
-/** 整份讲评（存着的原样）→ { 句 id: [[起, 止], …每一遍] }。 */
-export function analysisEdges(envelope, analysis) {
+/** 整份讲评（存着的原样）→ { 句 id: [[起, 止], …每一遍] }。每算完一段的一遍让一次。 */
+export function* analysisEdgeSteps(envelope, analysis) {
   const out = {}
   const seconds = envelope.length * FRAME_SECONDS
   for (const material of Object.values(analysis?.materials ?? {})) {
@@ -158,10 +160,14 @@ export function analysisEdges(envelope, analysis) {
       if (sentences.at(-1).passes[pass].end > seconds + 1) throw new Error('录音比逐句时间短，没有解完')
       const marks = sentences.map(sentence => ({ ...sentence.passes[pass], chars: String(sentence.en ?? '').length }))
       sentenceEdges(envelope, marks).forEach(({ start, end }, index) => out[sentences[index].id].push([start, end]))
+      yield 'material'
     }
   }
   return out
 }
+
+/** 一口气算完：脚本和检查用，服务里走 analysisEdgeSteps。 */
+export const analysisEdges = (envelope, analysis) => drainSteps(analysisEdgeSteps(envelope, analysis))
 
 /**
  * 读出的句子（印刷折行可能已合成一句，mergedIds 是原句 id）换上播放用的起止，标 fitted。

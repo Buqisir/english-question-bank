@@ -23,6 +23,7 @@ export const BACKGROUND_TASKS = Object.freeze([
   'grammar-qc-queue', // the QC queue of one request
   'listening-rec',
   'search-phrases', // its own build runs for the daily check and the pending list; group-search builds it inside its steps
+  'listening-edges', // where each sentence starts and stops; pages use the stored times meanwhile
 ])
 
 const LIMIT_MS = 60_000
