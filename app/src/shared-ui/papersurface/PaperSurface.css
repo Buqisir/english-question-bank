@@ -302,6 +302,17 @@
   width: min(100%, calc(var(--ps-canonical-media-width-ratio) * 100cqw));
 }
 
+/* On a phone a picture's share of the column leaves it, and the words in it, about half the size it has
+   on a computer. It keeps that size instead (the A4 column is 612px), up to the full column (BUB-619).
+   Screen only, like the picture options below; print sizes are untouched. */
+@media screen {
+  @container (max-width: 575px) {
+    .ps-canonical-reading-figure > img {
+      width: min(100%, calc(var(--ps-canonical-media-width-ratio) * 612px));
+    }
+  }
+}
+
 .ps-canonical-reading-figure figcaption {
   color: var(--ps-muted);
   font-size: 0.92em;

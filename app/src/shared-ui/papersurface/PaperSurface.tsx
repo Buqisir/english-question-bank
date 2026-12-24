@@ -23,7 +23,7 @@
 import { Fragment, useMemo, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import './PaperSurface.css'
 import { PaperFontGate } from './PaperFontGate'
-import { FigureBlock } from './FigureBlock.tsx'
+import { FigureBlock, PictureView } from './FigureBlock.tsx'
 import { legacyPaperTablePlaceholder } from './paperSurfaceFontRuns'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { paperSurfaceAnchorAttrs } from '../../../../shared/papersurface/anchorKeys.mjs'
@@ -991,6 +991,7 @@ function CanonicalSourceFigure({
           } : undefined}
         />
       ))}
+      {!block.media.figureBlock && <PictureView image={imageRef} widthRatio={presentation?.widthRatio} />}
       {block.caption && (
         <figcaption>
           {block.captionInlines.map((inline) => (
