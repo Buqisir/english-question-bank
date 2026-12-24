@@ -43,11 +43,19 @@ function hyphenIsFine(text, match) {
   return / $/u.test(leftText) && /^(?:an?|the|with|in|ending|suffix|and|or)$/iu.test(left)
 }
 
-// 「Chapter 3: 10 Ways」 and the score 「21 : 15」 look like a time: only one with a word that says so is one.
-const SPACED_TIME = String.raw`(?:[01]?\d|2[0-3])(?: : ?|: )[0-5]\d(?![:.,]?\d)`
-const TIME_BEFORE = String.raw`(?<![A-Za-z'’])(?:at|from|to|till|until|about|around|before|after|since|between) `
-const TIME_AFTER = String.raw` ?(?:[ap]\.?m\b|o['’]clock\b)`
-export const SPACED_CLOCK_TIME = new RegExp(`${TIME_BEFORE}${SPACED_TIME}|(?<![\\d:.,$£€¥+−±-])${SPACED_TIME}${TIME_AFTER}`, 'giu')
+// 「Chapter 3: 10 Ways」, 「Day 1: 10 a.m.」 and the score 「21 : 15」 look like a time. Only one with a word that says
+// so counts: at/from/to before it, or a.m./p.m./o'clock after it when its minutes cannot be an hour (01–12).
+const HOUR = String.raw`(?:[01]?\d|2[0-3])`
+const COLON = '(?: : ?|: )'
+const TIME_WORD = String.raw`(?<![A-Za-z'’])(?:at|from|to|till|until|about|around|before|after|since|between) `
+const TIME_START = String.raw`(?<![\d:.,$£€¥+−±-]|\d ?: )`
+const TIME_END = String.raw`(?! ?: ?\d|[.,]?\d)`
+const AFTER_WORD = String.raw`[0-5]\d${TIME_END}`
+const WITH_HALF_DAY = String.raw`(?:00|1[3-9]|[2-5]\d) ?(?:[ap]\.?m\b|o['’]clock\b)`
+/** The whole time, with the word that says it is one. */
+export const SPACED_CLOCK_TIME = new RegExp(`${TIME_WORD}${HOUR}${COLON}${AFTER_WORD}|${TIME_START}${HOUR}${COLON}${WITH_HALF_DAY}`, 'giu')
+/** Its colon and the spaces only. */
+const SPACED_CLOCK_COLON = new RegExp(`(?<=${TIME_WORD}${HOUR})${COLON}(?=${AFTER_WORD})|(?<=${TIME_START}${HOUR})${COLON}(?=${WITH_HALF_DAY})`, 'giu')
 
 // Each rule: id, level, pattern (global), message; optional `rendered` (only valid on text as
 // it is rendered: the renderer normalizes full-width gloss brackets, so raw data would misfire).
@@ -90,7 +98,7 @@ const TEXT_RULES = [
     message: '英文标点前多了空格（如空后「47 .」）' },
   { id: 'T3.option-label-spacing', level: 'fail', pattern: /(?<=^|[ \t]{2,})[A-G][.．](?=[A-Za-z“‘])/gmu,
     message: '选项字母后缺空格，例如「A.Students’」' },
-  { id: 'T3.time-colon-spacing', level: 'fail', pattern: SPACED_CLOCK_TIME,
+  { id: 'T3.time-colon-spacing', level: 'fail', pattern: SPACED_CLOCK_COLON,
     message: '时间冒号两侧多空格，例如「8 : 30」' },
   { id: 'T3.no-space-after-percent', level: 'fail', pattern: new RegExp(`%(?=[${LATIN}])`, 'gu'),
     message: '% 后缺空格' },

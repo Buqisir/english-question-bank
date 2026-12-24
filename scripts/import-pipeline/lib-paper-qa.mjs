@@ -275,7 +275,8 @@ function passageShapeIssues(materialization, paragraphJoins) {
 export function storedTextIssues(materialization) {
   const issues = new Map()
   // A text stored twice (option text in two places) is one spot.
-  const places = new Map(enumerateSpellingTargets(materialization).toReversed().map(({ before, jsonPointer }) => [before, jsonPointer]))
+  const places = new Map()
+  for (const { before, jsonPointer } of enumerateSpellingTargets(materialization)) if (!places.has(before)) places.set(before, jsonPointer)
   for (const [text, at] of places) {
     for (const finding of [...checkGoldenText(text, { rendered: false, pairQuotes: false }), ...checkPaperGlyphs(text)]) {
       if (/^T[45]\./u.test(finding.ruleId)) continue
