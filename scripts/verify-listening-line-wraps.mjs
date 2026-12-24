@@ -142,3 +142,22 @@ test('sentences sealed with a line-wrap split pass as they are; any other differ
   assert.ok(follows({ transcript, sentences: unwrapped }, unwrapped))
   assert.ok(!follows({ transcript, sentences: unwrapped.map((sentence, index) => ({ ...sentence, id: `s:${[1, 2, 4, 3][index]}` })) }, unwrapped))
 })
+
+test('sealed times that fill the whole gap between neighbours pass; any other difference does not', async () => {
+  const { sentencesFollowAlignment } = await import('../server/paper-import-ai/analyzeListening.mjs')
+  const generated = [
+    { id: 's:1', en: 'Hi.', speaker: 'M', utf16Start: 0, utf16End: 3, passes: [{ start: 1, end: 2 }, { start: 11, end: 12 }] },
+    { id: 's:2', en: 'Bye.', speaker: 'M', utf16Start: 4, utf16End: 8, passes: [{ start: 2.12, end: 3 }, { start: 12, end: 13 }] },
+  ]
+  const clips = [{ startSeconds: 0.9, endSeconds: 3.7999999 }, { startSeconds: 10.9, endSeconds: 14.2 }]
+  const withPasses = (index, passes) => generated.map((sentence, at) => at === index ? { ...sentence, passes } : sentence)
+  const follows = (sentences, given = clips) => sentencesFollowAlignment({ segmentId: 's', transcript: 'Hi. Bye.', sentences }, generated, given)
+  const filled = [{ start: 2, end: 3.8 }, { start: 12, end: 14.2 }]
+  assert.ok(follows(generated))
+  assert.ok(follows(withPasses(1, filled)))
+  assert.ok(follows(withPasses(0, [{ start: 0.9, end: 2.12 }, { start: 10.9, end: 12 }])))
+  assert.ok(!follows(withPasses(1, filled), []), 'no reviewed clip')
+  assert.ok(!follows(withPasses(1, [{ start: 2, end: 3.6 }, filled[1]])), 'does not reach the clip end')
+  assert.ok(!follows(withPasses(1, [{ start: 1.9, end: 3.8 }, filled[1]])), 'runs into the sentence before')
+  assert.ok(!follows(withPasses(1, [{ start: 2, end: 12 }, filled[1]]), [{ startSeconds: 0.9, endSeconds: 12 }, clips[1]]), 'longer than any gap the aligner fills')
+})
