@@ -345,6 +345,10 @@ const [sevenQuestionId, nextSevenQuestionId] = source.paperAsset.content.groups[
   assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'i'), unit('h1', 'b1'), unit('h2', 'b2', 'b3'), unit('b4'), unit('h2')] }, headed, headedAsset)
     .map(row => row.placeHtml), ['开头', 'You’ll feel like you have more time.', `${restored} 第 1 段`, `${restored} 第 2 段`, restored],
   'subheads, blank subheads and a page-break half are not counted as paragraphs; a blank subhead prints restored')
+  // BUB-655: the analysis gives the closing paragraph no heading, so it is not counted into the last section.
+  const named = (...paragraphIds) => ({ ...unit(...paragraphIds), heading: '小节' })
+  assert.deepEqual(sevenDiscourseRows({ units: [unit('t', 'i'), named('h1', 'b1'), named('h2', 'b2', 'b3'), unit('b4')] }, headed, headedAsset)
+    .map(row => row.placeHtml), ['开头', 'You’ll feel like you have more time.', restored, '结尾'], 'the closing paragraph is no part of the last section')
   assert.equal(sevenDiscourseRows({ units: [unit('h2')] }, headed)[0].placeHtml, '小标题（第 39 空）',
     'a blank subhead whose answer is not on the paper is named by its blank')
   assert.equal(sevenDiscourseRows({ units: [unit('h1')] }, { passage: { paragraphs: [

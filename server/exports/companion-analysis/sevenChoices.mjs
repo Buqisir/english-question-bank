@@ -205,6 +205,23 @@ function sevenPassagePlace(parts, paragraphIds) {
   }).join('、')
 }
 
+// Under subheads the paragraph that closes the whole passage stands below the last one, and only the
+// analysis knows that it is no part of that section: its last unit has no heading while others have one.
+function placeClosing(parts, units) {
+  const closing = units.at(-1)
+  if (nonEmptyString(closing?.heading) || !units.some((unit) => nonEmptyString(unit?.heading))) return
+  const ids = array(closing?.paragraphIds)
+  const places = ids.map((id) => parts.sectionOf.get(id))
+  const last = places[0]?.section
+  if (!last?.headed || places.some((place) => place.section !== last || !place.number)) return
+  const numbers = new Set(places.map((place) => place.number))
+  if (numbers.size >= last.count || Math.max(...numbers) !== last.count) return
+  const section = { heading: '结尾', count: numbers.size, headed: true }
+  const first = Math.min(...numbers)
+  for (const [index, id] of ids.entries()) parts.sectionOf.set(id, { section, number: places[index].number - first + 1 })
+  last.count = first - 1
+}
+
 // 篇章结构 rows. A seven-choices analysis groups paragraphs into units
 // (seven-choices-analysis-v1); a reading-shaped paragraphs list is read too.
 // A unit's heading is the analysis's own label, so the place comes from the paper.
@@ -219,6 +236,7 @@ export function sevenDiscourseRows(discourse, group, paperAsset) {
   if (paragraphs.length) {
     return paragraphs.map((item) => ({ ...item, placeHtml: sevenPassagePlace(parts, [item?.paragraphId]) }))
   }
+  if (parts.headed) placeClosing(parts, units)
   return units.map((unit) => ({
     summary: unit?.summary, function: unit?.function, placeHtml: sevenPassagePlace(parts, unit?.paragraphIds),
   }))
