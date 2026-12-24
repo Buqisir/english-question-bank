@@ -105,7 +105,7 @@ for (const [hasSource, hasAi, expected] of [
 {
   // BUB-655: 参考范文 prints the reviewed wording. Corrections bind the raw official answer, which
   // breaks lines differently from the reference paragraphs.
-  const { reviewedEssays } = await import('../server/paper-import/sourceReferences.mjs')
+  const { printedOfficialEssays, reviewedEssays } = await import('../server/paper-import/sourceReferences.mjs')
   const raw = 'Dear Kevin,\nWe sat in two second’s\nsilence. The class — if\nany — left.\nSame.\nSame.'
   const correction = (before, after) => ({ start: raw.indexOf(before), before, after })
   const paragraphs = ['Dear Kevin,', 'We sat in two second’s silence.', 'The class — if any — left.', 'Same.', 'Same.']
@@ -121,6 +121,14 @@ for (const [hasSource, hasAi, expected] of [
   // Wording that occurs twice in the answer keeps its printed text, and is reported.
   assert.deepEqual(reviewed, { paragraphs: { p1: 'We sat in two seconds’ silence.', p2: 'The class – if any – left.' },
     unplaced: [{ groupId: continuationGroupId, before: 'Same', after: 'Twice', paragraphIds: ['p3', 'p4'] }] })
+  // What the page shows: the printed paragraphs with the reviewed wording, one line each; several
+  // essays are numbered. A group with an unplaced correction, or without essays, has none.
+  const printed = printedOfficialEssays({ reviewed: { ...reviewed, unplaced: [] }, sourceReferences: { groups: [...sourceReferences.groups,
+    { groupId: 'one', essays: { entries: [{ paragraphs: [{ paragraphId: 'q', text: 'Broken\nline.' }, { paragraphId: 'r', text: ' ' }] }] } },
+    { groupId: 'none', essays: { entries: [] } }] } })
+  assert.deepEqual(printed, { one: 'Broken line.',
+    [continuationGroupId]: '范文 1\nDear Kevin,\nWe sat in two seconds’ silence.\n范文 2\nThe class – if any – left.\nSame.\nSame.' })
+  assert.deepEqual(printedOfficialEssays({ sourceReferences, reviewed }), {})
   // Spaces at the edge of a correction go with it; neighbours stay apart; wording
   // that runs over two paragraphs is reported, never half changed.
   const place = (texts, answer, changes) => {

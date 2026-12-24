@@ -156,9 +156,18 @@ export function passagePlace(group, paragraphId) {
   // short lines are table cells, dates, addresses or bylines (BUB-288, BUB-640).
   const marked = paragraphs.some(paragraph => paragraph?.role === 'subtitle')
   const hasTitle = paragraphs.some(paragraph => paragraph?.role === 'title')
+  // Rows of a ranking the import kept as lines (1 Bath, UK 94% …, 2 Chicago, USA 89% …), with the
+  // short line of column names above them: a table, not section heads (BUB-655).
+  const rank = index => {
+    const text = texts[index] ?? ''
+    return text.split(/\s+/u).length <= 14 && !/[.!?]["”’]?$/u.test(text) ? Number(text.match(/^(\d{1,2})\s+\p{L}/u)?.[1] ?? NaN) : NaN
+  }
+  const ranked = new Set(texts.keys().filter(index =>
+    rank(index) === rank(index - 1) + 1 || rank(index) === rank(index + 1) - 1))
+  for (const index of [...ranked]) if (index > 1 && short[index - 1] && !ranked.has(index - 1)) ranked.add(index - 1)
   const headingRoles = paragraphs.map((paragraph, index) => {
     if (paragraph?.role === 'title' || paragraph?.role === 'subtitle') return paragraph.role
-    if (!short[index] || /^[©◎]/u.test(texts[index])) return null
+    if (!short[index] || ranked.has(index) || /^[©◎]/u.test(texts[index])) return null
     if (index === 0) return hasTitle ? null : 'title'
     return !marked && index < paragraphs.length - 1 && !listed(index) && !items.has(index) && !field(index) ? 'subtitle' : null
   })
@@ -185,7 +194,7 @@ export function passagePlace(group, paragraphId) {
       continue
     }
     if (sections.length === 0) sections.push({ heading: '', ids: [] })
-    if (isTableCell(paragraph.paragraphId)) {
+    if (isTableCell(paragraph.paragraphId) || ranked.has(index)) {
       sections.at(-1).cells = [...array(sections.at(-1).cells), paragraph.paragraphId]
       continue
     }
@@ -224,12 +233,18 @@ function paragraphTexts(group) {
 }
 
 // 句位 of the 定位句, counted the way a teacher points on the paper: 首句,
-// 末句, 第 M 句. A one-sentence paragraph needs none, nor does a table cell.
+// 末句, 第 M 句. A one-sentence paragraph needs none, nor does a table cell. Quoted speech counts
+// as one sentence here; where a reader who counts inside it gets another number, none is printed.
 export function sentencePlace(group, paragraphId, index) {
   if (isTableCell(paragraphId)) return ''
-  const count = passageSentences(paragraphTexts(group).get(paragraphId)).length
+  const paragraphText = paragraphTexts(group).get(paragraphId)
+  const sentences = passageSentences(paragraphText)
+  const count = sentences.length
   if (!Number.isInteger(index) || count < 2 || index < 0 || index >= count) return ''
-  return index === 0 ? '首句' : index === count - 1 ? '末句' : `第 ${index + 1} 句`
+  if (index === 0) return '首句'
+  if (index === count - 1) return '末句'
+  const counted = passageSentences(paragraphText, { quotedSpeech: false }).findIndex(({ start }) => start >= sentences[index].start)
+  return counted === index ? `第 ${index + 1} 句` : ''
 }
 
 // The prose split into plain text and the labels its marks stand for, in order. A mark naming a

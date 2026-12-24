@@ -331,6 +331,31 @@ try {
   rmSync(extraReading)
   const continuation = path.join(root, 'analysis-continuation.json')
   const continuationBytes = readFileSync(continuation)
+  {
+    // BUB-655: a lecture may carry the printed essays; one that carries none keeps the raw answer.
+    const official = structuredClone(zhejiang)
+    const source = official.groups.find(({ slotId }) => slotId === 'writing.continuation')
+    source.writingTask.officialModelAnswer = 'The essay.\n1. Marks: 25 points.'
+    const project = (staged, officialEssays) => {
+      const analysis = JSON.parse(continuationBytes)
+      delete analysis.officialModelAnswer
+      writeFileSync(continuation, JSON.stringify({ ...analysis, ...(staged && { officialModelAnswer: staged }) }))
+      return buildNck1AnalysisProjection({ rootDir: root, materialization: official, paperAsset, officialEssays })
+    }
+    const shown = result => result.sidecars['writing-analysis-v1.json'].groups[source.groupId].writing.officialModelAnswer
+    const raw = source.writingTask.officialModelAnswer
+    const essays = { [source.groupId]: 'The essay.' }
+    assert.equal(shown(project(undefined, essays)), raw)
+    assert.equal(project(undefined, essays).digest, project(undefined, {}).digest)
+    assert.equal(project(raw, essays).digest, project(undefined, {}).digest)
+    assert.equal(shown(project('The essay.', essays)), 'The essay.')
+    assert.throws(() => project('The essay', essays), /does not match/)
+    assert.throws(() => project('The essay.', {}), /does not match/)
+    assert.throws(() => project('The essay.', { other: 'The essay.' }), /does not match/)
+    source.writingTask.officialModelAnswer = null
+    assert.throws(() => project('The essay.', essays), /no source authority/)
+    writeFileSync(continuation, continuationBytes)
+  }
   rmSync(continuation)
   assert.throws(() => projectReview(), /analysis-continuation\.json/)
   writeFileSync(continuation, continuationBytes)

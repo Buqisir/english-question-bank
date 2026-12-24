@@ -6,7 +6,7 @@ import {
   codePointRegion, effectiveText, goldenFixes, locateRegion, markFixes, optionPunctuationEdits, planReviewTextEdits,
   rebindDigests, remapRange, syncLectureParagraphs,
 } from './lib-text-repair.mjs'
-import { classifyFindings, findingQuestionNo, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
+import { classifyFindings, findingQuestionNo, followPrintedEssays, optionsPointer, paragraphChangesFor, reboundHashPairs, textFindingFixed } from './repair-from-walk.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -313,4 +313,14 @@ test('a web or email address is never respaced; the marks around it are (BUB-627
   deepStrictEqual(goldenFixes(text, rules), [])
   const { review } = planReviewTextEdits({ schemaVersion: 'source-text-review-v5', targets: [target('/groups/0/blocks/0/content/0/text', text)] }, rules)
   equal(effectiveText(review.targets[0]), text.replace('org,then', 'org, then'))
+})
+
+test('a lecture that carries the printed essay follows a correction; a raw or foreign text stays', () => {
+  const documents = { 'analysis-application.json': { officialModelAnswer: 'I saw teh cat.' },
+    'analysis-continuation.json': { officialModelAnswer: 'Raw.' }, 'analysis-seven.json': {} }
+  followPrintedEssays(documents, { a: 'I saw teh cat.', c: 'Printed.' }, { a: 'I saw the cat.', c: 'Printed!' })
+  deepStrictEqual(documents, { 'analysis-application.json': { officialModelAnswer: 'I saw the cat.' },
+    'analysis-continuation.json': { officialModelAnswer: 'Raw.' }, 'analysis-seven.json': {} })
+  followPrintedEssays(documents, { a: 'I saw the cat.' }, {})
+  deepStrictEqual(documents['analysis-application.json'], {})
 })
