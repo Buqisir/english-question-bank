@@ -5,7 +5,7 @@ import test from 'node:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { listeningAnalysisForReading, stripPrintedQuestionMarks } from '../shared/listening-sentences/printedQuestionMarks.mjs'
+import { listeningAnalysisForReading, stripPrintedQuestionMarks, withoutPrintedMarks } from '../shared/listening-sentences/printedQuestionMarks.mjs'
 import { questionMarkRuns, quoteRanges, rangesInPiece } from '../shared/analysis/questionMarks.mjs'
 import { CONNECTED_SPEECH_SCHEMA } from '../shared/listening-connected-speech/format.mjs'
 import { bindToAnalysis, sentenceTextSha } from '../server/listening-connected-speech/store.mjs'
@@ -145,15 +145,23 @@ questions: Object.fromEntries(Object.entries(quotes).map(([number, quote]) => [`
 
 test('round-bracket numbers go wherever they stand, and other numbers in brackets stay', () => {
   const read = stripPrintedQuestionMarks(several(
-    'W: It is stealing my attention. (6)\nM: Jason, (6) (7) are you in? (7)\nW: See the bus (20), (8,9)we go（8）. So good(Q9)! In (1999) she (8,20) won.',
+    'W: It is stealing my attention. (6)\nM: Jason, (6) (7) are you in? (7)\nW: See the bus (20), (8,9)we go（8）. So good(Q9)! In (1999) she (8,20) won (08).',
     { 6: 'It is stealing my attention. (6)', 7: 'are you in?', 8: 'we go（8）.', 9: 'So good(Q9)!' },
     '女：它分散我的注意力。（6）\n男：在吗（20）？'))
   const { transcript: text, sentences, translationZh } = read.materials.s
-  assert.equal(text, 'W: It is stealing my attention.\nM: Jason, are you in?\nW: See the bus (20), we go. So good! In (1999) she (8,20) won.')
+  assert.equal(text, 'W: It is stealing my attention.\nM: Jason, are you in?\nW: See the bus (20), we go. So good! In (1999) she (8,20) won (08).')
   assert.deepEqual(sentences.map(item => item.en), ['It is stealing my attention.', 'are you in?', 'we go.', 'So good!'])
   for (const item of sentences) assert.equal(text.slice(item.utf16Start, item.utf16End), item.en)
   assert.equal(read.questions['question:listening:6'].evidence.quote, 'It is stealing my attention.')
   assert.equal(translationZh, '女：它分散我的注意力。\n男：在吗（20）？')
+})
+
+// 听写单存着当时的句子，播放时按它找回现在的句子（server/listening-dictation/sources.mjs）。
+test('a dictation sentence saved with its number still matches the sentence read now', () => {
+  for (const saved of ['[6]② I work at home.', 'I work at home. (6)', 'I work（6） at home.', '(8,9)I work at home.', 'I work at home(Q6).', '⑥I work at home.']) {
+    assert.equal(withoutPrintedMarks(saved), withoutPrintedMarks('I work at home.'), saved)
+  }
+  assert.notEqual(withoutPrintedMarks('I work (hard) at home.'), withoutPrintedMarks('I work at home.'))
 })
 
 test('a circled number goes when it is a question number, and stays when it is a footnote', () => {

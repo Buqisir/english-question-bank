@@ -2,16 +2,20 @@
 // 「…my attention. (5)」「(6) (7)」「(8,9)We’re…」「…is so good(Q5)!」「⑥I just paid…」，BUB-665），
 // 页面和解析 PDF 又按依据原句自己标一次题号，同一个号就出现两遍。存着的原文不动，读出来给人看时去掉印着的那个。
 // 只去本段题目的题号，而且这道题的依据原句在原文里找得到（页面一定会标出它的号）；别的括号内容原样留着。
+// 只看号码：真的括号数字正好等于本段题号时分不出来（全库 323 份逐处看过，没有这种）。
 // 题本只收了一段里的部分题时，没收的题的号也去掉：读的人手上没有那道题。
 import { mergeLineWrappedAnalysis } from './lineWraps.mjs'
 
-const MARK = /(?:\[(\d{1,3})\][\u2460-\u2473]?|[(（]Q?(\d{1,2}(?:[,，、] ?\d{1,2})*)[)）]|([\u2460-\u2473]))[ \t]*/gu
+const MARK = /(?:\[(\d{1,3})\][\u2460-\u2473]?|[(（]Q?([1-9]\d?(?:[,，、] ?[1-9]\d?)*)[)）]|([\u2460-\u2473]))[ \t]*/gu
 const HAN_AFTER = /^\p{Script=Han}/u
 // 标记紧跟在词或标点后面（「out[6] and」）时，后面的空格留着，免得两个词粘在一起；开引号、开括号后面不用留。
 // 直引号看前面：紧跟在词或标点后面的是收尾的引号。
 const GLUED = /[^\s“‘"'(（]["']?$/u
 // 标记后面直接是换行、结尾或标点时，前面的空格也一起去掉。
 const NOTHING_AFTER = /^(?:$|[\n.,;:!?…])/u
+
+/** 比对两句是不是同一句时用：不管是不是题号，印着的标记和空白都不看。 */
+export const withoutPrintedMarks = text => text.replace(MARK, '').replace(/\s+/gu, '')
 
 const numberOf = questionId => String(questionId).split(':').at(-1)
 
