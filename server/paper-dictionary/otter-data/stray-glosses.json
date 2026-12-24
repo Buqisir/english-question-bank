@@ -1,5 +1,5 @@
 {
- "version": "stray-1-86a18fc45499",
+ "version": "stray-1-ea2682445027",
  "schema": "eqb-stray-glosses-v1",
  "note": "游离词原文义侧表（BUB-518，规划线程 12-16 定）：词典、超纲词条、拆词表都没有整词义的词，由预制代理按原句写的意思。查词落空时与拆词结果合并显示，锚点原句和点词所在段落对上的义项排第一。不进匹配、不触发重建。status: active / withdrawn（撤销保留记录，写 withdrawnReason）。由 scripts/paper-dictionary/stray-gloss/ 生成，别手改。",
  "batches": [
@@ -9,9 +9,1861 @@
    "createdAt": "2026-12-16",
    "source": "big-inv-338papers.json（12-10 只读导出，篇章正文）",
    "review": "盲审 28 义项错 0；规划线程验收 12-16"
+  },
+  {
+   "batchId": "sg-20261218-x",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-18",
+   "source": "big-inv-338papers.json",
+   "review": "盲审 47 词错 0"
+  },
+  {
+   "batchId": "sg-20261218-x-2",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-18",
+   "source": "big-inv-338papers.json",
+   "review": "盲审 49 词错 1"
+  },
+  {
+   "batchId": "sg-20261218-x-3",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-18",
+   "source": "big-inv-338papers.json",
+   "review": "盲审 43 词错 1"
+  },
+  {
+   "batchId": "sg-20261218",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-18",
+   "source": "sense-judge daily",
+   "review": "盲审 20 词错 0"
+  },
+  {
+   "batchId": "sg-20261219",
+   "model": "claude-opus-5-5",
+   "createdAt": "2026-12-19",
+   "source": "sense-judge daily",
+   "review": "盲审 20 词错 1"
   }
  ],
  "words": {
+  "add-on": {
+   "forms": [
+    "add-on",
+    "add-ons"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "附加物；附加服务",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-ii",
+       "groupId": "group:paper-gaokao-2021-ii:reading-c",
+       "sentence": "He said that arts education in schools was not just an add-on."
+      },
+      {
+       "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+       "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-a",
+       "sentence": "World Nomads is known for inclusive coverage across its plans for more than 250 adventure and sports activities, which many other providers only cover if you purchase an add-on."
+      },
+      {
+       "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+       "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-d",
+       "sentence": "The evidence shows that pet-friendly facilities, support with activities, and attentive service outweigh add-ons."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "all-native": {
+   "forms": [
+    "all-native"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "全部是本地物种的；纯本土的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
+       "sentence": "There are usually around 30 different kinds of all-native tree species (物种)."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "animal-based": {
+   "forms": [
+    "animal-based"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "动物来源的；以动物为原料的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-d",
+       "sentence": "Daniel Fletcher, lead author of the study, said, “We found participants would be willing to change their purchasing behavior based on this task, but they may struggle to compare the environmental impact of animal-based products and highly processed foods because they see their effects as too different to weigh against each other."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "anti-poaching": {
+   "forms": [
+    "anti-poaching"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "反偷猎的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+       "sentence": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "art-making": {
+   "forms": [
+    "art-making"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "艺术创作",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-national-a",
+       "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+       "sentence": "We look forward to welcoming you as we showcase the creativity of the Harvard arts community through performances, art exhibitions and art-making activities."
+      },
+      {
+       "paperId": "paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1",
+       "groupId": "group:paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1:reading-d",
+       "sentence": "We first found ourselves in the archaeological record where we saw a great exposition of tools, technologies, art-making and language."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "attractant-free": {
+   "forms": [
+    "attractant-free"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "没有引诱物的（不放引动物的食物等）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:reading-d",
+       "sentence": "“Our hope is to have a clean, attractant-free place where bears can pass through without learning bad habits,” says James Jonkel, longtime biologist who manages bears in and around Missoula."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "best-kept": {
+   "forms": [
+    "best-kept"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "鲜为人知的；保守得最好的（秘密）",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+       "sentence": "A UNESCO Biosphere Reserve since 2001, this 654,000-hectare region in Limpopo Province is one of South Africa’s best-kept safari secrets."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "best-rated": {
+   "forms": [
+    "best-rated"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "评价最高的；评分最好的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-i",
+       "groupId": "group:paper-gaokao-2021-i:reading-a",
+       "sentence": "It’s one of the best-rated hostels in the city, and for good reason."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "beyond-the-last-ditch": {
+   "forms": [
+    "beyond-the-last-ditch"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "最后关头过后仍不放弃的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "identical-looking containers, the tubes of po‘ouli cells represent what might be described as a beyond-the-last-ditch"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "big-city": {
+   "forms": [
+    "big-city"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "大城市的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "Under tight budgets, conservation programs tend to be led by large big-city zoos."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "binary-based": {
+   "forms": [
+    "binary-based"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "基于二元的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:grammar-fill",
+       "sentence": "Go is one of ____ earliest binary-based（基于二元的）games."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "bothersome": {
+   "forms": [
+    "bothersome"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "令人烦恼的；讨厌的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:writing-continuation",
+       "sentence": "Leo’s noisy habits, though still bothersome, didn’t seem as annoying as before."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "bunny-eared": {
+   "forms": [
+    "bunny-eared"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "长着兔耳朵的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:grammar-fill",
+       "sentence": "Labubu, a furry bunny-eared elf sold by Chinese toy company Pop Mart, has gone viral this year."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "call-in": {
+   "forms": [
+    "call-in"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "电话订购的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-ii",
+       "groupId": "group:paper-gaokao-2026-ii:reading-a",
+       "sentence": "The restaurant is open from11: 00 am to 9: 00 pm Tuesday through Sunday, offering call-in orders and pickups."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "calorie-free": {
+   "forms": [
+    "calorie-free"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不含热量的；零卡路里的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-a",
+       "sentence": "It is calorie-free and easy to find."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "calorie-poor": {
+   "forms": [
+    "calorie-poor"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "热量匮乏的；食物热量少的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-d",
+       "sentence": "We are tempted by sugary treats because our ancestors lived in a calorie-poor world, and our brains developed a response mechanism to these treats that reflected their value-a feeling of reward and satisfaction."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "cancer-causing": {
+   "forms": [
+    "cancer-causing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "致癌的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:reading-b",
+       "sentence": "Which kinds of fish can eat cancer-causing chemicals?"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "car-dependent": {
+   "forms": [
+    "car-dependent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "依赖汽车出行的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-b",
+       "sentence": "pay for their house, often working hours not of their choosing, living in car-dependent neighborhoods with limited public transport."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "career-ladder": {
+   "forms": [
+    "career-ladder"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有助于职业晋升的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+       "sentence": "What the new survey suggests is that management is now seen as a career-ladder move, not something good in its own right."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "cat-sized": {
+   "forms": [
+    "cat-sized",
+    "cat-sised"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "像猫一样大小的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-ii",
+       "groupId": "group:paper-gaokao-2020-national-ii:reading-c",
+       "sentence": "The fur trade kept nutria in check for decades, but when the market for nutria collapsed in the late 1980s, the cat-sized animals multiplied like crazy."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "child-parent": {
+   "forms": [
+    "child-parent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "亲子的；儿童与父母之间的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-ii",
+       "groupId": "group:paper-gaokao-2020-national-ii:reading-b",
+       "sentence": "The researchers analyzed video recordings of 53 child-parent pairs during everyday activities at home and found children who play with puzzles between 26 and 46 months of age have better spatial skills when assessed at 54 months of age."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "chug-chug": {
+   "forms": [
+    "chug-chug"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（象声词）突突声",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:cloze",
+       "sentence": "The first time we ____ there, we heard the chug chug-chug of a motorbike ____ its way down the hill toward us."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "clang-clang-clang": {
+   "forms": [
+    "clang-clang-clang"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（象声词）哐当哐当声",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:writing-continuation",
+       "sentence": "Every morning, twelve-year-old Mia did her hair at the kitchen table, her fingers moving quickly as she tried to ignore the regular “clang-clang-clang” beside her."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "climate-saving": {
+   "forms": [
+    "climate-saving"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有助于应对气候变化的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
+       "sentence": "To design these climate-saving plants, the scientists are using a research tool called SLEAP – AI software that tracks multiple features of root growth."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "clothing-as-service": {
+   "forms": [
+    "clothing-as-service"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "服装租赁服务（以服务形式提供服装）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+       "sentence": "This clothing-as-service model follows the broader societal movement towards shared economies."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "cloud-seeding": {
+   "forms": [
+    "cloud-seeding"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "人工降雨（向云中播撒催化剂）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-c",
+       "sentence": "Due to the lack of scientific proof concerning their impacts, no one has succeeded in winning a lawsuit against cloud-seeding companies."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "college-level": {
+   "forms": [
+    "college-level"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "大学水平的；大学程度的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-eight-provinces-jan",
+       "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+       "sentence": "Students will experience college-level courses given by some of our college’s leading experts and will receive written feedback (反馈) on their work at the end of the course."
+      },
+      {
+       "paperId": "paper-mock-henan-four-cities-2026-01",
+       "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-a",
+       "sentence": "Offering a two-week residential experience for ambitious high school students, it costs approximately $5,300 (covering school fees, housing and meals) and offers college-level discussion-based courses."
+      },
+      {
+       "paperId": "paper-mock-shandong-weifang-2026-02-first",
+       "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-a",
+       "sentence": "College Board’s Advanced Placement Program (AP) enables willing and academically prepared students in high school to pursue college-level studies – with the opportunity to earn college credit, advanced placement, or both – before applying to college."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "color-coded": {
+   "forms": [
+    "color-coded"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "用颜色分类标记的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-i",
+       "groupId": "group:paper-gaokao-2026-i:reading-a",
+       "sentence": "SoFi Stadium requires you to park strictly in your assigned zone, and guests must enter through the exact gate indicated on their color-coded digital parking pass."
+      },
+      {
+       "paperId": "paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring",
+       "groupId": "group:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:reading-b",
+       "sentence": "On TikTok and Instagram, readers now share their creatively annotated books with color-coded notes that sometimes fill full pages."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "conference-room": {
+   "forms": [
+    "conference-room"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "会议室",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+       "sentence": "The young banker who eats lunch at his desk is probably seen as a go-getter, while his colleagues who chat over a relaxed conference-room meal get dirty looks from the corner office."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "cop-out": {
+   "forms": [
+    "cop-out"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "推脱的借口；逃避责任的做法",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "“I think it’s a bit of a cop-out to say the public wants to see x, y, or z,” says Onnie Byers, chair of the"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "cost-wise": {
+   "forms": [
+    "cost-wise",
+    "cost-wize"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adv.",
+     "zh": "在成本方面；从花费上看",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c",
+       "sentence": "“I understand, from an environmental standpoint, that they’re wasteful, and I understand why producers, cost-wise and for other reasons, don’t want them,” said Julie Benko, a former understudy who caught a break and made it big."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "crazy-looking": {
+   "forms": [
+    "crazy-looking"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "样子古怪的；看起来很奇特的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:reading-b",
+       "sentence": "After we found a crazy-looking road that hung over a bunch of rocks, we decided to photograph the scene at sunset."
+      },
+      {
+       "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+       "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:reading-b",
+       "sentence": "“I came back up the next summer and it was just like color everywhere, really crazy-looking plants,” says Lybarger."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "creative-writing": {
+   "forms": [
+    "creative-writing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "创意写作的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:reading-b",
+       "sentence": "For the next two assignments, a personal-narrative unit followed by a creative-writing workshop, I only required that the piece meet the specifications of its genre (体裁) and that it contain a thesis."
+      },
+      {
+       "paperId": "paper-mock-tianyu-2026-m4",
+       "groupId": "group:paper-mock-tianyu-2026-m4:reading-c",
+       "sentence": "At the same time, it is the focus on quotation that limits the course’s value as a creative-writing toolbox."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "crowdsource": {
+   "forms": [],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "众包；向众人征集",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-b",
+       "sentence": "I crowdsourced tips on social media platforms and went out with experienced birders."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "cut-down": {
+   "forms": [
+    "cut-down"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "被砍倒的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:writing-continuation",
+       "sentence": "Grabbing a branch from a cut-down tree, he jumped in through the window."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "diet-related": {
+   "forms": [
+    "diet-related"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与饮食有关的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-i",
+       "groupId": "group:paper-gaokao-2022-i:reading-d",
+       "sentence": "A ground-breaking, five-year study shows that diet-related changes in human bite led to new speech sounds that are now found in half the world’s languages."
+      },
+      {
+       "paperId": "paper-mock-shandong-weifang-2025-m1",
+       "groupId": "group:paper-mock-shandong-weifang-2025-m1:reading-c",
+       "sentence": "Global diets now center on energy-rich but nutrient-poor food, resulting in 11 million annual diet-related deaths."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "e-grocery": {
+   "forms": [
+    "e-grocery"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "生鲜电商；网上买菜",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill",
+       "sentence": "Across China, from Hongze Lake’s “June yellow” crabs – so called because of their golden roes — ____ Yangcheng Lake and Tianshan snow crabs, e-grocery platforms buy ____ from multiple regions, helping to bring ____ diverse range of regional crabs to the national market."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "east-central": {
+   "forms": [
+    "east-central"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "中东部的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-c",
+       "sentence": "But farmers in east-central Alberta -downwind of the hail project flights-worry that precious moisture (水分) is being stolen from their thirsty land by the cloud seeding."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "eco-machine": {
+   "forms": [
+    "eco-machine"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "生态处理装置（利用生物净化污水的系统）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:reading-b",
+       "sentence": "He decided to build what he would later call an eco-machine."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "editor-in-chief": {
+   "forms": [
+    "editor-in-chief"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "主编；总编辑",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:grammar-fill",
+       "sentence": "Qu Yingpu, the book's publisher and editor-in-chief of China Daily, notes that the stories “ignite (点燃)goodwill” for a ____ world, and “encourage people to remember the past, and more importantly, ____ a brighter future.”"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "environmentally-related": {
+   "forms": [
+    "environmentally-related"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与环境有关的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-national-b",
+       "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+       "sentence": "Due to ____ growing popularity of environmentally-related and adventure travel, various types ____ trips are now being classified as ecotourism."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "extinction-level": {
+   "forms": [
+    "extinction-level"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "足以导致灭绝的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-d",
+       "sentence": "She explains we are at a “tipping point\" in history and must act now to prevent an extinction-level event for humanity."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "fast-breeding": {
+   "forms": [
+    "fast-breeding"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "繁殖快的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+       "sentence": "____ The deep-sea species have been caught as if they were the fast-breeding (快速繁殖) fish like sardine and herring."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "fee-card": {
+   "forms": [
+    "fee-card"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "付费借书证",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+       "sentence": "Interlibrary loan is not available to former students, guest borrowers or fee-card holders."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "five-dollar": {
+   "forms": [
+    "five-dollar"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "五美元的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2021-zhejiang-jun:cloze",
+       "sentence": "My mother was so ____ by her gesture that she decided to go back to the store and give the cashier（收银员）a five-dollar bill to keep on hand ____ the same happened to someone else if they didn’t have enough ____ for all of their groceries."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "five-nine": {
+   "forms": [
+    "five-nine"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "下班后的时间（仿 nine-five 的玩笑说法）",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+       "sentence": "Passion is for your five-nine after the nine-five.”"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "five-pound": {
+   "forms": [
+    "five-pound"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "五英镑的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-national-b",
+       "groupId": "group:paper-gaokao-2021-national-b:cloze",
+       "sentence": "When she ____ one nurse, she tried to press a five-pound note into her hand."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "flatness": {
+   "forms": [
+    "flatness"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（情绪）平淡；缺乏起伏",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:seven-choices",
+       "sentence": "It doesn’t always appear as sadness but can show up as emotional flatness or internal emptiness."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "flesh-and-blood": {
+   "forms": [
+    "flesh-and-blood"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "活生生的；有血有肉的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "For now, at least, all but one of the species in deep freeze still have flesh-and-blood members."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "flower-and-seed": {
+   "forms": [
+    "flower-and-seed"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "花与种子",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-ii",
+       "groupId": "group:paper-gaokao-2023-ii:reading-b",
+       "sentence": "Urban Sprouts’ classes, at two middle schools and two high schools, include hands-on experiments such as soil testing, flower-and-seed dissection, tastings of fresh or dried produce, and work in the garden."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "foot-stomping": {
+   "forms": [
+    "foot-stomping"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "跺脚的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-a",
+       "sentence": "A 35-minute hand-clapping, foot-stomping musical version of a Mark Twain favorite returns with this Tall Stacks festival."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "four-season": {
+   "forms": [
+    "four-season"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "四季的；四季皆宜的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+       "sentence": "Dutch plantsman and designer Piet Oudolf’s gardens popularized this style, adding artistic flavors to the planting mixes while playing with color and form, including four-season interest and serving the needs of wildlife."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "front-row": {
+   "forms": [
+    "front-row"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "前排的；近距离观看的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+       "sentence": "It was pure theatre, to which we had front-row seats."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "fun-filled": {
+   "forms": [
+    "fun-filled"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "充满乐趣的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-eight-provinces-jan",
+       "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-a",
+       "sentence": "We also have a range of birds and other animals to offer a fun-filled day out for families."
+      },
+      {
+       "paperId": "paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam",
+       "groupId": "group:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:cloze",
+       "sentence": "Zak Williams’s fun-filled family life at home with his wife, Olivia, and their energetic son is something he always dreamed of."
+      },
+      {
+       "paperId": "paper-mock-hubei-wuchang-2026-05",
+       "groupId": "group:paper-mock-hubei-wuchang-2026-05:reading-a",
+       "sentence": "Join our friendly instructors and discover the joys of climbing over a fun-filled weekend."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "fur-coat-wearing": {
+   "forms": [
+    "fur-coat-wearing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "穿着皮草大衣的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-iii",
+       "groupId": "group:paper-gaokao-2020-national-iii:reading-b",
+       "sentence": "But they weren’t there to throw red paint on fur-coat-wearing film stars."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "fusiform": {
+   "forms": [
+    "fusiform"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "梭状的（fusiform gyrus 梭状回，脑区名）",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring",
+       "groupId": "group:paper-mock-hubei-five-cities-2026-09-first-quality-monitoring:reading-c",
+       "sentence": "By analyzing the brain recordings, the researchers found that an area called the fusiform gyrus was more active when people saw lines more vividly."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "government-sponsored": {
+   "forms": [
+    "government-sponsored"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "政府资助的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-national-a",
+       "groupId": "group:paper-gaokao-2024-national-a:reading-c",
+       "sentence": "The Saint Lukas is one of five government-sponsored medical trains that travel to remote towns in central and eastern Russia."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "greenhouse-like": {
+   "forms": [
+    "greenhouse-like"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "类似温室的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:reading-b",
+       "sentence": "He developed a greenhouse-like facility that treated sewage (污水) from 1,600 homes in South Burlington."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "guilt-free": {
+   "forms": [
+    "guilt-free"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "无负罪感的；可以心安理得的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-ii",
+       "groupId": "group:paper-gaokao-2020-national-ii:reading-c",
+       "sentence": "“It sounds crazy to talk about guilt-free fur-unless you understand that the nutria are destroying vast wetlands every year”, says Cree McCree, project director of Righteous Fur."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "half-dozen": {
+   "forms": [
+    "half-dozen"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "半打；六个左右",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:writing-continuation",
+       "sentence": "I checked out a half-dozen books on Paul Revere from the library."
+      },
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-c",
+       "sentence": "For decades, researchers argued that humans all share a set of a half-dozen or so basic emotions."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "hand-carved": {
+   "forms": [
+    "hand-carved"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "手工雕刻的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2023-zhejiang-jan:cloze",
+       "sentence": "Here, in south-east Ethiopia, hand-carved beehives(蜂箱) are placed in the ____."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "hand-clapping": {
+   "forms": [
+    "hand-clapping"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "拍手的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-a",
+       "sentence": "A 35-minute hand-clapping, foot-stomping musical version of a Mark Twain favorite returns with this Tall Stacks festival."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "handpick": {
+   "forms": [],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "亲手挑选；精心挑选",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:writing-continuation",
+       "sentence": "She remembered how Grandma had handpicked each shell during their last trip to the beach."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "harbor-side": {
+   "forms": [
+    "harbor-side"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "港口边的；海港旁的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-ii",
+       "groupId": "group:paper-gaokao-2025-ii:reading-a",
+       "sentence": "Fishermen go out to sea daily and sell their fish in harbor-side markets."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "hard-to-find": {
+   "forms": [
+    "hard-to-find"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "难以找到的；少见的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:reading-a",
+       "sentence": "Serving hard-to-find Thai dishes in an elegant atmosphere, the restaurant is true to Thai cuisine’s roots, yet still manages to add a special twist."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "health-related": {
+   "forms": [
+    "health-related"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与健康有关的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:reading-b",
+       "sentence": "As a new unit started, I asked everyone to write a persuasive piece on a health-related topic of their choice."
+      },
+      {
+       "paperId": "paper-mock-zj-ningbo-2026-mar",
+       "groupId": "group:paper-mock-zj-ningbo-2026-mar:reading-d",
+       "sentence": "Despite decades of medical advances, detecting health-related molecules (分子) still relies on bodily liquids like blood, requiring blood draws from most patients, especially people with diabetes who need frequent finger pricks."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "high-altitude": {
+   "forms": [
+    "high-altitude"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "高海拔的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+       "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:grammar-fill",
+       "sentence": "Today, it is home to 411 species of plants and 157 species of vertebrates（脊椎动物）, ____ remarkable level of biodiversity for such a high-altitude region."
+      },
+      {
+       "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+       "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-b",
+       "sentence": "Jiang Hongyu, a 24-year-old core member, has become expert at high-altitude operations."
+      },
+      {
+       "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
+       "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-b",
+       "sentence": "Since then, He has been devoted to climbing high-altitude peaks."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "high-need": {
+   "forms": [
+    "high-need"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "需求大的；特别需要帮助的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2020-zhejiang-jan:cloze",
+       "sentence": "Through years of ____ , I have become a respected teacher in a school serving high-need students."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "identical-looking": {
+   "forms": [
+    "identical-looking"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "看起来一模一样的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "identical-looking containers, the tubes of po‘ouli cells represent what might be described as a beyond-the-last-ditch"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "in-built": {
+   "forms": [
+    "in-built"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "内在的；与生俱来的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:seven-choices",
+       "sentence": "____ Professor Gina Neff from Cambridge University says that we have a very strong, in-built sense of"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "in-office": {
+   "forms": [
+    "in-office"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "在办公室里的；线下办公的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+       "sentence": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "independent-spirited": {
+   "forms": [
+    "independent-spirited"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有独立精神的；独立自主的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
+       "sentence": "I’ve always been independent-spirited and I just feel strongly that I must help animals.”"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "information-poor": {
+   "forms": [
+    "information-poor"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "信息匮乏的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-d",
+       "sentence": "Our formative environment as a species was information-poor, so our brains developed a mechanism that prized new information."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "insula": {
+   "forms": [
+    "insula"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "脑岛（anterior insula 前脑岛，脑区名）",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring",
+       "groupId": "group:paper-mock-hubei-five-cities-2026-09-first-quality-monitoring:reading-c",
+       "sentence": "Crucially, when the activity in the fusiform gyrus rose above a certain level, this led to a jump in activity in an area called the anterior insula, leading people to judge something as real."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "last-ditch": {
+   "forms": [
+    "last-ditch"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "最后关头的；孤注一掷的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "The po‘ouli went extinct a year or two after the San Diego Zoo made a last-ditch (最后的) effort to save it."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "leaf-eating": {
+   "forms": [
+    "leaf-eating"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "食叶的；以树叶为食的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-ii",
+       "groupId": "group:paper-gaokao-2020-ii:reading-d",
+       "sentence": "Scientists think this is the plants’ way to prevent the spread of any tree diseases and make life more difficult for leaf-eating insects like caterpillars."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "less-confident": {
+   "forms": [
+    "less-confident"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不太自信的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:cloze",
+       "sentence": "She decided to come back to ____ the younger, less-confident self."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "less-than-impressive": {
+   "forms": [
+    "less-than-impressive"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不怎么样的；不尽如人意的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+       "sentence": "Even though Britain has a reputation for less-than-impressive cuisine, it is producing more top class chefs who appear frequently on our television screens and whose recipe books frequently top the best seller lists."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "less-visited": {
+   "forms": [
+    "less-visited"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "游客较少的；少有人去的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:seven-choices",
+       "sentence": "That means you have tons of less-visited options to choose from."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "light-colored": {
+   "forms": [
+    "light-colored"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "浅色的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:cloze",
+       "sentence": "like her bark; they’re light-colored, not dark."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "little-noticed": {
+   "forms": [
+    "little-noticed"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "很少被注意到的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c",
+       "sentence": "A little-noticed provision in a contract agreed to this month between the Broadway League and Actors’ Equity Association would make those “stuffers” optional."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "little-studied": {
+   "forms": [
+    "little-studied"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "很少有人研究的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-b",
+       "sentence": "It is a little-studied period of history."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261219",
+   "status": "active"
+  },
+  "low-altitude": {
+   "forms": [
+    "low-altitude"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "低海拔的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill",
+       "sentence": "Their slow ____ results in tender, sweet meat and full roe, challenging the belief ____ hairy crabs can only thrive in low-altitude waters."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
   "max": {
    "forms": [
     "max"
@@ -42,6 +1894,2157 @@
     }
    ],
    "batchId": "sg-sample-001",
+   "status": "active"
+  },
+  "meat-and-two-veg": {
+   "forms": [
+    "meat-and-two-veg"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "肉配两样蔬菜（英国传统家常饭）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+       "sentence": "It’s thanks to these TV chefs rather than any advertising campaign that Britons are turning away from meat-and-two-veg and ready-made meals and becoming more adventurous in their cooking habits."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "mental-health": {
+   "forms": [
+    "mental-health"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "心理健康的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring",
+       "groupId": "group:paper-mock-hubei-five-cities-2026-09-first-quality-monitoring:seven-choices",
+       "sentence": "Screening yearly for mental-health disorders like depression is important too."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "mid-crash": {
+   "forms": [
+    "mid-crash"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adv.",
+     "zh": "（海浪）正拍下来的一瞬间",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-national-b",
+       "groupId": "group:paper-gaokao-2021-national-b:reading-c",
+       "sentence": "At the beginning of the year, the artist built a piece called “Strawpocalypse,” a pair of 10-foot-tall plastic waves, frozen mid-crash."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "mid-september": {
+   "forms": [
+    "mid-september"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "九月中旬",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-national-a",
+       "groupId": "group:paper-gaokao-2024-national-a:grammar-fill",
+       "sentence": "On a cool, starry night in mid-September 1870, four men relaxed before a campfire along the Firehole River in ____ is now northwestern Wyoming."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "military-style": {
+   "forms": [
+    "military-style"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "军事化的；军队式的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-ii",
+       "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+       "sentence": "In fact, building work ethic (道德) in kids doesn’t require military-style drills."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "milk-based": {
+   "forms": [
+    "milk-based"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "以牛奶为主料的；奶制的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-b",
+       "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+       "sentence": "Fruit juices, milk-based drinks and most alcoholic drinks are free of the tax, as are small companies manufacturing fewer than 1m litres per year."
+      },
+      {
+       "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
+       "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:grammar-fill",
+       "sentence": "The smell floats from the open door of Herbal Hall – 22-year-old Gao Lingyu ____ over several pots of simmering dark-colored fragrant tea, with a variety of medicinal herbs ____ out on the counter, from pure herbal teas to creamy milk-based options."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "mind-wandering": {
+   "forms": [
+    "mind-wandering"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "走神；思绪游离",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-c",
+       "sentence": "“I don’t think that this means the mind-wandering episodes themselves cause implicit (隐性)"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "mountaintop": {
+   "forms": [
+    "mountaintops"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "山顶",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:writing-continuation",
+       "sentence": "After five days of driving across rolling prairie, we see mountaintops on the horizon."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "movie-star": {
+   "forms": [
+    "movie-star"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "明星般的；像电影明星那样的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:writing-continuation",
+       "sentence": "I wished I were as lucky as Aslam with his movie-star hair, always making trouble, never getting caught."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "much-needed": {
+   "forms": [
+    "much-needed"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "急需的；非常需要的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+       "sentence": "Fraser’s team of volunteers prepared the items as recollection is thought to be a powerful tool for striking up much-needed conversation in the elderly."
+      },
+      {
+       "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+       "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-d",
+       "sentence": "The practice necessitates putting away the smartphone, offering a much-needed “dopamine detox (多巴胺戒断)” from the rapid rewards of social media scrolling."
+      },
+      {
+       "paperId": "paper-mock-jiaxing-2026-apr-m179",
+       "groupId": "group:paper-mock-jiaxing-2026-apr-m179:reading-a",
+       "sentence": "Every expedition (探险) generates essential insect biodiversity information from a wide variety of ecosystems, supporting global conservation plans and creating much-needed, long-term environmental datasets."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "multi-buy": {
+   "forms": [
+    "multi-buy"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "多件优惠；多买多省",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:grammar-fill",
+       "sentence": "The shelves in most supermarkets are full of family-size this and multi-buy that."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "muscle-relaxing": {
+   "forms": [
+    "muscle-relaxing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "放松肌肉的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-i",
+       "groupId": "group:paper-gaokao-2024-i:reading-b",
+       "sentence": "He tried muscle-relaxing drugs but found little relief."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "narrow-ai": {
+   "forms": [
+    "narrow-ai"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "弱人工智能；专用人工智能",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-d",
+       "sentence": "As we soon come to learn from AI by Design, AI is already super-smart and will become more capable, moving from the current generation of “narrow-AI\" to Artificial General Intelligence."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "naturally-grown": {
+   "forms": [
+    "naturally-grown"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "自然生长的；未经人工种植的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-i",
+       "groupId": "group:paper-gaokao-2020-i:cloze",
+       "sentence": "His efforts have resulted in 1,360 acres of naturally-grown land that has become home to many plants and animals."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "nine-five": {
+   "forms": [
+    "nine-five"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "朝九晚五的工作；正职",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+       "sentence": "Passion is for your five-nine after the nine-five.”"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "no-cost": {
+   "forms": [
+    "no-cost"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "免费的；不花钱的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-ii",
+       "groupId": "group:paper-gaokao-2022-ii:cloze",
+       "sentence": "Throughout their no-cost stays in ____ homes, they feed pets and water plants in the homeowner’s ____."
+      },
+      {
+       "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+       "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-d",
+       "sentence": "For the tired youth, it serves as an accessible, no-cost curative tool, integrating self-care into daily life rather than requiring extra time or money."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "no-talent": {
+   "forms": [
+    "no-talent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "没有才华的人",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-a",
+       "sentence": "Even though he often felt he would be discovered to be a no-talent, he moved forward, gaining a scholarship to the Neighborhood Playhouse and making his first television appearance a few years later in 1948."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "non-credit": {
+   "forms": [
+    "non-credit"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不计学分的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-eight-provinces-jan",
+       "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+       "sentence": "Non-Credit Courses"
+      },
+      {
+       "paperId": "paper-mock-shandong-zibo-2026-05-stage-quality-test",
+       "groupId": "group:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-a",
+       "sentence": "Courses offer college-level depth in STEM, humanities, engineering, and more (non-credit)."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "non-literate": {
+   "forms": [
+    "non-literate"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "无文字的；没有书写记录的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-b",
+       "groupId": "group:paper-gaokao-2023-national-b:reading-d",
+       "sentence": "The clearest example of this between literate and non-literate history is perhaps the first conflict, at Botany Bay, between Captain Cook’s voyage and the Australian Aboriginals."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "nondemanding": {
+   "forms": [
+    "nondemanding"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "要求不高的；不费力的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-c",
+       "sentence": "“This is an exciting and important piece of work, especially because the authors opted for a nondemanding task"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "not-always-supportive": {
+   "forms": [
+    "not-always-supportive"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不总是给予支持的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+       "sentence": "change in a not-always-supportive household."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "not-so-hidden-anymore": {
+   "forms": [
+    "not-so-hidden-anymore"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "不再隐秘的；已小有名气的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-ii",
+       "groupId": "group:paper-gaokao-2026-ii:reading-a",
+       "sentence": "This not-so-hidden-anymore fine restaurant for Sichuan cuisine is inside the Days Inn off New York Avenue."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "observation-only": {
+   "forms": [
+    "observation-only"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "仅有观察记录的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-i",
+       "groupId": "group:paper-gaokao-2024-i:reading-d",
+       "sentence": "Their study revealed that the large number of observation-only records did not lead to better global coverage."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "off-task": {
+   "forms": [
+    "off-task"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与工作无关的；（工作中）放松休息的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+       "sentence": "Markman also promotes off-task time."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "one-room": {
+   "forms": [
+    "one-room"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "只有一个房间的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-b",
+       "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+       "sentence": "Y. — Dorothy Woodruff and Rosamond Underwood – traveled to a settlement in the Rocky Mountains to teach in a one-room schoolhouse."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "over-explain": {
+   "forms": [
+    "over-explain"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "过度解释；解释过多",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-ii",
+       "groupId": "group:paper-gaokao-2025-ii:writing-continuation",
+       "sentence": "This approach spared me the discomfort of having to over-explain."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "over-touristed": {
+   "forms": [
+    "over-touristed"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "游客过多的；过度旅游的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:seven-choices",
+       "sentence": "The best way to ease pressure on over-touristed destinations is to go somewhere else."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "oversimplify": {
+   "forms": [],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "把……过分简单化",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-b",
+       "sentence": "wellness influencers, leading to misinformed or oversimplified views; some even want to become wellness"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "parent-accompanied": {
+   "forms": [
+    "parent-accompanied"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有家长陪同的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-b",
+       "sentence": "Many primary schools support walking school-bus routes (路线), with days of regular, parent-accompanied walks."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "parent-child": {
+   "forms": [
+    "parent-child"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "亲子的；父母与孩子之间的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
+       "sentence": "parent-child"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "park-goer": {
+   "forms": [],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "公园游客",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-ii",
+       "groupId": "group:paper-gaokao-2023-ii:reading-d",
+       "sentence": "They surveyed several hundred park-goers, asking them to submit a written summary online of a meaningful interaction they had with nature in the park."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "people-to-people": {
+   "forms": [
+    "people-to-people"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "民间的；人与人之间的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:grammar-fill",
+       "sentence": "It highlights the importance of people-to-people friendship in international relations and this message has been ____ recognised in both countries."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "personal-narrative": {
+   "forms": [
+    "personal-narrative"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "个人叙事的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:reading-b",
+       "sentence": "For the next two assignments, a personal-narrative unit followed by a creative-writing workshop, I only required that the piece meet the specifications of its genre (体裁) and that it contain a thesis."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "plant-rich": {
+   "forms": [
+    "plant-rich"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "植物繁茂的；绿植多的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-ii",
+       "groupId": "group:paper-gaokao-2025-ii:reading-c",
+       "sentence": "“People who live in plant-rich environments report a higher life satisfaction rating,” she says."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "play-reader": {
+   "forms": [
+    "play-reader"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "剧本阅读者；爱读剧本的人",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-zhejiang-jul",
+       "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
+       "sentence": "I am an active playgoer and play-reader, and perhaps my best reason for editing this book is a hope of sharing my enthusiasm for the theater with others."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "plug-in": {
+   "forms": [
+    "plug-in"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "插电式的；可接电源充电的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-ii",
+       "groupId": "group:paper-gaokao-2026-ii:reading-d",
+       "sentence": "Sixteen stations of Barcelona’s subway system are part of its new MetroCharge project, whereby the energy from the underground trains’ brakes (刹车) is used to power the trains and the stations themselves, while the remainder is sent snaking through cables (电缆) to the surface to power plug-in stations for privately owned vehicles."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "pollinator-friendliness": {
+   "forms": [
+    "pollinator-friendliness"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "对传粉动物的友好程度",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+       "sentence": "Conservation organizations put out pollinator-friendliness guidelines for home gardens, businesses, schools, cities——and now there are guidelines for solar farms."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "pollinator-friendly": {
+   "forms": [
+    "pollinator-friendly"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "对传粉动物友好的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-d",
+       "sentence": "\"These pollinator-friendly solar farms can have a valuable impact on everything that’s going on in the landscape,\" says Macknick."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "post-decision": {
+   "forms": [
+    "post-decision"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "决定之后的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-b",
+       "sentence": "It is known as post-decision dissonance (不协调)—the psychological discomfort we feel after choosing between multiple options."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "post-lunch": {
+   "forms": [
+    "post-lunch"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "午饭后的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+       "sentence": "Social interaction has been shown to lift mood (情绪) and get people thinking in new directions and in ways that could help improve any post-lunch effort."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "post-visit": {
+   "forms": [
+    "post-visit"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "参观后的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-ii",
+       "groupId": "group:paper-gaokao-2022-ii:reading-a",
+       "sentence": "Participation in a post-visit survey is required."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "poster-style": {
+   "forms": [
+    "poster-style"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "海报风格的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-nine-provinces-jan",
+       "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-a",
+       "sentence": "“Wonderland Illustrated” will present posters and poster-style illustrations of the park spanning from the 1870s through 2022."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "pre-college": {
+   "forms": [
+    "pre-college"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "大学预科的；上大学前的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-eight-provinces-jan",
+       "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+       "sentence": "Pre-College students will also receive a grade of Satisfactory/Unsatisfactory and a certificate of completion at the conclusion of the program."
+      },
+      {
+       "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+       "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-a",
+       "sentence": "In the programs, you will be able to make friends with fellow students, engage in social activities around the city and on campus, and experience pre-college summer study at one of the world’s top teaching and research universities."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "pre-seeded": {
+   "forms": [
+    "pre-seeded"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "预先播好种子的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-c",
+       "sentence": "After harvest, users simply replace the plants with a new pre-seeded pod (容器) to get the next growth cycle started."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "prioritization": {
+   "forms": [
+    "prioritization",
+    "prioritisation"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "确定优先次序；分轻重缓急",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+       "sentence": "This makes prioritization unavoidable."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "rail-thin": {
+   "forms": [
+    "rail-thin"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "骨瘦如柴的；极瘦的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-national-a",
+       "groupId": "group:paper-gaokao-2021-national-a:reading-c",
+       "sentence": "Then a rail-thin teenager, in a baggy white T-shirt, skidded (滑) up to the beam."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "re-admission": {
+   "forms": [
+    "re-admission"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "再次入场；重新进入",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-b",
+       "groupId": "group:paper-gaokao-2022-national-b:reading-a",
+       "sentence": "There is no re-admission."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "re-appropriate": {
+   "forms": [
+    "re-appropriated"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "重新利用；挪作他用",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-ii",
+       "groupId": "group:paper-gaokao-2025-ii:reading-d",
+       "sentence": "Things like kale ribs, fish collars, rejected sweet potatoes, and cucumber butts were all re-appropriated and, with the help of a number of good chefs, turned into excellent cuisine."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "re-occupy": {
+   "forms": [
+    "re-occupying"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "重新占据；再次占领",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:reading-d",
+       "sentence": "“Grizzly bears are re-occupying large areas of their former range,” says bear biologist Chris Servheen."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "realistic-looking": {
+   "forms": [
+    "realistic-looking"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "看起来逼真的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-iii",
+       "groupId": "group:paper-gaokao-2020-national-iii:reading-b",
+       "sentence": "In this case, one of a realistic-looking ape."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "receipt-like": {
+   "forms": [
+    "receipt-like"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "像收据一样的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-b",
+       "sentence": "\"You choose which length you want and it gives you a receipt-like short story.\""
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "reintroduce": {
+   "forms": [],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "v.",
+     "zh": "重新引入；放回（野外）",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:writing-continuation",
+       "sentence": "It wasn’t long before he was weaned onto solid food and reintroduced to the wild."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "royalty-free": {
+   "forms": [
+    "royalty-free"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "免版税的；无需另付使用费的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-a",
+       "sentence": "Suno is perfect for creating original, royalty-free tracks with just a simple prompt (提示词)."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "salty-sweet": {
+   "forms": [
+    "salty-sweet"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "咸甜的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:grammar-fill",
+       "sentence": "Yellow River Delta crabs ____ for their firm, sweet meat and unique salty-sweet flavor."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "school-community": {
+   "forms": [
+    "school-community"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "学校与社区之间的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:listening.long-form",
+       "sentence": "To enhance school-community interaction."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261219",
+   "status": "active"
+  },
+  "school-home": {
+   "forms": [
+    "school-home",
+    "school-homes"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "寄宿学校；学生食宿兼读的校舍",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:grammar-fill",
+       "sentence": "“We will probably build another school-home with this money,” he said."
+      },
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:grammar-fill",
+       "sentence": "We have already built four school-homes throughout the county."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "science-related": {
+   "forms": [
+    "science-related"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与科学有关的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+       "sentence": "Explorers Camp organizes engaging arts, history and science-related activities in every!"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "sea-dwelling": {
+   "forms": [
+    "sea-dwelling"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "生活在海上的；以海为家的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-iii",
+       "groupId": "group:paper-gaokao-2020-national-iii:reading-d",
+       "sentence": "A group of sea-dwelling people in Southeast Asia have evolved into better divers."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "seize-the-moment": {
+   "forms": [
+    "seize-the-moment"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "抓住当下的；把握时机的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring",
+       "groupId": "group:paper-mock-hubei-five-cities-2026-09-first-quality-monitoring:reading-b",
+       "sentence": "After one year in my wheelchair with Multiple Sclerosis (硬化), I longed for a change – something similar to the way I’d lived life before MS, with a seize-the-moment energy."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "self-forgiveness": {
+   "forms": [
+    "self-forgiveness"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "原谅自己；自我宽恕",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:seven-choices",
+       "sentence": "A little self-forgiveness also goes a long way."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "self-transcendent": {
+   "forms": [
+    "self-transcendent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "超越自我的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-i",
+       "groupId": "group:paper-gaokao-2026-i:reading-d",
+       "sentence": "Across all participants, those in the beauty group reported an average of 23% higher levels of “transformative and self-transcendent feelings” – such as feeling moved, enlightened and inspired – than the control group."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "shallow-water": {
+   "forms": [
+    "shallow-water"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "浅水的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+       "sentence": "There has been a very serious decline in the numbers of shallow-water fish as a result of overfishing."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "shape-recognition": {
+   "forms": [
+    "shape-recognition"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "形状识别",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-a",
+       "groupId": "group:paper-gaokao-2022-national-a:reading-b",
+       "sentence": "Goffin’s cockatoos, a kind of small parrot native to Australasia, have been shown to have similar shape-recognition abilities to a human two-year-old."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "shiny-haired": {
+   "forms": [
+    "shiny-haired"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "头发光亮的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:cloze",
+       "sentence": "Two decades ago, shy Ellen had found her school a bit ____, especially with the shiny-haired Hannah's group."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "silk-screen": {
+   "forms": [
+    "silk-screen"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "丝网印刷的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-i",
+       "groupId": "group:paper-gaokao-2025-i:grammar-fill",
+       "sentence": "Tu says that the balance between the black and white pieces, the beauty in the ____ placement of the pieces, ____ the energy flow following each move inspired artists to create oil paintings, sculptures, ____ generated pictures and silk-screen prints for the exhibition."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "six-meter-tall": {
+   "forms": [
+    "six-meter-tall"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "六米高的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:grammar-fill",
+       "sentence": "Two years later, a six-meter-tall pavilion, ____ by The Peony Pavilion, ____ at the Firs Garden, just ten minutes' walk from Shakespeare’s birthplace."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "six-story": {
+   "forms": [
+    "six-story"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "六层楼的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
+       "sentence": "It was a six-story building."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "skill-based": {
+   "forms": [
+    "skill-based"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "以技能为基础的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-i",
+       "groupId": "group:paper-gaokao-2021-i:reading-d",
+       "sentence": "Research has shown that emotional skills may contribute to some of these qualities, but most of them move far beyond skill-based emotional intelligence."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "special-occasion": {
+   "forms": [
+    "special-occasion"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "特殊场合穿的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:grammar-fill",
+       "sentence": "Tanya is also looking beyond special-occasion dresses to less formal clothing, ____ she plans to package as capsule wardrobes and offer to travellers, such as those headed to weddings abroad, with a longer-term rental period."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "specially-trained": {
+   "forms": [
+    "specially-trained"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "经过专门训练的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:listening.long-form",
+       "sentence": "She brought specially-trained dogs to special education schools and helped children to build confidence."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "stereotype-inconsistent": {
+   "forms": [
+    "stereotype-inconsistent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "与刻板印象不符的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+       "sentence": "Similarly, anthropomorphized products could be created to take on stereotype-inconsistent roles – a male robot that assists with nursing or a female robot that helps do calculations, for instance."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "student-centered": {
+   "forms": [
+    "student-centered"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "以学生为中心的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-eight-provinces-jan",
+       "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
+       "sentence": "Using student-centered, active-learning methods and real-world examples, this course is designed to provide a fuller understanding of how the human brain works."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "student-targeted": {
+   "forms": [
+    "student-targeted"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "面向学生的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:listening.long-form",
+       "sentence": "It’s student-targeted."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "stuffer": {
+   "forms": [
+    "stuffers"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（剧院节目单里夹的）插页",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c",
+       "sentence": "A little-noticed provision in a contract agreed to this month between the Broadway League and Actors’ Equity Association would make those “stuffers” optional."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "super-smart": {
+   "forms": [
+    "super-smart"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "超级聪明的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-d",
+       "sentence": "As we soon come to learn from AI by Design, AI is already super-smart and will become more capable, moving from the current generation of “narrow-AI\" to Artificial General Intelligence."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "tax-paying": {
+   "forms": [
+    "tax-paying"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "纳税的；交税的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-i",
+       "groupId": "group:paper-gaokao-2021-i:cloze",
+       "sentence": "My life as a tax-paying employed person began in middle school, when, for three whole days, I worked in a baking factory."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "tea-producing": {
+   "forms": [
+    "tea-producing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "产茶的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-b",
+       "groupId": "group:paper-gaokao-2022-national-b:grammar-fill",
+       "sentence": "“As a main promoter of the International Tea Day, the birthplace of tea and the ____ tea-producing country, China has a ____ to work with other countries to promote the healthy development of the tea industry."
+      },
+      {
+       "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+       "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:grammar-fill",
+       "sentence": "Every tea season, he followed his teachers ____ major tea-producing regions, refining his craft in mountains and factories."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "teacher-student": {
+   "forms": [
+    "teacher-student"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "师生的；教师与学生之间的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-zhejiang-jun",
+       "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
+       "sentence": "teacher-student"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "three-course": {
+   "forms": [
+    "three-course"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "三道菜的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2025-zhejiang-jan:cloze",
+       "sentence": "Ribeiro ____ €35 per person for what is usually a three-course meal that can last up to three hours."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "three-platform": {
+   "forms": [
+    "three-platform"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有三个站台的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2021-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-a",
+       "sentence": "He thought, “On the right-hand side you should see the three-platform train station” – and there it was."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "three-storey": {
+   "forms": [
+    "three-storey"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "三层楼的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-iii",
+       "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
+       "sentence": "Four years ago they all moved into a three-storey Victorian house in Bristol - one of a growing number of multigenerational families in the UK living together under the same roof."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "tile-roofed": {
+   "forms": [
+    "tile-roofed"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "瓦屋顶的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-national-iii",
+       "groupId": "group:paper-gaokao-2020-national-iii:reading-a",
+       "sentence": "Fields of flowers, tile-roofed(瓦屋顶)villages and tasty meals enrich this wonderful experience."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "two-bedroom": {
+   "forms": [
+    "two-bedroom"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "有两间卧室的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-four-provinces-feb",
+       "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.long-form",
+       "sentence": "You know, it’s a two-bedroom flat."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "two-parent": {
+   "forms": [
+    "two-parent"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "双亲家庭的；父母双全的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2020-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-c",
+       "sentence": "This particular study examined 11 to 14-year-olds living in two-parent homes."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "two-story": {
+   "forms": [
+    "two-story"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "两层楼的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:reading-a",
+       "sentence": "The best table in this two-story colonial Thai home offers a window right into the kitchen, where you can see chef Gaggan and his staff in action."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "two-volume": {
+   "forms": [
+    "two-volume"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "两卷本的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-i",
+       "groupId": "group:paper-gaokao-2024-i:seven-choices",
+       "sentence": "In addition, I have an old two-volume copy of the Shorter Oxford Dictionary, picked up a few years ago in a bookshop sale for just 99 pence."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "two-word": {
+   "forms": [
+    "two-word"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "两个词的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:cloze",
+       "sentence": "I asked her some questions and received only one- or two-word answers."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "ugly-cute": {
+   "forms": [
+    "ugly-cute"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "丑萌的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:grammar-fill",
+       "sentence": "by many celebrities, the “ugly-cute” dolls have been so in demand ____ in the UK Pop Mart pulled the grinning"
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "unsteadily": {
+   "forms": [
+    "unsteadily"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adv.",
+     "zh": "摇摇晃晃地；不稳地",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+       "sentence": "And when we spotted a two-week-old white rhino walking unsteadily beside its mother later on the drive, he was as thrilled as we were."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "visually-challenged": {
+   "forms": [
+    "visually-challenged"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "视力障碍的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2022-national-a",
+       "groupId": "group:paper-gaokao-2022-national-a:grammar-fill",
+       "sentence": "A visually-challenged man from Beijing recently hiked (徒步) 40 days to Xi’an, as a first step ____ the Belt and Road route (路线) by foot."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "wallflower": {
+   "forms": [
+    "wallflower"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（聚会中）不起眼、被冷落的人",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+       "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:cloze",
+       "sentence": "Her ____ was evident not just in her looks but in her career success, as if she went from a wallflower to a sunflower."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "water-intensive": {
+   "forms": [
+    "water-intensive"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "高耗水的；需大量用水的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-shandong-jiuwu-2026-final",
+       "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-d",
+       "sentence": "Many participants overestimated the environmental impact of processed foods while underestimating the impact of water-intensive (高耗水的) products."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "well-presented": {
+   "forms": [
+    "well-presented"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "阐述得好的；呈现得体的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-national-a",
+       "groupId": "group:paper-gaokao-2023-national-a:reading-c",
+       "sentence": "Its views on history are well-presented."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218",
+   "status": "active"
+  },
+  "well-sampled": {
+   "forms": [
+    "well-sampled"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "采样充分的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-i",
+       "groupId": "group:paper-gaokao-2024-i:reading-d",
+       "sentence": "“Biodiversity apps can use our study results to inform users of oversampled areas and lead them to places – and even species – that are not well-sampled."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "well-surfaced": {
+   "forms": [
+    "well-surfaced"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "路面状况良好的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2024-ii",
+       "groupId": "group:paper-gaokao-2024-ii:reading-a",
+       "sentence": "Bring along your camera and enjoy the wonderful views along this well-surfaced forest path."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-3",
+   "status": "active"
+  },
+  "white-sand": {
+   "forms": [
+    "white-sand"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "白沙的",
+     "anchors": [
+      {
+       "paperId": "paper-mock-hubei-five-cities-2026-09-first-quality-monitoring",
+       "groupId": "group:paper-mock-hubei-five-cities-2026-09-first-quality-monitoring:reading-a",
+       "sentence": "The idea of baking on white-sand beaches, and strolling amongst palm trees swaying in a warm breeze is the typical image of a perfect, tropical island getaway for many people."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "workflow": {
+   "forms": [
+    "workflows"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "工作流程",
+     "anchors": [
+      {
+       "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+       "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-a",
+       "sentence": "workflows."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x",
+   "status": "active"
+  },
+  "world-changing": {
+   "forms": [
+    "world-changing"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "改变世界的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2023-i",
+       "groupId": "group:paper-gaokao-2023-i:seven-choices",
+       "sentence": "They don’t have to be world-changing, just aspects of your personality that you’re proud of."
+      },
+      {
+       "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
+       "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:reading-d",
+       "sentence": "Like past world-changing tools such as mechanical cloth-making machines, AI is set to reshape the workplace greatly."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "write-up": {
+   "forms": [
+    "write-up"
+   ],
+   "transparent": false,
+   "senses": [
+    {
+     "pos": "n.",
+     "zh": "（报刊上的）评论文章；报道",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2026-zhejiang-jan",
+       "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-c",
+       "sentence": "The more dispassionate that negative write-up, the more likely it was to take the reader in."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
+   "status": "active"
+  },
+  "zero-waste": {
+   "forms": [
+    "zero-waste"
+   ],
+   "transparent": true,
+   "senses": [
+    {
+     "pos": "adj.",
+     "zh": "零浪费的",
+     "anchors": [
+      {
+       "paperId": "paper-gaokao-2025-ii",
+       "groupId": "group:paper-gaokao-2025-ii:reading-d",
+       "sentence": "Restaurants like Silo in the UK have experimented with zero-waste systems, but wastED took the concept to its logical conclusion."
+      },
+      {
+       "paperId": "paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam",
+       "groupId": "group:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:cloze",
+       "sentence": "I threw away my bin that night and my zero-waste journey, which lasted three weeks, ended in ____."
+      },
+      {
+       "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2",
+       "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:reading-a",
+       "sentence": "The fresh produce is zero-waste sourced with recipes that help fight food waste, and packaging that’s recyclable."
+      }
+     ]
+    }
+   ],
+   "batchId": "sg-20261218-x-2",
    "status": "active"
   }
  }

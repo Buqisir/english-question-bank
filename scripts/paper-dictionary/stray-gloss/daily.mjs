@@ -4,20 +4,24 @@
 //
 //   node daily.mjs pack <daily.json | run 工作目录…> [--max 300] [--work 目录]  从判义 daily 的 queue.json（strays 字段）出包
 //   node daily.mjs pack --export <导出.json> --papers id,id [--max 300]     没有 strays 字段时用只读导出顶（样本、演练）
+//   node daily.mjs pack --export <导出.json> --only <词单> [--max 100]       优先批：只出词单里的词（真题卷多的在前）
 //   node daily.mjs review <work>                                           抽 10%（至少 20 词）出盲审包
 //   node daily.mjs review-settle <work>                                    算盲审结果：错 >5% 整批不进，增量停用
 //   node daily.mjs apply <work> [--dry-run]                                写进侧表（只收盲审过了的批）
 //   node daily.mjs drop-batch <batchId> --reason "…"                       撤销一批（status withdrawn）
+//   node daily.mjs merge <侧表.json…>                                       周推：把攒下的侧表并进当前这份，已经查得到的词不收
 //   node daily.mjs week [--since YYYY-MM-DD]                               周报：批次、新增词数、盲审、随机 10 条释义
 //   node daily.mjs enable --reason "…"                                     规划线程看过后重新启用
 //
 // 账本在判义样本库目录（OTTER_SENSE_LIBRARY）：stray-gloss-ledger.ndjson 记每个词出过包、进了表、被拒、被撤；
 // 同一个词被撤两次进 stray-gloss-manual.ndjson，不再自动出包；stray-gloss-state.json 记停用。
 // 不读生产接口：取词只读 daily 已经写下的 queue.json。
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { openOtterDictionary } from '../../../server/paper-dictionary/otter.mjs'
+import { spellingKey } from '../word-breakdown/entry-lint.mjs'
 import { STRAY_FILE, collectWords, createCandidateFilter, exportSentences, rootDir, tallySummary } from './candidates.mjs'
 
 export const DAILY_MAX_WORDS = 300
@@ -88,12 +92,12 @@ export function* queueSentences(queue) {
   }
 }
 
-async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WORDS, work = null } = {}) {
+async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WORDS, work = null, only = null } = {}) {
   if (state().disabled) throw new Error(`侧表增量已停用：${state().reason ?? ''}（规划线程看过后 enable）`)
   if (!Number.isInteger(max) || max < 1 || max > DAILY_MAX_WORDS) throw new Error(`--max 要是 1 到 ${DAILY_MAX_WORDS} 的整数`)
   let sentences
   if (exportFile) {
-    if (!papers?.size) throw new Error('--export 要配 --papers')
+    if (!papers?.size && !only) throw new Error('--export 要配 --papers（或 --only 指定词）')
     sentences = [...exportSentences(readJson(exportFile), { papers })]
   } else {
     // 也可以直接给 sense-judge daily 的输出（daily.json）：取其中每份卷 run 的工作目录。
@@ -109,10 +113,18 @@ async function pack(dirs, { exportFile = null, papers = null, max = DAILY_MAX_WO
   const ledger = readLines(ledgerFile())
   const exclude = excludedWords(ledger, readLines(manualFile()))
   const { ranked, tally } = await createCandidateFilter().rank(collectWords(sentences), { exclude })
-  const batchId = `sg-${today().replaceAll('-', '')}${exportFile ? '-x' : ''}`
+  // 同一天第二批起加 -2、-3（批次号在侧表 batches 和账本里都要唯一，不然写表会顶掉前一批的记录）。
+  const baseId = `sg-${today().replaceAll('-', '')}${exportFile ? '-x' : ''}`
+  const usedIds = new Set([...ledger.map(row => row.batchId), ...readJson(strayPath()).batches.map(batch => batch.batchId)])
+  let batchId = baseId
+  for (let n = 2; usedIds.has(batchId); n++) batchId = `${baseId}-${n}`
   const dir = work ?? mkdtempSync(path.join(tmpdir(), `${batchId}-`))
   mkdirSync(dir, { recursive: true })
-  const words = ranked.slice(0, max).map((row, idx) => ({ idx, lemma: row.lemma, forms: row.forms, realPapers: row.realPapers,
+  // --only：优先批（规划线程定的词单），只出单子里的词，真题卷数多的在前。
+  const chosen = only ? ranked.filter(row => only.has(row.lemma) || row.forms.some(form => only.has(form)))
+    .sort((a, b) => b.realPapers - a.realPapers || b.papers - a.papers || b.count - a.count) : ranked
+  if (only) say(`--only ${only.size} 词，候选里找到 ${chosen.length} 个`)
+  const words = chosen.slice(0, max).map((row, idx) => ({ idx, lemma: row.lemma, forms: row.forms, realPapers: row.realPapers,
     papers: row.papers, parts: row.parts, examples: row.examples }))
   writeFileSync(path.join(dir, 'packet.json'), `${JSON.stringify({ batchId, createdAt: today(),
     source: exportFile ? path.basename(exportFile) : 'sense-judge daily', papers: [...new Set(sentences.map(row => row.paperId))], words }, null, 1)}\n`)
@@ -270,6 +282,46 @@ function apply(dir, { dryRun = false, model = 'claude-opus-5-5' } = {}) {
   console.log(JSON.stringify({ batchId: packet.batchId, added: added.length, version: doc.version, dryRun }, null, 2))
 }
 
+// 攒下的侧表并进当前这份（周推）。攒的这段时间里升了词条、有了超纲释义的词不再收：covered(词) 由调用方按查词的真实规则答。
+export function mergeTables(doc, tables, covered) {
+  const words = { ...doc.words }
+  const batches = [...doc.batches]
+  const added = []
+  const dropped = []
+  for (const table of tables) {
+    for (const [lemma, row] of Object.entries(table.words)) {
+      if (row.status !== 'active' || (Object.hasOwn(words, lemma) && words[lemma].status !== 'withdrawn')) continue
+      if (covered(lemma)) { dropped.push(lemma); continue }
+      // 词没有词条、但某个变形自己有词条（oversimplify 和 oversimplified）：那个变形走词条，不留在这里。
+      words[lemma] = { ...row, forms: (row.forms ?? []).filter(form => form === lemma || !covered(form)) }
+      added.push(lemma)
+    }
+    const used = new Set(Object.values(words).map(row => row.batchId))
+    for (const batch of table.batches) if (used.has(batch.batchId) && !batches.some(item => item.batchId === batch.batchId)) batches.push(batch)
+  }
+  return { doc: stamp({ ...doc, batches, words: Object.fromEntries(Object.entries(words).sort(([a], [b]) => a.localeCompare(b))) }), added, dropped }
+}
+
+// 已有词条的另一种写法也算查得到（规划 12-24）：英美拼写（popularise → popularize）、单复数（toiletry → toiletries）。
+export function coveredByEntries(headwords, found) {
+  const keys = new Set(headwords.map(spellingKey))
+  const numbers = word => [`${word}s`, `${word}es`, word.replace(/y$/u, 'ies'), word.replace(/ies$/u, 'y'), word.replace(/es$/u, ''), word.replace(/s$/u, '')]
+  return word => found(word) || [word, ...numbers(word)].some(form => keys.has(spellingKey(form)))
+}
+
+function merge(files) {
+  if (!files.length) throw new Error('要写攒下的侧表文件')
+  const otter = openOtterDictionary(rootDir)
+  const extra = readJson(path.join(rootDir, 'server/paper-dictionary/otter-data/extra-entries.json')).entries
+  const entriesDir = path.join(rootDir, 'server/paper-dictionary/otter-data/entries')
+  const headwords = readdirSync(entriesDir).filter(name => /^w-.*\.json$/u.test(name))
+    .map(name => readJson(path.join(entriesDir, name))).filter(entry => entry.kind === 'word').map(entry => entry.headword)
+  const { doc, added, dropped } = mergeTables(readJson(strayPath()), files.map(readJson),
+    coveredByEntries(headwords, word => Boolean(otter.search(word, null)) || Object.hasOwn(extra, `x:${word}`)))
+  writeFileSync(strayPath(), `${JSON.stringify(doc, null, 1)}\n`)
+  console.log(JSON.stringify({ added: added.length, dropped: new Set(dropped).size, total: Object.keys(doc.words).length, version: doc.version }, null, 2))
+}
+
 export function withdrawBatch(doc, batchId, reason) {
   const words = {}
   const dropped = []
@@ -316,11 +368,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const positional = rest.filter((arg, i) => !arg.startsWith('--') && !rest[i - 1]?.startsWith('--'))
   if (command === 'pack') {
     await pack(positional, { exportFile: option('--export'), papers: option('--papers') ? new Set(option('--papers').split(',')) : null,
-      max: Number(option('--max') ?? DAILY_MAX_WORDS), work: option('--work') })
+      max: Number(option('--max') ?? DAILY_MAX_WORDS), work: option('--work'),
+      only: option('--only') ? new Set(readFileSync(option('--only'), 'utf8').split(/[\s,]+/u).filter(Boolean)) : null })
   } else if (command === 'review') review(positional[0])
   else if (command === 'review-settle') reviewSettle(positional[0])
   else if (command === 'apply') apply(positional[0], { dryRun: rest.includes('--dry-run') })
   else if (command === 'drop-batch') dropBatch(positional[0], option('--reason'))
+  else if (command === 'merge') merge(positional)
   else if (command === 'week') week(option('--since'))
   else if (command === 'enable') {
     if (!option('--reason')) throw new Error('--reason 要写谁看过、为什么重新启用')

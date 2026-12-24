@@ -75,7 +75,7 @@ const SPELLING_RULES = [
   [/grey/gu, 'gray'], [/disk/gu, 'disc'], [/cheque/gu, 'check'], [/programme/gu, 'program'], [/(?<=.)[ao]e(?=.{2})/gu, 'e'],
   [/ence$/u, 'ense'], [/mould/gu, 'mold'], [/plough/gu, 'plow'], [/sceptic/gu, 'skeptic'], [/judgement/gu, 'judgment'], [/ageing/gu, 'aging'], [/^okay$/u, 'ok'],
 ]
-const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
+export const spellingKey = word => SPELLING_RULES.reduce((text, [from, to]) => text.replace(from, to), word.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
 
 export function spellingVariantPairs(entries, redirected = new Set(), exceptions = SPELLING_EXCEPTIONS) {
   const byKey = new Map()
